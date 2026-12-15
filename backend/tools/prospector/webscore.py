@@ -114,6 +114,14 @@ def score_one(row):
     return out
 
 
+def safe_score(row):
+    try:
+        return score_one(row)
+    except Exception as e:  # one odd page must not stop the run
+        return {"id": row["id"], "web_label": "unreachable", "web_score": 0,
+                "web_checks": {"error": type(e).__name__}}
+
+
 def render_pass(results):
     todo = [x for x in results if x.get("_render")]
     if not todo:
@@ -196,7 +204,7 @@ def main():
             rows = [r for r in rows if r["id"] not in deferred]
             if not rows:
                 continue
-            results = list(pool.map(score_one, rows))
+            results = list(pool.map(safe_score, rows))
             if a.render:
                 render_pass(results)
             else:

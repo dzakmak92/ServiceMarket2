@@ -150,8 +150,12 @@ def find_subpages(html: str, base: str) -> list[str]:
             if href.lower().startswith(("mailto:", "tel:", "javascript:")):
                 continue
             if re.search(want, href, re.I) or re.search(want, label, re.I):
-                full = urljoin(base, href)
-                if urlparse(full).netloc.lower() == host and full not in out and full != base:
+                try:
+                    full = urljoin(base, href)
+                    same = urlparse(full).netloc.lower() == host
+                except ValueError:          # "[shortcode id=4]" in an href reads as a bad IPv6 literal
+                    continue
+                if same and full not in out and full != base:
                     out.append(full)
                     break
     return out[:2]
