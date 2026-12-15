@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet.heat';
 import 'leaflet/dist/leaflet.css';
@@ -27,15 +27,15 @@ function HeatLayer({ cells }) {
 
 function ViewWatcher({ onView }) {
   const map = useMap();
-  const report = () => {
+  const report = useCallback(() => {
     const b = map.getBounds().pad(0.05);
     onView({
       zoom: map.getZoom(),
       bbox: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map((x) => x.toFixed(4)).join(','),
     });
-  };
+  }, [map, onView]);
   useMapEvents({ moveend: report, zoomend: report });
-  useEffect(() => { report(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  useEffect(() => { report(); }, [report]);
   return null;
 }
 
