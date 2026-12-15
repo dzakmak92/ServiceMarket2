@@ -49,6 +49,7 @@ import FoliePublicPage from "./pages/FoliePublicPage";
 
 // Admin
 import AdminPage from "./pages/admin/AdminPage";
+import ProspectorPage from "./pages/prospector/ProspectorPage";
 
 // PM public status page (read-only, no auth)
 import PMPublicStatusPage from "./pages/PMPublicStatusPage";
@@ -116,6 +117,7 @@ function AppShell() {
     location.pathname === "/auth" ||
     location.pathname === "/onboarding" ||
     location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/prospector") ||
     location.pathname.startsWith("/p/") ||
     location.pathname.startsWith("/sub/") ||
     location.pathname.startsWith("/accountant/") ||
@@ -368,6 +370,15 @@ function AppShell() {
           element={
             <ProtectedRoute>
               <ProSettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        {/* Prospector: the owner's sales workbench. Admin only, like /admin. */}
+        <Route
+          path="/prospector"
+          element={
+            <ProtectedRoute roles={["admin"]}>
+              <ProspectorPage />
             </ProtectedRoute>
           }
         />

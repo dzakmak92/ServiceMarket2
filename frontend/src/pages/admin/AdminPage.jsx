@@ -4,7 +4,7 @@ import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../api/client';
 import {
-  Shield, Hammer, ChevronDown, LogOut, Globe, Check, Bell,
+  Shield, Hammer, ChevronDown, LogOut, Globe, Check, Bell, Radar,
 } from 'lucide-react';
 
 import AdminOverview from './tabs/AdminOverview';
@@ -118,6 +118,10 @@ export default function AdminPage() {
             <span className="admin-badge">{t('admin')}</span>
           </Link>
           <div className="flex items-center gap-2" ref={menuRef}>
+            <Link to="/prospector" data-testid="admin-prospector-link"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-sm-border bg-paper text-[13px] font-semibold text-ink hover:border-ink-muted">
+              <Radar size={14} /> Prospector
+            </Link>
             {/* Admin notification bell */}
             <div className="relative" ref={bellRef}>
               <button

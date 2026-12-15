@@ -1,0 +1,880 @@
+"""Prospector: the owner's sales workbench. Admin only, every route.
+
+`prospects` holds the businesses sourced from Google Maps and OpenStreetMap
+(see backend/tools/prospector). These routes put a map, a filterable list, a
+pipeline and a contact log on top, and keep the compliance state that cold
+outreach in Austria and Germany needs:
+
+  * e-mail to a business that has not asked for it needs prior consent in both
+    countries (AT: § 174 TKG 2021, DE: § 7 UWG);
+  * a sales call needs prior consent in Austria and at least presumed consent
+    in Germany;
+  * a letter is allowed in both, until the recipient objects.
+
+So every prospect carries its consents, its objection flag and where the data
+came from, and `channels()` below turns that into what may be done today. An
+objection also lands in `prospect_suppressions`, which outlives a re-import.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import re
+import time
+from datetime import date, datetime, timezone
+from typing import Any, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from auth import require_admin
+from db import pg
+from services import webscore
+from tools.prospector.categories import CATEGORIES, HOLD
+
+router = APIRouter(prefix="/prospector", tags=["prospector"])
+
+STATUSES = ["new", "researched", "contacted", "replied", "demo", "trial",
+            "customer", "not_interested", "do_not_contact"]
+WEB_LABELS = ["none", "bad", "lacking", "good", "unreachable", "pending"]
+ACTIVITY_KINDS = ["note", "call", "letter", "email", "meeting", "status", "consent", "objection"]
+CATS = ([{"key": c[0], "label": c[1], "group": c[2], "wave": c[3], "term_at": c[4], "term_de": c[5]}
+         for c in CATEGORIES]
+        # On hold: kept and shown, not sourced. The label doubles as the search term.
+        + [{"key": h[0], "label": h[1], "group": h[2], "wave": 9, "term_at": h[1], "term_de": h[1]}
+           for h in HOLD])
+CAT_BY_KEY = {c["key"]: c for c in CATS}
+TREG_MAPS = "https://treg.to/call/crawl4ai.google.serp.maps"
+
+LIST_COLS = """id::text as id, name, category_key, wave, city, postal_code, region, country,
+  lat::float8 as lat, lng::float8 as lng, phone, email::text as email, website, domain,
+  rating::float8 as rating, review_count, legal_form, sole_proprietor, web_label, web_score,
+  status, priority, next_follow_up, last_activity_at, do_not_contact, fit, source,
+  consent_email_at, consent_phone_at"""
+
+
+# ── Filters ────────────────────────────────────────────────────────────
+# One parser for every endpoint that narrows the list, so the map, the table,
+# the numbers and the export always describe the same set of businesses.
+
+def _csv(v: Optional[str]) -> list[str]:
+    return [x for x in (v or "").split(",") if x]
+
+
+class Filters:
+    def __init__(self,
+                 country: Optional[str] = Query(None, pattern="^(AT|DE)$"),
+                 region: Optional[str] = None,
+                 city: Optional[str] = None,
+                 category: Optional[str] = None,
+                 wave: Optional[str] = None,
+                 web: Optional[str] = None,
+                 status: Optional[str] = None,
+                 q: Optional[str] = None,
+                 has_email: Optional[bool] = None,
+                 has_phone: Optional[bool] = None,
+                 has_website: Optional[bool] = None,
+                 sole: Optional[bool] = None,
+                 min_rating: Optional[float] = None,
+                 min_reviews: Optional[int] = None,
+                 max_reviews: Optional[int] = None,
+                 min_fit: Optional[int] = None,
+                 source: Optional[str] = Query(None, pattern="^(google_maps|osm|manual)$"),
+                 follow_up: Optional[str] = Query(None, pattern="^(due|week|any|none)$"),
+                 consent: Optional[str] = Query(None, pattern="^(email|phone|any)$"),
+                 include_dnc: bool = False,
+                 include_duplicates: bool = False,
+                 bbox: Optional[str] = None):
+        w: list[str] = []
+        a: list[Any] = []
+
+        def add(sql: str, val: Any) -> None:
+            a.append(val)
+            w.append(sql.replace("?", f"${len(a)}"))
+
+        if not include_duplicates:
+            w.append("duplicate_of is null")
+        if not include_dnc:
+            w.append("not do_not_contact")
+        if country:
+            add("country = ?", country)
+        if region:
+            add("region = any(?::text[])", _csv(region))
+        if city:
+            a.append(f"%{city.strip()}%"); n1 = len(a)
+            a.append(f"{city.strip()}%"); n2 = len(a)
+            w.append(f"(city ilike ${n1} or postal_code like ${n2})")
+        if category:
+            add("category_keys && ?::text[]", _csv(category))
+        if wave:
+            add("wave = any(?::smallint[])", [int(x) for x in _csv(wave) if x.isdigit()])
+        if web:
+            add("web_label = any(?::text[])", _csv(web))
+        if status:
+            add("status = any(?::text[])", _csv(status))
+        if q and q.strip():
+            a.append(f"%{q.strip()}%"); n = len(a)
+            w.append(f"(name ilike ${n} or domain ilike ${n} or city ilike ${n} or phone ilike ${n}"
+                     f" or email::text ilike ${n})")
+        for flag, col in ((has_email, "email"), (has_phone, "phone"), (has_website, "website")):
+            if flag is not None:
+                w.append(f"{col} is {'not ' if flag else ''}null")
+        if sole is not None:
+            w.append("sole_proprietor is true" if sole else "sole_proprietor is not true")
+        if min_rating is not None:
+            add("rating >= ?", min_rating)
+        if min_reviews is not None:
+            add("review_count >= ?", min_reviews)
+        if max_reviews is not None:
+            add("coalesce(review_count, 0) <= ?", max_reviews)
+        if min_fit is not None:
+            add("fit >= ?", min_fit)
+        if source:
+            add("source = ?", source)
+        if follow_up == "due":
+            w.append("next_follow_up <= current_date")
+        elif follow_up == "week":
+            w.append("next_follow_up <= current_date + 7")
+        elif follow_up == "any":
+            w.append("next_follow_up is not null")
+        elif follow_up == "none":
+            w.append("next_follow_up is null")
+        if consent == "email":
+            w.append("consent_email_at is not null")
+        elif consent == "phone":
+            w.append("consent_phone_at is not null")
+        elif consent == "any":
+            w.append("(consent_email_at is not null or consent_phone_at is not null)")
+        if bbox:
+            try:
+                s, wst, n, e = (float(x) for x in bbox.split(","))
+            except ValueError:
+                raise HTTPException(422, "bbox must be south,west,north,east")
+            for sql, val in (("lat >= ?", s), ("lat <= ?", n), ("lng >= ?", wst), ("lng <= ?", e)):
+                add(sql, val)
+        self.where = " and ".join(w) or "true"
+        self.args = a
+
+
+def channels(p: dict) -> dict:
+    """What may be done with this prospect today, and why."""
+    if p.get("do_not_contact") or p.get("status") == "do_not_contact":
+        blocked = {"allowed": False, "why": "Objected – do not contact"}
+        return {"letter": blocked, "phone": blocked, "email": blocked}
+    at = p.get("country") == "AT"
+    out = {"letter": {"allowed": True, "why": "Postal mail is allowed until the business objects"}}
+    if p.get("consent_phone_at"):
+        out["phone"] = {"allowed": True, "why": "Consent on record"}
+    elif at:
+        out["phone"] = {"allowed": False, "why": "Austria: sales calls need prior consent (§ 174 TKG 2021)"}
+    else:
+        out["phone"] = {"allowed": True, "caution": True,
+                        "why": "Germany: B2B calls only with presumed consent – you need a concrete reason this business would want the call (§ 7 UWG)"}
+    if p.get("consent_email_at"):
+        out["email"] = {"allowed": True, "why": "Consent on record"}
+    else:
+        out["email"] = {"allowed": False,
+                        "why": ("Austria: marketing e-mail needs prior consent (§ 174 TKG 2021)" if at
+                                else "Germany: marketing e-mail needs express prior consent (§ 7 UWG)")}
+    return out
+
+
+def _json(v: Any) -> Any:
+    if isinstance(v, str):
+        try:
+            return json.loads(v)
+        except ValueError:
+            return None
+    return v
+
+
+# ── Reference data and numbers ─────────────────────────────────────────
+
+@router.get("/meta")
+async def meta(_: dict = Depends(require_admin)):
+    regions = await pg.fetch(
+        "select country, region, count(*)::int as n from prospects "
+        "where region is not null and duplicate_of is null group by 1, 2 order by 1, 3 desc")
+    return {"categories": CATS, "statuses": STATUSES, "web_labels": WEB_LABELS,
+            "activity_kinds": ACTIVITY_KINDS, "regions": regions,
+            "sourcing_enabled": bool(os.environ.get("TREG_TOKEN"))}
+
+
+@router.get("/stats")
+async def stats(f: Filters = Depends(), _: dict = Depends(require_admin)):
+    row = await pg.fetchrow(f"""
+        select count(*)::int as total,
+               count(*) filter (where country = 'AT')::int as at,
+               count(*) filter (where country = 'DE')::int as de,
+               count(phone)::int as with_phone, count(email)::int as with_email,
+               count(website)::int as with_website,
+               count(*) filter (where sole_proprietor)::int as sole,
+               count(*) filter (where next_follow_up <= current_date)::int as follow_due,
+               count(*) filter (where consent_email_at is not null or consent_phone_at is not null)::int as consented,
+               round(avg(fit))::int as avg_fit
+        from prospects where {f.where}""", *f.args)
+
+    async def group(col: str) -> dict:
+        rows = await pg.fetch(
+            f"select {col} as k, count(*)::int as n from prospects where {f.where} group by 1", *f.args)
+        return {str(r["k"]): r["n"] for r in rows}
+
+    by_cat = await pg.fetch(f"""
+        select category_key as key, count(*)::int as n,
+               count(*) filter (where web_label in ('none','bad','lacking'))::int as weak_web,
+               count(*) filter (where status not in ('new','not_interested','do_not_contact'))::int as worked,
+               count(*) filter (where status = 'customer')::int as customers
+        from prospects where {f.where} group by 1 order by 2 desc""", *f.args)
+    by_region = await pg.fetch(f"""
+        select country, coalesce(region, '–') as region, count(*)::int as n,
+               count(*) filter (where web_label in ('none','bad','lacking'))::int as weak_web,
+               count(*) filter (where status not in ('new','not_interested','do_not_contact'))::int as worked
+        from prospects where {f.where} group by 1, 2 order by 3 desc limit 40""", *f.args)
+    activity = await pg.fetch("""
+        select to_char(date_trunc('day', created_at), 'YYYY-MM-DD') as day, kind, count(*)::int as n
+        from prospect_activities where created_at > now() - interval '30 days' group by 1, 2 order by 1""")
+    return {**row, "by_status": await group("status"), "by_web": await group("web_label"),
+            "by_wave": await group("wave"), "by_category": by_cat, "by_region": by_region,
+            "activity": activity}
+
+
+# ── Map ────────────────────────────────────────────────────────────────
+
+@router.get("/map")
+async def map_data(zoom: int = Query(7, ge=3, le=19), f: Filters = Depends(),
+                   _: dict = Depends(require_admin)):
+    """Heat cells for the whole view, plus individual markers once zoomed in.
+
+    The heat layer never ships one point per business: the database bins them
+    to a grid that gets finer with the zoom level, so a view of all of
+    Germany is a few thousand cells rather than a hundred thousand rows.
+    """
+    prec = 1 if zoom <= 6 else 2 if zoom <= 10 else 3
+    cells = await pg.fetch(f"""
+        select round(lat, {prec})::float8 as lat, round(lng, {prec})::float8 as lng, count(*)::int as n
+        from prospects where {f.where} and lat between 45 and 56 and lng between 5 and 18
+        group by 1, 2 limit 20000""", *f.args)
+    total = sum(c["n"] for c in cells)
+    points: list[dict] = []
+    if zoom >= 11 and total <= 2500:
+        points = await pg.fetch(f"""
+            select id::text as id, name, lat::float8 as lat, lng::float8 as lng, web_label, status,
+                   category_key, fit
+            from prospects where {f.where} and lat is not null limit 2500""", *f.args)
+    return {"total": total, "cells": [[c["lat"], c["lng"], c["n"]] for c in cells], "points": points}
+
+
+# ── List, export ───────────────────────────────────────────────────────
+
+SORTS = {
+    "fit": "fit desc, review_count desc nulls last",
+    "name": "name asc",
+    "city": "city asc nulls last, name asc",
+    "rating": "rating desc nulls last, review_count desc nulls last",
+    "reviews": "review_count desc nulls last",
+    "web": "web_score asc nulls first",
+    "follow_up": "next_follow_up asc nulls last",
+    "activity": "last_activity_at desc nulls last",
+    "newest": "created_at desc",
+    "priority": "priority desc, fit desc",
+}
+
+
+@router.get("/list")
+async def list_prospects(f: Filters = Depends(),
+                         sort: str = Query("fit"),
+                         page: int = Query(1, ge=1),
+                         per_page: int = Query(50, ge=1, le=200),
+                         _: dict = Depends(require_admin)):
+    order = SORTS.get(sort, SORTS["fit"])
+    total = await pg.fetchval(f"select count(*) from prospects where {f.where}", *f.args)
+    args = f.args + [per_page, (page - 1) * per_page]
+    rows = await pg.fetch(
+        f"select {LIST_COLS} from prospects where {f.where} order by {order}, id "
+        f"limit ${len(args) - 1} offset ${len(args)}", *args)
+    return {"total": total, "page": page, "per_page": per_page, "rows": rows}
+
+
+@router.get("/export.csv")
+async def export_csv(f: Filters = Depends(), limit: int = Query(20000, ge=1, le=50000),
+                     _: dict = Depends(require_admin)):
+    """The filtered list as CSV, for a mail-merge of letters or a call sheet.
+
+    Objections are never exported, whatever the filter says, and the consent
+    and source columns travel with every row so the file can stand on its own
+    if anyone asks where an address came from.
+    """
+    cols = ["name", "category_key", "street", "postal_code", "city", "region", "country", "phone",
+            "email", "website", "rating", "review_count", "legal_form", "sole_proprietor",
+            "web_label", "web_score", "fit", "status", "priority", "next_follow_up", "notes",
+            "consent_email_at", "consent_phone_at", "source", "source_query", "collected_at"]
+    rows = await pg.fetch(
+        f"select {', '.join(c + '::text as ' + c if c in ('email',) else c for c in cols)} "
+        f"from prospects where {f.where} and not do_not_contact order by fit desc, id "
+        f"limit ${len(f.args) + 1}", *f.args, limit)
+    buf = io.StringIO()
+    buf.write("﻿")                     # Excel reads UTF-8 only with a BOM
+    wr = csv.writer(buf, delimiter=";")
+    wr.writerow(cols)
+    for r in rows:
+        wr.writerow(["" if r[c] is None else r[c] for c in cols])
+    buf.seek(0)
+    name = f"prospects-{date.today().isoformat()}.csv"
+    return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv; charset=utf-8",
+                             headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+# ── Follow-ups ─────────────────────────────────────────────────────────
+
+@router.get("/followups")
+async def followups(_: dict = Depends(require_admin)):
+    rows = await pg.fetch(
+        f"select {LIST_COLS}, notes from prospects where next_follow_up is not null "
+        "and not do_not_contact and next_follow_up <= current_date + 14 "
+        "order by next_follow_up asc, priority desc limit 200")
+    return {"rows": rows}
+
+
+# ── Suppressions (objections) ──────────────────────────────────────────
+
+class SuppressionIn(BaseModel):
+    kind: str = Field(pattern="^(domain|email|phone|place_id)$")
+    value: str = Field(min_length=3, max_length=300)
+    reason: Optional[str] = Field(default=None, max_length=500)
+
+
+def _digits(s: str) -> str:
+    return re.sub(r"\D", "", s or "")
+
+
+async def _apply_suppression(con, kind: str, value: str) -> int:
+    if kind == "domain":
+        sql, arg = "domain = $1 or email::text ilike '%@' || $1", value
+    elif kind == "email":
+        sql, arg = "email = $1::citext or $1 = any(emails)", value
+    elif kind == "phone":
+        sql, arg = "regexp_replace(coalesce(phone, ''), '\\D', '', 'g') = $1", _digits(value)
+    else:
+        sql, arg = "place_id = $1", value
+    res = await con.execute(
+        f"update prospects set do_not_contact = true, status = 'do_not_contact' where ({sql}) "
+        "and not do_not_contact", arg)
+    return int(res.split()[-1])
+
+
+@router.get("/suppressions")
+async def list_suppressions(_: dict = Depends(require_admin)):
+    return {"rows": await pg.fetch(
+        "select id::text as id, kind, value, reason, created_at from prospect_suppressions "
+        "order by created_at desc limit 500")}
+
+
+@router.post("/suppressions")
+async def add_suppression(body: SuppressionIn, _: dict = Depends(require_admin)):
+    value = body.value.strip().lower()
+    if body.kind == "domain":
+        value = re.sub(r"^(https?://)?(www\.)?", "", value).split("/")[0]
+    elif body.kind == "phone":
+        value = _digits(value)
+    async with pg.transaction() as con:
+        await con.execute(
+            "insert into prospect_suppressions (kind, value, reason) values ($1, $2, $3) "
+            "on conflict (kind, value) do update set reason = coalesce(excluded.reason, prospect_suppressions.reason)",
+            body.kind, value, body.reason)
+        hit = await _apply_suppression(con, body.kind, value)
+    return {"ok": True, "prospects_blocked": hit}
+
+
+@router.delete("/suppressions/{sid}")
+async def delete_suppression(sid: str, _: dict = Depends(require_admin)):
+    await pg.execute("delete from prospect_suppressions where id = $1::uuid", sid)
+    return {"ok": True}
+
+
+# ── Saved views ────────────────────────────────────────────────────────
+
+class ViewIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    filters: dict
+
+
+@router.get("/views")
+async def list_views(_: dict = Depends(require_admin)):
+    rows = await pg.fetch("select id::text as id, name, filters, created_at from prospect_views order by name")
+    for r in rows:
+        r["filters"] = _json(r["filters"]) or {}
+    return {"rows": rows}
+
+
+@router.post("/views")
+async def save_view(body: ViewIn, _: dict = Depends(require_admin)):
+    vid = await pg.fetchval(
+        "insert into prospect_views (name, filters) values ($1, $2::jsonb) returning id::text",
+        body.name.strip(), json.dumps(body.filters))
+    return {"id": vid}
+
+
+@router.delete("/views/{vid}")
+async def delete_view(vid: str, _: dict = Depends(require_admin)):
+    await pg.execute("delete from prospect_views where id = $1::uuid", vid)
+    return {"ok": True}
+
+
+# ── Sourcing: coverage and the console ─────────────────────────────────
+
+@router.get("/runs")
+async def runs(country: Optional[str] = Query(None, pattern="^(AT|DE)$"),
+               capped: Optional[bool] = None,
+               page: int = Query(1, ge=1), per_page: int = Query(50, ge=1, le=200),
+               _: dict = Depends(require_admin)):
+    w, a = ["true"], []
+    if country:
+        a.append(country); w.append(f"country = ${len(a)}")
+    if capped is not None:
+        w.append("capped" if capped else "not capped")
+    cond = " and ".join(w)
+    summary = await pg.fetchrow(f"""
+        select count(*)::int as queries, coalesce(sum(result_count), 0)::int as results,
+               coalesce(sum(new_count), 0)::int as new, coalesce(sum(cost_micro), 0)::bigint as cost_micro,
+               count(*) filter (where capped)::int as capped, count(distinct area)::int as areas,
+               max(created_at) as last_run
+        from prospect_source_runs where {cond}""", *a)
+    by_cat = await pg.fetch(f"""
+        select category_key as key, country, count(*)::int as queries, sum(result_count)::int as results,
+               sum(new_count)::int as new, count(*) filter (where capped)::int as capped
+        from prospect_source_runs where {cond} group by 1, 2 order by 4 desc""", *a)
+    a2 = a + [per_page, (page - 1) * per_page]
+    rows = await pg.fetch(f"""
+        select id::text as id, category_key, term, area, country, result_count, new_count, capped,
+               cost_micro, created_at
+        from prospect_source_runs where {cond} order by created_at desc
+        limit ${len(a2) - 1} offset ${len(a2)}""", *a2)
+    return {"summary": summary, "by_category": by_cat, "rows": rows}
+
+
+_LEGAL = [
+    (r"\bgmbh\s*&\s*co\.?\s*kg\b", "GmbH & Co KG", False), (r"\bgmbh\b|\bgesmbh\b|\bges\.?\s?m\.?\s?b\.?\s?h\b", "GmbH", False),
+    (r"\bug\b", "UG", False), (r"\bag\b", "AG", False), (r"\bkg\b", "KG", False),
+    (r"\bog\b", "OG", False), (r"\bohg\b", "OHG", False), (r"\bgbr\b", "GbR", False),
+    (r"\be\.?\s?u\.?(\s|$)", "e.U.", True), (r"\be\.?\s?k\.?(\s|$)", "e.K.", True),
+    (r"\b(inh\.|inhaber)\b", "Einzelunternehmen", True),
+]
+
+
+def _legal_form(name: str):
+    low = name.lower()
+    for pat, form, sole in _LEGAL:
+        if re.search(pat, low):
+            return form, sole
+    return None, None
+
+
+def _domain(url: Optional[str]) -> Optional[str]:
+    if not url or webscore.is_social(url):
+        return None
+    m = re.match(r"^(?:https?://)?(?:www\.)?([^/:?#]+)", url.strip().lower())
+    return m.group(1) if m else None
+
+
+INGEST_SQL = """
+with ins as (
+  insert into prospects (source, place_id, cid, name, category_key, category_keys, wave,
+    gmaps_category, gmaps_categories, address, street, postal_code, city, region, country,
+    lat, lng, phone, website, domain, rating, review_count, business_status,
+    legal_form, sole_proprietor, web_label, source_query, do_not_contact, status)
+  select 'google_maps', r->>'place_id', r->>'cid', r->>'name', r->>'category_key',
+    array[r->>'category_key'], (r->>'wave')::smallint, r->>'gmaps_category',
+    case when jsonb_typeof(r->'gmaps_categories') = 'array'
+         then array(select jsonb_array_elements_text(r->'gmaps_categories')) end,
+    r->>'address', r->>'street', r->>'postal_code', r->>'city', r->>'region', r->>'country',
+    (r->>'lat')::numeric, (r->>'lng')::numeric, r->>'phone', r->>'website', r->>'domain',
+    (r->>'rating')::numeric, (r->>'review_count')::int, r->>'business_status',
+    r->>'legal_form', (r->>'sole_proprietor')::boolean,
+    case when r->>'website' is null then 'none' else 'pending' end, r->>'source_query',
+    s.hit is not null, case when s.hit is not null then 'do_not_contact' else 'new' end
+  from jsonb_array_elements($1::jsonb) r
+  left join lateral (
+    select 1 as hit from prospect_suppressions x
+    where (x.kind = 'place_id' and x.value = r->>'place_id')
+       or (x.kind = 'domain' and x.value = r->>'domain')
+       or (x.kind = 'phone' and x.value = regexp_replace(coalesce(r->>'phone', ''), '\\D', '', 'g'))
+    limit 1) s on true
+  where r->>'place_id' is not null and r->>'name' is not null
+  on conflict (place_id) do update set
+    category_keys = array(select distinct unnest(prospects.category_keys || excluded.category_keys)),
+    category_key  = case when excluded.wave < prospects.wave then excluded.category_key else prospects.category_key end,
+    wave          = least(prospects.wave, excluded.wave),
+    rating        = coalesce(excluded.rating, prospects.rating),
+    review_count  = coalesce(excluded.review_count, prospects.review_count)
+  returning (xmax = 0) as is_new
+) select count(*) filter (where is_new)::int as new, count(*)::int as total from ins
+"""
+
+
+class SourceIn(BaseModel):
+    category_key: str
+    area: str = Field(min_length=2, max_length=120)
+    country: str = Field(pattern="^(AT|DE)$")
+    region: Optional[str] = Field(default=None, max_length=60)
+
+
+@router.post("/source")
+async def source_area(body: SourceIn, _: dict = Depends(require_admin)):
+    """Search one trade in one place on Google Maps and add what comes back.
+
+    One paid lookup (a fraction of a cent) through treg; needs TREG_TOKEN in
+    the environment. Businesses already in the list are not duplicated, only
+    tagged with the additional trade.
+    """
+    import httpx
+
+    token = os.environ.get("TREG_TOKEN")
+    if not token:
+        raise HTTPException(503, "TREG_TOKEN is not set – add it in the Vercel project settings")
+    cat = CAT_BY_KEY.get(body.category_key)
+    if not cat:
+        raise HTTPException(422, "unknown category")
+    term = cat["term_at"] if body.country == "AT" else cat["term_de"]
+    area = body.area.strip()
+    if not re.search(r"(Österreich|Deutschland|Austria|Germany)\s*$", area, re.I):
+        area += ", Österreich" if body.country == "AT" else ", Deutschland"
+    async with httpx.AsyncClient(timeout=50) as c:
+        r = await c.post(TREG_MAPS, json={"query": term, "location": area, "limit": 100},
+                         headers={"X-Treg-Token": token})
+    if r.status_code == 402:
+        raise HTTPException(402, "treg balance is used up")
+    if r.status_code != 200:
+        raise HTTPException(502, f"treg answered {r.status_code}")
+    found = r.json().get("rows") or []
+    rows, seen = [], set()
+    for x in found:
+        pid = x.get("place_id")
+        if not pid or pid in seen or not x.get("name"):
+            continue
+        if x.get("business_status") and x["business_status"] != "operational":
+            continue
+        if x.get("country") and x["country"] != body.country:
+            continue
+        seen.add(pid)
+        form, sole = _legal_form(x["name"])
+        rows.append({
+            "place_id": pid, "name": x["name"][:300],
+            "category_key": cat["key"], "wave": cat["wave"],
+            "gmaps_category": x.get("category"),
+            "address": x.get("address"), "street": x.get("street"),
+            "postal_code": x.get("postal_code"), "city": x.get("city"),
+            "region": body.region, "country": body.country,
+            "lat": x.get("latitude"), "lng": x.get("longitude"),
+            "phone": x.get("phone"), "website": x.get("website"), "domain": _domain(x.get("website")),
+            "rating": x.get("rating"), "review_count": x.get("review_count"),
+            "business_status": x.get("business_status"),
+            "legal_form": form, "sole_proprietor": sole, "source_query": f"{term} · {area}",
+        })
+    cost = int(r.headers.get("X-Treg-Cost-Micro") or 0)
+    async with pg.transaction() as con:
+        res = await con.fetchrow(INGEST_SQL, json.dumps(rows))
+        await con.execute("""
+            insert into prospect_source_runs (category_key, term, area, country, result_count, new_count, capped, cost_micro)
+            values ($1, $2, $3, $4, $5, $6, $7, $8)
+            on conflict (term, area, country) do update set result_count = excluded.result_count,
+              new_count = excluded.new_count, capped = excluded.capped,
+              cost_micro = prospect_source_runs.cost_micro + excluded.cost_micro, created_at = now()""",
+            cat["key"], term, area, body.country, len(found), res["new"], len(found) >= 100, cost)
+    return {"found": len(found), "kept": len(rows), "new": res["new"], "capped": len(found) >= 100,
+            "cost_usd": cost / 1_000_000, "term": term, "area": area}
+
+
+# ── Manual add, bulk change ────────────────────────────────────────────
+
+class ProspectIn(BaseModel):
+    name: str = Field(min_length=2, max_length=300)
+    category_key: str
+    country: str = Field(pattern="^(AT|DE)$")
+    street: Optional[str] = None
+    postal_code: Optional[str] = None
+    city: Optional[str] = None
+    region: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    website: Optional[str] = None
+    notes: Optional[str] = None
+
+
+@router.post("")
+async def create_prospect(body: ProspectIn, _: dict = Depends(require_admin)):
+    cat = CAT_BY_KEY.get(body.category_key)
+    if not cat:
+        raise HTTPException(422, "unknown category")
+    form, sole = _legal_form(body.name)
+    pid = await pg.fetchval("""
+        insert into prospects (source, name, category_key, category_keys, wave, street, postal_code, city,
+          region, country, phone, email, website, domain, notes, legal_form, sole_proprietor, web_label,
+          source_query)
+        values ('manual', $1, $2, array[$2], $3, $4, $5, $6, $7, $8, $9, nullif($10, '')::citext, $11, $12,
+          $13, $14, $15, case when $11::text is null then 'none' else 'pending' end, 'added by hand')
+        returning id::text""",
+        body.name.strip(), cat["key"], cat["wave"], body.street, body.postal_code, body.city, body.region,
+        body.country, body.phone, (body.email or "").strip().lower(), body.website or None,
+        _domain(body.website), body.notes, form, sole)
+    return {"id": pid}
+
+
+class BulkIn(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=500)
+    status: Optional[str] = None
+    priority: Optional[int] = Field(default=None, ge=0, le=3)
+    next_follow_up: Optional[date] = None
+    clear_follow_up: bool = False
+
+
+@router.post("/bulk")
+async def bulk(body: BulkIn, admin: dict = Depends(require_admin)):
+    sets, args = [], [body.ids]
+    if body.status:
+        if body.status not in STATUSES:
+            raise HTTPException(422, "unknown status")
+        args.append(body.status); sets.append(f"status = ${len(args)}")
+        if body.status == "do_not_contact":
+            sets.append("do_not_contact = true")
+        sets.append("last_activity_at = now()")
+    if body.priority is not None:
+        args.append(body.priority); sets.append(f"priority = ${len(args)}")
+    if body.next_follow_up:
+        args.append(body.next_follow_up); sets.append(f"next_follow_up = ${len(args)}")
+    elif body.clear_follow_up:
+        sets.append("next_follow_up = null")
+    if not sets:
+        raise HTTPException(422, "nothing to change")
+    async with pg.transaction() as con:
+        res = await con.execute(
+            f"update prospects set {', '.join(sets)} where id = any($1::uuid[])", *args)
+        if body.status:
+            await con.execute(
+                "insert into prospect_activities (prospect_id, kind, outcome, created_by) "
+                "select unnest($1::uuid[]), 'status', $2, $3::uuid", body.ids, body.status, admin["id"])
+    return {"updated": int(res.split()[-1])}
+
+
+# ── One prospect ───────────────────────────────────────────────────────
+
+async def _load(pid: str) -> dict:
+    try:
+        p = await pg.fetchrow(
+            "select p.*, p.id::text as id, p.email::text as email, p.lat::float8 as lat, p.lng::float8 as lng, "
+            "p.rating::float8 as rating, p.directory_id::text as directory_id, "
+            "p.duplicate_of::text as duplicate_of from prospects p where p.id = $1::uuid", pid)
+    except Exception:
+        p = None
+    if not p:
+        raise HTTPException(404, "Prospect not found")
+    p["web_checks"] = _json(p.get("web_checks"))
+    return p
+
+
+@router.get("/{pid}")
+async def get_prospect(pid: str, _: dict = Depends(require_admin)):
+    p = await _load(pid)
+    acts = await pg.fetch(
+        "select a.id::text as id, a.kind, a.outcome, a.body, a.created_at, u.name as by_name "
+        "from prospect_activities a left join users u on u.id = a.created_by "
+        "where a.prospect_id = $1::uuid order by a.created_at desc limit 200", pid)
+    twins = await pg.fetch(
+        "select id::text as id, name, city, source from prospects where duplicate_of = $1::uuid limit 10", pid)
+    cat = CAT_BY_KEY.get(p["category_key"], {})
+    return {"prospect": p, "activities": acts, "channels": channels(p), "duplicates": twins,
+            "category": {"key": p["category_key"], "label": cat.get("label", p["category_key"]),
+                         "group": cat.get("group")}}
+
+
+class ProspectPatch(BaseModel):
+    status: Optional[str] = None
+    priority: Optional[int] = Field(default=None, ge=0, le=3)
+    next_follow_up: Optional[date] = None
+    clear_follow_up: bool = False
+    notes: Optional[str] = Field(default=None, max_length=10000)
+    phone: Optional[str] = Field(default=None, max_length=60)
+    email: Optional[str] = Field(default=None, max_length=200)
+    website: Optional[str] = Field(default=None, max_length=500)
+    category_key: Optional[str] = None
+    do_not_contact: Optional[bool] = None
+    consent_email: Optional[bool] = None
+    consent_phone: Optional[bool] = None
+    art14_notified: Optional[bool] = None
+    sole_proprietor: Optional[bool] = None
+
+
+@router.patch("/{pid}")
+async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(require_admin)):
+    cur = await _load(pid)
+    data = body.model_dump(exclude_unset=True)
+    sets: list[str] = []
+    args: list[Any] = [pid]
+    log: list[tuple[str, str, Optional[str]]] = []
+
+    def put(col: str, val: Any, cast: str = "") -> None:
+        args.append(val)
+        sets.append(f"{col} = ${len(args)}{cast}")
+
+    if "status" in data and data["status"] != cur["status"]:
+        if data["status"] not in STATUSES:
+            raise HTTPException(422, "unknown status")
+        put("status", data["status"])
+        log.append(("status", data["status"], f"{cur['status']} → {data['status']}"))
+        if data["status"] == "do_not_contact":
+            data["do_not_contact"] = True
+    if data.get("priority") is not None:
+        put("priority", data["priority"])
+    if data.get("next_follow_up"):
+        put("next_follow_up", data["next_follow_up"])
+    elif data.get("clear_follow_up"):
+        sets.append("next_follow_up = null")
+    if "notes" in data:
+        put("notes", data["notes"] or None)
+    if "phone" in data:
+        put("phone", (data["phone"] or "").strip() or None)
+    if "email" in data:
+        put("email", (data["email"] or "").strip().lower() or None, "::citext")
+    if "website" in data:
+        site = (data["website"] or "").strip() or None
+        put("website", site)
+        put("domain", _domain(site))
+        if site != cur.get("website"):
+            sets.append("web_label = " + ("'pending'" if site else "'none'"))
+            sets.append("web_score = null, web_checks = null, web_checked_at = null")
+    if data.get("category_key"):
+        cat = CAT_BY_KEY.get(data["category_key"])
+        if not cat:
+            raise HTTPException(422, "unknown category")
+        put("category_key", cat["key"])
+        put("wave", cat["wave"])
+        sets.append(f"category_keys = array(select distinct unnest(category_keys || ${len(args) - 1}::text))")
+    if "sole_proprietor" in data:
+        put("sole_proprietor", data["sole_proprietor"])
+    for key, col, label in (("consent_email", "consent_email_at", "e-mail"),
+                            ("consent_phone", "consent_phone_at", "phone")):
+        if key in data and data[key] is not None and bool(cur.get(col)) != data[key]:
+            sets.append(f"{col} = " + ("now()" if data[key] else "null"))
+            log.append(("consent", "granted" if data[key] else "withdrawn",
+                        f"Consent for {label} {'recorded' if data[key] else 'withdrawn'}"))
+    if "art14_notified" in data and data["art14_notified"] is not None:
+        sets.append("art14_notified_at = " + ("now()" if data["art14_notified"] else "null"))
+    dnc = data.get("do_not_contact")
+    if dnc is not None and dnc != cur["do_not_contact"]:
+        put("do_not_contact", dnc)
+        if dnc:
+            if "status" not in data or data["status"] != "do_not_contact":
+                sets.append("status = 'do_not_contact'")
+            log.append(("objection", "do_not_contact", "Objection recorded"))
+        else:
+            if cur["status"] == "do_not_contact" and "status" not in data:
+                sets.append("status = 'not_interested'")
+            log.append(("objection", "lifted", "Block lifted"))
+    if not sets:
+        return await get_prospect(pid, admin)
+    if log:
+        sets.append("last_activity_at = now()")
+    async with pg.transaction() as con:
+        await con.execute(f"update prospects set {', '.join(sets)} where id = $1::uuid", *args)
+        for kind, outcome, text in log:
+            await con.execute(
+                "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+                "values ($1::uuid, $2, $3, $4, $5::uuid)", pid, kind, outcome, text, admin["id"])
+        if dnc:
+            # An objection has to outlive this row: a later re-import of the
+            # same business must come in blocked.
+            for kind, value in (("place_id", cur.get("place_id")), ("domain", cur.get("domain")),
+                                ("phone", _digits(cur.get("phone") or "")),
+                                ("email", (cur.get("email") or "").lower())):
+                if value and len(value) >= 3:
+                    await con.execute(
+                        "insert into prospect_suppressions (kind, value, reason) values ($1, $2, $3) "
+                        "on conflict (kind, value) do nothing", kind, value, f"Objection: {cur['name']}"[:500])
+    return await get_prospect(pid, admin)
+
+
+class ActivityIn(BaseModel):
+    kind: str
+    outcome: Optional[str] = Field(default=None, max_length=80)
+    body: Optional[str] = Field(default=None, max_length=5000)
+    next_follow_up: Optional[date] = None
+    status: Optional[str] = None
+
+
+@router.post("/{pid}/activities")
+async def add_activity(pid: str, body: ActivityIn, admin: dict = Depends(require_admin)):
+    if body.kind not in ACTIVITY_KINDS:
+        raise HTTPException(422, "unknown activity kind")
+    cur = await _load(pid)
+    ch = channels(cur)
+    # The log refuses what the law refuses: an e-mail or a call cannot be
+    # recorded as made to someone who may not be e-mailed or called.
+    gate = {"email": "email", "call": "phone", "letter": "letter"}.get(body.kind)
+    if gate and not ch[gate]["allowed"]:
+        raise HTTPException(409, ch[gate]["why"])
+    sets, args = ["last_activity_at = now()"], [pid]
+    if body.next_follow_up:
+        args.append(body.next_follow_up); sets.append(f"next_follow_up = ${len(args)}")
+    new_status = body.status
+    if not new_status and body.kind in ("call", "letter", "email", "meeting") and cur["status"] in ("new", "researched"):
+        new_status = "contacted"
+    if new_status and new_status != cur["status"]:
+        if new_status not in STATUSES:
+            raise HTTPException(422, "unknown status")
+        args.append(new_status); sets.append(f"status = ${len(args)}")
+    async with pg.transaction() as con:
+        await con.execute(
+            "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+            "values ($1::uuid, $2, $3, $4, $5::uuid)", pid, body.kind, body.outcome, body.body, admin["id"])
+        await con.execute(f"update prospects set {', '.join(sets)} where id = $1::uuid", *args)
+    return await get_prospect(pid, admin)
+
+
+@router.delete("/{pid}/activities/{aid}")
+async def delete_activity(pid: str, aid: str, admin: dict = Depends(require_admin)):
+    await pg.execute("delete from prospect_activities where id = $1::uuid and prospect_id = $2::uuid", aid, pid)
+    return await get_prospect(pid, admin)
+
+
+@router.post("/{pid}/rescore")
+async def rescore(pid: str, admin: dict = Depends(require_admin)):
+    """Fetch the prospect's website now and score it again."""
+    import httpx
+
+    cur = await _load(pid)
+    url = webscore.normalise_url(cur.get("website") or "")
+    if not url or webscore.is_social(url):
+        await pg.execute("update prospects set web_label = 'none', web_score = null, "
+                         "web_checked_at = now() where id = $1::uuid", pid)
+        return await get_prospect(pid, admin)
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                             "Chrome/131.0 Safari/537.36 ServiceMarketProspector/1.0 (+https://servicemarket.at)",
+               "Accept-Language": "de-AT,de;q=0.9"}
+    label, score, checks, emails = "unreachable", 0, {"final_url": url}, []
+    try:
+        t0 = time.time()
+        async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers=headers, verify=False) as c:
+            r = await c.get(url)
+            ms = int((time.time() - t0) * 1000)
+            if r.status_code < 400 and r.text.strip():
+                extra = ""
+                for sub in webscore.find_subpages(r.text, str(r.url)):
+                    try:
+                        extra += "\n" + (await c.get(sub)).text
+                    except Exception:
+                        pass
+                res = webscore.analyse(str(r.url), r.text[:1_500_000], extra[:1_500_000], ms)
+                label, score, checks, emails = res["label"], res["score"], res["checks"], res["emails"]
+            else:
+                blocked = r.status_code in (401, 403, 406, 429, 503)
+                checks = {"http_status": r.status_code, "blocked": blocked, "final_url": str(r.url)[:300]}
+                score = None if blocked else 0
+    except Exception as exc:  # noqa: BLE001 — any network failure is the finding
+        checks = {"error": type(exc).__name__, "final_url": url[:300]}
+    await pg.execute(
+        "update prospects set web_label = $2, web_score = $3, web_checks = $4::jsonb, web_checked_at = now(), "
+        "email = coalesce(email, $5::citext), emails = case when cardinality($6::text[]) > 0 then $6 else emails end "
+        "where id = $1::uuid", pid, label, score, json.dumps(checks), emails[0] if emails else None, emails)
+    return await get_prospect(pid, admin)
