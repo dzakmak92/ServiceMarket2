@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { CalendarClock, Trash2, Play, AlertTriangle, Phone } from 'lucide-react';
@@ -153,7 +153,43 @@ export function FollowUpsTab({ catLabel, onPick, version }) {
 }
 
 /* ── Sourcing ─────────────────────────────────────────────────────────── */
-export function SourcingTab({ meta, catLabel, stats, onChanged }) {
+/* Runs the website check from the browser, a small batch at a time, for
+   whatever the filters currently select. Stops when the tab is left. */
+function WebsiteChecker({ params, pending, onChanged }) {
+  const [state, setState] = useState(null);
+  const stop = useRef(false);
+  useEffect(() => () => { stop.current = true; }, []);
+  const run = async () => {
+    stop.current = false;
+    let done = 0; let left = pending; let fails = 0;
+    setState({ done, left, running: true });
+    while (!stop.current && left > 0 && fails < 3) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const { data } = await api.post('/api/prospector/check-websites', null, { params: { ...params, limit: 20 } });
+        done += data.checked; left = data.remaining; fails = 0;
+        if (!data.checked) break;
+      } catch (e) { fails += 1; }
+      setState({ done, left, running: true });
+    }
+    setState({ done, left, running: false });
+    onChanged();
+  };
+  if (!pending && !state) return null;
+  return (
+    <div className="mt-3 rounded-[10px] bg-cream-soft border border-sm-border px-3 py-2 flex flex-wrap items-center gap-2 text-[12px]">
+      <span className="text-ink flex-1 min-w-[180px]">
+        {state ? `${fmt(state.done)} checked · ${fmt(state.left)} still unchecked in this filter` : `${fmt(pending)} websites in this filter are not checked yet.`}
+        {!state && pending > 2000 ? ' Narrow the filter first – about 60 sites a minute.' : ''}
+      </span>
+      {state?.running
+        ? <button onClick={() => { stop.current = true; }} className="h-8 px-3 rounded-full border border-sm-border bg-paper font-semibold text-ink">Stop</button>
+        : <button onClick={run} disabled={!pending} data-testid="check-websites" className="h-8 px-3 rounded-full bg-teal text-paper font-semibold disabled:opacity-40">Check them now</button>}
+    </div>
+  );
+}
+
+export function SourcingTab({ meta, catLabel, stats, onChanged, params }) {
   const [data, setData] = useState(null);
   const [country, setCountry] = useState('');
   const [capped, setCapped] = useState(false);
@@ -225,6 +261,7 @@ export function SourcingTab({ meta, catLabel, stats, onChanged }) {
                 <span className="text-ink">{WEB[k].label}</span><span className="text-ink-muted tabular-nums ml-auto">{fmt(web[k] || 0)}</span></div>
             ))}
           </div>
+          <WebsiteChecker params={params} pending={web.pending || 0} onChanged={onChanged} />
           <p className="text-[11px] text-ink-muted mt-3">The rating reads each site's markup: mobile layout, HTTPS, age, contact options, legal pages. It cannot see taste – open the site before you quote the score to anyone.</p>
         </Card>
       </div>

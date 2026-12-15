@@ -207,7 +207,7 @@ export default function ProspectorPage() {
         )}
         {tab === 'pipeline' && <PipelineTab stats={stats} catLabel={catLabel} onPick={setSelected} version={version} />}
         {tab === 'followups' && <FollowUpsTab catLabel={catLabel} onPick={setSelected} version={version} />}
-        {tab === 'sourcing' && <SourcingTab meta={meta} catLabel={catLabel} stats={stats} onChanged={bump} />}
+        {tab === 'sourcing' && <SourcingTab meta={meta} catLabel={catLabel} stats={stats} onChanged={bump} params={params} />}
         {tab === 'compliance' && <ComplianceTab stats={stats} onChanged={bump} />}
       </main>
 

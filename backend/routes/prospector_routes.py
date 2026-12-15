@@ -658,6 +658,86 @@ async def bulk(body: BulkIn, admin: dict = Depends(require_admin)):
     return {"updated": int(res.split()[-1])}
 
 
+_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                     "Chrome/131.0 Safari/537.36 ServiceMarketProspector/1.0 (+https://servicemarket.at)",
+       "Accept-Language": "de-AT,de;q=0.9"}
+
+
+def _slim(checks: dict) -> dict:
+    return {k: v for k, v in checks.items() if v not in (False, None) and k != "final_url"}
+
+
+async def _score_site(client, website: Optional[str]) -> tuple[str, Optional[int], dict, list[str]]:
+    """Fetch one website and rate it. Never raises: a failure is the finding."""
+    url = webscore.normalise_url(website or "")
+    if not url or webscore.is_social(url):
+        return "none", None, {"social_only": bool(url)}, []
+    try:
+        t0 = time.time()
+        r = await client.get(url)
+        ms = int((time.time() - t0) * 1000)
+        if r.status_code >= 400 or not r.text.strip():
+            blocked = r.status_code in (401, 403, 406, 429, 503)
+            return "unreachable", (None if blocked else 0), {"http_status": r.status_code, "blocked": blocked}, []
+        if webscore.is_social(str(r.url)):
+            return "none", None, {"social_only": True}, []
+        extra = ""
+        for sub in webscore.find_subpages(r.text, str(r.url)):
+            try:
+                extra += "\n" + (await client.get(sub)).text[:400_000]
+            except Exception:  # noqa: BLE001
+                pass
+        res = webscore.analyse(str(r.url), r.text[:700_000], extra, ms)
+        return res["label"], res["score"], _slim(res["checks"]), res["emails"]
+    except Exception as exc:  # noqa: BLE001 — any network failure is the finding
+        return "unreachable", 0, {"error": type(exc).__name__}, []
+
+
+_SCORE_SQL = (
+    "update prospects set web_label = $2, web_score = $3, web_checks = $4::jsonb, web_checked_at = now(), "
+    "email = coalesce(email, $5::citext), emails = case when cardinality($6::text[]) > 0 then $6 else emails end "
+    "where id = $1::uuid")
+
+
+@router.post("/check-websites")
+async def check_websites(f: Filters = Depends(), limit: int = Query(20, ge=1, le=30),
+                         _: dict = Depends(require_admin)):
+    """Rate the next few unchecked websites inside the current filter.
+
+    The page calls this in a loop and shows the count going down, so a slice
+    of the list ("painters in Munich") can be checked on demand without a
+    batch job. Small batches on purpose: the function has sixty seconds.
+    """
+    import asyncio
+    import httpx
+
+    rows = await pg.fetch(
+        f"select id::text as id, website from prospects where {f.where} and web_label = 'pending' "
+        f"and website is not null order by fit desc, id limit ${len(f.args) + 1}", *f.args, limit)
+    done: list[tuple] = []
+    if rows:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(9, connect=5), follow_redirects=True,
+                                     headers=_UA, verify=False, max_redirects=5) as c:
+            async def one(r: dict):
+                try:
+                    return await asyncio.wait_for(_score_site(c, r["website"]), 22)
+                except Exception:  # noqa: BLE001 — includes the timeout
+                    return "unreachable", 0, {"error": "Timeout"}, []
+            results = await asyncio.gather(*(one(r) for r in rows))
+        done = [(r["id"], lab, sc, json.dumps(ch), em[0] if em else None, em)
+                for r, (lab, sc, ch, em) in zip(rows, results)]
+        async with pg.transaction() as con:
+            await con.executemany(_SCORE_SQL, done)
+    remaining = await pg.fetchval(
+        f"select count(*) from prospects where {f.where} and web_label = 'pending' and website is not null",
+        *f.args)
+    tally: dict[str, int] = {}
+    for d in done:
+        tally[d[1]] = tally.get(d[1], 0) + 1
+    return {"checked": len(done), "remaining": remaining, "labels": tally}
+
+
+
 # ── One prospect ───────────────────────────────────────────────────────
 
 async def _load(pid: str) -> dict:
@@ -844,37 +924,7 @@ async def rescore(pid: str, admin: dict = Depends(require_admin)):
     import httpx
 
     cur = await _load(pid)
-    url = webscore.normalise_url(cur.get("website") or "")
-    if not url or webscore.is_social(url):
-        await pg.execute("update prospects set web_label = 'none', web_score = null, "
-                         "web_checked_at = now() where id = $1::uuid", pid)
-        return await get_prospect(pid, admin)
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-                             "Chrome/131.0 Safari/537.36 ServiceMarketProspector/1.0 (+https://servicemarket.at)",
-               "Accept-Language": "de-AT,de;q=0.9"}
-    label, score, checks, emails = "unreachable", 0, {"final_url": url}, []
-    try:
-        t0 = time.time()
-        async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers=headers, verify=False) as c:
-            r = await c.get(url)
-            ms = int((time.time() - t0) * 1000)
-            if r.status_code < 400 and r.text.strip():
-                extra = ""
-                for sub in webscore.find_subpages(r.text, str(r.url)):
-                    try:
-                        extra += "\n" + (await c.get(sub)).text
-                    except Exception:
-                        pass
-                res = webscore.analyse(str(r.url), r.text[:1_500_000], extra[:1_500_000], ms)
-                label, score, checks, emails = res["label"], res["score"], res["checks"], res["emails"]
-            else:
-                blocked = r.status_code in (401, 403, 406, 429, 503)
-                checks = {"http_status": r.status_code, "blocked": blocked, "final_url": str(r.url)[:300]}
-                score = None if blocked else 0
-    except Exception as exc:  # noqa: BLE001 — any network failure is the finding
-        checks = {"error": type(exc).__name__, "final_url": url[:300]}
-    await pg.execute(
-        "update prospects set web_label = $2, web_score = $3, web_checks = $4::jsonb, web_checked_at = now(), "
-        "email = coalesce(email, $5::citext), emails = case when cardinality($6::text[]) > 0 then $6 else emails end "
-        "where id = $1::uuid", pid, label, score, json.dumps(checks), emails[0] if emails else None, emails)
+    async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers=_UA, verify=False) as c:
+        label, score, checks, emails = await _score_site(c, cur.get("website"))
+    await pg.execute(_SCORE_SQL, pid, label, score, json.dumps(checks), emails[0] if emails else None, emails)
     return await get_prospect(pid, admin)
