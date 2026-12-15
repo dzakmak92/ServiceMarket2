@@ -19,7 +19,7 @@ create table prospects (
   duplicate_of      uuid references prospects(id) on delete set null,
 
   name              text not null,
-  category_key      text not null,               -- backend/tools/prospector/categories.py
+  category_key      text not null,               -- backend/services/prospect_categories.py
   category_keys     text[] not null default '{}',-- every search term that found it
   wave              smallint not null default 2, -- 1 calculator live · 2 same flow · 9 hold
   gmaps_category    text,

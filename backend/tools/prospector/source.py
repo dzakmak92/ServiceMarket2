@@ -18,8 +18,8 @@ from urllib.parse import urlparse
 
 import requests
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from categories import CATEGORIES  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from services.prospect_categories import CATEGORIES  # noqa: E402
 
 ENDPOINT = "https://treg.to/call/crawl4ai.google.serp.maps"
 CAP = 100         # the provider limit: a list this long means the area holds more

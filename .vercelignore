@@ -17,7 +17,6 @@ backend/routes/pm_routes.py
 backend/routes/tax_routes.py
 backend/routes/pro_invoicing_routes.py
 backend/routes/billing_routes.py
-backend/routes/admin_routes.py
 backend/routes/admin_advanced_routes.py
 backend/routes/admin_invoicing_routes.py
 backend/routes/admin_insights_routes.py

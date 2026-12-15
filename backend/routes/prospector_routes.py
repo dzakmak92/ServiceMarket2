@@ -33,7 +33,7 @@ from pydantic import BaseModel, Field
 from auth import require_admin
 from db import pg
 from services import webscore
-from tools.prospector.categories import CATEGORIES, HOLD
+from services.prospect_categories import CATEGORIES, HOLD
 
 router = APIRouter(prefix="/prospector", tags=["prospector"])
 
