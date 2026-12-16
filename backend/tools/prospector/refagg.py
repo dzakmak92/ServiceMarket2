@@ -302,6 +302,54 @@ def hero_lines(rows, k=14):
     return out
 
 
+def visual_summary(recs):
+    """Pass B: what a real browser shows for the strongest reference sites of a trade."""
+    ok = [r for r in recs if not r.get("error")]
+    if not ok:
+        return None
+    def px(v):
+        try:
+            return float(str(v).replace("px", ""))
+        except ValueError:
+            return None
+    fonts = Counter((r.get("h1s") or {}).get("font", "").lower() for r in ok if r.get("h1s"))
+    body_fonts = Counter((r.get("body") or {}).get("font", "").lower() for r in ok if r.get("body"))
+    radii = [px((r.get("cta") or {}).get("radius", "").split(" ")[0]) for r in ok if r.get("cta")]
+    radii = [x for x in radii if x is not None]
+    return {
+        "n": len(ok),
+        "lcp_med_s": round(st.median([r["lcp"] for r in ok if r.get("lcp")]) / 1000, 2) if any(r.get("lcp") for r in ok) else None,
+        "lcp_under_2_5": pct(sum(1 for r in ok if r.get("lcp") and r["lcp"] <= 2500), sum(1 for r in ok if r.get("lcp"))),
+        "cls_med": round(st.median([r.get("cls", 0) for r in ok]), 3),
+        "h1_size_med": med([px((r.get("h1s") or {}).get("size", "")) for r in ok if r.get("h1s")]),
+        "h1_weight_med": med([float((r.get("h1s") or {}).get("weight", 0) or 0) for r in ok if r.get("h1s")]),
+        "h1_upper": pct(sum(1 for r in ok if (r.get("h1s") or {}).get("transform") == "uppercase"), sum(1 for r in ok if r.get("h1s"))),
+        "body_size_med": med([px((r.get("body") or {}).get("size", "")) for r in ok if r.get("body")]),
+        "h1_fonts": fonts.most_common(8), "body_fonts": body_fonts.most_common(8),
+        "cta_radius_med": med(radii), "cta_pill": pct(sum(1 for x in radii if x >= 20), len(radii)),
+        "sticky_header": pct(sum(1 for r in ok if r.get("header_sticky")), len(ok)),
+        "anim_running": pct(sum(1 for r in ok if (r.get("anim_peak") or 0) > 0), len(ok)),
+        "anim_peak_med": med([r.get("anim_peak") for r in ok]),
+        "anim_kinds": Counter(k for r in ok for k in (r.get("anim_kinds") or [])).most_common(12),
+        "m_tel_visible": pct(sum(1 for r in ok if r.get("m_tel_visible")), sum(1 for r in ok if "m_tel_visible" in r)),
+        "m_overflow": pct(sum(1 for r in ok if r.get("m_overflow")), sum(1 for r in ok if "m_overflow" in r)),
+        "page_h_med": med([r.get("page_h") for r in ok]),
+    }
+
+
+VISUAL_DOC = """
+## Rendered in a browser (Pass B, {n} strongest sites)
+
+- Largest contentful paint: median **{lcp_med_s} s**; {lcp_under_2_5}% within 2.5 s. Layout shift (CLS) median {cls_med}.
+- H1 rendered at a median **{h1_size_med}px**, weight {h1_weight_med}; {h1_upper}% uppercase. Body text {body_size_med}px.
+- H1 fonts: {h1_fonts}. Body fonts: {body_fonts}.
+- First visible button: median radius {cta_radius_med}px, {cta_pill}% pill-shaped.
+- Sticky or fixed header: {sticky_header}%. Page length median {page_h_med}px.
+- Animations actually running while scrolling: {anim_running}% of sites (median peak {anim_peak_med} at once). Kinds: {anim_kinds}.
+- Mobile: tap-to-call visible without scrolling on {m_tel_visible}%; horizontal overflow on {m_overflow}%.
+"""
+
+
 # ---------------------------------------------------------------- markdown
 def table(headers, rows):
     s = "| " + " | ".join(headers) + " |\n|" + "|".join("---" for _ in headers) + "|\n"
@@ -527,6 +575,8 @@ def main():
     ap.add_argument("--sites", default="", help="sites.jsonl, for the progress total")
     ap.add_argument("--skill", required=True)
     ap.add_argument("--batch", default="?")
+    ap.add_argument("--visual", default="", help="Pass B visual.jsonl (optional)")
+    ap.add_argument("--exemplars", default="", help="hand-curated exemplars JSON (optional)")
     a = ap.parse_args()
     rows, errs = load(a.feat)
     total_in = sum(1 for _ in open(a.sites)) if a.sites else 0
@@ -544,9 +594,27 @@ def main():
             "skipped": dict(errs), "all": allA, "trades": per,
             "examples": {t: examples(by[t]) for t in per}, "heroes": {t: hero_lines(by[t]) for t in per}}
     (skill / "references" / "data" / "findings.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    vis = defaultdict(list)
+    if a.visual and Path(a.visual).exists():
+        for line in open(a.visual):
+            try:
+                r = json.loads(line)
+                vis[r["trade"]].append(r)
+            except Exception:
+                pass
+    data["visual"] = {t: visual_summary(v) for t, v in vis.items()}
+    data["visual_all"] = visual_summary([r for v in vis.values() for r in v]) if vis else None
+    ex_cur = json.loads(Path(a.exemplars).read_text()) if a.exemplars and Path(a.exemplars).exists() else {}
+    (skill / "references" / "data" / "findings.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
     for t, A in per.items():
-        (skill / "references" / "trades" / f"{t}.md").write_text(
-            trade_md(t, A, data["examples"][t], data["heroes"][t], a.batch, when))
+        md = trade_md(t, A, data["examples"][t], data["heroes"][t], a.batch, when)
+        if data["visual"].get(t):
+            V = data["visual"][t]
+            md += VISUAL_DOC.format(**{k: (", ".join(f"{x} ({c})" for x, c in v) if isinstance(v, list) else v) for k, v in V.items()})
+        if ex_cur.get(t):
+            md += "\n## Visual exemplars (hand-picked from the rendered review)\n\n" + "\n".join(
+                f"- {e['url']}: {e['why']}" for e in ex_cur[t]) + "\n"
+        (skill / "references" / "trades" / f"{t}.md").write_text(md)
     (skill / "references" / "findings-overview.md").write_text(overview_md(per, allA, errs, a.batch, when, total_in))
 
     sk = skill / "SKILL.md"
