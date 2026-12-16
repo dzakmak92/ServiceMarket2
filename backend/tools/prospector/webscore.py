@@ -163,6 +163,8 @@ def main():
     ap.add_argument("--country", default=None, help="AT or DE; default both")
     ap.add_argument("--deadline", type=int, default=300,
                     help="seconds a batch may take before hanging sites count as unreachable")
+    ap.add_argument("--late-unreachable", action="store_true",
+                    help="final pass: record sites that miss the deadline as unreachable")
     ap.add_argument("--render", action="store_true",
                     help="run JavaScript-only sites through headless Chromium (slow; do it last)")
     ap.add_argument("--shard", type=int, default=0)
@@ -213,8 +215,13 @@ def main():
             fin, late = wait(futs, timeout=a.deadline)
             pool.shutdown(wait=False, cancel_futures=True)
             results = [f.result() for f in fin]
-            # Sites still hanging stay pending and are skipped for the rest of this run.
-            deferred.update(futs[f]["id"] for f in late)
+            if a.late_unreachable:
+                # Final pass: a site that has not answered by the deadline counts as down.
+                results += [{"id": futs[f]["id"], "web_label": "unreachable", "web_score": 0,
+                             "web_checks": {"error": "Timeout"}} for f in late]
+            else:
+                # Sites still hanging stay pending and are skipped for the rest of this run.
+                deferred.update(futs[f]["id"] for f in late)
             if a.render:
                 render_pass(results)
             else:

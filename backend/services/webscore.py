@@ -65,6 +65,21 @@ BOOKING = re.compile(
     r"calendly\.com|termin(buchung|vereinbarung| buchen| online)|online[- ]?termin|"
     r"booking\.|etermin\.net|timify|shore\.com|simplybook|bookingkit|terminland|"
     r"angebot(srechner| anfordern|sanfrage)|preisrechner|kostenrechner|konfigurator", re.I)
+def _is_html5(html: str) -> bool:
+    """True when the page opens with <!doctype html>, after leading comments.
+
+    A regex with a repeated lazy comment group backtracks without end on pages
+    that start with an unclosed comment, so the comments are skipped by hand.
+    """
+    head = html[:20000].lstrip()
+    while head.startswith("<!--"):
+        end = head.find("-->")
+        if end < 0:
+            return False
+        head = head[end + 3:].lstrip()
+    return bool(re.match(r"(?i)<!doctype html\s*>", head))
+
+
 EMAIL = re.compile(r"[a-z0-9][a-z0-9._%+\-]{0,63}@[a-z0-9][a-z0-9.\-]{0,62}\.[a-z]{2,10}", re.I)
 EMAIL_JUNK = re.compile(
     r"\.(png|jpe?g|gif|svg|webp|css|js|woff2?)$|sentry|wixpress|example\.|domain\.|"
@@ -204,7 +219,7 @@ def analyse(final_url: str, html: str, extra_html: str = "", elapsed_ms: int | N
     c["frames"] = bool(re.search(r"(?i)<frame(set)?\b", html))
     c["font_tags"] = len(re.findall(r"(?i)<(font|center|marquee|blink)\b", html)) >= 3
     c["flash"] = bool(re.search(r"(?i)\.swf\b|shockwave-flash", html))
-    c["html5"] = bool(re.match(r"(?is)\s*(<!--.*?-->\s*)*<!doctype html\s*>", html))
+    c["html5"] = _is_html5(html)
     c["semantic"] = bool(re.search(r"(?i)<(header|nav|main|section|footer|article)\b", html))
     jq = re.search(r"(?i)jquery[-./]?(\d)\.(\d+)", html)
     c["old_jquery"] = bool(jq and int(jq.group(1)) == 1 and int(jq.group(2)) < 12)
