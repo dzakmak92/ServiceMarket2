@@ -15,7 +15,7 @@ per business, with an honest User-Agent that says what this is.
 """
 from __future__ import annotations
 
-import argparse, json, os, subprocess, sys, tempfile, time
+import argparse, json, os, re, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from urllib.parse import urlparse
@@ -122,6 +122,10 @@ def safe_score(row):
                 "web_checks": {"error": type(e).__name__}}
 
 
+WALL = re.compile(r"(?i)just a moment|attention required|access denied|security check|"
+                  r"captcha|ddos|bot protection|checking your browser")
+
+
 def render_pass(results):
     todo = [x for x in results if x.get("_render")]
     if not todo:
@@ -146,6 +150,11 @@ def render_pass(results):
     for x in todo:
         d = by_url.get(x["_render"])
         if not d:
+            continue
+        title = re.search(r"(?is)<title[^>]*>(.*?)</title>", d["html"][:20000])
+        if title and WALL.search(title.group(1)):
+            # A bot wall rendered in a browser is still a wall, not the website.
+            x.setdefault("web_checks", {})["challenge"] = True
             continue
         res = analyse(d["final"], d["html"], "", x["web_checks"].get("response_ms"))
         res["checks"]["rendered"] = True
