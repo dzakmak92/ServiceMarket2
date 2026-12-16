@@ -1,0 +1,373 @@
+{
+ "boden": {
+  "reviewed": 97,
+  "trade_notes": "A floor is bought once in 15–25 years and lived on daily, so the buyer is choosing a material more than hiring a crew. The hero must show grain, pattern and light in a real room or on real stairs, not a render. Urgency is low and objections are dust, noise, moving furniture and price per m², so the winning proof is 'staubarm', 'Möbel rücken inklusive', a visible m² price and a before/after. Unlike Fliesen (bathroom outcome) or Maler (speed), Boden heroes work best when they also offer a sample or showroom visit next to the quote CTA.",
+  "patterns": [
+   "About a third of the 'boden' set is not a floor layer. Roughly 12 are retail Fachmärkte or chains (Laminat Depot, BODIS, Auer, Wohngesund, Holzgalerie, meinBodenbelag) and roughly 15 are general renovation, moving or PV firms. Real Boden heroes are a minority, so the bar to stand out is low.",
+   "Warm dark is the leading premium look. About 1 in 6 use charcoal or espresso brown with a tan, gold or copper accent on the second H1 line (studio-design, kaawar, niemann, wohnkaiser, travex, deen, parkettwerk).",
+   "Stairs are the hero subject on about 1 in 10 sites (Stiegen, Treppenrenovierung, Steinteppich on stairs). A lit staircase photographs better than a flat floor and shows craft in one frame.",
+   "About 1 in 4 offer a showroom visit as the secondary CTA ('Ausstellung besuchen', 'Showroom-Termin buchen', 'Schauraum'). In this trade, touching samples is a real step in the buying process.",
+   "Sub-niches sell on 'no demolition': Steinteppich, Mikrozement, Epoxid and milling in floor heating (about 7 sites). Each leads with 'direkt auf alte Fliesen', 'ohne Stemmarbeiten' or 'kein Abriss, kein Container'.",
+   "Price anchors appear on only about 4 sites ('ab € 35,10 / m²', 'ab 69 € je Stufe', 'Parkett ab 29,95 €/m²'), but those are among the most persuasive heroes.",
+   "Condensed caps (Barlow Condensed, Oswald, Fira Sans Condensed-style) are common for Estrich and Parkett crews and read 'construction-site honest'. Serif display (Cormorant, Playfair, Source Serif, P052) is used on about 1 in 10 for the parquet-as-furniture angle.",
+   "Measured: median LCP 3.7 s; only 19 of 93 reached 2.5 s or better and 29 took over 5 s. A consent banner was dismissed on 32 of 97. Phone visible on mobile without scrolling on 56 of 97.",
+   "Mobile bottom action bars (Anrufen / Termin / Route or WhatsApp) appear on most of the strongest sites (studio-design, niemann, boden-estrich.at, arbodenbelaege) but rarely elsewhere."
+  ],
+  "hero_lines": [
+   "Ihr [Boden] ist nicht kaputt. Nur müde. (refinishing: reframes cost as revival, not replacement)",
+   "[Leistung] nachrüsten, ohne den Boden zu opfern.",
+   "[A] und [B], die zusammen passen. (e.g. Böden und Stiegen, Böden und Türen)",
+   "Luxus beginnt am Boden.",
+   "Weil Sie drauf steh'n werden.",
+   "Wir knien uns rein. (trade pun, then the eyebrow says what and where)",
+   "[Alt] raus. [Neu] neu. (Böden raus. Räume neu.)",
+   "Bodenbeläge, die bleiben.",
+   "[Estriche/Böden] aller Art, fachmännisch und TERMINGERECHT. (accent on the promise word)",
+   "Fugenlose Eleganz für Böden & Wände in [Ort].",
+   "Sauber [verb]. Schnell [verb]. (Sauber gekettelt. Schnell geliefert.)"
+  ],
+  "avoid": [
+   "AI-rendered palace or penthouse interiors as the hero (parkettwerkhannover, travex-ug, parkett-kreativ). In a trade that sells real wood, an invented room undercuts the claim. Use your own herringbone, stairs or before/after photos.",
+   "Retail heroes in a craft site: a search bar, cart icons, 'SALE bis zu 40 % Rabatt' baubles, the Christmas tree and countdown (dieholzgalerie, meinbodenbelag, laminatdepot).",
+   "Seasonal overlays sitting on the hero: a 'Frohe Weihnachten' ribbon across the CTA (bodenleger-scholl), or a holiday-closure modal hiding the H1 (habisreutinger).",
+   "The company name as the H1 ('Habisreutinger', 'Parkett Wagner', 'BODIS Filiale Bielefeld', 'MEITZA AUSBAU GMBH'): it says nothing about service or place.",
+   "A tiny H1 (13–17 px) where the eyebrow is the H1 and the visual headline is a div (estriche-otten, boden-effekt), which is bad for SEO and screen readers.",
+   "Cookie walls covering the whole first screen, about 1 in 5 here (hahn-fussbodenpflege, trapp, borchers, wiho, timbers). One site showed a 'Confirm you are human' bot check instead of the page.",
+   "Animation overload: 85–122 running animations (studio-design, schoenwald) for a calm, material-led trade. One clip-path reveal on the photo is enough.",
+   "A logo made of literal floorboards or wood-texture lettering (parkett-kappel's carved logo plus a torn-paper frame): memorable but reads as dated craft-fair."
+  ]
+ },
+ "elektrik": {
+  "reviewed": 93,
+  "trade_notes": "Elektrik has three buyers with different clocks. The emergency caller (Stromausfall, Störung) needs the number in one glance. The compliance buyer (E-Befund, E-Check, DGUV V3) needs a price and a date. The investment buyer (PV, Speicher, Wärmepumpe, Wallbox) needs savings figures, Förderung and deadlines. Great sites choose one lead intent and route the others via secondary cards or chips. Proof here is formal (Meister, Installateurverzeichnis, VDE, Konzession) plus a named, photographed person. The memorable visual ideas come from the trade's own language (schematics, sockets, energy-flow diagrams, live kW readings) rather than lightning bolts on navy.",
+  "patterns": [
+   "About 1 in 3 heroes are dark navy or black with a yellow or orange accent, which makes it the default 'electric' look and no longer sets anyone apart. The standouts add a trade-native idea (circuit schematic, energy dashboard, house cutaway, plug and socket drawing).",
+   "About 1 in 4 lead with PV, Speicher or Wärmepumpe rather than classic Elektro, and those use savings tools: 'Ersparnis berechnen', 'PV-Anlage selber kalkulieren', Solar-Check, Energie-Check, PV-Planer, Konfigurator, 'Preis berechnen' (about 1 in 8 overall).",
+   "About 1 in 8 put '24/7 Notdienst' in the hero, as a red or yellow second button, a top bar or a number card (elektro-zentrum, elektro-bs, etbesold, elektrotechnik-rakin, ihs-essen, raue).",
+   "Dusk or night shots of houses with lit windows (often PV on the roof) are the favourite image for PV and Smart Home; vans and fleet line-ups are the favourite trust photo for installers (about 1 in 12).",
+   "The best sites route several buyer intents from the hero: Notdienst versus E-Befund versus Umbau (elektro-zentrum), Privat/Gewerbe tabs (elektrolam), and a Projekt-Check chip row (elektronegele).",
+   "Formal proof is trade-specific: Meisterbetrieb, Innungsbetrieb, Installateurverzeichnis of the Netzbetreiber, VDE-Prüfprotokoll, DGUV V3, E-Check in DE; E-Befund, konzessioniert and WKO membership in AT.",
+   "Mobile sticky bottom bars (Anrufen / WhatsApp / Anfrage, or Preis / Rückruf / WhatsApp) appear on most of the strongest sites. Overall, the phone was visible without scrolling on 63 of 93.",
+   "Speed and access are worse than in Maler: median LCP 3.5 s, only 21 of 84 measured reach 2.5 s or less, 24 are over 5 s, and about 1 in 6 heroes were fully covered by a cookie wall (one showed a 'Confirm you are human' bot check)."
+  ],
+  "hero_lines": [
+   "Wir schließen Zukunft an. (trade pun, condensed caps, key word in accent)",
+   "Energie, die sich rechnet. (last word in accent italic)",
+   "Strom, auf den Sie sich verlassen können.",
+   "Elektriker in [Ort]. Installation, Prüfung & 24/7 Notdienst.",
+   "[Leistung] in [Region]. Preis sofort. Montage meist in [N] Tagen.",
+   "Die Sonne scheint auf [Ort]. Ihr Dach macht Strom daraus.",
+   "Wo Sonne auf Spannung trifft.",
+   "Ihr Elektriker in [Ort] – von der Reparatur bis zur Sanierung.",
+   "Elektrotechnik, die mitdenkt.",
+   "Strom, der fließt. Handwerk, das hält. Versprechen, die gelten.",
+   "[Ort]s Elektriker. (e.g. 'Regensburgs Elektriker', with 'Schnell · Zuverlässig · Qualifiziert' below)"
+  ],
+  "avoid": [
+   "Generic abstract tech imagery that says nothing about who or where: particle waves with 'PUSH THE BUTTON' (dynamic-home), network-node backgrounds (inovacom), and a generic lightning-bolt overload.",
+   "Images labelled or obviously generated by AI (elektrotechnik-rakin badges its hero 'KI-generiertes Bild'; glossy night renders of villas): for a trade sold on trust, a real photo of the person who comes is worth more.",
+   "A company name as the H1 ('Wir sind NORDTEC', 'Strobl & Schmidtke Elektrotechnik GmbH', 'Elektro Doganer') instead of service + place.",
+   "Recruiting or seasonal overlays over the customer hero: 'Wir suchen Elektriker!' popup (elektro-sello), an Advent calendar (licht-kraus), and a Christmas starfield with only a privacy notice visible (hanse-pv).",
+   "Low-contrast caps H1 in blue on a blue photo (elektrotechnik-stienen) or over a busy switch cabinet.",
+   "Heavy sliders and video that push LCP to 10–20 s (agw-elektrotechnik 20.3 s, pila-tec 13.9 s, teshge 11.3 s, elektrowerk-rosengarten 11.3 s, elektro-weidenbach 10.7 s), in a trade where the emergency buyer leaves after 3 s.",
+   "Long service lists in the hero (das-elektrowerk with five bullet services plus a three-line H1): pick one lead intent and route the rest through cards.",
+   "Retail shops and other trades mixed into the set: hi-fi and appliance shops (hifi-profis, heydorn-hoeco, scheldt, creoven, geraetemacher), an appliance repair service (global-reparaturservice) and an IT company (inovacom)."
+  ]
+ },
+ "fliesen": {
+  "reviewed": 93,
+  "trade_notes": "The Fliesen buyer is really buying a bathroom: the outcome is a finished Bad and the fear is leaks, crooked joints and a project that drags. So proof is precision and timeline ('bis zur letzten Fuge', 'bodengleiche Dusche', 'Angebot in 1,5 Werktagen', 'in 3–4 Wochen fertig') plus trade-specific credentials (Schlüter, Kammersieger, Mosaiklegermeister). Fliesenleger compete with Badsanierer and general contractors, so the edge is craft identity. The trade's own visual language (joint grids, levels, marble veins, large-format slabs) is the most effective signature and is almost unused.",
+  "patterns": [
+   "The finished bathroom is the default hero on about 2 in 3 real Fliesen sites. The ones that stand out show something else first: the material (marble slab), the process (trowel video) or the person (owner plus van).",
+   "About 1 in 4 of the set are general renovation contractors (Bausanierung, Komplettsanierung, Handwerker-Service), not Fliesenleger. Fliesen is the gateway trade into whole-bathroom jobs, and 'Alles aus einer Hand' or 'Ein Ansprechpartner' appears in about 1 in 3 heroes.",
+   "Archivo 800 is the most common H1 font (8 sites), usually with the second line or town in an accent: orange, gold, red or sage.",
+   "Navy + gold and charcoal + orange are the two recurring confident schemes (mosa, luxbau, oca, zitzelsberger, halota): about 1 in 8.",
+   "Lead quizzes with icon tiles ('Worum geht es?', 'Was möchten Sie renovieren lassen?') appear on about 6 sites. Kostenrechner or Badrechner links in the nav appear on about 4.",
+   "Showroom size as proof: '500 m² Schauraum', '+10.000 Fliesen auf 300 m²', 'über 350 m² Ausstellung'. About 1 in 8 use a square-metre number.",
+   "Certifications specific to the trade show up as proof: 'Schlüter-Systemhandwerker', 'Kammersieger', 'Fliesen-, Platten- und Mosaiklegermeister', HWK registration. These are stronger than a generic 'Meisterbetrieb'.",
+   "Trade-native graphics (a joint grid, a spirit level, marble veins, a tile-pattern van livery) appear on only about 5 sites, and every one of them is among the most memorable.",
+   "Measured: median LCP 3.9 s; only 18 of 89 reached 2.5 s or better and 27 took over 5 s. A consent banner was dismissed on 40 of 93, and about 10 heroes were fully hidden by it. Phone visible on mobile without scrolling on 64 of 93."
+  ],
+  "hero_lines": [
+   "[Fliesen/Qualität] aus Meisterhand.",
+   "[Material] mit Anspruch VERLEGT. (accent on the verb)",
+   "Fliesenleger in [Ort] & [Ort]. Präzise verlegt, mit Material, das hält.",
+   "[Leistungen], die halten. (Trockenbau, Fliesen und Bäder, die halten.)",
+   "Ihr neues Bad. Aus einer Hand.",
+   "Räume, die Eindruck hinterlassen.",
+   "Ihr Zuhause, Fliese für Fliese. Meisterbetrieb aus [Ort].",
+   "Wir bekleiden Ihre Wände und Böden.",
+   "+[Zahl] Fliesen auf [Zahl] m². Mitten in [Ort]. (showroom-led)",
+   "Präzise. Termintreu. Sauber. (three-word stack, works as the mobile H1)",
+   "Entdecken Sie die inneren Werte. (material wordplay for a showroom)"
+  ],
+  "avoid": [
+   "Christmas greetings replacing the hero: about 5 sites (gerhardt-bauzentrum, frische-fliesen 'Frohe Festtage', fliesen-liebscher 'Frohe Weihnachten', fliesen-schnell, raumausstatter-orosz). A seasonal note belongs in a top bar, never in the H1 slot.",
+   "Template trust medals and an AI-looking owner portrait: gold '100 % Garantie / Fixpreis' seals plus a too-perfect studio image (fugenprofi.at). A real phone photo of the owner at work beats it.",
+   "H1s that say nothing: 'Willkommen auf unserer Homepage' (bobey-gmbh), 'Fliesen-Meyer GmbH', 'Schnell Fliesen', 'M-NAJI e. K.'.",
+   "The logo as the hero image: a round logo on a lounge photo (suezen-fussboden), a giant 3D house logo over the photo (halota).",
+   "A centred six-line paragraph in thin white type over a busy dark showroom photo (fliesennunn): unreadable and no CTA in view.",
+   "Shop and wholesale heroes in a craft brief: Klickfliesen with a car (floor-brothers), Fliesenschienen promotions (fliesenschiene24), the Baustoffhandel cookie wall (wertheimer).",
+   "A dialect pun on a 3D render (wandtracht 'HÖR MAL WER DA FLIEST') is a good idea, but here it is buried under a cookie banner on desktop and mobile. A signature only works if the first screen is clear."
+  ]
+ },
+ "garten": {
+  "reviewed": 83,
+  "trade_notes": "Garden buyers split into two jobs: one-off design and build projects (terrace, paving, new garden), where they buy on taste and want project photos, before/after and the owner, and recurring or seasonal care (hedge, tree, lawn), where they buy on price, availability and tidiness. The best sites pick one: a single-service page with a price anchor (ab 10 €/m), a 'Fotos per WhatsApp' quote and a seasonal deadline beats an all-in-one hero. Proof here is visual and physical: real gardens, your own machinery and lorry, 'Entsorgung inklusive' and 'Festpreis vorab'. Meister titles matter less than in other trades; for tree work, FLL or SKT certificates are the proof. December screenshots show how many sites go stale out of season, so a seasonal hero (Winterschnitt, Radikalschnitt until 28.2.) is an easy edge.",
+  "patterns": [
+   "About 3 in 10 of the rendered 'garten' sites are not service businesses: garden centres, nurseries, Baumschulen, mower dealers, turf farms and pergola or fence shops (opening-hours sliders, Christmas-tree promos, shop carts). Filter these out before picking a style reference.",
+   "About half of the real GaLaBau and Baumpflege sites use a full-bleed garden or job-site photo under a dark green or black gradient, with white H1 and a lime, sand or gold accent word. The look is now so common that it no longer stands out by itself.",
+   "About 1 in 6 use condensed caps (Barlow Condensed, Big Shoulders, Archivo Condensed) for two short sentences: 'IHRE HECKE. UNSER HANDWERK.', 'GÄRTEN AUF PREMIUM-NIVEAU.', 'WIR MACHEN DEN BODEN FERTIG.'",
+   "'Aus einer Hand' shows up in about 1 in 6 heroes ('Ihr Gartenbau in Lörrach – alles aus einer Hand', 'komplett aus einer Hand'). It is a cliché, so pair it with a proof such as your own excavator, your own lorry or one contact person.",
+   "Photo intake as the CTA: about 1 in 8 offer 'Fotos per WhatsApp', 'Foto schicken → kostenlose Einschätzung' or 'Fotos schicken & Angebot erhalten'. In this trade a phone photo of the hedge or tree replaces the site visit.",
+   "Own machinery as proof: lorries, mini excavators and skip trucks appear in about 1 in 6 heroes, sometimes as a cut-out (limi) or as a 'Fuhrpark' ticker (woernerbaggerarbeiten: Atlas-Mobilbagger, Minibagger ab 1 m Durchfahrt, Container 10–40 m³).",
+   "Seasonal and dated bars are common in December: Betriebsferien notices, 'Winter-Aktion bis 18.12.' and 'Radikalschnitt bis 28.2.'. About 1 in 8 show one.",
+   "A sticky bottom action bar on mobile (Anrufen / WhatsApp / Anfrage, or Anrufen / Rückruf) appears on most of the stronger sites.",
+   "Stats strips with 3–4 numbers (years, projects, km radius, Google score) appear at the bottom of the hero on about 1 in 4 sites."
+  ],
+  "hero_lines": [
+   "Pünktlich da. Sauber fertig.",
+   "Ihre [Hecke/Ihr Garten]. Unser Handwerk.",
+   "[Leistung] in [Ort]. (two lines, nothing else, e.g. 'Heckenschnitt in Berlin')",
+   "[Leistung] in [Ort]. Perfekt in Form.",
+   "Ihr Garten ist unser Meisterwerk.",
+   "Gärten anlegen. Außenanlagen bauen.",
+   "Gestalten. Bauen. Pflegen.",
+   "Wächst Ihnen Ihr Baum über den Kopf?",
+   "[Baumfällung] – auch da, wo es eng wird. (already used by two sites, so adapt it, don't copy it)",
+   "Wir machen den Boden fertig. (Erdbau/GaLaBau)",
+   "Professionelle Garten- & Baumpflege in [Ort] & [Ort]."
+  ],
+  "avoid": [
+   "Garden-centre patterns on a service site: opening-hours carousels, Christmas promos, gift-voucher popups (pflanzenhof-toskanapark covered its hero with a voucher modal, LCP 9.1 s).",
+   "Cookie walls covering the whole hero: about 1 in 10 (eilers-baumpflege, aquagart, diewoernergaertner, rudolf-baumpflege, holste-garten, eikmeier-galabau, schmitt-gala-bau).",
+   "Very slow heroes from heavy sliders and video: wagnerdienst 9.8 s, garten-baumschule-woehrle 5.8 s, pfalz-galabau 5.7 s, stunz-garten 5.4 s.",
+   "Motion overload: mbgruenbau peaked at 519 running animations, deinmaeher 111. Animate the hero once, not continuously.",
+   "Layout shift from late hero swaps: kastrati-hms CLS 1.87, holstein-gartengestaltung 0.30, winzen-garten 0.27.",
+   "Washed-out, low-contrast heroes where a white overlay kills the photo and the H1 (sedlak-gruenraum).",
+   "Mixed-trade heroes that blur the offer: 'Gebäudereinigung, Hausmeisterservice & Gartenpflege', or GaLaBau plus Trockenbau, so the visitor cannot tell what you do best.",
+   "AI chat widgets that open over the hero on first load (gaertnerei-dendrijver).",
+   "Copy-paste claims: 'Baumfällung und Baumpflege – auch da, wo es eng wird' appears word for word on two different sites."
+  ]
+ },
+ "hausmeister": {
+  "reviewed": 96,
+  "trade_notes": "Hausmeister buyers are mostly property managers and WEG administrators who buy a recurring contract, so the winning promise is not speed but 'no chasing': one fixed contact person, own staff instead of subcontractors, documented work (Fotoprotokoll, Leistungsnachweis) and a monthly price ('ab 29 €/Monat', 'ab 249 € Servicetag'). Private buyers come for one-off jobs (Entrümpelung, small repairs), where Festpreis, a free inspection and before/after photos convert. The proof that works is concrete and local: the owner's name and face, the branded van, the number of managed Objekte, and seasonal readiness (Winterdienst 'ab 4 Uhr'). The best sites let both audiences pick their path in the hero.",
+  "patterns": [
+   "The category is a bundle: only about 1 in 5 sites is a pure Hausmeisterdienst. The rest are Gebäudereinigung, Entrümpelung/Haushaltsauflösung, Umzug, Garten or Schlüsseldienst firms that list Hausmeisterservice as one service.",
+   "Two buyers, often named in the eyebrow or H1: about 1 in 4 heroes address 'Hausverwaltungen, WEG und Gewerbe' explicitly. The best ones split the hero into a private path and a landlord/contract path (hausklar, callabee B2B-only).",
+   "The branded van and the uniformed team are the dominant real photo, in about 1 in 6 heroes (lw-dienste, smartservice, obau, krasniqi, hausmeister-krause, hausklar, mdz). Owner portraits with name and role are the next most common.",
+   "'Festpreis' is the default promise of Entrümpelung sites (about 1 in 6 overall), often as '…zum Festpreis' in the H1 plus 'Kostenlose Besichtigung'.",
+   "Seasonal Winterdienst modules are common in December renders: a card such as 'Jetzt im Winter: Ab 4 Uhr im Einsatz', a snow photo, a 'Winterdienst 2026/27 Saisonvertrag' top bar or a winter badge, on about 1 in 10 sites.",
+   "A lead form inside the hero (right column, 2–4 fields or multi-step 'Schritt 1 von 4') appears on about 1 in 10 (ajeti, catic, ruempelpeter, andonov, fs-hausmeisterservice, wirth).",
+   "Stats strips under the hero (years, Objekte, response time '24h') appear on about 1 in 7.",
+   "Sticky mobile bottom bars with 2–3 equal buttons (Anrufen / WhatsApp / Anfrage) are standard among the strongest sites. 72 of 96 show the phone on mobile without scrolling.",
+   "Palettes: dark navy with a red or coral CTA, and forest/lime green (garden-leaning firms) are the two most common families. Archivo is the most used H1 font (10 sites), then Inter, Poppins and Manrope.",
+   "Median LCP is 2.2 s: 57 of 94 measured sites load the hero in 2.5 s or less, so this trade is faster than most."
+  ],
+  "hero_lines": [
+   "Alles, was [klemmt, tropft und wackelt]. Erledigt.",
+   "Wir machen's. Und wir beweisen's.",
+   "Man sieht, wo wir waren.",
+   "Ihre Objekte gepflegt, ohne dass Sie nachhaken müssen.",
+   "Erst [Schritt 1], dann [Schritt 2]. Beides aus einer Hand.",
+   "[Problem]? Ein Anruf. Festpreis.",
+   "Sie wissen, wer kommt. Was es kostet. Was Sie bekommen.",
+   "Festpreis, bevor wir anfangen.",
+   "[Leistung] für [Ort]. [Wert], zuverlässig wie [Bild aus dem Firmennamen].",
+   "Ihr Objekt. Alles [Firmenname].",
+   "Wir halten Ihr Haus [gesund / in Schuss]."
+  ],
+  "avoid": [
+   "Cookie walls that cover the whole hero: about 1 in 12 here (schwabacher-helferlein, umzugsservice-bayern, klean-entrümpelung, reinvision, kraftbruder, mts, engels, wilderkaiser). 38 of 96 showed a consent banner at all.",
+   "AI-generated hero scenes for a business that sells trust in its own team. drhausgmbh labels its video 'KI-generierte Szene', and pb-gartenservice's drone-over-house image reads as AI. Show your own team and objects instead.",
+   "Slow heroes: mm-dienstleister 28.7 s, engels 10.3 s, blitzservice 7.4 s, immoservice-franck 6.1 s, lanti 5.8 s, id-homeservice 5.0 s. id-homeservice also runs 187 parallel animations.",
+   "Layout shift from late-loading hero elements: fixmer-objektmanagement has CLS 2.5 despite a strong 'Ihr Objekt. Alles Fixmer.' claim.",
+   "H1s that list every service ('Gebäudereinigung, Winterdienst, Grünpflege & Hausmeisterservice aus einer Hand') instead of one claim plus the service list as chips.",
+   "Generic stock cleaning photos (gloved hands, smiling cleaner with spray bottle) and clip-art blocks: krempl, immoservice-franck's giant icons, putzpartner.",
+   "Carousels as the hero (djg, mypflegerin, stoetzel): the first slide is often not the best message, and arrows add noise.",
+   "Moody dark photos with low-contrast text (stemmer-immobilien) and fully blurred heroes."
+  ]
+ },
+ "heizung": {
+  "reviewed": 93,
+  "trade_notes": "Heating is the most considered purchase among the SHK trades: a 15,000–40,000 € decision driven by subsidy rules, running costs and fear of choosing the wrong system. The best sites therefore lead with a guided first step (configurator, Förder-Check, free Vor-Ort-Check) and with numbers (Förder %, monthly price, heat pumps installed, years) rather than with emergency urgency. Proof is about competence with the technology: Meister, manufacturer partner badges (Vaillant, Viessmann, Buderus), a real installed unit and a named Ansprechpartner. Emergency service is usually a secondary line, often for existing customers only. Heat pump, PV and wallbox are increasingly sold as one 'Haus als Kraftwerk' system, which rewards a single strong visual idea over a list of services.",
+  "patterns": [
+   "Heizung sites have become Wärmepumpe, Klima and PV sites. About 1 in 6 H1s say Klima, and the heat pump is the default hero object (a product photo beside the house, or the owner kneeling next to it). Note that about 1 in 8 sites in this set are really pure Klima/Kälte, PV, pool or shop businesses.",
+   "Förderung as the lead offer: about 1 in 8 heroes show '30–70 %', 'bis 80 %' or 'Förderung 2027' with a 'Förderung berechnen' button. The best (Hardegen, Kreutner, GTAW) say 'Den KfW-Antrag übernehmen wir'.",
+   "Configurators and quizzes cluster here more than anywhere: Klima-Konfigurator (Krohmer), 'Schnellkontakt Schritt 1 von 2' (Sally Energy), 'Schnellfinder: Wobei können wir helfen? Reparatur / Wartung / Modernisierung' tabs (Stomberg), 'Bad konfigurieren · NEU' chips (Tokul), Klima-Check (Kleinsorg). About 1 in 8 of the set.",
+   "Monthly-price framing ('ab 114 €/Mon.') and savings framing ('Senken Sie Ihren Heizenergieverbrauch um bis zu 2/3', '>71 % Energieeinsparung') replace a one-off price, because the buyer is comparing running costs.",
+   "Fleet and team as proof: a lineup of branded vans or the whole crew in front of the depot is the hero on about 1 in 10 sites (Ritter, Schulten, Flanyek, Tramdovskis, S&K). It works when it is the real team, sharp and well lit.",
+   "Separate numbers for office and emergency: 'Direktwahl Büro' next to 'Notdienst 24/7' (Tokul), 'Notdienst bis 22 Uhr' (Stomberg), 'Notdienst für Bestandskunden' (GTAW, GWH). Heating emergencies are mostly promised to existing customers only.",
+   "About 1 in 8 sites use the same agency slider template (Lato, grey bath photo, 'Kompetente Beratung und Planung für Ihr Bad', 'IHR FACHBETRIEB AUS [ORT] FÜR HEIZUNG SEIT [JAHR]'), even on heating firms.",
+   "Median LCP 4.0 s, only 15 of 93 at 2.5 s or less and 29 above 5 s. A consent banner appeared on 45 of 93, about 10 heroes were fully covered by a cookie wall, and about 5 rendered blank or as a spinner."
+  ],
+  "hero_lines": [
+   "[Leistung] in [Ort]. Sauber geplant, professionell eingebaut.",
+   "Ihre Heizung in guten Händen. Seit [Jahre] Jahren in [Ort] und Umgebung.",
+   "Ihr Haus. Ihr Kraftwerk.",
+   "[Problem raus], [Lösung rein] – in [Zeit]. Mit [Förderung] oft kostenlos.",
+   "Ihr Installateur in [Ort] – Heizung und Bad von A bis Z.",
+   "[Spezialleistung] nachträglich [Verb] – [Ort] & [Region].",
+   "Wärme und Wasser. In Meisterhand.",
+   "Ihre Haustechnik in den richtigen Händen.",
+   "Senken Sie Ihren Heizenergieverbrauch um bis zu [Anteil].",
+   "[Leistung A], [Leistung B], [Leistung C]. Die perfekte Lösung für Ihr Haus."
+  ],
+  "avoid": [
+   "Seasonal clutter over the hero: Christmas fairy lights around the whole hero plus a greeting banner (Sally Energy, 143 running animations), and Betriebsferien bars that push the H1 down. Put the holiday notice in a slim, dismissible top bar.",
+   "Great design ruined by speed: Kreutner's 'Wärme und Wasser. In Meisterhand.' hero is one of the best in the set but has an LCP of 10.6 s and CLS 0.166; Wernig takes 17.7 s; Tokul 7.5 s.",
+   "Heroes without a CTA or phone: Haustechnik Wagner's dark stairwell hero has a strong H1 but no button in the first screen, and the 'Kompetente Beratung' slider sites show only a tiny 'Kontakt aufnehmen'.",
+   "Manufacturer-brochure heroes: a Buderus or Viessmann product shot with the manufacturer's claim ('Maximale Effizienz. Null Kompromisse.'). It says nothing about the installer, town or team.",
+   "Comic or illustrated vans and characters that compete with the message (Bonntech pop-art van), unless the mascot is the whole brand idea, as with Huppmann.",
+   "Rendered or AI houses and boiler rooms presented as reference work. Solar Hamm's render is fine as a mood image but should not be confused with a project photo; Stomberg had to label its office image 'KI'.",
+   "Phone hidden on mobile behind the menu (Glesiener, Solar Hamm, Kogel): in a trade where breakdowns happen, a call button belongs in the mobile header."
+  ]
+ },
+ "maler": {
+  "reviewed": 97,
+  "trade_notes": "The Maler buyer (homeowner, tenant moving out, Hausverwaltung) is rarely in a hurry and chooses on taste, cleanliness and price certainty, so emergency layouts are irrelevant. Instead, the strongest sites show the result (Vorher/Nachher, a named colour shade, a finished room) and make the cost predictable (Festpreis, packages, Kostenrechner). People in white overalls and paint-brand partnerships (Brillux, MINPUR) are this trade's unique trust signals. Because colour is the product, a confident single accent with a hand-made highlight reads as more skilled than a rainbow.",
+  "patterns": [
+   "About 1 in 3 heroes are dark (charcoal, espresso, navy); roughly a third of those pair it with gold/brass/amber and a serif or Cinzel/Cormorant display (bedenknecht, thomas-beideck, merseburg, ziyo, pankivbau, mk-fugenlos, knabe), which is the trade's 'premium' signal.",
+   "About 1 in 4 show the owner or team in white painter's overalls: the white work clothes are the trade's uniform and read instantly as 'Maler', whether as a cut-out, a team line-up or people at work.",
+   "About 1 in 8 put a price tool in the nav or hero: Kostenrechner, 'Preisrechner NEU', 'Preis berechnen', Farbrechner, Preisberechnung, Konfigurator, 'Sofortangebot in 1 Minute', 'Malerkosten berechnen', 'Online-Aufmaß'.",
+   "About 1 in 10 make Vorher/Nachher a nav item or hero element (axelbremen, berliner-maler, wildstein, bedenknecht, maler-manufaktur-ahlen labels its hero photo VORHER/NACHHER): the strongest proof in this trade.",
+   "Hand-made highlights are the trade's typographic signature: a brush stroke or marker under the town/region (markgraefler, slex, malerbetriebflorian), a painted underline (maler-wildstein 'Ihr Zuhause'), and a script word set inside a sans H1.",
+   "Rainbow or multicolour logos and stripes recur (horn, gojek, chamelion, maler-knopf, sgg, waldvogel). The good ones keep the rainbow to the logo or one band and run a single accent elsewhere.",
+   "About 1 in 7 end the hero with a stats strip (years, projects, Google score, brand partner such as Brillux or MINPUR). Brand partnerships with paint makers are a proof type specific to Maler.",
+   "Mobile: the phone was visible without scrolling on 69 of 97, and the best ones add a sticky bottom bar (Anrufen / Anfragen / WhatsApp).",
+   "Speed: median LCP 2.8 s; only 38 of 96 reach 2.5 s or less, and 15 are over 5 s (mostly hero sliders and video)."
+  ],
+  "hero_lines": [
+   "[Wort]. [Wort]. [Verb]. → 'Räume. Neu. Erleben.' (three beats, middle word in accent italic)",
+   "Wir bringen Farbe ins [Region]. (region on a brush-stroke highlight)",
+   "Maler in [Ort] / Farbe für Ihr Zuhause (small kicker line + big emotional line with painted underline)",
+   "Handwerk mit Handschrift. + 'Wir bringen Farbe in Ihr Leben.'",
+   "Wände, die sich wieder nach Zuhause anfühlen.",
+   "[Leistung] in [Ort]. Persönlich vom Malermeister.",
+   "Malermeister aus [Ort]. Seit [N] Jahren innen und außen.",
+   "Wir machen [Fassaden] wieder schön. (last word in italic serif)",
+   "Edle Wände, Böden und Fassaden. (condensed caps, second line in accent)",
+   "[Leistung] und [Leistung] in [Ort]. + subline 'Fester Termin. Saubere Übergabe. Ein Ansprechpartner.'"
+  ],
+  "avoid": [
+   "Floating widgets that sit on the mobile hero: bedenknecht's 'Radio' music player, heinrich's 'Mia fragen' AI bubble, and chamelion's 'Sprich mit mir' mascot over the H1.",
+   "Popups or cards that hide or compete with the hero, such as a Christmas greeting modal (maler-schroeder) or a recruiting card placed in the customer hero (brekalo 'Wir suchen Dich als Maler'). About 9 of 97 heroes were fully covered by a cookie wall or popup.",
+   "Typewriter or reveal H1 animations that screenshot or load half-finished: 'Ihr Experte für Innen|' (mmm.haus), 'Wir gest…' (raedergmbh), a clipped 'Jede Wand ein Meisterstück' (malermeister-lindlar).",
+   "The company name as H1 ('Baudekoration A. Schleicher GmbH', 'Karsen Baustoff…', 'Malermeister Marian') instead of service + place.",
+   "Text set over busy photos with no scrim (malerbetrieb-iseni: the H1 is illegible over scaffolding), and thin white type on mid-grey rooms (raedergmbh, maler-boden-jung).",
+   "Mood images that never say who or where: a brush close-up (bugkel), an abstract painted face (malerei-prielinger), 'THE POWER OF SURFACE' (synthesa, a manufacturer).",
+   "Hero sliders or video that push LCP to 7–13 s (malermeister-illerhaus 12.9 s, malermeister-giro 10.7 s, malermeister-carstens 7.7 s, maler-braun 7.3 s).",
+   "Rendered or stock showroom interiors that look like a furniture catalogue: a real finished room from a local job converts better and is believable.",
+   "Off-trade sites sitting in the set: a removals firm (movilo), water damage (trocknerheld), a building-supplies shop (karsen), a general contractor (deinebauprofis)."
+  ]
+ },
+ "reinigung": {
+  "reviewed": 95,
+  "trade_notes": "Cleaning is bought on trust and continuity more than on craft: the buyer, often a Hausverwaltung, practice or office manager, wants the same team every week, one named contact, a fixed monthly price and no surprises. So the strongest heroes name those fears ('keine wechselnden Subunternehmer', 'Ohne Nachkontrolle') and show the real team or a real process. Facade, stone and window cleaning work differently: the result is visual and the alternative (repainting) is expensive, so before/after sliders, free test patches, m² price calculators and 'Fotos per WhatsApp' quotes convert best there. Urgency is low except for move-out and handover cleaning, where a date-driven 'Übergabe' message works.",
+  "patterns": [
+   "The rendered 'reinigung' set is mixed: about 1 in 8 are car detailing (gflukas, ekowaschpark, brillanz, thecleaner-group, auto-galerie-trier, westown), 3 are drain cleaning, plus pest control, carpet cleaning and Hausmeister sites. The Gebäudereinigung patterns below come from the roughly 70 building, window and facade cleaners.",
+   "Navy or royal blue plus one accent (yellow, orange, teal or red) is the default on about half the sites. The ones that stand out use off-white plus a single electric blue (karaki), dark teal plus mint (fensterreinigung-professionell), deep green plus gold (reinigung-zenox) or navy plus mustard (blitzundglanz).",
+   "'Ihre Reinigungsfirma in [Ort]' or 'Gebäudereinigung in [Ort]' is the H1 on about 1 in 3. The stronger ones add a second short line with a promise ('Aber richtig.', 'verlässlich sauber.', '– zum Festpreis.').",
+   "The core promise is consistency, not shine. About 1 in 3 heroes say 'fester Ansprechpartner', 'festes Team', 'keine Subunternehmer' or 'Reinigungsfirma, die nicht wechselt'. Business buyers are switching from a provider that kept rotating staff.",
+   "A hero form or quiz card sits on the right on about 1 in 6 (tiptop 'Angebot in 2 Minuten', mh 'Kostenloses Festpreis-Angebot', gs-dal 'Was dürfen wir für Sie reinigen?' tiles, hajo 3-step, klarheit 'Schnellanfrage', aegebaeude 'Was soll sauber oder frei werden?').",
+   "Facade and stone cleaners sell a free test patch ('Kostenlose Probefläche') plus a 'bis zu 70 % günstiger als Neuanstrich' comparison. About 6 sites do this, and they are among the most persuasive in the set.",
+   "Price anchors are more common than in other trades: 'ab 25 € netto/Std' (jetclean), 'ab 10,90 € netto pro m²' (fassadenpur), 'Fixpreis 12 Monate' and '1 Monat Probezeit' (schmutzlos), 'Festpreis ab 649,50 €/Monat' (hajo).",
+   "A sticky mobile bottom bar (Anrufen / WhatsApp / Angebot) appears on most of the top 20.",
+   "Stock-looking smiling cleaners with yellow gloves and spray bottles appear in about 1 in 6 heroes. The best sites show their own team in branded shirts in front of their vans or premises instead (schmutzlos, sauber-mehr, isci)."
+  ],
+  "hero_lines": [
+   "Ihre Gebäudereinigung in [Ort]. Aber richtig.",
+   "Der Neuanstrich kann warten. (formula: '[teure Alternative] kann warten.')",
+   "[Leistung]: Erst Ergebnis sehen, dann entscheiden.",
+   "Sauber. Pünktlich. Ohne Nachkontrolle.",
+   "Reinigungsfirma in [Ort], die nicht wechselt.",
+   "Klare Fenster. Mehr Zeit für Sie.",
+   "Ihre Fassade wieder wie neu – ohne neu zu streichen.",
+   "Reinigungsfirma aus [Ort]. Drinnen, draußen, bis aufs Dach.",
+   "Saubere Arbeitsplätze. Jeden Tag. Seit [Jahr].",
+   "Gebäudeservice für klare Übergaben.",
+   "Der Teufel steckt im Detail. Wir auch.",
+   "Neuer Glanz für Ihre Fassade – ganz ohne Gerüst."
+  ],
+  "avoid": [
+   "Cookie walls or modal popups over the hero on about 1 in 12 (calmund-r, totalreinigung-germany, leon-rohrreinigung, perfekt-clean, hoti-fassadenreinigung, cuckaclean, simax), a Cloudflare challenge instead of the site (omda-info), and a blank black first screen (sav-reinigung).",
+   "Extreme LCP: rex-nord 22.2 s, cd-premium 11.2 s, omda 9.8 s, cleaning-fair 8.8 s, impactix 7.9 s.",
+   "Layout shift from late-loading heroes: oe-ds CLS 1.0, yu-ma 1.03. yu-ma's 'ALLES BEREIT.' type, with the cleaner walking in front of the letters, is a great signature idea, but it is executed with CLS above 1 and no phone visible on mobile.",
+   "Empty claims: 'Ihre Zufriedenheit ist unser Ziel!' (atm), 'Wir zeigen Dir, was Sauberkeit bedeutet.', 'Glanz in jeder Ecke'. Name a process, a price or a guarantee instead.",
+   "Generic stock: smiling woman with a cloth or spray bottle, gloved hands, or a 3D-rendered villa. Buyers here are hiring the people, so show the people.",
+   "Hausmeister and cleaning heroes that list 8–10 services as radio buttons (vfm-facility). Route by object type (Büro, Praxis, Treppenhaus, Fassade) in 4 tiles instead.",
+   "Seasonal or Christmas banners stacked above a centred H1 on an unrelated city photo (ggreinigung): two bars before the offer, and the visitor still doesn't know what you clean.",
+   "AI or decorative imagery that reads as fake for a local service: gold leaf ornaments (zenox), a red CGI bull (stier-reinigung)."
+  ]
+ },
+ "sanitaer": {
+  "reviewed": 86,
+  "trade_notes": "Sanitär buyers come in two moods, and the site has to serve both in the first screen. The first is panic (water on the floor, a blocked drain, no hot water), which needs a phone number inside a big button, a promised response time, 'Notdienst' and opening status, and a PLZ or area check. The second is a considered Bad or Heizung project, which wants a calm premium look, a named Meister and a low-friction first step (a 1-minute quiz, a free Vor-Ort-Check). Unlike most trades, money questions (Förderung %, Festpreis, Pflegekasse) belong in the hero, and the strongest sites split their CTAs by job (Thermentausch vs Wartung, Notdienst vs Büro) rather than offering a single 'Kontakt'.",
+  "patterns": [
+   "Sanitär sites are really SHK sites: about 1 in 3 H1s (31 of 86) name Heizung, Wärme or Wärmepumpe, often next to Bad, and only about 1 in 3 mention Bad or Sanitär at all. Rohrreinigung, Abfluss and Kanal firms make up about 1 in 8 (11 of 86) and follow their own emergency playbook.",
+   "About 1 in 8 heroes sell the subsidy, not the product: a 'bis 70 %' or 'bis 80 %' Förder card or badge, a '60-Sek. Fördercheck' or 'Förderung berechnen' button (Deggendorf, Mager, Tews, Diviss). The best ones itemise the bonuses and print a 'Stand <Datum>'.",
+   "Opening status as copy: 'Jetzt erreichbar', 'Geschlossen · öffnet morgen 08:00 Uhr' or 'Büro geschlossen – Notdienst weiterhin erreichbar' in the top bar (about 1 in 10 of the stronger sites). It answers the after-hours question before the visitor dials.",
+   "A sticky bottom action bar on mobile (Anrufen | Anfrage, or Anrufen | WhatsApp) appears on almost every strong site here and on few weak ones; 50 of 86 sites show the phone on the first mobile screen.",
+   "Rohrreinigung heroes follow one template: town in the H1, 'Festpreis am Telefon', '30 Tage Garantie', 'Meist in 45–60 Minuten', a photo of the van with the jetting rig, and 'Foto per WhatsApp' as the second CTA (Absolut, Mariendorf, SH24, Haas, Fellner).",
+   "Dark heroes with one warm accent (copper, orange, yellow on charcoal or navy) make up about 1 in 4 of the set and nearly all of the memorable ones.",
+   "About 1 in 8 sites run the same agency template: a grey bath slider with the centred line 'Kompetente Beratung und Planung für Ihr Bad', a small 'Kontakt aufnehmen' button and 'IHR FACHBETRIEB AUS [ORT] FÜR HEIZUNG SEIT [JAHR]' below the fold.",
+   "Performance is weak overall: median LCP 4.0 s, only 19 of 86 at 2.5 s or less, 27 above 5 s. A consent banner appeared on 49 of 86, and about 10 showed a full cookie wall over the hero."
+  ],
+  "hero_lines": [
+   "Ihre neue [Leistung A]. Ihr neues [Leistung B]. Vom Meister geplant.",
+   "[Leistung A], [Leistung B] und [Leistung C]. Vom Meister.",
+   "[Leistung] in [Ort]. Sauber bis ins Detail.",
+   "[Schaden] in [Ort]? Wir finden [Ursache], [beheben] und stellen alles wieder her.",
+   "Ihr Installateur in [Ort] für [Spezialleistung].",
+   "Helden im [Ort der Arbeit], Schöpfer schöner [Ergebnis].",
+   "Wärme, Wasser & saubere Technik.",
+   "[Gewerk] aus einer Hand. [Zahl] Gewerke. Ein Ansprechpartner.",
+   "Ihr neues Bad. Alles aus einer Hand.",
+   "Rohrreinigung [Ort] – Abfluss frei, rund um die Uhr in ganz [Ort]."
+  ],
+  "avoid": [
+   "The shared agency slider ('Kompetente Beratung und Planung für Ihr Bad' over a grey stock bath, no town, no phone, no rating). It is on about 1 in 8 sites and makes them indistinguishable.",
+   "AI-rendered bathrooms and heat pumps as the hero. Tews labels its image 'KI-generiert' and Stomberg labels its image 'KI', which is honest but undercuts the trust a real team photo gives. WaterGuard's spotless render reads as a showroom, not as their work.",
+   "Pop-ups in the first second: chat assistants that open by themselves (Plomero, Pflegedusch 'Hallo, ich bin Lisa'), discount modals ('50 € GESCHENKT!') and full cookie walls hid the hero on about 1 in 8 sites.",
+   "Long multi-trade H1s ('Ihr Meisterbetrieb für Sanitär, Heizung, Klima, Wärmepumpen & Lüftungen im Raum ...'), or the company name as the H1 ('Niklas Lambert Sanitär- und Heizungstechnik aus Werne:').",
+   "Heavy motion without speed: Diviss (86 animations, LCP 5.4 s) and Sonne & Wärme (111 animations, LCP 8.6 s) animate far more than the hero needs. Copy Mager's type, not its animation count (86).",
+   "Layout shift from late-loading hero type (Acar CLS 0.135, Wassertechnik Unger 0.099).",
+   "Logo-only heroes like Könnecker's giant 'K' logo, with no claim, CTA or proof."
+  ]
+ },
+ "werbetechnik": {
+  "reviewed": 98,
+  "trade_notes": "A sign maker's website is its portfolio: the buyer (a shop owner, restaurateur, fleet manager or Hausverwaltung) judges design competence from the site itself, so the hero must show the firm's own finished work, ideally lit letters at dusk or a wrapped van, and the typography must look like signage (heavy caps, condensed or wide display faces, a neon or signal accent). The conversions that work are visual and low-effort: 'Logo auf Transporter testen', upload-your-logo, a cost estimate or a product assistant, followed by a clear process (Entwurf → Aufmaß → Genehmigung → Fertigung → Montage). Help with permits, Meisterbetrieb and own production are proof points competitors rarely state. Urgency is low but deadlines are real (shop opening, new vehicle), so 'Entwurf in 48 h' style promises fit better than 24/7 phones.",
+  "patterns": [
+   "The set is mostly not sign makers: roughly 2 in 3 sites are web, SEO or social-media agencies. Only about 20 are Werbetechnik, print or textile businesses, and about 8 more are hybrids that do websites plus Beschriftung (ea-werbeagentur, mediaheroes, ayela, gundlach, goRealise).",
+   "About 6 in 10 heroes are dark (black, navy, teal-black), often with a neon or signal accent (lime, mint, magenta, gold). Sign makers lean on caps display faces: Unbounded, Brunson, Saira Condensed, Archivo 800, Barlow Condensed.",
+   "Real signage work as the hero image (lit letters at night, a wrapped van, a workshop) is the strongest motif among genuine sign makers: werbeschwaggos, logobox, rhinosign, schriftentarmann, ro-werbung, hmb-graphix, ea-werbeagentur.",
+   "Print and textile businesses (lamasuli, picura, dgtextildruck, prdruck, edelfoliert, scholz-druck, printperfect) use a shop header: a search field, a category bar and a cart or 'Anfrage' basket. About 1 in 14 sites.",
+   "December seasonality shows up in about 1 in 12 heroes: a Weihnachtssale with a countdown (edelfoliert), fairy-light garlands (lamasuli), 'Frohe Weihnachten und ein starkes 2027' (sineos), Santa sleighs (ryanup, ghasto).",
+   "This is the slowest and most banner-heavy trade so far. Median LCP is 3.3 s, and only 31 of 95 measured sites are at 2.5 s or less. 40 of 98 showed a consent banner, about 18 of them a full cookie wall, and only 47 of 98 show the phone on mobile without scrolling.",
+   "Proof strips are standard on agency heroes (Google ★, ProvenExpert, 'Google Premier Partner', client-logo rows). Sign makers rarely show numbers; rhinosign's Meisterbetrieb / Ausbildungsbetrieb row is the exception."
+  ],
+  "hero_lines": [
+   "[Leistung 1]. [Leistung 2]. Am [Objekt]. (e.g. 'Beschriftung. Druck. Am Auto.')",
+   "Werbeanlagen, die für Ihr Geschäft arbeiten.",
+   "Wir machen [Zielgruppe/lokale Marken] unübersehbar.",
+   "Ihre komplette Werbetechnik aus einer Hand.",
+   "Von der Idee zum fertigen [Schild / Produkt].",
+   "Kreativ gedacht, clever gemacht.",
+   "Werbetechnik [Ort]. Meisterbetrieb [Name].",
+   "Schlechtere Zeiten brauchen bessere Werbung.",
+   "Erst Entwurf und Festpreis, dann legen wir los."
+  ],
+  "avoid": [
+   "Full-screen preloaders: logobox shows 'WIRD GELADEN 83 %' over its hero, so the visitor and the screenshot see a progress bar instead of the H1.",
+   "Typewriter H1s that render half-typed: berlin-reklame 'Wir machen Ihre Marke sichtbar. Wa', leadwave 'Hier bekommst du |', and pacificgreen's lit-letter effect caught mid-way on mobile ('lever gem cht'). Render the full text first and animate decoration only.",
+   "Extremely slow heroes from video or sliders: hmb-graphix 13.7 s, ro-werbung 8.5 s, scholz-druck 7.0 s, mi-media 7.1 s, krauss 7.0 s.",
+   "Cookie walls covering the hero, on about 1 in 5 sites (seonicals, fuxteufelsweb, von-der-see, kndr, wasni, mikas, simplysign, maveo, ysocial, krauss, blmedia, instinktmedia, tempus, rotblut, marketing-thom, ik-design). There was also one bot-challenge page (digital-werbung.org) and one blank render (moplak).",
+   "Stock or unrelated imagery on a business whose product is visual: werbemeister's Lake Bled landscape, berlin-reklame's generic glass office, scholz-druck's grey mockup wall. For a sign maker the hero photo must be its own installed work.",
+   "Layout shift: berlin-reklame CLS 0.61, webservicesby CLS 4.3, sixtyweb CLS 2.0.",
+   "Shop-first heroes (search bar, 'Alle Produkte ansehen') for firms whose main revenue is installed signage and vehicle wraps. Keep the shop one click away and lead with a project enquiry."
+  ],
+  "competitor_notes": "About two thirds of this set are web and marketing agencies, many of which target trades directly. How they sell: (1) The promise is leads, not websites: 'Mehr Anfragen. Für Tischler.' (sixtyweb, rotating trade names in the H1 and showing a painter client's site in a laptop mockup), 'Wir sorgen für exklusive Anfragen aus deiner Gegend. Du suchst dir die Aufträge aus.' (act-marketing), 'Ich baue Betrieben Websites, die Kunden bringen.' (ferryemirer), 'Damit dich deine Kunden finden – nicht deine Konkurrenz.' (lokalbesucher). (2) Territorial scarcity and trade targeting: act-marketing's Gewerk dropdown plus 'Ist mein Gebiet noch frei?', and artista's 'Ist deine Stadt noch frei?'. (3) Hard numbers as proof: act-marketing's case card '63 Anfragen … 909 € Werbebudget' with a 'Beleg' link and a written 90-day 'Zielzahl', and webservicesby's '805 Anfragen / 12.900 …' strip. (4) Visible prices: 'Festpreis ab 990 €' (feinschliff), 'Websites, zum Festpreis' (hypemore), 'Website-Abo ab 95 € / Monat inkl. MwSt.' (goRealise), 'ab 2.500 € pro Monat' full service (pinkafux), 'Festpreis ab 2.500 €' (renatoo), '48 h bis zum Festpreis' (ayela). (5) Free audit hooks: URL input 'Kostenlos prüfen' / Website-Check (mudigital, ghasto), Sichtbarkeits-Check (lokalbesucher), Potenzial-Analyse (tklmc), and 4-step quizzes 'Was brauchst du?' (leadwave). (6) New fear-based angles: 'Gefunden in ChatGPT' / GEO and KI-Sichtbarkeit (ghasto, webnity-x, netzhandwerker), BFSG / WCAG 2.2 AA compliance badges (wendermedia), DSGVO, and a KI phone agent that answers while the team is on site ('Anfragen im Griff', markentrix). (7) Anti-agency positioning: 'ohne Agentur-Blackbox' (tklmc), 'ohne Agentur-Theater' (leadwave), 'Seite und Domain gehören Ihnen' (feinschliff), 'monatlich kündbar', and the owner's face with name instead of a team. For our service this means the bar is set: a visible price, ownership of the domain and site, proof in real lead numbers, AI/ChatGPT findability and a sub-2.5 s, banner-free site are now table stakes in the pitch to tradespeople."
+ }
+}

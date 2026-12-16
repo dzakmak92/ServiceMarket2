@@ -8,6 +8,7 @@ at the bottom.
 ## Contents
 1. What the data says about the market's look
 1b. What the best sites look like (rendered review)
+1c. Top-100 review: what separates the best from the merely good
 2. Three style directions
 3. Tokens
 4. Typography
@@ -78,6 +79,64 @@ are at the end of each trade file. What the most striking ones share:
 
   A site that needs no banner (`legal-at-de.md` §3) wins this moment for free. Median LCP of these
   sites was 2.6 s, so under 2 s is a visible edge.
+
+## 1c. Top-100 review: what separates the best from the merely good
+
+Pass B was widened to the ~100 strongest sites per trade: 931 rendered sites in the first 10 trades,
+each reviewed by eye on desktop and mobile. The per-trade notes, hero formulas and anti-patterns are
+in each trade file under "What the rendered review taught". What holds across trades:
+
+- **Speed is the cheapest edge.** Even among the best sites, median LCP was 3.2 s and only 32% reached
+  2.5 s or less (Hausmeister was fastest at 2.2 s; Sanitär and Heizung slowest at about 4 s). A 1.5 s
+  site beats most of the reference set before anyone reads a word.
+- **The consent moment is still lost.** A banner appeared on 44% of sites, and about 1 in 10 heroes was
+  fully covered by a cookie wall. The phone was visible without scrolling on mobile on only 65%.
+- **The familiar "premium" look is saturated.** In Elektro, about 1 in 3 heroes are dark navy with yellow
+  or orange; in Maler, dark with gold and a serif. These are safe, not memorable. What made sites stick was a
+  **trade-native signature graphic**:
+  - Elektro: a circuit schematic as a divider, or a line-art cutaway of a house with service hotspots;
+  - PV and Heizung: energy-flow lines;
+  - Boden: heating-loop lines drawn over the photo;
+  - Fliesen: a tile-joint grid background, or an animated spirit level;
+  - Werbetechnik: an LED-matrix ticker.
+
+  Pick one per site and build the motion around it.
+- **Route intents in the hero.** The strongest sites split the first CTA by job instead of offering one
+  generic "Kontakt":
+  - emergency vs planned project (Sanitär, Elektro);
+  - private vs landlord or contract (Hausmeister, Garten);
+  - care vs design project (Garten).
+  
+  Use 2–4 intent cards or chips right under the H1.
+- **Put money in the hero.** Price anchors ("ab 35 €/m²", "ab 249 € Servicetag", "ab 10 € / Meter"),
+  named packages, subsidy percentages ("bis 70 % Förderung") and monthly framing for heat pumps and PV.
+  Price certainty sells finishing trades. Subsidies sell Heizung and Sanitär.
+- **Show the result.** Vorher/Nachher sliders or split images are the strongest single proof in Maler,
+  Reinigung (facades, stone), Boden, Garten and Entrümpelung. A free test patch and "up to 70 % cheaper
+  than repainting" work for facade cleaning.
+- **Low-friction first steps:**
+  - "Fotos per WhatsApp senden" for a quote;
+  - a 3–8 step quiz or configurator (most common in Heizung, Maler, Fliesen);
+  - a 2-field callback card;
+  - a live opening-status chip ("öffnet morgen um 9 Uhr").
+- **A sticky bottom action bar on mobile** (Anrufen · WhatsApp · Anfrage) was on most of the strongest
+  sites. Floating chat bubbles over the mobile hero were the most common way to spoil it.
+- **Trade-specific proof:**
+  - white overalls and paint-brand partners (Maler);
+  - VDE, Installateurverzeichnis and Konzession (Elektro);
+  - Kammersieger, Mosaiklegermeister and Schlüter (Fliesen);
+  - the firm's own machines, lorries and van fleet (Garten, Heizung);
+  - "one fixed contact, no subcontractors, photo record" (Reinigung, Hausmeister).
+- **Seasonal hooks, done right:** a dated offer bar ("Radikalschnitt bis 28.2.", "Heizungscheck vor dem
+  Winter") converts. A Christmas greeting that replaces or covers the hero is an anti-pattern seen in 4 trades.
+- **What the competing agencies do** (the web agencies in the Werbetechnik data, see its trade file):
+  - "Mehr Anfragen. Für Tischler."-style headlines and area exclusivity;
+  - case cards with request counts;
+  - visible prices (about 990 € fixed price, about 95 €/month);
+  - free website checks;
+  - "Seite und Domain gehören Ihnen".
+
+  Match or beat these in the outreach letter.
 
 ## 2. Three style directions
 
@@ -246,6 +305,13 @@ Pattern library (copy-ready behaviour, adapt the style):
 - Stock photos of people in hard hats smiling at the camera; fake reviews or invented numbers.
 - More than one primary CTA style; buttons that say only "Mehr erfahren".
 - Text in images; light grey text on white; full-width text lines on desktop.
+- The company name as the H1; "Willkommen auf unserer Homepage"; typewriter H1s that a screenshot or a
+  fast reader catches half-written; preloaders.
+- AI-generated or AI-looking hero scenes and owner portraits. Several were even labelled as AI, and they
+  undermine the "real Meister" proof the trade sells on.
+- Shared agency templates. Identical H1s and sliders turned up on several sites in Sanitär and Garten.
+- Christmas or recruiting overlays covering the hero; chat or discount pop-ups on mobile.
+- Video or slider heroes that push LCP to 5–20 s, and layout shift (CLS up to 2.5 was seen).
 
 ## 10. Changelog
 
@@ -254,3 +320,8 @@ Pattern library (copy-ready behaviour, adapt the style):
 - Batch 5 (all 78,190 sites) + Pass B (304 rendered sites): added the rendered review (§1b), the
   hero formula, lead quiz, price card, top bar and ticker, the B+ Kraftvoll variant, and the
   consent-banner finding. Aggregate numbers held steady between batch 1 and batch 5.
+- Batch 9 (top-100 rendered review, 931 sites in the first 10 trades): added §1c (speed and consent
+  as the cheapest edge, the saturated dark-navy look, trade-native signature graphics, intent routing,
+  money in the hero, before/after, the sticky mobile bar, trade-specific proof, seasonal hooks,
+  competitor pricing). Anti-patterns extended. Added 78 exemplars plus per-trade review notes
+  (`data/visual-review.json`, rendered into each trade file).

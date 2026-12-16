@@ -23,6 +23,38 @@
   {
    "url": "https://mworker.de/",
    "why": "Hero lead form (what, phone, e-mail, PLZ, photo upload) next to the H1 with the town in accent colour; LCP 0.8 s."
+  },
+  {
+   "url": "https://www.berliner-maler.com/",
+   "why": "Signature idea: a Vorher/Nachher dot slider above the H1 recolours the living-room wall (navy to sage), and a pinned hotspot names the exact shade ('Beruhigendes Blau, Brillux-Farbton 57.06.27'). Huge centred 132px bold sans 'Maler in Berlin' sits over the room, with a bottom stats strip: 20+ Jahre / 477 Projekte / 5.0 Google / Brillux-Partner. LCP 1.5 s. The interior looks rendered, so redo the idea with a real project photo."
+  },
+  {
+   "url": "https://www.markgraefler-malermeister.de/de/",
+   "why": "Bold colour done with discipline: logo yellow plus one magenta, Archivo 800 H1 'Wir bringen Farbe ins Markgräflerland.' with the region on a yellow brush-stroke. A custom ink illustration shows a painter rolling yellow over the local landscape (vineyards, church, castle). Beside it sits a two-field callback card, 'Wir rufen Sie zurück!', promising 'Rückruf am selben Werktag · Mo–Sa 8–18 Uhr'. 'Kostenrechner' is a pill in the nav. LCP 1.7 s."
+  },
+  {
+   "url": "https://bedenknecht.com/",
+   "why": "Dark premium in espresso brown: Cinzel 80px caps three-beat H1 'RÄUME. NEU. ERLEBEN.' with the middle word in yellow italic, then a sharp yellow 'KOSTENLOSE BERATUNG SICHERN' button next to an outline 'ERGEBNISSE ANSEHEN'. Under them is a gold stat row (2013 Meisterbetrieb / 100 % Festpreis-Garantie / 4,9 ★ aus 85). A yellow 'ONLINE-AUFMASS' nav button and a top bar with address and WhatsApp complete it. LCP 1.6 s. Drop their floating 'Radio' player, which covers the mobile hero."
+  },
+  {
+   "url": "https://maler-gojek.de/",
+   "why": "Best hero quiz in the set: 'Ihr Angebot in drei Schritten' with 1-2-3 step dots and four isometric blue icon tiles (Innenräume, Fassade, Schimmel, Boden und Ausbau). HWK der Pfalz and BG BAU logos sit right under it. On the left are three icon promises with bold lead-ins: 'Start meist 1 Woche nach Ihrer Zusage', 'Angebot vor Ort, Posten einzeln', 'In 2 Minuten angefragt, ohne Telefonat'. LCP 2.8 s."
+  },
+  {
+   "url": "https://malermeister-heinrich.berlin/",
+   "why": "Sells painting as named packages: under the hero sit three cards, 'Simple Deal – Einfach renoviert.' (weiß auf weiß mit Brillux IntroMatt, badge BELIEBT), 'Comfort Deal' and 'Vita Green Deal'. A Privat/Unternehmen switch is in the header, a cut-out photo of the Meister carries a 'Persönlich für dich da' label, and the CTA microcopy reads 'Projekt online anfragen · persönlich geprüft · noch kein Auftrag'. LCP 1.4 s. Skip the AI-chat bubble that covers the cards."
+  },
+  {
+   "url": "https://www.axelbremen.de/malermeister-erkelenz-heinsberg",
+   "why": "Before/after built into the hero: a project photo in a brand-red frame with an inset 'Vorher/Nachher – So sah es vorher aus' thumbnail. On mobile it becomes a VORHER|NACHHER split image straight under the rating. The H1 'Malermeister aus Erkelenz. Seit 25 Jahren innen und außen.' puts the last words in red, with a 4,7/5 rating pill and 'oder direkt anrufen' beside a large phone number. LCP 1.9 s."
+  },
+  {
+   "url": "https://malerprobst.de/",
+   "why": "Light, warm and clean: an off-white text column next to a full-bleed real photo of the family team (three generations, in white). Inter 72/650 H1 'Handwerk mit Handschrift.' has the second word in teal and an italic subline 'Wir bringen Farbe in Ihr Leben.'. A dark stats band below holds 1960 / 13 Malergesellen / MINPUR® zert. Betonkosmetik / Ulm & Neu-Ulm, and mobile gets a sticky Anrufen/Anfragen bar. LCP 2.9 s."
+  },
+  {
+   "url": "https://www.chamelion.at/",
+   "why": "Brand-led dark hero: charcoal plus warm yellow, Archivo 900 'WAИDEL steckt in unserer DNA.' with the mirrored N taken from the logo. Next to it plays an autoplay video card of the real crew at work, with a pause button. Award chips (Qualitäts-Handwerk Tirol PLATIN, Tiroler Handwerkspreis, Meisterbetrieb seit 2014), an avatar stack '12 Chamelions aus Kufstein, davon 3 Malermeister' and a yellow marquee band follow, with 'Preis berechnen' in the header. LCP 1.6 s, only 3 animations."
   }
  ],
  "elektrik": [
@@ -49,6 +81,34 @@
   {
    "url": "https://elektro-chaloupek.at/",
    "why": "Vienna Notdienst: 'Elektriker Wien: Notdienst, E-Befund und Reparatur', real electrician in brand red, call + WhatsApp buttons; LCP 1.0 s."
+  },
+  {
+   "url": "https://www.elektronegele.de/",
+   "why": "Dark navy and orange done with craft: Barlow Condensed 800 caps 'WIR SCHLIESSEN ZUKUNFT AN' (a pun on anschließen) with ZUKUNFT in orange, a letter-spaced monospace eyebrow, and a thin vertical 'wire' with glowing nodes down the left edge. Below sit a stats row (1974 / 3. Generation / 18 Mitarbeiter / 24 h Rückmeldung / 4,9 ★) and an inline 'PROJEKT-CHECK – in 60 Sekunden – Was planen Sie?' with service chips. The header has 'Jetzt bewerben' + phone + WhatsApp, and mobile gets an Anrufen/WhatsApp/Anfrage bottom bar. LCP 2.0 s."
+  },
+  {
+   "url": "https://www.feller-egt.de/",
+   "why": "Signature idea: the hero visual is a live dashboard of their own installation ('Live · Anlage Augsburg'). It shows a big orange kW reading, a PV→Haus→Speicher/Netz flow diagram and Verbrauch/Batterie/Autarkie/Netzbezug tiles, which proves competence with data instead of a stock roof. Montserrat 800 'Energie, die sich rechnet.' sets 'rechnet' in an orange gradient italic, above sits a 'NEU · KfW bis zu 80 % Förderung' news pill, and the CTA is 'Ersparnis berechnen'. LCP 2.6 s."
+  },
+  {
+   "url": "https://lesvinciunas.de/",
+   "why": "Light, editorial and trade-native: warm grey background, D-DIN Condensed 116px 'ELEKTRIKER IN WUPPERTAL', and the owner's portrait in a frame with crop marks, captioned 'Elektromeister und Diplom-Elektriker'. A circuit-diagram rule (fuse → switch → lamp symbol ⊗) works as section divider and logo. A yellow 'Anrufen' sits next to an outline WhatsApp button, the rating line is dated 'Stand Oktober 2026', and mobile has a sticky Anrufen/WhatsApp bar. LCP 2.6 s."
+  },
+  {
+   "url": "https://elektro-zentrum.at/",
+   "why": "The emergency layout to copy: a full-width yellow top bar '24/7 Notdienst · Tag & Nacht' with a black phone pill and region links, then Inter 900 caps 'ELEKTRIKER IN WIEN. INSTALLATION, PRÜFUNG & 24/7 NOTDIENST.' The primary CTA is a big yellow card that shows the number itself. Two secondary intent cards ('E-Befund benötigt?', 'Umbau oder Installation?') route the other buyers. A Meisterbetrieb seal, the two named owners and a mobile bottom bar (Jetzt anrufen / Anfrage starten) complete it. LCP 2.7 s."
+  },
+  {
+   "url": "https://oursun-solar.de/",
+   "why": "Standout conversion: the H1 'Photovoltaik in OWL. Preis sofort. Montage meist in 1–2 Tagen.' (Sora 700, deep aubergine on white) is followed by a pale-yellow 'Preis berechnen' and a price anchor 'ab 9.700 € inkl. Montage und Anmeldung'. Next to the phone sits a live status 'Rückruf morgen ab 8 Uhr'. The real photo of both named Geschäftsführer is captioned, and a deadline strip reads 'Stichtag 31.12.2026 – Noch 15 Tage'. Mobile has a tab bar Preis / Rückruf / WhatsApp. LCP 1.4 s, 3 animations."
+  },
+  {
+   "url": "https://www.etbesold.de/",
+   "why": "Dark technical look without stock photos: near-black with a faint blueprint grid, Space Grotesk 'Strom, auf den Sie sich verlassen können.' and a line drawing of a plug going into a socket. The drawing has a green status LED and a spec caption '230 V · TN-S · DIN VDE 0100'. An amber-bordered 'Notdienst 24/7' card shows the number, and formal proof is listed as checks ('Eingetragen im Installateurverzeichnis der EWR Netz GmbH', 'VDE-Prüfprotokoll zu jeder Anlage'). Mobile gets a three-colour Anrufen/WhatsApp/Anfrage bar. LCP 3.0 s."
+  },
+  {
+   "url": "https://musta-elektrotechnik.de/",
+   "why": "Signature visual: a white line-art cutaway of a house (PV roof, lamps, sockets, Zählerschrank, wallbox with EV) over a darkened photo of wiring, with yellow hotspot icons. A '01 / 06' carousel cycles through the services with a caption card ('Elektroinstallation – Leitungen, Steckdosen, Anschlüsse'). Archivo 800 'Ihr Elektriker in Lüdenscheid.' has a yellow underlined service word, a yellow CTA and an outline phone button. LCP 2.8 s. Keep the motion to the hotspots (the site peaks at 77 animations)."
   }
  ],
  "sanitaer": [
@@ -67,6 +127,38 @@
   {
    "url": "https://www.aaaabfluss.de/",
    "why": "Rohrreinigung pattern: 'Rohrreinigung in Berlin' with the town in red, top bar 'HEUTE: Kostenlose Anfahrt', owner photo, Google 4.9 card."
+  },
+  {
+   "url": "https://sanitaer-heizung-deggendorf.de",
+   "why": "Dark premium done with substance: charcoal photo hero, Bricolage Grotesque 800 H1 'Wärme, Wasser & saubere Technik.' with the second half in copper, a letter-spaced monospace eyebrow '20 JAHRE MEISTERBETRIEB · DEGGENDORF · SEIT 2006', and a glass 'Heizungsförderung bis 70 %' card that itemises Grundförderung +30 %, Klimabonus +16 %, Einkommensbonus with a dated 'Stand' and a 'Förderung selbst berechnen' button. Mobile adds a sticky Anrufen / WhatsApp / Vor-Ort-Check bar; LCP 2.6 s."
+  },
+  {
+   "url": "https://sanitaer-heizung-heidelberg.de/",
+   "why": "Best hero lead quiz in the set: white card 'Schritt 1 von 2 · dauert 1 Minute – Wobei dürfen wir helfen?' with four tiles (Heizung/Wärmepumpe, Bad sanieren, Solarwärme, Etwas anderes), PLZ field, 'Weiter zu Ihren Kontaktdaten' and a dated Google line ('4,8 von 5 bei 21 Bewertungen, Stand Dezember 2026'). H1 is three short lines 'Ihre neue Heizung. Ihr neues Bad. Vom Meister geplant.' with the last in lime; real worker photo; mobile gets an Anrufen / Anfrage bottom bar."
+  },
+  {
+   "url": "https://clever-installiert.at/",
+   "why": "Dark bathroom photo with a frosted glass card centred on it, eyebrow 'ÖSTERREICHISCHER MEISTERBETRIEB', Manrope 820 H1 'Clever installiert heißt in Qualität investiert.' with one word in lavender, purple pill CTA 'Gratis Erstgespräch buchen' next to a green WhatsApp button that shows the number. The intro animation switches the room lights on (room-lights-on, light-wash): one quiet signature effect; LCP 1.7 s, CLS 0."
+  },
+  {
+   "url": "https://www.mager-gmbh.de/",
+   "why": "Most confident type in the trade: Boldonse 80 px H1 'Helden im Heizungskeller, Schöpfer schöner Bäder.' with 'Heizungskeller' swapped into a yellow italic serif with a marker underline, yellow 'Termin anfragen' plus a ghost '60-Sek. Fördercheck' button. A live status line 'Geschlossen · öffnet morgen 08:00 Uhr' and a red 'Notdienst Okt–Apr' pill (seasonal emergency service) sit in the header; mobile adds a 'Familienbetrieb seit 1987' chip. LCP 2.3 s."
+  },
+  {
+   "url": "https://www.brauer-trocknungstechnik.de/wuerzburg.html",
+   "why": "Emergency layout for Wasserschaden on a light, clean page: the question H1 'Wasserschaden in Würzburg?' then the answer in blue 'Wir finden das Leck, trocknen und stellen alles wieder her.', chips (24/7 Notdienst, Rückruf in 15 Min., Versicherung inklusive), a huge 'Jetzt anrufen – Würzburg' button with the number inside, and a 'Sind wir bei Ihnen? Ihre PLZ – Prüfen' service-area checker. The top bar reads 'Büro aktuell geschlossen – 24/7 Notdienst weiterhin erreichbar'; a full-width call bar on mobile. LCP 4.4 s, so slower than it should be."
+  },
+  {
+   "url": "https://haustechnik-acar.de/",
+   "why": "Barlow Condensed 112 px caps 'HEIZUNG, BAD UND KLIMA. VOM MEISTER.' with 'VOM MEISTER.' in copper over a darkened photo of the owner's branded workwear, a monospace orange eyebrow with town, and square-cornered 'ANFRAGE STELLEN' plus an outlined phone button. Mobile ends in a two-cell ANRUFEN / ANFRAGE bar. CLS is 0.135, so reserve the hero height when you copy it."
+  },
+  {
+   "url": "https://gwh-energie.de/",
+   "why": "Multi-trade firm made easy to scan: a rounded navy hero card where 'Gebäudetechnik' is set in Archivo and 'aus einer Hand.' in a light-blue italic serif, the claim 'Sieben Gewerke. Ein Ansprechpartner.', and a 2×4 grid of outlined icon tiles (Heizung, Sanitär, Elektrotechnik, Kälte & Lüftung, PV, Smart Home, Service) that work as deep links. Yellow pill CTA, faint trade-icon pattern in the background, and a top bar that tells existing customers to use their Havarie number. Only 3 animations."
+  },
+  {
+   "url": "https://www.installateur-kleewein.at/",
+   "why": "A focused Viennese Gastherme specialist: real photo of the installer with a flue-gas analyser, H1 'Ihr Installateur in Wien für Gasthermen', 'MEISTERBETRIEB IN 1150 WIEN' eyebrow (the district number as local proof), and the red and blue logo swoosh repeated as big curved stripes beside the photo. Two CTAs split by job (red 'Thermentausch' and blue 'Thermenwartung') rather than one generic 'Anfrage'; '5,0 aus 53 Google-Bewertungen · 30 Jahre Erfahrung' line."
   }
  ],
  "heizung": [
@@ -85,6 +177,38 @@
   {
    "url": "https://www.fa-huppmann.de/",
    "why": "A mascot (beaver plumber) makes the brand memorable; rating badges from Google and MyHammer next to the CTA."
+  },
+  {
+   "url": "https://floor-therm.de/",
+   "why": "Bold niche specialist: a real photo of milled underfloor-heating channels as the hero, Barlow Condensed 800 caps 'FUSSBODENHEIZUNG NACHTRÄGLICH EINFRÄSEN' with 'BERGKAMEN & NRW' in signal red, a 'Bergkamen · Umkreis bis 150 km' radius chip, and four proof tiles (Google 5,0, Staubarm gefräst, Kein neuer Estrich, Bergkamen + 150 km). The subline ties it to the heat pump ('Passt perfekt zur Wärmepumpe'); mobile ends in an ANGEBOT / ANRUFEN / chat bar."
+  },
+  {
+   "url": "https://www.dimendeal.com/",
+   "why": "Light, clean conversion page for barrier-free bathroom conversions: Sora H1 'Badewanne raus, Dusche rein – in 24h. Mit Pflegegrad oft kostenlos.' with two words in a handwritten blue script with a brush underline, a gold 'SHK Meisterbetrieb' seal on the photo, a 'Pflegegrad-Check starten' second CTA, and a three-figure strip (24 h Umbauzeit, 4.180 € Zuschuss, 100 % Antrag durch uns). LCP 2.7 s with a single animation."
+  },
+  {
+   "url": "https://solar-hamm.de/",
+   "why": "Signature visual: a night shot of a house where glowing green lines connect the PV roof, the heat pump and the wallbox ('Ihr Haus. Ihr Kraftwerk.' in an 80 px display face), with monthly-price pills 'Photovoltaik ab 81 €/Mon.' and 'Wärmepumpe ab 114 €/Mon.' and 'Ersparnis berechnen' as the CTA. Borrow the energy-flow idea and the monthly price. The house is a render and the phone is missing on mobile, so do not copy those. LCP 2.8 s."
+  },
+  {
+   "url": "https://heizungundbad.at/",
+   "why": "Warm, light editorial family firm: Jost H1 'Ihr Installateur in Stainz & Graz – Heizung und Bad von A bis Z' with the service words in olive-gold, eyebrow 'FAMILIENBETRIEB SEIT 1929 · IN VIERTER GENERATION', a real team photo with the caption 'Persönlich. Seit vier Generationen.', a row of 'Was dürfen wir für Sie anpacken?' buttons (Heizungstausch, Ihr neues Bad, Wärmepumpe, Reparatur/Störung) and a 'BEKANNT AUS' press strip. LCP 3.0 s."
+  },
+  {
+   "url": "https://kaelte-klima-krohmer.de/",
+   "why": "Configurator as the hero: a frosted 'Klima-Konfigurator' card ('In 8 Schritten zu Ihrer unverbindlichen Klimaanfrage', step 1 'Gebäudeart auswählen' with Haus/Wohnung/Gewerbe tiles) beside a real smiling technician. A 'Gut zu wissen' box says what they do not do (no heating heat pumps), which filters out bad leads. Vertical Konfigurator/Kontakt tabs on the right edge and a Konfigurator | Anrufen bar on mobile; light Source Sans 3 300 H1; LCP 2.2 s."
+  },
+  {
+   "url": "https://www.haustechnik-hardegen.de/",
+   "why": "Owner kneeling next to the heat pump he installed, a Manrope 750 H1 'Wärmepumpen in Hanau. Sauber geplant, professionell eingebaut.', a red, blue and green brand rule under the dark header, and a proof stack under the photo: '5,0 · 33 Google-Bewertungen', a Vaillant Kompetenzpartner badge and a black '30–70 % KfW-Förderung – Ihren Satz berechnen' bar. Anrufen | Anfrage stellen bar on mobile."
+  },
+  {
+   "url": "https://www.glesiener-haustechnik.de/",
+   "why": "Dark navy premium layout: 'Ihre Heizung in guten Händen.' with 'Seit über 22 Jahren in Leipzig und Umgebung' in light weight below. The house image carries hotspot labels (Badplanung, Klimaanlagen, Heizungsinstallation) and an inset team-photo card, a Google 4.7 box sits under the CTA, and a big-number strip runs along the bottom (850+ Wärmepumpen installiert, 22+ Jahre, >71 % Energieeinsparung, 30 Mitarbeiter). The phone is not visible on mobile, so add it."
+  },
+  {
+   "url": "https://www.hermann-schulten.de/",
+   "why": "Brand colours carried into the type: H1 'Ihre Haustechnik in den richtigen Händen.' runs as a red to blue gradient taken from the four-colour logo, inside a frosted card over the real depot and van fleet. Below sit four fact tiles with top borders in the logo colours (Seit 1997, Notdienst, Kunden, Einsatzgebiet). Mobile has a Notdienst / Kontakt / Karriere bar."
   }
  ],
  "garten": [
@@ -99,6 +223,38 @@
   {
    "url": "https://rasen-rebell.at/",
    "why": "Rounded hero image card, Bricolage Grotesque with a hand-drawn underline on the region, benefit row underneath: friendly style C."
+  },
+  {
+   "url": "https://www.mbgruenbau.de/",
+   "why": "Dark earth-and-excavator video hero with a centred two-line condensed-caps claim 'PÜNKTLICH DA. SAUBER FERTIG.', an owner pill above it ('Max-Erwin Braun – Inhaber · selbst auf der Baustelle'), 'Vor-Ort-Termin anfragen' + phone, a Google 4.9 chip next to one quoted review, and a numbered service-tab strip (01 Erdarbeiten … 05 Garten & Rasen) with progress bars driving the slideshow; LCP 2.0 s. Borrow the owner pill and the tab strip, but cap the motion (it peaked at 519 running animations)."
+  },
+  {
+   "url": "https://nurturegarden.de/",
+   "why": "Hedge specialist on a dusky real job photo (tractor, cut laurel): Barlow Condensed caps 'IHRE HECKE. UNSER HANDWERK.' with the second noun in sand colour, and a tilted paper price tag 'HECKENSCHNITT ab 10 € / Meter' bottom right. That one price anchor does more than a form. Zero animations, LCP 2.5 s, phone visible on mobile."
+  },
+  {
+   "url": "https://heldenumshaus.de/",
+   "why": "Light, clean GaLaBau hero on a faint garden-plan line drawing: the eyebrow lists towns ('OLFEN · DATTELN · SELM · DORTMUND'), Poppins 700 H1, and on the right two overlapping photo cards labelled 'Vorher' / 'Nachher' with a Google 5.0 badge, plus a 4-field 'KOSTENLOS ANFRAGEN' strip (Name, Telefon, E-Mail, Wobei können wir helfen?) right under the fold line. LCP 1.8 s."
+  },
+  {
+   "url": "https://limi-gartenbau.de/",
+   "why": "Bold and colourful: Eurostile Extended 'Ihr Garten. Unser Handwerk.' with 'Handwerk.' in grass-lime, over rolled-out turf, with the company's own red-green skip truck as a cut-out breaking the bottom edge and a curved white section edge. On mobile a fixed two-button bar 'Anrufen | Rückruf'; 5,0 from 36 reviews under the CTA; LCP 2.4 s, CLS 0."
+  },
+  {
+   "url": "https://www.gartenservice-brandt.de/",
+   "why": "Fraunces serif H1 'Gartenpflege in Falkensee. Perfekt in Form.' on a real hedge photo, with 'Besichtigung anfragen' next to 'Fotos per WhatsApp' as equal CTAs, and a check row that includes a seasonal hook: 'Winter: Radikalschnitt bis 28.2. – Termine frei · 5,0 Sterne · Festpreis vorab · Abtransport inklusive'. LCP 1.6 s. Copy the seasonal line in the trust row; it changes twice a year and creates urgency honestly."
+  },
+  {
+   "url": "https://torsten-acht.de/",
+   "why": "Light, white editorial layout: Inter 800 at 72 px 'Professionelle Garten- & Baumpflege in Frechen & Köln.' with a green full stop, the eyebrow 'Frechen · Rhein-Erft-Kreis · Köln — seit 2019', and underneath a bento row of two real job photos plus a mint tile with mono text 'Grünschnitt-Entsorgung inklusive' and '5,0 bei Google'. A stats row follows (6+ Jahre, 100+ Kunden, 13 Bewertungen, 1 fester Ansprechpartner). LCP 2.0 s, CLS 0."
+  },
+  {
+   "url": "https://grimsehlschenkel-galabau.de/",
+   "why": "Two-way audience split as the CTAs: a gold card 'Für Privatkunden – Garten planen, bauen, pflegen' next to an outline card 'Für Gewerbe & Hausverwaltung – Grünpflege im Jahresvertrag'. A dated top offer bar ('Winter-Aktion bis 18.12.: 20 % auf Rodung … Foto schicken → kostenlose Einschätzung') and a mobile bottom bar 'Phone | Foto schicken' complete it. Deep green with a gold accent, Sora 800. LCP 3.3 s is the weak spot."
+  },
+  {
+   "url": "https://diefleissigenenkel.de/",
+   "why": "One service, one town: a huge two-line 'Heckenschnitt / in Berlin' (Plus Jakarta Sans 700, town in sand colour), 'Preis berechnen' as the primary CTA, and a bottom proof strip that answers real hedge objections: '4,8 bei 90 Google-Bewertungen · Seit 2010 · 1 bis 2 Wochen bis zum Termin · Leise ohne Benzingeräte'. LCP 2.1 s. Shows that a single-service landing page beats a generic 'alles rund um den Garten' page."
   }
  ],
  "reinigung": [
@@ -117,6 +273,38 @@
   {
    "url": "https://cleanconnect.de/",
    "why": "Dark with teal accent, 'Verlässlich, persönlich, mit festem Team.' and a compact stats strip (20+, 24h)."
+  },
+  {
+   "url": "https://www.hd-steinreinigung.de/",
+   "why": "Standout conversion feature: a hero price card 'Ihr Preisrahmen – in 60 Sekunden' with a ± m² stepper and slider (75 m²) and three package rows that update live (HD Plus 14 €/m² = 1.050 €, Premium + Quarzsandfuge 17 €/m², Spezial + 2K-Epoxidharzfuge 27 €/m²). The H1 'Steinreinigung: Erst Ergebnis sehen, dann entscheiden.' sells the free test patch. Top bar: '0 € Anfahrt · Festpreis vorab'. LCP 3.5 s, so lazy-load the calculator."
+  },
+  {
+   "url": "https://www.fassadenpur.de/",
+   "why": "A draggable before/after slider ('Vorher | Nachher – Echtes Kundenprojekt · Mehrfamilienhaus') is the hero image. On mobile it sits above the H1 'Ihre Fassade wieder wie neu – ohne neu zu streichen.', with the promise part in green. Checks carry the price ('Ab 10,90 € netto pro m² zum Festpreis', 'Kostenlose Probefläche', '5 Jahre Garantie'), quick-start chips route by building (Einfamilienhaus / Mehrfamilienhaus / Gewerbe), and a mobile bottom bar has Call / WhatsApp / 'Angebot anfragen'. LCP 3.4 s."
+  },
+  {
+   "url": "https://www.fassaden-trio.de/",
+   "why": "Dark, cinematic and type-led: Inter Tight 700 at 121 px, tightly tracked 'Der Neuanstrich kann warten.' over an aerial video of a housing estate. The claim reframes the price against the expensive alternative ('kostet bis zu 70 % weniger als ein neuer Anstrich'). One white pill CTA 'Kostenlose Probefläche anfordern', 5,0 from 35 reviews, and a 'Reportage ansehen 1:08 Min., mit Ton' play chip. LCP 1.4 s, CLS 0."
+  },
+  {
+   "url": "https://karaki-reinigung.de/",
+   "why": "Light and colourful: Archivo 800 'Ihre Gebäudereinigung in Konstanz.' followed by electric-blue italic 'Aber richtig.' with a hand-drawn underline. A rotating circular badge reads 'Familienbetrieb · Konstanz · seit über 5 Jahren', a diagonal blue tape 'KARAKI · ABER RICHTIG ·' crosses the team photo, and a micro-proof row says '4,9 aus 49 · Antwort in 24 Stunden · Abends und am Wochenende'. LCP 1.8 s."
+  },
+  {
+   "url": "https://cleanup-objektservice.de/",
+   "why": "Signature idea for B2B and Hausverwaltung buyers: instead of a photo, the hero shows a live job-status card 'Mieterwechsel, 2. OG – Ein Ansprechpartner für alle Schritte'. Its timeline steps (Schlüssel übernommen 07:12 ✓ → Renovierung nötig? ✓ → Streichen und Boden 2 Tage ✓ → Endreinigung · läuft → Übergabe an neue Mieter) show the process and the reliability. Blue gradient town names in the H1, microcopy 'Antwort meist in 1 Werktag · Inhaber direkt erreichbar'. LCP 0.9 s."
+  },
+  {
+   "url": "https://www.fensterreinigung-professionell.de/",
+   "why": "Dark teal window-cleaning hero: Manrope 'Klare Fenster.' with an italic serif second line 'Mehr Zeit für Sie.' in mint, and a squeegee-on-glass video with animated light streaks. The primary CTA is 'Fotos per WhatsApp senden' ('Für ein Angebot reichen oft schon ein paar Fotos'), with 5,0 from 212 Google reviews bottom left. LCP 2.2 s."
+  },
+  {
+   "url": "https://www.blitzundglanz.de/",
+   "why": "Quiet dark premium: navy over a real facade photo, Cormorant Garamond 'Gebäudereinigung in Oelde und Umgebung', mustard-gold pill 'Kostenlose Anfrage stellen' plus a phone outline button. The trust row names the buyer's fears outright: 'Immer dasselbe Team, keine wechselnden Subunternehmer · Eine feste Ansprechperson, ohne Zentrale dazwischen · Fester Preis nach kostenloser Besichtigung'. Mobile tab bar Anrufen / WhatsApp / Angebot. LCP 1.2 s."
+  },
+  {
+   "url": "https://reinblickservice.de/",
+   "why": "Light, calm and specific: 'Sauber. Pünktlich. Ohne Nachkontrolle.' in Bricolage Grotesque 600 on off-white, with a monospace eyebrow 'GEBÄUDEREINIGUNG · MAINZ & WIESBADEN', a bronze-brown primary button, and a phone button labelled 'DIREKT ERREICHBAR'. A rounded photo of a clean glass facade carries the caption 'Ein gutes Gefühl. Ein sauberes Gebäude.' and three proof cards sit below. LCP 2.4 s, CLS 0, mobile bar Anrufen / Angebot anfragen."
   }
  ],
  "hausmeister": [
@@ -135,6 +323,38 @@
   {
    "url": "https://hhg-service.com/",
    "why": "'Ihr Gärtner in Wiesbaden.' over a garden photo, 'persönlich geführt von' + owner name, with Festpreis and response-time chips."
+  },
+  {
+   "url": "https://www.callabee.de/",
+   "why": "Near-black hero with signal-yellow accent and Archivo 800 at ~70px: 'Alles, was klemmt, tropft und wackelt. Erledigt.' with only the last word in yellow. Beside it sits a paper-style checklist card ('Ihre Liste · Servicetag Dienstag', the first item struck through, a hazard-tape strip on top). Under the H1 are booking chips (2 Stunden / ½ Tag / 1 Tag · einmalig oder jeden Monat), a mono price line 'AB 249 € FESTPREIS · SERVICETAG MONATLICH KÜNDBAR' and a sticky mobile bar 'Anrufen | Liste schicken'. LCP 2.0 s, no consent banner."
+  },
+  {
+   "url": "https://www.hausklar-haiger.de/",
+   "why": "'Wir machen's. Und wir beweisen's.' with the second line in lime green and a hand-drawn underline. The hero then splits into two audience cards: white 'Privatkunden: Renovieren, entrümpeln, umziehen' and a lime 'Vermieter & Gewerbe: Objektbetreuung mit Nachweis' with a 'Hausmeister ab 29 €/Monat' chip. A real photo of the two owners in front of the van carries 'Eduard & Niko – Ihre festen Ansprechpartner' and a Google review marquee runs under the fold; on mobile a sticky 'Jetzt anrufen | WhatsApp' bar. LCP 2.9 s."
+  },
+  {
+   "url": "https://reinix.net/",
+   "why": "Light, very clean: a huge two-line Archivo claim 'Man sieht, wo wir waren.' sits left, with the intro, a dark 'Angebot anfragen' pill, a phone pill and 'Eingetragener Handwerksbetrieb · Handwerkskammer Ulm' on the right. Below them, a full-width before/after split on a real roof photo is labelled 'Gereinigt | Vorher', so the proof is the hero image. LCP 1.5 s, phone visible on mobile."
+  },
+  {
+   "url": "https://uhrmann-facility.de/",
+   "why": "Dark navy with an Archivo Black H1 and the name turned into a signature idea: 'Werterhalt, zuverlässig wie ein Uhrwerk.', with clock-dial tick marks drawn around the hero photo. Trust is handled carefully: the photo is captioned 'Eigene Aufnahme: Fensterfront im Treppenhaus eines Kundenobjekts', the owner's avatar sits next to 'Niels Uhrmann, Inhaber', the Google count is dated (10/2024–11/2026) and a 'Hinweis zur Echtheit' link follows. The eyebrow 'Für Hausverwaltungen, WEG und Gewerbe' names the buyer, and a sticky mobile bar offers Anrufen / WhatsApp / Anfrage. LCP 2.8 s."
+  },
+  {
+   "url": "https://hgsbecker.de/",
+   "why": "Emergency-service layout on a warm grid-paper background. The H1 is set in Saira Condensed 900 caps, 'ERST ORTEN, DANN ÖFFNEN.', with an orange stamp-style 'Beides aus einer Hand.' label. The primary CTA is the phone number itself, under a small caps eyebrow 'NOTDIENST FÜR TRIER UND DIE GANZE REGION'. Next to it, three real job photos (thermal camera, opened wall) are fanned like Polaroids with the caption 'Aufnahmen aus eigenen Einsätzen'. LCP 1.5 s."
+  },
+  {
+   "url": "https://www.mdzhausmeisterservice.de/",
+   "why": "Dark navy and coral red with a pain-point H1 written for property managers: 'Ihre Objekte gepflegt, ohne dass Sie nachhaken müssen.' A real photo of the five-man team in uniform in front of their winter-service vehicles sits beside a 4-up stats row (Seit 2008 · 55+ betreute Objekte · 10+ Hausverwaltungen · Eigenes Team). The CTA pairs 'Melden Sie sich' with an underlined 'Oder direkt anrufen: 0176…' link. LCP 1.4 s."
+  },
+  {
+   "url": "https://hm-flori.de/",
+   "why": "A real garden photo with two glass cards: Young Serif 'Trockenbau & Gartenbau in Dorsten' with 'Den Termin vor Ort macht der Inhaber selbst' and 5,0 from 34 Google reviews, and a lead-quiz card 'Was planen Sie?' with four icon tiles (Dachboden ausbauen, Wand oder Decke, Garten neu anlegen, Terrasse oder Weg) plus the escape link 'Etwas anderes? Hausmeisterservice'. Dark green and orange palette; mobile bottom bar WhatsApp / Anrufen / Projekt anfragen. LCP 2.3 s."
+  },
+  {
+   "url": "https://www.db-entruempelung.de/",
+   "why": "Conversion-first light layout: a 'Unsere Arbeit: Vorher & Nachher' carousel of real rooms (Bild 1 von 5) sits in the hero, next to the H1 with the service set in orange. The phone number is a full-width orange button '0170 …' with 'Per WhatsApp schreiben' under it and the form only as a text link. A three-button mobile bar (Anfrage / WhatsApp / Anrufen) sits at the bottom. LCP 1.1 s."
   }
  ],
  "werbetechnik": [
@@ -149,6 +369,34 @@
   {
    "url": "https://schriftentarmann.at/",
    "why": "Vehicle wrap as the hero photo, 4.9 from 42 Google reviews under the CTA."
+  },
+  {
+   "url": "https://ea-werbeagentur.de/",
+   "why": "Dark blueprint grid with cut-mark corners and faint ruler lines. The H1 is three condensed Archivo 800 caps lines, 'BESCHRIFTUNG. DRUCK. AM AUTO.', with a blinking cursor on the last. Beside it, a tagged work grid leads with a wrapped transporter (Fahrzeugbeschriftung, Druck & Textil, Schilder & Leuchtreklame, Websites, Google & Maps). The standout CTA is a dashed secondary button 'LOGO AUF TRANSPORTER TESTEN', which leads to a 'Fahrzeug-Vorschau' in the nav. 'Erst bekommst du Entwurf und Festpreis, dann legen wir los.', a 5,0 / 75+ Projekte strip and a sticky mobile Anrufen | WhatsApp bar complete it. LCP 2.3 s. It is a hybrid agency, but signage-led."
+  },
+  {
+   "url": "https://pacificgreen.gmbh/",
+   "why": "Signature idea for a sign maker: an LED-matrix ticker ('AUSSENWERBUNG · DIGITAL…') runs above a huge glowing General Sans H1 'Kreativ gedacht, Clever gemacht.', whose letters switch on one by one like a Leuchtreklame (animations 'lightOn', 'wallBreath'). It is dark teal-black with a mint CTA 'Projekt anfragen' plus a phone button. The subline names the products and the region (Lichtwerbung, LED-Displays, Schilder… Singen, Konstanz, Hegau). LCP 2.5 s, phone visible on mobile. Make sure the final lit state is what a no-JS or reduced-motion visitor sees."
+  },
+  {
+   "url": "https://rhinosign.de/",
+   "why": "A dark premium Meisterbetrieb site. The hero photo is its own workshop, with channel letters 'RHINO SIGN' on the floor and its own van. The H1 is tracked-out thin caps 'WERBETECHNIK AUGSBURG' over heavy caps 'MEISTERBETRIEB RHINO SIGN', with a red 'Premium Werbetechnik mit Biss' line. The name pun carries into the CTA: a red 'JETZT ZUBEISSEN' button with a bite taken out of its corner. A trust strip (Anerkannter Ausbildungsbetrieb badge, Meisterbetrieb, Google 5.0/5) closes the hero. Note: the consent box overlaps the second CTA and the phone is not shown on mobile."
+  },
+  {
+   "url": "https://picura.de/",
+   "why": "The best model for a sign maker who also sells online. A magenta top bar ('Eigene Produktion in Bonn · Persönliche Beratung: 0228… · Deutschlandweiter Versand') and a category nav (Banner & Schilder, Sticker & Folien, Roll-Ups…) sit over a real production-hall photo. The H1 'Ihre komplette Werbetechnik aus einer Hand.' has a magenta underline on 'Werbetechnik'. The standout is an AI 'Picura Assistent' chat card in the hero, with example chips ('Bauzaunbanner 340 × 173 cm', 'Maklerschild „Zu vermieten“'), that names the product and the price. Dual CTA 'Online bestellen | Projekt anfragen', Trusted Shops 4,80. LCP 1.8 s."
+  },
+  {
+   "url": "https://werbemeister.at/",
+   "why": "Wide Unbounded caps H1 'WERBEANLAGEN, DIE FÜR IHR GESCHÄFT ARBEITEN!' with the whole process as an arrow chain under it: 'Visueller Entwurf und Kostenschätzung → Aufmaß → Angebot → Fertigung → Montage'. That chain, plus 'Unterstützung bei Genehmigungen. Garantie 1–5 Jahre.', answers the Werbeanlagen buyer's real worries. It has a 'KOSTEN BERECHNEN' secondary CTA and chips (Über 20 Jahre, Eigene Produktion Wien, CE/ROHS). Borrow the copy and structure, not the build: LCP 4.2 s and a stock lake photo instead of own work."
+  },
+  {
+   "url": "https://gundlachwerbung.de/",
+   "why": "The light, editorial option: a thin Neue Haas Grotesk Display (300) H1 'Von der Idee zum fertigen Produkt.' over a big photo of the agency's own branded deck chairs and banners. The services are stacked as acid-yellow marker labels (Grafikdesign / Printdesign / Webdesign / Werbetechnik) that reveal on load, matching a yellow 'Erstgespräch' pill. Copy the type and marker idea; LCP 5.1 s and CLS 0.2 need fixing."
+  },
+  {
+   "url": "https://www.mediaheroes.de/",
+   "why": "Shows how a mixed web-and-signage shop can make real work the hero: a collage of tagged real jobs (a 'Werbetechnik' trans-o-flex van wrap, 'Grafikdesign' printed flyers, 'Webdesign' phone and laptop, a 'Marketing' Google trend card) beside a dark navy H1 'Werbeagentur in Neumünster für Web, Design und Werbetechnik'. Raspberry CTA 'Projekt anfragen', 'Seit 2011 in Neumünster · Krokamp 2' as quiet local proof, and a client-logo row. LCP 3.5 s. It is an agency."
   }
  ],
  "boden": [
@@ -167,6 +415,38 @@
   {
    "url": "https://www.deralleshelfer.de/",
    "why": "'EIN ANRUF. ALLES ERLEDIGT.' in condensed caps with a green block highlight, and a 'Was soll erledigt werden?' quiz in the hero."
+  },
+  {
+   "url": "https://sanierbar-wohnraum.at/",
+   "why": "The best conversion hero in the set. A draggable vorher/nachher slider sits across the hero photo, with an amber handle and a 'Zieh mich' hint. The H1 is a condensed bold claim, 'Dein Parkett ist nicht kaputt. Nur müde.'. A price card shows 'ab € 35,10 / m²' with a 'Winter-Aktion −10 % bis 28.2.' pill and a struck-through old price. Below it: a green 'Fotos per WhatsApp' CTA, a 'Richtpreis ausrechnen' ghost button, and the trust line '5,0 · 16 Google-Bewertungen · Der Chef antwortet selbst · Aufmaß kostenlos'. LCP 3.4 s."
+  },
+  {
+   "url": "https://studio-design.at/",
+   "why": "Dark premium. Manrope 800 at about 100 px, 'Böden und Stiegen, die zusammen passen.', with the last two words in a gold gradient over the site's own photo of LED-lit stairs. The eyebrow is a spaced-caps pill, 'BÖDEN · STIEGEN · INTERIEUR'. The secondary CTA is the question 'Welcher Boden passt zu mir?', which invites a material-finder step. Proof chips read '5,0 Google' and 'Gnas · Schauraum & Werkstatt'. On mobile a bottom bar holds Anrufen / Route / Termin. LCP 4.5 s, and 85 animations is too many: copy the look, not the motion load."
+  },
+  {
+   "url": "https://kaawar-innenausbau.de/",
+   "why": "Signature visual. Copper SVG heating-loop lines are drawn over a photo of milled screed, so the service is explained before anyone reads. Above the H1 is a monospace eyebrow, 'ESTRICH FRÄSEN · FUSSBODENHEIZUNG · OLDENBURG'. The H1 is a tight condensed grotesk (Bricolage) with a tan second line: 'Fußbodenheizung nachrüsten, ohne den Boden zu opfern.'. Under the CTAs the phone number is set in monospace with 'Hassan Kaawar nimmt selbst ab'. LCP 3.2 s."
+  },
+  {
+   "url": "https://floretto-bodenleger.de/",
+   "why": "Light and warm. A frosted-glass card sits on a softly blurred parquet photo. The H1 is Bricolage Grotesque 800, 'Luxus beginnt am Boden.', with the second line in burnt orange. An amber gradient pill CTA sits next to a white phone pill. The standout is a live opening-hours chip, 'Mo–Fr 9–17 Uhr · Geschlossen · öffnet morgen um 9 Uhr', placed beside the Google 5,0 chip. No running animations. LCP 3.8 s."
+  },
+  {
+   "url": "https://estrich-vilen.de/",
+   "why": "Bold and light. Barlow Condensed 800 caps stack 'ESTRICHE ALLER ART, FACHMÄNNISCH UND TERMINGERECHT.', with only the last word in signal red. A real crew photo shows screed being poured. Overlapping it is an inset card of the branded van captioned 'UNSER TRANSPORTER', a cheap and credible 'we are real' proof. Proof line: '5,0 aus 169 Google-Rezensionen'. A red pill CTA sits next to 'oder direkt anrufen: 0176…'. LCP 5.3 s, so slim the images."
+  },
+  {
+   "url": "https://arbodenbelaege.de/",
+   "why": "Owner-first. A full-bleed real photo shows the owner kneeling and trowelling stone carpet. The copy is in the first person: 'Ich bin Andreas Rüger und verlege…'. The primary green CTA carries the number itself ('0171 … anrufen'), and the secondary is 'Angebot in 3 Schritten'. Under the hero is an objection-killer USP bar: 'Direkt auf alte Fliesen, ohne Abriss · Frostsicher und rutschfest nach DIN · Festpreis nach Aufmaß'. A greyscale partner-logo strip follows. On mobile a two-button bar shows Anrufen / Kontaktieren. LCP 3.4 s."
+  },
+  {
+   "url": "https://scheer-raumausstattung.de/",
+   "why": "Quiet editorial light site with the fastest LCP among the picks (1.7 s). A drone photo of the company's own terrace and deck sits above an off-white card that overlaps it from the bottom left. The card has a teal spaced-caps eyebrow, 'WERNER SCHEER GMBH · MEISTERBETRIEB IN FREIAMT', and a Source Serif 4 H1, 'Wir gestalten Räume, die zu Ihnen passen.'. Below it: a square teal CTA, an 'AUSSTELLUNG BESUCHEN' ghost button and '4,7 von 5 bei Google · 49 Bewertungen'."
+  },
+  {
+   "url": "https://tus-paridis.de/",
+   "why": "Signature idea for a niche service: carpet binding (Kettelservice), which also sells through a shop, so treat it as a pattern source. The hero is a navy video with a chapter strip ('SZENEN 0:00 Auswahl & Beratung · 0:32 Stufenmatten · 0:44 Ketteln … 1:34 MIT TON'). The H1 'Sauber gekettelt. Schnell geliefert.' has a dashed 'stitched' outline around the second line that mimics the binding seam. A ruled stats row follows: '58 × 4,9 Google · 106.000+ Verkäufe · in 2–5 Tagen · über 240 Farbgarne'. LCP 3.4 s."
   }
  ],
  "fliesen": [
@@ -189,6 +469,38 @@
   {
    "url": "https://www.ms-fussbodenheizung.de/",
    "why": "Progress-bar quiz 'Schritt 1 von 5: Wo soll die Fußbodenheizung hin?' next to the claim, plus a 30-year guarantee badge."
+  },
+  {
+   "url": "https://fliesenkramkowski.de/",
+   "why": "Standout conversion. The lead quiz card sits right in the hero: 'Kostenlosen Vor-Ort-Termin anfragen · Kostenlos · unverbindlich · Angebot in 1,5 Werktagen', with a 4-segment progress bar and 7 icon tiles (Badsanierung, Bodengleiche Dusche, Reparatur & Fugen, Wasserschaden & Leckage, Kamin/Sauna/Pool…). The H1 pairs Plus Jakarta Sans 800, 'Fliesenleger in Solingen & Bochum.', with a condensed italic serif line, 'Präzise verlegt, mit Material, das hält.'. 'Kostenrechner' is in the nav, a '5,0 aus 33' pill sits above the H1, and mobile has a sticky Anrufen / Termin anfragen bar. LCP 5.4 s, so the quiz must not block the first paint."
+  },
+  {
+   "url": "https://romanowski-fliesen.de/",
+   "why": "Dark premium without black: a deep green-grey ground, a real bathroom photo of sage-green tiles fading into it, and a script wordmark. The H1 is Cormorant Garamond at about 118 px, 'Qualität aus Meisterhand.', with the second line in sage italic. The eyebrow names the full title, 'FLIESEN-, PLATTEN- & MOSAIKLEGERMEISTER · SOLINGEN', and the body ends on 'präzise verlegt, bis zur letzten Fuge'. The phone sits in a top info bar and in a sage pill. LCP 2.6 s."
+  },
+  {
+   "url": "https://fliesen-kloeppel.de/",
+   "why": "Light editorial with a trade-native signature: thin tile-joint grid lines run across the whole off-white background, like a laid floor. The H1 is Newsreader light at about 110 px, 'Ihr Fliesenleger in Frechen.', with the town in blue italic. A real attic-bathroom photo carries an inset caption card ('Bodengleiche Dusche, Großformat an Wand und Boden'). The CTA reads 'Angebot zusammenstellen', and 'Fliesenplaner' is in the nav. Mobile has an Anrufen / WhatsApp pill bar. LCP 3.7 s. This site was rendered in the Boden batch but is a Fliesen business."
+  },
+  {
+   "url": "https://fliesenleger-rohrbach.de/",
+   "why": "Bold and colourful. Lime green with neo-brutalist hard offset shadows and thick dark outlines on a pale-green grid background. The signature is an animated spirit level (Wasserwaage) with its bubble centring, placed under the CTAs. The header phone button contains the owner's avatar ('Mike direkt anrufen'). The hero photo is the owner leaning on his van, which is wrapped in the same tile-grid pattern. The H1 is simply 'Fliesenlegermeister Mike Rohrbach', with the area line 'Von Potsdam bis Fürstenwalde Spree'. LCP 3.1 s."
+  },
+  {
+   "url": "https://strommer-fliesen.at/",
+   "why": "Fast and complete: LCP 1.8 s. The H1 'Ihr Fliesenleger in Voitsberg, Graz & Leibnitz' sets all three towns in signal red. There are three CTAs (Kostenloses Angebot / Termin buchen / Anrufen) and a chip row ('4,8 · 53 Google-Bewertungen · Kostenlose Erstberatung · Alles aus einer Hand'). The whole team stands in front of the showroom at dusk. A white trust-card strip follows (Meisterbetrieb, 20+ Jahre, Versichert, Zufriedene Kunden), 'Badrechner' is in the nav, and mobile has an app-style 4-slot bottom tab bar (Menü / Anrufen / WhatsApp / Anfragen)."
+  },
+  {
+   "url": "https://cerastyle-iserlohn.de/",
+   "why": "Material as the hero. A full-bleed Calacatta marble slab sits behind Archivo 800 at about 118 px, 'Entdecken Sie', with 'Die inneren Werte' in red italic. A right-side index (Marmor / Granit / Onyx / Grüner Marmor / Naturstein) shows which slab is on screen as the slides cycle. The eyebrow reads 'NEUER SHOWROOM · ISERLOHN — JEDERZEIT OHNE TERMIN', and the header carries a 'Verlegung durch …' partner badge. A showroom with installation, so borrow the material-cycling idea for a Fliesenleger's own project slabs. LCP 2.9 s."
+  },
+  {
+   "url": "https://fliesen-mosa.de/",
+   "why": "Navy and gold. A cream marble-vein band carries the centred wordmark 'MORTAZA SAFIZADE · FLIESENLEGERMEISTER' above a navy hero. The H1 is Archivo 800, 'Fliesen aus Meisterhand.', with the gold word. Instead of a stats strip, four outlined proof cards read 'ERFAHRUNG 20+ Jahre am Bau', 'EXPERTISE Meister · Kammersieger', 'VERTRAUEN 5/5 auf Google' and 'NETZWERK BNI'. On mobile the H1 changes to 'Präzise. Termintreu. Sauber.' over the photo. LCP 2.7 s."
+  },
+  {
+   "url": "https://fliesenleger-zitzelsberger.de/",
+   "why": "Dark process video. Charcoal with a faint grid overlay behind a looping close-up of a notched trowel combing tile adhesive, with an accessible pause button bottom left. The H1 is caps Archivo 800, 'FLIESEN MIT ANSPRUCH VERLEGT.', with the last word in orange. Orange diamond bullets carry proof ('Kostenfreie Beratung vor Ort · Festpreis-Angebot · Schlüter-Systemhandwerker'), and a project tag reads 'BADSANIERUNG April 2026'. LCP 3.6 s."
   }
  ]
 }

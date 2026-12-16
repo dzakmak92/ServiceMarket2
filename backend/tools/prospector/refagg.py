@@ -629,6 +629,8 @@ def main():
     data["visual"] = {t: visual_summary(v) for t, v in vis.items()}
     data["visual_all"] = visual_summary([r for v in vis.values() for r in v]) if vis else None
     ex_cur = json.loads(Path(a.exemplars).read_text()) if a.exemplars and Path(a.exemplars).exists() else {}
+    rv_path = skill / "references" / "data" / "visual-review.json"  # hand-curated, per trade
+    rev = json.loads(rv_path.read_text()) if rv_path.exists() else {}
     (skill / "references" / "data" / "findings.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
     for t, A in per.items():
         md = trade_md(t, A, data["examples"][t], data["heroes"][t], a.batch, when)
@@ -638,6 +640,16 @@ def main():
         if ex_cur.get(t):
             md += "\n## Visual exemplars (hand-picked from the rendered review)\n\n" + "\n".join(
                 f"- {e['url']}: {e['why']}" for e in ex_cur[t]) + "\n"
+        if rev.get(t):
+            R = rev[t]
+            md += f"\n## What the rendered review taught (top ~100 sites, {R.get('reviewed', '?')} reviewed)\n\n"
+            if R.get("trade_notes"):
+                md += R["trade_notes"] + "\n"
+            for key, title in (("patterns", "Patterns"), ("hero_lines", "Hero line formulas"),
+                               ("avoid", "Avoid"), ("competitor_notes", "How competing agencies sell")):
+                v = R.get(key)
+                if v:
+                    md += f"\n**{title}**\n\n" + ("\n".join(f"- {x}" for x in v) if isinstance(v, list) else v) + "\n"
         (skill / "references" / "trades" / f"{t}.md").write_text(md)
     (skill / "references" / "findings-overview.md").write_text(overview_md(per, allA, errs, a.batch, when, total_in))
 

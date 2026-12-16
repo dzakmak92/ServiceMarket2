@@ -21,6 +21,7 @@ trade actually do rather than on taste alone.
 | `references/build-workflow.md` | Prospect → audit card → plan → content → build → quality gate → preview → handover → hosting → registry | For any build, demo or handover |
 | `references/legal-at-de.md` | Impressum, DSGVO, fonts, consent and embeds, accessibility, demo-site rules, outreach rules | Before anything goes to a prospect or goes live |
 | `references/data/findings.json` | All aggregates as data, plus reference examples and hero lines per trade | For scripts, or numbers not in the markdown |
+| `references/data/exemplars.json`, `references/data/visual-review.json` | Hand-curated from the rendered review: exemplar URLs with reasons, and per-trade patterns, hero formulas and anti-patterns (rendered into the trade files) | Edit by hand after each visual review, then rerun `refagg.py` |
 
 Trade keys (30), in groups that share a playbook:
 
@@ -40,7 +41,7 @@ For another trade, use the closest one and the overview, and say so.
 Refreshed automatically after every analysis batch. Details are in the trade files.
 
 <!-- findings:start -->
-_Batch 8, 2026-12-16 20:12 UTC: 88,749 of 88,749 reference sites processed, 71,219 analysed, 18,624 top performers._
+_Batch 9, 2026-12-16 20:18 UTC: 88,749 of 88,749 reference sites processed, 71,219 analysed, 18,624 top performers._
 
 - Phone: 73.8% have a tap-to-call link; homepage form 47.4%; WhatsApp 15.1%; online booking 4.8%.
 - Hero: 18.5% name the town in the H1, 43.2% the trade; primary CTA: Kontakt 36.8%, Anfrage 20.7%, Anrufen 15.0%, Angebot anfordern 13.9%.
