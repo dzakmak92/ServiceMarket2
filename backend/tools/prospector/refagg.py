@@ -285,7 +285,7 @@ def examples(rows, k=12):
     good.sort(key=lambda r: (richness(r), r.get("ws") or 0, r.get("rv") or 0), reverse=True)
     out = []
     for r in good[:k]:
-        out.append({"url": r["url"], "country": r.get("c"), "reviews": r.get("rv"), "rating": r.get("ra"),
+        out.append({"url": r["url"].split("?")[0], "country": r.get("c"), "reviews": r.get("rv"), "rating": r.get("ra"),
                     "h1": (r.get("h1") or [""])[0][:100], "sections": r.get("sections", [])[:8],
                     "cta": (r.get("cta") or [])[:3], "primary": r.get("primary"), "fonts": (r.get("fonts") or [])[:2],
                     "motion": r.get("motion", [])[:5], "builder": r.get("builder", [])[:3]})

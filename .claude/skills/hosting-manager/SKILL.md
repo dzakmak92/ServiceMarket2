@@ -30,7 +30,7 @@ Trade keys: `elektrik`, `sanitaer`, `heizung`, `maler`, `garten`, `reinigung`, `
 Refreshed automatically after every analysis batch. Details are in the trade files.
 
 <!-- findings:start -->
-_Batch 6, 2026-12-16 18:47 UTC: 78,190 of 78,190 reference sites processed, 62,954 analysed, 15,773 top performers._
+_Batch 6, 2026-12-16 18:48 UTC: 78,190 of 78,190 reference sites processed, 62,954 analysed, 15,773 top performers._
 
 - Phone: 73.4% have a tap-to-call link; homepage form 47.7%; WhatsApp 15.2%; online booking 4.5%.
 - Hero: 19.0% name the town in the H1, 44.2% the trade; primary CTA: Kontakt 37.4%, Anfrage 20.7%, Anrufen 14.7%, Angebot anfordern 14.5%.
