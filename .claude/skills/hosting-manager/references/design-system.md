@@ -9,6 +9,7 @@ at the bottom.
 1. What the data says about the market's look
 1b. What the best sites look like (rendered review)
 1c. Top-100 review: what separates the best from the merely good
+1d. Trades 11–30: playbooks by trade group
 2. Three style directions
 3. Tokens
 4. Typography
@@ -137,6 +138,81 @@ in each trade file under "What the rendered review taught". What holds across tr
   - "Seite und Domain gehören Ihnen".
 
   Match or beat these in the outreach letter.
+
+## 1d. Trades 11–30: playbooks by trade group
+
+The same top-100 browser review covered trades 11–30: 1,817 rendered sites, plus the 931 from §1c.
+That makes 2,748 rendered sites across 30 trades. Overall median LCP was 3.7 s, and only 23% reached
+2.5 s or less. The slowest trades were Zimmerer (5.5 s), Sonnenschutz, Metallbau and Fenster (4.7–4.8 s).
+The phone was visible on mobile on only 54% of sites, and on 25–40% in Zweirad, PV, Metallbau,
+Klima and Zaun. Large parts of these categories are off-trade: dealers, shops, hotels, municipal sites.
+The trade files flag which exemplars to trust.
+
+- **Vehicle trades** (`kfz`, `lack`, `aufbereitung`, `folierung`, `zweirad`). The buyer wants to know
+  *when, how much, and whether there will be hassle*.
+  - Kfz: lead with the date or deadline ("Wann ist Ihr Pickerl fällig?" / §57a, HU), a fixed price
+    up front, "Termin in 48 h" and "alle Marken ohne Garantieverlust".
+  - Lack: the insurance promise is the headline, not the paint finish (Direktabrechnung, Leihwagen,
+    Selbstbehalt). Use "Schaden melden" with a damage-type photo selector.
+  - Aufbereitung: packages, subscriptions and vouchers, with a booking flow in the first screen.
+  - Folierung: needs a different hero per sub-type (wrap = style, with film-brand certificates and a
+    configurator; tint = price, duration and "StVZO-konform"; signs = project grid).
+  - Zweirad: split the first CTA into repair vs buy, and sell the Winterservice.
+  - WhatsApp "send a photo of the car" is the natural first step everywhere. Avoid AI supercar
+    renders and dealer or finance carousels.
+- **Emergency** (`schluessel`). Every H1 says "Schlüsseldienst [Stadt] 24h", so sites win on
+  **transparency**:
+  - a price card with its conditions and night or weekend surcharge ladder;
+  - "Preis vor Abfahrt, schriftlich";
+  - a real owner and street address, GISA/WKO and the Gütesiegel;
+  - card payment and an ID check before opening;
+  - a "Was passiert nach dem Anruf?" steps card.
+
+  The "Abzocke" pattern is the anti-model: "ab 55 €*" with an asterisk, "kostenfrei mit Versicherung*",
+  anonymous stock photos, and one operator behind many brand domains. Never build anything that
+  resembles it.
+- **Moving and clearance** (`umzug`, `entruempelung`). Price certainty sells:
+  - a written Fixpreis with "keine Nachforderung";
+  - prices by flat size or per hour ("2 Mann + LKW ab 60 €/Std.");
+  - a live Richtpreis calculator (object, m², how full → price range and hours);
+  - a 1-minute first step (size tiles, two postcodes, photos).
+
+  Entrümpelung buyers are often in an emotional moment (estate, care home), so discretion, one named
+  person and crediting valuables against the price matter more than speed. Proof is the firm's own
+  branded lorries, the named insurer and the parking-ban permit already arranged.
+- **Building envelope and outdoor** (`fenster`, `sonnenschutz`, `dach`, `zimmerer`, `spengler`, `zaun`,
+  `pflaster`, `metallbau`, `trockenbau`). These are the slowest, least converting sets, so there is the
+  most headroom.
+  - Repair specialists have the sharpest heroes ("Fenster reparieren statt tauschen.").
+  - Proven first steps: a free measuring appointment (Zaun, Fenster), a remote estimate from photos
+    (Sonnenschutz) and a price per metre or m² "inkl. Montage".
+  - Hardly anyone in Pflaster or Metallbau shows a €/m² anchor, calculator or quiz. That gap is the
+    opportunity.
+  - Subsidies (Hitzeschutz-Förderung, Sanierungsbonus) and "plan now, install in spring" are rare
+    but strong in winter.
+  - Trade-native graphics stand out: a window-profile cutaway on a blueprint grid, a drawing-sheet
+    page with a title-block contact card, a pencil sketch that turns into the finished building.
+  - Avoid stock spark photos and white-cube house renders.
+  - Roofing trust has to be checkable: the Meister's name, GISA number, own vans and crew, and a street
+    address. "Dachhai" tells to avoid looking like:
+    - a lead broker posing as a local roofer (a "Tippgeber" in the Impressum, "Partner werden", dozens
+      of district pages);
+    - helmet stock photos;
+    - a mobile number only;
+    - "24 h Sturmservice" as the main claim.
+  - A roofing Spengler must say Bau, Dach or Blech in the H1 and title, because about 1 in 4 "Spengler"
+    sites are car body shops.
+- **Energy** (`pv`, `klima`, plus `heizung` in §1c). These are 15–40 k€ purchases where buyers compare
+  three quotes, so:
+  - route by intent and object in the hero ("Was planen Sie?", Privat/Gewerbe);
+  - show a price anchor and savings range ("ab 14.000 € schlüsselfertig");
+  - offer a 60-second quote or callback;
+  - use PV-specific proof (own crew, Netzanmeldung inklusive, plants installed, manufacturer partner).
+
+  Notstrom/Blackout and "heizen + kühlen" in winter are the fresh angles. Avoid polar bears.
+- **Tischler** must prove "built in our own workshop" against kitchen studios and retail: the owner
+  at the bench, a first-person voice and the workshop's town in the H1. Prices, quizzes and WhatsApp
+  are almost unused there, so they are an opening.
 
 ## 2. Three style directions
 
@@ -325,3 +401,6 @@ Pattern library (copy-ready behaviour, adapt the style):
   money in the hero, before/after, the sticky mobile bar, trade-specific proof, seasonal hooks,
   competitor pricing). Anti-patterns extended. Added 78 exemplars plus per-trade review notes
   (`data/visual-review.json`, rendered into each trade file).
+- Batch 11 (top-100 rendered review for trades 11–30, 1,817 sites; 2,748 rendered in total): added
+  §1d with group playbooks (vehicle, emergency, moving and clearance, envelope and outdoor, energy,
+  Tischler), the Schlüsseldienst "Abzocke" anti-model, and per-trade exemplars and notes for all 30 trades.

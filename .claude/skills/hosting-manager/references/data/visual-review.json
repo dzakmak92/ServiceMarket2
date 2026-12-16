@@ -670,5 +670,379 @@
    "Newsletter signup popups and floating live-chat bubbles that fire on load and cover the CTA (Citybiker, BikeQuadrat, e-motion).",
    "LCP above 6 s (Bike Factory 14.6 s, radsport-waldherr 10.5 s, Bike Vienna 9.5 s, Bonanza Rad 8.1 s, radpunkt 7.3 s)."
   ]
+ },
+ "aufbereitung": {
+  "reviewed": 96,
+  "trade_notes": "Detailing is a want, not an emergency, and the buyer is a car enthusiast or a busy owner paying 150–1,500 €. So the site has to sell desire and certainty at once: glossy proof of the firm's own work (its hall, hex lights, 50/50 paint-correction shots), named packages with prices or a calculator, and how long the result lasts (coating guarantees). Low-friction booking beats 'Kontakt'. The best sites offer a service-picker booking flow, WhatsApp with photos, or a pickup/mobile option, and they sell recurring care (Abo) and vouchers. Unlike Lack, insurance plays no role. The tone can be younger and more personal (du-form, first-person owner voice).",
+  "patterns": [
+   "Dark dominates: about 2 in 3 real detailing heroes are black or charcoal with one accent (red is most common, then gold, electric blue or lime green), usually over a dim studio photo or video.",
+   "The hexagon LED ceiling is this trade's visual signature: it shows up in about 1 in 8 heroes (photos of the studio, or used as a background pattern) and is an obvious motif to build a graphic or motion around.",
+   "WhatsApp is the primary or co-primary CTA on about 1 in 4 sites (green button next to the H1, in the header on mobile), because customers want to send photos of the car.",
+   "Price anchors and subscriptions appear in the hero on the better sites: 'Pakete ab € 34,90', 'Pflege-Abo ab € 59,90/Monat', 'Keramikversiegelung ab 499 €', 'Preis berechnen', and nav items 'Preise & Abos' and 'Pakete & Preise'.",
+   "Mobile service ('Wir kommen zu Ihnen', the van as hero photo) and 'Hol- & Bringservice' are the main convenience promises, often with a stated radius.",
+   "Coating-brand certificates as proof: 'Zertifizierter C² Excellence Partner', Fireball partner, 'Eigene Keramik', and years of guarantee (24–48 Monate).",
+   "December brings voucher offers ('Glanz schenken', 'Gutschein kaufen und 25 % geschenkt', 'Weihnachten Gutscheine bis −10 %'). They work as a band and fail as a modal.",
+   "The category is badly polluted: about 35% of the 96 are not detailers (Toyota/Renault/BMW dealers, ski lifts, hotels, a monastery, a winery, a shoe shop, a photo-booth rental, taxis, an insurer, ÖAMTC). Median LCP 3.5 s, only 32% ≤ 2.5 s, 41% showed a consent banner."
+  ],
+  "hero_lines": [
+   "Kein Kratzer. Kein Kompromiss.",
+   "Ihr Auto. Wie am ersten Tag.",
+   "Dein Auto ist dreckig? Kein Problem.",
+   "Dein Auto, wieder [wie neu / makellos / glänzend / versiegelt]. (rotating last word)",
+   "Autopflege in [Ort]. Ganz ohne Aufwand.",
+   "Wir geben deinem Auto den Glanz zurück.",
+   "Glanz für jedes Auto. Nicht nur für Luxus.",
+   "Keramikversiegelung und Lackaufbereitung in [Ort]. Substanz statt Show.",
+   "Bestbewertete Autoaufbereitung in [Region] (only with a real review count to back it)"
+  ],
+  "avoid": [
+   "Pop-ups over the hero in the peak gift season: voucher modals ('Große Winteraktion', 'Rubbel deinen Bonus frei'), a PS5 raffle, newsletter sign-ups, 'Betriebsurlaub' and closure notices.",
+   "Multilingual 'WILLKOMMEN / WELCOME / BENVENUTI / WELKOM' as the H1, or 'Willkommen', 'Startseite' or 'Impressum' rendered as the H1.",
+   "Generic supercar stock or AI renders (red Ferraris, glowing headlights in a void) instead of the customer cars and the studio, which are the proof.",
+   "Video heroes with no headline, CTA or phone in the first screen (several studio-video sites only show a logo).",
+   "A 'Termin buchen?' slide-in card that covers the H1 on mobile, plus 3–4 floating icon buttons stacked over the content.",
+   "Hero copy in English for a local audience ('Drive your clean car.', 'PRECISION REDEFINED.') when the buyers search in German.",
+   "Very slow heroes: adetailing.at at 15 s LCP with a 187px Bebas H1 that renders before the image does."
+  ]
+ },
+ "dach": {
+  "reviewed": 97,
+  "trade_notes": "Roofing is bought in two moods: panic (a leak or storm damage, so phone-first and same-day) and a planned big-ticket Sanierung (so proof-first). Both buyers fear Dachhaie, especially in Vienna, so the strongest trust signals are verifiable ones: the Meister's name, a GISA or Firmenbuch number, the firm's own vans and crew on the photo, and a real address. Typical roofer claims ('zuverlässig', 'Qualität') do nothing. Imagery should be drone or roof-level shots of finished roofs, with the crew or fleet as the second image. Stock photos of a helmeted worker immediately read as 'Dachhai'. Safe low-commitment first steps that sell well here are photo upload, a drone roof check and 'Versicherungsschaden melden'.",
+  "patterns": [
+   "Almost every Austrian site sells the pair 'Dachdecker & Spengler' (often plus Flachdach or Abdichtung) in the H1 or eyebrow. Holzbau + Spenglerei + Dachdeckerei 'alles unter einem Dach' combos are common (about 1 in 8).",
+   "Drone and roof-level photos of real jobs are the default hero, on about 2 in 3 sites. About 1 in 10 use the firm's own fleet, crane truck or crew line-up instead, and those read as more trustworthy than any claim.",
+   "The red-white Austrian 'Meisterbetrieb' eagle roundel appears on the hero or beside the logo on about 1 in 7 sites. 'Seit [Jahr]', 'in 3. Generation' and '100 Jahre' seals are almost as frequent.",
+   "Red is the dominant accent (about 1 in 3), then orange and yellow. Dark charcoal or navy heroes with a single warm accent are about 1 in 4.",
+   "H1 in caps (Oswald, Roboto Condensed, Barlow or Anton) on about 28%. Open Sans, Raleway and Montserrat are the most common H1 fonts, which explains why so many look alike.",
+   "Only 14% reach LCP ≤ 2.5 s, and the median is 4.5 s, the slowest of the trades so far. The phone is visible on mobile on only about half. A consent banner appeared on 48%.",
+   "Storm and insurance hooks: 'Notdienst bei Sturmschäden 24/7', 'Versicherungsabwicklung' or 'Direktabwicklung mit Versicherung' appear on about 1 in 10, mostly in and around Vienna.",
+   "Recruiting is very prominent: 'Jobs' or 'Karriere' in nearly every nav, 'Wir suchen dich' pop-ups, and one hero that is only a job ad (amann-dachmarke.at, 'wir menschen vom dach' with an 'Unsere offenen Stellen' disc).",
+   "The data set is noisy: about 15 of 97 are off-trade (hotels and holiday flats in alpine villages, metal-sheet shops, a manufacturer, conservatory and terrace-roof makers, a fireplace builder)."
+  ],
+  "hero_lines": [
+   "[Material] in Meisterqualität. (Blech in Meisterqualität.)",
+   "Dachdecker & Spengler in [Ort]. (town line in the accent colour)",
+   "Dächer von Generationen für Generationen.",
+   "„Gut bedacht vom Meisterbetrieb“ / Von uns gut überdacht. (the bedacht/überdacht pun is common, and it works)",
+   "Ihr Mann beim Dachschaden. (humour from a one-man Spengler, der-blechmann.at)",
+   "… denn der Kopf ist das Dach. / Am Dach sind wir vom Fach.",
+   "[Leistung 1]. [Leistung 2]. [Leistung 3]. (a stacked service list with periods as the claim)",
+   "Ihr Dachprojekt in besten Händen! + Seit über [N] Jahren …"
+  ],
+  "avoid": [
+   "Dachhai or lead-broker pattern: dein-dachdecker.at looks like a Viennese roofer (cartoon roofer mascot, 'Dachdecker und Spenglerei in Wien & Umgebung', a 'Schnellanfrage' form, 'kostengünstige und faire Preisgestaltung'). Its Impressum names a 'Fairccessory e.U. (Tippgeber)' as operator, the nav has 'Partner werden', there are 23 'Dachdecker in 10xx Wien' district pages, and there is only a mobile number with Mo–So 8–20 Uhr. No Meister, no own address, no crew photos. Never copy this, and give real clients the counter-proof it lacks: GISA and Firmenbuch numbers, named Meister, address, own vans and crew.",
+   "Doorstep-roofer tells to keep off real sites: generic names ('Dein Dachdecker', 'Dachdecker Wien 24h'), stock photos of helmeted workers on a red overlay (adasbau-spenglerei-wien.com, my-roof.at), '24 H Notfalldienst bei Sturm' as the main claim, 'sehr gutes Preis-Leistungs-Verhältnis' instead of proof, and 7-item tick lists in place of a photo of the team. Where a storm-damage service is real, pair it with verifiable licence data, as dachdecker-skydach.at does with GISA numbers and a WKO profile.",
+   "Christmas or company-holiday pop-ups covering the hero ('BETRIEBSURLAUB', jkdach.com), or the holiday notice as the H1 itself (peterdach.at: 'VORANKÜNDIGUNG BETRIEBSURLAUB'). Use a slim dated top bar.",
+   "An H1 that is only the company name ('WERDINIG GMBH', 'Wolfgang Ebner GmbH', 'PETER SCHÖNLEITNER GMBH', 'Walter Dettmann GmbH'), with no trade and no town.",
+   "The hero spent on recruiting ('wir menschen vom dach' plus an 'Unsere offenen Stellen' disc) or 'Wir suchen dich!' pop-ups before the customer has seen what the firm does.",
+   "Washed-out overlays: an orange haze or a 50% white veil over the photo kills contrast (altenburger-leibnitz, hagendach.at); a logo-on-video hero with the menu pushed below on mobile.",
+   "Blank or broken first screens (griessdach.at, skof-dach.at, dach-technik.at) and 8–16 s LCP from unoptimised sliders (markldachbau.at, neuhold-dach.at, quehenberger-dach.at)."
+  ]
+ },
+ "klima": {
+  "reviewed": 92,
+  "trade_notes": "Klima demand is extreme and seasonal. In a heat wave the buyer wants a fast installation date and a phone that answers. In winter the same device has to be sold as heating ('heizt auch', Wärmepumpe, Förderung). Proof is the manufacturer partner (Daikin), Kältetechnik certification, quiet operation and where the outdoor unit goes, plus permission questions in rented and municipal flats (the Gemeindebau band). The strongest imagery shows the problem (a hot sleepless night) or the effect (visible cool air), not just a white box on a wall.",
+  "patterns": [
+   "About half of the 92 sites are off-trade: KFZ workshops offering Klimaservice, car dealers, hotels, a fitness club, cryotherapy, a moving company. Only about 45 are real Kälte-/Klima installers. Judge the trade on those.",
+   "The default hero is a bright living room with a white split unit on the wall, often stock or AI. It is about 1 in 3 of the real installers, and only the airflow (Kühlprofi) or the heat-night photo (RaumKlimaService) made it memorable.",
+   "Ice and polar-bear imagery (M-Tec, Bärigkalt, Mayotec's ice cubes, Cryo Center's bear) appears on about 1 in 10 and reads as cliché.",
+   "Heating + cooling as one message ('Kühlen im Sommer. Heizen im Winter.', 'Heizen & Kühlen. Still. Sanft. Unsichtbar.', 'Winter. Endlich warm.') appears on about 1 in 5 real installers. It is the strongest December angle.",
+   "Manufacturer partnership is a hero-level proof: Daikin (KlimaPrima, Robinig, Klimafürst with a big logo tile), Samsung Wind-Free, Panasonic. Kältetechnik credentials (§22 / F-Gase, shown as '§22 Info' in KlimaToping's nav) are rarely surfaced.",
+   "About 1 in 4 real installers split Privat vs Gewerbe/Gastro/Industrie (Neuberger, Mr. Cooling, Eisbock, BB-Kälte). B2B Kälte sites go dark and technical.",
+   "Online sellers show the best calculator idea: Klimondo's 'Raumgröße' slider (10–80 m²) that outputs the needed kW live ('25 m² → 2,0 kW') next to 'Jetzt konfigurieren'. A local installer can borrow it as the first quiz step.",
+   "Cookie walls covered about 1 in 4 heroes; median LCP 4.1 s with only about 1 in 5 at 2.5 s or less; phone visible on mobile on about 38 %."
+  ],
+  "hero_lines": [
+   "Winter. Endlich warm. (formula: [Saison]. Endlich [Gefühl].)",
+   "Kühlen im Sommer. Heizen im Winter.",
+   "Heiz- und Kühltechnik aus einer Hand",
+   "Klimaanlagen in [Ort] und Umgebung. Für Zuhause und Unternehmen.",
+   "Wir kommen, wenn es heiß ist, und gehen, wenn es kühl ist.",
+   "Wir regeln das.",
+   "Günstige Klimaanlage im [Gebäudetyp, z. B. Wiener Gemeindebau]",
+   "Der nächste Sommer kommt bestimmt. (pre-season booking)",
+   "Klima · Kälte · Wärmepumpen · Service (noun stack + 'Ihr Meisterbetrieb in [Ort]')"
+  ],
+  "avoid": [
+   "Stock models posing with a fan or sunglasses (KH Klima, Klaus Six) instead of a real room or installer.",
+   "Promo modals on load ('Der Sommer wird heiß. Dein Kunde bleibt cool', gift-voucher popups) covering the H1.",
+   "Announcing unfinished features in the hero ('Klimarechner – bald verfügbar').",
+   "A product-brand H1 ('Samsung Wind-Free Klimaanlage') that says nothing about who installs it where.",
+   "Polar bears, ice blocks and snowflake icons as the brand idea.",
+   "A first screen that is only a photo with no H1 or CTA (RaumKlimaService desktop, Neuberger on mobile, where the phone sits under the image).",
+   "Slow sliders: Elite Haustechnik 11.9 s, Klaus Six 10.6 s, Frigo 9.4 s LCP."
+  ]
+ },
+ "lack": {
+  "reviewed": 97,
+  "trade_notes": "Body and paint customers arrive after a bad moment (a parking dent, hail, an accident), so the job of the site is to remove hassle: 'we deal with your insurer, you get a free courtesy car, you pay less or no excess'. That promise beats any talk of gloss. The strongest first action is to send photos or pick the type of damage, not 'Kontakt', and a damage-type selector with photo cards makes that tangible. Proof is specific to the trade: TÜV/Kfz-Fachbetrieb badges, partner-insurer logos, the firm's own spray booth and before/after panels. Paint finish (unsichtbare Reparatur, Glanz) is the emotional second line, not the first.",
+  "patterns": [
+   "Insurance handling is the lead message, not paintwork: about 1 in 3 heroes name 'Direktabrechnung/Direktverrechnung mit der Versicherung', 'kostenloser Leihwagen', Hol- & Bringservice or a halved Selbstbehalt in the H1, a pill or a USP strip.",
+   "'Schaden melden' is the trade's own primary CTA (in the nav button or hero on roughly 1 in 6), often paired with WhatsApp for sending photos.",
+   "Red + black dominates (roughly 1 in 4 heroes: red accents on charcoal or a black header); light sites lean to white with one signal colour (red, green or blue) on the second H1 line.",
+   "Two-line all-caps H1s ending in a full stop, with the second line in the accent colour: 'PRÄZISION IN / LACK & BLECH.', 'UNSICHTBARE / PERFEKTION.', 'Karosserie. Lack. Perfektion.', 'TRADITION. LEIDENSCHAFT. QUALITÄT.'",
+   "Paint-specific imagery: the spray booth, a painter in a respirator, a spray gun, masked panels. Body-shop proof: TÜV-geprüfter Karosseriefachbetrieb, the red Kfz-Fachbetrieb badge, and logo rows of partner insurers (ERGO, HDI, GRAWE, Helvetia).",
+   "About 30% of the set are not body shops at all (VW/Škoda dealer template 'Serviceangebote Ihres Autohauses', car dealers, a tourist page, an IT shop, a parts shop): the category is polluted. In the rest, insurance-focused workshops beat general Kfz-Werkstatt sites.",
+   "Only 27% reach LCP ≤ 2.5 s (median 3.7 s), 40% showed a consent banner, and only 46% show the phone on mobile without scrolling."
+  ],
+  "hero_lines": [
+   "Kratzer, Delle oder Unfallschaden? Wir kümmern uns.",
+   "Ein Schaden am Auto? Wir helfen weiter. → then a 'Worum geht es?' damage selector",
+   "Ihr Spezialist für Versicherungsfälle rund um Karosserie & Lack in [Ort]",
+   "Präzision in Lack & Blech.",
+   "Unsichtbare Perfektion. (eyebrow: Karosserie & Lack in [Ort])",
+   "Jede Marke. Jeder Schaden. Ein Standard.",
+   "Wer den Schaden hat, braucht den [Name].",
+   "Geh zum [Name] – nicht zum [Wortspiel]! (one-off pun on the owner's name)",
+   "Karosseriewerkstatt in [Ort] – Autospengler & Lackierer"
+  ],
+  "avoid": [
+   "AI-rendered spray-booth intro video with an 'Intro überspringen' button and no CTA in the first screen (karosserie-jemmu.at, LCP 5.1 s).",
+   "Holiday-closure and newsletter pop-ups covering the hero ('Schraubpause vom 22.12.', 'Wir haben vom 24.12. geschlossen', a full-screen orange newsletter overlay).",
+   "Full-screen consent walls in the Borlabs or Cookiebot style (about 1 in 8), one 504 Gateway Time-out and one 'Confirm you are human' bot check.",
+   "The dealer-group template (rounded hero card with 'Ansprechpartner / Werkstatt-Termin / Stellenangebote' chips) and car-brand logo walls: they say Autohaus, not Lackierer.",
+   "Long paragraph-sized H1s ('Ihre zuverlässige KFZ-Werkstatt in Leoben für Service, Reparaturen und Überprüfungen aller …') and 'Willkommen bei …' as the H1.",
+   "Generic stock car photos (cars in snowy forests, studio shots of luxury cars) on sites whose proof would be their own booth and bodywork.",
+   "Huge CLS from late-loading sliders and badges (0.68–0.91 on several sites)."
+  ]
+ },
+ "pflaster": {
+  "reviewed": 62,
+  "trade_notes": "Paving is bought as a visible, permanent showpiece (Einfahrt, Terrasse, Poolrand), so the hero must show a finished surface in which the pattern and material can be read. A slideshow labelled by job type or a photo triptych does this better than one wide shot. The buyer is a homeowner spending five figures who fears sinking and weeds, so durability, Meister status and 'alles aus einer Hand' (Erdbau to Verfugung) are the proof that matters. A €/m² price anchor or calculator would be new: almost none of the 62 sites have one. Many firms combine Pflaster, Erdbau and Zaun, so a three-beat claim that names all three helps them, as long as the page leads with paving.",
+  "patterns": [
+   "The pool surround or terrace by the pool is the most common hero image among the better paving sites: about 1 in 8 (CNK, MAKU, Pflasterungen Tairi, STM-Stone, Ramböck). It sells the premium private job, not the driveway.",
+   "This 'trade' is really a mix. Only about 1 in 3 of the 62 sites is a dedicated Pflasterer. The rest are earthworks/Bagger firms, general builders, stone retailers, garden centres and even a municipality and canyoning operators. A true Pflastermeister site stands out simply by being specific.",
+   "'Handschlagqualität' appears in the hero of about 1 in 8 sites (AS Pflaster, Ribitsch, Kabau, Lorin in Zaun). It is the trade's default trust word, so it no longer differentiates.",
+   "Drone or aerial shots of finished courtyards and of the firm's own yard and machine fleet are common (about 1 in 6). They work when the stone pattern is readable from above (STM-Stone pool, Schönwetter show garden).",
+   "Speed and consent are weak here. Median LCP is 3.8 s, only about 20% reach 2.5 s or less, a banner appeared on about 45%, and the phone was visible on mobile on only about 46%. Several heroes were fully covered by a cookie wall (Tairi, Ribo, Segment, Top-Pflasterungen).",
+   "The Meister seal is used as a header badge (Segment's round 'Meisterbetrieb' seal, Steinwerk's 'PFLASTERMEISTERBETRIEB' under the logo, Schönwetter's 'Pflastermeisterbetrieb in der Steiermark' H1). It is rarely tied to a CTA.",
+   "Splitting navigation by customer ('Private Pflasterungen' vs 'Pflasterungen für Unternehmen' at Segment) shows up but is never carried into the hero as intent chips."
+  ],
+  "hero_lines": [
+   "[Material] ist Vertrauenssache. (e.g. 'Naturstein ist Vertrauenssache')",
+   "Qualität, auf die man steht! (pun for anything walked on: Pflaster, Terrasse, Stufen)",
+   "Solide Arbeit. Sichtbare Qualität.",
+   "Dort wo andere aufgeben, fangen wir an. + [Leistung] auch bei engen Zufahrten",
+   "Pflastermeisterbetrieb in [Region]",
+   "[Firma] – Ihr Pflasterer-Meister in [Ort], [Region] & [Region]",
+   "Wir bauen. Mit Erfahrung. Mit Leidenschaft. (stacked three beats, last one in the accent colour)",
+   "Stein für Stein zum Mehrwert: [Pflasterungen], [Terrassen], [Stufen] und komplette Außenanlagen."
+  ],
+  "avoid": [
+   "A cookie wall over the hero photo. It hid the work on about 1 in 6 sites, and on Steinwerk's mobile the whole first screen was the consent dialog.",
+   "'Herzlich willkommen bei der Firma [X]' as the H1 (Steinwerk, myFlowers, Ebert's body copy). It says nothing about paving, place or proof.",
+   "Christmas closure or energy-price notices as modal pop-ups over the hero (Friedl Steinwerke, Beier, Riedler). Put them in a thin top bar.",
+   "A logo preloader or intro animation that is still covering the hero when the page should be readable (Alpen Bau).",
+   "Staged or AI-looking golden-hour machine photos and stock bricklaying hands instead of the firm's own finished surfaces (Profi Bagger, Baumeister Fuchs).",
+   "Script fonts on mobile without a fallback plan. MAKU's script H1 holds up, but floating phone and WhatsApp bubbles cover its CTA buttons.",
+   "Mobile 403/bot blocks (Schönwetter Bau served 'Forbidden' to the iPhone render) and 'Confirm you are human' gates.",
+   "Heroes with no CTA at all (Ebert, Schwöllenbach's dark 'Ihr Bauauftrag in guten Händen!' with only 'Unsere Expertise')."
+  ]
+ },
+ "pv": {
+  "reviewed": 98,
+  "trade_notes": "PV is a 15–30 k€ comparison purchase. The buyer collects three quotes and fears hidden costs, subcontractors, the Netzanmeldung and missing the subsidy window. The best sites answer with a price anchor ('ab 14.000 € schlüsselfertig'), a savings range (50–80 %), 'Förderung 2027' handling and their own crew and vans. Unlike other trades, the hero should route by object (Haus, Betrieb, Landwirtschaft) and by add-on (Speicher, Notstrom, Wallbox), and offer a fast quote or callback rather than a generic contact form.",
+  "patterns": [
+   "About 1 in 3 heroes is a dark-tinted photo of a roof covered in black modules with a white H1. Interchangeable unless the roof, crew or town is recognisably their own (Strom vom Dach shows the Kufstein skyline).",
+   "Green is the default accent (about 1 in 3: grass, mint or lime), then sun-yellow/orange. Navy + green (Solarmate) and black + gold (Dino) were the only schemes that looked premium.",
+   "Speed-framed first steps on about 1 in 6 of the real installers: 'Angebot in 60 Sekunden', 'Preis in 2 Minuten berechnen (NEU)', 'PV-Check starten', 'Energiepotenzial prüfen'. The time promise is in the button label itself.",
+   "Proof is PV-specific: own montage team / 'ohne Subunternehmer' (Kluw: 'Dach und Elektrik ohne Subunternehmer'), 'Netzanmeldung inklusive', installed-plant counts ('330 Anlagen in 2024 und 2025', '200+'), manufacturer partner status (Sigenergy Premium, Fronius System Partner, E3/DC) and Konzession Elektrotechnik.",
+   "Notstrom/Blackout is the new emotional angle, on about 1 in 8 heroes (EPV, Dino, Lumix, ABC Solar), and it is often in the H1 itself.",
+   "Audience split in the hero on the better sites: Privat/Gewerbe toggle (Strom vom Dach), 'Für Betriebe' header button (Solarmate), Landwirtschaft as an intent (Lumix, Hochbrandner).",
+   "Vans and team as the hero photo (Kluw fleet on the yard, Solarmate drone shot, Natter's four men in branded green shirts) beat panel stock every time.",
+   "About 1 in 5 of the set is off-trade because 'solar' matched: solariums, a fitness club, a ski area, chip tuning, wholesalers, PV web shops, manufacturers. Cookie walls fully covered about 1 in 6 heroes.",
+   "Speed is poor: median LCP 3.9 s, only about 1 in 5 at 2.5 s or less; the phone was visible on mobile on only about 31 %."
+  ],
+  "hero_lines": [
+   "[Leistung] vom [Ort]er Fachbetrieb. Geplant, montiert, angemeldet.",
+   "Photovoltaik in [Region]: dein eigener Strom vom Dach.",
+   "PV mit Speicher für Häuser, die viel Strom brauchen. (formula: [Leistung] für [Zielgruppe mit konkretem Bedarf])",
+   "Ihr Dach kann mehr.",
+   "Dein eigener Strom. Vom eigenen Dach.",
+   "Energie für Betriebe, die nicht stillstehen dürfen.",
+   "Strom speichern statt verschenken. (formula: [Nutzen] statt [Verlust])",
+   "Photovoltaik. Speicher. Klima. Notstrom. (noun stack, last word accented)",
+   "Ihre Solaranlage. Wieder Klarheit. (service/repair of existing plants)"
+  ],
+  "avoid": [
+   "A Christmas card ('Frohe Weihnachten & ein sonniges Jahr 2027' with Santa in sunglasses) replacing the hero, seen on both Hansesun domains, plus a cookie banner on top.",
+   "Auto-opening promo modals over the hero ('Sonne nutzen, Kosten senken! Der beste Zeitpunkt ist JETZT!').",
+   "Long sentence H1s in a thin weight: 'Entdecken Sie die Kraft der Sonne mit unseren maßgeschneiderten Photovoltaik- und Energielösungen.'",
+   "English slogans on a regional installer ('YOUR HOME. YOUR ENERGY.', 'smart. safe. stunning.').",
+   "A logo or slider as the whole hero (Efficiency Projects' giant logo, 'Willkommen bei …' sliders) with no claim or CTA.",
+   "AI-illustrated dream houses (an Alpine chalet with an EV) in place of their own installs.",
+   "LCPs of 9–15 s from video and slider heroes (Inuvolt 9.1 s, Matech 10.2 s, Fix PV 10.9 s, LR Photovoltaik 12.5 s).",
+   "Floating chat bubbles and WhatsApp buttons that cover the mobile CTA."
+  ]
+ },
+ "sonnenschutz": {
+  "reviewed": 98,
+  "trade_notes": "Sonnenschutz is a visual, made-to-measure and seasonal purchase. Buyers want to see the product on a house like theirs (terrace at dusk, raffstores on a facade) and need an Aufmaß, samples and a mounting slot before summer. So the first step should be a free Besichtigung, a photo-based Ferneinschätzung or a configurator, and winter should push 'jetzt planen, im Frühjahr montieren'. Proof is own projects, years in business, the manufacturer brand and quick repair service. Subsidies such as Wien's Hitzeschutz-Förderung and insect screens as a low-price entry product are under-used hooks.",
+  "patterns": [
+   "About 1 in 8 sites are the same dealer-network template: Versailles serif, 'Die schönsten Schattenplätze …' and a yellow SLS consent box. All of them were hidden under a cookie wall. Overall about 3 in 10 heroes were fully covered by consent dialogs, the worst share of these three trades.",
+   "The high-ticket pergola or lamellar roof is the hero product on about 2 in 3 of the strong sites. Awnings, raffstores and insect screens follow below. About 1 in 8 show a dusk or night terrace with LED strips and a pool, several of them AI renders.",
+   "December collision: about 1 in 12 heroes were covered by Betriebsurlaub or Christmas modals ('Aktuelles: Betriebsurlaub 21.12.–07.01.'), and one ran a 'Summer Closing' cashback popup. Nobody sold winter planning ('Jetzt für Frühjahr Montage sichern').",
+   "The first step is 'Kostenlose Besichtigung' or 'Aufmaß', not a form. Better variants: 'Ferneinschätzung' from photos (Schatten mit Stil), 'Video-Call vereinbaren' and 'Anfrage senden – mit Plänen, Skizzen oder Fotos' (Centrolux), 'Kostenlose Beratung mit Originalmustern bei Ihnen zu Hause' (Flitec).",
+   "Money hooks are rare but strong: 'Förderung Stadt Wien bis -50 % auf Senkrechtmarkisen, Außenjalousien, Rollläden' (Sontec), a '0 % Teilzahlung' roundel (Fieder), '45 Jahre 1981–2026' badges (PAL), 'Zum Konfigurator' round buttons (Rohregger).",
+   "Team plus branded van as the hero photo (Ligna-Team, FR Sonnenschutz, A&F) is the most credible light layout. Many others show manufacturer catalogue renders (Markilux/Warema-style) instead of their own installs.",
+   "Signature visuals that worked: the dappled light pattern through a woven hat on a face (Altmann, LCP 1.1 s, 'Schattengenuss pur!'), a mosquito macro (ProtectX), an exploding pergola (Solavitta), a construction time-lapse pill (Seelavie).",
+   "About 1 in 7 are off-trade (hotels, ski areas, a waterbed shop, a winery, a Trachten shop). The slowest median LCP of these three trades was 4.8 s, with only about 1 in 8 at 2.5 s or less; phone visible on mobile on about 48 %."
+  ],
+  "hero_lines": [
+   "[Produkt] & [Produkt] nach Maß aus [Ort]. (second half in italic serif)",
+   "Sonnenschutz für [Ort] & Umgebung",
+   "Wo Sonnenschutz auf Lebensgefühl trifft",
+   "Sonnenschutz. Neu gedacht.",
+   "Qualität, die man sieht.",
+   "Schattengenuss pur!",
+   "[Leistung] in [Ort 1], [Ort 2] & [Ort 3]. [Vorname] hilft schnell & zuverlässig.",
+   "Frische Luft rein. Insekten bleiben draußen.",
+   "Kommen Sie auf die Schattenseite des Lebens! (playful)",
+   "Ihr Zuhause. Ihr Sonnenschutz."
+  ],
+  "avoid": [
+   "Dealer-network template sites with a full-screen consent wall and the same 'schönste Schattenplätze' claim as a dozen competitors.",
+   "Betriebsurlaub/Christmas modals that block the hero in December, when buyers are planning spring orders.",
+   "Manufacturer render sliders instead of own projects; the 'Unsere Produkte' catalogue grid as the first screen.",
+   "A full-bleed image with the H1 pushed below the fold (PAL's '45 Jahre' photo, Altmann on desktop) or a 'Herzlich Willkommen bei …' H1.",
+   "Thin light-weight H1s over busy terrace photos ('Ihr Spezialist für intelligente …' style) that become unreadable.",
+   "Extreme LCPs from video/slider heroes: Sunprotect 23.7 s, Sunhouse 15.6 s, Fensterschutz 13.4 s, Sonnensegelshop 13.8 s.",
+   "Out-of-season promo popups (summer cashback in December)."
+  ]
+ },
+ "spengler": {
+  "reviewed": 93,
+  "trade_notes": "A Spengler is bought for precision in metal (standing seams, flashings, gutters, copper) and is usually hired together with, or instead of, the roofer. Photos should show the metal detail and the finished roof edge, not generic tiles. The word must be disambiguated from car-body Spengler on page one. Urgency is lower than for leak repair, but storm and hail damage drives insurance-route leads, so a separate 'Versicherungsschaden melden' button outperforms a generic contact. Proof that lands here: Meisterbetrieb, Innung or ANKÖ listing, the firm's own crane truck and workshop (Lohnfertigung, Kantbank), and real lead times.",
+  "patterns": [
+   "'Spengler' is ambiguous in Austria: about 1 in 4 sites in this set are Kfz-Spenglereien (car body shops). Dach-Spengler sites that win put 'Bauspenglerei', 'Dachspengler', 'Dach & Fassade' or 'Blech' in the H1 and title.",
+   "Most building Spengler firms are combined 'Spenglerei & Dachdeckerei' (about 3 in 4) and often add Flachdach or Abdichtung, Glaserei or Schwarzdecker. The best sites still lead with one sharp claim, not the list.",
+   "Strong single-colour brands: safety yellow with black (Schmid, Dach-Fischer, Heger, ESS) and pure red (Meindl, Hagendorfer, Ehrnhöfer) make up about 1 in 3.",
+   "Insurance and storm routes are common in and around Vienna and Graz: 'Versicherungsschaden melden', 'Versicherungsabwicklung', 'Direktabwicklung mit Versicherung möglich' (about 1 in 12).",
+   "Craft and material close-ups (standing-seam folds, copper gutters, Holzschindeln, the tinsmith's shears) are rarer than drone shots but more memorable. A one-man site uses a box of old hand tools behind its seal logo (derheiner.at).",
+   "Honest scarcity: spengler-burtscher.at opens with 'aufgrund zahlreicher Anfragen beträgt die Wartezeit für Besichtigungstermine derzeit ca 6 Wochen'. Busy Spengler firms can state lead times rather than hide them, though not in a modal.",
+   "Only 16% reach LCP ≤ 2.5 s (median 4.2 s), the phone is visible on mobile on about half, and a consent banner appears on 44%.",
+   "About 35 of 93 are off-trade (car body shops, Schlosser, a shoe shop, sheet-metal dealers, a chimney sweep, a Wagnerei)."
+  ],
+  "hero_lines": [
+   "Vom offenen Dachstuhl zum fertigen Dach.",
+   "Wir meistern alle Dachformen nach den Ö-Normen!",
+   "[Gewerk] aus [Ort]. + script line 'Starke Dächer. Für eine sichere Zukunft.'",
+   "Gut bedacht. Gut gebaut. Seit über [N] Jahren.",
+   "Roofing mit uns – flat and green. (Flachdach + Gründach specialist)",
+   "Seit Generationen die Profis auf dem Dach. Handwerk, das Bestand hat.",
+   "Ihr Dach in besten Händen.",
+   "Geht nicht, gibt's nicht! (spenglerei-lenz.at)",
+   "Präzision in Blech."
+  ],
+  "avoid": [
+   "Leaving the trade ambiguous. 'Spenglerei [Name]' with no 'Dach', 'Bau' or 'Blech' gets mixed up with Kfz-Spenglereien in search and on Maps.",
+   "Christmas or holiday modals and notices over the first screen (margreiter-gmbh.at's whole hero is 'AKTUELLES … Betriebsurlaub', and others include spenglerei-angerer.at and raischauer.at). An H1 that reads 'Weihnachtsurlaub' (dachdeckerei-ehrnhoefer.at).",
+   "Doorstep-style copy with nothing behind it: stacked tick lists ('Persönliche Beratung', 'Hochwertige Materialien', 'Direktabwicklung mit Versicherung') over a dimmed photo with only a mobile number. Back every insurance or storm promise with the Meister's name, a GISA number and a street address.",
+   "Low-contrast heroes: thin light type on mid-grey photos (godach.at's nav and CTA), an orange haze over the image (altenburger-balk), and 'Herzlich Willkommen' as the H1 (popp-dach.at, entner-dach.at, kocher-dach.at).",
+   "Too many floating widgets at once (accessibility button, review badge, cookie icon, side icons and a chat bubble), which spoils the mobile hero.",
+   "Blocking job and info pop-ups ('Wir suchen Dachdecker, Spengler und Zimmerer' on bw-dach.at, a crime-series filming notice on kocher-dach.at) before the visitor has seen the offer."
+  ]
+ },
+ "tischler": {
+  "reviewed": 96,
+  "trade_notes": "Joinery is a considered, high-ticket purchase (kitchens and fitted furniture at 10–40k €), and the buyer compares the local Tischler with kitchen studios and IKEA. So the site must prove 'made by us, here, for exactly your room': the workshop and the people, the town of manufacture, planning through to installation, and finished rooms rather than single pieces. Urgency is low, so the conversion step is a consultation or an on-site measuring appointment, and a short project-intake quiz (room, budget, timeline) or 'Küche ab …' price framing would stand out because almost nobody uses one. There is also a second, faster buyer segment worth routing separately: repairs and service for landlords and property managers (doors, windows, Küchenlifting).",
+  "patterns": [
+   "Kitchens sell this trade: about 1 in 3 heroes show a finished kitchen (dark oak, anthracite lacquer, stone worktop), and 'Küche' is usually the first nav item. 'Möbel nach Maß' or 'Maßmöbel' is the key term in most H1s.",
+   "Warm, calm palettes dominate: off-white or sand with forest green, rust or wood brown; a dark minority uses anthracite or petrol with oak. About 1 in 6 set the H1 in a serif (Fraunces, Libre Caslon, Iowan, Prata, Merriweather, Libre Baskerville).",
+   "Heritage is the default proof ('seit 1896', '130 Jahre', '5. Generation', '114 Jahre wohlfühlen', 'Handwerk seit 1922'). Ratings, Meister seals and guarantees are rare in heroes, so they are an open slot.",
+   "The best sites show the owner or team in the workshop (about 1 in 8). The rest show interiors only and could be a furniture store.",
+   "Audience routing appears on the stronger sites: Privat vs Gewerbe/Objekt, 'für Architekten', 'Für wen' (Hausverwaltungen, Baufirmen), Gastro & Hotel.",
+   "CTAs are soft and appointment-shaped: 'Beratung vereinbaren', 'Projekt anfragen', 'Vor-Ort-Termin', 'Kontakt aufnehmen'. Almost no prices, calculators or quizzes, and only 1 in 20 has WhatsApp in the hero.",
+   "The category mixes in furniture retailers and Wohnstudios with brand lists, 'Abverkauf' and 'Saldi' (about 1 in 6), and off-trade sites (a hotel, a hairdresser, a timber wholesaler, a hardware shop, a recycled-board maker, a Zirbenbett retailer, about 1 in 10).",
+   "Slowest and most banner-heavy of the three trades: median LCP 3.9 s, only 25% ≤ 2.5 s, 45% showed a consent banner, and about 1 in 4 heroes were fully covered by a Borlabs-style consent wall. Phone visible on mobile on only 49%."
+  ],
+  "hero_lines": [
+   "Weil dein Zuhause kein Katalog ist.",
+   "Persönlich geplant. Nach Maß gefertigt. In unserer Werkstatt in [Ort].",
+   "Tischlermeister für Möbel nach Maß in [Ort]",
+   "Maßmöbel vom [Region] Meistertischler [Vorname Nachname]",
+   "Ich plane es. Ich baue es.",
+   "Qualität vom Stamm und nicht von der Stange.",
+   "Mit Gespür geplant. Mit Können verwirklicht. Typisch [Name].",
+   "Renovieren statt neu kaufen. Ihr Küchenlifting vom Profi.",
+   "Plan. Interior. Maßmöbel."
+  ],
+  "avoid": [
+   "Consent walls in the Borlabs or Usercentrics style that dim the whole hero (about 1 in 4), plus closure notices, newsletter boxes and a First-Communion clothing banner on unrelated sites.",
+   "'Herzlich Willkommen bei …', 'Willkommen', 'Startseite', 'Kontakt' or 'UNSERE REFERENZEN' as the H1, and the company name as the only headline.",
+   "Rendered or AI kitchens and stock 'hands with pencil on plan' shots, which make a workshop look like a kitchen retailer.",
+   "Thin light display type at huge sizes that breaks mid-word ('Handwe/rk/trifft' at 210px Quicksand).",
+   "Brand logo strips, 'Eleganza Italiana', 'Saldi' and 'Abverkauf' in the first screen: retail signals that blur the 'we build it' message.",
+   "Recruiting slides ('Montagetischler*in gesucht') as the first hero slide.",
+   "Very slow image sliders (kieslinger 17 s, trastic 15 s, hauswerth 15 s, tischlerei-buchegger 14 s LCP) and CLS up to 1.5 from late-loading carousels."
+  ]
+ },
+ "zaun": {
+  "reviewed": 55,
+  "trade_notes": "Fence buyers compare on price per metre and on 'supply only or installed?', so the strongest installer sites put 'inkl. Montage', a free Aufmaß appointment and, ideally, a cost calculator in the first screen. The calculator is still mostly a shop feature, which leaves room for a local installer to stand out. Proof is the finished fence on a real house (material, colour, gate drive), Google stars and the owner's face (A1-Zaun's owner in a branded fleece in front of his own gate is the most trustworthy image in the set, though the layout around it is weak). Unlike emergency trades, urgency is seasonal (spring, new-build handover), so dated offers and 'Termin vor der Saison' hooks fit better than 24/7 badges.",
+  "patterns": [
+   "Anthracite aluminium slat fences and sliding gates in front of white new-build cubes are the dominant hero image, on roughly 1 in 3 sites (VEDA, MPA, TZS, ATM, Sofort Zaun, Creativ, Alubram). The look is saturated, so a different material or a person in the shot stands out.",
+   "Orange, or yellow on black, is the most common accent, on about 1 in 4 (VEDA, TZS, MPA, K&K, Zaunmontage Tirol, A1-Zaun). Green comes next, borrowed from garden imagery (Lorin, Gebrüder Mare, Gittermattenzaun).",
+   "About 1 in 5 sites are really shops or wholesalers (Gittermattenzaun, Gebrüder Mare, Zaunsys, Zöha, Bio Stefan, Holzwurm), with a floating 'Zaun konfigurieren' gear button or a 'Zaunkonfigurator' nav item. Installers have no equivalent, so a configurator or cost calculator is open ground for an installer.",
+   "'Kostenloses Aufmaß' / 'Gratis Ausmess-Termin' / 'Gratis Vor-Ort-Termin' is the trade's natural first step. It appears on the better installer sites (Lorin, VEDA, Zaungünstig) and makes a better CTA than a generic 'Kontakt'.",
+   "Customer split in the nav or toggle: Privat vs Industrie/Firmen & Gemeinden (TZS, Zaungünstig, ATM's carports and Überdachungen), on about 1 in 6. Fence firms sell to councils and businesses as well as homeowners.",
+   "Many fence firms are metalworkers who also do Tore, Geländer, Carports and Überdachungen. The best of them still lead the H1 with the fence keyword (Neuburger: 'Gittermattenzäune').",
+   "Speed and mobile reach are weak. Median LCP is 3.8 s, only about 24% reach 2.5 s or less, the phone was visible on mobile on only 40%, and a banner appeared on about 44%. Several heroes were fully covered by a cookie wall (Zaunteam, Ausserwieserhof, Maurhart, Zaunzar, Fresner).",
+   "Betriebsurlaub or Christmas bars appear in December on about 1 in 6. A thin top bar is done well by VEDA and Jägerzaun; Zöha and VMZ show the closure as a slide or a pop-up over the hero."
+  ],
+  "hero_lines": [
+   "Ihr Zaun. Unser Handwerk. (two lines, second in the accent colour)",
+   "[Produkt 1], [Produkt 2] & [Produkt 3] inkl. Montage in [Region]",
+   "Dein Spezialist für [Zauntyp], [Toranlagen] und [Sonderlösungen].",
+   "Tore und Zäune, die zu Ihrem Projekt passen.",
+   "…weil Ihr Zuhause Qualität verdient hat!",
+   "[Zauntyp] in [Land/Region] – mit Montage + 'Online konfigurieren · Beratung per Telefon · Gratis Vor-Ort-Termin'",
+   "Wir setzen Ihre Grenzen! (wordplay, in a script line under the logo)",
+   "Zäune & Tore aus dem Fachbetrieb – Montage & Service aus einer Hand"
+  ],
+  "avoid": [
+   "Shop-style headers (search field, Merkliste, Login, Warenkorb) on an installer's homepage. They signal 'buy and fit it yourself' and push Montage below the fold.",
+   "AI-rendered or obviously staged dream scenes (Jägerzaun's alpine villa, Vizual's carport) in a trade where buyers want to see real, measured installs.",
+   "A logo repeated as the hero text with no H1 claim or CTA (Pratscher, Schmid Zäune, Gager 'The Art of Aluminium').",
+   "Heroes without any CTA (ATM's region H1, A1-Zaun's centred title and portrait), and showing the phone only in a top bar that disappears on mobile.",
+   "Busy multi-slide carousels where each slide carries a different H1 (Sofort Zaun, Röhsler). The message changes before it is read, and the mobile copy is cut off by arrow buttons.",
+   "Red promo stickers and Christmas closures placed over the subject of the photo, or delivered as modals (VMZ, Zöha).",
+   "Layout shift from late-loading sliders (TZS CLS 0.47, K&K 0.5, Alubram 0.6, Nähr 0.6)."
+  ]
+ },
+ "zimmerer": {
+  "reviewed": 97,
+  "trade_notes": "Zimmerer clients rarely have an emergency. They plan a house, an Aufstockung, a Dachstuhl or a carport over months and buy the team and the result. So the hero should show a finished timber building the firm actually built, name the Meister, and offer a calm first step (Erstgespräch, Projekt-Check, Termin buchen) rather than a hotline. Proof that works here is heritage made visible (archive photos), the firm's own production (Abbund hall, CNC, trucks) and a named product system (CLT, Holz100, Holz-Lehm). Sustainability claims only persuade when they are tied to one of those.",
+  "patterns": [
+   "The finished timber house (larch or spruce cladding, often at dusk with warm windows) is the dominant hero, on about half the sites. Raw trusses against the sky and the firm's own hall or Abbund yard are the next most common.",
+   "Process language replaces urgency: 'von der Idee bis zur Fertigstellung', 'Vom Rohstoff zum fertigen Produkt', 'von der Planung bis zur Übergabe' appears on about 1 in 5. Some show it as numbered step tiles (falbesoner-holzbau.at: three green rounded tiles 1·2·3 next to the H1).",
+   "Sustainability and nature copy is very common ('Holz lebt', 'Klima schützen', 'natürlich, gesund und ökologisch', a forest as the hero). It is often generic. The best versions tie it to a product (CLT, Holz100, Holz-Lehm).",
+   "Heritage proof: 'seit 1887', 'über 100 Jahre', 'in 3. Generation' on about 1 in 4. The strongest show archive photos rather than just a number.",
+   "Typical colours are forest green (about 1 in 4) and warm wood brown, copper or orange (about 1 in 4). Dark charcoal premium with a copper accent is rarer and stands out.",
+   "Specialist niches are sold through separate pages or sites: Aufstockung (hausaufstockung.at), Thoma Holz100, Massivholz/CLT, Carports, Tiny houses.",
+   "Only 15% reach LCP ≤ 2.5 s (median 5.5 s, the slowest of these three trades), the phone is visible on mobile on 46%, and 48% show a consent banner.",
+   "Recruiting badges on the hero ('Zimmermeister:in gesucht', 'Starte jetzt deine Karriere') on about 1 in 8. They work as a small disc beside the CTA path, not as a pop-up.",
+   "About 30 of 97 are off-trade (furniture and door makers, sawmills and timber dealers, hotels named 'Zimmerei', insurance agencies, a notary, Fertighaus brands, Baumeister in brick)."
+  ],
+  "hero_lines": [
+   "Holzbau in [Region]. Geplant und gebaut vom Meisterbetrieb.",
+   "[Gefühl] ist Meisterarbeit. (Wohlfühlen ist Meisterarbeit.)",
+   "Holz statt [Gegenteil]. (Holz statt Schrott.)",
+   "Holz lebt. Und [Name] lebt Holz.",
+   "Holz finden wir gut. Seit [Jahr].",
+   "Ihr Holzbau. Von der Idee bis zur Fertigstellung.",
+   "Holzbau mit Handschlagqualität.",
+   "Holzhaus bauen in [Region] — von der Idee über die Planung bis zur Übergabe.",
+   "Holzbau [Region]. Aus Holz gebaut. Auffallend genial.",
+   "Häuser. Handwerk. Herzblut."
+  ],
+  "avoid": [
+   "A consent dialog with pre-enabled toggles for 'Verkauf meiner personenbezogenen Informationen' and 'Weitergabe …' that fills the whole mobile screen (holzbau-koller.com). It is a legal risk and destroys trust.",
+   "Stock carpenter photos (the helmeted man walking a truss on rh-holzbau.at) and stock forest panoramas with transparent outlined type that becomes unreadable (maier.at: 'DAFÜR SCHLÄGT UNSER HERZ').",
+   "Christmas or holiday modals over the hero (felber-holz.at, leitner-holzbau.at, holzbausulzer.at), plus an 'Alter Microsoft Browser erkannt' fallback page as the first screen (dachdecker-back.at).",
+   "A huge display H1 that is only the firm name ('ZIMMEREI ISSER' in Federo on black, 'KREUZER HOLZBAU', 'HOLZBAU HÖLZL'), with no offer and no route. Isser hides the only CTA, 'UNSERE LEISTUNGEN', at the side.",
+   "A mascot or founder cut-out plus a speech bubble plus a Google badge plus a cookie modal, all on top of the hero at once (buchner.at). Each is fine alone.",
+   "Bot challenges ('Checking your browser') instead of the site (brandner-stabauer.at, granigbau.at), and LCP of 10–14 s from autoplay video and sliders (holzbau-kofler.at, zimmerei-isser.at, holzbau-koch.at)."
+  ]
  }
 }

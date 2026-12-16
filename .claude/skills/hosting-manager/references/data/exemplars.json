@@ -784,5 +784,363 @@
    "url": "https://smc-design.at/",
    "why": "Custom motorcycle builder with a signature: black page, a faded gold winged-shield crest behind a chrome-gradient Big Shoulders Display H1 'STYRIAN MOTOR CYCLE', a cut-out line-up of five custom bikes sitting on a rounded gold marquee band ('CUSTOM BIKES · POWDER COATING · AIRBRUSH · GALVANIK · WERKSTATT & SERVICE'). Gold 'Leistungen entdecken' + outline 'Kontakt aufnehmen'. Borrow the cut-out product row on a moving service band; LCP 5.1 s and CLS 0.12 need fixing."
   }
+ ],
+ "aufbereitung": [
+  {
+   "url": "https://the-aureum.com/",
+   "why": "Dark premium for detailing: true black with a warm gold glow, a Cormorant Garamond H1 'Kein Kratzer. / Kein Kompromiss.' with the second line in gold italics, and a rounded video card of a classic Mercedes in the hall. Glass chips float on the card ('Handarbeit garantiert', 'Nachbesserung kostenfrei', 'Klagenfurt am Wörthersee', 'AUS DER MANUFAKTUR'). Gold pill 'Termin buchen' with an arrow disc, '★★★★★ 4,9 bei Google (25 Bewertungen)' and a 'Preise & Abos' nav item. A slow sheen runs over the gold. LCP 4.2 s, so it needs a lighter video poster."
+  },
+  {
+   "url": "https://burakautodetailing.com/",
+   "why": "The standout conversion feature: right under a centred Manrope H1 'Ihr Auto. / Wie am ersten Tag.' sits an 'ONLINE-TERMIN · Welche Leistung dürfen wir übernehmen?' booking card with a 4-step progress bar (01 Leistung → 02 Termin → 03 Daten → 04 Anzahlung). It has service tiles with a thumbnail, price ('auf Anfrage'), duration ('ca. 3 Std.') and a 'BELIEBT' tag. The hero photo is the firm's own hall with a hex-LED ceiling and chequered floor tiles. WhatsApp (green) + Anrufen pills, phone visible on mobile, LCP 2.2 s, CLS 0."
+  },
+  {
+   "url": "https://emcleanz.at/",
+   "why": "Light and price-led: warm off-white, a Montserrat 800 caps H1 'AUTOPFLEGE IN LINZ. / GANZ OHNE AUFWAND.' (second line in wine red), and a 3-tick list ending 'Pakete ab € 34,90 – oder im Abo ab € 59,90/Monat'. Red 'Pflege-Abo' button in the dark nav. The primary CTA is 'WhatsApp-Anfrage starten' with 'Wir melden uns persönlich bei dir.' under it, and a footnote defines the free Hol- und Bringservice radius (10 km). Real photo of the owner pressure-washing a black SUV. LCP 4.6 s, so the hero image needs optimising."
+  },
+  {
+   "url": "https://autoreinigung-tirol.at/",
+   "why": "A light site for a mobile service: a faint hexagon grid (the detailing studio's LED-ceiling motif) as the page background, the eyebrow 'MOBILE FAHRZEUGAUFBEREITUNG IN GANZ TIROL', and a Satoshi H1. The photo is the open service van with its spray bottles and pressure-washer rig, which proves 'Wir kommen zu Ihnen – nach Hause, ins Büro oder zu Ihrem Hotel'. A black top bar carries ticks, hours, '★★★★★ 5/5 Google Reviews', 'Morgen ab 8 Uhr erreichbar' and an orange Anrufen pill. Big orange 'Anrufen: +43…' and green WhatsApp buttons. LCP 1.9 s, phone visible on mobile."
+  },
+  {
+   "url": "https://alibaba-autoaufbereitung.at/",
+   "why": "Bold typographic hero with personality: Bricolage Grotesque 106px 'Dein Auto / ist dreckig? / Kein Problem.' with the answer line in warm grey, the subline 'Sag uns einfach, wann's dir passt.' and an underlined mono 'TERMIN AUSMACHEN →'. Behind it, star-trail swirls (a polishing-swirl metaphor), a red vertical split line with a glowing hex-LED bar, a script logo and a mono 'GESCHLOSSEN · ÖFFNET MORGEN 8:00' status. Floating WhatsApp/phone buttons on mobile. LCP 1.9 s, CLS 0."
+  },
+  {
+   "url": "https://detailx-salzburg.at/",
+   "why": "Signature motion: a 118px Inter caps H1 'DEIN AUTO, WIEDER' whose last word rotates in red script italics (wie neu → makellos → glänzend → geschützt → versiegelt) over three vertical video panels of cars reflecting the hex-LED ceiling. A wine-red top bar carries the phone, and the consent note says it plainly: 'keine Tracking- oder Marketing-Cookies … Verstanden'. On mobile a 'Termin buchen?' popup covers the H1, so drop it. LCP 2.4 s."
+  },
+  {
+   "url": "https://www.toppolish.at/",
+   "why": "Owner-operator ceramic specialist: dark charcoal with a dark-red glow, a Saira Condensed H1 'Keramikversiegelung und Lackaufbereitung in Mistelbach' with the claim 'Substanz statt Show.' in a red-to-orange gradient, and first-person copy ('Seit 1996 behandle ich jedes Auto wie mein eigenes. Ich erkläre dir ehrlich, was dein Lack braucht – und was nicht.'). Primary CTA 'Schreib mir auf WhatsApp', proof bullets (Seit 1996, Zertifizierter Fireball-Partner, Ich arbeite selbst an deinem Auto), and a credited client-car photo. WhatsApp in the mobile header, LCP 2.3 s."
+  },
+  {
+   "url": "https://topcar.at/",
+   "why": "Proof-heavy and price-first: the eyebrow row 'AUSGEZEICHNET ★★★★★ 5.0 | 638 Bewertungen' sits above a Muli H1 'Bestbewertete Autoaufbereitung Österreichs', over a real photo of the detailer in a respirator and branded hoodie polishing a bonnet. 'Preis berechnen' is the primary CTA and 'Termin vereinbaren' the secondary. A 4-cell stats strip follows (16 Jahre · 2.500+ Kunden, 650+ Keramikversiegelungen · Leihauto oder Abholung gratis ab € 1.000 · Eigene Keramik · Klimatisierte Halle 19–21 °C). The mobile render returned a 429, so check it before copying."
+  }
+ ],
+ "dach": [
+  {
+   "url": "https://spenglerei-brunner.at/",
+   "why": "Bold and confident: Archivo 800 at about 138 px, 'Blech in Meister­qualität.', with the last word in lime (#8BAF1C) over a real slate-roof photo with a Tyrolean village behind it. The pill above the H1 reads 'MEISTERBETRIEB · Spenglerei in Schwaz · Tirol'. The body names the Meister: 'von Spenglermeister Bernhard Brunner persönlich verantwortet'. A fact strip sits on the hero's bottom edge: '2019 Meisterprüfung · 2021 Gründung · VELUX Premium Partner · 6 Tage'. Phone and a lime 'Anfrage senden' are in the header. There is no cookie banner. LCP 3.8 s, and the 70 running animations are more than needed."
+  },
+  {
+   "url": "https://www.hegerdaecher.at/",
+   "why": "The bold colourful choice. A safety-yellow header (#FCEB20) with black buttons and a red logo, and a hero photo of the firm's own yellow van and truck fleet lined up in the yard. The H1 is Creato Display caps, 'DÄCHER VON GENERATIONEN FÜR GENERATIONEN', and the second line reads 'Wir schaffen Schutzräume … gegen Wind und Wetter'. The fleet photo does the proving without a claim. No animations. LCP 3.0 s. The phone is not visible on mobile, so add a sticky call bar."
+  },
+  {
+   "url": "https://www.malkoc-bedachungen.at/",
+   "why": "Dark premium with a craft texture: a close-up of real beaver-tail tiles round a dormer, dimmed to brown. The H1 is Manrope 750, 'Dachdecker & Spengler / in Klagenfurt.', with the town line in orange (#F7931E). Two slanted parallelogram CTAs ('PROJEKT ANFRAGEN', 'ARBEITEN ANSEHEN') echo the roof pitch of the logo, a '4,7 Sterne auf Google' pill sits under them, and the owner is named in the body. LCP 5.1 s. The phone is not visible on mobile."
+  },
+  {
+   "url": "https://www.laengauer-dach.at/",
+   "why": "Proof through people: a split hero shows a scaffolded job on one side and the whole crew in orange shirts in front of five branded orange vans on the other. Below it is a full-width three-part action bar, 'Rückruf-Service · Direkter Anruf · E-Mail Anfrage', with the e-mail cell filled orange. It routes the first contact by preference instead of offering one 'Kontakt' button. The sister site jederdach.at uses the same template in red. LCP 3.9 s. The phone icon is visible on mobile."
+  },
+  {
+   "url": "https://www.spenglerei-mp.at/",
+   "why": "A signature type idea on solid sky blue (#009EE0): the services stacked as a word list in Anton condensed, 'Bauspenglerei. Dachsanierung. Dacheindeckung. Fassadenverkleidung. Bauwerksabdichtung.', with each line in a darker blue step and a period at the end. A yellow speech bubble carries the proof, '14-jährige Erfahrung … faires Preis-Leistungs-Verhältnis'. It is cheap to build, impossible to miss, and fast: LCP 1.5 s, no animations, phone visible on mobile."
+  },
+  {
+   "url": "https://markldachbau.at/",
+   "why": "Standout conversion: a form in the hero (name, PLZ/Ort, e-mail, phone) with 'Bilder vom Bauvorhaben hochladen (Optional) … bis zu 50 Dateien', so the roofer can quote from photos before driving out. It sits beside a real photo of their scaffold banner and a 'Dachdecker- & Spenglerarbeiten vom Meisterbetrieb' check-badge. The CTAs are 'Jetzt anrufen 0676 …', 'Angebot einholen' and a sticky green 'Auf WhatsApp chatten'. Copy the upload idea, not the 16 s LCP."
+  },
+  {
+   "url": "https://www.dachdecker-hof.at/",
+   "why": "A trade-native service as the hook: a white card on the drone shot of a slate roof with PV reads 'NEU: DROHNEN-SERVICES · PV-Check mit Wärmebild, Dachvermessung und Dachwartungscheck – ohne dass jemand aufs Dach steigen muss'. The red-and-black brand has the Meisterbetrieb roundel beside the logo and a red 'HOTLINE +43 …' band at the hero's foot. It is a safe, sellable first step for roof owners who have no urgent leak. LCP 5.4 s."
+  },
+  {
+   "url": "https://www.krupa.at/",
+   "why": "Dark and architectural: a blue-hour night photo of the firm's own lit timber-and-metal headquarters, with the service list as the claim, 'DACHDECKEREI. SPENGLEREI. DACHSANIERUNG. FLACHDACH.', in a condensed face with periods, plus a red phone pill in the nav. It shows that the HQ photo, taken well, can carry a premium look. LCP 6.4 s, so the hero image needs compressing."
+  }
+ ],
+ "klima": [
+  {
+   "url": "https://www.mk-installationstechnik.at/",
+   "why": "Fastest and most conversion-dense klima hero (LCP 1.3 s, 0 animations). A navy top bar carries 'G ★★★★★ 5,0' and the phone. The Geist H1 'Klima Kälte Wärmepumpen Service' is a four-noun stack with 'Ihr Meisterbetrieb … in Wien und Umgebung'. Three CTAs (Termin anfragen / Jetzt anrufen / WhatsApp) sit beside a real photo of the technician on ladders at a commercial outdoor unit. Under the hero is a burgundy segment band 'Günstige Klimaanlage im Wiener Gemeindebau' with a 'Gemeindebau anfragen' button. Mobile sticky bar Anrufen · WhatsApp · Anfrage."
+  },
+  {
+   "url": "https://klimaprima.at/",
+   "why": "Seasonal reframing in December: the light, centred Manrope H1 'Winter. Endlich warm.' sells Daikin heat pumps and split units as heating. Eyebrow 'WÄRMEPUMPEN & KLIMAANLAGEN IN WIEN', one teal pill CTA 'Kostenlosen Vor-Ort-Termin anfragen' + text link 'Jetzt anrufen', then three ticks (Heizen mit Wärmepumpe · Warmwasser mit Multi+ · Klimageräte heizen & kühlen) and a wide rounded interior photo. Mobile bottom bar with black 'Anrufen' + teal 'Anfragen'."
+  },
+  {
+   "url": "https://klima-robinig.at/",
+   "why": "Two-season claim with colour-coded verbs: 'Kühlen im Sommer.' with 'Kühlen' in ice blue, and 'Heizen im Winter.' with 'Heizen' in warm red, in a rounded display face over a calm grey living room with the split unit. The phone number itself is the red primary button, with 'Anfrage schreiben' as ghost. A slanted white strip below lists Split & VRV · Ganz Kärnten · Daikin Offizieller Partner. LCP 2.8 s, phone visible on mobile."
+  },
+  {
+   "url": "https://www.mr-cooling.at/",
+   "why": "Navy + amber system with Bricolage Grotesque: 'Heiz- und Kühltechnik aus einer Hand', where 'aus einer Hand' is in amber, under the eyebrow 'HVAC UND KÄLTETECHNIK, ÜBER 45 JAHRE ERFAHRUNG'. The top bar has a 'Störung melden' chip next to the phone, the response promise 'Antwort am selben Werktag' sits under the CTA, and the consent box is written in plain words ('Dürfen wir kurz mitschauen? … Nein danke / Ja gerne'). LCP 2.0 s."
+  },
+  {
+   "url": "https://xn--khlprofi-65a.at/",
+   "why": "Signature visual: visible cold-air streams flow out of a white wall unit across the H1 'Klimaanlagen / Verkauf, Montage & Service', with the second line in cyan. Dual rating row (5,0 Google + 5,0 Trustpilot · 400+ zufriedene Kunden). The nav answers buyer questions directly (Geräteauswahl, Kosten, Fachbetrieb, Einsatzgebiet), the header has 'Sofort anrufen' + 'Angebot anfordern', and mobile has a sticky Anrufen/Anfrage senden bar. Copy the idea, not the 5.6 s LCP."
+  },
+  {
+   "url": "https://www.mach-gmbh.at/",
+   "why": "The dark premium template for the HVAC/installer side of the set (it is a Bad & Heizung installer). Barlow Condensed H1 'Installateur in Griffen' with a grey subline 'für Bad & Heizung' and three claim lines marked by blue/red/green dashes from the logo. A real photo shows the two owners planning at a desk. A four-cell trust row (5,0 · 25 Google-Bewertungen 'Stand Oktober 2026' · Lehrbetrieb bei der WKO · Sitz in Griffen · Büro Mo–Fr 8–12) sits under it, with office hours in the header and a 3-button mobile bar. LCP 2.1 s."
+  },
+  {
+   "url": "https://www.raumklimaservice.at/",
+   "why": "The emotional signature: a full-bleed night photo of a woman sitting up in bed drinking water next to a useless fan, showing the sleepless heat-wave night that sells AC better than any device shot. A solid red brand bar sits above, and the H1 is the short 'Wir regeln das.' Borrow the problem-photo idea but put the H1 and a CTA over the image; the first screen here has no text. LCP 2.3 s."
+  }
+ ],
+ "lack": [
+  {
+   "url": "https://www.autospenglerei-haeupl.at/",
+   "why": "Dark premium done right for this trade: near-black over a dimmed photo of the firm's own workshop door, tracked-caps eyebrow 'MEISTERBETRIEB FÜR SPENGLEREI & LACKIERUNG', and an IBM Plex Sans H1 that leads with the insurance case ('Ihr Spezialist für Versicherungsfälle rund um Karosserie & Lack in Innsbruck') with 'Karosserie & Lack' in muted gold. Gold 'Schaden unkompliziert melden' plus a WhatsApp Express-Beratung button, a glass address/hours/'Meisterbetrieb seit 2012' card and a 4-icon USP strip (Leihwagen, Original-Ersatzteile, Versicherungsabwicklung, 'Halber Selbstbehalt'). Slow Ken Burns on the photo; LCP 1.9 s, CLS 0. On mobile the consent card covers the CTAs and no phone shows, so fix that."
+  },
+  {
+   "url": "https://singer-kfz.at/",
+   "why": "The standout conversion feature: right under the H1 'Ein Schaden am Auto? / Wir helfen weiter.' (Manrope, second line in blue) sits a 'Worum geht es?' multi-select of four photo cards (Kratzer/Parkschaden, Dellen/Hagel, Unfallschaden, Steinschlag/Glas, each a pale white-car close-up of that damage) plus a full-width 'Versicherungsfall abwickeln' toggle, then 'Anfrage starten'. Light pale-blue page, 'Familienbetrieb seit 1973' and 'Meisterbetrieb in dritter Generation' as quiet proof, 'Anrufen' pill visible on mobile, LCP 1.7 s."
+  },
+  {
+   "url": "https://www.karosserietechnik-wintersperger.at/",
+   "why": "Clean light layout with real craft photography: a large rounded photo of the painter in a respirator spraying a masked car in the booth, beside a two-word all-caps Mona Sans H1 'UNSICHTBARE / PERFEKTION.' with the second line in signal red and a pin-icon eyebrow 'KAROSSERIE & LACK IN EBREICHSDORF'. Red gradient CTA with an inset arrow tile, a quiet 'Oder direkt anrufen: +43…' line, hero-clip/zoom entrance motion. LCP 1.1 s, CLS 0, phone visible on mobile."
+  },
+  {
+   "url": "https://www.derschmid.at/",
+   "why": "Bold and memorable: wide Archivo 120px caps 'GEH ZUM / SCHMID / – NICHT ZUM SCHMIEDL!' in cream and sky blue, with 'SCHMIEDL' struck through by an animated yellow marker. On the right, taped Polaroids show the workshop, the owner's drift car and the owner himself ('WOLFGANG SCHMID'), next to a yellow '3× Staatsmeister Drift' sticker badge. There is a live status line ('Geschlossen – öffnet morgen um 7:30 Uhr') and a mobile bottom bar (Anrufen · Route · Termin). LCP 3.0 s."
+  },
+  {
+   "url": "http://www.lzm-mayrhofer.at/",
+   "why": "A signature visual idea for paint shops: a faded spray gun on the right emits a soft green spray cloud in the brand green, so the logo's spray gun becomes the hero art. Satoshi 96px caps 'PRÄZISION IN / LACK & BLECH.' (second line green), a monospace eyebrow and buttons, and a mono info rail along the bottom edge ('★★★★★ 5.0 GOOGLE BEWERTUNG · ORT · STATUS: [ GESCHLOSSEN ] · TELEFON'). A green phone tile shows on mobile. LCP 3.2 s, CLS 0. The intro paragraph is too long, so cut it to two lines."
+  },
+  {
+   "url": "https://www.boxenstoppfavoriten.at/",
+   "why": "Insurance-first dark/red layout: a top bar and a red pill both say 'Direktabrechnung mit der Versicherung', a rounded hero card over a drone aerial of the firm's own building, and a Sora H1 'Karosseriewerkstatt in Wien – Autospengler & Lackierer' with 'Wien' in red. Under the CTAs: '★★★★★ 4,9 von 5 Bewertung auf Google' plus the Kfz-Fachbetrieb and Karosserie-Fachbetrieb badges, then brand chips. The sticky mobile bar has Anrufen and a red Termin anfragen. LCP 2.8 s."
+  },
+  {
+   "url": "https://www.kfzmotorex.at/",
+   "why": "Best trade-native graphic in the set: a white line-art car on a scissor lift with red accents, on a carbon-weave panel cut by a red diagonal, and below it a mock WhatsApp thread ('WIR HALTEN SIE AUF DEM LAUFENDEN … Sie entscheiden. Erst nach Ihrem OK legen wir los.') that shows the approval promise. Archivo H1 'Jede Marke. Jeder Schaden. Ein Standard.' with red full stops, slanted red buttons, a 4-cell proof row (§57a, Alle Marken, Preis vorab, Betrieb seit 10 Jahren) and a 3-button mobile bar. Copy the idea, not the build: measured LCP was 28 s."
+  },
+  {
+   "url": "https://wrda.at/",
+   "why": "Light and colourful: cream background, deep green and taxi yellow, Outfit 900 H1 'Kratzer, Delle oder Unfallschaden? Wir kümmern uns.' (answer in green), a green USP marquee under the nav (Selbstbehalt, Kostenloser Leihwagen, Hol- & Bringservice, Direktverrechnung Versicherung, 2 Jahre Garantie) and a floating 'Fixer Termin – Antwort meist noch am selben Tag' card. On mobile a full-width yellow '☎ Jetzt anrufen — Sofort-Angebot' bar. LCP 2.2 s. The hero car photo is stock, so swap in your own."
+  }
+ ],
+ "pflaster": [
+  {
+   "url": "https://cnk-naturstein.at/",
+   "why": "This is the model paving hero. A full-bleed photo of their own travertine pool surround slowly zooms (Ken Burns), and the H1 'Naturstein ist Vertrauenssache' is set in Geist 600 at about 100 px with tight leading. The subline names the whole job and the area ('Planung, Verkauf und Verlegung … Aus Walding, für ganz Oberösterreich'). Below it sit a white pill 'Angebot anfragen', an outline 'Projekte ansehen' and three check chips ('25 Jahre Erfahrung · Alles aus einer Hand · Ganz Oberösterreich'). The signature idea is the slider tabs labelled by job type ('Poolrand · Terrasse · Einfahrt · Garten') with a progress bar, so the slideshow works as a menu of services. On mobile there is a sticky bar: Anrufen · WhatsApp · Angebot anfragen. LCP 3.6 s needs trimming."
+  },
+  {
+   "url": "https://www.makupflasterbau.at/",
+   "why": "This is the dark premium option. A night shot of a lit terrace and pool sits under the script H1 'Qualität, auf die man steht!' (a pun that works for paving), with a red brush-stroke underline that draws itself in. The CTA is a red pill 'Kostenloses Erstgespräch vereinbaren →' beside a glass phone pill with the full number. A check row follows ('Alles aus einer Hand · Transparente Angebote · …'), and the header has a phone number plus a red 'Kostenloses Erstgespräch' button. The page loaded in 1.4 s (LCP was not captured). On mobile, the floating phone and WhatsApp bubbles cover the phone CTA: use a bottom bar instead."
+  },
+  {
+   "url": "https://www.ebertpflaster.at/",
+   "why": "This is the light, craft-proud option. The hero is a triptych of three real jobs instead of one photo: a cobblestone rosette inlay, a garden path with steps and a fan-pattern driveway. It shows range and skill at a glance. Under it sits a navy spaced-caps H1, 'EBERT PFLASTER – IHR PFLASTERER MEISTER', with a grey region line, 'IN WIEN, NÖ & BURGENLAND', on an off-white background with one navy accent. LCP 2.1 s. Borrow the triptych and the restraint, but add a CTA and phone, which the hero lacks."
+  },
+  {
+   "url": "https://www.alpenbau.at/",
+   "why": "This is the editorial dark option. The H1 is a two-part claim set in Cormorant Garamond at 128 px: 'Solide Arbeit. Sichtbare Qualität.'. The subline is a three-beat sentence for a firm with three trades: 'Präzision im Erdbau. Ästhetik im Zaunbau. Perfektion in der Pflasterung.'. A slow serif marquee band at the bottom of the hero reads 'AUSFÜHRUNG · QUALITÄT · VORARLBERG'. There is one square CTA, 'PROJEKT STARTEN'. Copy the type and the marquee, not the logo preloader that was still covering the hero when the screenshot was taken. The phone is also not visible on mobile."
+  },
+  {
+   "url": "https://www.profi-baggerarbeiten.at/",
+   "why": "This is the bold option for an earthworks and paving contractor. A black top bar names the regions in yellow italics ('Wien • Niederösterreich • Burgenland'). A condensed Oswald H1 at 104 px splits white/yellow ('PROFI BAGGERARBEITEN') under an italic hook, 'Dort wo andere aufgeben, fangen wir an.'. The niche promise is concrete: tight access, narrow driveways. The mobile sticky bar is the one to copy: phone icon | red 'BESICHTIGUNGSTERMIN VEREINBAREN' | WhatsApp. Fix CLS 0.8, and use a real job photo instead of the staged golden-hour excavator."
+  },
+  {
+   "url": "https://schoenleitner-bau.at/",
+   "why": "A general builder, included for its conversion craft. The stacked three-line H1 'Wir bauen. / Mit Erfahrung. / Mit Leidenschaft.' (Inter 800) sets the last line in lime green, under a lime 'ERFOLGREICH SEIT 1955' eyebrow. A round lime 'seit 1955' badge sits in the corner of a drone shot of their own yard. The header carries a dark '🧮 Kostenrechner' button next to 'Kontakt', so the cost calculator is one click from anywhere. A paver could do the same with a €/m² Einfahrt or Terrasse calculator."
+  }
+ ],
+ "pv": [
+  {
+   "url": "https://www.epv-solutions.at/",
+   "why": "The full PV conversion kit on a dusk photo of a real house with black panels and a wallbox. Eyebrow 'SIGENERGY PREMIUM PARTNER – KLOSTERNEUBURG & WIEN', a big two-line claim 'Ihr Dach kann mehr.' with the second line in a green gradient, a price anchor 'ab 14.000 € schlüsselfertig – Festpreis nach Vor-Ort-Termin', one CTA 'Mein PV-Angebot in 60 Sekunden' and a stats row (5,0★ Google · unterbrechungsfrei Notstrom · 200+ Anlagen). Mobile has a bottom bar (phone icon + 'Kostenloses PV-Angebot'); LCP 1.9 s."
+  },
+  {
+   "url": "https://www.stromvomdach.at/",
+   "why": "Best low-friction first step in the set: an inline phone field with country flag + orange 'Rückruf anfordern' directly under the H1 'Photovoltaik in Tirol: dein eigener Strom vom Dach.', with the privacy note 'deine Nummer ist bei uns, nur für den Rückruf'. A Privat/Gewerbe toggle sits in the header. The photo is their own crew in yellow shirts carrying modules on a roof with the town church behind, and 'Seit 2009 in Erl · Eigene Elektriker und Monteure' are ticks. LCP 2.1 s, phone visible on mobile."
+  },
+  {
+   "url": "https://solar-mate.at/",
+   "why": "Dark navy + grass-green system with a real drone photo of the whole team in front of their branded vans, overlapped by a '50–80 % weniger Stromkosten' card. H1 'Photovoltaik mit Speicher in Niederösterreich & Wien.' ends in a green full stop. 'Kostenlose Beratung sichern' + 'Berater direkt anrufen' are stacked. A 4-column USP strip names PV-specific proof: Eigenes Montage- & Elektroteam, Konzession Elektrotechnik, Vier Systemfamilien (Deye, Sigenergy, Huawei, Fronius), Netzanmeldung inklusive. LCP 2.6 s."
+  },
+  {
+   "url": "https://www.pvpantea.at/",
+   "why": "Subsidy-led: a yellow pill 'Förderung 2027: jetzt vormerken →' in the top bar, plus 'Förderung 2027' as the second hero button. H1 'Photovoltaik vom Wiener Fachbetrieb. Geplant, montiert, angemeldet.' sets the trust word in mint green, followed by a 3-verb process promise. Chips below: region, 'Förderung inklusive Unterstützung', 'Kostenlose Erstberatung', 'Vorteilsclub Wien: 20 % auf die Montage'. Phone and e-mail stay in the mobile top bar; LCP 2.3 s."
+  },
+  {
+   "url": "https://lumix-solutions.com/",
+   "why": "An intent router as a glass card beside the H1: 'Was planen Sie?' with four arrow rows (PV-Anlage · Speicher & Notstrom · Wallbox · Landwirtschaft) and 'Alle Möglichkeiten ansehen'. Urbanist H1 'PV-Anlage mit Speicher – alles aus einer Hand.' has a light-blue second line. A white facts bar bleeds into the hero bottom (5,0★ · Aus einer Hand · Inklusive · Markenunabhängig). LCP 2.2 s, phone visible."
+  },
+  {
+   "url": "https://e-hochbrandner.at/",
+   "why": "B2B/agriculture done right: a near-black hero with the centred H1 'Energie für Betriebe, die nicht stillstehen dürfen.' with its second line in electric blue. The microcopy under the CTA reads 'Kostenlos & unverbindlich · 2 Minuten · Daniel meldet sich persönlich bei dir'. Below sits a rounded farm-roof photo with live-data hotspots (Einspeisung 18 kW, PV-Anlage 112 kW, 100 %), the energy-flow signature made concrete. Mobile sticky bar 'Angebot in 2 Minuten anfragen'."
+  },
+  {
+   "url": "https://www.dino-energie.at/",
+   "why": "The dark premium variant: an aerial dusk photo of a panel roof under a dark green-black overlay. The Fraunces serif noun stack 'Photovoltaik. Speicher. Klima. Notstrom.' sets the last word in gold italic, under a pill listing all services. Gold 'Meine Anlage berechnen' + ghost 'Persönliche Beratung' buttons, then a proof line '★★★★★ Über 3.000 zufriedene Kunden in Österreich · Keine Vorauszahlung · Bis zu 30 Jahre Herstellergarantie'. LCP 2.0 s, 6 animations."
+  },
+  {
+   "url": "https://seg21.at/",
+   "why": "The bold, light, colourful option: a three-line Inter-black stack 'ENERGIE. EFFIZIENT. REGIONAL.' in black, leaf green and sun yellow, matching the logo. The hero graphic is a drawn panel tilted against flat mountain shapes and a yellow sun disc, not a stock roof. A dark pill bar 'Regional aus Bad Hofgastein · Kompetent · Persönlich' and two yellow pill CTAs follow. LCP 1.7 s with 0 animations (no mobile shot was captured)."
+  }
+ ],
+ "sonnenschutz": [
+  {
+   "url": "https://www.seelaviehomedesign.com/",
+   "why": "Dark premium: a night shot of a lamellar pergola with warm LED strips over a pool terrace, showing the product at its best moment, not at noon. The H1 mixes a sans 'Pergolen & Sonnenschutz' with an italic serif 'nach Maß aus Wien.'. A white pill 'Kostenlose Besichtigung' and a huge '5,0' with '59 Rezensionen auf Google' follow. The signature is a round video pill 'BAU IM ZEITRAFFER – Starten'. Phone visible on mobile, LCP 2.9 s; the image is tagged KI, so use your own build."
+  },
+  {
+   "url": "https://protectx.at/",
+   "why": "A one-person business that owns it: a mono eyebrow 'MONTAGE LIVE · INSEKTENSCHUTZ GRAZ' with the owner's name top right, a deep-blue macro photo of a mosquito, and a huge Geist H1 'Sonnenschutz & Insektenschutz Graz nach Maß.' with 'nach Maß.' underlined. The single CTA is 'Aufmaß anfragen', the trade's real first step, and the nav has 'Über mich' and 'Reparatur'. Mobile sticky Anrufen / Anfrage senden; LCP 1.6 s."
+  },
+  {
+   "url": "https://schattenmitstil.com/",
+   "why": "Standout conversion feature: the primary CTA is 'Kostenlose Ferneinschätzung' (a remote estimate from photos), repeated as the header button. A row of four round staff portraits says 'Persönlich beraten von unserem Team' above '★★★★★ 5,0 aus 133 Google-Bewertungen'. The H1 'Wo Sonnenschutz auf Lebensgefühl trifft' sits over a real lamellar roof with glass sliding walls, and the subline names the products (Lamellendächer, Terrassenfaltdächer, ZipScreens, Markisen). LCP 5.9 s needs fixing."
+  },
+  {
+   "url": "https://solavitta.at/",
+   "why": "Luxury type and motion: Cormorant Garamond 'Sonnenschutz.' over a gold italic 'Neu gedacht.' on a near-black grid, next to an animated exploded pergola whose roof, slats and posts assemble in layers, labelled 'FREISTEHENDES SONNENDACH – Pergola'. The gold 'Angebot berechnen' CTA and a 'Konfigurator' nav item point to a price tool; ticks read 10+ Jahre · Made in Austria · 5 Jahre Garantie. LCP 3.0 s."
+  },
+  {
+   "url": "https://temelplanen.com/",
+   "why": "A Google pill '★★★★★ 4,7/5 | 225 Rezensionen' sits above the H1 'Sonnenschutz für Wien & Umgebung', with the region in mint green and a short mint rule under it. Mint 'Beratung anfragen' is paired with a product-specific ghost 'Lamellendächer entdecken →'. 'Gastronomie & Hotellerie' gets its own nav item. The dark header carries phone and e-mail on mobile too. LCP 3.8 s."
+  },
+  {
+   "url": "https://af-montage.at/",
+   "why": "Light, clean repair-first layout (Fenster, Rollladenreparatur, Insektengitter): H1 'Fensterreparatur in Wien, Vösendorf & Mödling.' with a named promise 'Sascha hilft schnell & zuverlässig.' The cut-out owner gives a thumbs-up next to his lettered van ('Im Einsatz gegen die Zugluft'). Copy says 'Bevor du teuer neu kaufst'. CTAs are 'Jetzt anrufen' + 'WhatsApp schreiben', with dated proof 'Google 5,0 · 36 Rezensionen · Stand 15.11.2026' and '24 Stunden telefonisch erreichbar'. Mobile bar shows the number and 'WhatsApp Chat'; LCP 2.5 s."
+  },
+  {
+   "url": "https://www.affliegengitter.at/",
+   "why": "Bold single-colour brand: deep forest green throughout with a 'Direkt vom Hersteller · Seit 2010' chip. In the Outfit 800 H1 'Rollläden, Insektenschutz & Verdunklung' only the entry product 'Insektenschutz' is in bright green. 'Kostenlose Besichtigung →' is paired with the phone number as the second button. A green stats band (Seit 2010 · Marchfeld & Wien · Kostenlos Besichtigung & Angebot · 5,0 ★ 27 Google) closes the hero. LCP 3.3 s; swap the logo tile on the right for a real install photo."
+  },
+  {
+   "url": "https://www.konrad-sonnensegel.at/",
+   "why": "The bold-type option: a giant spaced 'SCHATTEN' sits over a real project photo (a white sail over a pool terrace), with the line 'wir verwirklichen Ihren TRAUM vom SONNENSCHUTZ individuell und stilvoll' mixing weights and sizes. A 'VIDEOS' icon next to the menu leads to project films; the CTAs are 'Beratung anfragen' + 'Projekte ansehen'. LCP 1.5 s."
+  }
+ ],
+ "spengler": [
+  {
+   "url": "https://ohr.at/",
+   "why": "Fast (LCP 1.9 s) and on-brand: Archivo 800, 'Vom offenen Dachstuhl zum fertigen Dach.', with the last words in fresh green, over a photo of their own job with fresh rafters on a white house. The eyebrow is tracked caps, 'SPENGLEREI · DACHDECKER · FLACHDACH'. The slider indicator doubles as a process timeline along the bottom ('SCHRITT 01 … SCHRITT 02 SCHALUNG & EINDECKUNG · SCHRITT 03 FERTIGES DACH'), and the phone sits in a green header pill. The honest banner says 'Wir setzen keine Tracking-Cookies'."
+  },
+  {
+   "url": "https://formdach.at/",
+   "why": "Dark Vienna premium with hard proof: a drone photo over Gründerzeit rooftops, a burgundy (#8B1A2B-ish) accent rule and Barlow Condensed caps, 'WIR MEISTERN ALLE DACHFORMEN NACH DEN Ö-NORMEN!', with the eyebrow 'MEISTERBETRIEB FÜR ALLE DACHFORMEN'. A white fact strip at the hero foot reads 'Meisterbetrieb seit 2019 · Fachgerechte Ausführung Ö-NORMEN · Firmencode 96361 ANKÖ LGU · Besichtigung vor Ort KOSTENLOS · Einsatzgebiet WIEN & NÖ', with the Meisterbetrieb seal. Mobile has a sticky 'ANRUFEN | E-MAIL' bar. LCP 2.1 s."
+  },
+  {
+   "url": "https://www.spenglerprinz.at/",
+   "why": "Light and clean, with intent routing: the eyebrow is 'MEISTERBETRIEB AUS SCHWEIGGERS' and the H1 is Plus Jakarta Sans 800 caps, 'SPENGLEREI & DACHDECKEREI'. Two CTAs follow: a yellow gradient 'Kostenlose Anfrage →' and a red-outline '⚠ Versicherungsschaden melden' (a planned job and a storm-damage job each get their own door). The photo is the firm's own crane truck with a fresh roof truss, fading into the off-white page, and a 4-item icon trust grid sits below. LCP 2.0 s, phone visible on mobile."
+  },
+  {
+   "url": "https://dachprofile.at/",
+   "why": "Light editorial for a flat-roof specialist: five black stars and '(68 Google Bewertungen ansehen)' sit above the H1, which is set in Special Gothic Condensed, 'ROOFING MIT UNS / FLAT AND GREEN'. Then the firm name, 'seit 2004', three checkbox USPs and a quiet outlined 'TERMIN VEREINBAREN'. On the right is a rounded-corner photo grid of their own Gründerzeit-façade and green-roof projects. It suits commercial and Hausverwaltung buyers. LCP 2.6 s."
+  },
+  {
+   "url": "https://www.hagendorfer.at/",
+   "why": "Bold and regional: Oswald caps, 'DACHDECKEREI AUS BAD HALL', over a real close-up of a dark metal roof edge, gutter and downpipe, with a white handwritten script slogan across the photo, 'Starke Dächer. Für eine sichere Zukunft.', underlined by a red brush swoosh. A red 'JETZT UNVERBINDLICH ANFRAGEN →' and red side icons (phone, mail, social) complete it, and 'Baustoffhandel' and 'Lohnfertigung' in the nav show extra revenue lines. LCP 1.7 s, phone visible on mobile."
+  },
+  {
+   "url": "https://www.essdach.at/",
+   "why": "A trust row made of seals: three round badges sit on the hero edge ('Meisterbetrieb' eagle, 'Familienbetrieb seit 1887', 'Eigene Holzschindel-Produktion'), and an 'EXZELLENT ★★★★★ Bewertungen lesen' card is pinned bottom-left. The photo is a slate roof against Vorarlberg mountains, and the claim is serif 'Gut bedacht. Gut gebaut. Seit über 100 Jahren.' over condensed 'Ihr Partner für Dach & Wand'. A yellow outlined 'Jetzt anfragen' and a yellow mobile bar with phone and mail icons. LCP 3.5 s."
+  },
+  {
+   "url": "https://www.dach-fischer.at/",
+   "why": "A signature typographic device: each H1 line sits on its own white box over the photo (like cut tape), 'Das Dach: Seit Jahrhunderten ein wichtiges Element …', followed by a yellow-boxed sub-line. It is paired with a black-on-yellow 'f DACH-FISCHER' logo block and round yellow phone and mail buttons. The box-per-line treatment stays readable on any photo and is very ownable. The H1 is too long and the LCP is 7.6 s, so use the device with a short claim."
+  },
+  {
+   "url": "https://dachdecker-altenburger-balk-graz.at/",
+   "why": "Standout conversion stack for Graz: the copy promises 'einen eigenen EXPRESSDIENST für kleinere Reparaturen', there are twin red pills 'JETZT ANRUFEN' and 'JETZT MAILEN', and a 'Handwerkerbonus' badge sits on the hero ('Handwerkerbonus 2024/2025' is also in the top nav, next to 'Versicherungsabwicklung' in the main nav). '100 JAHRE seit 1918' and Meisterbetrieb stamps are also on the hero. Copy the subsidy and insurance hooks. Avoid the pale orange haze over the photo and the 7.7 s LCP."
+  }
+ ],
+ "tischler": [
+  {
+   "url": "https://www.lidauer.at/",
+   "why": "Dark premium without the gold cliché: a deep petrol/teal frame with one orange accent (the isometric cube logo, which doubles as a 'FRAGE?' contact button). The split collage pairs a calm kitchen in oak and olive lacquer with a real workshop shot of a joiner blowing sawdust off a fresh frame. Light-weight caps claim 'WEIL DEIN ZUHAUSE / KEIN KATALOG IST.' (the last line in a muted tone) takes a jab at furniture retail. The nav routes by room and buyer (Räume, Möbel, Ladenbau, Bootsbau, für Architekten). LCP 2.8 s, phone visible on mobile. The kitchen image looks rendered, so use a real project."
+  },
+  {
+   "url": "https://tischlerei-vierkant.at/",
+   "why": "Light and personal, ideal for a one-man Meisterbetrieb: a warm off-white page, a brick-red square logo, an Inter H1 'Tischlermeister für Möbel nach Maß in Linz', a portrait-format photo of the owner in a branded T-shirt sanding a live-edge board, and first-person copy naming him ('Ihr Tischlermeister Stefan Lindorfer freut sich auf Ihre Anfrage') with the nav items 'Über mich' and 'Meine Leistungen'. Rust 'Projekt anfragen' plus an outline button, phone icon in the mobile header. LCP 2.2 s, CLS 0."
+  },
+  {
+   "url": "https://www.hase-kramer.at/",
+   "why": "Clearest workshop-vs-retail message in the set: over a real dark-oak kitchen, 'Individuelle Küchen & Möbel aus Vorarlberg' is followed by three short lines ('Persönlich geplant. / Nach Maß gefertigt. / In unserer Werkstatt in Dornbirn.'), with a red 'Beratung vereinbaren' button. A red top bar reads 'Jetzt anrufen: +43…' (it stays as the first thing on mobile) and a red proof band at the bottom edge says 'Über 100 Jahre Handwerkstradition · 5. Generation · Eigene Fertigung · Planung bis Montage'. LCP 1.7 s. Swap the text-shadowed Roboto for a proper display face."
+  },
+  {
+   "url": "https://droexler.at/",
+   "why": "Light editorial with the master's name as the hero: the eyebrow 'Maßmöbel vom steirischen Meistertischler' sits over a huge thin Manrope 'Karl Dröxler' in forest green, next to a rounded slider of a real under-stair wardrobe with an LED-lit oak ceiling. A slim top bar reads 'Gefertigt im Mürztal. Montage in Wien, Niederösterreich und der Steiermark.', the nav is split by piece (Schränke, Garderobe, Homeoffice, Sauna, Küche, Bad, Objekt, Sanierung) and the logo is a growth-ring fingerprint. Green pill 'Jetzt anfragen'. LCP 1.9 s. No phone on mobile, so add one."
+  },
+  {
+   "url": "https://handgedacht.wien/",
+   "why": "Bold and colourful: a full sage/olive page, boxed outline nav buttons that include 'Vor-Ort Termine' and 'Preise', the eyebrow 'TISCHLEREI | INNENARCHITEKTURBÜRO' and a three-sentence claim ('Feinster Möbelbau. Raffinierte Raumnutzung. Zeitgenössisches Interior Design.'). Black 'Vor Ort Termin' plus an outline 'Projekt anfragen' button. Below that, a stacked condensed 'HAND/GED/ACHT WIEN' logotype heads a project grid with job codes ('Bürogestaltung OBS 26V', 'Small Kitchen WAN 26V'). Measured LCP 6.8 s, so ship lighter images."
+  },
+  {
+   "url": "https://www.tischlereischiffner.com/",
+   "why": "The service joiner (repairs, not showroom kitchens): a light warm-grey page with a swoosh logo in orange, the Outfit H1 'Tischlerei in Kalsdorf bei Graz.' and copy that names the buyers ('Für Hausverwaltungen, Baufirmen und Privatkunden') and jobs (Fenster/Türen reparieren und sanieren, Sonnenschutz, Holzterrassen). A 'Für wen' nav menu routes by audience. Rust 'Tischlerarbeiten anfragen' button, a video of a door being refinished, and a dark top bar 'In der gesamten Steiermark unterwegs' with the phone. Phone visible on mobile, LCP 3.1 s."
+  },
+  {
+   "url": "https://landeka-massmoebel.at/",
+   "why": "Routing and a signature detail: an Oswald caps H1 'PLAN. INTERIOR. MASSMÖBEL.' and 'Ihre Möbel direkt vom Hersteller', a real fitted-wardrobe and office-kitchen slider, and two numbered entry links '01 PROJEKTE GEWERBEKUNDEN / 02 PROJEKTE PRIVATKUNDEN' right in the hero. A beige circular 'JETZT ANFRAGEN!' badge sits in the nav corner, and faint wood-grain contour lines run through the next section, an idea to lift for joiners. The hand-and-pencil photo is stock, LCP 5.4 s and CLS 0.17, so fix those."
+  },
+  {
+   "url": "https://www.knaus.at/",
+   "why": "Copy the photo concept: the owner stands in his workshop, laughing, holding a raw spruce window frame up like a picture frame around his face. Real place, real person, and it says 'we make it' without a word. Paired with a '19/12' stacked-numeral heritage mark and, under the photo, a script '114 Jahre wohlfühlen' over 'Möbel von Wert machen das Leben wertvoll.' LCP 1.1 s. It has no CTA or phone in the first screen, so add both."
+  }
+ ],
+ "zaun": [
+  {
+   "url": "https://zaunbau-lorin.at/",
+   "why": "This is the most complete fence installer hero in the set. A spaced green eyebrow, 'ZAUNBAU KLAGENFURT & KÄRNTEN', sits over a two-line H1 in heavy Lorin Sans at 92 px: 'Ihr Zaun.' in white, then 'Unser Handwerk.' in green. The background is a real photo of their own wrought-iron fence on stone pillars. There are three CTAs ('Jetzt unverbindlich anrufen →', an outline 'WhatsApp schreiben' and a text link 'Referenzen ansehen↘'). The header shows 'Direkt erreichbar' with the number and 'Mo–Fr 07:00–18:00 Uhr' next to a green 'Gratis Ausmess-Termin' button. A solid green strip numbers the USPs ('01 Kostenlose Beratung & Ausmessung vor Ort · 02 Alles aus einer Hand · 03 Handschlagqualität'). On mobile, a 50/50 sticky bar reads Anrufen | WhatsApp."
+  },
+  {
+   "url": "https://www.neuburger-metall.at/",
+   "why": "This is the dark premium option, and it is fast (LCP 1.9 s). The background is near-black with a faint engineering grid, and the brand accent is a single teal used for the keyword and the CTA. The centred Sora H1 reads 'Dein Spezialist für Gittermattenzäune, Toranlagen und individuelle Metalllösungen.' with 'Gittermattenzäune' in teal. A dotted eyebrow, 'FAMILIENBETRIEB · MÜRZTAL · STEIERMARK', sits above it. Under the CTAs ('Jetzt unverbindlich anfragen →' and 'Leistungen entdecken') is a service-area line ('Im Einsatz im Mürztal und im gesamten Bezirk Bruck-Mürzzuschlag'), and a dated news card ('WIR ERWEITERN UNS!') peeks in at the bottom. Add a real fence photo; the hero has none."
+  },
+  {
+   "url": "https://vedaservice.at/",
+   "why": "This is the light, clean option. A '★★★★★ 5,0 Google Bewertungen' line and a WhatsApp phone number sit above the nav. The nav has a 'Preise & Kosten' item and two buttons, 'Kostenloses Aufmaß' (outline) and 'Angebot anfordern' (orange). The centred Manrope 850 H1, 'Zäune, Tore & Sichtschutz inkl. Montage in der Steiermark', sets the region line in orange. 'inkl. Montage' answers the first question fence buyers ask (supply only or installed?). A real photo of a finished anthracite slat fence sits in a rounded card below. LCP 2.9 s. On mobile the H1 wraps to six lines: shrink it."
+  },
+  {
+   "url": "https://www.zaunguenstig.at/",
+   "why": "This is the conversion standout, with LCP 0.7 s. A segmented toggle, 'Privatkunden | Firmen & Gemeinden', sits above the H1, so visitors pick their intent first. The H1 'Gartenzaun in Österreich – Doppelstabmattenzaun mit Montage' is followed by three bullets: 'Online konfigurieren · Persönliche Beratung per Telefon · Gratis Vor-Ort-Termin'. The single coral 'Kosten berechnen' CTA repeats in the header, including on mobile. Green review stars with '1000+ zufriedene Kunden' and 'Kosten erfahren: [phone]' run in the top bar. The colours are deep teal and coral. Copy the cost-calculator-first flow and the toggle. It is a national installer brand, so add the local face it lacks."
+  },
+  {
+   "url": "https://mpa-aluminium.at/",
+   "why": "This is the yellow and black option, taken from the logo. The hero is an inset rounded card over a photo of a modern anthracite gate and letterbox pillar. A glass pill reads '★★★★★ 5,0 aus 16 Google Bewertungen'. The H1 continues a sentence: '…weil Ihr Zuhause Qualität verdient hat!', with 'Qualität' in yellow, in Inter 700 at 78 px. There is a yellow 'Produkte ansehen' pill and an outline 'Kostenlose Erstberatung', and the phone is a quiet text line ('Oder kontaktieren Sie uns telefonisch: …'). The header has a black 'Kostenlose Erstberatung' button. LCP 2.1 s, no animation."
+  },
+  {
+   "url": "https://www.torzaunsysteme.at/",
+   "why": "Orange on slate. An orange eyebrow, 'TORE UND ZÄUNE IN LEIBNITZ & DER STEIERMARK', sits over a Barlow 700 H1, 'Tore und Zäune, die zu Ihrem Projekt passen.', with 'Projekt passen.' in orange. The photo is a real sliding gate at a new-build. The signature idea is a 'Baustellen Bilderbuch' link with a clicking-cursor icon in the top bar, which turns the job-photo diary into a feature. The nav splits by customer ('PRIVAT ▾ | INDUSTRIE ▾'). The CTAs are 'Lösungen entdecken' (orange) and 'Beratung anfragen'. Fix CLS 0.47."
+  },
+  {
+   "url": "https://www.zaun-pflaster.at/",
+   "why": "This is the bold promo option. The background photo shows a worker actually laying terrace slabs on pedestals, not a posed portrait. On it is a red circular sticker reading 'JETZT – Aktion auf Zäune & Sichtschutz' and an orange 'TERMIN VEREINBAREN' button under the H1 'Ihr Spezialist fürs Wohnen im Freien'. The top bar names the branch and its number ('Zentrale u. Geschäftsstelle OÖ Nord: +43 7231 22 94 0'), and the nav includes 'Aktionen' and 'Bewertungen'. A seasonal offer sticker is a fair way to beat price-shopping fence buyers. Fix CLS 0.5 and the cookie icon over the mobile hero."
+  }
+ ],
+ "zimmerer": [
+  {
+   "url": "https://holzbau-mayer.at/",
+   "why": "Dark photographic premium done fast (LCP 2.0 s): a real larch-clad house with a curved façade band at dusk. The H1 is Manrope 600 in two tones, 'Holzbau im Burgenland.' in white and 'Geplant und gebaut vom Meisterbetrieb.' in warm sand. A white pill 'PROJEKT ANFRAGEN →' plus a round phone button are bottom-right, with two micro-proofs under them: 'Holzbau-Meisterbetrieb seit 2019' and 'Antwort in 24 Stunden'. 'Ratgeber' is in the nav, and the phone is visible on mobile."
+  },
+  {
+   "url": "https://www.paradoxhaus.com/",
+   "why": "A signature visual idea: the three founders as a posterised, illustrated cut-out in workwear on charcoal, with a faint line-drawn house in the background. The H1 is a two-tone stack, 'HOLZ STATT' in copper (#B58553) and 'SCHROTT.' in cream, under 'Massiver Holzbau mit Hausverstand.'. The CTAs are a copper 'Projekt anfragen' and an outlined 'Massivholzhaus aus CLT' (a product route). Floating chat, phone, Instagram and YouTube buttons sit on the right. A cheap alternative to a photo shoot that still shows real people. LCP 5.2 s."
+  },
+  {
+   "url": "https://www.meisterbau-aichinger.at/",
+   "why": "Conversion craft: the eyebrow 'HOLZBAU-MEISTER · BAUMEISTER · WIENER NEUSTADT', the H1 'Wohlfühlen ist Meisterarbeit.' in Manrope 700, then two routes: 'Projekt-Check starten' (a guided intake) and 'Termin buchen' (it is also in the header next to the phone). Chips such as 'Statik im eigenen Haus' sit under the CTAs, and the photo is captioned with a pill, 'IM BILD: SEEVILLEN LANZENKIRCHEN →'. The plain-language consent box ('Ohne Zustimmung funktioniert die Website genauso') is worth copying. LCP 2.6 s."
+  },
+  {
+   "url": "https://diezimmerer.at/",
+   "why": "Light and editorial with a trade-native texture: faint wood-grain contour lines across the white background. The eyebrow is in tracked caps, 'ZIMMEREI PÖLSTERL — HOLZBAU SEIT 1887', over a big navy H1, 'Holz lebt. Und Pölsterl lebt Holz.'. Below sits a photo mosaic mixing an old black-and-white family photo, a sawing close-up, a finished timber house, a roof truss from below, stacked offcuts and today's team at the workbench, so history becomes proof. LCP 5.7 s, and the mobile consent wall needs fixing."
+  },
+  {
+   "url": "https://www.holzbau-kostka.at/",
+   "why": "Warm and sturdy: Zilla Slab H1, 'Tradition und Erfahrung seit über 100 Jahren', over a navy-tinted photo of the firm's own hall and truck fleet, with an orange dash eyebrow, 'ZIMMEREI · DACHDECKEREI · SPENGLEREI'. The CTAs are an orange '02275 5317' phone pill plus an outlined 'Anfrage senden'. On mobile a full-width sticky bar splits into an orange 'Anrufen' and a navy 'Anfrage senden'. LCP 2.0 s."
+  },
+  {
+   "url": "https://hbm-peinsipp.at/",
+   "why": "A small Meister-run firm that looks established: a real timber house photo with a floating light header bar. A green label reads 'HOLZBAUMEISTER RENE PEINSIPP', and the H1 is Inter 700 in cream, 'Holzbau mit Handschlagqualität', above the scope line 'Ob Carport, Dachstuhl, Haus oder Halle'. Three translucent green glass cards on the bottom edge ('Alles aus einer Hand', 'Regional & persönlich', 'Staatlich geprüfter Meisterbetrieb') act as the trust row. LCP 3.0 s."
+  },
+  {
+   "url": "https://berchtoldholzbau.com/",
+   "why": "Light Vorarlberg-style editorial: Sneak Light at 65 px, 'Holzhaus bauen in Vorarlberg — von der Idee über die Planung bis zur Übergabe', with bolded proof in the body ('seit 1962', 'einzigen Ansprechpartner'). A blue-hour photo of a black timber house is overlaid with faint line-drawn plans. A permanent yellow vertical 'Termin' tab sits on the right edge, a yellow CTA reads 'Erstgespräch vereinbaren', and a rotated yellow recruiting disc is kept off the CTA path. LCP 9.5 s, so copy the layout, not the weight."
+  },
+  {
+   "url": "https://www.holzbau-fuerst.at/",
+   "why": "Simple and effective: the hero photo is a real spruce ceiling with exposed rafters, with a yellow pill eyebrow 'ZIMMEREI IM BURGENLAND' and the Poppins H1 'Ihr Holzbau. Von der Idee bis zur Fertigstellung.'. Three yellow-tick chips follow ('Neu-, Zu- & Umbauten · Aufstockungen & Dachstühle · Regionale Qualität'), then a dark-red 'Unsere Leistungen' and a white 'Kostenloses Erstgespräch'. A sticky red 'Jetzt anrufen: 03353 / 76 65' bar runs along the mobile bottom, and a separate hausaufstockung.at niche site is linked in the nav. LCP 3.3 s."
+  }
  ]
 }
