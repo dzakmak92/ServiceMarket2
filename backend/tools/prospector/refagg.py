@@ -140,7 +140,11 @@ def load(pattern):
             seen.add(host)
             rows.append(r)
     # "opensans" and "open sans" are the same family: map space-less spellings to the spaced one.
-    spaced = {f.replace(" ", ""): f for r in rows for f in r.get("fonts") or [] if " " in f}
+    # The most common spelling wins, so a stray "robo to" cannot rename "roboto".
+    spell = Counter(f for r in rows for f in r.get("fonts") or [])
+    spaced = {}
+    for f, c in spell.most_common():
+        spaced.setdefault(f.replace(" ", ""), f)
     for r in rows:
         if r.get("fonts"):
             r["fonts"] = list(dict.fromkeys(spaced.get(f, f) for f in r["fonts"]))

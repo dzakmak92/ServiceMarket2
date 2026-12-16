@@ -7,6 +7,7 @@ at the bottom.
 
 ## Contents
 1. What the data says about the market's look
+1b. What the best sites look like (rendered review)
 2. Three style directions
 3. Tokens
 4. Typography
@@ -39,6 +40,44 @@ Good trade sites in AT/DE look alike, which is the opening for an eye-catcher:
 
 So: keep the conversion basics everyone has, add the success markers most sites lack, and be
 visibly different in type, colour and motion quality, not in quantity of effects.
+
+## 1b. What the best sites look like (rendered review)
+
+Pass B rendered the ~30 strongest sites per trade (well-reviewed businesses with the most modern
+markup) in a browser and put their heroes on contact sheets. The hand-picked exemplars with reasons
+are at the end of each trade file. What the most striking ones share:
+
+- **The hero formula.** Eyebrow line in small caps ("ELEKTRO-MEISTERBETRIEB IN KETSCH") → big H1
+  with trade + town, where the town or one key word is set off by the accent colour, a marker
+  highlight, an underline or italics → one or two sentences → a filled primary CTA plus a phone or
+  WhatsApp button → a **trust row** (Google ★ rating with count, "Meisterbetrieb der HWK", Innung,
+  years) → often a **stats strip** of 3–4 big numbers at the bottom edge of the hero.
+- **Something real or useful beside the H1:** the owner or team as a photo (cut-out or in a card with
+  name and role), a **lead quiz** card ("Angebot in 60 Sekunden", "Schritt 1 von 4: Worum geht es?",
+  icon tiles, then contact details) or a **price card** ("ab 120 €", "Festpreis in 1 Minute"). Quizzes
+  appear in every trade among the best sites; calculators carry lift in Elektro (×1.9), Sanitär and Heizung.
+- **Dark premium heroes** (charcoal or navy with gold, yellow or orange accents, serif or condensed
+  caps display type) are over-represented among the most striking sites; warm light editorial
+  layouts are the other strong family. Plain white-with-blue-button heroes rarely stand out.
+- **Short, confident claims beat sentences:** "Mehr als Fliesen.", "Wir können Glas.", "Neue Fuge statt
+  neues Bad.", "Ein Anruf. Alles erledigt.", "Rundum Garten.", "Eine Firma. Ein Festpreis."
+- **One signature idea per site** makes it memorable. Examples:
+  - a Winter/Sommer toggle with a 21° dial (Klima);
+  - a squeegee wipe reveal (Glas, Reinigung);
+  - the illuminated product as the hero image (Werbetechnik);
+  - a mascot (Sanitär).
+- **Supporting bands:** a top info bar ("HEUTE: Schnelle Terminvergabe", "Notdienst 24/7", "Heute
+  geöffnet bis 18 Uhr") and a ticker or marquee of services and USPs under the hero.
+- **Display fonts on standout sites:** Bricolage Grotesque, Archivo, Barlow Condensed, Oswald,
+  Bebas Neue, Cal Sans, Geist, Space Grotesk, Sora, Plus Jakarta Sans, Manrope; serifs Fraunces,
+  Cormorant Garamond, Playfair Display, Instrument Serif.
+- **The most common first-impression failure is not design:**
+  - a consent banner appeared on 45% of even these best sites;
+  - about one in eight heroes was fully covered by a cookie wall;
+  - a few showed a bot challenge ("Confirm you are human") instead of the site.
+
+  A site that needs no banner (`legal-at-de.md` §3) wins this moment for free. Median LCP of these
+  sites was 2.6 s, so under 2 s is a visible edge.
 
 ## 2. Three style directions
 
@@ -88,6 +127,11 @@ Every site defines its look in CSS custom properties, so a style direction is a 
 
 Radius per direction: A `2–4px`, B `8–12px`, C `18–28px` (buttons pill).
 
+**B+ Kraftvoll variant** (Notdienst, Elektro, Entrümpelung, Werbetechnik): direction B with condensed
+uppercase display type (Barlow Condensed, Oswald, Bebas Neue, Archivo Black), a dark or full-bleed
+brand-colour hero, and a marker highlight behind one or two words. It is loud by design, so keep
+everything else (motion, extra colours) calm.
+
 ## 4. Typography
 
 - At most two families, self-hosted as `woff2` (variable fonts preferred), `font-display: swap`,
@@ -120,9 +164,12 @@ Homepage order (the default; adjust it with the trade file's typical order and l
 
 1. **Header**: logo, 4–6 menu items, phone number as a button (desktop); on mobile a menu button
    plus a sticky bottom action bar (Anrufen · WhatsApp · Anfrage) that appears after the hero.
-2. **Hero**: H1 = trade + town + benefit (3–10 words); one-sentence subline; primary CTA (Anfrage or
-   Angebot) + secondary (Anrufen); a **trust row** under the CTAs: "★ 4,8 · 63 Google-Bewertungen ·
-   Meisterbetrieb · seit 1998". Real photo or high-quality image; no slider.
+2. **Hero**: eyebrow; H1 = trade + town + benefit (3–10 words) with one highlighted word;
+   one-sentence subline; primary CTA (Anfrage or Angebot) + secondary (Anrufen/WhatsApp); a
+   **trust row** under the CTAs: "★ 4,8 · 63 Google-Bewertungen · Meisterbetrieb · seit 1998". Beside
+   it, one of: owner/team photo card, **lead quiz** card, or **price card**. Optional stats strip.
+   Real photo or high-quality image; no slider. Optional top info bar above the header and a
+   USP ticker below the hero.
 3. **Leistungen**: 4–6 cards (icon or image, title, one sentence, link to detail page).
 4. **Warum wir / Vorteile**: 3–4 points with concrete facts and numbers (count-up).
 5. **Ablauf**: 3 steps from enquiry to finished job (reduces uncertainty, ~10% of top sites).
@@ -135,6 +182,12 @@ Homepage order (the default; adjust it with the trade file's typical order and l
 10. **Kontakt**: short form (name, phone or e-mail, request, optional photo upload; median good
     sites ask for 5 fields: ask for fewer), phone, WhatsApp, opening hours, address.
 11. **Footer**: NAP (name, address, phone), hours, service links, Impressum, Datenschutz.
+
+**Lead quiz** (signature conversion element): 2–4 steps, the first a grid of 4–8 icon tiles ("Was
+soll gemacht werden?"), then size or timing ("Fläche in m²", "Wann?"), then PLZ, then contact
+(name, phone or e-mail, optional photo). Show a progress bar, allow going back, keep answers in the
+URL hash or memory (no storage needed), submit once at the end, and offer "Lieber direkt anrufen /
+per WhatsApp" on every step. Without JavaScript it falls back to the plain contact form.
 
 Grid: 12 columns on desktop, max content width ~1200 px, section padding `--space-16`/`--space-24`.
 Mobile first: every section must read well at 360–390 px; tap targets ≥ 44 px.
@@ -198,3 +251,6 @@ Pattern library (copy-ready behaviour, adapt the style):
 
 - Batch 1 (16k sites): first version. Directions, tokens, motion system and components derived
   from the cross-trade aggregates.
+- Batch 5 (all 78,190 sites) + Pass B (304 rendered sites): added the rendered review (§1b), the
+  hero formula, lead quiz, price card, top bar and ticker, the B+ Kraftvoll variant, and the
+  consent-banner finding. Aggregate numbers held steady between batch 1 and batch 5.

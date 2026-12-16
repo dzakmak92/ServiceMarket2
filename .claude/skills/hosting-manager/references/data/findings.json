@@ -1,6 +1,6 @@
 {
- "batch": "5",
- "generated": "2026-12-16 18:23 UTC",
+ "batch": "6",
+ "generated": "2026-12-16 18:47 UTC",
  "processed": 78190,
  "total": 78190,
  "skipped": {
@@ -1244,7 +1244,7 @@
   ],
   "fonts": [
    [
-    "robo to",
+    "roboto",
     23.7,
     24.4
    ],
@@ -1264,7 +1264,7 @@
     9.0
    ],
    [
-    "pop pins",
+    "poppins",
     7.0,
     7.3
    ],
@@ -1279,7 +1279,7 @@
     3.1
    ],
    [
-    "man rope",
+    "manrope",
     2.4,
     2.5
    ],
@@ -1408,7 +1408,7 @@
   ],
   "font_pairs": [
    [
-    "robo to + open sans",
+    "roboto + open sans",
     2093
    ],
    [
@@ -1416,7 +1416,7 @@
     757
    ],
    [
-    "open sans + robo to",
+    "open sans + roboto",
     710
    ],
    [
@@ -1424,19 +1424,19 @@
     612
    ],
    [
-    "robo to + roboto slab",
+    "roboto + roboto slab",
     539
    ],
    [
-    "pop pins + robo to",
-    467
+    "poppins + roboto",
+    466
    ],
    [
-    "montserrat + robo to",
+    "montserrat + roboto",
     446
    ],
    [
-    "robo to + montserrat",
+    "roboto + montserrat",
     414
    ],
    [
@@ -2835,7 +2835,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      23.3,
      24.1
     ],
@@ -2855,7 +2855,7 @@
      9.3
     ],
     [
-     "pop pins",
+     "poppins",
      5.8,
      6.8
     ],
@@ -2880,7 +2880,7 @@
      3.1
     ],
     [
-     "man rope",
+     "manrope",
      2.4,
      2.6
     ],
@@ -3003,15 +3003,15 @@
      310
     ],
     [
-     "robo to + open sans",
+     "roboto + open sans",
      136
     ],
     [
-     "roboto condensed + robo to",
+     "roboto condensed + roboto",
      98
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      98
     ],
     [
@@ -3023,19 +3023,19 @@
      91
     ],
     [
-     "montserrat + robo to",
+     "montserrat + roboto",
      79
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      68
     ],
     [
-     "robo to + montserrat",
+     "roboto + montserrat",
      63
     ],
     [
-     "pop pins + robo to",
+     "poppins + roboto",
      53
     ]
    ],
@@ -4425,7 +4425,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      19.7,
      20.8
     ],
@@ -4440,7 +4440,7 @@
      13.5
     ],
     [
-     "pop pins",
+     "poppins",
      9.5,
      10.1
     ],
@@ -4450,7 +4450,7 @@
      8.7
     ],
     [
-     "man rope",
+     "manrope",
      4.1,
      4.5
     ],
@@ -4589,15 +4589,15 @@
    ],
    "font_pairs": [
     [
-     "open sans + pop pins",
+     "open sans + poppins",
      112
     ],
     [
-     "robo to + open sans",
+     "roboto + open sans",
      102
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      96
     ],
     [
@@ -4605,7 +4605,7 @@
      95
     ],
     [
-     "pop pins + robo to",
+     "poppins + roboto",
      91
     ],
     [
@@ -4613,7 +4613,7 @@
      84
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      81
     ],
     [
@@ -4621,11 +4621,11 @@
      73
     ],
     [
-     "robo to + montserrat",
+     "roboto + montserrat",
      72
     ],
     [
-     "pop pins + open sans",
+     "poppins + open sans",
      67
     ]
    ],
@@ -6015,7 +6015,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      20.2,
      20.6
     ],
@@ -6035,7 +6035,7 @@
      7.2
     ],
     [
-     "pop pins",
+     "poppins",
      6.3,
      6.2
     ],
@@ -6055,7 +6055,7 @@
      2.0
     ],
     [
-     "man rope",
+     "manrope",
      2.2,
      2.6
     ],
@@ -6179,7 +6179,7 @@
    ],
    "font_pairs": [
     [
-     "robo to + open sans",
+     "roboto + open sans",
      105
     ],
     [
@@ -6191,11 +6191,11 @@
      80
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      78
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      66
     ],
     [
@@ -6207,7 +6207,7 @@
      63
     ],
     [
-     "montserrat + robo to",
+     "montserrat + roboto",
      55
     ],
     [
@@ -6215,7 +6215,7 @@
      54
     ],
     [
-     "robo to + montserrat",
+     "roboto + montserrat",
      52
     ]
    ],
@@ -7605,7 +7605,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      38.2,
      36.9
     ],
@@ -7625,7 +7625,7 @@
      7.7
     ],
     [
-     "pop pins",
+     "poppins",
      5.9,
      5.9
     ],
@@ -7660,7 +7660,7 @@
      1.5
     ],
     [
-     "man rope",
+     "manrope",
      1.7,
      2.0
     ],
@@ -7769,11 +7769,11 @@
    ],
    "font_pairs": [
     [
-     "robo to + open sans",
+     "roboto + open sans",
      832
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      121
     ],
     [
@@ -7789,7 +7789,7 @@
      71
     ],
     [
-     "pop pins + robo to",
+     "poppins + roboto",
      59
     ],
     [
@@ -7797,15 +7797,15 @@
      54
     ],
     [
-     "montserrat + robo to",
+     "montserrat + roboto",
      49
     ],
     [
-     "pop pins + inter",
+     "poppins + inter",
      45
     ],
     [
-     "verdana + robo to",
+     "verdana + roboto",
      37
     ]
    ],
@@ -9195,7 +9195,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      18.0,
      18.5
     ],
@@ -9215,7 +9215,7 @@
      9.8
     ],
     [
-     "pop pins",
+     "poppins",
      5.9,
      6.1
     ],
@@ -9240,7 +9240,7 @@
      2.8
     ],
     [
-     "man rope",
+     "manrope",
      1.7,
      1.8
     ],
@@ -9363,11 +9363,11 @@
      57
     ],
     [
-     "montserrat + robo to",
+     "montserrat + roboto",
      57
     ],
     [
-     "robo to + open sans",
+     "roboto + open sans",
      57
     ],
     [
@@ -9379,19 +9379,19 @@
      53
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      53
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      48
     ],
     [
-     "pop pins + robo to",
+     "poppins + roboto",
      34
     ],
     [
-     "inter + robo to",
+     "inter + roboto",
      34
     ],
     [
@@ -10785,7 +10785,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      19.0,
      22.3
     ],
@@ -10800,7 +10800,7 @@
      14.4
     ],
     [
-     "pop pins",
+     "poppins",
      8.9,
      9.1
     ],
@@ -10810,7 +10810,7 @@
      8.4
     ],
     [
-     "man rope",
+     "manrope",
      3.3,
      3.6
     ],
@@ -10949,7 +10949,7 @@
    ],
    "font_pairs": [
     [
-     "open sans + pop pins",
+     "open sans + poppins",
      87
     ],
     [
@@ -10957,7 +10957,7 @@
      86
     ],
     [
-     "robo to + open sans",
+     "roboto + open sans",
      85
     ],
     [
@@ -10965,15 +10965,15 @@
      62
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      59
     ],
     [
-     "pop pins + robo to",
+     "poppins + roboto",
      55
     ],
     [
-     "robo to + montserrat",
+     "roboto + montserrat",
      50
     ],
     [
@@ -10981,11 +10981,11 @@
      47
     ],
     [
-     "pop pins + open sans",
+     "poppins + open sans",
      45
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      42
     ]
    ],
@@ -12375,7 +12375,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      37.9,
      37.0
     ],
@@ -12390,7 +12390,7 @@
      8.6
     ],
     [
-     "pop pins",
+     "poppins",
      6.1,
      7.4
     ],
@@ -12435,7 +12435,7 @@
      1.4
     ],
     [
-     "man rope",
+     "manrope",
      1.4,
      1.5
     ],
@@ -12539,11 +12539,11 @@
    ],
    "font_pairs": [
     [
-     "robo to + open sans",
+     "roboto + open sans",
      631
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      108
     ],
     [
@@ -12559,7 +12559,7 @@
      56
     ],
     [
-     "pop pins + robo to",
+     "poppins + roboto",
      52
     ],
     [
@@ -12567,15 +12567,15 @@
      39
     ],
     [
-     "montserrat + robo to",
+     "montserrat + roboto",
      38
     ],
     [
-     "robo to + montserrat",
+     "roboto + montserrat",
      31
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      31
     ]
    ],
@@ -13965,7 +13965,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      20.4,
      21.3
     ],
@@ -13980,8 +13980,8 @@
      9.6
     ],
     [
-     "pop pins",
-     7.0,
+     "poppins",
+     6.9,
      7.1
     ],
     [
@@ -14040,7 +14040,7 @@
      1.2
     ],
     [
-     "man rope",
+     "manrope",
      1.6,
      1.5
     ],
@@ -14133,7 +14133,7 @@
      124
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      56
     ],
     [
@@ -14141,11 +14141,11 @@
      53
     ],
     [
-     "robo to + open sans",
+     "roboto + open sans",
      48
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      45
     ],
     [
@@ -14153,7 +14153,7 @@
      45
     ],
     [
-     "pop pins + open sans",
+     "poppins + open sans",
      43
     ],
     [
@@ -14161,7 +14161,7 @@
      38
     ],
     [
-     "robo to + montserrat",
+     "roboto + montserrat",
      36
     ],
     [
@@ -15555,7 +15555,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      20.6,
      20.8
     ],
@@ -15575,7 +15575,7 @@
      7.5
     ],
     [
-     "pop pins",
+     "poppins",
      6.6,
      7.1
     ],
@@ -15610,7 +15610,7 @@
      1.6
     ],
     [
-     "man rope",
+     "manrope",
      2.1,
      1.6
     ],
@@ -15723,11 +15723,11 @@
      62
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      51
     ],
     [
-     "robo to + open sans",
+     "roboto + open sans",
      47
     ],
     [
@@ -15735,7 +15735,7 @@
      43
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      42
     ],
     [
@@ -15751,11 +15751,11 @@
      30
     ],
     [
-     "montserrat + robo to",
+     "montserrat + roboto",
      27
     ],
     [
-     "robo to + montserrat",
+     "roboto + montserrat",
      25
     ]
    ],
@@ -17145,7 +17145,7 @@
    ],
    "fonts": [
     [
-     "robo to",
+     "roboto",
      23.1,
      21.7
     ],
@@ -17165,7 +17165,7 @@
      9.2
     ],
     [
-     "pop pins",
+     "poppins",
      7.5,
      8.1
     ],
@@ -17185,7 +17185,7 @@
      2.4
     ],
     [
-     "man rope",
+     "manrope",
      2.4,
      2.7
     ],
@@ -17309,7 +17309,7 @@
    ],
    "font_pairs": [
     [
-     "robo to + open sans",
+     "roboto + open sans",
      50
     ],
     [
@@ -17317,11 +17317,11 @@
      47
     ],
     [
-     "robo to + roboto slab",
+     "roboto + roboto slab",
      36
     ],
     [
-     "open sans + robo to",
+     "open sans + roboto",
      34
     ],
     [
@@ -17329,15 +17329,15 @@
      28
     ],
     [
-     "montserrat + robo to",
+     "montserrat + roboto",
      24
     ],
     [
-     "pop pins + robo to",
+     "poppins + roboto",
      22
     ],
     [
-     "robo to + montserrat",
+     "roboto + montserrat",
      21
     ],
     [
@@ -17556,7 +17556,7 @@
     "primary": "333366",
     "fonts": [
      "eur",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "elementor_motion",
@@ -17590,7 +17590,7 @@
     "primary": "4267b2",
     "fonts": [
      "montserrat",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "lottie",
@@ -17780,7 +17780,7 @@
     ],
     "primary": "ffd600",
     "fonts": [
-     "robo to",
+     "roboto",
      "open sans"
     ],
     "motion": [
@@ -17916,7 +17916,7 @@
     ],
     "primary": "15465b",
     "fonts": [
-     "pop pins",
+     "poppins",
      "heebo"
     ],
     "motion": [
@@ -18013,7 +18013,7 @@
     ],
     "primary": "65bc7b",
     "fonts": [
-     "robo to",
+     "roboto",
      "trustindex poppins"
     ],
     "motion": [
@@ -18107,7 +18107,7 @@
     ],
     "primary": "333366",
     "fonts": [
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "lottie",
@@ -18202,7 +18202,7 @@
     ],
     "primary": "172b55",
     "fonts": [
-     "robo to",
+     "roboto",
      "montserrat"
     ],
     "motion": [
@@ -18655,7 +18655,7 @@
     ],
     "primary": "074734",
     "fonts": [
-     "pop pins"
+     "poppins"
     ],
     "motion": [
      "revslider"
@@ -18716,7 +18716,7 @@
     ],
     "primary": "141b38",
     "fonts": [
-     "robo to",
+     "roboto",
      "readex pro"
     ],
     "motion": [
@@ -18745,7 +18745,7 @@
     "cta": [],
     "primary": "3a8cbb",
     "fonts": [
-     "pop pins"
+     "poppins"
     ],
     "motion": [
      "revslider"
@@ -18807,7 +18807,7 @@
     "primary": "fed620",
     "fonts": [
      "inherit",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "swiper"
@@ -18871,7 +18871,7 @@
     ],
     "primary": "333366",
     "fonts": [
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "lottie",
@@ -19193,7 +19193,7 @@
     ],
     "primary": "ef7511",
     "fonts": [
-     "pop pins",
+     "poppins",
      "rubik"
     ],
     "motion": [
@@ -19260,7 +19260,7 @@
     ],
     "primary": "0089f7",
     "fonts": [
-     "pop pins",
+     "poppins",
      "baskerville"
     ],
     "motion": [
@@ -19332,7 +19332,7 @@
     "primary": "ffff00",
     "fonts": [
      "lexend",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "swiper"
@@ -19615,7 +19615,7 @@
     ],
     "primary": "0073b3",
     "fonts": [
-     "pop pins",
+     "poppins",
      "open sans"
     ],
     "motion": [
@@ -19644,7 +19644,7 @@
     ],
     "primary": "0f2340",
     "fonts": [
-     "pop pins",
+     "poppins",
      "open sans"
     ],
     "motion": [
@@ -19681,7 +19681,7 @@
     "primary": "ffe500",
     "fonts": [
      "inter",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "lottie",
@@ -19714,7 +19714,7 @@
     ],
     "primary": "fadc22",
     "fonts": [
-     "robo to",
+     "roboto",
      "roboto slab"
     ],
     "motion": [
@@ -19951,8 +19951,8 @@
     ],
     "primary": "1a3d6c",
     "fonts": [
-     "pop pins",
-     "robo to"
+     "poppins",
+     "roboto"
     ],
     "motion": [
      "animate_css",
@@ -19982,7 +19982,7 @@
     "primary": "f6bb06",
     "fonts": [
      "trustindex poppins",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "elementor_motion",
@@ -20340,7 +20340,7 @@
     "primary": "04b0b0",
     "fonts": [
      "tex gyre heros",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "elementor_motion",
@@ -20656,7 +20656,7 @@
     "primary": "06a4a4",
     "fonts": [
      "din next lt pro",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "aos",
@@ -20691,7 +20691,7 @@
     "primary": "1c719c",
     "fonts": [
      "open sans",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "owl",
@@ -20787,7 +20787,7 @@
     ],
     "primary": "cc0000",
     "fonts": [
-     "pop pins",
+     "poppins",
      "libre baskerville"
     ],
     "motion": [
@@ -20891,7 +20891,7 @@
     "primary": "00492f",
     "fonts": [
      "cedarville cursive",
-     "pop pins"
+     "poppins"
     ],
     "motion": [
      "animate_css",
@@ -20925,7 +20925,7 @@
     ],
     "primary": "164194",
     "fonts": [
-     "robo to",
+     "roboto",
      "barlow"
     ],
     "motion": [
@@ -20959,7 +20959,7 @@
     ],
     "primary": "529b67",
     "fonts": [
-     "pop pins",
+     "poppins",
      "open sans"
     ],
     "motion": [
@@ -21027,7 +21027,7 @@
     "primary": "ff9601",
     "fonts": [
      "titillium web",
-     "man rope"
+     "manrope"
     ],
     "motion": [
      "owl"
@@ -21153,7 +21153,7 @@
     ],
     "primary": "066aab",
     "fonts": [
-     "pop pins",
+     "poppins",
      "raleway"
     ],
     "motion": [
@@ -21220,7 +21220,7 @@
     "primary": "172b4d",
     "fonts": [
      "montserrat",
-     "robo to"
+     "roboto"
     ],
     "motion": [
      "animate_css",
@@ -21352,7 +21352,7 @@
     ],
     "primary": "478361",
     "fonts": [
-     "robo to",
+     "roboto",
      "open sans"
     ],
     "motion": [
@@ -21564,15 +21564,31 @@
  },
  "visual": {
   "reinigung": {
-   "n": 4,
-   "lcp_med_s": 2.34,
-   "lcp_under_2_5": 66.7,
-   "cls_med": 0.035,
-   "h1_size_med": 45.5,
+   "n": 28,
+   "lcp_med_s": 2.56,
+   "lcp_under_2_5": 44.4,
+   "cls_med": 0.004,
+   "h1_size_med": 56.8,
    "h1_weight_med": 700.0,
-   "h1_upper": 0.0,
+   "h1_upper": 7.1,
    "body_size_med": 16.0,
    "h1_fonts": [
+    [
+     "plus jakarta sans",
+     3
+    ],
+    [
+     "manrope",
+     3
+    ],
+    [
+     "poppins",
+     2
+    ],
+    [
+     "urbanist",
+     2
+    ],
     [
      "rajdhani",
      1
@@ -21592,7 +21608,23 @@
    ],
    "body_fonts": [
     [
+     "inter",
+     5
+    ],
+    [
+     "-apple-system",
+     3
+    ],
+    [
+     "manrope",
+     3
+    ],
+    [
      "roboto",
+     2
+    ],
+    [
+     "montserrat",
      2
     ],
     [
@@ -21600,168 +21632,1432 @@
      1
     ],
     [
-     "-apple-system",
+     "plus jakarta sans",
+     1
+    ],
+    [
+     "public sans",
      1
     ]
    ],
-   "cta_radius_med": 6.0,
-   "cta_pill": 33.3,
-   "sticky_header": 50.0,
-   "anim_running": 100.0,
-   "anim_peak_med": 5.0,
+   "cta_radius_med": 10.0,
+   "cta_pill": 40.7,
+   "sticky_header": 64.3,
+   "anim_running": 96.4,
+   "anim_peak_med": 22.5,
    "anim_kinds": [
     [
      "transform",
-     2
+     20
     ],
     [
-     "rksTopPulse",
-     1
-    ],
-    [
-     "silverShimmer",
-     1
-    ],
-    [
-     "silverShimmerMarq",
-     1
-    ],
-    [
-     "rksMarqueeScroll",
-     1
-    ],
-    [
-     "silverShimmerVid",
-     1
-    ],
-    [
-     "vidPulse",
-     1
-    ],
-    [
-     "play-btn-pulse",
-     1
-    ],
-    [
-     "silverShimmerVert",
-     1
-    ],
-    [
-     "contact-form-pulse",
-     1
-    ],
-    [
-     "bb-blinken",
-     1
+     "opacity",
+     18
     ],
     [
      "box-shadow",
-     1
+     12
+    ],
+    [
+     "background-color",
+     12
+    ],
+    [
+     "color",
+     8
+    ],
+    [
+     "border-bottom-color",
+     7
+    ],
+    [
+     "border-left-color",
+     7
+    ],
+    [
+     "border-right-color",
+     7
+    ],
+    [
+     "border-top-color",
+     7
+    ],
+    [
+     "filter",
+     5
+    ],
+    [
+     "spin",
+     3
+    ],
+    [
+     "left",
+     3
     ]
    ],
    "m_tel_visible": 75.0,
    "m_overflow": 0.0,
-   "page_h_med": 7217.5
+   "page_h_med": 9392.5
+  },
+  "maler": {
+   "n": 32,
+   "lcp_med_s": 2.75,
+   "lcp_under_2_5": 40.6,
+   "cls_med": 0.007,
+   "h1_size_med": 64.0,
+   "h1_weight_med": 600.0,
+   "h1_upper": 18.8,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "montserrat",
+     3
+    ],
+    [
+     "barlow condensed",
+     3
+    ],
+    [
+     "archivo",
+     3
+    ],
+    [
+     "cinzel",
+     2
+    ],
+    [
+     "inter",
+     2
+    ],
+    [
+     "hanken grotesk local",
+     1
+    ],
+    [
+     "sora",
+     1
+    ],
+    [
+     "playfair display",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "inter",
+     5
+    ],
+    [
+     "montserrat",
+     4
+    ],
+    [
+     "open sans",
+     3
+    ],
+    [
+     "barlow",
+     3
+    ],
+    [
+     "hanken grotesk local",
+     1
+    ],
+    [
+     "sora",
+     1
+    ],
+    [
+     "dm sans",
+     1
+    ],
+    [
+     "source sans 3",
+     1
+    ]
+   ],
+   "cta_radius_med": 4.0,
+   "cta_pill": 25.8,
+   "sticky_header": 59.4,
+   "anim_running": 93.8,
+   "anim_peak_med": 20.5,
+   "anim_kinds": [
+    [
+     "transform",
+     22
+    ],
+    [
+     "opacity",
+     20
+    ],
+    [
+     "background-color",
+     11
+    ],
+    [
+     "box-shadow",
+     10
+    ],
+    [
+     "color",
+     9
+    ],
+    [
+     "border-bottom-color",
+     6
+    ],
+    [
+     "border-left-color",
+     4
+    ],
+    [
+     "border-right-color",
+     4
+    ],
+    [
+     "border-top-color",
+     4
+    ],
+    [
+     "spin",
+     3
+    ],
+    [
+     "max-width",
+     3
+    ],
+    [
+     "rise",
+     3
+    ]
+   ],
+   "m_tel_visible": 65.6,
+   "m_overflow": 0.0,
+   "page_h_med": 10036.0
+  },
+  "hausmeister": {
+   "n": 31,
+   "lcp_med_s": 2.12,
+   "lcp_under_2_5": 60.0,
+   "cls_med": 0.003,
+   "h1_size_med": 57.6,
+   "h1_weight_med": 700.0,
+   "h1_upper": 6.5,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "plus jakarta sans",
+     3
+    ],
+    [
+     "manrope",
+     2
+    ],
+    [
+     "archivo",
+     2
+    ],
+    [
+     "inter",
+     2
+    ],
+    [
+     "outfit variable",
+     1
+    ],
+    [
+     "instrument sans",
+     1
+    ],
+    [
+     "manrope variable",
+     1
+    ],
+    [
+     "fraunces",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "inter",
+     5
+    ],
+    [
+     "plus jakarta sans",
+     3
+    ],
+    [
+     "open sans",
+     3
+    ],
+    [
+     "manrope",
+     2
+    ],
+    [
+     "dm sans",
+     2
+    ],
+    [
+     "arial",
+     2
+    ],
+    [
+     "outfit variable",
+     1
+    ],
+    [
+     "instrument sans",
+     1
+    ]
+   ],
+   "cta_radius_med": 10.0,
+   "cta_pill": 31.0,
+   "sticky_header": 67.7,
+   "anim_running": 90.3,
+   "anim_peak_med": 33,
+   "anim_kinds": [
+    [
+     "opacity",
+     21
+    ],
+    [
+     "transform",
+     19
+    ],
+    [
+     "background-color",
+     11
+    ],
+    [
+     "box-shadow",
+     11
+    ],
+    [
+     "border-bottom-color",
+     10
+    ],
+    [
+     "border-left-color",
+     9
+    ],
+    [
+     "border-right-color",
+     9
+    ],
+    [
+     "border-top-color",
+     9
+    ],
+    [
+     "color",
+     7
+    ],
+    [
+     "width",
+     6
+    ],
+    [
+     "visibility",
+     6
+    ],
+    [
+     "left",
+     4
+    ]
+   ],
+   "m_tel_visible": 74.2,
+   "m_overflow": 0.0,
+   "page_h_med": 11499
+  },
+  "garten": {
+   "n": 25,
+   "lcp_med_s": 3.02,
+   "lcp_under_2_5": 45.8,
+   "cls_med": 0.005,
+   "h1_size_med": 54.0,
+   "h1_weight_med": 620.0,
+   "h1_upper": 17.4,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "montserrat",
+     3
+    ],
+    [
+     "archivo variable",
+     2
+    ],
+    [
+     "plus jakarta sans",
+     2
+    ],
+    [
+     "lora",
+     1
+    ],
+    [
+     "active",
+     1
+    ],
+    [
+     "fpo montserrat",
+     1
+    ],
+    [
+     "bricolage grotesque",
+     1
+    ],
+    [
+     "baloo 2",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "-apple-system",
+     3
+    ],
+    [
+     "nunito",
+     2
+    ],
+    [
+     "archivo variable",
+     2
+    ],
+    [
+     "lato",
+     2
+    ],
+    [
+     "open sans",
+     2
+    ],
+    [
+     "inter",
+     2
+    ],
+    [
+     "fpo poppins",
+     1
+    ],
+    [
+     "bricolage grotesque",
+     1
+    ]
+   ],
+   "cta_radius_med": 10.0,
+   "cta_pill": 33.3,
+   "sticky_header": 72.0,
+   "anim_running": 96.0,
+   "anim_peak_med": 12,
+   "anim_kinds": [
+    [
+     "transform",
+     15
+    ],
+    [
+     "opacity",
+     14
+    ],
+    [
+     "background-color",
+     8
+    ],
+    [
+     "box-shadow",
+     6
+    ],
+    [
+     "color",
+     6
+    ],
+    [
+     "border-bottom-color",
+     5
+    ],
+    [
+     "width",
+     4
+    ],
+    [
+     "height",
+     4
+    ],
+    [
+     "border-top-color",
+     4
+    ],
+    [
+     "backdrop-filter",
+     3
+    ],
+    [
+     "padding-bottom",
+     3
+    ],
+    [
+     "padding-top",
+     3
+    ]
+   ],
+   "m_tel_visible": 56.5,
+   "m_overflow": 0.0,
+   "page_h_med": 8505
+  },
+  "werbetechnik": {
+   "n": 32,
+   "lcp_med_s": 2.34,
+   "lcp_under_2_5": 59.4,
+   "cls_med": 0.002,
+   "h1_size_med": 59.0,
+   "h1_weight_med": 700.0,
+   "h1_upper": 16.1,
+   "body_size_med": 16.8,
+   "h1_fonts": [
+    [
+     "inter",
+     4
+    ],
+    [
+     "archivo",
+     3
+    ],
+    [
+     "plus jakarta sans",
+     2
+    ],
+    [
+     "poppins",
+     2
+    ],
+    [
+     "ldb archivo",
+     1
+    ],
+    [
+     "lexend deca",
+     1
+    ],
+    [
+     "hanken editorial",
+     1
+    ],
+    [
+     "dm sans",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "inter",
+     8
+    ],
+    [
+     "barlow",
+     2
+    ],
+    [
+     "open sans",
+     2
+    ],
+    [
+     "hanken grotesk",
+     2
+    ],
+    [
+     "lato",
+     1
+    ],
+    [
+     "plus jakarta sans",
+     1
+    ],
+    [
+     "lexend deca",
+     1
+    ],
+    [
+     "hanken editorial",
+     1
+    ]
+   ],
+   "cta_radius_med": 8.0,
+   "cta_pill": 30.0,
+   "sticky_header": 71.9,
+   "anim_running": 93.8,
+   "anim_peak_med": 28.0,
+   "anim_kinds": [
+    [
+     "transform",
+     23
+    ],
+    [
+     "opacity",
+     22
+    ],
+    [
+     "background-color",
+     17
+    ],
+    [
+     "box-shadow",
+     10
+    ],
+    [
+     "border-bottom-color",
+     9
+    ],
+    [
+     "border-left-color",
+     7
+    ],
+    [
+     "border-right-color",
+     7
+    ],
+    [
+     "border-top-color",
+     7
+    ],
+    [
+     "color",
+     6
+    ],
+    [
+     "stroke-dashoffset",
+     4
+    ],
+    [
+     "backdrop-filter",
+     3
+    ],
+    [
+     "height",
+     3
+    ]
+   ],
+   "m_tel_visible": 50.0,
+   "m_overflow": 0.0,
+   "page_h_med": 11723.5
+  },
+  "elektrik": {
+   "n": 30,
+   "lcp_med_s": 2.67,
+   "lcp_under_2_5": 46.7,
+   "cls_med": 0.009,
+   "h1_size_med": 52.0,
+   "h1_weight_med": 700.0,
+   "h1_upper": 6.9,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "barlow condensed",
+     2
+    ],
+    [
+     "dm sans",
+     2
+    ],
+    [
+     "montserrat",
+     2
+    ],
+    [
+     "geist",
+     2
+    ],
+    [
+     "inter",
+     2
+    ],
+    [
+     "helvetica neue",
+     2
+    ],
+    [
+     "lato",
+     2
+    ],
+    [
+     "space grotesk",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "inter",
+     5
+    ],
+    [
+     "geist",
+     3
+    ],
+    [
+     "dm sans",
+     2
+    ],
+    [
+     "times new roman",
+     2
+    ],
+    [
+     "manrope",
+     2
+    ],
+    [
+     "lato",
+     2
+    ],
+    [
+     "barlow",
+     1
+    ],
+    [
+     "plus jakarta sans",
+     1
+    ]
+   ],
+   "cta_radius_med": 16.0,
+   "cta_pill": 50.0,
+   "sticky_header": 56.7,
+   "anim_running": 96.7,
+   "anim_peak_med": 11.5,
+   "anim_kinds": [
+    [
+     "opacity",
+     20
+    ],
+    [
+     "transform",
+     19
+    ],
+    [
+     "background-color",
+     13
+    ],
+    [
+     "box-shadow",
+     12
+    ],
+    [
+     "color",
+     11
+    ],
+    [
+     "border-bottom-color",
+     7
+    ],
+    [
+     "border-left-color",
+     7
+    ],
+    [
+     "border-right-color",
+     7
+    ],
+    [
+     "border-top-color",
+     7
+    ],
+    [
+     "visibility",
+     5
+    ],
+    [
+     "width",
+     4
+    ],
+    [
+     "spin",
+     4
+    ]
+   ],
+   "m_tel_visible": 56.7,
+   "m_overflow": 0.0,
+   "page_h_med": 10808.5
+  },
+  "heizung": {
+   "n": 32,
+   "lcp_med_s": 2.96,
+   "lcp_under_2_5": 37.5,
+   "cls_med": 0.009,
+   "h1_size_med": 49.0,
+   "h1_weight_med": 700.0,
+   "h1_upper": 28.1,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "lato",
+     5
+    ],
+    [
+     "montserrat",
+     3
+    ],
+    [
+     "roboto",
+     2
+    ],
+    [
+     "outfit",
+     2
+    ],
+    [
+     "manrope",
+     2
+    ],
+    [
+     "georgia",
+     1
+    ],
+    [
+     "noto sans jp",
+     1
+    ],
+    [
+     "red hat display",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "system-ui",
+     7
+    ],
+    [
+     "inter",
+     6
+    ],
+    [
+     "manrope",
+     3
+    ],
+    [
+     "roboto",
+     2
+    ],
+    [
+     "red hat display",
+     1
+    ],
+    [
+     "geist variable",
+     1
+    ],
+    [
+     "ui-sans-serif",
+     1
+    ],
+    [
+     "lato",
+     1
+    ]
+   ],
+   "cta_radius_med": 4.0,
+   "cta_pill": 22.6,
+   "sticky_header": 50.0,
+   "anim_running": 87.5,
+   "anim_peak_med": 13.0,
+   "anim_kinds": [
+    [
+     "transform",
+     19
+    ],
+    [
+     "opacity",
+     14
+    ],
+    [
+     "visibility",
+     6
+    ],
+    [
+     "width",
+     6
+    ],
+    [
+     "background-color",
+     6
+    ],
+    [
+     "box-shadow",
+     6
+    ],
+    [
+     "color",
+     5
+    ],
+    [
+     "padding-right",
+     5
+    ],
+    [
+     "padding-top",
+     5
+    ],
+    [
+     "left",
+     5
+    ],
+    [
+     "border-bottom-color",
+     5
+    ],
+    [
+     "padding-left",
+     4
+    ]
+   ],
+   "m_tel_visible": 65.6,
+   "m_overflow": 0.0,
+   "page_h_med": 8368.5
+  },
+  "sanitaer": {
+   "n": 32,
+   "lcp_med_s": 2.49,
+   "lcp_under_2_5": 50.0,
+   "cls_med": 0.007,
+   "h1_size_med": 50.0,
+   "h1_weight_med": 700.0,
+   "h1_upper": 12.9,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "montserrat",
+     4
+    ],
+    [
+     "manrope",
+     2
+    ],
+    [
+     "archivo",
+     2
+    ],
+    [
+     "open sans",
+     2
+    ],
+    [
+     "arial black",
+     1
+    ],
+    [
+     "inconsolata",
+     1
+    ],
+    [
+     "lato",
+     1
+    ],
+    [
+     "switzer",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "inter",
+     6
+    ],
+    [
+     "roboto",
+     4
+    ],
+    [
+     "montserrat",
+     3
+    ],
+    [
+     "lato",
+     2
+    ],
+    [
+     "times new roman",
+     2
+    ],
+    [
+     "open sans",
+     2
+    ],
+    [
+     "ui-sans-serif",
+     1
+    ],
+    [
+     "roboto flex",
+     1
+    ]
+   ],
+   "cta_radius_med": 10.6,
+   "cta_pill": 37.9,
+   "sticky_header": 50.0,
+   "anim_running": 93.8,
+   "anim_peak_med": 13.0,
+   "anim_kinds": [
+    [
+     "transform",
+     15
+    ],
+    [
+     "opacity",
+     15
+    ],
+    [
+     "background-color",
+     13
+    ],
+    [
+     "color",
+     12
+    ],
+    [
+     "box-shadow",
+     11
+    ],
+    [
+     "border-bottom-color",
+     8
+    ],
+    [
+     "border-left-color",
+     8
+    ],
+    [
+     "border-right-color",
+     8
+    ],
+    [
+     "border-top-color",
+     8
+    ],
+    [
+     "height",
+     8
+    ],
+    [
+     "width",
+     7
+    ],
+    [
+     "left",
+     5
+    ]
+   ],
+   "m_tel_visible": 65.6,
+   "m_overflow": 0.0,
+   "page_h_med": 9846.0
+  },
+  "boden": {
+   "n": 32,
+   "lcp_med_s": 2.59,
+   "lcp_under_2_5": 43.8,
+   "cls_med": 0.004,
+   "h1_size_med": 48.1,
+   "h1_weight_med": 700.0,
+   "h1_upper": 28.1,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "inter",
+     3
+    ],
+    [
+     "montserrat",
+     3
+    ],
+    [
+     "open sans",
+     2
+    ],
+    [
+     "oswald",
+     2
+    ],
+    [
+     "manrope",
+     2
+    ],
+    [
+     "poppins",
+     2
+    ],
+    [
+     "cormorant garamond",
+     1
+    ],
+    [
+     "aboreto",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "inter",
+     5
+    ],
+    [
+     "montserrat",
+     3
+    ],
+    [
+     "manrope",
+     3
+    ],
+    [
+     "open sans",
+     2
+    ],
+    [
+     "roboto",
+     2
+    ],
+    [
+     "poppins",
+     2
+    ],
+    [
+     "jost",
+     1
+    ],
+    [
+     "quicksand",
+     1
+    ]
+   ],
+   "cta_radius_med": 4.0,
+   "cta_pill": 12.9,
+   "sticky_header": 59.4,
+   "anim_running": 84.4,
+   "anim_peak_med": 17.0,
+   "anim_kinds": [
+    [
+     "opacity",
+     16
+    ],
+    [
+     "transform",
+     16
+    ],
+    [
+     "background-color",
+     10
+    ],
+    [
+     "box-shadow",
+     10
+    ],
+    [
+     "width",
+     5
+    ],
+    [
+     "visibility",
+     4
+    ],
+    [
+     "spin",
+     4
+    ],
+    [
+     "color",
+     3
+    ],
+    [
+     "stroke-dashoffset",
+     3
+    ],
+    [
+     "rise",
+     3
+    ],
+    [
+     "padding-bottom",
+     3
+    ],
+    [
+     "padding-top",
+     3
+    ]
+   ],
+   "m_tel_visible": 56.2,
+   "m_overflow": 0.0,
+   "page_h_med": 8501.0
+  },
+  "fliesen": {
+   "n": 30,
+   "lcp_med_s": 2.61,
+   "lcp_under_2_5": 42.9,
+   "cls_med": 0.001,
+   "h1_size_med": 56.0,
+   "h1_weight_med": 700.0,
+   "h1_upper": 10.3,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "manrope",
+     4
+    ],
+    [
+     "poppins",
+     2
+    ],
+    [
+     "dm sans",
+     2
+    ],
+    [
+     "archivo",
+     2
+    ],
+    [
+     "inter",
+     2
+    ],
+    [
+     "oswald",
+     2
+    ],
+    [
+     "manrope bold",
+     1
+    ],
+    [
+     "zf archivo",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "inter",
+     4
+    ],
+    [
+     "dm sans",
+     3
+    ],
+    [
+     "times new roman",
+     3
+    ],
+    [
+     "manrope",
+     3
+    ],
+    [
+     "-apple-system",
+     2
+    ],
+    [
+     "lato",
+     2
+    ],
+    [
+     "hanken grotesk",
+     1
+    ],
+    [
+     "manrope regular",
+     1
+    ]
+   ],
+   "cta_radius_med": 10.0,
+   "cta_pill": 37.0,
+   "sticky_header": 63.3,
+   "anim_running": 93.3,
+   "anim_peak_med": 15.5,
+   "anim_kinds": [
+    [
+     "transform",
+     22
+    ],
+    [
+     "opacity",
+     18
+    ],
+    [
+     "box-shadow",
+     13
+    ],
+    [
+     "background-color",
+     9
+    ],
+    [
+     "color",
+     6
+    ],
+    [
+     "left",
+     5
+    ],
+    [
+     "height",
+     4
+    ],
+    [
+     "mc_slideOut",
+     3
+    ],
+    [
+     "visibility",
+     3
+    ],
+    [
+     "border-bottom-color",
+     3
+    ],
+    [
+     "padding-bottom",
+     2
+    ],
+    [
+     "padding-top",
+     2
+    ]
+   ],
+   "m_tel_visible": 66.7,
+   "m_overflow": 0.0,
+   "page_h_med": 9428.5
   }
  },
  "visual_all": {
-  "n": 4,
-  "lcp_med_s": 2.34,
-  "lcp_under_2_5": 66.7,
-  "cls_med": 0.035,
-  "h1_size_med": 45.5,
+  "n": 304,
+  "lcp_med_s": 2.58,
+  "lcp_under_2_5": 47.2,
+  "cls_med": 0.004,
+  "h1_size_med": 54.6,
   "h1_weight_med": 700.0,
-  "h1_upper": 0.0,
+  "h1_upper": 15.4,
   "body_size_med": 16.0,
   "h1_fonts": [
    [
-    "rajdhani",
-    1
+    "montserrat",
+    22
    ],
    [
-    "kanit2",
-    1
+    "inter",
+    17
    ],
    [
-    "arial",
-    1
+    "manrope",
+    16
    ],
    [
-    "-apple-system",
-    1
+    "archivo",
+    15
+   ],
+   [
+    "poppins",
+    12
+   ],
+   [
+    "plus jakarta sans",
+    11
+   ],
+   [
+    "lato",
+    10
+   ],
+   [
+    "oswald",
+    7
    ]
   ],
   "body_fonts": [
    [
-    "roboto",
-    2
+    "inter",
+    51
    ],
    [
-    "abel",
-    1
+    "manrope",
+    17
+   ],
+   [
+    "open sans",
+    16
    ],
    [
     "-apple-system",
-    1
+    14
+   ],
+   [
+    "montserrat",
+    13
+   ],
+   [
+    "lato",
+    12
+   ],
+   [
+    "roboto",
+    11
+   ],
+   [
+    "barlow",
+    10
    ]
   ],
-  "cta_radius_med": 6.0,
-  "cta_pill": 33.3,
-  "sticky_header": 50.0,
-  "anim_running": 100.0,
-  "anim_peak_med": 5.0,
+  "cta_radius_med": 8.0,
+  "cta_pill": 31.7,
+  "sticky_header": 61.2,
+  "anim_running": 92.4,
+  "anim_peak_med": 17.0,
   "anim_kinds": [
    [
     "transform",
-    2
+    190
    ],
    [
-    "rksTopPulse",
-    1
+    "opacity",
+    178
    ],
    [
-    "silverShimmer",
-    1
-   ],
-   [
-    "silverShimmerMarq",
-    1
-   ],
-   [
-    "rksMarqueeScroll",
-    1
-   ],
-   [
-    "silverShimmerVid",
-    1
-   ],
-   [
-    "vidPulse",
-    1
-   ],
-   [
-    "play-btn-pulse",
-    1
-   ],
-   [
-    "silverShimmerVert",
-    1
-   ],
-   [
-    "contact-form-pulse",
-    1
-   ],
-   [
-    "bb-blinken",
-    1
+    "background-color",
+    110
    ],
    [
     "box-shadow",
-    1
+    101
+   ],
+   [
+    "color",
+    73
+   ],
+   [
+    "border-bottom-color",
+    62
+   ],
+   [
+    "border-top-color",
+    53
+   ],
+   [
+    "border-left-color",
+    52
+   ],
+   [
+    "border-right-color",
+    52
+   ],
+   [
+    "width",
+    38
+   ],
+   [
+    "visibility",
+    36
+   ],
+   [
+    "height",
+    32
    ]
   ],
-  "m_tel_visible": 75.0,
+  "m_tel_visible": 63.2,
   "m_overflow": 0.0,
-  "page_h_med": 7217.5
+  "page_h_med": 9893.0
  }
 }

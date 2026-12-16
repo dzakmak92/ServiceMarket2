@@ -30,7 +30,7 @@ Trade keys: `elektrik`, `sanitaer`, `heizung`, `maler`, `garten`, `reinigung`, `
 Refreshed automatically after every analysis batch. Details are in the trade files.
 
 <!-- findings:start -->
-_Batch 5, 2026-12-16 18:23 UTC: 78,190 of 78,190 reference sites processed, 62,954 analysed, 15,773 top performers._
+_Batch 6, 2026-12-16 18:47 UTC: 78,190 of 78,190 reference sites processed, 62,954 analysed, 15,773 top performers._
 
 - Phone: 73.4% have a tap-to-call link; homepage form 47.7%; WhatsApp 15.2%; online booking 4.5%.
 - Hero: 19.0% name the town in the H1, 44.2% the trade; primary CTA: Kontakt 37.4%, Anfrage 20.7%, Anrufen 14.7%, Angebot anfordern 14.5%.
@@ -70,6 +70,15 @@ _Batch 5, 2026-12-16 18:23 UTC: 78,190 of 78,190 reference sites processed, 62,9
   for the customer to use (a phone button, reviews, a short form).
 - **Patterns, never copies.** Reference sites teach structure, order, signals and style. Their texts,
   photos, logos and distinctive layouts belong to them.
+- **Categories are Google's, not ours.**
+  - `garten` includes garden centres and shops as well as Garten- und Landschaftsbau.
+  - `hausmeister` and `boden` pick up Umzug and Entrümpelung firms.
+  - `werbetechnik` mixes sign makers with marketing and web agencies.
+
+  When the prospect is a classic trade business, weight the exemplars and hero lines that match it.
+  The web agencies in the `werbetechnik` data, such as Werbeagentur or Digitalagentur für Handwerk,
+  are competitors for this service: note how they sell ("Webseiten-Check", Festpreis, "Gefunden
+  werden. Angefragt werden.").
 - **Marked-up data has blind spots.** Pass A reads HTML and up to two stylesheets. It sees what is
   in the markup, not what renders after JavaScript, so app-style sites (Wix, Framer, Next.js) are
   under-measured for colours, fonts and motion. Pass B screenshots close that gap for the reference
@@ -85,10 +94,19 @@ The pipeline lives in `backend/tools/prospector/`:
   `references/findings-overview.md`, `references/data/findings.json` and the "Current findings"
   block above.
 
+- `refsheet.py pick` chooses the ~30 strongest sites per trade; `refvisual.js` (Pass B) renders them in
+  Chromium (desktop and mobile hero screenshots, computed fonts and colours, running animations,
+  LCP/CLS); `refsheet.py sheets` lays the screenshots out on contact sheets for visual review. The
+  hand-picked exemplars from that review are passed to `refagg.py --exemplars` and appear at the end of
+  each trade file.
+
 ```bash
 python backend/tools/prospector/refsites.py --in sites.jsonl --out feat_0.jsonl --shard 0/4 --workers 40
 python backend/tools/prospector/refagg.py --feat 'feat_*.jsonl' --sites sites.jsonl \
-    --skill .claude/skills/hosting-manager --batch <n>
+    --skill .claude/skills/hosting-manager --batch <n> [--visual visual.jsonl --exemplars exemplars.json]
+python backend/tools/prospector/refsheet.py pick --feat 'feat_*.jsonl' --per-trade 32 --out picks.json
+node backend/tools/prospector/refvisual.js picks.json shots/ > visual.jsonl
+python backend/tools/prospector/refsheet.py sheets --visual visual.jsonl --shots shots/ --out sheets/
 ```
 
 After each batch, regenerate and commit the skill so the playbooks always reflect the latest data.
