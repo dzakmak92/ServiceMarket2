@@ -1,0 +1,95 @@
+---
+name: hosting-manager
+description: Plan, build, audit, host and look after websites for trade and service businesses in Austria and Germany (Elektriker, Installateur/Sanitär, Heizung/Wärmepumpe, Maler, Garten- und Landschaftsbau, Reinigung, Hausmeister/Hausbetreuung, Werbetechnik, Bodenleger, Fliesenleger and similar Handwerk), using playbooks learned from ~78,000 good reference websites. Use this skill whenever the user wants a website, landing page, demo or mock-up site, redesign, website audit or pitch for a Handwerk or local service business, wants to turn a ServiceMarket Prospector lead with no, bad or lacking website into a better site, asks what good trade websites have in common (structure, colours, fonts, animations, trust signals, CTAs), or asks about hosting, domains, handover or maintenance of client sites, even if they do not name this skill.
+---
+
+# Hosting manager
+
+Turns a prospect from the ServiceMarket Prospector into a website that is better than the best sites
+in its trade, eye-catching (design and motion) and correct (fast, accessible, legal), and then hosts
+and maintains it. The playbooks come from analysing every good website (web score 80 or more) in the
+ten largest trades of the AT/DE prospect base, so decisions can rest on what good sites in the same
+trade actually do rather than on taste alone.
+
+## Files
+
+| File | What it holds | When to read it |
+|---|---|---|
+| `references/trades/<trade>.md` | Generated data playbook per trade: homepage section order, menu, hero H1 patterns, CTAs, contact paths, trust signals, colours, fonts, motion, tech and legal markers, success markers, reference sites | Always, for the prospect's trade |
+| `references/findings-overview.md` | Generated cross-trade comparison and progress | To compare trades or for a trade without its own file |
+| `references/design-system.md` | Hand-written rules: three style directions, tokens, type, layout, motion system, components | Before designing or building anything |
+| `references/build-workflow.md` | Prospect → audit card → plan → content → build → quality gate → preview → handover → hosting → registry | For any build, demo or handover |
+| `references/legal-at-de.md` | Impressum, DSGVO, fonts, consent and embeds, accessibility, demo-site rules, outreach rules | Before anything goes to a prospect or goes live |
+| `references/data/findings.json` | All aggregates as data, plus reference examples and hero lines per trade | For scripts, or numbers not in the markdown |
+
+Trade keys: `elektrik`, `sanitaer`, `heizung`, `maler`, `garten`, `reinigung`, `hausmeister`,
+`werbetechnik`, `boden`, `fliesen`. For another trade, use the closest one and the overview, and say so.
+
+## Current findings
+
+Refreshed automatically after every analysis batch. Details are in the trade files.
+
+<!-- findings:start -->
+_Batch 1, 2026-12-16 17:27 UTC: 16,000 of 78,190 reference sites processed, 13,631 analysed, 3,347 top performers._
+
+- Phone: 73.6% have a tap-to-call link; homepage form 47.7%; WhatsApp 15.5%; online booking 4.7%.
+- Hero: 18.9% name the town in the H1, 43.7% the trade; primary CTA: Kontakt 37.5%, Anfrage 21.3%, Angebot anfordern 14.4%, Anrufen 14.3%.
+- Motion: 71.9% use entrance/scroll animation, 45.1% a slider, only 41.0% respect prefers-reduced-motion.
+- Legal: 19.1% still load Google Fonts from Google; consent tool on 37.1%.
+- Strongest success markers: Bewertungs-Widget / -Siegel: 30.7% der Top-Betriebe vs. 13.3% der übrigen (×2.31); FAQ-Schema: 9.6% der Top-Betriebe vs. 6.0% der übrigen (×1.6); WhatsApp-Link: 21.3% der Top-Betriebe vs. 13.6% der übrigen (×1.57); Zahlen-Beweis (x Kunden/Projekte): 8.2% der Top-Betriebe vs. 5.4% der übrigen (×1.52)
+<!-- findings:end -->
+
+## Workflow for a prospect site
+
+1. **Facts and audit card.** Load the prospect (name, trade, address, phone, rating, review count,
+   current site and its `web_checks`). List the three to five deficits of the current site against
+   the trade playbook, in the customer's words. `build-workflow.md` §2.
+2. **Plan from the data.** Take the section order, menu and primary CTA from `trades/<trade>.md`.
+   Keep the common sections, add the ones with clear lift among top performers, and drop the rest.
+3. **Choose a style direction** from `design-system.md` and derive the palette from the business's
+   own colours if any; otherwise from the trade's colour families.
+4. **Write content** from facts only. Use the H1 formula of trade + town + benefit, 4–6 service cards,
+   and real trust signals. Mark gaps as `[[BITTE ERGÄNZEN]]`.
+5. **Build** a static site with self-hosted fonts, optimised images and the motion system.
+6. **Quality gate.** Pass every point in `build-workflow.md` §6 and `legal-at-de.md`.
+7. **Preview and outreach.** Publish to a private noindex demo URL, send it by letter with a QR code,
+   and log it in the Prospector.
+8. **Handover and hosting.** Change web DNS records only and keep the mail records (MX/SPF/DKIM/DMARC).
+   Add redirects, the Google Business Profile link and Search Console, then add the site to the registry.
+
+## Why the rules are what they are
+
+- **Beat the best, not the average.** The reference set is already the good third of the market.
+  Matching its median is not enough to win a sale, so aim for what top performers do plus what
+  almost nobody does well yet: self-hosted fonts and no consent banner needed, real reviews shown,
+  tap-to-call and a short form above the fold, motion that respects `prefers-reduced-motion`, and
+  sub-2.5 s LCP. The trade files show how rare each of these still is, which is the pitch.
+- **Lift is a hint, not proof.** "Top performers" are businesses with ≥ 20 Google reviews at ≥ 4.7★.
+  A feature that is more common among them travels with success. It does not cause it, and large
+  established firms simply have more of everything. Prefer features with lift that are also cheap
+  for the customer to use (a phone button, reviews, a short form).
+- **Patterns, never copies.** Reference sites teach structure, order, signals and style. Their texts,
+  photos, logos and distinctive layouts belong to them.
+- **Marked-up data has blind spots.** Pass A reads HTML and up to two stylesheets. It sees what is
+  in the markup, not what renders after JavaScript, so app-style sites (Wix, Framer, Next.js) are
+  under-measured for colours, fonts and motion. Pass B screenshots close that gap for the reference
+  sites listed in each trade file.
+
+## Refreshing the data
+
+The pipeline lives in `backend/tools/prospector/`:
+
+- `refsites.py` (Pass A) fetches each reference homepage plus two own stylesheets and writes one
+  feature record per site. It is shardable and resumable.
+- `refagg.py` aggregates the records into `references/trades/*.md`,
+  `references/findings-overview.md`, `references/data/findings.json` and the "Current findings"
+  block above.
+
+```bash
+python backend/tools/prospector/refsites.py --in sites.jsonl --out feat_0.jsonl --shard 0/4 --workers 40
+python backend/tools/prospector/refagg.py --feat 'feat_*.jsonl' --sites sites.jsonl \
+    --skill .claude/skills/hosting-manager --batch <n>
+```
+
+After each batch, regenerate and commit the skill so the playbooks always reflect the latest data.
+Never edit generated files by hand. Put judgement in `design-system.md`, `build-workflow.md` or this file.
