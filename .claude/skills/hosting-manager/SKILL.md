@@ -30,13 +30,13 @@ Trade keys: `elektrik`, `sanitaer`, `heizung`, `maler`, `garten`, `reinigung`, `
 Refreshed automatically after every analysis batch. Details are in the trade files.
 
 <!-- findings:start -->
-_Batch 3, 2026-12-16 17:55 UTC: 47,200 of 78,190 reference sites processed, 38,747 analysed, 9,590 top performers._
+_Batch 4, 2026-12-16 18:09 UTC: 62,800 of 78,190 reference sites processed, 50,959 analysed, 12,760 top performers._
 
-- Phone: 73.2% have a tap-to-call link; homepage form 47.8%; WhatsApp 15.2%; online booking 4.6%.
-- Hero: 19.0% name the town in the H1, 44.2% the trade; primary CTA: Kontakt 37.4%, Anfrage 20.7%, Anrufen 14.6%, Angebot anfordern 14.5%.
-- Motion: 68.5% use entrance/scroll animation, 45.1% a slider, only 40.5% respect prefers-reduced-motion.
-- Legal: 19.6% still load Google Fonts from Google; consent tool on 36.8%.
-- Strongest success markers: Bewertungs-Widget / -Siegel: 31.8% der Top-Betriebe vs. 12.7% der übrigen (×2.5); FAQ-Schema: 9.8% der Top-Betriebe vs. 5.8% der übrigen (×1.69); Video (eigenes oder YouTube): 20.6% der Top-Betriebe vs. 13.9% der übrigen (×1.48); WhatsApp-Link: 20.0% der Top-Betriebe vs. 13.7% der übrigen (×1.46)
+- Phone: 73.4% have a tap-to-call link; homepage form 47.7%; WhatsApp 15.3%; online booking 4.5%.
+- Hero: 19.0% name the town in the H1, 44.2% the trade; primary CTA: Kontakt 37.5%, Anfrage 20.8%, Anrufen 14.7%, Angebot anfordern 14.5%.
+- Motion: 68.5% use entrance/scroll animation, 45.2% a slider, only 40.6% respect prefers-reduced-motion.
+- Legal: 19.4% still load Google Fonts from Google; consent tool on 36.8%.
+- Strongest success markers: Bewertungs-Widget / -Siegel: 31.6% der Top-Betriebe vs. 12.5% der übrigen (×2.53); FAQ-Schema: 9.7% der Top-Betriebe vs. 5.9% der übrigen (×1.64); Autoplay-Hintergrundvideo: 9.3% der Top-Betriebe vs. 6.3% der übrigen (×1.48); WhatsApp-Link: 19.8% der Top-Betriebe vs. 13.7% der übrigen (×1.45)
 <!-- findings:end -->
 
 ## Workflow for a prospect site
