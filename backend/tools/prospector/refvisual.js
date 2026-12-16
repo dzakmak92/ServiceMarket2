@@ -64,7 +64,12 @@ const PROBE = () => {
         } catch (e) {}
       });
       const page = await ctx.newPage();
+      page.setDefaultTimeout(15000);
+      // Hard cap per site: some pages spin the CPU or never settle; closing the context frees them.
+      let timer, m = null;
+      const cap = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('site timeout 75s')), 75000); });
       try {
+       await Promise.race([cap, (async () => {
         const t0 = Date.now();
         await page.goto(p.url, { waitUntil: 'load', timeout: 30000 });
         rec.load_ms = Date.now() - t0;
@@ -88,7 +93,7 @@ const PROBE = () => {
         rec.anim_peak = running;
         rec.anim_kinds = [...seen].slice(0, 20);
         rec.cls = Math.round((await page.evaluate(() => window.__cls)) * 1000) / 1000;
-        const m = await browser.newContext({ ignoreHTTPSErrors: true, ...require('playwright').devices['iPhone 13'], locale: 'de-DE' });
+        m = await browser.newContext({ ignoreHTTPSErrors: true, ...require('playwright').devices['iPhone 13'], locale: 'de-DE' });
         const mp = await m.newPage();
         try {
           await mp.goto(p.url, { waitUntil: 'load', timeout: 30000 });
@@ -100,9 +105,12 @@ const PROBE = () => {
           await mp.screenshot({ path: path.join(out, `${p.id}-m.jpg`), type: 'jpeg', quality: 70 });
         } catch (e) { rec.m_error = String(e).slice(0, 120); }
         await m.close().catch(() => {});
+       })()]);
       } catch (e) {
         rec.error = String(e).slice(0, 160);
       }
+      clearTimeout(timer);
+      if (m) await m.close().catch(() => {});
       process.stdout.write(JSON.stringify(rec) + '\n');
       await ctx.close().catch(() => {});
     }
