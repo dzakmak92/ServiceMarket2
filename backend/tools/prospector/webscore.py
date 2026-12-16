@@ -16,7 +16,7 @@ per business, with an honest User-Agent that says what this is.
 from __future__ import annotations
 
 import argparse, json, os, subprocess, sys, tempfile, time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -161,6 +161,8 @@ def main():
     ap.add_argument("--follow", action="store_true", help="keep polling while sourcing is still running")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--country", default=None, help="AT or DE; default both")
+    ap.add_argument("--deadline", type=int, default=300,
+                    help="seconds a batch may take before hanging sites count as unreachable")
     ap.add_argument("--render", action="store_true",
                     help="run JavaScript-only sites through headless Chromium (slow; do it last)")
     ap.add_argument("--shard", type=int, default=0)
@@ -184,7 +186,7 @@ def main():
         raise SystemExit("database unreachable")
 
     done, tally, idle, cursor, deferred = 0, {}, 0, None, set()
-    with ThreadPoolExecutor(a.workers) as pool:
+    if True:
         while True:
             rows = rpc("prospector_web_batch", {"p_after": cursor, "p_limit": a.batch,
                                                 "p_shard": a.shard, "p_shards": a.shards,
@@ -204,7 +206,15 @@ def main():
             rows = [r for r in rows if r["id"] not in deferred]
             if not rows:
                 continue
-            results = list(pool.map(safe_score, rows))
+            # A fresh pool per batch with a hard deadline: a site that hangs in the
+            # proxy tunnel is left pending instead of blocking the whole run.
+            pool = ThreadPoolExecutor(a.workers)
+            futs = {pool.submit(safe_score, r): r for r in rows}
+            fin, late = wait(futs, timeout=a.deadline)
+            pool.shutdown(wait=False, cancel_futures=True)
+            results = [f.result() for f in fin]
+            # Sites still hanging stay pending and are skipped for the rest of this run.
+            deferred.update(futs[f]["id"] for f in late)
             if a.render:
                 render_pass(results)
             else:
@@ -225,6 +235,7 @@ def main():
             if a.limit and done >= a.limit:
                 break
     print("finished", done, tally, flush=True)
+    os._exit(0)  # stuck fetch threads must not keep the process alive
 
 
 if __name__ == "__main__":
