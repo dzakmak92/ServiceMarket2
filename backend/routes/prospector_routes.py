@@ -15,8 +15,6 @@ So every prospect carries its consents, its objection flag and where the data
 came from, and `channels()` below turns that into what may be done today. An
 objection also lands in `prospect_suppressions`, which outlives a re-import.
 """
-from __future__ import annotations
-
 import csv
 import io
 import json
@@ -217,10 +215,13 @@ async def stats(f: Filters = Depends(), _: dict = Depends(require_admin)):
                round(avg(fit))::int as avg_fit
         from prospects where {f.where}""", *f.args)
 
-    async def group(col: str) -> dict:
-        rows = await pg.fetch(
-            f"select {col} as k, count(*)::int as n from prospects where {f.where} group by 1", *f.args)
-        return {str(r["k"]): r["n"] for r in rows}
+    # One scan for the three small breakdowns instead of three.
+    groups = await pg.fetch(f"""
+        select status, web_label, wave, count(*)::int as n from prospects where {f.where}
+        group by grouping sets ((status), (web_label), (wave))""", *f.args)
+
+    def group(col: str) -> dict:
+        return {str(r[col]): r["n"] for r in groups if r[col] is not None}
 
     by_cat = await pg.fetch(f"""
         select category_key as key, count(*)::int as n,
@@ -236,8 +237,8 @@ async def stats(f: Filters = Depends(), _: dict = Depends(require_admin)):
     activity = await pg.fetch("""
         select to_char(date_trunc('day', created_at), 'YYYY-MM-DD') as day, kind, count(*)::int as n
         from prospect_activities where created_at > now() - interval '30 days' group by 1, 2 order by 1""")
-    return {**row, "by_status": await group("status"), "by_web": await group("web_label"),
-            "by_wave": await group("wave"), "by_category": by_cat, "by_region": by_region,
+    return {**row, "by_status": group("status"), "by_web": group("web_label"),
+            "by_wave": group("wave"), "by_category": by_cat, "by_region": by_region,
             "activity": activity}
 
 
