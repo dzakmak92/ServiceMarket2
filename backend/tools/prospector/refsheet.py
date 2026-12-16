@@ -27,6 +27,8 @@ def modern(r):
 def pick(a):
     best = defaultdict(list)
     seen = set()
+    # trades sourced without Google ratings: rank by site quality alone
+    unrated = set(filter(None, (a.unrated or "").split(",")))
     for path in glob.glob(a.feat):
         for line in open(path):
             r = json.loads(line)
@@ -36,7 +38,7 @@ def pick(a):
             if host in seen:
                 continue
             seen.add(host)
-            if (r.get("ra") or 0) < 4.5 or (r.get("rv") or 0) < 10:
+            if r["t"] not in unrated and ((r.get("ra") or 0) < 4.5 or (r.get("rv") or 0) < 10):
                 continue
             best[r["t"]].append(r)
     picks = []
@@ -51,7 +53,9 @@ def pick(a):
 
 def sheets(a):
     from PIL import Image, ImageDraw, ImageFont
-    recs = [json.loads(l) for l in open(a.visual)]
+    recs = list({(r := json.loads(l))["id"]: r for l in open(a.visual)}.values())
+    if a.trades:
+        recs = [r for r in recs if r["trade"] in a.trades.split(",")]
     by = defaultdict(list)
     for r in recs:
         if not r.get("error") and (Path(a.shots) / f"{r['id']}-d.jpg").exists():
@@ -80,18 +84,20 @@ def sheets(a):
                 d.text((x + 6, y + H + 2), f"{t[:3].upper()}{n:02d} {host}", fill="black", font=font)
                 d.text((x + 6, y + H + 17), f"LCP {r.get('lcp', 0) / 1000:.1f}s anim {r.get('anim_peak', 0)} {(r.get('h1s') or {}).get('font', '')[:18]}",
                        fill="#555", font=font)
-                index[f"{t[:3].upper()}{n:02d}"] = r["url"]
+                index[f"{t[:3].upper()}{n:02d}"] = {"url": r["url"], "id": r["id"], "trade": t,
+                                                     "mobile_shot": f"{r['id']}-m.jpg"}
             name = out / f"{t}-{s // a.per_sheet + 1}.jpg"
             sheet.save(name, quality=72)
-    (out / "index.json").write_text(json.dumps(index, indent=1))
+    old = json.loads((out / "index.json").read_text()) if (out / "index.json").exists() else {}
+    (out / "index.json").write_text(json.dumps({**old, **index}, indent=1))
     print(f"{sum(len(v) for v in by.values())} sites on sheets in {out}")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("pick"); p.add_argument("--feat", required=True); p.add_argument("--per-trade", type=int, default=32); p.add_argument("--out", required=True)
-    s = sub.add_parser("sheets"); s.add_argument("--visual", required=True); s.add_argument("--shots", required=True)
+    p = sub.add_parser("pick"); p.add_argument("--feat", required=True); p.add_argument("--per-trade", type=int, default=32); p.add_argument("--out", required=True); p.add_argument("--unrated", default="")
+    s = sub.add_parser("sheets"); s.add_argument("--visual", required=True); s.add_argument("--shots", required=True); s.add_argument("--trades", default="")
     s.add_argument("--out", required=True); s.add_argument("--per-sheet", type=int, default=16)
     a = ap.parse_args()
     pick(a) if a.cmd == "pick" else sheets(a)

@@ -22,15 +22,25 @@ trade actually do rather than on taste alone.
 | `references/legal-at-de.md` | Impressum, DSGVO, fonts, consent and embeds, accessibility, demo-site rules, outreach rules | Before anything goes to a prospect or goes live |
 | `references/data/findings.json` | All aggregates as data, plus reference examples and hero lines per trade | For scripts, or numbers not in the markdown |
 
-Trade keys: `elektrik`, `sanitaer`, `heizung`, `maler`, `garten`, `reinigung`, `hausmeister`,
-`werbetechnik`, `boden`, `fliesen`. For another trade, use the closest one and the overview, and say so.
+Trade keys (30), in groups that share a playbook:
+
+- Building services: `elektrik`, `sanitaer`, `heizung`, `klima`, `pv`
+- Finishing trades: `maler`, `boden`, `fliesen`, `trockenbau`, `tischler`, `fenster`, `sonnenschutz`
+- Building shell: `dach`, `zimmerer`, `spengler`, `metallbau`, `zaun`, `pflaster`
+- Outdoor and facility services: `garten`, `reinigung`, `hausmeister`, `entruempelung`, `umzug`
+- Emergency: `schluessel`. Speed and trust beat design: phone first, a fixed price for opening a door, a call-out radius.
+- Vehicle trades: `kfz`, `lack`, `aufbereitung`, `folierung`, `zweirad`. These buyers are car owners
+  and fleets, so they use before/after galleries, price packages and online booking.
+- Signs and advertising: `werbetechnik`
+
+For another trade, use the closest one and the overview, and say so.
 
 ## Current findings
 
 Refreshed automatically after every analysis batch. Details are in the trade files.
 
 <!-- findings:start -->
-_Batch 7, 2026-12-16 19:38 UTC: 88,749 of 88,749 reference sites processed, 71,219 analysed, 18,624 top performers._
+_Batch 8, 2026-12-16 20:12 UTC: 88,749 of 88,749 reference sites processed, 71,219 analysed, 18,624 top performers._
 
 - Phone: 73.8% have a tap-to-call link; homepage form 47.4%; WhatsApp 15.1%; online booking 4.8%.
 - Hero: 18.5% name the town in the H1, 43.2% the trade; primary CTA: Kontakt 36.8%, Anfrage 20.7%, Anrufen 15.0%, Angebot anfordern 13.9%.
@@ -74,6 +84,9 @@ _Batch 7, 2026-12-16 19:38 UTC: 88,749 of 88,749 reference sites processed, 71,2
   - `garten` includes garden centres and shops as well as Garten- und Landschaftsbau.
   - `hausmeister` and `boden` pick up Umzug and Entrümpelung firms.
   - `werbetechnik` mixes sign makers with marketing and web agencies.
+  - `folierung` mixes car wrapping, window film and sign shops.
+  - `kfz`, `zweirad` and `metallbau` were sourced without Google ratings. Their "top performer"
+    numbers are therefore thin, and their exemplars were picked on site quality alone.
 
   When the prospect is a classic trade business, weight the exemplars and hero lines that match it.
   The web agencies in the `werbetechnik` data, such as Werbeagentur or Digitalagentur für Handwerk,
