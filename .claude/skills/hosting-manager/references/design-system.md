@@ -1,0 +1,200 @@
+# Design system for trade websites
+
+Hand-written rules, grounded in the reference data (numbers below are from the first batches;
+the current figures are in `findings-overview.md` and the trade files). Revise this file when a
+new batch or the visual review (Pass B) changes the picture, and note the reason in the changelog
+at the bottom.
+
+## Contents
+1. What the data says about the market's look
+2. Three style directions
+3. Tokens
+4. Typography
+5. Colour
+6. Layout and components
+7. Motion system
+8. Images and media
+9. Anti-patterns
+10. Changelog
+
+## 1. What the data says about the market's look
+
+Good trade sites in AT/DE look alike, which is the opening for an eye-catcher:
+
+- **Fonts:** Roboto and Open Sans are the main font on about four in ten good sites; Inter,
+  Montserrat and Poppins follow. Typography is the cheapest way to look different.
+- **Colour:** blue is the primary family on almost 40% (Reinigung over 50%), green leads only in
+  Garten (~48%), red is strong in Elektro, Boden and Fliesen, yellow/amber in Sanitär and Heizung.
+- **Shape:** 3–8 px corners dominate (~58%); shadows (~80%) and gradients (~65%) are everywhere.
+- **Motion:** ~72% animate, but almost always the same Elementor/animate.css zoom-in and fade-in on
+  every block; ~45% still run a slider and ~33% parallax. Only ~41% respect `prefers-reduced-motion`.
+- **Builders:** WordPress on ~46% (Elementor ~19%, Hello Elementor the most common theme, then
+  Divi, Astra, Enfold, Avada), so median sites carry 8 scripts, 4 stylesheets and ~124 KB of HTML,
+  and answer in ~2.4 s.
+- **Conversion basics** are common but not universal: tap-to-call ~74%, homepage form ~48%,
+  WhatsApp ~16%, online booking ~5%.
+- **What travels with success:** reviews shown on the page (×2.3 among top performers), FAQ with
+  schema, WhatsApp, concrete numbers (projects, clients, years), video, social links, opening
+  hours, the town in the H1, fixed or transparent prices ("Festpreis" ×1.6).
+
+So: keep the conversion basics everyone has, add the success markers most sites lack, and be
+visibly different in type, colour and motion quality, not in quantity of effects.
+
+## 2. Three style directions
+
+Pick one per site. Each is a complete look, so do not mix directions within one site.
+
+| | A. Meisterhaft (editorial craft) | B. Technik klar (precise, modern) | C. Service nah (friendly local) |
+|---|---|---|---|
+| Best for | Maler, Boden, Fliesen, Garten (design projects), premium Sanitär/Bad | Elektrik, Heizung/Wärmepumpe/PV, Sanitär, Werbetechnik | Reinigung, Hausmeister, Garten (Pflege), Hausbetreuung |
+| Feeling | Quality, materials, craftsmanship, calm | Competence, precision, energy, future | Reliable, approachable, quick, uncomplicated |
+| Background | Warm off-white (stone, sand, paper) with dark ink sections | Clean white and cool grey with deep graphite/navy blocks | Bright white with soft tinted sections |
+| Type | Serif or high-contrast display for headings + neutral sans for text | Geometric or grotesk sans throughout, tabular numbers | Rounded/friendly sans throughout |
+| Shape | 0–4 px corners, thin rules, large images, asymmetric grid | 6–12 px corners, visible grid lines, icon tiles | 16–28 px corners, pill buttons, chips |
+| Signature motion | Image reveal (clip-path wipe), headline lines rising | Counters, line-drawing icons, scroll progress, glow on primary CTA | Gentle pop-in of cards, review marquee, wiggle-free bounce on CTA |
+| Signature element | Before/after slider, project stories | Service configurator or "Förder-Check" mini quiz | Sticky action bar with WhatsApp, service-area checker |
+
+## 3. Tokens
+
+Every site defines its look in CSS custom properties, so a style direction is a token set:
+
+```css
+:root {
+  /* colour (see section 5) */
+  --brand: #1f4d3a;        --brand-ink: #ffffff;  /* primary + text on it */
+  --accent: #e8a33d;       --accent-ink: #1b1b1b; /* one signal colour for CTAs/highlights */
+  --surface: #faf8f4;      --surface-2: #f0ebe3;  /* page + alternate sections */
+  --ink: #1b1d1f;          --muted: #5d6166;      --line: #e3ddd3;
+  /* type */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --step--1: clamp(.83rem, .8rem + .15vw, .9rem);
+  --step-0: clamp(1rem, .96rem + .2vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.15rem + .5vw, 1.5rem);
+  --step-2: clamp(1.56rem, 1.35rem + 1vw, 2.1rem);
+  --step-3: clamp(1.95rem, 1.6rem + 1.8vw, 3rem);
+  --step-4: clamp(2.44rem, 1.9rem + 2.8vw, 4.2rem);
+  /* space (4 px base) */
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-12: 3rem; --space-16: 4rem; --space-24: 6rem;
+  /* shape */
+  --radius: 4px; --radius-lg: 8px; --shadow-1: 0 1px 2px rgb(0 0 0 / .06), 0 4px 12px rgb(0 0 0 / .06);
+  --shadow-2: 0 10px 30px rgb(0 0 0 / .12);
+  /* motion (see section 7) */
+  --ease-out: cubic-bezier(.2, .7, .2, 1); --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-1: 160ms; --dur-2: 320ms; --dur-3: 600ms; --dur-4: 900ms;
+}
+```
+
+Radius per direction: A `2–4px`, B `8–12px`, C `18–28px` (buttons pill).
+
+## 4. Typography
+
+- At most two families, self-hosted as `woff2` (variable fonts preferred), `font-display: swap`,
+  the hero weight preloaded. All suggestions below are open-licence fonts.
+- Pairings:
+  - A: **Fraunces** or **Instrument Serif** (headings) + **Inter** / **Inter Tight** (text).
+  - B: **Space Grotesk**, **Sora** or **Manrope** (headings) + **Inter** (text); tabular figures for numbers.
+  - C: **Plus Jakarta Sans** or **DM Sans** throughout; **Nunito Sans** as a softer alternative.
+  - Werbetechnik may go louder: **Archivo** with Archivo Black or **Bricolage Grotesque** headings.
+- Avoid Roboto and Open Sans as the display face: they are fine, but they are what everyone has.
+- Text 16–18 px, line height 1.55–1.7, measure 60–75 characters. Headings tight (1.05–1.2),
+  slightly negative tracking on large display sizes, no all-caps paragraphs.
+
+## 5. Colour
+
+- Start from the business's own colours (logo, vehicles, work clothes) if there are any; buyers
+  want to recognise themselves. Otherwise start from the trade's dominant family in the trade file
+  and choose a **deeper, more refined shade** than the default (forest instead of lime, ink navy
+  instead of Bootstrap blue, oxblood instead of signal red), plus **one** contrasting accent
+  for calls to action.
+- Default WordPress, Bootstrap, Elementor and Wix palette colours (the analysis filters them out)
+  signal "template". Never use them as the brand colour.
+- Contrast: body text ≥ 4.5:1, large text and UI ≥ 3:1; check the accent on both surfaces.
+- One dark section per page (testimonials or the final CTA) gives rhythm; full dark mode sites are
+  rare in this market (~2%) and should stay the exception.
+
+## 6. Layout and components
+
+Homepage order (the default; adjust it with the trade file's typical order and lift):
+
+1. **Header**: logo, 4–6 menu items, phone number as a button (desktop); on mobile a menu button
+   plus a sticky bottom action bar (Anrufen · WhatsApp · Anfrage) that appears after the hero.
+2. **Hero**: H1 = trade + town + benefit (3–10 words); one-sentence subline; primary CTA (Anfrage or
+   Angebot) + secondary (Anrufen); a **trust row** under the CTAs: "★ 4,8 · 63 Google-Bewertungen ·
+   Meisterbetrieb · seit 1998". Real photo or high-quality image; no slider.
+3. **Leistungen**: 4–6 cards (icon or image, title, one sentence, link to detail page).
+4. **Warum wir / Vorteile**: 3–4 points with concrete facts and numbers (count-up).
+5. **Ablauf**: 3 steps from enquiry to finished job (reduces uncertainty, ~10% of top sites).
+6. **Referenzen**: project gallery, before/after where the trade is visual (Maler, Boden, Fliesen,
+   Garten, Reinigung, Bad).
+7. **Bewertungen**: 3–6 real review quotes with name initial, date and a link to the Google profile;
+   the aggregate rating as large text. This is the strongest success marker in the data.
+8. **Einsatzgebiet**: list of towns/districts served, static map image.
+9. **FAQ**: 5–8 real questions (prices, duration, Förderung, guarantees), with FAQPage schema.
+10. **Kontakt**: short form (name, phone or e-mail, request, optional photo upload; median good
+    sites ask for 5 fields: ask for fewer), phone, WhatsApp, opening hours, address.
+11. **Footer**: NAP (name, address, phone), hours, service links, Impressum, Datenschutz.
+
+Grid: 12 columns on desktop, max content width ~1200 px, section padding `--space-16`/`--space-24`.
+Mobile first: every section must read well at 360–390 px; tap targets ≥ 44 px.
+
+## 7. Motion system
+
+Motion should make the site feel crafted and guide the eye to the next action, not entertain.
+The market's version (everything zooms or fades in, sliders, parallax) is the thing to beat.
+
+Rules:
+
+- Animate only `transform` and `opacity` (and `clip-path` for reveals). No scroll event listeners:
+  use IntersectionObserver or CSS scroll-driven animations (`animation-timeline: view()`) behind
+  `@supports`.
+- Content is visible without JavaScript. Add a `js` class to `<html>` first and hide elements for
+  reveal only under `.js`.
+- Reveal each element once, never on content that is already in view at load (except the hero intro).
+- Durations: micro 160 ms, UI 320 ms, reveals 600 ms, hero intro ≤ 900 ms total. Stagger
+  60–90 ms, at most 6 items. Easing `--ease-out` for entrances.
+- Distance: 16–24 px translate, scale 0.98→1. No rotation, no flips, no bounce on text.
+- `@media (prefers-reduced-motion: reduce)`: no transforms, no auto-moving elements, at most a
+  150 ms opacity fade. Fewer than half of good sites do this today; it is a quality gate for us.
+- JavaScript for motion ≤ ~10 KB. Use a library (GSAP) only when an effect truly needs timelines;
+  only ~4% of good sites do, and they rarely need it.
+
+Pattern library (copy-ready behaviour, adapt the style):
+
+| Pattern | Where | How |
+|---|---|---|
+| Hero intro | Hero | H1 lines rise from a mask (`translateY(100%)`→0) with a 80 ms stagger, then subline, then CTAs; image scales 1.06→1 over 1.2 s |
+| Section reveal | Cards, lists | Opacity 0→1 + `translateY(20px)`→0, 600 ms, staggered, IntersectionObserver at 15% |
+| Image reveal (A) | Project images | `clip-path: inset(0 100% 0 0)`→`inset(0)` 900 ms `--ease-in-out` |
+| Count-up (B) | Numbers row | Count to the value over 1.2 s when visible; final value in the HTML for no-JS and screen readers |
+| Before/after | Referenzen | Draggable divider (pointer events + keyboard arrows), labels "Vorher"/"Nachher" |
+| Review marquee (C) | Bewertungen | Slow CSS marquee of review snippets, pauses on hover and focus, static grid under reduced motion |
+| Sticky action bar | Mobile | Slides up after the hero leaves the viewport; hides while the footer contact is visible |
+| CTA emphasis | Primary button | Subtle shine sweep once on load or a 2 px lift + shadow on hover; never a pulsing loop |
+| Card hover | Services, projects | Lift 4 px + `--shadow-2`; image inside zooms 1.04 in its frame; arrow nudges 4 px |
+| Scroll progress (B) | Long service pages | 2 px bar at the top, `animation-timeline: scroll()` |
+
+## 8. Images and media
+
+- Real work beats stock. For demos use clearly generic images (see `legal-at-de.md` §5) and plan
+  the swap to the client's own photos at handover.
+- AVIF/WebP with `srcset`; set `width`/`height`; hero ≤ ~150 KB on mobile; lazy-load below the fold.
+- Video (a success marker, ~×1.5): a short muted loop (≤ 10 s, ≤ 2 MB, poster image) of the work
+  in progress, or a 60–90 s owner introduction, loaded on click via `youtube-nocookie.com` or
+  self-hosted. Never autoplay with sound; pause off-screen; poster only under reduced motion.
+- Icons: one consistent set (e.g. Lucide or Phosphor), inline SVG, stroke width matching the type.
+
+## 9. Anti-patterns
+
+- Sliders or carousels in the hero (hidden messages, slower pages, lower interaction).
+- Animating every block; pulsing buttons; parallax on text; scroll hijacking.
+- Google Fonts, Maps, YouTube or review widgets loaded from third parties before consent.
+- Stock photos of people in hard hats smiling at the camera; fake reviews or invented numbers.
+- More than one primary CTA style; buttons that say only "Mehr erfahren".
+- Text in images; light grey text on white; full-width text lines on desktop.
+
+## 10. Changelog
+
+- Batch 1 (16k sites): first version. Directions, tokens, motion system and components derived
+  from the cross-trade aggregates.

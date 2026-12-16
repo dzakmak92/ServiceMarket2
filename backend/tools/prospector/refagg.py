@@ -139,6 +139,13 @@ def load(pattern):
                 continue
             seen.add(host)
             rows.append(r)
+    # "opensans" and "open sans" are the same family: map space-less spellings to the spaced one.
+    spaced = {f.replace(" ", ""): f for r in rows for f in r.get("fonts") or [] if " " in f}
+    for r in rows:
+        if r.get("fonts"):
+            r["fonts"] = list(dict.fromkeys(spaced.get(f, f) for f in r["fonts"]))
+        # keyframes defined by animate.css and spinners, not used as entrance effects
+        r["anim_names"] = [x for x in r.get("anim_names", []) if x not in ("pulse",)]
     return rows, errs
 
 
