@@ -41,7 +41,7 @@ For another trade, use the closest one and the overview, and say so.
 Refreshed automatically after every analysis batch. Details are in the trade files.
 
 <!-- findings:start -->
-_Batch 9, 2026-12-16 20:18 UTC: 88,749 of 88,749 reference sites processed, 71,219 analysed, 18,624 top performers._
+_Batch 10, 2026-12-16 20:37 UTC: 88,749 of 88,749 reference sites processed, 71,219 analysed, 18,624 top performers._
 
 - Phone: 73.8% have a tap-to-call link; homepage form 47.4%; WhatsApp 15.1%; online booking 4.8%.
 - Hero: 18.5% name the town in the H1, 43.2% the trade; primary CTA: Kontakt 36.8%, Anfrage 20.7%, Anrufen 15.0%, Angebot anfordern 13.9%.

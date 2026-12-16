@@ -1,6 +1,6 @@
 {
- "batch": "9",
- "generated": "2026-12-16 20:18 UTC",
+ "batch": "10",
+ "generated": "2026-12-16 20:37 UTC",
  "processed": 88749,
  "total": 88749,
  "skipped": {
@@ -61389,13 +61389,13 @@
    "page_h_med": 6330.0
   },
   "metallbau": {
-   "n": 83,
-   "lcp_med_s": 4.64,
-   "lcp_under_2_5": 9.6,
-   "cls_med": 0.011,
-   "h1_size_med": 44.4,
+   "n": 96,
+   "lcp_med_s": 4.66,
+   "lcp_under_2_5": 8.3,
+   "cls_med": 0.009,
+   "h1_size_med": 43.5,
    "h1_weight_med": 600.0,
-   "h1_upper": 44.4,
+   "h1_upper": 42.9,
    "body_size_med": 16.0,
    "h1_fonts": [
     [
@@ -61404,6 +61404,14 @@
     ],
     [
      "roboto",
+     4
+    ],
+    [
+     "montserrat",
+     3
+    ],
+    [
+     "poppins",
      3
     ],
     [
@@ -61411,15 +61419,7 @@
      2
     ],
     [
-     "montserrat",
-     2
-    ],
-    [
      "titillium web",
-     2
-    ],
-    [
-     "poppins",
      2
     ],
     [
@@ -61438,7 +61438,15 @@
     ],
     [
      "roboto",
-     7
+     8
+    ],
+    [
+     "arial",
+     5
+    ],
+    [
+     "montserrat",
+     4
     ],
     [
      "inter",
@@ -61449,15 +61457,7 @@
      3
     ],
     [
-     "montserrat",
-     3
-    ],
-    [
      "titillium web",
-     2
-    ],
-    [
-     "arial",
      2
     ],
     [
@@ -61466,46 +61466,50 @@
     ]
    ],
    "cta_radius_med": 3.8,
-   "cta_pill": 15.3,
-   "sticky_header": 28.9,
-   "anim_running": 71.1,
-   "anim_peak_med": 3,
+   "cta_pill": 13.4,
+   "sticky_header": 27.1,
+   "anim_running": 70.8,
+   "anim_peak_med": 3.0,
    "anim_kinds": [
     [
      "opacity",
-     28
+     32
     ],
     [
      "transform",
-     24
+     26
     ],
     [
      "background-color",
-     16
+     18
     ],
     [
      "visibility",
-     14
+     16
     ],
     [
      "color",
-     11
+     12
     ],
     [
      "fadeInUp",
-     11
+     12
     ],
     [
      "padding-top",
-     11
+     12
+    ],
+    [
+     "padding-bottom",
+     9
     ],
     [
      "box-shadow",
      8
     ],
     [
-     "padding-bottom",
-     8
+     "border-bottom-color",
+     7
     ],
     [
      "top",
@@ -61514,24 +61518,20 @@
     [
      "height",
      7
-    ],
-    [
-     "border-bottom-color",
-     6
     ]
    ],
-   "m_tel_visible": 38.6,
-   "m_overflow": 2.4,
-   "page_h_med": 4601
+   "m_tel_visible": 34.4,
+   "m_overflow": 3.1,
+   "page_h_med": 4351.0
   },
   "zimmerer": {
-   "n": 65,
-   "lcp_med_s": 6.03,
-   "lcp_under_2_5": 4.7,
-   "cls_med": 0.012,
-   "h1_size_med": 44.8,
+   "n": 80,
+   "lcp_med_s": 6.08,
+   "lcp_under_2_5": 6.3,
+   "cls_med": 0.013,
+   "h1_size_med": 43.0,
    "h1_weight_med": 600.0,
-   "h1_upper": 36.1,
+   "h1_upper": 34.2,
    "body_size_med": 16.0,
    "h1_fonts": [
     [
@@ -61544,6 +61544,10 @@
     ],
     [
      "montserrat",
+     3
+    ],
+    [
+     "lato",
      3
     ],
     [
@@ -61555,25 +61559,309 @@
      2
     ],
     [
-     "lato",
+     "oswald",
      2
     ],
     [
-     "barlow",
+     "heebo",
      2
-    ],
-    [
-     "oswald-medium",
-     1
     ]
    ],
    "body_fonts": [
     [
      "-apple-system",
-     6
+     7
+    ],
+    [
+     "open sans",
+     7
     ],
     [
      "roboto",
+     6
+    ],
+    [
+     "arial",
+     5
+    ],
+    [
+     "montserrat",
+     3
+    ],
+    [
+     "lato",
+     3
+    ],
+    [
+     "poppins",
+     3
+    ],
+    [
+     "times new roman",
+     2
+    ]
+   ],
+   "cta_radius_med": 0.0,
+   "cta_pill": 4.1,
+   "sticky_header": 21.2,
+   "anim_running": 86.2,
+   "anim_peak_med": 5.0,
+   "anim_kinds": [
+    [
+     "opacity",
+     32
+    ],
+    [
+     "transform",
+     30
+    ],
+    [
+     "visibility",
+     17
+    ],
+    [
+     "fadeInLeft",
+     15
+    ],
+    [
+     "fadeInUp",
+     15
+    ],
+    [
+     "fadeInRight",
+     14
+    ],
+    [
+     "background-color",
+     13
+    ],
+    [
+     "fadeIn",
+     10
+    ],
+    [
+     "height",
+     8
+    ],
+    [
+     "color",
+     8
+    ],
+    [
+     "padding-top",
+     7
+    ],
+    [
+     "box-shadow",
+     6
+    ]
+   ],
+   "m_tel_visible": 43.8,
+   "m_overflow": 2.5,
+   "page_h_med": 5947.0
+  },
+  "entruempelung": {
+   "n": 97,
+   "lcp_med_s": 3.5,
+   "lcp_under_2_5": 18.6,
+   "cls_med": 0.011,
+   "h1_size_med": 48.0,
+   "h1_weight_med": 700.0,
+   "h1_upper": 15.8,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "montserrat",
+     10
+    ],
+    [
+     "open sans",
+     6
+    ],
+    [
+     "manrope",
+     5
+    ],
+    [
+     "system-ui",
+     5
+    ],
+    [
+     "inter",
+     5
+    ],
+    [
+     "poppins",
+     4
+    ],
+    [
+     "arial",
+     3
+    ],
+    [
+     "oswald",
+     3
+    ]
+   ],
+   "body_fonts": [
+    [
+     "inter",
+     11
+    ],
+    [
+     "arial",
+     8
+    ],
+    [
+     "open sans",
+     8
+    ],
+    [
+     "-apple-system",
+     7
+    ],
+    [
+     "system-ui",
+     5
+    ],
+    [
+     "roboto",
+     5
+    ],
+    [
+     "times new roman",
+     5
+    ],
+    [
+     "manrope",
+     4
+    ]
+   ],
+   "cta_radius_med": 5.0,
+   "cta_pill": 19.5,
+   "sticky_header": 46.4,
+   "anim_running": 87.6,
+   "anim_peak_med": 7,
+   "anim_kinds": [
+    [
+     "transform",
+     29
+    ],
+    [
+     "opacity",
+     23
+    ],
+    [
+     "background-color",
+     22
+    ],
+    [
+     "fadeInUp",
+     19
+    ],
+    [
+     "color",
+     17
+    ],
+    [
+     "box-shadow",
+     16
+    ],
+    [
+     "fadeInLeft",
+     16
+    ],
+    [
+     "fadeInRight",
+     16
+    ],
+    [
+     "visibility",
+     15
+    ],
+    [
+     "padding-top",
+     13
+    ],
+    [
+     "fadeIn",
+     11
+    ],
+    [
+     "padding-bottom",
+     11
+    ]
+   ],
+   "m_tel_visible": 78.4,
+   "m_overflow": 0.0,
+   "page_h_med": 7751
+  },
+  "trockenbau": {
+   "n": 80,
+   "lcp_med_s": 4.23,
+   "lcp_under_2_5": 17.7,
+   "cls_med": 0.012,
+   "h1_size_med": 44.4,
+   "h1_weight_med": 600.0,
+   "h1_upper": 29.0,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "poppins",
+     8
+    ],
+    [
+     "montserrat",
+     4
+    ],
+    [
+     "roboto",
+     3
+    ],
+    [
+     "arial",
+     3
+    ],
+    [
+     "archivo",
+     2
+    ],
+    [
+     "rubik",
+     2
+    ],
+    [
+     "inter",
+     2
+    ],
+    [
+     "lato",
+     2
+    ]
+   ],
+   "body_fonts": [
+    [
+     "roboto",
+     8
+    ],
+    [
+     "-apple-system",
+     7
+    ],
+    [
+     "montserrat",
+     5
+    ],
+    [
+     "times new roman",
+     5
+    ],
+    [
+     "open sans",
+     5
+    ],
+    [
+     "inter",
      5
     ],
     [
@@ -61581,46 +61869,38 @@
      4
     ],
     [
-     "montserrat",
-     3
-    ],
-    [
-     "open sans",
-     3
-    ],
-    [
-     "times new roman",
-     2
-    ],
-    [
-     "work sans",
-     2
-    ],
-    [
-     "lato",
+     "instrument sans",
      2
     ]
    ],
-   "cta_radius_med": 0.0,
-   "cta_pill": 4.8,
-   "sticky_header": 21.5,
-   "anim_running": 83.1,
-   "anim_peak_med": 4,
+   "cta_radius_med": 4.0,
+   "cta_pill": 15.8,
+   "sticky_header": 18.8,
+   "anim_running": 81.2,
+   "anim_peak_med": 7.0,
    "anim_kinds": [
     [
-     "transform",
-     24
+     "opacity",
+     33
     ],
     [
-     "opacity",
-     24
+     "transform",
+     30
     ],
     [
      "visibility",
-     13
+     18
     ],
     [
      "background-color",
+     16
+    ],
+    [
+     "color",
+     14
+    ],
+    [
+     "padding-top",
      11
     ],
     [
@@ -61628,124 +61908,532 @@
      11
     ],
     [
-     "fadeInUp",
+     "fadeInRight",
      11
     ],
     [
-     "fadeInRight",
+     "padding-bottom",
+     10
+    ],
+    [
+     "fadeInUp",
      9
     ],
     [
-     "color",
-     7
-    ],
-    [
      "fadeIn",
-     7
+     9
     ],
     [
-     "padding-top",
-     5
-    ],
-    [
-     "mc_slideOut",
-     5
-    ],
-    [
-     "width",
-     4
+     "box-shadow",
+     8
     ]
    ],
-   "m_tel_visible": 46.2,
-   "m_overflow": 1.6,
-   "page_h_med": 5361
+   "m_tel_visible": 43.8,
+   "m_overflow": 1.2,
+   "page_h_med": 5105.0
   },
-  "entruempelung": {
-   "n": 18,
-   "lcp_med_s": 2.83,
-   "lcp_under_2_5": 38.9,
-   "cls_med": 0.013,
-   "h1_size_med": 52.0,
-   "h1_weight_med": 700.0,
-   "h1_upper": 11.1,
+  "lack": {
+   "n": 97,
+   "lcp_med_s": 3.66,
+   "lcp_under_2_5": 26.6,
+   "cls_med": 0.014,
+   "h1_size_med": 50.0,
+   "h1_weight_med": 600.0,
+   "h1_upper": 20.9,
    "body_size_med": 16.0,
    "h1_fonts": [
+    [
+     "-apple-system",
+     8
+    ],
+    [
+     "open sans",
+     7
+    ],
+    [
+     "montserrat",
+     5
+    ],
+    [
+     "lato",
+     3
+    ],
+    [
+     "oswald",
+     3
+    ],
+    [
+     "poppins",
+     3
+    ],
+    [
+     "barlow condensed",
+     3
+    ],
+    [
+     "arial",
+     2
+    ]
+   ],
+   "body_fonts": [
+    [
+     "arial",
+     17
+    ],
+    [
+     "-apple-system",
+     10
+    ],
+    [
+     "open sans",
+     8
+    ],
+    [
+     "roboto",
+     8
+    ],
+    [
+     "times new roman",
+     5
+    ],
+    [
+     "barlow",
+     4
+    ],
     [
      "montserrat",
      3
     ],
     [
-     "inter",
+     "lato",
+     2
+    ]
+   ],
+   "cta_radius_med": 1.0,
+   "cta_pill": 11.8,
+   "sticky_header": 42.3,
+   "anim_running": 78.4,
+   "anim_peak_med": 4,
+   "anim_kinds": [
+    [
+     "opacity",
+     43
+    ],
+    [
+     "transform",
+     35
+    ],
+    [
+     "background-color",
+     21
+    ],
+    [
+     "color",
+     11
+    ],
+    [
+     "width",
+     10
+    ],
+    [
+     "border-bottom-color",
+     9
+    ],
+    [
+     "box-shadow",
+     9
+    ],
+    [
+     "visibility",
+     9
+    ],
+    [
+     "height",
+     7
+    ],
+    [
+     "fadeInUp",
+     7
+    ],
+    [
+     "margin-top",
+     7
+    ],
+    [
+     "motion-fadeIn",
+     6
+    ]
+   ],
+   "m_tel_visible": 46.9,
+   "m_overflow": 0.0,
+   "page_h_med": 5424
+  },
+  "dach": {
+   "n": 97,
+   "lcp_med_s": 4.5,
+   "lcp_under_2_5": 14.4,
+   "cls_med": 0.022,
+   "h1_size_med": 44.0,
+   "h1_weight_med": 600.0,
+   "h1_upper": 31.0,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "open sans",
+     8
+    ],
+    [
+     "montserrat",
+     4
+    ],
+    [
+     "roboto",
+     4
+    ],
+    [
+     "oswald",
+     4
+    ],
+    [
+     "poppins",
      3
     ],
     [
-     "-apple-system",
-     1
+     "outfit",
+     3
     ],
     [
-     "din",
-     1
+     "raleway",
+     3
     ],
     [
-     "manrope",
-     1
+     "inter",
+     2
+    ]
+   ],
+   "body_fonts": [
+    [
+     "roboto",
+     12
+    ],
+    [
+     "open sans",
+     11
     ],
     [
      "arial",
-     1
+     10
     ],
     [
-     "system-ui",
-     1
+     "times new roman",
+     5
     ],
     [
-     "dm sans",
+     "inter",
+     4
+    ],
+    [
+     "-apple-system",
+     4
+    ],
+    [
+     "montserrat",
+     4
+    ],
+    [
+     "raleway",
+     3
+    ]
+   ],
+   "cta_radius_med": 3.0,
+   "cta_pill": 14.8,
+   "sticky_header": 20.6,
+   "anim_running": 78.4,
+   "anim_peak_med": 6,
+   "anim_kinds": [
+    [
+     "opacity",
+     36
+    ],
+    [
+     "transform",
+     33
+    ],
+    [
+     "background-color",
+     20
+    ],
+    [
+     "visibility",
+     15
+    ],
+    [
+     "fadeInRight",
+     15
+    ],
+    [
+     "fadeInUp",
+     14
+    ],
+    [
+     "color",
+     13
+    ],
+    [
+     "width",
+     12
+    ],
+    [
+     "fadeInLeft",
+     12
+    ],
+    [
+     "fadeIn",
+     10
+    ],
+    [
+     "height",
+     9
+    ],
+    [
+     "padding-bottom",
+     9
+    ]
+   ],
+   "m_tel_visible": 53.2,
+   "m_overflow": 1.1,
+   "page_h_med": 5256
+  },
+  "tischler": {
+   "n": 60,
+   "lcp_med_s": 3.67,
+   "lcp_under_2_5": 31.7,
+   "cls_med": 0.007,
+   "h1_size_med": 48.0,
+   "h1_weight_med": 500.0,
+   "h1_upper": 24.1,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "open sans",
+     5
+    ],
+    [
+     "manrope",
+     3
+    ],
+    [
+     "roboto",
+     3
+    ],
+    [
+     "inter",
+     2
+    ],
+    [
+     "outfit",
+     2
+    ],
+    [
+     "lato",
+     2
+    ],
+    [
+     "cabin",
+     2
+    ],
+    [
+     "merriweather",
      1
     ]
    ],
    "body_fonts": [
     [
-     "dm sans",
-     2
+     "open sans",
+     7
+    ],
+    [
+     "arial",
+     6
+    ],
+    [
+     "roboto",
+     5
+    ],
+    [
+     "inter",
+     4
+    ],
+    [
+     "manrope",
+     4
+    ],
+    [
+     "lato",
+     3
     ],
     [
      "-apple-system",
      2
     ],
     [
-     "arial",
+     "source sans pro",
      2
-    ],
-    [
-     "inter",
-     2
-    ],
-    [
-     "din",
-     1
-    ],
-    [
-     "manrope",
-     1
-    ],
-    [
-     "system-ui",
-     1
-    ],
-    [
-     "inter variable",
-     1
     ]
    ],
-   "cta_radius_med": 7.0,
-   "cta_pill": 27.8,
-   "sticky_header": 66.7,
-   "anim_running": 88.9,
-   "anim_peak_med": 9.5,
+   "cta_radius_med": 2.0,
+   "cta_pill": 19.0,
+   "sticky_header": 35.0,
+   "anim_running": 86.7,
+   "anim_peak_med": 5.0,
    "anim_kinds": [
     [
      "transform",
-     7
+     34
+    ],
+    [
+     "opacity",
+     30
+    ],
+    [
+     "background-color",
+     20
+    ],
+    [
+     "box-shadow",
+     11
+    ],
+    [
+     "color",
+     11
+    ],
+    [
+     "height",
+     9
+    ],
+    [
+     "visibility",
+     8
+    ],
+    [
+     "fadeInUp",
+     5
+    ],
+    [
+     "fadeIn",
+     5
+    ],
+    [
+     "width",
+     5
+    ],
+    [
+     "padding-bottom",
+     4
+    ],
+    [
+     "padding-top",
+     4
+    ]
+   ],
+   "m_tel_visible": 48.3,
+   "m_overflow": 1.7,
+   "page_h_med": 6287.0
+  },
+  "klima": {
+   "n": 37,
+   "lcp_med_s": 3.66,
+   "lcp_under_2_5": 30.6,
+   "cls_med": 0.005,
+   "h1_size_med": 53.0,
+   "h1_weight_med": 600.0,
+   "h1_upper": 20.0,
+   "body_size_med": 16.0,
+   "h1_fonts": [
+    [
+     "inter",
+     3
+    ],
+    [
+     "barlow condensed",
+     2
+    ],
+    [
+     "manrope",
+     2
+    ],
+    [
+     "lato",
+     2
+    ],
+    [
+     "wfont_0389d0_577e48074fb34ff5a1d98e51585defe8",
+     1
+    ],
+    [
+     "roboto",
+     1
+    ],
+    [
+     "dm serif text",
+     1
+    ],
+    [
+     "bricolage",
+     1
+    ]
+   ],
+   "body_fonts": [
+    [
+     "arial",
+     4
+    ],
+    [
+     "inter",
+     3
+    ],
+    [
+     "-apple-system",
+     3
+    ],
+    [
+     "lato",
+     3
+    ],
+    [
+     "montserrat",
+     2
+    ],
+    [
+     "system-ui",
+     2
+    ],
+    [
+     "times new roman",
+     2
+    ],
+    [
+     "barlow",
+     1
+    ]
+   ],
+   "cta_radius_med": 10.0,
+   "cta_pill": 44.0,
+   "sticky_header": 51.4,
+   "anim_running": 83.8,
+   "anim_peak_med": 7,
+   "anim_kinds": [
+    [
+     "opacity",
+     17
+    ],
+    [
+     "transform",
+     16
+    ],
+    [
+     "background-color",
+     10
     ],
     [
      "box-shadow",
@@ -61756,181 +62444,173 @@
      6
     ],
     [
-     "background-color",
-     5
+     "visibility",
+     6
     ],
     [
-     "opacity",
+     "padding-bottom",
      4
     ],
     [
-     "left",
-     3
+     "padding-top",
+     4
     ],
     [
-     "border-bottom-color",
-     3
+     "fadeInUp",
+     4
     ],
     [
      "border-left-color",
+     4
+    ],
+    [
+     "height",
+     4
+    ],
+    [
+     "backdrop-filter",
      3
-    ],
-    [
-     "border-right-color",
-     3
-    ],
-    [
-     "border-top-color",
-     3
-    ],
-    [
-     "fadeIn",
-     2
-    ],
-    [
-     "visibility",
-     2
     ]
    ],
-   "m_tel_visible": 72.2,
+   "m_tel_visible": 43.2,
    "m_overflow": 0.0,
-   "page_h_med": 10082.5
+   "page_h_med": 6784
   }
  },
  "visual_all": {
-  "n": 1660,
-  "lcp_med_s": 3.56,
-  "lcp_under_2_5": 25.2,
+  "n": 2138,
+  "lcp_med_s": 3.65,
+  "lcp_under_2_5": 24.1,
   "cls_med": 0.007,
-  "h1_size_med": 53.0,
+  "h1_size_med": 51.8,
   "h1_weight_med": 700.0,
-  "h1_upper": 20.4,
+  "h1_upper": 21.2,
   "body_size_med": 16.0,
   "h1_fonts": [
    [
     "montserrat",
-    96
+    118
    ],
    [
     "inter",
-    91
-   ],
-   [
-    "archivo",
-    79
+    102
    ],
    [
     "poppins",
-    67
+    87
    ],
    [
-    "manrope",
-    60
-   ],
-   [
-    "roboto",
-    55
+    "archivo",
+    85
    ],
    [
     "open sans",
-    50
+    77
+   ],
+   [
+    "manrope",
+    73
+   ],
+   [
+    "roboto",
+    72
    ],
    [
     "lato",
-    40
+    53
    ]
   ],
   "body_fonts": [
    [
     "inter",
-    204
+    230
    ],
    [
     "open sans",
-    100
-   ],
-   [
-    "-apple-system",
-    92
-   ],
-   [
-    "roboto",
-    82
+    143
    ],
    [
     "arial",
-    82
+    133
+   ],
+   [
+    "-apple-system",
+    125
+   ],
+   [
+    "roboto",
+    122
    ],
    [
     "montserrat",
-    68
+    87
    ],
    [
     "manrope",
-    65
+    79
    ],
    [
     "poppins",
-    64
+    72
    ]
   ],
-  "cta_radius_med": 5.0,
-  "cta_pill": 22.6,
-  "sticky_header": 52.1,
-  "anim_running": 86.7,
-  "anim_peak_med": 10.0,
+  "cta_radius_med": 4.0,
+  "cta_pill": 21.5,
+  "sticky_header": 47.7,
+  "anim_running": 85.7,
+  "anim_peak_med": 9.0,
   "anim_kinds": [
    [
     "transform",
-    906
+    1084
    ],
    [
     "opacity",
-    836
+    1026
    ],
    [
     "background-color",
-    475
+    583
    ],
    [
     "box-shadow",
-    389
+    443
    ],
    [
     "color",
-    312
+    380
    ],
    [
     "border-bottom-color",
-    259
-   ],
-   [
-    "border-top-color",
-    212
-   ],
-   [
-    "border-left-color",
-    208
-   ],
-   [
-    "border-right-color",
-    206
+    294
    ],
    [
     "visibility",
-    185
+    260
+   ],
+   [
+    "border-top-color",
+    237
+   ],
+   [
+    "border-left-color",
+    232
+   ],
+   [
+    "border-right-color",
+    228
    ],
    [
     "width",
-    160
+    197
    ],
    [
-    "height",
-    131
+    "padding-top",
+    176
    ]
   ],
-  "m_tel_visible": 59.9,
-  "m_overflow": 0.7,
-  "page_h_med": 8355.0
+  "m_tel_visible": 58.0,
+  "m_overflow": 0.8,
+  "page_h_med": 7719.0
  }
 }

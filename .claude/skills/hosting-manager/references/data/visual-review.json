@@ -369,5 +369,306 @@
    "Shop-first heroes (search bar, 'Alle Produkte ansehen') for firms whose main revenue is installed signage and vehicle wraps. Keep the shop one click away and lead with a project enquiry."
   ],
   "competitor_notes": "About two thirds of this set are web and marketing agencies, many of which target trades directly. How they sell: (1) The promise is leads, not websites: 'Mehr Anfragen. Für Tischler.' (sixtyweb, rotating trade names in the H1 and showing a painter client's site in a laptop mockup), 'Wir sorgen für exklusive Anfragen aus deiner Gegend. Du suchst dir die Aufträge aus.' (act-marketing), 'Ich baue Betrieben Websites, die Kunden bringen.' (ferryemirer), 'Damit dich deine Kunden finden – nicht deine Konkurrenz.' (lokalbesucher). (2) Territorial scarcity and trade targeting: act-marketing's Gewerk dropdown plus 'Ist mein Gebiet noch frei?', and artista's 'Ist deine Stadt noch frei?'. (3) Hard numbers as proof: act-marketing's case card '63 Anfragen … 909 € Werbebudget' with a 'Beleg' link and a written 90-day 'Zielzahl', and webservicesby's '805 Anfragen / 12.900 …' strip. (4) Visible prices: 'Festpreis ab 990 €' (feinschliff), 'Websites, zum Festpreis' (hypemore), 'Website-Abo ab 95 € / Monat inkl. MwSt.' (goRealise), 'ab 2.500 € pro Monat' full service (pinkafux), 'Festpreis ab 2.500 €' (renatoo), '48 h bis zum Festpreis' (ayela). (5) Free audit hooks: URL input 'Kostenlos prüfen' / Website-Check (mudigital, ghasto), Sichtbarkeits-Check (lokalbesucher), Potenzial-Analyse (tklmc), and 4-step quizzes 'Was brauchst du?' (leadwave). (6) New fear-based angles: 'Gefunden in ChatGPT' / GEO and KI-Sichtbarkeit (ghasto, webnity-x, netzhandwerker), BFSG / WCAG 2.2 AA compliance badges (wendermedia), DSGVO, and a KI phone agent that answers while the team is on site ('Anfragen im Griff', markentrix). (7) Anti-agency positioning: 'ohne Agentur-Blackbox' (tklmc), 'ohne Agentur-Theater' (leadwave), 'Seite und Domain gehören Ihnen' (feinschliff), 'monatlich kündbar', and the owner's face with name instead of a team. For our service this means the bar is set: a visible price, ownership of the domain and site, proof in real lead numbers, AI/ChatGPT findability and a sub-2.5 s, banner-free site are now table stakes in the pitch to tradespeople."
+ },
+ "entruempelung": {
+  "reviewed": 97,
+  "trade_notes": "Clearance is bought at an emotional or awkward moment: a parent's death (Verlassenschaft), a move into care, a Messie flat, a landlord's deadline. Discretion, one named person and a 'no surprises' price therefore matter more than speed. The best sites show the result (Vorher/Nachher), quantify the job (m², Füllgrad, Stunden, Tonnen) and offer value recovery (Wertanrechnung/Ankauf), which no other trade can. They also give a low-effort first step (photos via WhatsApp, a 3-input Richtpreis). Imagery should be emptied rooms and the firm's own crew and van, not stock movers, and the tone can be warm ('Sie schließen ein Kapitel') rather than technical.",
+  "patterns": [
+   "Almost all Austrian (91 of 97), and about 2 in 5 H1s name Wien. 'Fixpreis' is in about 1 in 6 H1s and in the sub-copy of most real clearance firms, usually as 'schriftlicher Fixpreis nach kostenloser Besichtigung'.",
+   "The promise vocabulary is narrow and repeated: besenrein / besenreine Übergabe, diskret, kostenlose Besichtigung, fachgerechte Entsorgung, alle 23 Bezirke, Keller · Dachboden · Wohnung · Haus. Sites that add one concrete unit (Transport bis 3,5 t, Rückruf in 3 Stunden, Dauer vor Ort 5–7 Std.) stand out.",
+   "About 1 in 8 sell value recovery: Wertanrechnung, Ankauf von Verlassenschaften/Antiquitäten, 'wir zahlen Höchstpreise'. The emotional angle of an estate clearance ('Sie schließen ein Kapitel') is used by only a few and works.",
+   "Vorher/Nachher in the hero appears on about 1 in 20 (ruempelucky slider, marie split, räumungenwien pair) but is the most convincing proof seen. Most others show stock movers with boxes, which is an Umzug image, not a clearance one.",
+   "A quote card or quiz next to the H1 is on about 1 in 4 of the real clearance sites ('Schnellanfrage Schritt 1/2', callback in 15 min, Fixpreis in 1 Stunde). Only one has a true live calculator with m² and Füllgrad.",
+   "'Fotos per WhatsApp → Angebot' appears on about 1 in 4. Price anchors ('ab € 199 Kellerabteil, ab € 699 kleine Wohnung', 'Entrümpelung ab € 290', 'ab € 250–300') appear on about 1 in 8.",
+   "Colour families: dark green/forest + yellow or lime (about 1 in 4, the 'eco/clean' signal), navy + orange (about 1 in 5), black + red (a few).",
+   "Many removal firms double as clearance firms: about 1 in 10 entries here are pure Umzug sites, and about 1 in 4 clearance sites also sell Umzug/Transport in the H1.",
+   "Off-trade noise is high: about 1 in 5 are municipal Altstoffsammelzentren and Gemeinde pages (Feldkirch, Leoben, St. Johann, Herzogenburg, Finkenstein, Deutsch-Wagram), waste/container/scrap firms, social enterprises, a jeweller, a taxi and a tank cleaner."
+  ],
+  "hero_lines": [
+   "Entrümpelung [Ort]. Schnell. Fair. Besenrein.",
+   "Entrümpelung [Ort] – Räumung zum Fixpreis, ohne böse Überraschung.",
+   "Entrümpelung in [Ort] – wir schaffen wieder Platz.",
+   "Sie schließen ein Kapitel. Wir schaffen den Freiraum.",
+   "Räumen lassen. Ruhe haben.",
+   "Entrümpelung [Ort]. Wir räumen's weg.",
+   "Die [Teamname] entrümpeln. Sie entspannen.",
+   "[Leistung A] & [Leistung B] in [Ort]. Zum Festpreis, der hält.",
+   "Diskrete Hilfe mit Herz und System (for Messie clearances)"
+  ],
+  "avoid": [
+   "Stock 'happy couple carrying boxes into a bright flat' or AI-generated crew photos (alhalak.com's purple AI street scene, entruempelung-service.at's generated Vienna alley). They show moving in, not clearing out, and hide the firm.",
+   "Holiday and closure modals over the hero (arge-wien.at Betriebsurlaub, kreindl-entsorgung, udb.at 'Wichtige Information', taxiuso 'Betriebsurlaub') and a Christmas garland across the header (zustellexpress.at, LCP 10.5 s).",
+   "Cookie walls: consent appeared on 54% of sites, and about 1 in 8 heroes are fully covered (nj-transport, next-service, trans-go, raeumungsexperte, entruempelung-weiss, containerdienst24, keinschreck, muellrettung).",
+   "Placeholder or broken sites ranking among the best: entruemplus.at 'WIRD AKTUALISIERT', blitzräumung-profis 'Diese Seite ist gerade nicht verfügbar', wolf-entruempler 'upstream request failed'.",
+   "Junk-pile hero photos with no after shot (kosa.co.at rubbish heap, ak-expert yard of debris). They show the problem but not the result.",
+   "Floating stacks over the mobile H1: chat, WhatsApp, a mascot bubble and a phone FAB at once (kumovi, messie24).",
+   "Slow heroes: median LCP 3.5 s, only about 1 in 5 at 2.5 s or less, several over 7 s (kibi 20.0 s, transport-schiechl 13.4 s, entruempelungswien 9.4 s, udb 8.5 s).",
+   "Title-case keyword H1s that read as SEO ('Räumung & Entrümpelung In Ganz Österreich – Wir Nehmen Ihnen Den Stress Ab', der-raeumprofi.at)."
+  ]
+ },
+ "fenster": {
+  "reviewed": 92,
+  "trade_notes": "Windows are a considered, high-ticket purchase, so the great sites sell certainty: measurable requests (the FTV positions table), visible showroom hours, and cutaways that make the product quality visible (Ading's profile section). The repair niche (sticking sashes, worn seals, Kastenfenster) is the opposite: it converts on a named person, a phone that is 'jetzt erreichbar' and price transparency ('Schriftlicher Betrag vor Arbeitsbeginn'). Subsidy amounts and Sonnenschutz heat claims are the seasonal hooks. Proof that matters here is a WKO licence, the profile and brand partners, own installation teams and 'Montage vom Profi'.",
+  "patterns": [
+   "Speed and the phone are the weak spot: median LCP was 4.7 s, only 15% reached 2.5 s or less, and the phone was visible on mobile on only 49% of sites.",
+   "About 1 in 9 are repair and service specialists (Fensterservice, Dichtungstausch, Beschläge einstellen). They have the sharpest heroes ('reparieren statt tauschen', named owner, 'Kosten-Check'), while full-range Fensterbauer mostly show a generic product photo.",
+   "About 1 in 8 heroes is the same render-like white cube house with floor-to-ceiling glazing at dusk. It is interchangeable between firms and between manufacturers' dealer sites.",
+   "About 1 in 6 entries are Glasereien (shower glass, Ganzglasgeländer, mirrors). Their best sites use a dark background with backlit glass (bw-glasbau, at-glas). Treat Glaserei as its own sub-pattern.",
+   "Product finders show up on about 1 in 12: Konfigurator in the nav (fentech, grossalber-beer, bauelemente-jost), Markisenrechner or Kaufberater (rollomax), and Preisrechner & Fotomontage (brenter). None put the finder in the hero itself.",
+   "Subsidies are a hero hook on about 1 in 15 sites: 'Förderung bis zu 4.000 € für den Fenstertausch' (hofer-fenster), 'Förderung für Sonnenschutz bis 1.500 €' (holzer), a 'Förderung' nav item (rollomax, grossalber-beer).",
+   "Holiday and Betriebsurlaub modals covered the hero on about 1 in 15 sites in this December crawl (glasundspiegel, 4-relife, glas-siller, mtp-technik). A cookie banner showed on 36%."
+  ],
+  "hero_lines": [
+   "[Leistung] reparieren statt tauschen.",
+   "Damit es wieder passt. [Vorname des Inhabers].",
+   "[Nutzen], der bleibt. [Problem], das draußen bleibt.",
+   "Dein Zuhause, unsere Fenster.",
+   "Historische [Produkt] mit moderner Technik. Zeitlos. Behaglich. Effizient.",
+   "Nie wieder Zugluft, Kälte oder Lärm.",
+   "DER [PRODUKT]. [Produkt] nach Maß – made in [Ort] seit [Jahr].",
+   "Wir sorgen für gute Aussichten!",
+   "Ihr Fenster- & Türen-Team in [Region]."
+  ],
+  "avoid": [
+   "Brand-dealer sites that only show the manufacturer's catalogue renders (Internorm, Josko, Gaulhofer look-alikes). Nothing says who installs or where.",
+   "Hero sliders that open on a generic house exterior with a welcome H1 ('Herzlich Willkommen bei …', 'WILLKOMMEN DAHEIM', 'Fenstercity – Komplettlösungen aus einer Hand').",
+   "Full-screen Förderung or holiday popups on load (hofer-fenster's '4.000 €' modal at 25 s LCP, glas-siller's Weihnachtspause). Put the offer in a top bar instead.",
+   "Promo bars whose asterisk excludes the main product: reitermayer's '-20 % Winterrabatt auf alles*' excludes Fenster- und Türenaufträge.",
+   "Very slow image heroes: tischlerei-jenewein 14 s, das-fenster 13.7 s, vario-fenstertechnik 14.7 s, fensterprofi-schaubmaier 13.2 s.",
+   "Off-trade noise in the source set: hotels, a pizzeria, a hearing-aid chain, a ski resort and a municipal pool. Filter by business category before outreach.",
+   "Floating chat or WhatsApp bubbles over the mobile hero CTA (rollomax's chat avatar, fentech's WhatsApp button)."
+  ]
+ },
+ "folierung": {
+  "reviewed": 96,
+  "trade_notes": "Folierung is a visual, want-driven purchase (except tint, which also sells privacy, heat and legality), so the portfolio is the proof: real finished wraps, close-ups of edges and before/after beat any render. The three sub-types need different heroes. Car wrap/PPF sells style plus protection with film-brand certificates (XPEL, 3M, Avery, STEK) and a configurator. Window tint sells a price, a duration and the legal tick ('ab 100 €, 2–3 Stunden, StVZO-konform, Garantie'). Sign/fleet foiling sells visibility to businesses with project grids, fleet photos and 'Projekt anfragen'. Quotes depend on the vehicle, so 'Fahrzeug + Foto per WhatsApp' is the natural first step.",
+  "patterns": [
+   "The set mixes sub-trades: about 45% car wrap/PPF/tint studios, about 20% Werbetechnik/sign shops, and the rest is detailing (Aufbereitung), Autoglas, chiptuning, online foil shops (Folienmarkt, TipTopCarbon, Foliendealer) and agencies. Median LCP 4.0 s, only 17% at 2.5 s or less, and the phone was visible on mobile on 61%.",
+   "About 3 in 5 car-wrap heroes are dark garages with a supercar (Porsche 911/GT3, Lamborghini, AMG, M4). Several use AI or illustrative renders (Autofolier Zentrum Konstanz labels it 'Illustrative Darstellung', PKW Schmiede 'AI generated'), so a real before/after of a customer car stands out.",
+   "Two-beat possessive claims are the house style: 'Dein Auto. Dein Stil.', 'Dein Fahrzeug. Dein Style. Unsere Leidenschaft.', 'Dein Auto. Dein Ambiente.', 'Neuer Look. Starker Auftritt.' They are often in condensed caps (Barlow Condensed in 5 sites, Archivo in 8, Bebas/Anton).",
+   "WhatsApp is the primary or secondary CTA on about half (green chip, 'Per WhatsApp anfragen', 'Schadensbilder per WhatsApp'). It fits a trade where the quote depends on a photo of the car or window.",
+   "Film-brand and certification proof: XPEL Authorized / PWF Performer (Cars N' Fol), 3M, Avery Dennison, Oracal and HP Latex logo strips (Anker Werbung), STEK-Lackschutz (Rennstall), '100 % TÜV- & StVZO-konform', '15 Jahre Garantie' and 'Festpreis' strips for window tint (scheibentoenung.pro).",
+   "Configurators and price tools are emerging: '3D-Konfigurator' (CarDesign Folie, Vogt 'Wunschfarbe vorab im 3D-Konfigurator'), 'Preis & freie Termine prüfen – in 1 Minute' (scheibentoenung.pro), 'Projekt starten' wizards (Unbunt, Feuerpfeil agencies).",
+   "Marquee bands under the hero listing services ('CAR WRAPPING ✳ WERBEBEKLEBUNG ✳ SCHEIBENTÖNUNG ✳ GLASFOLIEN') appear on about 1 in 8 (Konstanz, Doktor Folie, Wrapcut, CarDesign).",
+   "B2B angles appear: 'Für Autohäuser & Händler … zu attraktiven Händler-Konditionen' (AZ Folientechnik), fleet lettering 'für Ihr Unternehmen, Ihr Auto und alles dazwischen' (Osnaplotter)."
+  ],
+  "hero_lines": [
+   "Wir folieren [alles]. — [außer Tassen.]  (a self-aware twist after a big claim)",
+   "Scheibentönung in [Ort]. — Ab [100] €, montiert in [zwei bis drei] Stunden.",
+   "Folie. Auf dem Niveau Ihres Fahrzeugs.",
+   "Ihre Werbung. Auf der Straße.  (fleet/sign lettering)",
+   "Dein [Camper]. Deine Geschichte.  (vehicle-class niche)",
+   "Dein Auto. Dein Stil.  (common; pair it with proof)",
+   "[Autofolierung], [Lackschutzfolie] & [Scheibentönung] – direkt in Ihrem Autohaus.  (B2B dealer route)",
+   "[Küchenfolierung]. [Möbelfolierung]. Alles aus einer Hand. — im Schnitt [75] % günstiger als neu."
+  ],
+  "avoid": [
+   "AI or stock supercar renders in a trade whose whole promise is visible workmanship. Show your own wraps, the edges, the door jambs and before/after.",
+   "Mobile overflow: Folientechnik Obermann's H1 and buttons run off the right edge at 390px, and stacked WhatsApp + phone FABs cover the CTAs.",
+   "Holiday greetings as the hero: Dippel Werbung's full-screen 'Frohe Festtage' truck, KS Autoglas's pink Christmas card, and Dümpel's closure ticker.",
+   "Long SEO H1s set in tiny type ('Werbetechnik aus Kaiserslautern – Fahrzeugbeschriftung, Folierung & …' at 15px on RM Werbung, 14px on CarDesign, 16px on AZ). Keep the keyword in an eyebrow and give the H1 to a claim.",
+   "Heavy motion with high CLS: Mozzart (CLS 1.01, 87 animations), CK Folientechnik (CLS 0.57), H+B Design (CLS 0.39). Glaserei and WF Design ran 111–292 animations.",
+   "Webshop-first layouts (category grids 'Was möchtest du folieren?', 'Lackschutzfolie für dein Auto. Wie neu.' with a stock smiling woman) for a local installer.",
+   "LCP far above 5 s: Anker Werbung 12.7 s, Autoglas Lüneburg 12.2 s, D&D Car Center 10.2 s, PUK Schmiedel 9.1 s, Misterlacky 19 s."
+  ]
+ },
+ "kfz": {
+  "reviewed": 97,
+  "trade_notes": "Car-repair customers have a recurring, dated need (Pickerl/§57a or TÜV, Service, seasonal tyre change), so the winning hero answers 'when, how much, all makes?': a date or price widget, 'Fixpreis vorab', 'Termin in 48 h' and 'alle Marken ohne Garantieverlust'. Proof is the Meister, the §57a-Prüfstelle, brand service-partner logos and a Google count; urgency comes from Pannen-/Abschleppdienst and Leihwagen. The owner in workwear in front of his own building beats any supercar shot. In Austria, write 'Pickerl' and 'Werkstätte'; in Germany, write 'TÜV/HU' and 'Werkstatt'.",
+  "patterns": [
+   "The set is weaker than the rated trades: roughly 1 in 3 are not plain workshops (brand Autohäuser, tyre dealers, parts dealers, oil wholesalers, a truck OEM, Carglass). Median LCP 3.7 s, only 20% reach 2.5 s or less, and the phone was visible on mobile on only 43%.",
+   "§57a 'Pickerl' is the Austrian hero keyword: about 1 in 6 put it in the H1, subline or stats strip (Bagola, 20ers, mycarservice, Friede, Steiner). Only Bagola turns it into a tool.",
+   "'Ihr Auto in (den) besten Händen' or 'in guten Händen' appears in about 1 in 20 H1s (Stumptner, 20ers, Neubauer, Comandella body). It is already a cliché.",
+   "About 1 in 4 heroes are dark (charcoal or navy) with a red accent CTA. The ones that stand out swap red for yellow (Bagola, Wanko) or mint green (20ers).",
+   "Brand-dealer Autohäuser share one dealer-CMS template (Gmeiner, Wiesinger, Lind, Kamper, Mürzl, Sauseng, Langebner, Schnabel, RDW): a rounded hero card, a 'Privatkunden / Firmenkunden' switch, Neuwagen/Gebrauchtwagen menus and a full cookie modal. That is about 1 in 10, and none is memorable.",
+   "Trust proof is trade-specific: §57a-Prüfstelle, 'Kfz-Meisterbetrieb', 'alle Marken ohne Garantieverlust', brand service-partner logo strips (Peugeot, Suzuki, ad AUTO DIENST, Bosch Car Service) and Google ★ counts. Years ('seit 1998', '>150 Jahre') appear in eyebrows.",
+   "The best mobile versions have a sticky bottom bar (Anrufen · WhatsApp/Termin, sometimes Route or Fahrzeuge): 20ers, mycarservice, MACK, SK Motors, kfz-hebein. Elsewhere, floating chat bubbles and accessibility widgets sit on the CTA.",
+   "First-screen failures are common: a cookie wall covered the hero on about 1 in 8 (Kastner, Robinson, Stucken, Doblhofer, Pirker, Weichberger, Gmeiner, Wiesinger, Fastbox). A Christmas/holiday-hours popup covered it on about 1 in 12 (Ermler, KTA Alland, Reichardt, Autoglas4you, Räder Nais, Auto-Linser)."
+  ],
+  "hero_lines": [
+   "Kfz-Werkstatt [Name]: [Pickerl], [Service] und [Reparatur] – vom Meister.",
+   "Ihre Autowerkstatt / in [Bezirk/Ort]  (second line italic and lighter)",
+   "Ihre Kfz-Werkstätte im Zentrum der [Autobahn/Landmarke].",
+   "Wann ist Ihr Pickerl fällig?  (as the headline of a §57a/TÜV date widget beside the H1)",
+   "Mehr [Leistung]. Mehr [Fahrgefühl].  (tuning / performance)",
+   "Ihr Autohaus mit Handschlagqualität im [Region].",
+   "[Name]. Alles rund ums Fahrzeug – und mehr.",
+   "Fixpreis vorab, Termin meist innerhalb von [48] Stunden.  (subline promise)"
+  ],
+  "avoid": [
+   "Supercar or AI-rendered heroes for a normal workshop (SK Motors labels its Porsche 'KI-GENERIERT'; viennamobil, flat6 and teichmann show only a sports-car detail): they sell tuning, not a fair Pickerl price.",
+   "New-car finance carousels as the hero ('RENAULT CLIO ab € 17.490,-', Dacia winter offers). They push service customers away and rotate the message.",
+   "Stale notices as the hero: reifentechnik.co.at showed 'AKTUELL KEINE E-MAILS MÖGLICH' over the whole first screen, and closure popups had expired dates.",
+   "Generic wrench-and-glove stock (Wanko, Autohaus Pachler, Hausberger, Reichardt) where the shop has its own lifts, staff and building to show.",
+   "Text set directly on busy photos with no scrim (KFZ-Armstorfer, Peter Wimmer, Neubauer's blurry video), and sliders with 6–9 dots.",
+   "Shop-style headers (search bar, cart, 'Ersatzteile-Shop') on a service business. Parts search belongs further down the page.",
+   "LCP above 6 s (Friede 6.8 s, Silbermayr 7.2 s, Radauer 7.5 s, KFZ-Fischer 14.7 s) and hero sliders with CLS above 0.1."
+  ]
+ },
+ "metallbau": {
+  "reviewed": 96,
+  "trade_notes": "Metallbau splits into two different buyers. Homeowners want a Zaun, Tor, Geländer, Vordach or Treppe that fits and lasts. Builders and industry want capacity, certification (EN 1090, EXC classes) and reliable deadlines. Great homeowner sites show their own finished railings and gates and the people who made them, and name materials (Stahl, Edelstahl, Alu) and a region. B2B sites show the hall, the machines and the process ('Tour', 'Ablauf'). Because almost no site in the set offers a price anchor, a photo-upload request or a simple configurator, a site that does wins on conversion craft alone.",
+  "patterns": [
+   "About 4 in 10 entries are industrial B2B suppliers (CNC Lohnfertigung, Guss, Stanzformen, Schankanlagen, Maschinenbau, cable cranes), not Schlossereien serving homeowners. Only about 1 in 4 lead with Zaun, Tor, Geländer, Treppe or Balkon.",
+   "Grinder or welding sparks are the default hero image on about 1 in 6 sites (erich-trinkl, trippl, schlosserei-helmut-grabner, hoelzl-metall, htu-dirisamer, schlossereimoser, poechtrager, eisenfein). Many are the same stock shots. Own-workshop or own-staff photos (bramsteidl, pernegger, kunstschmiede, marinox) stand out at once.",
+   "Dark heroes (black, charcoal or navy) are about half of the set. Accent colours are red (most common), steel blue or industrial green.",
+   "This trade was the weakest technically: median LCP 4.7 s, only 8% reached 2.5 s or less, and the phone was visible on mobile on only 34%. About 1 in 5 heroes was covered by a consent wall.",
+   "About 1 in 10 source URLs pointed at an Impressum or Kontakt subpage instead of the homepage (mph, atk-metall, goeschl, lochmann, edelsegger, goellesmetallbau, stahlbau-list), so the markup score did not reflect the hero.",
+   "EN 1090 certification is the trade-specific proof, but it is barely used in heroes. Only meglatec ('EN 1090-1 zertifiziert' seal) and schlossereimoser (TÜV EN 1090 badges) show it.",
+   "No site in the set had a quiz, a price anchor or a configurator in the hero. Railings, gates and canopies are ideal for an 'ab … €/lfm' anchor or a 3-step 'Zaun/Tor/Geländer → Maße → Foto' request."
+  ],
+  "hero_lines": [
+   "Ihr Metallbauer im [Region] – persönlich, präzise, verlässlich.",
+   "Ihr Schlossereibetrieb im [Region]. (Chip above it: '[Leistung 1], [Leistung 2] und vieles mehr')",
+   "Mit Hand, Kopf und Herz – seit [Jahr].",
+   "STAHLBAU-LÖSUNGEN AUS [ORT].",
+   "Wir liefern [Leistung]. Sie schlafen ruhig.",
+   "[Verb]. [Verb]. [Verb]. (e.g. 'plant. formt. vollendet.')",
+   "Grüß Gott im Hause [Name].",
+   "[LEISTUNG] / [LEISTUNG] / [LEISTUNG] / [LEISTUNG]",
+   "Geht nicht, gibt's nicht!"
+  ],
+  "avoid": [
+   "Stock spark photos and handshake-with-sparks images (schlosserei-helmut-grabner, trippl). They are interchangeable and say nothing about fences, gates or stairs.",
+   "The company name or 'Herzlich Willkommen' as the H1 ('METALLPOX GMBH', 'HÖLZL METALL E. U.', 'SCHATZ HANNES', 'Willkommen!').",
+   "Navigation tiles as the hero (raditsch's Leistungen / Referenzen / Über Uns / Karriere boxes). The visitor gets no claim and no CTA.",
+   "Recruiting messages taking over the hero ('KOMM ZU UNS!' at metallbau-schinnerl, 'Lehrlinge gesucht' banners). Put Karriere in the nav instead.",
+   "Tone-on-tone headline colour, such as seirer's dark-red text on a red block, which is hard to read.",
+   "Extreme load times: unimet 27 s, hertig 16 s, kaiser-anlagen 15.9 s, perneggerkg 13.9 s, riegler-metall 11.3 s.",
+   "Off-trade entries: a municipal page, a coin mint, a robotic-mower dealer, a bakery-machine maker and a 429 error page. Judge sites by their category, not by the 'metall' keyword."
+  ]
+ },
+ "schluessel": {
+  "reviewed": 94,
+  "trade_notes": "A lock-out is a distress purchase made on a phone, often at night, by someone who knows that locksmith rip-offs exist. So the hero has to answer one question first: what will this cost me, and can I trust you? The winners sell certainty, not features: a conditional fixed price with the surcharge ladder, 'Preis vor Abfahrt/schriftlich', a real owner or technician, a street address and Standort, the GISA number, the WKO/Gütesiegel Aufsperrer seals and card payment. Unlike other trades, a vague 'ab' price, a stock photo or a missing address actively signals Abzocke here. A one-tap call button, a live-availability chip and an arrival-time promise matter more than any gallery.",
+  "patterns": [
+   "The set is almost entirely Austrian (about 85 of 94 .at domains) and Vienna-centric: about 2 in 5 H1s contain 'Wien', usually 'Schlüsseldienst Wien – 24h Aufsperrdienst …'. The keyword H1 is near-universal, so the differentiator has to be in the sub-line, price card or signature visual.",
+   "Price in the hero is the norm, not the exception: well over half show an 'ab 75/79/80/89/95/98 €' figure. The credible ones add the conditions (weekday daytime, zugefallen not versperrt, incl. Anfahrt and USt.) and a surcharge ladder. About 5 put the price into the H1 itself.",
+   "Arrival-time promise ('15–30 Min.', '20–30 Min vor Ort', 'meist in 15–40 Minuten') appears on roughly 2 in 3 locksmith heroes, often as the accent-coloured part of the H1.",
+   "A live-availability chip with a green dot ('Jetzt erreichbar', '1 Team jetzt verfügbar', 'Techniker Live-Status: aktiv') is on about 1 in 5 of the better sites. It is cheap and reassuring at night.",
+   "Austrian trust tokens recur: WKO membership logo (about 1 in 3), the 'Gütesiegel Aufsperrer' seal of the Wiener Innung, 'behördlich befähigt / befähigter Fachbetrieb', GISA number, KEO course. German-style 'Meister' proof is rare.",
+   "Phone + WhatsApp as twin CTAs on about half; a split sticky bottom bar (Anrufen red/orange + WhatsApp green) on the strongest mobile views. Phone was visible without scrolling on mobile on 80%, better than most trades.",
+   "Colour families: dark navy/black with orange or yellow (about 1 in 4), white with red (about 1 in 5), plus a few distinctive outliers (lime on off-white at schluesselnotdienst24.at, espresso + amber at riva, forest green + gold at schlüsseldienstwien.at).",
+   "About 1 in 8 sites are off-trade (beauty wholesaler, ski rental, car dealer, airport parking, computer shop, shoe shop, inn, garden centre). About 8 more are Schlosserei/Metallbau or alarm/safe makers rather than lock-out services."
+  ],
+  "hero_lines": [
+   "Tür zu? [Marke]. Auf. (three-beat slogan, heavy caps)",
+   "Tür zu, Schlüssel drinnen? Wir sperren auf.",
+   "Ausgesperrt? Wir sind da.",
+   "Schlüsseldienst [Ort] in [15–30] Min vor Ort.",
+   "Schlüsseldienst [Ort] 24h – €[Preis] Festpreis",
+   "Sie bekommen den Festpreis schriftlich, bevor wir losfahren.",
+   "Den Preis sagen wir Ihnen am Telefon, bevor wir losfahren.",
+   "Reparieren statt tauschen. [Fenster und Türen], die wieder laufen."
+  ],
+  "avoid": [
+   "ABZOCKE PATTERN, lowball 'ab' price with an asterisk and no conditions in the hero: 'Aufsperrung bereits ab 55 EUR * bis zur Fixpreisgarantie' (aufsperrdienst-petro.at), 'Türöffnung ab 79 €*' (city-key.at), 'ab €79 … keine versteckten Preisaufschläge' over a stock Vienna skyline (24h-schluesseldienst-aufsperrdienst.at / Smartkey), 'Wien ab € 79 | Magic Key Locksmith' (magickey.at). Never use a hero price without the case it covers (zugefallen, weekday, incl. Anfahrt/USt.) and the surcharge ladder.",
+   "ABZOCKE PATTERN, 'free' bait: 'ab 95 € > Mit Haushaltsversicherung sogar kostenfrei! *' (aufsperrprinz.at). The footnote reads 'wenn Ihre Haushaltsversicherung die Kosten übernimmt'.",
+   "ABZOCKE PATTERN, anonymous keyword sites: a stock-photo locksmith, a made-up brand ('Lucky Key – Ihr Glücks-Schlüsseldienst Wien'), 'zum GÜNSTIGSTEN Preis' in caps, a mobile number only and no street address or owner name (schluesseldienst24-wien.at).",
+   "ABZOCKE-ADJACENT: one operator running several keyword domains as separate 'brands' (schlüsseldienstwien.at is 'Eine Marke von KeyStar™', keystar.at the same group). Combined with a fake live-chat bubble with a stock face ('Ausgesperrt? Wir antworten in Sekunden.'), this reads as a call-centre funnel, not a local firm.",
+   "Cookie walls on an emergency page: about 1 in 9 heroes (s2-schlosserei, schluesselstelle, lsd23, zabransky, knoblinger, echt-sicher, adlo, schluesseldienst-pahl) are fully covered. A locked-out person on a phone at night will not read a consent dialog.",
+   "Slow pages: median LCP 4.1 s and only about 1 in 6 at 2.5 s or less. Several are over 10 s (kaiser-schluesseldienst 11.1 s, bkey 11.0 s, schluesseljonny 11.8 s, 24h-schluesseldienst 16.3 s). For a lock-out at 23:00 this loses the call to the next ad.",
+   "Hero sliders and Christmas or holiday pop-ups covering the hero (kreil 'Betriebsurlaub' modal, magic-key and haas sliders), and floating chat or WhatsApp bubbles stacked over the mobile call button.",
+   "Generic glowing-padlock or circuit stock art (profikey) and smiling thumbs-up stock men. In this trade they look exactly like the dubious operators."
+  ]
+ },
+ "trockenbau": {
+  "reviewed": 80,
+  "trade_notes": "Trockenbau is bought by two groups: private renovators (Dachgeschoss, Altbau, Bad) who fear dust, delays and many contacts, and Bauträger or commercial clients who want speed and capacity. The great sites therefore promise one contact person from first visit to handover, clean work and a fast reply ('Antwort meist innerhalb von 24 Stunden'), and show results as before/after or plan-to-finished. Proof that matters: Meisterbetrieb or Baumeister, finished-project counts, named commercial projects ('Projekt Hotel am Essigmanngut' on bg-t.at), and technical specialities (Akustik, Brandschutz, Stuck).",
+  "patterns": [
+   "Only about 1 in 3 sites are pure Trockenbau or Innenausbau firms. The rest are Baufirmen or Generalunternehmer that list Trockenbau among 5–10 services, so most H1s name 'Baufirma' or 'Bauunternehmen', not the trade.",
+   "Hero photos rarely show the actual work. About 1 in 10 show studs, boards or Spachtel work. Most use a finished white living room (often a stock render, as on hofreiter, leymueller and trockenbaufuchs), a facade or a mountain view.",
+   "About 1 in 8 combine Stuck and Trockenbau (stuck-michl, trockenbau-renzl, koenig-zillertal, stuckateur-mairhuber, grips). The ornament ceiling is a distinctive image that none of them uses as the main hero.",
+   "Cookie banners were most frequent in this trade (49%), and the phone was visible on mobile on only 44%. Median LCP was 4.2 s; 18% reached 2.5 s or less.",
+   "Two-beat calm claims ('Präzise gebaut. Persönlich betreut.', 'Räume, die bleiben.', 'Bis ins Detail.') recur on the stronger sites. The weaker ones use 'HERZLICH WILLKOMMEN BEI …' or the company name as the H1 (about 1 in 4).",
+   "Specialist sub-niches appear but are under-sold: Akustikdecken (akustik-fellner, Tscherne), Kühldecken (inetrockenbau), Spanndecken franchise (Plameco), Trockenestrich and Brandschutz (Fuchs). Each could lead the hero with one technical proof, such as an F90 rating or an absorption class."
+  ],
+  "hero_lines": [
+   "Wände, Decken und ganze Räume — sauber gebaut, ehrlich übergeben.",
+   "Trockenbau aus [Ort]. Räume, die bleiben.",
+   "Präzise gebaut. Persönlich betreut.",
+   "[Gewerk] [Ort] mit Qualität.",
+   "Hochwertig bauen, sanieren und umbauen.",
+   "Sanierungen aus einer Hand. Bis ins Detail.",
+   "Von feucht bis FERTIG.",
+   "Komplettsanierung aus einer Hand."
+  ],
+  "avoid": [
+   "Stock renders of a perfect white living room with no visible drywall or ceiling detail (hofreiter 'TROCKENBAU BRINGT'S!', trockenbau-leymueller, trockenbau-pisko). They say nothing about the craft.",
+   "Christmas and Betriebsurlaub modals over the hero (stv-bau, roefix, trockenausbau.org), and a 'Weihnachtself' video hero on seidl.at.",
+   "The company name as the H1 in a centred slider ('IBAU KASUMOVIC', 'DUHS UND BERGMANN', 'INNENAUSBAU ZIERLER KG').",
+   "Generic dark aerial or construction-site photos with low-contrast thin type (hira 'Ihr Spezialist für Trockenbau' at 6.7 s, wolken-bau at 9.7 s).",
+   "Extreme load times: trockenbau-leymueller 23.7 s, gletthofer 11.5 s, longin-bau 10.6 s, stuckateur-mairhuber 10.5 s.",
+   "Off-trade entries in the source set: a coaching site, a winery, a Makita dealer, montage-hardware and office-furniture shops, and a Swisspearl/Röfix manufacturer. Filter before outreach."
+  ]
+ },
+ "umzug": {
+  "reviewed": 96,
+  "trade_notes": "A removal is planned weeks ahead and compared across 3–5 quotes, and the buyer's fear is the bill growing on moving day. The winning sites therefore sell price certainty: a schriftlicher Fixpreis, a 'keine Nachforderung' stamp, size or hourly anchors, and a 1-minute way to a number (size tiles, two postcodes, photos via WhatsApp). Proof is logistical rather than craft: their own branded lorries in real streets, the crew, insurance named, Halteverbot handled and the number of moves done. A signature visual (packing label, stamp, isometric room, driving lorry line) makes a firm memorable in a category where most heroes look alike.",
+  "patterns": [
+   "Almost entirely Austrian (88 of 96 .at) and Vienna-heavy: about 2 in 5 H1s name Wien, typically 'Umzugsfirma Wien: Ihr Umzug zum Fixpreis'. 'Fixpreis' is in about 1 in 10 H1s and in the sub-copy of most good sites. 'Stressfrei' is the most worn adjective (about 1 in 12 H1s).",
+   "An inline quote form or quiz card beside the H1 is the dominant layout among the better sites (roughly 1 in 3). The best ask for the least first: room-size tiles with prices, two postcodes, or 'Fotos senden'.",
+   "'Fotos per WhatsApp → Fixpreis' (or video call / Video-Besichtigung) appears on about 1 in 4 and replaces the home visit as the first step.",
+   "Money in the hero comes in three forms: hourly crew rate ('2 Mann + LKW ab 60 €/Std.', '€ 36/Std. pro Träger', '3 Männer + LKW € 120/Std.'), package/size anchors (ab € 795 / 1.245 / 2.395) or 'ab € 299' per service. About 1 in 4 show one.",
+   "Vienna-specific trust items recur: the Halteverbotszone applied for at MA 46, 'alle 23 Bezirke', free Leihkartons, Möbelmontage inklusive, named transport insurance, 'eigenes Team, keine Subunternehmer'.",
+   "Real photos of the firm's own branded lorry or van in a recognisable street (Gründerzeit façades, Stephansdom) beat stock movers. About 1 in 3 use their own vehicle, while stock 'happy couple with boxes' still appears on about 1 in 6.",
+   "About 1 in 9 combine Umzug + Entrümpelung + Räumung in one H1 ('Umzug und Entrümpelung. Aus einer Hand.'). Many removal firms sell clearance too.",
+   "Colour families: navy + orange/yellow (most common, about 1 in 3), dark green + lime/brass (about 1 in 10), black + yellow (a few). Font of choice is Inter/Plus Jakarta/Archivo. Condensed caps (Barlow Condensed, Archivo) look strong for three-word H1s.",
+   "About 1 in 5 entries are off-trade: self-storage (lagerpanda, myplace, easystorage, meindepot, deinelagerbox, titancontainers), freight forwarders and logistics corporates (lagermax, huber, petschl, tirolia), a funeral home, a taxi, a staffing agency, the Red Cross, an excavator firm and a kitchen fitter."
+  ],
+  "hero_lines": [
+   "Umzugsfirma [Ort] mit Fixpreis, der hält.",
+   "Ihr Umzug zum schriftlichen Fixpreis.",
+   "Umzugsfirma [Ort] ab [60] €/Stunde.",
+   "Ihr Umzug ist unser Handwerk.",
+   "Schnell da. Gut gemacht.",
+   "Sie planen. Wir tragen den Rest.",
+   "Wir bewegen, was wichtig ist.",
+   "Umzug. Transport. Räumung.",
+   "Umzug [Ort]. Gut geplant. Sicher bewegt.",
+   "Stressfrei umziehen. Ehrlich. Loyal. Fix."
+  ],
+  "avoid": [
+   "Christmas offer banners covering the whole hero ('Weihnachtsangebot 20 % Rabatt' at pronto-umzug.at, LCP 15.4 s), plus holiday notices in modal boxes (meindepot-graz, termin-kurier).",
+   "Cookie walls hiding the first screen (umzugsfirmawien.at, umzugsexpress, transport-koenig, ruempeltrupp, igotransport, myumzug, easystorage). About 1 in 9 heroes are fully covered.",
+   "Bot challenges or errors instead of a site: flexitrans.at 'Checking your browser', antstrans.at '429 Too Many Requests', dieumzugsexperten.at 'upstream request failed'.",
+   "Collage heroes with cut-out furniture, flying lorries and 3–5 starbursts ('Kostenlose An- und Abfahrt', cargotransport.at). They read as cheap and hide the H1.",
+   "Mountain-road or city-skyline panoramas with 'Willkommen beim …' as the H1 (salzburger-umzugsservice.at, LCP 6.4 s). They name no service, price or CTA.",
+   "Very slow heroes: median LCP 3.6 s, only 1 in 5 at 2.5 s or less, and several over 8 s (leitnertransport 14.1 s, petschl 14.0 s, arkmoebel 11.0 s, blitzmove 9.6 s).",
+   "Long forms with 8–10 fields as the first step (logistx, extra-moebelpacker, umzugklar). They work less well than 2 PLZ fields or a photo upload.",
+   "The phone was not visible on mobile without scrolling on about 1 in 3 sites, more than in emergency trades."
+  ]
+ },
+ "zweirad": {
+  "reviewed": 88,
+  "trade_notes": "Two-wheel businesses serve two jobs: a repair that needs a slot soon (spring rush, flat tyre, e-bike fault) and a considered purchase (brand, test ride, leasing). The best sites split the first CTA into 'Werkstatttermin' vs 'Beratung/Probefahrt', publish service prices, and show the real mechanic, workbench or shop instead of a catalogue bike on a mountain. Proof is brand service-partner status (Bosch, Canyon, Shimano, KTM), turnaround ('ohne Termin', 'komme direkt zu dir') and community warmth (café, rides). Motorbike workshops read as dealer + passion: brand trio, Probefahrt, concrete model prices.",
+  "patterns": [
+   "About half of the set are retailers first: search bar, cart, brand mega-menus and sale percentages. Pure workshops are few (vielrad, Radwerk, 26zoll, Bonanza Rad, radpunkt, rideabike). Median LCP 3.5 s, and the phone was visible on mobile on only 25%, the lowest of these trades.",
+   "Seasonal service hooks are trade-native: 'Winterfit & Startklar' Winterservice (AMOORE), 'Winterquartier & Service' bike storage with prices per month (fahrrad.co.at), 'Frühlingsservice' (Arizona Bike), and the Vienna 'Reparaturbonus' subsidy box (bis zu 100 €).",
+   "Service-partner badges carry the proof: 'Authorized Canyon Servicepartner' hexagon (Bonanza Rad), Canyon Experience Partner (Veletage), Bosch E-Bike Servicepartner (vielrad), Shimano Service Center (Bike Altmann) and KTM/Husqvarna dealer tiles. About 1 in 5 show one.",
+   "About 1 in 6 heroes were covered by a Christmas sale or holiday-closure popup (BikeCity, VeloCity, Kalteis, Zweirad Jandl, Watzinger, Radsport Neuner, Fahrraddiscounter's Santa on a bike).",
+   "Leasing/Dienstrad and finance are everywhere in nav or top bars ('0 % Finanzierung', 'Bike-Leasing für Arbeitgeber', 'Fahrrad Leasing'). Only rideabike puts a monthly price in the first screen.",
+   "Motorbike shops share a look: black/dark navy, KTM orange or Yamaha red, italic condensed caps (Bebas Neue, Saira, Rajdhani) and riding-action photos.",
+   "Bike-fitting is a common premium add-on named in eyebrows (Velomore, Metzler Wheels, Bikefit Tirol, mway), and coffee or events appear as community hooks (Velomore café, Radbar 'Community News')."
+  ],
+  "hero_lines": [
+   "Fahrradservice, das zu dir kommt.  (mobile service)",
+   "Wir verkaufen nur Räder, die wir selbst fahren würden.",
+   "Fahrräder. E-Bikes. Persönlicher Service.",
+   "Wir lieben Fahrräder und [Kaffee].",
+   "[Cargobikes] und Werkstatt in [Ort].",
+   "Ihre Fahrradwerkstatt in [Ort]. — Schnell, zuverlässig und ohne Termin.",
+   "[Drei] Marken. Eine Leidenschaft.  (motorbike dealer)",
+   "Dein Tempo. Unser Handwerk."
+  ],
+  "avoid": [
+   "A shop header (search field, cart, wishlist, 'Kategorien') on a workshop: it tells repair customers they are in the wrong place (bike365, mikrofahrzeuge, Bike Vienna, PKB).",
+   "A hero that is only a logo on a blurred photo with no H1 or CTA (26zoll on desktop), or an ambient video with no button (Metzler Wheels).",
+   "Discount-first heroes ('−47 %' with an AI Santa, 'Jetzt e-Bike Schnäppchen sichern!' balloons, 'Herbstsale bis −70 %') on sites that also sell repairs.",
+   "Holiday or closure notices as full-width pink boxes or modals instead of a one-line top bar (Radsport Neuner, BikeCity, Zweirad Jandl, VeloCity).",
+   "Bot walls and broken first screens: 'Checking your browser' (nipponclassicbikes), a blank Rad Service Gernot, neon text on black (Charly's Bikeshop), and a regional newspaper wrongly in the set.",
+   "Newsletter signup popups and floating live-chat bubbles that fire on load and cover the CTA (Citybiker, BikeQuadrat, e-motion).",
+   "LCP above 6 s (Bike Factory 14.6 s, radsport-waldherr 10.5 s, Bike Vienna 9.5 s, Bonanza Rad 8.1 s, radpunkt 7.3 s)."
+  ]
  }
 }
