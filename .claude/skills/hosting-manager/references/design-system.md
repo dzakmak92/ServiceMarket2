@@ -367,6 +367,13 @@ Pattern library (copy-ready behaviour, adapt the style):
 
 - Real work beats stock. For demos use clearly generic images (see `legal-at-de.md` §5) and plan
   the swap to the client's own photos at handover.
+- **People and animals (house rule, set by the owner of this playbook).**
+  - No generated or drawn images of people or animals: no portraits, team scenes, mascots or pets.
+  - If a person is needed to show the work, generate or draw only parts without a head or face: a gloved
+    hand holding a tool, arms at work, a boot on a ladder.
+  - The only other exception is freely licensed real photos, and the client's own photos given with
+    permission at handover.
+  - This applies to AI images, illustrations, icons and placeholder panels alike.
 - AVIF/WebP with `srcset`; set `width`/`height`; hero ≤ ~150 KB on mobile; lazy-load below the fold.
 - Video (a success marker, ~×1.5): a short muted loop (≤ 10 s, ≤ 2 MB, poster image) of the work
   in progress, or a 60–90 s owner introduction, loaded on click via `youtube-nocookie.com` or

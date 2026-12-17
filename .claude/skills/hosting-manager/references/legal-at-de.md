@@ -83,7 +83,9 @@ published site, and must not compete with it in search.
 - Use only facts the business publishes itself (name, address, phone, trade, service area,
   opening hours, public review count and rating). Do not copy their photos, texts or logo from
   their old site or from Google: use licensed stock, our own illustrations, or AI images that do
-  not pretend to show their real work, and label sample projects as examples.
+  not pretend to show their real work, and label sample projects as examples. Never show people or animals in
+  generated or drawn images; if a person is needed, show only hands, arms or tools, never a head
+  or face (house rule, `design-system.md` §8).
 - Do not copy text, photos or distinctive design from the reference sites either. The reference
   analysis yields patterns (structure, order, signals, styles), not material to reuse.
 - Delete the demo if the prospect declines or does not answer within the agreed period
