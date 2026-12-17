@@ -262,4 +262,15 @@ async def purge_due(request: Request):
     # accounts, and `==` on a str leaks its length and prefix through timing.
     if not secret or not hmac.compare_digest(supplied or "", secret):
         raise HTTPException(403, "Forbidden")
-    return await repo.purge_due()
+    out = await repo.purge_due()
+    # Prospect demo drafts are kept 60 days; the same daily run removes them.
+    try:
+        from db import pg
+        n = await pg.fetchval(
+            "with d as (delete from prospect_demos where delete_after < current_date returning 1) "
+            "select count(*) from d")
+        if isinstance(out, dict):
+            out["prospect_demos_deleted"] = n
+    except Exception:
+        logging.getLogger(__name__).exception("prospect demo purge failed")
+    return out

@@ -88,10 +88,15 @@ export function fitParts(p) {
   ];
 }
 
+/* Google's documented Maps URL. `query` is required; `query_place_id` pins
+   the exact listing. The older `/maps/place/?q=place_id:` form is not
+   supported and opens Maps without a location, above all in the phone app. */
 export function mapsUrl(p) {
-  if (p.place_id) return `https://www.google.com/maps/place/?q=place_id:${p.place_id}`;
-  if (p.lat && p.lng) return `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${p.city || ''}`)}`;
+  const text = [p.name, p.address || [p.street, [p.postal_code, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')]
+    .filter(Boolean).join(', ');
+  const q = text || (p.lat && p.lng ? `${p.lat},${p.lng}` : '');
+  const base = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  return p.place_id ? `${base}&query_place_id=${encodeURIComponent(p.place_id)}` : base;
 }
 
 export function WebBadge({ label, score, small }) {

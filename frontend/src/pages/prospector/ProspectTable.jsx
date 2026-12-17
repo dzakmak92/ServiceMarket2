@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, Mail, Globe, ChevronLeft, ChevronRight, ArrowDown, Star, CalendarClock, UserRound } from 'lucide-react';
+import { Phone, Mail, Globe, ChevronLeft, ChevronRight, ArrowDown, Star, CalendarClock, UserRound, LayoutTemplate } from 'lucide-react';
 import { WebBadge, StatusBadge, FitPill, fmt, fmtDate, STATUS, isoDay } from './lib';
 
 const SORTS = [
@@ -101,6 +101,7 @@ export default function ProspectTable({
                     <Phone size={13} className={r.phone ? 'text-teal' : 'text-ink-muted/30'} aria-label={r.phone ? 'Has phone' : 'No phone'} />
                     <Mail size={13} className={r.email ? 'text-teal' : 'text-ink-muted/30'} aria-label={r.email ? 'Has e-mail' : 'No e-mail'} />
                     <Globe size={13} className={r.website ? 'text-teal' : 'text-ink-muted/30'} aria-label={r.website ? 'Has website' : 'No website'} />
+                    {r.has_demo && <span title="Demo website built"><LayoutTemplate size={13} className="text-amber-deep" aria-label="Demo website built" /></span>}
                   </div>
                 </td>
                 <td className="px-2 py-2 text-right whitespace-nowrap tabular-nums text-ink-soft">

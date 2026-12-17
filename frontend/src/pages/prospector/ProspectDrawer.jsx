@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
   X, Phone, Mail, Globe, MapPin, Star, ExternalLink, RefreshCw, Ban, ShieldCheck, Send, Check, UserRound,
-  StickyNote, PhoneCall, FileText, Users, AtSign, Trash2, LocateFixed,
+  StickyNote, PhoneCall, FileText, Users, AtSign, Trash2, LocateFixed, LayoutTemplate, Upload,
 } from 'lucide-react';
 import api, { formatError } from '../../api/client';
 import { STATUS, WEB, WEB_PARTS, WebBadge, FitPill, fitParts, fmtDate, fmtDateTime, isoDay, mapsUrl } from './lib';
@@ -62,6 +62,40 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
       take(data); onChanged(); if (okMsg) toast.success(okMsg);
       return true;
     } catch (e) { toast.error(formatError(e)); return false; } finally { setBusy(false); }
+  };
+  // Demo drafts are admin-only: fetch the HTML with the admin's token and
+  // open it as a local blob. The tab is opened inside the click so pop-up
+  // blockers let it through, then pointed at the page once it has loaded.
+  const openDemo = async (demo) => {
+    const tab = window.open('', '_blank');
+    try {
+      const res = await api.get(`/api/prospector/${id}/demos/${demo.id}`, { responseType: 'blob' });
+      const url = URL.createObjectURL(new Blob([res.data], { type: 'text/html' }));
+      if (tab) tab.location.href = url; else window.location.assign(url);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) {
+      if (tab) tab.close();
+      toast.error(formatError(e));
+    }
+  };
+  const deleteDemo = async (demo) => {
+    if (!window.confirm(`Delete "${demo.title}"? This cannot be undone.`)) return;
+    setBusy(true);
+    try {
+      const { data } = await api.delete(`/api/prospector/${id}/demos/${demo.id}`);
+      take(data); onChanged(); toast.success('Demo deleted');
+    } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
+  };
+  const uploadDemo = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 4_000_000) { toast.error('File is larger than 4 MB.'); return; }
+    const html = await file.text();
+    const base = file.name.replace(/\.html?$/i, '');
+    const kind = /vorher|nachher|compare|vergleich/i.test(base) ? 'compare' : 'site';
+    const title = kind === 'compare' ? 'Vorher / Nachher – heutige Website vs. Entwurf' : `Demo-Website ${p.name}`;
+    await post('demos', { kind, title, html }, 'Demo uploaded');
   };
   const logActivity = async () => {
     if (!act.body.trim() && !act.outcome) { toast.error('Add a note or pick an outcome.'); return; }
@@ -136,6 +170,30 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
             {p.website ? <a className="text-teal font-medium truncate" href={p.website} target="_blank" rel="noreferrer">{p.domain || p.website}</a> : <span className="text-ink-muted">no website</span>}
           </div>
         </section>
+
+        {(
+          <Section title="Demo website" right={
+            <label className={`text-[11px] font-semibold text-teal inline-flex items-center gap-1 cursor-pointer ${busy ? 'opacity-50 pointer-events-none' : ''}`} title="Upload a single-file demo page (.html) – private, admin only">
+              <Upload size={12} />Upload .html
+              <input type="file" accept=".html,.htm,text/html" className="hidden" onChange={uploadDemo} data-testid="upload-demo" />
+            </label>
+          }>
+            {(d.demos || []).length === 0 && <div className="text-[12px] text-ink-muted">No demo yet. Upload one to open it from here (private, kept 60 days).</div>}
+            <div className="space-y-1.5" data-testid="prospect-demos">
+              {d.demos.map((m) => (
+                <div key={m.id} className="flex items-center gap-2 rounded-[10px] bg-cream-soft border border-sm-border px-3 py-2">
+                  <LayoutTemplate size={15} className="text-teal shrink-0" />
+                  <button onClick={() => openDemo(m)} className="flex-1 min-w-0 text-left" data-testid="open-demo">
+                    <div className="text-[13px] font-semibold text-teal truncate">{m.title}</div>
+                    <div className="text-[11px] text-ink-muted">Built {fmtDate(m.created_at)} · delete by {fmtDate(m.delete_after)}</div>
+                  </button>
+                  <button onClick={() => openDemo(m)} className="text-teal" title="Open in a new tab"><ExternalLink size={14} /></button>
+                  <button onClick={() => deleteDemo(m)} disabled={busy} className="text-ink-muted hover:text-red-warn" title="Delete this demo"><Trash2 size={14} /></button>
+                </div>
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section title="What you may do today">
           <div className="space-y-1.5">

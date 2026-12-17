@@ -25,7 +25,7 @@ from datetime import date, datetime, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from auth import require_admin
@@ -51,7 +51,9 @@ LIST_COLS = """id::text as id, name, category_key, wave, city, postal_code, regi
   lat::float8 as lat, lng::float8 as lng, phone, email::text as email, website, domain,
   rating::float8 as rating, review_count, legal_form, sole_proprietor, web_label, web_score,
   status, priority, next_follow_up, last_activity_at, do_not_contact, fit, source,
-  consent_email_at, consent_phone_at"""
+  consent_email_at, consent_phone_at,
+  exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
+         and dm.delete_after >= current_date) as has_demo"""
 
 
 # ── Filters ────────────────────────────────────────────────────────────
@@ -764,8 +766,12 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
         "where a.prospect_id = $1::uuid order by a.created_at desc limit 200", pid)
     twins = await pg.fetch(
         "select id::text as id, name, city, source from prospects where duplicate_of = $1::uuid limit 10", pid)
+    demos = await pg.fetch(
+        "select id::text as id, kind, title, created_at, delete_after, "
+        "round(length(html) / 1024.0)::int as size_kb from prospect_demos "
+        "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
     cat = CAT_BY_KEY.get(p["category_key"], {})
-    return {"prospect": p, "activities": acts, "channels": channels(p), "duplicates": twins,
+    return {"prospect": p, "activities": acts, "channels": channels(p), "duplicates": twins, "demos": demos,
             "category": {"key": p["category_key"], "label": cat.get("label", p["category_key"]),
                          "group": cat.get("group")}}
 
@@ -928,4 +934,58 @@ async def rescore(pid: str, admin: dict = Depends(require_admin)):
     async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers=_UA, verify=False) as c:
         label, score, checks, emails = await _score_site(c, cur.get("website"))
     await pg.execute(_SCORE_SQL, pid, label, score, json.dumps(checks), emails[0] if emails else None, emails)
+    return await get_prospect(pid, admin)
+
+
+# ── Demo websites ──────────────────────────────────────────────────────
+# Drafts built for a prospect carry the business's real name, so they are
+# served only here, behind the admin check, never from a public URL. The
+# drawer fetches the HTML with the admin's token and opens it in a new tab.
+
+@router.get("/{pid}/demos/{did}", response_class=HTMLResponse)
+async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
+    try:
+        row = await pg.fetchrow(
+            "select html, delete_after from prospect_demos where id = $1::uuid and prospect_id = $2::uuid", did, pid)
+    except Exception:
+        row = None
+    if not row:
+        raise HTTPException(404, "Demo not found")
+    if row["delete_after"] < date.today():
+        raise HTTPException(410, "This demo passed its 60-day limit and is due for deletion")
+    return HTMLResponse(row["html"], headers={
+        "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store",
+        "Content-Disposition": "inline"})
+
+
+class DemoIn(BaseModel):
+    kind: str = Field(default="site", pattern="^(site|compare)$")
+    title: str = Field(min_length=1, max_length=200)
+    # A self-contained page (fonts and images inlined) is up to ~1.5 MB;
+    # Vercel caps a request body at 4.5 MB.
+    html: str = Field(min_length=20, max_length=4_000_000)
+
+
+@router.post("/{pid}/demos")
+async def add_demo(pid: str, body: DemoIn, admin: dict = Depends(require_admin)):
+    """Attach a demo website (one self-contained HTML file) to a prospect."""
+    await _load(pid)
+    if "<html" not in body.html[:5000].lower():
+        raise HTTPException(422, "That file is not an HTML page")
+    async with pg.transaction() as con:
+        await con.execute(
+            "insert into prospect_demos (prospect_id, kind, title, html) values ($1::uuid, $2, $3, $4)",
+            pid, body.kind, body.title.strip(), body.html)
+        await con.execute(
+            "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+            "values ($1::uuid, 'note', 'demo_uploaded', $2, $3::uuid)",
+            pid, f"Demo hochgeladen: {body.title.strip()} (bis {date.fromordinal(date.today().toordinal() + 60):%d.%m.%Y} löschen)",
+            admin["id"])
+        await con.execute("update prospects set last_activity_at = now() where id = $1::uuid", pid)
+    return await get_prospect(pid, admin)
+
+
+@router.delete("/{pid}/demos/{did}")
+async def delete_demo(pid: str, did: str, admin: dict = Depends(require_admin)):
+    await pg.execute("delete from prospect_demos where id = $1::uuid and prospect_id = $2::uuid", did, pid)
     return await get_prospect(pid, admin)
