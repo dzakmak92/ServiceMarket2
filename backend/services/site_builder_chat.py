@@ -23,14 +23,19 @@ URL_RE = re.compile(r"^https://api\.anthropic\.com/v1/claude_code/routines/[A-Za
 STALE_AFTER = timedelta(hours=6)
 
 
+def _env(name: str) -> str:
+    """Read a setting; also accepts the common misspelling CLOUDE_… (as entered in Vercel)."""
+    return (os.environ.get(name) or os.environ.get(name.replace("CLAUDE_", "CLOUDE_", 1)) or "").strip()
+
+
 def missing_config() -> list[str]:
     out = []
-    url = os.environ.get("CLAUDE_ROUTINE_URL", "").strip()
+    url = _env("CLAUDE_ROUTINE_URL")
     if not url:
         out.append("CLAUDE_ROUTINE_URL")
     elif not URL_RE.match(url):
         out.append("CLAUDE_ROUTINE_URL (must be https://api.anthropic.com/v1/claude_code/routines/<id>/fire)")
-    if not os.environ.get("CLAUDE_ROUTINE_TOKEN", "").strip():
+    if not _env("CLAUDE_ROUTINE_TOKEN"):
         out.append("CLAUDE_ROUTINE_TOKEN")
     return out
 
@@ -58,7 +63,7 @@ async def fire(build_id: str, prospect_id: str, *, title: str = "", http=None) -
         payload["title"] = title
     body = {"text": json.dumps(payload, ensure_ascii=False)}
     headers = {
-        "Authorization": f"Bearer {os.environ['CLAUDE_ROUTINE_TOKEN'].strip()}",
+        "Authorization": f"Bearer {_env("CLAUDE_ROUTINE_TOKEN")}",
         "anthropic-beta": BETA,
         "anthropic-version": "2023-06-01",
         "Content-Type": "application/json",
@@ -66,7 +71,7 @@ async def fire(build_id: str, prospect_id: str, *, title: str = "", http=None) -
     own = http is None
     http = http or httpx.AsyncClient(timeout=httpx.Timeout(20, connect=5))
     try:
-        r = await http.post(os.environ["CLAUDE_ROUTINE_URL"].strip(), json=body, headers=headers)
+        r = await http.post(_env("CLAUDE_ROUTINE_URL"), json=body, headers=headers)
     finally:
         if own:
             await http.aclose()

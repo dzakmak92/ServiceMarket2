@@ -158,3 +158,11 @@ def test_chat_title_names_company_town_and_number():
 def test_prompt_names_the_chat():
     text = (Path(__file__).resolve().parents[1] / "services" / "site_builder_chat_prompt.md").read_text()
     assert "set_session_title" in text and "ref_code" in text
+
+
+def test_accepts_cloude_spelling(monkeypatch):
+    for k in ("CLAUDE_ROUTINE_URL", "CLAUDE_ROUTINE_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("CLOUDE_ROUTINE_URL", URL)
+    monkeypatch.setenv("CLOUDE_ROUTINE_TOKEN", "tok")
+    assert chat.configured()
