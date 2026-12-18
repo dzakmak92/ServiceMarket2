@@ -417,7 +417,7 @@ def test_research_summary_and_public_shape():
     job = run(store.create(PID, None, 8.0))
     pub = sb.public(job)
     assert set(pub) == {"id", "status", "stage", "error", "demo_id", "started_at", "finished_at",
-                        "cost_usd", "research_summary"}
+                        "cost_usd", "research_summary", "mode", "session_url", "summary"}
     assert pub["status"] == "researching" and pub["research_summary"]["reviews"] == 0
     assert sb.public(None) is None
 

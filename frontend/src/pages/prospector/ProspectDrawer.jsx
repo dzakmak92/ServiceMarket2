@@ -121,8 +121,9 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
         if (data && data.status === 'done') { toast.success('Demo website is ready'); reload(); onChanged(); }
         if (data && data.status === 'failed') toast.error(data.error || 'The build failed');
       } catch { /* keep polling */ }
-    }, 5000);
+    }, build?.mode === 'chat' ? 15000 : 5000);
     return () => clearInterval(pollRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buildStatus, id, reload, onChanged]);
 
   const patch = async (body, okMsg) => {
@@ -141,14 +142,22 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     } catch (e) { toast.error(formatError(e)); return false; } finally { setBusy(false); }
   };
 
+  const chatMode = builder?.mode === 'chat';
   const startBuild = async () => {
     const p = d.prospect;
-    const cost = builder?.estimate_usd ? ` It uses Claude and costs about $${builder.estimate_usd} (capped at $${builder.budget_usd}).` : '';
-    if (!window.confirm(`Build a demo website for ${p.name}?\n\nIt reads their Google listing, reviews, website and social pages, then designs a private draft. Takes about 10–20 minutes.${cost}`)) return;
+    const how = chatMode
+      ? 'A new chat opens in your Claude Code. It reads their Google listing, reviews, website and social pages, builds a private draft and saves it here. It runs on your Claude subscription (no extra bill) and takes about 20–40 minutes. You can keep talking to the chat afterwards to change the page.'
+      : `It reads their Google listing, reviews, website and social pages, then designs a private draft. Takes about 10–20 minutes. Uses the paid Claude API: about $${builder?.estimate_usd}, capped at $${builder?.budget_usd}.`;
+    if (!window.confirm(`Build a demo website for ${p.name}?\n\n${how}`)) return;
+    // Open the tab inside the click so pop-up blockers let it through.
+    const tabWin = chatMode ? window.open('', '_blank') : null;
     try {
       const { data } = await api.post(`/api/prospector/${id}/build`);
-      setBuild(data); toast.success('Build started');
-    } catch (e) { toast.error(formatError(e)); }
+      setBuild(data);
+      if (data?.status === 'failed') { if (tabWin) tabWin.close(); toast.error(data.error || 'Could not start the build'); return; }
+      if (tabWin && data?.session_url) tabWin.location.href = data.session_url; else if (tabWin) tabWin.close();
+      toast.success(chatMode ? 'Chat started in Claude Code' : 'Build started');
+    } catch (e) { if (tabWin) tabWin.close(); toast.error(formatError(e)); }
   };
 
   // Demo drafts are admin-only: fetch the HTML with the admin's session and
@@ -284,11 +293,16 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 </ul>
               )}
               {build && <BuildStatus build={build} />}
+              {build?.status === 'done' && build.session_url && (
+                <a href={build.session_url} target="_blank" rel="noreferrer" data-testid="build-chat-link"
+                  className="mb-2.5 -mt-1 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-teal hover:text-teal-deep">
+                  <ExternalLink size={13} />Change the latest draft in its Claude chat</a>
+              )}
               <div className="flex flex-wrap gap-2">
                 <Btn primary onClick={startBuild} disabled={!canBuild} data-testid="build-website"
-                  title={!builder ? 'Checking…' : !builder.configured ? `Needs ${builder.missing.join(' and ')} in the Vercel settings` : ''}>
+                  title={!builder ? 'Checking…' : !builder.configured ? 'Not set up yet – see the note below' : ''}>
                   {building ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                  {building ? 'Building…' : demos.some((m) => m.kind === 'site') ? 'Build a new draft' : 'Build website with AI'}
+                  {building ? 'Building…' : demos.some((m) => m.kind === 'site') ? 'Build a new draft' : chatMode ? 'Build website in Claude' : 'Build website with AI'}
                 </Btn>
                 <label className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-semibold border border-sm-border bg-paper text-ink hover:border-ink-muted cursor-pointer ${busy ? 'opacity-45 pointer-events-none' : ''}`}>
                   <Upload size={14} />Upload a file
@@ -297,9 +311,9 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
               </div>
               {builder && !builder.configured && (
                 <p className="mt-2 text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />
-                  Building with AI needs {builder.missing.join(' and ')} in the Vercel project settings.</p>
+                  <span>Not set up yet. To build in a Claude Code chat (your subscription), add CLAUDE_ROUTINE_URL and CLAUDE_ROUTINE_TOKEN in the Vercel settings. The paid-API version needs {builder.missing.join(' and ')}.</span></p>
               )}
-              {builder?.configured && !builder.has_treg && (
+              {builder?.configured && !chatMode && !builder.has_treg && (
                 <p className="mt-2 text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />
                   Without TREG_TOKEN the build can't read Google reviews or find social pages; it uses the listing and website only.</p>
               )}
@@ -572,11 +586,30 @@ function BuildStatus({ build }) {
     return (
       <div className="mb-2.5 rounded-[10px] bg-red-warn/10 text-red-text px-3 py-2 text-[12.5px] flex gap-2">
         <AlertTriangle size={15} className="shrink-0 mt-px" />
-        <div><b>The last build failed.</b> {build.error || ''}</div>
+        <div><b>The last build failed.</b> {build.error || ''}
+          {build.session_url && <> <a href={build.session_url} target="_blank" rel="noreferrer" className="underline font-semibold">Open the chat</a></>}</div>
       </div>
     );
   }
   if (build.status === 'done') return null;
+  if (build.mode === 'chat') {
+    return (
+      <div className="mb-2.5 rounded-[10px] bg-teal-tint/40 border border-teal/20 px-3 py-2.5" data-testid="build-progress">
+        <div className="flex items-center gap-2 text-[12.5px] font-semibold text-teal-deep">
+          <Loader2 size={14} className="animate-spin" />{build.stage || 'Chat is working…'}
+        </div>
+        <div className="text-[11.5px] text-ink-soft mt-1">
+          Building in a Claude Code chat since {fmtDateTime(build.started_at)}. The draft appears here when it is saved.
+          {build.stale && <b className="text-amber-text"> No result after 6 hours – open the chat to see where it stopped.</b>}
+        </div>
+        {build.session_url && (
+          <a href={build.session_url} target="_blank" rel="noreferrer" data-testid="build-chat-link"
+            className="mt-2 inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-paper border border-sm-border text-[12.5px] font-semibold text-ink hover:border-ink-muted">
+            <ExternalLink size={13} />Open the chat</a>
+        )}
+      </div>
+    );
+  }
   const at = BUILD_STEPS.findIndex(([k]) => k === build.status);
   return (
     <div className="mb-2.5 rounded-[10px] bg-teal-tint/40 border border-teal/20 px-3 py-2.5" data-testid="build-progress">

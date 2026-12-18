@@ -641,7 +641,7 @@ def research_summary(r: Optional[dict]) -> dict:
 JOB_COLS = ("id::text as id, prospect_id::text as prospect_id, status, stage, error, session_id, "
             "agent_id, agent_version, demo_id::text as demo_id, cost_usd::float8 as cost_usd, "
             "budget_usd::float8 as budget_usd, research_summary, repair_attempts, finish_attempts, "
-            "summary, started_at, updated_at, polled_at, finished_at")
+            "summary, started_at, updated_at, polled_at, finished_at, mode, session_url")
 
 
 class PgJobStore:
@@ -759,6 +759,8 @@ def public(job: Optional[dict]) -> Optional[dict]:
             "demo_id": job.get("demo_id"), "started_at": job.get("started_at"),
             "finished_at": job.get("finished_at"),
             "cost_usd": None if job.get("cost_usd") is None else float(job["cost_usd"]),
+            "mode": job.get("mode") or "api", "session_url": job.get("session_url"),
+            "summary": job.get("summary"),
             "research_summary": job.get("research_summary") or research_summary(None)}
 
 

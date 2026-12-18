@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 
 from auth import require_admin
 from db import pg
-from services import site_builder, webscore
+from services import site_builder, site_builder_chat, webscore
 from services.prospect_categories import CATEGORIES, HOLD
 
 router = APIRouter(prefix="/prospector", tags=["prospector"])
@@ -207,6 +207,14 @@ async def meta(_: dict = Depends(require_admin)):
 async def builder_status(_: dict = Depends(require_admin)):
     """Whether "Build website" can run, and what is missing if not (names only)."""
     st = site_builder.status()
+    # A Claude Code chat (scheduled task with an API trigger) is preferred:
+    # it runs on the owner's subscription. The Managed Agent is the fallback.
+    chat_missing = site_builder_chat.missing_config()
+    st["chat_missing"] = chat_missing
+    if not chat_missing:
+        st.update(mode="chat", configured=True, missing=[])
+    else:
+        st["mode"] = "api" if st["configured"] else None
     try:
         ready = await pg.fetchval("select to_regclass('public.prospect_builds') is not null")
     except Exception:  # noqa: BLE001 — no database is reported like a missing table
@@ -1066,9 +1074,46 @@ def _build_starter(pid: str):
     return start
 
 
+async def _start_chat_build(pid: str, admin: dict) -> dict:
+    p = await _load(pid)
+    if p.get("do_not_contact"):
+        raise HTTPException(409, "This business objected – no demo website")
+    store = site_builder.PgJobStore(pg)
+    try:
+        # A chat that never reported back must not block the business forever.
+        await pg.execute(
+            "update prospect_builds set status = 'failed', finished_at = now(), updated_at = now(), "
+            "error = 'Kein Ergebnis vom Claude-Code-Chat nach 6 Stunden' "
+            "where prospect_id = $1::uuid and mode = 'chat' and status in ('researching','building','finishing') "
+            "and started_at < now() - interval '6 hours'", pid)
+        row = await pg.fetchrow(
+            "insert into prospect_builds (prospect_id, created_by, status, mode, stage) "
+            "values ($1::uuid, $2::uuid, 'building', 'chat', 'Claude-Code-Chat wird gestartet') "
+            "on conflict (prospect_id) where status in ('researching','building','finishing') do nothing "
+            "returning id::text as id", pid, admin.get("id"))
+    except Exception as exc:  # noqa: BLE001
+        if "mode" in str(exc) or "prospect_builds" in str(exc):
+            raise HTTPException(503, "Website builder is not set up – missing: database migrations "
+                                     "023_prospect_builds.sql and 024_prospect_builds_chat.sql")
+        raise
+    if row is None:
+        raise HTTPException(409, "A website build is already running for this business")
+    try:
+        chat = await site_builder_chat.fire(row["id"], pid)
+    except Exception as exc:  # noqa: BLE001 — shown to the owner, never a crash
+        msg = str(exc) if isinstance(exc, RuntimeError) else "Claude Code nicht erreichbar"
+        return site_builder.public(await store.update(row["id"], status="failed", finished_at="now", error=msg))
+    return site_builder.public(await store.update(
+        row["id"], session_id=chat["session_id"], session_url=chat["session_url"],
+        stage="Chat läuft in Claude Code"))
+
+
 @router.post("/{pid}/build")
 async def start_build(pid: str, admin: dict = Depends(require_admin)):
-    """Research the prospect and start building its demo website."""
+    """Start building the prospect's demo website: in a Claude Code chat when
+    one is set up, otherwise with a Managed Agent."""
+    if site_builder_chat.configured():
+        return await _start_chat_build(pid, admin)
     missing = site_builder.missing_config()
     if missing:
         raise HTTPException(503, "Website builder is not set up – missing: " + ", ".join(missing))
@@ -1111,6 +1156,12 @@ async def get_build(pid: str, _: dict = Depends(require_admin)):
         job = await store.latest(pid)
     except Exception:  # noqa: BLE001 — migration 023 not applied yet
         return None
+    if job and job.get("mode") == "chat":
+        # The chat finishes the row itself; this side only reads it.
+        out = site_builder.public(job)
+        if out and job["status"] in site_builder.ACTIVE and site_builder_chat.is_stale(job):
+            out["stale"] = True
+        return out
     if job and job["status"] in site_builder.ACTIVE and not site_builder.missing_config():
         try:
             job = await asyncio.wait_for(
