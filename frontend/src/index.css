@@ -438,3 +438,6 @@
 
 /* Prospector map: mute the base map so the heat layer and markers carry the colour. */
 .prospector-tiles { filter: grayscale(0.85) brightness(1.04) contrast(0.92); }
+.prospect-popup .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 8px 28px rgba(26, 58, 82, 0.18); }
+.prospect-popup .leaflet-popup-content { margin: 12px 14px; }
+.prospect-popup a.leaflet-popup-close-button { width: 28px; height: 28px; font-size: 20px; color: #4d6477; }

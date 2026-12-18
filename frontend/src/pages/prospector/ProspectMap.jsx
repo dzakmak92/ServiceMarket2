@@ -2,8 +2,42 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet.heat';
 import 'leaflet/dist/leaflet.css';
-import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap, useMapEvents } from 'react-leaflet';
-import { WEB, WEB_ORDER } from './lib';
+import { MapContainer, TileLayer, CircleMarker, Tooltip, Popup, useMap, useMapEvents } from 'react-leaflet';
+import { Star, Phone, ArrowRight, LayoutTemplate } from 'lucide-react';
+import { WEB, WEB_ORDER, STATUS } from './lib';
+
+// Hover labels only where there is a mouse; on a phone a tap opens the popup.
+const CAN_HOVER = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover)').matches;
+
+/* The small card a tapped dot opens: enough to decide whether the full
+   profile is worth opening. */
+function PointCard({ p, catLabel, onOpen }) {
+  const w = WEB[p.web_label] || WEB.pending;
+  const s = STATUS[p.status] || STATUS.new;
+  return (
+    <div className="w-[230px] font-body" data-testid="map-popup">
+      <div className="text-[11px] text-ink-muted font-semibold truncate">{catLabel ? catLabel(p.category_key) : p.category_key}{p.city ? ` · ${p.city}` : ''}</div>
+      <div className="font-headings font-bold text-ink text-[14.5px] leading-snug mt-0.5 break-words">{p.name}</div>
+      <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
+        <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-semibold" style={{ background: `${s.color}1f`, color: s.color === '#94a3b8' ? '#566c7e' : s.color }}>
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.color }} />{s.label}</span>
+        <span className="inline-flex items-center gap-1 text-ink-soft"><span className="w-2 h-2 rounded-full" style={{ background: w.color }} />Website: {w.label}</span>
+        <span className="text-ink-soft">Fit {p.fit}</span>
+      </div>
+      <div className="mt-1.5 space-y-0.5 text-[12px] text-ink-soft">
+        {p.rating ? <div className="inline-flex items-center gap-1"><Star size={11} className="text-amber-deep" fill="currentColor" />{p.rating.toFixed(1)} · {p.review_count || 0} reviews</div> : <div>No Google reviews</div>}
+        {p.phone && <div className="flex items-center gap-1"><Phone size={11} />{p.phone}</div>}
+        {p.domain && <div className="truncate">{p.domain}</div>}
+        {p.has_demo && <div className="flex items-center gap-1 text-amber-text font-semibold"><LayoutTemplate size={11} />Demo website ready</div>}
+        {p.do_not_contact && <div className="text-red-text font-semibold">Objected – do not contact</div>}
+      </div>
+      <button onClick={() => onOpen(p.id)} data-testid="map-popup-open"
+        className="mt-2.5 w-full h-9 rounded-full bg-teal text-paper text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-teal-deep">
+        Open profile <ArrowRight size={14} />
+      </button>
+    </div>
+  );
+}
 
 /* Density, binned by the server. The weight is logarithmic: Vienna holds a
    hundred times the businesses of a market town, and a linear scale would
@@ -51,7 +85,7 @@ function FlyTo({ target }) {
   return null;
 }
 
-export default function ProspectMap({ data, loading, onView, onPick, selectedId, flyTo, layer, setLayer }) {
+export default function ProspectMap({ data, loading, onView, onPick, selectedId, flyTo, layer, setLayer, catLabel }) {
   const cells = data?.cells || [];
   const points = data?.points || [];
   const showPoints = layer !== 'heat' && points.length > 0;
@@ -74,11 +108,16 @@ export default function ProspectMap({ data, loading, onView, onPick, selectedId,
           return (
             <CircleMarker key={p.id} center={[p.lat, p.lng]} radius={sel ? 9 : 6}
               pathOptions={{ color: sel ? '#1a3a52' : '#ffffff', weight: sel ? 3 : 1.5, fillColor: w.color, fillOpacity: 0.92 }}
-              eventHandlers={{ click: () => onPick(p.id) }}>
-              <Tooltip direction="top" offset={[0, -6]}>
-                <span className="font-semibold">{p.name}</span><br />
-                {w.label} · fit {p.fit}
-              </Tooltip>
+              bubblingMouseEvents={false}>
+              {CAN_HOVER && (
+                <Tooltip direction="top" offset={[0, -6]}>
+                  <span className="font-semibold">{p.name}</span><br />
+                  {w.label} · fit {p.fit} · click for details
+                </Tooltip>
+              )}
+              <Popup offset={[0, -4]} maxWidth={260} minWidth={230} autoPanPaddingTopLeft={[16, 60]} autoPanPaddingBottomRight={[16, 24]} className="prospect-popup">
+                <PointCard p={p} catLabel={catLabel} onOpen={onPick} />
+              </Popup>
             </CircleMarker>
           );
         })}
@@ -107,7 +146,7 @@ export default function ProspectMap({ data, loading, onView, onPick, selectedId,
           <div>
             <div className="h-1.5 rounded-full" style={{ background: 'linear-gradient(90deg,#5b8fb0,#2d6a7f,#f5a623,#e8941a,#c14655)' }} />
             <div className="flex justify-between mt-0.5"><span>few</span><span>many</span></div>
-            <div className="mt-1 text-ink-muted">Zoom in to see single businesses.</div>
+            <div className="mt-1 text-ink-muted">Zoom in to see single businesses, then tap a dot.</div>
           </div>
         )}
       </div>

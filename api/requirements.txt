@@ -23,6 +23,10 @@ bcrypt==4.2.1
 
 httpx==0.28.1
 
+# Claude Managed Agents for the Prospector's "Build website" (services/site_builder.py).
+# 2.x is the line with client.beta.sessions/agents/environments and client.skills.
+anthropic==2.22.0
+
 reportlab==4.5.1
 segno==1.6.6
 pillow==12.2.0

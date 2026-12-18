@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["fra1"],
   "framework": "create-react-app",
-  "buildCommand": "cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build",
+  "buildCommand": "rm -rf backend/skills/hosting-manager && mkdir -p backend/skills && cp -R .claude/skills/hosting-manager backend/skills/ && cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build",
   "outputDirectory": "frontend/build",
   "functions": {
     "api/index.py": {

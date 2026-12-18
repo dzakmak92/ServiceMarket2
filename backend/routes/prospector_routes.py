@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 
 from auth import require_admin
 from db import pg
-from services import webscore
+from services import site_builder, webscore
 from services.prospect_categories import CATEGORIES, HOLD
 
 router = APIRouter(prefix="/prospector", tags=["prospector"])
@@ -203,6 +203,20 @@ async def meta(_: dict = Depends(require_admin)):
             "sourcing_enabled": bool(os.environ.get("TREG_TOKEN"))}
 
 
+@router.get("/builder/status")
+async def builder_status(_: dict = Depends(require_admin)):
+    """Whether "Build website" can run, and what is missing if not (names only)."""
+    st = site_builder.status()
+    try:
+        ready = await pg.fetchval("select to_regclass('public.prospect_builds') is not null")
+    except Exception:  # noqa: BLE001 — no database is reported like a missing table
+        ready = False
+    if not ready:
+        st["missing"].append("database migration 023_prospect_builds.sql")
+        st["configured"] = False
+    return st
+
+
 @router.get("/stats")
 async def stats(f: Filters = Depends(), _: dict = Depends(require_admin)):
     row = await pg.fetchrow(f"""
@@ -265,7 +279,10 @@ async def map_data(zoom: int = Query(7, ge=3, le=19), f: Filters = Depends(),
     if zoom >= 11 and total <= 2500:
         points = await pg.fetch(f"""
             select id::text as id, name, lat::float8 as lat, lng::float8 as lng, web_label, status,
-                   category_key, fit
+                   category_key, fit, city, phone, rating::float8 as rating, review_count, domain,
+                   (website is not null) as has_website, do_not_contact,
+                   exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
+                          and dm.delete_after >= current_date) as has_demo
             from prospects where {f.where} and lat is not null limit 2500""", *f.args)
     return {"total": total, "cells": [[c["lat"], c["lng"], c["n"]] for c in cells], "points": points}
 
@@ -771,7 +788,12 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
         "round(length(html) / 1024.0)::int as size_kb from prospect_demos "
         "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
     cat = CAT_BY_KEY.get(p["category_key"], {})
+    try:
+        build = site_builder.public(await site_builder.PgJobStore(pg).latest(pid))
+    except Exception:  # noqa: BLE001 — migration 023 not applied yet
+        build = None
     return {"prospect": p, "activities": acts, "channels": channels(p), "duplicates": twins, "demos": demos,
+            "build": build,
             "category": {"key": p["category_key"], "label": cat.get("label", p["category_key"]),
                          "group": cat.get("group")}}
 
@@ -989,3 +1011,79 @@ async def add_demo(pid: str, body: DemoIn, admin: dict = Depends(require_admin))
 async def delete_demo(pid: str, did: str, admin: dict = Depends(require_admin)):
     await pg.execute("delete from prospect_demos where id = $1::uuid and prospect_id = $2::uuid", did, pid)
     return await get_prospect(pid, admin)
+
+
+# ── Build a demo website (Claude Managed Agents) ───────────────────────
+# The POST researches the business here (website, Google profile and reviews,
+# search results; each part optional) and starts a Managed Agents session that
+# builds the page on Anthropic's side. The GET is the poll: each call looks at
+# the session once and, when the agent has finished, fetches index.html,
+# checks it and stores it as a demo. See services/site_builder.py.
+
+_BUILD_POST_START_WINDOW_S = 35   # after this, the session is started by the next poll instead
+_BUILD_POLL_CAP_S = 9.5
+
+
+def _build_starter(pid: str):
+    async def start(job: dict) -> dict:
+        store = site_builder.PgJobStore(pg)
+        p = await _load(pid)
+        doc = await store.research_of(job["id"]) or {}
+        label = CAT_BY_KEY.get(p["category_key"], {}).get("label")
+        return await site_builder.begin(store, site_builder.make_client(), p, label, job, doc)
+    return start
+
+
+@router.post("/{pid}/build")
+async def start_build(pid: str, admin: dict = Depends(require_admin)):
+    """Research the prospect and start building its demo website."""
+    missing = site_builder.missing_config()
+    if missing:
+        raise HTTPException(503, "Website builder is not set up – missing: " + ", ".join(missing))
+    p = await _load(pid)
+    store = site_builder.PgJobStore(pg)
+    t0 = time.monotonic()
+    try:
+        job = await store.create(pid, admin.get("id"), site_builder.budget_usd())
+    except Exception as exc:  # noqa: BLE001
+        if "prospect_builds" in str(exc):
+            raise HTTPException(503, "Website builder is not set up – missing: database migration "
+                                     "023_prospect_builds.sql")
+        raise
+    if job is None:
+        raise HTTPException(409, "A website build is already running for this business")
+    label = CAT_BY_KEY.get(p["category_key"], {}).get("label")
+    try:
+        doc = await site_builder.research(p, label, timeout=25)
+    except Exception as exc:  # noqa: BLE001 — research is best effort, never a crash
+        doc = None
+        err = site_builder.describe_error(exc)
+    if doc is None:
+        return site_builder.public(await store.update(job["id"], status="failed", finished_at="now",
+                                                      error=f"Recherche fehlgeschlagen: {err}"))
+    job = await store.update(job["id"], research=doc, research_summary=site_builder.research_summary(doc),
+                             stage="Agent wird gestartet")
+    if time.monotonic() - t0 > _BUILD_POST_START_WINDOW_S:
+        return site_builder.public(job)          # the next poll opens the session
+    job = await site_builder.begin(store, site_builder.make_client(), p, label, job, doc)
+    return site_builder.public(job)
+
+
+@router.get("/{pid}/build")
+async def get_build(pid: str, _: dict = Depends(require_admin)):
+    """The latest build for this prospect, moved forward if it is running."""
+    import asyncio
+
+    store = site_builder.PgJobStore(pg)
+    try:
+        job = await store.latest(pid)
+    except Exception:  # noqa: BLE001 — migration 023 not applied yet
+        return None
+    if job and job["status"] in site_builder.ACTIVE and not site_builder.missing_config():
+        try:
+            job = await asyncio.wait_for(
+                site_builder.advance(store, site_builder.make_client, job, starter=_build_starter(pid)),
+                _BUILD_POLL_CAP_S)
+        except asyncio.TimeoutError:
+            job = await store.get(job["id"])     # the work resumes on the next poll
+    return site_builder.public(job)

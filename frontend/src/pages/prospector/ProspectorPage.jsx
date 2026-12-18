@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Radar, ArrowLeft, RefreshCw, Plus } from 'lucide-react';
+import { Radar, ArrowLeft, RefreshCw, Plus, Search, KanbanSquare, CalendarClock, Download, ShieldCheck } from 'lucide-react';
 import api, { formatError } from '../../api/client';
 import { EMPTY_FILTERS, toParams, useDebounced, fmt, pct, WEB } from './lib';
 import FilterBar from './FilterBar';
@@ -13,7 +13,7 @@ import { PipelineTab, FollowUpsTab, SourcingTab, ComplianceTab } from './Tabs';
 /* The owner's prospecting workbench. One set of filters drives the map, the
    table, the numbers and the export, so they always describe the same list. */
 
-const TABS = [['find', 'Find'], ['pipeline', 'Pipeline'], ['followups', 'Follow-ups'], ['sourcing', 'Sourcing'], ['compliance', 'Compliance']];
+const TABS = [['find', 'Find', Search], ['pipeline', 'Pipeline', KanbanSquare], ['followups', 'Follow-ups', CalendarClock], ['sourcing', 'Sourcing', Download], ['compliance', 'Compliance', ShieldCheck]];
 const PER_PAGE = 50;
 const REFRESH_MS = 60000;
 
@@ -55,6 +55,7 @@ export default function ProspectorPage() {
   const [refreshing, setRefreshing] = useState(false);
   const mapSeq = useRef(0);
   const listSeq = useRef(0);
+  const mapRef = useRef(null);
 
   const bump = useCallback(() => setVersion((v) => v + 1), []);
   const catMap = useMemo(() => Object.fromEntries((meta?.categories || []).map((c) => [c.key, c.label])), [meta]);
@@ -151,7 +152,7 @@ export default function ProspectorPage() {
           <span className="admin-logo-mark"><Radar size={18} strokeWidth={1.75} /></span>
           <span className="font-headings font-bold text-ink text-lg">Prospector</span>
           <span className="admin-badge hidden sm:inline-flex">owner only</span>
-          <nav className="flex-1 flex gap-0.5 overflow-x-auto ml-2">
+          <nav className="flex-1 hidden md:flex gap-0.5 ml-2">
             {TABS.map(([k, l]) => (
               <button key={k} onClick={() => setTab(k)} data-testid={`tab-${k}`}
                 className={`px-3 h-9 rounded-full text-[13px] font-semibold whitespace-nowrap ${tab === k ? 'bg-ink text-paper' : 'text-ink-soft hover:text-ink'}`}>
@@ -159,6 +160,7 @@ export default function ProspectorPage() {
               </button>
             ))}
           </nav>
+          <div className="flex-1 md:hidden" />
           <button onClick={addManual} className="hidden md:inline-flex h-9 px-3 rounded-full border border-sm-border bg-paper text-[13px] font-medium text-ink items-center gap-1.5 hover:border-ink-muted"><Plus size={14} />Add</button>
           <button onClick={bump} className="w-9 h-9 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft" aria-label="Refresh" title="Refreshes by itself every minute">
             <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
@@ -166,7 +168,7 @@ export default function ProspectorPage() {
         </div>
       </header>
 
-      <main className="max-w-[1500px] mx-auto px-4 sm:px-6 py-4 space-y-4">
+      <main className="max-w-[1500px] mx-auto px-3 sm:px-6 py-4 pb-24 md:pb-6 space-y-4">
         {tab !== 'followups' && tab !== 'compliance' && (
           <FilterBar filters={filters} setFilters={setFilters} meta={meta} views={views}
             onSaveView={saveView} onDeleteView={deleteView} onExport={exportCsv} exporting={exporting} />
@@ -198,8 +200,10 @@ export default function ProspectorPage() {
               </div>
             )}
 
+            <div ref={mapRef} className="scroll-mt-16">
             <ProspectMap data={mapData} loading={mapLoading} onView={setView} onPick={setSelected} selectedId={selected}
-              flyTo={flyTo} layer={layer} setLayer={setLayer} />
+              flyTo={flyTo} layer={layer} setLayer={setLayer} catLabel={catLabel} />
+            </div>
             <ProspectTable data={list} loading={listLoading} sort={sort} setSort={setSort} page={page} setPage={setPage} perPage={PER_PAGE}
               catLabel={catLabel} onPick={setSelected} selectedId={selected} checked={checked} setChecked={setChecked} onBulk={onBulk}
               areaOnly={areaOnly} setAreaOnly={setAreaOnly} />
@@ -215,9 +219,27 @@ export default function ProspectorPage() {
         <>
           <div className="fixed inset-0 bg-ink/20 z-[1050] sm:hidden" onClick={() => setSelected(null)} />
           <ProspectDrawer id={selected} onClose={() => setSelected(null)} onChanged={bump} catLabel={catLabel}
-            onLocate={(p) => { setTab('find'); setFlyTo({ key: `${p.id}-${Date.now()}`, lat: p.lat, lng: p.lng, zoom: 15 }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
+            onLocate={(p) => {
+              setTab('find');
+              setFlyTo({ key: `${p.id}-${Date.now()}`, lat: p.lat, lng: p.lng, zoom: 16 });
+              // On a phone the panel covers the map, so close it to show the spot.
+              if (window.innerWidth < 640) setSelected(null);
+              setTimeout(() => mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+            }} />
         </>
       )}
+
+      {/* Phones: the sections live in a bar at the bottom, in thumb reach. */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-[1000] bg-paper border-t border-sm-border grid grid-cols-5 pb-[env(safe-area-inset-bottom)]" data-testid="prospector-bottom-nav">
+        {TABS.map(([k, l, Icon]) => (
+          <button key={k} onClick={() => { setTab(k); window.scrollTo({ top: 0 }); }} data-testid={`mtab-${k}`}
+            className={`relative flex flex-col items-center justify-center gap-0.5 h-14 text-[10.5px] font-semibold ${tab === k ? 'text-teal' : 'text-ink-muted'}`}>
+            <Icon size={19} strokeWidth={tab === k ? 2.2 : 1.8} />
+            {l}
+            {k === 'followups' && stats?.follow_due ? <span className="absolute top-1.5 right-[22%] bg-red-warn text-paper rounded-full px-1 min-w-[16px] text-[9.5px] leading-4">{stats.follow_due}</span> : null}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

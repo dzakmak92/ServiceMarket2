@@ -273,4 +273,15 @@ async def purge_due(request: Request):
             out["prospect_demos_deleted"] = n
     except Exception:
         logging.getLogger(__name__).exception("prospect demo purge failed")
+    # Website-build jobs keep the research they gave the agent (review texts,
+    # website text); they go after the same 60 days.
+    try:
+        from db import pg
+        n = await pg.fetchval(
+            "with d as (delete from prospect_builds where status in ('done', 'failed') "
+            "and started_at < now() - interval '60 days' returning 1) select count(*) from d")
+        if isinstance(out, dict):
+            out["prospect_builds_deleted"] = n
+    except Exception:
+        logging.getLogger(__name__).warning("prospect build purge skipped (migration 023 applied?)")
     return out
