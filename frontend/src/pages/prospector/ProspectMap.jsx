@@ -79,7 +79,8 @@ function FlyTo({ target }) {
   useEffect(() => {
     if (target && target.key !== last.current) {
       last.current = target.key;
-      map.flyTo([target.lat, target.lng], target.zoom || 15, { duration: 0.6 });
+      if (target.bounds) map.flyToBounds(target.bounds, { padding: [24, 24], maxZoom: 14, duration: 0.8 });
+      else map.flyTo([target.lat, target.lng], target.zoom || 15, { duration: 0.6 });
     }
   }, [target, map]);
   return null;

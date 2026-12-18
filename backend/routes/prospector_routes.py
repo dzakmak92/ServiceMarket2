@@ -260,6 +260,38 @@ async def stats(f: Filters = Depends(), _: dict = Depends(require_admin)):
 
 # ── Map ────────────────────────────────────────────────────────────────
 
+@router.get("/bounds")
+async def area_bounds(country: Optional[str] = Query(None, pattern="^(AT|DE)$"),
+                      region: Optional[str] = None, city: Optional[str] = None,
+                      _: dict = Depends(require_admin)):
+    """The box the map should show for a chosen country, region or town.
+
+    Only the place filters count: picking a trade must not move the map.
+    The 2nd–98th percentile drops the odd business geocoded to the wrong end
+    of the country, which would otherwise zoom the map right back out.
+    """
+    w = ["duplicate_of is null", "lat between 45 and 56", "lng between 5 and 18"]
+    a: list[Any] = []
+    if country:
+        a.append(country); w.append(f"country = ${len(a)}")
+    if region:
+        a.append(_csv(region)); w.append(f"region = any(${len(a)}::text[])")
+    if city and city.strip():
+        a.append(f"%{city.strip()}%"); n1 = len(a)
+        a.append(f"{city.strip()}%"); n2 = len(a)
+        w.append(f"(city ilike ${n1} or postal_code like ${n2})")
+    row = await pg.fetchrow(f"""
+        select count(*)::int as n,
+               percentile_cont(0.02) within group (order by lat)::float8 as south,
+               percentile_cont(0.98) within group (order by lat)::float8 as north,
+               percentile_cont(0.02) within group (order by lng)::float8 as west,
+               percentile_cont(0.98) within group (order by lng)::float8 as east
+        from prospects where {" and ".join(w)}""", *a)
+    if not row or not row["n"]:
+        return None
+    return dict(row)
+
+
 @router.get("/map")
 async def map_data(zoom: int = Query(7, ge=3, le=19), f: Filters = Depends(),
                    _: dict = Depends(require_admin)):

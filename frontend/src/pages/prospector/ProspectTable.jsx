@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, Mail, Globe, ChevronLeft, ChevronRight, ArrowDown, Star, CalendarClock, UserRound, LayoutTemplate } from 'lucide-react';
+import { Phone, Mail, Globe, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ArrowDown, Star, CalendarClock, UserRound, LayoutTemplate } from 'lucide-react';
 import { WebBadge, StatusBadge, FitPill, fmt, fmtDate, STATUS, isoDay } from './lib';
 
 const SORTS = [
@@ -7,6 +7,46 @@ const SORTS = [
   ['name', 'Name'], ['city', 'Town'], ['follow_up', 'Follow-up date'], ['activity', 'Last activity'], ['newest', 'Newest'],
   ['priority', 'Priority'],
 ];
+
+/* Page numbers around the current one, with the first and last always in
+   reach: 1 … 4 5 [6] 7 8 … 85 */
+function pageList(page, pages) {
+  const out = [];
+  const from = Math.max(1, page - 2);
+  const to = Math.min(pages, page + 2);
+  if (from > 1) out.push(1);
+  if (from > 2) out.push('…a');
+  for (let i = from; i <= to; i += 1) out.push(i);
+  if (to < pages - 1) out.push('…b');
+  if (to < pages) out.push(pages);
+  return out;
+}
+
+function Pager({ page, pages, total, perPage, setPage, testid }) {
+  if (!total) return null;
+  const first = (page - 1) * perPage + 1;
+  const last = Math.min(total, page * perPage);
+  const btn = 'h-9 min-w-[36px] px-2 rounded-full border text-[12.5px] font-semibold inline-flex items-center justify-center disabled:opacity-30';
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-[12.5px] text-ink-soft" data-testid={testid}>
+      <span><b className="text-ink tabular-nums">{fmt(first)}–{fmt(last)}</b> of {fmt(total)}</span>
+      {pages > 1 && (
+        <div className="flex items-center gap-1">
+          <button disabled={page <= 1} onClick={() => setPage(1)} aria-label="First page" className={`${btn} hidden sm:inline-flex border-sm-border hover:border-ink-muted`}><ChevronsLeft size={15} /></button>
+          <button disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page" className={`${btn} border-sm-border hover:border-ink-muted`}><ChevronLeft size={15} /><span className="hidden sm:inline ml-0.5">Back</span></button>
+          {pageList(page, pages).map((n) => (typeof n === 'string'
+            ? <span key={n} className="px-0.5 text-ink-muted">…</span>
+            : (
+              <button key={n} onClick={() => setPage(n)} aria-current={n === page ? 'page' : undefined}
+                className={`${btn} tabular-nums ${n === page ? 'bg-ink text-paper border-ink' : 'border-sm-border text-ink hover:border-ink-muted'} ${Math.abs(n - page) > 1 && n !== 1 && n !== pages ? 'hidden sm:inline-flex' : ''}`}>{fmt(n)}</button>
+            )))}
+          <button disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next page" className={`${btn} border-sm-border hover:border-ink-muted`}><span className="hidden sm:inline mr-0.5">Next</span><ChevronRight size={15} /></button>
+          <button disabled={page >= pages} onClick={() => setPage(pages)} aria-label="Last page" className={`${btn} hidden sm:inline-flex border-sm-border hover:border-ink-muted`}><ChevronsRight size={15} /></button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function ProspectTable({
   data, loading, sort, setSort, page, setPage, perPage, catLabel, onPick, selectedId,
@@ -60,6 +100,8 @@ export default function ProspectTable({
           </div>
         )}
       </div>
+
+      <div className="border-b border-sm-border"><Pager page={page} pages={pages} total={total} perPage={perPage} setPage={setPage} testid="pager-top" /></div>
 
       {/* Phones: one card per business, nothing scrolls sideways. */}
       <ul className={`md:hidden divide-y divide-sm-border ${loading ? 'opacity-50' : ''}`} data-testid="prospect-cards">
@@ -158,15 +200,7 @@ export default function ProspectTable({
         </table>
       </div>
 
-      <div className="flex items-center justify-between px-3 py-2 border-t border-sm-border text-[12px] text-ink-soft">
-        <span>Page {page} of {fmt(pages)}</span>
-        <div className="flex gap-1">
-          <button disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page"
-            className="w-8 h-8 rounded-full border border-sm-border flex items-center justify-center disabled:opacity-30 hover:border-ink-muted"><ChevronLeft size={15} /></button>
-          <button disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next page"
-            className="w-8 h-8 rounded-full border border-sm-border flex items-center justify-center disabled:opacity-30 hover:border-ink-muted"><ChevronRight size={15} /></button>
-        </div>
-      </div>
+      <div className="border-t border-sm-border"><Pager page={page} pages={pages} total={total} perPage={perPage} setPage={setPage} testid="pager-bottom" /></div>
     </div>
   );
 }

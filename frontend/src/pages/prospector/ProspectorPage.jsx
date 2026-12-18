@@ -58,6 +58,12 @@ export default function ProspectorPage() {
   const mapRef = useRef(null);
 
   const bump = useCallback(() => setVersion((v) => v + 1), []);
+  const listRef = useRef(null);
+  const goPage = useCallback((n) => {
+    if (n === page) return;
+    setPage(n);
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [page]);
   const catMap = useMemo(() => Object.fromEntries((meta?.categories || []).map((c) => [c.key, c.label])), [meta]);
   const catLabel = useCallback((k) => catMap[k] || k, [catMap]);
   const params = useMemo(() => toParams(debounced), [debounced]);
@@ -68,6 +74,33 @@ export default function ProspectorPage() {
   }, []);
   useEffect(() => { try { localStorage.setItem('prospector.filters', JSON.stringify(filters)); } catch { /* private mode */ } }, [filters]);
   useEffect(() => { setPage(1); setChecked([]); }, [debounced, areaOnly]);
+
+  // Picking a country, region or town moves the map to that area. Only the
+  // place filters do this: choosing a trade or a stage leaves the map alone.
+  const placeKey = `${debounced.country}|${debounced.region}|${(debounced.city || '').trim()}`;
+  const lastPlace = useRef(null);
+  useEffect(() => {
+    const first = lastPlace.current === null;
+    if (lastPlace.current === placeKey) return;
+    lastPlace.current = placeKey;
+    const { country, region } = debounced;
+    const city = (debounced.city || '').trim();
+    if (!country && !region && city.length < 2) {
+      if (!first) setFlyTo({ key: `all-${Date.now()}`, bounds: [[46.2, 5.9], [55.0, 17.1]] });
+      return;
+    }
+    let live = true;
+    api.get('/api/prospector/bounds', { params: toParams({ country, region, city }) })
+      .then(({ data }) => {
+        if (!live || !data) return;
+        // A single business (or one street) is a point: give it some room.
+        const pad = 0.01;
+        setFlyTo({ key: `area-${placeKey}`, bounds: [[data.south - pad, data.west - pad], [data.north + pad, data.east + pad]] });
+      })
+      .catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placeKey]);
 
   // Live: everything re-reads on a timer while the tab is visible.
   useEffect(() => {
@@ -204,9 +237,11 @@ export default function ProspectorPage() {
             <ProspectMap data={mapData} loading={mapLoading} onView={setView} onPick={setSelected} selectedId={selected}
               flyTo={flyTo} layer={layer} setLayer={setLayer} catLabel={catLabel} />
             </div>
-            <ProspectTable data={list} loading={listLoading} sort={sort} setSort={setSort} page={page} setPage={setPage} perPage={PER_PAGE}
+            <div ref={listRef} className="scroll-mt-16">
+            <ProspectTable data={list} loading={listLoading} sort={sort} setSort={setSort} page={page} setPage={goPage} perPage={PER_PAGE}
               catLabel={catLabel} onPick={setSelected} selectedId={selected} checked={checked} setChecked={setChecked} onBulk={onBulk}
               areaOnly={areaOnly} setAreaOnly={setAreaOnly} />
+            </div>
           </>
         )}
         {tab === 'pipeline' && <PipelineTab stats={stats} catLabel={catLabel} onPick={setSelected} version={version} />}
