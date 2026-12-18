@@ -238,7 +238,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
       <header className="px-4 pt-3 bg-paper border-b border-sm-border">
         <div className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
-            <div className="text-[12px] text-ink-muted font-semibold truncate">{d.category.label} · {p.city || '–'} · {p.country}</div>
+            <div className="text-[12px] text-ink-muted font-semibold truncate">{p.ref_code && <span className="font-mono text-[10.5px] text-ink-muted bg-cream-soft border border-sm-border rounded px-1 py-px mr-1 whitespace-nowrap" data-testid="ref-code">{p.ref_code}</span>}{d.category.label} · {p.city || '–'} · {p.country}</div>
             <h2 className="font-headings font-bold text-ink text-[19px] leading-tight break-words mt-0.5">{p.name}</h2>
           </div>
           <button onClick={onClose} className="w-9 h-9 -mr-1 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft shrink-0" aria-label="Close" data-testid="drawer-close"><X size={19} /></button>

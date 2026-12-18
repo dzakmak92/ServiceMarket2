@@ -47,7 +47,7 @@ CATS = ([{"key": c[0], "label": c[1], "group": c[2], "wave": c[3], "term_at": c[
 CAT_BY_KEY = {c["key"]: c for c in CATS}
 TREG_MAPS = "https://treg.to/call/crawl4ai.google.serp.maps"
 
-LIST_COLS = """id::text as id, name, category_key, wave, city, postal_code, region, country,
+LIST_COLS = """id::text as id, ref_code, name, category_key, wave, city, postal_code, region, country,
   lat::float8 as lat, lng::float8 as lng, phone, email::text as email, website, domain,
   rating::float8 as rating, review_count, legal_form, sole_proprietor, web_label, web_score,
   status, priority, next_follow_up, last_activity_at, do_not_contact, fit, source,
@@ -117,7 +117,7 @@ class Filters:
             add("status = any(?::text[])", _csv(status))
         if q and q.strip():
             a.append(f"%{q.strip()}%"); n = len(a)
-            w.append(f"(name ilike ${n} or domain ilike ${n} or city ilike ${n} or phone ilike ${n}"
+            w.append(f"(name ilike ${n} or ref_code ilike ${n} or domain ilike ${n} or city ilike ${n} or phone ilike ${n}"
                      f" or email::text ilike ${n})")
         for flag, col in ((has_email, "email"), (has_phone, "phone"), (has_website, "website")):
             if flag is not None:
@@ -318,7 +318,7 @@ async def map_data(zoom: int = Query(7, ge=3, le=19), f: Filters = Depends(),
     points: list[dict] = []
     if zoom >= 11 and total <= 2500:
         points = await pg.fetch(f"""
-            select id::text as id, name, lat::float8 as lat, lng::float8 as lng, web_label, status,
+            select id::text as id, ref_code, name, lat::float8 as lat, lng::float8 as lng, web_label, status,
                    category_key, fit, city, phone, rating::float8 as rating, review_count, domain,
                    (website is not null) as has_website, do_not_contact,
                    exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
@@ -1099,7 +1099,9 @@ async def _start_chat_build(pid: str, admin: dict) -> dict:
     if row is None:
         raise HTTPException(409, "A website build is already running for this business")
     try:
-        chat = await site_builder_chat.fire(row["id"], pid)
+        town = await pg.fetchval("select prospect_town_name($1, $2)", p.get("city"), p.get("address"))
+        title = site_builder_chat.chat_title(p.get("name"), town or p.get("city"), p.get("ref_code"))
+        chat = await site_builder_chat.fire(row["id"], pid, title=title)
     except Exception as exc:  # noqa: BLE001 — shown to the owner, never a crash
         msg = str(exc) if isinstance(exc, RuntimeError) else "Claude Code nicht erreichbar"
         return site_builder.public(await store.update(row["id"], status="failed", finished_at="now", error=msg))

@@ -16,7 +16,7 @@ function PointCard({ p, catLabel, onOpen }) {
   const s = STATUS[p.status] || STATUS.new;
   return (
     <div className="w-[230px] font-body" data-testid="map-popup">
-      <div className="text-[11px] text-ink-muted font-semibold truncate">{catLabel ? catLabel(p.category_key) : p.category_key}{p.city ? ` · ${p.city}` : ''}</div>
+      <div className="text-[11px] text-ink-muted font-semibold truncate">{p.ref_code && <span className="font-mono text-[10.5px] text-ink-muted bg-cream-soft border border-sm-border rounded px-1 py-px mr-1 whitespace-nowrap" data-testid="ref-code">{p.ref_code}</span>}{catLabel ? catLabel(p.category_key) : p.category_key}{p.city ? ` · ${p.city}` : ''}</div>
       <div className="font-headings font-bold text-ink text-[14.5px] leading-snug mt-0.5 break-words">{p.name}</div>
       <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[11px]">
         <span className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-semibold" style={{ background: `${s.color}1f`, color: s.color === '#94a3b8' ? '#566c7e' : s.color }}>

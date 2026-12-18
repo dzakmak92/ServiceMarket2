@@ -146,3 +146,15 @@ def test_routes_chat_mode(monkeypatch):
     polled = http.get(f"/api/prospector/{PID}/build").json()
     assert polled["status"] == "building" and polled["session_url"].endswith("session_9")
     assert client.calls == []
+
+
+def test_chat_title_names_company_town_and_number():
+    from services.site_builder_chat import chat_title
+    assert chat_title("Weitzer Parkett", "Villach", "43/VI/00001") == "Weitzer Parkett · Villach · 43/VI/00001"
+    assert chat_title("A\n<b>B</b>", "", "49/DE/134065") == "A bB/b · 49/DE/134065"
+    assert chat_title(None, None, None) == "ServiceMarket Demo-Website"
+
+
+def test_prompt_names_the_chat():
+    text = (Path(__file__).resolve().parents[1] / "services" / "site_builder_chat_prompt.md").read_text()
+    assert "set_session_title" in text and "ref_code" in text

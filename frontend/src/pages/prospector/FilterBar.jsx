@@ -60,7 +60,7 @@ export default function FilterBar({ filters, setFilters, meta, views, onSaveView
     <div className="flex flex-wrap items-center gap-2" data-testid="prospector-filters">
       <div className="relative">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
-        <input value={filters.q} onChange={(e) => set({ q: e.target.value })} placeholder="Name, town, domain, phone"
+        <input value={filters.q} onChange={(e) => set({ q: e.target.value })} placeholder="Name, number, town, domain, phone"
           data-testid="prospector-search"
           className="h-9 w-56 pl-8 pr-3 rounded-full border border-sm-border bg-paper text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-teal" />
       </div>

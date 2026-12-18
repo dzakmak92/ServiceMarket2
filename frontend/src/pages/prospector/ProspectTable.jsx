@@ -117,7 +117,7 @@ export default function ProspectTable({
                       {r.priority > 0 && <span className="text-amber-deep text-[11px] mr-1">{'★'.repeat(r.priority)}</span>}
                       {r.name}
                     </div>
-                    <div className="text-[12px] text-ink-muted truncate">{catLabel(r.category_key)} · {r.city || '–'} {r.country}</div>
+                    <div className="text-[12px] text-ink-muted truncate">{r.ref_code && <span className="font-mono text-[10.5px] text-ink-muted bg-cream-soft border border-sm-border rounded px-1 py-px mr-1 whitespace-nowrap" data-testid="ref-code">{r.ref_code}</span>}{catLabel(r.category_key)} · {r.city || '–'} {r.country}</div>
                   </div>
                   <span className="flex flex-col items-center shrink-0" title="How well they fit ServiceMarket, 0–100">
                     <FitPill fit={r.fit} /><span className="text-[9.5px] uppercase tracking-wider text-ink-muted mt-0.5">fit</span>
@@ -167,7 +167,7 @@ export default function ProspectTable({
                     <span className="truncate">{r.name}</span>
                     {r.sole_proprietor && <UserRound size={12} className="text-ink-muted shrink-0" aria-label="Sole proprietor" />}
                   </div>
-                  <div className="text-[11px] text-ink-muted truncate"><span className="xl:hidden">{catLabel(r.category_key)}{r.domain ? ' · ' : ''}</span>{r.domain}</div>
+                  <div className="text-[11px] text-ink-muted truncate">{r.ref_code && <span className="font-mono text-[10.5px] text-ink-muted bg-cream-soft border border-sm-border rounded px-1 py-px mr-1 whitespace-nowrap" data-testid="ref-code">{r.ref_code}</span>}<span className="xl:hidden">{catLabel(r.category_key)}{r.domain ? ' · ' : ''}</span>{r.domain}</div>
                 </td>
                 <td className="px-2 py-2 text-ink-soft truncate hidden xl:table-cell">{catLabel(r.category_key)}</td>
                 <td className="px-2 py-2 text-ink-soft truncate">

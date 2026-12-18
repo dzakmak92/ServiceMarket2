@@ -39,11 +39,24 @@ def configured() -> bool:
     return not missing_config()
 
 
-async def fire(build_id: str, prospect_id: str, *, http=None) -> dict:
+def chat_title(name, town, ref_code) -> str:
+    """'Firma · Stadt · 43/WI/00001' – the name the chat gets in Claude Code."""
+    def clean(v, limit):
+        v = re.sub(r"\s+", " ", str(v or "")).strip()
+        v = re.sub(r"[<>`\[\]{}]", "", v)
+        return v[:limit].rstrip()
+    parts = [clean(name, 70), clean(town, 40), clean(ref_code, 16)]
+    return " · ".join(x for x in parts if x) or "ServiceMarket Demo-Website"
+
+
+async def fire(build_id: str, prospect_id: str, *, title: str = "", http=None) -> dict:
     """Start the chat. Returns {"session_id", "session_url"}; raises on failure."""
     import httpx
 
-    body = {"text": json.dumps({"build_id": build_id, "prospect_id": prospect_id})}
+    payload = {"build_id": build_id, "prospect_id": prospect_id}
+    if title:
+        payload["title"] = title
+    body = {"text": json.dumps(payload, ensure_ascii=False)}
     headers = {
         "Authorization": f"Bearer {os.environ['CLAUDE_ROUTINE_TOKEN'].strip()}",
         "anthropic-beta": BETA,
