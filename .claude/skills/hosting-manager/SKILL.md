@@ -19,6 +19,7 @@ trade actually do rather than on taste alone.
 | `references/findings-overview.md` | Generated cross-trade comparison and progress | To compare trades or for a trade without its own file |
 | `references/design-system.md` | Hand-written rules: three style directions, tokens, type, layout, motion system, components | Before designing or building anything |
 | `references/build-workflow.md` | Prospect → audit card → plan → content → build → quality gate → preview → handover → hosting → registry | For any build, demo or handover |
+| `references/motion-storyboards.md` | Hand-written method: trade → jobs → per-job 3D scripts in one continuous, scroll-driven world; example storyboards | Before building any 3D or scroll-animated hero |
 | `references/legal-at-de.md` | Impressum, DSGVO, fonts, consent and embeds, accessibility, demo-site rules, outreach rules | Before anything goes to a prospect or goes live |
 | `references/data/findings.json` | All aggregates as data, plus reference examples and hero lines per trade | For scripts, or numbers not in the markdown |
 | `references/data/exemplars.json`, `references/data/visual-review.json` | Hand-curated from the rendered review: exemplar URLs with reasons, and per-trade patterns, hero formulas and anti-patterns (rendered into the trade files) | Edit by hand after each visual review, then rerun `refagg.py` |
