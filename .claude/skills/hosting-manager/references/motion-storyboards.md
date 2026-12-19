@@ -73,3 +73,14 @@ wall to the living-room radiator and the bathroom towel radiator; cold water (te
 - Desktop: sticky full-screen canvas, story card left, rail right. Mobile: card at the bottom, camera
   further out.
 - `prefers-reduced-motion`: show each chapter's end state, no idle motion.
+
+## Variant: drawn isometric walkthrough (no photos, no AI video)
+
+Reference method seen in a popular TikTok tutorial: AI product image → AI video with fixed first/last frame (exploded view) → JPG frame sequence scrubbed by scroll. That needs megabytes of frames and paid generation. A light alternative that keeps the same "object comes apart on scroll" effect:
+
+- Draw the trade's world as an **isometric cut-away** on a 2D canvas (paper background, ink outlines, flat 3-tone faces, hatched section cuts). Everything is code, ~25 KB.
+- **Lines draw themselves** on load (dash offset), and new parts (new boiler, new pipe) are drawn in pencil first, then filled.
+- The **key device opens as an exploded view** with dashed axis lines and labelled parts (Wärmetauscher, Brenner, Zündelektrode …); the faulty part is flagged red, the new one green.
+- **Camera = focus point + zoom per job**, with a slight pull-back mid-transition, so it glides along the pipes from one job to the next.
+- Labels are drawn in screen space at constant size and clamped inside the viewport (mobile).
+- Finale zooms out to the whole flat with a tag on every service = overview.
