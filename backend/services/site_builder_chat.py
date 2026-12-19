@@ -44,13 +44,13 @@ def configured() -> bool:
     return not missing_config()
 
 
-def chat_title(name, town, ref_code) -> str:
-    """'Firma · Stadt · 43/WI/00001' – the name the chat gets in Claude Code."""
+def chat_title(name, ref_code) -> str:
+    """'43/WI/00001 · Firma' – the name the chat gets in Claude Code."""
     def clean(v, limit):
         v = re.sub(r"\s+", " ", str(v or "")).strip()
         v = re.sub(r"[<>`\[\]{}]", "", v)
         return v[:limit].rstrip()
-    parts = [clean(name, 70), clean(town, 40), clean(ref_code, 16)]
+    parts = [clean(ref_code, 16), clean(name, 70)]
     return " · ".join(x for x in parts if x) or "ServiceMarket Demo-Website"
 
 

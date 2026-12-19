@@ -148,11 +148,11 @@ def test_routes_chat_mode(monkeypatch):
     assert client.calls == []
 
 
-def test_chat_title_names_company_town_and_number():
+def test_chat_title_starts_with_number_then_name():
     from services.site_builder_chat import chat_title
-    assert chat_title("Weitzer Parkett", "Villach", "43/VI/00001") == "Weitzer Parkett · Villach · 43/VI/00001"
-    assert chat_title("A\n<b>B</b>", "", "49/DE/134065") == "A bB/b · 49/DE/134065"
-    assert chat_title(None, None, None) == "ServiceMarket Demo-Website"
+    assert chat_title("Weitzer Parkett", "43/VI/00001") == "43/VI/00001 · Weitzer Parkett"
+    assert chat_title("A\n<b>B</b>", "49/DE/134065") == "49/DE/134065 · A bB/b"
+    assert chat_title(None, None) == "ServiceMarket Demo-Website"
 
 
 def test_prompt_names_the_chat():

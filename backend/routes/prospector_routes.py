@@ -1099,8 +1099,7 @@ async def _start_chat_build(pid: str, admin: dict) -> dict:
     if row is None:
         raise HTTPException(409, "A website build is already running for this business")
     try:
-        town = await pg.fetchval("select prospect_town_name($1, $2)", p.get("city"), p.get("address"))
-        title = site_builder_chat.chat_title(p.get("name"), town or p.get("city"), p.get("ref_code"))
+        title = site_builder_chat.chat_title(p.get("name"), p.get("ref_code"))
         chat = await site_builder_chat.fire(row["id"], pid, title=title)
     except Exception as exc:  # noqa: BLE001 — shown to the owner, never a crash
         msg = str(exc) if isinstance(exc, RuntimeError) else "Claude Code nicht erreichbar"
