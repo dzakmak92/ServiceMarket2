@@ -84,3 +84,41 @@ Reference method seen in a popular TikTok tutorial: AI product image → AI vide
 - **Camera = focus point + zoom per job**, with a slight pull-back mid-transition, so it glides along the pipes from one job to the next.
 - Labels are drawn in screen space at constant size and clamped inside the viewport (mobile).
 - Finale zooms out to the whole flat with a tag on every service = overview.
+
+## Variant: photoreal image set + one signature interaction (approved by the owner, IdealX Dec 2026)
+
+This is the version the owner liked best. Hand-built 3D (clay WebGL) and drawn isometric scenes both read as
+"illustration" next to photoreal competitor pages; photoreal AI stills won.
+
+**Recipe**
+1. **One signature idea in the hero, tied to the trade's promise.** Heating: the *same* building shown fully
+   dark and then fully lit, cross-faded by a 14° → 21° thermostat dial that runs once on load and can be
+   dragged. Generate the warm image first, then the cold one **with the warm image as the reference** and
+   "exactly the same photograph, same angle … every window dark", so the cross-fade has no jump.
+2. **One image per service, one style.** Same light (night/blue hour or warm interior), same Viennese Altbau
+   setting, clean and modern equipment, no people, no logos, no readable text. Heating set used:
+   fault at night (boiler with torch beam and tool bag), clean blue burner macro, newly installed boiler,
+   warm radiator under a window, new fittings under a basin with running water, gas meter with test gauge,
+   tools flat-lay (stands in for the missing owner photo), exploded boiler (studio), aerial of the district.
+   Cost about $0.03 per image (Gemini 3 Pro Image via treg), the whole set under $0.50.
+3. **Layout system below the hero:** alternate dark (#0e1015) and paper (#f6f1ea) sections; huge display
+   headings with a serif-italic second half in the accent colour; photo bento for services; exploded-part
+   hotspots ("Wir kennen jedes Teil"); first-aid list → big dark answer panel (gas turns it red with 128);
+   giant gradient "5,0" with large italic quotes; horizontal timeline from a real review; full-bleed aerial
+   with a pin for the service area; credentials as check tiles; red gas band; two-column FAQ; contact over the
+   warm hero image with a frosted form; dark footer repeating the hero line.
+4. **Weight:** WebP at q60–74, 800–1600 px, embedded as data URIs; one image reused by CSS selector list
+   instead of embedding twice. IdealX page: 894 KB. The owner uploads it with "Upload a file" in the
+   Prospector drawer (the SQL route is only practical for pages under ~150 KB).
+
+**Facts instead of placeholders.** When the owner wants a finished page, research public records before
+writing copy, and drop any claim that cannot be sourced rather than inventing it:
+- WKO Firmen A–Z: owner, trade licence wording, GISA number, authority, office hours, "Über uns" service list,
+  social links.
+- EVI / Firmenbuch: FN, court, registration date, business purpose.
+- Vienna MA 36 list of authorised flue-gas testers (Prüfberechtigte, WHKG 2015): a Prüfnummer is a strong,
+  verifiable trust point for Gastherme businesses.
+- Check urgency claims against these sources. IdealX had been shown as "0–24" in earlier drafts, but WKO lists
+  office hours only. Show the real hours and a live "Büro geöffnet / geschlossen" status in Vienna time.
+- No brands, prices, districts, Meister title or UID unless a source states them; phrase FAQ answers so they
+  stay true without them (for example "Hersteller und Modell stehen auf dem Typenschild").
