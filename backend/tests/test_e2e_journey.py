@@ -900,6 +900,14 @@ with TestClient(entry.app) as c:
 
     if invoice_id:
         step("issuing freezes it, and after that it can only be stornoed")
+        # The Leistungsdatum is mandatory and issue() no longer guesses it;
+        # the editor confirms it on the draft first, so the journey does too.
+        r = c.patch(f"/api/invoices/{invoice_id}",
+                    json={"service_date_start": date.today().isoformat()})
+        check(ok(r), f"the Leistungsdatum is set on the draft -> {r.status_code}")
+        r = c.get(f"/api/invoices/{invoice_id}/readiness")
+        check(ok(r) and r.json().get("ready") is True,
+              f"and the draft is complete ({r.json() if r.status_code < 400 else r.status_code})")
         r = c.post(f"/api/invoices/{invoice_id}/issue", json={})
         check(ok(r), f"the invoice is issued -> {r.status_code}")
         inv = r.json() if r.status_code < 400 else inv
@@ -958,6 +966,7 @@ with TestClient(entry.app) as c:
         # very next line-insert hit `invoice_lines_enforce_immutability`.
         r = c.post("/api/invoices", json={
             "customer_id": customer_id, "job_id": job_id,
+            "service_date_start": date.today().isoformat(),
             "lines": [{"description": "Versehentlich verrechnet", "qty": 1,
                        "unit": "pcs", "unit_price": 250, "kind": "labor"}]})
         check(ok(r, 201, 200), f"a second invoice is drafted -> {r.status_code}")
