@@ -302,11 +302,17 @@ export default function QuotesPage() {
   useEffect(() => { load(); }, [load]);
 
   /* One pass, three lists. `superseded` belongs to none of the three — it is a
-     version a newer one replaced, not an outcome — so it appears under Offen,
-     where its own card already says "ersetzt" and offers no verdict. */
+     version a newer one replaced, or a tier the customer did not choose, not
+     an outcome and nothing still waiting — so it is in none of them. Listing
+     it under Offen made that tab disagree with the open total above it
+     ("€ 0 offen" over € 3.360 of replaced tiers). It stays reachable from its
+     job and from the quote that replaced it. */
   const byTab = useMemo(() => {
     const out = { drafts: [], open: [], won: [], lost: [] };
-    quotes.forEach((q) => out[VERDICT_OF[q.status] || 'open'].push(q));
+    quotes.forEach((q) => {
+      if (q.status === 'superseded') return;
+      out[VERDICT_OF[q.status] || 'open'].push(q);
+    });
     return out;
   }, [quotes]);
   const shown = byTab[tab];
