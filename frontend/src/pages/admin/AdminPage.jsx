@@ -21,6 +21,7 @@ import AdminProjects from './tabs/AdminProjects';
 import AdminInsights from './tabs/AdminInsights';
 import AdminHeatmap from './tabs/AdminHeatmap';
 import AdminPayouts from './tabs/AdminPayouts';
+import AdminPrivacyRequests from './tabs/AdminPrivacyRequests';
 import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
 
 /* Billing, payouts, invoicing, toolkits and pay-now are hidden until there is
@@ -42,7 +43,7 @@ import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
    - insights: an LLM summary of feedback and reviews; there are no reviews
      and no model call on this API.
    Overview and Feedback have Postgres routes now (admin_routes, feedback_routes). */
-const TAB_KEYS = ['trades', 'overview', 'verifications', 'users', 'feedback'];
+const TAB_KEYS = ['trades', 'overview', 'verifications', 'users', 'feedback', 'privacy'];
 const TAB_LABELS = {
   trades: 'admin_trades',
   overview: 'admin_overview',
@@ -58,6 +59,7 @@ const TAB_LABELS = {
   support: 'admin_support',
   toolkits: 'admin_toolkits',
   paynow: 'admin_paynow',
+  privacy: 'admin_privacy',
 };
 
 const LANGS = [
@@ -71,7 +73,11 @@ export default function AdminPage() {
   const { user, logout } = useAuth();
   const { t, lang, changeLang } = useLang();
   const navigate = useNavigate();
-  const [tab, setTab] = useState('trades');
+  // A bell link such as /admin?tab=privacy opens on that tab.
+  const [tab, setTab] = useState(() => {
+    const want = new URLSearchParams(window.location.search).get('tab');
+    return TAB_KEYS.includes(want) ? want : 'trades';
+  });
   const [notice, setNotice] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -86,7 +92,9 @@ export default function AdminPage() {
   const fetchAdminNotifs = useCallback(async () => {
     try {
       const { data } = await api.get('/api/notifications');
-      const relevant = (data.notifications || []).filter((n) => n.kind === 'feedback_new');
+      const relevant = (data.notifications || []).filter(
+        (n) => ['feedback_new', 'privacy_request'].includes(n.kind)
+      );
       setAdminNotifs(relevant);
     } catch { /* noop */ }
   }, []);
@@ -98,8 +106,8 @@ export default function AdminPage() {
   const handleBellNotifClick = async (notif) => {
     try { await api.patch(`/api/notifications/${notif.id}/read`); } catch { /* noop */ }
     setBellOpen(false);
-    // Feedback is the only admin notification, and the support tab is hidden.
-    setTab('feedback');
+    // Feedback and data-rights requests are the only admin notifications.
+    setTab(notif.link_to?.includes('privacy') ? 'privacy' : 'feedback');
     fetchAdminNotifs();
   };
 
@@ -273,6 +281,7 @@ export default function AdminPage() {
           {tab === 'support' && <AdminSupport flash={flash} />}
           {tab === 'toolkits' && <AdminToolkits flash={flash} />}
           {tab === 'paynow' && <AdminPayNow flash={flash} />}
+          {tab === 'privacy' && <AdminPrivacyRequests flash={flash} />}
         </div>
       </div>
 

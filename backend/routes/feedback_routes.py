@@ -73,7 +73,8 @@ async def _notify_admins(sender: dict, kind: str, subject: str) -> None:
             select u.id, 'feedback_new', $1, $2, '/admin'
               from users u
              where u.deleted_at is null
-               and (u.role = 'admin' or lower(u.email::text) = any($3::text[]))
+               and (u.role = 'admin' or (u.is_email_verified
+                    and lower(u.email::text) = any($3::text[])))
                and u.id <> $4
             """,
             f"Neues {'Feedback' if kind == 'feedback' else 'Feature-Wunsch' if kind == 'feature' else 'Problem'}",

@@ -347,21 +347,29 @@ async def delete_change_order(pro_id: str, job_id: str, co_id: str) -> bool:
 
 
 async def decide_change_order(co_id: str, *, approve: bool, signed_by: str = "",
-                              signature_ref: Optional[str] = None) -> Optional[dict]:
+                              signature_ref: Optional[str] = None,
+                              make_evidence=None) -> Optional[dict]:
     """Customer decision, taken from the portal — hence no pro scope.
 
     The signature is what turns a verbal "yes, go ahead" into something that
-    survives a later dispute about whether the extra was ever agreed.
+    survives a later dispute about whether the extra was ever agreed; the
+    evidence row (migration 045) is written in the same transaction, so a
+    decision never exists without it.
     """
-    return await pg.fetchrow(
-        """
-        update change_orders
-           set status = $2, decided_at = now(), approved_by = $3, signature_ref = $4
-         where id = $1 and status = 'sent'
-        returning *
-        """,
-        co_id, "approved" if approve else "rejected",
-        (signed_by or "").strip()[:200] or None, signature_ref)
+    async with pg.transaction() as con:
+        row = await con.fetchrow(
+            """
+            update change_orders
+               set status = $2, decided_at = now(), approved_by = $3, signature_ref = $4
+             where id = $1 and status = 'sent'
+            returning *
+            """,
+            co_id, "approved" if approve else "rejected",
+            (signed_by or "").strip()[:200] or None, signature_ref)
+        if row and make_evidence:
+            from services.decisions import record
+            await record(con, make_evidence(dict(row)))
+    return dict(row) if row else None
 
 
 # ── Project overview ───────────────────────────────────────────────────

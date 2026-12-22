@@ -143,7 +143,10 @@ check("policy_version" in consent_src,
 print("\n── the request register carries the statutory deadline ──")
 mig = (Path(__file__).resolve().parent.parent / "db" / "migrations"
        / "015_dsgvo.sql").read_text()
-check("interval '30 days'" in mig, "one month, per Art. 12(3)")
+mig_month = (Path(__file__).resolve().parent.parent / "db" / "migrations"
+             / "046_privacy_request_due_month.sql").read_text()
+check("interval '1 month'" in mig_month,
+      "one calendar month, per Art. 12(3) — not 30 days, which runs late in February")
 check("due_at" in mig and "default" in mig,
       "stored rather than derived, so it cannot move when the code changes")
 

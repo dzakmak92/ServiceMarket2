@@ -5,9 +5,9 @@ import { toast } from 'sonner';
 /**
  * Real-time notification hook.
  *
- * Strategy: poll /api/notifications every 90s (and when the bell is opened).
- * On any new unread notification, fire a browser desktop Notification (when
- * permission is granted AND the tab is hidden).
+ * Polls /api/notifications every 90 seconds (and whenever the bell opens). On
+ * any new unread notification, fire a browser desktop Notification (when
+ * permission is granted AND the tab is hidden) and an in-app toast.
  */
 export function useNotifications(user) {
   const [notifications, setNotifications] = useState([]);
@@ -18,6 +18,10 @@ export function useNotifications(user) {
       : 'default'
   );
   const seenIds = useRef(new Set());
+  // The first load only records what is there; toasting a backlog on every
+  // page load would be noise. A ref, not seenIds.size, so an empty first
+  // list still counts as loaded.
+  const loadedOnce = useRef(false);
 
   const requestPermission = async () => {
     if (!('Notification' in window)) return 'denied';
@@ -82,7 +86,8 @@ export function useNotifications(user) {
     if (!user) return;
     try {
       const { data } = await api.get('/api/notifications');
-      ingest(data.notifications || [], { firstLoad: seenIds.current.size === 0 });
+      ingest(data.notifications || [], { firstLoad: !loadedOnce.current });
+      loadedOnce.current = true;
     } catch {
       /* silent */
     }
@@ -94,10 +99,8 @@ export function useNotifications(user) {
     refresh();
     const t = setInterval(refresh, 90_000);
 
-    // No SSE stream. The old /api/notifications/stream was never mounted, and
-    // a serverless function cannot hold a connection open anyway, so the
-    // browser reconnected to index.html every few seconds for nothing. The
-    // poll above is the whole mechanism.
+    // No stream: /api/notifications is served by a serverless function,
+    // which cannot hold a connection open. The poll above is the channel.
 
     return () => clearInterval(t);
   }, [user, refresh]);
@@ -130,6 +133,7 @@ export function useNotifications(user) {
       setNotifications([]);
       setUnreadCount(0);
       seenIds.current = new Set();
+      loadedOnce.current = true;
     } catch {
       /* noop */
     }

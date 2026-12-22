@@ -257,6 +257,11 @@ export default function PrivacySettings() {
                 </ul>
               </>
             )}
+            {plan.kept_fields_key && (
+              <p className="text-[11px] text-ink-muted pt-1" data-testid="privacy-kept-fields">
+                {t(plan.kept_fields_key)}
+              </p>
+            )}
             <p className="text-[11px] text-ink-muted pt-1">
               {plan.retained_note_key ? t(plan.retained_note_key) : plan.retained_note}
             </p>

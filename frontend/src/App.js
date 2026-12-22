@@ -57,8 +57,6 @@ import ProspectorPage from "./pages/prospector/ProspectorPage";
 import PMPublicStatusPage from "./pages/PMPublicStatusPage";
 import SubContractorPage from "./pages/SubContractorPage";
 import AccountantSharePage from "./pages/AccountantSharePage";
-import PayInvoicePage from "./pages/PayInvoicePage";
-import PaySuccessPage from "./pages/PaySuccessPage";
 import FeedbackPage from "./pages/FeedbackPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import { Toaster } from "sonner";
@@ -190,9 +188,9 @@ function AppShell() {
         <Route path="/sub/:subToken" element={<SubContractorPage />} />
         {/* Accountant share view — no auth required */}
         <Route path="/accountant/:token" element={<AccountantSharePage />} />
-        {/* Customer-facing pay-invoice flow — no auth required */}
-        <Route path="/pay/:token" element={<PayInvoicePage />} />
-        <Route path="/pay/:token/success" element={<PaySuccessPage />} />
+        {/* No /pay/:token route: the online payment link has no API behind
+            it, so the page could only fail. PayInvoicePage stays in the tree
+            for when it exists — without the consumer surcharge it promised. */}
         {/* Folierungsrechner für Endkunden: ohne Login, ohne Chrome. */}
         <Route path="/folie/:slug" element={<FoliePublicPage />} />
         <Route

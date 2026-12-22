@@ -4,15 +4,10 @@ import api from '../../api/client';
 import LegalPageLayout from './LegalPageLayout';
 import { CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
-const REQUEST_TYPES = [
-  { value: 'access', label: 'Access — I want a copy of my personal data' },
-  { value: 'rectification', label: 'Rectification — Some data is inaccurate, please correct' },
-  { value: 'erasure', label: 'Erasure — Delete my personal data' },
-  { value: 'restriction', label: 'Restriction — Pause processing of my data' },
-  { value: 'portability', label: 'Portability — Send me my data in machine-readable format' },
-  { value: 'object', label: 'Object — I object to specific processing' },
-  { value: 'withdraw_consent', label: 'Withdraw consent — Stop processing based on my consent' },
-];
+// Labels come from translations (dsr_type_*): the page is German-first and
+// these were hard-coded English.
+const REQUEST_TYPES = ['access', 'rectification', 'erasure', 'restriction',
+  'portability', 'object', 'withdraw_consent'];
 
 export default function DataRightsPage() {
   const { t } = useLang();
@@ -53,7 +48,7 @@ export default function DataRightsPage() {
       ) : (
         <form onSubmit={submit} className="space-y-4 not-prose" data-testid="data-rights-form">
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Full name *</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('dsr_f_name')} *</label>
             <input
               required
               value={form.name}
@@ -64,7 +59,7 @@ export default function DataRightsPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Email *</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('dsr_f_email')} *</label>
             <input
               type="email"
               required
@@ -80,21 +75,21 @@ export default function DataRightsPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Type of request *</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('dsr_f_type')} *</label>
             <select
               value={form.request_type}
               onChange={(e) => setForm({ ...form, request_type: e.target.value })}
               className="sm-select"
               data-testid="data-rights-type"
             >
-              {REQUEST_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+              {REQUEST_TYPES.map((v) => (
+                <option key={v} value={v}>{t(`dsr_type_${v}`)} — {t(`dsr_type_${v}_hint`)}</option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Additional details (optional)</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('dsr_f_details')}</label>
             <textarea
               rows={4}
               value={form.details}
@@ -118,7 +113,7 @@ export default function DataRightsPage() {
             data-testid="data-rights-submit"
           >
             {submitting ? <Loader2 size={14} className="animate-spin" /> : null}
-            {submitting ? 'Submitting…' : 'Submit request'}
+            {submitting ? t('dsr_submitting') : t('dsr_submit')}
           </button>
         </form>
       )}

@@ -1,9 +1,9 @@
-"""The notification bell.
+"""The header bell (Postgres).
 
-The header polled /api/notifications every 90 seconds and got 404 each time,
-so the bell could never show anything. The table has existed since 007; this
-reads it. There is deliberately no /stream: a serverless function cannot hold
-a connection open, and the poll already covers it.
+The bell polled /api/notifications on every page and got a 404, because the
+router behind it was never ported from the marketplace build. The table has
+existed since migration 007; this reads it. No stream endpoint: a serverless
+function cannot hold a connection open, so the client polls.
 """
 from __future__ import annotations
 
@@ -19,33 +19,33 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 async def list_notifications(user: dict = Depends(get_current_user)):
     rows = await pg.fetch(
         """
-        select id::text as id, kind, title, body, link_to, job_id::text as job_id,
-               is_read, created_at
-          from notifications
-         where user_id = $1
-         order by created_at desc
-         limit 50
+        select id::text as id, kind, kind as type, title, body, link_to,
+               job_id::text as job_id, is_read, created_at
+          from notifications where user_id = $1
+         order by created_at desc limit 50
         """, user["id"])
     unread = await pg.fetchval(
         "select count(*) from notifications where user_id = $1 and not is_read", user["id"])
-    return {"notifications": rows, "unread": unread}
+    return {"notifications": rows, "unread": int(unread or 0)}
 
 
-# Declared before /{nid}/read so "read-all" is never taken for an id.
 @router.patch("/read-all")
-async def read_all(user: dict = Depends(get_current_user)):
+async def mark_all_read(user: dict = Depends(get_current_user)):
     await pg.execute(
         "update notifications set is_read = true where user_id = $1 and not is_read", user["id"])
     return {"ok": True}
 
 
-@router.patch("/{nid}/read")
-async def read_one(nid: str, user: dict = Depends(get_current_user)):
-    done = await pg.fetchval(
-        "update notifications set is_read = true where id::text = $1 and user_id = $2 returning id::text",
-        nid, user["id"])
-    if not done:
-        raise HTTPException(404, "Notification not found")
+@router.patch("/{notification_id}/read")
+async def mark_read(notification_id: str, user: dict = Depends(get_current_user)):
+    try:
+        row = await pg.fetchrow(
+            "update notifications set is_read = true where id = $1::uuid and user_id = $2 "
+            "returning id", notification_id, user["id"])
+    except Exception:  # a malformed id is a 404, not a 500
+        row = None
+    if not row:
+        raise HTTPException(404, "Benachrichtigung nicht gefunden")
     return {"ok": True}
 
 

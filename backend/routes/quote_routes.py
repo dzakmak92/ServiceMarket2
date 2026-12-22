@@ -10,7 +10,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
@@ -255,12 +255,18 @@ async def send_quote(quote_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.post("/{quote_id}/accept")
-async def accept_quote(quote_id: str, body: AcceptIn = AcceptIn(),
+async def accept_quote(quote_id: str, request: Request, body: AcceptIn = AcceptIn(),
                        user: dict = Depends(get_current_user)):
-    """Pro-side acceptance, for when the customer says yes on the doorstep."""
+    """Pro-side acceptance, for when the customer says yes on the doorstep.
+
+    The name the pro enters for the customer is kept with the acceptance;
+    it was accepted by the model and then thrown away.
+    """
     pro_id = await require_pro_id(user)
     try:
-        return await repo.accept(quote_id, pro_id=pro_id)
+        return await repo.accept(
+            quote_id, pro_id=pro_id,
+            make_evidence=_quote_evidence(request, "accepted", body.accepted_by, channel="pro"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -492,20 +498,90 @@ def _public_portal(data: dict) -> dict:
     return out
 
 
-class PortalAcceptIn(BaseModel):
-    """What the customer was looking at when they pressed "Annehmen".
+async def _tell_pro_about_quote(q: dict, job: dict, *, accepted: bool,
+                                reason: str = "") -> None:
+    """In-app notice and mail to the pro; see services/notify."""
+    from services.notify import eur, notify_pro
+    number = q.get("quote_number") or "Angebot"
+    if accepted:
+        title = f"Angebot {number} angenommen"
+        body = (f"Ihr Kunde hat das Angebot {number} für „{job.get('title') or ''}“ "
+                f"über {eur(q.get('gross_total'))} angenommen.")
+    else:
+        title = f"Angebot {number} abgelehnt"
+        body = (f"Ihr Kunde hat das Angebot {number} für „{job.get('title') or ''}“ abgelehnt."
+                + (f"\nBegründung: {reason}" if reason else ""))
+    await notify_pro(str(q["pro_id"]), kind="quote_accepted" if accepted else "quote_rejected",
+                     title=title, body=body, link_to=f"/quotes/{q['id']}",
+                     job_id=str(q["job_id"]) if q.get("job_id") else None)
 
-    Optional so a page loaded before this existed still works — the lines of
-    a sent quote are frozen now, so the version alone already pins the price.
-    The current portal always sends both.
+
+@public_router.get("/{share_token}/invoices/{invoice_id}/pdf")
+async def portal_invoice_pdf(share_token: str, invoice_id: str):
+    """The invoice PDF, for the customer whose job it is.
+
+    Scoped by the share token: only an issued invoice on this job, never a
+    draft and never another job's. Same renderer as the pro's download, so
+    the customer gets the document the pro sees.
     """
+    from fastapi.responses import Response
+
+    from repositories import invoices as invoices_repo
+    from services.invoice_pdf import render_invoice_pdf
+
+    try:
+        row = await pg.fetchrow(
+            """
+            select i.id::text as id, i.pro_id::text as pro_id
+              from invoices i join jobs j on j.id = i.job_id
+             where i.id = $1::uuid and j.share_token = $2 and j.deleted_at is null
+               and i.status <> 'draft'
+            """, invoice_id, share_token)
+    except Exception:  # a malformed id is a 404, not a 500
+        row = None
+    if not row:
+        raise HTTPException(404, "Diese Rechnung ist über diesen Link nicht verfügbar.")
+    inv = await invoices_repo.get(row["pro_id"], row["id"])
+    pdf = render_invoice_pdf(inv)
+    name = (inv.get("invoice_number") or "rechnung").replace("/", "-")
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="{name}.pdf"',
+                             "Cache-Control": "private, no-store"})
+
+
+class PortalAcceptIn(BaseModel):
+    # The typed name is the signature. Required: an acceptance nobody put a
+    # name to is not evidence of anything (see migration 045). Stripped
+    # before the length check, or three spaces passed as a name.
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(min_length=2, max_length=200)
+    # What the customer was looking at when they pressed "Annehmen". If the
+    # business changed the offer since, the "yes" must not bind them to the
+    # new price. Optional: the lines of a sent quote are frozen, so the
+    # version alone already pins it; the current portal sends both.
     version: Optional[int] = Field(default=None, ge=1)
     gross_total: Optional[float] = None
 
 
+class PortalRejectIn(BaseModel):
+    reason: str = Field(default="", max_length=500)
+    name: Optional[str] = Field(default=None, max_length=200)
+
+
+def _quote_evidence(request: Request, decision: str, name: Optional[str], channel="portal"):
+    from services.decisions import evidence, quote_document
+
+    def make(q: dict, lines: list) -> dict:
+        return evidence(request, subject="quote", subject_id=str(q["id"]),
+                        job_id=str(q["job_id"]), decision=decision, typed_name=name,
+                        document=quote_document(q, lines),
+                        document_ref=q.get("quote_number"), channel=channel)
+    return make
+
+
 @public_router.post("/{share_token}/quotes/{quote_id}/accept")
-async def portal_accept(share_token: str, quote_id: str,
-                        body: PortalAcceptIn = PortalAcceptIn()):
+async def portal_accept(share_token: str, quote_id: str, body: PortalAcceptIn,
+                        request: Request):
     data = await repo.get_by_share_token(share_token)
     if not data:
         raise HTTPException(404, "Dieser Link ist nicht mehr gültig.")
@@ -518,18 +594,40 @@ async def portal_accept(share_token: str, quote_id: str,
         if replaced:
             raise HTTPException(409, repo.STALE_QUOTE)
         raise HTTPException(404, "Dieser Link ist nicht mehr gültig.")
+    before = next(q for q in data["quotes"] if str(q["id"]) == quote_id)
     try:
-        return _public_quote(await repo.accept(quote_id, expected=body.model_dump(exclude_none=True)))
+        row = await repo.accept(
+            quote_id, portal=True,
+            expected=body.model_dump(include={"version", "gross_total"}, exclude_none=True),
+            make_evidence=_quote_evidence(request, "accepted", body.name))
+    except repo.QuoteExpired as e:
+        # Recorded as expired, so the page and the pro's list agree with the
+        # refusal instead of offering the same button again.
+        await pg.execute(
+            "update quotes set status = 'expired' where id = $1 "
+            "and status in ('sent','viewed','negotiating')", quote_id)
+        raise HTTPException(409, str(e))
     except (LookupError, ValueError) as e:
         raise HTTPException(409, str(e))
+    if before["status"] != "accepted":
+        await _tell_pro_about_quote(dict(row), dict(data["job"]), accepted=True)
+    return _public_quote(row)
 
 
 @public_router.post("/{share_token}/quotes/{quote_id}/reject")
-async def portal_reject(share_token: str, quote_id: str, body: RejectIn):
+async def portal_reject(share_token: str, quote_id: str, body: PortalRejectIn,
+                        request: Request):
+    from services.decisions import CLOSED_JOB, MSG_JOB_CLOSED
     data = await repo.get_by_share_token(share_token)
     if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
         raise HTTPException(404, "This link is no longer valid.")
+    if data["job"]["status"] in CLOSED_JOB:
+        raise HTTPException(409, MSG_JOB_CLOSED)
     try:
-        return _public_quote(await repo.reject(quote_id, body.reason))
+        row = await repo.reject(quote_id, body.reason,
+                                make_evidence=_quote_evidence(request, "rejected", body.name))
     except LookupError as e:
         raise HTTPException(404, str(e))
+    await _tell_pro_about_quote(dict(row), dict(data["job"]), accepted=False,
+                                reason=(body.reason or "").strip()[:500])
+    return _public_quote(row)
