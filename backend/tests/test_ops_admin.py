@@ -53,12 +53,18 @@ FeedbackIn(kind="issue", subject="abc", message="hello")
 for bad in ({"kind": "complaint", "subject": "abc", "message": "hello"},
             {"subject": "ab", "message": "hello"},
             {"subject": "abc", "message": "hi"},
-            {"subject": "abc", "message": "hello", "rating": 6}):
+            {"subject": "abc", "message": "hello", "rating": 6},
+            {"subject": "   ", "message": "hello"},
+            {"subject": "abc", "message": "     "}):
     try:
         FeedbackIn(**bad)
         check(False, f"rejects {bad}")
     except ValidationError:
         check(True, f"rejects {bad}")
+check(FeedbackIn(subject="  abc  ", message=" hello ").subject == "abc", "subject and message are stored trimmed")
+fb_page = (ROOT / "frontend" / "src" / "pages" / "FeedbackPage.jsx").read_text(encoding="utf-8")
+check("setNotice(err?.response?.data?.detail" not in fb_page,
+      "a 422 detail list is not rendered as a React child")
 try:
     FeedbackPatch(status="done")
     check(False, "unknown status rejected")

@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from auth import ADMIN_EMAILS, get_current_user, require_admin
 from db import pg
@@ -30,6 +30,10 @@ _COLUMNS = """f.id::text as id, f.kind, f.subject, f.message, f.rating, f.status
 
 
 class FeedbackIn(BaseModel):
+    # Strip before the length checks: "   " passed min_length=3 and was
+    # stored as an empty subject once the handler stripped it.
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     kind: Literal["feedback", "feature", "issue"] = "feedback"
     subject: str = Field(min_length=3, max_length=140)
     message: str = Field(min_length=5, max_length=4000)
@@ -46,8 +50,8 @@ async def submit(body: FeedbackIn, user: dict = Depends(get_current_user)):
         insert into feedback (user_id, kind, subject, message, rating)
         values ($1, $2, $3, $4, $5)
         returning {_COLUMNS.replace('f.', '')}
-        """, user["id"], body.kind, body.subject.strip(), body.message.strip(), rating)
-    await _notify_admins(user, body.kind, body.subject.strip())
+        """, user["id"], body.kind, body.subject, body.message, rating)
+    await _notify_admins(user, body.kind, body.subject)
     return row
 
 

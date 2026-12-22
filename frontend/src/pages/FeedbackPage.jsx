@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import api from '../api/client';
+import api, { formatError } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { useNavigate } from 'react-router-dom';
@@ -60,7 +60,8 @@ export default function FeedbackPage() {
 
   const submit = async (e) => {
     e?.preventDefault();
-    if (subject.length < 3 || message.length < 5) {
+    // Trimmed, as the API checks them: three spaces are not a subject.
+    if (subject.trim().length < 3 || message.trim().length < 5) {
       setNotice(t('ops_fb_too_short'));
       return;
     }
@@ -76,7 +77,9 @@ export default function FeedbackPage() {
       setRating(0);
       setTimeout(() => setTab('mine'), 800);
     } catch (err) {
-      setNotice(err?.response?.data?.detail || t('err_submit_failed'));
+      // formatError, not detail: a 422's detail is a list of objects, and
+      // rendering that list crashed the page.
+      setNotice(err?.response ? formatError(err) : t('err_submit_failed'));
     } finally {
       setBusy(false);
       setTimeout(() => setNotice(null), 4000);
