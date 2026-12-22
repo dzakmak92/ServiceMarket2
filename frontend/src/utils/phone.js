@@ -20,7 +20,8 @@ const NO_TRUNK = new Set(['DK', 'LU', 'MT', 'CY', 'GR', 'ES', 'PT', 'PL', 'EE', 
 /** Digits without the "+", or null when it cannot be a phone number. */
 export function e164Digits(raw, country = 'AT') {
   if (!raw) return null;
-  const s = String(raw).trim();
+  // "+43 (0) 664 …": the bracketed trunk 0 is not dialled after the code.
+  const s = String(raw).replace(/\(\s*0\s*\)/g, '').trim();
   const plus = s.startsWith('+');
   const digits = s.replace(/\D/g, '');
   if (digits.length < 6) return null;

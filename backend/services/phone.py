@@ -37,7 +37,9 @@ def e164_digits(raw: Optional[str], country: Optional[str] = "AT") -> Optional[s
     """
     if not raw:
         return None
-    s = str(raw).strip()
+    # "+43 (0) 664 …" is how Austrian and German numbers are printed on
+    # letterheads: the bracketed trunk 0 is not dialled after the code.
+    s = re.sub(r"\(\s*0\s*\)", "", str(raw)).strip()
     plus = s.startswith("+")
     digits = re.sub(r"\D", "", s)
     if len(digits) < 6:
