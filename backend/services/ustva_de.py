@@ -19,7 +19,8 @@ does not record whether a supplier's invoice was reverse-charged, so any
 figure there would be invented. Intra-EU and export turnover is reported as
 an unassigned total, because whether it belongs in 41, 21 or 43 depends on
 whether it was a delivery of goods or a service — which the invoice line does
-not say. The screen names both gaps instead of filling them.
+not say. Other 0 % lines join it: 87 (§ 12 Abs. 3) or a tax-free box, which
+the line does not say either. The screen names both gaps instead of filling them.
 
 Bemessungsgrundlagen are entered in whole euros on the form (cents dropped);
 the tax is entered with cents. Both are given.
@@ -30,7 +31,7 @@ from datetime import date, timedelta
 from decimal import Decimal, ROUND_DOWN
 from typing import Optional
 
-ZERO_RATED_UNASSIGNED = ("intra_eu", "export")
+ZERO_RATED_UNASSIGNED = ("intra_eu", "export", "zero")
 
 
 def _whole(v: Decimal) -> int:
@@ -55,12 +56,15 @@ def kennzahlen(rows: list[dict], *, input_vat: Decimal, payable: Decimal) -> dic
         treatment = r["treatment"]
         if treatment == "reverse_charge_13b":
             add("60", net, Decimal(0))
-        elif treatment in ZERO_RATED_UNASSIGNED:
-            unassigned += net
-        elif treatment == "kleinunternehmer" or rate == 0:
-            # A Kleinunternehmer files no UStVA; a stray 0 % line is not
-            # taxable turnover for 81/86 either.
+        elif treatment == "kleinunternehmer":
+            # A Kleinunternehmer files no UStVA.
             continue
+        elif treatment in ZERO_RATED_UNASSIGNED or rate == 0:
+            # 0 % lines ("zero", e.g. a PV system under § 12 Abs. 3, Kz 87,
+            # or tax-free turnover) were dropped here without a word, so the
+            # return under-reported turnover. Which box they belong in is not
+            # on the line, so they are named as unassigned instead.
+            unassigned += net
         elif rate == Decimal(19):
             add("81", net, vat)
         elif rate == Decimal(7):

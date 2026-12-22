@@ -45,6 +45,12 @@ def pure() -> None:
     check(kz["66"]["tax"] == 50 and kz["83"]["tax"] == 154.08, "Vorsteuer Kz 66, Zahllast Kz 83")
     check(out["unassigned_zero_rated_net"] == 300 and "41" not in kz,
           "intra-EU turnover is reported unassigned, not guessed into a Kennzahl")
+    zero = ustva_de.kennzahlen(
+        [{"vat_rate": 0, "treatment": "zero", "net": "8000", "vat": "0"},
+         {"vat_rate": 0, "treatment": "kleinunternehmer", "net": "99", "vat": "0"}],
+        input_vat=Decimal(0), payable=Decimal(0))
+    check(zero["unassigned_zero_rated_net"] == 8000,
+          "a 0 % line (e.g. PV, Kz 87) is named as unassigned, not dropped")
 
     print("── deadlines: the 10th after the period, weekends shifted ──")
     check(ustva_de.deadline(2026, quarter=1) == date(2026, 4, 10), "Q1 2026 → Fri 10 April")
