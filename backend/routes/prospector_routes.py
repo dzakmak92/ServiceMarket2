@@ -1050,6 +1050,13 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
                 " – removed from the block list: " + ", ".join(f"{k} {v}" for k, v in gone) if gone else "")))
         if sets:
             await con.execute(f"update prospects set {', '.join(sets)} where id = $1::uuid", *args)
+        if lifting and await con.fetchval("select do_not_contact from prospects where id = $1::uuid", pid):
+            # Still matched by an entry the lift may not remove (an erased
+            # business's hashed identifiers, e.g. a shared phone number): the
+            # database kept the block, so say so instead of logging a lift.
+            raise HTTPException(409, "The block stays: this business still matches the block list "
+                                     "(e.g. the hashed identifiers of an erased business). "
+                                     "Check the Compliance tab.")
         for kind, outcome, text in log:
             await con.execute(
                 "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
@@ -1170,9 +1177,9 @@ async def add_activity(pid: str, body: ActivityIn, admin: dict = Depends(require
     # first contact without that, so the date in the card is evidence.
     art14_now = body.kind in CONTACT_KINDS and not cur.get("art14_notified_at")
     if art14_now and not body.art14_notice:
-        raise HTTPException(409, {"code": "art14_required",
-                                  "message": "First contact: confirm the Art. 14 GDPR notice was given "
-                                             "(source of the data, purpose, right to object)"})
+        # A plain string: the frontend's formatError shows only string details.
+        raise HTTPException(409, "First contact: confirm the Art. 14 GDPR notice was given "
+                                 "(source of the data, purpose, right to object)")
     sets, args = ["last_activity_at = now()"], [pid]
     if art14_now:
         sets.append("art14_notified_at = now()")
