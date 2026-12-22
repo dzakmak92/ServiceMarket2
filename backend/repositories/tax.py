@@ -214,68 +214,93 @@ async def eur(pro_id: str, year: int) -> dict:
     }
 
 
-async def datev_csv(pro_id: str, year: int) -> str:
-    """DATEV-shaped export for the Steuerberater.
+async def datev_settings(pro_id: str) -> dict:
+    from services import datev
+    raw = await pg.fetchval(
+        "select datev_settings from pro_profiles where id = $1", pro_id)
+    if isinstance(raw, str):
+        import json
+        raw = json.loads(raw or "null")
+    return datev.normalise_settings(raw)
 
-    Nearly every DACH tradesperson's accountant expects DATEV. The doc lists
-    a clean export as a strong retention feature — the pro's accountant
-    becomes an advocate for keeping the software.
 
-    Column names are German because that is what the accountant's import
-    mapping expects.
+async def save_datev_settings(pro_id: str, data: dict) -> dict:
+    import json
 
-    Built through `_csv` like the other two exports rather than with its own
-    `csv.writer`: the hand-rolled one omitted the UTF-8 BOM, so this file —
-    alone of the three — arrived in Excel with every umlaut in a supplier or
-    customer name mangled.
-    """
-    start, end = _period(year)
-    header = ["Umsatz", "Soll_Haben", "Belegdatum", "Belegfeld1",
-              "Buchungstext", "Konto", "Gegenkonto", "USt_Prozent",
-              "USt_Betrag", "Leistungsdatum", "Typ"]
-    out: list[list] = []
+    from services import datev
+    s = datev.normalise_settings(data)
+    await pg.execute(
+        "update pro_profiles set datev_settings = $2::jsonb where id = $1",
+        pro_id, json.dumps(s))
+    return s
 
-    invoices = await pg.fetch(
+
+async def _datev_invoices(pro_id: str, start: date, end: date) -> list[dict]:
+    rows = await pg.fetch(
         """
-        select i.invoice_number, i.issue_date, i.service_date_start,
-               i.gross_total, i.net_total, i.vat_total, i.type::text as t,
-               coalesce(c.name, c.company_name, '') as customer
+        select i.id, i.invoice_number, i.type::text as type, i.issue_date,
+               i.service_date_start, i.due_date, i.invoice_country,
+               i.discount_pct, i.prior_payments_gross, i.prior_abschlaege,
+               o.invoice_number as storno_of_number,
+               coalesce(nullif(c.company_name, ''), c.name, '') as customer
           from invoices i
           left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
+          left join invoices o on o.id = i.storno_of_id
          where i.pro_id = $1 and i.status <> 'draft'
            and i.issue_date >= $2 and i.issue_date < $3
          order by i.issue_date, i.invoice_number
         """, pro_id, start, end)
-    for r in invoices:
-        pct = (Decimal(str(r["vat_total"])) / Decimal(str(r["net_total"])) * 100
-               ) if Decimal(str(r["net_total"] or 0)) else Decimal(0)
-        out.append([
-            f"{r['gross_total']:.2f}".replace(".", ","),
-            "S", r["issue_date"].strftime("%d%m%Y") if r["issue_date"] else "",
-            r["invoice_number"], f"{r['t']} {r['customer']}"[:60],
-            "8400", "1200", f"{pct:.0f}",
-            f"{r['vat_total']:.2f}".replace(".", ","),
-            r["service_date_start"].strftime("%d%m%Y") if r["service_date_start"] else "",
-            "Rechnung",
-        ])
-
-    expenses = await pg.fetch(
+    if not rows:
+        return []
+    lines = await pg.fetch(
         """
-        select expense_date, vendor, category, gross_amount, vat_amount, vat_rate
-          from expenses
-         where pro_id = $1 and expense_date >= $2 and expense_date < $3
-         order by expense_date
-        """, pro_id, start, end)
-    for r in expenses:
-        out.append([
-            f"{r['gross_amount']:.2f}".replace(".", ","),
-            "H", r["expense_date"].strftime("%d%m%Y"), "",
-            f"{r['category']} {r['vendor'] or ''}"[:60],
-            "4980", "1200", f"{r['vat_rate']:.0f}",
-            f"{r['vat_amount']:.2f}".replace(".", ","),
-            r["expense_date"].strftime("%d%m%Y"), "Beleg",
-        ])
-    return _csv(header, out)
+        select invoice_id, tax_treatment::text as tax_treatment, vat_rate,
+               net_amount, vat_amount
+          from invoice_lines where invoice_id = any($1::uuid[])
+         order by invoice_id, position
+        """, [r["id"] for r in rows])
+    by_inv: dict = {}
+    for l in lines:
+        by_inv.setdefault(str(l["invoice_id"]), []).append(l)
+    import json
+    out = []
+    for r in rows:
+        r = dict(r)
+        r["lines"] = by_inv.get(str(r["id"]), [])
+        pa = r.get("prior_abschlaege")
+        r["prior_abschlaege"] = json.loads(pa) if isinstance(pa, str) else (pa or [])
+        out.append(r)
+    return out
+
+
+async def datev_needed_classes(pro_id: str, year: int) -> list[str]:
+    """The tax classes the year's invoices book to, for the settings form."""
+    from services import datev
+    start, end = _period(year)
+    seen: list[str] = []
+    for inv in await _datev_invoices(pro_id, start, end):
+        for cls in datev.invoice_amounts(inv):
+            if cls not in seen:
+                seen.append(cls)
+    return seen
+
+
+async def datev_extf(pro_id: str, year: int, quarter: Optional[int] = None) -> bytes:
+    """DATEV EXTF Buchungsstapel of the period's issued invoices.
+
+    The format, and everything the old export got wrong, is described in
+    services/datev.py. Raises datev.MissingAccounts when a tax class has no
+    revenue account, rather than writing a booking DATEV would refuse.
+    """
+    from datetime import timedelta
+
+    from services import datev
+    start, end = _period(year, quarter=quarter)
+    settings = await datev_settings(pro_id)
+    rows = datev.bookings(await _datev_invoices(pro_id, start, end), settings)
+    label = f"Rechnungsausgang {year}" + (f" Q{quarter}" if quarter else "")
+    return datev.render(rows, settings=settings, start=start,
+                        end=end - timedelta(days=1), label=label)
 
 
 # ── Expenses ───────────────────────────────────────────────────────────
