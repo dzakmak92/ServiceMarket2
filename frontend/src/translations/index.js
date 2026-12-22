@@ -1965,7 +1965,7 @@ const t = {
     ops_choose_file: "Datei wählen (Foto oder PDF bis 4 MB)",
     ops_upload_hint: "Fotos werden automatisch verkleinert · PDF bis 4 MB",
     ops_upload_too_large: "Diese Datei hat {mb} MB – hochladen lassen sich höchstens 4 MB.",
-    ops_upload_pdf_too_large: "Diese PDF hat {mb} MB – hochladen lassen sich höchstens 4 MB. Speichere sie verkleinert (z. B. „Dateigröße reduzieren“ oder mit geringerer Scan-Auflösung) und versuche es erneut – oder lade ein Foto des Dokuments hoch.",
+    ops_upload_pdf_too_large: "Diese PDF hat {mb} MB – hochladen lassen sich höchstens 4 MB. Speichern Sie sie verkleinert (z. B. „Dateigröße reduzieren“ oder mit geringerer Scan-Auflösung) und versuchen Sie es erneut – oder laden Sie ein Foto des Dokuments hoch.",
     ops_upload_failed: "Hochladen fehlgeschlagen. Bitte erneut versuchen.",
     ops_btn_record_payment: "Zahlung erfassen",
     proinv_subtotal: 'Zwischensumme',

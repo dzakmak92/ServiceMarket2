@@ -131,6 +131,12 @@ with tempfile.TemporaryDirectory() as tmp:
     r = subprocess.run([sys.executable, str(BACKEND / "tools" / "backup_pg.py"), "--out", tmp, "--skip-storage"],
                        capture_output=True, text=True, env={**os.environ, "DATABASE_URL": ""})
     check(r.returncode == 1 and "DATABASE_URL" in r.stderr, "exit 1, with the reason, when a part cannot run")
+    bogus = Path(tmp) / "not-a-dump.dump"
+    bogus.write_bytes(b"not a dump")
+    r = subprocess.run([sys.executable, str(BACKEND / "tools" / "backup_pg.py"), "--verify", str(bogus)],
+                       capture_output=True, text=True)
+    check(r.returncode == 1 and r.stderr.startswith("ERROR") and "Traceback" not in r.stderr,
+          "--verify on a bad file: exit 1 and one line, not a traceback")
 
 dsn = os.environ.get("BACKUP_TEST_DSN")
 if dsn:

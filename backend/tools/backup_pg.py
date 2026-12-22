@@ -247,7 +247,12 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
 
     if a.verify:
-        print(json.dumps(verify_dump(a.verify), indent=2))
+        # One line a cron mail can show, not a traceback.
+        try:
+            print(json.dumps(verify_dump(a.verify), indent=2))
+        except RuntimeError as e:
+            print("ERROR", e, file=sys.stderr)
+            return 1
         return 0
     if a.restore:
         if not a.target:
