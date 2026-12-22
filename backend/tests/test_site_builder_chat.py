@@ -99,7 +99,7 @@ def test_routes_chat_mode(monkeypatch):
     monkeypatch.setenv("CLAUDE_ROUTINE_URL", URL)
     monkeypatch.setenv("CLAUDE_ROUTINE_TOKEN", "tok-test")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    store, client, fired = MemoryJobStore(), FakeClient(), []
+    store, client, fired, fired_kw = MemoryJobStore(), FakeClient(), [], []
 
     async def load(pid):
         return {"id": pid, "name": "Dach Muster", "category_key": "dach", "do_not_contact": False}
@@ -119,6 +119,7 @@ def test_routes_chat_mode(monkeypatch):
 
     async def fake_fire(build_id, prospect_id, **kw):
         fired.append((build_id, prospect_id))
+        fired_kw.append(kw)
         return {"session_id": "session_9", "session_url": "https://claude.ai/code/session_9"}
 
     monkeypatch.setattr(pr, "_load", load)
@@ -142,6 +143,13 @@ def test_routes_chat_mode(monkeypatch):
     assert job["mode"] == "chat" and job["status"] == "building"
     assert job["session_url"] == "https://claude.ai/code/session_9"
     assert fired and fired[0][1] == PID
+    # The chat gets a token for this build; only its hash is kept.
+    import hashlib
+    tok = fired_kw[0]["token"]
+    assert len(tok) >= 40 and fired_kw[0]["api"].endswith("/api")
+    stored = store.jobs[job["id"]]
+    assert stored["callback_hash"] == hashlib.sha256(tok.encode()).hexdigest()
+    assert stored["callback_expires_at"] > datetime.now(timezone.utc) + timedelta(days=13)
     assert http.post(f"/api/prospector/{PID}/build").status_code == 409
     polled = http.get(f"/api/prospector/{PID}/build").json()
     assert polled["status"] == "building" and polled["session_url"].endswith("session_9")
@@ -166,3 +174,29 @@ def test_accepts_cloude_spelling(monkeypatch):
     monkeypatch.setenv("CLOUDE_ROUTINE_URL", URL)
     monkeypatch.setenv("CLOUDE_ROUTINE_TOKEN", "tok")
     assert chat.configured()
+
+
+def test_fire_passes_the_build_token(env):
+    seen = {}
+
+    def handler(req: httpx.Request):
+        seen["body"] = json.loads(req.content)
+        return httpx.Response(200, json={"claude_code_session_id": "s",
+                                         "claude_code_session_url": "https://claude.ai/code/s"})
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+            return await chat.fire("b", "p", api="https://x.at/api", token="t0k", http=http)
+    asyncio.run(go())
+    assert json.loads(seen["body"]["text"]) == {"build_id": "b", "prospect_id": "p",
+                                                "api": "https://x.at/api", "token": "t0k"}
+
+
+def test_prompt_has_no_database_access():
+    """The chat reads scraped pages; it must not be told to run SQL or be
+    pointed at one fixed (production) project."""
+    text = (Path(chat.__file__).parent / "site_builder_chat_prompt.md").read_text()
+    low = text.lower()
+    for banned in ("execute_sql", "supabase project", "insert into", "update prospect", "$sm_"):
+        assert banned not in low, banned
+    assert "prospector-chat" in text and "Authorization: Bearer" in text

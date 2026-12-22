@@ -3,16 +3,24 @@
 The owner sets up a Claude Code scheduled task (claude.ai/code) whose prompt
 is site_builder_chat_prompt.md, adds an API trigger to it and puts the
 trigger's fire URL and token into CLAUDE_ROUTINE_URL / CLAUDE_ROUTINE_TOKEN.
-"Build website" then fires the task with the build and prospect IDs: a new
-chat opens in the owner's Claude Code, runs on their subscription, and saves
-the finished page itself through the Supabase connector. This side only
-starts it, remembers the chat's link and reports what the chat wrote.
+"Build website" then fires the task with the build and prospect IDs, the
+API's address and a token for this one build: a new chat opens in the
+owner's Claude Code, runs on their subscription, and reports back through
+routes/prospector_chat_routes.py. The token reaches only that build and its
+prospect; the chat is given no database access, because it reads scraped
+web content and could be talked into anything its tools allow.
+
+Setup on the Claude Code side: the scheduled task needs no database
+connector (remove the Supabase one if it is still attached, since a prompt
+cannot take a tool away), and its environment must be allowed to reach the
+API host (FRONTEND_URL). Migration 029 must be applied.
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -54,13 +62,23 @@ def chat_title(name, ref_code) -> str:
     return " · ".join(x for x in parts if x) or "ServiceMarket Demo-Website"
 
 
-async def fire(build_id: str, prospect_id: str, *, title: str = "", http=None) -> dict:
+CALLBACK_TTL = timedelta(days=14)   # long enough for changes asked for in the chat later
+
+
+def new_callback_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+async def fire(build_id: str, prospect_id: str, *, title: str = "", api: str = "",
+               token: str = "", http=None) -> dict:
     """Start the chat. Returns {"session_id", "session_url"}; raises on failure."""
     import httpx
 
     payload = {"build_id": build_id, "prospect_id": prospect_id}
     if title:
         payload["title"] = title
+    if api and token:
+        payload.update(api=api, token=token)
     body = {"text": json.dumps(payload, ensure_ascii=False)}
     headers = {
         "Authorization": f"Bearer {_env("CLAUDE_ROUTINE_TOKEN")}",

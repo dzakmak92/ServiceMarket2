@@ -179,3 +179,37 @@ def test_admin_email_needs_a_verified_account(monkeypatch):
                               "is_email_verified": True})
     assert auth.is_admin({"email": "x@y.at", "role": "admin"})
     assert not auth.is_admin(None)
+
+
+# ── #28 chat build callback ────────────────────────────────────────────
+def test_chat_callback_refuses_wrong_and_expired_tokens(monkeypatch):
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+    from fastapi import HTTPException
+    from routes import prospector_chat_routes as cr
+
+    good = "a" * 43
+    row = {"id": "b1", "prospect_id": "p1", "status": "building", "mode": "chat", "demo_id": None,
+           "callback_hash": cr.token_hash(good),
+           "callback_expires_at": datetime.now(timezone.utc) + timedelta(days=1)}
+
+    async def fetchrow(sql, bid):
+        return dict(row)
+    monkeypatch.setattr(cr.pg, "fetchrow", fetchrow)
+
+    def status(auth):
+        try:
+            asyncio.run(cr._build("b1", auth))
+            return 200
+        except HTTPException as e:
+            return e.status_code
+
+    assert status(f"Bearer {good}") == 200
+    assert status(None) == 401
+    assert status("Bearer " + "b" * 43) == 404
+    row["mode"] = "api"
+    assert status(f"Bearer {good}") == 404
+    row.update(mode="chat", callback_expires_at=datetime.now(timezone.utc) - timedelta(seconds=1))
+    assert status(f"Bearer {good}") == 404
+    row.update(callback_expires_at=datetime.now(timezone.utc) + timedelta(days=1), callback_hash=None)
+    assert status(f"Bearer {good}") == 404
