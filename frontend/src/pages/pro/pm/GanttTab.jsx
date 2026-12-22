@@ -11,6 +11,9 @@ import '../../../vendor/frappe-gantt.css';
    bar on the timeline was drawn a day early. */
 const isoDay = (d) => dayKey(d);
 
+const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g,
+  (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 // frappe-gantt's mode names are API values; only the labels are translated.
 const VIEW_LABEL = {
   'Quarter Day': 'pa_gantt_quarter_day', 'Half Day': 'pa_gantt_half_day',
@@ -78,7 +81,8 @@ export default function GanttTab({ projectId, t }) {
            the library's English "days … Progress" card showed instead. */
         language: lang,
         popup: (p) => {
-          p.set_title(p.task.name);
+          // set_title writes innerHTML; a task title is text, not markup.
+          p.set_title(escapeHtml(p.task.name));
           p.set_subtitle('');
           const fmt = (d) => new Date(d).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
           p.set_details(t('pa_gantt_popup', {
