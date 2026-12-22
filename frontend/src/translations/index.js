@@ -1,5 +1,11 @@
 const t = {
   en: {
+    // ── invoicing ──
+    inv_set_vat_id: "VAT ID (UID / USt-IdNr.)",
+    inv_set_tax_number: "Tax number (Steuernummer)",
+    inv_set_tax_ids_help: "Printed on every invoice. Austria: the UID is required (a Kleinunternehmer without one enters the Steuernummer). Germany: either one is enough.",
+    inv_set_save_failed: "Could not save. Please check your entries.",
+    // ── /invoicing ──
     proinv_subtotal: 'Subtotal',
     proinv_doc_discount: 'Discount {pct} % (from the quote)',
         cookie_prefs_desc_essential: 'We only use cookies that are needed for the service to work, such as keeping you signed in. We use no analytics or marketing cookies.',
@@ -1888,6 +1894,12 @@ const t = {
   },
 
   de: {
+    // ── invoicing ──
+    inv_set_vat_id: "UID-Nummer / USt-IdNr.",
+    inv_set_tax_number: "Steuernummer",
+    inv_set_tax_ids_help: "Steht auf jeder Rechnung. Österreich: die UID ist Pflicht (Kleinunternehmer ohne UID geben die Steuernummer an). Deutschland: eine der beiden genügt.",
+    inv_set_save_failed: "Speichern fehlgeschlagen. Bitte prüfe Deine Eingaben.",
+    // ── /invoicing ──
     proinv_subtotal: 'Zwischensumme',
     proinv_doc_discount: 'Rabatt {pct} % (aus dem Angebot)',
         cookie_prefs_desc_essential: 'Wir verwenden nur Cookies, die für den Betrieb nötig sind, etwa um Sie angemeldet zu halten. Analyse- oder Marketing-Cookies setzen wir nicht ein.',
@@ -3661,6 +3673,12 @@ const t = {
   },
 
   tr: {
+    // ── invoicing ──
+    inv_set_vat_id: "KDV numarası (UID / USt-IdNr.)",
+    inv_set_tax_number: "Vergi numarası (Steuernummer)",
+    inv_set_tax_ids_help: "Her faturada yer alır. Avusturya: UID zorunludur (UID'si olmayan küçük işletmeler vergi numarasını girer). Almanya: ikisinden biri yeterlidir.",
+    inv_set_save_failed: "Kaydedilemedi. Lütfen girdilerinizi kontrol edin.",
+    // ── /invoicing ──
     proinv_subtotal: 'Ara toplam',
     proinv_doc_discount: 'İndirim %{pct} (tekliften)',
         cookie_prefs_desc_essential: 'Yalnızca hizmetin çalışması için gerekli çerezleri kullanırız, örneğin oturumunuzu açık tutmak için. Analiz veya pazarlama çerezi kullanmayız.',
@@ -5366,6 +5384,12 @@ const t = {
   },
 
   es: {
+    // ── invoicing ──
+    inv_set_vat_id: "NIF-IVA (UID / USt-IdNr.)",
+    inv_set_tax_number: "Número fiscal (Steuernummer)",
+    inv_set_tax_ids_help: "Aparece en cada factura. Austria: el UID es obligatorio (un Kleinunternehmer sin UID indica la Steuernummer). Alemania: basta con uno de los dos.",
+    inv_set_save_failed: "No se pudo guardar. Revisa tus datos.",
+    // ── /invoicing ──
     proinv_subtotal: 'Subtotal',
     proinv_doc_discount: 'Descuento {pct} % (del presupuesto)',
         cookie_prefs_desc_essential: 'Solo usamos las cookies necesarias para que el servicio funcione, por ejemplo para mantener tu sesión iniciada. No usamos cookies de análisis ni de marketing.',

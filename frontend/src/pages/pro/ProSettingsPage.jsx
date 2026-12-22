@@ -63,7 +63,7 @@ export default function ProSettingsPage() {
     years_experience: '', service_areas: '',
     is_kleinunternehmer: false,
     bank_account_holder: '', bank_iban: '', bank_bic: '', bank_name: '',
-    invoice_tax_id: '', invoice_footer: '',
+    vat_id: '', tax_number: '', invoice_footer: '',
     business_address: '', business_postal_code: '', business_city: '', business_country: 'AT',
     service_center_lat: null, service_center_lng: null, service_radius_km: 0,
   });
@@ -79,6 +79,9 @@ export default function ProSettingsPage() {
   /* Whether the pro touched the language select on this visit — see save(). */
   const [langTouched, setLangTouched] = useState(false);
   const [saved, setSaved] = useState(false);
+  /* Shown under the save buttons. A failed save used to be swallowed, so a
+     rejected field looked exactly like a successful one. */
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -113,7 +116,8 @@ export default function ProSettingsPage() {
         bank_iban: p.bank_iban || '',
         bank_bic: p.bank_bic || '',
         bank_name: p.bank_name || '',
-        invoice_tax_id: p.invoice_tax_id || '',
+        vat_id: p.vat_id || '',
+        tax_number: p.tax_number || '',
         invoice_footer: p.invoice_footer || '',
         business_address: p.business_address || '',
         business_postal_code: p.business_postal_code || '',
@@ -139,6 +143,7 @@ export default function ProSettingsPage() {
 
   const saveProfile = async () => {
     setSaving(true);
+    setSaveError('');
     try {
       await api.patch('/api/profile', { ...userForm, ...notifForm });
       await api.patch('/api/profile/pro', {
@@ -155,7 +160,11 @@ export default function ProSettingsPage() {
         bank_iban: proForm.bank_iban,
         bank_bic: proForm.bank_bic,
         bank_name: proForm.bank_name,
-        invoice_tax_id: proForm.invoice_tax_id,
+        /* The columns are vat_id and tax_number. This sent one field called
+           `invoice_tax_id`, which the API never had: it was dropped, the save
+           said "saved", and no invoice ever carried the UID. */
+        vat_id: proForm.vat_id,
+        tax_number: proForm.tax_number,
         invoice_footer: proForm.invoice_footer,
         business_address: proForm.business_address,
         business_postal_code: proForm.business_postal_code,
@@ -179,7 +188,9 @@ export default function ProSettingsPage() {
       setProProfile(data);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
-    } catch { /* noop */ } finally { setSaving(false); }
+    } catch (e) {
+      setSaveError(formatError(e) || t('inv_set_save_failed'));
+    } finally { setSaving(false); }
   };
 
   const isPro = isPremiumTier(proProfile?.plan_tier);
@@ -396,6 +407,7 @@ export default function ProSettingsPage() {
                     <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="pro-save-btn">
                       {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
                     </button>
+                    {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                   </div>
                 </>
               )}
@@ -445,6 +457,7 @@ export default function ProSettingsPage() {
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full">
                     {saving ? t('btn_saving') : t('btn_save_changes')}
                   </button>
+                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                 </>
               )}
 
@@ -604,16 +617,30 @@ export default function ProSettingsPage() {
                       data-testid="bank-name-input"
                     />
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_invoice_tax_id')}</label>
-                    <input
-                      value={proForm.invoice_tax_id}
-                      onChange={(e) => setProForm((f) => ({ ...f, invoice_tax_id: e.target.value }))}
-                      className="sm-input"
-                      placeholder="123/4567"
-                      data-testid="invoice-tax-id-input"
-                    />
-                    <p className="text-[11px] text-ink-muted mt-1">{t('settings_invoice_tax_id_help')}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="set-vat-id" className="block text-sm font-medium text-ink mb-1.5">{t('inv_set_vat_id')}</label>
+                      <input
+                        id="set-vat-id"
+                        value={proForm.vat_id}
+                        onChange={(e) => setProForm((f) => ({ ...f, vat_id: e.target.value.toUpperCase() }))}
+                        className="sm-input font-mono text-sm"
+                        placeholder={proForm.business_country === 'DE' ? 'DE123456789' : 'ATU12345678'}
+                        data-testid="invoice-vat-id-input"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="set-tax-number" className="block text-sm font-medium text-ink mb-1.5">{t('inv_set_tax_number')}</label>
+                      <input
+                        id="set-tax-number"
+                        value={proForm.tax_number}
+                        onChange={(e) => setProForm((f) => ({ ...f, tax_number: e.target.value }))}
+                        className="sm-input font-mono text-sm"
+                        placeholder={proForm.business_country === 'DE' ? '12/345/67890' : '12 345/6789'}
+                        data-testid="invoice-tax-number-input"
+                      />
+                    </div>
+                    <p className="text-[11px] text-ink-muted sm:col-span-2 -mt-1">{t('inv_set_tax_ids_help')}</p>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_invoice_footer')}</label>
@@ -633,6 +660,7 @@ export default function ProSettingsPage() {
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="invoice-details-save">
                     {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
                   </button>
+                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                   {!proProfile?.has_invoice_toolkit && (
                     <div className="rounded-[12px] border border-amber/40 bg-amber/10 p-3 text-sm text-amber-deep flex items-center gap-2">
                       <AlertCircle size={14} />
@@ -704,6 +732,7 @@ export default function ProSettingsPage() {
                   </div>
 
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="notif-save-btn">{t('btn_save_changes')}</button>
+                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                 </div>
               )}
 
@@ -723,6 +752,7 @@ export default function ProSettingsPage() {
                     <input value={userForm.phone} onChange={(e) => setUserForm((f) => ({ ...f, phone: e.target.value }))} className="sm-input" placeholder="+43 ..." />
                   </div>
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full">{t('btn_save_changes')}</button>
+                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
 
                   <ChangePassword t={t} />
 

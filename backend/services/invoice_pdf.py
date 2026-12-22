@@ -146,6 +146,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     cust = _snap(invoice.get("customer_snapshot"))
     lines = invoice.get("lines") or []
     number = invoice.get("invoice_number") or "ENTWURF"
+    country = (invoice.get("invoice_country") or "AT").upper()
 
     buf = BytesIO()
     doc = SimpleDocTemplate(
@@ -192,9 +193,11 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     if invoice.get("due_date"):
         meta.append(f"<b>Fällig am:</b> {invoice['due_date'].strftime('%d.%m.%Y')}")
+    # Both when both are set: either satisfies § 14 Abs. 4 Nr. 2 UStG (DE),
+    # and a customer's bookkeeper looks for whichever they expect.
     if pro.get("vat_id"):
-        meta.append(f"<b>UID-Nr.:</b> {pro['vat_id']}")
-    elif pro.get("tax_number"):
+        meta.append(f"<b>{'USt-IdNr.' if country == 'DE' else 'UID-Nr.'}:</b> {pro['vat_id']}")
+    if pro.get("tax_number"):
         meta.append(f"<b>Steuernummer:</b> {pro['tax_number']}")
     if cust.get("vat_id"):
         meta.append(f"<b>UID Kunde:</b> {cust['vat_id']}")

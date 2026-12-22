@@ -16,7 +16,10 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from pydantic import BaseModel, Field
+import re
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic_core import PydanticCustomError
 
 from auth import get_current_user
 from db import pg
@@ -56,6 +59,12 @@ LOGO_BUCKET = storage.BUCKET_LOGOS
 
 
 class ProfilePatch(BaseModel):
+    # Unknown fields are an error, not a no-op. Settings sent the tax number
+    # as `invoice_tax_id`, which this model did not declare; Pydantic dropped
+    # it without a word, the save reported success, and every invoice went
+    # out without the pro's UID or Steuernummer.
+    model_config = ConfigDict(extra="forbid")
+
     business_name: Optional[str] = Field(default=None, max_length=200)
     contact_person: Optional[str] = None
     tagline: Optional[str] = None
@@ -82,6 +91,33 @@ class ProfilePatch(BaseModel):
     service_center_lat: Optional[float] = Field(default=None, ge=-90, le=90)
     service_center_lng: Optional[float] = Field(default=None, ge=-180, le=180)
     service_radius_km: Optional[int] = Field(default=None, ge=0, le=500)
+
+    @field_validator("vat_id")
+    @classmethod
+    def _vat_id(cls, v: Optional[str]) -> Optional[str]:
+        """Stored the way it is printed: upper case, no spaces or dots.
+
+        Only the shape is checked (two-letter country prefix, then 2-13
+        characters). Whether the number is live is a VIES question.
+        An empty string is kept, so a pro can clear the field.
+        """
+        if v is None:
+            return v
+        clean = re.sub(r"[\s.\-]", "", v).upper()
+        if clean and not re.fullmatch(r"[A-Z]{2}[0-9A-Z+*]{2,13}", clean):
+            # PydanticCustomError, so the message reaches the screen without
+            # Pydantic's "Value error, " prefix in front of it.
+            raise PydanticCustomError(
+                "vat_id_format",
+                "UID / USt-IdNr. muss mit dem Länderkürzel beginnen, z. B. "
+                "ATU12345678 oder DE123456789. (A VAT ID starts with its "
+                "country code.)")
+        return clean
+
+    @field_validator("tax_number")
+    @classmethod
+    def _tax_number(cls, v: Optional[str]) -> Optional[str]:
+        return v.strip()[:40] if v is not None else v
 
 
 class TemplatePatch(BaseModel):
