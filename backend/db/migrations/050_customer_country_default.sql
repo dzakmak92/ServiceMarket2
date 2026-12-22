@@ -43,4 +43,6 @@ update customers c
    and p.invoice_country is not null
    and p.invoice_country <> 'AT'
    and (c.postal_code is null or btrim(c.postal_code) = ''
-        or btrim(c.postal_code) ~ '^[0-9]{5}$');
+        or btrim(c.postal_code) ~ '^[0-9]{5}$')
+   -- An Austrian UID says Austrian, whatever the postcode field holds.
+   and upper(regexp_replace(coalesce(c.vat_id, ''), '\s', '', 'g')) not like 'ATU%';
