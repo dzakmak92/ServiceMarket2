@@ -535,6 +535,22 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
         "select c.* from change_orders c join jobs j on j.id = c.job_id "
         "where c.job_id = $1 and j.pro_id = $2 and c.status = 'approved' "
         "order by c.created_at", job_id, pro_id)
+    # A Nachtrag goes onto the invoice as a treatment, not a bare rate, so a
+    # 7 % Nachtrag is booked as reduced rather than as "standard at 7 %".
+    # One stored at a rate the pro's country does not have (the screens sent
+    # 20 for German pros too) gets no treatment and resolves to the
+    # country's standard rate.
+    country = await pg.fetchval(
+        "select invoice_country from pro_profiles where id = $1", pro_id) or "AT"
+    rates = tax_rules.RATES.get(country.upper(), tax_rules.RATES["AT"])
+
+    def _co_treatment(rate):
+        if rate is None:
+            return {}
+        k = next((k for k in ("standard", "reduced", "reduced_alt")
+                  if rates.get(k) == float(rate)), None)
+        return {"tax_treatment": k} if k else {}
+
     for i, co in enumerate(cos, start=len(lines) + 1):
         lines.append({
             "position": i,
@@ -543,7 +559,7 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
             "qty": 1,
             "unit": "pcs",
             "unit_price": co["net_amount"],
-            "vat_rate": co["vat_rate"],
+            **_co_treatment(co["vat_rate"]),
             "source_change_order_id": str(co["id"]),
         })
     return lines

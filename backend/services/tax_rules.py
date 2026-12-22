@@ -45,6 +45,28 @@ def vat_rate(treatment: str, country: str = DEFAULT_COUNTRY) -> float:
     return table.get(treatment, table["standard"])
 
 
+def valid_rates(country: str = DEFAULT_COUNTRY) -> set[float]:
+    """The VAT rates that exist in a country, 0 included."""
+    return set((RATES.get((country or DEFAULT_COUNTRY).upper()) or RATES[DEFAULT_COUNTRY]).values())
+
+
+def change_order_rate(ctx: "TaxContext", requested: Optional[float] = None) -> float:
+    """The VAT rate a Nachtrag is agreed at, from the pro's own rules.
+
+    The screens sent a hard-coded 20, so a German pro billed Nachträge at
+    20 % instead of 19 %, and a Kleinunternehmer's customer approved one in
+    the portal "plus 20 % VAT" that was never charged. The context decides
+    first (Kleinunternehmer, export, intra-EU); a requested rate is kept only
+    on a standard-rated job and only if the pro's country has it.
+    """
+    treatment = resolve_treatment(ctx)
+    rate = vat_rate(treatment, ctx.supplier_country)
+    if treatment == "standard" and requested is not None \
+            and float(requested) in valid_rates(ctx.supplier_country):
+        return float(requested)
+    return rate
+
+
 class TreatmentRefused(ValueError):
     """A requested tax treatment the context does not permit.
 

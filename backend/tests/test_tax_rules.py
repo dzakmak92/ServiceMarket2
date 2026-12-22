@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from services.tax_rules import (
     TaxContext, resolve_treatment, vat_rate, legal_note, is_35a_eligible, RATES,
-    missing_for_issue, missing_message,
+    missing_for_issue, missing_message, change_order_rate, retention_notice,
 )
 
 fails = []
@@ -124,6 +124,24 @@ check(miss(customer={**CUST, "type": "business"}, gross=10_000.01) == ["customer
 check(miss(customer={**CUST, "type": "business"}, gross=9_999) == [], "below the threshold it does not")
 msg = missing_message(["customer", "service_date"])
 check("Leistungsdatum" in msg and "service date" in msg, "the message names the field in German and English")
+
+print("\n── Nachträge take the pro's country rules, not a hard-coded 20 % ──")
+check(change_order_rate(TaxContext(supplier_country="DE", customer_country="DE")) == 19.0,
+      "DE Nachtrag is 19 %")
+check(change_order_rate(TaxContext(supplier_country="DE", customer_country="DE"), 20) == 19.0,
+      "a 20 % sent for a DE pro is not kept")
+check(change_order_rate(TaxContext(supplier_country="DE", customer_country="DE"), 7) == 7.0,
+      "a DE reduced rate is kept")
+check(change_order_rate(TaxContext(supplier_country="AT", customer_country="AT")) == 20.0,
+      "AT Nachtrag is 20 %")
+check(change_order_rate(TaxContext(supplier_country="AT", supplier_is_kleinunternehmer=True), 20) == 0.0,
+      "a Kleinunternehmer's Nachtrag carries no VAT")
+
+print("\n── § 14 Abs. 4 Nr. 9 UStG retention notice ──")
+check(retention_notice("DE", False) and "zwei Jahre" in retention_notice("DE", False),
+      "DE household gets the notice")
+check(retention_notice("DE", True) is None, "DE business does not")
+check(retention_notice("AT", False) is None, "AT has no such notice")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
 sys.exit(1 if fails else 0)
