@@ -318,6 +318,18 @@ HOME = """<html><head><title>Dach Muster – Dachdecker Graz</title>
 SERVICES = "<html><head><title>Leistungen</title></head><body><h2>Steildach</h2><a href='tel:+43664111'>Handy</a></body></html>"
 
 
+def test_qa_refuses_embedded_photos():
+    import base64
+    photo = base64.b64encode(b"\xff\xd8\xff" + b"x" * 40_000).decode()
+    page = GOOD_PAGE.replace("</style>", "</style>").replace(
+        "</body>", f'<img alt="" src="data:image/jpeg;base64,{photo}"></body>')
+    r = check_html(page)
+    assert not r["ok"] and any("Foto" in e for e in r["errors"])
+    tiny = base64.b64encode(b"\x89PNG" + b"x" * 200).decode()
+    r = check_html(GOOD_PAGE.replace("</body>", f'<img alt="" src="data:image/png;base64,{tiny}"></body>'))
+    assert r["ok"] and any("Rasterbild" in w for w in r["warnings"])
+
+
 def mock_http(calls, serp_status=200):
     def handler(request: httpx.Request):
         url = str(request.url)

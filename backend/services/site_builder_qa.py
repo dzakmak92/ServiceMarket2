@@ -38,6 +38,19 @@ _CSS_URL = re.compile(r"""url\(\s*(['"]?)(.*?)\1\s*\)""", re.I | re.S)
 _CSS_IMPORT = re.compile(r"""@import\s+(?:url\()?\s*['"]?([^'")\s;]+)""", re.I)
 
 
+# Embedded raster images (JPEG/PNG/WebP/AVIF/GIF/HEIC as data: URIs). A demo
+# is built from SVG and CSS: we may not use the business's photos and hold no
+# stock licence, so anything photo-sized is refused. Small rasters (a texture,
+# a favicon) pass with a warning.
+_RASTER = re.compile(r"data:image/(jpe?g|png|webp|avif|gif|heic|heif|bmp|tiff?)[^,]*;base64,([A-Za-z0-9+/=\s]+)", re.I)
+PHOTO_BYTES = 15_000
+
+
+def _rasters(text: str) -> list[int]:
+    """Decoded sizes of every embedded raster image."""
+    return [len(re.sub(r"\s+", "", m.group(2))) * 3 // 4 for m in _RASTER.finditer(text)]
+
+
 def _is_local(ref: str) -> bool:
     """True when a resource reference needs no request at all."""
     ref = (ref or "").strip()
@@ -147,6 +160,15 @@ def check_html(page: str | bytes) -> dict:
     if ext:
         errors.append("Externe oder relative Ressourcen (die Seite muss alles inline enthalten): "
                       + "; ".join(sorted(set(ext))[:10]))
+
+    sizes = _rasters(text)
+    photos = [n for n in sizes if n >= PHOTO_BYTES]
+    if photos:
+        errors.append(f"{len(photos)} eingebettete(s) Foto/Rasterbild(er) ab {PHOTO_BYTES // 1000} KB: "
+                      "keine Fotos und kein Stock – Bildwelt aus SVG/CSS, Platz für echte Fotos als "
+                      'Illustration mit "Platz für Ihr Foto"')
+    elif sizes:
+        warnings.append(f"{len(sizes)} kleine(s) Rasterbild(er): besser als SVG/CSS")
 
     if "prefers-reduced-motion" not in text:
         errors.append("prefers-reduced-motion wird nicht berücksichtigt")

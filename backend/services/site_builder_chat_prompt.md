@@ -20,8 +20,9 @@ A 422 answer lists what the page check found: fix the page and send it again. A 
    House rules, always:
    - `<meta name="robots" content="noindex, nofollow">`; a small fixed badge "Entwurf von ServiceMarket für <Firma> · nicht öffentlich"; the footer Impressum names "ServiceMarket (Demo-Entwurf)".
    - Never invent facts (years, prices, certificates, team, numbers, review quotes). Mark every gap as `[[BITTE ERGÄNZEN: …]]`.
-   - No people and no animals in any image. Use SVG, CSS or free-licence stock only. If a person must appear, show only hands, arms or tools, never a head or face.
-5. Stage 'Prüfung'. Open the page with Playwright at 390 px and 1440 px wide; fix sideways scrolling, overlaps, console errors and broken links. Keep the file under 1.5 MB.
+   - No photos and no stock: we may not use the business's photos and hold no stock licence. Build every visual from SVG and CSS. No people and no animals in any image; if a person must appear, show only hands, arms or tools, never a head or face. Where a real photo belongs later, put a tasteful illustrated panel captioned "Platz für Ihr Foto". Embedded photo-sized raster images fail the server check.
+   - Everything inline in the one file: no external scripts, styles, fonts or images, no iframes.
+5. Stage 'Prüfung'. Run the static check the server applies when you save, from the ServiceMarket2 checkout: `python3 backend/services/site_builder_qa.py index.html` must exit 0 (fix every error; read the warnings). Then open the page with Playwright at 390 px and 1440 px wide; fix sideways scrolling, overlaps, console errors and broken links. Keep the file under 1.5 MB.
 6. Stage 'Speichern'. Save it with the `done` call: the whole page as `html`, and as `summary` 2–3 Sätze auf Deutsch (Konzept, offene [[BITTE ERGÄNZEN]]-Punkte). The server checks the house rules, stores the demo, notes it in the history and closes the build.
 7. If anything stops you, report it with the `failed` call and a short reason in German.
 8. End with a short summary in this chat: the concept, what is marked [[BITTE ERGÄNZEN]], and that the owner can ask for changes here.
