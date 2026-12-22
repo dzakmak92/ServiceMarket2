@@ -58,6 +58,8 @@ async def list_users(role: Optional[str] = Query(default=None, pattern="^(trades
         select u.id::text as id, u.name, u.email::text as email, u.role::text as role, u.country,
                u.city, u.phone, u.lang, u.created_at, u.onboarding_complete, u.is_email_verified,
                coalesce(u.banned, false) as banned,
+               -- read through jsonb so the list still works before migration 074
+               (to_jsonb(u) ->> 'last_login_at')::timestamptz as last_login_at,
                p.id::text as pro_id, p.business_name, p.licence_status, p.enabled_trades
           from users u
           left join pro_profiles p on p.user_id = u.id

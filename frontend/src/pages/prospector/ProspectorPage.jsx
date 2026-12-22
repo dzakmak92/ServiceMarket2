@@ -8,6 +8,7 @@ import FilterBar from './FilterBar';
 import ProspectMap from './ProspectMap';
 import ProspectTable from './ProspectTable';
 import ProspectDrawer from './ProspectDrawer';
+import AddProspectDialog from './AddProspectDialog';
 import { PipelineTab, FollowUpsTab, SourcingTab, ComplianceTab } from './Tabs';
 
 /* The owner's prospecting workbench. One set of filters drives the map, the
@@ -53,6 +54,7 @@ export default function ProspectorPage() {
   const [version, setVersion] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [adding, setAdding] = useState(false);
   const mapSeq = useRef(0);
   const listSeq = useRef(0);
   const mapRef = useRef(null);
@@ -141,7 +143,7 @@ export default function ProspectorPage() {
     if (change.status === 'do_not_contact' && !window.confirm(`Mark ${checked.length} businesses as do-not-contact?`)) return;
     try {
       const { data } = await api.post('/api/prospector/bulk', { ids: checked, ...change });
-      toast.success(`${data.updated} updated`); setChecked([]); bump();
+      toast.success(`${data.updated} updated${data.skipped_blocked ? ` · ${data.skipped_blocked} objected, left blocked` : ''}`); setChecked([]); bump();
     } catch (e) { toast.error(formatError(e)); }
   };
   const saveView = async () => {
@@ -163,15 +165,7 @@ export default function ProspectorPage() {
       URL.revokeObjectURL(url);
     } catch (e) { toast.error(formatError(e)); } finally { setExporting(false); }
   };
-  const addManual = async () => {
-    const name = window.prompt('Business name');
-    if (!name) return;
-    const city = window.prompt('Town') || null;
-    try {
-      const { data } = await api.post('/api/prospector', { name, city, category_key: filters.category[0] || 'maler', country: filters.country || 'AT' });
-      bump(); setSelected(data.id);
-    } catch (e) { toast.error(formatError(e)); }
-  };
+  const addManual = () => setAdding(true);
 
   const web = stats?.by_web || {};
   const weak = (web.none || 0) + (web.bad || 0) + (web.lacking || 0);
@@ -249,6 +243,11 @@ export default function ProspectorPage() {
         {tab === 'sourcing' && <SourcingTab meta={meta} catLabel={catLabel} stats={stats} onChanged={bump} params={params} />}
         {tab === 'compliance' && <ComplianceTab stats={stats} onChanged={bump} />}
       </main>
+
+      {adding && (
+        <AddProspectDialog meta={meta} defaultCategory={filters.category[0] || ''} onClose={() => setAdding(false)}
+          onCreated={(id) => { setAdding(false); bump(); setSelected(id); }} />
+      )}
 
       {selected && (
         <>

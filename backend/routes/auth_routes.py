@@ -67,6 +67,9 @@ class RegisterIn(BaseModel):
     accepted_privacy: bool = False
     policy_version: Optional[str] = None
     marketing_opt_in: bool = False
+    # A Prospector invite link (/auth?invite=…): links the new account to the
+    # business it was sent to.
+    invite: Optional[str] = Field(default=None, max_length=100)
 
 
 class LoginIn(BaseModel):
@@ -194,6 +197,13 @@ async def register(data: RegisterIn, response: Response, request: Request):
         "user_agent": request.headers.get("user-agent", ""),
     }, request)
 
+    if data.invite:
+        try:
+            from services import prospect_sales
+            await prospect_sales.claim_invite(pg, data.invite, row["id"], email)
+        except Exception:  # noqa: BLE001 — the account exists either way
+            logger.exception("invite claim failed for user %s", row["id"])
+
     start_session(response, row["id"], email)
     return await load_user(row["id"])
 
@@ -272,6 +282,12 @@ async def login(data: LoginIn, response: Response, request: Request):
     # counter stays — a valid login of one's own must not reset a sweep.
     await pg.execute("delete from platform_settings where key = any($1::text[])",
                      [k for k, _ in keys[:2]])
+    # For the admin user list. Never allowed to stop a sign-in (migration 074
+    # may not be applied yet).
+    try:
+        await pg.execute("update users set last_login_at = now() where id = $1::uuid", row["id"])
+    except Exception:  # noqa: BLE001
+        logger.warning("last_login_at not recorded (migration 074 applied?)")
     start_session(response, row["id"], row["email"], row["token_version"])
 
     user = await load_user(row["id"])
