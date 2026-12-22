@@ -182,13 +182,20 @@ export default function EstimatePage() {
     (async () => {
       try {
         let id = urlCustomer;
-        if (!id && targetJob) {
+        const fromJob = !id && !!targetJob;
+        if (fromJob) {
           const { data: j } = await api.get(`/api/jobs/${targetJob}`);
           id = j?.customer_id || '';
         }
-        if (!id) return;
+        if (!id) {
+          /* A customer taken over from the previously targeted job is that
+             job's, not the pro's choice: kept, the quote would hand them
+             this job as well. One the pro picked stays. */
+          if (live) setCustomer((cur) => (cur?.fromJob ? null : cur));
+          return;
+        }
         const { data: c } = await api.get(`/api/customers/${id}`);
-        if (live && c?.id) setCustomer(c);
+        if (live && c?.id) setCustomer(fromJob ? { ...c, fromJob: true } : c);
       } catch { /* the bar then offers to choose */ }
     })();
     return () => { live = false; };
