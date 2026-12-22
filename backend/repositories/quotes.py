@@ -178,7 +178,8 @@ async def get_by_share_token(token: str) -> Optional[dict]:
                j.site_address, j.site_postal_code, j.site_city,
                j.scheduled_start, j.scheduled_end, j.started_at,
                j.completed_at, j.abnahme_at, j.abnahme_signed_by,
-               j.contract_amount, j.created_at
+               j.contract_amount, j.created_at,
+               nullif(btrim(j.customer_status_note), '') as customer_status_note
           from jobs j
          where j.share_token = $1 and j.deleted_at is null
         """, token)

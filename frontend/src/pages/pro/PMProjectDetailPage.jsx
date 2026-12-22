@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import api, { apiBase } from '../../api/client';
+import api, { apiBase, formatError } from '../../api/client';
 import StoredImage from '../../components/StoredImage';
 import { signedUrl } from '../../api/files';
 import { sendOrQueue, newId } from '../../offline/queue';
@@ -587,8 +587,8 @@ function DiaryTab({ projectId, t }) {
 // ──────────────────────────────────────────────
 function ShareTab({ project, reload, t }) {
   const [note, setNote] = useState(project.customer_status_note || '');
-  const [hourlyRate, setHourlyRate] = useState(project.hourly_rate_eur || 65);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [copied, setCopied] = useState({ share: false, sub: false });
   const [rotating, setRotating] = useState(false);
   const [subBusy, setSubBusy] = useState(false);
@@ -597,14 +597,17 @@ function ShareTab({ project, reload, t }) {
   const publicUrl = `${window.location.origin}/p/${project.share_token}`;
   const subUrl = subToken ? `${window.location.origin}/sub/${subToken}` : null;
 
+  /* Only the note. A per-job hourly rate sat beside it and was never
+     stored either; labour is valued at the business rate from the profile,
+     so the field promised a setting that does not exist. */
   const saveSettings = async () => {
-    setSaving(true);
+    setSaving(true); setSaveError('');
     try {
-      await api.patch(`/api/jobs/${project.id}`, {
-        customer_status_note: note,
-        hourly_rate_eur: Number(hourlyRate) || 65,
-      });
+      await api.patch(`/api/jobs/${project.id}`, { customer_status_note: note.trim() });
       await reload();
+      toast.success(t('pa_status_note_saved'));
+    } catch (e) {
+      setSaveError(formatError(e));
     } finally { setSaving(false); }
   };
 
@@ -682,7 +685,7 @@ function ShareTab({ project, reload, t }) {
         )}
       </div>
 
-      {/* Customer status note + hourly rate */}
+      {/* Customer status note */}
       <div className="card-lg space-y-4">
         <div>
           <label className="block">
@@ -698,20 +701,7 @@ function ShareTab({ project, reload, t }) {
             <p className="text-[11px] text-ink-muted mt-1">{t('pm_status_note_help')}</p>
           </label>
         </div>
-        <div>
-          <label className="block">
-            <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2">{t('pm_hourly_rate')}</p>
-            <input
-              type="number"
-              step="0.5"
-              value={hourlyRate}
-              onChange={(e) => setHourlyRate(e.target.value)}
-              className="sm-input text-sm w-32"
-              data-testid="pm-hourly-rate"
-            />
-            <p className="text-[11px] text-ink-muted mt-1">{t('pm_hourly_rate_help')}</p>
-          </label>
-        </div>
+        {saveError && <p className="text-[12px] text-red-warn">{saveError}</p>}
         <div className="flex justify-end">
           <button onClick={saveSettings} disabled={saving} className="btn-primary text-xs" data-testid="pm-status-note-save">
             {saving ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />} {t('btn_save')}

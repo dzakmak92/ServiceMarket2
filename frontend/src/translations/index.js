@@ -10,6 +10,8 @@ const t = {
     trade_heizung: "Heating",
     trade_sonstiges: "Other work",
     pa_trade_manual: "no templates – write quotes yourself",
+    pa_status_note_saved: "Status note saved.",
+    pa_portal_note_title: "Latest update",
     // ── security ──
     sec_pw_others_signed_out: 'All other devices have been signed out.',
     sec_logout_all: 'Sign out on all devices',
@@ -2082,6 +2084,8 @@ const t = {
     trade_heizung: "Heizung",
     trade_sonstiges: "Sonstiges",
     pa_trade_manual: "ohne Vorlagen – Angebote selbst schreiben",
+    pa_status_note_saved: "Statusnotiz gespeichert.",
+    pa_portal_note_title: "Aktueller Stand",
     // ── security ──
     sec_pw_others_signed_out: 'Alle anderen Geräte wurden abgemeldet.',
     sec_logout_all: 'Auf allen Geräten abmelden',
@@ -4039,6 +4043,8 @@ const t = {
     trade_heizung: "Isıtma",
     trade_sonstiges: "Diğer işler",
     pa_trade_manual: "şablon yok – teklifleri kendiniz yazın",
+    pa_status_note_saved: "Durum notu kaydedildi.",
+    pa_portal_note_title: "Güncel durum",
     // ── security ──
     sec_pw_others_signed_out: 'Diğer tüm cihazlarda oturum kapatıldı.',
     sec_logout_all: 'Tüm cihazlarda oturumu kapat',
@@ -5928,6 +5934,8 @@ const t = {
     trade_heizung: "Calefacción",
     trade_sonstiges: "Otros trabajos",
     pa_trade_manual: "sin plantillas: presupuestos a mano",
+    pa_status_note_saved: "Nota de estado guardada.",
+    pa_portal_note_title: "Estado actual",
     // ── security ──
     sec_pw_others_signed_out: 'Se ha cerrado la sesión en todos los demás dispositivos.',
     sec_logout_all: 'Cerrar sesión en todos los dispositivos',

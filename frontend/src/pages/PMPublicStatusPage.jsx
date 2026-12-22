@@ -148,6 +148,16 @@ export default function PMPublicStatusPage() {
           )}
         </div>
 
+        {/* The pro's own line for the customer, set on the job's share tab. */}
+        {job.customer_status_note && (
+          <section className="card-lg border-l-4 border-teal" data-testid="portal-status-note">
+            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-1">
+              {t('pa_portal_note_title')}
+            </p>
+            <p className="text-sm text-ink whitespace-pre-wrap">{job.customer_status_note}</p>
+          </section>
+        )}
+
         {/* Who is doing the work. A customer asked to approve money should not
             have to guess who is asking. */}
         <section className="card-lg" data-testid="portal-pro">

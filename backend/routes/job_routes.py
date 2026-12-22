@@ -56,6 +56,8 @@ class JobPatch(JobIn):
     mode: Optional[str] = Field(default=None, pattern="^(simple|project|recurring)$")
     source: Optional[str] = Field(default=None, pattern=SOURCES)
     urgency: Optional[str] = Field(default=None, pattern="^(emergency|urgent|normal|scheduled)$")
+    # An empty string clears the note; None leaves it alone.
+    customer_status_note: Optional[str] = Field(default=None, max_length=280)
 
 
 class LeadCustomer(BaseModel):
