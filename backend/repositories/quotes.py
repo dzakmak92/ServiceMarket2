@@ -561,6 +561,11 @@ MSG_JOB_HAS_CONTRACT = (
     "Auf diesem Auftrag ist bereits Angebot {n} angenommen. Zusätzliche "
     "Arbeiten bitte als Nachtrag erfassen – oder die Annahme von {n} zuerst "
     "zurücknehmen, wenn dieses Angebot es ersetzen soll.")
+# Two acceptances racing on one job, caught on the unique index: the winner's
+# number is not known inside the aborted transaction.
+MSG_JOB_HAS_CONTRACT_RACE = (
+    "Auf diesem Auftrag wurde soeben ein anderes Angebot angenommen. "
+    "Zusätzliche Arbeiten bitte als Nachtrag erfassen.")
 MSG_PORTAL_HAS_CONTRACT = (
     "Für diesen Auftrag haben Sie bereits ein Angebot angenommen. Zusätzliche "
     "Leistungen bekommen Sie als Nachtrag zur Freigabe.")
@@ -661,7 +666,7 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
         except asyncpg.UniqueViolationError:
             # Two acceptances racing on one job: the other one won.
             raise ValueError(MSG_PORTAL_HAS_CONTRACT if portal
-                             else MSG_JOB_HAS_CONTRACT.format(n="")) from None
+                             else MSG_JOB_HAS_CONTRACT_RACE) from None
         # A quote accepted on the doorstep may never have been sent; it is a
         # contract now and needs its number all the same.
         await con.execute("select assign_quote_number($1)", quote_id)
@@ -1204,9 +1209,20 @@ async def convert(quote_id: str, pro_id: str, *, mode: str,
             raise ValueError("This quote is not attached to a job.")
 
         if q["status"] != "accepted":
-            await con.execute(
-                "update quotes set status = 'accepted', decided_at = now() where id = $1",
-                quote_id)
+            # The same one-contract-per-job rule as accept(): without this
+            # check the unique index answered "Annehmen + Auftrag" with a 500.
+            other = await con.fetchval(
+                "select coalesce(quote_number, 'ohne Nummer') from quotes "
+                "where job_id = $1 and status = 'accepted' and id <> $2 limit 1",
+                q["job_id"], quote_id)
+            if other:
+                raise ValueError(MSG_JOB_HAS_CONTRACT.format(n=other))
+            try:
+                await con.execute(
+                    "update quotes set status = 'accepted', decided_at = now() where id = $1",
+                    quote_id)
+            except asyncpg.UniqueViolationError:
+                raise ValueError(MSG_JOB_HAS_CONTRACT_RACE) from None
             await con.execute("select assign_quote_number($1)", quote_id)
             await con.execute(
                 "update quotes set status = 'superseded' "
