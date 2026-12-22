@@ -41,9 +41,16 @@ export default function TaxToolkitPage() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [error, setError] = useState('');
   const [needsToolkit, setNeedsToolkit] = useState(false);
+  /* Which country's screens apply. A German business was shown the Austrian
+     ones — UVA deadlines, an SVS bill, "AT-konform". */
+  const [country, setCountry] = useState('AT');
+  const isDE = country === 'DE';
+  // SVS and the income-tax tariff here are Austrian; Germany has neither.
+  const tabs = useMemo(() => TABS.filter((x) => !(isDE && x.key === 'svs')), [isDE]);
 
   useEffect(() => {
     api.get('/api/tax/dashboard?year=' + year)
+      .then((r) => { if (r?.data?.country) setCountry(r.data.country); })
       .catch((e) => {
         if (e?.response?.status === 402) setNeedsToolkit(true);
         else setError(formatError(e));
@@ -71,7 +78,7 @@ export default function TaxToolkitPage() {
             <Calculator size={26} className="text-teal" />
             <div>
               <h1 className="text-3xl font-headings font-bold text-ink">{t('tax_title')}</h1>
-              <p className="text-ink-muted text-sm">{t('tax_subtitle')}</p>
+              <p className="text-ink-muted text-sm">{t(isDE ? 'tax_subtitle_de' : 'tax_subtitle')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -89,7 +96,8 @@ export default function TaxToolkitPage() {
 
         {/* Tab strip — horizontally scrollable on mobile with scroll-snap */}
         <ScrollSnapTabStrip
-          tabs={TABS.map(({ key, labelKey }) => ({ key, label: t(labelKey) }))}
+          tabs={tabs.map(({ key, labelKey }) => ({
+            key, label: t(isDE && key === 'ustva' ? 'tax_tab_ustva_de' : labelKey) }))}
           activeKey={tab}
           onChange={setTab}
           testidPrefix="tax-tab"
@@ -103,14 +111,14 @@ export default function TaxToolkitPage() {
           </div>
         )}
 
-        <SwipeableTabPanel tabKeys={TABS.map((t2) => t2.key)} activeKey={tab} onChange={setTab}>
+        <SwipeableTabPanel tabKeys={tabs.map((t2) => t2.key)} activeKey={tab} onChange={setTab}>
           {tab === 'dashboard' && <DashboardTab year={year} t={t} />}
-          {tab === 'ustva' && <UstvaTab year={year} t={t} />}
+          {tab === 'ustva' && <UstvaTab year={year} t={t} isDE={isDE} />}
           {tab === 'eur' && <EurTab year={year} t={t} />}
           {tab === 'mileage' && <MileageTab year={year} t={t} />}
-          {tab === 'svs' && <SvsTab year={year} t={t} />}
-          {tab === 'receipts' && <ReceiptsTab year={year} t={t} />}
-          {tab === 'reports' && <ReportsTab year={year} t={t} />}
+          {tab === 'svs' && !isDE && <SvsTab year={year} t={t} />}
+          {tab === 'receipts' && <ReceiptsTab year={year} t={t} isDE={isDE} />}
+          {tab === 'reports' && <ReportsTab year={year} t={t} isDE={isDE} />}
         </SwipeableTabPanel>
       </div>
     </div>
@@ -174,7 +182,7 @@ function Tile({ icon: Icon, colour, label, value }) {
 // ──────────────────────────────────────────────
 // USt-VA
 // ──────────────────────────────────────────────
-function UstvaTab({ year, t }) {
+function UstvaTab({ year, t, isDE }) {
   const [quarter, setQuarter] = useState(1);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -220,6 +228,7 @@ function UstvaTab({ year, t }) {
             <Tile icon={Banknote} colour="text-ink" label={t('tax_payable')}
                   value={fmtEur(data.payable)} />
           </div>
+          {isDE && <UstvaKennzahlen data={data} t={t} />}
           <div className="card-lg">
             <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2">{t('tax_ustva_buckets')}</p>
             <div className="overflow-x-auto -mx-1">
@@ -252,6 +261,60 @@ function UstvaTab({ year, t }) {
           </a>
         </>
       )}
+    </div>
+  );
+}
+
+/* The German return by Kennzahl, as it is typed into ELSTER. The bases go in
+   whole euros, the tax with cents — both are shown so neither has to be
+   worked out on the form. */
+function UstvaKennzahlen({ data, t }) {
+  const kz = data.kennzahlen || [];
+  return (
+    <div className="card-lg" data-testid="tax-ustva-kennzahlen">
+      <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2">{t('tax_de_kz_title')}</p>
+      {data.filing_required === false && (
+        <p className="text-sm text-amber-deep mb-2">{t('tax_de_klein_no_filing')}</p>
+      )}
+      <div className="overflow-x-auto -mx-1">
+        <table className="w-full text-sm min-w-[340px] stack-table">
+          <thead className="text-[10px] uppercase text-ink-muted">
+            <tr>
+              <th className="text-left">{t('tax_de_kz')}</th>
+              <th className="text-left">{t('description')}</th>
+              <th className="text-right">{t('tax_de_kz_base')}</th>
+              <th className="text-right">{t('tax_vat')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {kz.map((k) => (
+              <tr key={k.kz} className="border-t border-sm-border" data-testid={`tax-kz-${k.kz}`}>
+                <td className="py-2 font-mono font-bold" data-label={t('tax_de_kz')}>
+                  {k.kz}{k.tax_kz ? ` / ${k.tax_kz}` : ''}
+                </td>
+                <td className="text-ink-soft" data-label={t('description')}>{k.label}</td>
+                <td className="text-right" data-label={t('tax_de_kz_base')}>
+                  {k.base_whole_eur != null ? `${fmtNum(k.base_whole_eur)} €` : '—'}
+                </td>
+                <td className="text-right font-semibold" data-label={t('tax_vat')}>
+                  {k.tax != null ? fmtEur(k.tax) : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {Number(data.unassigned_zero_rated_net) !== 0 && (
+        <p className="text-xs text-ink-muted mt-2">
+          {t('tax_de_kz_unassigned', { amount: fmtEur(data.unassigned_zero_rated_net) })}
+        </p>
+      )}
+      {data.deadline && (
+        <p className="text-xs text-ink-muted mt-2">
+          {t('tax_de_deadline_line', { date: fmtDate(data.deadline) })}
+        </p>
+      )}
+      <p className="text-[11px] text-ink-muted mt-2">{t('tax_de_kz_note')}</p>
     </div>
   );
 }
@@ -489,7 +552,7 @@ function SvsTab({ year, t }) {
  * attached by `storage_ref`: §132 BAO wants the document kept for seven
  * years, and that is served by storing it, not by reading it.
  */
-function ReceiptsTab({ year, t }) {
+function ReceiptsTab({ year, t, isDE }) {
   const [rows, setRows] = useState([]);
   const [categories, setCategories] = useState([]);
   const [jobs, setJobs] = useState([]);
@@ -719,7 +782,7 @@ function ReceiptsTab({ year, t }) {
             {form.filename && (
               <span className="text-[11px] text-green-text">✓ {form.filename}</span>
             )}
-            <span className="block text-[11px] text-ink-muted mt-1">{t('tax_upload_help')}</span>
+            <span className="block text-[11px] text-ink-muted mt-1">{t(isDE ? 'tax_upload_help_de' : 'tax_upload_help')}</span>
           </label>
 
           <button type="submit" className="btn-primary w-full" disabled={saving || !form.gross_amount}
@@ -778,7 +841,7 @@ function ReceiptsTab({ year, t }) {
 // ──────────────────────────────────────────────
 // Reports
 // ──────────────────────────────────────────────
-function ReportsTab({ year, t }) {
+function ReportsTab({ year, t, isDE }) {
   const [accountantToken, setAccountantToken] = useState(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -842,7 +905,7 @@ function ReportsTab({ year, t }) {
           <p className="text-sm font-headings font-bold text-ink">{t('tax_datev_title')}</p>
           <span className="ml-auto text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-teal/10 text-teal uppercase">DATEV EXTF v700</span>
         </div>
-        <p className="text-xs text-ink-muted mb-3">{t('tax_datev_help')}</p>
+        <p className="text-xs text-ink-muted mb-3">{t(isDE ? 'tax_datev_help_de' : 'tax_datev_help')}</p>
 
         {/* Quarter filter */}
         <div className="flex items-center gap-2 mb-3 flex-wrap">
@@ -921,12 +984,24 @@ function ReportsTab({ year, t }) {
 
       <div className="card-lg">
         <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-1"><Calendar size={12} /> {t('tax_ustva_deadlines')}</p>
-        <ul className="text-sm space-y-1">
-          <li>· {t('tax_q1')} → <b>{t('tax_d_apr')}</b></li>
-          <li>· {t('tax_q2')} → <b>{t('tax_d_jul')}</b></li>
-          <li>· {t('tax_q3')} → <b>{t('tax_d_oct')}</b></li>
-          <li>· {t('tax_q4')} → <b>{t('tax_d_jan')}</b> ({year + 1})</li>
-        </ul>
+        {/* Germany: the 10th after the quarter (§ 18 Abs. 1 UStG), one month
+            later with Dauerfristverlängerung, and months named the German way. */}
+        {isDE ? (
+          <ul className="text-sm space-y-1" data-testid="tax-deadlines-de">
+            <li>· {t('tax_q1_de')} → <b>{t('tax_d_de_q1')}</b></li>
+            <li>· {t('tax_q2')} → <b>{t('tax_d_de_q2')}</b></li>
+            <li>· {t('tax_q3')} → <b>{t('tax_d_de_q3')}</b></li>
+            <li>· {t('tax_q4')} → <b>{t('tax_d_de_q4')}</b> ({year + 1})</li>
+          </ul>
+        ) : (
+          <ul className="text-sm space-y-1">
+            <li>· {t('tax_q1')} → <b>{t('tax_d_apr')}</b></li>
+            <li>· {t('tax_q2')} → <b>{t('tax_d_jul')}</b></li>
+            <li>· {t('tax_q3')} → <b>{t('tax_d_oct')}</b></li>
+            <li>· {t('tax_q4')} → <b>{t('tax_d_jan')}</b> ({year + 1})</li>
+          </ul>
+        )}
+        {isDE && <p className="text-[11px] text-ink-muted mt-2">{t('tax_de_deadline_help')}</p>}
         <p className="text-[11px] text-ink-muted mt-2">{t('tax_ustva_deadlines_help')}</p>
       </div>
     </div>

@@ -19,6 +19,7 @@ from typing import Any, Optional
 
 from db import pg
 from repositories import ownership
+from services import ustva_de
 
 # The five categories a tradesperson's expenses actually fall into, plus a
 # catch-all. Kept short on purpose: a long list means everything lands in
@@ -129,8 +130,11 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
     # A Kleinunternehmer may not reclaim input VAT (§ 12 Abs. 10 / § 6 Abs. 1
     # Z 27 AT, § 19 Abs. 1 DE). Subtracting their receipts' VAT showed a
     # refund that does not exist.
-    klein = bool(await pg.fetchval(
-        "select is_kleinunternehmer from pro_profiles where id = $1", pro_id))
+    pro = await pg.fetchrow(
+        "select is_kleinunternehmer, invoice_country from pro_profiles where id = $1",
+        pro_id) or {}
+    klein = bool(pro.get("is_kleinunternehmer"))
+    country = (pro.get("invoice_country") or "AT").upper()
     if klein:
         in_vat = Decimal(0)
 
@@ -142,7 +146,8 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
         Decimal(str(r["net"])) for r in rows
         if r["treatment"] in ("intra_eu", "export"))
 
-    return {
+    out = {
+        "country": country,
         "period": {"year": year, "month": month, "quarter": quarter,
                    "from": start.isoformat(), "to": end.isoformat()},
         "by_rate": [
@@ -159,6 +164,20 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
         "input_vat_deductible": not klein,
         "payable": float(out_vat - in_vat),
     }
+    # A German business files the UStVA by Kennzahl, by a different deadline,
+    # and not at all as a Kleinunternehmer; it was shown the Austrian screen.
+    # The Austrian output above stays exactly as it was.
+    if country == "DE":
+        out.update(ustva_de.kennzahlen(rows, input_vat=in_vat, payable=out_vat - in_vat))
+        due = ustva_de.deadline(year, month=month, quarter=quarter)
+        out["deadline"] = due.isoformat() if due else None
+        out["filing_required"] = not klein
+    return out
+
+
+async def pro_country(pro_id: str) -> str:
+    return ((await pg.fetchval(
+        "select invoice_country from pro_profiles where id = $1", pro_id)) or "AT").upper()
 
 
 async def eur(pro_id: str, year: int) -> dict:
@@ -444,6 +463,8 @@ async def dashboard(pro_id: str, year: int) -> dict:
         "current_quarter": f"Q{q}",
         "ust_due_this_quarter": float(this_q["payable"]),
         "is_kleinunternehmer": bool(klein),
+        # Which country's screens apply (UStVA vs UVA, SVS or not).
+        "country": this_q.get("country") or "AT",
     }
 
 
