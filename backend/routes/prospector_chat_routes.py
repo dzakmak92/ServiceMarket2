@@ -25,6 +25,7 @@ from services.site_builder_qa import check_html
 router = APIRouter(prefix="/prospector-chat", tags=["prospector"])
 
 ACTIVE = ("researching", "building", "finishing")
+STALE_SAVE_S = 300   # well past the function timeout of a save that died
 
 
 def token_hash(token: str) -> str:
@@ -136,8 +137,12 @@ async def save_page(bid: str, body: PageIn, authorization: Optional[str] = Heade
     summary = (body.summary or "").strip()
     title = f"Demo-Website {p['name']}"[:200]
     store = site_builder.PgJobStore(pg)
-    # Claim first, so a retried request cannot save the page twice.
-    if not await store.claim(bid, ACTIVE, "finishing"):
+    # Claim first, so a retried request cannot save the page twice. Only from
+    # the states before saving: claiming from "finishing" too let a second
+    # request through while the first was still storing. A save that died
+    # half-way can be taken over once it has not moved for STALE_SAVE_S.
+    if not await store.claim(bid, ("researching", "building"), "finishing",
+                             stale_s=STALE_SAVE_S):
         raise HTTPException(409, "Build wird bereits gespeichert")
     try:
         did = await store.store_demo(b, title, body.html,

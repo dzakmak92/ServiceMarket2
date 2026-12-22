@@ -223,3 +223,43 @@ def test_chat_callback_refuses_wrong_and_expired_tokens(monkeypatch):
     assert status(f"Bearer {good}") == 404
     row.update(callback_expires_at=datetime.now(timezone.utc) + timedelta(days=1), callback_hash=None)
     assert status(f"Bearer {good}") == 404
+
+
+def test_chat_save_refused_while_another_is_in_flight(monkeypatch):
+    """Two /done calls at once: the second finds the build in "finishing"
+    and must not store a second demo."""
+    from fastapi import HTTPException
+    from routes import prospector_chat_routes as cr
+
+    build = {"id": "b1", "prospect_id": "p1", "status": "finishing", "mode": "chat", "demo_id": None}
+    claims, stored = [], []
+
+    async def fake_build(bid, auth):
+        return dict(build)
+
+    async def fetchrow(sql, *a):
+        return {"name": "Muster", "do_not_contact": False}
+
+    class Store:
+        def __init__(self, _pg):
+            pass
+
+        async def claim(self, jid, frm, to, stale_s=0):
+            claims.append((frm, stale_s))
+            return build if build["status"] in frm else None
+
+        async def store_demo(self, *a):
+            stored.append(a)
+            return "d1"
+
+        async def update(self, *a, **k):
+            return {}
+
+    monkeypatch.setattr(cr, "_build", fake_build)
+    monkeypatch.setattr(cr.pg, "fetchrow", fetchrow)
+    monkeypatch.setattr(cr.site_builder, "PgJobStore", Store)
+    monkeypatch.setattr(cr, "check_html", lambda html: {"ok": True, "warnings": []})
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(cr.save_page("b1", cr.PageIn(html="<html>" + "x" * 30), "Bearer t"))
+    assert e.value.status_code == 409 and not stored
+    assert "finishing" not in claims[0][0] and claims[0][1] > 0
