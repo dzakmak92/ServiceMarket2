@@ -535,6 +535,24 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
         "select c.* from change_orders c join jobs j on j.id = c.job_id "
         "where c.job_id = $1 and j.pro_id = $2 and c.status = 'approved' "
         "order by c.created_at", job_id, pro_id)
+    # A Nachtrag goes onto the invoice as a treatment, not a bare rate, so a
+    # 7 % Nachtrag is booked as reduced rather than as "standard at 7 %".
+    # One stored at a rate the pro's country does not have (the screens sent
+    # 20 for German pros too) gets no treatment and resolves to the
+    # country's standard rate.
+    country = await pg.fetchval(
+        "select invoice_country from pro_profiles where id = $1", pro_id) or "AT"
+    rates = tax_rules.RATES.get(country.upper(), tax_rules.RATES["AT"])
+
+    def _co_treatment(rate):
+        if rate is None:
+            return {}
+        # "zero" too: change_order_rate keeps a requested 0 %, and without it
+        # a Nachtrag the customer approved at 0 % was invoiced at standard.
+        k = next((k for k in ("standard", "reduced", "reduced_alt", "zero")
+                  if rates.get(k) == float(rate)), None)
+        return {"tax_treatment": k} if k else {}
+
     for i, co in enumerate(cos, start=len(lines) + 1):
         lines.append({
             "position": i,
@@ -543,7 +561,7 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
             "qty": 1,
             "unit": "pcs",
             "unit_price": co["net_amount"],
-            "vat_rate": co["vat_rate"],
+            **_co_treatment(co["vat_rate"]),
             "source_change_order_id": str(co["id"]),
         })
     return lines
@@ -555,6 +573,15 @@ async def accepted_discount_pct(pro_id: str, job_id: str) -> float:
         "select discount_pct from quotes "
         " where job_id = $1 and pro_id = $2 and status = 'accepted'", job_id, pro_id)
     return float((row or {}).get("discount_pct") or 0)
+
+
+def _local_date(ts):
+    """A timestamptz as the calendar day in Austria/Germany. Taking .date()
+    of the UTC value moves late-evening work onto the next day."""
+    if ts is None:
+        return None
+    from zoneinfo import ZoneInfo
+    return ts.astimezone(ZoneInfo("Europe/Vienna")).date() if ts.tzinfo else ts.date()
 
 
 async def draft_invoice_from_job(pro_id: str, job_id: str, *,
@@ -578,15 +605,22 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
         raise ValueError(
             "Nothing to invoice: this job has no accepted quote and no approved change orders.")
 
-    # The accepted quote's document discount comes with it. Without this the
-    # customer was billed the undiscounted total of the offer they signed.
+    # The work dates only, as a prefill the pro confirms in the editor.
+    # `created_at` is when the customer first called, which was printed as
+    # the Leistungsdatum and decided the VAT period; with no work date the
+    # field stays empty and issue() asks for it.
+    start = _local_date(job.get("started_at") or job.get("scheduled_start"))
+    end = _local_date(job.get("completed_at") or job.get("scheduled_end"))
+    if start and end and end < start:
+        end = None
 
     inv = await invoices_repo.create_draft(
         pro_id, job_id=job_id, customer_id=str(job["customer_id"]) if job["customer_id"] else None,
         invoice_type=invoice_type, lines=lines,
+        # The accepted quote's document discount comes with it. Without this
+        # the customer was billed the undiscounted total of the offer they signed.
         discount_pct=await accepted_discount_pct(pro_id, job_id),
-        service_date_start=job.get("started_at") or job.get("created_at"),
-        service_date_end=job.get("completed_at"),
+        service_date_start=start, service_date_end=end,
     )
 
     # Mark the change orders invoiced so the next invoice cannot bill them

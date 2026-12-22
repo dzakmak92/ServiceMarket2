@@ -71,7 +71,9 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
     if (!clean.length) { setErr(t('pm_co_need_item')); return; }
     setBusy(true);
     try {
-      await api.post(`/api/jobs/${projectId}/change-orders`, { title: title.trim(), description: desc.trim(), items: clean, vat_rate: 20 });
+      /* No vat_rate: the server takes it from the pro's country rules. A
+         hard-coded 20 billed German Nachträge at Austrian VAT. */
+      await api.post(`/api/jobs/${projectId}/change-orders`, { title: title.trim(), description: desc.trim(), items: clean });
       setTitle(''); setDesc(''); setItems([{ description: '', qty: 1, unit_net: '' }]); setOpen(false);
       await reload();
     } catch (e) { setErr(e?.response?.data?.detail || 'Failed'); }

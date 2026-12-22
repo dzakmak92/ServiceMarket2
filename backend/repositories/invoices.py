@@ -38,6 +38,42 @@ def _d(v: Any) -> Decimal:
     return Decimal(str(v or 0))
 
 
+class ForeignSite(ValueError):
+    """issue() refused: the work site is in another country than the pro's
+    (see tax_rules.foreign_site_refusal)."""
+
+
+async def _site_country(inv) -> Optional[str]:
+    if not inv["job_id"]:
+        return None
+    job = await pg.fetchrow(
+        "select site_address, site_postal_code, site_city, site_country "
+        "from jobs where id = $1", inv["job_id"])
+    return tax_rules.site_country_of(job)
+
+
+async def _site_refusal(fetchrow, inv) -> Optional[str]:
+    if not inv["job_id"]:
+        return None
+    job = await fetchrow(
+        "select site_address, site_postal_code, site_city, site_country "
+        "from jobs where id = $1", inv["job_id"])
+    return tax_rules.foreign_site_refusal(
+        inv["invoice_country"], tax_rules.site_country_of(dict(job) if job else None))
+
+
+class IncompleteInvoice(ValueError):
+    """issue() refused: mandatory invoice fields are missing.
+
+    `missing` carries the codes from tax_rules.MISSING_LABELS so the screen
+    can say exactly what to fill in.
+    """
+
+    def __init__(self, missing: list[str]):
+        self.missing = missing
+        super().__init__(tax_rules.missing_message(missing))
+
+
 async def _assert_owned(pro_id: str, *, customer_id: Optional[str] = None,
                         job_id: Optional[str] = None) -> None:
     """Refuse ids belonging to another business.
@@ -148,6 +184,81 @@ async def replace_lines(pro_id: str, invoice_id: str, lines: list[dict]) -> dict
     return await get(pro_id, invoice_id)
 
 
+# What a draft's header may be changed to. The lines have their own PUT.
+DRAFT_HEADER = {"service_date_start", "service_date_end", "payment_terms_days", "note"}
+
+
+async def update_draft(pro_id: str, invoice_id: str, data: dict) -> dict:
+    """Edit a draft's header: the Leistungsdatum above all.
+
+    There was no way to set it. A draft took the job's lead date (the day the
+    customer first called) or, failing that, the day it was issued, and that
+    date decides which VAT period the revenue falls in.
+
+    `None` clears a field, so a wrongly prefilled end date can be removed.
+    """
+    inv = await pg.fetchrow(
+        "select id, status, service_date_start, service_date_end from invoices "
+        "where id = $1 and pro_id = $2", invoice_id, pro_id)
+    if not inv:
+        raise LookupError("Invoice not found")
+    if inv["status"] != "draft":
+        raise PermissionError("Only a draft invoice can be edited. Issue a Storno instead.")
+    payload = {k: v for k, v in data.items() if k in DRAFT_HEADER}
+    if not payload:
+        return await get(pro_id, invoice_id)
+    start = payload.get("service_date_start", inv["service_date_start"])
+    end = payload.get("service_date_end", inv["service_date_end"])
+    if start and end and end < start:
+        raise ValueError(
+            "Das Ende des Leistungszeitraums liegt vor seinem Beginn. "
+            "(The service period ends before it starts.)")
+    sql, args = pg.build_update("invoices", payload, "id = $1 and pro_id = $2",
+                                [invoice_id, pro_id])
+    await pg.execute(sql, *args)
+    return await get(pro_id, invoice_id)
+
+
+async def readiness(pro_id: str, invoice_id: str) -> dict:
+    """What issue() would refuse over, asked before pressing the button.
+
+    Same rule (tax_rules.missing_for_issue), so the screen and the server
+    cannot disagree about whether a draft is complete.
+    """
+    inv = await pg.fetchrow(
+        "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
+    if not inv:
+        raise LookupError("Invoice not found")
+    lines = await pg.fetch(
+        "select net_amount, vat_amount, tax_treatment from invoice_lines "
+        "where invoice_id = $1", invoice_id)
+    keep = Decimal(1) - _d(inv["discount_pct"] or 0) / Decimal(100)
+    gross = sum(((_d(l["net_amount"]) + _d(l["vat_amount"])) * keep) for l in lines)
+    pro = await pg.fetchrow(
+        "select p.*, u.name from pro_profiles p join users u on u.id = p.user_id "
+        "where p.id = $1", pro_id)
+    cust = None
+    if inv["customer_id"]:
+        cust = await pg.fetchrow("select * from customers where id = $1", inv["customer_id"])
+    missing = tax_rules.missing_for_issue(
+        country=inv["invoice_country"],
+        is_kleinunternehmer=bool(inv["is_kleinunternehmer"]),
+        pro=pro, customer=cust,
+        service_date_start=inv["service_date_start"],
+        line_count=len(lines), gross=float(gross),
+        reverse_charge=any(l["tax_treatment"] == "reverse_charge_13b" for l in lines),
+    )
+    blocked = await _site_refusal(pg.fetchrow, inv)
+    return {
+        "ready": not missing and not blocked and inv["status"] == "draft",
+        "missing": [{"code": c, "de": tax_rules.MISSING_LABELS[c][0],
+                     "en": tax_rules.MISSING_LABELS[c][1]} for c in missing],
+        # Not a missing field but a refusal: the work site is abroad.
+        "blocked": blocked,
+        "site_country": await _site_country(inv) if blocked else None,
+    }
+
+
 async def issue(pro_id: str, invoice_id: str, *,
                 service_date_start=None, service_date_end=None,
                 payment_terms_days: Optional[int] = None) -> dict:
@@ -164,8 +275,6 @@ async def issue(pro_id: str, invoice_id: str, *,
 
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
-        if not lines:
-            raise ValueError("Cannot issue an invoice with no line items.")
 
         # The document discount, applied after each line's own. `quotes` has
         # always had one and `invoices` did not, so an offer accepted at 10 %
@@ -220,6 +329,32 @@ async def issue(pro_id: str, invoice_id: str, *,
                 "select * from customers where id = $1 and pro_id = $2",
                 inv["customer_id"], pro_id)
 
+        # Refused before the number is allocated. Issuing used to check only
+        # that there were lines: a German pro with no UID, Steuernummer or
+        # customer got RG-2026-0001, immutable from that moment, with no
+        # recipient on it and nothing to repair it with but a Storno.
+        service_start = service_date_start or inv["service_date_start"]
+        service_end = service_date_end or inv["service_date_end"]
+        if service_start and service_end and service_end < service_start:
+            raise ValueError(
+                "Das Ende des Leistungszeitraums liegt vor seinem Beginn. "
+                "(The service period ends before it starts.)")
+        missing = tax_rules.missing_for_issue(
+            country=inv["invoice_country"],
+            is_kleinunternehmer=bool(inv["is_kleinunternehmer"]),
+            pro=dict(pro_snap) if pro_snap else None,
+            customer=dict(cust_snap) if cust_snap else None,
+            service_date_start=service_start,
+            line_count=len(lines),
+            gross=float(net + vat),
+            reverse_charge=reverse_charge,
+        )
+        if missing:
+            raise IncompleteInvoice(missing)
+        refusal = await _site_refusal(con.fetchrow, inv)
+        if refusal:
+            raise ForeignSite(refusal)
+
         import json
         def _j(rec):
             return json.dumps({k: str(v) if v is not None else None
@@ -231,7 +366,9 @@ async def issue(pro_id: str, invoice_id: str, *,
             update invoices set
               status = 'issued',
               issue_date = current_date,
-              service_date_start = coalesce($3, service_date_start, current_date),
+              -- No fallback to today: the Leistungsdatum is checked above and
+              -- a guessed one decides the wrong VAT period.
+              service_date_start = coalesce($3, service_date_start),
               service_date_end   = coalesce($4, service_date_end),
               due_date = current_date + $5::int,
               payment_terms_days = $5::int,

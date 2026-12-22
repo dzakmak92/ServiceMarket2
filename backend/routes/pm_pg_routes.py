@@ -95,7 +95,10 @@ class ChangeOrderIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: Optional[str] = None
     net_amount: Optional[float] = None
-    vat_rate: float = 20
+    # Optional and advisory: the server resolves the rate from the pro's
+    # country and status (tax_rules.change_order_rate). Defaulting to 20 put
+    # Austrian VAT on every German Nachtrag.
+    vat_rate: Optional[float] = Field(default=None, ge=0, le=100)
     kind: str = Field(default="labor", pattern="^(labor|material|travel|other)$")
     # The Billing tab builds a Nachtrag from positions, not from one figure.
     # This model did not declare `items`, Pydantic drops unknown fields

@@ -154,6 +154,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     cust = _snap(invoice.get("customer_snapshot"))
     lines = invoice.get("lines") or []
     number = invoice.get("invoice_number") or "ENTWURF"
+    country = (invoice.get("invoice_country") or "AT").upper()
 
     buf = BytesIO()
     doc = SimpleDocTemplate(
@@ -200,9 +201,11 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     if invoice.get("due_date"):
         meta.append(f"<b>Fällig am:</b> {invoice['due_date'].strftime('%d.%m.%Y')}")
+    # Both when both are set: either satisfies § 14 Abs. 4 Nr. 2 UStG (DE),
+    # and a customer's bookkeeper looks for whichever they expect.
     if pro.get("vat_id"):
-        meta.append(f"<b>UID-Nr.:</b> {_esc(pro['vat_id'])}")
-    elif pro.get("tax_number"):
+        meta.append(f"<b>{'USt-IdNr.' if country == 'DE' else 'UID-Nr.'}:</b> {_esc(pro['vat_id'])}")
+    if pro.get("tax_number"):
         meta.append(f"<b>Steuernummer:</b> {_esc(pro['tax_number'])}")
     if cust.get("vat_id"):
         meta.append(f"<b>UID Kunde:</b> {_esc(cust['vat_id'])}")
@@ -300,6 +303,16 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         el.append(Paragraph(f"<i>{_esc(note)}</i>", small))
     if invoice.get("legal_notes"):
         el.append(Spacer(1, 4 * mm))
+
+    # Read from the frozen customer_snapshot, like the § 35a hint above, so a
+    # reprint says what the customer was told. Not on a Storno: it cancels a
+    # bill rather than documenting work.
+    if invoice.get("type") != "storno":
+        notice = tax_rules.retention_notice(
+            country, (cust.get("type") == "business"))
+        if notice:
+            el.append(Paragraph(f"<i>{notice}</i>", small))
+            el.append(Spacer(1, 4 * mm))
 
     if invoice.get("type") == "storno" and invoice.get("storno_reason"):
         el.append(Paragraph(f"<i>Stornogrund: {_esc(invoice['storno_reason'])}</i>", small))

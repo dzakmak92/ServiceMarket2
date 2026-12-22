@@ -292,9 +292,20 @@ async def list_change_orders(pro_id: str, job_id: str) -> list[dict]:
         "select * from change_orders where job_id = $1 order by created_at", job_id)
 
 
+async def _co_rate(pro_id: str, job_id: str, requested) -> float:
+    """The Nachtrag's VAT rate under the pro's country rules — see
+    tax_rules.change_order_rate. Resolved here, never taken from the client."""
+    from repositories import invoices as invoices_repo
+    from services import tax_rules
+    cust = await pg.fetchval("select customer_id from jobs where id = $1", job_id)
+    ctx = await invoices_repo._tax_context(pro_id, str(cust) if cust else None)
+    return tax_rules.change_order_rate(ctx, requested)
+
+
 async def create_change_order(pro_id: str, job_id: str, data: dict) -> dict:
     await _guard(pro_id, job_id)
     payload = {k: v for k, v in data.items() if k in CO_FIELDS and v is not None}
+    payload["vat_rate"] = await _co_rate(pro_id, job_id, payload.get("vat_rate"))
     payload["job_id"] = job_id
     n = int(await pg.fetchval(
         "select count(*) from change_orders where job_id = $1", job_id) or 0)
@@ -309,6 +320,8 @@ async def update_change_order(pro_id: str, job_id: str, co_id: str,
     payload = {k: v for k, v in data.items() if k in CO_FIELDS and v is not None}
     if not payload:
         return None
+    if "vat_rate" in payload:
+        payload["vat_rate"] = await _co_rate(pro_id, job_id, payload["vat_rate"])
     # An invoiced Nachtrag is part of an issued invoice; changing its amount
     # afterwards would silently desync the two.
     sql, args = pg.build_update(
