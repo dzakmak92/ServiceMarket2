@@ -114,6 +114,30 @@ def test_schluss_is_booked_net_of_its_abschlaege():
     assert amounts == {"DE:standard": D("595.00"), "DE:reduced": D("107.00")}
 
 
+def test_storno_of_a_schluss_gives_the_abschlaege_back():
+    # The Storno mirrors every line of the Schluss; the Abschläge it had
+    # deducted stay valid and paid. Schluss + Storno must net to zero.
+    abschl = [{"invoice_number": "RG-2026-0001", "gross": "595.00",
+               "rates": [{"vat_rate": "19", "net": "500.00", "vat": "95.00"}]}]
+    schluss = _inv(type="schluss", prior_payments_gross=D("595.00"), prior_abschlaege=abschl)
+    st = _inv(type="storno", storno_of_number="RG-2026-0002", storno_of_type="schluss",
+              storno_of_prior_gross=D("595.00"), storno_of_prior_abschlaege=abschl,
+              lines=[{"tax_treatment": "standard", "vat_rate": D("19"),
+                      "net_amount": D("-1000.00"), "vat_amount": D("-190.00")},
+                     {"tax_treatment": "reduced", "vat_rate": D("7"),
+                      "net_amount": D("-100.00"), "vat_amount": D("-7.00")}])
+    a, b = datev.invoice_amounts(schluss), datev.invoice_amounts(st)
+    assert b == {"DE:standard": D("-595.00"), "DE:reduced": D("-107.00")}
+    assert all(a[k] + b[k] == 0 for k in a)
+    # Legacy lump, no per-rate split: still nets to zero overall.
+    legacy = datev.invoice_amounts({**st, "storno_of_prior_abschlaege": []})
+    assert sum(legacy.values()) == -(sum(datev.invoice_amounts(
+        {**schluss, "prior_abschlaege": []}).values()))
+    # A Storno of a plain invoice is untouched by any of this.
+    plain = datev.invoice_amounts({**st, "storno_of_type": "standard"})
+    assert sum(plain.values()) == D("-1297.00")
+
+
 def test_legacy_schluss_without_split_spreads_the_lump():
     schluss = _inv(type="schluss", prior_payments_gross=D("297.00"), prior_abschlaege=[])
     amounts = datev.invoice_amounts(schluss)

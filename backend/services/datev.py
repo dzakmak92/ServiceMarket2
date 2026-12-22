@@ -171,20 +171,31 @@ def invoice_amounts(inv: dict) -> "OrderedDict[str, Decimal]":
         if cls not in by_rate[_d(l.get("vat_rate"))]:
             by_rate[_d(l.get("vat_rate"))].append(cls)
 
-    prior = _d(inv.get("prior_payments_gross"))
-    if inv.get("type") == "schluss" and prior:
-        items = inv.get("prior_abschlaege") or []
-        split = [r for a in items for r in (a.get("rates") or [])]
+    # The Abschläge a Schlussrechnung deducted come off its revenue (+1).
+    # Its Storno mirrors all the Schluss's lines, so it has to give them back
+    # (-1): otherwise the Schluss and its Storno do not net to zero and the
+    # Abschläge — still valid, still paid — vanish from the books with it.
+    # Same rule as the USt-VA (repositories/tax.py).
+    if inv.get("type") == "schluss":
+        sign, prior, items = 1, _d(inv.get("prior_payments_gross")), inv.get("prior_abschlaege")
+    elif inv.get("type") == "storno" and inv.get("storno_of_type") == "schluss":
+        sign, prior, items = (-1, _d(inv.get("storno_of_prior_gross")),
+                              inv.get("storno_of_prior_abschlaege"))
+    else:
+        sign, prior, items = 1, Decimal(0), None
+    if prior:
+        split = [r for a in (items or []) for r in (a.get("rates") or [])]
         if split:
             for r in split:
                 classes = by_rate.get(_d(r.get("vat_rate")))
                 cls = classes[0] if classes else next(iter(out), tax_class(country, "standard"))
-                out[cls] = out.get(cls, Decimal(0)) - _d(r.get("net")) - _d(r.get("vat"))
+                out[cls] = out.get(cls, Decimal(0)) - sign * (_d(r.get("net")) + _d(r.get("vat")))
         elif out:
             # Issued before the per-rate split was stored: spread the lump
             # over the classes in proportion, the last one taking the cents.
             total = sum(out.values(), Decimal(0))
             keys = list(out)
+            prior = sign * prior
             left = prior
             for k in keys[:-1]:
                 share = _r(prior * out[k] / total) if total else Decimal(0)

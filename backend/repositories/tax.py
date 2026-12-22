@@ -241,7 +241,9 @@ async def _datev_invoices(pro_id: str, start: date, end: date) -> list[dict]:
         select i.id, i.invoice_number, i.type::text as type, i.issue_date,
                i.service_date_start, i.due_date, i.invoice_country,
                i.discount_pct, i.prior_payments_gross, i.prior_abschlaege,
-               o.invoice_number as storno_of_number,
+               o.invoice_number as storno_of_number, o.type::text as storno_of_type,
+               o.prior_payments_gross as storno_of_prior_gross,
+               o.prior_abschlaege as storno_of_prior_abschlaege,
                coalesce(nullif(c.company_name, ''), c.name, '') as customer
           from invoices i
           left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
@@ -267,8 +269,9 @@ async def _datev_invoices(pro_id: str, start: date, end: date) -> list[dict]:
     for r in rows:
         r = dict(r)
         r["lines"] = by_inv.get(str(r["id"]), [])
-        pa = r.get("prior_abschlaege")
-        r["prior_abschlaege"] = json.loads(pa) if isinstance(pa, str) else (pa or [])
+        for k in ("prior_abschlaege", "storno_of_prior_abschlaege"):
+            pa = r.get(k)
+            r[k] = json.loads(pa) if isinstance(pa, str) else (pa or [])
         out.append(r)
     return out
 
