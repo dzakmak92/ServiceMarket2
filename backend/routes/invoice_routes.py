@@ -454,7 +454,7 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
     inv = await repo.get(pro_id, invoice_id)
     # The copy every later download serves, made now — as issued. It never
     # fails the issue (see services/invoice_archive.py).
-    await archive.archive(inv, "pdf", archive.pdf_renderer(inv), user_id=user.get("id"))
+    await archive.archive_at_issue(inv, user_id=user.get("id"))
     return await get_invoice(invoice_id, user)
 
 
@@ -471,7 +471,7 @@ async def storno_invoice(invoice_id: str, body: StornoIn,
     except ValueError as e:
         raise HTTPException(409, str(e))
     inv = await repo.get(pro_id, str(st["id"]))
-    await archive.archive(inv, "pdf", archive.pdf_renderer(inv), user_id=user.get("id"))
+    await archive.archive_at_issue(inv, user_id=user.get("id"))
     return await get_invoice(str(st["id"]), user)
 
 

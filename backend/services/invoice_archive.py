@@ -132,6 +132,24 @@ async def archive(inv: dict, kind: str, render: Callable[[], Awaitable[bytes]], 
     return data, row
 
 
+async def archive_at_issue(inv: dict, *, user_id: Optional[str] = None) -> None:
+    """Archive the PDF right after issue or Storno. The invoice is committed
+    and numbered by now, so nothing here may turn that into an error
+    response: archive() already absorbs a failed write, and this absorbs a
+    failed render too. The first download retries (and marks it backfilled)."""
+    try:
+        await archive(inv, "pdf", pdf_renderer(inv), user_id=user_id)
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("invoice %s: rendering the PDF to archive failed",
+                         inv.get("invoice_number"))
+        try:
+            await audit(pg, pro_id=str(inv["pro_id"]), user_id=user_id,
+                        entity_id=str(inv["id"]), action="archive_failed",
+                        detail={"kind": "pdf", "error": str(exc)[:300]})
+        except Exception:  # noqa: BLE001
+            pass
+
+
 async def document(inv: dict, kind: str, render: Callable[[], Awaitable[bytes]], *,
                    user_id: Optional[str] = None) -> tuple[bytes, Optional[dict]]:
     """What a download serves: the archived copy of an issued invoice,
