@@ -13,6 +13,7 @@ defect the MongoDB build shipped.
 """
 from __future__ import annotations
 
+import json
 from decimal import Decimal, ROUND_HALF_UP
 
 # Money is rounded per line and then summed, which is the convention every
@@ -551,6 +552,20 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
 
+        # A Schlussrechnung asked only for what was left after its Abschläge.
+        # Its Storno mirrors it as issued: the positions negated *and* the
+        # deductions reversed, so it credits exactly the amount that was asked
+        # for. Crediting the full positions credited the Abschläge as well,
+        # which the customer had already been billed for separately.
+        prior_list = _json_list(orig.get("prior_abschlaege"))
+        mirrored_prior = [{
+            **a,
+            "net": str(-_d(a.get("net"))), "vat": str(-_d(a.get("vat"))),
+            "gross": str(-_d(a.get("gross"))),
+            "rates": [{**r, "net": str(-_d(r.get("net"))), "vat": str(-_d(r.get("vat")))}
+                      for r in (a.get("rates") or [])],
+        } for a in prior_list]
+
         st = await con.fetchrow(
             """
             insert into invoices (pro_id, job_id, customer_id, type, status,
@@ -558,9 +573,11 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
               invoice_country, is_kleinunternehmer,
               net_total, vat_total, gross_total, labor_net, material_net, travel_net,
               has_reverse_charge, storno_of_id, storno_reason,
-              pro_snapshot, customer_snapshot, payment_terms_days, note, discount_pct)
+              pro_snapshot, customer_snapshot, payment_terms_days, note, discount_pct,
+              prior_payments_net, prior_payments_gross, prior_abschlaege)
             values ($1,$2,$3,'storno','draft',current_date,$4,$5,$6,$7,
-                    $8,$9,$10,$11,$12,$19,$13,$14,$15,$16::jsonb,$17::jsonb,0,$18,$20)
+                    $8,$9,$10,$11,$12,$19,$13,$14,$15,$16::jsonb,$17::jsonb,0,$18,$20,
+                    $21,$22,$23::jsonb)
             returning *
             """,
             pro_id, orig["job_id"], orig["customer_id"],
@@ -574,6 +591,8 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
             # The original's document discount, so the Storno's PDF breaks its
             # VAT down on the same discounted bases as the invoice it cancels.
             orig["discount_pct"] or 0,
+            -_d(orig["prior_payments_net"]), -_d(orig["prior_payments_gross"]),
+            json.dumps(mirrored_prior) if mirrored_prior else None,
         )
 
         for l in lines:
@@ -688,6 +707,9 @@ async def get(pro_id: str, invoice_id: str) -> Optional[dict]:
             inv["prior_abschlaege"] = (
                 await prior_abschlaege(pg, inv["job_id"]) if inv["status"] == "draft"
                 else _json_list(inv.get("prior_abschlaege")))
+        elif inv["type"] == "storno" and inv.get("prior_abschlaege"):
+            # The reversed deductions of a stornoed Schlussrechnung.
+            inv["prior_abschlaege"] = _json_list(inv.get("prior_abschlaege"))
         inv["lines"] = await pg.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
         inv["payments"] = await pg.fetch(

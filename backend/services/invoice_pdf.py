@@ -168,9 +168,12 @@ def deduction_rows(invoice: dict) -> list[list[str]]:
         return []
     gross = _d(invoice.get("gross_total"))
     items = _prior_list(invoice.get("prior_abschlaege"))
+    # The Storno of a Schlussrechnung carries the deductions negated: it
+    # reverses them, so the same rows read as a reversal with a plus amount.
+    verb = ("Rücknahme Abzug" if invoice.get("type") == "storno" else "abzüglich")
     rows: list[list[str]] = []
     if not items:
-        rows.append(["abzüglich bisheriger Abschlagszahlungen", "-" + _eur(prior)])
+        rows.append([f"{verb} bisheriger Abschlagszahlungen", _eur(-prior)])
         rows.append(["Restbetrag", _eur(gross - prior)])
         return rows
 
@@ -185,8 +188,8 @@ def deduction_rows(invoice: dict) -> list[list[str]]:
 
     for a in items:
         when = f" vom {_date(a.get('issue_date'))}" if a.get("issue_date") else ""
-        rows.append([f"abzüglich Abschlagsrechnung {a.get('invoice_number') or ''}{when}",
-                     "-" + _eur(a.get("gross"))])
+        rows.append([f"{verb} Abschlagsrechnung {a.get('invoice_number') or ''}{when}",
+                     _eur(-_d(a.get("gross")))])
         for r in a.get("rates") or []:
             rate = _d(r.get("vat_rate"))
             # On one line with no amount in the right-hand column: the gross
