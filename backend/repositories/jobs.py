@@ -16,6 +16,7 @@ from typing import Any, Optional
 
 from db import pg
 from repositories import customers as customers_repo
+from repositories import ownership
 
 WRITABLE = {
     "customer_id", "mode", "status", "title", "description", "category",
@@ -52,10 +53,16 @@ def new_token() -> str:
     return secrets.token_urlsafe(24)
 
 
+async def _check_links(pro_id: str, payload: dict) -> None:
+    await ownership.require(pro_id, customer_id=payload.get("customer_id"),
+                            recurring_contract_id=payload.get("recurring_contract_id"))
+
+
 async def create(pro_id: str, data: dict) -> dict:
     payload = _clean(data)
     if not payload.get("title"):
         raise ValueError("Job title is required")
+    await _check_links(pro_id, payload)
     payload["pro_id"] = pro_id
     payload.setdefault("share_token", new_token())
 
@@ -110,6 +117,7 @@ async def update(pro_id: str, job_id: str, data: dict) -> Optional[dict]:
     payload.pop("status", None)          # status moves through set_status()
     if not payload:
         return await get(pro_id, job_id)
+    await _check_links(pro_id, payload)
     sql, args = pg.build_update(
         "jobs", payload, "id = $1 and pro_id = $2 and deleted_at is null", [job_id, pro_id])
     job = await pg.fetchrow(sql, *args)
@@ -192,7 +200,7 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     clause = " and ".join(where)
     total = await pg.fetchval(
         f"select count(*) from jobs j left join customers c on c.id = j.customer_id "
-        f"where {clause}", *args)
+        f"and c.pro_id = j.pro_id where {clause}", *args)
 
     args.extend([limit, offset])
     rows = await pg.fetch(
@@ -202,7 +210,7 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
                c.phone as customer_phone,
                c.city  as customer_city
           from jobs j
-          left join customers c on c.id = j.customer_id
+          left join customers c on c.id = j.customer_id and c.pro_id = j.pro_id
          where {clause}
          order by
            case j.urgency when 'emergency' then 0 when 'urgent' then 1 else 2 end,
@@ -220,7 +228,7 @@ async def detail(pro_id: str, job_id: str) -> Optional[dict]:
         """
         select j.*, row_to_json(c.*) as customer
           from jobs j
-          left join customers c on c.id = j.customer_id
+          left join customers c on c.id = j.customer_id and c.pro_id = j.pro_id
          where j.id = $1 and j.pro_id = $2 and j.deleted_at is null
         """,
         job_id, pro_id,

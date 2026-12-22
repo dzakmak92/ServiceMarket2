@@ -27,6 +27,7 @@ import logging
 from typing import Any, Optional
 
 from db import pg
+from repositories import ownership
 from services import job_file_layout as layout
 
 logger = logging.getLogger(__name__)
@@ -86,8 +87,8 @@ async def generate(pro_id: str, job_id: str, lang: str = "de") -> bytes:
 
     pro = await pg.fetchrow("select * from pro_profiles where id = $1", pro_id) or {}
     customer = ({} if not job["customer_id"] else
-                await pg.fetchrow("select * from customers where id = $1",
-                                  job["customer_id"]) or {})
+                await pg.fetchrow("select * from customers where id = $1 and pro_id = $2",
+                                  job["customer_id"], pro_id) or {})
 
     tasks = await pg.fetch(
         "select * from job_tasks where job_id = $1 order by column_key, sort_order",
@@ -146,10 +147,12 @@ async def generate(pro_id: str, job_id: str, lang: str = "de") -> bytes:
     profit = round(new_total - materials_actual - labour_cost, 2)
     margin = round(profit / new_total * 100, 1) if new_total > 0 else 0.0
 
+    # Only this business's own files: a row written before refs were checked
+    # could name another tenant's key, and this would fetch it.
     refs = [d["storage_ref"] for d in await pg.fetch(
         "select storage_ref from job_documents where job_id = $1 "
         "and kind in ('photo','photo_before','photo_after') order by created_at",
-        job_id)]
+        job_id) if ownership.storage_ref_owned(pro_id, d["storage_ref"])]
     photos = await _photo_bytes(refs)
 
     # The renderer wants raw bytes for the logo, not a flowable, so this does

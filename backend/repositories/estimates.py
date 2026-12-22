@@ -16,6 +16,7 @@ import json
 from typing import Any, Optional
 
 from db import pg
+from repositories import ownership
 from services import calibration
 
 # Statuses where the work is over and the hours are final.
@@ -32,6 +33,7 @@ async def save(pro_id: str, estimate: dict, *, job_id: Optional[str] = None,
     learning only from work that was won would bias the model toward the jobs
     that were cheap enough to win.
     """
+    await ownership.require(pro_id, job_id=job_id, quote_id=quote_id)
     job = estimate["job"]
     row = {
         "pro_id": pro_id,
@@ -70,6 +72,7 @@ async def attach(pro_id: str, estimate_id: str, *, job_id: Optional[str] = None,
     Separate from `save` because the order varies: the guided form is often
     filled in before a job exists, and the quote is created after.
     """
+    await ownership.require(pro_id, job_id=job_id, quote_id=quote_id)
     sets, args = [], []
     for col, val in (("job_id", job_id), ("quote_id", quote_id)):
         if val:
@@ -98,7 +101,7 @@ async def measured(pro_id: str) -> list[dict]:
                j.job_number, j.title, j.status,
                t.actual_seconds
           from job_estimates e
-          join jobs j on j.id = e.job_id and j.deleted_at is null
+          join jobs j on j.id = e.job_id and j.pro_id = e.pro_id and j.deleted_at is null
           join lateral (
                  select sum(l.seconds) as actual_seconds
                    from job_time_logs l

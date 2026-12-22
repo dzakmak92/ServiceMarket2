@@ -16,6 +16,7 @@ from datetime import date, timedelta
 from typing import Any, Optional
 
 from db import pg
+from repositories import ownership
 
 # Cadences that produce dates on their own. Seasonal and on-demand do not:
 # Winterdienst is triggered by snow, not by the calendar, and inventing dates
@@ -103,7 +104,7 @@ async def list_for_pro(pro_id: str, *, active: Optional[bool] = None) -> dict:
                  where j.recurring_contract_id = c.id and j.deleted_at is null
                    and j.visit_date >= current_date) as visits_upcoming
           from recurring_contracts c
-          join customers cu on cu.id = c.customer_id
+          join customers cu on cu.id = c.customer_id and cu.pro_id = c.pro_id
          where {' and '.join(where)}
          order by c.active desc, c.title
         """, *args)
@@ -118,6 +119,7 @@ async def get(pro_id: str, contract_id: str) -> Optional[dict]:
 
 async def create(pro_id: str, data: dict) -> dict:
     payload = {k: v for k, v in data.items() if v is not None}
+    await ownership.require(pro_id, customer_id=payload.get("customer_id"))
     payload["pro_id"] = pro_id
     sql, args = pg.build_insert("recurring_contracts", payload)
     return await pg.fetchrow(sql, *args)
@@ -127,6 +129,7 @@ async def update(pro_id: str, contract_id: str, data: dict) -> Optional[dict]:
     payload = {k: v for k, v in data.items() if v is not None}
     if not payload:
         return await get(pro_id, contract_id)
+    await ownership.require(pro_id, customer_id=payload.get("customer_id"))
     sql, args = pg.build_update("recurring_contracts", payload,
                                 "id = $1 and pro_id = $2", [contract_id, pro_id])
     return await pg.fetchrow(sql, *args)

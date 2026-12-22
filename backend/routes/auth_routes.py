@@ -22,6 +22,7 @@ from auth import (JWT_ALGORITHM, clear_auth_cookies, create_access_token,
                   hash_password, is_admin, load_user, set_auth_cookies,
                   verify_password)
 from db import pg
+from repositories import ownership
 from services import mailer
 
 logger = logging.getLogger(__name__)
@@ -483,6 +484,22 @@ async def onboarding(data: OnboardingIn, request: Request,
     # matters, the challenge belongs on the registration form, not here.
 
     licence_file_id = (data.licence_file_id or "").strip() or None
+
+    # A document ref is shown to the admin as a signed URL, so it must be a
+    # file this account uploaded. Before the profile exists nothing can have
+    # been uploaded, so a ref sent then is someone else's. Dropped rather than
+    # refused: a 4xx here is what once left accounts stuck in onboarding, and
+    # the documents can be added from Settings.
+    existing_pro = await pg.fetchval(
+        "select id::text from pro_profiles where user_id::text = $1", user["id"])
+
+    def _own_ref(ref):
+        ref = (ref or "").strip() or None
+        return ref if ref and existing_pro and ownership.storage_ref_owned(existing_pro, ref) else None
+
+    licence_file_id = _own_ref(licence_file_id)
+    data.insurance_file_id = _own_ref(data.insurance_file_id)
+    data.meister_file_id = _own_ref(data.meister_file_id)
 
     full_name = " ".join(filter(None, [(data.name or "").strip(),
                                        (data.surname or "").strip()])) or user.get("name", "")

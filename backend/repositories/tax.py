@@ -18,6 +18,7 @@ from decimal import Decimal
 from typing import Any, Optional
 
 from db import pg
+from repositories import ownership
 
 # The five categories a tradesperson's expenses actually fall into, plus a
 # catch-all. Kept short on purpose: a long list means everything lands in
@@ -190,7 +191,7 @@ async def datev_csv(pro_id: str, year: int) -> str:
                i.gross_total, i.net_total, i.vat_total, i.type::text as t,
                coalesce(c.name, c.company_name, '') as customer
           from invoices i
-          left join customers c on c.id = i.customer_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
          where i.pro_id = $1 and i.status <> 'draft'
            and i.issue_date >= $2 and i.issue_date < $3
          order by i.issue_date, i.invoice_number
@@ -240,8 +241,14 @@ EXPENSE_FIELDS = {
 OCR_REVIEW_THRESHOLD = 0.75
 
 
+async def _check_expense_links(pro_id: str, payload: dict) -> None:
+    await ownership.require(pro_id, job_id=payload.get("job_id"))
+    ownership.require_storage_ref(pro_id, payload.get("storage_ref"))
+
+
 async def create_expense(pro_id: str, data: dict) -> dict:
     payload = {k: v for k, v in data.items() if k in EXPENSE_FIELDS and v is not None}
+    await _check_expense_links(pro_id, payload)
     payload["pro_id"] = pro_id
 
     # Derive whichever of net/vat/gross was not supplied.
@@ -292,6 +299,7 @@ async def update_expense(pro_id: str, expense_id: str, data: dict) -> Optional[d
     if not payload:
         return await pg.fetchrow(
             "select * from expenses where id = $1 and pro_id = $2", expense_id, pro_id)
+    await _check_expense_links(pro_id, payload)
     # Any manual edit means a human has looked at it.
     payload["needs_review"] = False
 
@@ -411,7 +419,7 @@ async def mileage(pro_id: str, year: int) -> dict:
                sum(l.net_amount) as travel_net
           from quote_lines l
           join quotes q on q.id = l.quote_id
-          join jobs j on j.id = q.job_id
+          join jobs j on j.id = q.job_id and j.pro_id = q.pro_id
          where q.pro_id = $1 and q.status = 'accepted'
            and l.kind = 'travel' and l.is_selected
            and j.completed_at >= $2 and j.completed_at < $3
@@ -479,7 +487,7 @@ async def revenue_csv(pro_id: str, year: int) -> str:
         select i.issue_date, i.invoice_number, i.net_total, i.vat_total,
                i.gross_total, i.status, c.name as customer, c.country
           from invoices i
-          left join customers c on c.id = i.customer_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
          where i.pro_id = $1 and i.status <> 'draft'
            and i.issue_date >= $2 and i.issue_date < $3
          order by i.issue_date, i.invoice_number

@@ -204,7 +204,8 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
 
     pro = await pg.fetchrow("select * from pro_profiles where id = $1", pro_id)
     customer = await pg.fetchrow(
-        "select * from customers where id = $1", quote.get("customer_id")) \
+        "select * from customers where id = $1 and pro_id = $2",
+        quote.get("customer_id"), pro_id) \
         if quote.get("customer_id") else {}
 
     pro = dict(pro or {})
@@ -429,7 +430,26 @@ async def portal_view(share_token: str):
         raise HTTPException(404, "This link is no longer valid.")
     for q in data["quotes"]:
         await repo.mark_viewed(str(q["id"]))
-    return data
+    return _public_portal(data)
+
+
+# Internal ids the link holder has no use for. The customer id in particular
+# was the key to another tenant's CRM record (see repositories/ownership.py);
+# the page needs only the quote ids it posts decisions against.
+_PORTAL_JOB_HIDDEN = ("id", "pro_id", "customer_id")
+_PORTAL_QUOTE_HIDDEN = ("pro_id", "customer_id", "job_id", "supersedes_id",
+                        "template_id", "group_id")
+
+
+def _public_quote(q):
+    return {k: v for k, v in dict(q).items() if k not in _PORTAL_QUOTE_HIDDEN} if q else q
+
+
+def _public_portal(data: dict) -> dict:
+    out = dict(data)
+    out["job"] = {k: v for k, v in dict(data["job"]).items() if k not in _PORTAL_JOB_HIDDEN}
+    out["quotes"] = [_public_quote(q) for q in data["quotes"]]
+    return out
 
 
 @public_router.post("/{share_token}/quotes/{quote_id}/accept")
@@ -438,7 +458,7 @@ async def portal_accept(share_token: str, quote_id: str):
     if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
         raise HTTPException(404, "This link is no longer valid.")
     try:
-        return await repo.accept(quote_id)
+        return _public_quote(await repo.accept(quote_id))
     except (LookupError, ValueError) as e:
         raise HTTPException(409, str(e))
 
@@ -449,6 +469,6 @@ async def portal_reject(share_token: str, quote_id: str, body: RejectIn):
     if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
         raise HTTPException(404, "This link is no longer valid.")
     try:
-        return await repo.reject(quote_id, body.reason)
+        return _public_quote(await repo.reject(quote_id, body.reason))
     except LookupError as e:
         raise HTTPException(404, str(e))

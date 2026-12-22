@@ -49,7 +49,7 @@ async def _tax_context(pro_id: str, customer_id: Optional[str]) -> tax_rules.Tax
     if customer_id:
         cust = await pg.fetchrow(
             "select country, type, vat_id_validated_at, is_bauleister "
-            "from customers where id = $1", customer_id)
+            "from customers where id = $1 and pro_id = $2", customer_id, pro_id)
     return tax_rules.TaxContext(
         supplier_country=(pro or {}).get("invoice_country") or "AT",
         customer_country=(cust or {}).get("country") or (pro or {}).get("invoice_country") or "AT",
@@ -135,8 +135,8 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
         select q.*, c.name as customer_name, j.job_number,
                j.title as job_title, j.share_token
           from quotes q
-          left join customers c on c.id = q.customer_id
-          left join jobs j on j.id = q.job_id
+          left join customers c on c.id = q.customer_id and c.pro_id = q.pro_id
+          left join jobs j on j.id = q.job_id and j.pro_id = q.pro_id
          where q.id = $1 and q.pro_id = $2
         """, quote_id, pro_id)
     if q:
@@ -475,8 +475,8 @@ async def list_for_pro(pro_id: str, *, job_id: Optional[str] = None,
                           and i.type <> 'storno'
                           and i.payment_state = 'paid') as job_paid
           from quotes q
-          left join customers c on c.id = q.customer_id
-          left join jobs j on j.id = q.job_id
+          left join customers c on c.id = q.customer_id and c.pro_id = q.pro_id
+          left join jobs j on j.id = q.job_id and j.pro_id = q.pro_id
          where {clause}
          order by q.created_at desc
          limit ${len(args)-1} offset ${len(args)}

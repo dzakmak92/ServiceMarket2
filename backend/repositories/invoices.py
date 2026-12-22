@@ -24,6 +24,7 @@ from typing import Any, Optional
 
 from db import pg
 from repositories import customers as customers_repo
+from repositories import ownership
 from services import tax_rules
 
 LINE_FIELDS = {
@@ -45,13 +46,7 @@ async def _assert_owned(pro_id: str, *, customer_id: Optional[str] = None,
     answer a nonexistent id gets, so probing cannot distinguish "not yours"
     from "not there".
     """
-    for table, value in (("customers", customer_id), ("jobs", job_id)):
-        if not value:
-            continue
-        if not await pg.fetchval(
-                f"select 1 from {table} where id = $1 and pro_id = $2",
-                value, pro_id):
-            raise LookupError(f"{table[:-1].capitalize()} not found")
+    await ownership.require(pro_id, customer_id=customer_id, job_id=job_id)
 
 
 async def _tax_context(pro_id: str, customer_id: Optional[str],
@@ -62,7 +57,7 @@ async def _tax_context(pro_id: str, customer_id: Optional[str],
     if customer_id:
         cust = await pg.fetchrow(
             "select country, type, vat_id, vat_id_validated_at, is_bauleister "
-            "from customers where id = $1", customer_id)
+            "from customers where id = $1 and pro_id = $2", customer_id, pro_id)
     return tax_rules.TaxContext(
         supplier_country=(pro or {}).get("invoice_country") or "AT",
         customer_country=(cust or {}).get("country") or (pro or {}).get("invoice_country") or "AT",
@@ -88,6 +83,7 @@ async def create_draft(pro_id: str, *, job_id: Optional[str] = None,
     # — address, email, phone, vat_id, private notes — into an immutable
     # `customer_snapshot` that erasure is then obliged to keep for ten years.
     await _assert_owned(pro_id, customer_id=customer_id, job_id=job_id)
+    await ownership.require_line_sources(pro_id, lines or [])
     ctx = await _tax_context(pro_id, customer_id)
     allowed = {"service_date_start", "service_date_end", "due_date",
                "payment_terms_days", "note", "storno_of_id", "corrects_id",
@@ -144,6 +140,7 @@ async def replace_lines(pro_id: str, invoice_id: str, lines: list[dict]) -> dict
         raise LookupError("Invoice not found")
     if inv["status"] != "draft":
         raise PermissionError("Only a draft invoice can be edited. Issue a Storno instead.")
+    await ownership.require_line_sources(pro_id, lines)
     ctx = await _tax_context(pro_id, str(inv["customer_id"]) if inv["customer_id"] else None)
     async with pg.transaction() as con:
         await con.execute("delete from invoice_lines where invoice_id = $1", invoice_id)
@@ -220,7 +217,8 @@ async def issue(pro_id: str, invoice_id: str, *,
         cust_snap = None
         if inv["customer_id"]:
             cust_snap = await con.fetchrow(
-                "select * from customers where id = $1", inv["customer_id"])
+                "select * from customers where id = $1 and pro_id = $2",
+                inv["customer_id"], pro_id)
 
         import json
         def _j(rec):
@@ -411,8 +409,8 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         where.append(f"extract(month from i.issue_date) = ${len(args)}")
 
     clause = " and ".join(where)
-    joins = ("left join customers c on c.id = i.customer_id "
-             "left join jobs j on j.id = i.job_id")
+    joins = ("left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id "
+             "left join jobs j on j.id = i.job_id and j.pro_id = i.pro_id")
     total = await pg.fetchval(
         f"select count(*) from invoices i {joins} where {clause}", *args)
 
@@ -500,7 +498,7 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
                c.phone as customer_phone,
                current_date - i.due_date as days_overdue
           from invoices i
-          left join customers c on c.id = i.customer_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
          where i.pro_id = $1
            and i.status <> 'draft' and i.cancelled_at is null
            and i.type <> 'storno'

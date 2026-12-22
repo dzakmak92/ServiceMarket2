@@ -103,6 +103,16 @@ def _build_app():
                   tax_public_router,
                   upload_portal_router, prospector_router):
             app.include_router(r, prefix="/api")
+
+        from fastapi.responses import JSONResponse
+        from repositories.ownership import NotOwned
+
+        # An id from another business is answered like a missing one, wherever
+        # the check fires. Routes that already catch LookupError keep doing
+        # so; this covers the ones that never expected a lookup to fail.
+        @app.exception_handler(NotOwned)
+        async def _not_owned(_request: Request, exc: NotOwned):
+            return JSONResponse({"detail": str(exc) or "Not found"}, status_code=404)
     except Exception as exc:  # noqa: BLE001 — must not propagate
         import_error = f"{type(exc).__name__}: {exc}"
         logger.error("route import failed — API routes are NOT mounted\n%s",

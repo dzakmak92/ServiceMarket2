@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from db import pg
+from repositories import ownership
 
 
 async def _own_job(pro_id: str, job_id: str) -> bool:
@@ -257,6 +258,9 @@ async def list_time_logs(pro_id: str, job_id: str) -> dict:
 # ── Documents ──────────────────────────────────────────────────────────
 async def add_document(pro_id: str, job_id: str, data: dict) -> dict:
     await _guard(pro_id, job_id)
+    # The ref is signed into a URL later (portal, Jobakte), so it must name a
+    # file this business uploaded, not one it merely knows the key of.
+    ownership.require_storage_ref(pro_id, data.get("storage_ref"))
     payload = {k: v for k, v in data.items()
                if k in {"kind", "storage_ref", "filename", "content_type",
                         "size_bytes", "caption", "taken_at", "customer_visible"}
@@ -421,7 +425,7 @@ async def overview(pro_id: str, job_id: str) -> dict:
     if cust_id:
         customer = await pg.fetchrow(
             "select id, name, email, phone, address, postal_code, city, country "
-            "from customers where id = $1", cust_id)
+            "from customers where id = $1 and pro_id = $2", cust_id, pro_id)
     quote = await pg.fetchrow(
         "select id, quote_number, title, intro, net_total, gross_total, "
         "status::text as status, decided_at, sent_at, valid_until "
