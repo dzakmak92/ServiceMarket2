@@ -450,6 +450,39 @@ async def _tell_pro_about_quote(q: dict, job: dict, *, accepted: bool,
                      job_id=str(q["job_id"]) if q.get("job_id") else None)
 
 
+@public_router.get("/{share_token}/invoices/{invoice_id}/pdf")
+async def portal_invoice_pdf(share_token: str, invoice_id: str):
+    """The invoice PDF, for the customer whose job it is.
+
+    Scoped by the share token: only an issued invoice on this job, never a
+    draft and never another job's. Same renderer as the pro's download, so
+    the customer gets the document the pro sees.
+    """
+    from fastapi.responses import Response
+
+    from repositories import invoices as invoices_repo
+    from services.invoice_pdf import render_invoice_pdf
+
+    try:
+        row = await pg.fetchrow(
+            """
+            select i.id::text as id, i.pro_id::text as pro_id
+              from invoices i join jobs j on j.id = i.job_id
+             where i.id = $1::uuid and j.share_token = $2 and j.deleted_at is null
+               and i.status <> 'draft'
+            """, invoice_id, share_token)
+    except Exception:  # a malformed id is a 404, not a 500
+        row = None
+    if not row:
+        raise HTTPException(404, "Diese Rechnung ist über diesen Link nicht verfügbar.")
+    inv = await invoices_repo.get(row["pro_id"], row["id"])
+    pdf = render_invoice_pdf(inv)
+    name = (inv.get("invoice_number") or "rechnung").replace("/", "-")
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="{name}.pdf"',
+                             "Cache-Control": "private, no-store"})
+
+
 @public_router.post("/{share_token}/quotes/{quote_id}/accept")
 async def portal_accept(share_token: str, quote_id: str):
     data = await repo.get_by_share_token(share_token)

@@ -205,12 +205,13 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "order by created_at", job["id"])
 
     # Issued invoices only: a draft is not a document anyone has been given.
-    invoices = await pg.fetch(
-        "select invoice_number, type::text as type, status::text as status, "
+    invoices = [portal_invoice(r) for r in await pg.fetch(
+        "select id, invoice_number, type::text as type, status::text as status, "
         "payment_state::text as payment_state, issue_date, due_date, "
-        "gross_total, paid_total, outstanding from invoices "
+        "gross_total, paid_total, outstanding, cancelled_by_storno_id, "
+        "pro_snapshot from invoices "
         "where job_id = $1 and status <> 'draft' "
-        "order by issue_date, invoice_number", job["id"])
+        "order by issue_date, invoice_number", job["id"])]
 
     # `job_diary` has no visibility flag, so nothing here is filtered by one.
     # The Bautagebuch is the record of what was done on site and the customer
@@ -228,9 +229,53 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "progress": {"tasks_total": total, "tasks_done": done,
                      "pct": round(done / total * 100) if total else 0},
         "change_orders": [dict(c) for c in change_orders],
-        "invoices": [dict(i) for i in invoices],
+        "invoices": invoices,
         "diary": [dict(d) for d in diary],
     }
+
+
+def portal_invoice(row: dict) -> dict:
+    """One invoice as the customer may see it, with how to pay it.
+
+    A cancelled invoice and its Storno were both listed as unpaid, next to
+    each other, and nothing said where to send the money. Each row now says
+    whether it is payable at all, and a payable one carries the account and
+    a GiroCode for the amount still open — the same data the PDF prints,
+    taken from the snapshot frozen at issue, not from today's profile.
+    """
+    import base64
+    import json as _json
+
+    from services.epc_qr import build_epc_qr_png, is_valid_iban
+
+    r = dict(row)
+    snap = r.pop("pro_snapshot", None) or {}
+    if isinstance(snap, str):
+        snap = _json.loads(snap)
+    cancelled = r["status"] == "cancelled" or bool(r.pop("cancelled_by_storno_id", None))
+    is_storno = r["type"] == "storno"
+    outstanding = float(r.get("outstanding") or 0)
+    r["id"] = str(r["id"])
+    r["cancelled"] = cancelled
+    r["payable"] = not cancelled and not is_storno and outstanding > 0.005
+    r["payment"] = None
+    iban = (snap.get("bank_iban") or "").strip()
+    if r["payable"] and iban:
+        holder = snap.get("bank_account_holder") or snap.get("business_name") or ""
+        pay = {"iban": iban, "bic": snap.get("bank_bic") or None,
+               "account_holder": holder, "bank_name": snap.get("bank_name") or None,
+               "reference": r["invoice_number"], "amount": round(outstanding, 2),
+               "qr": None}
+        if is_valid_iban(iban):
+            try:
+                png = build_epc_qr_png(name=holder, iban=iban, bic=snap.get("bank_bic"),
+                                       amount=outstanding, reference=r["invoice_number"] or "",
+                                       scale=4)
+                pay["qr"] = "data:image/png;base64," + base64.b64encode(png).decode()
+            except Exception:  # noqa: BLE001 — no QR beats a broken page
+                logger.warning("portal EPC-QR skipped for %s", r["invoice_number"])
+        r["payment"] = pay
+    return r
 
 
 async def replace_lines(pro_id: str, quote_id: str, lines: list[dict]) -> dict:

@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import api from '../api/client';
+import api, { apiBase } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur, fmtDateLong as fmtDate } from '../utils/money';
 import {
   Loader2, AlertCircle, CheckCircle2, Clock, BookOpen, ShieldCheck,
-  FileSignature, Receipt, Hammer, MapPin, Mail, Phone, Check, X,
+  FileSignature, Receipt, Hammer, MapPin, Mail, Phone, Check, X, FileDown,
 } from 'lucide-react';
 
 /**
@@ -81,7 +81,11 @@ export default function PMPublicStatusPage() {
   const openQuotes = quotes.filter((q) => q.status !== 'accepted');
   const pendingCos = cos.filter((c) => c.status === 'sent');
   const decidedCos = cos.filter((c) => c.status !== 'sent');
-  const outstanding = invoices.reduce((s, i) => s + Number(i.outstanding || 0), 0);
+  // Only what can actually be paid: a cancelled invoice and its Storno both
+  // carried an "outstanding" amount and were added up as if they were owed.
+  const outstanding = invoices
+    .filter((i) => i.payable !== false && !i.cancelled && i.type !== 'storno')
+    .reduce((s, i) => s + Number(i.outstanding || 0), 0);
 
   return (
     <div className="min-h-screen bg-cream pb-16" data-testid="pm-public-page">
@@ -259,23 +263,9 @@ export default function PMPublicStatusPage() {
                 </span>
               )}
             </div>
-            <ul className="space-y-1.5">
+            <ul className="divide-y divide-sm-border">
               {invoices.map((i) => (
-                <li key={i.invoice_number} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="font-mono text-xs text-ink-soft truncate">
-                    {i.invoice_number}
-                    <span className="ml-2 font-sans text-ink-muted">{fmtDate(i.issue_date)}</span>
-                  </span>
-                  <span className="flex items-center gap-2 whitespace-nowrap">
-                    <span className="text-ink font-medium">{fmtEur(i.gross_total)}</span>
-                    <span className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full ${
-                      i.payment_state === 'paid'
-                        ? 'bg-green-pos/15 text-green-text'
-                        : 'bg-amber/15 text-amber-deep'}`}>
-                      {t(`myinv_status_${i.payment_state}`)}
-                    </span>
-                  </span>
-                </li>
+                <PortalInvoice key={i.id || i.invoice_number} i={i} t={t} shareToken={shareToken} />
               ))}
             </ul>
           </section>
@@ -450,5 +440,72 @@ function QuoteCard({ q, t, accepted, disabled, busy, onAccept, onReject }) {
         </div>
       )}
     </div>
+  );
+}
+
+
+/** One invoice: what it is, whether it is still to be paid, and how. */
+function PortalInvoice({ i, t, shareToken }) {
+  const status = i.cancelled ? 'cancelled'
+    : i.type === 'storno' ? 'storno'
+    : i.payment_state || 'unpaid';
+  const pill = status === 'paid' ? 'bg-green-pos/15 text-green-text'
+    : (status === 'cancelled' || status === 'storno') ? 'bg-cream-deep text-ink-muted'
+    : 'bg-amber/15 text-amber-deep';
+  const pay = i.payable ? i.payment : null;
+  return (
+    <li className="py-2.5 text-sm" data-testid={`portal-invoice-${i.invoice_number}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-xs text-ink-soft truncate">
+          {i.invoice_number}
+          <span className="ml-2 font-sans text-ink-muted">{fmtDate(i.issue_date)}</span>
+        </span>
+        <span className="flex items-center gap-2 whitespace-nowrap">
+          <span className={`font-medium ${i.cancelled ? 'text-ink-muted line-through' : 'text-ink'}`}>
+            {fmtEur(i.gross_total)}
+          </span>
+          <span className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full ${pill}`}>
+            {t(`myinv_status_${status}`)}
+          </span>
+        </span>
+      </div>
+      <div className="flex items-center gap-3 flex-wrap mt-1 text-xs">
+        {i.payable && i.due_date && (
+          <span className="text-ink-muted">{t('portal_inv_due', { date: fmtDate(i.due_date) })}</span>
+        )}
+        {i.id && (
+          <a
+            href={`${apiBase}/api/portal/${shareToken}/invoices/${i.id}/pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-teal underline"
+            data-testid={`portal-invoice-pdf-${i.invoice_number}`}
+          >
+            <FileDown size={12} /> {t('portal_inv_pdf')}
+          </a>
+        )}
+      </div>
+      {pay && (
+        <div className="mt-2 rounded-[10px] bg-cream-soft p-3 flex gap-3 items-start" data-testid="portal-invoice-payment">
+          <dl className="text-xs grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 min-w-0 flex-1">
+            <dt className="text-ink-muted">{t('portal_inv_amount')}</dt>
+            <dd className="text-ink font-semibold">{fmtEur(pay.amount)}</dd>
+            <dt className="text-ink-muted">{t('portal_inv_holder')}</dt>
+            <dd className="text-ink break-words">{pay.account_holder}</dd>
+            <dt className="text-ink-muted">IBAN</dt>
+            <dd className="text-ink font-mono break-all">{pay.iban}</dd>
+            {pay.bic && (<><dt className="text-ink-muted">BIC</dt><dd className="text-ink font-mono">{pay.bic}</dd></>)}
+            <dt className="text-ink-muted">{t('portal_inv_reference')}</dt>
+            <dd className="text-ink font-mono">{pay.reference}</dd>
+          </dl>
+          {pay.qr && (
+            <figure className="flex-shrink-0 text-center">
+              <img src={pay.qr} alt={t('portal_inv_qr_alt')} className="w-24 h-24 bg-paper rounded" />
+              <figcaption className="text-[10px] text-ink-muted mt-1 max-w-[96px]">{t('portal_inv_qr_hint')}</figcaption>
+            </figure>
+          )}
+        </div>
+      )}
+    </li>
   );
 }
