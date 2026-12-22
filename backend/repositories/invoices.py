@@ -37,6 +37,66 @@ def _d(v: Any) -> Decimal:
     return Decimal(str(v or 0))
 
 
+def _money(v: Decimal) -> Decimal:
+    return v.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+async def prior_abschlaege(con, job_id) -> list[dict]:
+    """The live Abschlagsrechnungen on a job, each split by VAT rate.
+
+    A Schlussrechnung has to deduct each of them with its own net and tax
+    (§ 14 Abs. 5 UStG DE, UStR Rz 1525 AT), not as one gross lump. The split
+    is computed the way issue() computed the Abschlag's own totals — per line,
+    document discount applied, each rounded to the cent — so the rows add up
+    to the figures printed on the Abschlag itself.
+
+    `con` is anything with fetch(): a transaction inside issue(), the pool
+    module for the draft preview.
+    """
+    if not job_id:
+        return []
+    invs = await con.fetch(
+        """
+        select id, invoice_number, issue_date, discount_pct,
+               net_total, vat_total, gross_total
+          from invoices
+         where job_id = $1 and type = 'abschlag'
+           and status <> 'draft' and cancelled_at is null
+         order by issue_date, invoice_number
+        """, job_id)
+    out = []
+    for inv in invs:
+        keep = Decimal(1) - _d(inv["discount_pct"]) / Decimal(100)
+        rates: dict[Decimal, dict[str, Decimal]] = {}
+        for l in await con.fetch(
+                "select vat_rate, net_amount, vat_amount from invoice_lines "
+                "where invoice_id = $1", inv["id"]):
+            b = rates.setdefault(_d(l["vat_rate"]), {"net": Decimal(0), "vat": Decimal(0)})
+            b["net"] += _money(_d(l["net_amount"]) * keep)
+            b["vat"] += _money(_d(l["vat_amount"]) * keep)
+        out.append({
+            "invoice_id": str(inv["id"]),
+            "invoice_number": inv["invoice_number"],
+            "issue_date": inv["issue_date"].isoformat() if inv["issue_date"] else None,
+            "net": str(_d(inv["net_total"])),
+            "vat": str(_d(inv["vat_total"])),
+            "gross": str(_d(inv["gross_total"])),
+            "rates": [{"vat_rate": str(r), "net": str(b["net"]), "vat": str(b["vat"])}
+                      for r, b in sorted(rates.items())],
+        })
+    return out
+
+
+async def _live_types(con, job_id) -> set[str]:
+    """Which invoice types are already issued and standing on this job."""
+    if not job_id:
+        return set()
+    rows = await con.fetch(
+        "select distinct type::text as type from invoices where job_id = $1 "
+        "and status <> 'draft' and cancelled_at is null and type <> 'storno'", job_id)
+    return {r["type"] for r in rows}
+
+
 async def _assert_owned(pro_id: str, *, customer_id: Optional[str] = None,
                         job_id: Optional[str] = None) -> None:
     """Refuse ids belonging to another business.
@@ -170,6 +230,21 @@ async def issue(pro_id: str, invoice_id: str, *,
         if not lines:
             raise ValueError("Cannot issue an invoice with no line items.")
 
+        # The two ways a job gets billed twice. A plain invoice on top of
+        # Abschläge charges the whole contract again — it has to be the
+        # Schlussrechnung, which deducts them. And an Abschlag after the final
+        # or full invoice asks for money the customer has already been billed.
+        live = await _live_types(con, inv["job_id"])
+        if inv["type"] == "standard" and "abschlag" in live \
+                and not live & {"standard", "schluss"}:
+            raise ValueError(
+                "Für diesen Auftrag gibt es bereits Abschlagsrechnungen. Bitte "
+                "eine Schlussrechnung ausstellen — sie zieht die Abschläge ab.")
+        if inv["type"] == "abschlag" and live & {"standard", "schluss"}:
+            raise ValueError(
+                "Dieser Auftrag ist bereits vollständig abgerechnet. Eine "
+                "Abschlagsrechnung ist nicht mehr möglich.")
+
         # The document discount, applied after each line's own. `quotes` has
         # always had one and `invoices` did not, so an offer accepted at 10 %
         # off was billed at full price — the entire discount, silently, and
@@ -201,17 +276,24 @@ async def issue(pro_id: str, invoice_id: str, *,
         # A Schlussrechnung nets off what was already invoiced and paid on
         # this job's Abschlagsrechnungen. Getting this wrong is the classic
         # manual error — the customer is billed twice for the same work.
+        #
+        # Kept per Abschlag and per rate, not only as two sums: the PDF has to
+        # deduct each one with its own net and tax, and a lump "bisherige
+        # Abschlagszahlungen" restated the whole VAT without taking any back.
         prior_net = prior_gross = Decimal(0)
+        prior_list: list[dict] = []
+        if inv["type"] == "schluss" and live & {"standard", "schluss"}:
+            raise ValueError(
+                "Für diesen Auftrag gibt es bereits eine Schluss- oder "
+                "Gesamtrechnung. Weitere Leistungen bitte als normale Rechnung.")
         if inv["type"] == "schluss" and inv["job_id"]:
-            prior = await con.fetchrow(
-                """
-                select coalesce(sum(net_total), 0) n, coalesce(sum(gross_total), 0) g
-                  from invoices
-                 where job_id = $1 and type = 'abschlag'
-                   and status <> 'draft' and cancelled_at is null
-                """,
-                inv["job_id"])
-            prior_net, prior_gross = _d(prior["n"]), _d(prior["g"])
+            prior_list = await prior_abschlaege(con, inv["job_id"])
+            prior_net = sum((_d(p["net"]) for p in prior_list), Decimal(0))
+            prior_gross = sum((_d(p["gross"]) for p in prior_list), Decimal(0))
+            if prior_gross > net + vat:
+                raise ValueError(
+                    "Die Abschläge sind höher als die Schlussrechnung. Bitte die "
+                    "Positionen prüfen oder eine Abschlagsrechnung stornieren.")
 
         # Counterparty details frozen as they stand now.
         pro_snap = await con.fetchrow(
@@ -242,14 +324,28 @@ async def issue(pro_id: str, invoice_id: str, *,
               has_reverse_charge = $11,
               prior_payments_net = $12, prior_payments_gross = $13,
               pro_snapshot = $14::jsonb, customer_snapshot = $15::jsonb,
-              travel_net = $16
+              travel_net = $16, prior_abschlaege = $17::jsonb
             where id = $1 and pro_id = $2
             returning *
             """,
             invoice_id, pro_id, service_date_start, service_date_end, terms,
             net, vat, net + vat, labor, material, reverse_charge,
             prior_net, prior_gross, _j(pro_snap), _j(cust_snap), travel,
+            json.dumps(prior_list) if prior_list else None,
         )
+
+        # A Nachtrag counts as billed only once it is on an issued invoice
+        # that bills work — not when a draft is drawn up. Flipping it at draft
+        # time meant an abandoned draft swallowed it, and it was never on the
+        # final invoice at all. An Abschlag bills part of the contract, not
+        # the extras, so it consumes none.
+        if inv["type"] in ("standard", "schluss"):
+            co_ids = [l["source_change_order_id"] for l in lines
+                      if l["source_change_order_id"]]
+            if co_ids:
+                await con.execute(
+                    "update change_orders set status = 'invoiced' "
+                    "where id = any($1::uuid[]) and status = 'approved'", co_ids)
 
     if issued and issued["customer_id"]:
         await customers_repo.refresh_rollups(str(issued["customer_id"]))
@@ -336,6 +432,15 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
             "status = 'cancelled', storno_reason = $3 where id = $1",
             invoice_id, st["id"], (reason or "").strip()[:500])
 
+        # The Nachträge it billed are unbilled again — the invoice and its
+        # Storno net to zero, so leaving them `invoiced` would keep them off
+        # the corrected invoice that follows.
+        co_ids = [l["source_change_order_id"] for l in lines if l["source_change_order_id"]]
+        if co_ids:
+            await con.execute(
+                "update change_orders set status = 'approved' "
+                "where id = any($1::uuid[]) and status = 'invoiced'", co_ids)
+
     # Outside the transaction, like issue() and record_payment(). Without it
     # the customer's lifetime value keeps counting an invoice that has just
     # been cancelled — it is only ever recomputed on issue and on payment,
@@ -345,10 +450,31 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
     return dict(st)
 
 
+def _json_list(v: Any) -> list:
+    """jsonb arrives from asyncpg as text."""
+    if isinstance(v, list):
+        return v
+    if isinstance(v, str) and v.strip():
+        import json
+        try:
+            out = json.loads(v)
+        except ValueError:
+            return []
+        return out if isinstance(out, list) else []
+    return []
+
+
 async def get(pro_id: str, invoice_id: str) -> Optional[dict]:
     inv = await pg.fetchrow(
         "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
     if inv:
+        # What a Schlussrechnung deducts. Frozen once issued; on a draft it is
+        # what issue() would deduct today, so the editor can show the
+        # Restbetrag before anything is final.
+        if inv["type"] == "schluss":
+            inv["prior_abschlaege"] = (
+                await prior_abschlaege(pg, inv["job_id"]) if inv["status"] == "draft"
+                else _json_list(inv.get("prior_abschlaege")))
         inv["lines"] = await pg.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
         inv["payments"] = await pg.fetch(

@@ -17,6 +17,7 @@ from db import pg
 from repositories import jobs as jobs_repo
 from repositories import quotes as repo
 from routes._pro import require_pro_id
+from services import tax_rules
 
 router = APIRouter(prefix="/quotes", tags=["quotes"])
 public_router = APIRouter(prefix="/portal", tags=["customer-portal"])
@@ -414,6 +415,37 @@ async def draft_invoice(job_id: str,
         return await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except LookupError as e:
         raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class AbschlagIn(BaseModel):
+    # One or the other. A percentage of the contract is how a Bauvertrag
+    # usually words it; a round amount is how the pro says it on the phone.
+    percent: Optional[float] = Field(default=None, gt=0, le=100)
+    amount_gross: Optional[float] = Field(default=None, gt=0, le=10_000_000)
+
+
+@invoice_router.post("/{job_id}/abschlag-invoice", status_code=201)
+async def draft_abschlag(job_id: str, body: AbschlagIn,
+                         user: dict = Depends(get_current_user)):
+    """Draft an Abschlagsrechnung for a share of the contract.
+
+    The "Zahlungsanfragen" form used to post a partial payment request to a
+    route that does not exist and lose what was typed. A request for part of
+    the money on a contract is an Abschlagsrechnung, and this draws one up —
+    split across the contract's VAT rates — for the pro to check and issue.
+    """
+    pro_id = await require_pro_id(user)
+    try:
+        return await repo.draft_abschlag_from_job(
+            pro_id, job_id, percent=body.percent, amount_gross=body.amount_gross)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+    except tax_rules.TreatmentRefused as e:
+        raise HTTPException(400, str(e))
     except ValueError as e:
         raise HTTPException(400, str(e))
 

@@ -557,6 +557,13 @@ async def accepted_discount_pct(pro_id: str, job_id: str) -> float:
     return float((row or {}).get("discount_pct") or 0)
 
 
+async def _open_draft(pro_id: str, job_id: str, invoice_type: str) -> Optional[dict]:
+    return await pg.fetchrow(
+        "select id from invoices where pro_id = $1 and job_id = $2 "
+        "and type = $3::invoice_type and status = 'draft' "
+        "order by created_at desc limit 1", pro_id, job_id, invoice_type)
+
+
 async def draft_invoice_from_job(pro_id: str, job_id: str, *,
                                  invoice_type: str = "standard") -> dict:
     """Build a draft invoice pre-filled from the accepted quote + Nachträge.
@@ -564,6 +571,10 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     This is the link the doc calls the product. The marketplace build could
     only manage `{title} — {category}`, qty 1, unit_net = the whole total,
     because its quotes had no lines to inherit.
+
+    It no longer bills the whole contract again after Abschläge: a plain
+    invoice asked for on a job with live Abschlagsrechnungen becomes the
+    Schlussrechnung, which deducts them at issue.
     """
     from repositories import invoices as invoices_repo
 
@@ -573,29 +584,183 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     if not job:
         raise LookupError("Job not found")
 
+    if invoice_type == "abschlag":
+        # An Abschlag is a share of the contract, not the contract: inheriting
+        # every position here billed the full amount under the Abschlag title.
+        raise ValueError(
+            "Eine Abschlagsrechnung wird über einen Betrag oder Prozentsatz "
+            "erstellt, nicht aus allen Positionen.")
+    live = {r["type"] for r in await pg.fetch(
+        "select distinct type::text as type from invoices where job_id = $1 "
+        "and status <> 'draft' and cancelled_at is null and type <> 'storno'", job_id)}
+    settled = bool(live & {"standard", "schluss"})
+    if invoice_type == "standard" and "abschlag" in live and not settled:
+        invoice_type = "schluss"
+    if invoice_type == "schluss" and settled:
+        # The contract is already on a final or full invoice. What is left —
+        # a Nachtrag approved afterwards — is billed on its own, and must not
+        # deduct the Abschläge a second time.
+        invoice_type = "standard"
+
     lines = await to_invoice_lines(pro_id, job_id)
     if not lines:
         raise ValueError(
             "Nothing to invoice: this job has no accepted quote and no approved change orders.")
+    if settled:
+        # Only what is not billed yet: the accepted quote is already on the
+        # live invoice, so inheriting it again would bill the contract twice.
+        lines = [l for l in lines if l.get("source_change_order_id")]
+        for i, l in enumerate(lines, start=1):
+            l["position"] = i
 
     # The accepted quote's document discount comes with it. Without this the
     # customer was billed the undiscounted total of the offer they signed.
-
+    #
+    # Nachträge are not flipped to `invoiced` here any more: that happens at
+    # issue, so a draft that is abandoned or deleted does not take them with it.
     inv = await invoices_repo.create_draft(
         pro_id, job_id=job_id, customer_id=str(job["customer_id"]) if job["customer_id"] else None,
         invoice_type=invoice_type, lines=lines,
-        discount_pct=await accepted_discount_pct(pro_id, job_id),
+        discount_pct=(await accepted_discount_pct(pro_id, job_id)
+                      if lines and not settled else None),
         service_date_start=job.get("started_at") or job.get("created_at"),
         service_date_end=job.get("completed_at"),
     )
+    return await invoices_repo.get(pro_id, str(inv["id"]))
 
-    # Mark the change orders invoiced so the next invoice cannot bill them
-    # again. Same guard the Mongo build had, kept deliberately.
-    co_ids = [l["source_change_order_id"] for l in lines if l.get("source_change_order_id")]
-    if co_ids:
-        await pg.execute(
-            "update change_orders set status = 'invoiced' where id = any($1::uuid[])", co_ids)
 
+KIND_LABELS = {"labor": "Arbeitsleistung", "material": "Material",
+               "travel": "Anfahrt", "other": "Sonstiges"}
+
+
+def _de(v) -> str:
+    """1234.5 → "1.234,50", for sentences a German pro reads."""
+    return f"{float(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _de_num(v) -> str:
+    """30 → "30", 33.33 → "33,33": a percentage without trailing zeros."""
+    return f"{float(v):.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
+                                  percent: Optional[float] = None,
+                                  amount_gross: Optional[float] = None) -> dict:
+    """An Abschlagsrechnung for a share of the contract.
+
+    The share is taken from every part of the accepted quote in proportion —
+    grouped by kind, treatment and VAT rate — so the Abschlag carries the same
+    VAT split and the same §35a labour/material split as the contract it is a
+    part of. A mixed 20 %/10 % contract billed as one 20 % Abschlag line would
+    overstate the tax, and the Schlussrechnung would then deduct the wrong
+    amount per rate.
+
+    Without an accepted quote (a phone job) there is nothing to split, so only
+    an amount is accepted and it is billed at the business's standard rate.
+    """
+    from decimal import Decimal, ROUND_HALF_UP
+    from repositories import invoices as invoices_repo
+
+    cent = Decimal("0.01")
+
+    def money(v: Decimal) -> Decimal:
+        return v.quantize(cent, rounding=ROUND_HALF_UP)
+
+    job = await pg.fetchrow(
+        "select * from jobs where id = $1 and pro_id = $2 and deleted_at is null",
+        job_id, pro_id)
+    if not job:
+        raise LookupError("Job not found")
+    if (percent is None) == (amount_gross is None):
+        raise ValueError("Bitte entweder einen Prozentsatz oder einen Betrag angeben.")
+
+    types = {r["type"] for r in await pg.fetch(
+        "select distinct type::text as type from invoices where job_id = $1 "
+        "and status <> 'draft' and cancelled_at is null", job_id)}
+    if types & {"standard", "schluss"}:
+        raise ValueError(
+            "Dieser Auftrag ist bereits vollständig abgerechnet. Eine "
+            "Abschlagsrechnung ist nicht mehr möglich.")
+    if await _open_draft(pro_id, job_id, "abschlag"):
+        raise PermissionError(
+            "Es gibt bereits einen Entwurf einer Abschlagsrechnung für diesen "
+            "Auftrag. Bitte zuerst ausstellen oder löschen.")
+
+    quote = await pg.fetchrow(
+        "select id, quote_number, discount_pct from quotes "
+        "where job_id = $1 and pro_id = $2 and status = 'accepted'", job_id, pro_id)
+    groups: dict[tuple, dict[str, Decimal]] = {}
+    if quote:
+        keep = Decimal(1) - Decimal(str(quote["discount_pct"] or 0)) / Decimal(100)
+        for l in await pg.fetch(
+                "select kind::text as kind, tax_treatment::text as tax_treatment, "
+                "vat_rate, net_amount from quote_lines where quote_id = $1 "
+                "and (is_selected or not is_optional)", quote["id"]):
+            key = (l["kind"], l["tax_treatment"], Decimal(str(l["vat_rate"])))
+            g = groups.setdefault(key, {"net": Decimal(0)})
+            g["net"] += money(Decimal(str(l["net_amount"])) * keep)
+    groups = {k: g for k, g in groups.items() if g["net"] > 0}
+
+    already = Decimal(str(await pg.fetchval(
+        "select coalesce(sum(gross_total), 0) from invoices where job_id = $1 "
+        "and type = 'abschlag' and status <> 'draft' and cancelled_at is null",
+        job_id) or 0))
+    n = int(await pg.fetchval(
+        "select count(*) from invoices where job_id = $1 and type = 'abschlag' "
+        "and status <> 'draft' and cancelled_at is null", job_id) or 0) + 1
+
+    if groups:
+        contract_gross = sum((money(g["net"]) + money(g["net"] * k[2] / 100)
+                              for k, g in groups.items()), Decimal(0))
+        if percent is not None:
+            share = Decimal(str(percent)) / Decimal(100)
+        else:
+            share = Decimal(str(amount_gross)) / contract_gross
+        if share <= 0:
+            raise ValueError("Der Abschlag muss größer als 0 sein.")
+        wanted = money(contract_gross * share)
+        if already + wanted > contract_gross + cent:
+            raise ValueError(
+                f"Der Abschlag übersteigt die offene Auftragssumme. Bereits "
+                f"abgerechnet: {_de(already)} € von {_de(contract_gross)} € brutto.")
+        pct_txt = _de_num(share * 100)
+        ref = f" lt. Angebot {quote['quote_number']}" if quote["quote_number"] else ""
+        multi = len(groups) > 1
+        lines = []
+        for i, ((kind, treatment, rate), g) in enumerate(sorted(
+                groups.items(), key=lambda kv: (-kv[0][2], kv[0][0])), start=1):
+            desc = f"{n}. Abschlag: {pct_txt} % der Auftragssumme{ref}"
+            if multi:
+                desc += f" – {KIND_LABELS.get(kind, kind)}, {_de_num(rate)} % USt"
+            lines.append({
+                "position": i, "kind": kind, "description": desc[:300],
+                "qty": 1, "unit": "psch",
+                "unit_price": money(g["net"] * share),
+                "tax_treatment": treatment, "vat_rate": rate,
+            })
+    else:
+        if amount_gross is None:
+            raise ValueError(
+                "Ohne angenommenes Angebot gibt es keine Auftragssumme — bitte "
+                "den Abschlag als Betrag angeben.")
+        ctx = await invoices_repo._tax_context(
+            pro_id, str(job["customer_id"]) if job["customer_id"] else None)
+        treatment = tax_rules.resolve_treatment(ctx)
+        rate = Decimal(str(tax_rules.vat_rate(treatment, ctx.supplier_country)))
+        lines = [{
+            "position": 1, "kind": "other",
+            "description": f"{n}. Abschlag",
+            "qty": 1, "unit": "psch",
+            "unit_price": money(Decimal(str(amount_gross)) / (1 + rate / 100)),
+            "tax_treatment": treatment, "vat_rate": rate,
+        }]
+
+    inv = await invoices_repo.create_draft(
+        pro_id, job_id=job_id,
+        customer_id=str(job["customer_id"]) if job["customer_id"] else None,
+        invoice_type="abschlag", lines=lines,
+        service_date_start=job.get("started_at") or job.get("created_at"),
+    )
     return await invoices_repo.get(pro_id, str(inv["id"]))
 
 
