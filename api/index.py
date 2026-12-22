@@ -70,8 +70,11 @@ def _build_app():
         from routes.auth_routes import router as auth_router
         from routes.customer_routes import router as customer_router
         from routes.estimate_routes import router as estimate_router
+        from routes.feedback_routes import (admin_router as feedback_admin_router,
+                                            router as feedback_router)
         from routes.invoice_routes import router as invoice_router
         from routes.job_routes import router as job_router
+        from routes.notification_routes import router as notification_router
         from routes.privacy_pg_routes import (me_router as privacy_me_router,
                                               router as privacy_router)
         from routes.profile_routes import router as profile_router
@@ -101,7 +104,8 @@ def _build_app():
                   pm_sub_router, upload_router, weather_router,
                   portal_router, pm_portal_router, pm_sub_portal,
                   tax_public_router,
-                  upload_portal_router, prospector_router):
+                  upload_portal_router, prospector_router,
+                  feedback_router, feedback_admin_router, notification_router):
             app.include_router(r, prefix="/api")
     except Exception as exc:  # noqa: BLE001 — must not propagate
         import_error = f"{type(exc).__name__}: {exc}"
