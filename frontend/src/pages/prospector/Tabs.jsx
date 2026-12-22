@@ -379,7 +379,7 @@ export function ComplianceTab({ stats, onChanged }) {
               <span className="text-ink font-medium break-all flex-1">{r.hashed ? <span className="text-ink-muted" title={r.value}>{t('pr_block_hashed')}</span> : r.value}</span>
               <span className="text-ink-soft hidden sm:block truncate max-w-[40%]">{r.reason}</span>
               <span className="text-ink-muted">{fmtDate(r.created_at)}</span>
-              <button onClick={async () => { await api.delete(`/api/prospector/suppressions/${r.id}`); load(); }} className="text-ink-muted hover:text-red-warn" aria-label="Remove"><Trash2 size={13} /></button>
+              <button onClick={async () => { if (r.hashed && !window.confirm(t('pr_block_hashed_delete_confirm'))) return; await api.delete(`/api/prospector/suppressions/${r.id}`); load(); }} className="text-ink-muted hover:text-red-warn" aria-label="Remove"><Trash2 size={13} /></button>
             </div>
           ))}
         </div>
