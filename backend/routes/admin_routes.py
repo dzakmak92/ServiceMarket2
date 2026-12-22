@@ -238,13 +238,13 @@ async def recent_activity(limit: int = Query(default=15, ge=1, le=50), _: dict =
     panel can word it in the admin's language."""
     rows = await pg.fetch(
         """
-        (select 'signup' as kind, coalesce(p.business_name, u.name, u.email::text) as label,
+        (select 'signup' as kind, coalesce(nullif(p.business_name, ''), nullif(u.name, ''), u.email::text) as label,
                 u.email::text as detail, u.created_at as at
            from users u left join pro_profiles p on p.user_id = u.id
           where u.deleted_at is null and u.role = 'tradesperson'
           order by u.created_at desc limit $1)
         union all
-        (select 'feedback', coalesce(u.name, u.email::text, '—'), f.subject, f.created_at
+        (select 'feedback', coalesce(nullif(u.name, ''), u.email::text, '—'), f.subject, f.created_at
            from feedback f left join users u on u.id = f.user_id
           order by f.created_at desc limit $1)
         order by at desc

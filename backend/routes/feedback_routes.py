@@ -170,7 +170,7 @@ async def admin_update(feedback_id: str, body: FeedbackPatch, _: dict = Depends(
             await pg.execute(
                 "insert into notifications (user_id, kind, title, body, link_to) "
                 "values ($1, 'feedback_reply', $2, $3, '/feedback')",
-                before["user_id"], "Antwort auf Dein Feedback", (before["subject"] or "")[:240])
+                before["user_id"], "Antwort auf Ihr Feedback", (before["subject"] or "")[:240])
         except Exception:  # noqa: BLE001 — the reply is saved; the bell is a courtesy
             pass
     return row
