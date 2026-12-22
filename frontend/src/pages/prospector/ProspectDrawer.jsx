@@ -51,12 +51,12 @@ const Btn = ({ children, onClick, primary, disabled, title, className = '', ...r
   </button>
 );
 
-/* What to do next, in one sentence. Derived from the stage, the channels the
-   law allows, the website rating and whether a demo exists. */
 // Scripts and links work inside a demo; same-origin, top navigation and
 // popups that escape the sandbox do not. Matches DEMO_CSP on the server.
 const DEMO_SANDBOX = 'allow-scripts allow-popups allow-forms';
 
+/* What to do next, in one sentence. Derived from the stage, the channels the
+   law allows, the website rating and whether a demo exists. */
 function nextStep(p, ch, demos, build) {
   if (p.do_not_contact) return { tone: 'red', text: 'They objected. Do not contact them on any channel.' };
   if (p.status === 'customer') return { tone: 'green', text: 'Customer. Nothing to chase here.' };
