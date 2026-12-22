@@ -420,6 +420,14 @@ async def domain_confirmation(email: str, request_id: str) -> Optional[str]:
     domain = objection_domain(email)
     if not domain:
         return None
+    # The /remove form is open to anyone and mails the address it is given:
+    # one open confirmation per address, so it cannot be used to flood a
+    # mailbox from our domain.
+    if await pg.fetchval(
+            "select 1 from platform_settings where key like 'removal_confirm:%' "
+            "and value->>'email' = $1 and (value->>'until')::timestamptz > now() limit 1",
+            email.strip().lower()):
+        return None
     import hashlib
     import secrets
     token = secrets.token_urlsafe(24)
