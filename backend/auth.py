@@ -63,15 +63,24 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
+# A real bcrypt hash of nothing in particular, at the default cost. Checked
+# against when there is no usable hash, so "no such account" and "imported
+# account without a password" take as long as a wrong password does — a login
+# that answered in 5 ms for unknown addresses and 250 ms for known ones told
+# anyone with a stopwatch who has an account.
+_DUMMY_HASH = bcrypt.hashpw(b"no-account-timing-equaliser", bcrypt.gensalt()).decode("utf-8")
+
+
 def verify_password(plain: str, hashed: str) -> bool:
-    if not hashed:
-        return False
     try:
-        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+        if hashed:
+            return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
     except ValueError:
         # An imported placeholder hash ("!") is not a valid bcrypt string.
         # Treat it as "no password set" rather than letting it raise.
-        return False
+        pass
+    bcrypt.checkpw(plain.encode("utf-8"), _DUMMY_HASH.encode("utf-8"))
+    return False
 
 
 # Both tokens carry `tv`, the user's token_version when they were issued.
