@@ -1,0 +1,72 @@
+"""Telling the pro what their customer just decided.
+
+Accepting a quote, approving a Nachtrag and signing the Abnahme all happen on
+the customer's link, with nobody from the business watching. Without this the
+decision only reached the database, and the pro learned about it whenever
+they next happened to open the job.
+
+Two channels: a row in `notifications`, which the header bell reads, and a
+plain-text mail through the existing mailer when one is configured and the
+pro has not switched job-status mail off. Never raises: the decision is
+already recorded, and a failed notification must not undo it or turn it into
+an error for the customer.
+"""
+from __future__ import annotations
+
+import logging
+import os
+from typing import Optional
+
+from db import pg
+from services import mailer
+
+logger = logging.getLogger(__name__)
+
+
+def eur(v) -> str:
+    """German money format, the way the pro reads it on every other screen."""
+    try:
+        n = float(v or 0)
+    except (TypeError, ValueError):
+        n = 0.0
+    return f"{n:,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+async def notify_pro(pro_id: str, *, kind: str, title: str, body: str,
+                     link_to: Optional[str] = None,
+                     job_id: Optional[str] = None) -> dict:
+    out = {"in_app": False, "mailed": False}
+    try:
+        owner = await pg.fetchrow(
+            """
+            select u.id, u.email::text as email, u.name,
+                   coalesce(u.notif_email, true) as notif_email,
+                   coalesce(u.notif_job_status, true) as notif_job_status
+              from pro_profiles p join users u on u.id = p.user_id
+             where p.id = $1 and u.deleted_at is null
+            """, pro_id)
+    except Exception:  # noqa: BLE001
+        logger.exception("notify_pro: owner lookup failed for pro %s", pro_id)
+        return out
+    if not owner:
+        return out
+
+    try:
+        await pg.execute(
+            "insert into notifications (user_id, kind, title, body, link_to, job_id) "
+            "values ($1, $2, $3, $4, $5, $6)",
+            owner["id"], kind, title[:200], body[:1000], link_to, job_id)
+        out["in_app"] = True
+    except Exception:  # noqa: BLE001
+        logger.exception("notify_pro: in-app notification failed for pro %s", pro_id)
+
+    if mailer.configured() and owner["notif_email"] and owner["notif_job_status"]:
+        base = (os.environ.get("FRONTEND_URL") or "").rstrip("/")
+        link = f"\n\nIm Betrieb öffnen: {base}{link_to}" if base and link_to else ""
+        try:
+            out["mailed"] = await mailer.send(
+                to=owner["email"], subject=title,
+                text=f"Hallo {owner['name'] or ''},\n\n{body}{link}\n")
+        except Exception:  # noqa: BLE001
+            logger.exception("notify_pro: mail failed for pro %s", pro_id)
+    return out

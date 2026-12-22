@@ -46,6 +46,13 @@ LIMITS: dict[str, int] = {
     BUCKET_SIGNATURES: 1 * 1024 * 1024,
 }
 
+# What one request through the API can carry, whatever the bucket allows.
+# Vercel refuses a function body over 4.5 MB before this code runs; 4 MB
+# leaves room for the multipart envelope. The bucket limits above still apply
+# to files the server writes itself (PDF exports), which never cross that
+# boundary. The browser shrinks photos to fit (frontend/src/utils/upload.js).
+UPLOAD_BODY_LIMIT = 4 * 1024 * 1024
+
 ALLOWED: dict[str, set[str]] = {
     BUCKET_JOB_PHOTOS: {"image/jpeg", "image/png", "image/webp", "image/heic"},
     BUCKET_DOCUMENTS: {"image/jpeg", "image/png", "image/webp", "application/pdf"},
@@ -159,27 +166,111 @@ async def delete(bucket: str, key: str) -> bool:
     return r.status_code < 300
 
 
-async def delete_prefix(bucket: str, prefix: str) -> int:
-    """Delete everything under a prefix — used when a pro's account is erased.
+async def list_keys(bucket: str, prefix: str) -> list[str]:
+    """Every object key under a prefix, descending into sub-folders.
 
-    GDPR right-to-erasure has to reach the object store, not just the rows.
-    Because keys start with `{pro_id}/`, this is one call rather than a
-    reconciliation job.
+    Supabase's list endpoint returns one level only: a job folder comes back
+    as an entry with no id, not as the photos inside it. A sweep that stops
+    there leaves every job photo behind, which is the failure this replaces.
+    Raises on any error, because a listing that silently came back short is
+    an erasure that silently came back short.
     """
-    list_url = f"{_base()}/storage/v1/object/list/{bucket}"
+    prefix = prefix.strip("/")
+    keys: list[str] = []
+    folders = [prefix]
     async with httpx.AsyncClient(timeout=60) as c:
-        r = await c.post(list_url, json={"prefix": prefix, "limit": 1000},
-                         headers=_headers({"Content-Type": "application/json"}))
-        if r.status_code >= 300:
-            return 0
-        names = [f"{prefix}/{o['name']}" if not o["name"].startswith(prefix) else o["name"]
-                 for o in r.json()]
-        if not names:
-            return 0
-        d = await c.request("DELETE", f"{_base()}/storage/v1/object/{bucket}",
-                            json={"prefixes": names},
-                            headers=_headers({"Content-Type": "application/json"}))
-    return len(names) if d.status_code < 300 else 0
+        while folders:
+            folder = folders.pop()
+            offset = 0
+            while True:
+                r = await c.post(
+                    f"{_base()}/storage/v1/object/list/{bucket}",
+                    json={"prefix": folder, "limit": 1000, "offset": offset},
+                    headers=_headers({"Content-Type": "application/json"}))
+                if r.status_code >= 300:
+                    raise StorageError(f"list failed ({r.status_code}): {r.text[:200]}")
+                entries = r.json() or []
+                for o in entries:
+                    path = f"{folder}/{o['name']}" if folder else o["name"]
+                    # Folders are synthesised by the API and carry no id.
+                    if o.get("id") is None:
+                        folders.append(path)
+                    else:
+                        keys.append(path)
+                if len(entries) < 1000:
+                    break
+                offset += 1000
+    return keys
+
+
+async def delete_keys(bucket: str, keys: list[str]) -> int:
+    """Delete these objects; raises unless the store accepted the request.
+
+    Objects already gone count as deleted — a retried erasure must not fail
+    on the files its first attempt removed.
+    """
+    keys = [k for k in dict.fromkeys(keys) if k]
+    async with httpx.AsyncClient(timeout=60) as c:
+        for i in range(0, len(keys), 500):
+            chunk = keys[i:i + 500]
+            r = await c.request("DELETE", f"{_base()}/storage/v1/object/{bucket}",
+                                json={"prefixes": chunk},
+                                headers=_headers({"Content-Type": "application/json"}))
+            if r.status_code >= 300:
+                raise StorageError(f"delete failed ({r.status_code}): {r.text[:200]}")
+    return len(keys)
+
+
+async def delete_prefix(bucket: str, prefix: str, *, keep: frozenset = frozenset()) -> int:
+    """Delete everything under a prefix except the keys in `keep`.
+
+    Used when a pro's account is erased. Keys start with `{pro_id}/`, so this
+    also catches objects no row points at any more (an upload whose row was
+    never written, a replaced PDF). `keep` holds what tax law still requires,
+    such as the receipts behind retained expenses.
+    """
+    doomed = [k for k in await list_keys(bucket, prefix) if k not in keep]
+    if not doomed:
+        return 0
+    return await delete_keys(bucket, doomed)
+
+
+ALL_BUCKETS = (BUCKET_JOB_PHOTOS, BUCKET_DOCUMENTS, BUCKET_RECEIPTS,
+               BUCKET_LOGOS, BUCKET_SIGNATURES)
+
+
+ALL_BUCKETS = (BUCKET_JOB_PHOTOS, BUCKET_DOCUMENTS, BUCKET_RECEIPTS, BUCKET_LOGOS, BUCKET_SIGNATURES)
+
+
+async def list_objects(bucket: str, prefix: str = "", *, page: int = 1000):
+    """Yield {"key", "size"} for every object under `prefix`, recursively.
+
+    Supabase lists one folder level per call and at most `page` entries at a
+    time; a folder comes back as an entry without an id. Used by the backup
+    tool, which has to find every object rather than the ones a row points at.
+    """
+    async with httpx.AsyncClient(timeout=60) as c:
+        pending = [prefix.strip("/")]
+        while pending:
+            folder = pending.pop()
+            offset = 0
+            while True:
+                r = await c.post(f"{_base()}/storage/v1/object/list/{bucket}",
+                                 json={"prefix": folder, "limit": page, "offset": offset,
+                                       "sortBy": {"column": "name", "order": "asc"}},
+                                 headers=_headers({"Content-Type": "application/json"}))
+                if r.status_code >= 300:
+                    raise StorageError(f"list {bucket}/{folder} failed ({r.status_code}): {r.text[:200]}")
+                items = r.json()
+                for o in items:
+                    key = f"{folder}/{o['name']}" if folder else o["name"]
+                    if o.get("id") is None:
+                        pending.append(key)
+                    else:
+                        yield {"key": key, "size": int((o.get("metadata") or {}).get("size") or 0)}
+                if len(items) < page:
+                    break
+                offset += page
 
 
 def parse_ref(storage_ref: str) -> tuple[str, str]:

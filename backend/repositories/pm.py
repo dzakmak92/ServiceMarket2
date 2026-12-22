@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from db import pg
+from repositories import ownership
 
 
 async def _own_job(pro_id: str, job_id: str) -> bool:
@@ -257,6 +258,9 @@ async def list_time_logs(pro_id: str, job_id: str) -> dict:
 # ── Documents ──────────────────────────────────────────────────────────
 async def add_document(pro_id: str, job_id: str, data: dict) -> dict:
     await _guard(pro_id, job_id)
+    # The ref is signed into a URL later (portal, Jobakte), so it must name a
+    # file this business uploaded, not one it merely knows the key of.
+    ownership.require_storage_ref(pro_id, data.get("storage_ref"))
     payload = {k: v for k, v in data.items()
                if k in {"kind", "storage_ref", "filename", "content_type",
                         "size_bytes", "caption", "taken_at", "customer_visible"}
@@ -288,9 +292,20 @@ async def list_change_orders(pro_id: str, job_id: str) -> list[dict]:
         "select * from change_orders where job_id = $1 order by created_at", job_id)
 
 
+async def _co_rate(pro_id: str, job_id: str, requested) -> float:
+    """The Nachtrag's VAT rate under the pro's country rules — see
+    tax_rules.change_order_rate. Resolved here, never taken from the client."""
+    from repositories import invoices as invoices_repo
+    from services import tax_rules
+    cust = await pg.fetchval("select customer_id from jobs where id = $1", job_id)
+    ctx = await invoices_repo._tax_context(pro_id, str(cust) if cust else None)
+    return tax_rules.change_order_rate(ctx, requested)
+
+
 async def create_change_order(pro_id: str, job_id: str, data: dict) -> dict:
     await _guard(pro_id, job_id)
     payload = {k: v for k, v in data.items() if k in CO_FIELDS and v is not None}
+    payload["vat_rate"] = await _co_rate(pro_id, job_id, payload.get("vat_rate"))
     payload["job_id"] = job_id
     n = int(await pg.fetchval(
         "select count(*) from change_orders where job_id = $1", job_id) or 0)
@@ -305,6 +320,8 @@ async def update_change_order(pro_id: str, job_id: str, co_id: str,
     payload = {k: v for k, v in data.items() if k in CO_FIELDS and v is not None}
     if not payload:
         return None
+    if "vat_rate" in payload:
+        payload["vat_rate"] = await _co_rate(pro_id, job_id, payload["vat_rate"])
     # An invoiced Nachtrag is part of an issued invoice; changing its amount
     # afterwards would silently desync the two.
     sql, args = pg.build_update(
@@ -330,21 +347,29 @@ async def delete_change_order(pro_id: str, job_id: str, co_id: str) -> bool:
 
 
 async def decide_change_order(co_id: str, *, approve: bool, signed_by: str = "",
-                              signature_ref: Optional[str] = None) -> Optional[dict]:
+                              signature_ref: Optional[str] = None,
+                              make_evidence=None) -> Optional[dict]:
     """Customer decision, taken from the portal — hence no pro scope.
 
     The signature is what turns a verbal "yes, go ahead" into something that
-    survives a later dispute about whether the extra was ever agreed.
+    survives a later dispute about whether the extra was ever agreed; the
+    evidence row (migration 045) is written in the same transaction, so a
+    decision never exists without it.
     """
-    return await pg.fetchrow(
-        """
-        update change_orders
-           set status = $2, decided_at = now(), approved_by = $3, signature_ref = $4
-         where id = $1 and status = 'sent'
-        returning *
-        """,
-        co_id, "approved" if approve else "rejected",
-        (signed_by or "").strip()[:200] or None, signature_ref)
+    async with pg.transaction() as con:
+        row = await con.fetchrow(
+            """
+            update change_orders
+               set status = $2, decided_at = now(), approved_by = $3, signature_ref = $4
+             where id = $1 and status = 'sent'
+            returning *
+            """,
+            co_id, "approved" if approve else "rejected",
+            (signed_by or "").strip()[:200] or None, signature_ref)
+        if row and make_evidence:
+            from services.decisions import record
+            await record(con, make_evidence(dict(row)))
+    return dict(row) if row else None
 
 
 # ── Project overview ───────────────────────────────────────────────────
@@ -421,7 +446,7 @@ async def overview(pro_id: str, job_id: str) -> dict:
     if cust_id:
         customer = await pg.fetchrow(
             "select id, name, email, phone, address, postal_code, city, country "
-            "from customers where id = $1", cust_id)
+            "from customers where id = $1 and pro_id = $2", cust_id, pro_id)
     quote = await pg.fetchrow(
         "select id, quote_number, title, intro, net_total, gross_total, "
         "status::text as status, decided_at, sent_at, valid_until "

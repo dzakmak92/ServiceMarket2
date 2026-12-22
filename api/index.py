@@ -70,11 +70,15 @@ def _build_app():
         from routes.auth_routes import router as auth_router
         from routes.customer_routes import router as customer_router
         from routes.estimate_routes import router as estimate_router
+        from routes.feedback_routes import (admin_router as feedback_admin_router,
+                                            router as feedback_router)
         from routes.invoice_routes import router as invoice_router
         from routes.job_routes import router as job_router
+        from routes.notification_routes import router as notification_router
         from routes.privacy_pg_routes import (me_router as privacy_me_router,
                                               router as privacy_router)
         from routes.profile_routes import router as profile_router
+        from routes.prospector_chat_routes import router as prospector_chat_router
         from routes.prospector_routes import router as prospector_router
         from routes.recurring_routes import router as recurring_router
         from routes.template_routes import router as template_router
@@ -101,8 +105,19 @@ def _build_app():
                   pm_sub_router, upload_router, weather_router,
                   portal_router, pm_portal_router, pm_sub_portal,
                   tax_public_router,
-                  upload_portal_router, prospector_router):
+                  upload_portal_router, prospector_router, prospector_chat_router,
+                  feedback_router, feedback_admin_router, notification_router):
             app.include_router(r, prefix="/api")
+
+        from fastapi.responses import JSONResponse
+        from repositories.ownership import NotOwned
+
+        # An id from another business is answered like a missing one, wherever
+        # the check fires. Routes that already catch LookupError keep doing
+        # so; this covers the ones that never expected a lookup to fail.
+        @app.exception_handler(NotOwned)
+        async def _not_owned(_request: Request, exc: NotOwned):
+            return JSONResponse({"detail": str(exc) or "Not found"}, status_code=404)
     except Exception as exc:  # noqa: BLE001 — must not propagate
         import_error = f"{type(exc).__name__}: {exc}"
         logger.error("route import failed — API routes are NOT mounted\n%s",

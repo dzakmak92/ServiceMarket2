@@ -21,13 +21,29 @@ import AdminProjects from './tabs/AdminProjects';
 import AdminInsights from './tabs/AdminInsights';
 import AdminHeatmap from './tabs/AdminHeatmap';
 import AdminPayouts from './tabs/AdminPayouts';
+import AdminPrivacyRequests from './tabs/AdminPrivacyRequests';
 import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
 
 /* Billing, payouts, invoicing, toolkits and pay-now are hidden until there is
    a billing rail behind them: the API mounts none of /api/admin/billing*,
    /payouts, /toolkits or /paynow, so each tab opened on a 404. The
-   components stay in the tree for when the routes exist. */
-const TAB_KEYS = ['trades', 'overview', 'heatmap', 'verifications', 'users', 'projects', 'feedback', 'insights', 'support'];
+   components stay in the tree for when the routes exist.
+
+   Four more are hidden because what they show belongs to the marketplace the
+   migration removed, and porting them would mean building features rather
+   than restoring them:
+   - heatmap: the business-directory map, claim review and CSV import
+     (/api/directory/*). The 8,660 businesses now feed the Prospector, which
+     has its own map at /prospector.
+   - projects: homeowner job listings with budgets and quote counts. Jobs now
+     belong to one pro each; an admin view of them would be a cross-tenant
+     look at customer data, which wants a decision first.
+   - support: job disputes with contact fees and Pay-Now fees, none of which
+     exist any more. Pros reach us through /feedback, answered under Feedback.
+   - insights: an LLM summary of feedback and reviews; there are no reviews
+     and no model call on this API.
+   Overview and Feedback have Postgres routes now (admin_routes, feedback_routes). */
+const TAB_KEYS = ['trades', 'overview', 'verifications', 'users', 'feedback', 'privacy'];
 const TAB_LABELS = {
   trades: 'admin_trades',
   overview: 'admin_overview',
@@ -43,6 +59,7 @@ const TAB_LABELS = {
   support: 'admin_support',
   toolkits: 'admin_toolkits',
   paynow: 'admin_paynow',
+  privacy: 'admin_privacy',
 };
 
 const LANGS = [
@@ -56,7 +73,11 @@ export default function AdminPage() {
   const { user, logout } = useAuth();
   const { t, lang, changeLang } = useLang();
   const navigate = useNavigate();
-  const [tab, setTab] = useState('trades');
+  // A bell link such as /admin?tab=privacy opens on that tab.
+  const [tab, setTab] = useState(() => {
+    const want = new URLSearchParams(window.location.search).get('tab');
+    return TAB_KEYS.includes(want) ? want : 'trades';
+  });
   const [notice, setNotice] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -65,12 +86,14 @@ export default function AdminPage() {
   const bellRef = useRef(null);
   const flashTimer = useRef(null);
 
-  // Fetch admin-targeted notifications (issues, feedback, reported reviews)
+  // Admin-targeted notifications. feedback_routes writes them with
+  // kind 'feedback_new'; the Mongo-era filter read `type` with other names,
+  // so the bell stayed empty while feedback arrived.
   const fetchAdminNotifs = useCallback(async () => {
     try {
       const { data } = await api.get('/api/notifications');
       const relevant = (data.notifications || []).filter(
-        (n) => ['new_issue', 'new_feedback', 'review_reported', 'new_report'].includes(n.type)
+        (n) => ['feedback_new', 'privacy_request'].includes(n.kind)
       );
       setAdminNotifs(relevant);
     } catch { /* noop */ }
@@ -83,10 +106,8 @@ export default function AdminPage() {
   const handleBellNotifClick = async (notif) => {
     try { await api.patch(`/api/notifications/${notif.id}/read`); } catch { /* noop */ }
     setBellOpen(false);
-    // Navigate to the right tab
-    if (notif.link_to?.includes('feedback')) setTab('feedback');
-    else if (notif.link_to?.includes('support')) setTab('support');
-    else setTab('feedback');
+    // Feedback and data-rights requests are the only admin notifications.
+    setTab(notif.link_to?.includes('privacy') ? 'privacy' : 'feedback');
     fetchAdminNotifs();
   };
 
@@ -260,6 +281,7 @@ export default function AdminPage() {
           {tab === 'support' && <AdminSupport flash={flash} />}
           {tab === 'toolkits' && <AdminToolkits flash={flash} />}
           {tab === 'paynow' && <AdminPayNow flash={flash} />}
+          {tab === 'privacy' && <AdminPrivacyRequests flash={flash} />}
         </div>
       </div>
 

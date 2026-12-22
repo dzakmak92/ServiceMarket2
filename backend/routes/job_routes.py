@@ -197,7 +197,7 @@ async def appointments(day: Optional[str] = Query(default=None),
                c.postal_code         as customer_postal_code,
                c.city                as customer_city
           from jobs j
-          left join customers c on c.id = j.customer_id
+          left join customers c on c.id = j.customer_id and c.pro_id = j.pro_id
          where j.pro_id = $1
            and j.deleted_at is null
            and j.status not in ('closed', 'cancelled')

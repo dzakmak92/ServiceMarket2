@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from auth import get_current_user
 from db import pg
+from repositories import ownership
 from repositories import pm as pm_repo
 from routes._pro import require_pro_id
 from services import storage
@@ -61,6 +62,12 @@ async def upload_file(
     body = await file.read()
     if not body:
         raise HTTPException(400, "Empty file")
+    if len(body) > storage.UPLOAD_BODY_LIMIT:
+        # Only reachable off Vercel, which rejects the request first; the same
+        # limit everywhere keeps local testing honest about production.
+        raise HTTPException(413, f"File is {len(body) / 1048576:.1f} MB; uploads are limited to "
+                                 f"{storage.UPLOAD_BODY_LIMIT // 1048576} MB. Photos are shrunk "
+                                 f"automatically in the app; a larger PDF needs compressing first.")
 
     content_type = file.content_type or storage.guess_type(file.filename or "")
     key = storage.build_key(pro_id, file.filename or "upload", job_id=job_id)
@@ -141,13 +148,17 @@ async def portal_documents(share_token: str, ttl: int = 3600):
     """
     rows = await pg.fetch(
         """
-        select d.id, d.kind, d.storage_ref, d.filename, d.caption, d.created_at
+        select d.id, d.kind, d.storage_ref, d.filename, d.caption, d.created_at,
+               j.pro_id::text as pro_id
           from job_documents d join jobs j on j.id = d.job_id
          where j.share_token = $1 and j.deleted_at is null and d.customer_visible
          order by d.created_at
         """, share_token)
     out = []
     for r in rows:
+        # Never sign a key outside the job owner's prefix, whatever the row says.
+        if not ownership.storage_ref_owned(r.pop("pro_id"), r["storage_ref"]):
+            continue
         try:
             r["url"] = await storage.signed_url_for(r["storage_ref"], min(ttl, 86400))
         except storage.StorageError:

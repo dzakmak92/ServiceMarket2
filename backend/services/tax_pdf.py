@@ -1,4 +1,5 @@
 """Year-end (UStE-Vorbereitung) PDF — Austrian-compliant Einnahmen-Ausgaben-Rechnung."""
+from html import escape
 from io import BytesIO
 from datetime import datetime
 from reportlab.lib.pagesizes import A4
@@ -55,7 +56,8 @@ def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
         pro_snapshot.get("city", ""),
         f"UID: {pro_snapshot['invoice_tax_id']}" if pro_snapshot.get("invoice_tax_id") else "",
     ]))
-    el.append(Paragraph(sub, small))
+    # Escaped: a Paragraph parses markup, and a business name is user text.
+    el.append(Paragraph(escape(sub), small))
     el.append(Spacer(1, 4 * mm))
     el.append(Paragraph(
         "<i>Vorbereitende Aufstellung für die Einnahmen-Ausgaben-Rechnung (§4 Abs. 3 EStG). "

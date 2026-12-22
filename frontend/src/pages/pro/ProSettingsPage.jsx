@@ -8,14 +8,18 @@ import PrivacySettings from '../../components/PrivacySettings';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel } from '../../utils/tier';
+import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 import {
   User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
-  Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Eye, Shield,
-  KeyRound,
-  MessageSquare, Pencil, MapPin, Receipt, Building2, Banknote, Sparkles, Check,
+  Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Shield,
+  KeyRound, LogOut,
+  MessageSquare, Pencil, MapPin, Receipt, Building2, Banknote,
 } from 'lucide-react';
 
-const TABS = ['about_me', 'services_areas', 'portfolio', 'invoice_details', 'notifications', 'account', 'privacy'];
+/* No 'portfolio' tab: it posted photos to /api/profile/pro/portfolio, which
+   the API does not mount, so every upload failed. PortfolioTab stays below
+   for when there is a public profile to show the photos on. */
+const TABS = ['about_me', 'services_areas', 'invoice_details', 'notifications', 'account', 'privacy'];
 const APP_LANG_OPTIONS = [
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch' },
@@ -63,7 +67,7 @@ export default function ProSettingsPage() {
     years_experience: '', service_areas: '',
     is_kleinunternehmer: false,
     bank_account_holder: '', bank_iban: '', bank_bic: '', bank_name: '',
-    invoice_tax_id: '', invoice_footer: '',
+    vat_id: '', tax_number: '', invoice_footer: '',
     business_address: '', business_postal_code: '', business_city: '', business_country: 'AT',
     service_center_lat: null, service_center_lng: null, service_radius_km: 0,
   });
@@ -79,6 +83,9 @@ export default function ProSettingsPage() {
   /* Whether the pro touched the language select on this visit — see save(). */
   const [langTouched, setLangTouched] = useState(false);
   const [saved, setSaved] = useState(false);
+  /* Shown under the save buttons. A failed save used to be swallowed, so a
+     rejected field looked exactly like a successful one. */
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -113,7 +120,8 @@ export default function ProSettingsPage() {
         bank_iban: p.bank_iban || '',
         bank_bic: p.bank_bic || '',
         bank_name: p.bank_name || '',
-        invoice_tax_id: p.invoice_tax_id || '',
+        vat_id: p.vat_id || '',
+        tax_number: p.tax_number || '',
         invoice_footer: p.invoice_footer || '',
         business_address: p.business_address || '',
         business_postal_code: p.business_postal_code || '',
@@ -139,6 +147,7 @@ export default function ProSettingsPage() {
 
   const saveProfile = async () => {
     setSaving(true);
+    setSaveError('');
     try {
       await api.patch('/api/profile', { ...userForm, ...notifForm });
       await api.patch('/api/profile/pro', {
@@ -155,7 +164,11 @@ export default function ProSettingsPage() {
         bank_iban: proForm.bank_iban,
         bank_bic: proForm.bank_bic,
         bank_name: proForm.bank_name,
-        invoice_tax_id: proForm.invoice_tax_id,
+        /* The columns are vat_id and tax_number. This sent one field called
+           `invoice_tax_id`, which the API never had: it was dropped, the save
+           said "saved", and no invoice ever carried the UID. */
+        vat_id: proForm.vat_id,
+        tax_number: proForm.tax_number,
         invoice_footer: proForm.invoice_footer,
         business_address: proForm.business_address,
         business_postal_code: proForm.business_postal_code,
@@ -179,7 +192,9 @@ export default function ProSettingsPage() {
       setProProfile(data);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
-    } catch { /* noop */ } finally { setSaving(false); }
+    } catch (e) {
+      setSaveError(formatError(e) || t('inv_set_save_failed'));
+    } finally { setSaving(false); }
   };
 
   const isPro = isPremiumTier(proProfile?.plan_tier);
@@ -396,6 +411,7 @@ export default function ProSettingsPage() {
                     <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="pro-save-btn">
                       {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
                     </button>
+                    {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                   </div>
                 </>
               )}
@@ -434,7 +450,7 @@ export default function ProSettingsPage() {
                     <h2 className="font-headings font-bold text-ink text-lg mb-1 flex items-center gap-2">
                       <MapPin size={16} className="text-teal" /> {t('settings_geo_fence_title')}
                     </h2>
-                    <p className="text-xs text-ink-muted mb-4">{t('settings_geo_fence_help')}</p>
+                    <p className="text-xs text-ink-muted mb-4">{t('ops_geo_fence_help')}</p>
                     <ServiceRadiusPicker
                       proForm={proForm}
                       setProForm={setProForm}
@@ -445,6 +461,7 @@ export default function ProSettingsPage() {
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full">
                     {saving ? t('btn_saving') : t('btn_save_changes')}
                   </button>
+                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                 </>
               )}
 
@@ -604,16 +621,30 @@ export default function ProSettingsPage() {
                       data-testid="bank-name-input"
                     />
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_invoice_tax_id')}</label>
-                    <input
-                      value={proForm.invoice_tax_id}
-                      onChange={(e) => setProForm((f) => ({ ...f, invoice_tax_id: e.target.value }))}
-                      className="sm-input"
-                      placeholder="123/4567"
-                      data-testid="invoice-tax-id-input"
-                    />
-                    <p className="text-[11px] text-ink-muted mt-1">{t('settings_invoice_tax_id_help')}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="set-vat-id" className="block text-sm font-medium text-ink mb-1.5">{t('inv_set_vat_id')}</label>
+                      <input
+                        id="set-vat-id"
+                        value={proForm.vat_id}
+                        onChange={(e) => setProForm((f) => ({ ...f, vat_id: e.target.value.toUpperCase() }))}
+                        className="sm-input font-mono text-sm"
+                        placeholder={proForm.business_country === 'DE' ? 'DE123456789' : 'ATU12345678'}
+                        data-testid="invoice-vat-id-input"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="set-tax-number" className="block text-sm font-medium text-ink mb-1.5">{t('inv_set_tax_number')}</label>
+                      <input
+                        id="set-tax-number"
+                        value={proForm.tax_number}
+                        onChange={(e) => setProForm((f) => ({ ...f, tax_number: e.target.value }))}
+                        className="sm-input font-mono text-sm"
+                        placeholder={proForm.business_country === 'DE' ? '12/345/67890' : '12 345/6789'}
+                        data-testid="invoice-tax-number-input"
+                      />
+                    </div>
+                    <p className="text-[11px] text-ink-muted sm:col-span-2 -mt-1">{t('inv_set_tax_ids_help')}</p>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_invoice_footer')}</label>
@@ -633,6 +664,7 @@ export default function ProSettingsPage() {
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="invoice-details-save">
                     {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
                   </button>
+                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                   {!proProfile?.has_invoice_toolkit && (
                     <div className="rounded-[12px] border border-amber/40 bg-amber/10 p-3 text-sm text-amber-deep flex items-center gap-2">
                       <AlertCircle size={14} />
@@ -704,6 +736,7 @@ export default function ProSettingsPage() {
                   </div>
 
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="notif-save-btn">{t('btn_save_changes')}</button>
+                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                 </div>
               )}
 
@@ -723,8 +756,10 @@ export default function ProSettingsPage() {
                     <input value={userForm.phone} onChange={(e) => setUserForm((f) => ({ ...f, phone: e.target.value }))} className="sm-input" placeholder="+43 ..." />
                   </div>
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full">{t('btn_save_changes')}</button>
+                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
 
                   <ChangePassword t={t} />
+                  <LogoutEverywhere t={t} />
 
                   <div className="pt-4 border-t border-sm-border">
                     <button
@@ -873,21 +908,16 @@ function PortfolioTab({ proProfile, onChange, t }) {
 
 
 // ──────────────────────────────────────────────
+/* The logo, and only the logo. This section used to sell "White-Label" with
+   a choice of three invoice templates, read from /api/invoices/templates/list
+   — never mounted, so the grid was always empty — and the invoice and quote
+   PDFs use neither a template nor the logo. The logo is used by the Job File
+   export, so that is what the copy says until the invoice PDF carries it. */
 function WhiteLabelSection({ t, proProfile, reload }) {
-  const [tplList, setTplList] = useState([]);
-  const [currentTpl, setCurrentTpl] = useState(proProfile?.invoice_template || 'classic');
-  const [logoUrl, setLogoUrl] = useState(null);
+  const [logoUrl, setLogoUrl] = useState(proProfile?.logo_url || null);
   const [uploading, setUploading] = useState(false);
-  const [switching, setSwitching] = useState(null);
-  const [previewKey, setPreviewKey] = useState(null);
 
-  useEffect(() => {
-    api.get('/api/invoices/templates/list').then((r) => {
-      setTplList(r.data.templates || []);
-      setCurrentTpl(r.data.current || 'classic');
-      setLogoUrl(r.data.logo_url || null);
-    }).catch(() => {});
-  }, []);
+  useEffect(() => { setLogoUrl(proProfile?.logo_url || null); }, [proProfile?.logo_url]);
 
   const onLogoUpload = async (e) => {
     const f = e.target.files?.[0];
@@ -902,116 +932,53 @@ function WhiteLabelSection({ t, proProfile, reload }) {
       if (reload) reload();
     } catch (err) {
       window.alert(err?.response?.data?.detail || t('err_upload_failed'));
-    } finally { setUploading(false); }
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
   };
 
   const removeLogo = async () => {
     if (!window.confirm(t('settings_logo_remove_confirm'))) return;
-    await api.delete('/api/profile/pro/logo');
-    setLogoUrl(null);
-    if (reload) reload();
-  };
-
-  const pickTemplate = async (key) => {
-    setSwitching(key);
     try {
-      await api.patch('/api/profile/pro/invoice-template', { invoice_template: key });
-      setCurrentTpl(key);
+      await api.delete('/api/profile/pro/logo');
+      setLogoUrl(null);
       if (reload) reload();
-    } finally { setSwitching(null); }
+    } catch (err) {
+      window.alert(err?.response?.data?.detail || t('err_generic'));
+    }
   };
 
   return (
     <div className="border-t border-sm-border pt-4 mt-2" data-testid="white-label-section">
       <div className="flex items-center gap-2 mb-1">
-        <Sparkles size={16} className="text-teal" />
-        <h3 className="font-headings font-bold text-ink text-base">{t('settings_white_label_title')}</h3>
-        <span className="text-[10px] uppercase font-bold tracking-wider bg-teal/10 text-teal px-2 py-0.5 rounded-full">{t('settings_pro_perk')}</span>
+        <ImageIcon size={16} className="text-teal" />
+        <h3 className="font-headings font-bold text-ink text-base">{t('ops_logo_title')}</h3>
       </div>
-      <p className="text-xs text-ink-muted mb-4">{t('settings_white_label_help')}</p>
+      <p className="text-xs text-ink-muted mb-4" data-testid="logo-usage-note">{t('ops_logo_help')}</p>
 
-      {/* Logo upload */}
-      <div className="mb-5">
-        <label className="block text-sm font-medium text-ink mb-2">{t('settings_logo_label')}</label>
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="w-24 h-24 rounded-[12px] border-2 border-dashed border-sm-border bg-cream-soft flex items-center justify-center overflow-hidden flex-shrink-0" data-testid="logo-preview">
-            {logoUrl ? (
-              <img src={logoUrl} alt="logo" className="max-w-full max-h-full object-contain" />
-            ) : (
-              <ImageIcon size={28} className="text-ink-muted" />
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="btn-primary text-xs cursor-pointer inline-flex">
-              {uploading ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />}
-              {logoUrl ? t('settings_logo_replace') : t('settings_logo_upload')}
-              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoUpload} disabled={uploading} className="hidden" data-testid="logo-input" />
-            </label>
-            {logoUrl && (
-              <button onClick={removeLogo} className="btn-ghost text-xs text-red-warn" data-testid="logo-remove">
-                <Trash2 size={12} /> {t('settings_logo_remove')}
-              </button>
-            )}
-            <p className="text-[11px] text-ink-muted max-w-xs">{t('settings_logo_help')}</p>
-          </div>
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="w-24 h-24 rounded-[12px] border-2 border-dashed border-sm-border bg-cream-soft flex items-center justify-center overflow-hidden flex-shrink-0" data-testid="logo-preview">
+          {logoUrl ? (
+            <img src={logoUrl} alt="logo" className="max-w-full max-h-full object-contain" />
+          ) : (
+            <ImageIcon size={28} className="text-ink-muted" />
+          )}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label className="btn-primary text-xs cursor-pointer inline-flex">
+            {uploading ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />}
+            {logoUrl ? t('settings_logo_replace') : t('settings_logo_upload')}
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoUpload} disabled={uploading} className="hidden" data-testid="logo-input" />
+          </label>
+          {logoUrl && (
+            <button onClick={removeLogo} className="btn-ghost text-xs text-red-warn" data-testid="logo-remove">
+              <Trash2 size={12} /> {t('settings_logo_remove')}
+            </button>
+          )}
+          <p className="text-[11px] text-ink-muted max-w-xs">{t('settings_logo_help')}</p>
         </div>
       </div>
-
-      {/* Template picker */}
-      <div>
-        <label className="block text-sm font-medium text-ink mb-2">{t('settings_template_label')}</label>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2" data-testid="template-grid">
-          {tplList.map((tpl) => {
-            const active = currentTpl === tpl.key;
-            return (
-              <div
-                key={tpl.key}
-                className={`rounded-[10px] border-2 p-3 cursor-pointer transition-all relative ${active ? 'border-teal bg-teal/5' : 'border-sm-border hover:border-teal/40'}`}
-                onClick={() => !active && pickTemplate(tpl.key)}
-                data-testid={`template-${tpl.key}`}
-              >
-                {active && (
-                  <span className="absolute top-2 right-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal text-paper">
-                    <Check size={10} />
-                  </span>
-                )}
-                <p className="font-headings font-bold text-ink text-sm capitalize">{tpl.name}</p>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); setPreviewKey(tpl.key); }}
-                  className="text-[11px] text-teal hover:underline mt-2 inline-flex items-center gap-1"
-                  data-testid={`template-preview-${tpl.key}`}
-                >
-                  <Eye size={10} /> {t('settings_template_preview')}
-                </button>
-                {switching === tpl.key && <Loader2 size={12} className="absolute bottom-2 right-2 text-teal animate-spin" />}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Preview modal */}
-      {previewKey && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setPreviewKey(null)}
-          data-testid="template-preview-modal"
-        >
-          <div className="bg-paper rounded-[14px] max-w-3xl w-full h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 border-b border-sm-border">
-              <p className="font-headings font-bold text-ink capitalize">{previewKey} {t('settings_template_preview_title')}</p>
-              <button onClick={() => setPreviewKey(null)} className="btn-ghost text-xs">✕</button>
-            </div>
-            <iframe
-              src={`${apiBase}/api/invoices/templates/${previewKey}/preview`}
-              title="preview"
-              className="flex-1 w-full"
-              data-testid="template-preview-iframe"
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -1052,19 +1019,13 @@ function DocumentsCard({ t, proProfile, onUpdated }) {
     if (file.type !== 'application/pdf' && !file.type.startsWith('image/')) {
       setError(t('onboarding_doc_type_error')); return;
     }
-    if (file.size > 10 * 1024 * 1024) { setError(t('onboarding_doc_size_error')); return; }
     setBusy(kind); setError('');
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('kind', 'document');
-      const { data } = await api.post('/api/uploads', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const data = await uploadFile(file, { kind: 'document' });
       const r = await api.put(`/api/profile/pro/documents/${kind}`, { storage_ref: data.storage_ref });
       onUpdated(r.data);
     } catch (e) {
-      setError(e.response?.status === 503 ? t('settings_docs_unavailable') : formatError(e));
+      setError(e.response?.status === 503 ? t('settings_docs_unavailable') : uploadErrorMessage(e, t));
     } finally {
       setBusy('');
       if (inputs.current[kind]) inputs.current[kind].value = '';
@@ -1110,6 +1071,52 @@ function DocumentsCard({ t, proProfile, onUpdated }) {
   );
 }
 
+/* For the lost phone or the shared computer: ends every session of this
+   account, this one included, by bumping its token version on the server. */
+function LogoutEverywhere({ t }) {
+  const { logout } = useAuth();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const run = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await api.post('/api/auth/logout-all');
+      await logout().catch(() => {});
+      window.location.assign('/auth');
+    } catch (e) {
+      setError(formatError(e) || t('generic_error'));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="pt-4 border-t border-sm-border" data-testid="logout-everywhere">
+      <p className="text-xs text-ink-muted mb-2">{t('sec_logout_all_hint')}</p>
+      {!confirming ? (
+        <button className="btn-ghost w-full" onClick={() => setConfirming(true)}
+                data-testid="logout-everywhere-open">
+          <LogOut size={14} /> {t('sec_logout_all')}
+        </button>
+      ) : (
+        <div className="flex gap-2">
+          <button className="btn-primary flex-1" disabled={busy} onClick={run}
+                  data-testid="logout-everywhere-confirm">
+            {busy ? <Loader2 size={14} className="animate-spin" /> : <LogOut size={14} />}
+            {t('sec_logout_all_confirm')}
+          </button>
+          <button className="btn-ghost" disabled={busy} onClick={() => setConfirming(false)}>
+            {t('cancel')}
+          </button>
+        </div>
+      )}
+      {error && <p className="mt-2 text-xs text-red-warn" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function ChangePassword({ t }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
@@ -1127,7 +1134,11 @@ function ChangePassword({ t }) {
       const { data } = await api.post('/api/auth/change-password', {
         current_password: current, new_password: next,
       });
-      setMsg({ bad: false, text: `${t('pw_changed')} ${data.note || ''}`.trim() });
+      // The server ends every other session on a change; say so in the
+      // reader's language rather than echoing its German note.
+      setMsg({ bad: false, text: data.other_sessions_ended
+        ? `${t('pw_changed')} ${t('sec_pw_others_signed_out')}`
+        : t('pw_changed') });
       setCurrent(''); setNext(''); setAgain('');
     } catch (e) {
       setMsg({ bad: true, text: e?.response?.data?.detail || t('generic_error') });

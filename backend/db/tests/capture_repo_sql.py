@@ -26,7 +26,9 @@ async def _cap_row(sql, *a):
 async def _cap_list(sql, *a):
     captured.append((sql, a)); return []
 async def _cap_val(sql, *a):
-    captured.append((sql, a)); return 0
+    # Ownership checks (repositories/ownership.py) ask "select 1 …"; answer
+    # yes so the statements after them are reached and captured too.
+    captured.append((sql, a)); return 1 if sql.startswith("select 1 from") else 0
 pg.fetch, pg.fetchrow, pg.fetchval, pg.execute = _cap_list, _cap_row, _cap_val, _cap
 
 from repositories import customers as C, jobs as J

@@ -73,8 +73,9 @@ export default function NotesStep({ jobId, t, onCount }) {
     if (!co.title.trim()) return;
     setBusy(true);
     try {
+      // No vat_rate: the server resolves it from the pro's country rules.
       await api.post(`/api/jobs/${jobId}/change-orders`, {
-        title: co.title.trim(), vat_rate: 20,
+        title: co.title.trim(),
         items: [{ description: co.title.trim(), qty: 1, unit_net: Number(co.amount) || 0 }],
       });
       setCo({ title: '', amount: '' }); setForm(null); await load();

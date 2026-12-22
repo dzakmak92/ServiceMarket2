@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import logging
 from collections import defaultdict
+from html import escape
 from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 from typing import Any, Optional
@@ -63,6 +64,13 @@ def _qty(v: Any) -> str:
     Same format as the quote PDF, so the two documents read alike."""
     s = f"{_d(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return s[:-3] if s.endswith(",00") else s
+
+
+def _esc(v: Any) -> str:
+    """Text for a reportlab Paragraph, which parses its input as markup: a
+    customer called "<Nord> GmbH" vanished from the issued invoice, and a
+    malformed tag made the PDF a permanent 500. Same rule as quote_pdf."""
+    return escape(str(v if v is not None else ""))
 
 
 def _position(line: dict) -> str:
@@ -122,6 +130,81 @@ def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
     return rows
 
 
+def _date(v: Any) -> str:
+    """2026-12-01 → 01.12.2026."""
+    s = str(v or "")[:10]
+    return f"{s[8:10]}.{s[5:7]}.{s[:4]}" if len(s) == 10 and s[4] == "-" else s
+
+
+def _prior_list(v: Any) -> list:
+    if isinstance(v, list):
+        return v
+    if isinstance(v, str) and v.strip():
+        try:
+            out = json.loads(v)
+        except ValueError:
+            return []
+        return out if isinstance(out, list) else []
+    return []
+
+
+def deduction_rows(invoice: dict) -> list[list[str]]:
+    """What a Schlussrechnung takes off, Abschlag by Abschlag.
+
+    § 14 Abs. 5 UStG (DE) and UStR Rz 1525 (AT): the final invoice states the
+    whole Entgelt and the whole tax, then deducts each Abschlag with its net
+    and the tax on it. A single gross line "bisherige Abschlagszahlungen"
+    restated all of the VAT and took none of it back, and gave the customer
+    no invoice number to match against what they had paid.
+
+    Ends with the remainder split the same way — net, VAT per rate, and the
+    amount payable — so the tax still owed on this invoice is on the page.
+
+    Invoices issued before the split was stored carry only the gross sum; for
+    those the old single line is still printed rather than inventing a split.
+    """
+    prior = _d(invoice.get("prior_payments_gross"))
+    if not prior:
+        return []
+    gross = _d(invoice.get("gross_total"))
+    items = _prior_list(invoice.get("prior_abschlaege"))
+    rows: list[list[str]] = []
+    if not items:
+        rows.append(["abzüglich bisheriger Abschlagszahlungen", "-" + _eur(prior)])
+        rows.append(["Restbetrag", _eur(gross - prior)])
+        return rows
+
+    rest: dict[Decimal, dict[str, Decimal]] = defaultdict(
+        lambda: {"net": Decimal(0), "vat": Decimal(0)})
+    disc = _d(invoice.get("discount_pct"))
+    keep = Decimal(1) - disc / Decimal(100)
+    for l in invoice.get("lines") or []:
+        b = rest[_d(l.get("vat_rate"))]
+        b["net"] += (_d(l.get("net_amount")) * keep).quantize(CENT, rounding=ROUND_HALF_UP)
+        b["vat"] += (_d(l.get("vat_amount")) * keep).quantize(CENT, rounding=ROUND_HALF_UP)
+
+    for a in items:
+        when = f" vom {_date(a.get('issue_date'))}" if a.get("issue_date") else ""
+        rows.append([f"abzüglich Abschlagsrechnung {a.get('invoice_number') or ''}{when}",
+                     "-" + _eur(a.get("gross"))])
+        for r in a.get("rates") or []:
+            rate = _d(r.get("vat_rate"))
+            # On one line with no amount in the right-hand column: the gross
+            # above is what is deducted, this is what it consisted of.
+            rows.append([f"darin netto {_eur(r.get('net'))} zzgl. "
+                         f"{_pct(rate)}% USt {_eur(r.get('vat'))}", ""])
+            b = rest[rate]
+            b["net"] -= _d(r.get("net"))
+            b["vat"] -= _d(r.get("vat"))
+
+    rows.append(["Restbetrag netto", _eur(sum((b["net"] for b in rest.values()), Decimal(0)))])
+    for rate in sorted(rest):
+        b = rest[rate]
+        rows.append([f"verbleibende {_pct(rate)}% USt auf {_eur(b['net'])}", _eur(b["vat"])])
+    rows.append(["Restbetrag (zahlbar)", _eur(gross - prior)])
+    return rows
+
+
 def _snap(v: Any) -> dict:
     """Snapshots come back from asyncpg as jsonb text."""
     if isinstance(v, dict):
@@ -146,6 +229,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     cust = _snap(invoice.get("customer_snapshot"))
     lines = invoice.get("lines") or []
     number = invoice.get("invoice_number") or "ENTWURF"
+    country = (invoice.get("invoice_country") or "AT").upper()
 
     buf = BytesIO()
     doc = SimpleDocTemplate(
@@ -162,16 +246,16 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     el: list[Any] = []
 
     # ── Sender line ────────────────────────────────────────────────────
-    el.append(Paragraph(" · ".join(filter(None, [
+    el.append(Paragraph(_esc(" · ".join(filter(None, [
         pro.get("business_name") or pro.get("name", ""),
         pro.get("business_address") or pro.get("address", ""),
         " ".join(filter(None, [pro.get("business_postal_code") or "",
                                pro.get("business_city") or ""])),
-    ])), small))
+    ]))), small))
     el.append(Spacer(1, 9 * mm))
 
     # ── Recipient + meta ───────────────────────────────────────────────
-    cust_block = "<br/>".join(x for x in [
+    cust_block = "<br/>".join(_esc(x) for x in [
         cust.get("company_name") or cust.get("name", ""),
         cust.get("contact_person") or "",
         cust.get("address", ""),
@@ -179,7 +263,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         cust.get("country", ""),
     ] if x)
 
-    meta = [f"<b>Rechnungs-Nr.:</b> {number}"]
+    meta = [f"<b>Rechnungs-Nr.:</b> {_esc(number)}"]
     if invoice.get("issue_date"):
         meta.append(f"<b>Rechnungsdatum:</b> {invoice['issue_date'].strftime('%d.%m.%Y')}")
 
@@ -192,12 +276,14 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     if invoice.get("due_date"):
         meta.append(f"<b>Fällig am:</b> {invoice['due_date'].strftime('%d.%m.%Y')}")
+    # Both when both are set: either satisfies § 14 Abs. 4 Nr. 2 UStG (DE),
+    # and a customer's bookkeeper looks for whichever they expect.
     if pro.get("vat_id"):
-        meta.append(f"<b>UID-Nr.:</b> {pro['vat_id']}")
-    elif pro.get("tax_number"):
-        meta.append(f"<b>Steuernummer:</b> {pro['tax_number']}")
+        meta.append(f"<b>{'USt-IdNr.' if country == 'DE' else 'UID-Nr.'}:</b> {_esc(pro['vat_id'])}")
+    if pro.get("tax_number"):
+        meta.append(f"<b>Steuernummer:</b> {_esc(pro['tax_number'])}")
     if cust.get("vat_id"):
-        meta.append(f"<b>UID Kunde:</b> {cust['vat_id']}")
+        meta.append(f"<b>UID Kunde:</b> {_esc(cust['vat_id'])}")
 
     t = Table([[Paragraph(cust_block, body), Paragraph("<br/>".join(meta), body)]],
               colWidths=[85 * mm, 85 * mm])
@@ -205,7 +291,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     el.extend([t, Spacer(1, 9 * mm)])
 
     el.append(Paragraph(
-        f"<b>{TYPE_TITLES.get(invoice.get('type', 'standard'), 'Rechnung')} {number}</b>", h1))
+        f"<b>{TYPE_TITLES.get(invoice.get('type', 'standard'), 'Rechnung')} {_esc(number)}</b>", h1))
     el.append(Spacer(1, 5 * mm))
 
     # ── Positions ──────────────────────────────────────────────────────
@@ -234,15 +320,15 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     # ── Totals, with VAT broken out per rate ───────────────────────────
     trows = totals_rows(invoice, lines)
+    gross_row = len(trows) - 1
 
     prior = _d(invoice.get("prior_payments_gross"))
     due = _d(invoice.get("gross_total"))
     if prior:
-        trows.append(["abzüglich bisheriger Abschlagszahlungen", "-" + _eur(prior)])
+        trows.extend(deduction_rows(invoice))
         due = due - prior
-        trows.append(["Restbetrag", _eur(due)])
 
-    tt = Table(trows, colWidths=[70 * mm, 30 * mm])
+    tt = Table(trows, colWidths=[85 * mm, 30 * mm])
     style = [
         ("ALIGN", (0, 0), (-1, -1), "RIGHT"), ("FONTSIZE", (0, 0), (-1, -1), 9),
         ("LINEABOVE", (0, -1), (-1, -1), 0.8, colors.black),
@@ -250,9 +336,9 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         ("TOPPADDING", (0, -1), (-1, -1), 4),
     ]
     if prior:
-        style.append(("FONTNAME", (0, len(trows) - 3), (-1, len(trows) - 3), "Helvetica-Bold"))
+        style.append(("FONTNAME", (0, gross_row), (-1, gross_row), "Helvetica-Bold"))
     tt.setStyle(TableStyle(style))
-    wrap = Table([["", tt]], colWidths=[70 * mm, 100 * mm])
+    wrap = Table([["", tt]], colWidths=[55 * mm, 115 * mm])
     wrap.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "RIGHT")]))
     el.extend([wrap, Spacer(1, 5 * mm)])
 
@@ -289,12 +375,22 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     # ── Mandatory legal notes ──────────────────────────────────────────
     for note in (invoice.get("legal_notes") or []):
-        el.append(Paragraph(f"<i>{note}</i>", small))
+        el.append(Paragraph(f"<i>{_esc(note)}</i>", small))
     if invoice.get("legal_notes"):
         el.append(Spacer(1, 4 * mm))
 
+    # Read from the frozen customer_snapshot, like the § 35a hint above, so a
+    # reprint says what the customer was told. Not on a Storno: it cancels a
+    # bill rather than documenting work.
+    if invoice.get("type") != "storno":
+        notice = tax_rules.retention_notice(
+            country, (cust.get("type") == "business"))
+        if notice:
+            el.append(Paragraph(f"<i>{notice}</i>", small))
+            el.append(Spacer(1, 4 * mm))
+
     if invoice.get("type") == "storno" and invoice.get("storno_reason"):
-        el.append(Paragraph(f"<i>Stornogrund: {invoice['storno_reason']}</i>", small))
+        el.append(Paragraph(f"<i>Stornogrund: {_esc(invoice['storno_reason'])}</i>", small))
         el.append(Spacer(1, 3 * mm))
 
     # ── Payment block + GiroCode ───────────────────────────────────────
@@ -302,14 +398,14 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     if iban and due > 0:
         pay = [
             f"<b>Bitte überweisen Sie {_eur(due)} auf folgendes Konto:</b>",
-            f"Empfänger: {pro.get('bank_account_holder') or pro.get('business_name') or pro.get('name','')}",
-            f"IBAN: {iban}",
+            f"Empfänger: {_esc(pro.get('bank_account_holder') or pro.get('business_name') or pro.get('name',''))}",
+            f"IBAN: {_esc(iban)}",
         ]
         if pro.get("bank_bic"):
-            pay.append(f"BIC: {pro['bank_bic']}")
+            pay.append(f"BIC: {_esc(pro['bank_bic'])}")
         if pro.get("bank_name"):
-            pay.append(f"Bank: {pro['bank_name']}")
-        pay.append(f"Verwendungszweck: {number}")
+            pay.append(f"Bank: {_esc(pro['bank_name'])}")
+        pay.append(f"Verwendungszweck: {_esc(number)}")
 
         qr_img = None
         try:
@@ -339,10 +435,10 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         el.append(Spacer(1, 4 * mm))
 
     if invoice.get("note"):
-        el.append(Paragraph(f"Anmerkung: {invoice['note']}", small))
+        el.append(Paragraph(f"Anmerkung: {_esc(invoice['note'])}", small))
     if pro.get("invoice_footer"):
         el.append(Spacer(1, 3 * mm))
-        el.append(Paragraph(f"<i>{pro['invoice_footer']}</i>", small))
+        el.append(Paragraph(f"<i>{_esc(pro['invoice_footer'])}</i>", small))
 
     doc.build(el)
     return buf.getvalue()

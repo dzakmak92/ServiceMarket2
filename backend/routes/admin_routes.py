@@ -183,3 +183,72 @@ async def verify_pro(pro_id: str, body: VerifyIn, _: dict = Depends(require_admi
          where id::text = $1
         """, pro_id)
     return dict(row)
+
+
+# ── Overview ───────────────────────────────────────────────────────────
+# The Overview tab called four routes that were never mounted and rendered
+# the failure as "0 users / €0 MRR" while 22 accounts existed. These answer
+# with counts the database actually holds. There is no MRR or fee revenue to
+# report — no billing rail exists — so nothing here pretends there is.
+
+@router.get("/stats")
+async def stats(_: dict = Depends(require_admin)):
+    row = await pg.fetchrow(
+        """
+        select
+          (select count(*) from users where deleted_at is null) as total_users,
+          (select count(*) from users where deleted_at is null and role = 'tradesperson') as total_pros,
+          (select count(*) from users where deleted_at is null and role = 'tradesperson'
+              and created_at >= now() - interval '30 days') as new_pros_30d,
+          (select count(*) from users where deleted_at is null and role = 'tradesperson'
+              and onboarding_complete) as onboarded_pros,
+          (select count(*) from users where deleted_at is null and banned) as banned_users,
+          (select count(*) from pro_profiles p join users u on u.id = p.user_id
+            where u.deleted_at is null
+              and 'pending' in (p.licence_status, p.insurance_status, p.meister_status)) as pending_verifications,
+          (select count(*) from jobs where status in ('accepted', 'scheduled', 'in_progress')) as active_jobs,
+          (select count(*) from jobs) as total_jobs,
+          (select count(*) from quotes where created_at >= now() - interval '30 days') as quotes_30d,
+          -- A Storno is a credit note, not an invoice that was written.
+          (select count(*) from invoices where status in ('issued', 'delivered')
+              and type <> 'storno' and issue_date >= current_date - 30) as invoices_30d,
+          (select count(*) from feedback where status = 'open') as open_feedback
+        """)
+    return dict(row)
+
+
+@router.get("/signups")
+async def signups(months: int = Query(default=6, ge=1, le=24), _: dict = Depends(require_admin)):
+    """New pro accounts per calendar month, oldest first, empty months included."""
+    rows = await pg.fetch(
+        """
+        select to_char(m, 'YYYY-MM') as month,
+               (select count(*) from users u
+                 where u.role = 'tradesperson' and u.deleted_at is null
+                   and u.created_at >= m and u.created_at < m + interval '1 month') as pros
+          from generate_series(date_trunc('month', now()) - ($1 - 1) * interval '1 month',
+                               date_trunc('month', now()), interval '1 month') as m
+         order by m
+        """, months)
+    return {"series": rows}
+
+
+@router.get("/recent-activity")
+async def recent_activity(limit: int = Query(default=15, ge=1, le=50), _: dict = Depends(require_admin)):
+    """Sign-ups and feedback, newest first. Structured, not prose, so the
+    panel can word it in the admin's language."""
+    rows = await pg.fetch(
+        """
+        (select 'signup' as kind, coalesce(nullif(p.business_name, ''), nullif(u.name, ''), u.email::text) as label,
+                u.email::text as detail, u.created_at as at
+           from users u left join pro_profiles p on p.user_id = u.id
+          where u.deleted_at is null and u.role = 'tradesperson'
+          order by u.created_at desc limit $1)
+        union all
+        (select 'feedback', coalesce(nullif(u.name, ''), u.email::text, '—'), f.subject, f.created_at
+           from feedback f left join users u on u.id = f.user_id
+          order by f.created_at desc limit $1)
+        order by at desc
+        limit $1
+        """, limit)
+    return {"events": rows}

@@ -1,30 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import api from '../api/client';
+import React, { useState, useEffect, useCallback } from 'react';
+import api, { formatError } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { useNavigate } from 'react-router-dom';
 import { MessageSquare, Lightbulb, AlertOctagon, AlertTriangle, CheckCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../components/ScrollSnapTabStrip';
 
+// Labels are translation keys: this page went live with the Postgres port of
+// /api/feedback, and it is a German-first product.
 const KINDS = [
-  { v: 'feedback', label: 'General feedback', icon: MessageSquare, accent: '#2d6a7f',
-    hint: 'Tell us how we\'re doing. Share what works, what doesn\'t, what you\'d like to see.' },
-  { v: 'feature', label: 'Feature request', icon: Lightbulb, accent: '#f5a623',
-    hint: 'Have an idea? Pitch it here — we read every suggestion.' },
-  { v: 'issue', label: 'Report an issue', icon: AlertOctagon, accent: '#c0392b',
-    hint: 'Something broken or confusing? Describe what went wrong so we can fix it.' },
+  { v: 'feedback', label: 'ops_fb_kind_feedback', icon: MessageSquare, accent: '#2d6a7f', hint: 'ops_fb_hint_feedback' },
+  { v: 'feature', label: 'ops_fb_kind_feature', icon: Lightbulb, accent: '#f5a623', hint: 'ops_fb_hint_feature' },
+  { v: 'issue', label: 'ops_fb_kind_issue', icon: AlertOctagon, accent: '#c0392b', hint: 'ops_fb_hint_issue' },
 ];
 
 const STATUS_META = {
-  open:         { label: 'Open', color: 'bg-amber/15 text-amber-deep' },
-  in_progress:  { label: 'In Progress', color: 'bg-teal/15 text-teal' },
-  resolved:     { label: 'Resolved', color: 'bg-green-pos/15 text-green-text' },
-  closed:       { label: 'Closed', color: 'bg-cream-deep text-ink-muted' },
+  open:         { label: 'ops_fb_status_open', color: 'bg-amber/15 text-amber-deep' },
+  in_progress:  { label: 'ops_fb_status_in_progress', color: 'bg-teal/15 text-teal' },
+  resolved:     { label: 'ops_fb_status_resolved', color: 'bg-green-pos/15 text-green-text' },
+  closed:       { label: 'ops_fb_status_closed', color: 'bg-cream-deep text-ink-muted' },
 };
 
 function StatusPill({ status }) {
+  const { t } = useLang();
   const m = STATUS_META[status] || STATUS_META.open;
-  return <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${m.color}`}>{m.label}</span>;
+  return <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${m.color}`}>{t(m.label)}</span>;
 }
 
 export default function FeedbackPage() {
@@ -46,21 +46,23 @@ export default function FeedbackPage() {
     if (!user) navigate('/auth?next=/feedback');
   }, [user, navigate]);
 
-  const loadMine = () => {
+  const loadMine = useCallback(() => {
     setLoadingMine(true);
     api.get('/api/feedback/mine')
       .then((r) => setSubmissions(r.data.items || []))
+      .catch(() => setNotice(t('adm_err_load')))
       .finally(() => setLoadingMine(false));
-  };
+  }, [t]);
 
   useEffect(() => {
     if (tab === 'mine') loadMine();
-  }, [tab]);
+  }, [tab, loadMine]);
 
   const submit = async (e) => {
     e?.preventDefault();
-    if (subject.length < 3 || message.length < 5) {
-      setNotice('Subject (3+) and message (5+) are required');
+    // Trimmed, as the API checks them: three spaces are not a subject.
+    if (subject.trim().length < 3 || message.trim().length < 5) {
+      setNotice(t('ops_fb_too_short'));
       return;
     }
     setBusy(true);
@@ -75,7 +77,9 @@ export default function FeedbackPage() {
       setRating(0);
       setTimeout(() => setTab('mine'), 800);
     } catch (err) {
-      setNotice(err?.response?.data?.detail || t('err_submit_failed'));
+      // formatError, not detail: a 422's detail is a list of objects, and
+      // rendering that list crashed the page.
+      setNotice(err?.response ? formatError(err) : t('err_submit_failed'));
     } finally {
       setBusy(false);
       setTimeout(() => setNotice(null), 4000);
@@ -97,8 +101,8 @@ export default function FeedbackPage() {
         {/* Tabs */}
         <ScrollSnapTabStrip
           tabs={[
-            { key: 'submit', label: 'Submit' },
-            { key: 'mine', label: 'My submissions' },
+            { key: 'submit', label: t('ops_fb_tab_submit') },
+            { key: 'mine', label: t('ops_fb_tab_mine') },
           ]}
           activeKey={tab}
           onChange={setTab}
@@ -131,12 +135,12 @@ export default function FeedbackPage() {
                     <span className="w-8 h-8 rounded-lg flex items-center justify-center text-paper flex-shrink-0" style={{ background: accent }}>
                       <Icon size={14} />
                     </span>
-                    <span className="text-sm font-bold text-ink">{label}</span>
+                    <span className="text-sm font-bold text-ink">{t(label)}</span>
                   </button>
                 ))}
               </div>
               <p className="text-xs text-ink-muted mt-2 flex items-start gap-2">
-                <ActiveIcon size={12} className="mt-0.5 flex-shrink-0" /> {activeMeta?.hint}
+                <ActiveIcon size={12} className="mt-0.5 flex-shrink-0" /> {activeMeta && t(activeMeta.hint)}
               </p>
             </div>
 
@@ -194,7 +198,7 @@ export default function FeedbackPage() {
               className="w-full px-4 py-2.5 rounded-lg bg-teal text-paper font-bold disabled:opacity-50 hover:bg-teal/90 transition-colors"
               data-testid="feedback-submit-btn"
             >
-              {busy ? 'Submitting…' : 'Send to ServiceMarket'}
+              {busy ? t('ops_fb_sending') : t('ops_fb_send')}
             </button>
           </form>
         ) : (
@@ -228,7 +232,7 @@ export default function FeedbackPage() {
                           <span className="font-bold text-ink text-sm">{i.subject}</span>
                           <StatusPill status={i.status} />
                           <span className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">
-                            {isSupport ? `complaint · ${i.category}` : i.kind}
+                            {t((KINDS.find(k => k.v === i.kind) || KINDS[0]).label)}
                           </span>
                           <span className="ml-auto text-ink-muted">
                             {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}

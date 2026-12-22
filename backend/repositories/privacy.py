@@ -147,6 +147,8 @@ EXPORT_BY_PRO = [
     ("job_documents", "select d.id, d.job_id, d.kind, d.filename, d.caption, d.created_at "
                       "from job_documents d join jobs j on j.id = d.job_id where j.pro_id = $1"),
     ("change_orders", "select c.* from change_orders c join jobs j on j.id = c.job_id where j.pro_id = $1"),
+    ("customer_decisions", "select d.* from customer_decisions d join jobs j on j.id = d.job_id "
+                           "where j.pro_id = $1"),
     ("recurring_contracts", "select * from recurring_contracts where pro_id = $1"),
     ("quote_templates", "select * from quote_templates where pro_id = $1"),
     ("project_templates", "select * from project_templates where pro_id = $1"),
@@ -185,7 +187,11 @@ async def export(user: dict) -> dict:
     pro_id = await pg.fetchval(
         "select id from pro_profiles where user_id = $1", user_id)
     if pro_id:
+        has_decisions = await pg.fetchval("select to_regclass('customer_decisions') is not null")
         for name, sql in EXPORT_BY_PRO:
+            # Migration 045 may not be applied yet; every other table is.
+            if name == "customer_decisions" and not has_decisions:
+                continue
             data[name] = _clean(await pg.fetch(sql, str(pro_id)))
 
     # The account row comes back as a list of one; flatten it, because a
@@ -267,6 +273,17 @@ async def plan_deletion(user_id: str) -> dict:
         ],
         "retained": retained,
         "retained_note_key": "pv_retained_note" if retained else "pv_no_retention",
+        # What "kept" means field by field, so nobody assumes a retained
+        # customer record still carries its phone number or photos.
+        "kept_fields_key": "pv_kept_fields" if retained else None,
+        "kept_fields": (
+            "Auf den aufbewahrten Unterlagen bleiben nur die Angaben, die eine "
+            "Rechnung tragen muss: Name und Anschrift Ihres Betriebs und Ihrer "
+            "Kundinnen und Kunden, Steuer- und UID-Nummer, Leistungen und "
+            "Beträge sowie die Belege zu Ausgaben. Telefonnummern, "
+            "E-Mail-Adressen, Notizen, Fotos, Unterschriften, Nachweise und "
+            "Bankdaten im Profil werden gelöscht."
+            if retained else None),
         "retained_note": (
             "Diese Unterlagen bleiben aufgrund gesetzlicher "
             "Aufbewahrungspflichten erhalten (DSGVO Art. 17 Abs. 3 lit. b). "
@@ -349,6 +366,84 @@ async def log_request(**fields) -> dict:
         f"values ({placeholders}) returning *", *vals)
 
 
+# Free-mail domains are shared by millions; an objection sent from one blocks
+# that address, never the whole domain.
+FREEMAIL = frozenset({
+    "gmail.com", "googlemail.com", "gmx.at", "gmx.de", "gmx.net", "gmx.com",
+    "web.de", "yahoo.com", "yahoo.de", "outlook.com", "outlook.de", "hotmail.com",
+    "hotmail.de", "live.com", "live.at", "icloud.com", "me.com", "aon.at",
+    "chello.at", "a1.net", "t-online.de", "freenet.de", "posteo.de", "proton.me",
+    "protonmail.com", "mail.de", "kabelmail.de", "inode.at",
+})
+
+
+async def suppress_objection(email: str) -> int:
+    """Add an Art. 21 objection to the Prospector block list.
+
+    The address always; its domain too when it is the business's own, because
+    a business that objects means the business, whichever mailbox it wrote
+    from. Matching prospects are flagged do-not-contact at once.
+    """
+    email = (email or "").strip().lower()
+    if "@" not in email:
+        return 0
+    domain = email.rsplit("@", 1)[1]
+    entries = [("email", email)]
+    if domain not in FREEMAIL:
+        entries.append(("domain", domain))
+    async with pg.transaction() as con:
+        for kind, value in entries:
+            await con.execute(
+                "insert into prospect_suppressions (kind, value, reason) "
+                "values ($1, $2, 'Widerspruch über /remove (DSGVO Art. 21)') "
+                "on conflict (kind, value) do nothing", kind, value)
+        n = await con.fetchval(
+            """
+            with u as (
+              update prospects set do_not_contact = true, updated_at = now()
+               where not do_not_contact
+                 and (lower(email) = $1 or ($2::text is not null and lower(domain) = $2))
+              returning 1)
+            select count(*) from u
+            """, email, domain if domain not in FREEMAIL else None)
+    return int(n or 0)
+
+
+REQUEST_STATUSES = ("open", "in_progress", "answered", "refused")
+
+
+async def list_requests(*, status: Optional[str] = None) -> list[dict]:
+    """Open ones first, by deadline; the clock is what an operator manages."""
+    where = "where status in ('open', 'in_progress')" if status == "pending" else (
+        "where status = $1" if status else "")
+    args = [status] if status and status != "pending" else []
+    rows = await pg.fetch(
+        f"""
+        select id, kind, request_type, name, email::text as email, business_name,
+               details, status, submitted_at, due_at, answered_at, response_note,
+               (status in ('open', 'in_progress') and due_at < now()) as overdue
+          from data_rights_requests {where}
+         order by (status in ('open', 'in_progress')) desc, due_at asc
+         limit 500
+        """, *args)
+    return [dict(r) for r in rows]
+
+
+async def update_request(request_id: str, *, status: str,
+                         response_note: Optional[str] = None) -> Optional[dict]:
+    row = await pg.fetchrow(
+        """
+        update data_rights_requests
+           set status = $2,
+               response_note = coalesce($3, response_note),
+               answered_at = case when $2 in ('answered', 'refused')
+                                  then coalesce(answered_at, now()) else null end
+         where id = $1
+        returning id, status, answered_at, response_note, due_at
+        """, request_id, status, response_note)
+    return dict(row) if row else None
+
+
 # ── Executing the deletion ─────────────────────────────────────────────
 # Ordered so a foreign key never blocks the row in front of it, and so the
 # things a person would most want gone go first: if this is interrupted
@@ -391,14 +486,121 @@ PURGE_BY_PRO = [
 ]
 
 
+# Files that stay because the row they belong to stays: receipts behind the
+# expenses, Belege behind payments, invoice PDFs, and the PDFs or signatures of
+# quotes and Nachträge an issued invoice still points at. Everything else under
+# the pro's prefix goes.
+KEEP_REFS_SQL = """
+    select storage_ref as ref from expenses where pro_id = $1 and storage_ref is not null
+    union select p.beleg_ref from invoice_payments p join invoices i on i.id = p.invoice_id
+     where i.pro_id = $1 and p.beleg_ref is not null
+    union select pdf_ref from invoices where pro_id = $1 and pdf_ref is not null
+    union select q.pdf_ref from quotes q where q.pro_id = $1 and q.pdf_ref is not null
+       and exists (select 1 from invoice_lines l join quote_lines ql on ql.id = l.source_quote_line_id
+                    where ql.quote_id = q.id)
+    union select c.signature_ref from change_orders c join jobs j on j.id = c.job_id
+     where j.pro_id = $1 and c.signature_ref is not null
+       and exists (select 1 from invoice_lines l where l.source_change_order_id = c.id)
+"""
+
+# Every file a row of this pro points at. Deleted by ref first, because a ref
+# is exact; the prefix sweep afterwards catches what no row points at any more.
+ALL_REFS_SQL = """
+    select d.storage_ref as ref from job_documents d join jobs j on j.id = d.job_id
+     where j.pro_id = $1
+    union select abnahme_signature_ref from jobs where pro_id = $1
+       and abnahme_signature_ref is not null
+    union select pdf_ref from quotes where pro_id = $1 and pdf_ref is not null
+    union select c.signature_ref from change_orders c join jobs j on j.id = c.job_id
+     where j.pro_id = $1 and c.signature_ref is not null
+    union select unnest(array[logo_file_id, licence_file_id, insurance_file_id,
+                              meister_file_id])
+      from pro_profiles where id = $1
+"""
+
+
+def _split_ref(ref: str) -> Optional[tuple[str, str]]:
+    if not ref or "/" not in ref:
+        return None
+    bucket, key = ref.split("/", 1)
+    return bucket, key
+
+
+async def _erase_files(pro_id: str) -> dict:
+    """Remove the pro's stored files, keeping only what tax law requires.
+
+    Runs before the rows go, because the rows are the only map of what to
+    delete. Raises if the store cannot be reached or refuses: the caller then
+    leaves the account for the next run instead of deleting the rows and
+    orphaning the files for good.
+    """
+    from services import storage
+
+    keep_rows = await pg.fetch(KEEP_REFS_SQL, pro_id)
+    keep = {r["ref"] for r in keep_rows}
+    refs = [r["ref"] for r in await pg.fetch(ALL_REFS_SQL, pro_id)
+            if r["ref"] and r["ref"] not in keep]
+    if not storage.is_configured():
+        if refs:
+            raise RuntimeError(
+                f"{len(refs)} stored files cannot be erased: storage is not configured")
+        return {"files_deleted": 0, "files_kept": len(keep)}
+
+    by_bucket: dict[str, list[str]] = {}
+    for ref in refs:
+        parts = _split_ref(ref)
+        if parts:
+            by_bucket.setdefault(parts[0], []).append(parts[1])
+    deleted = 0
+    for bucket, keys in by_bucket.items():
+        deleted += await storage.delete_keys(bucket, keys)
+
+    keep_keys: dict[str, set] = {}
+    for ref in keep:
+        parts = _split_ref(ref)
+        if parts:
+            keep_keys.setdefault(parts[0], set()).add(parts[1])
+    for bucket in storage.ALL_BUCKETS:
+        deleted += await storage.delete_prefix(
+            bucket, pro_id, keep=frozenset(keep_keys.get(bucket, set())))
+    return {"files_deleted": deleted, "files_kept": len(keep)}
+
+
+async def sweep_security_traces() -> dict:
+    """Drop the IP addresses and user agents the sign-in paths leave behind.
+
+    Reset tokens keep where they were requested from for the abuse trail, and
+    a lockout counter keys on ip+email. Neither is needed once the token is
+    spent or the lockout window long over, and keeping them indefinitely is
+    exactly the storage limitation Art. 5(1)(e) forbids.
+    """
+    tokens = await pg.fetchval(
+        "with d as (delete from password_reset_tokens "
+        " where coalesce(used_at, expires_at) < now() - interval '7 days' returning 1) "
+        "select count(*) from d")
+    # `last` is an ISO timestamp; the lockout lasts minutes, a day is generous.
+    attempts = await pg.fetchval(
+        "with d as (delete from platform_settings where key like 'login_attempt:%' "
+        " and coalesce((value->>'last')::timestamptz, updated_at) < now() - interval '1 day' "
+        " returning 1) select count(*) from d")
+    return {"reset_tokens_deleted": int(tokens or 0),
+            "login_attempts_deleted": int(attempts or 0)}
+
+
 async def purge_due(*, limit: int = 50) -> dict:
     """Carry out every deletion whose grace period has expired.
 
     Invoices, their lines and payments, the expenses behind them and the
-    customers and jobs they reference are left alone: § 132 BAO and § 14b UStG
-    require them, and Art. 17(3)(b) is what makes keeping them lawful. The
-    account row is anonymised rather than removed, because deleting it would
-    cascade into exactly those invoices.
+    customers and jobs they reference are left alone: § 132 BAO / § 147 AO and
+    § 14b UStG require them, and Art. 17(3)(b) is what makes keeping them
+    lawful. On the customers and jobs kept for that reason only what an
+    invoice needs stays (name and address); contact details, notes, access
+    notes, coordinates, signatures and the portal link go. The account row is
+    anonymised rather than removed, because deleting it would cascade into
+    exactly those invoices.
+
+    Stored files are erased first. If that fails the account is left for the
+    next run and reported, never half-deleted.
 
     Idempotent. A cron that fires twice, or a retry after a timeout, finds
     nothing left to do on the second pass.
@@ -408,11 +610,23 @@ async def purge_due(*, limit: int = 50) -> dict:
         "where deletion_scheduled_for is not null and deletion_scheduled_for <= now() "
         "and deleted_at is null limit $1", limit)
 
-    done = []
+    done, failed = [], []
+    files = {"files_deleted": 0, "files_kept": 0}
     for u in due:
         user_id = str(u["id"])
+        email = str(u["email"])
         pro_id = await pg.fetchval(
             "select id from pro_profiles where user_id = $1", user_id)
+        if pro_id:
+            try:
+                f = await _erase_files(str(pro_id))
+                files["files_deleted"] += f["files_deleted"]
+                files["files_kept"] += f["files_kept"]
+            except Exception as exc:  # noqa: BLE001 — retried on the next run
+                logger.error("account %s: file erasure failed, deletion postponed: %s",
+                             user_id, exc)
+                failed.append({"user_id": user_id, "error": str(exc)[:200]})
+                continue
         async with pg.transaction() as con:
             if pro_id:
                 for sql in PURGE_BY_PRO:
@@ -422,16 +636,54 @@ async def purge_due(*, limit: int = 50) -> dict:
                 await con.execute(
                     """
                     update pro_profiles set
-                        tagline = null, description = null, logo_file_id = null,
+                        tagline = null, description = null, contact_person = null,
+                        logo_file_id = null, logo_content_type = null,
+                        licence_file_id = null, licence_status = 'missing',
+                        insurance_file_id = null, insurance_status = 'missing',
+                        meister_file_id = null, meister_status = 'missing',
                         service_categories = '{}', service_areas = '{}',
                         languages_spoken = '{}', bank_iban = null, bank_bic = null,
                         bank_account_holder = null, bank_name = null,
                         service_center_lat = null, service_center_lng = null,
-                        updated_at = now()
+                        stripe_customer_id = null, updated_at = now()
                      where id = $1
                     """, str(pro_id))
+                # Kept for an invoice, so only the invoice's fields stay. The
+                # invoice carries its own snapshot; these are what links it.
+                await con.execute(
+                    """
+                    update customers set email = null, phone = null, notes = null,
+                        tags = '{}', lat = null, lng = null, contact_person = null,
+                        updated_at = now()
+                     where pro_id = $1
+                    """, str(pro_id))
+                await con.execute(
+                    """
+                    update jobs set description = '', notes = null,
+                        site_access_note = null, site_lat = null, site_lng = null,
+                        abnahme_signature_ref = null, abnahme_note = null,
+                        share_token = null, sub_token = null, updated_at = now()
+                     where pro_id = $1
+                    """, str(pro_id))
+                # The decision trail of a kept job stays as evidence of what
+                # was agreed; the address and browser it came from do not.
+                if await con.fetchval("select to_regclass('customer_decisions') is not null"):
+                    await con.execute(
+                        "update customer_decisions d set ip = null, user_agent = null "
+                        "from jobs j where j.id = d.job_id and j.pro_id = $1", str(pro_id))
             await con.execute("delete from push_subscriptions where user_id = $1", user_id)
             await con.execute("delete from notifications where user_id = $1", user_id)
+            await con.execute("delete from feedback where user_id = $1", user_id)
+            await con.execute("delete from password_reset_tokens where user_id = $1", user_id)
+            await con.execute(
+                "delete from platform_settings where key like $1",
+                f"login_attempt:%:{email.lower()}")
+            # The consent trail stays as proof of what was agreed and when;
+            # where it was agreed from does not need to outlive the account.
+            await con.execute(
+                "update consent_records set ip = null, user_agent = null where user_id = $1",
+                user_id)
+            await con.execute("update audit_log set ip = null where user_id = $1", user_id)
             # Anonymised, not deleted: the row is the anchor every retained
             # invoice hangs from. What is left cannot identify anybody.
             await con.execute(
@@ -447,4 +699,4 @@ async def purge_due(*, limit: int = 50) -> dict:
         done.append(user_id)
         logger.info("account %s deleted after its grace period", user_id)
 
-    return {"deleted": len(done), "user_ids": done}
+    return {"deleted": len(done), "user_ids": done, "postponed": failed, **files}

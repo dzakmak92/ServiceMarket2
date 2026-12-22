@@ -10,13 +10,14 @@ from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
 from repositories import jobs as jobs_repo
 from repositories import quotes as repo
 from routes._pro import require_pro_id
+from services import tax_rules
 
 router = APIRouter(prefix="/quotes", tags=["quotes"])
 public_router = APIRouter(prefix="/portal", tags=["customer-portal"])
@@ -180,7 +181,8 @@ async def replace_lines(quote_id: str, body: LinesIn, user: dict = Depends(get_c
 
 @router.post("/{quote_id}/revise", status_code=201)
 async def revise(quote_id: str, body: LinesIn, user: dict = Depends(get_current_user)):
-    """A change creates version N+1; version N is superseded, never rewritten."""
+    """A change creates version N+1 as a draft; version N is superseded when
+    N+1 is sent, never rewritten."""
     pro_id = await require_pro_id(user)
     try:
         return await repo.revise(pro_id, quote_id, lines=_lines(body.lines))
@@ -188,6 +190,8 @@ async def revise(quote_id: str, body: LinesIn, user: dict = Depends(get_current_
         raise HTTPException(404, str(e))
     except PermissionError as e:
         raise HTTPException(409, str(e))
+    except tax_rules.TreatmentRefused as e:
+        raise HTTPException(400, str(e))
 
 
 @router.get("/{quote_id}/pdf")
@@ -204,7 +208,8 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
 
     pro = await pg.fetchrow("select * from pro_profiles where id = $1", pro_id)
     customer = await pg.fetchrow(
-        "select * from customers where id = $1", quote.get("customer_id")) \
+        "select * from customers where id = $1 and pro_id = $2",
+        quote.get("customer_id"), pro_id) \
         if quote.get("customer_id") else {}
 
     pro = dict(pro or {})
@@ -239,7 +244,10 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
 @router.post("/{quote_id}/send")
 async def send_quote(quote_id: str, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    q = await repo.mark_sent(pro_id, quote_id)
+    try:
+        q = await repo.mark_sent(pro_id, quote_id)
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
     if not q:
         raise HTTPException(404, "Quote not found or already decided")
     job = await pg.fetchrow("select share_token from jobs where id = $1", q["job_id"])
@@ -247,12 +255,18 @@ async def send_quote(quote_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.post("/{quote_id}/accept")
-async def accept_quote(quote_id: str, body: AcceptIn = AcceptIn(),
+async def accept_quote(quote_id: str, request: Request, body: AcceptIn = AcceptIn(),
                        user: dict = Depends(get_current_user)):
-    """Pro-side acceptance, for when the customer says yes on the doorstep."""
+    """Pro-side acceptance, for when the customer says yes on the doorstep.
+
+    The name the pro enters for the customer is kept with the acceptance;
+    it was accepted by the model and then thrown away.
+    """
     pro_id = await require_pro_id(user)
     try:
-        return await repo.accept(quote_id, pro_id=pro_id)
+        return await repo.accept(
+            quote_id, pro_id=pro_id,
+            make_evidence=_quote_evidence(request, "accepted", body.accepted_by, channel="pro"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -387,13 +401,15 @@ async def complete_job(job_id: str,
         invoice = await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except (LookupError, ValueError) as e:
         return {"job": job, "invoice": None, "invoice_error": str(e)}
-    # Only once the invoice exists. `completed -> invoiced` is a real
-    # transition and claiming it without a document would be a lie the ledger
-    # then has to live with.
-    try:
-        job = await jobs_repo.set_status(pro_id, job_id, "invoiced")
-    except ValueError:
-        pass
+    # Only once the invoice has something on it. `completed -> invoiced` is a
+    # real transition and claiming it without a document would be a lie the
+    # ledger then has to live with — and a job with no quote now gets an empty
+    # draft for the pro to fill in, which is not a document yet either.
+    if invoice.get("lines"):
+        try:
+            job = await jobs_repo.set_status(pro_id, job_id, "invoiced")
+        except ValueError:
+            pass
     return {"job": job, "invoice": invoice, "invoice_error": None}
 
 
@@ -418,6 +434,37 @@ async def draft_invoice(job_id: str,
         raise HTTPException(400, str(e))
 
 
+class AbschlagIn(BaseModel):
+    # One or the other. A percentage of the contract is how a Bauvertrag
+    # usually words it; a round amount is how the pro says it on the phone.
+    percent: Optional[float] = Field(default=None, gt=0, le=100)
+    amount_gross: Optional[float] = Field(default=None, gt=0, le=10_000_000)
+
+
+@invoice_router.post("/{job_id}/abschlag-invoice", status_code=201)
+async def draft_abschlag(job_id: str, body: AbschlagIn,
+                         user: dict = Depends(get_current_user)):
+    """Draft an Abschlagsrechnung for a share of the contract.
+
+    The "Zahlungsanfragen" form used to post a partial payment request to a
+    route that does not exist and lose what was typed. A request for part of
+    the money on a contract is an Abschlagsrechnung, and this draws one up —
+    split across the contract's VAT rates — for the pro to check and issue.
+    """
+    pro_id = await require_pro_id(user)
+    try:
+        return await repo.draft_abschlag_from_job(
+            pro_id, job_id, percent=body.percent, amount_gross=body.amount_gross)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+    except tax_rules.TreatmentRefused as e:
+        raise HTTPException(400, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 # ══════════════════════════════════════════════════════════════════════
 # Customer portal — no account, share token is the credential
 # ══════════════════════════════════════════════════════════════════════
@@ -429,26 +476,158 @@ async def portal_view(share_token: str):
         raise HTTPException(404, "This link is no longer valid.")
     for q in data["quotes"]:
         await repo.mark_viewed(str(q["id"]))
-    return data
+    return _public_portal(data)
+
+
+# Internal ids the link holder has no use for. The customer id in particular
+# was the key to another tenant's CRM record (see repositories/ownership.py);
+# the page needs only the quote ids it posts decisions against.
+_PORTAL_JOB_HIDDEN = ("id", "pro_id", "customer_id")
+_PORTAL_QUOTE_HIDDEN = ("pro_id", "customer_id", "job_id", "supersedes_id",
+                        "template_id", "group_id")
+
+
+def _public_quote(q):
+    return {k: v for k, v in dict(q).items() if k not in _PORTAL_QUOTE_HIDDEN} if q else q
+
+
+def _public_portal(data: dict) -> dict:
+    out = dict(data)
+    out["job"] = {k: v for k, v in dict(data["job"]).items() if k not in _PORTAL_JOB_HIDDEN}
+    out["quotes"] = [_public_quote(q) for q in data["quotes"]]
+    return out
+
+
+async def _tell_pro_about_quote(q: dict, job: dict, *, accepted: bool,
+                                reason: str = "") -> None:
+    """In-app notice and mail to the pro; see services/notify."""
+    from services.notify import eur, notify_pro
+    number = q.get("quote_number") or "Angebot"
+    if accepted:
+        title = f"Angebot {number} angenommen"
+        body = (f"Ihr Kunde hat das Angebot {number} für „{job.get('title') or ''}“ "
+                f"über {eur(q.get('gross_total'))} angenommen.")
+    else:
+        title = f"Angebot {number} abgelehnt"
+        body = (f"Ihr Kunde hat das Angebot {number} für „{job.get('title') or ''}“ abgelehnt."
+                + (f"\nBegründung: {reason}" if reason else ""))
+    await notify_pro(str(q["pro_id"]), kind="quote_accepted" if accepted else "quote_rejected",
+                     title=title, body=body, link_to=f"/quotes/{q['id']}",
+                     job_id=str(q["job_id"]) if q.get("job_id") else None)
+
+
+@public_router.get("/{share_token}/invoices/{invoice_id}/pdf")
+async def portal_invoice_pdf(share_token: str, invoice_id: str):
+    """The invoice PDF, for the customer whose job it is.
+
+    Scoped by the share token: only an issued invoice on this job, never a
+    draft and never another job's. Same renderer as the pro's download, so
+    the customer gets the document the pro sees.
+    """
+    from fastapi.responses import Response
+
+    from repositories import invoices as invoices_repo
+    from services.invoice_pdf import render_invoice_pdf
+
+    try:
+        row = await pg.fetchrow(
+            """
+            select i.id::text as id, i.pro_id::text as pro_id
+              from invoices i join jobs j on j.id = i.job_id
+             where i.id = $1::uuid and j.share_token = $2 and j.deleted_at is null
+               and i.status <> 'draft'
+            """, invoice_id, share_token)
+    except Exception:  # a malformed id is a 404, not a 500
+        row = None
+    if not row:
+        raise HTTPException(404, "Diese Rechnung ist über diesen Link nicht verfügbar.")
+    inv = await invoices_repo.get(row["pro_id"], row["id"])
+    pdf = render_invoice_pdf(inv)
+    name = (inv.get("invoice_number") or "rechnung").replace("/", "-")
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="{name}.pdf"',
+                             "Cache-Control": "private, no-store"})
+
+
+class PortalAcceptIn(BaseModel):
+    # The typed name is the signature. Required: an acceptance nobody put a
+    # name to is not evidence of anything (see migration 045). Stripped
+    # before the length check, or three spaces passed as a name.
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(min_length=2, max_length=200)
+    # What the customer was looking at when they pressed "Annehmen". If the
+    # business changed the offer since, the "yes" must not bind them to the
+    # new price. Optional: the lines of a sent quote are frozen, so the
+    # version alone already pins it; the current portal sends both.
+    version: Optional[int] = Field(default=None, ge=1)
+    gross_total: Optional[float] = None
+
+
+class PortalRejectIn(BaseModel):
+    reason: str = Field(default="", max_length=500)
+    name: Optional[str] = Field(default=None, max_length=200)
+
+
+def _quote_evidence(request: Request, decision: str, name: Optional[str], channel="portal"):
+    from services.decisions import evidence, quote_document
+
+    def make(q: dict, lines: list) -> dict:
+        return evidence(request, subject="quote", subject_id=str(q["id"]),
+                        job_id=str(q["job_id"]), decision=decision, typed_name=name,
+                        document=quote_document(q, lines),
+                        document_ref=q.get("quote_number"), channel=channel)
+    return make
 
 
 @public_router.post("/{share_token}/quotes/{quote_id}/accept")
-async def portal_accept(share_token: str, quote_id: str):
+async def portal_accept(share_token: str, quote_id: str, body: PortalAcceptIn,
+                        request: Request):
     data = await repo.get_by_share_token(share_token)
-    if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
-        raise HTTPException(404, "This link is no longer valid.")
+    if not data:
+        raise HTTPException(404, "Dieser Link ist nicht mehr gültig.")
+    if not any(str(q["id"]) == quote_id for q in data["quotes"]):
+        # Revised since the page was loaded: the version on the customer's
+        # screen is superseded. Say that, rather than "link not valid".
+        replaced = await pg.fetchval(
+            "select 1 from quotes where id = $1 and job_id = $2 and status = 'superseded'",
+            quote_id, data["job"]["id"])
+        if replaced:
+            raise HTTPException(409, repo.STALE_QUOTE)
+        raise HTTPException(404, "Dieser Link ist nicht mehr gültig.")
+    before = next(q for q in data["quotes"] if str(q["id"]) == quote_id)
     try:
-        return await repo.accept(quote_id)
+        row = await repo.accept(
+            quote_id, portal=True,
+            expected=body.model_dump(include={"version", "gross_total"}, exclude_none=True),
+            make_evidence=_quote_evidence(request, "accepted", body.name))
+    except repo.QuoteExpired as e:
+        # Recorded as expired, so the page and the pro's list agree with the
+        # refusal instead of offering the same button again.
+        await pg.execute(
+            "update quotes set status = 'expired' where id = $1 "
+            "and status in ('sent','viewed','negotiating')", quote_id)
+        raise HTTPException(409, str(e))
     except (LookupError, ValueError) as e:
         raise HTTPException(409, str(e))
+    if before["status"] != "accepted":
+        await _tell_pro_about_quote(dict(row), dict(data["job"]), accepted=True)
+    return _public_quote(row)
 
 
 @public_router.post("/{share_token}/quotes/{quote_id}/reject")
-async def portal_reject(share_token: str, quote_id: str, body: RejectIn):
+async def portal_reject(share_token: str, quote_id: str, body: PortalRejectIn,
+                        request: Request):
+    from services.decisions import CLOSED_JOB, MSG_JOB_CLOSED
     data = await repo.get_by_share_token(share_token)
     if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
         raise HTTPException(404, "This link is no longer valid.")
+    if data["job"]["status"] in CLOSED_JOB:
+        raise HTTPException(409, MSG_JOB_CLOSED)
     try:
-        return await repo.reject(quote_id, body.reason)
+        row = await repo.reject(quote_id, body.reason,
+                                make_evidence=_quote_evidence(request, "rejected", body.name))
     except LookupError as e:
         raise HTTPException(404, str(e))
+    await _tell_pro_about_quote(dict(row), dict(data["job"]), accepted=False,
+                                reason=(body.reason or "").strip()[:500])
+    return _public_quote(row)

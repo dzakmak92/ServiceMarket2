@@ -44,7 +44,29 @@ export default function BillingTab({ projectId, t }) {
   return (
     <div className="space-y-6" data-testid="pm-billing-tab">
       {err && <div className="card-lg bg-red-warn/5 border border-red-warn/30 text-red-text text-sm flex items-center gap-2"><AlertCircle size={14} /> {err}</div>}
+      <AbschlagSection projectId={projectId} t={t} />
       <ChangeOrdersSection projectId={projectId} cos={cos} reload={load} setErr={setErr} t={t} />
+    </div>
+  );
+}
+
+/* ── Abschlag ─────────────────────────────────────────────────
+   Where "Zahlungsanfragen" used to be. That form posted to a route the API
+   never had, answered "Not Found" and threw away what was typed. Asking the
+   customer for part of the money on a contract is an Abschlagsrechnung — a
+   real invoice with a number and a payment QR, which the Schlussrechnung
+   later deducts — so this opens one. */
+function AbschlagSection({ projectId, t }) {
+  return (
+    <div className="card-lg" data-testid="pm-abschlag">
+      <h3 className="font-headings font-bold text-ink text-base flex items-center gap-2 mb-1">
+        <Receipt size={16} className="text-teal" /> {t('pm_abschlag_title')}
+      </h3>
+      <p className="text-sm text-ink-muted mb-3">{t('pm_abschlag_help')}</p>
+      <Link to={`/jobs/${projectId}/invoice?type=abschlag`} className="btn-primary text-xs"
+            data-testid="pm-abschlag-open">
+        <Receipt size={12} /> {t('pm_abschlag_cta')} <ArrowRight size={12} />
+      </Link>
     </div>
   );
 }
@@ -71,7 +93,9 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
     if (!clean.length) { setErr(t('pm_co_need_item')); return; }
     setBusy(true);
     try {
-      await api.post(`/api/jobs/${projectId}/change-orders`, { title: title.trim(), description: desc.trim(), items: clean, vat_rate: 20 });
+      /* No vat_rate: the server takes it from the pro's country rules. A
+         hard-coded 20 billed German Nachträge at Austrian VAT. */
+      await api.post(`/api/jobs/${projectId}/change-orders`, { title: title.trim(), description: desc.trim(), items: clean });
       setTitle(''); setDesc(''); setItems([{ description: '', qty: 1, unit_net: '' }]); setOpen(false);
       await reload();
     } catch (e) { setErr(e?.response?.data?.detail || 'Failed'); }

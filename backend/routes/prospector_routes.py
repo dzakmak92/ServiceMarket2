@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 
 from auth import require_admin
 from db import pg
+from routes import prospector_chat_routes
 from services import site_builder, site_builder_chat, webscore
 from services.prospect_categories import CATEGORIES, HOLD
 
@@ -1004,6 +1005,9 @@ async def rescore(pid: str, admin: dict = Depends(require_admin)):
 # served only here, behind the admin check, never from a public URL. The
 # drawer fetches the HTML with the admin's token and opens it in a new tab.
 
+DEMO_CSP = "sandbox allow-scripts allow-popups allow-forms; frame-ancestors 'self'"
+
+
 @router.get("/{pid}/demos/{did}", response_class=HTMLResponse)
 async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
     try:
@@ -1015,9 +1019,17 @@ async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
         raise HTTPException(404, "Demo not found")
     if row["delete_after"] < date.today():
         raise HTTPException(410, "This demo passed its 60-day limit and is due for deletion")
+    # The page was written by an LLM from scraped web content, so its scripts
+    # are untrusted. Served on the app's own origin they ran with the admin's
+    # session (a demo could read /api/admin/users). `sandbox` without
+    # allow-same-origin gives the document an opaque origin: it renders and
+    # its scripts run, but it holds no cookies and cannot call the API.
     return HTMLResponse(row["html"], headers={
         "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store",
-        "Content-Disposition": "inline"})
+        "Content-Disposition": "inline",
+        "Content-Security-Policy": DEMO_CSP,
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer"})
 
 
 class DemoIn(BaseModel):
@@ -1074,7 +1086,13 @@ def _build_starter(pid: str):
     return start
 
 
-async def _start_chat_build(pid: str, admin: dict) -> dict:
+def _api_base(request: Request) -> str:
+    """Where the chat sends its results: this deployment's own API, so a build
+    started from staging or a local setup never writes to production."""
+    return (os.environ.get("FRONTEND_URL") or str(request.base_url)).rstrip("/") + "/api"
+
+
+async def _start_chat_build(pid: str, admin: dict, request: Request) -> dict:
     p = await _load(pid)
     if p.get("do_not_contact"):
         raise HTTPException(409, "This business objected – no demo website")
@@ -1098,9 +1116,18 @@ async def _start_chat_build(pid: str, admin: dict) -> dict:
         raise
     if row is None:
         raise HTTPException(409, "A website build is already running for this business")
+    token = site_builder_chat.new_callback_token()
+    try:
+        await store.update(row["id"], callback_hash=prospector_chat_routes.token_hash(token),
+                           callback_expires_at=datetime.now(timezone.utc) + site_builder_chat.CALLBACK_TTL)
+    except Exception:  # noqa: BLE001 — migration 029 not applied
+        return site_builder.public(await store.update(
+            row["id"], status="failed", finished_at="now",
+            error="Datenbank-Migration 029_prospect_build_callback.sql fehlt"))
     try:
         title = site_builder_chat.chat_title(p.get("name"), p.get("ref_code"))
-        chat = await site_builder_chat.fire(row["id"], pid, title=title)
+        chat = await site_builder_chat.fire(row["id"], pid, title=title,
+                                            api=_api_base(request), token=token)
     except Exception as exc:  # noqa: BLE001 — shown to the owner, never a crash
         msg = str(exc) if isinstance(exc, RuntimeError) else "Claude Code nicht erreichbar"
         return site_builder.public(await store.update(row["id"], status="failed", finished_at="now", error=msg))
@@ -1110,11 +1137,11 @@ async def _start_chat_build(pid: str, admin: dict) -> dict:
 
 
 @router.post("/{pid}/build")
-async def start_build(pid: str, admin: dict = Depends(require_admin)):
+async def start_build(pid: str, request: Request, admin: dict = Depends(require_admin)):
     """Start building the prospect's demo website: in a Claude Code chat when
     one is set up, otherwise with a Managed Agent."""
     if site_builder_chat.configured():
-        return await _start_chat_build(pid, admin)
+        return await _start_chat_build(pid, admin, request)
     missing = site_builder.missing_config()
     if missing:
         raise HTTPException(503, "Website builder is not set up – missing: " + ", ".join(missing))

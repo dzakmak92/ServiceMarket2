@@ -22,6 +22,7 @@ import ExportJobFileModal from '../../components/ExportJobFileModal';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { fmtEur } from '../../utils/money';
 import { fmtDateTime } from '../../utils/money';
+import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 
 const BACKEND = apiBase || '';
 
@@ -329,12 +330,7 @@ function MaterialsTab({ projectId, t }) {
     if (!file.type.startsWith('image/')) { toast.error(t('pm_mat_photo_imgonly')); return; }
     setUploadingId(mat.id);
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('kind', 'job_photo');
-      const { data } = await api.post('/api/uploads', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const data = await uploadFile(file, { kind: 'job_photo' });
       // The ref, never the signed URL the API also returns. Storing the URL
       // works until it expires; storing the ref works forever.
       const photos = [...(mat.photos || []), data.storage_ref];
@@ -342,7 +338,7 @@ function MaterialsTab({ projectId, t }) {
       await load();
       toast.success(t('pm_mat_photo_added'));
     } catch (e) {
-      toast.error(e?.response?.data?.detail || t('pm_mat_photo_failed'));
+      toast.error(uploadErrorMessage(e, t, t('pm_mat_photo_failed')));
     } finally { setUploadingId(null); }
   };
 

@@ -18,6 +18,7 @@ from decimal import Decimal
 from typing import Any, Optional
 
 from db import pg
+from repositories import ownership
 
 # The five categories a tradesperson's expenses actually fall into, plus a
 # catch-all. Kept short on purpose: a long list means everything lands in
@@ -54,19 +55,61 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
     """
     start, end = _period(year, month, quarter)
 
+    # Three corrections to summing the raw lines, each of which overstated
+    # the output VAT:
+    #
+    #   · The document discount. Lines carry their amounts before it; issue()
+    #     applies it per line, rounded to the cent, and so does this. Summing
+    #     the raw lines reported VAT on money the customer never paid.
+    #   · Abschlag and Schluss. A Schlussrechnung lists the whole job and
+    #     deducts the Abschläge only from the amount due, so its lines
+    #     contained revenue the Abschläge had already reported. Each
+    #     Schlussrechnung here nets off, per rate, the Abschläge it deducted
+    #     (issued on or before it and not cancelled by then — the same set
+    #     issue() deducted), and the Storno of a Schlussrechnung adds them
+    #     back, so cancelling a final invoice does not take the Abschläge'
+    #     VAT out of the return with it.
+    #   · Stornos are counted with their negative amounts in their own
+    #     period, as before; the cancelled original stays in its period.
     rows = await pg.fetch(
         """
-        select l.vat_rate,
-               l.tax_treatment::text as treatment,
-               sum(l.net_amount) as net,
-               sum(l.vat_amount) as vat
-          from invoice_lines l
-          join invoices i on i.id = l.invoice_id
-         where i.pro_id = $1
-           and i.status <> 'draft'
-           and i.issue_date >= $2 and i.issue_date < $3
-         group by l.vat_rate, l.tax_treatment
-         order by l.vat_rate desc
+        with scope as (
+          select i.* from invoices i
+           where i.pro_id = $1 and i.status <> 'draft'
+             and i.issue_date >= $2 and i.issue_date < $3
+        ),
+        own as (
+          select l.vat_rate, l.tax_treatment::text as treatment,
+                 round(l.net_amount * (1 - coalesce(i.discount_pct, 0) / 100.0), 2) as net,
+                 round(l.vat_amount * (1 - coalesce(i.discount_pct, 0) / 100.0), 2) as vat
+            from scope i join invoice_lines l on l.invoice_id = i.id
+        ),
+        finals as (
+          -- Schlussrechnungen in the period (+1) and Stornos of one (-1).
+          select s.job_id, s.issue_date as final_date,
+                 case when i.type = 'storno' then -1 else 1 end as sign
+            from scope i
+            join invoices s on s.id = case when i.type = 'storno'
+                                           then i.storno_of_id else i.id end
+           where s.type = 'schluss' and s.job_id is not null
+        ),
+        netted as (
+          select l.vat_rate, l.tax_treatment::text as treatment,
+                 -f.sign * round(l.net_amount * (1 - coalesce(a.discount_pct, 0) / 100.0), 2) as net,
+                 -f.sign * round(l.vat_amount * (1 - coalesce(a.discount_pct, 0) / 100.0), 2) as vat
+            from finals f
+            join invoices a on a.job_id = f.job_id and a.pro_id = $1
+                           and a.type = 'abschlag' and a.status <> 'draft'
+                           and a.issue_date <= f.final_date
+                           and (a.cancelled_at is null
+                                or a.cancelled_at::date > f.final_date)
+            join invoice_lines l on l.invoice_id = a.id
+        )
+        select vat_rate, treatment, sum(net) as net, sum(vat) as vat
+          from (select * from own union all select * from netted) x
+         group by vat_rate, treatment
+        having sum(net) <> 0 or sum(vat) <> 0
+         order by vat_rate desc, treatment
         """,
         pro_id, start, end)
 
@@ -83,6 +126,13 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
         """,
         pro_id, start, end)
     in_vat = Decimal(str(inp["vat"]))
+    # A Kleinunternehmer may not reclaim input VAT (§ 12 Abs. 10 / § 6 Abs. 1
+    # Z 27 AT, § 19 Abs. 1 DE). Subtracting their receipts' VAT showed a
+    # refund that does not exist.
+    klein = bool(await pg.fetchval(
+        "select is_kleinunternehmer from pro_profiles where id = $1", pro_id))
+    if klein:
+        in_vat = Decimal(0)
 
     # §13b turnover is reported by the supplier but carries no VAT — it needs
     # its own line on the return, not silent inclusion in the standard band.
@@ -106,6 +156,7 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
         "zero_rated_net": float(zero_rated_net),
         "input_net": float(inp["net"]),
         "input_vat": float(in_vat),
+        "input_vat_deductible": not klein,
         "payable": float(out_vat - in_vat),
     }
 
@@ -190,7 +241,7 @@ async def datev_csv(pro_id: str, year: int) -> str:
                i.gross_total, i.net_total, i.vat_total, i.type::text as t,
                coalesce(c.name, c.company_name, '') as customer
           from invoices i
-          left join customers c on c.id = i.customer_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
          where i.pro_id = $1 and i.status <> 'draft'
            and i.issue_date >= $2 and i.issue_date < $3
          order by i.issue_date, i.invoice_number
@@ -240,8 +291,17 @@ EXPENSE_FIELDS = {
 OCR_REVIEW_THRESHOLD = 0.75
 
 
+async def _check_expense_links(pro_id: str, payload: dict,
+                               current: Optional[dict] = None) -> None:
+    links = ownership.changed(current, job_id=payload.get("job_id"),
+                              storage_ref=payload.get("storage_ref"))
+    await ownership.require(pro_id, job_id=links.get("job_id"))
+    ownership.require_storage_ref(pro_id, links.get("storage_ref"))
+
+
 async def create_expense(pro_id: str, data: dict) -> dict:
     payload = {k: v for k, v in data.items() if k in EXPENSE_FIELDS and v is not None}
+    await _check_expense_links(pro_id, payload)
     payload["pro_id"] = pro_id
 
     # Derive whichever of net/vat/gross was not supplied.
@@ -292,6 +352,12 @@ async def update_expense(pro_id: str, expense_id: str, data: dict) -> Optional[d
     if not payload:
         return await pg.fetchrow(
             "select * from expenses where id = $1 and pro_id = $2", expense_id, pro_id)
+    cur = await pg.fetchrow(
+        "select job_id, storage_ref from expenses where id = $1 and pro_id = $2",
+        expense_id, pro_id)
+    if not cur:
+        return None
+    await _check_expense_links(pro_id, payload, cur)
     # Any manual edit means a human has looked at it.
     payload["needs_review"] = False
 
@@ -411,7 +477,7 @@ async def mileage(pro_id: str, year: int) -> dict:
                sum(l.net_amount) as travel_net
           from quote_lines l
           join quotes q on q.id = l.quote_id
-          join jobs j on j.id = q.job_id
+          join jobs j on j.id = q.job_id and j.pro_id = q.pro_id
          where q.pro_id = $1 and q.status = 'accepted'
            and l.kind = 'travel' and l.is_selected
            and j.completed_at >= $2 and j.completed_at < $3
@@ -479,7 +545,7 @@ async def revenue_csv(pro_id: str, year: int) -> str:
         select i.issue_date, i.invoice_number, i.net_total, i.vat_total,
                i.gross_total, i.status, c.name as customer, c.country
           from invoices i
-          left join customers c on c.id = i.customer_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
          where i.pro_id = $1 and i.status <> 'draft'
            and i.issue_date >= $2 and i.issue_date < $3
          order by i.issue_date, i.invoice_number

@@ -24,6 +24,7 @@ from typing import Any, Optional
 
 from db import pg
 from repositories import customers as customers_repo
+from repositories import ownership
 from services import tax_rules
 
 LINE_FIELDS = {
@@ -37,6 +38,102 @@ def _d(v: Any) -> Decimal:
     return Decimal(str(v or 0))
 
 
+class ForeignSite(ValueError):
+    """issue() refused: the work site is in another country than the pro's
+    (see tax_rules.foreign_site_refusal)."""
+
+
+async def _site_country(inv) -> Optional[str]:
+    if not inv["job_id"]:
+        return None
+    job = await pg.fetchrow(
+        "select site_address, site_postal_code, site_city, site_country "
+        "from jobs where id = $1", inv["job_id"])
+    return tax_rules.site_country_of(job)
+
+
+async def _site_refusal(fetchrow, inv) -> Optional[str]:
+    if not inv["job_id"]:
+        return None
+    job = await fetchrow(
+        "select site_address, site_postal_code, site_city, site_country "
+        "from jobs where id = $1", inv["job_id"])
+    return tax_rules.foreign_site_refusal(
+        inv["invoice_country"], tax_rules.site_country_of(dict(job) if job else None))
+
+
+class IncompleteInvoice(ValueError):
+    """issue() refused: mandatory invoice fields are missing.
+
+    `missing` carries the codes from tax_rules.MISSING_LABELS so the screen
+    can say exactly what to fill in.
+    """
+
+    def __init__(self, missing: list[str]):
+        self.missing = missing
+        super().__init__(tax_rules.missing_message(missing))
+
+
+def _money(v: Decimal) -> Decimal:
+    return v.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+async def prior_abschlaege(con, job_id) -> list[dict]:
+    """The live Abschlagsrechnungen on a job, each split by VAT rate.
+
+    A Schlussrechnung has to deduct each of them with its own net and tax
+    (§ 14 Abs. 5 UStG DE, UStR Rz 1525 AT), not as one gross lump. The split
+    is computed the way issue() computed the Abschlag's own totals — per line,
+    document discount applied, each rounded to the cent — so the rows add up
+    to the figures printed on the Abschlag itself.
+
+    `con` is anything with fetch(): a transaction inside issue(), the pool
+    module for the draft preview.
+    """
+    if not job_id:
+        return []
+    invs = await con.fetch(
+        """
+        select id, invoice_number, issue_date, discount_pct,
+               net_total, vat_total, gross_total
+          from invoices
+         where job_id = $1 and type = 'abschlag'
+           and status <> 'draft' and cancelled_at is null
+         order by issue_date, invoice_number
+        """, job_id)
+    out = []
+    for inv in invs:
+        keep = Decimal(1) - _d(inv["discount_pct"]) / Decimal(100)
+        rates: dict[Decimal, dict[str, Decimal]] = {}
+        for l in await con.fetch(
+                "select vat_rate, net_amount, vat_amount from invoice_lines "
+                "where invoice_id = $1", inv["id"]):
+            b = rates.setdefault(_d(l["vat_rate"]), {"net": Decimal(0), "vat": Decimal(0)})
+            b["net"] += _money(_d(l["net_amount"]) * keep)
+            b["vat"] += _money(_d(l["vat_amount"]) * keep)
+        out.append({
+            "invoice_id": str(inv["id"]),
+            "invoice_number": inv["invoice_number"],
+            "issue_date": inv["issue_date"].isoformat() if inv["issue_date"] else None,
+            "net": str(_d(inv["net_total"])),
+            "vat": str(_d(inv["vat_total"])),
+            "gross": str(_d(inv["gross_total"])),
+            "rates": [{"vat_rate": str(r), "net": str(b["net"]), "vat": str(b["vat"])}
+                      for r, b in sorted(rates.items())],
+        })
+    return out
+
+
+async def _live_types(con, job_id) -> set[str]:
+    """Which invoice types are already issued and standing on this job."""
+    if not job_id:
+        return set()
+    rows = await con.fetch(
+        "select distinct type::text as type from invoices where job_id = $1 "
+        "and status <> 'draft' and cancelled_at is null and type <> 'storno'", job_id)
+    return {r["type"] for r in rows}
+
+
 async def _assert_owned(pro_id: str, *, customer_id: Optional[str] = None,
                         job_id: Optional[str] = None) -> None:
     """Refuse ids belonging to another business.
@@ -45,13 +142,7 @@ async def _assert_owned(pro_id: str, *, customer_id: Optional[str] = None,
     answer a nonexistent id gets, so probing cannot distinguish "not yours"
     from "not there".
     """
-    for table, value in (("customers", customer_id), ("jobs", job_id)):
-        if not value:
-            continue
-        if not await pg.fetchval(
-                f"select 1 from {table} where id = $1 and pro_id = $2",
-                value, pro_id):
-            raise LookupError(f"{table[:-1].capitalize()} not found")
+    await ownership.require(pro_id, customer_id=customer_id, job_id=job_id)
 
 
 async def _tax_context(pro_id: str, customer_id: Optional[str],
@@ -62,7 +153,7 @@ async def _tax_context(pro_id: str, customer_id: Optional[str],
     if customer_id:
         cust = await pg.fetchrow(
             "select country, type, vat_id, vat_id_validated_at, is_bauleister "
-            "from customers where id = $1", customer_id)
+            "from customers where id = $1 and pro_id = $2", customer_id, pro_id)
     return tax_rules.TaxContext(
         supplier_country=(pro or {}).get("invoice_country") or "AT",
         customer_country=(cust or {}).get("country") or (pro or {}).get("invoice_country") or "AT",
@@ -88,6 +179,7 @@ async def create_draft(pro_id: str, *, job_id: Optional[str] = None,
     # — address, email, phone, vat_id, private notes — into an immutable
     # `customer_snapshot` that erasure is then obliged to keep for ten years.
     await _assert_owned(pro_id, customer_id=customer_id, job_id=job_id)
+    await ownership.require_line_sources(pro_id, lines or [])
     ctx = await _tax_context(pro_id, customer_id)
     allowed = {"service_date_start", "service_date_end", "due_date",
                "payment_terms_days", "note", "storno_of_id", "corrects_id",
@@ -144,11 +236,87 @@ async def replace_lines(pro_id: str, invoice_id: str, lines: list[dict]) -> dict
         raise LookupError("Invoice not found")
     if inv["status"] != "draft":
         raise PermissionError("Only a draft invoice can be edited. Issue a Storno instead.")
+    await ownership.require_line_sources(pro_id, lines)
     ctx = await _tax_context(pro_id, str(inv["customer_id"]) if inv["customer_id"] else None)
     async with pg.transaction() as con:
         await con.execute("delete from invoice_lines where invoice_id = $1", invoice_id)
         await _insert_lines(con, invoice_id, lines, ctx)
     return await get(pro_id, invoice_id)
+
+
+# What a draft's header may be changed to. The lines have their own PUT.
+DRAFT_HEADER = {"service_date_start", "service_date_end", "payment_terms_days", "note"}
+
+
+async def update_draft(pro_id: str, invoice_id: str, data: dict) -> dict:
+    """Edit a draft's header: the Leistungsdatum above all.
+
+    There was no way to set it. A draft took the job's lead date (the day the
+    customer first called) or, failing that, the day it was issued, and that
+    date decides which VAT period the revenue falls in.
+
+    `None` clears a field, so a wrongly prefilled end date can be removed.
+    """
+    inv = await pg.fetchrow(
+        "select id, status, service_date_start, service_date_end from invoices "
+        "where id = $1 and pro_id = $2", invoice_id, pro_id)
+    if not inv:
+        raise LookupError("Invoice not found")
+    if inv["status"] != "draft":
+        raise PermissionError("Only a draft invoice can be edited. Issue a Storno instead.")
+    payload = {k: v for k, v in data.items() if k in DRAFT_HEADER}
+    if not payload:
+        return await get(pro_id, invoice_id)
+    start = payload.get("service_date_start", inv["service_date_start"])
+    end = payload.get("service_date_end", inv["service_date_end"])
+    if start and end and end < start:
+        raise ValueError(
+            "Das Ende des Leistungszeitraums liegt vor seinem Beginn. "
+            "(The service period ends before it starts.)")
+    sql, args = pg.build_update("invoices", payload, "id = $1 and pro_id = $2",
+                                [invoice_id, pro_id])
+    await pg.execute(sql, *args)
+    return await get(pro_id, invoice_id)
+
+
+async def readiness(pro_id: str, invoice_id: str) -> dict:
+    """What issue() would refuse over, asked before pressing the button.
+
+    Same rule (tax_rules.missing_for_issue), so the screen and the server
+    cannot disagree about whether a draft is complete.
+    """
+    inv = await pg.fetchrow(
+        "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
+    if not inv:
+        raise LookupError("Invoice not found")
+    lines = await pg.fetch(
+        "select net_amount, vat_amount, tax_treatment from invoice_lines "
+        "where invoice_id = $1", invoice_id)
+    keep = Decimal(1) - _d(inv["discount_pct"] or 0) / Decimal(100)
+    gross = sum(((_d(l["net_amount"]) + _d(l["vat_amount"])) * keep) for l in lines)
+    pro = await pg.fetchrow(
+        "select p.*, u.name from pro_profiles p join users u on u.id = p.user_id "
+        "where p.id = $1", pro_id)
+    cust = None
+    if inv["customer_id"]:
+        cust = await pg.fetchrow("select * from customers where id = $1", inv["customer_id"])
+    missing = tax_rules.missing_for_issue(
+        country=inv["invoice_country"],
+        is_kleinunternehmer=bool(inv["is_kleinunternehmer"]),
+        pro=pro, customer=cust,
+        service_date_start=inv["service_date_start"],
+        line_count=len(lines), gross=float(gross),
+        reverse_charge=any(l["tax_treatment"] == "reverse_charge_13b" for l in lines),
+    )
+    blocked = await _site_refusal(pg.fetchrow, inv)
+    return {
+        "ready": not missing and not blocked and inv["status"] == "draft",
+        "missing": [{"code": c, "de": tax_rules.MISSING_LABELS[c][0],
+                     "en": tax_rules.MISSING_LABELS[c][1]} for c in missing],
+        # Not a missing field but a refusal: the work site is abroad.
+        "blocked": blocked,
+        "site_country": await _site_country(inv) if blocked else None,
+    }
 
 
 async def issue(pro_id: str, invoice_id: str, *,
@@ -168,7 +336,47 @@ async def issue(pro_id: str, invoice_id: str, *,
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
         if not lines:
-            raise ValueError("Cannot issue an invoice with no line items.")
+            raise ValueError(
+                "Eine Rechnung ohne Positionen kann nicht ausgestellt werden. "
+                "Bitte mindestens eine Position eintragen.")
+
+        # The two ways a job gets billed twice. A plain invoice on top of
+        # Abschläge charges the whole contract again — it has to be the
+        # Schlussrechnung, which deducts them. And an Abschlag after the final
+        # or full invoice asks for money the customer has already been billed.
+        live = await _live_types(con, inv["job_id"])
+        if inv["type"] == "standard" and "abschlag" in live \
+                and not live & {"standard", "schluss"}:
+            raise ValueError(
+                "Für diesen Auftrag gibt es bereits Abschlagsrechnungen. Bitte "
+                "eine Schlussrechnung ausstellen — sie zieht die Abschläge ab.")
+        if inv["type"] == "abschlag" and live & {"standard", "schluss"}:
+            raise ValueError(
+                "Dieser Auftrag ist bereits vollständig abgerechnet. Eine "
+                "Abschlagsrechnung ist nicht mehr möglich.")
+        # A third: an older draft still carrying the quote's positions or a
+        # Nachtrag that another invoice has since billed. Drafts are no longer
+        # duplicated, but one drawn up before the final invoice is still in the
+        # list with an "Ausstellen" button, and issuing it billed it all again.
+        if inv["type"] in ("standard", "schluss") and inv["job_id"]:
+            q_ids = [l["source_quote_line_id"] for l in lines if l["source_quote_line_id"]]
+            co_ids = [l["source_change_order_id"] for l in lines if l["source_change_order_id"]]
+            if q_ids or co_ids:
+                twice = await con.fetchval(
+                    """
+                    select i.invoice_number from invoice_lines l
+                      join invoices i on i.id = l.invoice_id
+                     where i.job_id = $1 and i.id <> $2 and i.status <> 'draft'
+                       and i.cancelled_at is null and i.type in ('standard', 'schluss')
+                       and (l.source_quote_line_id = any($3::uuid[])
+                            or l.source_change_order_id = any($4::uuid[]))
+                     limit 1
+                    """, inv["job_id"], invoice_id, q_ids, co_ids)
+                if twice:
+                    raise ValueError(
+                        f"Positionen dieses Entwurfs sind bereits mit Rechnung "
+                        f"{twice} abgerechnet. Bitte den Entwurf löschen oder "
+                        "diese Positionen entfernen.")
 
         # The document discount, applied after each line's own. `quotes` has
         # always had one and `invoices` did not, so an offer accepted at 10 %
@@ -201,17 +409,24 @@ async def issue(pro_id: str, invoice_id: str, *,
         # A Schlussrechnung nets off what was already invoiced and paid on
         # this job's Abschlagsrechnungen. Getting this wrong is the classic
         # manual error — the customer is billed twice for the same work.
+        #
+        # Kept per Abschlag and per rate, not only as two sums: the PDF has to
+        # deduct each one with its own net and tax, and a lump "bisherige
+        # Abschlagszahlungen" restated the whole VAT without taking any back.
         prior_net = prior_gross = Decimal(0)
+        prior_list: list[dict] = []
+        if inv["type"] == "schluss" and live & {"standard", "schluss"}:
+            raise ValueError(
+                "Für diesen Auftrag gibt es bereits eine Schluss- oder "
+                "Gesamtrechnung. Weitere Leistungen bitte als normale Rechnung.")
         if inv["type"] == "schluss" and inv["job_id"]:
-            prior = await con.fetchrow(
-                """
-                select coalesce(sum(net_total), 0) n, coalesce(sum(gross_total), 0) g
-                  from invoices
-                 where job_id = $1 and type = 'abschlag'
-                   and status <> 'draft' and cancelled_at is null
-                """,
-                inv["job_id"])
-            prior_net, prior_gross = _d(prior["n"]), _d(prior["g"])
+            prior_list = await prior_abschlaege(con, inv["job_id"])
+            prior_net = sum((_d(p["net"]) for p in prior_list), Decimal(0))
+            prior_gross = sum((_d(p["gross"]) for p in prior_list), Decimal(0))
+            if prior_gross > net + vat:
+                raise ValueError(
+                    "Die Abschläge sind höher als die Schlussrechnung. Bitte die "
+                    "Positionen prüfen oder eine Abschlagsrechnung stornieren.")
 
         # Counterparty details frozen as they stand now.
         pro_snap = await con.fetchrow(
@@ -220,7 +435,34 @@ async def issue(pro_id: str, invoice_id: str, *,
         cust_snap = None
         if inv["customer_id"]:
             cust_snap = await con.fetchrow(
-                "select * from customers where id = $1", inv["customer_id"])
+                "select * from customers where id = $1 and pro_id = $2",
+                inv["customer_id"], pro_id)
+
+        # Refused before the number is allocated. Issuing used to check only
+        # that there were lines: a German pro with no UID, Steuernummer or
+        # customer got RG-2026-0001, immutable from that moment, with no
+        # recipient on it and nothing to repair it with but a Storno.
+        service_start = service_date_start or inv["service_date_start"]
+        service_end = service_date_end or inv["service_date_end"]
+        if service_start and service_end and service_end < service_start:
+            raise ValueError(
+                "Das Ende des Leistungszeitraums liegt vor seinem Beginn. "
+                "(The service period ends before it starts.)")
+        missing = tax_rules.missing_for_issue(
+            country=inv["invoice_country"],
+            is_kleinunternehmer=bool(inv["is_kleinunternehmer"]),
+            pro=dict(pro_snap) if pro_snap else None,
+            customer=dict(cust_snap) if cust_snap else None,
+            service_date_start=service_start,
+            line_count=len(lines),
+            gross=float(net + vat),
+            reverse_charge=reverse_charge,
+        )
+        if missing:
+            raise IncompleteInvoice(missing)
+        refusal = await _site_refusal(con.fetchrow, inv)
+        if refusal:
+            raise ForeignSite(refusal)
 
         import json
         def _j(rec):
@@ -233,7 +475,9 @@ async def issue(pro_id: str, invoice_id: str, *,
             update invoices set
               status = 'issued',
               issue_date = current_date,
-              service_date_start = coalesce($3, service_date_start, current_date),
+              -- No fallback to today: the Leistungsdatum is checked above and
+              -- a guessed one decides the wrong VAT period.
+              service_date_start = coalesce($3, service_date_start),
               service_date_end   = coalesce($4, service_date_end),
               due_date = current_date + $5::int,
               payment_terms_days = $5::int,
@@ -242,14 +486,28 @@ async def issue(pro_id: str, invoice_id: str, *,
               has_reverse_charge = $11,
               prior_payments_net = $12, prior_payments_gross = $13,
               pro_snapshot = $14::jsonb, customer_snapshot = $15::jsonb,
-              travel_net = $16
+              travel_net = $16, prior_abschlaege = $17::jsonb
             where id = $1 and pro_id = $2
             returning *
             """,
             invoice_id, pro_id, service_date_start, service_date_end, terms,
             net, vat, net + vat, labor, material, reverse_charge,
             prior_net, prior_gross, _j(pro_snap), _j(cust_snap), travel,
+            json.dumps(prior_list) if prior_list else None,
         )
+
+        # A Nachtrag counts as billed only once it is on an issued invoice
+        # that bills work — not when a draft is drawn up. Flipping it at draft
+        # time meant an abandoned draft swallowed it, and it was never on the
+        # final invoice at all. An Abschlag bills part of the contract, not
+        # the extras, so it consumes none.
+        if inv["type"] in ("standard", "schluss"):
+            co_ids = [l["source_change_order_id"] for l in lines
+                      if l["source_change_order_id"]]
+            if co_ids:
+                await con.execute(
+                    "update change_orders set status = 'invoiced' "
+                    "where id = any($1::uuid[]) and status = 'approved'", co_ids)
 
     if issued and issued["customer_id"]:
         await customers_repo.refresh_rollups(str(issued["customer_id"]))
@@ -274,6 +532,21 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
             raise ValueError("Cannot storno a Storno.")
         if orig["cancelled_by_storno_id"]:
             raise ValueError("This invoice has already been cancelled by a Storno.")
+        if orig["type"] == "abschlag" and orig["job_id"]:
+            # A live Schlussrechnung has already deducted this Abschlag. Cancel
+            # the Abschlag alone and the customer is let off its amount twice:
+            # once by the Storno, once by the deduction on the final invoice.
+            deducted_by = await con.fetchval(
+                """
+                select invoice_number from invoices
+                 where job_id = $1 and type = 'schluss' and status <> 'draft'
+                   and cancelled_at is null and prior_payments_gross > 0
+                 limit 1
+                """, orig["job_id"])
+            if deducted_by:
+                raise ValueError(
+                    f"Die Schlussrechnung {deducted_by} zieht diese Abschlagsrechnung "
+                    "ab. Bitte zuerst die Schlussrechnung stornieren.")
 
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
@@ -336,6 +609,15 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
             "status = 'cancelled', storno_reason = $3 where id = $1",
             invoice_id, st["id"], (reason or "").strip()[:500])
 
+        # The Nachträge it billed are unbilled again — the invoice and its
+        # Storno net to zero, so leaving them `invoiced` would keep them off
+        # the corrected invoice that follows.
+        co_ids = [l["source_change_order_id"] for l in lines if l["source_change_order_id"]]
+        if co_ids:
+            await con.execute(
+                "update change_orders set status = 'approved' "
+                "where id = any($1::uuid[]) and status = 'invoiced'", co_ids)
+
     # Outside the transaction, like issue() and record_payment(). Without it
     # the customer's lifetime value keeps counting an invoice that has just
     # been cancelled — it is only ever recomputed on issue and on payment,
@@ -345,10 +627,67 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
     return dict(st)
 
 
+async def delete_draft(pro_id: str, invoice_id: str) -> None:
+    """Delete an invoice that was never issued.
+
+    Only a draft: it has no number and no legal effect, and the database
+    refuses to delete anything else anyway (invoices_enforce_immutability).
+    Without this, every abandoned attempt stayed at the top of the list for
+    good.
+
+    Drafts drawn up before Nachträge were consumed at issue had already
+    flipped theirs to `invoiced`. Those are handed back, unless an issued
+    invoice really does carry them.
+    """
+    async with pg.transaction() as con:
+        inv = await con.fetchrow(
+            "select status from invoices where id = $1 and pro_id = $2 for update",
+            invoice_id, pro_id)
+        if not inv:
+            raise LookupError("Invoice not found")
+        if inv["status"] != "draft":
+            raise PermissionError(
+                "Eine ausgestellte Rechnung kann nicht gelöscht werden. "
+                "Bitte stornieren.")
+        await con.execute(
+            """
+            update change_orders c set status = 'approved'
+             where c.status = 'invoiced'
+               and c.id in (select source_change_order_id from invoice_lines
+                             where invoice_id = $1 and source_change_order_id is not null)
+               and not exists (
+                 select 1 from invoice_lines l join invoices i on i.id = l.invoice_id
+                  where l.source_change_order_id = c.id and i.id <> $1
+                    and i.status <> 'draft' and i.cancelled_at is null)
+            """, invoice_id)
+        await con.execute("delete from invoices where id = $1", invoice_id)
+
+
+def _json_list(v: Any) -> list:
+    """jsonb arrives from asyncpg as text."""
+    if isinstance(v, list):
+        return v
+    if isinstance(v, str) and v.strip():
+        import json
+        try:
+            out = json.loads(v)
+        except ValueError:
+            return []
+        return out if isinstance(out, list) else []
+    return []
+
+
 async def get(pro_id: str, invoice_id: str) -> Optional[dict]:
     inv = await pg.fetchrow(
         "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
     if inv:
+        # What a Schlussrechnung deducts. Frozen once issued; on a draft it is
+        # what issue() would deduct today, so the editor can show the
+        # Restbetrag before anything is final.
+        if inv["type"] == "schluss":
+            inv["prior_abschlaege"] = (
+                await prior_abschlaege(pg, inv["job_id"]) if inv["status"] == "draft"
+                else _json_list(inv.get("prior_abschlaege")))
         inv["lines"] = await pg.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
         inv["payments"] = await pg.fetch(
@@ -411,8 +750,8 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         where.append(f"extract(month from i.issue_date) = ${len(args)}")
 
     clause = " and ".join(where)
-    joins = ("left join customers c on c.id = i.customer_id "
-             "left join jobs j on j.id = i.job_id")
+    joins = ("left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id "
+             "left join jobs j on j.id = i.job_id and j.pro_id = i.pro_id")
     total = await pg.fetchval(
         f"select count(*) from invoices i {joins} where {clause}", *args)
 
@@ -448,23 +787,66 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
 
 
 async def record_payment(pro_id: str, invoice_id: str, data: dict) -> dict:
-    inv = await pg.fetchrow(
-        "select id, status from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
-    if not inv:
-        raise LookupError("Invoice not found")
-    if inv["status"] == "draft":
-        raise ValueError("Issue the invoice before recording a payment against it.")
+    """Record money received against an issued invoice.
 
-    allowed = {"amount", "method", "paid_on", "reference", "note", "beleg_ref", "psp_session_id"}
-    payload = {k: v for k, v in data.items() if k in allowed and v is not None}
-    payload["invoice_id"] = invoice_id
-    sql, args = pg.build_insert("invoice_payments", payload)
-    pay = await pg.fetchrow(sql, *args)
+    Every payment row counts as income in the EÜR and moves the invoice's
+    payment state, so what is accepted here is what the books will say. It
+    took anything: a negative amount, ten times the invoice, a payment on an
+    invoice already cancelled, or on the Storno credit note itself — and each
+    of those was then booked as revenue.
 
-    row = await pg.fetchrow("select customer_id from invoices where id = $1", invoice_id)
-    if row and row["customer_id"]:
-        await customers_repo.refresh_rollups(str(row["customer_id"]))
+    Locked for update so two payments racing for the last open euro cannot
+    both pass the outstanding check.
+    """
+    from datetime import date, timedelta
+
+    amount = _d(data.get("amount"))
+    if amount <= 0:
+        raise ValueError("Der Betrag muss größer als 0 sein.")
+    paid_on = data.get("paid_on")
+    # A day of slack: the server runs on UTC and the pro may be an hour
+    # ahead of it just after midnight.
+    if paid_on and paid_on > date.today() + timedelta(days=1):
+        raise ValueError("Das Zahlungsdatum liegt in der Zukunft.")
+
+    async with pg.transaction() as con:
+        inv = await con.fetchrow(
+            "select id, status, type, cancelled_at, outstanding, customer_id "
+            "from invoices where id = $1 and pro_id = $2 for update", invoice_id, pro_id)
+        if not inv:
+            raise LookupError("Invoice not found")
+        if inv["status"] == "draft":
+            raise ValueError(
+                "Die Rechnung ist noch ein Entwurf. Bitte zuerst ausstellen, "
+                "dann die Zahlung erfassen.")
+        if inv["type"] == "storno":
+            raise ValueError(
+                "Eine Stornorechnung ist eine Gutschrift — darauf wird keine "
+                "Zahlung erfasst.")
+        if inv["cancelled_at"] or inv["status"] == "cancelled":
+            raise ValueError(
+                "Diese Rechnung ist storniert. Zahlungen bitte auf der "
+                "korrigierten Rechnung erfassen.")
+        outstanding = _d(inv["outstanding"])
+        if amount > outstanding:
+            raise ValueError(
+                f"Der Betrag ist höher als der offene Betrag "
+                f"({_eur_de(outstanding)} €).")
+
+        allowed = {"amount", "method", "paid_on", "reference", "note", "beleg_ref", "psp_session_id"}
+        payload = {k: v for k, v in data.items() if k in allowed and v is not None}
+        payload["amount"] = amount
+        payload["invoice_id"] = invoice_id
+        sql, args = pg.build_insert("invoice_payments", payload)
+        pay = dict(await con.fetchrow(sql, *args))
+
+    if inv["customer_id"]:
+        await customers_repo.refresh_rollups(str(inv["customer_id"]))
     return pay
+
+
+def _eur_de(v: Decimal) -> str:
+    return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 async def delete_payment(pro_id: str, invoice_id: str, payment_id: str) -> bool:
@@ -500,7 +882,7 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
                c.phone as customer_phone,
                current_date - i.due_date as days_overdue
           from invoices i
-          left join customers c on c.id = i.customer_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
          where i.pro_id = $1
            and i.status <> 'draft' and i.cancelled_at is null
            and i.type <> 'storno'

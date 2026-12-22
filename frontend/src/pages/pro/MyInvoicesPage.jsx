@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import SkeletonList from '../../components/motion/SkeletonList';
 import api, { formatError, apiBase } from '../../api/client';
 import useEscapeKey from '../../hooks/useEscapeKey';
+import NumberField from '../../components/NumberField';
 import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
@@ -26,6 +27,12 @@ const monthNames = () => Array.from({ length: 12 }, (_, i) =>
   new Date(2026, i, 1).toLocaleDateString(moneyLocale(), { month: 'short' }));
 
 const MYINV_TAB_KEYS = ['all', 'issued', 'partial', 'paid', 'storno', 'cancelled'];
+
+/* The Pay-Now link (Stripe-hosted card payment) is hidden until there is a
+   payment rail: /api/pay-link/* is not mounted, so the toggle answered every
+   click with an error and the customer page behind it could not load. Bank
+   transfers recorded below are unaffected. */
+const PAY_NOW_LIVE = false;
 
 /** The frozen counterparty, whatever shape the driver handed it back in. */
 function snapshotName(row) {
@@ -182,6 +189,31 @@ export default function MyInvoicesPage() {
   const markPaid = async (inv) => {
     setBusy(inv.id);
     try { await api.post(`/api/invoices/${inv.id}/mark-paid`); await load(); }
+    catch (e) { toast.error(formatError(e)); }
+    finally { setBusy(null); }
+  };
+
+  /* A draft can be finished from the list. An external invoice has no job
+     and therefore no editor to go back to, so without these it sat here with
+     no action at all — never issuable, never removable. */
+  const issueDraft = async (inv) => {
+    if (!window.confirm(t('myinv_issue_confirm'))) return;
+    setBusy(inv.id);
+    try {
+      const { data } = await api.post(`/api/invoices/${inv.id}/issue`, {});
+      toast.success(t('myinv_issued_ok', { n: data?.invoice_number || '' }));
+      await load();
+    } catch (e) { toast.error(formatError(e)); }
+    finally { setBusy(null); }
+  };
+  const deleteDraft = async (inv) => {
+    if (!window.confirm(t('proinv_delete_confirm'))) return;
+    setBusy(inv.id);
+    try {
+      await api.delete(`/api/invoices/${inv.id}`);
+      toast.success(t('proinv_deleted'));
+      await load();
+    } catch (e) { toast.error(formatError(e)); }
     finally { setBusy(null); }
   };
 
@@ -397,6 +429,8 @@ export default function MyInvoicesPage() {
                   onMarkPaid={() => markPaid(inv)}
                   onAddPayment={() => setPayDialog(inv)}
                   onStorno={() => setStornoDialog(inv)}
+                  onIssueDraft={() => issueDraft(inv)}
+                  onDeleteDraft={() => deleteDraft(inv)}
                 />
               ))}
               <AdminPagination
@@ -626,7 +660,8 @@ function StatCard({ icon: Icon, colour, label, value, sub }) {
 }
 
 
-function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid, onAddPayment, onStorno }) {
+function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid, onAddPayment, onStorno,
+  onIssueDraft, onDeleteDraft }) {
   const isStorno = !!inv.is_storno;
   const isCancelled = !!inv.cancelled_by_storno_id;
   /* "External" is an invoice with no job behind it — a paper invoice typed
@@ -714,11 +749,26 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
       <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-sm-border" data-testid={`myinv-actions-${inv.id}`}>
         {/* LEFT: read-only icons (Preview, Download, Share) */}
         <div className="flex items-center gap-1">
+          {/* Opens this draft, not a new one. The link went to the job's
+              editor, which drew up a fresh draft every time it was pressed. */}
           {isDraft && inv.job_id && (
-            <Link to={`/jobs/${inv.job_id}/invoice`} className="btn-secondary text-xs"
+            <Link to={`/jobs/${inv.job_id}/invoice?invoice=${inv.id}`} className="btn-secondary text-xs"
                   data-testid={`myinv-continue-${inv.id}`}>
               <FileText size={12} className="inline mr-1" />{t('myinv_continue_draft')}
             </Link>
+          )}
+          {isDraft && !inv.job_id && (
+            <button type="button" onClick={onIssueDraft} disabled={busy}
+                    className="btn-secondary text-xs" data-testid={`myinv-issue-${inv.id}`}>
+              <CheckCircle2 size={12} className="inline mr-1" />{t('myinv_issue_draft')}
+            </button>
+          )}
+          {isDraft && (
+            <button type="button" onClick={onDeleteDraft} disabled={busy}
+                    className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-semibold text-red-text hover:bg-red-warn/10"
+                    data-testid={`myinv-delete-${inv.id}`}>
+              <Trash2 size={12} /> {t('myinv_delete_draft')}
+            </button>
           )}
           {!isDraft && (<>
           <button
@@ -760,10 +810,12 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
                 disabled={busy}
                 className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-amber/40 bg-amber/5 text-amber-deep hover:bg-amber/15 transition-colors"
                 data-testid={`myinv-online-payment-${inv.id}`}
-                title={t('myinv_btn_online_payment')}
+                title={t('myinv_payment_add')}
               >
+                {/* "Online-Zahlung" was the label, on the one button that
+                    opens the dialog for recording a payment received. */}
                 <CreditCard size={12} />
-                <span className="hidden xs:inline sm:inline">{t('myinv_btn_online_payment')}</span>
+                <span className="hidden xs:inline sm:inline">{t('myinv_payment_add')}</span>
               </button>
               <button
                 onClick={onMarkPaid}
@@ -905,62 +957,33 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
   const [method, setMethod] = useState('transfer');
   const [note, setNote] = useState('');
   const [paidOn, setPaidOn] = useState(dayKey(new Date()));
-  const [payLink, setPayLink] = useState({
-    enabled: !!invoice.pay_link_enabled,
-    token: invoice.pay_link_token || null,
-  });
-  const [linkCopied, setLinkCopied] = useState(false);
-
-  const publicPayUrl = payLink.token ? `${window.location.origin}/pay/${payLink.token}` : '';
-
   const refresh = (updated) => {
     setPayments(updated.payments || []);
     setPaidTotal(Number(updated.paid_total || 0));
     setOutstanding(Number(updated.outstanding ?? 0));
     setAmount(Number(updated.outstanding ?? 0) > 0 ? Number(updated.outstanding) : '');
-    setPayLink({
-      enabled: !!updated.pay_link_enabled,
-      token: updated.pay_link_token || null,
-    });
   };
 
-  const togglePayLink = async () => {
-    setBusy(true);
-    try {
-      if (payLink.enabled) {
-        await api.post(`/api/pay-link/${invoice.id}/disable`);
-        setPayLink((p) => ({ ...p, enabled: false }));
-      } else {
-        const { data } = await api.post(`/api/pay-link/${invoice.id}/enable`);
-        setPayLink({ enabled: true, token: data.pay_link_token });
-      }
-      if (reload) await reload();
-    } catch (e) {
-      window.alert(e?.response?.data?.detail || t('myinv_err_paylink'));
-    } finally { setBusy(false); }
-  };
-
-  const copyPayUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(publicPayUrl);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 1500);
-    } catch { /* noop */ }
-  };
-
+  /* The API takes `amount` and a plain date. This sent `amount_eur` and an
+     ISO timestamp, the 422 was swallowed by a try with no catch, and
+     "Zahlung speichern" did nothing at all — no payment, no message. */
+  const tooMuch = Number(amount) > outstanding + 0.005;
   const add = async () => {
-    if (!amount || Number(amount) <= 0) return;
+    if (!amount || Number(amount) <= 0 || tooMuch) return;
     setBusy(true);
     try {
       const { data } = await api.post(`/api/invoices/${invoice.id}/payments`, {
-        amount_eur: Number(amount),
+        amount: Number(amount),
         method,
-        note,
-        paid_on: paidOn ? new Date(paidOn).toISOString() : null,
+        note: note.trim() || undefined,
+        paid_on: paidOn || undefined,
       });
       refresh(data);
       setNote('');
+      toast.success(t('myinv_payment_saved'));
       if (reload) await reload();
+    } catch (e) {
+      toast.error(formatError(e));
     } finally { setBusy(false); }
   };
 
@@ -971,6 +994,8 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
       const { data } = await api.get(`/api/invoices/${invoice.id}`);
       refresh(data);
       if (reload) await reload();
+    } catch (e) {
+      toast.error(formatError(e));
     } finally { setBusy(false); }
   };
 
@@ -990,37 +1015,10 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
             <div className={`rounded-[10px] p-3 ${outstanding > 0 ? 'bg-amber/10' : 'bg-cream-soft'}`}><p className="text-[10px] uppercase font-bold text-ink-muted">{t('myinv_outstanding')}</p><p className={`text-lg font-headings font-bold ${outstanding > 0 ? 'text-amber-deep' : 'text-ink-muted'}`}>{fmtEur(outstanding)}</p></div>
           </div>
 
-          {/* Pay-Now link (Stripe-hosted, 1% service fee added) */}
-          {outstanding > 0 && (
-            <div className="rounded-[10px] border border-teal/30 bg-teal/5 p-3" data-testid="myinv-paylink-section">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <CreditCard size={14} className="text-teal flex-shrink-0" />
-                  <p className="text-sm font-headings font-bold text-ink truncate">{t('myinv_paylink_title')}</p>
-                </div>
-                <button
-                  onClick={togglePayLink}
-                  disabled={busy}
-                  className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full transition-colors ${payLink.enabled ? 'bg-green-pos/15 text-green-text' : 'bg-cream-deep text-ink-muted hover:bg-cream-deep/70'}`}
-                  data-testid="myinv-paylink-toggle"
-                >
-                  {busy ? <Loader2 size={10} className="animate-spin" /> : (payLink.enabled ? t('myinv_paylink_enabled') : t('myinv_paylink_disabled'))}
-                </button>
-              </div>
-              {payLink.enabled && payLink.token ? (
-                <>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <code className="text-[10px] bg-paper px-2 py-1.5 rounded-[8px] border border-sm-border flex-1 min-w-[200px] break-all" data-testid="myinv-paylink-url">{publicPayUrl}</code>
-                    <button onClick={copyPayUrl} className="btn-ghost text-[10px] px-2 py-1" data-testid="myinv-paylink-copy">{linkCopied ? '✓' : t('myinv_paylink_copy')}</button>
-                    <a href={publicPayUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost text-[10px] px-2 py-1">↗</a>
-                  </div>
-                  <p className="text-[10px] text-ink-muted mt-1.5 leading-tight">{t('myinv_paylink_help')}</p>
-                </>
-              ) : (
-                <p className="text-[11px] text-ink-muted leading-tight">{t('myinv_paylink_off_help')}</p>
-              )}
-            </div>
-          )}
+          {/* No online payment link here: the pay-link API does not exist,
+              and the old copy promised a 1 % surcharge on consumers, which
+              EU law forbids (PSD2 Art. 62(4), § 270a BGB, § 56 ZaDiG). The
+              customer pays by transfer with the invoice's GiroCode. */}
 
           {/* Existing payments */}
           {payments.length > 0 && (
@@ -1030,7 +1028,7 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
                 {payments.map((p) => (
                   <li key={p.id} className="flex items-center justify-between rounded-[8px] bg-cream-soft px-2.5 py-1.5 text-sm" data-testid={`myinv-payment-${p.id}`}>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-ink">{fmtEur(p.amount_eur)} <span className="text-[10px] text-ink-muted uppercase ml-1">{p.method}</span></p>
+                      <p className="font-medium text-ink">{fmtEur(p.amount)} <span className="text-[10px] text-ink-muted uppercase ml-1">{['transfer', 'cash', 'card', 'other'].includes(p.method) ? t(`myinv_method_${p.method}`) : p.method}</span></p>
                       <p className="text-[11px] text-ink-muted">{p.paid_on ? fmtDateShort(p.paid_on) : ''} {p.note ? `· ${p.note}` : ''}</p>
                     </div>
                     <button onClick={() => remove(p.id)} disabled={busy} className="text-ink-muted hover:text-red-warn" data-testid={`myinv-payment-delete-${p.id}`}><Trash2 size={12} /></button>
@@ -1047,7 +1045,11 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
                   <span className="text-[11px] text-ink-muted">{t('myinv_payment_amount')}</span>
-                  <input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="sm-input text-sm w-full" data-testid="myinv-payment-amount" />
+                  {/* NumberField, not type=number: a German "250,50" typed into
+                      a number input arrives as 25050. */}
+                  <NumberField min={0} value={amount === '' ? null : Number(amount)}
+                               onChange={(v) => setAmount(v ?? '')}
+                               className="sm-input text-sm w-full" data-testid="myinv-payment-amount" />
                 </label>
                 <label className="block">
                   <span className="text-[11px] text-ink-muted">{t('myinv_payment_method')}</span>
@@ -1070,7 +1072,12 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
                 className="sm-input text-sm w-full"
                 data-testid="myinv-payment-note"
               />
-              <button onClick={add} disabled={busy || !amount || Number(amount) <= 0} className="btn-primary text-sm w-full" data-testid="myinv-payment-save">
+              {tooMuch && (
+                <p className="text-[11px] text-red-text" data-testid="myinv-payment-too-much">
+                  {t('myinv_payment_too_much', { v: fmtEur(outstanding) })}
+                </p>
+              )}
+              <button onClick={add} disabled={busy || !amount || Number(amount) <= 0 || tooMuch} className="btn-primary text-sm w-full" data-testid="myinv-payment-save">
                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} {t('myinv_payment_save')}
               </button>
             </div>

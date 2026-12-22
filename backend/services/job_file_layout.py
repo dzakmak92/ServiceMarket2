@@ -13,12 +13,23 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
+from html import escape
 from io import BytesIO
 from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
 SUPPORTED_LANGS = ("en", "de", "tr", "es")
+
+
+def _esc(v: Any) -> str:
+    """Text for a reportlab Paragraph, which parses its input as markup.
+
+    Unescaped, a diary entry posted through a sub-contractor link with
+    `<img src=…>` made the server fetch that URL while rendering, and any
+    stray `<` broke the Jobakte for good. Same rule as quote_pdf._esc.
+    """
+    return escape(str(v if v is not None else ""))
 MAX_PHOTOS = 24  # safety cap so the dossier stays a sane size
 
 
@@ -282,7 +293,7 @@ def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
     )
     header_tbl.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (1, 0), (1, 0), "RIGHT")]))
     el.append(header_tbl)
-    el.append(Paragraph(biz_line, s_small))
+    el.append(Paragraph(_esc(biz_line), s_small))
     el.append(Paragraph(
         f"{L['generated_on']}: {datetime.now(timezone.utc).strftime('%d.%m.%Y')}", s_small))
     el.append(Spacer(1, 5 * mm))
@@ -290,11 +301,11 @@ def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
     # ── Summary ──────────────────────────────────────────────────────────
     status_label = L.get(f"status_{proj.get('status', 'done')}", proj.get("status", ""))
     summary_rows = [
-        [Paragraph(f"<b>{L['project']}</b>", s_cell), Paragraph(proj.get("title") or proj.get("job_title") or L["none"], s_cell)],
-        [Paragraph(f"<b>{L['status']}</b>", s_cell), Paragraph(status_label, s_cell)],
-        [Paragraph(f"<b>{L['category']}</b>", s_cell), Paragraph(proj.get("job_category") or L["none"], s_cell)],
-        [Paragraph(f"<b>{L['customer']}</b>", s_cell), Paragraph(" · ".join(filter(None, [cust["name"], cust["city"]])) or L["none"], s_cell)],
-        [Paragraph(f"<b>{L['tradesperson']}</b>", s_cell), Paragraph(pro_snap.get("business_name") or pro_snap.get("name") or L["none"], s_cell)],
+        [Paragraph(f"<b>{L['project']}</b>", s_cell), Paragraph(_esc(proj.get("title") or proj.get("job_title") or L["none"]), s_cell)],
+        [Paragraph(f"<b>{L['status']}</b>", s_cell), Paragraph(_esc(status_label), s_cell)],
+        [Paragraph(f"<b>{L['category']}</b>", s_cell), Paragraph(_esc(proj.get("job_category") or L["none"]), s_cell)],
+        [Paragraph(f"<b>{L['customer']}</b>", s_cell), Paragraph(_esc(" · ".join(filter(None, [cust["name"], cust["city"]])) or L["none"]), s_cell)],
+        [Paragraph(f"<b>{L['tradesperson']}</b>", s_cell), Paragraph(_esc(pro_snap.get("business_name") or pro_snap.get("name") or L["none"]), s_cell)],
         [Paragraph(f"<b>{L['created']}</b>", s_cell), Paragraph(_fmt_date(proj.get("created_at"), lang), s_cell)],
         [Paragraph(f"<b>{L['completed']}</b>", s_cell), Paragraph(_fmt_date(proj.get("updated_at"), lang), s_cell)],
     ]
@@ -323,8 +334,8 @@ def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
         rows = [[L["th_task"], L["th_assignee"], L["th_due"]]]
         for tdoc in items:
             rows.append([
-                Paragraph(tdoc.get("title", ""), s_cell),
-                Paragraph(tdoc.get("assignee") or L["none"], s_cell),
+                Paragraph(_esc(tdoc.get("title", "")), s_cell),
+                Paragraph(_esc(tdoc.get("assignee") or L["none"]), s_cell),
                 Paragraph(_fmt_date(tdoc.get("due_at"), lang), s_cell),
             ])
         el.append(Paragraph(f"<b>{col_label}</b> ({len(items)})", s_body))
@@ -340,11 +351,11 @@ def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
         rows = [[L["th_name"], L["th_qty"], L["th_planned"], L["th_actual"], L["th_supplier"]]]
         for m in materials:
             rows.append([
-                Paragraph(m.get("name", ""), s_cell),
-                Paragraph(f"{m.get('qty', 1):g} {m.get('unit', '')}".strip(), s_cell),
+                Paragraph(_esc(m.get("name", "")), s_cell),
+                Paragraph(_esc(f"{m.get('qty', 1):g} {m.get('unit', '')}".strip()), s_cell),
                 Paragraph(_fmt_eur(float(m.get("planned_cost") or 0)), s_cell),
                 Paragraph(_fmt_eur(float(m.get("actual_cost") or 0)) if m.get("actual_cost") is not None else L["none"], s_cell),
-                Paragraph(m.get("supplier") or L["none"], s_cell),
+                Paragraph(_esc(m.get("supplier") or L["none"]), s_cell),
             ])
         el.append(basic_table(rows, [62 * mm, 26 * mm, 28 * mm, 28 * mm, 30 * mm], align_right_from=2))
 
@@ -358,7 +369,7 @@ def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
             rows.append([
                 Paragraph(_fmt_date(d.get("entry_date"), lang), s_cell),
                 Paragraph(f"{float(d.get('hours') or 0):g}", s_cell),
-                Paragraph(d.get("note", ""), s_cell),
+                Paragraph(_esc(d.get("note", "")).replace("\n", "<br/>"), s_cell),
             ])
         el.append(basic_table(rows, [26 * mm, 18 * mm, 130 * mm]))
         el.append(Spacer(1, 1.5 * mm))
@@ -372,9 +383,9 @@ def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
         rows = [[L["th_number"], L["th_title"], L["status"], L["th_net"], L["th_gross"]]]
         for co in change_orders:
             rows.append([
-                Paragraph(str(co.get("number") or ""), s_cell),
-                Paragraph(co.get("title", ""), s_cell),
-                Paragraph(L.get(f"co_{co.get('status', '')}", co.get("status", "")), s_cell),
+                Paragraph(_esc(co.get("number") or ""), s_cell),
+                Paragraph(_esc(co.get("title", "")), s_cell),
+                Paragraph(_esc(L.get(f"co_{co.get('status', '')}", co.get("status", ""))), s_cell),
                 Paragraph(_fmt_eur(float(co.get("net_total") or 0)), s_cell),
                 Paragraph(_fmt_eur(float(co.get("brutto_total") or 0)), s_cell),
             ])
@@ -388,10 +399,10 @@ def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
         rows = [[L["th_label"], L["th_reference"], L["th_amount"], L["status"]]]
         for pay in payments:
             rows.append([
-                Paragraph(pay.get("label", ""), s_cell),
-                Paragraph(pay.get("reference") or L["none"], s_cell),
+                Paragraph(_esc(pay.get("label", "")), s_cell),
+                Paragraph(_esc(pay.get("reference") or L["none"]), s_cell),
                 Paragraph(_fmt_eur(float(pay.get("amount_eur") or 0)), s_cell),
-                Paragraph(L.get(f"pay_{pay.get('status', '')}", pay.get("status", "")), s_cell),
+                Paragraph(_esc(L.get(f"pay_{pay.get('status', '')}", pay.get("status", ""))), s_cell),
             ])
         el.append(basic_table(rows, [55 * mm, 55 * mm, 30 * mm, 34 * mm], align_right_from=2))
 

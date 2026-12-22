@@ -82,16 +82,12 @@ export default function PayInvoicePage() {
               <p className="text-sm text-ink-soft">{t('pay_invoice_amount')}</p>
               <p className="text-base font-mono text-ink" data-testid="pay-outstanding">{fmtEur(data.outstanding_eur)}</p>
             </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <p className="text-sm text-ink-soft">{t('pay_service_fee').replace('{p}', data.service_fee_pct.toFixed(1))}</p>
-                <button onClick={() => setConfirming('explain')} className="text-ink-muted hover:text-teal" data-testid="pay-fee-help" aria-label="info"><Info size={11} /></button>
-              </div>
-              <p className="text-base font-mono text-ink" data-testid="pay-service-fee">{fmtEur(data.service_fee_eur)}</p>
-            </div>
+            {/* No service-fee line: surcharging a consumer for a payment
+                method is prohibited in the EU (PSD2 Art. 62(4), § 270a BGB,
+                § 56 ZaDiG). The customer pays the invoice amount. */}
             <div className="border-t border-sm-border pt-2.5 flex items-center justify-between">
               <p className="text-base font-headings font-bold text-ink">{t('pay_total')}</p>
-              <p className="text-2xl font-headings font-bold text-teal" data-testid="pay-total">{fmtEur(data.total_eur)}</p>
+              <p className="text-2xl font-headings font-bold text-teal" data-testid="pay-total">{fmtEur(data.outstanding_eur)}</p>
             </div>
           </div>
         </div>
@@ -120,7 +116,7 @@ export default function PayInvoicePage() {
           data-testid="pay-confirm-btn"
         >
           {submitting ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}
-          {t('pay_continue')} {fmtEur(data.total_eur)}
+          {t('pay_continue')} {fmtEur(data.outstanding_eur)}
         </button>
 
         <p className="text-[11px] text-center text-ink-muted">{t('pay_footer')}</p>
@@ -137,8 +133,7 @@ export default function PayInvoicePage() {
             <p className="text-sm text-ink leading-relaxed mb-3">{t('pay_modal_body')}</p>
             <div className="rounded-[10px] bg-cream-soft p-3 space-y-1.5 text-sm" data-testid="pay-confirm-breakdown">
               <div className="flex justify-between"><span className="text-ink-muted">{t('pay_invoice_amount')}</span><span className="font-mono text-ink">{fmtEur(data.outstanding_eur)}</span></div>
-              <div className="flex justify-between"><span className="text-ink-muted">{t('pay_service_fee').replace('{p}', data.service_fee_pct.toFixed(1))}</span><span className="font-mono text-ink">+{fmtEur(data.service_fee_eur)}</span></div>
-              <div className="border-t border-sm-border pt-1.5 flex justify-between font-headings font-bold"><span className="text-ink">{t('pay_modal_total')}</span><span className="text-teal">{fmtEur(data.total_eur)}</span></div>
+              <div className="border-t border-sm-border pt-1.5 flex justify-between font-headings font-bold"><span className="text-ink">{t('pay_modal_total')}</span><span className="text-teal">{fmtEur(data.outstanding_eur)}</span></div>
             </div>
             <p className="text-[11px] text-ink-muted mt-3">{t('pay_modal_fine_print')}</p>
             <div className="flex items-center gap-2 mt-4">

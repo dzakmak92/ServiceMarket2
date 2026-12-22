@@ -11,7 +11,7 @@ encodes the rules; a professional confirms them.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
 
 # ── VAT rates by country ───────────────────────────────────────────────
 # AT: 20 standard · 13 (Beherbergung, some cultural) · 10 (food, books, rent)
@@ -43,6 +43,28 @@ def vat_rate(treatment: str, country: str = DEFAULT_COUNTRY) -> float:
         return 0.0
     table = RATES.get((country or DEFAULT_COUNTRY).upper(), RATES[DEFAULT_COUNTRY])
     return table.get(treatment, table["standard"])
+
+
+def valid_rates(country: str = DEFAULT_COUNTRY) -> set[float]:
+    """The VAT rates that exist in a country, 0 included."""
+    return set((RATES.get((country or DEFAULT_COUNTRY).upper()) or RATES[DEFAULT_COUNTRY]).values())
+
+
+def change_order_rate(ctx: "TaxContext", requested: Optional[float] = None) -> float:
+    """The VAT rate a Nachtrag is agreed at, from the pro's own rules.
+
+    The screens sent a hard-coded 20, so a German pro billed Nachträge at
+    20 % instead of 19 %, and a Kleinunternehmer's customer approved one in
+    the portal "plus 20 % VAT" that was never charged. The context decides
+    first (Kleinunternehmer, export, intra-EU); a requested rate is kept only
+    on a standard-rated job and only if the pro's country has it.
+    """
+    treatment = resolve_treatment(ctx)
+    rate = vat_rate(treatment, ctx.supplier_country)
+    if treatment == "standard" and requested is not None \
+            and float(requested) in valid_rates(ctx.supplier_country):
+        return float(requested)
+    return rate
 
 
 class TreatmentRefused(ValueError):
@@ -113,9 +135,10 @@ def resolve_treatment(ctx: TaxContext, *, requested: Optional[str] = None) -> st
 
     if requested == "reverse_charge_13b":
         raise TreatmentRefused(
-            "§13b reverse charge needs a customer in the same country who is "
-            "marked as a Bauleister. Set that on the customer, or remove the "
-            "reverse-charge treatment from this line.")
+            "Reverse Charge für Bauleistungen (AT § 19 Abs. 1a, DE § 13b UStG) "
+            "setzt einen Kunden im selben Land voraus, der als Bauleister "
+            "markiert ist. (Reverse charge for construction work needs a "
+            "customer in the same country who is marked as a Bauleister.)")
     if requested in ("kleinunternehmer", "intra_eu", "export"):
         raise TreatmentRefused(
             f"'{requested}' follows from the customer's country and status and "
@@ -138,6 +161,15 @@ def legal_note(treatment: str, country: str = DEFAULT_COUNTRY) -> Optional[str]:
                 "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet "
                 "(Kleinunternehmerregelung).")
     if treatment == "reverse_charge_13b":
+        # The enum keeps its German name, but the citation follows the
+        # invoice's country: an Austrian invoice citing § 13b cites a law that
+        # does not apply to it. AT: § 19 Abs. 1a UStG 1994. DE: § 13b UStG,
+        # whose § 14a Abs. 5 asks for the words "Steuerschuldnerschaft des
+        # Leistungsempfängers".
+        if c == "AT":
+            return ("Übergang der Steuerschuld auf den Leistungsempfänger gemäß "
+                    "§ 19 Abs. 1a UStG 1994 (Bauleistungen). Die Umsatzsteuer ist "
+                    "vom Leistungsempfänger abzuführen.")
         return ("Steuerschuldnerschaft des Leistungsempfängers gemäß § 13b UStG "
                 "(Bauleistung). Die Umsatzsteuer ist vom Leistungsempfänger abzuführen.")
     if treatment == "intra_eu":
@@ -164,6 +196,136 @@ def mandatory_fields(country: str = DEFAULT_COUNTRY) -> list[str]:
     ]
 
 
+# What issue() refuses over, with the label each code is reported under.
+# German first (the invoice's language), English after it.
+MISSING_LABELS: dict[str, tuple[str, str]] = {
+    "supplier_name": ("Dein Firmenname", "your business name"),
+    "supplier_address": ("Deine Geschäftsadresse (Straße, PLZ, Ort)",
+                         "your business address (street, postcode, city)"),
+    "supplier_vat_id": ("Deine UID-Nummer", "your VAT ID (UID)"),
+    "supplier_tax_id": ("Deine USt-IdNr. oder Steuernummer",
+                        "your VAT ID or tax number"),
+    "customer": ("ein Kunde (Rechnungsempfänger)", "a customer (the recipient)"),
+    "customer_name": ("der Name des Kunden", "the customer's name"),
+    "customer_address": ("die Adresse des Kunden (Straße, PLZ, Ort)",
+                         "the customer's address (street, postcode, city)"),
+    "customer_vat_id": ("die UID-Nummer des Kunden", "the customer's VAT ID"),
+    "service_date": ("das Leistungsdatum", "the service date"),
+    "lines": ("mindestens eine Position", "at least one line item"),
+}
+
+# § 11 Abs. 1 Z 2 UStG (AT): above this gross amount an invoice to a
+# business must also carry the recipient's UID.
+AT_RECIPIENT_UID_ABOVE = 10_000
+
+
+def missing_for_issue(*, country: str, is_kleinunternehmer: bool,
+                      pro: Optional[dict], customer: Optional[dict],
+                      service_date_start: Any, line_count: int,
+                      gross: float = 0, reverse_charge: bool = False) -> list[str]:
+    """The mandatory invoice fields this draft still lacks, as codes.
+
+    § 11 Abs. 1 UStG (AT) and § 14 Abs. 4 UStG (DE). Checked before a
+    number is allocated, because an issued invoice cannot be edited: what is
+    missing at issue is missing for good, and the only repair is a Storno.
+
+    Deliberately stricter than the law in one place: the Kleinbetrags-
+    rechnung (AT up to 400 €, DE up to 250 €) may omit the recipient, but a
+    tradesperson's invoice nearly always has one, and one rule is easier to
+    get right than two.
+    """
+    c = (country or DEFAULT_COUNTRY).upper()
+    p = pro or {}
+    out: list[str] = []
+
+    if not ((p.get("business_name") or p.get("name") or "").strip()):
+        out.append("supplier_name")
+    if not all((p.get(k) or "").strip() for k in
+               ("business_address", "business_postal_code", "business_city")):
+        out.append("supplier_address")
+    vat_id = (p.get("vat_id") or "").strip()
+    tax_no = (p.get("tax_number") or "").strip()
+    if c == "AT" and not is_kleinunternehmer:
+        # AT names the UID; a Steuernummer does not stand in for it.
+        if not vat_id:
+            out.append("supplier_vat_id")
+    elif not (vat_id or tax_no):
+        # DE: either one (§ 14 Abs. 4 Nr. 2). An Austrian Kleinunternehmer
+        # usually has no UID, but always has a Steuernummer.
+        out.append("supplier_tax_id")
+
+    if not customer:
+        out.append("customer")
+    else:
+        name = (customer.get("company_name") or customer.get("name") or "").strip()
+        if not name:
+            out.append("customer_name")
+        if not all((customer.get(k) or "").strip() for k in
+                   ("address", "postal_code", "city")):
+            out.append("customer_address")
+        # AT only: § 11 Abs. 1a needs the recipient's UID on a reverse-charge
+        # invoice, and § 11 Abs. 1 Z 2 above 10.000 € to a business. § 13b
+        # in DE asks for neither.
+        needs_uid = c == "AT" and (
+            reverse_charge
+            or (customer.get("type") == "business" and gross > AT_RECIPIENT_UID_ABOVE))
+        if needs_uid and not (customer.get("vat_id") or "").strip():
+            out.append("customer_vat_id")
+
+    if not service_date_start:
+        out.append("service_date")
+    if line_count <= 0:
+        out.append("lines")
+    return out
+
+
+def site_country_of(job: Optional[dict]) -> Optional[str]:
+    """The country the work is done in, when the job actually says.
+
+    `jobs.site_country` defaults to 'AT' whether or not a site was entered,
+    so a German pro's job with no address reads as Austrian. Only a site
+    with an address, postcode or city counts as a stated place.
+    """
+    if not job:
+        return None
+    if not any((job.get(k) or "").strip() for k in
+               ("site_address", "site_postal_code", "site_city")):
+        return None
+    c = (job.get("site_country") or "").strip().upper()
+    return c or None
+
+
+def foreign_site_refusal(supplier_country: str, site_country: Optional[str]) -> Optional[str]:
+    """Refuse an invoice for work on a property in another country.
+
+    Work on a building or plot is taxed where the property is (§ 3a Abs. 9
+    UStG AT, § 3a Abs. 3 Nr. 1 UStG DE). An Austrian pro tiling a bathroom
+    in Freilassing owes German VAT, not Austrian: to a household that means
+    registering in Germany and charging 19 %, to a German business it means
+    the German reverse charge. Neither is something this product can issue
+    correctly yet, and billing home-country VAT is simply wrong — so it
+    refuses rather than guesses.
+    """
+    sup = (supplier_country or DEFAULT_COUNTRY).upper()
+    if site_country and site_country != sup:
+        return (f"Der Leistungsort liegt in {site_country}, Dein Unternehmen in {sup}. "
+                f"Arbeiten an einem Grundstück sind dort steuerbar, wo es liegt; "
+                f"diese Rechnung kann hier noch nicht korrekt ausgestellt werden. "
+                f"Bitte mit Deiner Steuerberatung klären. "
+                f"(The work site is in {site_country}, your business in {sup}. Work on "
+                f"a property is taxed where it lies, so this invoice cannot be issued "
+                f"correctly here yet.)")
+    return None
+
+
+def missing_message(codes: list[str]) -> str:
+    """One sentence a pro can act on, German then English."""
+    de = ", ".join(MISSING_LABELS[c][0] for c in codes)
+    en = ", ".join(MISSING_LABELS[c][1] for c in codes)
+    return (f"Die Rechnung kann noch nicht ausgestellt werden. Es fehlt: {de}. "
+            f"(The invoice cannot be issued yet. Missing: {en}.)")
+
+
 def is_35a_eligible(ctx: TaxContext) -> bool:
     """§35a EStG applies to German private customers.
 
@@ -174,6 +336,23 @@ def is_35a_eligible(ctx: TaxContext) -> bool:
     so the split is always produced and only the on-invoice hint is gated.
     """
     return ctx.customer_country == "DE" and not ctx.customer_is_business
+
+
+def retention_notice(country: str, customer_is_business: bool) -> Optional[str]:
+    """§ 14 Abs. 4 Nr. 9 UStG (DE): the household's duty to keep the invoice.
+
+    Mandatory on a German invoice for work in connection with a property
+    (§ 14 Abs. 2 Satz 1 Nr. 1) to a recipient who is not a business. Every
+    trade this product serves works on buildings or grounds, so the property
+    condition is taken as met. Leaving the notice out does not void the
+    invoice, but the invoice is incomplete without it. Austria has no
+    equivalent.
+    """
+    if (country or "").upper() == "DE" and not customer_is_business:
+        return ("Hinweis: Sie sind gesetzlich verpflichtet, diese Rechnung, einen "
+                "Zahlungsbeleg oder eine andere beweiskräftige Unterlage zwei Jahre "
+                "lang aufzubewahren (§ 14b Abs. 1 Satz 5 UStG).")
+    return None
 
 
 def note_35a() -> str:

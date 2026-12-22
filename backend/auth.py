@@ -23,6 +23,10 @@ from db import pg
 JWT_ALGORITHM = "HS256"
 ACCESS_TTL = timedelta(minutes=60)
 REFRESH_TTL = timedelta(days=7)
+# However often it is refreshed, a session ends this long after the password
+# was last typed. Without a ceiling a refresh token renewed itself for ever,
+# so a stolen laptop stayed signed in for as long as anyone kept using it.
+SESSION_MAX_AGE = timedelta(days=30)
 
 # Columns a caller may see. password_hash is never among them — the previous
 # implementation fetched the whole document and popped it afterwards, which
@@ -70,18 +74,43 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
-def create_access_token(user_id: str, email: str) -> str:
+# Both tokens carry `tv`, the user's token_version when they were issued.
+# Changing or resetting the password, or "log out everywhere", bumps the
+# column, and every token minted before that stops being accepted — the only
+# way a stateless JWT can be ended early. A token without `tv` predates the
+# column and counts as version 0.
+def create_access_token(user_id: str, email: str, tv: int = 0) -> str:
     return jwt.encode(
-        {"sub": str(user_id), "email": email,
+        {"sub": str(user_id), "email": email, "tv": int(tv or 0),
          "exp": datetime.now(timezone.utc) + ACCESS_TTL, "type": "access"},
         get_jwt_secret(), algorithm=JWT_ALGORITHM)
 
 
-def create_refresh_token(user_id: str) -> str:
+def create_refresh_token(user_id: str, tv: int = 0,
+                         auth_time: Optional[int] = None) -> str:
+    """`auth_time` is when the password was typed, carried unchanged through
+    every refresh so SESSION_MAX_AGE can be enforced against it."""
+    now = datetime.now(timezone.utc)
+    at = int(auth_time if auth_time is not None else now.timestamp())
+    exp = min(now + REFRESH_TTL,
+              datetime.fromtimestamp(at, timezone.utc) + SESSION_MAX_AGE)
     return jwt.encode(
-        {"sub": str(user_id), "exp": datetime.now(timezone.utc) + REFRESH_TTL,
-         "type": "refresh"},
+        {"sub": str(user_id), "exp": exp, "type": "refresh",
+         "tv": int(tv or 0), "auth_time": at},
         get_jwt_secret(), algorithm=JWT_ALGORITHM)
+
+
+def session_expired(auth_time: Optional[int]) -> bool:
+    if auth_time is None:
+        return False
+    started = datetime.fromtimestamp(int(auth_time), timezone.utc)
+    return datetime.now(timezone.utc) - started > SESSION_MAX_AGE
+
+
+def start_session(response, user_id: str, email: str, tv: int = 0,
+                  auth_time: Optional[int] = None) -> None:
+    set_auth_cookies(response, create_access_token(user_id, email, tv),
+                     create_refresh_token(user_id, tv, auth_time))
 
 
 def set_auth_cookies(response, access_token: str, refresh_token: str) -> None:
@@ -105,23 +134,31 @@ def _token_from(request: Request) -> Optional[str]:
     return header[7:] if header.startswith("Bearer ") else None
 
 
-async def load_user(user_id: str) -> Optional[dict]:
-    """Fetch by uuid, falling back to legacy_id.
+async def load_user_and_version(user_id: str) -> tuple[Optional[dict], int]:
+    """Fetch by uuid, falling back to legacy_id, plus the token version.
 
     During the migration a token issued before the import still carries the
     old Mongo ObjectId. The fallback keeps those sessions alive; it goes when
     the legacy columns do.
+
+    The version is returned beside the user rather than in it, so it never
+    ends up in a response body.
     """
     row = await pg.fetchrow(
-        f"select {USER_COLUMNS} from users "
+        f"select {USER_COLUMNS}, token_version from users "
         f"where (id::text = $1 or legacy_id = $1) and deleted_at is null",
         str(user_id))
     if not row:
-        return None
+        return None, 0
+    tv = int(row.pop("token_version", 0) or 0)
     # `_id` is kept as an alias so the existing route code keeps working
     # while the remaining modules are ported.
     row["_id"] = str(row["id"])
-    return row
+    return row, tv
+
+
+async def load_user(user_id: str) -> Optional[dict]:
+    return (await load_user_and_version(user_id))[0]
 
 
 async def get_current_user(request: Request) -> dict:
@@ -139,9 +176,11 @@ async def get_current_user(request: Request) -> dict:
     if payload.get("type") != "access":
         raise HTTPException(401, "Invalid token type")
 
-    user = await load_user(payload.get("sub", ""))
+    user, tv = await load_user_and_version(payload.get("sub", ""))
     if not user:
         raise HTTPException(401, "User not found")
+    if int(payload.get("tv") or 0) != tv:
+        raise HTTPException(401, "Session ended")
     if user.get("banned"):
         raise HTTPException(403, "This account has been suspended.")
     return user
@@ -156,16 +195,35 @@ async def get_current_user_optional(request: Request) -> Optional[dict]:
 
 # Owners who run the platform from their own tradesperson login. An account has
 # one role, and the owner works in the app as a pro; this list adds the admin
-# panel on top instead of forcing a second login. Comma-separated; set
-# ADMIN_EMAILS to an empty string in Vercel to switch it off.
-ADMIN_EMAILS = frozenset(
-    e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "dzakmak92@gmail.com").split(",") if e.strip())
+# panel on top instead of forcing a second login. Comma-separated.
+#
+# The owner's address is admin in every environment, by the owner's decision,
+# whatever ADMIN_EMAILS says; ADMIN_EMAILS can add more addresses but not
+# remove this one. It still counts only for a verified account (is_admin), so
+# on a fresh environment nobody can claim it by registering the address.
+OWNER_ADMIN_EMAIL = "dzakmak92@gmail.com"
+
+
+def _admin_emails() -> frozenset[str]:
+    extra = (e.strip().lower()
+             for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip())
+    return frozenset({OWNER_ADMIN_EMAIL, *extra})
+
+
+ADMIN_EMAILS = _admin_emails()
 
 
 def is_admin(user: Optional[dict]) -> bool:
+    """`role = 'admin'` is set out of band and stands on its own. An address on
+    ADMIN_EMAILS counts only once the account has proved it owns that address
+    (`is_email_verified`): registration does not check the mailbox, so the
+    string alone is something anyone can type."""
     if not user:
         return False
-    return user.get("role") == "admin" or str(user.get("email") or "").lower() in ADMIN_EMAILS
+    if user.get("role") == "admin":
+        return True
+    return (str(user.get("email") or "").lower() in ADMIN_EMAILS
+            and bool(user.get("is_email_verified")))
 
 
 async def require_admin(request: Request) -> dict:

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import api from '../../../api/client';
+import React, { useState, useEffect, useCallback } from 'react';
+import api, { formatError } from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
 import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import { Users, Wrench, DollarSign, AlertTriangle, Loader2 } from 'lucide-react';
+import { Users, Wrench, FileText, AlertTriangle, Loader2, MessageSquare, RefreshCw } from 'lucide-react';
 
 function StatCard({ label, value, trend, negative, icon: Icon, testid }) {
   return (
@@ -39,152 +39,135 @@ function relativeTime(iso, t) {
   }
 }
 
+/* Counts from /api/admin/stats, never defaults. The previous version fell
+   back to `?? 0` when the request failed, so an unmounted route read as
+   "0 users / €0 MRR" — a wrong answer that looked like a real one. A failed
+   load now says so. Revenue and MRR are gone because no billing rail exists:
+   there is nothing to chart, and a flat €0 line would imply there were. */
 export default function AdminOverview() {
   const { t } = useLang();
   const [stats, setStats] = useState(null);
-  const [revenue, setRevenue] = useState([]);
-  const [catRev, setCatRev] = useState([]);
+  const [signups, setSignups] = useState([]);
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true);
+    setError('');
     Promise.all([
       api.get('/api/admin/stats'),
-      api.get('/api/admin/revenue-timeseries'),
-      api.get('/api/admin/category-revenue'),
-      api.get('/api/admin/recent-activity'),
+      api.get('/api/admin/signups'),
+      api.get('/api/admin/recent-activity?limit=8'),
     ])
-      .then(([s, r, c, a]) => {
+      .then(([s, g, a]) => {
         setStats(s.data);
-        setRevenue(r.data.series || []);
-        setCatRev((c.data.categories || []).slice(0, 6));
+        setSignups(g.data.series || []);
         setActivity(a.data.events || []);
       })
-      .catch(() => {})
+      .catch((e) => { setStats(null); setError(formatError(e)); })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => { load(); }, [load]);
 
   if (loading) {
     return <div className="flex items-center justify-center py-12"><Loader2 size={28} className="text-teal animate-spin" /></div>;
   }
 
+  if (error || !stats) {
+    return (
+      <div className="admin-panel text-center py-10" data-testid="overview-error">
+        <AlertTriangle size={24} className="mx-auto mb-2 text-red-warn" />
+        <p className="text-sm text-ink font-semibold">{t('adm_ov_load_error')}</p>
+        {error && <p className="text-xs text-ink-muted mt-1">{error}</p>}
+        <button onClick={load} className="btn-ghost text-sm mt-3 inline-flex items-center gap-1.5" data-testid="overview-retry">
+          <RefreshCw size={13} /> {t('adm_retry')}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      {/* KPI grid */}
       <div className="admin-stat-grid">
         <StatCard
-          label={t('admin_total_users')}
-          value={stats?.total_users ?? 0}
-          trend={`${stats?.total_pros ?? 0} ${t('admin_pros')}`}
-          icon={Users}
-          testid="stat-total-users"
-        />
-        <StatCard
           label={t('admin_active_pros')}
-          value={stats?.total_pros ?? 0}
-          trend={`${stats?.pending_verifications ?? 0} ${t('admin_pending')}`}
-          icon={Wrench}
-          testid="stat-active-pros"
+          value={stats.total_pros}
+          trend={t('adm_ov_onboarded').replace('{n}', stats.onboarded_pros)}
+          icon={Users}
+          testid="stat-total-pros"
         />
         <StatCard
-          label={t('admin_mrr')}
-          value={`€${(stats?.mrr ?? 0).toLocaleString()}`}
-          trend={`€${(stats?.contact_revenue_month ?? 0).toLocaleString()} ${t('admin_contact_rev_short')}`}
-          icon={DollarSign}
-          testid="stat-mrr"
+          label={t('adm_ov_active_jobs')}
+          value={stats.active_jobs}
+          trend={t('adm_ov_jobs_total').replace('{n}', stats.total_jobs)}
+          icon={Wrench}
+          testid="stat-active-jobs"
+        />
+        <StatCard
+          label={t('adm_ov_invoices_30d')}
+          value={stats.invoices_30d}
+          trend={t('adm_ov_quotes_30d').replace('{n}', stats.quotes_30d)}
+          icon={FileText}
+          testid="stat-invoices"
         />
         <StatCard
           label={t('admin_pending_v_short')}
-          value={stats?.pending_verifications ?? 0}
-          trend={`${stats?.active_jobs ?? 0} ${t('admin_active_jobs_short')}`}
+          value={stats.pending_verifications}
+          trend={t('adm_ov_open_feedback').replace('{n}', stats.open_feedback)}
           icon={AlertTriangle}
-          negative={(stats?.pending_verifications ?? 0) > 0}
+          negative={stats.pending_verifications > 0}
           testid="stat-pending"
         />
       </div>
 
-      {/* Charts row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="admin-panel" data-testid="overview-revenue-chart">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="font-headings font-bold text-ink text-lg">{t('admin_revenue')}</h3>
-              <p className="text-xs text-ink-muted">{t('admin_last_6mo')}</p>
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <div className="admin-panel" data-testid="overview-signups-chart">
+          <div className="mb-4">
+            <h3 className="font-headings font-bold text-ink text-lg">{t('adm_ov_signups_title')}</h3>
+            <p className="text-xs text-ink-muted">{t('adm_ov_signups_sub').replace('{n}', stats.new_pros_30d)}</p>
           </div>
-          <ResponsiveContainer width="100%" height={260}>
-            <AreaChart data={revenue} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="mrrGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2d6a7f" stopOpacity={0.55} />
-                  <stop offset="95%" stopColor="#2d6a7f" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="feeGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f5a623" stopOpacity={0.55} />
-                  <stop offset="95%" stopColor="#f5a623" stopOpacity={0} />
-                </linearGradient>
-              </defs>
+          <ResponsiveContainer width="100%" height={240}>
+            <BarChart data={signups} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0e3c8" vertical={false} />
               <XAxis dataKey="month" stroke="#7d8a9a" fontSize={12} />
-              <YAxis stroke="#7d8a9a" fontSize={12} />
+              <YAxis stroke="#7d8a9a" fontSize={12} allowDecimals={false} />
               <Tooltip contentStyle={{ background: 'white', border: '1px solid #efe2c5', borderRadius: 12, fontSize: 13 }} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Area type="monotone" dataKey="mrr" name={t('admin_pro_subs')} stroke="#2d6a7f" strokeWidth={2} fill="url(#mrrGradient)" />
-              <Area type="monotone" dataKey="fees" name={t('admin_contact_fees')} stroke="#f5a623" strokeWidth={2} fill="url(#feeGradient)" />
-            </AreaChart>
+              <Bar dataKey="pros" name={t('adm_ov_signups_series')} fill="#2d6a7f" radius={[6, 6, 0, 0]} />
+            </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="admin-panel" data-testid="overview-cat-chart">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="font-headings font-bold text-ink text-lg">{t('admin_cat_revenue')}</h3>
-              <p className="text-xs text-ink-muted">{t('admin_last_30d')}</p>
-            </div>
-          </div>
-          {catRev.length === 0 ? (
-            <p className="text-center text-ink-muted text-sm py-12">{t('admin_no_data_yet')}</p>
+        <div className="admin-panel" data-testid="overview-activity">
+          <h3 className="font-headings font-bold text-ink text-lg mb-3">{t('admin_recent_activity')}</h3>
+          {activity.length === 0 ? (
+            <p className="text-center text-ink-muted text-sm py-6">{t('admin_no_activity')}</p>
           ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={catRev} layout="vertical" margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0e3c8" horizontal={false} />
-                <XAxis type="number" stroke="#7d8a9a" fontSize={12} />
-                <YAxis type="category" dataKey="label" stroke="#7d8a9a" fontSize={11} width={84} />
-                <Tooltip contentStyle={{ background: 'white', border: '1px solid #efe2c5', borderRadius: 12, fontSize: 13 }} />
-                <Bar dataKey="revenue" fill="#2d6a7f" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <ul className="divide-y divide-sm-border">
+              {activity.map((e, i) => (
+                <li key={i} className="flex items-center justify-between py-2.5 gap-3">
+                  <span className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0
+                    ${e.kind === 'feedback' ? 'bg-amber/15 text-amber-deep' : 'bg-teal/10 text-teal'}`}>
+                    {e.kind === 'feedback' ? <MessageSquare size={13} /> : <Users size={13} />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-ink truncate">
+                      <span className="text-ink-muted">{t(e.kind === 'feedback' ? 'adm_ov_ev_feedback' : 'adm_ov_ev_signup')}:</span> {e.label}
+                    </p>
+                    {e.detail && <p className="text-xs text-ink-muted truncate">{e.detail}</p>}
+                  </div>
+                  <span className="text-[11px] text-ink-muted flex-shrink-0 min-w-[60px] text-right">
+                    {relativeTime(e.at, t)}
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>
 
-      {/* Activity feed */}
-      <div className="admin-panel" data-testid="overview-activity">
-        <h3 className="font-headings font-bold text-ink text-lg mb-3">{t('admin_recent_activity')}</h3>
-        {activity.length === 0 ? (
-          <p className="text-center text-ink-muted text-sm py-6">{t('admin_no_activity')}</p>
-        ) : (
-          <ul className="divide-y divide-sm-border">
-            {activity.map((e, i) => (
-              <li key={i} className="flex items-center justify-between py-3 gap-4">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-ink truncate">{e.title}</p>
-                </div>
-                <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full
-                  ${e.kind === 'verification' ? 'bg-teal/10 text-teal'
-                    : e.kind === 'moderation' ? 'bg-red-50 text-red-warn'
-                    : e.kind === 'billing' ? 'bg-amber/15 text-amber-deep'
-                    : 'bg-cream-deep text-ink-soft'}`}>
-                  {e.kind}
-                </span>
-                <span className="text-[11px] text-ink-muted flex-shrink-0 min-w-[60px] text-right">
-                  {relativeTime(e.at, t)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <p className="text-xs text-ink-muted" data-testid="overview-no-billing">{t('adm_ov_no_billing')}</p>
     </div>
   );
 }
