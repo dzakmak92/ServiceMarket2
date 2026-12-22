@@ -241,18 +241,21 @@ async def sync(pro_id: str, contract_id: str, *, previous: Optional[dict] = None
         raise LookupError("Contract not found")
     country = await pro_country(pro_id)
     today = local_time.today(country)
-    until = today + timedelta(days=days)
-    keep = set(visit_dates(dict(contract), until, start_from=today)) if contract["active"] else set()
-
-    removed = 0
-    retimed = 0
     future = await pg.fetch(
         f"""
-        select j.id::text as id, j.visit_date, j.scheduled_start
+        select j.id::text as id, j.visit_date, j.scheduled_start, j.scheduled_end
           from jobs j
          where j.recurring_contract_id = $1 and j.pro_id = $2
            and j.visit_date >= $3 and {_UNTOUCHED}
         """, contract_id, pro_id, today)
+    # At least as far ahead as visits already exist. A pro who generated a
+    # year ahead by hand otherwise lost everything past day 90 the moment
+    # they changed only the time or length of a visit.
+    until = max([today + timedelta(days=days)] + [v["visit_date"] for v in future])
+    keep = set(visit_dates(dict(contract), until, start_from=today)) if contract["active"] else set()
+
+    removed = 0
+    retimed = 0
     for v in future:
         if v["visit_date"] not in keep:
             await pg.execute(
@@ -262,10 +265,15 @@ async def sync(pro_id: str, contract_id: str, *, previous: Optional[dict] = None
             continue
         if previous is None:
             continue
-        old_start, _ = visit_slot(dict(previous), v["visit_date"], country)
+        old_start, old_end = visit_slot(dict(previous), v["visit_date"], country)
         new_start, new_end = visit_slot(dict(contract), v["visit_date"], country)
-        if (v["scheduled_start"] is None or v["scheduled_start"] == old_start) \
-                and v["scheduled_start"] != new_start:
+        # Still in the slot the old contract gave it (start and end), so not
+        # moved by hand; and the slot changed in either start or length —
+        # comparing the start alone left a new duration unapplied.
+        in_old_slot = v["scheduled_start"] is None or (
+            v["scheduled_start"] == old_start and v["scheduled_end"] == old_end)
+        if in_old_slot and (v["scheduled_start"] != new_start
+                            or v["scheduled_end"] != new_end):
             await pg.execute(
                 "update jobs set scheduled_start = $3, scheduled_end = $4, title = $5 "
                 "where id = $1 and pro_id = $2",
