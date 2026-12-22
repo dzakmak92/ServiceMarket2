@@ -338,6 +338,34 @@ async def replace_lines(pro_id: str, quote_id: str, lines: list[dict]) -> dict:
     return await get(pro_id, quote_id)
 
 
+async def readdress_for_job(pro_id: str, job_id: str, customer_id: str) -> None:
+    """Follow a job's new customer.
+
+    Drafts take the customer and are re-taxed for them, because the customer
+    decides the treatment. A sent quote that went out with no customer at all
+    only gains the address: its price is what the customer holds, so its
+    lines are left exactly as they are.
+    """
+    rows = await pg.fetch(
+        "select id, status::text as status, customer_id from quotes "
+        "where job_id = $1 and pro_id = $2", job_id, pro_id)
+    ctx = await _tax_context(pro_id, customer_id)
+    for q in rows:
+        if q["status"] == "draft":
+            lines = await pg.fetch(
+                "select * from quote_lines where quote_id = $1 order by position", q["id"])
+            carried = [tax_rules.resolve_carried(ctx, tax_rules.carried_line(dict(l)))
+                       for l in lines]
+            async with pg.transaction() as con:
+                await con.execute(
+                    "update quotes set customer_id = $2 where id = $1", q["id"], customer_id)
+                await con.execute("delete from quote_lines where quote_id = $1", q["id"])
+                await _insert_lines(con, str(q["id"]), carried, ctx)
+        elif q["customer_id"] is None:
+            await pg.execute(
+                "update quotes set customer_id = $2 where id = $1", q["id"], customer_id)
+
+
 async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = None,
                  **fields) -> dict:
     """Create version N+1 of a quote, as a draft.

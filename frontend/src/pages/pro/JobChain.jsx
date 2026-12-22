@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import CustomerCard, { fmtWhen, relDay } from '../../components/pro/CustomerCard';
+import CustomerPicker from '../../components/pro/CustomerPicker';
+import { useLang } from '../../contexts/LangContext';
 import StepCard, { Knot, Isle, Segment } from '../../components/pro/StepCard';
 import useJobAction from '../../hooks/useJobAction';
 import { fmtEur, fmtDate, fmtDateTime, moneyLocale } from '../../utils/money';
@@ -54,6 +56,10 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
   /* Each project step reports its own headline figure up, so the shut card
      can say "4 / 9" or "3 of 5 bought" without every step being mounted. */
   const [counts, setCounts] = useState({});
+  // 'existing' | 'new' while the customer sheet is open, else null.
+  const [picking, setPicking] = useState(null);
+  const [assigning, setAssigning] = useState(false);
+  const { lang } = useLang();
   /* Seeded from the overview payload the chain already loads, so a shut card
      can say "4 / 9" without mounting the task list to find out. The step
      itself overwrites this the moment it is opened, which is also the moment
@@ -265,9 +271,27 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
               header, so the title belongs in it or nowhere. */}
           <CustomerCard customer={customer} job={job} t={t}
                         subtitle={[job.title, job.category].filter(Boolean).join(' · ')}
-                        onEdit={() => navigate(`/customers?job=${jobId}`)}
-                        onPick={() => navigate(`/customers?job=${jobId}`)}
+                        onEdit={() => setPicking('existing')}
+                        onPick={(how) => setPicking(how === 'new' ? 'new' : 'existing')}
                         testid="job-customer" />
+          {picking && (
+            <CustomerPicker t={t} lang={lang} mode={picking} current={customer} busy={assigning}
+                            onClose={() => setPicking(null)}
+                            onPick={async (c) => {
+                              /* Writes the choice to the job. The server
+                                 carries it onto the job's draft quotes and
+                                 any draft invoice without a recipient. */
+                              setAssigning(true);
+                              try {
+                                await api.patch(`/api/jobs/${jobId}`, { customer_id: c.id });
+                                setPicking(null);
+                                toast.success(t('cp_assigned', { name: c.company_name || c.name }));
+                                await refresh();
+                              } catch (e) {
+                                toast.error(formatError(e));
+                              } finally { setAssigning(false); }
+                            }} />
+          )}
         </div>
 
         {CHAIN.map((s, i) => (
@@ -360,7 +384,7 @@ function QuoteBody({ quote, job, t, state, navigate }) {
           </Isle>
         )}
         <p className="text-[13px] text-ink-soft mb-2.5">{t('job_quote_none_help')}</p>
-        <Btn kind="primary" testid="job-quote-create" onClick={() => navigate('/estimate')}>
+        <Btn kind="primary" testid="job-quote-create" onClick={() => navigate(`/estimate?job=${job.id}`)}>
           <FileText size={16} /> {t('job_quote_create')}
         </Btn>
       </>

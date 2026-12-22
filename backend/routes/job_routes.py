@@ -311,7 +311,14 @@ async def update_job(job_id: str, body: JobPatch, user: dict = Depends(get_curre
         if start and end and _as_utc(end) <= _as_utc(start):
             raise HTTPException(400, "scheduled_end must be after scheduled_start")
 
-    job = await repo.update(pro_id, job_id, patch)
+    try:
+        job = await repo.update(pro_id, job_id, patch)
+    except repo.CustomerLocked as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except LookupError as exc:
+        # A customer id that is not this business's: the same 404 an unknown
+        # one gets, so probing cannot tell the two apart.
+        raise HTTPException(404, str(exc)) from exc
     if not job:
         raise HTTPException(404, "Job not found")
     return job

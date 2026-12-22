@@ -124,12 +124,49 @@ async def update(pro_id: str, job_id: str, data: dict) -> Optional[dict]:
     if not cur:
         return None
     await _check_links(pro_id, payload, cur)
+    old_customer = str(cur["customer_id"]) if cur["customer_id"] else None
+    new_customer = str(payload["customer_id"]) if payload.get("customer_id") else None
+    moving = new_customer is not None and new_customer != old_customer
+    if moving and old_customer:
+        await _refuse_if_addressed(pro_id, job_id, old_customer)
     sql, args = pg.build_update(
         "jobs", payload, "id = $1 and pro_id = $2 and deleted_at is null", [job_id, pro_id])
     job = await pg.fetchrow(sql, *args)
+    if job and moving:
+        # Choosing the customer on the job card has to reach the documents
+        # already drafted on it, or the quote stays "Guten Tag," with no
+        # address and the invoice drafted from it cannot be issued.
+        from repositories import invoices as invoices_repo
+        from repositories import quotes as quotes_repo
+        await quotes_repo.readdress_for_job(pro_id, job_id, new_customer)
+        await invoices_repo.readdress_drafts_for_job(pro_id, job_id, new_customer)
+        if old_customer:
+            await customers_repo.refresh_rollups(old_customer)
     if job and job.get("customer_id"):
         await customers_repo.refresh_rollups(str(job["customer_id"]))
     return job
+
+
+class CustomerLocked(PermissionError):
+    """The job's customer already holds a document from it."""
+
+
+async def _refuse_if_addressed(pro_id: str, job_id: str, customer_id: str) -> None:
+    """A customer who was sent a quote or an invoice on this job stays its
+    customer. Swapping them would leave that document addressed to one
+    person on a job that now belongs to another, and an issued invoice
+    cannot be readdressed at all (it is corrected by a Storno)."""
+    sent = await pg.fetchval(
+        "select (select count(*) from quotes where job_id = $1 and pro_id = $2 "
+        "        and customer_id = $3 and status <> 'draft') "
+        "     + (select count(*) from invoices where job_id = $1 and pro_id = $2 "
+        "        and customer_id = $3 and status <> 'draft')",
+        job_id, pro_id, customer_id)
+    if int(sent or 0):
+        raise CustomerLocked(
+            "Dieser Kunde hat zu diesem Auftrag bereits ein Angebot oder eine "
+            "Rechnung erhalten. Der Kunde kann daher nicht mehr gewechselt "
+            "werden; lege für den anderen Kunden einen neuen Auftrag an.")
 
 
 async def set_status(pro_id: str, job_id: str, status: str) -> dict:
