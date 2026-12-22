@@ -586,14 +586,19 @@ function PortalInvoice({ i, t, shareToken }) {
 /** A Nachtrag's price the way this customer has to be shown it. */
 function CoPrice({ c, t, business }) {
   const gross = c.gross_amount ?? c.net_amount;
+  // No VAT on it (Kleinunternehmer, reverse charge): "inkl. MwSt." would
+  // state a tax that is not there, so the amount stands alone.
+  const noVat = !(Number(c.vat_rate) > 0);
   return (
     <p className="font-headings font-bold text-ink whitespace-nowrap text-right" data-testid={`portal-co-price-${c.id}`}>
       {fmtEur(business ? c.net_amount : gross)}
-      <span className="block text-[10px] font-normal text-ink-muted">
-        {business
-          ? t('portal_net')
-          : `${t('portal_incl_vat')} · ${fmtEur(c.net_amount)} ${t('portal_net')}`}
-      </span>
+      {!(noVat && !business) && (
+        <span className="block text-[10px] font-normal text-ink-muted">
+          {business
+            ? t('portal_net')
+            : `${t('portal_incl_vat')} · ${fmtEur(c.net_amount)} ${t('portal_net')}`}
+        </span>
+      )}
     </p>
   );
 }
