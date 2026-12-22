@@ -54,8 +54,11 @@ def _mock_resend(monkeypatch, status=200):
 
     def handler(request: httpx.Request):
         sent.append(request)
+        # Resend's real refusals can quote an address in the message.
         return httpx.Response(status, json={"id": "re_123"} if status < 300 else
-                              {"message": "domain not verified"})
+                              {"name": "validation_error",
+                               "message": f"You can only send testing emails to "
+                                          f"your own email address ({USER['email']})"})
 
     real = httpx.AsyncClient
     monkeypatch.setattr(httpx, "AsyncClient",
@@ -120,3 +123,31 @@ def test_mailer_send_without_backend_logs_subject_only(monkeypatch, caplog):
     ok = asyncio.run(mailer.send(to="x@example.at", subject="S", text="secret-body"))
     assert ok is False
     assert "secret-body" not in caplog.text and "x@example.at" not in caplog.text
+
+
+def test_smtp_failure_does_not_log_the_recipient(monkeypatch, caplog):
+    import smtplib
+
+    class Refusing:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def starttls(self):
+            pass
+
+        def send_message(self, msg):
+            raise smtplib.SMTPRecipientsRefused({"x@example.at": (550, b"no such user")})
+
+    monkeypatch.delenv("RESEND_API_KEY", raising=False)
+    monkeypatch.setenv("SMTP_HOST", "smtp.invalid")
+    monkeypatch.setattr(smtplib, "SMTP", Refusing)
+    caplog.set_level(logging.DEBUG)
+    assert asyncio.run(mailer.send(to="x@example.at", subject="S", text="b")) is False
+    assert "x@example.at" not in caplog.text
+    assert "SMTPRecipientsRefused" in caplog.text
