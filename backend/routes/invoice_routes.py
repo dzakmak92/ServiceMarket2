@@ -538,6 +538,7 @@ async def invoice_einvoice(invoice_id: str, fmt: str, user: dict = Depends(get_c
     extra = await pg.fetchrow(
         """
         select o.invoice_number as storno_of_number, o.issue_date as storno_of_date,
+               o.discount_pct as storno_of_discount_pct,
                j.job_number, u.email as seller_email, u.phone as seller_phone,
                c.email as buyer_email
           from invoices i
@@ -550,6 +551,7 @@ async def invoice_einvoice(invoice_id: str, fmt: str, user: dict = Depends(get_c
         """, invoice_id, pro_id) or {}
     inv = {**inv, "storno_of_number": extra.get("storno_of_number"),
            "storno_of_date": extra.get("storno_of_date"),
+           "storno_of_discount_pct": extra.get("storno_of_discount_pct"),
            "job_number": extra.get("job_number")}
     contact = {k: extra.get(k) for k in ("seller_email", "seller_phone", "buyer_email")}
 

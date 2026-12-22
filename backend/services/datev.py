@@ -170,11 +170,21 @@ def _r(v: Decimal) -> Decimal:
     return v.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
+def effective_discount(inv: dict) -> Any:
+    """The document discount a Storno's lines are to be read with: the
+    original's. A Storno copies the original's totals, but until 2026-12-22
+    it did not copy its discount_pct, so an older Storno of a discounted
+    invoice says 0 % while its totals carry the discount."""
+    if inv.get("type") == "storno" and inv.get("storno_of_discount_pct") is not None:
+        return inv["storno_of_discount_pct"]
+    return inv.get("discount_pct")
+
+
 def invoice_amounts(inv: dict) -> "OrderedDict[str, Decimal]":
     """Gross per tax class, exactly as issue() totals it: each line's net and
     VAT reduced by the document discount and rounded to the cent. A
     Schlussrechnung comes back net of the Abschläge it deducts."""
-    keep = Decimal(1) - _d(inv.get("discount_pct")) / Decimal(100)
+    keep = Decimal(1) - _d(effective_discount(inv)) / Decimal(100)
     country = inv.get("invoice_country") or "AT"
     out: "OrderedDict[str, Decimal]" = OrderedDict()
     by_rate: dict[Decimal, list[str]] = {}

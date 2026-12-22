@@ -242,6 +242,7 @@ async def _datev_invoices(pro_id: str, start: date, end: date) -> list[dict]:
                i.service_date_start, i.due_date, i.invoice_country,
                i.discount_pct, i.prior_payments_gross, i.prior_abschlaege,
                o.invoice_number as storno_of_number, o.type::text as storno_of_type,
+               o.discount_pct as storno_of_discount_pct,
                o.prior_payments_gross as storno_of_prior_gross,
                o.prior_abschlaege as storno_of_prior_abschlaege,
                coalesce(nullif(c.company_name, ''), c.name, '') as customer

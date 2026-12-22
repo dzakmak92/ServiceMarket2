@@ -156,7 +156,12 @@ def model(inv: dict, *, contact: Optional[dict] = None) -> dict:
     kind = inv.get("type") or "standard"
     credit = kind == "storno"
     sign = Decimal(-1) if credit else Decimal(1)
-    keep = Decimal(1) - _d(inv.get("discount_pct")) / Decimal(100)
+    # A Storno's lines are read with the original's discount: Stornos made
+    # before 2026-12-22 carry the discounted totals but discount_pct 0.
+    disc = inv.get("discount_pct")
+    if credit and inv.get("storno_of_discount_pct") is not None:
+        disc = inv["storno_of_discount_pct"]
+    keep = Decimal(1) - _d(disc) / Decimal(100)
 
     lines = []
     breakdown: "OrderedDict[tuple, dict]" = OrderedDict()

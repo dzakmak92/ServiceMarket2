@@ -149,6 +149,17 @@ def test_storno_of_a_schluss_gives_the_abschlaege_back():
     assert sum(plain.values()) == D("-1297.00")
 
 
+def test_older_storno_uses_the_originals_discount():
+    # Before 2026-12-22 a Storno did not copy discount_pct; its lines must be
+    # read with the original's 10 % or it books more than the invoice did.
+    inv = _inv(discount_pct=D("10"))
+    st = _inv(type="storno", discount_pct=D("0"), storno_of_discount_pct=D("10"),
+              lines=[{**l, "net_amount": -l["net_amount"], "vat_amount": -l["vat_amount"]}
+                     for l in _inv()["lines"]])
+    a, b = datev.invoice_amounts(inv), datev.invoice_amounts(st)
+    assert all(a[k] + b[k] == 0 for k in a)
+
+
 def test_legacy_schluss_without_split_spreads_the_lump():
     schluss = _inv(type="schluss", prior_payments_gross=D("297.00"), prior_abschlaege=[])
     amounts = datev.invoice_amounts(schluss)

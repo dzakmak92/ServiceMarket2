@@ -167,6 +167,18 @@ def test_storno_is_a_credit_note_with_positive_amounts_and_a_reference():
     assert eb.find("eb:CancelledOriginalDocument/eb:InvoiceNumber", NS).text == "RG-2026-0007"
 
 
+def test_older_storno_is_read_with_the_originals_discount():
+    # Stornos made before 2026-12-22 copied the discounted totals but not the
+    # 10 % discount_pct; read with 0 % their lines summed to more than their
+    # net and the credit note broke BR-CO-13 / BR-CO-14.
+    st = _inv(invoice_number="RG-2026-0008", type="storno", storno_of_number="RG-2026-0007",
+              discount_pct=D("0"), storno_of_discount_pct=D("10"),
+              net_total=D("-1197.00"), vat_total=D("-222.58"), gross_total=D("-1419.58"),
+              lines=[{**l, "unit_price": -l["unit_price"], "net_amount": -l["net_amount"],
+                      "vat_amount": -l["vat_amount"]} for l in _inv()["lines"]])
+    _consistent(einvoice.model(st))
+
+
 def test_schluss_shows_the_prepaid_abschlaege():
     s = _inv(type="schluss", prior_payments_gross=D("595.00"),
              prior_abschlaege=[{"invoice_number": "RG-2026-0003", "issue_date": "2026-10-01",
