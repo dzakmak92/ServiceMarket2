@@ -385,8 +385,8 @@ async def mark_viewed(quote_id: str) -> None:
         "viewed_count = viewed_count + 1 where id = $1", quote_id)
 
 
-STALE_QUOTE = ("Dieses Angebot wurde inzwischen geändert. Bitte die Seite neu "
-               "laden und die aktuelle Fassung prüfen.")
+STALE_QUOTE = ("Dieses Angebot wurde inzwischen geändert. Bitte die aktuelle "
+               "Fassung prüfen und erneut entscheiden.")
 
 
 async def accept(quote_id: str, *, pro_id: Optional[str] = None,
