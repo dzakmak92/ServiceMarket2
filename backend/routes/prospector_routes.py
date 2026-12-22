@@ -669,15 +669,27 @@ async def source_area(body: SourceIn, _: dict = Depends(require_admin)):
 class ProspectIn(BaseModel):
     name: str = Field(min_length=2, max_length=300)
     category_key: str
+    # Required and never defaulted: the country decides what the law allows
+    # (an Austrian business filed as DE showed calls as allowed).
     country: str = Field(pattern="^(AT|DE)$")
-    street: Optional[str] = None
-    postal_code: Optional[str] = None
-    city: Optional[str] = None
-    region: Optional[str] = None
-    phone: Optional[str] = None
-    email: Optional[str] = None
-    website: Optional[str] = None
-    notes: Optional[str] = None
+    street: Optional[str] = Field(default=None, max_length=200)
+    postal_code: Optional[str] = Field(default=None, max_length=10)
+    city: Optional[str] = Field(default=None, max_length=120)
+    region: Optional[str] = Field(default=None, max_length=60)
+    phone: Optional[str] = Field(default=None, max_length=60)
+    email: Optional[str] = Field(default=None, max_length=200)
+    website: Optional[str] = Field(default=None, max_length=500)
+    notes: Optional[str] = Field(default=None, max_length=10000)
+
+
+def _address(street: Optional[str], postal: Optional[str], city: Optional[str]) -> Optional[str]:
+    """The one-line address, in the form Google gives it ("Street 1, 1010 Wien")."""
+    town = " ".join(x for x in (postal, city) if x)
+    return ", ".join(x for x in (street, town) if x) or None
+
+
+def _clean(v: Optional[str]) -> Optional[str]:
+    return (v or "").strip() or None
 
 
 @router.post("")
@@ -686,16 +698,18 @@ async def create_prospect(body: ProspectIn, _: dict = Depends(require_admin)):
     if not cat:
         raise HTTPException(422, "unknown category")
     form, sole = _legal_form(body.name)
+    street, postal, city = _clean(body.street), _clean(body.postal_code), _clean(body.city)
+    website = _clean(body.website)
     pid = await pg.fetchval("""
         insert into prospects (source, name, category_key, category_keys, wave, street, postal_code, city,
           region, country, phone, email, website, domain, notes, legal_form, sole_proprietor, web_label,
-          source_query)
+          source_query, address)
         values ('manual', $1, $2, array[$2], $3, $4, $5, $6, $7, $8, $9, nullif($10, '')::citext, $11, $12,
-          $13, $14, $15, case when $11::text is null then 'none' else 'pending' end, 'added by hand')
+          $13, $14, $15, case when $11::text is null then 'none' else 'pending' end, 'added by hand', $16)
         returning id::text""",
-        body.name.strip(), cat["key"], cat["wave"], body.street, body.postal_code, body.city, body.region,
-        body.country, body.phone, (body.email or "").strip().lower(), body.website or None,
-        _domain(body.website), body.notes, form, sole)
+        body.name.strip(), cat["key"], cat["wave"], street, postal, city, _clean(body.region),
+        body.country, _clean(body.phone), (body.email or "").strip().lower(), website,
+        _domain(website), _clean(body.notes), form, sole, _address(street, postal, city))
     if pid is None:
         # The insert trigger refused it: this business was erased at its own
         # request, and its identifiers are kept (hashed) only to keep it out.
@@ -889,6 +903,11 @@ class ProspectPatch(BaseModel):
     consent_phone: Optional[bool] = None
     art14_notified: Optional[bool] = None
     sole_proprietor: Optional[bool] = None
+    country: Optional[str] = Field(default=None, pattern="^(AT|DE)$")
+    street: Optional[str] = Field(default=None, max_length=200)
+    postal_code: Optional[str] = Field(default=None, max_length=10)
+    city: Optional[str] = Field(default=None, max_length=120)
+    region: Optional[str] = Field(default=None, max_length=60)
 
 
 @router.patch("/{pid}")
@@ -941,6 +960,38 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
         sets.append(f"category_keys = array(select distinct unnest(category_keys || ${len(args) - 1}::text))")
     if "sole_proprietor" in data:
         put("sole_proprietor", data["sole_proprietor"])
+    # Address and country: a business filed under the wrong country got the
+    # wrong contact rules, and nothing could correct it.
+    place = {k: _clean(data[k]) for k in ("street", "postal_code", "city") if k in data}
+    if any(place[k] != cur.get(k) for k in place):
+        for k, v in place.items():
+            put(k, v)
+        merged = {k: place.get(k, cur.get(k)) for k in ("street", "postal_code", "city")}
+        put("address", _address(merged["street"], merged["postal_code"], merged["city"]))
+        # Google's pin belonged to the old address; a stale pin misleads more
+        # than none (the map shows the business again after a rescore/import).
+        sets.append("lat = null, lng = null")
+        log.append(("note", "address", "Address changed: " + (_address(
+            cur.get("street"), cur.get("postal_code"), cur.get("city")) or "–") + " → " + (_address(
+            merged["street"], merged["postal_code"], merged["city"]) or "–")))
+    if "region" in data and _clean(data["region"]) != cur.get("region"):
+        put("region", _clean(data["region"]))
+    new_country = data.get("country")
+    if new_country and new_country != cur["country"]:
+        # The number carries the country (43/… or 49/…) and is unique per
+        # country, so a business moved to the other country gets the next
+        # number there, in the same statement. The old one stays in the log.
+        n = await pg.fetchval("select nextval($1::regclass)",
+                              "prospects_ref_de_seq" if new_country == "DE" else "prospects_ref_at_seq")
+        town = place.get("city", cur.get("city"))
+        addr = _address(*(place.get(k, cur.get(k)) for k in ("street", "postal_code", "city"))) \
+            if place else cur.get("address")
+        code = await pg.fetchval("select prospect_ref_code($1, $2, $3, $4)", new_country, town, addr, n)
+        put("country", new_country)
+        put("ref_no", n)
+        put("ref_code", code)
+        log.append(("note", "country", f"Country changed: {cur['country']} → {new_country}; "
+                                       f"number {cur.get('ref_code')} → {code}"))
     for key, col, label in (("consent_email", "consent_email_at", "e-mail"),
                             ("consent_phone", "consent_phone_at", "phone")):
         if key in data and data[key] is not None and bool(cur.get(col)) != data[key]:

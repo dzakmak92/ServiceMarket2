@@ -90,6 +90,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const [act, setAct] = useState({ kind: 'note', outcome: '', body: '', next_follow_up: '', art14_notice: false });
   const [builder, setBuilder] = useState(builderStatus);
   const [build, setBuild] = useState(null);
+  const [place, setPlace] = useState(null); // address editor: null = closed
   const pollRef = useRef(null);
   const bodyRef = useRef(null);
   const openTab = (k) => { setTab(k); if (bodyRef.current) bodyRef.current.scrollTop = 0; };
@@ -137,7 +138,8 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     try {
       const { data } = await api.patch(`/api/prospector/${id}`, body);
       take(data); onChanged(); if (okMsg) toast.success(okMsg);
-    } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
+      return true;
+    } catch (e) { toast.error(formatError(e)); return false; } finally { setBusy(false); }
   };
   const post = async (path, body, okMsg) => {
     setBusy(true);
@@ -367,8 +369,32 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
             <Card title="Contact">
               <dl className="space-y-2.5 text-[13px]">
                 <Row icon={MapPin} label="Address">
-                  <div className="text-ink">{address || '–'}</div>
+                  {place ? (
+                    <div className="space-y-2" data-testid="address-editor">
+                      <input value={place.street} onChange={(e) => setPlace({ ...place, street: e.target.value })} placeholder={t('pr_addr_street')} aria-label={t('pr_addr_street')}
+                        className="w-full h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-street" />
+                      <div className="grid grid-cols-[90px_1fr_80px] gap-2">
+                        <input value={place.postal_code} onChange={(e) => setPlace({ ...place, postal_code: e.target.value })} placeholder={t('pr_addr_postal')} aria-label={t('pr_addr_postal')}
+                          className="h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-postal" />
+                        <input value={place.city} onChange={(e) => setPlace({ ...place, city: e.target.value })} placeholder={t('pr_addr_city')} aria-label={t('pr_addr_city')}
+                          className="h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-city" />
+                        <select value={place.country} onChange={(e) => setPlace({ ...place, country: e.target.value })} aria-label={t('pr_add_country')}
+                          className="h-9 px-1 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-country">
+                          <option value="AT">AT</option><option value="DE">DE</option>
+                        </select>
+                      </div>
+                      {place.country !== p.country && <div className="text-[11.5px] text-amber-text">{t('pr_country_change_hint')}</div>}
+                      <div className="flex gap-1.5">
+                        <Btn primary disabled={busy} data-testid="edit-address-save" className="h-8 px-3"
+                          onClick={async () => { if (await patch(place, t('pr_address_saved'))) setPlace(null); }}>{t('pr_save')}</Btn>
+                        <Btn onClick={() => setPlace(null)} className="h-8 px-3">{t('pr_cancel')}</Btn>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-ink">{address || '–'} <span className="text-ink-muted">· {p.country}{p.region ? ` · ${p.region}` : ''}</span></div>
+                  )}
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
+                    {!place && <Btn onClick={() => setPlace({ street: p.street || '', postal_code: p.postal_code || '', city: p.city || '', country: p.country })} className="h-8 px-2.5" data-testid="edit-address">{t('pr_edit_address')}</Btn>}
                     {p.lat && <Btn onClick={() => onLocate(p)} className="h-8 px-2.5"><LocateFixed size={13} />Show on map</Btn>}
                     <a href={mapsUrl(p)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full border border-sm-border text-[12.5px] font-semibold text-ink hover:border-ink-muted"><ExternalLink size={13} />Google Maps</a>
                   </div>
