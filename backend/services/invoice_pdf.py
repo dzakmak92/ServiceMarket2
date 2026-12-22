@@ -27,6 +27,7 @@ from io import BytesIO
 from typing import Any, Optional
 
 from services import tax_rules
+from services.units import label_de
 from services.epc_qr import build_epc_qr_png
 
 logger = logging.getLogger(__name__)
@@ -62,7 +63,11 @@ def _qty(v: Any) -> str:
     """10 → "10", 2.5 → "2,50", 1250 → "1.250". With :g a numeric(12,3)
     column printed "10.000" — ten thousand to a German reader, for ten hours.
     Same format as the quote PDF, so the two documents read alike."""
-    s = f"{_d(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    d = _d(v)
+    # A third decimal only when there is one: 0,125 m³ must not print as
+    # 0,13, and 2,5 h keeps the familiar "2,50".
+    places = 3 if d != d.quantize(CENT) else 2
+    s = f"{d:,.{places}f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return s[:-3] if s.endswith(",00") else s
 
 
@@ -82,6 +87,19 @@ def _position(line: dict) -> str:
     if disc:
         text += f"\nabzgl. {_pct(disc)} % Rabatt"
     return text
+
+
+def _position_cell(line: dict, style) -> Any:
+    """The description as a wrapping Paragraph. A bare string in a reportlab
+    Table never wraps, so a long position ran across the Menge and price
+    columns. The discount note keeps its own line, in the muted size."""
+    from reportlab.platypus import Paragraph
+    text = _position(line)
+    head, _, note = text.partition("\n")
+    html = _esc(head).replace("\n", "<br/>")
+    if note:
+        html += f"<br/><font size=7 color='#555555'>{_esc(note)}</font>"
+    return Paragraph(html, style)
 
 
 def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
@@ -125,7 +143,7 @@ def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
         b = by_rate[rate]
         # A 0% band still has to appear — it is what tells the reader which
         # positions carry no VAT and why.
-        rows.append([f"zzgl. {_pct(rate)}% USt auf {_eur(b['net'])}", _eur(b["vat"])])
+        rows.append([f"zzgl. {_pct(rate)} % USt auf {_eur(b['net'])}", _eur(b["vat"])])
     rows.append(["Gesamtbetrag (brutto)", _eur(invoice.get("gross_total"))])
     return rows
 
@@ -192,7 +210,7 @@ def deduction_rows(invoice: dict) -> list[list[str]]:
             # On one line with no amount in the right-hand column: the gross
             # above is what is deducted, this is what it consisted of.
             rows.append([f"darin netto {_eur(r.get('net'))} zzgl. "
-                         f"{_pct(rate)}% USt {_eur(r.get('vat'))}", ""])
+                         f"{_pct(rate)} % USt {_eur(r.get('vat'))}", ""])
             b = rest[rate]
             b["net"] -= _d(r.get("net"))
             b["vat"] -= _d(r.get("vat"))
@@ -200,7 +218,7 @@ def deduction_rows(invoice: dict) -> list[list[str]]:
     rows.append(["Restbetrag netto", _eur(sum((b["net"] for b in rest.values()), Decimal(0)))])
     for rate in sorted(rest):
         b = rest[rate]
-        rows.append([f"verbleibende {_pct(rate)}% USt auf {_eur(b['net'])}", _eur(b["vat"])])
+        rows.append([f"verbleibende {_pct(rate)} % USt auf {_eur(b['net'])}", _eur(b["vat"])])
     rows.append(["Restbetrag (zahlbar)", _eur(gross - prior)])
     return rows
 
@@ -295,13 +313,14 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     el.append(Spacer(1, 5 * mm))
 
     # ── Positions ──────────────────────────────────────────────────────
+    cell = ParagraphStyle("cell", parent=body, fontSize=8.5, leading=10.5)
     rows = [["Pos.", "Bezeichnung", "Menge", "Einheit", "Einzelpreis", "USt", "Netto"]]
     for i, l in enumerate(lines, 1):
         rows.append([
-            str(i), _position(l),
-            _qty(l.get("qty")), l.get("unit", ""),
+            str(i), _position_cell(l, cell),
+            _qty(l.get("qty")), label_de(l.get("unit")),
             _eur(l.get("unit_price")),
-            f"{_pct(l.get('vat_rate'))}%",
+            f"{_pct(l.get('vat_rate'))} %",
             _eur(l.get("net_amount")),
         ])
     tbl = Table(rows, colWidths=[11*mm, 66*mm, 16*mm, 15*mm, 24*mm, 13*mm, 25*mm], repeatRows=1)

@@ -58,9 +58,9 @@ CHECKS = [
     ("invoice number present",                   lambda t: "RG-2026-0007" in t),
     ("Leistungszeitraum present (§11/§14 UStG)", lambda t: "Leistungszeitraum" in t and "01.06.2026" in t),
     ("supplier UID present",                     lambda t: "ATU12345678" in t),
-    ("20% VAT band shown",                       lambda t: "20% USt" in t),
-    ("10% VAT band shown",                       lambda t: "10% USt" in t),
-    ("0% band shown for the §13b line",          lambda t: "0% USt" in t),
+    ("20% VAT band shown",                       lambda t: "20 % USt" in t),
+    ("10% VAT band shown",                       lambda t: "10 % USt" in t),
+    ("0% band shown for the §13b line",          lambda t: "0 % USt" in t),
     # The split is always printed — it costs nothing and helps any customer
     # read the invoice. The §35a *claim* is not: this customer is Austrian and
     # private, and § 35a EStG is a German deduction. The previous assertion
@@ -165,8 +165,8 @@ def test_discount_rows_explain_the_gap():
 def test_vat_per_rate_uses_discounted_bases():
     inv, lines = _discounted_invoice()
     rows = dict(totals_rows(inv, lines))
-    assert rows["zzgl. 10% USt auf 90,00 €"] == "9,00 €"
-    assert rows["zzgl. 20% USt auf 540,00 €"] == "108,00 €"
+    assert rows["zzgl. 10 % USt auf 90,00 €"] == "9,00 €"
+    assert rows["zzgl. 20 % USt auf 540,00 €"] == "108,00 €"
     # 9 + 108 = 117, the invoice's own VAT total; before the fix the rows
     # said 10 + 120 = 130.
     assert rows["Gesamtbetrag (brutto)"] == "747,00 €"
@@ -176,7 +176,7 @@ def test_storno_mirrors_the_discounted_breakdown():
     inv, lines = _discounted_invoice(sign=-1)
     rows = dict(totals_rows(inv, lines))
     assert rows["Rabatt 10 %"] == "70,00 €"
-    assert rows["zzgl. 20% USt auf -540,00 €"] == "-108,00 €"
+    assert rows["zzgl. 20 % USt auf -540,00 €"] == "-108,00 €"
 
 
 def test_no_discount_prints_no_discount_rows():
@@ -185,7 +185,7 @@ def test_no_discount_prints_no_discount_rows():
            "vat_total": D("130.00"), "gross_total": D("830.00")}
     rows = totals_rows(inv, lines)
     assert rows[0] == ["Nettobetrag", "700,00 €"]
-    assert ["zzgl. 10% USt auf 100,00 €", "10,00 €"] in rows
+    assert ["zzgl. 10 % USt auf 100,00 €", "10,00 €"] in rows
 
 
 def test_rates_print_without_trailing_zeros():
@@ -194,7 +194,7 @@ def test_rates_print_without_trailing_zeros():
     lines = [{**l, "vat_rate": D(str(l["vat_rate"])) + D("0.00")} for l in lines]
     rows = dict(totals_rows({**inv, "discount_pct": D("10.00")}, lines))
     assert "Rabatt 10 %" in rows
-    assert "zzgl. 10% USt auf 90,00 €" in rows
+    assert "zzgl. 10 % USt auf 90,00 €" in rows
 
 
 def test_quantities_print_in_german_format():
@@ -203,6 +203,32 @@ def test_quantities_print_in_german_format():
     assert _qty(D("1.000")) == "1"
     assert _qty(D("2.500")) == "2,50"
     assert _qty(D("1250")) == "1.250"
+    # "7.500 h" read as seven thousand five hundred hours.
+    assert _qty(D("7.500")) == "7,50"
+    assert _qty(D("0.125")) == "0,125"
+
+
+def test_units_print_in_german():
+    from services.units import label_de, uncefact_code
+    assert label_de("pcs") == "Stk" and label_de("h") == "Std."
+    assert label_de("m2") == "m²" and label_de("psch") == "pauschal"
+    assert label_de("Eimer") == "Eimer"
+    assert uncefact_code("h") == "HUR" and uncefact_code("Eimer") == "C62"
+
+
+def test_rendered_lines_use_german_units_and_wrap():
+    inv = {**INVOICE, "lines": [
+        {"description": "Malerarbeiten " + "sehr lange Beschreibung " * 8,
+         "qty": D("7.500"), "unit": "h", "unit_price": D("60.00"),
+         "discount_pct": D("10"), "vat_rate": D("20"), "net_amount": D("405.00"),
+         "vat_amount": D("81.00"), "kind": "labor"},
+        {"description": "Anfahrt", "qty": D("1"), "unit": "pcs",
+         "unit_price": D("35.00"), "vat_rate": D("20"), "net_amount": D("35.00"),
+         "vat_amount": D("7.00"), "kind": "travel"}]}
+    t = _text(inv)
+    assert "7,50" in t and "Std." in t and "7.500" not in t
+    assert "Stk" in t and "pcs" not in t
+    assert "abzgl. 10 % Rabatt" in t
 
 
 def test_line_discount_is_named_on_the_position():
@@ -268,10 +294,10 @@ def test_schluss_deducts_each_abschlag_with_its_vat():
     # Each Abschlag by number and date, with its own net and tax per rate.
     assert "abzüglich Abschlagsrechnung RG-2026-0018 vom 02.11.2026 | -690,00 €" in text
     assert "abzüglich Abschlagsrechnung RG-2026-0019 vom 20.11.2026 | -500,00 €" in text
-    assert "darin netto 217,39 € zzgl. 20% USt 43,48 €" in text
+    assert "darin netto 217,39 € zzgl. 20 % USt 43,48 €" in text
     # What is left, per rate, adds up to the amount payable.
-    assert "verbleibende 20% USt auf 982,61 € | 196,52 €" in text
-    assert "verbleibende 10% USt auf 482,61 € | 48,26 €" in text
+    assert "verbleibende 20 % USt auf 982,61 € | 196,52 €" in text
+    assert "verbleibende 10 % USt auf 482,61 € | 48,26 €" in text
     assert "Restbetrag netto | 1.465,22 €" in text
     assert rows[-1] == ["Restbetrag (zahlbar)", "1.710,00 €"]
     assert D("1465.22") + D("196.52") + D("48.26") == D("1710.00")
