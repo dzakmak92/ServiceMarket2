@@ -11,7 +11,7 @@ encodes the rules; a professional confirms them.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
 
 # ── VAT rates by country ───────────────────────────────────────────────
 # AT: 20 standard · 13 (Beherbergung, some cultural) · 10 (food, books, rent)
@@ -162,6 +162,97 @@ def mandatory_fields(country: str = DEFAULT_COUNTRY) -> list[str]:
         "service_date",             # Leistungszeitpunkt / -zeitraum
         "line_descriptions", "net_amount", "vat_rate", "vat_amount", "gross_amount",
     ]
+
+
+# What issue() refuses over, with the label each code is reported under.
+# German first (the invoice's language), English after it.
+MISSING_LABELS: dict[str, tuple[str, str]] = {
+    "supplier_name": ("Ihr Firmenname", "your business name"),
+    "supplier_address": ("Ihre Geschäftsadresse (Straße, PLZ, Ort)",
+                         "your business address (street, postcode, city)"),
+    "supplier_vat_id": ("Ihre UID-Nummer", "your VAT ID (UID)"),
+    "supplier_tax_id": ("Ihre USt-IdNr. oder Steuernummer",
+                        "your VAT ID or tax number"),
+    "customer": ("ein Kunde (Rechnungsempfänger)", "a customer (the recipient)"),
+    "customer_name": ("der Name des Kunden", "the customer's name"),
+    "customer_address": ("die Adresse des Kunden (Straße, PLZ, Ort)",
+                         "the customer's address (street, postcode, city)"),
+    "customer_vat_id": ("die UID-Nummer des Kunden", "the customer's VAT ID"),
+    "service_date": ("das Leistungsdatum", "the service date"),
+    "lines": ("mindestens eine Position", "at least one line item"),
+}
+
+# § 11 Abs. 1 Z 2 UStG (AT): above this gross amount an invoice to a
+# business must also carry the recipient's UID.
+AT_RECIPIENT_UID_ABOVE = 10_000
+
+
+def missing_for_issue(*, country: str, is_kleinunternehmer: bool,
+                      pro: Optional[dict], customer: Optional[dict],
+                      service_date_start: Any, line_count: int,
+                      gross: float = 0, reverse_charge: bool = False) -> list[str]:
+    """The mandatory invoice fields this draft still lacks, as codes.
+
+    § 11 Abs. 1 UStG (AT) and § 14 Abs. 4 UStG (DE). Checked before a
+    number is allocated, because an issued invoice cannot be edited: what is
+    missing at issue is missing for good, and the only repair is a Storno.
+
+    Deliberately stricter than the law in one place: the Kleinbetrags-
+    rechnung (AT up to 400 €, DE up to 250 €) may omit the recipient, but a
+    tradesperson's invoice nearly always has one, and one rule is easier to
+    get right than two.
+    """
+    c = (country or DEFAULT_COUNTRY).upper()
+    p = pro or {}
+    out: list[str] = []
+
+    if not ((p.get("business_name") or p.get("name") or "").strip()):
+        out.append("supplier_name")
+    if not all((p.get(k) or "").strip() for k in
+               ("business_address", "business_postal_code", "business_city")):
+        out.append("supplier_address")
+    vat_id = (p.get("vat_id") or "").strip()
+    tax_no = (p.get("tax_number") or "").strip()
+    if c == "AT" and not is_kleinunternehmer:
+        # AT names the UID; a Steuernummer does not stand in for it.
+        if not vat_id:
+            out.append("supplier_vat_id")
+    elif not (vat_id or tax_no):
+        # DE: either one (§ 14 Abs. 4 Nr. 2). An Austrian Kleinunternehmer
+        # usually has no UID, but always has a Steuernummer.
+        out.append("supplier_tax_id")
+
+    if not customer:
+        out.append("customer")
+    else:
+        name = (customer.get("company_name") or customer.get("name") or "").strip()
+        if not name:
+            out.append("customer_name")
+        if not all((customer.get(k) or "").strip() for k in
+                   ("address", "postal_code", "city")):
+            out.append("customer_address")
+        # AT only: § 11 Abs. 1a needs the recipient's UID on a reverse-charge
+        # invoice, and § 11 Abs. 1 Z 2 above 10.000 € to a business. § 13b
+        # in DE asks for neither.
+        needs_uid = c == "AT" and (
+            reverse_charge
+            or (customer.get("type") == "business" and gross > AT_RECIPIENT_UID_ABOVE))
+        if needs_uid and not (customer.get("vat_id") or "").strip():
+            out.append("customer_vat_id")
+
+    if not service_date_start:
+        out.append("service_date")
+    if line_count <= 0:
+        out.append("lines")
+    return out
+
+
+def missing_message(codes: list[str]) -> str:
+    """One sentence a pro can act on, German then English."""
+    de = ", ".join(MISSING_LABELS[c][0] for c in codes)
+    en = ", ".join(MISSING_LABELS[c][1] for c in codes)
+    return (f"Die Rechnung kann noch nicht ausgestellt werden. Es fehlt: {de}. "
+            f"(The invoice cannot be issued yet. Missing: {en}.)")
 
 
 def is_35a_eligible(ctx: TaxContext) -> bool:

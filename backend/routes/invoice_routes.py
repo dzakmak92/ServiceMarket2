@@ -348,6 +348,16 @@ async def get_invoice(invoice_id: str, user: dict = Depends(get_current_user)):
     return inv
 
 
+@router.get("/{invoice_id}/readiness")
+async def invoice_readiness(invoice_id: str, user: dict = Depends(get_current_user)):
+    """Which mandatory fields the draft still lacks — the same check issue()
+    runs, so the button can be gated on it."""
+    try:
+        return await repo.readiness(await require_pro_id(user), invoice_id)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+
+
 @router.put("/{invoice_id}/lines")
 async def replace_lines(invoice_id: str, body: LinesIn,
                         user: dict = Depends(get_current_user)):
@@ -381,6 +391,10 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
         raise HTTPException(404, str(e))
     except PermissionError as e:
         raise HTTPException(409, str(e))
+    except repo.IncompleteInvoice as e:
+        # 422: the request was understood, the draft is not complete. No
+        # number has been consumed; the transaction rolled back.
+        raise HTTPException(422, str(e))
     except ValueError as e:
         raise HTTPException(400, str(e))
     return await repo.get(pro_id, invoice_id)

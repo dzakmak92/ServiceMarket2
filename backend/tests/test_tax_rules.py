@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from services.tax_rules import (
     TaxContext, resolve_treatment, vat_rate, legal_note, is_35a_eligible, RATES,
+    missing_for_issue, missing_message,
 )
 
 fails = []
@@ -75,6 +76,39 @@ check(not is_35a_eligible(TaxContext(customer_country="DE", customer_is_business
       "German business customer is not")
 check(not is_35a_eligible(TaxContext(customer_country="AT", customer_is_business=False)),
       "Austrian customer has no §35a equivalent")
+
+print("\n── issue() refuses an invoice missing a mandatory field ──")
+PRO = {"business_name": "Bau GmbH", "business_address": "Weg 1",
+       "business_postal_code": "1010", "business_city": "Wien", "vat_id": "ATU12345678"}
+CUST = {"name": "Erika", "address": "Gasse 2", "postal_code": "1020", "city": "Wien"}
+def miss(**kw):
+    args = dict(country="AT", is_kleinunternehmer=False, pro=PRO, customer=CUST,
+                service_date_start="2026-12-01", line_count=1)
+    args.update(kw)
+    return missing_for_issue(**args)
+check(miss() == [], "a complete AT invoice passes")
+check(miss(pro={**PRO, "vat_id": None, "tax_number": "12 345/6789"}) == ["supplier_vat_id"],
+      "AT (not Kleinunternehmer): a Steuernummer does not replace the UID")
+check(miss(is_kleinunternehmer=True, pro={**PRO, "vat_id": None, "tax_number": "12 345/6789"}) == [],
+      "AT Kleinunternehmer: the Steuernummer is enough")
+check(miss(country="DE", pro={**PRO, "vat_id": None, "tax_number": "12/345/67890"}) == [],
+      "DE: the Steuernummer is enough")
+check(miss(country="DE", pro={**PRO, "vat_id": None}) == ["supplier_tax_id"],
+      "DE: neither UID nor Steuernummer is refused")
+check(miss(pro={**PRO, "business_city": ""}) == ["supplier_address"], "supplier address checked")
+check(miss(pro={**PRO, "business_name": "", "name": ""}) == ["supplier_name"], "supplier name checked")
+check(miss(customer=None) == ["customer"], "no recipient is refused")
+check(miss(customer={**CUST, "address": None}) == ["customer_address"], "recipient address checked")
+check(miss(service_date_start=None) == ["service_date"], "no Leistungsdatum is refused")
+check(miss(line_count=0) == ["lines"], "no lines is refused")
+check(miss(reverse_charge=True) == ["customer_vat_id"],
+      "AT reverse charge needs the recipient's UID (§ 11 Abs. 1a)")
+check(miss(country="DE", reverse_charge=True) == [], "DE § 13b asks for no recipient UID")
+check(miss(customer={**CUST, "type": "business"}, gross=10_000.01) == ["customer_vat_id"],
+      "AT over 10.000 € to a business needs the recipient's UID")
+check(miss(customer={**CUST, "type": "business"}, gross=9_999) == [], "below the threshold it does not")
+msg = missing_message(["customer", "service_date"])
+check("Leistungsdatum" in msg and "service date" in msg, "the message names the field in German and English")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
 sys.exit(1 if fails else 0)
