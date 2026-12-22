@@ -173,7 +173,7 @@ export default function OnboardingPage() {
       await refreshUser();
       navigate('/dashboard', { replace: true });
     } catch (e) {
-      setError(e.response?.data?.detail || t('error_generic'));
+      setError(formatError(e) || t('error_generic'));
     } finally {
       setSubmitting(false);
     }
@@ -501,7 +501,7 @@ export default function OnboardingPage() {
 
               <DocUploader
                 kind="licence"
-                label={t('onboarding_licence_label') + ' *'}
+                label={t('onboarding_licence_label')}
                 help={t('onboarding_licence_help')}
                 fileId={form.licence_file_id} filename={form.licence_filename}
                 uploading={uploading.licence}

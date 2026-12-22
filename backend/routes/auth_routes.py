@@ -107,7 +107,11 @@ class OnboardingIn(BaseModel):
     city: str = Field(min_length=2)
     contact_person: str = Field(min_length=2)
     company_name: str = Field(min_length=2)
-    licence_file_id: str = Field(min_length=1)
+    # Optional: the form lets a pro finish without the Gewerbeschein, and a
+    # required field here turned that into a 422 that left the account stuck
+    # in onboarding for good. A missing licence is recorded as 'missing' and
+    # can be uploaded later from Settings.
+    licence_file_id: Optional[str] = None
     insurance_file_id: Optional[str] = None
     # The Meisterbrief is a different claim from the trade licence — see
     # migration 017. Optional because which trades require it varies.
@@ -165,7 +169,8 @@ async def register(data: RegisterIn, response: Response, request: Request):
         bool(data.marketing_opt_in), policy_version)
 
     await _record_consent(row["id"], "registration", {
-        "accepted_terms": True, "accepted_privacy": True,
+        # The AVV is part of the AGB and is accepted with them (AGB § 6).
+        "accepted_terms": True, "accepted_privacy": True, "accepted_dpa": True,
         "marketing_emails": bool(data.marketing_opt_in),
         "policy_version": policy_version,
         "user_agent": request.headers.get("user-agent", ""),
@@ -477,6 +482,8 @@ async def onboarding(data: OnboardingIn, request: Request,
     # account can now be created and activated entirely unattended. If that
     # matters, the challenge belongs on the registration form, not here.
 
+    licence_file_id = (data.licence_file_id or "").strip() or None
+
     full_name = " ".join(filter(None, [(data.name or "").strip(),
                                        (data.surname or "").strip()])) or user.get("name", "")
 
@@ -509,13 +516,20 @@ async def onboarding(data: OnboardingIn, request: Request,
                                       service_center_lat, service_center_lng,
                                       meister_file_id, meister_status,
                                       service_categories)
-            values ($1::uuid, $2, $3, $4, 'pending', $5, $6, $7, $7,
+            values ($1::uuid, $2, $3, $4, $16, $5, $6, $7, $7,
                     $8, $9, $10, $11, $12, $13, $14, $15)
             on conflict (user_id) do update
               set business_name = excluded.business_name,
                   contact_person = excluded.contact_person,
-                  licence_file_id = excluded.licence_file_id,
-                  licence_status = 'pending',
+                  -- Finishing without a licence must not wipe one that is
+                  -- already on file (an import, or an upload from Settings).
+                  licence_file_id = coalesce(excluded.licence_file_id,
+                                             pro_profiles.licence_file_id),
+                  licence_status = case
+                    when excluded.licence_file_id is null
+                         and pro_profiles.licence_file_id is not null
+                      then pro_profiles.licence_status
+                    else excluded.licence_status end,
                   insurance_file_id = excluded.insurance_file_id,
                   insurance_status = excluded.insurance_status,
                   -- The country picked on the "where" step is what the VAT
@@ -543,7 +557,7 @@ async def onboarding(data: OnboardingIn, request: Request,
                     else excluded.service_categories end
             """,
             user["id"], data.company_name.strip(), data.contact_person.strip(),
-            data.licence_file_id, data.insurance_file_id,
+            licence_file_id, data.insurance_file_id,
             "pending" if data.insurance_file_id else "missing", data.country,
             data.address.strip(), data.postal_code.strip(), data.city.strip(),
             data.service_center_lat, data.service_center_lng,
@@ -551,6 +565,7 @@ async def onboarding(data: OnboardingIn, request: Request,
             "pending" if data.meister_file_id else "missing",
             # Only the trades the estimator knows about. A client is not
             # trusted to name a category the catalogue has never heard of.
-            [t for t in (data.trades or []) if t in ONBOARDING_TRADES])
+            [t for t in (data.trades or []) if t in ONBOARDING_TRADES],
+            "pending" if licence_file_id else "missing")
 
     return await load_user(user["id"])

@@ -285,9 +285,9 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
               invoice_country, is_kleinunternehmer,
               net_total, vat_total, gross_total, labor_net, material_net, travel_net,
               has_reverse_charge, storno_of_id, storno_reason,
-              pro_snapshot, customer_snapshot, payment_terms_days, note)
+              pro_snapshot, customer_snapshot, payment_terms_days, note, discount_pct)
             values ($1,$2,$3,'storno','draft',current_date,$4,$5,$6,$7,
-                    $8,$9,$10,$11,$12,$19,$13,$14,$15,$16::jsonb,$17::jsonb,0,$18)
+                    $8,$9,$10,$11,$12,$19,$13,$14,$15,$16::jsonb,$17::jsonb,0,$18,$20)
             returning *
             """,
             pro_id, orig["job_id"], orig["customer_id"],
@@ -298,6 +298,9 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
             orig["has_reverse_charge"], orig["id"], (reason or "").strip()[:500],
             orig["pro_snapshot"], orig["customer_snapshot"],
             f"Stornorechnung zu {orig['invoice_number']}", -_d(orig["travel_net"]),
+            # The original's document discount, so the Storno's PDF breaks its
+            # VAT down on the same discounted bases as the invoice it cancels.
+            orig["discount_pct"] or 0,
         )
 
         for l in lines:

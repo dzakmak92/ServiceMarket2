@@ -40,6 +40,9 @@ import {
 
 const KINDS = ['labor', 'material', 'travel', 'other'];
 
+/** Round to the cent, as the server does per line. */
+const cents = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+
 export default function ProInvoiceEditorPage() {
   const { t } = useLang();
   const navigate = useNavigate();
@@ -51,6 +54,7 @@ export default function ProInvoiceEditorPage() {
   const [invoice, setInvoice] = useState(null);   // the draft, once created
   const [terms, setTerms] = useState(14);
   const [note, setNote] = useState('');
+  const [docDisc, setDocDisc] = useState(0);      // the accepted quote's document discount
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -63,6 +67,7 @@ export default function ProInvoiceEditorPage() {
           api.get(`/api/jobs/${jobId}/invoice-preview`),
         ]);
         setJob(j);
+        setDocDisc(Number(pv.discount_pct) || 0);
         setLines((pv.lines || []).map((l, i) => ({
           key: `p${i}`,
           description: l.description || '',
@@ -70,6 +75,15 @@ export default function ProInvoiceEditorPage() {
           unit: l.unit || 'pcs',
           unit_price: Number(l.unit_price ?? 0),
           kind: l.kind || 'labor',
+          /* Kept from the quote / Nachtrag. Mapping only the five editable
+             fields dropped them here, before the payload ever saw them: a
+             15 % line discount and a 10 % material rate came back as full
+             price at 20 %, and the quote link was gone. */
+          discount_pct: Number(l.discount_pct ?? 0),
+          tax_treatment: l.tax_treatment || undefined,
+          vat_rate: l.vat_rate ?? undefined,
+          source_quote_line_id: l.source_quote_line_id || undefined,
+          source_change_order_id: l.source_change_order_id || undefined,
           inherited: true,
         })));
       } catch (e) {
@@ -79,34 +93,41 @@ export default function ProInvoiceEditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobId]);
 
-  // Net only. The VAT depends on the treatment the server resolves per line —
-  // country, customer type, Bauleistung — and guessing it here would put a
-  // number on the screen that the issued invoice then contradicts.
-  const net = useMemo(
-    /* The line discount belongs in the preview: without it this screen read
-       "Net total 1.325,11" for an invoice the server put at 1.175,11 —
-       the pro confirming a number the customer would never see. */
-    () => lines.reduce((s, l) => s
-      + (Number(l.qty) || 0) * (Number(l.unit_price) || 0)
-        * (1 - (Number(l.discount_pct) || 0) / 100), 0),
-    [lines]);
+  /* Net only before the draft exists. The VAT depends on the treatment the
+     server resolves per line — country, customer type, Bauleistung — and
+     guessing it here would put a number on the screen that the issued invoice
+     then contradicts.
 
-  // A draft's `net_total`/`gross_total` are zero in the database — they are
-  // computed by `issue()`, which is correct, but it meant this screen asked
-  // the pro to confirm "€ 0,00" against five positions that plainly are not.
-  // The per-line figures are real (generated columns), so the draft total is
-  // summed from them and the server's own totals are used once issued.
+     The document discount is applied the way issue() applies it: per line,
+     each rounded to the cent. Showing the plain sum of the lines as the net
+     had this screen say € 610,00 for a quote with 10 % off, and the invoice it
+     created came to € 549,00. Line discounts come first, as on the PDF. */
+  const disc = invoice ? Number(invoice.discount_pct) || 0 : docDisc;
+  const keep = 1 - disc / 100;
+
   const totals = useMemo(() => {
-    if (!invoice) return { net, gross: null };
-    if (invoice.status !== 'draft') {
-      return { net: Number(invoice.net_total), gross: Number(invoice.gross_total) };
+    // Before the draft: from the lines on screen.
+    if (!invoice) {
+      const nets = lines.map((l) => cents((Number(l.qty) || 0) * (Number(l.unit_price) || 0)
+        * (1 - (Number(l.discount_pct) || 0) / 100)));
+      return {
+        subtotal: nets.reduce((a, n) => a + n, 0),
+        net: nets.reduce((a, n) => a + cents(n * keep), 0),
+        gross: null,
+      };
     }
     const ls = invoice.lines || [];
-    return {
-      net: ls.reduce((s2, l) => s2 + Number(l.net_amount || 0), 0),
-      gross: ls.reduce((s2, l) => s2 + Number(l.net_amount || 0) + Number(l.vat_amount || 0), 0),
-    };
-  }, [invoice, net]);
+    const subtotal = ls.reduce((a, l) => a + Number(l.net_amount || 0), 0);
+    // Issued: the server's own totals.
+    if (invoice.status !== 'draft') {
+      return { subtotal, net: Number(invoice.net_total), gross: Number(invoice.gross_total) };
+    }
+    // A draft's net_total/gross_total are still zero in the database (issue()
+    // computes them), but its per-line figures are real generated columns.
+    const net = ls.reduce((a, l) => a + cents(Number(l.net_amount || 0) * keep), 0);
+    const vat = ls.reduce((a, l) => a + cents(Number(l.vat_amount || 0) * keep), 0);
+    return { subtotal, net, gross: net + vat };
+  }, [invoice, lines, keep]);
 
   const setLine = (i, key, val) =>
     setLines((arr) => arr.map((l, ix) => (ix === i ? { ...l, [key]: val } : l)));
@@ -165,11 +186,15 @@ export default function ProInvoiceEditorPage() {
       const before = new Map((data.lines || []).map((l) => [String(l.position), l]));
       const same = (a, b) => b
         && String(a.description || '').trim() === String(b.description || '').trim()
-        && Number(a.qty) === Number(b.qty)
-        && Number(a.unit_price) === Number(b.unit_price)
+        // Within rounding: the server stores numeric columns, the preview
+        // sends floats (qty × Verschnitt), and 11.000000000000002 is not an edit.
+        && Math.abs(Number(a.qty) - Number(b.qty)) < 0.0005
+        && Math.abs(Number(a.unit_price) - Number(b.unit_price)) < 0.005
         && (a.unit || 'pcs') === (b.unit || 'pcs')
         && a.kind === b.kind
-        && Number(a.discount_pct || 0) === Number(b.discount_pct || 0);
+        && Math.abs(Number(a.discount_pct || 0) - Number(b.discount_pct || 0)) < 0.005
+        && (a.vat_rate == null || b.vat_rate == null
+          || Math.abs(Number(a.vat_rate) - Number(b.vat_rate)) < 0.005);
       const mine = payload();
       const edited = mine.length !== (data.lines || []).length
         || mine.some((l) => !same(l, before.get(String(l.position))));
@@ -255,7 +280,9 @@ export default function ProInvoiceEditorPage() {
                   <span className="text-ink min-w-0">
                     {l.description}
                     <span className="block text-[11px] text-ink-muted">
-                      {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)} · {t(`kind_${l.kind}`)}
+                      {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
+                      {Number(l.discount_pct) > 0 && ` − ${String(Number(l.discount_pct)).replace('.', ',')} %`}
+                      {' · '}{t(`kind_${l.kind}`)}
                       {' · '}{Number(l.vat_rate)}% USt
                     </span>
                   </span>
@@ -323,7 +350,20 @@ export default function ProInvoiceEditorPage() {
             ))}
           </div>
 
-          <div className="flex items-center justify-between mt-4 pt-3 border-t border-sm-border">
+          {disc > 0 && (
+            <div className="mt-4 pt-3 border-t border-sm-border space-y-1 text-sm text-ink-muted"
+                 data-testid="proinv-discount">
+              <div className="flex items-center justify-between">
+                <span>{t('proinv_subtotal')}</span>
+                <span className="tabular-nums">{fmtEur(totals.subtotal)}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>{t('proinv_doc_discount', { pct: String(disc).replace('.', ',') })}</span>
+                <span className="tabular-nums">{fmtEur(totals.net - totals.subtotal)}</span>
+              </div>
+            </div>
+          )}
+          <div className={`flex items-center justify-between ${disc > 0 ? 'mt-1' : 'mt-4 pt-3 border-t border-sm-border'}`}>
             <span className="text-sm text-ink-muted">{t('proinv_net_total')}</span>
             <span className="text-xl font-headings font-bold text-ink">
               {fmtEur(totals.net)}

@@ -351,7 +351,10 @@ invoice_router = APIRouter(prefix="/jobs", tags=["quotes"])
 async def invoice_preview(job_id: str, user: dict = Depends(get_current_user)):
     """What the invoice would inherit, without creating anything."""
     pro_id = await require_pro_id(user)
-    return {"lines": await repo.to_invoice_lines(pro_id, job_id)}
+    # The document discount too: the editor showed the undiscounted sum as
+    # the net, and the draft it then created billed 10 % less.
+    return {"lines": await repo.to_invoice_lines(pro_id, job_id),
+            "discount_pct": await repo.accepted_discount_pct(pro_id, job_id)}
 
 
 @invoice_router.post("/{job_id}/complete", status_code=201)

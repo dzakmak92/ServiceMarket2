@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
-import api, { apiBase } from '../../api/client';
+import api, { apiBase, formatError } from '../../api/client';
 import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
@@ -271,6 +271,8 @@ export default function ProSettingsPage() {
                 </div>
               </div>
             </div>
+
+            <DocumentsCard t={t} proProfile={proProfile} onUpdated={setProProfile} />
 
             {/* Plan card */}
             <div className={`card-lg ${isPro ? 'border border-amber bg-amber/5' : ''}`} data-testid="settings-plan-card">
@@ -1027,6 +1029,87 @@ function WhiteLabelSection({ t, proProfile, reload }) {
  * deliver the token and there is not one yet. This covers the case that can
  * be covered today: you are logged in and want a different password.
  */
+/* Gewerbeschein, Meisterbrief, Versicherung. Optional at onboarding — and
+   impossible to upload there, since uploads need the profile onboarding
+   creates — so this card is the one place they can be added or replaced. */
+const DOC_KINDS = [
+  { kind: 'licence', label: 'onboarding_licence_label' },
+  { kind: 'meister', label: 'onboarding_meister_label' },
+  { kind: 'insurance', label: 'onboarding_insurance_label' },
+];
+const DOC_STATUS_CLASS = {
+  verified: 'bg-teal text-paper', pending: 'bg-amber/15 text-amber-deep',
+  rejected: 'bg-red-50 text-red-warn', missing: 'bg-cream-deep text-ink-muted',
+};
+
+function DocumentsCard({ t, proProfile, onUpdated }) {
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const inputs = useRef({});
+
+  const upload = async (kind, file) => {
+    if (!file) return;
+    if (file.type !== 'application/pdf' && !file.type.startsWith('image/')) {
+      setError(t('onboarding_doc_type_error')); return;
+    }
+    if (file.size > 10 * 1024 * 1024) { setError(t('onboarding_doc_size_error')); return; }
+    setBusy(kind); setError('');
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('kind', 'document');
+      const { data } = await api.post('/api/uploads', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const r = await api.put(`/api/profile/pro/documents/${kind}`, { storage_ref: data.storage_ref });
+      onUpdated(r.data);
+    } catch (e) {
+      setError(e.response?.status === 503 ? t('settings_docs_unavailable') : formatError(e));
+    } finally {
+      setBusy('');
+      if (inputs.current[kind]) inputs.current[kind].value = '';
+    }
+  };
+
+  if (!proProfile) return null;
+  return (
+    <div className="card-lg" data-testid="settings-documents-card">
+      <h2 className="font-headings font-bold text-ink text-base">{t('settings_docs_title')}</h2>
+      <p className="text-xs text-ink-muted mt-1">{t('settings_docs_hint')}</p>
+      <ul className="mt-3 space-y-2">
+        {DOC_KINDS.map(({ kind, label }) => {
+          const status = proProfile[`${kind}_status`] || (proProfile[`${kind}_file_id`] ? 'pending' : 'missing');
+          const has = !!proProfile[`${kind}_file_id`];
+          return (
+            <li key={kind} className="flex items-center justify-between gap-2" data-testid={`settings-doc-${kind}`}>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-ink truncate">{t(label)}</p>
+                <span className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${DOC_STATUS_CLASS[status] || DOC_STATUS_CLASS.missing}`}>
+                  {t(`doc_status_${status}`)}
+                </span>
+              </div>
+              <label className={`btn-ghost text-xs py-1.5 px-3 shrink-0 cursor-pointer ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
+                {busy === kind ? <Loader2 size={14} className="animate-spin" /> : t(has ? 'doc_replace' : 'doc_upload')}
+                <input
+                  type="file" accept="application/pdf,image/*" className="sr-only"
+                  ref={(el) => { inputs.current[kind] = el; }}
+                  onChange={(e) => upload(kind, e.target.files?.[0])}
+                  data-testid={`settings-doc-${kind}-input`}
+                />
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {error && (
+        <p className="mt-3 flex items-start gap-1.5 text-xs text-red-warn" role="alert">
+          <AlertCircle size={14} className="shrink-0 mt-0.5" /> {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ChangePassword({ t }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');

@@ -120,6 +120,7 @@ function LeadCard({ lead, onResolve, busy }) {
 }
 
 export default function AdminHeatmap({ flash }) {
+  const { t } = useLang();
   const [stats, setStats] = useState(null);
   const [markers, setMarkers] = useState([]);
   const [claims, setClaims] = useState([]);

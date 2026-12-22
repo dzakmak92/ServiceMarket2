@@ -393,6 +393,16 @@ async def send_change_order(job_id: str, co_id: str, user: dict = Depends(get_cu
     return row
 
 
+@router.delete("/{job_id}/change-orders/{co_id}", status_code=204)
+async def delete_change_order(job_id: str, co_id: str, user: dict = Depends(get_current_user)):
+    try:
+        ok = await repo.delete_change_order(await require_pro_id(user), job_id, co_id)
+    except LookupError as e:
+        raise _nf(e)
+    if not ok:
+        raise HTTPException(409, "Only a draft change order can be deleted")
+
+
 # ── Overview ───────────────────────────────────────────────────────────
 class AbnahmeIn(BaseModel):
     """Formal handover. §634 BGB / §1167 ABGB start running from acceptance,

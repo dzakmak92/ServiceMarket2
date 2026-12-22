@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { Hammer, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { POLICY_VERSION } from './legal/policyVersion';
 
 export default function AuthPage() {
   const [mode, setMode] = useState('login'); // login | register
@@ -44,7 +45,7 @@ export default function AuthPage() {
           accepted_terms: true,
           accepted_privacy: true,
           marketing_opt_in: marketingOptIn,
-          policy_version: '1.0-draft-2026-02-28',
+          policy_version: POLICY_VERSION,
         });
       }
       if (!user.onboarding_complete) {

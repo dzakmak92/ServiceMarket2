@@ -1,305 +1,179 @@
 /**
- * Terms of Service, in four languages.
+ * Terms of Service (AGB), German and English.
  *
- * Drafted in English; the other three are translations of that draft. None of
- * the four has been reviewed by counsel, and the note at the top of every
- * version says so — see `DRAFT_NOTE` below, which is the one paragraph in
- * this file that must stay accurate as the document's status changes.
+ * Rewritten for what the product is: software for trade businesses (B2B
+ * SaaS). The earlier text described a two-sided marketplace with a contact
+ * fee per accepted quote, a chat and a 29 €/month Pro plan — none of which
+ * exists — and every signup recorded consent to it.
  *
- * Austrian statute citations (FAGG, § 1295 ABGB, GewO, Bezirksgericht Innere
- * Stadt Wien) stay in German in every language. They identify a law or a
- * court; a translated citation cannot be looked up and a translated court
- * name is not the court.
+ * German is the binding version; English is a convenience translation.
+ * Turkish and Spanish readers get the English text (see `pick` in
+ * LegalDoc.jsx): a translation of a draft that counsel has not seen yet is
+ * one more text that can contradict the binding one.
+ *
+ * `todo` nodes are facts only the operator can supply. They render as amber
+ * placeholders and must not be guessed.
+ *
+ * Status: DRAFT. Must be reviewed by an Austrian lawyer before it is used.
  */
 const MAIL = 'contact@servicemarket.at';
-const ODR = 'https://ec.europa.eu/consumers/odr';
 const OPERATOR = 'Dienstleistungen in der automatischen Datenverarbeitung und Informationstechnik';
 
 export const TERMS = {
-  en: {
-    title: 'Terms of Service',
-    intro: [
-      { lead: [
-        'These Terms of Service ("Terms") govern your use of ', { b: 'servicemarket.at' },
-        ' (the "Platform"), operated by ', { b: OPERATOR }, ' ("ServiceMarket", "we", "us"). ',
-        'By creating an account or otherwise using the Platform, you agree to these Terms.',
-      ] },
-      { note: ['Status: draft, pending review by counsel. All four language versions are translations of the English draft and none of them is binding until counsel has finalised the text. Once finalised, the German version will be the binding one.'] },
-    ],
-    sections: [
-      { id: 'acceptance', heading: '1. Acceptance', blocks: [{ p: [
-        'By ticking the "I accept the Terms of Service and Privacy Policy" box during registration, or by continuing to use the Platform, you confirm that you have read, understood and agreed to these Terms.',
-      ] }] },
-      { id: 'eligibility', heading: '2. Eligibility', blocks: [{ p: [
-        'You must be at least 18 years old (or the age of majority in your jurisdiction) to use the Platform. Tradespeople must hold any business registration, licence or insurance required under Austrian law for the services they offer.',
-      ] }] },
-      { id: 'service', heading: '3. The service', blocks: [{ p: [
-        'ServiceMarket is a two-sided marketplace connecting homeowners ("Homeowners") with vetted tradespeople ("Pros"). Homeowners post jobs; Pros submit quotes; the parties chat and book appointments through the Platform. ServiceMarket facilitates that connection — we are ',
-        { b: 'not a party to the work contract' }, ' between Homeowner and Pro.',
-      ] }] },
-      { id: 'accounts', heading: '4. Accounts', blocks: [{ ul: [
-        ['You must register with a valid email address and provide truthful information.'],
-        ['You are responsible for keeping your password confidential and for all activity under your account.'],
-        ['You may hold only one personal account. A business may hold one company account, managed by an authorised individual.'],
-        ['You may delete your account at any time from Privacy Settings; a seven-day grace period applies.'],
-      ] }] },
-      { id: 'fees', heading: '5. Fees and subscriptions', blocks: [{ ul: [
-        ['Posting a job is free for Homeowners.'],
-        ['Pros pay a contact fee per accepted quote and may optionally subscribe to the Pro plan (€29/month). The Pro benefits are listed on the ', { a: 'Billing', href: '/billing' }, ' page.'],
-        ['Contact fees are aggregated monthly and invoiced on the 25th of each month.'],
-        ['Payments are processed by Stripe. Subscriptions renew automatically unless cancelled before the renewal date.'],
-        ['EU consumer cancellation rights (Fern- und Auswärtsgeschäfte-Gesetz, FAGG) apply where mandatory.'],
-      ] }] },
-      { id: 'conduct', heading: '6. User conduct', blocks: [
-        { p: ['You agree not to:'] },
-        { ul: [
-          ['post false, misleading or fraudulent jobs or quotes;'],
-          ['bypass the Platform’s chat in order to avoid contact fees;'],
-          ['send spam, harassing or unlawful messages;'],
-          ['upload content that infringes third-party rights or is unlawful in Austria;'],
-          ['probe, scan or attempt to compromise the security of the Platform;'],
-          ['use automated scripts or bots without our written consent.'],
-        ] },
-        { p: ['Violations may lead to immediate suspension of the account and to a report to law enforcement.'] },
-      ] },
-      { id: 'content', heading: '7. User content', blocks: [{ p: [
-        'You retain ownership of everything you upload — photos, descriptions, messages. By uploading it you grant ServiceMarket a non-exclusive, royalty-free, worldwide licence to store, process, display and transmit that content solely in order to operate the Platform and provide the service to you and to the other party in the transaction.',
-      ] }] },
-      { id: 'disputes-between-users', heading: '8. Disputes between users', blocks: [{ p: [
-        'ServiceMarket is a marketplace, not a contractor. The work contract is between Homeowner and Pro. We do not guarantee the quality of the work, its completion, or payment between the parties. On a valid legal request we make message history and booking records available to assist in resolving a dispute.',
-      ] }] },
-      { id: 'liability', heading: '9. Liability', blocks: [
-        { p: ['To the maximum extent permitted by law, ServiceMarket’s total liability for any claim arising out of or relating to the Platform is limited to the greater of (a) the total fees you paid us in the twelve months before the claim, or (b) EUR 100.'] },
-        { p: ['We are not liable for indirect, incidental, consequential or punitive damages, including lost profit or lost data, except in cases of intent or gross negligence, as required by Austrian law (§ 1295 ABGB).'] },
-      ] },
-      { id: 'warranty', heading: '10. Warranty disclaimer', blocks: [{ p: [
-        'The Platform is provided "as is" and "as available". We do not warrant that it will be uninterrupted or free of errors, or that every defect will be fixed. Mandatory consumer warranty rights under Austrian law remain unaffected.',
-      ] }] },
-      { id: 'termination', heading: '11. Termination', blocks: [{ p: [
-        'We may suspend or terminate your account for material breach of these Terms, with prior notice where that is reasonable. You may close your account at any time. Surviving clauses — fees owed, limits of liability, governing law — remain in force after termination.',
-      ] }] },
-      { id: 'governing-law', heading: '12. Governing law and jurisdiction', blocks: [
-        { p: ['These Terms are governed by Austrian law, excluding its conflict-of-laws rules and the UN Convention on Contracts for the International Sale of Goods (CISG). The exclusive venue for any dispute is the court competent for the first district of Vienna (Bezirksgericht Innere Stadt Wien), unless mandatory consumer-protection rules give you a more favourable forum.'] },
-        { p: ['EU consumers may also use the European Commission’s ', { a: 'Online Dispute Resolution platform', href: ODR }, '.'] },
-      ] },
-      { id: 'contact', heading: '13. Contact', blocks: [{ p: [
-        'Questions about these Terms: ', { a: MAIL, href: `mailto:${MAIL}` },
-      ] }] },
-    ],
-  },
-
   de: {
     title: 'Allgemeine Geschäftsbedingungen',
     intro: [
       { lead: [
-        'Diese Allgemeinen Geschäftsbedingungen ("AGB") regeln Ihre Nutzung von ', { b: 'servicemarket.at' },
-        ' (die "Plattform"), betrieben von ', { b: OPERATOR }, ' ("ServiceMarket", "wir", "uns"). ',
-        'Mit der Erstellung eines Kontos oder der sonstigen Nutzung der Plattform stimmen Sie diesen AGB zu.',
+        'Diese Allgemeinen Geschäftsbedingungen ("AGB") regeln die Nutzung der Software ',
+        { b: 'ServiceMarket' }, ' unter servicemarket.at. Anbieter ist ', { b: OPERATOR }, ', ',
+        { todo: 'Inhaber-Name / Firma — to be filled' }, ', ', { todo: 'Geschäftsadresse — to be filled' },
+        ' ("ServiceMarket", "wir").',
       ] },
-      { note: ['Status: Entwurf, juristische Prüfung ausständig. Alle vier Sprachfassungen sind Übersetzungen des englischen Entwurfs; keine davon ist verbindlich, solange der Text nicht anwaltlich finalisiert ist. Nach der Finalisierung ist die deutsche Fassung die verbindliche.'] },
+      { note: ['Status: Entwurf, anwaltliche Prüfung ausständig. Verbindlich ist ausschließlich die deutsche Fassung.'] },
     ],
     sections: [
-      { id: 'acceptance', heading: '1. Zustimmung', blocks: [{ p: [
-        'Mit dem Anhaken des Kästchens "Ich akzeptiere die AGB und die Datenschutzerklärung" bei der Registrierung oder mit der weiteren Nutzung der Plattform bestätigen Sie, diese AGB gelesen, verstanden und akzeptiert zu haben.',
+      { id: 'scope', heading: '1. Geltungsbereich', blocks: [
+        { p: ['Diese AGB gelten für alle Verträge über die Nutzung von ServiceMarket. ServiceMarket richtet sich ausschließlich an Unternehmer im Sinne des § 1 KSchG bzw. § 14 BGB, insbesondere Handwerks- und Dienstleistungsbetriebe ("Kunde"). Ein Vertragsschluss mit Verbrauchern ist ausgeschlossen.'] },
+        { p: ['Abweichende Bedingungen des Kunden gelten nur, wenn wir ihnen ausdrücklich in Textform zustimmen.'] },
+      ] },
+      { id: 'contract', heading: '2. Vertragsschluss und Konto', blocks: [{ ul: [
+        ['Der Vertrag kommt mit Abschluss der Registrierung zustande. Mit der Registrierung bestätigt der Kunde, als Unternehmer zu handeln.'],
+        ['Der Kunde hält seine Zugangsdaten geheim und ist für Handlungen unter seinem Konto verantwortlich, soweit er sie zu vertreten hat.'],
+        ['Die Angaben im Konto (insbesondere Firmendaten, UID-Nummer und Bankverbindung) sind wahrheitsgemäß und aktuell zu halten; sie werden auf die Belege des Kunden gedruckt.'],
       ] }] },
-      { id: 'eligibility', heading: '2. Voraussetzungen', blocks: [{ p: [
-        'Sie müssen mindestens 18 Jahre alt sein (bzw. in Ihrem Rechtsraum volljährig), um die Plattform zu nutzen. Betriebe müssen über die für ihre Leistungen nach österreichischem Recht erforderlichen Gewerbeberechtigungen, Befugnisse und Versicherungen verfügen.',
-      ] }] },
-      { id: 'service', heading: '3. Die Leistung', blocks: [{ p: [
-        'ServiceMarket ist ein zweiseitiger Marktplatz, der Auftraggeber ("Auftraggeber") mit geprüften Betrieben ("Betriebe") zusammenbringt. Auftraggeber stellen Aufträge ein, Betriebe legen Angebote, die Parteien kommunizieren und vereinbaren Termine über die Plattform. ServiceMarket vermittelt diese Verbindung — wir sind ',
-        { b: 'nicht Vertragspartei des Werkvertrags' }, ' zwischen Auftraggeber und Betrieb.',
-      ] }] },
-      { id: 'accounts', heading: '4. Konten', blocks: [{ ul: [
-        ['Die Registrierung erfordert eine gültige E-Mail-Adresse und wahrheitsgemäße Angaben.'],
-        ['Sie sind für die Geheimhaltung Ihres Passworts und für sämtliche Aktivitäten unter Ihrem Konto verantwortlich.'],
-        ['Sie dürfen nur ein persönliches Konto führen. Ein Unternehmen darf ein Firmenkonto führen, das von einer berechtigten Person verwaltet wird.'],
-        ['Sie können Ihr Konto jederzeit in den Datenschutz-Einstellungen löschen; es gilt eine Frist von sieben Tagen.'],
-      ] }] },
-      { id: 'fees', heading: '5. Entgelte und Abonnements', blocks: [{ ul: [
-        ['Das Einstellen eines Auftrags ist für Auftraggeber kostenlos.'],
-        ['Betriebe zahlen je angenommenem Angebot ein Kontaktentgelt und können optional das Pro-Abo abschließen (29 €/Monat). Die Pro-Leistungen sind auf der Seite ', { a: 'Abrechnung', href: '/billing' }, ' aufgeführt.'],
-        ['Kontaktentgelte werden monatlich zusammengefasst und am 25. jedes Monats in Rechnung gestellt.'],
-        ['Zahlungen werden über Stripe abgewickelt. Abonnements verlängern sich automatisch, sofern sie nicht vor dem Verlängerungstermin gekündigt werden.'],
-        ['Verbraucherrechtliche Rücktrittsrechte nach dem Fern- und Auswärtsgeschäfte-Gesetz (FAGG) gelten, soweit sie zwingend sind.'],
-      ] }] },
-      { id: 'conduct', heading: '6. Nutzerverhalten', blocks: [
-        { p: ['Sie verpflichten sich, Folgendes zu unterlassen:'] },
+      { id: 'service', heading: '3. Leistungsbeschreibung', blocks: [
+        { p: ['ServiceMarket ist eine Software, die über das Internet bereitgestellt wird. Sie unterstützt den Kunden insbesondere bei:'] },
         { ul: [
-          ['falsche, irreführende oder betrügerische Aufträge oder Angebote einzustellen;'],
-          ['den Chat der Plattform zu umgehen, um Kontaktentgelte zu vermeiden;'],
-          ['Spam, belästigende oder rechtswidrige Nachrichten zu senden;'],
-          ['Inhalte hochzuladen, die Rechte Dritter verletzen oder in Österreich rechtswidrig sind;'],
-          ['die Sicherheit der Plattform zu testen, zu scannen oder zu kompromittieren;'],
-          ['automatisierte Skripte oder Bots ohne unsere schriftliche Zustimmung einzusetzen.'],
+          ['Kalkulation und Angebotserstellung,'],
+          ['Auftrags- und Projektverwaltung (Aufgaben, Material, Bautagebuch, Nachträge),'],
+          ['Rechnungserstellung, Zahlungserfassung und Stornorechnungen,'],
+          ['einem Kundenportal, über das Endkunden des Kunden Angebote, Nachträge und den Auftragsstand einsehen und freigeben können,'],
+          ['einer Übersicht über steuerlich relevante Beträge.'],
         ] },
-        { p: ['Verstöße können zur sofortigen Sperre des Kontos und zur Anzeige bei den Strafverfolgungsbehörden führen.'] },
+        { p: ['Der Funktionsumfang kann sich weiterentwickeln. Wesentliche Funktionen, die der Kunde nutzt, werden wir nicht ohne angemessene Vorankündigung einstellen.'] },
+        { p: ['Wir bemühen uns um eine hohe Verfügbarkeit, sichern während der Pilotphase aber keine bestimmte Verfügbarkeit zu. Wartungsarbeiten kündigen wir nach Möglichkeit vorab an.'] },
       ] },
-      { id: 'content', heading: '7. Nutzerinhalte', blocks: [{ p: [
-        'Sie behalten das Eigentum an allem, was Sie hochladen — Fotos, Beschreibungen, Nachrichten. Mit dem Hochladen räumen Sie ServiceMarket ein nicht ausschließliches, unentgeltliches, weltweites Nutzungsrecht ein, diese Inhalte zu speichern, zu verarbeiten, anzuzeigen und zu übermitteln, ausschließlich zum Betrieb der Plattform und zur Erbringung der Leistung Ihnen und der jeweils anderen Partei gegenüber.',
-      ] }] },
-      { id: 'disputes-between-users', heading: '8. Streitigkeiten zwischen Nutzern', blocks: [{ p: [
-        'ServiceMarket ist ein Marktplatz, kein ausführender Betrieb. Der Werkvertrag besteht zwischen Auftraggeber und Betrieb. Wir übernehmen keine Gewähr für die Qualität der Arbeit, deren Fertigstellung oder die Zahlung zwischen den Parteien. Auf ein berechtigtes rechtliches Verlangen stellen wir Nachrichtenverlauf und Termindaten zur Unterstützung der Streitbeilegung bereit.',
-      ] }] },
-      { id: 'liability', heading: '9. Haftung', blocks: [
-        { p: ['Soweit gesetzlich zulässig, ist die Gesamthaftung von ServiceMarket für Ansprüche aus oder im Zusammenhang mit der Plattform auf den höheren der folgenden Beträge begrenzt: (a) die Summe der Entgelte, die Sie uns in den zwölf Monaten vor dem Anspruch gezahlt haben, oder (b) 100 EUR.'] },
-        { p: ['Für mittelbare Schäden, Folgeschäden, Zufallsschäden oder Strafschadenersatz einschließlich entgangenem Gewinn oder Datenverlust haften wir nicht, ausgenommen bei Vorsatz und grober Fahrlässigkeit, wie nach österreichischem Recht zwingend vorgesehen (§ 1295 ABGB).'] },
+      { id: 'responsibility', heading: '4. Verantwortung des Kunden für seine Belege', blocks: [
+        { p: ['ServiceMarket ist ein Werkzeug und ersetzt keine Steuer- oder Rechtsberatung. Der Kunde bleibt dafür verantwortlich, dass seine Angebote und Rechnungen den gesetzlichen Anforderungen entsprechen (insbesondere § 11 UStG bzw. § 14 dUStG), dass Steuersätze und Steuerbefreiungen zutreffen und dass er seine Aufbewahrungspflichten (etwa § 132 BAO bzw. § 147 AO) erfüllt.'] },
+        { p: ['Der Kunde prüft die erzeugten Belege vor dem Versand. Wir empfehlen, Rechnungen zusätzlich außerhalb von ServiceMarket zu archivieren.'] },
       ] },
-      { id: 'warranty', heading: '10. Gewährleistungsausschluss', blocks: [{ p: [
-        'Die Plattform wird "wie besehen" und "wie verfügbar" bereitgestellt. Wir sichern weder einen unterbrechungsfreien noch einen fehlerfreien Betrieb zu und auch nicht, dass jeder Mangel behoben wird. Zwingende verbraucherrechtliche Gewährleistungsansprüche nach österreichischem Recht bleiben unberührt.',
+      { id: 'fees', heading: '5. Entgelt (Pilotphase)', blocks: [{ ul: [
+        ['Während der Pilotphase sind alle Funktionen freigeschaltet. Ein Entgelt fällt nur an, soweit es mit dem Kunden individuell vereinbart ist; es wird per Rechnung abgerechnet.'],
+        ['Es erfolgt keine automatische Abbuchung von Karte oder Konto.'],
+        ['Die Einführung oder Änderung eines Entgelts kündigen wir mindestens einen Monat vor Wirksamwerden in Textform an. Der Kunde kann den Vertrag bis zu diesem Zeitpunkt kündigen.'],
       ] }] },
-      { id: 'termination', heading: '11. Beendigung', blocks: [{ p: [
-        'Wir können Ihr Konto bei einem wesentlichen Verstoß gegen diese AGB sperren oder beenden, mit vorheriger Ankündigung, soweit dies zumutbar ist. Sie können Ihr Konto jederzeit schließen. Fortgeltende Bestimmungen — offene Entgelte, Haftungsgrenzen, anwendbares Recht — bleiben nach Beendigung in Kraft.',
-      ] }] },
-      { id: 'governing-law', heading: '12. Anwendbares Recht und Gerichtsstand', blocks: [
-        { p: ['Diese AGB unterliegen österreichischem Recht unter Ausschluss der Kollisionsnormen und des UN-Kaufrechts (CISG). Ausschließlicher Gerichtsstand für Streitigkeiten ist das Bezirksgericht Innere Stadt Wien, sofern nicht zwingende Verbraucherschutzbestimmungen einen günstigeren Gerichtsstand vorsehen.'] },
-        { p: ['Verbraucher in der EU können auch die ', { a: 'Online-Streitbeilegungsplattform', href: ODR }, ' der Europäischen Kommission nutzen.'] },
+      { id: 'data', heading: '6. Daten des Kunden und Auftragsverarbeitung', blocks: [
+        { p: ['Die Daten, die der Kunde über seine eigenen Kunden, Mitarbeiter und Auftragnehmer in ServiceMarket erfasst, verarbeiten wir ausschließlich in seinem Auftrag. Für diese Daten ist der Kunde Verantwortlicher im Sinne der DSGVO.'] },
+        { p: ['Die ', { a: 'Vereinbarung zur Auftragsverarbeitung (AVV)', href: '/avv' }, ' ist Bestandteil dieser AGB und wird mit ihnen abgeschlossen.'] },
+        { p: ['Wie wir die Daten des Kunden selbst (Konto- und Vertragsdaten) verarbeiten, beschreibt die ', { a: 'Datenschutzerklärung', href: '/privacy' }, '.'] },
       ] },
-      { id: 'contact', heading: '13. Kontakt', blocks: [{ p: [
-        'Fragen zu diesen AGB: ', { a: MAIL, href: `mailto:${MAIL}` },
+      { id: 'portal', heading: '7. Kundenportal und Endkunden', blocks: [{ p: [
+        'Über das Kundenportal erhalten Endkunden des Kunden einen Link zu Angeboten, Nachträgen, Rechnungen und zum Auftragsstand. Verträge über die beauftragten Leistungen kommen ausschließlich zwischen dem Kunden und seinem Endkunden zustande. ServiceMarket wird nicht Vertragspartei und übernimmt keine Gewähr für die Leistungen des Kunden.',
+      ] }] },
+      { id: 'conduct', heading: '8. Zulässige Nutzung', blocks: [
+        { p: ['Der Kunde verpflichtet sich, ServiceMarket nicht für rechtswidrige Zwecke zu nutzen, insbesondere keine Inhalte hochzuladen, die Rechte Dritter verletzen, und die Sicherheit der Software nicht zu beeinträchtigen. Automatisierte Zugriffe sind nur mit unserer Zustimmung zulässig.'] },
+        { p: ['Bei schwerwiegenden Verstößen können wir das Konto nach Vorwarnung, bei Gefahr im Verzug auch sofort, sperren.'] },
+      ] },
+      { id: 'rights', heading: '9. Nutzungsrechte', blocks: [{ p: [
+        'Der Kunde erhält für die Vertragsdauer ein nicht ausschließliches, nicht übertragbares Recht, ServiceMarket für eigene Geschäftszwecke zu nutzen. Die Inhalte des Kunden bleiben seine; wir nutzen sie nur, soweit es für den Betrieb der Software erforderlich ist.',
+      ] }] },
+      { id: 'liability', heading: '10. Gewährleistung und Haftung', blocks: [
+        { p: ['Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie für Personenschäden. Bei leichter Fahrlässigkeit haften wir nicht, soweit gesetzlich zulässig.'] },
+        { p: ['Die Haftung für entgangenen Gewinn, mittelbare Schäden und Folgeschäden ist – außer bei Vorsatz – ausgeschlossen. Im Übrigen ist die Haftung je Schadensfall mit ', { todo: 'Haftungshöchstbetrag — to be decided' }, ' begrenzt.'] },
+        { p: ['Für Datenverlust haften wir nur in dem Umfang, der bei regelmäßiger Datensicherung durch den Kunden (Export) ebenfalls eingetreten wäre.'] },
+      ] },
+      { id: 'term', heading: '11. Laufzeit, Kündigung und Datenexport', blocks: [{ ul: [
+        ['Der Vertrag läuft auf unbestimmte Zeit. Beide Seiten können ihn jederzeit zum Ende eines Kalendermonats kündigen; der Kunde auch durch Löschen seines Kontos.'],
+        ['Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.'],
+        ['Der Kunde kann seine Daten vor Vertragsende exportieren. Nach Vertragsende löschen wir die Daten gemäß der AVV. Gesetzliche Aufbewahrungspflichten des Kunden für seine Belege erfüllt der Kunde durch den Export selbst.'],
+      ] }] },
+      { id: 'changes', heading: '12. Änderungen dieser AGB', blocks: [{ p: [
+        'Änderungen dieser AGB teilen wir dem Kunden mindestens einen Monat vor Inkrafttreten in Textform mit. Widerspricht der Kunde nicht bis zum Inkrafttreten, gelten die Änderungen als angenommen; auf diese Folge weisen wir in der Mitteilung hin. Widerspricht er, kann jede Seite den Vertrag zum Inkrafttreten kündigen.',
+      ] }] },
+      { id: 'final', heading: '13. Schlussbestimmungen', blocks: [{ ul: [
+        ['Es gilt österreichisches Recht unter Ausschluss des UN-Kaufrechts und der Verweisungsnormen des internationalen Privatrechts.'],
+        ['Gerichtsstand ist das sachlich zuständige Gericht am Sitz von ServiceMarket: ', { todo: 'Gericht — to be filled' }, '.'],
+        ['Sollte eine Bestimmung unwirksam sein, bleibt der Vertrag im Übrigen wirksam.'],
+        ['Kontakt: ', { a: MAIL, href: `mailto:${MAIL}` }],
       ] }] },
     ],
   },
 
-  tr: {
-    title: 'Kullanım Koşulları',
+  en: {
+    title: 'Terms of Service',
     intro: [
       { lead: [
-        'Bu Kullanım Koşulları ("Koşullar"), ', { b: OPERATOR }, ' ("ServiceMarket", "biz") tarafından işletilen ',
-        { b: 'servicemarket.at' }, ' ("Platform") kullanımınızı düzenler. ',
-        'Hesap oluşturarak veya Platformu başka bir şekilde kullanarak bu Koşulları kabul etmiş olursunuz.',
+        'These Terms of Service ("Terms") govern the use of the software ', { b: 'ServiceMarket' },
+        ' at servicemarket.at, provided by ', { b: OPERATOR }, ', ',
+        { todo: 'Inhaber-Name / Firma — to be filled' }, ', ', { todo: 'Geschäftsadresse — to be filled' },
+        ' ("ServiceMarket", "we").',
       ] },
-      { note: ['Durum: taslak, hukuki inceleme bekliyor. Dört dil sürümünün tamamı İngilizce taslağın çevirisidir ve metin hukuk müşaviri tarafından nihai hâle getirilene kadar hiçbiri bağlayıcı değildir. Nihai hâle geldiğinde bağlayıcı sürüm Almanca sürüm olacaktır.'] },
+      { note: ['Status: draft, pending review by counsel. This English text is a convenience translation; only the German version is binding.'] },
     ],
     sections: [
-      { id: 'acceptance', heading: '1. Kabul', blocks: [{ p: [
-        'Kayıt sırasında "Kullanım Koşullarını ve Gizlilik Politikasını kabul ediyorum" kutusunu işaretleyerek veya Platformu kullanmaya devam ederek bu Koşulları okuduğunuzu, anladığınızı ve kabul ettiğinizi onaylarsınız.',
+      { id: 'scope', heading: '1. Scope', blocks: [
+        { p: ['These Terms apply to every contract for the use of ServiceMarket. ServiceMarket is offered only to businesses within the meaning of § 1 KSchG / § 14 BGB, in particular trade and service businesses ("Customer"). We do not contract with consumers.'] },
+        { p: ['Conflicting terms of the Customer apply only if we agree to them expressly in writing.'] },
+      ] },
+      { id: 'contract', heading: '2. Contract and account', blocks: [{ ul: [
+        ['The contract is concluded when registration is completed. By registering, the Customer confirms that it acts as a business.'],
+        ['The Customer keeps its login credentials secret and is responsible for activity under its account to the extent it is at fault.'],
+        ['Account details (in particular company data, VAT number and bank details) must be accurate and kept up to date; they are printed on the Customer\'s documents.'],
       ] }] },
-      { id: 'eligibility', heading: '2. Uygunluk', blocks: [{ p: [
-        'Platformu kullanmak için en az 18 yaşında (veya bulunduğunuz ülkede reşit) olmalısınız. Ustalar, sundukları hizmetler için Avusturya hukukunun gerektirdiği işletme kaydına, ruhsata ve sigortaya sahip olmalıdır.',
-      ] }] },
-      { id: 'service', heading: '3. Hizmet', blocks: [{ p: [
-        'ServiceMarket, ev sahiplerini ("Ev Sahipleri") denetimden geçmiş ustalarla ("Ustalar") buluşturan çift taraflı bir pazar yeridir. Ev Sahipleri iş ilanı verir, Ustalar teklif sunar, taraflar Platform üzerinden yazışır ve randevu oluşturur. ServiceMarket bu bağlantıyı sağlar — Ev Sahibi ile Usta arasındaki ',
-        { b: 'eser sözleşmesinin tarafı değiliz' }, '.',
-      ] }] },
-      { id: 'accounts', heading: '4. Hesaplar', blocks: [{ ul: [
-        ['Kayıt için geçerli bir e-posta adresi ve doğru bilgiler gereklidir.'],
-        ['Şifrenizin gizliliğinden ve hesabınız altındaki tüm işlemlerden siz sorumlusunuz.'],
-        ['Yalnızca bir kişisel hesap tutabilirsiniz. Bir işletme, yetkili bir kişi tarafından yönetilen bir kurumsal hesap tutabilir.'],
-        ['Hesabınızı istediğiniz zaman Gizlilik Ayarları’ndan silebilirsiniz; yedi günlük bir bekleme süresi uygulanır.'],
-      ] }] },
-      { id: 'fees', heading: '5. Ücretler ve abonelikler', blocks: [{ ul: [
-        ['Ev Sahipleri için iş ilanı vermek ücretsizdir.'],
-        ['Ustalar, kabul edilen her teklif için bir iletişim ücreti öder ve isteğe bağlı olarak Pro aboneliğine geçebilir (29 €/ay). Pro avantajları ', { a: 'Faturalandırma', href: '/billing' }, ' sayfasında listelenmiştir.'],
-        ['İletişim ücretleri aylık olarak toplanır ve her ayın 25’inde faturalandırılır.'],
-        ['Ödemeler Stripe üzerinden işlenir. Abonelikler, yenileme tarihinden önce iptal edilmedikçe otomatik olarak yenilenir.'],
-        ['AB tüketici cayma hakları (Fern- und Auswärtsgeschäfte-Gesetz, FAGG) emredici olduğu ölçüde geçerlidir.'],
-      ] }] },
-      { id: 'conduct', heading: '6. Kullanıcı davranışı', blocks: [
-        { p: ['Aşağıdakileri yapmamayı kabul edersiniz:'] },
+      { id: 'service', heading: '3. The service', blocks: [
+        { p: ['ServiceMarket is software provided over the internet. It supports the Customer in particular with:'] },
         { ul: [
-          ['yanlış, yanıltıcı veya hileli iş ilanı ya da teklif yayımlamak;'],
-          ['iletişim ücretlerinden kaçınmak için Platform sohbetini atlatmak;'],
-          ['spam, taciz edici veya hukuka aykırı mesajlar göndermek;'],
-          ['üçüncü kişilerin haklarını ihlal eden veya Avusturya’da hukuka aykırı içerik yüklemek;'],
-          ['Platformun güvenliğini yoklamak, taramak veya tehlikeye atmaya çalışmak;'],
-          ['yazılı iznimiz olmadan otomatik betikler veya botlar kullanmak.'],
+          ['calculations and quotes,'],
+          ['job and project management (tasks, material, site diary, change orders),'],
+          ['invoicing, payment tracking and credit notes,'],
+          ['a customer portal where the Customer\'s own clients can view and approve quotes, change orders and job progress,'],
+          ['an overview of tax-relevant amounts.'],
         ] },
-        { p: ['İhlaller, hesabın derhâl askıya alınmasına ve kolluk kuvvetlerine bildirimde bulunulmasına yol açabilir.'] },
+        { p: ['Features may evolve. We will not withdraw essential features the Customer uses without reasonable notice.'] },
+        { p: ['We aim for high availability but guarantee no particular availability during the pilot phase. We announce maintenance in advance where possible.'] },
       ] },
-      { id: 'content', heading: '7. Kullanıcı içeriği', blocks: [{ p: [
-        'Yüklediğiniz her şeyin — fotoğraflar, açıklamalar, mesajlar — mülkiyeti sizde kalır. Yükleyerek ServiceMarket’e, yalnızca Platformu işletmek ve hizmeti size ve işlemdeki diğer tarafa sunmak amacıyla bu içeriği saklama, işleme, görüntüleme ve iletme konusunda münhasır olmayan, telifsiz, dünya çapında bir lisans vermiş olursunuz.',
-      ] }] },
-      { id: 'disputes-between-users', heading: '8. Kullanıcılar arası uyuşmazlıklar', blocks: [{ p: [
-        'ServiceMarket bir pazar yeridir, yüklenici değildir. Eser sözleşmesi Ev Sahibi ile Usta arasındadır. İşin kalitesini, tamamlanmasını veya taraflar arasındaki ödemeyi garanti etmeyiz. Geçerli bir hukuki talep üzerine, uyuşmazlığın çözümüne yardımcı olmak için mesaj geçmişini ve randevu kayıtlarını sunarız.',
-      ] }] },
-      { id: 'liability', heading: '9. Sorumluluk', blocks: [
-        { p: ['Yasaların izin verdiği azami ölçüde, ServiceMarket’in Platformdan kaynaklanan veya Platformla ilgili herhangi bir talebe ilişkin toplam sorumluluğu, şunlardan yüksek olanıyla sınırlıdır: (a) talepten önceki on iki ayda bize ödediğiniz ücretlerin toplamı veya (b) 100 EUR.'] },
-        { p: ['Kâr kaybı veya veri kaybı dâhil olmak üzere dolaylı, arızi, sonuç niteliğindeki veya cezai zararlardan sorumlu değiliz; Avusturya hukukunun emrettiği üzere kast ve ağır ihmal hâlleri saklıdır (§ 1295 ABGB).'] },
+      { id: 'responsibility', heading: '4. The Customer\'s responsibility for its documents', blocks: [
+        { p: ['ServiceMarket is a tool and does not replace tax or legal advice. The Customer remains responsible for its quotes and invoices meeting statutory requirements (in particular § 11 UStG AT / § 14 UStG DE), for VAT rates and exemptions being correct, and for meeting its retention duties (e.g. § 132 BAO / § 147 AO).'] },
+        { p: ['The Customer checks generated documents before sending them. We recommend archiving invoices outside ServiceMarket as well.'] },
       ] },
-      { id: 'warranty', heading: '10. Garanti reddi', blocks: [{ p: [
-        'Platform "olduğu gibi" ve "mevcut olduğu şekilde" sunulur. Kesintisiz veya hatasız çalışacağını ya da her kusurun giderileceğini taahhüt etmeyiz. Avusturya hukuku uyarınca emredici tüketici garanti hakları saklıdır.',
+      { id: 'fees', heading: '5. Fees (pilot phase)', blocks: [{ ul: [
+        ['During the pilot phase every feature is switched on. A fee is payable only where individually agreed with the Customer; it is billed by invoice.'],
+        ['Nothing is charged to a card or debited automatically.'],
+        ['We announce the introduction or change of a fee in writing at least one month before it takes effect. The Customer may terminate the contract up to that date.'],
       ] }] },
-      { id: 'termination', heading: '11. Sona erme', blocks: [{ p: [
-        'Bu Koşulların esaslı ihlali hâlinde hesabınızı askıya alabilir veya sonlandırabiliriz; makul olduğu ölçüde önceden bildirimde bulunuruz. Hesabınızı istediğiniz zaman kapatabilirsiniz. Devam eden hükümler — ödenmemiş ücretler, sorumluluk sınırları, uygulanacak hukuk — sona ermeden sonra da yürürlükte kalır.',
-      ] }] },
-      { id: 'governing-law', heading: '12. Uygulanacak hukuk ve yetkili mahkeme', blocks: [
-        { p: ['Bu Koşullar, kanunlar ihtilafı kuralları ve Milletlerarası Mal Satımına İlişkin Sözleşmeler Hakkında Birleşmiş Milletler Antlaşması (CISG) hariç olmak üzere Avusturya hukukuna tabidir. Uyuşmazlıklarda münhasır yetkili mahkeme Bezirksgericht Innere Stadt Wien’dir; emredici tüketici koruma kuralları size daha lehe bir mahkeme tanımadıkça.'] },
-        { p: ['AB tüketicileri ayrıca Avrupa Komisyonu’nun ', { a: 'Çevrimiçi Uyuşmazlık Çözüm platformunu', href: ODR }, ' kullanabilir.'] },
+      { id: 'data', heading: '6. Customer data and data processing', blocks: [
+        { p: ['Data the Customer records in ServiceMarket about its own clients, staff and subcontractors is processed by us solely on the Customer\'s behalf. The Customer is the controller of that data under the GDPR.'] },
+        { p: ['The ', { a: 'Data Processing Agreement (AVV)', href: '/avv' }, ' forms part of these Terms and is concluded with them.'] },
+        { p: ['How we process the Customer\'s own account and contract data is described in the ', { a: 'Privacy Policy', href: '/privacy' }, '.'] },
       ] },
-      { id: 'contact', heading: '13. İletişim', blocks: [{ p: [
-        'Bu Koşullar hakkındaki sorular: ', { a: MAIL, href: `mailto:${MAIL}` },
+      { id: 'portal', heading: '7. Customer portal and end clients', blocks: [{ p: [
+        'Through the customer portal the Customer\'s clients receive a link to quotes, change orders, invoices and job progress. Contracts for the work are concluded solely between the Customer and its client. ServiceMarket is not a party to them and gives no warranty for the Customer\'s work.',
       ] }] },
-    ],
-  },
-
-  es: {
-    title: 'Términos del servicio',
-    intro: [
-      { lead: [
-        'Estos Términos del servicio ("Términos") regulan su uso de ', { b: 'servicemarket.at' },
-        ' (la "Plataforma"), operada por ', { b: OPERATOR }, ' ("ServiceMarket", "nosotros"). ',
-        'Al crear una cuenta o utilizar de cualquier otro modo la Plataforma, acepta estos Términos.',
+      { id: 'conduct', heading: '8. Acceptable use', blocks: [
+        { p: ['The Customer will not use ServiceMarket for unlawful purposes, in particular will not upload content that infringes third-party rights, and will not compromise the security of the software. Automated access requires our consent.'] },
+        { p: ['For serious breaches we may suspend the account after a warning, or immediately where there is imminent danger.'] },
       ] },
-      { note: ['Estado: borrador, pendiente de revisión jurídica. Las cuatro versiones lingüísticas son traducciones del borrador en inglés y ninguna es vinculante mientras el texto no haya sido finalizado por asesoría jurídica. Una vez finalizado, la versión alemana será la vinculante.'] },
-    ],
-    sections: [
-      { id: 'acceptance', heading: '1. Aceptación', blocks: [{ p: [
-        'Al marcar la casilla "Acepto los Términos del servicio y la Política de privacidad" durante el registro, o al seguir utilizando la Plataforma, confirma que ha leído, entendido y aceptado estos Términos.',
+      { id: 'rights', heading: '9. Rights of use', blocks: [{ p: [
+        'For the term of the contract the Customer receives a non-exclusive, non-transferable right to use ServiceMarket for its own business. The Customer\'s content remains the Customer\'s; we use it only as needed to operate the software.',
       ] }] },
-      { id: 'eligibility', heading: '2. Requisitos', blocks: [{ p: [
-        'Debe tener al menos 18 años (o la mayoría de edad en su jurisdicción) para utilizar la Plataforma. Los profesionales deben disponer del alta de actividad, las licencias y los seguros que exija la legislación austriaca para los servicios que ofrecen.',
-      ] }] },
-      { id: 'service', heading: '3. El servicio', blocks: [{ p: [
-        'ServiceMarket es un mercado de dos lados que conecta a propietarios ("Propietarios") con profesionales verificados ("Profesionales"). Los Propietarios publican trabajos, los Profesionales envían presupuestos y las partes se comunican y concretan citas a través de la Plataforma. ServiceMarket facilita esa conexión: ',
-        { b: 'no somos parte del contrato de obra' }, ' entre Propietario y Profesional.',
-      ] }] },
-      { id: 'accounts', heading: '4. Cuentas', blocks: [{ ul: [
-        ['Debe registrarse con una dirección de correo válida y facilitar información veraz.'],
-        ['Es responsable de mantener la confidencialidad de su contraseña y de toda actividad realizada con su cuenta.'],
-        ['Solo puede tener una cuenta personal. Una empresa puede tener una cuenta corporativa gestionada por una persona autorizada.'],
-        ['Puede eliminar su cuenta en cualquier momento desde Ajustes de privacidad; se aplica un periodo de gracia de siete días.'],
-      ] }] },
-      { id: 'fees', heading: '5. Tarifas y suscripciones', blocks: [{ ul: [
-        ['Publicar un trabajo es gratuito para los Propietarios.'],
-        ['Los Profesionales pagan una tarifa de contacto por cada presupuesto aceptado y pueden suscribirse opcionalmente al plan Pro (29 €/mes). Las ventajas Pro figuran en la página de ', { a: 'Facturación', href: '/billing' }, '.'],
-        ['Las tarifas de contacto se agrupan mensualmente y se facturan el día 25 de cada mes.'],
-        ['Los pagos se procesan a través de Stripe. Las suscripciones se renuevan automáticamente salvo cancelación antes de la fecha de renovación.'],
-        ['Los derechos de desistimiento del consumidor de la UE (Fern- und Auswärtsgeschäfte-Gesetz, FAGG) se aplican cuando son imperativos.'],
-      ] }] },
-      { id: 'conduct', heading: '6. Conducta del usuario', blocks: [
-        { p: ['Se compromete a no:'] },
-        { ul: [
-          ['publicar trabajos o presupuestos falsos, engañosos o fraudulentos;'],
-          ['eludir el chat de la Plataforma para evitar las tarifas de contacto;'],
-          ['enviar spam ni mensajes acosadores o ilícitos;'],
-          ['subir contenido que vulnere derechos de terceros o sea ilícito en Austria;'],
-          ['sondear, escanear o intentar comprometer la seguridad de la Plataforma;'],
-          ['utilizar scripts automatizados o bots sin nuestro consentimiento por escrito.'],
-        ] },
-        { p: ['Las infracciones pueden dar lugar a la suspensión inmediata de la cuenta y a su comunicación a las autoridades.'] },
+      { id: 'liability', heading: '10. Warranty and liability', blocks: [
+        { p: ['We are liable without limitation for intent and gross negligence and for personal injury. We are not liable for slight negligence, to the extent permitted by law.'] },
+        { p: ['Liability for lost profit, indirect and consequential damage is excluded except in cases of intent. Otherwise liability per incident is limited to ', { todo: 'Haftungshöchstbetrag — to be decided' }, '.'] },
+        { p: ['For loss of data we are liable only to the extent the loss would also have occurred had the Customer backed up its data regularly (export).'] },
       ] },
-      { id: 'content', heading: '7. Contenido del usuario', blocks: [{ p: [
-        'Usted conserva la propiedad de todo lo que sube: fotos, descripciones, mensajes. Al subirlo, concede a ServiceMarket una licencia no exclusiva, gratuita y mundial para almacenar, procesar, mostrar y transmitir ese contenido con la única finalidad de operar la Plataforma y prestarle el servicio a usted y a la otra parte de la operación.',
+      { id: 'term', heading: '11. Term, termination and data export', blocks: [{ ul: [
+        ['The contract runs for an indefinite period. Either side may terminate it at any time with effect from the end of a calendar month; the Customer also by deleting its account.'],
+        ['The right to terminate for good cause is unaffected.'],
+        ['The Customer can export its data before the contract ends. After the contract ends we delete the data in accordance with the AVV. The Customer meets its own statutory retention duties for its documents by exporting them.'],
       ] }] },
-      { id: 'disputes-between-users', heading: '8. Conflictos entre usuarios', blocks: [{ p: [
-        'ServiceMarket es un mercado, no un contratista. El contrato de obra se celebra entre Propietario y Profesional. No garantizamos la calidad del trabajo, su finalización ni el pago entre las partes. Ante un requerimiento legal válido, facilitamos el historial de mensajes y los registros de citas para ayudar a resolver el conflicto.',
+      { id: 'changes', heading: '12. Changes to these Terms', blocks: [{ p: [
+        'We notify the Customer of changes to these Terms in writing at least one month before they take effect. If the Customer does not object before then, the changes are deemed accepted; the notice will point this out. If the Customer objects, either side may terminate the contract with effect from that date.',
       ] }] },
-      { id: 'liability', heading: '9. Responsabilidad', blocks: [
-        { p: ['En la máxima medida permitida por la ley, la responsabilidad total de ServiceMarket por cualquier reclamación derivada de la Plataforma o relacionada con ella se limita a la mayor de las siguientes cantidades: (a) el total de las tarifas que nos haya abonado en los doce meses anteriores a la reclamación, o (b) 100 EUR.'] },
-        { p: ['No respondemos de daños indirectos, incidentales, consecuenciales ni punitivos, incluidos el lucro cesante o la pérdida de datos, salvo en casos de dolo o culpa grave, conforme exige la legislación austriaca (§ 1295 ABGB).'] },
-      ] },
-      { id: 'warranty', heading: '10. Exclusión de garantías', blocks: [{ p: [
-        'La Plataforma se ofrece "tal cual" y "según disponibilidad". No garantizamos que funcione de forma ininterrumpida ni sin errores, ni que se corrija todo defecto. Los derechos de garantía imperativos del consumidor conforme a la legislación austriaca no se ven afectados.',
-      ] }] },
-      { id: 'termination', heading: '11. Extinción', blocks: [{ p: [
-        'Podemos suspender o cancelar su cuenta por incumplimiento sustancial de estos Términos, con aviso previo cuando sea razonable. Puede cerrar su cuenta en cualquier momento. Las cláusulas que sobreviven —tarifas pendientes, límites de responsabilidad, ley aplicable— siguen vigentes tras la extinción.',
-      ] }] },
-      { id: 'governing-law', heading: '12. Ley aplicable y jurisdicción', blocks: [
-        { p: ['Estos Términos se rigen por la legislación austriaca, con exclusión de sus normas de conflicto de leyes y de la Convención de las Naciones Unidas sobre los Contratos de Compraventa Internacional de Mercaderías (CISG). El fuero exclusivo para cualquier litigio es el tribunal competente del primer distrito de Viena (Bezirksgericht Innere Stadt Wien), salvo que normas imperativas de protección del consumidor le otorguen un fuero más favorable.'] },
-        { p: ['Los consumidores de la UE también pueden utilizar la ', { a: 'plataforma de resolución de litigios en línea', href: ODR }, ' de la Comisión Europea.'] },
-      ] },
-      { id: 'contact', heading: '13. Contacto', blocks: [{ p: [
-        'Preguntas sobre estos Términos: ', { a: MAIL, href: `mailto:${MAIL}` },
+      { id: 'final', heading: '13. Final provisions', blocks: [{ ul: [
+        ['Austrian law applies, excluding the UN Convention on Contracts for the International Sale of Goods and the conflict-of-law rules.'],
+        ['Place of jurisdiction is the competent court at ServiceMarket\'s seat: ', { todo: 'Gericht — to be filled' }, '.'],
+        ['If a provision is invalid, the rest of the contract remains in force.'],
+        ['Contact: ', { a: MAIL, href: `mailto:${MAIL}` }],
       ] }] },
     ],
   },
