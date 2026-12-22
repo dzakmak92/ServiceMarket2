@@ -26,7 +26,11 @@ export function countryName(code, lang) {
  */
 export default function CustomerTaxFields({ form, set, t, lang, labelled = false }) {
   const country = form.country || 'AT';
-  const problem = form.type === 'business' ? vatIdProblem(form.vat_id, country) : null;
+  const business = form.type === 'business';
+  /* A private customer may still carry a UID from before; it stays visible
+     so it can be corrected or cleared, not edited blind. */
+  const showVat = business || !!form.vat_id;
+  const problem = showVat ? vatIdProblem(form.vat_id, country) : null;
   const wrap = (label, el) => (labelled ? (
     <label className="block">
       <span className="block text-[11px] font-bold text-ink-muted mb-1">{label}</span>
@@ -45,33 +49,32 @@ export default function CustomerTaxFields({ form, set, t, lang, labelled = false
         </select>
       ))}
 
-      {form.type === 'business' && (
-        <>
-          {wrap(t('vat_id') || 'UID-Nummer', (
-            <input className={`input w-full ${problem ? '!border-red-warn' : ''}`}
-                   value={form.vat_id || ''} aria-label={t('vat_id') || 'UID-Nummer'}
-                   placeholder={labelled ? (VAT_EXAMPLE[country] || '') : (t('vat_id') || 'UID-Nummer')}
-                   aria-invalid={!!problem}
-                   onChange={(e) => set('vat_id', e.target.value)} data-testid="customer-vat-id" />
-          ))}
-          {problem && (
-            <p className="text-[12px] text-red-warn -mt-2" data-testid="customer-vat-problem">
-              {problem === 'country'
-                ? t('cp_vat_wrong_country')
-                : t('cp_vat_format', { ex: VAT_EXAMPLE[country] || `${country}…` })}
-            </p>
-          )}
-          <label className="flex items-start gap-2.5 text-[13px] text-ink cursor-pointer">
-            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-teal"
-                   checked={!!form.is_bauleister}
-                   onChange={(e) => set('is_bauleister', e.target.checked)}
-                   data-testid="customer-bauleister" />
-            <span>
-              <b className="block">{t('cp_bauleister')}</b>
-              <span className="text-[12px] text-ink-muted">{t('cp_bauleister_help')}</span>
-            </span>
-          </label>
-        </>
+      {showVat && wrap(t('vat_id') || 'UID-Nummer', (
+        <input className={`input w-full ${problem ? '!border-red-warn' : ''}`}
+               value={form.vat_id || ''} aria-label={t('vat_id') || 'UID-Nummer'}
+               placeholder={labelled ? (VAT_EXAMPLE[country] || '') : (t('vat_id') || 'UID-Nummer')}
+               aria-invalid={!!problem}
+               onChange={(e) => set('vat_id', e.target.value)} data-testid="customer-vat-id" />
+      ))}
+      {problem && (
+        <p className="text-[12px] text-red-warn -mt-2" data-testid="customer-vat-problem">
+          {problem === 'country'
+            ? t('cp_vat_wrong_country')
+            : t('cp_vat_format', { ex: VAT_EXAMPLE[country] || `${country}…` })}
+        </p>
+      )}
+
+      {business && (
+        <label className="flex items-start gap-2.5 text-[13px] text-ink cursor-pointer">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-teal"
+                 checked={!!form.is_bauleister}
+                 onChange={(e) => set('is_bauleister', e.target.checked)}
+                 data-testid="customer-bauleister" />
+          <span>
+            <b className="block">{t('cp_bauleister')}</b>
+            <span className="text-[12px] text-ink-muted">{t('cp_bauleister_help')}</span>
+          </span>
+        </label>
       )}
     </div>
   );

@@ -54,9 +54,20 @@ def _check_vat(data: dict, current: Optional[dict] = None) -> None:
     Checked against the merged record, so changing only the country of a
     customer with an Austrian UID to Germany is caught as well.
     """
+    cur = current or {}
+    if current is not None:
+        same_uid = ("vat_id" not in data
+                    or eu_vat.normalise(data["vat_id"]) == eu_vat.normalise(cur.get("vat_id")))
+        same_country = (data.get("country") or cur.get("country")) == cur.get("country")
+        if same_uid and same_country:
+            # The edit form sends every field. A UID stored before this check
+            # existed ("ATU 1234") must not make the customer's phone number
+            # uneditable: an unchanged UID in an unchanged country is left as
+            # it is, and checked the day somebody changes either.
+            data.pop("vat_id", None)
+            return
     if data.get("vat_id"):
         data["vat_id"] = eu_vat.normalise(data["vat_id"])
-    cur = current or {}
     vat_id = data["vat_id"] if "vat_id" in data else cur.get("vat_id")
     country = data.get("country") or cur.get("country")
     msg = eu_vat.problem(vat_id, country)

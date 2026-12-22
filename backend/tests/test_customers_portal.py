@@ -137,3 +137,21 @@ def test_resolve_carried_never_refuses():
         {"tax_treatment": "reverse_charge_13b", "vat_rate": 0}))
     assert "tax_treatment" not in out
     assert tax_rules.resolve_treatment(ctx, requested=out.get("tax_treatment")) == "standard"
+
+
+# ── Major #4: a UID stored before the check must not block other edits ──
+def test_unchanged_legacy_uid_does_not_block_an_edit():
+    from fastapi import HTTPException
+    from routes.customer_routes import _check_vat
+    cur = {"vat_id": "ATU 1234", "country": "AT"}
+    data = {"phone": "0664 1", "vat_id": "ATU 1234", "country": "AT"}
+    _check_vat(data, cur)                       # the whole edit form, UID untouched
+    assert "vat_id" not in data
+    _check_vat({"phone": "0664 2"}, cur)        # a phone-only PATCH
+    with pytest.raises(HTTPException):
+        _check_vat({"vat_id": "ATU 12345"}, cur)  # touching it is checked
+    with pytest.raises(HTTPException):
+        _check_vat({"country": "DE"}, {"vat_id": "ATU12345678", "country": "AT"})
+    created = {"vat_id": "atu 1234 5678", "country": "AT"}
+    _check_vat(created)                         # a new record is always checked
+    assert created["vat_id"] == "ATU12345678"
