@@ -304,6 +304,9 @@ python backend/tools/migrate.py                # apply what is pending
   with a new file.
 - Comment-only files (changes applied through Supabase and recorded here for
   history, such as `011`) are recorded without being sent.
+- Two files with the same number (branches developed in parallel) both run,
+  in name order, with a warning. They must not depend on each other; renumber
+  one if they do.
 
 **Production, first time.** 001–046 were applied through Supabase. When
 `supabase_migrations.schema_migrations` exists, the runner adopts every file
@@ -318,8 +321,8 @@ python backend/tools/migrate.py --mark-applied --through 046
 ```
 
 After that, new files are applied with the plain command. Run it from a
-workstation or CI, never from the function (`backend/tools/` is not in the
-bundle).
+workstation or CI, never from the function: it needs the direct connection
+(5432) and asks before touching a remote database.
 
 ## Security headers
 
