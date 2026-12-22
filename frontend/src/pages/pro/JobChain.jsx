@@ -411,6 +411,11 @@ function ScheduleBody({ job, t, onSaved }) {
   const [minutes, setMinutes] = useState(
     start && end ? Math.max(15, Math.round((end - start) / 60000)) : 120);
   const [busy, setBusy] = useState(false);
+  /* Booking the work on a job nobody has ordered yet: the date alone does
+     not say whether this is the job or a site visit, so the pro says it.
+     Ticked, the job moves on to "Terminiert" and can be started. */
+  const unordered = job.status === 'lead' || job.status === 'quoted';
+  const [ordered, setOrdered] = useState(true);
 
   const save = async () => {
     const s = instantOf(day, time);
@@ -420,6 +425,7 @@ function ScheduleBody({ job, t, onSaved }) {
       await api.patch(`/api/jobs/${job.id}/schedule`, {
         scheduled_start: s.toISOString(),
         scheduled_end: new Date(s.getTime() + minutes * 60000).toISOString(),
+        order_confirmed: unordered && ordered,
       });
       toast.success(t('job_sched_saved'));
       await onSaved?.();
@@ -462,6 +468,14 @@ function ScheduleBody({ job, t, onSaved }) {
           </button>
         ))}
       </div>
+      {unordered && (
+        <label className="flex items-start gap-2 mb-2.5 text-[13px] text-ink"
+               data-testid="job-sched-ordered">
+          <input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)}
+                 className="mt-0.5 w-4 h-4 accent-teal" />
+          <span>{t('pa_sched_ordered')}</span>
+        </label>
+      )}
       <Btn kind={start ? 'ghost' : 'primary'} onClick={save} disabled={busy}
            testid="job-sched-save">
         {busy ? <Loader2 size={15} className="animate-spin" /> : <CalendarClock size={15} />}

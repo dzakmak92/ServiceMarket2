@@ -218,6 +218,10 @@ class SchedulePatch(BaseModel):
     start after its end — the caller sends what the appointment now is."""
     scheduled_start: datetime
     scheduled_end: datetime
+    # The pro says the work is agreed (by phone, on site) although no quote
+    # was accepted. Only then does a lead or quoted job move on: a date on a
+    # lead can just as well be a site visit, and that is not an order.
+    order_confirmed: bool = False
 
 
 def _quarter_aligned(t: datetime) -> bool:
@@ -249,6 +253,15 @@ async def set_schedule(job_id: str, body: SchedulePatch,
     })
     if not job:
         raise HTTPException(404, "Job not found")
+    # A date used to leave the status where it was, so a booked job stayed a
+    # "lead" and "Arbeit beginnen" was refused. An accepted job with a date
+    # is scheduled; a lead or quoted one only when the pro confirms the order.
+    path = {"accepted": ["scheduled"]}
+    if body.order_confirmed:
+        path.update({"lead": ["accepted", "scheduled"],
+                     "quoted": ["accepted", "scheduled"]})
+    for step in path.get(str(job.get("status")), []):
+        job = await repo.set_status(pro_id, job_id, step)
     return job
 
 
