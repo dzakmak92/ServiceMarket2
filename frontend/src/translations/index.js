@@ -1,6 +1,7 @@
 const t = {
   en: {
     // ── money-tax ──
+    overdue_last_sent: 'Last reminder: {level} on {date}',
     tax_subtitle_de: 'Tax reports for Germany (UStVA, EÜR) + DATEV export.',
     tax_tab_ustva_de: 'UStVA',
     tax_de_kz_title: 'UStVA by Kennzahl (ELSTER)',
@@ -2086,6 +2087,7 @@ const t = {
 
   de: {
     // ── money-tax ──
+    overdue_last_sent: 'Zuletzt erinnert: {level} am {date}',
     tax_subtitle_de: 'Steuer-Reports für Deutschland (UStVA, EÜR) + DATEV-Export.',
     tax_tab_ustva_de: 'UStVA',
     tax_de_kz_title: 'UStVA nach Kennzahlen (ELSTER)',
@@ -4056,6 +4058,7 @@ const t = {
 
   tr: {
     // ── money-tax ──
+    overdue_last_sent: 'Son hatırlatma: {date} tarihinde {level}',
     tax_subtitle_de: 'Almanya için vergi raporları (UStVA, EÜR) + DATEV dışa aktarımı.',
     tax_tab_ustva_de: 'UStVA',
     tax_de_kz_title: 'Kennzahl’e göre UStVA (ELSTER)',
@@ -5958,6 +5961,7 @@ const t = {
 
   es: {
     // ── money-tax ──
+    overdue_last_sent: 'Último recordatorio: {level} el {date}',
     tax_subtitle_de: 'Informes fiscales para Alemania (UStVA, EÜR) + exportación DATEV.',
     tax_tab_ustva_de: 'UStVA',
     tax_de_kz_title: 'UStVA por Kennzahl (ELSTER)',

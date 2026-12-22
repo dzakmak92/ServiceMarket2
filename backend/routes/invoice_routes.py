@@ -149,6 +149,33 @@ async def overdue(user: dict = Depends(get_current_user)):
     return {"invoices": await repo.overdue_for_pro(await require_pro_id(user))}
 
 
+class ReminderIn(BaseModel):
+    level: str = Field(pattern="^(reminder|first|second)$")
+    channel: str = Field(default="other", pattern="^(copy|email|phone|letter|other)$")
+    note: Optional[str] = Field(default=None, max_length=500)
+
+
+@router.get("/{invoice_id}/reminders")
+async def reminders(invoice_id: str, user: dict = Depends(get_current_user)):
+    return {"reminders": await repo.list_reminders(await require_pro_id(user), invoice_id)}
+
+
+@router.post("/{invoice_id}/reminders", status_code=201)
+async def add_reminder(invoice_id: str, body: ReminderIn,
+                       user: dict = Depends(get_current_user)):
+    """Record a payment reminder as sent. The dunning screen calls this when
+    the pro copies or mails the text, so the next step is known next time."""
+    try:
+        rows = await repo.record_reminder(await require_pro_id(user), invoice_id,
+                                          level=body.level, channel=body.channel,
+                                          note=body.note)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    return {"reminders": rows}
+
+
 @router.post("", status_code=201)
 async def create_invoice(body: InvoiceIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)

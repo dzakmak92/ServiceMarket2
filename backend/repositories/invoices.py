@@ -728,6 +728,9 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     box, the period picker and both sort selects were inert, and the list was
     whatever the first fifty rows happened to be.
     """
+    # Before reading, so the list and its payment_state filter see today's
+    # state rather than whatever the last payment left behind.
+    await mark_overdue(pro_id)
     where = ["i.pro_id = $1"]
     args: list[Any] = [pro_id]
     for col, val, cast in (("status", status, "::invoice_status"),
@@ -777,8 +780,14 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     args.extend([limit, offset])
     rows = await pg.fetch(
         f"""
-        select i.*, c.name as customer_name, j.job_number, j.title as job_title
+        select i.*, c.name as customer_name, j.job_number, j.title as job_title,
+               r.level as last_reminder_level, r.sent_on as last_reminder_on,
+               r.n as reminder_count
           from invoices i {joins}
+          left join lateral (
+            select level, sent_on, count(*) over () as n from invoice_reminders
+             where invoice_id = i.id order by sent_on desc, created_at desc limit 1
+          ) r on true
          where {clause}
          order by {draft_first}{col} {direction} nulls last, i.created_at desc
          limit ${len(args)-1} offset ${len(args)}
@@ -872,6 +881,7 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
     putting it in a dunning list means chasing your own customer for a refund
     you issued.
     """
+    await mark_overdue(pro_id)
     return await pg.fetch(
         """
         select i.id, i.invoice_number, i.type::text as type,
@@ -880,9 +890,15 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
                i.outstanding,
                c.name as customer_name, c.email as customer_email,
                c.phone as customer_phone,
-               current_date - i.due_date as days_overdue
+               current_date - i.due_date as days_overdue,
+               r.level as last_reminder_level, r.sent_on as last_reminder_on,
+               r.n as reminder_count
           from invoices i
           left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
+          left join lateral (
+            select level, sent_on, count(*) over () as n from invoice_reminders
+             where invoice_id = i.id order by sent_on desc, created_at desc limit 1
+          ) r on true
          where i.pro_id = $1
            and i.status <> 'draft' and i.cancelled_at is null
            and i.type <> 'storno'
@@ -891,3 +907,71 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
            and i.outstanding > 0
          order by i.due_date
         """, pro_id)
+
+
+# ── Overdue and reminders ─────────────────────────────────────────────
+REMINDER_LEVELS = ("reminder", "first", "second")
+
+
+async def mark_overdue(pro_id: Optional[str] = None) -> int:
+    """Turn unpaid invoices past their due date into 'overdue'.
+
+    payment_state was only ever recomputed when a payment row changed, so an
+    invoice nobody paid on stayed 'unpaid' for good and the list never said
+    it was late. Run on every list read (for one pro) and by the daily job
+    (for everyone). Part-paid invoices stay 'partial': the enum cannot say
+    both, and the overdue list already includes them by due date.
+
+    The business's own date, not the server's: just after midnight the UTC
+    date is still yesterday in Vienna and Berlin.
+    """
+    from services import local_time
+    args: list[Any] = [local_time.today()]
+    scope = ""
+    if pro_id:
+        args.append(pro_id)
+        scope = "and pro_id = $2"
+    n = await pg.fetchval(
+        f"""
+        with u as (
+          update invoices set payment_state = 'overdue'
+           where status not in ('draft', 'cancelled') and cancelled_at is null
+             and type <> 'storno' and payment_state = 'unpaid'
+             and due_date is not null and due_date < $1 and outstanding > 0 {scope}
+          returning 1)
+        select count(*) from u
+        """, *args)
+    return int(n or 0)
+
+
+async def list_reminders(pro_id: str, invoice_id: str) -> list[dict]:
+    return await pg.fetch(
+        "select id::text, level, channel, sent_on, note, created_at from invoice_reminders "
+        "where invoice_id = $1 and pro_id = $2 order by sent_on, created_at",
+        invoice_id, pro_id)
+
+
+async def record_reminder(pro_id: str, invoice_id: str, *, level: str,
+                          channel: str = "other", note: Optional[str] = None) -> list[dict]:
+    """Remember that a reminder went out. The same level twice on one day is
+    one reminder (unique index), so pressing copy again does not count."""
+    from services import local_time
+    if level not in REMINDER_LEVELS:
+        raise ValueError("Unbekannte Mahnstufe.")
+    inv = await pg.fetchrow(
+        "select status, type, cancelled_at, outstanding, invoice_country from invoices "
+        "where id = $1 and pro_id = $2", invoice_id, pro_id)
+    if not inv:
+        raise LookupError("Invoice not found")
+    if inv["status"] == "draft" or inv["type"] == "storno" or inv["cancelled_at"]:
+        raise ValueError("Für diese Rechnung kann keine Zahlungserinnerung erfasst werden.")
+    if _d(inv["outstanding"]) <= 0:
+        raise ValueError("Diese Rechnung ist bereits bezahlt.")
+    await pg.execute(
+        """
+        insert into invoice_reminders (invoice_id, pro_id, level, channel, sent_on, note)
+        values ($1, $2, $3, $4, $5, $6)
+        on conflict do nothing
+        """, invoice_id, pro_id, level, channel,
+        local_time.today(inv["invoice_country"]), (note or None))
+    return await list_reminders(pro_id, invoice_id)

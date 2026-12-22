@@ -393,6 +393,13 @@ async def purge_due(request: Request):
         out["recurring"] = await recurring_repo.top_up_all()
     except Exception:
         logging.getLogger(__name__).exception("recurring top-up failed")
+    # Unpaid invoices past their due date become 'overdue' without anyone
+    # having to open the list first.
+    try:
+        from repositories import invoices as invoices_repo
+        out["invoices_marked_overdue"] = await invoices_repo.mark_overdue()
+    except Exception:
+        logging.getLogger(__name__).exception("overdue marking failed")
     # Spent reset tokens and old lockout counters hold IP addresses; the same
     # daily run removes them once they have no purpose left.
     try:
