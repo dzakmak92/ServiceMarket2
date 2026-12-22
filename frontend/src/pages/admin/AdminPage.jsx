@@ -58,7 +58,11 @@ export default function AdminPage() {
   const { user, logout } = useAuth();
   const { t, lang, changeLang } = useLang();
   const navigate = useNavigate();
-  const [tab, setTab] = useState('trades');
+  // A bell link such as /admin?tab=privacy opens on that tab.
+  const [tab, setTab] = useState(() => {
+    const want = new URLSearchParams(window.location.search).get('tab');
+    return TAB_KEYS.includes(want) ? want : 'trades';
+  });
   const [notice, setNotice] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -72,7 +76,7 @@ export default function AdminPage() {
     try {
       const { data } = await api.get('/api/notifications');
       const relevant = (data.notifications || []).filter(
-        (n) => ['new_issue', 'new_feedback', 'review_reported', 'new_report'].includes(n.type)
+        (n) => ['new_issue', 'new_feedback', 'review_reported', 'new_report', 'privacy_request'].includes(n.type)
       );
       setAdminNotifs(relevant);
     } catch { /* noop */ }
@@ -86,7 +90,8 @@ export default function AdminPage() {
     try { await api.patch(`/api/notifications/${notif.id}/read`); } catch { /* noop */ }
     setBellOpen(false);
     // Navigate to the right tab
-    if (notif.link_to?.includes('feedback')) setTab('feedback');
+    if (notif.link_to?.includes('privacy')) setTab('privacy');
+    else if (notif.link_to?.includes('feedback')) setTab('feedback');
     else if (notif.link_to?.includes('support')) setTab('support');
     else setTab('feedback');
     fetchAdminNotifs();

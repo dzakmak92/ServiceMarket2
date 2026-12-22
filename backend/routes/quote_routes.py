@@ -432,15 +432,37 @@ async def portal_view(share_token: str):
     return data
 
 
+async def _tell_pro_about_quote(q: dict, job: dict, *, accepted: bool,
+                                reason: str = "") -> None:
+    """In-app notice and mail to the pro; see services/notify."""
+    from services.notify import eur, notify_pro
+    number = q.get("quote_number") or "Angebot"
+    if accepted:
+        title = f"Angebot {number} angenommen"
+        body = (f"Ihr Kunde hat das Angebot {number} für „{job.get('title') or ''}“ "
+                f"über {eur(q.get('gross_total'))} angenommen.")
+    else:
+        title = f"Angebot {number} abgelehnt"
+        body = (f"Ihr Kunde hat das Angebot {number} für „{job.get('title') or ''}“ abgelehnt."
+                + (f"\nBegründung: {reason}" if reason else ""))
+    await notify_pro(str(q["pro_id"]), kind="quote_accepted" if accepted else "quote_rejected",
+                     title=title, body=body, link_to=f"/quotes/{q['id']}",
+                     job_id=str(q["job_id"]) if q.get("job_id") else None)
+
+
 @public_router.post("/{share_token}/quotes/{quote_id}/accept")
 async def portal_accept(share_token: str, quote_id: str):
     data = await repo.get_by_share_token(share_token)
     if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
         raise HTTPException(404, "This link is no longer valid.")
+    before = next(q for q in data["quotes"] if str(q["id"]) == quote_id)
     try:
-        return await repo.accept(quote_id)
+        row = await repo.accept(quote_id)
     except (LookupError, ValueError) as e:
         raise HTTPException(409, str(e))
+    if before["status"] != "accepted":
+        await _tell_pro_about_quote(dict(row), dict(data["job"]), accepted=True)
+    return row
 
 
 @public_router.post("/{share_token}/quotes/{quote_id}/reject")
@@ -449,6 +471,9 @@ async def portal_reject(share_token: str, quote_id: str, body: RejectIn):
     if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
         raise HTTPException(404, "This link is no longer valid.")
     try:
-        return await repo.reject(quote_id, body.reason)
+        row = await repo.reject(quote_id, body.reason)
     except LookupError as e:
         raise HTTPException(404, str(e))
+    await _tell_pro_about_quote(dict(row), dict(data["job"]), accepted=False,
+                                reason=(body.reason or "").strip()[:500])
+    return row

@@ -485,6 +485,23 @@ async def portal_change_orders(share_token: str):
     return {"change_orders": rows}
 
 
+async def _tell_pro_about_co(row: dict, *, approved: bool) -> None:
+    """In-app notice and mail to the pro; see services/notify."""
+    from db import pg
+    from services.notify import eur, notify_pro
+    job = await pg.fetchrow("select id, pro_id, title from jobs where id = $1", row["job_id"])
+    if not job:
+        return
+    verb = "freigegeben" if approved else "abgelehnt"
+    await notify_pro(
+        str(job["pro_id"]), kind="change_order_approved" if approved else "change_order_rejected",
+        title=f"Nachtrag {row.get('co_number') or ''} {verb}".replace("  ", " "),
+        body=(f"{row.get('approved_by') or 'Ihr Kunde'} hat den Nachtrag "
+              f"„{row.get('title') or ''}“ ({eur(row.get('net_amount'))} netto) für "
+              f"„{job['title'] or ''}“ {verb}."),
+        link_to=f"/projects/{job['id']}", job_id=str(job["id"]))
+
+
 @portal_router.post("/{share_token}/change-orders/{co_id}/approve")
 async def portal_approve_co(share_token: str, co_id: str, body: CoDecisionIn):
     if not await _co_in_job(share_token, co_id):
@@ -492,6 +509,7 @@ async def portal_approve_co(share_token: str, co_id: str, body: CoDecisionIn):
     row = await repo.decide_change_order(co_id, approve=True, signed_by=body.name)
     if not row:
         raise HTTPException(409, "This change order has already been decided.")
+    await _tell_pro_about_co(dict(row), approved=True)
     return row
 
 
@@ -502,6 +520,7 @@ async def portal_reject_co(share_token: str, co_id: str, body: CoDecisionIn):
     row = await repo.decide_change_order(co_id, approve=False, signed_by=body.name)
     if not row:
         raise HTTPException(409, "This change order has already been decided.")
+    await _tell_pro_about_co(dict(row), approved=False)
     return row
 
 
@@ -531,11 +550,19 @@ async def portal_abnahme(share_token: str, body: PortalAbnahmeIn):
                completed_at = coalesce(completed_at, now()),
                updated_at = now()
          where share_token = $1 and deleted_at is null and abnahme_at is null
-        returning id::text, abnahme_at, abnahme_signed_by
+        returning id::text, abnahme_at, abnahme_signed_by, pro_id::text, title
         """,
         share_token, body.name.strip(), body.note)
     if row:
-        return {"abnahme": row, "recorded": True}
+        from services.notify import notify_pro
+        await notify_pro(
+            row["pro_id"], kind="abnahme_signed",
+            title=f"Abnahme unterschrieben: {row['title'] or ''}",
+            body=(f"{row['abnahme_signed_by']} hat die Abnahme für „{row['title'] or ''}“ "
+                  f"bestätigt." + (f"\nAnmerkung: {body.note.strip()}" if (body.note or "").strip() else "")),
+            link_to=f"/projects/{row['id']}", job_id=row["id"])
+        return {"abnahme": {k: row[k] for k in ("id", "abnahme_at", "abnahme_signed_by")},
+                "recorded": True}
 
     existing = await pg.fetchrow(
         "select id::text, abnahme_at, abnahme_signed_by from jobs "
