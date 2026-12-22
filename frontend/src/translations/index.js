@@ -1,5 +1,11 @@
 const t = {
   en: {
+    // ── money-tax ──
+    recurring_visit_time: 'Visit time',
+    recurring_visit_minutes: 'Duration',
+    recurring_minutes_n: '{n} min',
+    price_per_visit_net: 'Price per visit (net)',
+    recurring_auto_hint: 'Visits for the next 90 days are created automatically and topped up every night. Per-visit contracts get an invoice draft when a visit is finished.',
     // ── security ──
     sec_pw_others_signed_out: 'All other devices have been signed out.',
     sec_logout_all: 'Sign out on all devices',
@@ -2062,6 +2068,12 @@ const t = {
   },
 
   de: {
+    // ── money-tax ──
+    recurring_visit_time: 'Uhrzeit',
+    recurring_visit_minutes: 'Dauer',
+    recurring_minutes_n: '{n} Min.',
+    price_per_visit_net: 'Preis pro Einsatz (netto)',
+    recurring_auto_hint: 'Die Termine der nächsten 90 Tage werden automatisch angelegt und jede Nacht ergänzt. Bei Abrechnung pro Termin entsteht nach jedem erledigten Termin ein Rechnungsentwurf.',
     // ── security ──
     sec_pw_others_signed_out: 'Alle anderen Geräte wurden abgemeldet.',
     sec_logout_all: 'Auf allen Geräten abmelden',
@@ -4009,6 +4021,12 @@ const t = {
   },
 
   tr: {
+    // ── money-tax ──
+    recurring_visit_time: 'Ziyaret saati',
+    recurring_visit_minutes: 'Süre',
+    recurring_minutes_n: '{n} dk',
+    price_per_visit_net: 'Ziyaret başı fiyat (net)',
+    recurring_auto_hint: 'Önümüzdeki 90 günün ziyaretleri otomatik oluşturulur ve her gece tamamlanır. Ziyaret başı faturalandırmada her tamamlanan ziyaretten sonra bir fatura taslağı oluşur.',
     // ── security ──
     sec_pw_others_signed_out: 'Diğer tüm cihazlarda oturum kapatıldı.',
     sec_logout_all: 'Tüm cihazlarda oturumu kapat',
@@ -5888,6 +5906,12 @@ const t = {
   },
 
   es: {
+    // ── money-tax ──
+    recurring_visit_time: 'Hora de la visita',
+    recurring_visit_minutes: 'Duración',
+    recurring_minutes_n: '{n} min',
+    price_per_visit_net: 'Precio por visita (neto)',
+    recurring_auto_hint: 'Las visitas de los próximos 90 días se crean automáticamente y se completan cada noche. Con facturación por visita se crea un borrador de factura al terminar cada visita.',
     // ── security ──
     sec_pw_others_signed_out: 'Se ha cerrado la sesión en todos los demás dispositivos.',
     sec_logout_all: 'Cerrar sesión en todos los dispositivos',

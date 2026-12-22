@@ -386,6 +386,13 @@ async def purge_due(request: Request):
         out["quotes_expired"] = await quotes_repo.expire_stale()
     except Exception:
         logging.getLogger(__name__).exception("quote expiry failed")
+    # Recurring contracts' visits are topped up 90 days ahead by the same daily
+    # run; before, they ran out on the day the pro last pressed "generate".
+    try:
+        from repositories import recurring as recurring_repo
+        out["recurring"] = await recurring_repo.top_up_all()
+    except Exception:
+        logging.getLogger(__name__).exception("recurring top-up failed")
     # Spent reset tokens and old lockout counters hold IP addresses; the same
     # daily run removes them once they have no purpose left.
     try:

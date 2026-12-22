@@ -821,6 +821,33 @@ async def _open_draft(pro_id: str, job_id: str, invoice_type: str) -> Optional[d
         "order by created_at desc limit 1", pro_id, job_id, invoice_type)
 
 
+async def recurring_contract_of(pro_id: str, job: dict) -> Optional[dict]:
+    if not job.get("recurring_contract_id"):
+        return None
+    return await pg.fetchrow(
+        "select * from recurring_contracts where id = $1 and pro_id = $2",
+        job["recurring_contract_id"], pro_id)
+
+
+async def recurring_visit_line(pro_id: str, job: dict) -> Optional[dict]:
+    """The invoice position for one visit of a per-visit contract, or None.
+
+    price_per_visit is taken as the net price, like every other price in the
+    editor. Monthly and quarterly contracts get no line here: they are billed
+    per period, and a line per visit would bill them twice.
+    """
+    contract = await recurring_contract_of(pro_id, job)
+    if not contract or contract["billing"] != "per_visit" \
+            or contract["price_per_visit"] is None:
+        return None
+    visit = job.get("visit_date")
+    label = contract["title"]
+    if visit:
+        label = f"{label} – Termin vom {visit.strftime('%d.%m.%Y')}"
+    return {"position": 1, "kind": "labor", "description": label[:300],
+            "qty": 1, "unit": "pauschal", "unit_price": contract["price_per_visit"]}
+
+
 async def draft_invoice_from_job(pro_id: str, job_id: str, *,
                                  invoice_type: str = "standard") -> dict:
     """Build a draft invoice pre-filled from the accepted quote + Nachträge.
@@ -877,6 +904,14 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
         lines = [l for l in lines if l.get("source_change_order_id")]
         for i, l in enumerate(lines, start=1):
             l["position"] = i
+
+    # A visit from a Wartungsvertrag billed per visit: the contract's price is
+    # the position. It was read by no code, so a completed visit produced an
+    # empty draft and the agreed fee had to be typed in by hand every time.
+    if not lines and job.get("recurring_contract_id"):
+        visit_line = await recurring_visit_line(pro_id, job)
+        if visit_line:
+            lines = [visit_line]
 
     # The work dates only, as a prefill the pro confirms in the editor.
     # `created_at` is when the customer first called, which was printed as

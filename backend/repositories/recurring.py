@@ -12,11 +12,12 @@ came from a contract.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any, Optional
 
 from db import pg
 from repositories import ownership
+from services import local_time
 
 # Cadences that produce dates on their own. Seasonal and on-demand do not:
 # Winterdienst is triggered by snow, not by the calendar, and inventing dates
@@ -136,6 +137,48 @@ async def update(pro_id: str, contract_id: str, data: dict) -> Optional[dict]:
     return await pg.fetchrow(sql, *args)
 
 
+# A contract with no agreed time still has to land somewhere on the calendar,
+# or /appointments never shows it. Early morning for an hour is the commonest
+# Wartung slot; the pro drags it like any other appointment.
+DEFAULT_VISIT_TIME = time(8, 0)
+DEFAULT_VISIT_MINUTES = 60
+
+# How far ahead the planner is kept filled. The daily run tops it up, so the
+# horizon rolls forward a day at a time.
+HORIZON_DAYS = 90
+
+# Changing any of these can move or remove visits that already exist.
+SCHEDULE_FIELDS = {"cadence", "weekday", "starts_on", "ends_on", "active",
+                   "visit_time", "visit_minutes"}
+
+# A generated visit nobody has done anything with yet. Only these may be moved
+# or removed when the contract changes: a visit that was started, finished,
+# moved by hand or billed is a fact, not a forecast.
+_UNTOUCHED = """
+    j.status = 'scheduled' and j.started_at is null and j.completed_at is null
+    and j.deleted_at is null
+    and not exists (select 1 from invoices i where i.job_id = j.id)
+"""
+
+
+async def pro_country(pro_id: str) -> str:
+    return (await pg.fetchval(
+        "select coalesce(nullif(invoice_country, ''), nullif(business_country, ''), 'AT') "
+        "from pro_profiles where id = $1", pro_id)) or "AT"
+
+
+def visit_slot(contract: dict, visit: date, country: str) -> tuple[datetime, datetime]:
+    """Start and end of one visit, in the business's own time zone.
+
+    Built from the local wall-clock time, so a visit at 08:00 stays at 08:00
+    across the change to and from summer time instead of drifting an hour.
+    """
+    start = datetime.combine(visit, contract.get("visit_time") or DEFAULT_VISIT_TIME,
+                             tzinfo=local_time.zone(country))
+    minutes = contract.get("visit_minutes") or DEFAULT_VISIT_MINUTES
+    return start, start + timedelta(minutes=minutes)
+
+
 async def generate(pro_id: str, contract_id: str, until: date) -> dict:
     """Materialise visits up to `until`. Safe to run repeatedly.
 
@@ -146,6 +189,9 @@ async def generate(pro_id: str, contract_id: str, until: date) -> dict:
 
     Past dates are skipped. Generating a visit for last Tuesday would put work
     in the planner that nobody is going to do, and would bill for it.
+
+    Each visit gets a start and end time. Without one the calendar, which is
+    read by scheduled_start, never showed a visit at all.
     """
     contract = await get(pro_id, contract_id)
     if not contract:
@@ -153,25 +199,114 @@ async def generate(pro_id: str, contract_id: str, until: date) -> dict:
     if not contract["active"]:
         return {"created": 0, "skipped": 0, "dates": [], "reason": "contract is inactive"}
 
-    today = date.today()
+    country = await pro_country(pro_id)
+    today = local_time.today(country)
     wanted = [d for d in visit_dates(dict(contract), until, start_from=today)]
     created: list[str] = []
     for visit in wanted:
+        start, end = visit_slot(dict(contract), visit, country)
         row = await pg.fetchrow(
             """
             insert into jobs (pro_id, customer_id, mode, status, title,
-                              description, recurring_contract_id, visit_date, source)
-            values ($1, $2, 'recurring', 'scheduled', $3, $4, $5, $6, 'repeat')
+                              description, recurring_contract_id, visit_date, source,
+                              scheduled_start, scheduled_end)
+            values ($1, $2, 'recurring', 'scheduled', $3, $4, $5, $6, 'repeat', $7, $8)
             on conflict do nothing
             returning id::text
             """,
             pro_id, contract["customer_id"], contract["title"],
-            contract.get("description") or "", contract_id, visit)
+            contract.get("description") or "", contract_id, visit, start, end)
         if row:
             created.append(visit.isoformat())
 
     return {"created": len(created), "skipped": len(wanted) - len(created),
             "dates": created, "horizon": until.isoformat()}
+
+
+async def sync(pro_id: str, contract_id: str, *, previous: Optional[dict] = None,
+               days: int = HORIZON_DAYS) -> dict:
+    """Bring the planned visits in line with the contract as it now stands.
+
+    Run on create and on every change. Generation alone only ever adds, so
+    moving a contract from Wednesday to Thursday used to leave the Wednesday
+    visits standing beside the new ones, and ending a contract left its future
+    visits in the planner.
+
+    Only untouched future visits are removed or retimed. A visit whose time
+    the pro moved by hand keeps it: it is retimed only if it still sits in
+    the slot the previous version of the contract gave it.
+    """
+    contract = await get(pro_id, contract_id)
+    if not contract:
+        raise LookupError("Contract not found")
+    country = await pro_country(pro_id)
+    today = local_time.today(country)
+    until = today + timedelta(days=days)
+    keep = set(visit_dates(dict(contract), until, start_from=today)) if contract["active"] else set()
+
+    removed = 0
+    retimed = 0
+    future = await pg.fetch(
+        f"""
+        select j.id::text as id, j.visit_date, j.scheduled_start
+          from jobs j
+         where j.recurring_contract_id = $1 and j.pro_id = $2
+           and j.visit_date >= $3 and {_UNTOUCHED}
+        """, contract_id, pro_id, today)
+    for v in future:
+        if v["visit_date"] not in keep:
+            await pg.execute(
+                "update jobs set deleted_at = now() where id = $1 and pro_id = $2",
+                v["id"], pro_id)
+            removed += 1
+            continue
+        if previous is None:
+            continue
+        old_start, _ = visit_slot(dict(previous), v["visit_date"], country)
+        new_start, new_end = visit_slot(dict(contract), v["visit_date"], country)
+        if (v["scheduled_start"] is None or v["scheduled_start"] == old_start) \
+                and v["scheduled_start"] != new_start:
+            await pg.execute(
+                "update jobs set scheduled_start = $3, scheduled_end = $4, title = $5 "
+                "where id = $1 and pro_id = $2",
+                v["id"], pro_id, new_start, new_end, contract["title"])
+            retimed += 1
+
+    out = await generate(pro_id, contract_id, until)
+    out.update({"removed": removed, "retimed": retimed})
+    return out
+
+
+async def top_up_all(days: int = HORIZON_DAYS) -> dict:
+    """Keep every active contract's planner filled `days` ahead.
+
+    The scheduled run behind the page's promise that visits appear by
+    themselves. Before this, visits existed only up to the day the pro last
+    pressed "generate", and then quietly ran out.
+
+    One failing contract is logged and skipped; it must not stop the rest.
+    """
+    import logging
+    log = logging.getLogger(__name__)
+    rows = await pg.fetch(
+        # Only contracts whose customer is still the same business's and not
+        # deleted: anything else is refused by the tenant foreign key anyway.
+        "select c.id::text as id, c.pro_id::text as pro_id from recurring_contracts c "
+        "join customers cu on cu.id = c.customer_id and cu.pro_id = c.pro_id "
+        "and cu.deleted_at is null "
+        "where c.active and c.cadence = any($1::text[])",
+        list(AUTOMATIC) + list(MONTHLY_STEP))
+    created = failed = 0
+    for r in rows:
+        try:
+            country = await pro_country(r["pro_id"])
+            res = await generate(r["pro_id"], r["id"],
+                                 local_time.today(country) + timedelta(days=days))
+            created += res.get("created", 0)
+        except Exception:  # noqa: BLE001 — one bad contract must not stop the run
+            failed += 1
+            log.exception("recurring top-up failed for contract %s", r["id"])
+    return {"contracts": len(rows), "visits_created": created, "failed": failed}
 
 
 async def visits(pro_id: str, contract_id: str, *, upcoming_only: bool = False) -> list[dict]:

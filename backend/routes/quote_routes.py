@@ -397,6 +397,15 @@ async def complete_job(job_id: str,
         raise HTTPException(404, str(e))
     except ValueError as e:
         raise HTTPException(409, str(e))
+    # A visit of a monthly or quarterly Wartungsvertrag is billed with its
+    # period, not on its own; a draft per visit would bill it twice.
+    contract = await repo.recurring_contract_of(pro_id, job)
+    if contract and contract["billing"] in ("monthly", "quarterly"):
+        return {"job": job, "invoice": None,
+                "invoice_error": "Termin erledigt. Dieser Vertrag wird "
+                                 + ("monatlich" if contract["billing"] == "monthly"
+                                    else "quartalsweise")
+                                 + " abgerechnet, nicht pro Termin."}
     try:
         invoice = await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except (LookupError, ValueError) as e:
