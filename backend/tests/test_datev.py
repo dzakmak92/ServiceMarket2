@@ -65,6 +65,17 @@ def test_header_follows_the_extf_layout():
     assert h[21] == '"EUR"' and h[26] == '"03"'
 
 
+def test_sachkontenlaenge_follows_the_debtor_account():
+    # Personal accounts are one digit longer than G/L accounts; a six-digit
+    # debtor under a header saying 4 is not importable.
+    s = datev.normalise_settings({"skr": "03", "debitor": "100000"})
+    assert datev.account_length(s) == 5
+    rows = _parse(_file([_inv()], settings=s))
+    assert rows[0][13] == "5"
+    assert rows[2][6] == "100000" and rows[2][7] == "84000"   # SKR03 8400, extended
+    assert datev.account_length(DE) == 4
+
+
 def test_column_line_and_every_row_have_the_same_width():
     rows = _parse(_file([_inv()]))
     assert rows[1][0] == "Umsatz (ohne Soll/Haben-Kz)"

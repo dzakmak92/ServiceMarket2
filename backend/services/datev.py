@@ -137,8 +137,23 @@ def normalise_settings(raw: Optional[dict]) -> dict:
     return s
 
 
+def account_length(settings: dict) -> int:
+    """The header's Sachkontenlänge. DATEV reads a personal account as one
+    digit longer than the G/L accounts, so it follows from the debtor: 10000
+    means 4. A fixed "4" next to a six-digit debtor made DATEV read the
+    debtor as a G/L account that does not exist."""
+    return max(4, min(8, len(str(settings.get("debitor") or "10000")) - 1))
+
+
 def account_for(cls: str, settings: dict) -> Optional[str]:
-    return settings["accounts"].get(cls) or DEFAULT_ACCOUNTS[settings["skr"]].get(cls)
+    own = settings["accounts"].get(cls)
+    if own:
+        return own
+    default = DEFAULT_ACCOUNTS[settings["skr"]].get(cls)
+    # A longer Sachkontenlänge extends the standard accounts with trailing
+    # zeros (8400 -> 84000), as DATEV does; left as "8400" it would be read
+    # as 08400.
+    return default.ljust(account_length(settings), "0") if default else None
 
 
 def tax_class(country: str, treatment: str) -> str:
@@ -295,7 +310,7 @@ def header_line(*, settings: dict, start: date, end: date, label: str,
         str(settings.get("berater") or ""), str(settings.get("mandant") or ""),
         # WJ-Beginn: the calendar year. A different fiscal year is changed
         # by the accountant on import.
-        f"{start.year}0101", "4",
+        f"{start.year}0101", str(account_length(settings)),
         start.strftime("%Y%m%d"), end.strftime("%Y%m%d"),
         _field(label, True), '""', "1", "0", "0", '"EUR"',
         "", '""', "", "", f'"{settings["skr"]}"', "", "", '""', '""',

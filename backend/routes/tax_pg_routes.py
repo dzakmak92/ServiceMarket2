@@ -135,7 +135,7 @@ async def get_datev_settings(year: Optional[int] = None,
     needed = await repo.datev_needed_classes(pro_id, year or date.today().year)
     return {"settings": s, "classes": [
         {"key": c, "label": dv.CLASS_LABELS.get(c, c),
-         "default": dv.DEFAULT_ACCOUNTS[s["skr"]].get(c),
+         "default": dv.account_for(c, {**s, "accounts": {}}),
          "account": dv.account_for(c, s)} for c in needed]}
 
 
@@ -148,6 +148,14 @@ async def put_datev_settings(body: DatevSettingsIn, user: dict = Depends(get_cur
     unknown = [k for k in body.accounts if k not in dv.CLASS_LABELS]
     if unknown:
         raise HTTPException(400, f"Unbekannte Steuerklasse: {', '.join(unknown)}")
+    # A revenue account longer than the Sachkontenlänge is read by DATEV as a
+    # personal account; the length is the debtor's minus one.
+    width = dv.account_length({"debitor": body.debitor})
+    if any(v.strip() and len(v.strip()) != width for v in body.accounts.values()):
+        raise HTTPException(
+            400, f"Erlöskonten haben bei einem {len(body.debitor)}-stelligen Debitorenkonto "
+                 f"genau {width} Stellen (Debitorenkonten sind eine Stelle länger "
+                 "als Sachkonten).")
     return {"settings": await repo.save_datev_settings(
         await require_pro_id(user), body.model_dump())}
 
