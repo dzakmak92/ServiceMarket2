@@ -52,20 +52,29 @@ import { Toaster } from "sonner";
 
    After a deploy, a tab still holding the old index asks for chunk names
    that no longer exist; reload once to pick up the new build instead of
-   showing the error screen. The session flag stops a reload loop. */
-const lazyPage = (load) => React.lazy(() => load()
-  .then((m) => { try { sessionStorage.removeItem("sm_chunk_reload"); } catch { /* private mode */ } return m; })
-  .catch((err) => {
-    let first = false;
-    try {
-      first = !sessionStorage.getItem("sm_chunk_reload");
-      if (first) sessionStorage.setItem("sm_chunk_reload", "1");
-    } catch { /* private mode: no reload guard, so no reload */ }
-    if (first) { window.location.reload(); return new Promise(() => {}); }
-    throw err;
-  }));
-const ProspectorPage = lazyPage(() => import("./pages/prospector/ProspectorPage"));
-const AdminPage = lazyPage(() => import("./pages/admin/AdminPage"));
+   showing the error screen. The session flag stops a reload loop.
+
+   Offline, a reload only swaps the app for the browser's error page, so a
+   failed chunk is then left to the error boundary. The pro pages are also
+   fetched in the background once a pro is signed in: the job screen and its
+   offline diary must still open in a cellar after the dashboard loaded. */
+const PRELOAD = [];
+const lazyPage = (load, { preload = true } = {}) => {
+  if (preload) PRELOAD.push(load);
+  return React.lazy(() => load()
+    .then((m) => { try { sessionStorage.removeItem("sm_chunk_reload"); } catch { /* private mode */ } return m; })
+    .catch((err) => {
+      let first = false;
+      try {
+        first = !sessionStorage.getItem("sm_chunk_reload");
+        if (first) sessionStorage.setItem("sm_chunk_reload", "1");
+      } catch { /* private mode: no reload guard, so no reload */ }
+      if (first && navigator.onLine !== false) { window.location.reload(); return new Promise(() => {}); }
+      throw err;
+    }));
+};
+const ProspectorPage = lazyPage(() => import("./pages/prospector/ProspectorPage"), { preload: false });
+const AdminPage = lazyPage(() => import("./pages/admin/AdminPage"), { preload: false });
 const TaxToolkitPage = lazyPage(() => import("./pages/pro/TaxToolkitPage"));
 const EstimatePage = lazyPage(() => import("./pages/pro/EstimatePage"));
 const PMProjectsPage = lazyPage(() => import("./pages/pro/PMProjectsPage"));
@@ -126,6 +135,12 @@ function AppShell() {
   const { t } = useLang();
   // Replay anything captured offline as soon as the connection returns.
   React.useEffect(() => startAutoFlush(api), []);
+  const signedIn = !!user;
+  React.useEffect(() => {
+    if (!signedIn) return undefined;
+    const id = setTimeout(() => PRELOAD.forEach((load) => load().catch(() => {})), 3000);
+    return () => clearTimeout(id);
+  }, [signedIn]);
   const location = useLocation();
 
   if (loading) return <Loader />;
