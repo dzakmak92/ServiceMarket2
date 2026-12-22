@@ -10,7 +10,7 @@ Untergrund mit Primer-Vorschlag und eine Betriebsansicht mit EK/VK.
 |---|---|---|
 | `/estimate/folierung` | Betrieb: achte Gewerke-Karte auf der Kalkulationsseite (4 + 4), nur freigeschaltete Profile. `/folierung` leitet dorthin. | `frontend/src/folierung/FolierungPanel.jsx` |
 | `/folierung/preise` | Betrieb: EK, VK, Stundensatz, Primer, Links | `frontend/src/pages/pro/FolierungPricesPage.jsx` |
-| `/folie/:slug` | Endkunde, ohne Login, ohne App-Chrome | `frontend/src/pages/FoliePublicPage.jsx` |
+| ~~`/folie/:slug`~~ | Entfernt (Dez. 2026): las die Preise aus dem localStorage des Besuchers und der CTA kopierte nur Text. Kommt zurück, wenn `GET /api/public/folie/{slug}` und eine echte Anfrage (als Lead) existieren. | — |
 
 Modul `frontend/src/folierung/`:
 

@@ -47,7 +47,6 @@ import MySchedulePage from "./pages/pro/MySchedulePage";
 import PMProjectDetailPage from "./pages/pro/PMProjectDetailPage";
 import InvoiceFromProjectRedirect from "./pages/pro/InvoiceFromProjectRedirect";
 import ProSettingsPage from "./pages/pro/ProSettingsPage";
-import FoliePublicPage from "./pages/FoliePublicPage";
 
 // Admin
 import AdminPage from "./pages/admin/AdminPage";
@@ -192,7 +191,6 @@ function AppShell() {
             it, so the page could only fail. PayInvoicePage stays in the tree
             for when it exists — without the consumer surcharge it promised. */}
         {/* Folierungsrechner für Endkunden: ohne Login, ohne Chrome. */}
-        <Route path="/folie/:slug" element={<FoliePublicPage />} />
         <Route
           path="/feedback"
           element={

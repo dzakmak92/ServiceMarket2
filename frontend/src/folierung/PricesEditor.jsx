@@ -123,7 +123,7 @@ export default function PricesEditor({ settings: s, onChange, onReset }) {
             ))}
           </div>
         </More>
-        <More title="Kundenseite & Steuer" sub="Name, Adresse, WhatsApp, netto oder brutto">
+        <More title="Kundenseite & Steuer" sub="Name, WhatsApp, netto oder brutto">
           <p className="m-0 rounded-[9px] bg-cream px-2.5 py-2 text-[12px] text-ink" data-testid="fol-vat-info">
             {s.vat?.klein ? 'Kleinunternehmer: keine Umsatzsteuer.' : `${s.vat?.country === 'DE' ? 'Deutschland' : 'Österreich'}: ${vatRate} % USt.`}
             <span className="text-ink-muted"> Ändern unter Einstellungen → Rechnungsdaten.</span>
@@ -137,7 +137,6 @@ export default function PricesEditor({ settings: s, onChange, onReset }) {
             ))}
           </div>
           <Text label="Name auf der Kundenseite" value={s.businessName} onChange={(v) => set('businessName', v)} placeholder="z. B. Folientechnik Müller" />
-          <Text label="Adresse der Kundenseite" prefix="/folie/" value={s.slug} onChange={(v) => set('slug', v.toLowerCase().replace(/[^a-z0-9-]/g, ''))} />
           <Text label="WhatsApp für Anfragen" value={s.whatsapp} onChange={(v) => set('whatsapp', v)} placeholder="+43 660 1234567" />
           <Text label="Link zur KI-Vorschau" value={s.aiUrl} onChange={(v) => set('aiUrl', v)} placeholder="https://…" />
           {DECORS.map((d) => (
