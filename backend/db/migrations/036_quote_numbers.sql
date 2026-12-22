@@ -56,15 +56,33 @@ begin
   end if;
 
   y := extract(year from q.at)::int;
-  insert into number_counters (pro_id, kind, year, value)
-  values (q.pro_id, 'quote', y, 1)
-  on conflict (pro_id, kind, year)
-    do update set value = number_counters.value + 1
-  returning value into n;
-  cand := 'AN-' || y || '-' || lpad(n::text, 4, '0');
+  -- Skip any number already taken: quotes numbered before this counter
+  -- existed (imported or typed in) would otherwise collide with the unique
+  -- (pro_id, quote_number) index the day the counter reaches them.
+  loop
+    insert into number_counters (pro_id, kind, year, value)
+    values (q.pro_id, 'quote', y, 1)
+    on conflict (pro_id, kind, year)
+      do update set value = number_counters.value + 1
+    returning value into n;
+    cand := 'AN-' || y || '-' || lpad(n::text, 4, '0');
+    exit when not exists (select 1 from quotes
+                           where pro_id = q.pro_id and quote_number = cand);
+  end loop;
   update quotes set quote_number = cand where id = p_quote;
   return cand;
 end $$;
+
+-- Start each business's counter after the highest AN-YYYY-NNNN it already
+-- has, so existing numbers are continued rather than restarted at 0001.
+insert into number_counters (pro_id, kind, year, value)
+select pro_id, 'quote', (m[1])::int, max((m[2])::bigint)
+  from (select pro_id, regexp_match(quote_number, '^AN-([0-9]{4})-([0-9]+)') m
+          from quotes where quote_number is not null) x
+ where m is not null
+ group by pro_id, (m[1])::int
+on conflict (pro_id, kind, year)
+  do update set value = greatest(number_counters.value, excluded.value);
 
 -- Everything that has already left the business, oldest first and earlier
 -- versions before later ones, so a revision can take its predecessor's number.

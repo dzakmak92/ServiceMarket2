@@ -197,12 +197,17 @@ async def get_current_user_optional(request: Request) -> Optional[dict]:
 # one role, and the owner works in the app as a pro; this list adds the admin
 # panel on top instead of forcing a second login. Comma-separated.
 #
-# No default: without ADMIN_EMAILS nobody is an admin by address. A default
-# baked into the source made whoever first registered that address on a fresh
-# environment the admin of it.
+# The owner's address is admin in every environment, by the owner's decision,
+# whatever ADMIN_EMAILS says; ADMIN_EMAILS can add more addresses but not
+# remove this one. It still counts only for a verified account (is_admin), so
+# on a fresh environment nobody can claim it by registering the address.
+OWNER_ADMIN_EMAIL = "dzakmak92@gmail.com"
+
+
 def _admin_emails() -> frozenset[str]:
-    return frozenset(e.strip().lower()
-                     for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip())
+    extra = (e.strip().lower()
+             for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip())
+    return frozenset({OWNER_ADMIN_EMAIL, *extra})
 
 
 ADMIN_EMAILS = _admin_emails()

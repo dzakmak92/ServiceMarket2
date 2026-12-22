@@ -170,12 +170,22 @@ def test_access_token_carries_the_version(monkeypatch):
 
 
 # ── #26 admin rights ───────────────────────────────────────────────────
-def test_no_admin_by_default(monkeypatch):
+def test_owner_is_the_only_admin_by_default(monkeypatch):
     import auth
     monkeypatch.delenv("ADMIN_EMAILS", raising=False)
-    assert auth._admin_emails() == frozenset()
-    src = Path(auth.__file__).read_text()
-    assert "gmail" not in src.lower()
+    assert auth._admin_emails() == frozenset({auth.OWNER_ADMIN_EMAIL})
+    monkeypatch.setenv("ADMIN_EMAILS", "Second@Example.at, ")
+    assert auth._admin_emails() == frozenset({auth.OWNER_ADMIN_EMAIL, "second@example.at"})
+    monkeypatch.setenv("ADMIN_EMAILS", "")
+    assert auth.OWNER_ADMIN_EMAIL in auth._admin_emails()
+
+
+def test_owner_address_needs_a_verified_account(monkeypatch):
+    import auth
+    monkeypatch.setattr(auth, "ADMIN_EMAILS", auth._admin_emails())
+    owner = auth.OWNER_ADMIN_EMAIL
+    assert auth.is_admin({"email": owner, "role": "tradesperson", "is_email_verified": True})
+    assert not auth.is_admin({"email": owner, "role": "tradesperson", "is_email_verified": False})
 
 
 def test_admin_email_needs_a_verified_account(monkeypatch):
