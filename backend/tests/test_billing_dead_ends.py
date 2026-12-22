@@ -119,6 +119,11 @@ with TestClient(entry.app) as c:
           "version 1 stays with the customer meanwhile")
     r = c.post(f"/api/quotes/{q['id']}/revise", json={"lines": LABOUR(210)})
     check(r.json()["id"] == v2["id"], "saving again updates that draft, no second version 2")
+    # Revising the draft itself used to make version 3 and retire version 2,
+    # leaving version 1 live: sending 3 then put two offers on the portal.
+    r = c.post(f"/api/quotes/{v2['id']}/revise", json={"lines": LABOUR(220)})
+    check(r.json()["id"] == v2["id"] and r.json()["version"] == 2,
+          "revising the open draft edits it, no version 3 beside a live version 1")
     portal = c.get(f"/api/portal/{token}").json()
     check([x["id"] for x in portal["quotes"]] == [q["id"]], "the customer's link shows version 1 only")
     r = c.post(f"/api/portal/{token}/quotes/{q['id']}/accept",
@@ -185,6 +190,11 @@ with TestClient(entry.app) as c:
         print("  (pdfplumber not installed; PDF text not checked)")
     r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"percent": 10})
     check(r.status_code in (400, 409), f"no Abschlag after the Schlussrechnung ({r.status_code})")
+    # Cancelling a deducted Abschlag alone would let the customer off its
+    # amount twice — by the Storno and by the deduction on the final invoice.
+    r = c.post(f"/api/invoices/{ab['id']}/storno", json={"reason": "Test"})
+    check(r.status_code == 409 and fin["invoice_number"] in (detail(r) or ""),
+          f"an Abschlag the Schlussrechnung deducts cannot be cancelled alone ({r.status_code})")
 
     # ── #12 ──────────────────────────────────────────────────────────────
     step("payments are checked")
