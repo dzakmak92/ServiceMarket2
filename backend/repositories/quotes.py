@@ -133,7 +133,14 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
     q = await pg.fetchrow(
         """
         select q.*, c.name as customer_name, j.job_number,
-               j.title as job_title, j.share_token
+               j.title as job_title, j.share_token,
+               -- The unsent next version, if one is being written. The
+               -- editor opens on whatever was clicked, and a pro looking at
+               -- the version the customer holds needs to know the change
+               -- they made yesterday is waiting in a draft.
+               (select n.id from quotes n where n.supersedes_id = q.id
+                   and n.status = 'draft' order by n.created_at desc limit 1)
+                 as pending_revision_id
           from quotes q
           left join customers c on c.id = q.customer_id
           left join jobs j on j.id = q.job_id
@@ -237,9 +244,14 @@ async def replace_lines(pro_id: str, quote_id: str, lines: list[dict]) -> dict:
     q = await get(pro_id, quote_id)
     if not q:
         raise LookupError("Quote not found")
-    if q["status"] not in ("draft", "sent", "viewed", "negotiating"):
+    # Only a draft. Once sent, the customer is holding this version: editing
+    # it in place meant the portal showed € 1.200, the pro changed a line, and
+    # the customer's "Annehmen" then bound them to € 2.280 they never saw.
+    # Changes to a sent quote go through revise(), which keeps both versions.
+    if q["status"] != "draft":
         raise PermissionError(
-            f"A {q['status']} quote cannot be edited. Create a revision instead.")
+            "Dieses Angebot hat der Kunde bereits erhalten und kann nicht mehr "
+            "geändert werden. Änderungen bitte als neue Version speichern.")
     ctx = await _tax_context(pro_id, str(q["customer_id"]) if q["customer_id"] else None)
     async with pg.transaction() as con:
         await con.execute("delete from quote_lines where quote_id = $1", quote_id)
@@ -249,20 +261,52 @@ async def replace_lines(pro_id: str, quote_id: str, lines: list[dict]) -> dict:
 
 async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = None,
                  **fields) -> dict:
-    """Create version N+1 and supersede N.
+    """Create version N+1 of a quote, as a draft.
 
     A customer asking for a change must not silently rewrite the document
     they were already sent — both versions stay, and which one they saw
     remains answerable.
+
+    N stays live until N+1 is sent (`mark_sent` supersedes it then). Until
+    that moment the customer still holds N and may accept it, and that "yes"
+    binds them to N, which is the price they saw. Superseding N here instead
+    would pull the offer from the customer's link while the pro is still
+    typing, and leave nothing at all there if the new version is binned.
+
+    One open revision per version: saving again updates that draft rather
+    than starting a second "version N+1".
     """
     old = await get(pro_id, quote_id)
     if not old:
         raise LookupError("Quote not found")
     if old["status"] == "accepted":
-        raise PermissionError("An accepted quote cannot be revised — raise a Nachtrag instead.")
+        raise PermissionError(
+            "Ein angenommenes Angebot kann nicht mehr geändert werden. "
+            "Zusätzliche Leistungen bitte als Nachtrag erfassen.")
+    if old["status"] == "superseded":
+        # Revising an old version would fork the history: two "version 3"s,
+        # and no answer to which one the customer was sent.
+        raise PermissionError(
+            "Diese Version ist bereits überholt. Bitte die aktuelle Version bearbeiten.")
 
     ctx = await _tax_context(pro_id, str(old["customer_id"]) if old["customer_id"] else None)
     payload = {k: v for k, v in fields.items() if k in QUOTE_FIELDS and v is not None}
+
+    pending = await pg.fetchval(
+        "select id from quotes where supersedes_id = $1 and pro_id = $2 "
+        "and status = 'draft' order by created_at desc limit 1", quote_id, pro_id)
+    if pending:
+        async with pg.transaction() as con:
+            if payload:
+                cols = list(payload)
+                sets = ", ".join(f"{c} = ${i + 2}" for i, c in enumerate(cols))
+                await con.execute(f"update quotes set {sets} where id = $1",
+                                  pending, *payload.values())
+            if lines is not None:
+                await con.execute("delete from quote_lines where quote_id = $1", pending)
+                await _insert_lines(con, str(pending), lines, ctx)
+        return await get(pro_id, str(pending))
+
     for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id"):
         payload.setdefault(k, old[k])
     payload.update({
@@ -278,16 +322,58 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
             f"insert into quotes ({', '.join(cols)}) "
             f"values ({pg.placeholders(len(cols))}) returning *", *payload.values())
         await _insert_lines(con, str(new["id"]), lines if lines is not None else old["lines"], ctx)
-        await con.execute(
-            "update quotes set status = 'superseded' where id = $1", quote_id)
+        if old["status"] == "draft":
+            # Nobody outside the business has seen a draft, so there is no
+            # version to keep live for anyone.
+            await con.execute(
+                "update quotes set status = 'superseded' where id = $1", quote_id)
     return await get(pro_id, str(new["id"]))
 
 
 async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
-    return await pg.fetchrow(
-        "update quotes set status = 'sent', sent_at = coalesce(sent_at, now()) "
-        "where id = $1 and pro_id = $2 and status in ('draft','sent') returning *",
-        quote_id, pro_id)
+    """Send, and number it. The number is allocated here — the moment the
+    Angebot leaves the business — by assign_quote_number (migration 036), in
+    the same transaction as the status change.
+
+    Sending version N+1 is also what retires N: from now on the customer's
+    link shows only the new one, and a "yes" to N is refused as stale.
+    """
+    async with pg.transaction() as con:
+        q = await con.fetchrow(
+            "select id, supersedes_id, status::text as status from quotes "
+            "where id = $1 and pro_id = $2 for update", quote_id, pro_id)
+        if not q:
+            return None
+        if q["status"] == "superseded":
+            raise PermissionError(
+                "Diese Version ist überholt — der Kunde hat inzwischen eine "
+                "andere Version angenommen oder erhalten.")
+        if q["status"] in ("viewed", "negotiating"):
+            # Sending the link again. The customer already has it; resetting
+            # to `sent` would forget that they opened it.
+            return dict(await con.fetchrow("select * from quotes where id = $1", quote_id))
+        if q["status"] not in ("draft", "sent"):
+            raise PermissionError("Über dieses Angebot ist bereits entschieden.")
+        if q["supersedes_id"]:
+            prev = await con.fetchval(
+                "select status::text from quotes where id = $1 for update",
+                q["supersedes_id"])
+            if prev == "accepted":
+                # The customer said yes to the version they had while this
+                # one was being written. That is the contract now.
+                raise PermissionError(
+                    "Der Kunde hat die vorige Version bereits angenommen. "
+                    "Änderungen bitte als Nachtrag erfassen.")
+            await con.execute(
+                "update quotes set status = 'superseded' where id = $1 "
+                "and status in ('draft','sent','viewed','negotiating')",
+                q["supersedes_id"])
+        await con.execute(
+            "update quotes set status = 'sent', sent_at = coalesce(sent_at, now()) "
+            "where id = $1", quote_id)
+        await con.execute("select assign_quote_number($1)", quote_id)
+        out = await con.fetchrow("select * from quotes where id = $1", quote_id)
+    return dict(out)
 
 
 async def mark_viewed(quote_id: str) -> None:
@@ -299,7 +385,12 @@ async def mark_viewed(quote_id: str) -> None:
         "viewed_count = viewed_count + 1 where id = $1", quote_id)
 
 
-async def accept(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
+STALE_QUOTE = ("Dieses Angebot wurde inzwischen geändert. Bitte die Seite neu "
+               "laden und die aktuelle Fassung prüfen.")
+
+
+async def accept(quote_id: str, *, pro_id: Optional[str] = None,
+                 expected: Optional[dict] = None) -> dict:
     """Accept a quote. Reachable from the pro side (verbal acceptance on site)
     and from the customer portal, hence the optional pro scope.
 
@@ -320,9 +411,25 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
         if q["status"] in ("expired", "superseded", "rejected"):
             raise ValueError(f"A {q['status']} quote cannot be accepted.")
 
+        if expected:
+            # The customer accepts what was on their screen, or nothing. The
+            # portal says which version and total it showed; if either is no
+            # longer what the database holds, the offer changed underneath
+            # them and a "yes" to the old one must not bind them to the new.
+            if expected.get("version") is not None \
+                    and int(expected["version"]) != int(q["version"]):
+                raise ValueError(STALE_QUOTE)
+            if expected.get("gross_total") is not None \
+                    and abs(float(expected["gross_total"]) - float(q["gross_total"])) > 0.005:
+                raise ValueError(STALE_QUOTE)
+
         accepted = await con.fetchrow(
             "update quotes set status = 'accepted', decided_at = now() "
             "where id = $1 returning *", quote_id)
+        # A quote accepted on the doorstep may never have been sent; it is a
+        # contract now and needs its number all the same.
+        await con.execute("select assign_quote_number($1)", quote_id)
+        accepted = await con.fetchrow("select * from quotes where id = $1", quote_id)
         # Losing tiers are superseded, not rejected: the customer chose, they
         # did not decline.
         await con.execute(
@@ -411,7 +518,11 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
             await con.execute(
                 "update quotes set status = case when sent_at is null "
                 "then 'draft'::quote_status else 'sent'::quote_status end "
-                "where group_id = $1 and id <> $2 and status = 'superseded'",
+                "where group_id = $1 and id <> $2 and status = 'superseded' "
+                # Revisions share the group. A version that a later one
+                # replaced stays replaced: bringing it back would put two
+                # live versions of one offer in front of the customer.
+                "and not exists (select 1 from quotes n where n.supersedes_id = quotes.id)",
                 q["group_id"], quote_id)
             await con.execute(
                 "update jobs set status = 'quoted', contract_amount = null "
@@ -810,6 +921,7 @@ async def convert(quote_id: str, pro_id: str, *, mode: str,
             await con.execute(
                 "update quotes set status = 'accepted', decided_at = now() where id = $1",
                 quote_id)
+            await con.execute("select assign_quote_number($1)", quote_id)
             await con.execute(
                 "update quotes set status = 'superseded' "
                 "where group_id = $1 and id <> $2 and status not in ('accepted','superseded')",

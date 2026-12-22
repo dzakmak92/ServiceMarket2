@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import api from '../../api/client';
 import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
@@ -16,9 +17,9 @@ const BLANK_LINE = {
   unit_price: 0, waste_factor: 0, discount_pct: 0, is_optional: false, is_selected: true,
 };
 
-// Which statuses `replace_lines` will accept, mirrored from the repository.
-// Anything else has to go through a revision, because a document the customer
-// has already decided on must not change under them.
+// Which statuses can be changed from here. Only a draft is changed in place;
+// the other three are with the customer, so saving them makes a new version
+// (POST /revise) and the one they hold stays exactly as they saw it.
 const EDITABLE = ['draft', 'sent', 'viewed', 'negotiating'];
 
 /* The document's own order. Labour first because it is what the customer
@@ -50,20 +51,18 @@ const lineNet = (l) => (l.is_optional && !l.is_selected ? 0
  * different tap could not be answered without starting over, and nobody could
  * see the Angebot the customer was looking at.
  *
- * **Save** replaces the lines in place, and is the only way this screen
- * changes a quote. It is allowed while the quote is still a conversation —
- * draft, sent, viewed, negotiating — and refused once the customer has
- * decided, because a document somebody has agreed to must not move under
- * them. Changing an accepted quote is a Nachtrag, on the job.
- *
- * The backend also has `revise`, which creates version N+1 and supersedes N so
- * both remain and "which version did they agree to" always has an answer. It
- * had a button here and no longer does; the endpoint and the versioning are
- * intact but nothing in the app reaches them.
+ * **Save** replaces the lines in place only while the quote is a draft.
+ * Once it has been sent, the customer is holding it: saving in place used to
+ * let the portal show € 1.200,00 while "Annehmen" bound the customer to the
+ * € 2.280,00 the pro had typed since. A sent quote is now saved as version
+ * N+1 through `revise`, a draft; N stays with the customer until N+1 is sent,
+ * which supersedes it, and both remain. Changing an accepted quote is a
+ * Nachtrag, on the job.
  */
 export default function QuoteEditorPage() {
   const { quoteId } = useParams();
   const { t } = useLang();
+  const navigate = useNavigate();
 
   const [quote, setQuote] = useState(null);
   const [lines, setLines] = useState([]);
@@ -170,15 +169,17 @@ export default function QuoteEditorPage() {
   };
 
   const save = () => run('save', async () => {
+    if (quote.status !== 'draft') {
+      /* The customer has this version. Changes become the next one, a draft
+         until it is sent, and this screen moves on to it. */
+      const { data } = await api.post(`/api/quotes/${quoteId}/revise`, { lines: payload() });
+      toast.success(t('quote_revised_ok', { v: data.version }));
+      navigate(`/quotes/${data.id}`, { replace: true });
+      return;
+    }
     const { data } = await api.put(`/api/quotes/${quoteId}/lines`, { lines: payload() });
     setQuote(data); setDirty(false);
   });
-
-  /* `revise` used to live here — POST /revise, which creates version N+1 and
-     supersedes N so an already-sent quote can be changed without overwriting
-     what the customer saw. Its button is gone, so the call is gone with it
-     rather than sitting unreachable. The endpoint and the versioning behind it
-     are untouched; nothing in the app reaches them now. */
 
   const act = (path, body) => run(path, async () => {
     await api.post(`/api/quotes/${quoteId}/${path}`, body || {});
@@ -216,7 +217,11 @@ export default function QuoteEditorPage() {
     );
   }
 
-  const editable = EDITABLE.includes(quote.status);
+  /* With a next version already in the works, that draft is where changes
+     go. Editing this one too would overwrite the draft with edits made on the
+     older text, so this version is read-only and links to it instead. */
+  const pending = quote.pending_revision_id;
+  const editable = EDITABLE.includes(quote.status) && !pending;
 
   return (
     <div className="min-h-screen bg-cream pb-28">
@@ -231,10 +236,9 @@ export default function QuoteEditorPage() {
               <h1 className="font-headings font-bold text-ink text-xl leading-tight">
                 {quote.title || quote.job_title || t('quote')}
               </h1>
-              {/* `job_number` too, and it is the one that is usually there:
-                  `quote_number` is null on every quote in the database, so
-                  this line read "v1" and nothing else. The list has always
-                  shown all three for exactly this reason. */}
+              {/* `job_number` too: a draft has no `quote_number` yet — it is
+                  given one when it is sent (AN-…, migration 036) — and the
+                  job number (A-…) is what ties the two together. */}
               <p className="text-sm text-ink-muted">
                 {[quote.quote_number, quote.job_number, quote.customer_name,
                   `v${quote.version || 1}`].filter(Boolean).join(' · ')}
@@ -258,7 +262,22 @@ export default function QuoteEditorPage() {
             </div>
           </div>
 
-          {!editable && (
+          {editable && quote.status !== 'draft' && (
+            <p className="text-xs text-ink-muted mt-3 flex items-start gap-1.5"
+               data-testid="quote-revision-note">
+              <AlertCircle size={13} className="mt-0.5 shrink-0" />
+              {t('quote_revision_note')}
+            </p>
+          )}
+          {pending && (
+            <p className="text-xs mt-3" data-testid="quote-pending-revision">
+              <Link to={`/quotes/${pending}`}
+                    className="text-teal underline font-semibold">
+                {t('quote_pending_revision', { v: (quote.version || 1) + 1 })}
+              </Link>
+            </p>
+          )}
+          {!editable && !pending && (
             <p className="text-xs text-ink-muted mt-3 flex items-start gap-1.5"
                data-testid="quote-frozen-note">
               <AlertCircle size={13} className="mt-0.5 shrink-0" />
@@ -566,7 +585,7 @@ export default function QuoteEditorPage() {
                                    disabled:opacity-45">
                   {busy === 'save' ? <Loader2 size={14} className="animate-spin" />
                                    : <Save size={14} />}
-                  {t('save')}
+                  {quote.status === 'draft' ? t('save') : t('quote_save_revision')}
                 </button>
               )}
             </div>

@@ -181,7 +181,8 @@ async def replace_lines(quote_id: str, body: LinesIn, user: dict = Depends(get_c
 
 @router.post("/{quote_id}/revise", status_code=201)
 async def revise(quote_id: str, body: LinesIn, user: dict = Depends(get_current_user)):
-    """A change creates version N+1; version N is superseded, never rewritten."""
+    """A change creates version N+1 as a draft; version N is superseded when
+    N+1 is sent, never rewritten."""
     pro_id = await require_pro_id(user)
     try:
         return await repo.revise(pro_id, quote_id, lines=_lines(body.lines))
@@ -189,6 +190,8 @@ async def revise(quote_id: str, body: LinesIn, user: dict = Depends(get_current_
         raise HTTPException(404, str(e))
     except PermissionError as e:
         raise HTTPException(409, str(e))
+    except tax_rules.TreatmentRefused as e:
+        raise HTTPException(400, str(e))
 
 
 @router.get("/{quote_id}/pdf")
@@ -240,7 +243,10 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
 @router.post("/{quote_id}/send")
 async def send_quote(quote_id: str, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    q = await repo.mark_sent(pro_id, quote_id)
+    try:
+        q = await repo.mark_sent(pro_id, quote_id)
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
     if not q:
         raise HTTPException(404, "Quote not found or already decided")
     job = await pg.fetchrow("select share_token from jobs where id = $1", q["job_id"])
@@ -466,13 +472,34 @@ async def portal_view(share_token: str):
     return data
 
 
+class PortalAcceptIn(BaseModel):
+    """What the customer was looking at when they pressed "Annehmen".
+
+    Optional so a page loaded before this existed still works — the lines of
+    a sent quote are frozen now, so the version alone already pins the price.
+    The current portal always sends both.
+    """
+    version: Optional[int] = Field(default=None, ge=1)
+    gross_total: Optional[float] = None
+
+
 @public_router.post("/{share_token}/quotes/{quote_id}/accept")
-async def portal_accept(share_token: str, quote_id: str):
+async def portal_accept(share_token: str, quote_id: str,
+                        body: PortalAcceptIn = PortalAcceptIn()):
     data = await repo.get_by_share_token(share_token)
-    if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
-        raise HTTPException(404, "This link is no longer valid.")
+    if not data:
+        raise HTTPException(404, "Dieser Link ist nicht mehr gültig.")
+    if not any(str(q["id"]) == quote_id for q in data["quotes"]):
+        # Revised since the page was loaded: the version on the customer's
+        # screen is superseded. Say that, rather than "link not valid".
+        replaced = await pg.fetchval(
+            "select 1 from quotes where id = $1 and job_id = $2 and status = 'superseded'",
+            quote_id, data["job"]["id"])
+        if replaced:
+            raise HTTPException(409, repo.STALE_QUOTE)
+        raise HTTPException(404, "Dieser Link ist nicht mehr gültig.")
     try:
-        return await repo.accept(quote_id)
+        return await repo.accept(quote_id, expected=body.model_dump(exclude_none=True))
     except (LookupError, ValueError) as e:
         raise HTTPException(409, str(e))
 
