@@ -25,6 +25,8 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
+from services.units import label_de
+
 logger = logging.getLogger(__name__)
 
 TIER_LABELS = {"basic": "Basis", "standard": "Standard", "premium": "Premium"}
@@ -81,7 +83,7 @@ def totals_rows(quote: dict, lines: list) -> list[list[Any]]:
             subtotal = (net / (Decimal("1") - disc_pct / Decimal("100"))
                         ).quantize(Decimal("0.01"))
         rows.append(["Zwischensumme", _eur(subtotal)])
-        rows.append([f"Rabatt {disc_pct:.0f} %".replace(".", ","),
+        rows.append([f"Rabatt {_pct(disc_pct)} %",
                      "-" + _eur(subtotal - net)])
     rows.append(["Nettobetrag", _eur(net)])
     if _d(quote.get("vat_total")):
@@ -136,8 +138,15 @@ def _esc(v: Any) -> str:
 
 
 def _qty(v: Decimal) -> str:
-    s = f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    places = 3 if v != v.quantize(Decimal("0.01")) else 2
+    s = f"{v:,.{places}f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return s[:-3] if s.endswith(",00") else s
+
+
+def _pct(v: Any) -> str:
+    """20 -> "20", 5.5 -> "5,5". `:.0f` printed a 2,5 % discount as "2 %"
+    and a 5,5 % rate as "6 %"."""
+    return f"{_d(v):.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 def _date(v: Any) -> str:
@@ -376,6 +385,10 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
         # customer is paying for it and can ask why.
         if waste:
             extra.append(f"inkl. {waste * 100:.0f} % Verschnitt")
+        # The Gesamt column is after the line discount; without this note the
+        # customer saw qty x price and a smaller total with no reason given.
+        if _d(ln.get("discount_pct")):
+            extra.append(f"abzgl. {_pct(ln['discount_pct'])} % Rabatt")
         if extra:
             d += f"<br/><font size=7.6 color='{MUTED}'>{' · '.join(extra)}</font>"
         return d
@@ -395,7 +408,7 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             eff, amt = amount_of(ln)
             sub += amt
             rows.append([str(pos), Paragraph(desc_of(ln), cell),
-                         Paragraph(f"{_qty(eff)} {_esc(ln.get('unit'))}", cell_r),
+                         Paragraph(f"{_qty(eff)} {_esc(label_de(ln.get('unit')))}", cell_r),
                          Paragraph(_eur(ln.get("unit_price")), cell_r),
                          Paragraph(_eur(amt), cell_r)])
             if pos % 2 == 0:
@@ -418,7 +431,7 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     shown = []
     for k, v in trows:
         if k == "USt." and len(rates) == 1:
-            k = f"USt. {next(iter(rates)):.0f} %"
+            k = f"USt. {_pct(next(iter(rates)))} %"
         shown.append([Paragraph(k, st("tk", fontSize=9, leading=12, alignment=2, textColor=C(MUTED))),
                       Paragraph(v, st("tv", fontSize=9, leading=12, alignment=2))])
     shown[-1] = [Paragraph("Gesamtbetrag", st("gk", fontName=BOLD, fontSize=10.5, leading=13, alignment=2, textColor=colors.white)),
@@ -456,7 +469,7 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             eff, amt = amount_of(ln)
             opt_sum += amt
             orows.append([f"O{n}", Paragraph(desc_of(ln), cell),
-                          Paragraph(f"{_qty(eff)} {_esc(ln.get('unit'))}", cell_r),
+                          Paragraph(f"{_qty(eff)} {_esc(label_de(ln.get('unit')))}", cell_r),
                           Paragraph(_eur(ln.get("unit_price")), cell_r),
                           Paragraph(_eur(amt), cell_r)])
         el.append(Table(orows, colWidths=widths, style=TableStyle(ostyle)))

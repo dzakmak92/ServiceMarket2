@@ -90,7 +90,7 @@ export default function AuthPage() {
             {t('auth_hero_subtitle')}
           </p>
           <ul className="mt-8 space-y-2 text-paper/70">
-            {['auth_hero_point_1', 'auth_hero_point_2', 'auth_hero_point_3'].map((k) => (
+            {['auth_hero_point_1', 'auth_hero_point_2', 'einv_hero_point_3'].map((k) => (
               <li key={k} className="flex items-start gap-2">
                 <span className="text-amber mt-0.5">·</span>{t(k)}
               </li>

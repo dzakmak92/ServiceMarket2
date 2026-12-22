@@ -11,6 +11,8 @@ import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSn
 import { dayKey } from '../../utils/schedule';
 import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
+import DatevExportCard from '../../components/tax/DatevExportCard';
+import { downloadFile } from '../../utils/downloadFile';
 
 const TABS = [
   { key: 'dashboard', icon: TrendingUp, labelKey: 'tax_tab_dashboard' },
@@ -146,14 +148,18 @@ function DashboardTab({ year, t }) {
         <p>{t('tax_disclaimer')}</p>
       </div>
       <div className="flex justify-end">
-        <a
-          href={`${apiBase}/api/tax/exports/datev-full.csv?year=${year}`}
-          target="_blank" rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={async () => {
+            const err = await downloadFile(`/api/tax/exports/datev.csv?year=${year}`,
+              `EXTF_Buchungsstapel_${year}.csv`);
+            if (err) window.alert(err);
+          }}
           className="btn-ghost inline-flex items-center gap-1 text-xs"
           data-testid="tax-dashboard-datev-btn"
         >
           <FileDown size={12} /> DATEV {year}
-        </a>
+        </button>
       </div>
     </div>
   );
@@ -248,7 +254,7 @@ function UstvaTab({ year, t }) {
             className="btn-ghost text-xs inline-flex"
             data-testid="tax-ustva-export-csv"
           >
-            <FileDown size={12} /> {t('tax_export_csv').replace('{kind}', 'DATEV')}
+            <FileDown size={12} /> {t('tax_export_revenue_csv')}
           </a>
         </>
       )}
@@ -782,7 +788,6 @@ function ReportsTab({ year, t }) {
   const [accountantToken, setAccountantToken] = useState(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [datevQuarter, setDatevQuarter] = useState('');
   const BASE = apiBase;
 
   useEffect(() => {
@@ -807,8 +812,6 @@ function ReportsTab({ year, t }) {
     const url = `${window.location.origin}/accountant/${accountantToken}`;
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
   };
-
-  const qParam = datevQuarter ? `&quarter=${datevQuarter}` : '';
 
   return (
     <div className="space-y-3">
@@ -835,63 +838,7 @@ function ReportsTab({ year, t }) {
         </div>
       </div>
 
-      {/* ── DATEV Export card ── */}
-      <div className="card-lg border-l-4 border-teal" data-testid="datev-export-card">
-        <div className="flex items-center gap-2 mb-1">
-          <FileSpreadsheet size={14} className="text-teal" />
-          <p className="text-sm font-headings font-bold text-ink">{t('tax_datev_title')}</p>
-          <span className="ml-auto text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-teal/10 text-teal uppercase">DATEV EXTF v700</span>
-        </div>
-        <p className="text-xs text-ink-muted mb-3">{t('tax_datev_help')}</p>
-
-        {/* Quarter filter */}
-        <div className="flex items-center gap-2 mb-3 flex-wrap">
-          <span className="text-xs text-ink-muted">{t('tax_datev_period')}:</span>
-          <button
-            onClick={() => setDatevQuarter('')}
-            className={`px-3 py-1 rounded-[8px] text-xs font-semibold transition-colors ${datevQuarter === '' ? 'bg-teal text-paper' : 'bg-cream-soft text-ink-soft hover:bg-cream'}`}
-            data-testid="datev-period-full"
-          >{t('tax_datev_full_year').replace('{y}', year)}</button>
-          {['Q1', 'Q2', 'Q3', 'Q4'].map((q) => (
-            <button
-              key={q}
-              onClick={() => setDatevQuarter(q)}
-              className={`px-3 py-1 rounded-[8px] text-xs font-semibold transition-colors ${datevQuarter === q ? 'bg-teal text-paper' : 'bg-cream-soft text-ink-soft hover:bg-cream'}`}
-              data-testid={`datev-period-${q}`}
-            >{q}</button>
-          ))}
-        </div>
-
-        {/* Download buttons */}
-        <div className="flex flex-wrap gap-2">
-          <a
-            href={`${BASE}/api/tax/exports/datev-full.csv?year=${year}${qParam}`}
-            target="_blank" rel="noopener noreferrer"
-            className="btn-primary inline-flex items-center gap-1 text-xs"
-            data-testid="datev-full-export-btn"
-          >
-            <FileDown size={12} /> {t('tax_datev_btn_full')}
-          </a>
-          <a
-            href={`${BASE}/api/tax/exports/revenue.csv?year=${year}${qParam}`}
-            target="_blank" rel="noopener noreferrer"
-            className="btn-ghost inline-flex items-center gap-1 text-xs"
-            data-testid="datev-revenue-btn"
-          >
-            <FileDown size={12} /> {t('tax_datev_btn_revenue')}
-          </a>
-          <a
-            href={`${BASE}/api/tax/exports/expenses.csv?year=${year}${qParam}`}
-            target="_blank" rel="noopener noreferrer"
-            className="btn-ghost inline-flex items-center gap-1 text-xs"
-            data-testid="datev-expenses-btn"
-          >
-            <FileDown size={12} /> {t('tax_datev_btn_expenses')}
-          </a>
-        </div>
-
-        <p className="text-[10px] text-ink-muted mt-3 leading-relaxed">{t('tax_datev_note')}</p>
-      </div>
+      <DatevExportCard year={year} t={t} />
 
       {/* Accountant share */}
       <div className="card-lg" data-testid="tax-accountant-card">

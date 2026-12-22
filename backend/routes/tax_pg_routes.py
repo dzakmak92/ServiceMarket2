@@ -91,16 +91,73 @@ async def eur(year: int = Query(default=None), user: dict = Depends(get_current_
     return await repo.eur(pro_id, year or date.today().year)
 
 
-@router.get("/exports/datev.csv")
-async def datev(year: int = Query(default=None), user: dict = Depends(get_current_user)):
-    pro_id = await require_pro_id(user)
-    y = year or date.today().year
-    csv_text = await repo.datev_csv(pro_id, y)
+async def _datev_response(pro_id: str, year: int, quarter: Optional[int]) -> Response:
+    """The EXTF Buchungsstapel: Windows-1252, no BOM, named the way DATEV's
+    import dialog lists it. A missing revenue account is a 422 naming it."""
+    from services.datev import MissingAccounts
+    try:
+        body = await repo.datev_extf(pro_id, year, quarter)
+    except MissingAccounts as exc:
+        raise HTTPException(422, str(exc)) from exc
+    period = f"{year}" + (f"-Q{quarter}" if quarter else "")
     return Response(
-        content=csv_text.encode("utf-8-sig"),   # BOM: Excel/DATEV expect it
-        media_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="datev-{y}.csv"'},
-    )
+        content=body, media_type="text/csv; charset=windows-1252",
+        headers={"Content-Disposition":
+                 f'attachment; filename="EXTF_Buchungsstapel_{period}.csv"'})
+
+
+@router.get("/exports/datev.csv")
+async def datev(year: int = Query(default=None),
+                quarter: Optional[int] = Query(default=None, ge=1, le=4),
+                user: dict = Depends(get_current_user)):
+    pro_id = await require_pro_id(user)
+    return await _datev_response(pro_id, year or date.today().year, quarter)
+
+
+class DatevSettingsIn(BaseModel):
+    skr: str = Field(default="03", pattern="^(03|04)$")
+    berater: Optional[int] = Field(default=None, ge=1001, le=9999999)
+    mandant: Optional[int] = Field(default=None, ge=1, le=99999)
+    # Personal accounts are one digit longer than the 4-digit Sachkonten.
+    debitor: str = Field(default="10000", pattern=r"^\d{5,9}$")
+    accounts: dict[str, str] = {}
+
+
+@router.get("/datev-settings")
+async def get_datev_settings(year: Optional[int] = None,
+                             user: dict = Depends(get_current_user)):
+    """The settings, and the tax classes the year actually books to, each
+    with the account it would use — so the form asks only for what a given
+    pro needs, and says which defaults apply."""
+    from services import datev as dv
+    pro_id = await require_pro_id(user)
+    s = await repo.datev_settings(pro_id)
+    needed = await repo.datev_needed_classes(pro_id, year or date.today().year)
+    return {"settings": s, "classes": [
+        {"key": c, "label": dv.CLASS_LABELS.get(c, c),
+         "default": dv.account_for(c, {**s, "accounts": {}}),
+         "account": dv.account_for(c, s)} for c in needed]}
+
+
+@router.put("/datev-settings")
+async def put_datev_settings(body: DatevSettingsIn, user: dict = Depends(get_current_user)):
+    from services import datev as dv
+    bad = [v for v in body.accounts.values() if v and not v.strip().isdigit()]
+    if bad or any(len(v.strip()) > 8 for v in body.accounts.values()):
+        raise HTTPException(400, "Konten bestehen nur aus Ziffern (höchstens 8).")
+    unknown = [k for k in body.accounts if k not in dv.CLASS_LABELS]
+    if unknown:
+        raise HTTPException(400, f"Unbekannte Steuerklasse: {', '.join(unknown)}")
+    # A revenue account longer than the Sachkontenlänge is read by DATEV as a
+    # personal account; the length is the debtor's minus one.
+    width = dv.account_length({"debitor": body.debitor})
+    if any(v.strip() and len(v.strip()) != width for v in body.accounts.values()):
+        raise HTTPException(
+            400, f"Erlöskonten haben bei einem {len(body.debitor)}-stelligen Debitorenkonto "
+                 f"genau {width} Stellen (Debitorenkonten sind eine Stelle länger "
+                 "als Sachkonten).")
+    return {"settings": await repo.save_datev_settings(
+        await require_pro_id(user), body.model_dump())}
 
 
 @router.get("/expenses")
@@ -239,10 +296,11 @@ async def export_expenses(year: int = Query(default=None),
 
 @router.get("/exports/datev-full.csv")
 async def export_datev_full(year: int = Query(default=None),
+                            quarter: Optional[int] = Query(default=None, ge=1, le=4),
                             user: dict = Depends(get_current_user)):
+    """The name the screen's button has always used; same file as datev.csv."""
     pro_id = await require_pro_id(user)
-    y = year or date.today().year
-    return _csv_response(await repo.datev_csv(pro_id, y), f"DATEV-{y}.csv")
+    return await _datev_response(pro_id, year or date.today().year, quarter)
 
 
 @router.get("/year-end.pdf")
@@ -400,7 +458,9 @@ async def accountant_csv(token: str, kind: str, year: Optional[int] = None):
     share = await _share(token)
     pro_id = str(share["pro_id"])
     y = year or share["year"] or date.today().year
-    builder = {"datev": repo.datev_csv, "revenue": repo.revenue_csv,
+    if kind == "datev":
+        return await _datev_response(pro_id, y, None)
+    builder = {"revenue": repo.revenue_csv,
                "expenses": repo.expenses_csv}.get(kind)
     if not builder:
         raise HTTPException(404, "Unknown export")
