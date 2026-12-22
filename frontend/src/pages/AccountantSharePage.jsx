@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import api, { apiBase } from '../api/client';
+import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur } from '../utils/money';
 import {
@@ -22,7 +22,7 @@ export default function AccountantSharePage() {
       const { data: d } = await api.get(`/api/tax/public/accountant/${token}?year=${yr}`);
       setData(d);
     } catch (e) {
-      setError(e?.response?.data?.detail || t('err_not_found'));
+      setError(errorText(e, t('err_not_found')));
     } finally { setLoading(false); }
   };
 

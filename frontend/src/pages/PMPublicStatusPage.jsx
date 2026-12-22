@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import api, { apiBase } from '../api/client';
+import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur, fmtDateLong as fmtDate } from '../utils/money';
 import {
@@ -44,7 +44,7 @@ export default function PMPublicStatusPage() {
   const load = useCallback(() => (
     api.get(`/api/portal/${shareToken}`)
       .then((r) => { setData(r.data); setError(''); })
-      .catch((e) => setError(e?.response?.data?.detail || t('portal_link_invalid')))
+      .catch((e) => setError(errorText(e, t('portal_link_invalid'))))
       .finally(() => setLoading(false))
   ), [shareToken, t]);
 
@@ -58,7 +58,7 @@ export default function PMPublicStatusPage() {
          version so the customer sees what they would now be agreeing to,
          then say why the click did nothing. */
       if (e?.response?.status === 409) await load();
-      setError(e?.response?.data?.detail || t('generic_error'));
+      setError(errorText(e, t('generic_error')));
     }
     finally { setBusy(null); }
   };

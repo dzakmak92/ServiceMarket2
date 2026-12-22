@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../../api/client';
+import api, { errorText } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { Loader2, ClipboardPaste, AlertCircle, Check, Wand2 } from 'lucide-react';
 import { parseLead } from '../../utils/leadParse';
@@ -72,7 +72,7 @@ export default function LeadCapturePage() {
       const jobId = data?.job?.id || data?.id;
       navigate(jobId ? `/projects/${jobId}` : '/projects');
     } catch (e2) {
-      setError(e2?.response?.data?.detail || t('lead_err_capture'));
+      setError(errorText(e2, t('lead_err_capture')));
     } finally {
       setSaving(false);
     }

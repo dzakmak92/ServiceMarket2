@@ -66,6 +66,15 @@ def _qty(v: Any) -> str:
     return s[:-3] if s.endswith(",00") else s
 
 
+# Older lines carry the English default "pcs"; the document is German.
+_UNIT_DE = {"pcs": "Stk", "pc": "Stk", "piece": "Stk", "pieces": "Stk"}
+
+
+def _unit(v: Any) -> str:
+    u = str(v or "").strip()
+    return _UNIT_DE.get(u.lower(), u)
+
+
 def _esc(v: Any) -> str:
     """Text for a reportlab Paragraph, which parses its input as markup: a
     customer called "<Nord> GmbH" vanished from the issued invoice, and a
@@ -299,7 +308,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     for i, l in enumerate(lines, 1):
         rows.append([
             str(i), _position(l),
-            _qty(l.get("qty")), l.get("unit", ""),
+            _qty(l.get("qty")), _unit(l.get("unit")),
             _eur(l.get("unit_price")),
             f"{_pct(l.get('vat_rate'))}%",
             _eur(l.get("net_amount")),

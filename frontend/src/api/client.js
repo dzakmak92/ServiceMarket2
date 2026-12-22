@@ -98,6 +98,67 @@ api.interceptors.response.use(
   }
 );
 
+/* Server messages a person may see, mapped to the interface language.
+   The API answers in English for most errors ("This link is no longer
+   valid.", "Invalid email or password") and FastAPI's validation answers in
+   Pydantic's words ("String should have at least 8 characters"), which is
+   what a German tradesperson was shown. Unknown messages pass through. */
+let errLang = 'de';
+let errStrings = null;
+export function setErrorLang(lang, strings) { errLang = lang; errStrings = strings; }
+const tr = (key, vars = {}) => {
+  const str = (errStrings && errStrings[key]) || key;
+  return Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{${k}}`, v), str);
+};
+
+const SERVER_MESSAGES = {
+  'This link is no longer valid.': 'pa_err_link_invalid',
+  'Dieser Link ist nicht mehr gültig.': 'pa_err_link_invalid',
+  'Invitation revoked or invalid': 'pa_err_link_invalid',
+  'Invalid email or password': 'pa_err_login',
+  'Email already registered': 'pa_err_email_taken',
+  'Too many failed attempts. Try again in 15 minutes.': 'pa_err_too_many',
+  'This account has been suspended.': 'pa_err_suspended',
+  'The current password is not correct.': 'pa_err_current_pw',
+  'The new password must differ from the current one.': 'pa_err_pw_same',
+  'You must accept the Terms of Service and Privacy Policy to create an account.': 'pa_err_accept_terms',
+  'Not authenticated': 'pa_err_session', 'Session ended': 'pa_err_session',
+  'Session expired': 'pa_err_session', 'Token expired': 'pa_err_session',
+  'Forbidden': 'pa_err_forbidden', 'Pro access required': 'pa_err_forbidden',
+  'Tradesperson account required': 'pa_err_forbidden', 'Not your file': 'pa_err_forbidden',
+  'Job not found': 'pa_err_not_found', 'Quote not found': 'pa_err_not_found',
+  'Invoice not found': 'pa_err_not_found', 'Customer not found': 'pa_err_not_found',
+  'Task not found': 'pa_err_not_found', 'Material not found': 'pa_err_not_found',
+  'Document not found': 'pa_err_not_found', 'Payment not found': 'pa_err_not_found',
+  'Entry not found': 'pa_err_not_found', 'Expense not found': 'pa_err_not_found',
+  'Storage is not configured on this server.': 'pa_err_storage',
+  'File storage is not configured': 'pa_err_storage',
+  'scheduled_end must be after scheduled_start': 'pa_err_end_before_start',
+  'times must fall on a quarter hour': 'pa_err_quarter',
+  'Empty file': 'pa_err_empty_file',
+};
+
+const has = (loc, word) => (loc || []).some((p) => String(p).toLowerCase().includes(word));
+
+function validationMessage(items) {
+  const out = [];
+  for (const d of items) {
+    const loc = d?.loc || [];
+    const type = d?.type || '';
+    let msg;
+    if (has(loc, 'token')) msg = tr('pa_err_link_invalid');
+    else if (has(loc, 'password') && type === 'string_too_short') {
+      msg = tr('pa_err_pw_short', { n: d?.ctx?.min_length ?? 8 });
+    } else if (has(loc, 'email')) msg = tr('pa_err_email_invalid');
+    else if (type === 'missing') msg = tr('pa_err_required');
+    else if (type === 'string_too_short') msg = tr('pa_err_too_short');
+    else if (type === 'string_too_long') msg = tr('pa_err_too_long', { n: d?.ctx?.max_length ?? '' });
+    else msg = tr('pa_err_check_input');
+    if (!out.includes(msg)) out.push(msg);
+  }
+  return out.join(' ');
+}
+
 // Format API error detail (handles string or array)
 /* A server's default reason phrase is not a message for a person. FastAPI
    answers a missing route with `detail: "Not Found"`, and several screens
@@ -105,19 +166,29 @@ api.interceptors.response.use(
    words "Not Found" and nothing else. */
 const GENERIC = new Set([
   'Not Found', 'Internal Server Error', 'Method Not Allowed', 'Bad Request',
-  'Unprocessable Entity', 'Forbidden', 'Unauthorized', 'Service Unavailable',
+  'Unprocessable Entity', 'Unauthorized', 'Service Unavailable',
 ]);
 
 export function formatError(e) {
   const detail = e?.response?.data?.detail;
-  if (!detail) return e?.message || 'Something went wrong. Please try again.';
-  if (typeof detail === 'string') {
-    return GENERIC.has(detail.trim())
-      ? 'This is not available right now. Please try again later.'
-      : detail;
+  if (!detail) {
+    if (e?.response) return tr('pa_err_generic');
+    return e?.message === 'Network Error' ? tr('pa_err_network') : (e?.message || tr('pa_err_generic'));
   }
-  if (Array.isArray(detail)) return detail.map(d => d?.msg || String(d)).filter(Boolean).join(' ');
+  if (typeof detail === 'string') {
+    const d = detail.trim();
+    if (SERVER_MESSAGES[d]) return tr(SERVER_MESSAGES[d]);
+    return GENERIC.has(d) ? tr('pa_err_unavailable') : detail;
+  }
+  if (Array.isArray(detail)) return validationMessage(detail);
   return String(detail);
+}
+
+/* For the screens that print the server's reason or their own fallback:
+   the reason goes through the same translation as formatError, and a
+   validation list no longer reaches React as an array of objects. */
+export function errorText(e, fallback) {
+  return e?.response?.data?.detail ? formatError(e) : fallback;
 }
 
 export default api;

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import api from '../api/client';
+import api, { errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { Loader2, AlertCircle, Briefcase, ShieldCheck, Plus, BookOpen, ArrowRight } from 'lucide-react';
 
@@ -26,7 +26,7 @@ export default function SubContractorPage() {
       const { data: d } = await api.get(`/api/pm/public/sub/${subToken}`);
       setData(d);
     } catch (e) {
-      setError(e?.response?.data?.detail || t('err_not_found'));
+      setError(errorText(e, t('err_not_found')));
     } finally { setLoading(false); }
   };
 

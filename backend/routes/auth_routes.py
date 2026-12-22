@@ -327,7 +327,7 @@ async def forgot_password(data: ForgotPasswordIn, request: Request):
     delivered = await mailer.send(
         to=row["email"],
         subject="Passwort zurücksetzen",
-        text=(f"Hallo {row['name'] or ''},\n\n"
+        text=(f"{mailer.greeting(row['name'])}\n\n"
               f"mit diesem Link setzen Sie Ihr Passwort neu:\n\n{link}\n\n"
               f"Der Link gilt eine Stunde und kann nur einmal verwendet "
               f"werden. Wenn Sie das nicht angefordert haben, ignorieren Sie "

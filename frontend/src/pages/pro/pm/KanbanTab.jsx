@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import api from '../../../api/client';
+import api, { errorText } from '../../../api/client';
 import useEscapeKey from '../../../hooks/useEscapeKey';
 import { Plus, Trash2, Loader2, FileTextIcon, Sparkles, BookCopy, ChevronLeft, ChevronRight, Save, Boxes, Receipt } from 'lucide-react';
 
@@ -232,7 +232,7 @@ function TemplatesModal({ projectId, onClose, onApplied, t }) {
       }
       onApplied();
     } catch (e) {
-      toast.error(e?.response?.data?.detail || 'Failed');
+      toast.error(errorText(e, t('generic_error')));
     } finally { setApplying(null); }
   };
 
@@ -309,7 +309,7 @@ function SaveTemplateModal({ projectId, onClose, t }) {
       toast.success(t('pm_template_saved'));
       onClose();
     } catch (e) {
-      toast.error(e?.response?.data?.detail || 'Failed');
+      toast.error(errorText(e, t('generic_error')));
       setSaving(false);
     }
   };

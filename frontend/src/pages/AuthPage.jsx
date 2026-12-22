@@ -225,9 +225,7 @@ export default function AuthPage() {
                     className="mt-0.5 h-4 w-4 accent-teal flex-shrink-0"
                     data-testid="consent-marketing"
                   />
-                  <span>
-                    Send me product updates and tips (optional, you can unsubscribe anytime)
-                  </span>
+                  <span>{t('pa_marketing_optin')}</span>
                 </label>
               </div>
             )}

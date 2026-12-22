@@ -790,7 +790,7 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
             "kind": co["kind"],
             "description": f"Nachtrag: {co['title']}",
             "qty": 1,
-            "unit": "pcs",
+            "unit": "Stk",
             "unit_price": co["net_amount"],
             **_co_treatment(co["vat_rate"]),
             "source_change_order_id": str(co["id"]),

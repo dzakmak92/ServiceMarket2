@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import api from '../api/client';
+import api, { errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur } from '../utils/money';
 import {
@@ -22,7 +22,7 @@ export default function PayInvoicePage() {
     let cancelled = false;
     api.get(`/api/pay-link/public/${token}`)
       .then((r) => { if (!cancelled) setData(r.data); })
-      .catch((e) => { if (!cancelled) setError(e?.response?.data?.detail || t('pay_err_link')); })
+      .catch((e) => { if (!cancelled) setError(errorText(e, t('pay_err_link'))); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
     /* `t` is read only in the catch. Adding it to the deps would refetch on
@@ -40,7 +40,7 @@ export default function PayInvoicePage() {
       // Redirect customer to Stripe
       window.location.href = cs.checkout_url;
     } catch (e) {
-      setError(e?.response?.data?.detail || t('pay_err_checkout'));
+      setError(errorText(e, t('pay_err_checkout')));
       setSubmitting(false);
     }
   };

@@ -267,7 +267,7 @@ function MaterialsTab({ projectId, t }) {
   const [items, setItems] = useState([]);
   const [totals, setTotals] = useState({ planned: 0, actual: 0, variance: 0 });
   const [loading, setLoading] = useState(true);
-  const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'pcs', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
+  const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
   const [scanOpen, setScanOpen] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
@@ -310,14 +310,14 @@ function MaterialsTab({ projectId, t }) {
     await api.post(`/api/jobs/${projectId}/materials`, {
       name: draft.name.trim(),
       qty: Number(draft.qty) || 1,
-      unit: draft.unit || 'pcs',
+      unit: draft.unit || 'Stk',
       planned_cost: Number(draft.planned_cost) || 0,
       actual_cost: draft.actual_cost === '' ? null : Number(draft.actual_cost),
       supplier: draft.supplier || null,
       barcode: draft.barcode || null,
       brand: draft.brand || null,
     });
-    setDraft({ name: '', qty: 1, unit: 'pcs', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
+    setDraft({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
     await load();
   };
 

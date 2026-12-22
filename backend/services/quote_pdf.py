@@ -131,6 +131,15 @@ def _fonts() -> tuple[str, str, str]:
     return "SM", "SM-Bold", "SM-Italic"
 
 
+# Older lines carry the English default "pcs"; the document is German.
+_UNIT_DE = {"pcs": "Stk", "pc": "Stk", "piece": "Stk", "pieces": "Stk"}
+
+
+def _unit(v: Any) -> str:
+    u = str(v or "").strip()
+    return _UNIT_DE.get(u.lower(), u)
+
+
 def _esc(v: Any) -> str:
     return escape(str(v or ""))
 
@@ -393,7 +402,7 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             eff, amt = amount_of(ln)
             sub += amt
             rows.append([str(pos), Paragraph(desc_of(ln), cell),
-                         Paragraph(f"{_qty(eff)} {_esc(ln.get('unit'))}", cell_r),
+                         Paragraph(f"{_qty(eff)} {_esc(_unit(ln.get('unit')))}", cell_r),
                          Paragraph(_eur(ln.get("unit_price")), cell_r),
                          Paragraph(_eur(amt), cell_r)])
             if pos % 2 == 0:
@@ -454,7 +463,7 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             eff, amt = amount_of(ln)
             opt_sum += amt
             orows.append([f"O{n}", Paragraph(desc_of(ln), cell),
-                          Paragraph(f"{_qty(eff)} {_esc(ln.get('unit'))}", cell_r),
+                          Paragraph(f"{_qty(eff)} {_esc(_unit(ln.get('unit')))}", cell_r),
                           Paragraph(_eur(ln.get("unit_price")), cell_r),
                           Paragraph(_eur(amt), cell_r)])
         el.append(Table(orows, colWidths=widths, style=TableStyle(ostyle)))
