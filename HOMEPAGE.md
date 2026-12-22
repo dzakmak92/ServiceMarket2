@@ -241,6 +241,12 @@ Then, as the §35a line prints itself onto the PDF preview:
 
 ### Act 4 · Kein Empfang, kein Problem
 
+> **Not a live claim yet.** Only Bautagebuch notes go through the offline
+> queue today. Timer, material, Nachtrag and photo writes still need a
+> connection, and the service worker caches no app shell, so an offline
+> reload fails. Do not ship this act, or any "auch offline" line, until those
+> writes are queued and the shell loads offline.
+
 **On screen.** The job screen on a phone, in a cellar — the frame darkens
 slightly, a signal indicator in the corner drops to nothing.
 
