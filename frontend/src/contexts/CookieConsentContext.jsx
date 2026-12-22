@@ -1,6 +1,7 @@
 import { useLang } from './LangContext';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../api/client';
+import { POLICY_VERSION } from '../pages/legal/policyVersion';
 
 /**
  * Cookie / consent context.
@@ -15,7 +16,17 @@ import api from '../api/client';
  * via POST /api/me/consent for audit/GDPR purposes.
  */
 const KEY = 'sm_cookie_consent_v1';
-const POLICY_VERSION = '1.0-draft-2026-02-28';
+
+/* Nothing optional is loaded any more: the PostHog snippet is gone and the
+   fonts are self-hosted. A banner asking to "accept all" for analytics and
+   marketing that do not exist asks for a consent nothing uses, and
+   contradicts the privacy policy, which says only necessary cookies are set
+   (essential cookies need no consent, § 165 Abs. 3 TKG 2021).
+
+   Turn this back on together with the first optional service; the rows and
+   the stored choice are all still here. Until then the banner does not open
+   by itself, and "Cookie settings" in the footer shows the essential row. */
+const OPTIONAL_COOKIES_IN_USE = false;
 
 const CookieConsentCtx = createContext({
   consent: null,
@@ -47,7 +58,7 @@ export function CookieConsentProvider({ children }) {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
 
   useEffect(() => {
-    if (!consent) {
+    if (!consent && OPTIONAL_COOKIES_IN_USE) {
       // Small delay so first paint isn't blocked by an overlay
       const t = setTimeout(() => setBannerVisible(true), 800);
       return () => clearTimeout(t);
@@ -118,7 +129,7 @@ function CookieBanner({ preferencesOpen, setPreferencesOpen }) {
         <div className="bg-paper rounded-[18px] shadow-2xl w-full max-w-lg p-5 animate-slide-up">
           <h2 className="font-headings text-xl font-bold text-ink mb-1">{t('cookie_prefs_title')}</h2>
           <p className="text-xs text-ink-muted mb-4">
-            {t('cookie_prefs_desc')}
+            {t(OPTIONAL_COOKIES_IN_USE ? 'cookie_prefs_desc' : 'cookie_prefs_desc_essential')}
           </p>
 
           <div className="space-y-3 mb-5">
@@ -129,6 +140,7 @@ function CookieBanner({ preferencesOpen, setPreferencesOpen }) {
               disabled
               testid="cookie-pref-essential"
             />
+            {OPTIONAL_COOKIES_IN_USE && (<>
             <PreferenceRow
               title={t('cookie_analytics_title')}
               description={t('cookie_analytics_desc')}
@@ -143,8 +155,10 @@ function CookieBanner({ preferencesOpen, setPreferencesOpen }) {
               onChange={setMarketing}
               testid="cookie-pref-marketing"
             />
+            </>)}
           </div>
 
+          {OPTIONAL_COOKIES_IN_USE && (
           <div className="flex gap-2 flex-col sm:flex-row">
             <button
               onClick={() => ctx.acceptEssential()}
@@ -161,6 +175,7 @@ function CookieBanner({ preferencesOpen, setPreferencesOpen }) {
               {t('cookie_save_prefs')}
             </button>
           </div>
+          )}
           <button
             onClick={() => setPreferencesOpen(false)}
             className="block mx-auto mt-3 text-xs text-ink-muted hover:text-ink"

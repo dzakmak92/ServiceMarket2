@@ -174,6 +174,7 @@ export default function AttachmentUploader({ value = [], onChange, mode = 'form'
  * PDFs render the FileText icon on the cream background.
  */
 export function AttachmentThumbStrip({ value = [], onChange }) {
+  const { t } = useLang();
   if (!value || value.length === 0) return null;
   const backendUrl = apiBase || '';
   const removeAt = (idx) => {

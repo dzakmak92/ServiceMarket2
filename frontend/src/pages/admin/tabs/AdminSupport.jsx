@@ -247,6 +247,7 @@ function JobDetailsPanel({ jobId, flash, onJobCancelled }) {
 }
 
 function DetailDrawer({ item, onClose, onUpdate, flash }) {
+  const { t } = useLang();
   const [status, setStatus] = useState(item.status);
   const [response, setResponse] = useState(item.admin_response || '');
   const [busy, setBusy] = useState(false);
@@ -311,6 +312,7 @@ function DetailDrawer({ item, onClose, onUpdate, flash }) {
 }
 
 export default function AdminSupport({ flash }) {
+  const { t } = useLang();
   const [items, setItems] = useState([]);
   const [counts, setCounts] = useState({});
   const [total, setTotal] = useState(0);

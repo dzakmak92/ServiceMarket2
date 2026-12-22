@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../../api/client';
+import api, { formatError } from '../../../api/client';
 import { fmtEur } from '../../../utils/money';
 import {
   Loader2, Plus, Trash2, Send, FileSignature, Receipt, Check, AlertCircle, ArrowRight, Clock,
@@ -14,27 +14,26 @@ const CO_BADGE = {
   rejected: 'bg-red-warn/15 text-red-text',
   invoiced: 'bg-teal/15 text-teal',
 };
-const PAY_BADGE = {
-  requested: 'bg-amber/15 text-amber-deep',
-  client_marked_paid: 'bg-teal/15 text-teal',
-  paid: 'bg-green-pos/15 text-green-text',
-};
 
 export default function BillingTab({ projectId, t }) {
   const [cos, setCos] = useState([]);
-  const [pays, setPays] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
+  /* Change orders only. This loaded them in one Promise.all with
+     /jobs/{id}/payments, which the API does not have: the 404 rejected the
+     pair, both lists stayed empty, and the only Send button for a Nachtrag
+     was never drawn. The endpoint also answers `{change_orders: [...]}`, not
+     a bare list. Payment requests are gone from this tab — a partial payment
+     is an Abschlagsrechnung, raised from the invoice screen. */
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [c, p] = await Promise.all([
-        api.get(`/api/jobs/${projectId}/change-orders`),
-        api.get(`/api/jobs/${projectId}/payments`),
-      ]);
-      setCos(c.data || []);
-      setPays(p.data || []);
+      const { data } = await api.get(`/api/jobs/${projectId}/change-orders`);
+      setCos(Array.isArray(data) ? data : (data?.change_orders || []));
+      setErr('');
+    } catch (e) {
+      setErr(formatError(e));
     } finally { setLoading(false); }
   }, [projectId]);
 
@@ -46,7 +45,6 @@ export default function BillingTab({ projectId, t }) {
     <div className="space-y-6" data-testid="pm-billing-tab">
       {err && <div className="card-lg bg-red-warn/5 border border-red-warn/30 text-red-text text-sm flex items-center gap-2"><AlertCircle size={14} /> {err}</div>}
       <ChangeOrdersSection projectId={projectId} cos={cos} reload={load} setErr={setErr} t={t} />
-      <PaymentsSection projectId={projectId} pays={pays} reload={load} setErr={setErr} t={t} />
     </div>
   );
 }
@@ -80,8 +78,8 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
     finally { setBusy(false); }
   };
 
-  const send = async (id) => { setErr(''); try { await api.post(`/api/jobs/${projectId}/change-orders/${id}/send`); await reload(); } catch (e) { setErr(e?.response?.data?.detail || 'Failed'); } };
-  const del = async (id) => { try { await api.delete(`/api/jobs/${projectId}/change-orders/${id}`); await reload(); } catch (e) { setErr(e?.response?.data?.detail || 'Failed'); } };
+  const del = async (id) => { setErr(''); try { await api.delete(`/api/jobs/${projectId}/change-orders/${id}`); await reload(); } catch (e) { setErr(formatError(e)); } };
+  const send = async (id) => { setErr(''); try { await api.post(`/api/jobs/${projectId}/change-orders/${id}/send`); await reload(); } catch (e) { setErr(formatError(e)); } };
 
   return (
     <div className="card-lg" data-testid="pm-changeorders">
@@ -121,8 +119,10 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
             <div key={co.id} className="rounded-[10px] border border-sm-border p-3" data-testid={`pm-co-${co.id}`}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="min-w-0">
-                  <p className="font-headings font-bold text-ink text-sm truncate">{co.number} · {co.title}</p>
-                  <p className="text-xs text-ink-muted">{fmtEur(co.net_total)} {t('pm_co_net').toLowerCase()} · {fmtEur(co.brutto_total)} {t('billing_incl_vat') || 'incl. VAT'}</p>
+                  <p className="font-headings font-bold text-ink text-sm truncate">{co.co_number ? `${co.co_number} · ` : ''}{co.title}</p>
+                  {/* The columns are net_amount and vat_rate; net_total and
+                      brutto_total do not exist on a change order. */}
+                  <p className="text-xs text-ink-muted">{fmtEur(co.net_amount)} {t('pm_co_net').toLowerCase()} · {fmtEur(Number(co.net_amount || 0) * (1 + Number(co.vat_rate ?? 20) / 100))} {t('billing_incl_vat') || 'incl. VAT'}</p>
                 </div>
                 <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${CO_BADGE[co.status] || ''}`} data-testid={`pm-co-status-${co.id}`}>{t(`pm_co_status_${co.status}`)}</span>
               </div>
@@ -138,57 +138,6 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
                 {co.status === 'approved' && (
                   <Link to={`/invoice-from-project/${projectId}?co=${co.id}`} className="btn-primary text-xs py-1.5" data-testid={`pm-co-invoice-${co.id}`}><Receipt size={11} /> {t('pm_co_to_invoice')} <ArrowRight size={11} /></Link>
                 )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ── Payment requests ──────────────────────────────────────── */
-function PaymentsSection({ projectId, pays, reload, setErr, t }) {
-  const [label, setLabel] = useState('');
-  const [amount, setAmount] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const create = async () => {
-    setErr('');
-    if (!label.trim() || !(parseFloat(amount) > 0)) { setErr(t('pm_pay_need')); return; }
-    setBusy(true);
-    try {
-      await api.post(`/api/jobs/${projectId}/payments`, { label: label.trim(), amount_eur: parseFloat(amount), source: 'milestone' });
-      setLabel(''); setAmount(''); await reload();
-    } catch (e) { setErr(e?.response?.data?.detail || 'Failed'); }
-    finally { setBusy(false); }
-  };
-  const markPaid = async (id) => { try { await api.post(`/api/jobs/${projectId}/payments/${id}/mark-paid`); await reload(); } catch (e) { setErr(e?.response?.data?.detail || 'Failed'); } };
-  const del = async (id) => { try { await api.delete(`/api/jobs/${projectId}/payments/${id}`); await reload(); } catch (e) { setErr(e?.response?.data?.detail || 'Failed'); } };
-
-  return (
-    <div className="card-lg" data-testid="pm-payments">
-      <h3 className="font-headings font-bold text-ink text-base flex items-center gap-2 mb-1"><Receipt size={16} className="text-teal" /> {t('pm_pay_title')}</h3>
-      <p className="text-sm text-ink-muted mb-3">{t('pm_pay_help')}</p>
-      <div className="flex gap-2 mb-4 flex-wrap">
-        <input className="sm-input text-sm flex-1 min-w-[180px]" placeholder={t('pm_pay_label_ph')} value={label} onChange={(e) => setLabel(e.target.value)} data-testid="pm-pay-label" />
-        <input type="number" step="0.01" className="sm-input text-sm w-28" placeholder={t('pm_pay_amount_ph')} value={amount} onChange={(e) => setAmount(e.target.value)} data-testid="pm-pay-amount" />
-        <button onClick={create} disabled={busy} className="btn-primary text-xs" data-testid="pm-pay-create">{busy ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />} {t('pm_pay_create')}</button>
-      </div>
-      {pays.length === 0 ? (
-        <p className="text-xs text-ink-muted italic py-2">{t('pm_pay_empty')}</p>
-      ) : (
-        <div className="space-y-2">
-          {pays.map((p) => (
-            <div key={p.id} className="flex items-center justify-between gap-2 rounded-[10px] border border-sm-border p-3" data-testid={`pm-pay-${p.id}`}>
-              <div className="min-w-0">
-                <p className="font-headings font-bold text-ink text-sm truncate">{p.label}</p>
-                <p className="text-xs text-ink-muted">{p.reference} · {fmtEur(p.amount_eur)}</p>
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${PAY_BADGE[p.status] || ''}`} data-testid={`pm-pay-status-${p.id}`}>{t(`pm_pay_status_${p.status}`)}</span>
-                {p.status !== 'paid' && <button onClick={() => markPaid(p.id)} className="btn-ghost text-xs py-1.5" data-testid={`pm-pay-markpaid-${p.id}`}><Check size={11} /> {t('pm_pay_markpaid')}</button>}
-                <button onClick={() => del(p.id)} className="text-ink-muted hover:text-red-warn" data-testid={`pm-pay-delete-${p.id}`}><Trash2 size={13} /></button>
               </div>
             </div>
           ))}

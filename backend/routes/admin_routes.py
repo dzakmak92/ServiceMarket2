@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from auth import require_admin
 from db import pg
-from services import trades
+from services import storage, trades
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -106,3 +106,80 @@ async def set_trades(user_id: str, body: TradesIn, _: dict = Depends(require_adm
     if not done:
         raise HTTPException(404, "Pro profile not found")
     return {"enabled_trades": chosen, "trades_custom": True}
+
+
+# ── Document verification ──────────────────────────────────────────────
+# The Verifications tab called both of these and got 404, so a document a
+# pro uploaded (Settings → Firmendokumente) could never be approved and the
+# badge it is for never appeared.
+_DOCS = ("licence", "insurance", "meister")
+
+
+async def _signed(ref: Optional[str]) -> Optional[str]:
+    if not ref:
+        return None
+    try:
+        return await storage.signed_url_for(ref)
+    except Exception:  # noqa: BLE001 — a broken ref must not hide the whole queue
+        return None
+
+
+@router.get("/verifications")
+async def verifications(_: dict = Depends(require_admin)):
+    """Pros with at least one document waiting for a decision, oldest first."""
+    rows = await pg.fetch(
+        """
+        select p.id::text as id, p.business_name,
+               p.licence_file_id, p.licence_status,
+               p.insurance_file_id, p.insurance_status,
+               p.meister_file_id, p.meister_status,
+               u.name as user_name, u.email::text as user_email,
+               u.phone as user_phone, u.country as user_country
+          from pro_profiles p join users u on u.id = p.user_id
+         where u.deleted_at is null
+           and 'pending' in (p.licence_status, p.insurance_status, p.meister_status)
+         order by p.updated_at
+        """)
+    pros = []
+    for r in rows:
+        r = dict(r)
+        for k in _DOCS:
+            r[f"{k}_url"] = await _signed(r.pop(f"{k}_file_id"))
+        pros.append(r)
+    return {"pros": pros}
+
+
+class VerifyIn(BaseModel):
+    licence_status: Optional[str] = None
+    insurance_status: Optional[str] = None
+    meister_status: Optional[str] = None
+
+
+@router.patch("/pros/{pro_id}/verify")
+async def verify_pro(pro_id: str, body: VerifyIn, _: dict = Depends(require_admin)):
+    data = {k: v for k, v in body.model_dump(exclude_none=True).items()}
+    if not data:
+        raise HTTPException(400, "Nothing to change")
+    if any(v not in ("missing", "pending", "verified", "rejected") for v in data.values()):
+        raise HTTPException(400, "status must be missing, pending, verified or rejected")
+    cols = list(data)
+    sets = ", ".join(f"{c} = ${i}" for i, c in enumerate(cols, start=2))
+    # The badges follow the statuses, in the same statement, so they cannot
+    # disagree: a badge on the public profile is a claim the platform makes.
+    row = await pg.fetchrow(
+        f"""
+        update pro_profiles set {sets}, updated_at = now()
+         where id::text = $1
+        returning id::text, licence_status, insurance_status, meister_status
+        """, pro_id, *data.values())
+    if not row:
+        raise HTTPException(404, "Pro profile not found")
+    await pg.execute(
+        """
+        update pro_profiles
+           set is_licensed = (licence_status = 'verified'),
+               is_verified = (licence_status = 'verified'),
+               is_insured  = (insurance_status = 'verified')
+         where id::text = $1
+        """, pro_id)
+    return dict(row)

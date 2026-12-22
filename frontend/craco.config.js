@@ -38,9 +38,17 @@ let webpackConfig = {
   eslint: {
     configure: {
       extends: ["plugin:react-hooks/recommended"],
+      plugins: ["react"],
+      // ES2020 globals (BigInt, used by the IBAN check) for no-undef below.
+      env: { es2020: true },
       rules: {
         "react-hooks/rules-of-hooks": "error",
         "react-hooks/exhaustive-deps": "warn",
+        // An undefined component or `t` builds fine and only fails when the
+        // screen renders. That shipped four crashes (the empty "Kunden"
+        // list, attachment thumbnails, two admin tabs); fail the build instead.
+        "no-undef": "error",
+        "react/jsx-no-undef": "error",
       },
     },
   },

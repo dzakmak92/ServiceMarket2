@@ -11,6 +11,8 @@ import { CookieConsentProvider, useCookieConsent } from "./contexts/CookieConsen
 
 import Header from "./components/Header";
 import MobileNav from "./components/MobileNav";
+import Footer from "./components/Footer";
+import DpaPage from "./pages/legal/DpaPage";
 import InstallPrompt from "./components/InstallPrompt";
 import UpdatePrompt from "./components/UpdatePrompt";
 import AuthPage from "./pages/AuthPage";
@@ -27,7 +29,7 @@ import RemovalPage from "./pages/legal/RemovalPage";
 import ProHomePage from "./pages/pro/ProHomePage";
 import ProDashboard from "./pages/pro/ProDashboardPage";
 import ToolsPage from "./pages/pro/ToolsPage";
-import BillingPage from "./pages/pro/BillingPage";
+import PilotPlanPage from "./pages/pro/PilotPlanPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import OverduePage from "./pages/pro/OverduePage";
 import MyInvoicesPage from "./pages/pro/MyInvoicesPage";
@@ -129,8 +131,20 @@ function AppShell() {
     location.pathname === "/terms" ||
     location.pathname === "/imprint" ||
     location.pathname === "/data-rights" ||
-    location.pathname === "/remove";
+    location.pathname === "/remove" ||
+    location.pathname === "/avv";
   const showChrome = !!user && !hideChrome;
+  /* The legal links on every page a person can land on: sign-in, the app,
+     the customer portal and the payment page (§ 5 ECG wants the imprint
+     "leicht und unmittelbar erreichbar"). It was rendered only inside the
+     legal pages themselves, which have their own and are skipped here, as
+     are the admin, prospector and presentation screens. */
+  const legalPaths = ["/privacy", "/terms", "/imprint", "/data-rights", "/remove", "/avv"];
+  const showFooter =
+    !legalPaths.includes(location.pathname) &&
+    !location.pathname.startsWith("/admin") &&
+    !location.pathname.startsWith("/prospector") &&
+    !location.pathname.startsWith("/folie/");
 
   return (
     <div className="App min-h-screen bg-cream">
@@ -163,6 +177,12 @@ function AppShell() {
         <Route path="/imprint" element={<ImprintPage />} />
         <Route path="/data-rights" element={<DataRightsPage />} />
         <Route path="/remove" element={<RemovalPage />} />
+        <Route path="/avv" element={<DpaPage />} />
+        {/* The German names people type and other sites link to. */}
+        <Route path="/impressum" element={<Navigate to="/imprint" replace />} />
+        <Route path="/agb" element={<Navigate to="/terms" replace />} />
+        <Route path="/datenschutz" element={<Navigate to="/privacy" replace />} />
+        <Route path="/dpa" element={<Navigate to="/avv" replace />} />
 
         {/* PM public customer status page — no auth required */}
         <Route path="/p/:shareToken" element={<PMPublicStatusPage />} />
@@ -198,7 +218,7 @@ function AppShell() {
           path="/billing"
           element={
             <ProtectedRoute roles={["tradesperson"]}>
-              <BillingPage />
+              <PilotPlanPage />
             </ProtectedRoute>
           }
         />
@@ -395,6 +415,8 @@ function AppShell() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </ErrorBoundary>
+
+      {showFooter && <Footer className={showChrome ? "pb-24 md:pb-6" : ""} />}
 
       {showChrome && <MobileNav />}
 

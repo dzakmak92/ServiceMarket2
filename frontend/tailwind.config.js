@@ -164,11 +164,11 @@ module.exports = {
         '14': '14px',
       },
       fontFamily: {
-        headings: ['"Bricolage Grotesque"', 'sans-serif'],
-        // Inter first for anyone who has it installed, then the platform's
-        // own UI face. No webfont is downloaded — see public/index.html.
-        body: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        headings: ['"Bricolage Grotesque Variable"', '"Bricolage Grotesque"', 'sans-serif'],
+        // Bundled from @fontsource-variable (src/index.js) and served from
+        // this origin; no request goes to Google.
+        body: ['"Inter Variable"', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        sans: ['"Inter Variable"', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       keyframes: {
         'accordion-down': { from: { height: '0' }, to: { height: 'var(--radix-accordion-content-height)' } },

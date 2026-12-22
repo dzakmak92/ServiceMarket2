@@ -3,6 +3,7 @@ import LegalPageLayout from './LegalPageLayout';
 import LegalDoc, { pick, tocOf } from './LegalDoc';
 import { TERMS } from './content/terms';
 import { useLang } from '../../contexts/LangContext';
+import { POLICY_VERSION, POLICY_DATE } from './policyVersion';
 
 export default function TermsPage() {
   const { lang } = useLang();
@@ -10,8 +11,8 @@ export default function TermsPage() {
   return (
     <LegalPageLayout
       title={doc.title}
-      version="1.0-draft-2026-02-28"
-      lastUpdated="2026-02-28"
+      version={POLICY_VERSION}
+      lastUpdated={POLICY_DATE}
       toc={tocOf(doc)}
     >
       <LegalDoc doc={doc} />

@@ -320,6 +320,15 @@ async def send_change_order(pro_id: str, job_id: str, co_id: str) -> Optional[di
         "where id = $1 and job_id = $2 and status = 'draft' returning *", co_id, job_id)
 
 
+async def delete_change_order(pro_id: str, job_id: str, co_id: str) -> bool:
+    """Drafts only. Once sent, the customer has seen it; once decided, it is
+    part of the record the invoice and any dispute rely on."""
+    await _guard(pro_id, job_id)
+    return bool(await pg.fetchval(
+        "delete from change_orders where id = $1 and job_id = $2 and status = 'draft' "
+        "returning id", co_id, job_id))
+
+
 async def decide_change_order(co_id: str, *, approve: bool, signed_by: str = "",
                               signature_ref: Optional[str] = None) -> Optional[dict]:
     """Customer decision, taken from the portal — hence no pro scope.

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, Plus } from 'lucide-react';
-import api from '../../../api/client';
+import { Loader2, Plus, Send } from 'lucide-react';
+import api, { formatError } from '../../../api/client';
 import { fmtEur, moneyLocale } from '../../../utils/money';
 
 /**
@@ -36,6 +36,7 @@ export default function NotesStep({ jobId, t, onCount }) {
   const [note, setNote] = useState({ text: '', hours: '' });
   const [co, setCo] = useState({ title: '', amount: '' });
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -80,6 +81,16 @@ export default function NotesStep({ jobId, t, onCount }) {
     } finally { setBusy(false); }
   };
 
+  const sendCo = async (id) => {
+    setBusy(true); setErr('');
+    try {
+      await api.post(`/api/jobs/${jobId}/change-orders/${id}/send`);
+      await load();
+    } catch (e) {
+      setErr(formatError(e));
+    } finally { setBusy(false); }
+  };
+
   if (loading) {
     return <div className="flex justify-center py-8"><Loader2 size={18} className="text-teal animate-spin" /></div>;
   }
@@ -97,6 +108,7 @@ export default function NotesStep({ jobId, t, onCount }) {
 
   return (
     <div data-testid="job-notes">
+      {err && <p className="text-[12px] text-red-text mb-2" role="alert">{err}</p>}
       {stream.length === 0 && (
         <p className="text-[12.5px] text-ink-faint text-center py-2" data-testid="job-notes-empty">
           {t('job_notes_empty')}
@@ -121,6 +133,20 @@ export default function NotesStep({ jobId, t, onCount }) {
             </b>
           </p>
           <p className="text-[12.5px] mt-1 leading-snug">{it.row.title}</p>
+          {/* The send was only reachable from the Abrechnung tab, which never
+              listed a Nachtrag (see BillingTab), so every one stayed a draft:
+              the portal only shows, and approval only accepts, status 'sent'. */}
+          {it.row.status === 'draft' && (
+            <button type="button" onClick={() => sendCo(it.row.id)} disabled={busy}
+                    data-testid={`job-co-${it.row.id}-send`}
+                    className="mt-2 min-h-[36px] px-3 rounded-lg bg-amber text-on-amber text-[12px]
+                               font-extrabold inline-flex items-center gap-1.5 disabled:opacity-60">
+              <Send size={13} /> {t('job_co_send')}
+            </button>
+          )}
+          {it.row.status === 'sent' && (
+            <p className="mt-1 text-[11.5px] text-ink-muted">{t('job_co_sent_hint')}</p>
+          )}
         </div>
       ) : (
         <div key={`n-${it.row.id}`} data-testid={`job-note-${it.row.id}`}

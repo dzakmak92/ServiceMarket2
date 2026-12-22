@@ -23,7 +23,11 @@ import AdminHeatmap from './tabs/AdminHeatmap';
 import AdminPayouts from './tabs/AdminPayouts';
 import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
 
-const TAB_KEYS = ['trades', 'overview', 'heatmap', 'verifications', 'users', 'projects', 'billing', 'payouts', 'invoicing', 'feedback', 'insights', 'support', 'toolkits', 'paynow'];
+/* Billing, payouts, invoicing, toolkits and pay-now are hidden until there is
+   a billing rail behind them: the API mounts none of /api/admin/billing*,
+   /payouts, /toolkits or /paynow, so each tab opened on a 404. The
+   components stay in the tree for when the routes exist. */
+const TAB_KEYS = ['trades', 'overview', 'heatmap', 'verifications', 'users', 'projects', 'feedback', 'insights', 'support'];
 const TAB_LABELS = {
   trades: 'admin_trades',
   overview: 'admin_overview',

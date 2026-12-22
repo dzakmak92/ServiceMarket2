@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Inter:wght@300;400;500;600&display=swap');
+/* Fonts are bundled (@fontsource-variable, imported in index.js), not
+   fetched from Google: that request sent every visitor's IP address to
+   Google before any consent (LG München I, 3 O 17493/20). */
 
 @tailwind base;
 @tailwind components;
@@ -63,12 +65,12 @@
     padding: 0;
     background-color: var(--cream);
     color: var(--ink);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Bricolage Grotesque', sans-serif;
+    font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', sans-serif;
     font-weight: 700;
     letter-spacing: -0.025em;
     color: var(--ink);

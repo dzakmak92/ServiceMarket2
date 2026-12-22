@@ -4,7 +4,7 @@ import SkeletonList from '../../components/motion/SkeletonList';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import {
-  Loader2, Plus, Search, Mail, Phone, MapPin, MessageCircle, X, AlertCircle,
+  Loader2, Plus, Search, Mail, Phone, MapPin, MessageCircle, X, AlertCircle, User,
 } from 'lucide-react';
 
 const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');

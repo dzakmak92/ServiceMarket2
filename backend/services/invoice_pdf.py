@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 import logging
 from collections import defaultdict
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 from typing import Any, Optional
 
@@ -39,6 +39,9 @@ TYPE_TITLES = {
 }
 
 
+CENT = Decimal("0.01")
+
+
 def _d(v: Any) -> Decimal:
     return Decimal(str(v or 0))
 
@@ -46,6 +49,58 @@ def _d(v: Any) -> Decimal:
 def _eur(v: Any) -> str:
     """German formatting: 1.234,56 €"""
     return f"{_d(v):,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _pct(v: Any) -> str:
+    """10.00 → "10", 5.50 → "5,5". A numeric(5,2) column formatted with :g
+    printed "10.00%" with an English decimal point on a German invoice."""
+    return f"{_d(v):.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
+    """The rows under the position table, VAT broken out per rate.
+
+    A pure function so it can be checked without rendering a PDF.
+
+    The document discount is applied here exactly as issue() applies it —
+    per line, each line's net and VAT rounded to the cent — so the per-rate
+    rows add up to the totals printed beside them. Summing the undiscounted
+    line amounts, which this did, printed "10 % on 100 = 10, 20 % on 600 =
+    120" under a net of 630 and a gross of 747: VAT per rate is a mandatory
+    invoice field (§ 11 UStG AT, § 14 Abs. 4 Nr. 8 UStG DE), and those
+    figures contradicted the invoice's own total.
+    """
+    disc = _d(invoice.get("discount_pct"))
+    keep = Decimal(1) - disc / Decimal(100)
+
+    def _r(v: Decimal) -> Decimal:
+        return v.quantize(CENT, rounding=ROUND_HALF_UP)
+
+    by_rate: dict[Decimal, dict[str, Decimal]] = defaultdict(
+        lambda: {"net": Decimal(0), "vat": Decimal(0)})
+    subtotal = Decimal(0)
+    for l in lines:
+        b = by_rate[_d(l.get("vat_rate"))]
+        subtotal += _d(l.get("net_amount"))
+        b["net"] += _r(_d(l.get("net_amount")) * keep)
+        b["vat"] += _r(_d(l.get("vat_amount")) * keep)
+
+    net = _d(invoice.get("net_total"))
+    rows: list[list[str]] = []
+    if disc and disc < Decimal(100):
+        # The positions print the amounts before the discount; without these
+        # two rows nothing explains the gap down to the net.
+        rows.append(["Zwischensumme", _eur(subtotal)])
+        # Signed: negative on an invoice, positive on its Storno.
+        rows.append([f"Rabatt {_pct(disc)} %", _eur(net - subtotal)])
+    rows.append(["Nettobetrag", _eur(net)])
+    for rate in sorted(by_rate):
+        b = by_rate[rate]
+        # A 0% band still has to appear — it is what tells the reader which
+        # positions carry no VAT and why.
+        rows.append([f"zzgl. {_pct(rate)}% USt auf {_eur(b['net'])}", _eur(b["vat"])])
+    rows.append(["Gesamtbetrag (brutto)", _eur(invoice.get("gross_total"))])
+    return rows
 
 
 def _snap(v: Any) -> dict:
@@ -141,7 +196,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
             str(i), l.get("description", ""),
             f"{_d(l.get('qty')):g}", l.get("unit", ""),
             _eur(l.get("unit_price")),
-            f"{_d(l.get('vat_rate')):g}%",
+            f"{_pct(l.get('vat_rate'))}%",
             _eur(l.get("net_amount")),
         ])
     tbl = Table(rows, colWidths=[11*mm, 66*mm, 16*mm, 15*mm, 24*mm, 13*mm, 25*mm], repeatRows=1)
@@ -159,20 +214,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     el.extend([tbl, Spacer(1, 4 * mm)])
 
     # ── Totals, with VAT broken out per rate ───────────────────────────
-    by_rate: dict[Decimal, dict[str, Decimal]] = defaultdict(
-        lambda: {"net": Decimal(0), "vat": Decimal(0)})
-    for l in lines:
-        b = by_rate[_d(l.get("vat_rate"))]
-        b["net"] += _d(l.get("net_amount"))
-        b["vat"] += _d(l.get("vat_amount"))
-
-    trows = [["Nettobetrag", _eur(invoice.get("net_total"))]]
-    for rate in sorted(by_rate):
-        b = by_rate[rate]
-        # A 0% band still has to appear — it is what tells the reader which
-        # positions carry no VAT and why.
-        trows.append([f"zzgl. {rate:g}% USt auf {_eur(b['net'])}", _eur(b["vat"])])
-    trows.append(["Gesamtbetrag (brutto)", _eur(invoice.get("gross_total"))])
+    trows = totals_rows(invoice, lines)
 
     prior = _d(invoice.get("prior_payments_gross"))
     due = _d(invoice.get("gross_total"))

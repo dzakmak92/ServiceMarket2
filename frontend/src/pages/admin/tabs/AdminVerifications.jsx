@@ -24,7 +24,7 @@ const DocBlock = ({ label, status, url, onApprove, onReject, busy, t, allowMissi
     </div>
     {url ? (
       <a
-        href={`${apiBase}${url}`}
+        href={/^https?:/.test(url) ? url : `${apiBase}${url}`}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 text-xs text-teal underline hover:text-teal-deep"
@@ -186,7 +186,7 @@ export default function AdminVerifications({ flash }) {
                 </a>
               </div>
 
-              {/* Licence (required) */}
+              {/* Licence */}
               <DocBlock
                 t={t}
                 label={t('verif_licence_label')}
@@ -210,7 +210,18 @@ export default function AdminVerifications({ flash }) {
                 onMissing={() => update(detail.id, { insurance_status: 'missing' })}
               />
 
-              {!detail.licence_url && !detail.insurance_url && (
+              {/* Meisterbrief (optional) */}
+              <DocBlock
+                t={t}
+                label={t('onboarding_meister_label')}
+                status={detail.meister_status || (detail.meister_url ? 'pending' : 'missing')}
+                url={detail.meister_url}
+                busy={busy === detail.id}
+                onApprove={() => update(detail.id, { meister_status: 'verified' })}
+                onReject={() => update(detail.id, { meister_status: 'rejected' })}
+              />
+
+              {!detail.licence_url && !detail.insurance_url && !detail.meister_url && (
                 <p className="flex items-center gap-2 text-xs text-amber-deep italic">
                   <AlertCircle size={12} /> {t('verif_no_docs_uploaded')}
                 </p>

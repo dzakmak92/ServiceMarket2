@@ -70,6 +70,15 @@ export default function ProInvoiceEditorPage() {
           unit: l.unit || 'pcs',
           unit_price: Number(l.unit_price ?? 0),
           kind: l.kind || 'labor',
+          /* Kept from the quote / Nachtrag. Mapping only the five editable
+             fields dropped them here, before the payload ever saw them: a
+             15 % line discount and a 10 % material rate came back as full
+             price at 20 %, and the quote link was gone. */
+          discount_pct: Number(l.discount_pct ?? 0),
+          tax_treatment: l.tax_treatment || undefined,
+          vat_rate: l.vat_rate ?? undefined,
+          source_quote_line_id: l.source_quote_line_id || undefined,
+          source_change_order_id: l.source_change_order_id || undefined,
           inherited: true,
         })));
       } catch (e) {
@@ -165,11 +174,15 @@ export default function ProInvoiceEditorPage() {
       const before = new Map((data.lines || []).map((l) => [String(l.position), l]));
       const same = (a, b) => b
         && String(a.description || '').trim() === String(b.description || '').trim()
-        && Number(a.qty) === Number(b.qty)
-        && Number(a.unit_price) === Number(b.unit_price)
+        // Within rounding: the server stores numeric columns, the preview
+        // sends floats (qty × Verschnitt), and 11.000000000000002 is not an edit.
+        && Math.abs(Number(a.qty) - Number(b.qty)) < 0.0005
+        && Math.abs(Number(a.unit_price) - Number(b.unit_price)) < 0.005
         && (a.unit || 'pcs') === (b.unit || 'pcs')
         && a.kind === b.kind
-        && Number(a.discount_pct || 0) === Number(b.discount_pct || 0);
+        && Math.abs(Number(a.discount_pct || 0) - Number(b.discount_pct || 0)) < 0.005
+        && (a.vat_rate == null || b.vat_rate == null
+          || Math.abs(Number(a.vat_rate) - Number(b.vat_rate)) < 0.005);
       const mine = payload();
       const edited = mine.length !== (data.lines || []).length
         || mine.some((l) => !same(l, before.get(String(l.position))));

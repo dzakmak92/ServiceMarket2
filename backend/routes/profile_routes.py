@@ -163,6 +163,56 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
     return await _payload(pro_id)
 
 
+class DocumentIn(BaseModel):
+    # A ref returned by POST /api/uploads (kind=document), or null to remove.
+    storage_ref: Optional[str] = Field(default=None, max_length=500)
+
+
+# kind in the URL → the column pair it writes. The documents are optional at
+# onboarding (and cannot be uploaded there at all: /api/uploads needs the
+# profile that onboarding creates), so this is where they arrive.
+_DOC_COLUMNS = {
+    "licence": ("licence_file_id", "licence_status"),
+    "insurance": ("insurance_file_id", "insurance_status"),
+    "meister": ("meister_file_id", "meister_status"),
+}
+
+
+@router.put("/pro/documents/{kind}")
+async def set_document(kind: str, body: DocumentIn, user: dict = Depends(get_current_user)):
+    cols = _DOC_COLUMNS.get(kind)
+    if not cols:
+        raise HTTPException(400, f"kind must be one of: {', '.join(_DOC_COLUMNS)}")
+    pro_id = await require_pro_id(user)
+    ref = (body.storage_ref or "").strip() or None
+    if ref:
+        # Only a file this pro uploaded to the documents bucket. Without the
+        # check a pro could point their badge at anyone's file.
+        try:
+            bucket, key = storage.parse_ref(ref)
+        except storage.StorageError:
+            raise HTTPException(400, "Invalid document reference")
+        if bucket != storage.BUCKET_DOCUMENTS or not key.startswith(f"{pro_id}/"):
+            raise HTTPException(400, "Invalid document reference")
+    file_col, status_col = cols
+    # A new file goes back into the review queue; removing it clears the badge.
+    await pg.execute(
+        f"update pro_profiles set {file_col} = $2, {status_col} = $3, updated_at = now() "
+        f"where id = $1",
+        pro_id, ref, "pending" if ref else "missing")
+    # The badges follow the statuses (as in admin verify_pro): a replaced or
+    # removed document is no longer the one that was checked.
+    await pg.execute(
+        """
+        update pro_profiles
+           set is_licensed = (licence_status = 'verified'),
+               is_verified = (licence_status = 'verified'),
+               is_insured  = (insurance_status = 'verified')
+         where id = $1
+        """, pro_id)
+    return await _payload(pro_id)
+
+
 @router.patch("/pro/invoice-template")
 async def set_invoice_template(body: TemplatePatch, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)

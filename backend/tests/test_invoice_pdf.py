@@ -129,3 +129,63 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# ── Document discount: the per-rate rows must add up to the totals ────────
+from services.invoice_pdf import totals_rows  # noqa: E402
+
+
+def _discounted_invoice(sign=1):
+    """The case found live as RG-2026-0003: 100 net at 10 %, 600 net at 20 %,
+    10 % document discount → net 630, VAT 117, gross 747."""
+    s = D(sign)
+    lines = [
+        {"vat_rate": D("10"), "net_amount": s * D("100.00"), "vat_amount": s * D("10.00")},
+        {"vat_rate": D("20"), "net_amount": s * D("600.00"), "vat_amount": s * D("120.00")},
+    ]
+    inv = {"discount_pct": D("10"), "net_total": s * D("630.00"),
+           "vat_total": s * D("117.00"), "gross_total": s * D("747.00")}
+    return inv, lines
+
+
+def test_discount_rows_explain_the_gap():
+    inv, lines = _discounted_invoice()
+    rows = totals_rows(inv, lines)
+    assert rows[0] == ["Zwischensumme", "700,00 €"]
+    assert rows[1] == ["Rabatt 10 %", "-70,00 €"]
+    assert rows[2] == ["Nettobetrag", "630,00 €"]
+
+
+def test_vat_per_rate_uses_discounted_bases():
+    inv, lines = _discounted_invoice()
+    rows = dict(totals_rows(inv, lines))
+    assert rows["zzgl. 10% USt auf 90,00 €"] == "9,00 €"
+    assert rows["zzgl. 20% USt auf 540,00 €"] == "108,00 €"
+    # 9 + 108 = 117, the invoice's own VAT total; before the fix the rows
+    # said 10 + 120 = 130.
+    assert rows["Gesamtbetrag (brutto)"] == "747,00 €"
+
+
+def test_storno_mirrors_the_discounted_breakdown():
+    inv, lines = _discounted_invoice(sign=-1)
+    rows = dict(totals_rows(inv, lines))
+    assert rows["Rabatt 10 %"] == "70,00 €"
+    assert rows["zzgl. 20% USt auf -540,00 €"] == "-108,00 €"
+
+
+def test_no_discount_prints_no_discount_rows():
+    inv, lines = _discounted_invoice()
+    inv = {**inv, "discount_pct": D("0"), "net_total": D("700.00"),
+           "vat_total": D("130.00"), "gross_total": D("830.00")}
+    rows = totals_rows(inv, lines)
+    assert rows[0] == ["Nettobetrag", "700,00 €"]
+    assert ["zzgl. 10% USt auf 100,00 €", "10,00 €"] in rows
+
+
+def test_rates_print_without_trailing_zeros():
+    # numeric(5,2) columns arrive as Decimal("10.00"); the row must read 10%.
+    inv, lines = _discounted_invoice()
+    lines = [{**l, "vat_rate": D(str(l["vat_rate"])) + D("0.00")} for l in lines]
+    rows = dict(totals_rows({**inv, "discount_pct": D("10.00")}, lines))
+    assert "Rabatt 10 %" in rows
+    assert "zzgl. 10% USt auf 90,00 €" in rows
