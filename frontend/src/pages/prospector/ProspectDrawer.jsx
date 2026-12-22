@@ -53,6 +53,10 @@ const Btn = ({ children, onClick, primary, disabled, title, className = '', ...r
 
 /* What to do next, in one sentence. Derived from the stage, the channels the
    law allows, the website rating and whether a demo exists. */
+// Scripts and links work inside a demo; same-origin, top navigation and
+// popups that escape the sandbox do not. Matches DEMO_CSP on the server.
+const DEMO_SANDBOX = 'allow-scripts allow-popups allow-forms';
+
 function nextStep(p, ch, demos, build) {
   if (p.do_not_contact) return { tone: 'red', text: 'They objected. Do not contact them on any channel.' };
   if (p.status === 'customer') return { tone: 'green', text: 'Customer. Nothing to chase here.' };
@@ -161,15 +165,29 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   };
 
   // Demo drafts are admin-only: fetch the HTML with the admin's session and
-  // open it as a local blob. The tab is opened inside the click so pop-up
-  // blockers let it through, then pointed at the page once it has loaded.
+  // show it in a new tab. The tab is opened inside the click so pop-up
+  // blockers let it through.
+  //
+  // The page is never given the app's origin. A demo is written by an LLM
+  // from scraped sites, and opened as a blob URL its scripts ran as this app
+  // with the admin's cookies. It now renders in an iframe sandboxed without
+  // allow-same-origin: an opaque origin, no cookies, no API, no access to
+  // this window or the one that opened it.
   const openDemo = async (demo) => {
     const tabWin = window.open('', '_blank');
     try {
-      const res = await api.get(`/api/prospector/${id}/demos/${demo.id}`, { responseType: 'blob' });
-      const url = URL.createObjectURL(new Blob([res.data], { type: 'text/html' }));
-      if (tabWin) tabWin.location.href = url; else window.location.assign(url);
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const res = await api.get(`/api/prospector/${id}/demos/${demo.id}`, { responseType: 'text' });
+      if (!tabWin) { toast.error('Allow pop-ups for this site to open the draft.'); return; }
+      tabWin.opener = null;
+      const doc = tabWin.document;
+      doc.title = demo.title || 'Demo';
+      doc.body.style.margin = '0';
+      const frame = doc.createElement('iframe');
+      frame.setAttribute('sandbox', DEMO_SANDBOX);
+      frame.setAttribute('referrerpolicy', 'no-referrer');
+      frame.style.cssText = 'border:0;width:100vw;height:100vh;display:block';
+      frame.srcdoc = typeof res.data === 'string' ? res.data : String(res.data || '');
+      doc.body.appendChild(frame);
     } catch (e) {
       if (tabWin) tabWin.close();
       toast.error(formatError(e));

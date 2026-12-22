@@ -1004,6 +1004,9 @@ async def rescore(pid: str, admin: dict = Depends(require_admin)):
 # served only here, behind the admin check, never from a public URL. The
 # drawer fetches the HTML with the admin's token and opens it in a new tab.
 
+DEMO_CSP = "sandbox allow-scripts allow-popups allow-forms; frame-ancestors 'self'"
+
+
 @router.get("/{pid}/demos/{did}", response_class=HTMLResponse)
 async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
     try:
@@ -1015,9 +1018,17 @@ async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
         raise HTTPException(404, "Demo not found")
     if row["delete_after"] < date.today():
         raise HTTPException(410, "This demo passed its 60-day limit and is due for deletion")
+    # The page was written by an LLM from scraped web content, so its scripts
+    # are untrusted. Served on the app's own origin they ran with the admin's
+    # session (a demo could read /api/admin/users). `sandbox` without
+    # allow-same-origin gives the document an opaque origin: it renders and
+    # its scripts run, but it holds no cookies and cannot call the API.
     return HTMLResponse(row["html"], headers={
         "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store",
-        "Content-Disposition": "inline"})
+        "Content-Disposition": "inline",
+        "Content-Security-Policy": DEMO_CSP,
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer"})
 
 
 class DemoIn(BaseModel):
