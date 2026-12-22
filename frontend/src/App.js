@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import "@/App.css";
 
@@ -32,25 +32,10 @@ import ToolsPage from "./pages/pro/ToolsPage";
 import PilotPlanPage from "./pages/pro/PilotPlanPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import OverduePage from "./pages/pro/OverduePage";
-import MyInvoicesPage from "./pages/pro/MyInvoicesPage";
 import CustomersPage from "./pages/pro/CustomersPage";
-import CustomerDetailPage from "./pages/pro/CustomerDetailPage";
 import QuotesPage from "./pages/pro/QuotesPage";
-import QuoteEditorPage from "./pages/pro/QuoteEditorPage";
 import LeadCapturePage from "./pages/pro/LeadCapturePage";
-import RecurringPage from "./pages/pro/RecurringPage";
-import EstimatePage from "./pages/pro/EstimatePage";
-import ProInvoiceEditorPage from "./pages/pro/ProInvoiceEditorPage";
-import TaxToolkitPage from "./pages/pro/TaxToolkitPage";
-import PMProjectsPage from "./pages/pro/PMProjectsPage";
-import MySchedulePage from "./pages/pro/MySchedulePage";
-import PMProjectDetailPage from "./pages/pro/PMProjectDetailPage";
 import InvoiceFromProjectRedirect from "./pages/pro/InvoiceFromProjectRedirect";
-import ProSettingsPage from "./pages/pro/ProSettingsPage";
-
-// Admin
-import AdminPage from "./pages/admin/AdminPage";
-import ProspectorPage from "./pages/prospector/ProspectorPage";
 
 // PM public status page (read-only, no auth)
 import PMPublicStatusPage from "./pages/PMPublicStatusPage";
@@ -59,6 +44,39 @@ import AccountantSharePage from "./pages/AccountantSharePage";
 import FeedbackPage from "./pages/FeedbackPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import { Toaster } from "sonner";
+
+/* Route-level code splitting. Everything was one ~900 KB (gzip) bundle, so
+   the sign-in form waited for the admin panel, the Prospector map, the tax
+   toolkit, the calculator and the project pages. These load when their route
+   is opened.
+
+   After a deploy, a tab still holding the old index asks for chunk names
+   that no longer exist; reload once to pick up the new build instead of
+   showing the error screen. The session flag stops a reload loop. */
+const lazyPage = (load) => React.lazy(() => load()
+  .then((m) => { try { sessionStorage.removeItem("sm_chunk_reload"); } catch { /* private mode */ } return m; })
+  .catch((err) => {
+    let first = false;
+    try {
+      first = !sessionStorage.getItem("sm_chunk_reload");
+      if (first) sessionStorage.setItem("sm_chunk_reload", "1");
+    } catch { /* private mode: no reload guard, so no reload */ }
+    if (first) { window.location.reload(); return new Promise(() => {}); }
+    throw err;
+  }));
+const ProspectorPage = lazyPage(() => import("./pages/prospector/ProspectorPage"));
+const AdminPage = lazyPage(() => import("./pages/admin/AdminPage"));
+const TaxToolkitPage = lazyPage(() => import("./pages/pro/TaxToolkitPage"));
+const EstimatePage = lazyPage(() => import("./pages/pro/EstimatePage"));
+const PMProjectsPage = lazyPage(() => import("./pages/pro/PMProjectsPage"));
+const PMProjectDetailPage = lazyPage(() => import("./pages/pro/PMProjectDetailPage"));
+const ProInvoiceEditorPage = lazyPage(() => import("./pages/pro/ProInvoiceEditorPage"));
+const QuoteEditorPage = lazyPage(() => import("./pages/pro/QuoteEditorPage"));
+const MyInvoicesPage = lazyPage(() => import("./pages/pro/MyInvoicesPage"));
+const RecurringPage = lazyPage(() => import("./pages/pro/RecurringPage"));
+const MySchedulePage = lazyPage(() => import("./pages/pro/MySchedulePage"));
+const ProSettingsPage = lazyPage(() => import("./pages/pro/ProSettingsPage"));
+const CustomerDetailPage = lazyPage(() => import("./pages/pro/CustomerDetailPage"));
 
 const Loader = () => (
   <div className="min-h-screen bg-cream flex items-center justify-center" data-testid="app-loader">
@@ -159,6 +177,7 @@ function AppShell() {
           rebuild it. The boundary clears itself on the path changing instead;
           see the note in ErrorBoundary.jsx. */}
       <ErrorBoundary t={t} resetKey={location.pathname}>
+      <Suspense fallback={<Loader />}>
       <Routes>
         <Route path="/auth" element={<AuthRoute />} />
         {/* Public by necessity: the person using these is locked out. Both
@@ -410,6 +429,7 @@ function AppShell() {
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </Suspense>
       </ErrorBoundary>
 
       {showFooter && <Footer className={showChrome ? "pb-24 md:pb-6" : ""} />}
