@@ -76,6 +76,7 @@ src = (ROOT / "backend" / "routes" / "admin_routes.py").read_text(encoding="utf-
 stats_src = src[src.index('@router.get("/stats")'):src.index('@router.get("/signups")')]
 check(not re.search(r"\b(mrr|revenue|fees?|amount|total_net|gross)\b", stats_src, re.I),
       "no MRR, revenue or fee figure in /admin/stats")
+check("type <> 'storno'" in stats_src, "credit notes are not counted as invoices written")
 ui = (ROOT / "frontend" / "src" / "pages" / "admin" / "tabs" / "AdminOverview.jsx").read_text(encoding="utf-8")
 check("stats?." not in ui and "?? 0}" not in ui and "?? 0)" not in ui,
       "the overview does not fall back to zeros")

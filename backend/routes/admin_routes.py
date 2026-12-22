@@ -209,8 +209,9 @@ async def stats(_: dict = Depends(require_admin)):
           (select count(*) from jobs where status in ('accepted', 'scheduled', 'in_progress')) as active_jobs,
           (select count(*) from jobs) as total_jobs,
           (select count(*) from quotes where created_at >= now() - interval '30 days') as quotes_30d,
+          -- A Storno is a credit note, not an invoice that was written.
           (select count(*) from invoices where status in ('issued', 'delivered')
-              and issue_date >= current_date - 30) as invoices_30d,
+              and type <> 'storno' and issue_date >= current_date - 30) as invoices_30d,
           (select count(*) from feedback where status = 'open') as open_feedback
         """)
     return dict(row)
