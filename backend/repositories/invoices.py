@@ -244,6 +244,29 @@ async def replace_lines(pro_id: str, invoice_id: str, lines: list[dict]) -> dict
     return await get(pro_id, invoice_id)
 
 
+async def readdress_drafts_for_job(pro_id: str, job_id: str, customer_id: str) -> None:
+    """A draft invoice written before the job had a customer takes the one
+    the job now has, re-taxed for them. Without this the draft stayed
+    addressed to nobody, and issue() refuses it for exactly that reason.
+    Drafts that name a customer were addressed on purpose and are left be."""
+    rows = await pg.fetch(
+        "select id from invoices where job_id = $1 and pro_id = $2 "
+        "and status = 'draft' and customer_id is null", job_id, pro_id)
+    if not rows:
+        return
+    ctx = await _tax_context(pro_id, customer_id)
+    for inv in rows:
+        lines = await pg.fetch(
+            "select * from invoice_lines where invoice_id = $1 order by position", inv["id"])
+        carried = [tax_rules.resolve_carried(ctx, tax_rules.carried_line(dict(l)))
+                   for l in lines]
+        async with pg.transaction() as con:
+            await con.execute(
+                "update invoices set customer_id = $2 where id = $1", inv["id"], customer_id)
+            await con.execute("delete from invoice_lines where invoice_id = $1", inv["id"])
+            await _insert_lines(con, str(inv["id"]), carried, ctx)
+
+
 # What a draft's header may be changed to. The lines have their own PUT.
 DRAFT_HEADER = {"service_date_start", "service_date_end", "payment_terms_days", "note"}
 
@@ -777,7 +800,10 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     args.extend([limit, offset])
     rows = await pg.fetch(
         f"""
-        select i.*, c.name as customer_name, j.job_number, j.title as job_title
+        select i.*, c.name as customer_name, j.job_number, j.title as job_title,
+               -- For "teilen": the customer's portal link and the number to
+               -- send it to, read with the customer's own country.
+               j.share_token, c.phone as customer_phone, c.country as customer_country
           from invoices i {joins}
          where {clause}
          order by {draft_first}{col} {direction} nulls last, i.created_at desc

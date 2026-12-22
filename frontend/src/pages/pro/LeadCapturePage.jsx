@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { Loader2, ClipboardPaste, AlertCircle, Check, Wand2 } from 'lucide-react';
@@ -136,6 +137,12 @@ export default function LeadCapturePage() {
       };
       const { data } = await api.post('/api/jobs/from-lead', payload);
       const jobId = data?.job?.id || data?.id;
+      /* A near match is reported, never merged: a new record was made, and
+         the job card's "Ändern" swaps it for the existing one if it is the
+         same person after all. */
+      if (data?.possible_duplicate) {
+        toast(t('cp_lead_near', { name: data.possible_duplicate.name }), { duration: 9000 });
+      }
       navigate(jobId ? `/projects/${jobId}` : '/projects');
     } catch (e2) {
       setError(e2?.response?.data?.detail || t('lead_err_capture'));

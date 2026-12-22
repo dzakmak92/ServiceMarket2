@@ -287,6 +287,8 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
         facts.append(["Datum", _date(quote["created_at"])])
     if quote.get("valid_until"):
         facts.append(["Gültig bis", _date(quote["valid_until"])])
+    if quote.get("subject_to_site_visit"):
+        facts.append(["Art", "Unverbindlich, vorbehaltlich Besichtigung"])
     if quote.get("tier") and quote.get("tier") != "standard":
         facts.append(["Variante", TIER_LABELS.get(quote["tier"], quote["tier"])])
     if quote.get("version") and int(quote["version"]) > 1:
@@ -463,6 +465,13 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     # ── conditions and assumptions ───────────────────────────────────────
     el.append(Spacer(1, 8 * mm))
     cond = []
+    # First, and in bold: to a consumer a Kostenvoranschlag is binding unless
+    # the opposite is stated expressly (AT § 5 Abs. 2 KSchG). Set for
+    # templates the catalogue marks as needing a site visit (migration 051).
+    if quote.get("subject_to_site_visit"):
+        cond.append("<b>Unverbindlicher Kostenvoranschlag:</b> Für die Richtigkeit wird keine "
+                    "Gewähr übernommen. Der Preis steht unter dem Vorbehalt einer "
+                    "Besichtigung vor Ort und wird danach bestätigt.")
     if quote.get("valid_until"):
         cond.append(f"Dieses Angebot gilt bis <b>{_date(quote['valid_until'])}</b>.")
     cond.append("Ausführung nach Terminvereinbarung.")

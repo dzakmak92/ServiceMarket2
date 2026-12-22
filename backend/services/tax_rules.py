@@ -148,6 +148,42 @@ def resolve_treatment(ctx: TaxContext, *, requested: Optional[str] = None) -> st
     return resolved
 
 
+def carried_line(line: dict) -> dict:
+    """A stored line, ready to be resolved again under a different customer.
+
+    A draft follows its job's customer, and the customer is what decides the
+    treatment: a line resolved as `standard` for "no customer yet" may be
+    intra-EU or §13b for the business actually chosen. So the context-driven
+    treatments are dropped and resolved afresh; only what the pro asked for
+    explicitly (a reduced rate, a Bauleistung) is asked for again. A forced
+    0 % from a zero-rated treatment must not survive as an explicit rate, or
+    the line would stay at 0 % after becoming taxable.
+    """
+    out = dict(line)
+    old = out.get("tax_treatment")
+    if old in ZERO_RATED:
+        out.pop("vat_rate", None)
+    if old not in ("reduced", "reduced_alt", "zero", "reverse_charge_13b"):
+        out.pop("tax_treatment", None)
+    return out
+
+
+def resolve_carried(ctx: TaxContext, line: dict) -> dict:
+    """resolve_treatment for a carried line, never refusing.
+
+    A draft whose new customer cannot take the Bauleistung reverse charge is
+    re-resolved by its context instead of blocking the change: the pro sees
+    the draft before anything is sent and can correct it there.
+    """
+    out = dict(line)
+    try:
+        resolve_treatment(ctx, requested=out.get("tax_treatment"))
+    except TreatmentRefused:
+        out.pop("tax_treatment", None)
+        out.pop("vat_rate", None)
+    return out
+
+
 def legal_note(treatment: str, country: str = DEFAULT_COUNTRY) -> Optional[str]:
     """The sentence the invoice must carry for a non-standard treatment.
 

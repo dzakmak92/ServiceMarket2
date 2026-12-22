@@ -42,7 +42,7 @@ async def main():
     await C.soft_delete(PRO, CID)
     await C.search(PRO, q="grub", customer_type="private", limit=10, offset=0)
     await C.search(PRO)
-    await C.find_duplicate(PRO, email="a@b.at", phone="+43 664 1234567", name="Gruber")
+    await C.find_candidates(PRO, {"email": "a@b.at", "phone": "+43 664 1234567", "name": "Gruber", "country": "AT"})
     await C.refresh_rollups(CID)
 
     await J.create(PRO, {"title": "Bad sanieren", "customer_id": CID, "mode": "project"})

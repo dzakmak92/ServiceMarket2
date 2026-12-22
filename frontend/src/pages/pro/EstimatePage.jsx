@@ -7,6 +7,7 @@ import EstimateCards from './EstimateCards';
 import GroupDial from '../../components/pro/GroupDial';
 import DialSwipe from '../../components/pro/DialSwipe';
 import TradeRow from '../../components/pro/TradeRow';
+import CustomerPicker from '../../components/pro/CustomerPicker';
 import FolierungPanel, { DIAL as FOL_DIAL } from '../../folierung/FolierungPanel';
 import SuccessCheck from '../../components/motion/SuccessCheck';
 import { getDraft, saveDraft, removeDraft, newDraftId } from '../../utils/calcDrafts';
@@ -133,6 +134,7 @@ export default function EstimatePage() {
     if (trade) localStorage.setItem('est_trade', trade);
   }, [trade]);
 
+
   const [selected, setSelected] = useState(null);   // survey payload
   const [answers, setAnswers] = useState({});
   /* Which answers the pro actually touched. Every question ships a default,
@@ -165,7 +167,39 @@ export default function EstimatePage() {
      is for, and it is also what settles the tax: `quotes_repo.create` resolves
      the treatment from the customer, which is why the card feet say the rate
      is provisional until there is one. */
-  const customerId = params.get('customer') || '';
+  const [customer, setCustomer] = useState(null);
+  const customerId = customer?.id || params.get('customer') || '';
+  /* The sheet, and what to do once somebody is chosen: a quote waiting on
+     the answer, or nothing (just choosing). */
+  const [picker, setPicker] = useState(null);
+
+  /* Who the quote is for. The `?customer=` hand-over from the contacts page
+     carries only an id, and a job picked as the target may already have its
+     customer — either way the bar should show a name, not nothing. */
+  const urlCustomer = params.get('customer') || '';
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        let id = urlCustomer;
+        const fromJob = !id && !!targetJob;
+        if (fromJob) {
+          const { data: j } = await api.get(`/api/jobs/${targetJob}`);
+          id = j?.customer_id || '';
+        }
+        if (!id) {
+          /* A customer taken over from the previously targeted job is that
+             job's, not the pro's choice: kept, the quote would hand them
+             this job as well. One the pro picked stays. */
+          if (live) setCustomer((cur) => (cur?.fromJob ? null : cur));
+          return;
+        }
+        const { data: c } = await api.get(`/api/customers/${id}`);
+        if (live && c?.id) setCustomer(fromJob ? { ...c, fromJob: true } : c);
+      } catch { /* the bar then offers to choose */ }
+    })();
+    return () => { live = false; };
+  }, [urlCustomer, targetJob]);
   const [allTiers, setAllTiers] = useState(false);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -569,13 +603,20 @@ export default function EstimatePage() {
     }
   };
 
-  const createQuote = async () => {
+  const createQuote = async (who) => {
+    // Same question as the multi-position path asks: see createMultiQuote.
+    const forId = who === undefined ? customerId : (who?.id || '');
+    if (!forId && who === undefined) {
+      setPicker({ run: (c) => createQuote(c) });
+      return;
+    }
     setCreating(true);
     setError('');
     try {
       const { data } = await api.post('/api/estimate/quote', {
         job_key: selected.job.key, answers, tier,
         job_id: targetJob || null, all_tiers: allTiers,
+        customer_id: forId || null,
         // The document's language, not the screen's — see the endpoint. A pro
         // reading the app in Turkish still sends an Austrian customer a German
         // quote unless they have switched the whole interface, which is the
@@ -601,11 +642,22 @@ export default function EstimatePage() {
       and the rate card. This is the other case, and it is the more common one
       — a bathroom is tiling and plumbing and painting, and quoting it as three
       documents is something nobody does by hand. */
-  const createMultiQuote = async (positions, { then = 'confirm' } = {}) => {
+  const createMultiQuote = async (positions, { then = 'confirm', who, ask = true } = {}) => {
+    /* Ask who it is for before the quote exists. Without a customer the PDF
+       opens "Guten Tag," with no address, and the invoice drawn from it
+       later has no recipient. Going on without one stays possible — a quote
+       can be assigned later on the job — but it is a choice, not the
+       default. Not asked on the way out of an abandoned calculation, where
+       the draft is being kept on the way somewhere else. */
+    const forId = who === undefined ? customerId : (who?.id || '');
+    if (!forId && ask && then !== 'home') {
+      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false }) });
+      return null;
+    }
     setCreating(true); setError(''); setNotice('');
     try {
       const { data } = await api.post('/api/estimate/quote/multi', {
-        positions, job_id: targetJob || null, customer_id: customerId || null, lang,
+        positions, job_id: targetJob || null, customer_id: forId || null, lang,
       });
       /* Report the outcome where the button is.
 
@@ -813,6 +865,22 @@ export default function EstimatePage() {
               </p>
             </div>
           </div>
+        )}
+
+        {trade && (
+          <CustomerBar customer={customer} t={t}
+                       onPick={() => setPicker({ run: null })} />
+        )}
+        {picker && (
+          <CustomerPicker t={t} lang={lang} current={customer}
+                          title={picker.run ? t('cp_for_quote') : undefined}
+                          onClose={() => setPicker(null)}
+                          onNone={picker.run ? () => { const { run } = picker; setPicker(null); run(null); } : undefined}
+                          onPick={(c) => {
+                            const { run } = picker;
+                            setCustomer(c); setPicker(null);
+                            if (run) run(c);
+                          }} />
         )}
 
         {error && (
@@ -1978,6 +2046,30 @@ function Stat({ icon: Icon, label, value, sub }) {
   );
 }
 
+/** Who this calculation is for, with the one control that changes it. */
+function CustomerBar({ customer, t, onPick }) {
+  const name = customer ? (customer.company_name || customer.name) : '';
+  const where = customer ? [customer.postal_code, customer.city].filter(Boolean).join(' ') : '';
+  return (
+    <div className="mb-3 flex items-center gap-3 rounded-[12px] border border-sm-border bg-row px-3 py-2"
+         data-testid="estimate-customer">
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.05em] text-ink-muted">
+          {t('cp_for')}
+        </p>
+        <p className={`text-[13.5px] font-bold truncate ${customer ? 'text-ink' : 'text-ink-muted'}`}>
+          {customer ? [name, where].filter(Boolean).join(' · ') : t('cp_nobody')}
+        </p>
+      </div>
+      <button type="button" onClick={onPick} data-testid="estimate-customer-pick"
+              className="shrink-0 min-h-[40px] px-3 rounded-[10px] border border-teal/35 bg-paper
+                         text-[12.5px] font-bold text-teal">
+        {customer ? t('job_cust_change') : t('job_cust_pick')}
+      </button>
+    </div>
+  );
+}
+
 function QuoteBox({ jobs, targetJob, setTargetJob, allTiers, setAllTiers, tiersDiffer,
                    creating, onCreate, saving, onSave }) {
   /* Its own translator. `t` lives in the default export's scope and these
@@ -2020,7 +2112,7 @@ function QuoteBox({ jobs, targetJob, setTargetJob, allTiers, setAllTiers, tiersD
         </label>
       )}
       <button type="button" className="btn-primary w-full flex items-center justify-center gap-2"
-              disabled={creating} onClick={onCreate} data-testid="estimate-create-quote">
+              disabled={creating} onClick={() => onCreate()} data-testid="estimate-create-quote">
         {creating ? <Loader2 className="animate-spin" size={16} /> : <Calculator size={16} />}
         {t('est_create_quote')}
       </button>
