@@ -231,6 +231,12 @@ def test_rendered_lines_use_german_units_and_wrap():
     assert "abzgl. 10 % Rabatt" in t
 
 
+def test_latin_extended_names_survive():
+    inv = {**INVOICE, "customer_snapshot": {**INVOICE["customer_snapshot"],
+                                            "name": "Dragan Kovačević"}}
+    assert "Kovačević" in _text(inv)
+
+
 def test_line_discount_is_named_on_the_position():
     from services.invoice_pdf import _position
     assert _position({"description": "Malerarbeiten", "discount_pct": D("15.00")}) \

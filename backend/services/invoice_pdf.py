@@ -256,11 +256,17 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         title=number, author=pro.get("business_name") or pro.get("name", ""),
     )
     styles = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=styles["Normal"], fontName="Helvetica",
+    # The quote PDF's embedded Liberation Sans: Helvetica has no glyphs for
+    # Latin Extended, so a customer called Kovačević got black boxes in their
+    # own name on the invoice. Same font, same fallback, as the Angebot.
+    from services.quote_pdf import _fonts
+    REG, BOLD, _ITAL = _fonts()
+    body = ParagraphStyle("body", parent=styles["Normal"], fontName=REG,
                           fontSize=9, leading=11)
     small = ParagraphStyle("small", parent=body, fontSize=7,
-                           textColor=colors.HexColor("#666"))
-    h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontSize=20, leading=23, spaceAfter=4)
+                           textColor=colors.HexColor("#666666"))
+    h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontName=BOLD, fontSize=20,
+                        leading=23, spaceAfter=4)
     el: list[Any] = []
 
     # ── Sender line ────────────────────────────────────────────────────
@@ -325,11 +331,12 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         ])
     tbl = Table(rows, colWidths=[11*mm, 66*mm, 16*mm, 15*mm, 24*mm, 13*mm, 25*mm], repeatRows=1)
     tbl.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTNAME", (0, 0), (-1, -1), REG),
+        ("FONTNAME", (0, 0), (-1, 0), BOLD),
         ("FONTSIZE", (0, 0), (-1, -1), 8.5),
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8F1F5")),
-        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#999")),
-        ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#CCC")),
+        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#999999")),
+        ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#CCCCCC")),
         ("ALIGN", (2, 1), (-1, -1), "RIGHT"),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 3),
@@ -349,13 +356,14 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     tt = Table(trows, colWidths=[85 * mm, 30 * mm])
     style = [
+        ("FONTNAME", (0, 0), (-1, -1), REG),
         ("ALIGN", (0, 0), (-1, -1), "RIGHT"), ("FONTSIZE", (0, 0), (-1, -1), 9),
         ("LINEABOVE", (0, -1), (-1, -1), 0.8, colors.black),
-        ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+        ("FONTNAME", (0, -1), (-1, -1), BOLD),
         ("TOPPADDING", (0, -1), (-1, -1), 4),
     ]
     if prior:
-        style.append(("FONTNAME", (0, gross_row), (-1, gross_row), "Helvetica-Bold"))
+        style.append(("FONTNAME", (0, gross_row), (-1, gross_row), BOLD))
     tt.setStyle(TableStyle(style))
     wrap = Table([["", tt]], colWidths=[55 * mm, 115 * mm])
     wrap.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "RIGHT")]))
@@ -441,7 +449,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
                    colWidths=[120 * mm, 35 * mm])
         pt.setStyle(TableStyle([
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCC")),
+            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
             ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
             ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
             ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFAF7")),
