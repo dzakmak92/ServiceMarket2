@@ -558,8 +558,10 @@ async def research(p: dict, trade_label: Optional[str], *, http=None, token: Opt
     token = token if token is not None else os.environ.get("TREG_TOKEN")
     own_http = http is None
     if own_http:
-        http = httpx.AsyncClient(timeout=httpx.Timeout(12, connect=5), follow_redirects=True,
-                                 verify=False, max_redirects=5, headers={
+        # Same guard as the website check: no private addresses, TLS verified.
+        from services import safe_fetch
+        http = safe_fetch.client(timeout=httpx.Timeout(12, connect=5), follow_redirects=True,
+                                 max_redirects=5, headers={
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
                           "Chrome/131.0 Safari/537.36 ServiceMarketProspector/1.0 (+https://servicemarket.at)",
             "Accept-Language": "de-AT,de;q=0.9"})

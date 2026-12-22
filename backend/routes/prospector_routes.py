@@ -34,7 +34,7 @@ from pydantic import BaseModel, Field
 from auth import require_admin
 from db import pg
 from routes import prospector_chat_routes
-from services import prospect_guard as guard, prospect_sales as sales, site_builder, site_builder_chat, webscore
+from services import prospect_guard as guard, prospect_sales as sales, safe_fetch, site_builder, site_builder_chat, webscore
 from services.prospect_categories import CATEGORIES, HOLD
 
 router = APIRouter(prefix="/prospector", tags=["prospector"])
@@ -803,6 +803,13 @@ async def _score_site(client, website: Optional[str]) -> tuple[str, Optional[int
         res = webscore.analyse(str(r.url), r.text[:700_000], extra, ms)
         return res["label"], res["score"], _slim(res["checks"]), res["emails"]
     except Exception as exc:  # noqa: BLE001 — any network failure is the finding
+        if safe_fetch.is_blocked(exc):
+            # A private or loopback address (or a redirect to one): never fetched.
+            return "unreachable", None, {"blocked_address": True, "error": "Private address"}, []
+        if safe_fetch.is_tls_error(exc):
+            # Verification stays on. Visitors get a browser warning on such a
+            # site, so it counts as broken; the content is not scored.
+            return "bad", None, {"tls_invalid": True, "error": "TLS invalid"}, []
         return "unreachable", 0, {"error": type(exc).__name__}, []
 
 
@@ -829,8 +836,8 @@ async def check_websites(f: Filters = Depends(), limit: int = Query(20, ge=1, le
         f"and website is not null order by fit desc, id limit ${len(f.args) + 1}", *f.args, limit)
     done: list[tuple] = []
     if rows:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(9, connect=5), follow_redirects=True,
-                                     headers=_UA, verify=False, max_redirects=5) as c:
+        async with safe_fetch.client(timeout=httpx.Timeout(9, connect=5), follow_redirects=True,
+                                     headers=_UA, max_redirects=5) as c:
             async def one(r: dict):
                 try:
                     return await asyncio.wait_for(_score_site(c, r["website"]), 22)
@@ -1195,10 +1202,8 @@ async def delete_activity(pid: str, aid: str, admin: dict = Depends(require_admi
 @router.post("/{pid}/rescore")
 async def rescore(pid: str, admin: dict = Depends(require_admin)):
     """Fetch the prospect's website now and score it again."""
-    import httpx
-
     cur = await _load(pid)
-    async with httpx.AsyncClient(timeout=12, follow_redirects=True, headers=_UA, verify=False) as c:
+    async with safe_fetch.client(timeout=12, follow_redirects=True, headers=_UA, max_redirects=5) as c:
         label, score, checks, emails = await _score_site(c, cur.get("website"))
     await pg.execute(_SCORE_SQL, pid, label, score, json.dumps(checks), emails[0] if emails else None, emails)
     return await get_prospect(pid, admin)
