@@ -4574,6 +4574,15 @@ ESTIMATE_STRINGS: dict[str, dict[str, str]] = {
     'Reinigung': {
         "en": 'Cleaning', "tr": 'Temizlik',
         "es": 'Limpieza'},
+    'Fenster': {
+        "en": 'Windows', "tr": 'Pencere',
+        "es": 'Ventanas'},
+    'Dach': {
+        "en": 'Roofing', "tr": 'Çatı',
+        "es": 'Tejado'},
+    'Heizung': {
+        "en": 'Heating', "tr": 'Isıtma',
+        "es": 'Calefacción'},
     'Material': {
         "en": 'Material', "tr": 'Malzeme',
         "es": 'Material'},

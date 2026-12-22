@@ -530,7 +530,7 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
         kind: 'other',
         description: it.description.trim(),
         qty: Number(it.qty) || 1,
-        unit: 'pcs',
+        unit: 'Stk',
         unit_price: Number(it.unit_net),
       }));
     if (lines.length === 0) { toast.error(t('myinv_ext_err_items')); return; }

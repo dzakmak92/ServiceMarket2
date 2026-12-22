@@ -1,93 +1,24 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import api from '../../api/client';
+import api, { errorText } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { Loader2, ClipboardPaste, AlertCircle, Check, Wand2 } from 'lucide-react';
+import { parseLead } from '../../utils/leadParse';
 
-const SOURCES = ['myhammer', 'phone', 'whatsapp', 'email', 'referral', 'walk_in', 'repeat', 'web', 'manual'];
+export { parseLead };
+
+// Phone first: it is where most leads arrive. MyHammer was both first and
+// the default, so every lead typed in by hand was filed as a MyHammer lead.
+const SOURCES = ['phone', 'whatsapp', 'email', 'referral', 'walk_in', 'repeat', 'web', 'myhammer', 'manual'];
 const URGENCY = ['emergency', 'urgent', 'normal', 'scheduled'];
 
 const EMPTY = {
   title: '', description: '', category: '', mode: 'simple',
-  source: 'myhammer', urgency: 'normal',
+  source: 'manual', urgency: 'normal',
   site_address: '', site_postal_code: '', site_city: '',
   customer: { name: '', email: '', phone: '', address: '', postal_code: '', city: '', type: 'private' },
 };
-
-// Austrian PLZ: four digits, first non-zero. Deliberately not a general
-// postcode matcher — a loose one grabs house numbers and years.
-const PLZ = /\b([1-9]\d{3})\b/;
-const EMAIL = /[\w.+-]+@[\w-]+\.[A-Za-z]{2,}/;
-// Austrian formats: +43…, 0043…, or a national 0-prefixed number. The
-// separators are horizontal whitespace only — \s matches newlines, which made
-// this run past the end of the line and swallow the postcode below it.
-const PHONE = /(?:\+43|0043|0)[ \t]?\d{2,4}[ \t/-]?\d{3,}[\d \t/-]*/;
-
-// A greeting is not a job title. Without this the first line of any polite
-// message becomes the subject.
-const SALUTATION = /^(sehr geehrte|hallo|guten (tag|morgen|abend)|liebe[rs]?\b|servus|grüß|hi\b)/i;
-
-/**
- * Parse a pasted lead into a prefill.
- *
- * Rule-based on purpose. This runs on text a tradesperson pastes out of a
- * marketplace notification or a WhatsApp message, and it is a *prefill* —
- * every field stays editable and nothing is submitted without being seen.
- * A confidently-wrong extraction that is silently accepted is worse than no
- * extraction at all, so anything not recognised is simply left blank.
- */
-export function parseLead(text) {
-  const out = { customer: {} };
-  const raw = (text || '').replace(/\r/g, '');
-  if (!raw.trim()) return out;
-
-  const email = raw.match(EMAIL);
-  if (email) out.customer.email = email[0].toLowerCase();
-
-  const phone = raw.match(PHONE);
-  if (phone) out.customer.phone = phone[0].replace(/\s+/g, ' ').trim();
-
-  const plz = raw.match(PLZ);
-  if (plz) {
-    out.customer.postal_code = plz[1];
-    // The town usually trails the postcode on the same line.
-    const line = raw.split('\n').find((l) => l.includes(plz[1])) || '';
-    const after = line.slice(line.indexOf(plz[1]) + 4).trim().replace(/^[,\s]+/, '');
-    if (after && after.length < 40) out.customer.city = after;
-  }
-
-  const lines = raw.split('\n').map((l) => l.trim()).filter(Boolean);
-
-  // Explicit "Label: value" pairs win over positional guessing.
-  const labelled = (labels) => {
-    for (const l of lines) {
-      const m = l.match(/^([\wäöüÄÖÜß .-]{2,25})\s*[:：]\s*(.+)$/);
-      if (m && labels.some((lb) => m[1].toLowerCase().includes(lb))) return m[2].trim();
-    }
-    return '';
-  };
-
-  const name = labelled(['name', 'kunde', 'auftraggeber', 'kontakt']);
-  if (name) out.customer.name = name;
-
-  const subject = labelled(['betreff', 'auftrag', 'projekt', 'leistung', 'titel']);
-  if (subject) out.title = subject;
-  else {
-    // Otherwise the first line that is not contact detail reads as the subject.
-    const first = lines.find(
-      (l) => !EMAIL.test(l) && !PHONE.test(l) && !PLZ.test(l)
-             && !SALUTATION.test(l) && l.length > 5 && l.length < 120
-    );
-    if (first) out.title = first;
-  }
-
-  const addr = labelled(['adresse', 'anschrift', 'strasse', 'straße', 'ort']);
-  if (addr) out.customer.address = addr;
-
-  out.description = raw.trim();
-  return out;
-}
 
 export default function LeadCapturePage() {
   const { t } = useLang();
@@ -110,6 +41,9 @@ export default function LeadCapturePage() {
       site_postal_code: p.customer.postal_code || f.site_postal_code,
       site_city: p.customer.city || f.site_city,
       site_address: p.customer.address || f.site_address,
+      // A pasted MyHammer notification says so; anything else keeps the
+      // source the pro chose.
+      source: /my-?hammer/i.test(pasted) ? 'myhammer' : f.source,
       customer: { ...f.customer, ...p.customer },
     }));
     setParsed(true);
@@ -145,7 +79,7 @@ export default function LeadCapturePage() {
       }
       navigate(jobId ? `/projects/${jobId}` : '/projects');
     } catch (e2) {
-      setError(e2?.response?.data?.detail || t('lead_err_capture'));
+      setError(errorText(e2, t('lead_err_capture')));
     } finally {
       setSaving(false);
     }

@@ -66,6 +66,42 @@ const PATHS = {
     <path d="M22 4a7 7 0 0 0-8.6 9.3L4 22.7 9.3 28l9.4-9.4A7 7 0 0 0 28 10l-4 4-4-4 4-4a7 7 0
              0 0-2-2z" />
   ),
+  /* Planks laid in a staggered bond: the joints, not the boards, are what
+     reads as a floor at 19 px. */
+  boden: (
+    <>
+      <rect x="4" y="7" width="24" height="18" rx="2" />
+      <path d="M4 13h24M4 19h24M13 7v6M21 13v6M10 19v6" />
+    </>
+  ),
+  fenster: (
+    <>
+      <rect x="6" y="4" width="20" height="24" rx="1.5" />
+      <path d="M16 4v24M6 15h20" />
+    </>
+  ),
+  dach: (
+    <>
+      <path d="M3 17 16 6l13 11" />
+      <path d="M7 14v13h18V14" />
+      <path d="M21 9V5h3v6.5" />
+    </>
+  ),
+  heizung: (
+    <>
+      <rect x="4" y="7" width="24" height="17" rx="2.5" />
+      <path d="M10 7v17M16 7v17M22 7v17M8 24v3M24 24v3" />
+    </>
+  ),
+  /* Work without a calculator: three dots, the shape every phone uses for
+     "more". */
+  sonstiges: (
+    <>
+      <circle cx="8" cy="16" r="2.5" />
+      <circle cx="16" cy="16" r="2.5" />
+      <circle cx="24" cy="16" r="2.5" />
+    </>
+  ),
 };
 
 export default function TradeMark({ trade, size = 19, className = '' }) {

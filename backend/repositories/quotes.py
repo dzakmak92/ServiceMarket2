@@ -45,6 +45,19 @@ QUOTE_FIELDS = {
 }
 TIERS = ("basic", "standard", "premium")
 
+# The job side of an acceptance. A lead or quoted job moves to `accepted`.
+# A job the pro already booked as ordered by phone (PATCH /schedule with
+# order_confirmed) is `accepted` or `scheduled` before the customer clicks;
+# it keeps its status but must still get the agreed amount, or the Abschlag
+# and the bill basis would read 0. An amount already set is not overwritten.
+ACCEPT_JOB_SQL = (
+    "update jobs set "
+    "status = case when status in ('lead','quoted') "
+    "then 'accepted'::job_status else status end, "
+    "contract_amount = $2 "
+    "where id = $1 and (status in ('lead','quoted') "
+    "or (status in ('accepted','scheduled') and contract_amount is null))")
+
 
 async def _tax_context(pro_id: str, customer_id: Optional[str]) -> tax_rules.TaxContext:
     pro = await pg.fetchrow(
@@ -184,7 +197,8 @@ async def get_by_share_token(token: str) -> Optional[dict]:
                j.site_address, j.site_postal_code, j.site_city,
                j.scheduled_start, j.scheduled_end, j.started_at,
                j.completed_at, j.abnahme_at, j.abnahme_signed_by,
-               j.contract_amount, j.created_at
+               j.contract_amount, j.created_at,
+               nullif(btrim(j.customer_status_note), '') as customer_status_note
           from jobs j
          where j.share_token = $1 and j.deleted_at is null
         """, token)
@@ -683,9 +697,7 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
             "where group_id = $1 and id <> $2 and status not in ('accepted','superseded')",
             q["group_id"], quote_id)
         await con.execute(
-            "update jobs set status = 'accepted', contract_amount = $2 "
-            "where id = $1 and status in ('lead','quoted')",
-            q["job_id"], q["gross_total"])
+            ACCEPT_JOB_SQL, q["job_id"], q["gross_total"])
 
         # Acceptance is the moment a price stops being an opinion. Inside the
         # transaction on purpose: a quote accepted without its rates learned
@@ -763,7 +775,9 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
         if q["status"] == "accepted":
             job = await con.fetchrow(
                 "select status from jobs where id = $1", q["job_id"])
-            if job and job["status"] not in ("accepted", "quoted", "lead"):
+            # A date is not work: scheduling an accepted job (or booking a
+            # job ordered by phone) must not lock its quote.
+            if job and job["status"] not in ("accepted", "scheduled", "quoted", "lead"):
                 raise PermissionError(
                     "The work on this job has already started — reopening the "
                     "quote would say it was never agreed. Raise a Nachtrag or "
@@ -779,7 +793,7 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
                 q["group_id"], quote_id)
             await con.execute(
                 "update jobs set status = 'quoted', contract_amount = null "
-                "where id = $1 and status = 'accepted'", q["job_id"])
+                "where id = $1 and status in ('accepted','scheduled')", q["job_id"])
             keys = [r["key"] for r in await con.fetch(
                 "delete from pro_rate_samples where quote_id = $1 returning key",
                 quote_id)]
@@ -926,7 +940,7 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
             "kind": co["kind"],
             "description": f"Nachtrag: {co['title']}",
             "qty": 1,
-            "unit": "pcs",
+            "unit": "Stk",
             "unit_price": co["net_amount"],
             **_co_treatment(co["vat_rate"]),
             "source_change_order_id": str(co["id"]),
@@ -1264,9 +1278,7 @@ async def convert(quote_id: str, pro_id: str, *, mode: str,
                 "where group_id = $1 and id <> $2 and status not in ('accepted','superseded')",
                 q["group_id"], quote_id)
             await con.execute(
-                "update jobs set status = 'accepted', contract_amount = $2 "
-                "where id = $1 and status in ('lead','quoted')",
-                q["job_id"], q["gross_total"])
+                ACCEPT_JOB_SQL, q["job_id"], q["gross_total"])
             try:
                 await rates_repo.learn_from_quote(con, str(q["pro_id"]), quote_id)
             except Exception:  # noqa: BLE001

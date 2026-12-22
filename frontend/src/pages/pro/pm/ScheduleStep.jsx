@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
-import api from '../../../api/client';
+import api, { errorText } from '../../../api/client';
 import { moneyLocale } from '../../../utils/money';
 
 /**
@@ -170,7 +170,7 @@ export default function ScheduleStep({ job, t, onSaved }) {
       setDraft(null);
       await onSaved?.();
     } catch (e) {
-      setErr(e?.response?.data?.detail || t('generic_error'));
+      setErr(errorText(e, t('generic_error')));
     } finally { setBusy(false); }
   };
 

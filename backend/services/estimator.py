@@ -181,7 +181,7 @@ _FOLD = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "ß": "s",
 
 # The trades the picker offers, and the order it offers them in.
 #
-# The catalogue holds 21 trades and 136 job types. Fourteen of those trades are
+# The catalogue holds 24 trades and 149 job types. The small ones are
 # hidden rather than removed: their jobs stay in the file, keep their prices,
 # and `get_job` still resolves them, so an estimate or quote that already cites
 # one goes on working and reprints correctly. Only the picker is narrowed.
@@ -192,6 +192,11 @@ _FOLD = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "ß": "s",
 # end of the second row rather than in the middle of it.
 OFFERED_TRADES = (
     "maler", "fliesen", "elektrik", "sanitaer", "garten", "montage", "reinigung",
+    # Each has sourced market bands and its own hourly rates in the catalogue,
+    # so offering them prices nothing that was not already priced. The trades
+    # below these (one to three jobs each) stay hidden: a trade card that
+    # opens onto one template promises a calculator that is not there.
+    "boden", "fenster", "dach", "heizung",
 )
 
 # What to call them. The catalogue keys are terse and `elektrik` is the trade
@@ -205,6 +210,7 @@ TRADE_LABELS = {
     "maler": "Maler", "fliesen": "Fliesen", "elektrik": "Elektrik",
     "sanitaer": "Sanitär", "garten": "Garten", "montage": "Montage",
     "reinigung": "Reinigung",
+    "boden": "Boden", "fenster": "Fenster", "dach": "Dach", "heizung": "Heizung",
 }
 
 

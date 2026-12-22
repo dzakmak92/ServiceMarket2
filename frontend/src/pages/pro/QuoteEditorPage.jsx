@@ -13,7 +13,7 @@ import {
 
 
 const BLANK_LINE = {
-  kind: 'labor', description: '', qty: 1, unit: 'pcs',
+  kind: 'labor', description: '', qty: 1, unit: 'Stk',
   unit_price: 0, waste_factor: 0, discount_pct: 0, is_optional: false, is_selected: true,
 };
 
@@ -149,7 +149,7 @@ export default function QuoteEditorPage() {
       description: l.description.trim(),
       detail: l.detail || undefined,
       qty: Number(l.qty) || 0,
-      unit: l.unit || 'pcs',
+      unit: l.unit || 'Stk',
       unit_price: Number(l.unit_price) || 0,
       waste_factor: Number(l.waste_factor) || 0,
       discount_pct: Number(l.discount_pct) || 0,

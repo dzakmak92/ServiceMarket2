@@ -99,6 +99,11 @@ TRADE_TO_CATEGORY = {
     "maler": "painting", "fliesen": "tiling", "elektrik": "electrical",
     "sanitaer": "plumbing", "garten": "gardening", "reinigung": "home_cleaning",
     "montage": "handyman",
+    "boden": "flooring", "fenster": "windows", "dach": "roofing", "heizung": "hvac",
+    # Work the catalogue has no calculator for. It is a profile entry only:
+    # the estimator never offers a trade it cannot price, so quotes for this
+    # work are written by hand.
+    "sonstiges": "other",
 }
 ONBOARDING_TRADES = frozenset(TRADE_TO_CATEGORY.values())
 
@@ -354,7 +359,7 @@ async def forgot_password(data: ForgotPasswordIn, request: Request):
     delivered = await mailer.send(
         to=row["email"],
         subject="Passwort zurücksetzen",
-        text=(f"Hallo {row['name'] or ''},\n\n"
+        text=(f"{mailer.greeting(row['name'])}\n\n"
               f"mit diesem Link setzen Sie Ihr Passwort neu:\n\n{link}\n\n"
               f"Der Link gilt eine Stunde und kann nur einmal verwendet "
               f"werden. Wenn Sie das nicht angefordert haben, ignorieren Sie "

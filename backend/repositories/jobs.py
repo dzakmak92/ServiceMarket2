@@ -25,6 +25,8 @@ WRITABLE = {
     "source", "source_ref", "lead_captured_at", "urgency",
     "scheduled_start", "scheduled_end", "contract_amount", "notes",
     "recurring_contract_id", "visit_date",
+    # Shown at the top of the customer's link (migration 065).
+    "customer_status_note",
 }
 
 # Which statuses may follow which. Enforced here rather than in the DB so the

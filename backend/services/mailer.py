@@ -32,6 +32,13 @@ def _sender() -> str:
     return os.environ.get("MAIL_FROM") or "no-reply@servicemarket.at"
 
 
+def greeting(name: object) -> str:
+    """The salutation line. An account without a name got "Hallo ," with
+    the comma hanging off nothing; a neutral greeting reads as intended."""
+    n = str(name or "").strip()
+    return f"Hallo {n}," if n else "Guten Tag,"
+
+
 def configured() -> bool:
     """Whether anything would actually be delivered."""
     return bool(os.environ.get("RESEND_API_KEY") or os.environ.get("SMTP_HOST"))

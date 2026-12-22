@@ -7,7 +7,8 @@ import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
-import { isPremiumTier, planLabel } from '../../utils/tier';
+import { isPremiumTier, planLabel, PILOT } from '../../utils/tier';
+import { PRO_TRADES } from '../../utils/trade';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 import {
   User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
@@ -38,11 +39,11 @@ const SPOKEN_OPTIONS = [
   { code: 'ro', label: 'Română' },
   { code: 'ar', label: 'العربية' },
 ];
-const ALL_CATS = [
-  'plumbing', 'electrical', 'painting', 'home_cleaning', 'handyman',
-  'gardening', 'carpentry', 'hvac', 'moving', 'pest_control',
-  'locksmith', 'appliance_repair', 'tiling', 'flooring',
-];
+/* The same trades, words and order as onboarding. This used to be fourteen
+   English marketplace categories in lower case ("pest control"), none of
+   which matched what onboarding had just asked. */
+const TRADE_KEY = Object.fromEntries(PRO_TRADES.map((x) => [x.cat, x.key]));
+
 
 export default function ProSettingsPage() {
   const { user, refreshUser } = useAuth();
@@ -206,7 +207,6 @@ export default function ProSettingsPage() {
   const jobsDone = proProfile?.completed_jobs_count || 0;
   const yrs = proProfile?.years_experience || 0;
   const hr = proProfile?.hourly_rate || 0;
-  const monthlyFees = Number(proProfile?.monthly_fees) || 0;
 
   const ICONS = {
     about_me: User, services_areas: Briefcase, notifications: Bell, portfolio: ImageIcon, account: SettingsIcon, privacy: Shield, invoice_details: Receipt,
@@ -289,24 +289,24 @@ export default function ProSettingsPage() {
 
             <DocumentsCard t={t} proProfile={proProfile} onUpdated={setProProfile} />
 
-            {/* Plan card */}
-            <div className={`card-lg ${isPro ? 'border border-amber bg-amber/5' : ''}`} data-testid="settings-plan-card">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('pro_plan_current')}</span>
-                {isPro && <span className="pro-badge">PRO</span>}
-              </div>
+            {/* Plan card. One honest line, driven by plan_tier and PILOT: it
+                used to read "Explorer Aktiv" here while /billing said
+                "Standard", and a non-premium account was shown a per-contact
+                fee total from the old marketplace. No price: none is decided. */}
+            <div className="card-lg" data-testid="settings-plan-card">
+              <span className="text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('pro_plan_current')}</span>
               <p className="font-headings font-bold text-ink text-lg mt-1">
                 {planLabel(proProfile?.plan_tier, t)}
               </p>
               <p className="text-xs text-ink-muted mt-0.5">
-                {isPro ? `${planLabel(proProfile?.plan_tier, t)} ${t('billing_active')}` : `€${monthlyFees.toFixed(2)} ${t('billing_fees_this_month')}`}
+                {PILOT ? t('plan_pilot_lead') : `${planLabel(proProfile?.plan_tier, t)} ${t('billing_active')}`}
               </p>
               <Link
                 to="/billing"
                 className="btn-primary w-full text-xs py-2 mt-3"
                 data-testid="settings-manage-billing"
               >
-                {t('billing_manage')}
+                {t('pa_plan_view')}
               </Link>
             </div>
           </div>
@@ -421,15 +421,18 @@ export default function ProSettingsPage() {
                   <div className="card-lg">
                     <h2 className="font-headings font-bold text-ink text-lg mb-4">{t('settings_services')}</h2>
                     <div className="flex flex-wrap gap-2">
-                      {ALL_CATS.map((cat) => (
+                      {/* Old marketplace categories still on a profile stay
+                          visible, so they can be switched off. */}
+                      {[...PRO_TRADES.map((x) => x.cat),
+                        ...selectedCats.filter((c) => !TRADE_KEY[c])].map((cat) => (
                         <button
                           key={cat}
                           onClick={() => toggleCat(cat)}
-                          className={`px-3 py-1.5 rounded-full text-sm border transition-all capitalize
+                          className={`px-3 py-1.5 rounded-full text-sm border transition-all
                             ${selectedCats.includes(cat) ? 'border-teal bg-teal/10 text-teal font-medium' : 'border-sm-border bg-paper text-ink-soft hover:bg-cream-soft'}`}
                           data-testid={`service-cat-${cat}`}
                         >
-                          {cat.replace('_', ' ')}
+                          {TRADE_KEY[cat] ? t(`trade_${TRADE_KEY[cat]}`) : cat.replace('_', ' ')}
                         </button>
                       ))}
                     </div>

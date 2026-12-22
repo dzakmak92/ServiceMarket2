@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLang } from '../contexts/LangContext';
-import api from '../api/client';
+import api, { errorText } from '../api/client';
 import { fmtDate, fmtDateTime } from '../utils/money';
 import { useAuth } from '../contexts/AuthContext';
 import { useCookieConsent } from '../contexts/CookieConsentContext';
@@ -104,7 +104,7 @@ export default function PrivacySettings() {
       // We could log the user out here; instead we keep them logged in so they
       // can cancel within the grace window if it was a mistake.
     } catch (e) {
-      setDeleteError(e.response?.data?.detail || 'Could not schedule deletion.');
+      setDeleteError(errorText(e, t('generic_error')));
     } finally {
       setDeleting(false);
     }

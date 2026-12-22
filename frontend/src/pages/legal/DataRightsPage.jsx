@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLang } from '../../contexts/LangContext';
-import api from '../../api/client';
+import api, { errorText } from '../../api/client';
 import LegalPageLayout from './LegalPageLayout';
 import { CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
@@ -25,7 +25,7 @@ export default function DataRightsPage() {
       const { data } = await api.post('/api/privacy/data-rights-request', form);
       setSuccess({ id: data.id, due_at: data.due_at });
     } catch (err) {
-      setError(err.response?.data?.detail || t('dsr_err_submit'));
+      setError(errorText(err, t('dsr_err_submit')));
     } finally {
       setSubmitting(false);
     }

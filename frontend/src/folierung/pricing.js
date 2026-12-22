@@ -390,15 +390,15 @@ export function quoteLinesFrom(input, result, settings = DEFAULT_SETTINGS) {
   const m = result.material;
   add('material', `Architekturfolie ${decor.label}`, m.m2, 'm²', m.vk,
     m.lfm != null ? `${String(m.lfm.toFixed(1)).replace('.', ',')} lfm von der ${s.nesting?.rollWidthMm || 1220}-mm-Rolle, inkl. Umschlag und Verschnitt` : `inkl. ${s.waste} % Verschnitt`);
-  add('material', 'Primer', 1, 'pcs', result.primer.vk, result.primer.text);
-  add('material', 'Verbrauchsmaterial (Reiniger, Schleifvlies, Spachtel)', 1, 'pcs', result.consumables.vk);
+  add('material', 'Primer', 1, 'Stk', result.primer.vk, result.primer.text);
+  add('material', 'Verbrauchsmaterial (Reiniger, Schleifvlies, Spachtel)', 1, 'Stk', result.consumables.vk);
   add('labor', 'Folierarbeiten inkl. Vorarbeit und Rüsten', result.hours.total, 'h', result.labor.vk, counted);
-  for (const x of result.extras) add('other', x.label, 1, 'pcs', x.vk);
-  add('travel', 'Anfahrt', 1, 'pcs', result.travelVk);
-  add('other', 'Zuschlag Wochenende / Nacht', 1, 'pcs', result.weekendVk);
+  for (const x of result.extras) add('other', x.label, 1, 'Stk', x.vk);
+  add('travel', 'Anfahrt', 1, 'Stk', result.travelVk);
+  add('other', 'Zuschlag Wochenende / Nacht', 1, 'Stk', result.weekendVk);
   const sum = lines.reduce((a, l) => a + l.qty * l.unit_price, 0);
   const gap = r2(result.vk - sum);
-  if (gap > 0.5) lines.push({ kind: 'other', description: 'Mindestauftragswert, Ausgleich', qty: 1, unit: 'pcs', unit_price: gap, ...tax });
+  if (gap > 0.5) lines.push({ kind: 'other', description: 'Mindestauftragswert, Ausgleich', qty: 1, unit: 'Stk', unit_price: gap, ...tax });
   return lines.map((l, i) => ({ ...l, position: i + 1 }));
 }
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import CalcDraftList, { useCalcDrafts } from '../../components/pro/CalcDraftList';
 import SkeletonList from '../../components/motion/SkeletonList';
-import api from '../../api/client';
+import api, { errorText } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
@@ -290,7 +290,7 @@ export default function QuotesPage() {
       setQuotes(q.quotes || []);
       setJobs(j.jobs || []);
     } catch (e) {
-      setError(e?.response?.data?.detail || t('quotes_err_load'));
+      setError(errorText(e, t('quotes_err_load')));
     } finally {
       setLoading(false);
     }
@@ -358,7 +358,7 @@ export default function QuotesPage() {
     try {
       await openQuotePdf(id);
     } catch (e) {
-      setError(e?.response?.data?.detail || t('generic_error'));
+      setError(errorText(e, t('generic_error')));
       window.scrollTo({ top: 0 });
     } finally {
       setBusyId(null);
@@ -378,7 +378,7 @@ export default function QuotesPage() {
       // says why. Shown at the top, because the row it belongs to is about
       // to be somewhere else in the list.
       setDeleting(null);
-      setError(e?.response?.data?.detail || t('generic_error'));
+      setError(errorText(e, t('generic_error')));
       window.scrollTo({ top: 0 });
     } finally {
       setBusyId(null);
@@ -401,7 +401,7 @@ export default function QuotesPage() {
       ok = true;
       await load();
     } catch (e) {
-      setError(e?.response?.data?.detail || `Could not ${path} the quote`);
+      setError(errorText(e, t('generic_error')));
     } finally {
       setBusyId(null);
     }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import api, { formatError } from '../../../api/client';
+import api, { formatError, errorText } from '../../../api/client';
 import { fmtEur } from '../../../utils/money';
 import {
   Loader2, Plus, Trash2, Send, FileSignature, Receipt, Check, AlertCircle, ArrowRight, Clock,
@@ -98,7 +98,7 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
       await api.post(`/api/jobs/${projectId}/change-orders`, { title: title.trim(), description: desc.trim(), items: clean });
       setTitle(''); setDesc(''); setItems([{ description: '', qty: 1, unit_net: '' }]); setOpen(false);
       await reload();
-    } catch (e) { setErr(e?.response?.data?.detail || 'Failed'); }
+    } catch (e) { setErr(errorText(e, t('generic_error'))); }
     finally { setBusy(false); }
   };
 

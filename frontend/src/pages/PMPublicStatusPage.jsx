@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import api, { apiBase } from '../api/client';
+import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur, fmtDateLong as fmtDate } from '../utils/money';
 import {
@@ -73,7 +73,7 @@ export default function PMPublicStatusPage() {
   const load = useCallback(() => (
     api.get(`/api/portal/${shareToken}`)
       .then((r) => { setData(r.data); setError(''); })
-      .catch((e) => setError(e?.response?.data?.detail || t('portal_link_invalid')))
+      .catch((e) => setError(errorText(e, t('portal_link_invalid'))))
       .finally(() => setLoading(false))
   ), [shareToken, t]);
 
@@ -203,6 +203,16 @@ export default function PMPublicStatusPage() {
             </p>
           )}
         </div>
+
+        {/* The pro's own line for the customer, set on the job's share tab. */}
+        {job.customer_status_note && (
+          <section className="card-lg border-l-4 border-teal" data-testid="portal-status-note">
+            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-1">
+              {t('pa_portal_note_title')}
+            </p>
+            <p className="text-sm text-ink whitespace-pre-wrap">{job.customer_status_note}</p>
+          </section>
+        )}
 
         {/* Who is doing the work. A customer asked to approve money should not
             have to guess who is asking. */}
