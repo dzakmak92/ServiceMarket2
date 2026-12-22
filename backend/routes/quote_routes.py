@@ -490,26 +490,66 @@ async def draft_abschlag(job_id: str, body: AbschlagIn,
 # Customer portal — no account, share token is the credential
 # ══════════════════════════════════════════════════════════════════════
 
+# German first: the portal is addressed to the customer of an Austrian or
+# German business, and these sentences are shown to them as they are.
+MSG_LINK_INVALID = "Dieser Link ist nicht mehr gültig."
+MSG_ALREADY_DECIDED = ("Über dieses Angebot wurde bereits entschieden. "
+                       "Die Seite zeigt jetzt den aktuellen Stand.")
+
+
+async def _is_own_preview(request: Request, job: dict) -> bool:
+    """The business opening its own customer's link ("Vorschau").
+
+    Every open marked the quotes viewed, so the pro checking the page before
+    sending it told themselves the customer had read it. Decided by the
+    session cookie of the job's own pro; anybody else, logged in or not, is
+    the customer.
+    """
+    from auth import get_current_user_optional
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "tradesperson":
+        return False
+    try:
+        pro_id = await require_pro_id(user)
+    except HTTPException:
+        return False
+    return str(pro_id) == str(job.get("pro_id"))
+
+
 @public_router.get("/{share_token}")
-async def portal_view(share_token: str):
+async def portal_view(share_token: str, request: Request):
     data = await repo.get_by_share_token(share_token)
     if not data:
-        raise HTTPException(404, "This link is no longer valid.")
-    for q in data["quotes"]:
-        await repo.mark_viewed(str(q["id"]))
-    return _public_portal(data)
+        raise HTTPException(404, MSG_LINK_INVALID)
+    preview = await _is_own_preview(request, dict(data["job"]))
+    if not preview:
+        for q in data["quotes"]:
+            await repo.mark_viewed(str(q["id"]))
+    out = _public_portal(data)
+    out["preview"] = preview
+    return out
 
 
 # Internal ids the link holder has no use for. The customer id in particular
 # was the key to another tenant's CRM record (see repositories/ownership.py);
-# the page needs only the quote ids it posts decisions against.
+# the page needs only the quote ids it posts decisions against. How sure the
+# estimator was of its own price, and which catalogue rows and rate keys it
+# drew on, are the business's working notes, not part of the offer.
 _PORTAL_JOB_HIDDEN = ("id", "pro_id", "customer_id")
 _PORTAL_QUOTE_HIDDEN = ("pro_id", "customer_id", "job_id", "supersedes_id",
-                        "template_id", "group_id")
+                        "template_id", "group_id", "ai_confidence", "ai_sources",
+                        "legacy_id")
+_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "waste_factor")
 
 
 def _public_quote(q):
-    return {k: v for k, v in dict(q).items() if k not in _PORTAL_QUOTE_HIDDEN} if q else q
+    if not q:
+        return q
+    out = {k: v for k, v in dict(q).items() if k not in _PORTAL_QUOTE_HIDDEN}
+    if out.get("lines") is not None:
+        out["lines"] = [{k: v for k, v in dict(l).items() if k not in _PORTAL_LINE_HIDDEN}
+                        for l in out["lines"]]
+    return out
 
 
 def _public_portal(data: dict) -> dict:
@@ -582,6 +622,10 @@ class PortalAcceptIn(BaseModel):
     # version alone already pins it; the current portal sends both.
     version: Optional[int] = Field(default=None, ge=1)
     gross_total: Optional[float] = None
+    # The optional positions the customer ticked (line ids). None leaves the
+    # business's own preselection as it is; a list is the customer's choice,
+    # and the accepted total is recomputed from it on the server.
+    options: Optional[list[str]] = Field(default=None, max_length=200)
 
 
 class PortalRejectIn(BaseModel):
@@ -605,7 +649,7 @@ async def portal_accept(share_token: str, quote_id: str, body: PortalAcceptIn,
                         request: Request):
     data = await repo.get_by_share_token(share_token)
     if not data:
-        raise HTTPException(404, "Dieser Link ist nicht mehr gültig.")
+        raise HTTPException(404, MSG_LINK_INVALID)
     if not any(str(q["id"]) == quote_id for q in data["quotes"]):
         # Revised since the page was loaded: the version on the customer's
         # screen is superseded. Say that, rather than "link not valid".
@@ -614,12 +658,13 @@ async def portal_accept(share_token: str, quote_id: str, body: PortalAcceptIn,
             quote_id, data["job"]["id"])
         if replaced:
             raise HTTPException(409, repo.STALE_QUOTE)
-        raise HTTPException(404, "Dieser Link ist nicht mehr gültig.")
+        raise HTTPException(404, MSG_LINK_INVALID)
     before = next(q for q in data["quotes"] if str(q["id"]) == quote_id)
     try:
         row = await repo.accept(
             quote_id, portal=True,
             expected=body.model_dump(include={"version", "gross_total"}, exclude_none=True),
+            options=body.options,
             make_evidence=_quote_evidence(request, "accepted", body.name))
     except repo.QuoteExpired as e:
         # Recorded as expired, so the page and the pro's list agree with the
@@ -640,15 +685,23 @@ async def portal_reject(share_token: str, quote_id: str, body: PortalRejectIn,
                         request: Request):
     from services.decisions import CLOSED_JOB, MSG_JOB_CLOSED
     data = await repo.get_by_share_token(share_token)
-    if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
-        raise HTTPException(404, "This link is no longer valid.")
+    if not data:
+        raise HTTPException(404, MSG_LINK_INVALID)
+    if not any(str(q["id"]) == quote_id for q in data["quotes"]):
+        # Declined or replaced since this page loaded (a second tab, a double
+        # tap): say so, not that the whole link is dead.
+        if await pg.fetchval("select 1 from quotes where id::text = $1 and job_id = $2",
+                             quote_id, data["job"]["id"]):
+            raise HTTPException(409, MSG_ALREADY_DECIDED)
+        raise HTTPException(404, MSG_LINK_INVALID)
     if data["job"]["status"] in CLOSED_JOB:
         raise HTTPException(409, MSG_JOB_CLOSED)
     try:
         row = await repo.reject(quote_id, body.reason,
                                 make_evidence=_quote_evidence(request, "rejected", body.name))
-    except LookupError as e:
-        raise HTTPException(404, str(e))
+    except LookupError:
+        # Decided already (here or by the business) since the page loaded.
+        raise HTTPException(409, MSG_ALREADY_DECIDED) from None
     await _tell_pro_about_quote(dict(row), dict(data["job"]), accepted=False,
                                 reason=(body.reason or "").strip()[:500])
     return _public_quote(row)

@@ -579,7 +579,7 @@ class QuoteExpired(ValueError):
 
 
 async def accept(quote_id: str, *, pro_id: Optional[str] = None,
-                 expected: Optional[dict] = None,
+                 expected: Optional[dict] = None, options: Optional[list] = None,
                  portal: bool = False, make_evidence=None) -> dict:
     """Accept a quote. Reachable from the pro side (verbal acceptance on site)
     and from the customer portal, hence the optional pro scope.
@@ -609,7 +609,11 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
             if q["status"] == "expired" or is_expired(q["valid_until"]):
                 raise QuoteExpired(q["valid_until"] or date.today())
         if q["status"] in ("expired", "superseded", "rejected"):
-            raise ValueError(f"A {q['status']} quote cannot be accepted.")
+            raise ValueError({
+                "expired": "Dieses Angebot ist abgelaufen.",
+                "superseded": STALE_QUOTE,
+                "rejected": "Dieses Angebot wurde bereits abgelehnt.",
+            }[q["status"]])
 
         if expected:
             # The customer accepts what was on their screen, or nothing. The
@@ -619,8 +623,24 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
             if expected.get("version") is not None \
                     and int(expected["version"]) != int(q["version"]):
                 raise ValueError(STALE_QUOTE)
-            if expected.get("gross_total") is not None \
-                    and abs(float(expected["gross_total"]) - float(q["gross_total"])) > 0.005:
+
+        if options is not None:
+            # The customer's choice of optional positions. Only optional
+            # lines of this quote move; the totals follow from the
+            # recalc_quote_totals trigger, so the accepted amount is the
+            # server's sum, never the browser's. Rolled back with everything
+            # else if the acceptance fails below.
+            await con.execute(
+                "update quote_lines set is_selected = (id::text = any($2::text[])) "
+                "where quote_id = $1 and is_optional",
+                quote_id, [str(o) for o in options])
+            q = await con.fetchrow("select * from quotes where id = $1", quote_id)
+
+        if expected and expected.get("gross_total") is not None:
+            # With options the page adds the lines up itself, the same way
+            # the trigger does; a cent of float rounding is not a new offer.
+            tol = 0.02 if options is not None else 0.005
+            if abs(float(expected["gross_total"]) - float(q["gross_total"])) > tol:
                 raise ValueError(STALE_QUOTE)
 
         # One accepted quote per job (quotes_one_accepted_per_job). Checked
