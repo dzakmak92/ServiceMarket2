@@ -19,7 +19,7 @@ from typing import Any, Optional
 
 from db import pg
 from repositories import ownership
-from services import ustva_de
+from services import csv_safe, ustva_de
 
 # The five categories a tradesperson's expenses actually fall into, plus a
 # catch-all. Kept short on purpose: a long list means everything lands in
@@ -552,7 +552,8 @@ def _csv(header: list[str], rows: list[list]) -> str:
                    lineterminator="\r\n")
     w.writerow(header)
     for r in rows:
-        w.writerow(r)
+        # Names and descriptions are user text; see services.csv_safe.
+        w.writerow(csv_safe.row(r))
     return "\ufeff" + buf.getvalue()
 
 
