@@ -39,11 +39,15 @@ const REFRESHABLE = new Set(['Not authenticated', 'Token expired', 'Invalid toke
 let refreshPromise = null;
 let lastRefreshAt = Date.now();
 
+/* Resolves true when renewed, false when the server refused (401/403: the
+   session is over), and null when the refresh itself could not be answered
+   (offline, a 5xx). Only a refusal may end the session: clearing a good
+   refresh cookie over a dropped connection signed people out on site. */
 export function refreshSession() {
   if (!refreshPromise) {
     refreshPromise = api.post('/api/auth/refresh', null, { _isRefresh: true })
       .then(() => { lastRefreshAt = Date.now(); return true; })
-      .catch(() => false)
+      .catch((e) => ([401, 403].includes(e?.response?.status) ? false : null))
       .finally(() => { setTimeout(() => { refreshPromise = null; }, 0); });
   }
   return refreshPromise;
@@ -78,10 +82,14 @@ api.interceptors.response.use(
     const detail = error?.response?.data?.detail;
     const skip = NO_REFRESH.some((u) => url.includes(u));
     if (!skip && !config._retried && REFRESHABLE.has(detail)) {
-      if (await refreshSession()) {
+      const renewed = await refreshSession();
+      if (renewed) {
         config._retried = true;
         return api(config);
       }
+      // Not refused, just not reachable: keep the session and let the
+      // screen show its error instead of signing the pro out.
+      if (renewed === null) return Promise.reject(error);
     }
 
     /* Some calls are best-effort mirrors that a logged-out visitor is
