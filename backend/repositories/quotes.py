@@ -572,9 +572,16 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     only manage `{title} — {category}`, qty 1, unit_net = the whole total,
     because its quotes had no lines to inherit.
 
-    It no longer bills the whole contract again after Abschläge: a plain
-    invoice asked for on a job with live Abschlagsrechnungen becomes the
-    Schlussrechnung, which deducts them at issue.
+    Three things it no longer does:
+
+    · Draw up a second draft. If this job already has one of this type, that
+      one is returned — "Weiter bearbeiten" used to land here and pile up a
+      fresh duplicate every time.
+    · Refuse a job with no quote. A phone job agreed on a handshake still has
+      to be billed; it gets an empty draft and the pro types the positions.
+    · Bill the whole contract again after Abschläge. A plain invoice asked for
+      on a job with live Abschlagsrechnungen becomes the Schlussrechnung,
+      which deducts them at issue.
     """
     from repositories import invoices as invoices_repo
 
@@ -602,10 +609,11 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
         # deduct the Abschläge a second time.
         invoice_type = "standard"
 
+    existing = await _open_draft(pro_id, job_id, invoice_type)
+    if existing:
+        return await invoices_repo.get(pro_id, str(existing["id"]))
+
     lines = await to_invoice_lines(pro_id, job_id)
-    if not lines:
-        raise ValueError(
-            "Nothing to invoice: this job has no accepted quote and no approved change orders.")
     if settled:
         # Only what is not billed yet: the accepted quote is already on the
         # live invoice, so inheriting it again would bill the contract twice.

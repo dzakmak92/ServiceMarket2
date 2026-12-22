@@ -348,6 +348,20 @@ async def get_invoice(invoice_id: str, user: dict = Depends(get_current_user)):
     return inv
 
 
+@router.delete("/{invoice_id}", status_code=204)
+async def delete_invoice(invoice_id: str, user: dict = Depends(get_current_user)):
+    """Delete a draft. Answered 405 before — there was no route — so every
+    abandoned draft stayed at the top of the list for good. An issued invoice
+    is refused with 409: it can only be cancelled by a Storno."""
+    pro_id = await require_pro_id(user)
+    try:
+        await repo.delete_draft(pro_id, invoice_id)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+
+
 @router.put("/{invoice_id}/lines")
 async def replace_lines(invoice_id: str, body: LinesIn,
                         user: dict = Depends(get_current_user)):

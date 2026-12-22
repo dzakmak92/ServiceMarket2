@@ -388,13 +388,15 @@ async def complete_job(job_id: str,
         invoice = await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except (LookupError, ValueError) as e:
         return {"job": job, "invoice": None, "invoice_error": str(e)}
-    # Only once the invoice exists. `completed -> invoiced` is a real
-    # transition and claiming it without a document would be a lie the ledger
-    # then has to live with.
-    try:
-        job = await jobs_repo.set_status(pro_id, job_id, "invoiced")
-    except ValueError:
-        pass
+    # Only once the invoice has something on it. `completed -> invoiced` is a
+    # real transition and claiming it without a document would be a lie the
+    # ledger then has to live with — and a job with no quote now gets an empty
+    # draft for the pro to fill in, which is not a document yet either.
+    if invoice.get("lines"):
+        try:
+            job = await jobs_repo.set_status(pro_id, job_id, "invoiced")
+        except ValueError:
+            pass
     return {"job": job, "invoice": invoice, "invoice_error": None}
 
 

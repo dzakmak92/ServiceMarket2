@@ -228,7 +228,9 @@ async def issue(pro_id: str, invoice_id: str, *,
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
         if not lines:
-            raise ValueError("Cannot issue an invoice with no line items.")
+            raise ValueError(
+                "Eine Rechnung ohne Positionen kann nicht ausgestellt werden. "
+                "Bitte mindestens eine Position eintragen.")
 
         # The two ways a job gets billed twice. A plain invoice on top of
         # Abschläge charges the whole contract again — it has to be the
@@ -448,6 +450,42 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
     if st["customer_id"]:
         await customers_repo.refresh_rollups(str(st["customer_id"]))
     return dict(st)
+
+
+async def delete_draft(pro_id: str, invoice_id: str) -> None:
+    """Delete an invoice that was never issued.
+
+    Only a draft: it has no number and no legal effect, and the database
+    refuses to delete anything else anyway (invoices_enforce_immutability).
+    Without this, every abandoned attempt stayed at the top of the list for
+    good.
+
+    Drafts drawn up before Nachträge were consumed at issue had already
+    flipped theirs to `invoiced`. Those are handed back, unless an issued
+    invoice really does carry them.
+    """
+    async with pg.transaction() as con:
+        inv = await con.fetchrow(
+            "select status from invoices where id = $1 and pro_id = $2 for update",
+            invoice_id, pro_id)
+        if not inv:
+            raise LookupError("Invoice not found")
+        if inv["status"] != "draft":
+            raise PermissionError(
+                "Eine ausgestellte Rechnung kann nicht gelöscht werden. "
+                "Bitte stornieren.")
+        await con.execute(
+            """
+            update change_orders c set status = 'approved'
+             where c.status = 'invoiced'
+               and c.id in (select source_change_order_id from invoice_lines
+                             where invoice_id = $1 and source_change_order_id is not null)
+               and not exists (
+                 select 1 from invoice_lines l join invoices i on i.id = l.invoice_id
+                  where l.source_change_order_id = c.id and i.id <> $1
+                    and i.status <> 'draft' and i.cancelled_at is null)
+            """, invoice_id)
+        await con.execute("delete from invoices where id = $1", invoice_id)
 
 
 def _json_list(v: Any) -> list:
