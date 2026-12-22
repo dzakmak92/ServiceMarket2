@@ -296,7 +296,11 @@ async def _check_expense_links(pro_id: str, payload: dict,
     links = ownership.changed(current, job_id=payload.get("job_id"),
                               storage_ref=payload.get("storage_ref"))
     await ownership.require(pro_id, job_id=links.get("job_id"))
-    ownership.require_storage_ref(pro_id, links.get("storage_ref"))
+    # A receipt behind an expense is kept for seven years (§132 BAO); it has
+    # to be this business's upload in the receipts or documents bucket, and
+    # it has to exist.
+    await ownership.require_stored_file(pro_id, links.get("storage_ref"),
+                                        ("receipts", "documents"))
 
 
 async def create_expense(pro_id: str, data: dict) -> dict:

@@ -517,7 +517,8 @@ async def onboarding(data: OnboardingIn, request: Request,
 
     def _own_ref(ref):
         ref = (ref or "").strip() or None
-        return ref if ref and existing_pro and ownership.storage_ref_owned(existing_pro, ref) else None
+        return ref if ref and existing_pro and ownership.storage_ref_owned(
+            existing_pro, ref, ("documents",)) else None
 
     licence_file_id = _own_ref(licence_file_id)
     data.insurance_file_id = _own_ref(data.insurance_file_id)

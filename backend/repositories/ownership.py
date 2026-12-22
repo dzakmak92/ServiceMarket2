@@ -90,16 +90,37 @@ async def require_line_sources(pro_id: str, lines: list[dict]) -> None:
             raise NotOwned("Change order not found")
 
 
-def storage_ref_owned(pro_id: str, ref: Optional[str]) -> bool:
+def storage_ref_owned(pro_id: str, ref: Optional[str],
+                      buckets: Optional[Iterable[str]] = None) -> bool:
     """Storage keys always begin with the owning pro's id (see
-    services.storage.build_key), so ownership is a prefix check. The same rule
-    GET /api/uploads/signed already applies before signing a URL."""
+    services.storage.build_key), so ownership is a prefix check — made on the
+    normalised key, so "../", "./", "//" or an encoded dot cannot walk out of
+    the prefix the check looked at. The same rule GET /api/uploads/signed
+    applies before signing a URL."""
     if not ref:
         return True
-    bucket, _, key = ref.partition("/")
-    return bool(bucket) and key.startswith(f"{pro_id}/") and ".." not in key
+    from services import storage
+    try:
+        storage.normalize_ref(ref, pro_id=pro_id, buckets=buckets)
+    except storage.InvalidRef:
+        return False
+    return True
 
 
-def require_storage_ref(pro_id: str, ref: Optional[str]) -> None:
-    if not storage_ref_owned(pro_id, ref):
+def require_storage_ref(pro_id: str, ref: Optional[str],
+                        buckets: Optional[Iterable[str]] = None) -> None:
+    if not storage_ref_owned(pro_id, ref, buckets):
+        raise NotOwned("File not found")
+
+
+async def require_stored_file(pro_id: str, ref: Optional[str],
+                              buckets: Optional[Iterable[str]] = None) -> None:
+    """require_storage_ref, plus: the object must actually be in storage when
+    that can be checked. A row pointing at nothing is a receipt that is gone
+    at the tax audit, or a portal photo that renders broken."""
+    require_storage_ref(pro_id, ref, buckets)
+    if not ref:
+        return
+    from services import storage
+    if await storage.exists(*storage.normalize_ref(ref)) is False:
         raise NotOwned("File not found")
