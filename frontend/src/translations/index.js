@@ -1,6 +1,7 @@
 const t = {
   en: {
     // ── money-tax ──
+    tax_accountant_year_only: 'This link opens only {year}. For another year, pick it above and create a new link.',
     overdue_last_sent: 'Last reminder: {level} on {date}',
     tax_subtitle_de: 'Tax reports for Germany (UStVA, EÜR) + DATEV export.',
     tax_tab_ustva_de: 'UStVA',
@@ -2087,6 +2088,7 @@ const t = {
 
   de: {
     // ── money-tax ──
+    tax_accountant_year_only: 'Dieser Link öffnet nur das Jahr {year}. Für ein anderes Jahr oben wählen und neuen Link erstellen.',
     overdue_last_sent: 'Zuletzt erinnert: {level} am {date}',
     tax_subtitle_de: 'Steuer-Reports für Deutschland (UStVA, EÜR) + DATEV-Export.',
     tax_tab_ustva_de: 'UStVA',
@@ -4058,6 +4060,7 @@ const t = {
 
   tr: {
     // ── money-tax ──
+    tax_accountant_year_only: 'Bu bağlantı yalnızca {year} yılını açar. Başka bir yıl için yukarıdan seçip yeni bağlantı oluşturun.',
     overdue_last_sent: 'Son hatırlatma: {date} tarihinde {level}',
     tax_subtitle_de: 'Almanya için vergi raporları (UStVA, EÜR) + DATEV dışa aktarımı.',
     tax_tab_ustva_de: 'UStVA',
@@ -5961,6 +5964,7 @@ const t = {
 
   es: {
     // ── money-tax ──
+    tax_accountant_year_only: 'Este enlace solo abre {year}. Para otro año, elígelo arriba y crea un enlace nuevo.',
     overdue_last_sent: 'Último recordatorio: {level} el {date}',
     tax_subtitle_de: 'Informes fiscales para Alemania (UStVA, EÜR) + exportación DATEV.',
     tax_tab_ustva_de: 'UStVA',

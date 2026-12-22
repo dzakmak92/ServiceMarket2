@@ -383,6 +383,19 @@ async def _share(token: str) -> dict:
     return row
 
 
+def _share_year(share: dict, year: Optional[int]) -> int:
+    """The one year this link was minted for.
+
+    The link said "one business and one year", but `?year=` read any year the
+    business had. A link handed over for 2025 is now refused for 2024; links
+    without a stored year are held to the year they were created in.
+    """
+    fixed = share["year"] or share["created_at"].year
+    if year is not None and year != fixed:
+        raise HTTPException(404, f"Dieser Link gilt nur für das Jahr {fixed}.")
+    return fixed
+
+
 @public_router.get("/accountant/{token}")
 async def accountant_view(token: str, year: Optional[int] = None):
     """The year, as an accountant needs it: EÜR, four USt-VA buckets, mileage.
@@ -392,7 +405,7 @@ async def accountant_view(token: str, year: Optional[int] = None):
     """
     share = await _share(token)
     pro_id = str(share["pro_id"])
-    y = year or share["year"] or date.today().year
+    y = _share_year(share, year)
     pro = await pg.fetchrow(
         "select business_name, business_address, business_postal_code, "
         "business_city, vat_id, tax_number, invoice_country, is_kleinunternehmer "
@@ -418,7 +431,7 @@ async def accountant_view(token: str, year: Optional[int] = None):
 async def accountant_csv(token: str, kind: str, year: Optional[int] = None):
     share = await _share(token)
     pro_id = str(share["pro_id"])
-    y = year or share["year"] or date.today().year
+    y = _share_year(share, year)
     builder = {"datev": repo.datev_csv, "revenue": repo.revenue_csv,
                "expenses": repo.expenses_csv}.get(kind)
     if not builder:

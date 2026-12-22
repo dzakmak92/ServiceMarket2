@@ -842,20 +842,26 @@ function ReceiptsTab({ year, t, isDE }) {
 // ──────────────────────────────────────────────
 function ReportsTab({ year, t, isDE }) {
   const [accountantToken, setAccountantToken] = useState(null);
+  const [shareYear, setShareYear] = useState(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [datevQuarter, setDatevQuarter] = useState('');
   const BASE = apiBase;
 
   useEffect(() => {
-    api.get('/api/tax/accountant-share').then((r) => setAccountantToken(r.data.accountant_token)).catch(() => {});
+    api.get('/api/tax/accountant-share').then((r) => {
+      setAccountantToken(r.data.accountant_token);
+      setShareYear(r.data.share?.year || null);
+    }).catch(() => {});
   }, []);
 
   const issue = async () => {
     setBusy(true);
     try {
-      const { data } = await api.post('/api/tax/accountant-share');
+      // For the year on screen: the link only ever opens that one year.
+      const { data } = await api.post(`/api/tax/accountant-share?year=${year}`);
       setAccountantToken(data.accountant_token);
+      setShareYear(year);
     } finally { setBusy(false); }
   };
   const revoke = async () => {
@@ -962,6 +968,11 @@ function ReportsTab({ year, t, isDE }) {
           <p className="text-sm font-headings font-bold text-ink">{t('tax_accountant_title')}</p>
         </div>
         <p className="text-sm text-ink-muted mb-3">{t('tax_accountant_help')}</p>
+        {accountantToken && shareYear && (
+          <p className="text-xs text-ink-muted mb-2" data-testid="tax-accountant-year">
+            {t('tax_accountant_year_only', { year: shareYear })}
+          </p>
+        )}
         {accountantToken ? (
           <div className="flex items-center gap-2 flex-wrap">
             <code className="text-xs bg-cream-soft px-3 py-2 rounded-[10px] border border-sm-border flex-1 min-w-[260px] break-all" data-testid="tax-accountant-url">

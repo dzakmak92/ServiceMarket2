@@ -14,12 +14,13 @@ export default function AccountantSharePage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [year, setYear] = useState(new Date().getFullYear());
-
-  const load = async (yr) => {
+  /* A link is minted for one year and the server answers only that one, so
+     the page asks for the link's year instead of choosing one itself — a
+     calendar-year default turned a 2025 link opened in 2026 into an error. */
+  const load = async () => {
     setLoading(true);
     try {
-      const { data: d } = await api.get(`/api/tax/public/accountant/${token}?year=${yr}`);
+      const { data: d } = await api.get(`/api/tax/public/accountant/${token}`);
       setData(d);
     } catch (e) {
       setError(e?.response?.data?.detail || t('err_not_found'));
@@ -27,9 +28,9 @@ export default function AccountantSharePage() {
   };
 
   useEffect(() => {
-    load(year);
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, year]);
+  }, [token]);
 
   if (loading) return <div className="min-h-screen bg-cream flex items-center justify-center"><Loader2 size={28} className="text-teal animate-spin" /></div>;
   if (error) return (
@@ -72,9 +73,7 @@ export default function AccountantSharePage() {
               {data.business?.is_kleinunternehmer && <span className="ml-2 inline-block bg-amber/15 text-amber-text text-[10px] uppercase px-1.5 py-0.5 rounded-full">Kleinunternehmer</span>}
             </p>
           </div>
-          <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="sm-select text-sm" data-testid="accountant-year">
-            {[year, year - 1, year - 2].map((y) => <option key={y} value={y}>{y}</option>)}
-          </select>
+          <p className="text-sm font-headings font-bold text-ink" data-testid="accountant-year">{data.year}</p>
         </div>
 
         {/* P&L summary */}
