@@ -245,6 +245,12 @@ async def login(data: LoginIn, response: Response, request: Request):
 
     await pg.execute("delete from platform_settings where key = $1",
                      f"login_attempt:{identifier}")
+    # For the admin user list. Never allowed to stop a sign-in (migration 074
+    # may not be applied yet).
+    try:
+        await pg.execute("update users set last_login_at = now() where id = $1::uuid", row["id"])
+    except Exception:  # noqa: BLE001
+        logger.warning("last_login_at not recorded (migration 074 applied?)")
     start_session(response, row["id"], row["email"], row["token_version"])
 
     user = await load_user(row["id"])
