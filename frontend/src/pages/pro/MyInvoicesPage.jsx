@@ -766,10 +766,10 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
                 disabled={busy}
                 className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-amber/40 bg-amber/5 text-amber-deep hover:bg-amber/15 transition-colors"
                 data-testid={`myinv-online-payment-${inv.id}`}
-                title={t('myinv_btn_online_payment')}
+                title={t(PAY_NOW_LIVE ? 'myinv_btn_online_payment' : 'ops_btn_record_payment')}
               >
                 <CreditCard size={12} />
-                <span className="hidden xs:inline sm:inline">{t('myinv_btn_online_payment')}</span>
+                <span className="hidden xs:inline sm:inline">{t(PAY_NOW_LIVE ? 'myinv_btn_online_payment' : 'ops_btn_record_payment')}</span>
               </button>
               <button
                 onClick={onMarkPaid}

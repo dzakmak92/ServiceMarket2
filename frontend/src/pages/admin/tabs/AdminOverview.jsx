@@ -58,7 +58,7 @@ export default function AdminOverview() {
     Promise.all([
       api.get('/api/admin/stats'),
       api.get('/api/admin/signups'),
-      api.get('/api/admin/recent-activity'),
+      api.get('/api/admin/recent-activity?limit=8'),
     ])
       .then(([s, g, a]) => {
         setStats(s.data);
@@ -122,7 +122,7 @@ export default function AdminOverview() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         <div className="admin-panel" data-testid="overview-signups-chart">
           <div className="mb-4">
             <h3 className="font-headings font-bold text-ink text-lg">{t('adm_ov_signups_title')}</h3>
