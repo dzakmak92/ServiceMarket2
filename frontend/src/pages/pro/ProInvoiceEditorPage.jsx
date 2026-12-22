@@ -660,6 +660,14 @@ export default function ProInvoiceEditorPage() {
             {/* What the server would refuse over, said before the click.
                 Issuing used to succeed with no UID, no recipient and no
                 Leistungsdatum, and an issued invoice cannot be corrected. */}
+            {readiness && readiness.blocked && (
+              <div className="card-lg mb-4 border-red-warn/40 flex items-start gap-3" data-testid="proinv-blocked">
+                <AlertCircle size={16} className="text-red-warn mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-ink">
+                  {t('inv_blocked_site_abroad', { site: readiness.site_country || '?', home: country })}
+                </p>
+              </div>
+            )}
             {readiness && readiness.missing.length > 0 && (
               <div className="card-lg mb-4 border-red-warn/40" data-testid="proinv-missing">
                 <p className="text-sm font-semibold text-ink">{t('inv_missing_title')}</p>

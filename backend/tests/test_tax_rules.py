@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from services.tax_rules import (
     TaxContext, resolve_treatment, vat_rate, legal_note, is_35a_eligible, RATES,
     missing_for_issue, missing_message, change_order_rate, retention_notice,
+    site_country_of, foreign_site_refusal,
 )
 
 fails = []
@@ -142,6 +143,16 @@ check(retention_notice("DE", False) and "zwei Jahre" in retention_notice("DE", F
       "DE household gets the notice")
 check(retention_notice("DE", True) is None, "DE business does not")
 check(retention_notice("AT", False) is None, "AT has no such notice")
+
+print("\n── work on a property abroad is refused, not billed at home VAT ──")
+check(site_country_of({"site_country": "AT"}) is None,
+      "a site with no address is not a stated place (the column defaults to AT)")
+check(site_country_of({"site_country": "DE", "site_city": "Freilassing"}) == "DE",
+      "a site with a city is")
+check(foreign_site_refusal("AT", "DE") and "Freilassing" not in foreign_site_refusal("AT", "DE")
+      and "DE" in foreign_site_refusal("AT", "DE"), "AT pro, DE site: refused, naming the country")
+check(foreign_site_refusal("AT", "AT") is None, "AT pro, AT site: fine")
+check(foreign_site_refusal("DE", None) is None, "no stated site: fine")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
 sys.exit(1 if fails else 0)

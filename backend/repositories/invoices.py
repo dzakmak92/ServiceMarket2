@@ -37,6 +37,30 @@ def _d(v: Any) -> Decimal:
     return Decimal(str(v or 0))
 
 
+class ForeignSite(ValueError):
+    """issue() refused: the work site is in another country than the pro's
+    (see tax_rules.foreign_site_refusal)."""
+
+
+async def _site_country(inv) -> Optional[str]:
+    if not inv["job_id"]:
+        return None
+    job = await pg.fetchrow(
+        "select site_address, site_postal_code, site_city, site_country "
+        "from jobs where id = $1", inv["job_id"])
+    return tax_rules.site_country_of(job)
+
+
+async def _site_refusal(fetchrow, inv) -> Optional[str]:
+    if not inv["job_id"]:
+        return None
+    job = await fetchrow(
+        "select site_address, site_postal_code, site_city, site_country "
+        "from jobs where id = $1", inv["job_id"])
+    return tax_rules.foreign_site_refusal(
+        inv["invoice_country"], tax_rules.site_country_of(dict(job) if job else None))
+
+
 class IncompleteInvoice(ValueError):
     """issue() refused: mandatory invoice fields are missing.
 
@@ -227,10 +251,14 @@ async def readiness(pro_id: str, invoice_id: str) -> dict:
         line_count=len(lines), gross=float(gross),
         reverse_charge=any(l["tax_treatment"] == "reverse_charge_13b" for l in lines),
     )
+    blocked = await _site_refusal(pg.fetchrow, inv)
     return {
-        "ready": not missing and inv["status"] == "draft",
+        "ready": not missing and not blocked and inv["status"] == "draft",
         "missing": [{"code": c, "de": tax_rules.MISSING_LABELS[c][0],
                      "en": tax_rules.MISSING_LABELS[c][1]} for c in missing],
+        # Not a missing field but a refusal: the work site is abroad.
+        "blocked": blocked,
+        "site_country": await _site_country(inv) if blocked else None,
     }
 
 
@@ -325,6 +353,9 @@ async def issue(pro_id: str, invoice_id: str, *,
         )
         if missing:
             raise IncompleteInvoice(missing)
+        refusal = await _site_refusal(con.fetchrow, inv)
+        if refusal:
+            raise ForeignSite(refusal)
 
         import json
         def _j(rec):

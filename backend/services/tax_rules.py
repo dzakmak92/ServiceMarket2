@@ -199,11 +199,11 @@ def mandatory_fields(country: str = DEFAULT_COUNTRY) -> list[str]:
 # What issue() refuses over, with the label each code is reported under.
 # German first (the invoice's language), English after it.
 MISSING_LABELS: dict[str, tuple[str, str]] = {
-    "supplier_name": ("Ihr Firmenname", "your business name"),
-    "supplier_address": ("Ihre Geschäftsadresse (Straße, PLZ, Ort)",
+    "supplier_name": ("Dein Firmenname", "your business name"),
+    "supplier_address": ("Deine Geschäftsadresse (Straße, PLZ, Ort)",
                          "your business address (street, postcode, city)"),
-    "supplier_vat_id": ("Ihre UID-Nummer", "your VAT ID (UID)"),
-    "supplier_tax_id": ("Ihre USt-IdNr. oder Steuernummer",
+    "supplier_vat_id": ("Deine UID-Nummer", "your VAT ID (UID)"),
+    "supplier_tax_id": ("Deine USt-IdNr. oder Steuernummer",
                         "your VAT ID or tax number"),
     "customer": ("ein Kunde (Rechnungsempfänger)", "a customer (the recipient)"),
     "customer_name": ("der Name des Kunden", "the customer's name"),
@@ -277,6 +277,45 @@ def missing_for_issue(*, country: str, is_kleinunternehmer: bool,
     if line_count <= 0:
         out.append("lines")
     return out
+
+
+def site_country_of(job: Optional[dict]) -> Optional[str]:
+    """The country the work is done in, when the job actually says.
+
+    `jobs.site_country` defaults to 'AT' whether or not a site was entered,
+    so a German pro's job with no address reads as Austrian. Only a site
+    with an address, postcode or city counts as a stated place.
+    """
+    if not job:
+        return None
+    if not any((job.get(k) or "").strip() for k in
+               ("site_address", "site_postal_code", "site_city")):
+        return None
+    c = (job.get("site_country") or "").strip().upper()
+    return c or None
+
+
+def foreign_site_refusal(supplier_country: str, site_country: Optional[str]) -> Optional[str]:
+    """Refuse an invoice for work on a property in another country.
+
+    Work on a building or plot is taxed where the property is (§ 3a Abs. 9
+    UStG AT, § 3a Abs. 3 Nr. 1 UStG DE). An Austrian pro tiling a bathroom
+    in Freilassing owes German VAT, not Austrian: to a household that means
+    registering in Germany and charging 19 %, to a German business it means
+    the German reverse charge. Neither is something this product can issue
+    correctly yet, and billing home-country VAT is simply wrong — so it
+    refuses rather than guesses.
+    """
+    sup = (supplier_country or DEFAULT_COUNTRY).upper()
+    if site_country and site_country != sup:
+        return (f"Der Leistungsort liegt in {site_country}, Dein Unternehmen in {sup}. "
+                f"Arbeiten an einem Grundstück sind dort steuerbar, wo es liegt; "
+                f"diese Rechnung kann hier noch nicht korrekt ausgestellt werden. "
+                f"Bitte mit Deiner Steuerberatung klären. "
+                f"(The work site is in {site_country}, your business in {sup}. Work on "
+                f"a property is taxed where it lies, so this invoice cannot be issued "
+                f"correctly here yet.)")
+    return None
 
 
 def missing_message(codes: list[str]) -> str:

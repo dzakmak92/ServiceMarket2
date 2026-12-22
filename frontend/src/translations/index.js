@@ -32,6 +32,7 @@ const t = {
     inv_bauleister_label: "This customer is a Bauleister (provides construction work themselves)",
     inv_bauleister_help_at: "Then the VAT on construction work passes to the customer (§ 19 Abs. 1a UStG). The invoice shows no VAT and needs the customer's UID.",
     inv_bauleister_help_de: "Then the customer owes the VAT on construction work (§ 13b UStG). The invoice shows no VAT.",
+    inv_blocked_site_abroad: "The work site is in {site}, your business in {home}. Work on a property is taxed where the property is, so this invoice cannot be issued correctly here yet. Please check with your tax adviser.",
     // ── /invoicing ──
     proinv_subtotal: 'Subtotal',
     proinv_doc_discount: 'Discount {pct} % (from the quote)',
@@ -1953,6 +1954,7 @@ const t = {
     inv_bauleister_label: "Dieser Kunde ist Bauleister (erbringt selbst Bauleistungen)",
     inv_bauleister_help_at: "Dann geht die USt auf Bauleistungen auf den Kunden über (§ 19 Abs. 1a UStG). Die Rechnung weist keine USt aus und braucht die UID des Kunden.",
     inv_bauleister_help_de: "Dann schuldet der Kunde die USt auf Bauleistungen (§ 13b UStG). Die Rechnung weist keine USt aus.",
+    inv_blocked_site_abroad: "Der Leistungsort liegt in {site}, Dein Unternehmen in {home}. Arbeiten an einem Grundstück sind dort steuerbar, wo es liegt; diese Rechnung kann hier noch nicht korrekt ausgestellt werden. Bitte mit Deiner Steuerberatung klären.",
     // ── /invoicing ──
     proinv_subtotal: 'Zwischensumme',
     proinv_doc_discount: 'Rabatt {pct} % (aus dem Angebot)',
@@ -3759,6 +3761,7 @@ const t = {
     inv_bauleister_label: "Bu müşteri Bauleister'dır (kendisi inşaat işi yapar)",
     inv_bauleister_help_at: "Bu durumda inşaat işlerindeki KDV müşteriye geçer (§ 19 Abs. 1a UStG). Faturada KDV gösterilmez ve müşterinin UID numarası gerekir.",
     inv_bauleister_help_de: "Bu durumda inşaat işlerindeki KDV'yi müşteri öder (§ 13b UStG). Faturada KDV gösterilmez.",
+    inv_blocked_site_abroad: "İş yeri {site} ülkesinde, işletmeniz {home} ülkesinde. Bir mülk üzerindeki iş, mülkün bulunduğu yerde vergilendirilir; bu fatura burada henüz doğru şekilde kesilemez. Lütfen vergi danışmanınıza danışın.",
     // ── /invoicing ──
     proinv_subtotal: 'Ara toplam',
     proinv_doc_discount: 'İndirim %{pct} (tekliften)',
@@ -5497,6 +5500,7 @@ const t = {
     inv_bauleister_label: "Este cliente es Bauleister (realiza él mismo obras de construcción)",
     inv_bauleister_help_at: "Entonces el IVA de las obras pasa al cliente (§ 19 Abs. 1a UStG). La factura no muestra IVA y necesita el UID del cliente.",
     inv_bauleister_help_de: "Entonces el cliente adeuda el IVA de las obras (§ 13b UStG). La factura no muestra IVA.",
+    inv_blocked_site_abroad: "El lugar de la obra está en {site} y tu empresa en {home}. Las obras en un inmueble tributan donde está el inmueble, así que esta factura aún no se puede emitir correctamente aquí. Consúltalo con tu asesoría fiscal.",
     // ── /invoicing ──
     proinv_subtotal: 'Subtotal',
     proinv_doc_discount: 'Descuento {pct} % (del presupuesto)',

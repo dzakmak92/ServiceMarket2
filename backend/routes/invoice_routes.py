@@ -417,6 +417,8 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
         raise HTTPException(404, str(e))
     except PermissionError as e:
         raise HTTPException(409, str(e))
+    except repo.ForeignSite as e:
+        raise HTTPException(422, str(e))
     except repo.IncompleteInvoice as e:
         # 422: the request was understood, the draft is not complete. No
         # number has been consumed; the transaction rolled back.
