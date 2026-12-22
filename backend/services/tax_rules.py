@@ -267,6 +267,23 @@ def is_35a_eligible(ctx: TaxContext) -> bool:
     return ctx.customer_country == "DE" and not ctx.customer_is_business
 
 
+def retention_notice(country: str, customer_is_business: bool) -> Optional[str]:
+    """§ 14 Abs. 4 Nr. 9 UStG (DE): the household's duty to keep the invoice.
+
+    Mandatory on a German invoice for work in connection with a property
+    (§ 14 Abs. 2 Satz 1 Nr. 1) to a recipient who is not a business. Every
+    trade this product serves works on buildings or grounds, so the property
+    condition is taken as met. Leaving the notice out does not void the
+    invoice, but the invoice is incomplete without it. Austria has no
+    equivalent.
+    """
+    if (country or "").upper() == "DE" and not customer_is_business:
+        return ("Hinweis: Sie sind gesetzlich verpflichtet, diese Rechnung, einen "
+                "Zahlungsbeleg oder eine andere beweiskräftige Unterlage zwei Jahre "
+                "lang aufzubewahren (§ 14b Abs. 1 Satz 5 UStG).")
+    return None
+
+
 def note_35a() -> str:
     return ("Hinweis: Der ausgewiesene Lohnanteil ist gemäß § 35a EStG "
             "steuerlich absetzbar. Voraussetzung ist die Zahlung per "

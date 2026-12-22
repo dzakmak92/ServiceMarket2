@@ -212,5 +212,31 @@ def test_line_discount_is_named_on_the_position():
     assert _position({"description": "Farbe", "discount_pct": D("0")}) == "Farbe"
 
 
+
+def _text(inv):
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() for p in PdfReader(BytesIO(render_invoice_pdf(inv))).pages)
+
+
+def test_retention_notice_only_for_german_households():
+    """§ 14 Abs. 4 Nr. 9 UStG: a DE invoice to a private recipient for work
+    on a property must say the recipient has to keep it for two years."""
+    for country, ctype, expected in [("DE", "private", True), ("DE", "business", False),
+                                     ("AT", "private", False)]:
+        inv = {**INVOICE, "invoice_country": country, "type": "standard",
+               "customer_snapshot": {**INVOICE["customer_snapshot"], "type": ctype}}
+        txt = _text(inv)
+        assert ("aufzubewahren" in txt) is expected, (country, ctype)
+    storno = {**INVOICE, "invoice_country": "DE", "type": "storno",
+              "customer_snapshot": {**INVOICE["customer_snapshot"], "type": "private"}}
+    assert "aufzubewahren" not in _text(storno)
+
+
+def test_both_tax_numbers_print_when_both_are_set():
+    pro = {**INVOICE["pro_snapshot"], "vat_id": "DE123456789", "tax_number": "12/345/67890"}
+    txt = _text({**INVOICE, "invoice_country": "DE", "pro_snapshot": pro})
+    assert "USt-IdNr.: DE123456789" in txt and "Steuernummer: 12/345/67890" in txt
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

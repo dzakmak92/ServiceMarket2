@@ -296,6 +296,16 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     if invoice.get("legal_notes"):
         el.append(Spacer(1, 4 * mm))
 
+    # Read from the frozen customer_snapshot, like the § 35a hint above, so a
+    # reprint says what the customer was told. Not on a Storno: it cancels a
+    # bill rather than documenting work.
+    if invoice.get("type") != "storno":
+        notice = tax_rules.retention_notice(
+            country, (cust.get("type") == "business"))
+        if notice:
+            el.append(Paragraph(f"<i>{notice}</i>", small))
+            el.append(Spacer(1, 4 * mm))
+
     if invoice.get("type") == "storno" and invoice.get("storno_reason"):
         el.append(Paragraph(f"<i>Stornogrund: {invoice['storno_reason']}</i>", small))
         el.append(Spacer(1, 3 * mm))
