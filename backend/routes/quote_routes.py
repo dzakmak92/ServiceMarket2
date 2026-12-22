@@ -247,12 +247,18 @@ async def send_quote(quote_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.post("/{quote_id}/accept")
-async def accept_quote(quote_id: str, body: AcceptIn = AcceptIn(),
+async def accept_quote(quote_id: str, request: Request, body: AcceptIn = AcceptIn(),
                        user: dict = Depends(get_current_user)):
-    """Pro-side acceptance, for when the customer says yes on the doorstep."""
+    """Pro-side acceptance, for when the customer says yes on the doorstep.
+
+    The name the pro enters for the customer is kept with the acceptance;
+    it was accepted by the model and then thrown away.
+    """
     pro_id = await require_pro_id(user)
     try:
-        return await repo.accept(quote_id, pro_id=pro_id)
+        return await repo.accept(
+            quote_id, pro_id=pro_id,
+            make_evidence=_quote_evidence(request, "accepted", body.accepted_by, channel="pro"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -483,14 +489,45 @@ async def portal_invoice_pdf(share_token: str, invoice_id: str):
                              "Cache-Control": "private, no-store"})
 
 
+class PortalAcceptIn(BaseModel):
+    # The typed name is the signature. Required: an acceptance nobody put a
+    # name to is not evidence of anything (see migration 045).
+    name: str = Field(min_length=2, max_length=200)
+
+
+class PortalRejectIn(BaseModel):
+    reason: str = Field(default="", max_length=500)
+    name: Optional[str] = Field(default=None, max_length=200)
+
+
+def _quote_evidence(request: Request, decision: str, name: Optional[str], channel="portal"):
+    from services.decisions import evidence, quote_document
+
+    def make(q: dict, lines: list) -> dict:
+        return evidence(request, subject="quote", subject_id=str(q["id"]),
+                        job_id=str(q["job_id"]), decision=decision, typed_name=name,
+                        document=quote_document(q, lines),
+                        document_ref=q.get("quote_number"), channel=channel)
+    return make
+
+
 @public_router.post("/{share_token}/quotes/{quote_id}/accept")
-async def portal_accept(share_token: str, quote_id: str):
+async def portal_accept(share_token: str, quote_id: str, body: PortalAcceptIn,
+                        request: Request):
     data = await repo.get_by_share_token(share_token)
     if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
         raise HTTPException(404, "This link is no longer valid.")
     before = next(q for q in data["quotes"] if str(q["id"]) == quote_id)
     try:
-        row = await repo.accept(quote_id)
+        row = await repo.accept(quote_id, portal=True,
+                                make_evidence=_quote_evidence(request, "accepted", body.name))
+    except repo.QuoteExpired as e:
+        # Recorded as expired, so the page and the pro's list agree with the
+        # refusal instead of offering the same button again.
+        await pg.execute(
+            "update quotes set status = 'expired' where id = $1 "
+            "and status in ('sent','viewed','negotiating')", quote_id)
+        raise HTTPException(409, str(e))
     except (LookupError, ValueError) as e:
         raise HTTPException(409, str(e))
     if before["status"] != "accepted":
@@ -499,12 +536,17 @@ async def portal_accept(share_token: str, quote_id: str):
 
 
 @public_router.post("/{share_token}/quotes/{quote_id}/reject")
-async def portal_reject(share_token: str, quote_id: str, body: RejectIn):
+async def portal_reject(share_token: str, quote_id: str, body: PortalRejectIn,
+                        request: Request):
+    from services.decisions import CLOSED_JOB, MSG_JOB_CLOSED
     data = await repo.get_by_share_token(share_token)
     if not data or not any(str(q["id"]) == quote_id for q in data["quotes"]):
         raise HTTPException(404, "This link is no longer valid.")
+    if data["job"]["status"] in CLOSED_JOB:
+        raise HTTPException(409, MSG_JOB_CLOSED)
     try:
-        row = await repo.reject(quote_id, body.reason)
+        row = await repo.reject(quote_id, body.reason,
+                                make_evidence=_quote_evidence(request, "rejected", body.name))
     except LookupError as e:
         raise HTTPException(404, str(e))
     await _tell_pro_about_quote(dict(row), dict(data["job"]), accepted=False,

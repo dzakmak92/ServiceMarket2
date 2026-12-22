@@ -147,6 +147,8 @@ EXPORT_BY_PRO = [
     ("job_documents", "select d.id, d.job_id, d.kind, d.filename, d.caption, d.created_at "
                       "from job_documents d join jobs j on j.id = d.job_id where j.pro_id = $1"),
     ("change_orders", "select c.* from change_orders c join jobs j on j.id = c.job_id where j.pro_id = $1"),
+    ("customer_decisions", "select d.* from customer_decisions d join jobs j on j.id = d.job_id "
+                           "where j.pro_id = $1"),
     ("recurring_contracts", "select * from recurring_contracts where pro_id = $1"),
     ("quote_templates", "select * from quote_templates where pro_id = $1"),
     ("project_templates", "select * from project_templates where pro_id = $1"),
@@ -185,7 +187,11 @@ async def export(user: dict) -> dict:
     pro_id = await pg.fetchval(
         "select id from pro_profiles where user_id = $1", user_id)
     if pro_id:
+        has_decisions = await pg.fetchval("select to_regclass('customer_decisions') is not null")
         for name, sql in EXPORT_BY_PRO:
+            # Migration 045 may not be applied yet; every other table is.
+            if name == "customer_decisions" and not has_decisions:
+                continue
             data[name] = _clean(await pg.fetch(sql, str(pro_id)))
 
     # The account row comes back as a list of one; flatten it, because a
@@ -659,6 +665,12 @@ async def purge_due(*, limit: int = 50) -> dict:
                         share_token = null, sub_token = null, updated_at = now()
                      where pro_id = $1
                     """, str(pro_id))
+                # The decision trail of a kept job stays as evidence of what
+                # was agreed; the address and browser it came from do not.
+                if await con.fetchval("select to_regclass('customer_decisions') is not null"):
+                    await con.execute(
+                        "update customer_decisions d set ip = null, user_agent = null "
+                        "from jobs j where j.id = d.job_id and j.pro_id = $1", str(pro_id))
             await con.execute("delete from push_subscriptions where user_id = $1", user_id)
             await con.execute("delete from notifications where user_id = $1", user_id)
             await con.execute("delete from feedback where user_id = $1", user_id)

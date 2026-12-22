@@ -16,7 +16,7 @@ and supersede the old one rather than mutating it.
 from __future__ import annotations
 
 import logging
-
+from datetime import date
 from typing import Any, Optional
 
 from db import pg
@@ -87,6 +87,11 @@ async def create(pro_id: str, job_id: str, *, lines: Optional[list[dict]] = None
         raise LookupError("Job not found")
     if tier not in TIERS:
         raise ValueError(f"tier must be one of {TIERS}")
+
+    vu = fields.get("valid_until")
+    if vu and isinstance(vu, date) and vu < date.today():
+        # Born expired: the customer could never accept it.
+        raise ValueError("Das Gültigkeitsdatum des Angebots liegt in der Vergangenheit.")
 
     ctx = await _tax_context(pro_id, str(job["customer_id"]) if job["customer_id"] else None)
     payload: dict[str, Any] = {k: v for k, v in fields.items() if k in QUOTE_FIELDS and v is not None}
@@ -173,9 +178,17 @@ async def get_by_share_token(token: str) -> Optional[dict]:
     if not job:
         return None
 
+    # Past their date, open quotes become "expired" here as well as in the
+    # nightly run, so the customer never sees an offer they can no longer
+    # take as if they could. Expired ones stay on the page, marked: one that
+    # silently vanished looked like the pro had withdrawn it.
+    await pg.execute(
+        "update quotes set status = 'expired' where job_id = $1 "
+        "and status in ('sent','viewed','negotiating') "
+        "and valid_until is not null and valid_until < current_date", job["id"])
     quotes = await pg.fetch(
         "select * from quotes where job_id = $1 "
-        "and status in ('sent','viewed','negotiating','accepted') "
+        "and status in ('sent','viewed','negotiating','accepted','expired') "
         "order by case tier when 'basic' then 0 when 'standard' then 1 else 2 end",
         job["id"])
     for q in quotes:
@@ -229,8 +242,19 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "where job_id = $1 and text <> '' "
         "order by entry_date desc limit 10", job["id"])
 
+    # Who decided what, for the customer's own record. No address or
+    # browser: that evidence is for a dispute, not for display.
+    try:
+        decisions = await pg.fetch(
+            "select subject, subject_id::text as subject_id, decision, typed_name, decided_at "
+            "from customer_decisions where job_id = $1 order by decided_at", job["id"])
+    except Exception:  # noqa: BLE001 — migration 045 not applied; the page still loads
+        logger.warning("customer_decisions unavailable (migration 045 applied?)")
+        decisions = []
+
     return {
         "job": job,
+        "decisions": [dict(d) for d in decisions],
         # Private unless the pro said business: showing a consumer a net
         # price is the error with legal weight, the reverse is only verbose.
         "customer_type": customer_type or "private",
@@ -354,7 +378,17 @@ async def mark_viewed(quote_id: str) -> None:
         "viewed_count = viewed_count + 1 where id = $1", quote_id)
 
 
-async def accept(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
+class QuoteExpired(ValueError):
+    """Accepting past `valid_until`. Carries the date for the message."""
+
+    def __init__(self, valid_until):
+        from services.decisions import msg_expired
+        super().__init__(msg_expired(valid_until))
+        self.valid_until = valid_until
+
+
+async def accept(quote_id: str, *, pro_id: Optional[str] = None,
+                 portal: bool = False, make_evidence=None) -> dict:
     """Accept a quote. Reachable from the pro side (verbal acceptance on site)
     and from the customer portal, hence the optional pro scope.
 
@@ -372,12 +406,27 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
             raise LookupError("Quote not found")
         if q["status"] == "accepted":
             return dict(q)
+        if portal:
+            # The customer's link is checked against the job and the date;
+            # the pro recording a verbal yes on site is trusted to know both.
+            from services.decisions import CLOSED_JOB, MSG_JOB_CLOSED, is_expired
+            job_status = await con.fetchval(
+                "select status::text from jobs where id = $1 and deleted_at is null", q["job_id"])
+            if job_status is None or job_status in CLOSED_JOB:
+                raise ValueError(MSG_JOB_CLOSED)
+            if q["status"] == "expired" or is_expired(q["valid_until"]):
+                raise QuoteExpired(q["valid_until"] or date.today())
         if q["status"] in ("expired", "superseded", "rejected"):
             raise ValueError(f"A {q['status']} quote cannot be accepted.")
 
         accepted = await con.fetchrow(
             "update quotes set status = 'accepted', decided_at = now() "
             "where id = $1 returning *", quote_id)
+        if make_evidence:
+            from services.decisions import record
+            lines = await con.fetch(
+                "select * from quote_lines where quote_id = $1 order by position", quote_id)
+            await record(con, make_evidence(dict(q), [dict(l) for l in lines]))
         # Losing tiers are superseded, not rejected: the customer chose, they
         # did not decline.
         await con.execute(
@@ -406,19 +455,26 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
     return dict(accepted)
 
 
-async def reject(quote_id: str, reason: str = "", *, pro_id: Optional[str] = None) -> dict:
+async def reject(quote_id: str, reason: str = "", *, pro_id: Optional[str] = None,
+                 make_evidence=None) -> dict:
     args = [quote_id, (reason or "").strip()[:500]]
     scope = ""
     if pro_id:
         args.append(pro_id)
         scope = " and pro_id = $3"
-    row = await pg.fetchrow(
-        f"update quotes set status = 'rejected', decided_at = now(), reject_reason = $2 "
-        f"where id = $1{scope} and status in ('sent','viewed','negotiating','draft') returning *",
-        *args)
-    if not row:
-        raise LookupError("Quote not found or not in a rejectable state")
-    return row
+    async with pg.transaction() as con:
+        row = await con.fetchrow(
+            f"update quotes set status = 'rejected', decided_at = now(), reject_reason = $2 "
+            f"where id = $1{scope} and status in ('sent','viewed','negotiating','draft') "
+            f"returning *", *args)
+        if not row:
+            raise LookupError("Quote not found or not in a rejectable state")
+        if make_evidence:
+            from services.decisions import record
+            lines = await con.fetch(
+                "select * from quote_lines where quote_id = $1 order by position", quote_id)
+            await record(con, make_evidence(dict(row), [dict(l) for l in lines]))
+    return dict(row)
 
 
 async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:

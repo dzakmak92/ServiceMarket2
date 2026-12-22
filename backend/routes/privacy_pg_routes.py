@@ -359,6 +359,13 @@ async def purge_due(request: Request):
     if not secret or not hmac.compare_digest(supplied or "", secret):
         raise HTTPException(403, "Forbidden")
     out = await repo.purge_due()
+    # Offers past their validity date close themselves; before this nothing
+    # did, so an expired quote stayed acceptable until the pro noticed.
+    try:
+        from repositories import quotes as quotes_repo
+        out["quotes_expired"] = await quotes_repo.expire_stale()
+    except Exception:
+        logging.getLogger(__name__).exception("quote expiry failed")
     # Spent reset tokens and old lockout counters hold IP addresses; the same
     # daily run removes them once they have no purpose left.
     try:

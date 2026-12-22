@@ -27,6 +27,10 @@ import {
 
 const TIER_LABEL = { basic: 'tier_basic', standard: 'tier_standard', premium: 'tier_premium' };
 
+// Mirrors services/decisions.py.
+const CLOSED_JOB = ['cancelled', 'closed'];
+const ABNAHME_JOB = ['in_progress', 'completed', 'invoiced'];
+
 export default function PMPublicStatusPage() {
   const { shareToken } = useParams();
   const { t } = useLang();
@@ -80,8 +84,30 @@ export default function PMPublicStatusPage() {
   // A private customer sees gross prices (PAngV / PrAG); a business, net.
   const business = data.customer_type === 'business';
   const accepted = quotes.find((q) => q.status === 'accepted');
-  const openQuotes = quotes.filter((q) => q.status !== 'accepted');
+  const openQuotes = quotes.filter((q) => q.status !== 'accepted' && q.status !== 'expired');
+  const expiredQuotes = quotes.filter((q) => q.status === 'expired');
   const pendingCos = cos.filter((c) => c.status === 'sent');
+  // The server refuses these anyway; the page should not offer them first.
+  const jobClosed = CLOSED_JOB.includes(job.status);
+  const abnahmeOpen = ABNAHME_JOB.includes(job.status);
+  const canDecide = !jobClosed && ((!accepted && openQuotes.length > 0) || pendingCos.length > 0);
+  const signer = name.trim();
+  const decidedBy = (subject, id) => (data.decisions || [])
+    .filter((d) => d.subject === subject && d.subject_id === String(id) && d.typed_name)
+    .slice(-1)[0];
+
+  // A binding yes needs a name and a second look at the amount. "Kunde" was
+  // sent in place of an empty name, which recorded nobody.
+  const hasName = () => {
+    if (signer.length >= 2) return true;
+    setError(t('portal_name_needed'));
+    document.getElementById('portal-name')?.focus();
+    return false;
+  };
+  const confirmed = (key, number, amount) => {
+    if (!hasName()) return false;
+    return window.confirm(t(key).replace('{n}', number || '').replace('{a}', fmtEur(amount)));
+  };
   const decidedCos = cos.filter((c) => c.status !== 'sent');
   // Only what can actually be paid: a cancelled invoice and its Storno both
   // carried an "outstanding" amount and were added up as if they were owed.
@@ -157,27 +183,56 @@ export default function PMPublicStatusPage() {
           </p>
         </section>
 
-        {(openQuotes.length > 0 || accepted) && (
+        {jobClosed && (
+          <p className="card-lg text-sm text-ink-soft" data-testid="portal-job-closed">
+            {t('portal_job_closed')}
+          </p>
+        )}
+
+        {/* One name for every decision on the page: it is the signature, kept
+            with time, address and browser as the record of who agreed. */}
+        {(canDecide || (abnahmeOpen && !job.abnahme_at)) && (
+          <section className="card-lg" data-testid="portal-sign">
+            <label htmlFor="portal-name" className="block text-xs font-medium text-ink-soft mb-1">
+              {t('portal_your_name')}<span className="text-red-warn ml-0.5" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="portal-name"
+              className="input w-full"
+              value={name}
+              autoComplete="name"
+              onChange={(e) => { setName(e.target.value); setError(''); }}
+              data-testid="portal-abnahme-name"
+            />
+            <p className="text-[11px] text-ink-muted mt-1.5">{t('portal_sign_hint')}</p>
+          </section>
+        )}
+
+        {(openQuotes.length > 0 || accepted || expiredQuotes.length > 0) && (
           <section className="space-y-3" data-testid="portal-quotes">
             <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
               {t('portal_your_quote')}
             </p>
-            {accepted && <QuoteCard q={accepted} t={t} accepted />}
+            {accepted && (
+              <QuoteCard q={accepted} t={t} accepted decision={decidedBy('quote', accepted.id)} />
+            )}
             {openQuotes.map((q) => (
               <QuoteCard
                 key={q.id}
                 q={q}
                 t={t}
                 busy={busy === `q${q.id}`}
-                disabled={!!accepted}
-                onAccept={() => act(
-                  () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/accept`),
+                disabled={!!accepted || jobClosed}
+                onAccept={() => confirmed('portal_confirm_accept', q.quote_number, q.gross_total) && act(
+                  () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/accept`, { name: signer }),
                   `q${q.id}`)}
                 onReject={() => act(
-                  () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/reject`, { reason: '' }),
+                  () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/reject`,
+                                 { reason: '', name: signer || undefined }),
                   `q${q.id}`)}
               />
             ))}
+            {expiredQuotes.map((q) => <QuoteCard key={q.id} q={q} t={t} expired />)}
           </section>
         )}
 
@@ -197,13 +252,14 @@ export default function PMPublicStatusPage() {
                   </div>
                   <CoPrice c={c} t={t} business={business} />
                 </div>
-                <div className="flex gap-2 mt-3">
+                {!jobClosed && <div className="flex gap-2 mt-3">
                   <button
                     className="btn-primary text-sm flex-1"
                     disabled={busy === `c${c.id}`}
-                    onClick={() => act(
+                    onClick={() => confirmed('portal_confirm_approve', c.co_number,
+                                             business ? c.net_amount : (c.gross_amount ?? c.net_amount)) && act(
                       () => api.post(`/api/portal/${shareToken}/change-orders/${c.id}/approve`,
-                                     { name: name.trim() || t('portal_customer') }),
+                                     { name: signer }),
                       `c${c.id}`)}
                     data-testid={`portal-co-approve-${c.id}`}
                   >
@@ -212,14 +268,15 @@ export default function PMPublicStatusPage() {
                   <button
                     className="btn-ghost text-sm"
                     disabled={busy === `c${c.id}`}
-                    onClick={() => act(
+                    onClick={() => hasName() && act(
                       () => api.post(`/api/portal/${shareToken}/change-orders/${c.id}/reject`,
-                                     { name: name.trim() || t('portal_customer') }),
+                                     { name: signer }),
                       `c${c.id}`)}
+                    data-testid={`portal-co-reject-${c.id}`}
                   >
                     <X size={14} /> {t('portal_decline')}
                   </button>
-                </div>
+                </div>}
               </div>
             ))}
           </section>
@@ -233,7 +290,15 @@ export default function PMPublicStatusPage() {
             <ul className="space-y-1.5">
               {decidedCos.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-ink-soft truncate">{c.co_number} · {c.title}</span>
+                  <span className="text-ink-soft truncate">
+                    {c.co_number} · {c.title}
+                    {c.approved_by && (
+                      <span className="block text-[11px] text-ink-muted">
+                        {t('portal_decided_by').replace('{n}', c.approved_by)
+                          .replace('{d}', c.decided_at ? fmtDate(c.decided_at) : '')}
+                      </span>
+                    )}
+                  </span>
                   <span className="flex items-center gap-2 whitespace-nowrap">
                     <span className="text-ink">{fmtEur(business ? c.net_amount : (c.gross_amount ?? c.net_amount))}</span>
                     <span className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full ${
@@ -304,19 +369,15 @@ export default function PMPublicStatusPage() {
               {t('portal_abnahme_signed')} {fmtDate(job.abnahme_at)}
               {job.abnahme_signed_by && ` · ${job.abnahme_signed_by}`}
             </p>
+          ) : !abnahmeOpen ? (
+            // Only on work that has started: an Abnahme sets the warranty
+            // start, and the button used to work on a job nobody had begun.
+            <p className="text-sm text-ink-muted" data-testid="portal-abnahme-not-yet">
+              {jobClosed ? t('portal_job_closed') : t('portal_abnahme_not_yet')}
+            </p>
           ) : (
             <>
               <p className="text-sm text-ink-soft mb-3">{t('portal_abnahme_hint')}</p>
-              <label htmlFor="portal-name" className="block text-xs font-medium text-ink-soft mb-1">
-                {t('portal_your_name')}<span className="text-red-warn ml-0.5" aria-hidden="true">*</span>
-              </label>
-              <input
-                id="portal-name"
-                className="input w-full mb-2"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                data-testid="portal-abnahme-name"
-              />
               <label htmlFor="portal-note" className="block text-xs font-medium text-ink-soft mb-1">
                 {t('portal_abnahme_note')}
               </label>
@@ -329,10 +390,10 @@ export default function PMPublicStatusPage() {
               />
               <button
                 className="btn-primary w-full"
-                disabled={name.trim().length < 2 || busy === 'abnahme'}
+                disabled={signer.length < 2 || busy === 'abnahme'}
                 onClick={() => act(
                   () => api.post(`/api/portal/${shareToken}/abnahme`,
-                                 { name: name.trim(), note: note.trim() || undefined }),
+                                 { name: signer, note: note.trim() || undefined }),
                   'abnahme')}
                 data-testid="portal-abnahme-submit"
               >
@@ -354,11 +415,11 @@ export default function PMPublicStatusPage() {
 
 /** One quote with its positions, so the customer sees what they are agreeing
     to rather than a single number at the bottom of a page. */
-function QuoteCard({ q, t, accepted, disabled, busy, onAccept, onReject }) {
+function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, onAccept, onReject }) {
   const lines = (q.lines || []).filter((l) => l.is_selected || !l.is_optional);
   return (
     <div
-      className={`card-lg ${accepted ? 'border-green-pos/40 bg-green-pos/5' : ''}`}
+      className={`card-lg ${accepted ? 'border-green-pos/40 bg-green-pos/5' : ''} ${expired ? 'opacity-75' : ''}`}
       data-testid={`portal-quote-${q.id}`}
     >
       <div className="flex items-start justify-between gap-3 mb-2">
@@ -419,8 +480,20 @@ function QuoteCard({ q, t, accepted, disabled, busy, onAccept, onReject }) {
       )}
 
       {accepted ? (
-        <p className="text-sm text-green-text inline-flex items-center gap-1.5">
+        <p className="text-sm text-green-text inline-flex items-center gap-1.5 flex-wrap">
           <CheckCircle2 size={14} /> {t('portal_quote_accepted')}
+          {decision && (
+            <span className="text-ink-muted">
+              {t('portal_decided_by').replace('{n}', decision.typed_name)
+                .replace('{d}', fmtDate(decision.decided_at))}
+            </span>
+          )}
+        </p>
+      ) : expired ? (
+        // Shown, not hidden: a quote that vanished looked withdrawn.
+        <p className="text-sm text-ink-muted inline-flex items-center gap-1.5" data-testid={`portal-quote-expired-${q.id}`}>
+          <Clock size={14} />
+          <span><span className="font-semibold">{t('portal_quote_expired')}</span> · {t('portal_quote_expired_hint')}</span>
         </p>
       ) : (
         <div className="flex gap-2">

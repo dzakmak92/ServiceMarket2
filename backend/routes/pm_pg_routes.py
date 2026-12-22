@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from auth import get_current_user
@@ -460,13 +460,31 @@ class CoDecisionIn(BaseModel):
 
 
 async def _co_in_job(share_token: str, co_id: str) -> bool:
+    """The Nachtrag belongs to this link, and its job still takes decisions."""
     from db import pg
-    return bool(await pg.fetchval(
-        """
-        select 1 from change_orders co
-          join jobs j on j.id = co.job_id
-         where co.id = $1 and j.share_token = $2 and j.deleted_at is null
-        """, co_id, share_token))
+    from services.decisions import CLOSED_JOB, MSG_JOB_CLOSED
+    try:
+        status = await pg.fetchval(
+            """
+            select j.status::text from change_orders co
+              join jobs j on j.id = co.job_id
+             where co.id = $1::uuid and j.share_token = $2 and j.deleted_at is null
+            """, co_id, share_token)
+    except Exception:  # a malformed id is a 404, not a 500
+        status = None
+    if status in CLOSED_JOB:
+        raise HTTPException(409, MSG_JOB_CLOSED)
+    return status is not None
+
+
+def _co_evidence(request: Request, decision: str, name: str):
+    from services.decisions import change_order_document, evidence
+
+    def make(c: dict) -> dict:
+        return evidence(request, subject="change_order", subject_id=str(c["id"]),
+                        job_id=str(c["job_id"]), decision=decision, typed_name=name,
+                        document=change_order_document(c), document_ref=c.get("co_number"))
+    return make
 
 
 @portal_router.get("/{share_token}/change-orders")
@@ -505,10 +523,12 @@ async def _tell_pro_about_co(row: dict, *, approved: bool) -> None:
 
 
 @portal_router.post("/{share_token}/change-orders/{co_id}/approve")
-async def portal_approve_co(share_token: str, co_id: str, body: CoDecisionIn):
+async def portal_approve_co(share_token: str, co_id: str, body: CoDecisionIn,
+                            request: Request):
     if not await _co_in_job(share_token, co_id):
         raise HTTPException(404, "This link is no longer valid.")
-    row = await repo.decide_change_order(co_id, approve=True, signed_by=body.name)
+    row = await repo.decide_change_order(co_id, approve=True, signed_by=body.name,
+                                         make_evidence=_co_evidence(request, "approved", body.name))
     if not row:
         raise HTTPException(409, "This change order has already been decided.")
     await _tell_pro_about_co(dict(row), approved=True)
@@ -516,10 +536,12 @@ async def portal_approve_co(share_token: str, co_id: str, body: CoDecisionIn):
 
 
 @portal_router.post("/{share_token}/change-orders/{co_id}/reject")
-async def portal_reject_co(share_token: str, co_id: str, body: CoDecisionIn):
+async def portal_reject_co(share_token: str, co_id: str, body: CoDecisionIn,
+                           request: Request):
     if not await _co_in_job(share_token, co_id):
         raise HTTPException(404, "This link is no longer valid.")
-    row = await repo.decide_change_order(co_id, approve=False, signed_by=body.name)
+    row = await repo.decide_change_order(co_id, approve=False, signed_by=body.name,
+                                         make_evidence=_co_evidence(request, "rejected", body.name))
     if not row:
         raise HTTPException(409, "This change order has already been decided.")
     await _tell_pro_about_co(dict(row), approved=False)
@@ -533,7 +555,7 @@ class PortalAbnahmeIn(BaseModel):
 
 
 @portal_router.post("/{share_token}/abnahme")
-async def portal_abnahme(share_token: str, body: PortalAbnahmeIn):
+async def portal_abnahme(share_token: str, body: PortalAbnahmeIn, request: Request):
     """Customer signs off completion from the share link.
 
     Recorded once and never overwritten: a second submission returns the
@@ -541,20 +563,44 @@ async def portal_abnahme(share_token: str, body: PortalAbnahmeIn):
     the warranty period, so letting a later click push it forward would
     quietly extend the pro's liability.
     """
-    row = await pg.fetchrow(
-        """
-        update jobs
-           set abnahme_at = now(),
-               abnahme_signed_by = $2,
-               abnahme_note = $3,
-               status = case when status in ('closed','cancelled','invoiced')
-                             then status else 'completed'::job_status end,
-               completed_at = coalesce(completed_at, now()),
-               updated_at = now()
-         where share_token = $1 and deleted_at is null and abnahme_at is null
-        returning id::text, abnahme_at, abnahme_signed_by, pro_id::text, title
-        """,
-        share_token, body.name.strip(), body.note)
+    from services.decisions import (ABNAHME_JOB, MSG_ABNAHME_TOO_EARLY, MSG_JOB_CLOSED,
+                                    CLOSED_JOB, evidence, record)
+    current = await pg.fetchrow(
+        "select id::text, status::text as status, abnahme_at from jobs "
+        "where share_token = $1 and deleted_at is null", share_token)
+    if not current:
+        raise HTTPException(404, "Not found")
+    # Only on work that is under way or done. Signing it on a job that never
+    # started — even right after rejecting its only quote — forced the job to
+    # "completed" and fixed the warranty start for good.
+    if current["abnahme_at"] is None:
+        if current["status"] in CLOSED_JOB:
+            raise HTTPException(409, MSG_JOB_CLOSED)
+        if current["status"] not in ABNAHME_JOB:
+            raise HTTPException(409, MSG_ABNAHME_TOO_EARLY)
+    async with pg.transaction() as con:
+        row = await con.fetchrow(
+            """
+            update jobs
+               set abnahme_at = now(),
+                   abnahme_signed_by = $2,
+                   abnahme_note = $3,
+                   status = case when status in ('closed','cancelled','invoiced')
+                                 then status else 'completed'::job_status end,
+                   completed_at = coalesce(completed_at, now()),
+                   updated_at = now()
+             where share_token = $1 and deleted_at is null and abnahme_at is null
+               and status::text = any($4::text[])
+            returning id::text, abnahme_at, abnahme_signed_by, pro_id::text, title
+            """,
+            share_token, body.name.strip(), body.note, list(ABNAHME_JOB))
+        if row:
+            await record(con, evidence(
+                request, subject="abnahme", subject_id=row["id"], job_id=row["id"],
+                decision="signed", typed_name=body.name,
+                document={"job_id": row["id"], "title": row["title"],
+                          "note": (body.note or "").strip() or None},
+                document_ref=row["title"]))
     if row:
         from services.notify import notify_pro
         await notify_pro(
