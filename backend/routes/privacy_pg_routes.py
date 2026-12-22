@@ -102,6 +102,9 @@ def _operator_addresses() -> list[str]:
     return explicit or sorted(ADMIN_EMAILS)
 
 
+OPERATOR_NOTIFY_PER_HOUR = 5
+
+
 async def _notify_operator(row: dict) -> None:
     """Tell the operator a request arrived, by mail and in the admin bell.
 
@@ -112,6 +115,22 @@ async def _notify_operator(row: dict) -> None:
     """
     from db import pg
     from services import mailer
+    # Both forms are public and unauthenticated, so each submission must not
+    # be a mail: a loop would burn the mail quota and bury the operator's
+    # inbox. Past a few per address and hour the request is still recorded
+    # and listed in the admin tab with its deadline, just not announced.
+    if row.get("ip"):
+        try:
+            recent = await pg.fetchval(
+                "select count(*) from data_rights_requests "
+                "where ip = $1::inet and submitted_at > now() - interval '1 hour'",
+                str(row["ip"]))
+        except Exception:  # noqa: BLE001
+            recent = 0
+        if int(recent or 0) > OPERATOR_NOTIFY_PER_HOUR:
+            logger.warning("privacy request %s: not announced, %s from this address "
+                           "in the last hour", row["id"], recent)
+            return
     kind = ("Widerspruch gegen Eintrag (Art. 21)" if row["kind"] == "removal"
             else REQUEST_LABELS_DE.get(row.get("request_type") or "", "Anfrage"))
     due = row["due_at"].strftime("%d.%m.%Y") if row.get("due_at") else "?"
