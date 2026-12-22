@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
-import api, { apiBase } from '../../api/client';
+import api, { apiBase, formatError } from '../../api/client';
 import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';

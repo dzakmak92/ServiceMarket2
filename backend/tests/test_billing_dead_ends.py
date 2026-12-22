@@ -66,6 +66,9 @@ def detail(r):
         return r.text[:200]
 
 
+# The Leistungsdatum is mandatory at issue (§ 11 UStG AT, § 14 UStG DE).
+SERVICE = {"service_date_start": "2026-11-30"}
+
 LABOUR = lambda price: [{"kind": "labor", "description": "Arbeit", "qty": 10,  # noqa: E731
                          "unit": "h", "unit_price": price}]
 
@@ -92,6 +95,12 @@ with TestClient(entry.app) as c:
         "name": "Hausverwaltung Test GmbH", "type": "business",
         "email": "office@test-kunde.example.com", "address": "Teststraße 1",
         "postal_code": "1010", "city": "Wien", "country": "AT"}).json()["customer"]
+    # An Austrian business needs its UID on every invoice; without it issue()
+    # refuses, which is tested in test_tax_rules, not here.
+    r = c.patch("/api/profile/pro", json={"vat_id": "ATU12345678"})
+    if r.status_code >= 400:
+        print("cannot set UID:", r.status_code, detail(r))
+        sys.exit(1)
 
     def new_job(title, mode="simple"):
         return c.post("/api/jobs", json={
@@ -127,7 +136,7 @@ with TestClient(entry.app) as c:
     portal = c.get(f"/api/portal/{token}").json()
     check([x["id"] for x in portal["quotes"]] == [q["id"]], "the customer's link shows version 1 only")
     r = c.post(f"/api/portal/{token}/quotes/{q['id']}/accept",
-               json={"version": 1, "gross_total": float(sent["gross_total"]) + 5})
+               json={"name": "Hausverwaltung Test", "version": 1, "gross_total": float(sent["gross_total"]) + 5})
     check(r.status_code == 409, f"a total other than the stored one is refused ({r.status_code})")
     r = c.post(f"/api/quotes/{v2['id']}/send")
     check(r.json()["quote"]["quote_number"] == sent["quote_number"] + "-V2",
@@ -135,11 +144,11 @@ with TestClient(entry.app) as c:
     check(c.get(f"/api/quotes/{q['id']}").json()["status"] == "superseded",
           "and sending it retires version 1")
     r = c.post(f"/api/portal/{token}/quotes/{q['id']}/accept",
-               json={"version": 1, "gross_total": float(sent["gross_total"])})
+               json={"name": "Hausverwaltung Test", "version": 1, "gross_total": float(sent["gross_total"])})
     check(r.status_code == 409, f"a 'yes' to the old version is refused as stale ({r.status_code})")
     shown = [x for x in c.get(f"/api/portal/{token}").json()["quotes"] if x["id"] == v2["id"]][0]
     r = c.post(f"/api/portal/{token}/quotes/{v2['id']}/accept",
-               json={"version": 2, "gross_total": float(shown["gross_total"])})
+               json={"name": "Hausverwaltung Test", "version": 2, "gross_total": float(shown["gross_total"])})
     check(r.status_code == 200 and abs(float(r.json()["gross_total"]) - float(shown["gross_total"])) < 0.01,
           "the version on screen is accepted at the price on screen")
     c.post(f"/api/quotes/{v2['id']}/reopen")
@@ -153,7 +162,7 @@ with TestClient(entry.app) as c:
     a, token = r.json()["quote"], r.json()["share_token"]
     b = c.post(f"/api/quotes/{a['id']}/revise", json={"lines": LABOUR(300)}).json()
     r = c.post(f"/api/portal/{token}/quotes/{a['id']}/accept",
-               json={"version": 1, "gross_total": float(a["gross_total"])})
+               json={"name": "Hausverwaltung Test", "version": 1, "gross_total": float(a["gross_total"])})
     check(r.status_code == 200 and abs(float(r.json()["gross_total"]) - float(a["gross_total"])) < 0.01,
           "they get version 1 at version 1's price")
     r = c.post(f"/api/quotes/{b['id']}/send")
@@ -168,14 +177,14 @@ with TestClient(entry.app) as c:
     r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"percent": 30})
     check(r.status_code == 201 and r.json()["type"] == "abschlag",
           f"the Zahlungsanfragen path drafts an Abschlag ({r.status_code})")
-    ab = c.post(f"/api/invoices/{r.json()['id']}/issue").json()
+    ab = c.post(f"/api/invoices/{r.json()['id']}/issue", json=SERVICE).json()
     check(abs(float(ab["gross_total"]) - contract * 0.3) < 0.02,
           f"for 30 % of the contract ({ab['gross_total']})")
     r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"amount_gross": contract})
     check(r.status_code == 400, f"an Abschlag above what is open is refused ({r.status_code})")
     fin = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
     check(fin["type"] == "schluss", f"the next invoice is the Schlussrechnung ({fin['type']})")
-    fin = c.post(f"/api/invoices/{fin['id']}/issue").json()
+    fin = c.post(f"/api/invoices/{fin['id']}/issue", json=SERVICE).json()
     check(abs(float(fin["outstanding"]) - (contract - float(ab["gross_total"]))) < 0.02,
           f"which asks only for the rest ({fin['outstanding']})")
     prior = fin.get("prior_abschlaege") or []
@@ -223,7 +232,7 @@ with TestClient(entry.app) as c:
     check(c.delete(f"/api/invoices/{fin['id']}").status_code == 409, "an issued invoice cannot")
     ext = c.post("/api/invoices", json={"customer_id": cust["id"], "lines": [
         {"kind": "other", "description": "Extern", "qty": 1, "unit": "psch", "unit_price": 80}]}).json()
-    r = c.post(f"/api/invoices/{ext['id']}/issue")
+    r = c.post(f"/api/invoices/{ext['id']}/issue", json=SERVICE)
     check(r.status_code == 200 and r.json().get("invoice_number"),
           "an external draft (no job) can be issued")
 
@@ -236,8 +245,8 @@ with TestClient(entry.app) as c:
         {k: l[k] for k in ("kind", "description", "unit", "source_quote_line_id")}
         | {"qty": float(l["qty"]), "unit_price": float(l["unit_price"])}
         for l in first["lines"]]}).json()
-    check(c.post(f"/api/invoices/{first['id']}/issue").status_code == 200, "the first one is issued")
-    r = c.post(f"/api/invoices/{stale['id']}/issue")
+    check(c.post(f"/api/invoices/{first['id']}/issue", json=SERVICE).status_code == 200, "the first one is issued")
+    r = c.post(f"/api/invoices/{stale['id']}/issue", json=SERVICE)
     check(r.status_code == 400 and first["id"] != stale["id"],
           f"the older copy of the same positions is refused ({r.status_code} {detail(r)})")
 
@@ -247,12 +256,12 @@ with TestClient(entry.app) as c:
     check(r.status_code == 201 and not r.json().get("lines"),
           f"it gets an empty draft ({r.status_code} {detail(r) if r.status_code >= 400 else ''})")
     e = r.json()
-    r = c.post(f"/api/invoices/{e['id']}/issue")
+    r = c.post(f"/api/invoices/{e['id']}/issue", json=SERVICE)
     check(r.status_code == 400 and "Position" in (detail(r) or ""),
           f"which cannot be issued empty, said in German ({detail(r)})")
     c.put(f"/api/invoices/{e['id']}/lines", json={"lines": [
         {"kind": "labor", "description": "Reparatur", "qty": 2, "unit": "h", "unit_price": 60}]})
-    r = c.post(f"/api/invoices/{e['id']}/issue")
+    r = c.post(f"/api/invoices/{e['id']}/issue", json=SERVICE)
     check(r.status_code == 200, "and is issued once it has a position")
 
 print(f"\n{len(fails)} failure(s)")

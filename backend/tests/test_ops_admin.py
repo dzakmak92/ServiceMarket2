@@ -36,14 +36,14 @@ paths = {p for _, p in routes}
 for p in ("/api/admin/stats", "/api/admin/signups", "/api/admin/recent-activity",
           "/api/feedback", "/api/feedback/mine", "/api/admin/feedback",
           "/api/admin/feedback/{feedback_id}", "/api/notifications",
-          "/api/notifications/read-all", "/api/notifications/{nid}/read"):
+          "/api/notifications/read-all", "/api/notifications/{notification_id}/read"):
     check(p in paths, p)
 
-# /read-all must be matched before /{nid}/read could take "read-all" as an id.
+# /read-all must be matched before /{notification_id}/read could take "read-all" as an id.
 # Both are PATCH, so declaration order is what decides.
 order = [p for m, p in routes if "PATCH" in m and p.startswith("/api/notifications")]
-check(order.index("/api/notifications/read-all") < order.index("/api/notifications/{nid}/read"),
-      "read-all is declared before /{nid}/read")
+check(order.index("/api/notifications/read-all") < order.index("/api/notifications/{notification_id}/read"),
+      "read-all is declared before /{notification_id}/read")
 
 print("\n── what the endpoints accept ──")
 from pydantic import ValidationError  # noqa: E402
@@ -84,7 +84,7 @@ check("stats?." not in ui and "?? 0}" not in ui and "?? 0)" not in ui,
 print("\n── the admin bell reads what feedback_routes writes ──")
 fb_src = (ROOT / "backend" / "routes" / "feedback_routes.py").read_text(encoding="utf-8")
 page = (ROOT / "frontend" / "src" / "pages" / "admin" / "AdminPage.jsx").read_text(encoding="utf-8")
-check("'feedback_new'" in fb_src and "n.kind === 'feedback_new'" in page,
+check("'feedback_new'" in fb_src and "'feedback_new'" in page and "includes(n.kind)" in page,
       "AdminPage filters notifications on kind 'feedback_new'")
 check("n.type" not in page, "no filter on the Mongo-era `type` field")
 check("setTab('support')" not in page, "a bell click cannot open the hidden support tab")

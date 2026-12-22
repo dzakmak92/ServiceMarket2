@@ -84,8 +84,8 @@ export default function AdminPrivacyRequests({ flash }) {
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const qs = filter === 'all' ? '' : `?status=${filter}`;
-      const { data } = await api.get(`/api/privacy/admin/requests${qs}`);
+      const { data } = await api.get('/api/privacy/admin/requests',
+        { params: filter === 'all' ? {} : { status: filter } });
       setRows(data.requests || []);
       setMeta({ pending: data.pending || 0, overdue: data.overdue || 0 });
     } catch (e) {
