@@ -84,8 +84,13 @@ def discover(folder: Path = MIGRATIONS) -> list[Migration]:
     numbers = [m.number for m in found]
     dupes = sorted({n for n in numbers if numbers.count(n) > 1})
     if dupes:
-        # Two files with one number have no defined order between them.
-        raise SystemExit(f"Duplicate migration numbers: {', '.join(f'{n:03d}' for n in dupes)}")
+        # Branches developed in parallel can pick the same free number. Each
+        # file is tracked by its full name, so both still run exactly once;
+        # between them the name decides the order. Said out loud, because two
+        # such files must not depend on each other.
+        print(f"warning: several migrations share a number "
+              f"({', '.join(f'{n:03d}' for n in dupes)}); they run in name order",
+              file=sys.stderr)
     return found
 
 

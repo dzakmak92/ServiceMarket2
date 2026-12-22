@@ -27,9 +27,11 @@ def test_numeric_order_and_ignored_files(tmp_path):
     assert ms[0].slug == "a" and ms[0].stem == "002_a"
 
 
-def test_duplicate_numbers_refused(tmp_path):
-    with pytest.raises(SystemExit):
-        _files(tmp_path, ["075_x.sql", "075_y.sql"])
+def test_duplicate_numbers_run_in_name_order(tmp_path, capsys):
+    # Parallel branches can both take 075; refusing would block every merge.
+    ms = _files(tmp_path, ["075_y.sql", "075_x.sql", "074_a.sql"])
+    assert [m.filename for m in ms] == ["074_a.sql", "075_x.sql", "075_y.sql"]
+    assert "075" in capsys.readouterr().err
 
 
 def test_repository_migrations_are_well_formed():
