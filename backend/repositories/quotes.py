@@ -295,6 +295,14 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
     pending = await pg.fetchval(
         "select id from quotes where supersedes_id = $1 and pro_id = $2 "
         "and status = 'draft' order by created_at desc limit 1", quote_id, pro_id)
+    if not pending and old["status"] == "draft" and old["supersedes_id"]:
+        # Revising the open revision itself. Making N+2 from it would retire
+        # N+1 and leave N with the customer, so sending N+2 put two live
+        # versions on the portal. It is the draft of the next version: edit it.
+        prev = await pg.fetchval(
+            "select status::text from quotes where id = $1", old["supersedes_id"])
+        if prev in ("sent", "viewed", "negotiating"):
+            pending = old["id"]
     if pending:
         async with pg.transaction() as con:
             if payload:
