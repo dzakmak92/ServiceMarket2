@@ -59,6 +59,9 @@ class RegisterIn(BaseModel):
     accepted_privacy: bool = False
     policy_version: Optional[str] = None
     marketing_opt_in: bool = False
+    # A Prospector invite link (/auth?invite=…): links the new account to the
+    # business it was sent to.
+    invite: Optional[str] = Field(default=None, max_length=100)
 
 
 class LoginIn(BaseModel):
@@ -176,6 +179,13 @@ async def register(data: RegisterIn, response: Response, request: Request):
         "policy_version": policy_version,
         "user_agent": request.headers.get("user-agent", ""),
     }, request)
+
+    if data.invite:
+        try:
+            from services import prospect_sales
+            await prospect_sales.claim_invite(pg, data.invite, row["id"], email)
+        except Exception:  # noqa: BLE001 — the account exists either way
+            logger.exception("invite claim failed for user %s", row["id"])
 
     start_session(response, row["id"], email)
     return await load_user(row["id"])

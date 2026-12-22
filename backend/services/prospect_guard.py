@@ -91,6 +91,14 @@ async def record_objection(con, pids: Iterable[str], by: Optional[str], *,
         "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
         "values ($1::uuid, 'objection', 'do_not_contact', $2, $3::uuid)",
         [(p["id"], note, by) for p in rows if not p["do_not_contact"]])
+    # Open invite and demo links stop working with the objection.
+    try:
+        await con.execute("update prospects set invite_hash = null, invite_expires_at = null "
+                          "where id = any($1::uuid[])", ids)
+        await con.execute("update prospect_demos set share_hash = null, share_expires_at = null "
+                          "where prospect_id = any($1::uuid[])", ids)
+    except Exception:  # noqa: BLE001 — migration 073 not applied: no links exist
+        pass
     # A demo is built to market to the business; an objection ends that.
     try:
         await con.execute(

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { Hammer, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { POLICY_VERSION } from './legal/policyVersion';
+import api from '../api/client';
 
 export default function AuthPage() {
   const [mode, setMode] = useState('login'); // login | register
@@ -21,6 +22,18 @@ export default function AuthPage() {
   const { login, register, formatError } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
+
+  /* A Prospector invite (/auth?invite=…): open on sign-up with the
+     business's e-mail filled in; the token links the new account to it. */
+  const [invite] = useState(() => new URLSearchParams(window.location.search).get('invite') || '');
+  const [invitedAs, setInvitedAs] = useState(null);
+  useEffect(() => {
+    if (!invite) return;
+    setMode('register');
+    api.get(`/api/prospector-open/invite/${encodeURIComponent(invite)}`)
+      .then(({ data }) => { setInvitedAs(data.business_name); if (data.email) setEmail((e) => e || data.email); })
+      .catch(() => {});
+  }, [invite]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,6 +59,7 @@ export default function AuthPage() {
           accepted_privacy: true,
           marketing_opt_in: marketingOptIn,
           policy_version: POLICY_VERSION,
+          ...(invite ? { invite } : {}),
         });
       }
       if (!user.onboarding_complete) {
@@ -114,6 +128,11 @@ export default function AuthPage() {
           <h1 className="text-3xl font-headings font-bold text-ink mb-1">
             {mode === 'login' ? t('auth_welcome') : t('auth_create_account')}
           </h1>
+          {invitedAs && (
+            <p className="mb-3 rounded-[12px] bg-teal-tint/50 border border-teal/20 px-3 py-2 text-[13px] text-teal-deep" data-testid="invite-banner">
+              {t('pr_invite_banner').replace('{name}', invitedAs)}
+            </p>
+          )}
           <p className="text-ink-muted mb-8">
             {mode === 'login' ? t('auth_no_account') : t('auth_have_account')} {' '}
             <button

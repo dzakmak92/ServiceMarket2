@@ -79,7 +79,8 @@ def _build_app():
                                               router as privacy_router)
         from routes.profile_routes import router as profile_router
         from routes.prospector_chat_routes import router as prospector_chat_router
-        from routes.prospector_routes import router as prospector_router
+        from routes.prospector_routes import (public_router as prospector_public_router,
+                                              router as prospector_router)
         from routes.recurring_routes import router as recurring_router
         from routes.template_routes import router as template_router
         from routes.pm_pg_routes import (portal_router as pm_portal_router,
@@ -106,6 +107,7 @@ def _build_app():
                   portal_router, pm_portal_router, pm_sub_portal,
                   tax_public_router,
                   upload_portal_router, prospector_router, prospector_chat_router,
+                  prospector_public_router,
                   feedback_router, feedback_admin_router, notification_router):
             app.include_router(r, prefix="/api")
 

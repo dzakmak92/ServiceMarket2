@@ -34,10 +34,13 @@ from pydantic import BaseModel, Field
 from auth import require_admin
 from db import pg
 from routes import prospector_chat_routes
-from services import prospect_guard as guard, site_builder, site_builder_chat, webscore
+from services import prospect_guard as guard, prospect_sales as sales, site_builder, site_builder_chat, webscore
 from services.prospect_categories import CATEGORIES, HOLD
 
 router = APIRouter(prefix="/prospector", tags=["prospector"])
+# The only routes here without the admin check: an invite link and a shared
+# demo, each reached by a random token whose hash alone is stored.
+public_router = APIRouter(prefix="/prospector-open", tags=["prospector"])
 
 STATUSES = ["new", "researched", "contacted", "replied", "demo", "trial",
             "customer", "not_interested", "do_not_contact"]
@@ -861,6 +864,7 @@ async def _load(pid: str) -> dict:
     if not p:
         raise HTTPException(404, "Prospect not found")
     p["web_checks"] = _json(p.get("web_checks"))
+    p.pop("invite_hash", None)
     return p
 
 
@@ -873,17 +877,30 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
         "where a.prospect_id = $1::uuid order by a.created_at desc limit 200", pid)
     twins = await pg.fetch(
         "select id::text as id, name, city, source from prospects where duplicate_of = $1::uuid limit 10", pid)
-    demos = await pg.fetch(
-        "select id::text as id, kind, title, created_at, delete_after, "
-        "round(length(html) / 1024.0)::int as size_kb from prospect_demos "
-        "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
+    try:
+        demos = await pg.fetch(
+            "select id::text as id, kind, title, created_at, delete_after, "
+            "round(length(html) / 1024.0)::int as size_kb, (share_hash is not null) as shared, "
+            "share_expires_at, share_viewed_at from prospect_demos "
+            "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
+    except Exception:  # noqa: BLE001 — migration 073 not applied
+        demos = await pg.fetch(
+            "select id::text as id, kind, title, created_at, delete_after, "
+            "round(length(html) / 1024.0)::int as size_kb from prospect_demos "
+            "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
+    account = None
+    if p.get("user_id"):
+        account = await pg.fetchrow(
+            "select u.id::text as id, u.email::text as email, u.name, u.created_at, u.onboarding_complete, "
+            "pp.business_name, pp.plan_tier from users u left join pro_profiles pp on pp.user_id = u.id "
+            "where u.id = $1::uuid", str(p["user_id"]))
     cat = CAT_BY_KEY.get(p["category_key"], {})
     try:
         build = site_builder.public(await site_builder.PgJobStore(pg).latest(pid))
     except Exception:  # noqa: BLE001 — migration 023 not applied yet
         build = None
     return {"prospect": p, "activities": acts, "channels": channels(p), "duplicates": twins, "demos": demos,
-            "build": build,
+            "build": build, "account": account,
             "category": {"key": p["category_key"], "label": cat.get("label", p["category_key"]),
                          "group": cat.get("group")}}
 
@@ -1251,6 +1268,132 @@ async def add_demo(pid: str, body: DemoIn, admin: dict = Depends(require_admin))
 async def delete_demo(pid: str, did: str, admin: dict = Depends(require_admin)):
     await pg.execute("delete from prospect_demos where id = $1::uuid and prospect_id = $2::uuid", did, pid)
     return await get_prospect(pid, admin)
+
+
+# ── From prospect to account ───────────────────────────────────────────
+# An invite link pre-fills the sign-up and links the new account to the
+# prospect; a share link shows one demo to the business itself. Both are
+# random tokens stored only as hashes, both stop with an objection.
+
+def _site(request: Request) -> str:
+    return (os.environ.get("FRONTEND_URL") or str(request.base_url)).rstrip("/")
+
+
+@router.post("/{pid}/invite")
+async def make_invite(pid: str, request: Request, admin: dict = Depends(require_admin)):
+    cur = await _load(pid)
+    guard.require_open(cur, "invite")
+    if cur.get("user_id"):
+        raise HTTPException(409, "This business already has an account")
+    token = sales.new_token()
+    async with pg.transaction() as con:
+        until = await con.fetchval(
+            "update prospects set invite_hash = $2, invite_expires_at = now() + make_interval(days => $3) "
+            "where id = $1::uuid returning invite_expires_at", pid, sales.token_hash(token), sales.INVITE_DAYS)
+        await con.execute(
+            "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+            "values ($1::uuid, 'note', 'invite', $2, $3::uuid)",
+            pid, f"Invite link created (valid until {until:%d.%m.%Y}); an earlier one no longer works",
+            admin["id"])
+    return {"url": f"{_site(request)}/auth?invite={token}", "expires_at": until}
+
+
+class AccountIn(BaseModel):
+    email: str = Field(min_length=3, max_length=200)
+
+
+@router.post("/{pid}/account")
+async def link_account(pid: str, body: AccountIn, admin: dict = Depends(require_admin)):
+    """Link an account that already exists (signed up without the invite)."""
+    cur = await _load(pid)
+    user = await pg.fetchrow("select id::text as id, email::text as email from users "
+                             "where email = $1 and deleted_at is null", body.email.strip().lower())
+    if not user:
+        raise HTTPException(404, "No account with that e-mail")
+    other = await pg.fetchval("select ref_code from prospects where user_id = $1::uuid and id <> $2::uuid",
+                              user["id"], pid)
+    if other:
+        raise HTTPException(409, f"That account is already linked to {other}")
+    async with pg.transaction() as con:
+        await sales.link(con, pid, user["id"], f"Linked to the account {user['email']}", admin.get("id"))
+    return await get_prospect(pid, admin)
+
+
+@router.delete("/{pid}/account")
+async def unlink_account(pid: str, admin: dict = Depends(require_admin)):
+    cur = await _load(pid)
+    if not cur.get("user_id"):
+        return await get_prospect(pid, admin)
+    async with pg.transaction() as con:
+        await con.execute("update prospects set user_id = null, linked_at = null where id = $1::uuid", pid)
+        await con.execute(
+            "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+            "values ($1::uuid, 'note', 'account_unlinked', 'Account link removed', $2::uuid)", pid, admin["id"])
+    return await get_prospect(pid, admin)
+
+
+@router.post("/{pid}/demos/{did}/share")
+async def share_demo(pid: str, did: str, request: Request, admin: dict = Depends(require_admin)):
+    """A link that shows this one demo to the business, until it expires or
+    the demo is deleted (whichever is first)."""
+    guard.require_open(await _load(pid), "demo link")
+    token = sales.new_token()
+    row = await pg.fetchrow(
+        "update prospect_demos set share_hash = $3, share_viewed_at = null, "
+        "share_expires_at = least(now() + make_interval(days => $4), (delete_after + 1)::timestamptz) "
+        "where id = $1::uuid and prospect_id = $2::uuid and delete_after >= current_date "
+        "returning share_expires_at", did, pid, sales.token_hash(token), sales.SHARE_DAYS)
+    if not row:
+        raise HTTPException(404, "Demo not found")
+    await pg.execute(
+        "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+        "values ($1::uuid, 'note', 'demo_link', $2, $3::uuid)",
+        pid, f"Demo link created (valid until {row['share_expires_at']:%d.%m.%Y})", admin["id"])
+    return {"url": f"{_site(request)}/api/prospector-open/demo/{token}", "expires_at": row["share_expires_at"]}
+
+
+@router.delete("/{pid}/demos/{did}/share")
+async def unshare_demo(pid: str, did: str, admin: dict = Depends(require_admin)):
+    await pg.execute("update prospect_demos set share_hash = null, share_expires_at = null "
+                     "where id = $1::uuid and prospect_id = $2::uuid", did, pid)
+    return await get_prospect(pid, admin)
+
+
+@public_router.get("/invite/{token}")
+async def invite_info(token: str):
+    """What the sign-up page may pre-fill: the business name and its e-mail."""
+    p = await sales.invite_target(pg, token)
+    if not p or p["user_id"] or p["do_not_contact"]:
+        raise HTTPException(404, "Diese Einladung ist nicht mehr gültig")
+    return {"business_name": p["name"], "email": p["email"]}
+
+
+@public_router.get("/demo/{token}", response_class=HTMLResponse)
+async def shared_demo(token: str):
+    if not token or len(token) > 100:
+        raise HTTPException(404, "Link nicht gefunden")
+    row = await pg.fetchrow(
+        "select d.id::text as id, d.prospect_id::text as prospect_id, d.html, d.share_expires_at, "
+        "d.share_viewed_at, p.do_not_contact from prospect_demos d join prospects p on p.id = d.prospect_id "
+        "where d.share_hash = $1", sales.token_hash(token))
+    if not row or row["do_not_contact"]:
+        raise HTTPException(404, "Link nicht gefunden")
+    if row["share_expires_at"] is None or row["share_expires_at"] < datetime.now(timezone.utc):
+        raise HTTPException(410, "Dieser Link ist abgelaufen")
+    if row["share_viewed_at"] is None:
+        # The first look is the signal worth a follow-up call.
+        async with pg.transaction() as con:
+            await con.execute("update prospect_demos set share_viewed_at = now() where id = $1::uuid", row["id"])
+            await con.execute(
+                "insert into prospect_activities (prospect_id, kind, outcome, body) "
+                "values ($1::uuid, 'note', 'demo_viewed', 'Demo link opened for the first time')",
+                row["prospect_id"])
+    # Same sandbox as the admin view: untrusted LLM-written scripts get an
+    # opaque origin, no cookies and no API.
+    return HTMLResponse(row["html"], headers={
+        "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store",
+        "Content-Disposition": "inline", "Content-Security-Policy": DEMO_CSP,
+        "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
 
 
 # ── Build a demo website (Claude Managed Agents) ───────────────────────

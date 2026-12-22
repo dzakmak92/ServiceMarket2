@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import {
   X, Phone, Mail, Globe, MapPin, Star, ExternalLink, RefreshCw, Ban, ShieldCheck, Send, Check, UserRound,
   StickyNote, PhoneCall, FileText, Users, AtSign, Trash2, LocateFixed, LayoutTemplate, Upload, Sparkles,
-  ArrowRight, CalendarClock, Loader2, AlertTriangle, Info, Download, Eraser,
+  ArrowRight, CalendarClock, Loader2, AlertTriangle, Info, Download, Eraser, Link2, UserPlus,
 } from 'lucide-react';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -91,6 +91,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const [builder, setBuilder] = useState(builderStatus);
   const [build, setBuild] = useState(null);
   const [place, setPlace] = useState(null); // address editor: null = closed
+  const [linkEmail, setLinkEmail] = useState('');
   const pollRef = useRef(null);
   const bodyRef = useRef(null);
   const openTab = (k) => { setTab(k); if (bodyRef.current) bodyRef.current.scrollTop = 0; };
@@ -223,6 +224,31 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     const ok = await post('activities', { ...act, outcome: act.outcome || null, next_follow_up: act.next_follow_up || null }, 'Saved to history');
     if (ok) setAct({ kind: act.kind, outcome: '', body: '', next_follow_up: '', art14_notice: false });
   };
+  // Links go to the clipboard; the prompt is the fallback where it is blocked.
+  const copyLink = async (url, okMsg) => {
+    try { await navigator.clipboard.writeText(url); toast.success(okMsg); } catch { window.prompt(okMsg, url); }
+  };
+  const makeInvite = async () => {
+    try {
+      const { data } = await api.post(`/api/prospector/${id}/invite`);
+      await copyLink(data.url, t('pr_invite_copied')); reload(); onChanged();
+    } catch (e) { toast.error(formatError(e)); }
+  };
+  const linkAccount = async () => {
+    if (!linkEmail.trim()) return;
+    if (await post('account', { email: linkEmail.trim() }, t('pr_account_linked'))) setLinkEmail('');
+  };
+  const unlinkAccount = async () => {
+    if (!window.confirm(t('pr_unlink_confirm'))) return;
+    setBusy(true);
+    try { const { data } = await api.delete(`/api/prospector/${id}/account`); take(data); onChanged(); } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
+  };
+  const shareDemo = async (demo) => {
+    try {
+      const { data } = await api.post(`/api/prospector/${id}/demos/${demo.id}/share`);
+      await copyLink(data.url, t('pr_share_copied').replace('{date}', fmtDate(data.expires_at))); reload();
+    } catch (e) { toast.error(formatError(e)); }
+  };
   // Art. 15: everything held about this business, as one file.
   const exportData = async () => {
     try {
@@ -332,7 +358,10 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                       <div className="flex-1 min-w-0">
                         <div className="text-[13px] font-semibold text-ink truncate">{m.kind === 'compare' ? 'Before / after comparison' : 'Website draft'}</div>
                         <div className="text-[11px] text-ink-muted">Made {fmtDate(m.created_at)} · deleted on {fmtDate(m.delete_after)}</div>
+                        {m.shared && <div className="text-[11px] text-teal-deep">{t('pr_share_active').replace('{date}', fmtDate(m.share_expires_at))}{m.share_viewed_at ? ` · ${t('pr_share_viewed').replace('{date}', fmtDate(m.share_viewed_at))}` : ''}</div>}
                       </div>
+                      <button onClick={() => shareDemo(m)} disabled={busy || p.do_not_contact} data-testid="share-demo"
+                        className="w-8 h-8 rounded-full text-ink-muted hover:text-teal hover:bg-teal-tint/40 flex items-center justify-center disabled:opacity-40" aria-label={t('pr_share_demo')} title={t('pr_share_demo_hint')}><Link2 size={14} /></button>
                       <Btn onClick={() => openDemo(m)} data-testid="open-demo" className="h-8 px-2.5"><ExternalLink size={13} />Open</Btn>
                       <button onClick={() => deleteDemo(m)} disabled={busy} className="w-8 h-8 rounded-full text-ink-muted hover:text-red-warn hover:bg-red-warn/5 flex items-center justify-center" aria-label={`Delete ${m.title}`} title="Delete this draft"><Trash2 size={14} /></button>
                     </li>
@@ -454,6 +483,28 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                   className="mt-1 w-full rounded-[10px] border border-sm-border px-2.5 py-2 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-teal" />
               </label>
               <div className="text-[11px] text-ink-muted">Saved when you tap outside the box.</div>
+            </Card>
+
+            <Card title={t('pr_account_title')}>
+              {d.account ? (
+                <div className="text-[12.5px]" data-testid="prospect-account">
+                  <div className="text-ink"><b>{d.account.business_name || d.account.name}</b> · {d.account.email}</div>
+                  <div className="text-ink-muted text-[11.5px]">{t('pr_account_since').replace('{date}', fmtDate(d.account.created_at))}
+                    {' · '}{d.account.onboarding_complete ? t('pr_account_onboarded') : t('pr_account_not_onboarded')}</div>
+                  <button onClick={unlinkAccount} disabled={busy} className="mt-1.5 text-[11.5px] text-ink-muted hover:text-ink underline">{t('pr_unlink')}</button>
+                </div>
+              ) : (
+                <>
+                  <p className="text-[12px] text-ink-soft mb-2">{t('pr_account_hint')}</p>
+                  <Btn onClick={makeInvite} disabled={busy || p.do_not_contact} data-testid="make-invite"><UserPlus size={14} />{t('pr_make_invite')}</Btn>
+                  {p.invite_expires_at && <div className="text-[11px] text-ink-muted mt-1">{t('pr_invite_open').replace('{date}', fmtDate(p.invite_expires_at))}</div>}
+                  <div className="flex gap-1.5 mt-2.5">
+                    <input value={linkEmail} onChange={(e) => setLinkEmail(e.target.value)} placeholder={t('pr_link_email')} type="email" data-testid="link-email"
+                      className="flex-1 min-w-0 h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" />
+                    <Btn onClick={linkAccount} disabled={busy || !linkEmail.trim()}>{t('pr_link')}</Btn>
+                  </div>
+                </>
+              )}
             </Card>
           </>
         )}
