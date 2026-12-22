@@ -67,8 +67,10 @@ def hash_password(password: str) -> str:
 # against when there is no usable hash, so "no such account" and "imported
 # account without a password" take as long as a wrong password does — a login
 # that answered in 5 ms for unknown addresses and 250 ms for known ones told
-# anyone with a stopwatch who has an account.
-_DUMMY_HASH = bcrypt.hashpw(b"no-account-timing-equaliser", bcrypt.gensalt()).decode("utf-8")
+# anyone with a stopwatch who has an account. A literal, at the same cost as
+# hash_password (12), rather than hashed at import: that cost every cold
+# start of the function a quarter of a second.
+_DUMMY_HASH = "$2b$12$/HuIiEUolDXA642YpIPfsuH1jOz3UhtL3Dwl8/ETkjcqZoWPCPgPm"
 
 
 def verify_password(plain: str, hashed: str) -> bool:
