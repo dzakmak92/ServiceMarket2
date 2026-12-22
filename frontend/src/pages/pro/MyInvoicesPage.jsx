@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import AdminPagination from '../../components/admin/AdminPagination';
+import EInvoiceActions from '../../components/pro/EInvoiceActions';
 import { dayKey } from '../../utils/schedule';
 import { fmtEur, fmtDateLong as fmtDate, fmtDate as fmtDateShort, moneyLocale } from '../../utils/money';
 import {
@@ -865,6 +866,7 @@ function PreviewModal({ preview, onClose, onDownload, onShare, t }) {
             <button onClick={onClose} className="p-1.5 text-ink-muted hover:text-ink" aria-label="close"><X size={16} /></button>
           </div>
         </div>
+        {preview.invoice.status !== 'draft' && <EInvoiceActions invoice={preview.invoice} t={t} />}
         <iframe
           title={preview.invoice.invoice_number}
           src={preview.url}
@@ -934,6 +936,9 @@ function ShareModal({ invoice, onClose, onDownload, t }) {
             <Download size={14} /> {t('myinv_download') || 'Download PDF'}
           </button>
         </div>
+        {/* The structured XML a business customer's bookkeeping can read in.
+            Here as well as in the preview, which phones never open. */}
+        {invoice.status !== 'draft' && <EInvoiceActions invoice={invoice} t={t} />}
       </div>
     </div>
   );

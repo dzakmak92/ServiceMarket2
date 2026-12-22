@@ -124,6 +124,26 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             check("write-once" in str(exc), "the archive row refuses updates")
 
+        print("── e-invoice XML is generated from the issued invoice and archived ──")
+        r = c.get(f"/api/invoices/{inv['id']}/einvoice/cii.xml")
+        check(r.status_code == 200 and b"CrossIndustryInvoice" in r.content,
+              f"CII downloads -> {r.status_code} {r.text[:200]}")
+        again = c.get(f"/api/invoices/{inv['id']}/einvoice/cii.xml")
+        check(again.content == r.content and again.headers.get("x-archive-sha256")
+              == hashlib.sha256(r.content).hexdigest(), "the second download is the archived copy")
+        r = c.get(f"/api/invoices/{inv['id']}/einvoice/xrechnung.xml")
+        check(r.status_code == 422 and "E-Mail-Adresse des Kunden" in r.text
+              and "Telefonnummer des Betriebs" in r.text,
+              f"XRechnung names what it is missing ({r.status_code} {r.text[:200]})")
+        # Contact details may come from the live rows; the invoice is frozen.
+        c.patch(f"/api/customers/{cust}", json={"email": "erika@example.com"})
+        _sql("update users set phone = '+49 89 1234' where email = $1", email)
+        r = c.get(f"/api/invoices/{inv['id']}/einvoice/xrechnung.xml")
+        check(r.status_code == 200 and b"<cbc:EndpointID schemeID=\"EM\">erika@example.com"
+              in r.content, f"and with it on the customer, it is produced ({r.status_code} {r.text[:200]})")
+        r = c.get(f"/api/invoices/{inv['id']}/einvoice/pdf.xml")
+        check(r.status_code == 404, "an unknown format is a 404")
+
         print("\n── payments and the Storno land in audit_log ──")
         r = c.post(f"/api/invoices/{inv['id']}/payments", json={"amount": 100})
         check(r.status_code == 201, f"payment recorded -> {r.status_code}")

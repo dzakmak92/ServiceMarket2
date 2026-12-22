@@ -515,3 +515,55 @@ async def invoice_pdf(invoice_id: str, user: dict = Depends(get_current_user)):
         headers={"Content-Disposition": f'inline; filename="{name}.pdf"',
                  **archive.headers(row)},
     )
+
+
+@router.get("/{invoice_id}/einvoice/{fmt}.xml")
+async def invoice_einvoice(invoice_id: str, fmt: str, user: dict = Depends(get_current_user)):
+    """The issued invoice as XRechnung (UBL), EN 16931 CII or ebInterface 6.1.
+
+    Generated from the frozen invoice and archived like the PDF on first
+    request, so every later download is the same document. Structurally
+    checked, not run through the official validators (see services/einvoice.py).
+    """
+    from services import einvoice
+
+    if fmt not in einvoice.FORMATS:
+        raise HTTPException(404, "Unknown e-invoice format")
+    pro_id = await require_pro_id(user)
+    inv = await repo.get(pro_id, invoice_id)
+    if not inv:
+        raise HTTPException(404, "Invoice not found")
+    if inv.get("status") == "draft":
+        raise HTTPException(409, "Eine E-Rechnung gibt es erst für eine ausgestellte Rechnung.")
+    extra = await pg.fetchrow(
+        """
+        select o.invoice_number as storno_of_number, o.issue_date as storno_of_date,
+               j.job_number, u.email as seller_email, u.phone as seller_phone,
+               c.email as buyer_email
+          from invoices i
+          join pro_profiles p on p.id = i.pro_id
+          join users u on u.id = p.user_id
+          left join invoices o on o.id = i.storno_of_id
+          left join jobs j on j.id = i.job_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
+         where i.id = $1 and i.pro_id = $2
+        """, invoice_id, pro_id) or {}
+    inv = {**inv, "storno_of_number": extra.get("storno_of_number"),
+           "storno_of_date": extra.get("storno_of_date"),
+           "job_number": extra.get("job_number")}
+    contact = {k: extra.get(k) for k in ("seller_email", "seller_phone", "buyer_email")}
+
+    async def render() -> bytes:
+        return einvoice.build(inv, fmt, contact=contact)
+
+    try:
+        data, row = await archive.document(inv, fmt, render, user_id=user.get("id"))
+    except einvoice.MissingData as exc:
+        raise HTTPException(422, str(exc)) from exc
+    name = einvoice.FORMATS[fmt]["filename"].format(
+        n=(inv.get("invoice_number") or "rechnung").replace("/", "-"))
+    return Response(content=data, media_type="application/xml",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"',
+                             "X-EInvoice-Validation": "structure-only; not checked by the "
+                                                      "official validator",
+                             **archive.headers(row)})

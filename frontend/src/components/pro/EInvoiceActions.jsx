@@ -1,0 +1,69 @@
+import React, { useEffect, useState } from 'react';
+import { FileCode, Loader2, ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
+import api from '../../api/client';
+import { downloadFile } from '../../utils/downloadFile';
+
+/* E-invoice downloads and the archive fingerprint for one issued invoice.
+
+   Austrian invoices list ebInterface first (what the federal e-Rechnung
+   portal takes), German ones XRechnung. The note says plainly that the XML is
+   structurally checked, not certified, and the server refuses with the list
+   of missing fields rather than producing a document a validator rejects. */
+const FORMATS = {
+  xrechnung: 'einv_xml_xrechnung',
+  cii: 'einv_xml_cii',
+  ebinterface: 'einv_xml_ebinterface',
+};
+
+export default function EInvoiceActions({ invoice, t }) {
+  const [busy, setBusy] = useState('');
+  const [archive, setArchive] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    api.get(`/api/invoices/${invoice.id}`)
+      .then((r) => { if (live) setArchive(r.data?.archive || null); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [invoice.id]);
+
+  const order = (invoice.invoice_country || 'AT').toUpperCase() === 'AT'
+    ? ['ebinterface', 'xrechnung', 'cii'] : ['xrechnung', 'cii', 'ebinterface'];
+
+  const get = async (fmt) => {
+    setBusy(fmt);
+    const err = await downloadFile(`/api/invoices/${invoice.id}/einvoice/${fmt}.xml`,
+      `${invoice.invoice_number}_${fmt}.xml`);
+    setBusy('');
+    if (err) toast.error(err);
+  };
+
+  return (
+    <div className="px-5 py-2 border-b border-sm-border text-xs" data-testid="einvoice-actions">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-ink-muted mr-1">{t('einv_xml_btn')}:</span>
+        {order.map((fmt) => (
+          <button
+            key={fmt}
+            type="button"
+            className="btn-ghost text-xs inline-flex items-center gap-1"
+            onClick={() => get(fmt)}
+            disabled={!!busy}
+            data-testid={`einvoice-${fmt}`}
+          >
+            {busy === fmt ? <Loader2 size={12} className="animate-spin" /> : <FileCode size={12} />}
+            {t(FORMATS[fmt])}
+          </button>
+        ))}
+      </div>
+      <p className="text-[10px] text-ink-muted mt-1">{t('einv_xml_note')}</p>
+      {archive?.sha256 && (
+        <p className="text-[10px] text-ink-muted mt-0.5 inline-flex items-center gap-1" data-testid="einvoice-archive"
+           title={archive.sha256}>
+          <ShieldCheck size={11} /> {t('einv_archived').replace('{hash}', `${archive.sha256.slice(0, 16)}…`)}
+        </p>
+      )}
+    </div>
+  );
+}
