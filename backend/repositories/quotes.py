@@ -133,7 +133,14 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
     q = await pg.fetchrow(
         """
         select q.*, c.name as customer_name, j.job_number,
-               j.title as job_title, j.share_token
+               j.title as job_title, j.share_token,
+               -- The unsent next version, if one is being written. The
+               -- editor opens on whatever was clicked, and a pro looking at
+               -- the version the customer holds needs to know the change
+               -- they made yesterday is waiting in a draft.
+               (select n.id from quotes n where n.supersedes_id = q.id
+                   and n.status = 'draft' order by n.created_at desc limit 1)
+                 as pending_revision_id
           from quotes q
           left join customers c on c.id = q.customer_id and c.pro_id = q.pro_id
           left join jobs j on j.id = q.job_id and j.pro_id = q.pro_id
@@ -237,9 +244,14 @@ async def replace_lines(pro_id: str, quote_id: str, lines: list[dict]) -> dict:
     q = await get(pro_id, quote_id)
     if not q:
         raise LookupError("Quote not found")
-    if q["status"] not in ("draft", "sent", "viewed", "negotiating"):
+    # Only a draft. Once sent, the customer is holding this version: editing
+    # it in place meant the portal showed € 1.200, the pro changed a line, and
+    # the customer's "Annehmen" then bound them to € 2.280 they never saw.
+    # Changes to a sent quote go through revise(), which keeps both versions.
+    if q["status"] != "draft":
         raise PermissionError(
-            f"A {q['status']} quote cannot be edited. Create a revision instead.")
+            "Dieses Angebot hat der Kunde bereits erhalten und kann nicht mehr "
+            "geändert werden. Änderungen bitte als neue Version speichern.")
     ctx = await _tax_context(pro_id, str(q["customer_id"]) if q["customer_id"] else None)
     async with pg.transaction() as con:
         await con.execute("delete from quote_lines where quote_id = $1", quote_id)
@@ -249,20 +261,60 @@ async def replace_lines(pro_id: str, quote_id: str, lines: list[dict]) -> dict:
 
 async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = None,
                  **fields) -> dict:
-    """Create version N+1 and supersede N.
+    """Create version N+1 of a quote, as a draft.
 
     A customer asking for a change must not silently rewrite the document
     they were already sent — both versions stay, and which one they saw
     remains answerable.
+
+    N stays live until N+1 is sent (`mark_sent` supersedes it then). Until
+    that moment the customer still holds N and may accept it, and that "yes"
+    binds them to N, which is the price they saw. Superseding N here instead
+    would pull the offer from the customer's link while the pro is still
+    typing, and leave nothing at all there if the new version is binned.
+
+    One open revision per version: saving again updates that draft rather
+    than starting a second "version N+1".
     """
     old = await get(pro_id, quote_id)
     if not old:
         raise LookupError("Quote not found")
     if old["status"] == "accepted":
-        raise PermissionError("An accepted quote cannot be revised — raise a Nachtrag instead.")
+        raise PermissionError(
+            "Ein angenommenes Angebot kann nicht mehr geändert werden. "
+            "Zusätzliche Leistungen bitte als Nachtrag erfassen.")
+    if old["status"] == "superseded":
+        # Revising an old version would fork the history: two "version 3"s,
+        # and no answer to which one the customer was sent.
+        raise PermissionError(
+            "Diese Version ist bereits überholt. Bitte die aktuelle Version bearbeiten.")
 
     ctx = await _tax_context(pro_id, str(old["customer_id"]) if old["customer_id"] else None)
     payload = {k: v for k, v in fields.items() if k in QUOTE_FIELDS and v is not None}
+
+    pending = await pg.fetchval(
+        "select id from quotes where supersedes_id = $1 and pro_id = $2 "
+        "and status = 'draft' order by created_at desc limit 1", quote_id, pro_id)
+    if not pending and old["status"] == "draft" and old["supersedes_id"]:
+        # Revising the open revision itself. Making N+2 from it would retire
+        # N+1 and leave N with the customer, so sending N+2 put two live
+        # versions on the portal. It is the draft of the next version: edit it.
+        prev = await pg.fetchval(
+            "select status::text from quotes where id = $1", old["supersedes_id"])
+        if prev in ("sent", "viewed", "negotiating"):
+            pending = old["id"]
+    if pending:
+        async with pg.transaction() as con:
+            if payload:
+                cols = list(payload)
+                sets = ", ".join(f"{c} = ${i + 2}" for i, c in enumerate(cols))
+                await con.execute(f"update quotes set {sets} where id = $1",
+                                  pending, *payload.values())
+            if lines is not None:
+                await con.execute("delete from quote_lines where quote_id = $1", pending)
+                await _insert_lines(con, str(pending), lines, ctx)
+        return await get(pro_id, str(pending))
+
     for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id"):
         payload.setdefault(k, old[k])
     payload.update({
@@ -278,16 +330,58 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
             f"insert into quotes ({', '.join(cols)}) "
             f"values ({pg.placeholders(len(cols))}) returning *", *payload.values())
         await _insert_lines(con, str(new["id"]), lines if lines is not None else old["lines"], ctx)
-        await con.execute(
-            "update quotes set status = 'superseded' where id = $1", quote_id)
+        if old["status"] == "draft":
+            # Nobody outside the business has seen a draft, so there is no
+            # version to keep live for anyone.
+            await con.execute(
+                "update quotes set status = 'superseded' where id = $1", quote_id)
     return await get(pro_id, str(new["id"]))
 
 
 async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
-    return await pg.fetchrow(
-        "update quotes set status = 'sent', sent_at = coalesce(sent_at, now()) "
-        "where id = $1 and pro_id = $2 and status in ('draft','sent') returning *",
-        quote_id, pro_id)
+    """Send, and number it. The number is allocated here — the moment the
+    Angebot leaves the business — by assign_quote_number (migration 036), in
+    the same transaction as the status change.
+
+    Sending version N+1 is also what retires N: from now on the customer's
+    link shows only the new one, and a "yes" to N is refused as stale.
+    """
+    async with pg.transaction() as con:
+        q = await con.fetchrow(
+            "select id, supersedes_id, status::text as status from quotes "
+            "where id = $1 and pro_id = $2 for update", quote_id, pro_id)
+        if not q:
+            return None
+        if q["status"] == "superseded":
+            raise PermissionError(
+                "Diese Version ist überholt — der Kunde hat inzwischen eine "
+                "andere Version angenommen oder erhalten.")
+        if q["status"] in ("viewed", "negotiating"):
+            # Sending the link again. The customer already has it; resetting
+            # to `sent` would forget that they opened it.
+            return dict(await con.fetchrow("select * from quotes where id = $1", quote_id))
+        if q["status"] not in ("draft", "sent"):
+            raise PermissionError("Über dieses Angebot ist bereits entschieden.")
+        if q["supersedes_id"]:
+            prev = await con.fetchval(
+                "select status::text from quotes where id = $1 for update",
+                q["supersedes_id"])
+            if prev == "accepted":
+                # The customer said yes to the version they had while this
+                # one was being written. That is the contract now.
+                raise PermissionError(
+                    "Der Kunde hat die vorige Version bereits angenommen. "
+                    "Änderungen bitte als Nachtrag erfassen.")
+            await con.execute(
+                "update quotes set status = 'superseded' where id = $1 "
+                "and status in ('draft','sent','viewed','negotiating')",
+                q["supersedes_id"])
+        await con.execute(
+            "update quotes set status = 'sent', sent_at = coalesce(sent_at, now()) "
+            "where id = $1", quote_id)
+        await con.execute("select assign_quote_number($1)", quote_id)
+        out = await con.fetchrow("select * from quotes where id = $1", quote_id)
+    return dict(out)
 
 
 async def mark_viewed(quote_id: str) -> None:
@@ -299,7 +393,12 @@ async def mark_viewed(quote_id: str) -> None:
         "viewed_count = viewed_count + 1 where id = $1", quote_id)
 
 
-async def accept(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
+STALE_QUOTE = ("Dieses Angebot wurde inzwischen geändert. Bitte die aktuelle "
+               "Fassung prüfen und erneut entscheiden.")
+
+
+async def accept(quote_id: str, *, pro_id: Optional[str] = None,
+                 expected: Optional[dict] = None) -> dict:
     """Accept a quote. Reachable from the pro side (verbal acceptance on site)
     and from the customer portal, hence the optional pro scope.
 
@@ -320,9 +419,25 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
         if q["status"] in ("expired", "superseded", "rejected"):
             raise ValueError(f"A {q['status']} quote cannot be accepted.")
 
+        if expected:
+            # The customer accepts what was on their screen, or nothing. The
+            # portal says which version and total it showed; if either is no
+            # longer what the database holds, the offer changed underneath
+            # them and a "yes" to the old one must not bind them to the new.
+            if expected.get("version") is not None \
+                    and int(expected["version"]) != int(q["version"]):
+                raise ValueError(STALE_QUOTE)
+            if expected.get("gross_total") is not None \
+                    and abs(float(expected["gross_total"]) - float(q["gross_total"])) > 0.005:
+                raise ValueError(STALE_QUOTE)
+
         accepted = await con.fetchrow(
             "update quotes set status = 'accepted', decided_at = now() "
             "where id = $1 returning *", quote_id)
+        # A quote accepted on the doorstep may never have been sent; it is a
+        # contract now and needs its number all the same.
+        await con.execute("select assign_quote_number($1)", quote_id)
+        accepted = await con.fetchrow("select * from quotes where id = $1", quote_id)
         # Losing tiers are superseded, not rejected: the customer chose, they
         # did not decline.
         await con.execute(
@@ -411,7 +526,11 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
             await con.execute(
                 "update quotes set status = case when sent_at is null "
                 "then 'draft'::quote_status else 'sent'::quote_status end "
-                "where group_id = $1 and id <> $2 and status = 'superseded'",
+                "where group_id = $1 and id <> $2 and status = 'superseded' "
+                # Revisions share the group. A version that a later one
+                # replaced stays replaced: bringing it back would put two
+                # live versions of one offer in front of the customer.
+                "and not exists (select 1 from quotes n where n.supersedes_id = quotes.id)",
                 q["group_id"], quote_id)
             await con.execute(
                 "update jobs set status = 'quoted', contract_amount = null "
@@ -584,6 +703,13 @@ def _local_date(ts):
     return ts.astimezone(ZoneInfo("Europe/Vienna")).date() if ts.tzinfo else ts.date()
 
 
+async def _open_draft(pro_id: str, job_id: str, invoice_type: str) -> Optional[dict]:
+    return await pg.fetchrow(
+        "select id from invoices where pro_id = $1 and job_id = $2 "
+        "and type = $3::invoice_type and status = 'draft' "
+        "order by created_at desc limit 1", pro_id, job_id, invoice_type)
+
+
 async def draft_invoice_from_job(pro_id: str, job_id: str, *,
                                  invoice_type: str = "standard") -> dict:
     """Build a draft invoice pre-filled from the accepted quote + Nachträge.
@@ -591,6 +717,17 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     This is the link the doc calls the product. The marketplace build could
     only manage `{title} — {category}`, qty 1, unit_net = the whole total,
     because its quotes had no lines to inherit.
+
+    Three things it no longer does:
+
+    · Draw up a second draft. If this job already has one of this type, that
+      one is returned — "Weiter bearbeiten" used to land here and pile up a
+      fresh duplicate every time.
+    · Refuse a job with no quote. A phone job agreed on a handshake still has
+      to be billed; it gets an empty draft and the pro types the positions.
+    · Bill the whole contract again after Abschläge. A plain invoice asked for
+      on a job with live Abschlagsrechnungen becomes the Schlussrechnung,
+      which deducts them at issue.
     """
     from repositories import invoices as invoices_repo
 
@@ -600,10 +737,35 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     if not job:
         raise LookupError("Job not found")
 
-    lines = await to_invoice_lines(pro_id, job_id)
-    if not lines:
+    if invoice_type == "abschlag":
+        # An Abschlag is a share of the contract, not the contract: inheriting
+        # every position here billed the full amount under the Abschlag title.
         raise ValueError(
-            "Nothing to invoice: this job has no accepted quote and no approved change orders.")
+            "Eine Abschlagsrechnung wird über einen Betrag oder Prozentsatz "
+            "erstellt, nicht aus allen Positionen.")
+    live = {r["type"] for r in await pg.fetch(
+        "select distinct type::text as type from invoices where job_id = $1 "
+        "and status <> 'draft' and cancelled_at is null and type <> 'storno'", job_id)}
+    settled = bool(live & {"standard", "schluss"})
+    if invoice_type == "standard" and "abschlag" in live and not settled:
+        invoice_type = "schluss"
+    if invoice_type == "schluss" and settled:
+        # The contract is already on a final or full invoice. What is left —
+        # a Nachtrag approved afterwards — is billed on its own, and must not
+        # deduct the Abschläge a second time.
+        invoice_type = "standard"
+
+    existing = await _open_draft(pro_id, job_id, invoice_type)
+    if existing:
+        return await invoices_repo.get(pro_id, str(existing["id"]))
+
+    lines = await to_invoice_lines(pro_id, job_id)
+    if settled:
+        # Only what is not billed yet: the accepted quote is already on the
+        # live invoice, so inheriting it again would bill the contract twice.
+        lines = [l for l in lines if l.get("source_change_order_id")]
+        for i, l in enumerate(lines, start=1):
+            l["position"] = i
 
     # The work dates only, as a prefill the pro confirms in the editor.
     # `created_at` is when the customer first called, which was printed as
@@ -614,22 +776,153 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     if start and end and end < start:
         end = None
 
+    # The accepted quote's document discount comes with it. Without this the
+    # customer was billed the undiscounted total of the offer they signed.
+    #
+    # Nachträge are not flipped to `invoiced` here any more: that happens at
+    # issue, so a draft that is abandoned or deleted does not take them with it.
     inv = await invoices_repo.create_draft(
         pro_id, job_id=job_id, customer_id=str(job["customer_id"]) if job["customer_id"] else None,
         invoice_type=invoice_type, lines=lines,
-        # The accepted quote's document discount comes with it. Without this
-        # the customer was billed the undiscounted total of the offer they signed.
-        discount_pct=await accepted_discount_pct(pro_id, job_id),
+        discount_pct=(await accepted_discount_pct(pro_id, job_id)
+                      if lines and not settled else None),
         service_date_start=start, service_date_end=end,
     )
+    return await invoices_repo.get(pro_id, str(inv["id"]))
 
-    # Mark the change orders invoiced so the next invoice cannot bill them
-    # again. Same guard the Mongo build had, kept deliberately.
-    co_ids = [l["source_change_order_id"] for l in lines if l.get("source_change_order_id")]
-    if co_ids:
-        await pg.execute(
-            "update change_orders set status = 'invoiced' where id = any($1::uuid[])", co_ids)
 
+KIND_LABELS = {"labor": "Arbeitsleistung", "material": "Material",
+               "travel": "Anfahrt", "other": "Sonstiges"}
+
+
+def _de(v) -> str:
+    """1234.5 → "1.234,50", for sentences a German pro reads."""
+    return f"{float(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _de_num(v) -> str:
+    """30 → "30", 33.33 → "33,33": a percentage without trailing zeros."""
+    return f"{float(v):.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
+                                  percent: Optional[float] = None,
+                                  amount_gross: Optional[float] = None) -> dict:
+    """An Abschlagsrechnung for a share of the contract.
+
+    The share is taken from every part of the accepted quote in proportion —
+    grouped by kind, treatment and VAT rate — so the Abschlag carries the same
+    VAT split and the same §35a labour/material split as the contract it is a
+    part of. A mixed 20 %/10 % contract billed as one 20 % Abschlag line would
+    overstate the tax, and the Schlussrechnung would then deduct the wrong
+    amount per rate.
+
+    Without an accepted quote (a phone job) there is nothing to split, so only
+    an amount is accepted and it is billed at the business's standard rate.
+    """
+    from decimal import Decimal, ROUND_HALF_UP
+    from repositories import invoices as invoices_repo
+
+    cent = Decimal("0.01")
+
+    def money(v: Decimal) -> Decimal:
+        return v.quantize(cent, rounding=ROUND_HALF_UP)
+
+    job = await pg.fetchrow(
+        "select * from jobs where id = $1 and pro_id = $2 and deleted_at is null",
+        job_id, pro_id)
+    if not job:
+        raise LookupError("Job not found")
+    if (percent is None) == (amount_gross is None):
+        raise ValueError("Bitte entweder einen Prozentsatz oder einen Betrag angeben.")
+
+    types = {r["type"] for r in await pg.fetch(
+        "select distinct type::text as type from invoices where job_id = $1 "
+        "and status <> 'draft' and cancelled_at is null", job_id)}
+    if types & {"standard", "schluss"}:
+        raise ValueError(
+            "Dieser Auftrag ist bereits vollständig abgerechnet. Eine "
+            "Abschlagsrechnung ist nicht mehr möglich.")
+    if await _open_draft(pro_id, job_id, "abschlag"):
+        raise PermissionError(
+            "Es gibt bereits einen Entwurf einer Abschlagsrechnung für diesen "
+            "Auftrag. Bitte zuerst ausstellen oder löschen.")
+
+    quote = await pg.fetchrow(
+        "select id, quote_number, discount_pct from quotes "
+        "where job_id = $1 and pro_id = $2 and status = 'accepted'", job_id, pro_id)
+    groups: dict[tuple, dict[str, Decimal]] = {}
+    if quote:
+        keep = Decimal(1) - Decimal(str(quote["discount_pct"] or 0)) / Decimal(100)
+        for l in await pg.fetch(
+                "select kind::text as kind, tax_treatment::text as tax_treatment, "
+                "vat_rate, net_amount from quote_lines where quote_id = $1 "
+                "and (is_selected or not is_optional)", quote["id"]):
+            key = (l["kind"], l["tax_treatment"], Decimal(str(l["vat_rate"])))
+            g = groups.setdefault(key, {"net": Decimal(0)})
+            g["net"] += money(Decimal(str(l["net_amount"])) * keep)
+    groups = {k: g for k, g in groups.items() if g["net"] > 0}
+
+    already = Decimal(str(await pg.fetchval(
+        "select coalesce(sum(gross_total), 0) from invoices where job_id = $1 "
+        "and type = 'abschlag' and status <> 'draft' and cancelled_at is null",
+        job_id) or 0))
+    n = int(await pg.fetchval(
+        "select count(*) from invoices where job_id = $1 and type = 'abschlag' "
+        "and status <> 'draft' and cancelled_at is null", job_id) or 0) + 1
+
+    if groups:
+        contract_gross = sum((money(g["net"]) + money(g["net"] * k[2] / 100)
+                              for k, g in groups.items()), Decimal(0))
+        if percent is not None:
+            share = Decimal(str(percent)) / Decimal(100)
+        else:
+            share = Decimal(str(amount_gross)) / contract_gross
+        if share <= 0:
+            raise ValueError("Der Abschlag muss größer als 0 sein.")
+        wanted = money(contract_gross * share)
+        if already + wanted > contract_gross + cent:
+            raise ValueError(
+                f"Der Abschlag übersteigt die offene Auftragssumme. Bereits "
+                f"abgerechnet: {_de(already)} € von {_de(contract_gross)} € brutto.")
+        pct_txt = _de_num(share * 100)
+        ref = f" lt. Angebot {quote['quote_number']}" if quote["quote_number"] else ""
+        multi = len(groups) > 1
+        lines = []
+        for i, ((kind, treatment, rate), g) in enumerate(sorted(
+                groups.items(), key=lambda kv: (-kv[0][2], kv[0][0])), start=1):
+            desc = f"{n}. Abschlag: {pct_txt} % der Auftragssumme{ref}"
+            if multi:
+                desc += f" – {KIND_LABELS.get(kind, kind)}, {_de_num(rate)} % USt"
+            lines.append({
+                "position": i, "kind": kind, "description": desc[:300],
+                "qty": 1, "unit": "psch",
+                "unit_price": money(g["net"] * share),
+                "tax_treatment": treatment, "vat_rate": rate,
+            })
+    else:
+        if amount_gross is None:
+            raise ValueError(
+                "Ohne angenommenes Angebot gibt es keine Auftragssumme — bitte "
+                "den Abschlag als Betrag angeben.")
+        ctx = await invoices_repo._tax_context(
+            pro_id, str(job["customer_id"]) if job["customer_id"] else None)
+        treatment = tax_rules.resolve_treatment(ctx)
+        rate = Decimal(str(tax_rules.vat_rate(treatment, ctx.supplier_country)))
+        lines = [{
+            "position": 1, "kind": "other",
+            "description": f"{n}. Abschlag",
+            "qty": 1, "unit": "psch",
+            "unit_price": money(Decimal(str(amount_gross)) / (1 + rate / 100)),
+            "tax_treatment": treatment, "vat_rate": rate,
+        }]
+
+    inv = await invoices_repo.create_draft(
+        pro_id, job_id=job_id,
+        customer_id=str(job["customer_id"]) if job["customer_id"] else None,
+        invoice_type="abschlag", lines=lines,
+        service_date_start=job.get("started_at") or job.get("created_at"),
+    )
     return await invoices_repo.get(pro_id, str(inv["id"]))
 
 
@@ -671,6 +964,7 @@ async def convert(quote_id: str, pro_id: str, *, mode: str,
             await con.execute(
                 "update quotes set status = 'accepted', decided_at = now() where id = $1",
                 quote_id)
+            await con.execute("select assign_quote_number($1)", quote_id)
             await con.execute(
                 "update quotes set status = 'superseded' "
                 "where group_id = $1 and id <> $2 and status not in ('accepted','superseded')",

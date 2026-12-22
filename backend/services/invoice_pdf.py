@@ -130,6 +130,81 @@ def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
     return rows
 
 
+def _date(v: Any) -> str:
+    """2026-12-01 → 01.12.2026."""
+    s = str(v or "")[:10]
+    return f"{s[8:10]}.{s[5:7]}.{s[:4]}" if len(s) == 10 and s[4] == "-" else s
+
+
+def _prior_list(v: Any) -> list:
+    if isinstance(v, list):
+        return v
+    if isinstance(v, str) and v.strip():
+        try:
+            out = json.loads(v)
+        except ValueError:
+            return []
+        return out if isinstance(out, list) else []
+    return []
+
+
+def deduction_rows(invoice: dict) -> list[list[str]]:
+    """What a Schlussrechnung takes off, Abschlag by Abschlag.
+
+    § 14 Abs. 5 UStG (DE) and UStR Rz 1525 (AT): the final invoice states the
+    whole Entgelt and the whole tax, then deducts each Abschlag with its net
+    and the tax on it. A single gross line "bisherige Abschlagszahlungen"
+    restated all of the VAT and took none of it back, and gave the customer
+    no invoice number to match against what they had paid.
+
+    Ends with the remainder split the same way — net, VAT per rate, and the
+    amount payable — so the tax still owed on this invoice is on the page.
+
+    Invoices issued before the split was stored carry only the gross sum; for
+    those the old single line is still printed rather than inventing a split.
+    """
+    prior = _d(invoice.get("prior_payments_gross"))
+    if not prior:
+        return []
+    gross = _d(invoice.get("gross_total"))
+    items = _prior_list(invoice.get("prior_abschlaege"))
+    rows: list[list[str]] = []
+    if not items:
+        rows.append(["abzüglich bisheriger Abschlagszahlungen", "-" + _eur(prior)])
+        rows.append(["Restbetrag", _eur(gross - prior)])
+        return rows
+
+    rest: dict[Decimal, dict[str, Decimal]] = defaultdict(
+        lambda: {"net": Decimal(0), "vat": Decimal(0)})
+    disc = _d(invoice.get("discount_pct"))
+    keep = Decimal(1) - disc / Decimal(100)
+    for l in invoice.get("lines") or []:
+        b = rest[_d(l.get("vat_rate"))]
+        b["net"] += (_d(l.get("net_amount")) * keep).quantize(CENT, rounding=ROUND_HALF_UP)
+        b["vat"] += (_d(l.get("vat_amount")) * keep).quantize(CENT, rounding=ROUND_HALF_UP)
+
+    for a in items:
+        when = f" vom {_date(a.get('issue_date'))}" if a.get("issue_date") else ""
+        rows.append([f"abzüglich Abschlagsrechnung {a.get('invoice_number') or ''}{when}",
+                     "-" + _eur(a.get("gross"))])
+        for r in a.get("rates") or []:
+            rate = _d(r.get("vat_rate"))
+            # On one line with no amount in the right-hand column: the gross
+            # above is what is deducted, this is what it consisted of.
+            rows.append([f"darin netto {_eur(r.get('net'))} zzgl. "
+                         f"{_pct(rate)}% USt {_eur(r.get('vat'))}", ""])
+            b = rest[rate]
+            b["net"] -= _d(r.get("net"))
+            b["vat"] -= _d(r.get("vat"))
+
+    rows.append(["Restbetrag netto", _eur(sum((b["net"] for b in rest.values()), Decimal(0)))])
+    for rate in sorted(rest):
+        b = rest[rate]
+        rows.append([f"verbleibende {_pct(rate)}% USt auf {_eur(b['net'])}", _eur(b["vat"])])
+    rows.append(["Restbetrag (zahlbar)", _eur(gross - prior)])
+    return rows
+
+
 def _snap(v: Any) -> dict:
     """Snapshots come back from asyncpg as jsonb text."""
     if isinstance(v, dict):
@@ -245,15 +320,15 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     # ── Totals, with VAT broken out per rate ───────────────────────────
     trows = totals_rows(invoice, lines)
+    gross_row = len(trows) - 1
 
     prior = _d(invoice.get("prior_payments_gross"))
     due = _d(invoice.get("gross_total"))
     if prior:
-        trows.append(["abzüglich bisheriger Abschlagszahlungen", "-" + _eur(prior)])
+        trows.extend(deduction_rows(invoice))
         due = due - prior
-        trows.append(["Restbetrag", _eur(due)])
 
-    tt = Table(trows, colWidths=[70 * mm, 30 * mm])
+    tt = Table(trows, colWidths=[85 * mm, 30 * mm])
     style = [
         ("ALIGN", (0, 0), (-1, -1), "RIGHT"), ("FONTSIZE", (0, 0), (-1, -1), 9),
         ("LINEABOVE", (0, -1), (-1, -1), 0.8, colors.black),
@@ -261,9 +336,9 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         ("TOPPADDING", (0, -1), (-1, -1), 4),
     ]
     if prior:
-        style.append(("FONTNAME", (0, len(trows) - 3), (-1, len(trows) - 3), "Helvetica-Bold"))
+        style.append(("FONTNAME", (0, gross_row), (-1, gross_row), "Helvetica-Bold"))
     tt.setStyle(TableStyle(style))
-    wrap = Table([["", tt]], colWidths=[70 * mm, 100 * mm])
+    wrap = Table([["", tt]], colWidths=[55 * mm, 115 * mm])
     wrap.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "RIGHT")]))
     el.extend([wrap, Spacer(1, 5 * mm)])
 

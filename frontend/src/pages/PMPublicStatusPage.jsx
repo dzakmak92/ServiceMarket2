@@ -49,7 +49,13 @@ export default function PMPublicStatusPage() {
   const act = async (fn, key) => {
     setBusy(key);
     try { await fn(); await load(); }
-    catch (e) { setError(e?.response?.data?.detail || t('generic_error')); }
+    catch (e) {
+      /* 409: the offer changed since this page loaded. Fetch the current
+         version so the customer sees what they would now be agreeing to,
+         then say why the click did nothing. */
+      if (e?.response?.status === 409) await load();
+      setError(e?.response?.data?.detail || t('generic_error'));
+    }
     finally { setBusy(null); }
   };
 
@@ -164,8 +170,13 @@ export default function PMPublicStatusPage() {
                 t={t}
                 busy={busy === `q${q.id}`}
                 disabled={!!accepted}
+                /* What was on screen goes with the "yes": if the business
+                   changed the offer since this page loaded, the server
+                   refuses rather than binding the customer to a price they
+                   never saw. */
                 onAccept={() => act(
-                  () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/accept`),
+                  () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/accept`,
+                    { version: q.version, gross_total: Number(q.gross_total) }),
                   `q${q.id}`)}
                 onReject={() => act(
                   () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/reject`, { reason: '' }),

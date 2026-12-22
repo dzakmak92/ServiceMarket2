@@ -133,6 +133,31 @@ export default function BillingStep({ jobId, job, invoices = [], t, onOpen }) {
   const on = (p) => !p.locked && (pick[p.key] ?? p.preselect !== false);
   const gross = parts.filter(on).reduce((a, p) => a + p.value, 0);
 
+  /* Which invoice the button draws up. Abschläge on the job and no final
+     invoice yet means this is the Schlussrechnung, which deducts them; the
+     button used to say so and then open a plain invoice for the whole
+     contract again. */
+  const hasAbschlag = live.some((i) => i.type === 'abschlag');
+  const settled = live.some((i) => i.type === 'standard' || i.type === 'schluss');
+  const finalType = hasAbschlag && !settled ? 'schluss' : 'standard';
+  /* A job agreed on the phone has no contract sum and nothing to tick, and is
+     still billable: the editor opens an empty draft for the positions. */
+  const nothing = gross <= 0 && (contractTotal > 0 || live.length > 0);
+
+  /* The ticked parts travel to the editor, so what is on the invoice is what
+     was chosen here — the editor used to rebuild everything from the quote
+     and ignore this list. */
+  const open = (type) => {
+    const q = new URLSearchParams({ type });
+    if (type !== 'abschlag') {
+      const skipped = parts.filter((p) => p.key !== 'material' && !on(p)).map((p) => p.key);
+      if (skipped.length) q.set('skip', skipped.join(','));
+      const mat = parts.find((p) => p.key === 'material');
+      if (mat && on(mat) && overrunNet > 0) q.set('mat', overrunNet.toFixed(2));
+    }
+    onOpen(`?${q.toString()}`);
+  };
+
   if (loading) {
     return <div className="flex justify-center py-8"><Loader2 size={18} className="text-teal animate-spin" /></div>;
   }
@@ -191,13 +216,24 @@ export default function BillingStep({ jobId, job, invoices = [], t, onOpen }) {
         {t('job_bill_gross_note')}
       </p>
 
-      <button type="button" onClick={onOpen} data-testid="job-bill-open" disabled={gross <= 0}
+      <button type="button" onClick={() => open(finalType)} data-testid="job-bill-open"
+              disabled={nothing}
               className="w-full min-h-[46px] rounded-xl bg-teal text-paper text-[13.5px] font-extrabold
                          mt-3 disabled:opacity-40 flex items-center justify-center gap-2">
         <Receipt size={16} />
-        {live.length ? t('job_bill_final') : t('job_bill_create')}
+        {finalType === 'schluss' ? t('job_bill_final') : t('job_bill_create')}
       </button>
-      {gross <= 0 && (
+      {/* Part of the contract now, the rest later. Only while the contract is
+          still open — after the final invoice there is nothing to ask for. */}
+      {!settled && contractOpen > 0.005 && (
+        <button type="button" onClick={() => open('abschlag')} data-testid="job-bill-abschlag"
+                className="w-full min-h-[42px] rounded-xl border border-teal text-teal text-[13px]
+                           font-bold mt-2 flex items-center justify-center gap-2">
+          <Receipt size={15} />
+          {t('job_bill_abschlag')}
+        </button>
+      )}
+      {nothing && (
         <p className="text-[11.5px] text-ink-faint text-center mt-2" data-testid="job-bill-nothing">
           {t('job_bill_nothing')}
         </p>

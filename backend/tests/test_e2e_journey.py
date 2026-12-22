@@ -594,6 +594,25 @@ with TestClient(entry.app) as c:
         for key in ("progress", "change_orders", "invoices", "diary"):
             check(key in portal, f"and {key}")
 
+    # Sent means numbered: an Angebot nobody can refer to is not one.
+    sent_q = c.get(f"/api/quotes/{quote_id}").json()
+    import re as _re
+    check(bool(_re.fullmatch(r"AN-\d{4}-\d{4}(-V\d+)?", sent_q.get("quote_number") or "")),
+          f"and it now has a quote number ({sent_q.get('quote_number')})")
+    # …and frozen. Editing it in place let the price change under a customer
+    # who had already seen it, and "Annehmen" then took the new one.
+    r = c.put(f"/api/quotes/{quote_id}/lines", json={"lines": edited})
+    check(r.status_code == 409,
+          f"a sent quote's positions cannot be changed in place ({r.status_code})")
+    if token:
+        r = c.post(f"/api/portal/{token}/quotes/{quote_id}/accept",
+                   json={"version": sent_q.get("version"),
+                         "gross_total": float(sent_q.get("gross_total") or 0) - 1})
+        check(r.status_code == 409,
+              f"the customer cannot accept a total other than the one stored ({r.status_code})")
+        check(c.get(f"/api/quotes/{quote_id}").json().get("status") != "accepted",
+              "and that refusal did not accept it anyway")
+
     r = c.post(f"/api/quotes/{quote_id}/accept")
     check(ok(r), "acceptance works")
     check(r.json().get("status") == "accepted" if r.status_code < 400 else False,
@@ -950,6 +969,14 @@ with TestClient(entry.app) as c:
         check(r.status_code in (400, 403, 409),
               f"and its positions can no longer be edited ({r.status_code})")
 
+        # Nonsense is refused before anything is booked.
+        r = c.post(f"/api/invoices/{invoice_id}/payments", json={
+            "amount": -50, "paid_on": str(date.today()), "method": "transfer"})
+        check(r.status_code == 422, f"a negative payment is refused ({r.status_code})")
+        r = c.post(f"/api/invoices/{invoice_id}/payments", json={
+            "amount": float(inv["gross_total"]) + 100, "paid_on": str(date.today()),
+            "method": "transfer"})
+        check(r.status_code == 400, f"so is one above what is owed ({r.status_code})")
         r = c.post(f"/api/invoices/{invoice_id}/payments", json={
             "amount": float(inv["gross_total"]), "paid_on": str(date.today()),
             "method": "transfer"})

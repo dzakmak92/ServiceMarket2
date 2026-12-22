@@ -238,5 +238,51 @@ def test_both_tax_numbers_print_when_both_are_set():
     assert "USt-IdNr.: DE123456789" in txt and "Steuernummer: 12/345/67890" in txt
 
 
+def _schluss_with_abschlaege():
+    from services.invoice_pdf import deduction_rows
+    inv = {
+        "type": "schluss", "gross_total": D("2900.00"), "discount_pct": D("0"),
+        "prior_payments_gross": D("1190.00"),
+        "prior_abschlaege": [
+            {"invoice_number": "RG-2026-0018", "issue_date": "2026-11-02",
+             "net": "600.00", "vat": "90.00", "gross": "690.00",
+             "rates": [{"vat_rate": "10.00", "net": "300.00", "vat": "30.00"},
+                       {"vat_rate": "20.00", "net": "300.00", "vat": "60.00"}]},
+            {"invoice_number": "RG-2026-0019", "issue_date": "2026-11-20",
+             "net": "434.78", "vat": "65.22", "gross": "500.00",
+             "rates": [{"vat_rate": "10.00", "net": "217.39", "vat": "21.74"},
+                       {"vat_rate": "20.00", "net": "217.39", "vat": "43.48"}]},
+        ],
+        "lines": [
+            {"vat_rate": D("20"), "net_amount": D("1000.00"), "vat_amount": D("200.00")},
+            {"vat_rate": D("10"), "net_amount": D("1000.00"), "vat_amount": D("100.00")},
+            {"vat_rate": D("20"), "net_amount": D("500.00"), "vat_amount": D("100.00")},
+        ],
+    }
+    return deduction_rows(inv)
+
+
+def test_schluss_deducts_each_abschlag_with_its_vat():
+    rows = _schluss_with_abschlaege()
+    text = "\n".join(" | ".join(r) for r in rows)
+    # Each Abschlag by number and date, with its own net and tax per rate.
+    assert "abzüglich Abschlagsrechnung RG-2026-0018 vom 02.11.2026 | -690,00 €" in text
+    assert "abzüglich Abschlagsrechnung RG-2026-0019 vom 20.11.2026 | -500,00 €" in text
+    assert "darin netto 217,39 € zzgl. 20% USt 43,48 €" in text
+    # What is left, per rate, adds up to the amount payable.
+    assert "verbleibende 20% USt auf 982,61 € | 196,52 €" in text
+    assert "verbleibende 10% USt auf 482,61 € | 48,26 €" in text
+    assert "Restbetrag netto | 1.465,22 €" in text
+    assert rows[-1] == ["Restbetrag (zahlbar)", "1.710,00 €"]
+    assert D("1465.22") + D("196.52") + D("48.26") == D("1710.00")
+
+
+def test_schluss_without_stored_split_keeps_the_lump_line():
+    from services.invoice_pdf import deduction_rows
+    rows = deduction_rows({"gross_total": D("3083.00"), "prior_payments_gross": D("1200.00")})
+    assert rows == [["abzüglich bisheriger Abschlagszahlungen", "-1.200,00 €"],
+                    ["Restbetrag", "1.883,00 €"]]
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

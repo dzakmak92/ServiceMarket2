@@ -93,7 +93,10 @@ class StornoIn(BaseModel):
 
 
 class PaymentIn(BaseModel):
-    amount: float
+    # Positive and bounded. It was a bare float, so -500 and 10^9 were both
+    # accepted and booked as income; the repository also caps it at what is
+    # still open.
+    amount: float = Field(gt=0, le=10_000_000)
     method: str = Field(default="transfer",
                         pattern="^(transfer|card|sepa|sofort|cash|other)$")
     paid_on: Optional[date] = None
@@ -366,6 +369,22 @@ async def patch_invoice(invoice_id: str, body: InvoicePatch,
         data.pop("payment_terms_days")
     try:
         return await repo.update_draft(pro_id, invoice_id, data)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.delete("/{invoice_id}", status_code=204)
+async def delete_invoice(invoice_id: str, user: dict = Depends(get_current_user)):
+    """Delete a draft. Answered 405 before — there was no route — so every
+    abandoned draft stayed at the top of the list for good. An issued invoice
+    is refused with 409: it can only be cancelled by a Storno."""
+    pro_id = await require_pro_id(user)
+    try:
+        await repo.delete_draft(pro_id, invoice_id)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
