@@ -471,16 +471,22 @@ async def issue(pro_id: str, invoice_id: str, *,
                                for k, v in dict(rec).items()}) if rec else None
 
         terms = payment_terms_days or inv["payment_terms_days"] or 14
+        # The business's own calendar day. The database clock is UTC, so an
+        # invoice issued in the first hour of 1 January was dated 31 December
+        # and numbered in the old year's series (the number trigger takes its
+        # year from issue_date).
+        from services import local_time
+        today = local_time.today(inv["invoice_country"])
         issued = await con.fetchrow(
             """
             update invoices set
               status = 'issued',
-              issue_date = current_date,
+              issue_date = $18::date,
               -- No fallback to today: the Leistungsdatum is checked above and
               -- a guessed one decides the wrong VAT period.
               service_date_start = coalesce($3, service_date_start),
               service_date_end   = coalesce($4, service_date_end),
-              due_date = current_date + $5::int,
+              due_date = $18::date + $5::int,
               payment_terms_days = $5::int,
               net_total = $6, vat_total = $7, gross_total = $8,
               labor_net = $9, material_net = $10,
@@ -494,7 +500,7 @@ async def issue(pro_id: str, invoice_id: str, *,
             invoice_id, pro_id, service_date_start, service_date_end, terms,
             net, vat, net + vat, labor, material, reverse_charge,
             prior_net, prior_gross, _j(pro_snap), _j(cust_snap), travel,
-            json.dumps(prior_list) if prior_list else None,
+            json.dumps(prior_list) if prior_list else None, today,
         )
 
         # A Nachtrag counts as billed only once it is on an issued invoice
@@ -549,6 +555,7 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
                     f"Die Schlussrechnung {deducted_by} zieht diese Abschlagsrechnung "
                     "ab. Bitte zuerst die Schlussrechnung stornieren.")
 
+        from services import local_time
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
 
@@ -575,7 +582,7 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
               has_reverse_charge, storno_of_id, storno_reason,
               pro_snapshot, customer_snapshot, payment_terms_days, note, discount_pct,
               prior_payments_net, prior_payments_gross, prior_abschlaege)
-            values ($1,$2,$3,'storno','draft',current_date,$4,$5,$6,$7,
+            values ($1,$2,$3,'storno','draft',$24::date,$4,$5,$6,$7,
                     $8,$9,$10,$11,$12,$19,$13,$14,$15,$16::jsonb,$17::jsonb,0,$18,$20,
                     $21,$22,$23::jsonb)
             returning *
@@ -593,6 +600,9 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
             orig["discount_pct"] or 0,
             -_d(orig["prior_payments_net"]), -_d(orig["prior_payments_gross"]),
             json.dumps(mirrored_prior) if mirrored_prior else None,
+            # Local date, for the same reason as issue(): it decides the
+            # Storno's number year and VAT period.
+            local_time.today(orig["invoice_country"]),
         )
 
         for l in lines:
@@ -903,6 +913,7 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
     putting it in a dunning list means chasing your own customer for a refund
     you issued.
     """
+    from services import local_time
     await mark_overdue(pro_id)
     return await pg.fetch(
         """
@@ -912,7 +923,7 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
                i.outstanding,
                c.name as customer_name, c.email as customer_email,
                c.phone as customer_phone,
-               current_date - i.due_date as days_overdue,
+               $2::date - i.due_date as days_overdue,
                r.level as last_reminder_level, r.sent_on as last_reminder_on,
                r.n as reminder_count
           from invoices i
@@ -925,10 +936,10 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
            and i.status <> 'draft' and i.cancelled_at is null
            and i.type <> 'storno'
            and i.payment_state in ('unpaid','partial','overdue')
-           and i.due_date < current_date
+           and i.due_date < $2::date
            and i.outstanding > 0
          order by i.due_date
-        """, pro_id)
+        """, pro_id, local_time.today())
 
 
 # ── Overdue and reminders ─────────────────────────────────────────────

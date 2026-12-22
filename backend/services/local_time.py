@@ -24,6 +24,6 @@ def zone(country: Optional[str]) -> ZoneInfo:
     return ZoneInfo(zone_name(country))
 
 
-def today(country: Optional[str] = None) -> date:
-    """Today's date where the business is."""
-    return datetime.now(timezone.utc).astimezone(zone(country)).date()
+def today(country: Optional[str] = None, *, now: Optional[datetime] = None) -> date:
+    """Today's date where the business is. `now` (aware) is for tests."""
+    return (now or datetime.now(timezone.utc)).astimezone(zone(country)).date()
