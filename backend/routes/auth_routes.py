@@ -91,6 +91,11 @@ TRADE_TO_CATEGORY = {
     "maler": "painting", "fliesen": "tiling", "elektrik": "electrical",
     "sanitaer": "plumbing", "garten": "gardening", "reinigung": "home_cleaning",
     "montage": "handyman",
+    "boden": "flooring", "fenster": "windows", "dach": "roofing", "heizung": "hvac",
+    # Work the catalogue has no calculator for. It is a profile entry only:
+    # the estimator never offers a trade it cannot price, so quotes for this
+    # work are written by hand.
+    "sonstiges": "other",
 }
 ONBOARDING_TRADES = frozenset(TRADE_TO_CATEGORY.values())
 

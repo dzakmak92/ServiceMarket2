@@ -8,6 +8,7 @@ import PrivacySettings from '../../components/PrivacySettings';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel, PILOT } from '../../utils/tier';
+import { PRO_TRADES } from '../../utils/trade';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 import {
   User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
@@ -38,11 +39,11 @@ const SPOKEN_OPTIONS = [
   { code: 'ro', label: 'Română' },
   { code: 'ar', label: 'العربية' },
 ];
-const ALL_CATS = [
-  'plumbing', 'electrical', 'painting', 'home_cleaning', 'handyman',
-  'gardening', 'carpentry', 'hvac', 'moving', 'pest_control',
-  'locksmith', 'appliance_repair', 'tiling', 'flooring',
-];
+/* The same trades, words and order as onboarding. This used to be fourteen
+   English marketplace categories in lower case ("pest control"), none of
+   which matched what onboarding had just asked. */
+const TRADE_KEY = Object.fromEntries(PRO_TRADES.map((x) => [x.cat, x.key]));
+
 
 export default function ProSettingsPage() {
   const { user, refreshUser } = useAuth();
@@ -420,15 +421,18 @@ export default function ProSettingsPage() {
                   <div className="card-lg">
                     <h2 className="font-headings font-bold text-ink text-lg mb-4">{t('settings_services')}</h2>
                     <div className="flex flex-wrap gap-2">
-                      {ALL_CATS.map((cat) => (
+                      {/* Old marketplace categories still on a profile stay
+                          visible, so they can be switched off. */}
+                      {[...PRO_TRADES.map((x) => x.cat),
+                        ...selectedCats.filter((c) => !TRADE_KEY[c])].map((cat) => (
                         <button
                           key={cat}
                           onClick={() => toggleCat(cat)}
-                          className={`px-3 py-1.5 rounded-full text-sm border transition-all capitalize
+                          className={`px-3 py-1.5 rounded-full text-sm border transition-all
                             ${selectedCats.includes(cat) ? 'border-teal bg-teal/10 text-teal font-medium' : 'border-sm-border bg-paper text-ink-soft hover:bg-cream-soft'}`}
                           data-testid={`service-cat-${cat}`}
                         >
-                          {cat.replace('_', ' ')}
+                          {TRADE_KEY[cat] ? t(`trade_${TRADE_KEY[cat]}`) : cat.replace('_', ' ')}
                         </button>
                       ))}
                     </div>

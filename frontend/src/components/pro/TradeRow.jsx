@@ -71,10 +71,11 @@ export default function TradeRow({ trades, value, onChange, label, unit }) {
 
   if (!trades.length) return null;
 
-  /* Four then three. With fewer than five trades there is no second row and
-     the first one simply holds them all; the split is by position, not by a
-     hard-coded seven, so hiding a trade cannot leave a hole. */
-  const rows = trades.length > 4 ? [trades.slice(0, 4), trades.slice(4)] : [trades];
+  /* Rows of four, the last one holding the rest. The split is by position,
+     not by a hard-coded count, so offering or hiding a trade cannot leave a
+     hole — and eleven trades no longer squeeze seven cards into row two. */
+  const rows = [];
+  for (let i = 0; i < trades.length; i += 4) rows.push(trades.slice(i, i + 4));
 
   const Card = (tr) => {
     const on = tr.key === value;

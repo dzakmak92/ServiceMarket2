@@ -3,8 +3,8 @@
 The admin switches them per pro, according to the trade licence
 (Gewerbeschein). Stored on `pro_profiles.enabled_trades`:
 
-* NULL  — never set by an admin: the seven catalogue trades, no Folierung.
-          That is what every pro had before the switch existed.
+* NULL  — never set by an admin: every offered catalogue trade, no
+          Folierung. Widening OFFERED_TRADES widens this default too.
 * array — exactly these, in any order; an empty array means none.
 
 Folierung is not a catalogue trade (it has its own calculator in the
