@@ -45,7 +45,7 @@ export default function RemovalPage() {
       ) : (
         <form onSubmit={submit} className="space-y-4 not-prose" data-testid="removal-form">
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Business name *</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('rem_f_business')} *</label>
             <input
               required
               value={form.business_name}
@@ -55,7 +55,7 @@ export default function RemovalPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Contact email *</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('rem_f_email')} *</label>
             <input
               type="email"
               required
@@ -66,7 +66,7 @@ export default function RemovalPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-ink mb-1">Reason / additional context (optional)</label>
+            <label className="block text-sm font-medium text-ink mb-1">{t('rem_f_reason')}</label>
             <textarea
               rows={3}
               value={form.reason}
@@ -87,7 +87,7 @@ export default function RemovalPage() {
             data-testid="removal-submit"
           >
             {submitting ? <Loader2 size={14} className="animate-spin" /> : null}
-            {submitting ? 'Submitting…' : 'Submit removal request'}
+            {submitting ? t('dsr_submitting') : t('rem_submit')}
           </button>
         </form>
       )}

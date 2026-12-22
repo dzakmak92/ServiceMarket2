@@ -360,6 +360,84 @@ async def log_request(**fields) -> dict:
         f"values ({placeholders}) returning *", *vals)
 
 
+# Free-mail domains are shared by millions; an objection sent from one blocks
+# that address, never the whole domain.
+FREEMAIL = frozenset({
+    "gmail.com", "googlemail.com", "gmx.at", "gmx.de", "gmx.net", "gmx.com",
+    "web.de", "yahoo.com", "yahoo.de", "outlook.com", "outlook.de", "hotmail.com",
+    "hotmail.de", "live.com", "live.at", "icloud.com", "me.com", "aon.at",
+    "chello.at", "a1.net", "t-online.de", "freenet.de", "posteo.de", "proton.me",
+    "protonmail.com", "mail.de", "kabelmail.de", "inode.at",
+})
+
+
+async def suppress_objection(email: str) -> int:
+    """Add an Art. 21 objection to the Prospector block list.
+
+    The address always; its domain too when it is the business's own, because
+    a business that objects means the business, whichever mailbox it wrote
+    from. Matching prospects are flagged do-not-contact at once.
+    """
+    email = (email or "").strip().lower()
+    if "@" not in email:
+        return 0
+    domain = email.rsplit("@", 1)[1]
+    entries = [("email", email)]
+    if domain not in FREEMAIL:
+        entries.append(("domain", domain))
+    async with pg.transaction() as con:
+        for kind, value in entries:
+            await con.execute(
+                "insert into prospect_suppressions (kind, value, reason) "
+                "values ($1, $2, 'Widerspruch über /remove (DSGVO Art. 21)') "
+                "on conflict (kind, value) do nothing", kind, value)
+        n = await con.fetchval(
+            """
+            with u as (
+              update prospects set do_not_contact = true, updated_at = now()
+               where not do_not_contact
+                 and (lower(email) = $1 or ($2::text is not null and lower(domain) = $2))
+              returning 1)
+            select count(*) from u
+            """, email, domain if domain not in FREEMAIL else None)
+    return int(n or 0)
+
+
+REQUEST_STATUSES = ("open", "in_progress", "answered", "refused")
+
+
+async def list_requests(*, status: Optional[str] = None) -> list[dict]:
+    """Open ones first, by deadline; the clock is what an operator manages."""
+    where = "where status in ('open', 'in_progress')" if status == "pending" else (
+        "where status = $1" if status else "")
+    args = [status] if status and status != "pending" else []
+    rows = await pg.fetch(
+        f"""
+        select id, kind, request_type, name, email::text as email, business_name,
+               details, status, submitted_at, due_at, answered_at, response_note,
+               (status in ('open', 'in_progress') and due_at < now()) as overdue
+          from data_rights_requests {where}
+         order by (status in ('open', 'in_progress')) desc, due_at asc
+         limit 500
+        """, *args)
+    return [dict(r) for r in rows]
+
+
+async def update_request(request_id: str, *, status: str,
+                         response_note: Optional[str] = None) -> Optional[dict]:
+    row = await pg.fetchrow(
+        """
+        update data_rights_requests
+           set status = $2,
+               response_note = coalesce($3, response_note),
+               answered_at = case when $2 in ('answered', 'refused')
+                                  then coalesce(answered_at, now()) else null end
+         where id = $1
+        returning id, status, answered_at, response_note, due_at
+        """, request_id, status, response_note)
+    return dict(row) if row else None
+
+
 # ── Executing the deletion ─────────────────────────────────────────────
 # Ordered so a foreign key never blocks the row in front of it, and so the
 # things a person would most want gone go first: if this is interrupted

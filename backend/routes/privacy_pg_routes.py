@@ -20,10 +20,10 @@ import logging
 import zipfile
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 
-from auth import get_current_user
+from auth import get_current_user, require_admin
 from repositories import privacy as repo
 
 logger = logging.getLogger(__name__)
@@ -85,6 +85,62 @@ class RemovalIn(BaseModel):
     reason: Optional[str] = Field(default=None, max_length=1000)
 
 
+REQUEST_LABELS_DE = {
+    "access": "Auskunft (Art. 15)", "rectification": "Berichtigung (Art. 16)",
+    "erasure": "Löschung (Art. 17)", "restriction": "Einschränkung (Art. 18)",
+    "portability": "Datenübertragbarkeit (Art. 20)", "object": "Widerspruch (Art. 21)",
+    "withdraw_consent": "Widerruf der Einwilligung (Art. 7 Abs. 3)",
+}
+
+
+def _operator_addresses() -> list[str]:
+    """Where request mails go: PRIVACY_NOTIFY_EMAIL, else the admin list."""
+    import os
+    from auth import ADMIN_EMAILS
+    explicit = [e.strip() for e in (os.environ.get("PRIVACY_NOTIFY_EMAIL") or "").split(",")
+                if e.strip()]
+    return explicit or sorted(ADMIN_EMAILS)
+
+
+async def _notify_operator(row: dict) -> None:
+    """Tell the operator a request arrived, by mail and in the admin bell.
+
+    The one-month clock (Art. 12(3)) starts at submission, and a request
+    nobody reads is a deadline missed. Never raises: the request is already
+    recorded, and failing to notify must not turn into an error for the
+    person exercising their right.
+    """
+    from db import pg
+    from services import mailer
+    kind = ("Widerspruch gegen Eintrag (Art. 21)" if row["kind"] == "removal"
+            else REQUEST_LABELS_DE.get(row.get("request_type") or "", "Anfrage"))
+    due = row["due_at"].strftime("%d.%m.%Y") if row.get("due_at") else "?"
+    title = f"Datenschutz-Anfrage: {kind}"
+    body = (f"{kind}\n"
+            f"Von: {row.get('name') or row.get('business_name') or '-'} <{row['email']}>\n"
+            f"Eingegangen: {row['submitted_at'].strftime('%d.%m.%Y %H:%M')}\n"
+            f"Antwort fällig bis: {due}\n\n"
+            f"{row.get('details') or ''}\n")
+    try:
+        await pg.execute(
+            """
+            insert into notifications (user_id, kind, title, body, link_to)
+            select u.id, 'privacy_request', $1, $2, '/admin?tab=privacy'
+              from users u
+             where u.deleted_at is null
+               and (u.role::text = 'admin' or lower(u.email::text) = any($3::text[]))
+            """, title, f"Fällig bis {due}", _operator_addresses())
+    except Exception:  # noqa: BLE001
+        logger.exception("privacy request %s: in-app notification failed", row["id"])
+    if mailer.configured():
+        for to in _operator_addresses():
+            try:
+                await mailer.send(to=to, subject=title,
+                                  text=body + "\nIm Admin-Bereich unter „Datenschutz“ bearbeiten.\n")
+            except Exception:  # noqa: BLE001
+                logger.exception("privacy request %s: operator mail failed", row["id"])
+
+
 # ── Public: anyone may exercise a right, account or not ────────────────
 @router.post("/data-rights-request", status_code=201)
 async def data_rights_request(body: DataRightsIn, request: Request):
@@ -99,6 +155,7 @@ async def data_rights_request(body: DataRightsIn, request: Request):
         name=body.name.strip(), email=str(body.email).lower(),
         details=(body.details or "").strip() or None,
         ip=_ip(request), user_agent=request.headers.get("user-agent", "")[:400])
+    await _notify_operator(dict(row))
     return {"id": str(row["id"]), "due_at": row["due_at"],
             "note": "Wir antworten innerhalb eines Monats (DSGVO Art. 12 Abs. 3)."}
 
@@ -113,7 +170,46 @@ async def removal_request(body: RemovalIn, request: Request):
         business_name=(body.business_name or "").strip() or None,
         details=(body.reason or "").strip() or None,
         ip=_ip(request), user_agent=request.headers.get("user-agent", "")[:400])
+    # An objection binds from the moment it is made, not when someone reads
+    # it: the Prospector must stop contacting this business now.
+    try:
+        await repo.suppress_objection(str(body.email))
+    except Exception:  # noqa: BLE001 — the request itself is recorded
+        logger.exception("removal request %s: suppression failed", row["id"])
+    await _notify_operator(dict(row))
     return {"id": str(row["id"]), "due_at": row["due_at"]}
+
+
+# ── Admin: the requests and their deadlines ────────────────────────────
+class RequestStatusIn(BaseModel):
+    status: str = Field(pattern="^(open|in_progress|answered|refused)$")
+    response_note: Optional[str] = Field(default=None, max_length=2000)
+
+
+@router.get("/admin/requests")
+async def admin_list_requests(
+        status: Optional[str] = Query(default=None,
+                                      pattern="^(pending|open|in_progress|answered|refused)$"),
+        _: dict = Depends(require_admin)):
+    rows = await repo.list_requests(status=status)
+    return {"requests": rows,
+            "pending": sum(1 for r in rows if r["status"] in ("open", "in_progress")),
+            "overdue": sum(1 for r in rows if r["overdue"])}
+
+
+@router.patch("/admin/requests/{request_id}")
+async def admin_update_request(request_id: str, body: RequestStatusIn,
+                               _: dict = Depends(require_admin)):
+    try:
+        row = await repo.update_request(request_id, status=body.status,
+                                        response_note=(body.response_note or "").strip() or None)
+    except Exception as exc:  # a malformed id is a 404, not a 500
+        if "uuid" in str(exc).lower():
+            raise HTTPException(404, "Anfrage nicht gefunden")
+        raise
+    if not row:
+        raise HTTPException(404, "Anfrage nicht gefunden")
+    return row
 
 
 # ── The account holder's own rights ────────────────────────────────────

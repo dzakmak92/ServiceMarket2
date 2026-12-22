@@ -21,13 +21,14 @@ import AdminProjects from './tabs/AdminProjects';
 import AdminInsights from './tabs/AdminInsights';
 import AdminHeatmap from './tabs/AdminHeatmap';
 import AdminPayouts from './tabs/AdminPayouts';
+import AdminPrivacyRequests from './tabs/AdminPrivacyRequests';
 import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
 
 /* Billing, payouts, invoicing, toolkits and pay-now are hidden until there is
    a billing rail behind them: the API mounts none of /api/admin/billing*,
    /payouts, /toolkits or /paynow, so each tab opened on a 404. The
    components stay in the tree for when the routes exist. */
-const TAB_KEYS = ['trades', 'overview', 'heatmap', 'verifications', 'users', 'projects', 'feedback', 'insights', 'support'];
+const TAB_KEYS = ['trades', 'overview', 'heatmap', 'verifications', 'users', 'projects', 'feedback', 'insights', 'support', 'privacy'];
 const TAB_LABELS = {
   trades: 'admin_trades',
   overview: 'admin_overview',
@@ -43,6 +44,7 @@ const TAB_LABELS = {
   support: 'admin_support',
   toolkits: 'admin_toolkits',
   paynow: 'admin_paynow',
+  privacy: 'admin_privacy',
 };
 
 const LANGS = [
@@ -260,6 +262,7 @@ export default function AdminPage() {
           {tab === 'support' && <AdminSupport flash={flash} />}
           {tab === 'toolkits' && <AdminToolkits flash={flash} />}
           {tab === 'paynow' && <AdminPayNow flash={flash} />}
+          {tab === 'privacy' && <AdminPrivacyRequests flash={flash} />}
         </div>
       </div>
 
