@@ -44,7 +44,9 @@ export default function JobTimer({ jobId, t, onChange }) {
   const toggle = async () => {
     setBusy(true); setError('');
     try {
-      await api.post(`/api/jobs/${jobId}/timer/${here ? 'stop' : 'start'}`);
+      // Two literal paths so test_api_seam.py can match them to the routes.
+      if (here) await api.post(`/api/jobs/${jobId}/timer/stop`);
+      else await api.post(`/api/jobs/${jobId}/timer/start`);
       await load();
       setNow(Date.now());
       if (onChange) onChange();
