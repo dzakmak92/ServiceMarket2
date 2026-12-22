@@ -19,6 +19,8 @@ import logging
 from datetime import date
 from typing import Any, Optional
 
+import asyncpg
+
 from db import pg
 from repositories import customers as customers_repo
 from repositories import rates as rates_repo
@@ -198,9 +200,14 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "and status in ('sent','viewed','negotiating','accepted','expired') "
         "order by case tier when 'basic' then 0 when 'standard' then 1 else 2 end",
         job["id"])
+    has_contract = any(q["status"] == "accepted" for q in quotes)
     for q in quotes:
         q["lines"] = await pg.fetch(
             "select * from quote_lines where quote_id = $1 order by position", q["id"])
+        # Sent before the job had its accepted quote: it can no longer be
+        # accepted, and the page says why instead of greying the buttons.
+        if has_contract and q["status"] != "accepted":
+            q["blocked"] = "job_has_contract"
 
     # Who is doing the work. A customer with an anonymous link is being asked
     # to approve money without knowing who is asking.
@@ -469,6 +476,17 @@ async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
             return dict(await con.fetchrow("select * from quotes where id = $1", quote_id))
         if q["status"] not in ("draft", "sent"):
             raise PermissionError("Über dieses Angebot ist bereits entschieden.")
+        # The job already has its contract. A second offer the customer can
+        # never accept (one accepted quote per job) is worse than none: they
+        # saw greyed-out buttons and no reason. More work is a Nachtrag; a
+        # replacement means taking the first acceptance back.
+        other = await con.fetchval(
+            "select coalesce(quote_number, 'ohne Nummer') from quotes "
+            "where job_id = (select job_id from quotes where id = $1) "
+            "and status = 'accepted' and id <> $1 and id is distinct from $2 limit 1",
+            quote_id, q["supersedes_id"])
+        if other:
+            raise PermissionError(MSG_JOB_HAS_CONTRACT.format(n=other))
         if q["supersedes_id"]:
             prev = await con.fetchval(
                 "select status::text from quotes where id = $1 for update",
@@ -499,6 +517,15 @@ async def mark_viewed(quote_id: str) -> None:
         "first_viewed_at = coalesce(first_viewed_at, now()), "
         "viewed_count = viewed_count + 1 where id = $1", quote_id)
 
+
+# Pro side: what to do instead. Portal side: why the button is not there.
+MSG_JOB_HAS_CONTRACT = (
+    "Auf diesem Auftrag ist bereits Angebot {n} angenommen. Zusätzliche "
+    "Arbeiten bitte als Nachtrag erfassen – oder die Annahme von {n} zuerst "
+    "zurücknehmen, wenn dieses Angebot es ersetzen soll.")
+MSG_PORTAL_HAS_CONTRACT = (
+    "Für diesen Auftrag haben Sie bereits ein Angebot angenommen. Zusätzliche "
+    "Leistungen bekommen Sie als Nachtrag zur Freigabe.")
 
 STALE_QUOTE = ("Dieses Angebot wurde inzwischen geändert. Bitte die aktuelle "
                "Fassung prüfen und erneut entscheiden.")
@@ -558,9 +585,25 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
                     and abs(float(expected["gross_total"]) - float(q["gross_total"])) > 0.005:
                 raise ValueError(STALE_QUOTE)
 
-        accepted = await con.fetchrow(
-            "update quotes set status = 'accepted', decided_at = now() "
-            "where id = $1 returning *", quote_id)
+        # One accepted quote per job (quotes_one_accepted_per_job). Checked
+        # first so the answer is a sentence, not the unique index's 500.
+        # Tiers of the same group are not "other": accepting one supersedes
+        # the rest below.
+        other = await con.fetchval(
+            "select coalesce(quote_number, 'ohne Nummer') from quotes "
+            "where job_id = $1 and status = 'accepted' and id <> $2 limit 1",
+            q["job_id"], quote_id)
+        if other:
+            raise ValueError(MSG_PORTAL_HAS_CONTRACT if portal
+                             else MSG_JOB_HAS_CONTRACT.format(n=other))
+        try:
+            accepted = await con.fetchrow(
+                "update quotes set status = 'accepted', decided_at = now() "
+                "where id = $1 returning *", quote_id)
+        except asyncpg.UniqueViolationError:
+            # Two acceptances racing on one job: the other one won.
+            raise ValueError(MSG_PORTAL_HAS_CONTRACT if portal
+                             else MSG_JOB_HAS_CONTRACT.format(n="")) from None
         # A quote accepted on the doorstep may never have been sent; it is a
         # contract now and needs its number all the same.
         await con.execute("select assign_quote_number($1)", quote_id)
