@@ -147,12 +147,26 @@ create trigger prospect_activities_keep_evidence before delete on prospect_activ
 
 -- Backfill: rows already in limbo, and rows the block list should have
 -- caught. The trigger above does the work; these only pick the rows.
+-- A stage the backfill replaces (the old /remove set only the flag, so a
+-- "customer" could carry it) is written to the row's history first, so the
+-- pipeline label is not lost without a trace. Re-runs find no such rows.
 update prospects set do_not_contact = true
  where status = 'do_not_contact' and not do_not_contact;
+insert into prospect_activities (prospect_id, kind, outcome, body)
+select id, 'status', 'do_not_contact',
+       'Stage ' || status || ' → do_not_contact: an objection was already on record (migration 070)'
+  from prospects where do_not_contact and status <> 'do_not_contact';
 update prospects set status = 'do_not_contact'
  where do_not_contact and status <> 'do_not_contact';
-update prospects p set do_not_contact = true
- where not p.do_not_contact
-   and exists (select 1 from prospect_suppressions s
-                 join prospect_suppression_keys(p.place_id, p.domain, p.phone, p.email::text, p.emails) k
-                   on k.kind = s.kind and k.value = s.value);
+with hit as (
+  select p.id, p.status from prospects p
+   where not p.do_not_contact
+     and exists (select 1 from prospect_suppressions s
+                   join prospect_suppression_keys(p.place_id, p.domain, p.phone, p.email::text, p.emails) k
+                     on k.kind = s.kind and k.value = s.value)),
+logged as (
+  insert into prospect_activities (prospect_id, kind, outcome, body)
+  select id, 'objection', 'do_not_contact',
+         'Blocked: matches the block list (migration 070); stage was ' || status
+    from hit returning prospect_id)
+update prospects p set do_not_contact = true from hit where p.id = hit.id;
