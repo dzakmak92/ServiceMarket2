@@ -905,47 +905,11 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
   const [method, setMethod] = useState('transfer');
   const [note, setNote] = useState('');
   const [paidOn, setPaidOn] = useState(dayKey(new Date()));
-  const [payLink, setPayLink] = useState({
-    enabled: !!invoice.pay_link_enabled,
-    token: invoice.pay_link_token || null,
-  });
-  const [linkCopied, setLinkCopied] = useState(false);
-
-  const publicPayUrl = payLink.token ? `${window.location.origin}/pay/${payLink.token}` : '';
-
   const refresh = (updated) => {
     setPayments(updated.payments || []);
     setPaidTotal(Number(updated.paid_total || 0));
     setOutstanding(Number(updated.outstanding ?? 0));
     setAmount(Number(updated.outstanding ?? 0) > 0 ? Number(updated.outstanding) : '');
-    setPayLink({
-      enabled: !!updated.pay_link_enabled,
-      token: updated.pay_link_token || null,
-    });
-  };
-
-  const togglePayLink = async () => {
-    setBusy(true);
-    try {
-      if (payLink.enabled) {
-        await api.post(`/api/pay-link/${invoice.id}/disable`);
-        setPayLink((p) => ({ ...p, enabled: false }));
-      } else {
-        const { data } = await api.post(`/api/pay-link/${invoice.id}/enable`);
-        setPayLink({ enabled: true, token: data.pay_link_token });
-      }
-      if (reload) await reload();
-    } catch (e) {
-      window.alert(e?.response?.data?.detail || t('myinv_err_paylink'));
-    } finally { setBusy(false); }
-  };
-
-  const copyPayUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(publicPayUrl);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 1500);
-    } catch { /* noop */ }
   };
 
   const add = async () => {
@@ -990,37 +954,10 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
             <div className={`rounded-[10px] p-3 ${outstanding > 0 ? 'bg-amber/10' : 'bg-cream-soft'}`}><p className="text-[10px] uppercase font-bold text-ink-muted">{t('myinv_outstanding')}</p><p className={`text-lg font-headings font-bold ${outstanding > 0 ? 'text-amber-deep' : 'text-ink-muted'}`}>{fmtEur(outstanding)}</p></div>
           </div>
 
-          {/* Pay-Now link (Stripe-hosted, 1% service fee added) */}
-          {outstanding > 0 && (
-            <div className="rounded-[10px] border border-teal/30 bg-teal/5 p-3" data-testid="myinv-paylink-section">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <CreditCard size={14} className="text-teal flex-shrink-0" />
-                  <p className="text-sm font-headings font-bold text-ink truncate">{t('myinv_paylink_title')}</p>
-                </div>
-                <button
-                  onClick={togglePayLink}
-                  disabled={busy}
-                  className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full transition-colors ${payLink.enabled ? 'bg-green-pos/15 text-green-text' : 'bg-cream-deep text-ink-muted hover:bg-cream-deep/70'}`}
-                  data-testid="myinv-paylink-toggle"
-                >
-                  {busy ? <Loader2 size={10} className="animate-spin" /> : (payLink.enabled ? t('myinv_paylink_enabled') : t('myinv_paylink_disabled'))}
-                </button>
-              </div>
-              {payLink.enabled && payLink.token ? (
-                <>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <code className="text-[10px] bg-paper px-2 py-1.5 rounded-[8px] border border-sm-border flex-1 min-w-[200px] break-all" data-testid="myinv-paylink-url">{publicPayUrl}</code>
-                    <button onClick={copyPayUrl} className="btn-ghost text-[10px] px-2 py-1" data-testid="myinv-paylink-copy">{linkCopied ? '✓' : t('myinv_paylink_copy')}</button>
-                    <a href={publicPayUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost text-[10px] px-2 py-1">↗</a>
-                  </div>
-                  <p className="text-[10px] text-ink-muted mt-1.5 leading-tight">{t('myinv_paylink_help')}</p>
-                </>
-              ) : (
-                <p className="text-[11px] text-ink-muted leading-tight">{t('myinv_paylink_off_help')}</p>
-              )}
-            </div>
-          )}
+          {/* No online payment link here: the pay-link API does not exist,
+              and the old copy promised a 1 % surcharge on consumers, which
+              EU law forbids (PSD2 Art. 62(4), § 270a BGB, § 56 ZaDiG). The
+              customer pays by transfer with the invoice's GiroCode. */}
 
           {/* Existing payments */}
           {payments.length > 0 && (

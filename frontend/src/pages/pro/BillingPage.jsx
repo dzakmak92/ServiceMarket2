@@ -23,7 +23,9 @@ const TOOLKIT_META = {
     benefits: [
       'toolkit_benefit1','toolkit_benefit2','toolkit_benefit3',
       'toolkit_benefit4','toolkit_benefit5','toolkit_benefit6',
-      'toolkit_benefit7','toolkit_benefit8','toolkit_benefit9',
+      // toolkit_benefit7 (online payment link) is left out: there is no
+      // payment link yet, and a benefit listed on the plan page is a promise.
+      'toolkit_benefit8','toolkit_benefit9',
     ],
   },
   tax: {
