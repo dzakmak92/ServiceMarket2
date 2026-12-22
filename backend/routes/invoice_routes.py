@@ -74,6 +74,14 @@ class LinesIn(BaseModel):
     lines: list[InvoiceLineIn]
 
 
+class InvoicePatch(BaseModel):
+    """A draft's header. Unset fields stay as they are; null clears one."""
+    service_date_start: Optional[date] = None
+    service_date_end: Optional[date] = None
+    payment_terms_days: Optional[int] = Field(default=None, ge=0, le=180)
+    note: Optional[str] = Field(default=None, max_length=2000)
+
+
 class IssueIn(BaseModel):
     service_date_start: Optional[date] = None
     service_date_end: Optional[date] = None
@@ -346,6 +354,24 @@ async def get_invoice(invoice_id: str, user: dict = Depends(get_current_user)):
     if not inv:
         raise HTTPException(404, "Invoice not found")
     return inv
+
+
+@router.patch("/{invoice_id}")
+async def patch_invoice(invoice_id: str, body: InvoicePatch,
+                        user: dict = Depends(get_current_user)):
+    pro_id = await require_pro_id(user)
+    data = body.model_dump(exclude_unset=True)
+    # payment_terms_days is a not-null column: unset it, do not null it.
+    if data.get("payment_terms_days", 0) is None:
+        data.pop("payment_terms_days")
+    try:
+        return await repo.update_draft(pro_id, invoice_id, data)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @router.get("/{invoice_id}/readiness")

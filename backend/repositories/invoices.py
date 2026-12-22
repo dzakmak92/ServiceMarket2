@@ -163,6 +163,41 @@ async def replace_lines(pro_id: str, invoice_id: str, lines: list[dict]) -> dict
     return await get(pro_id, invoice_id)
 
 
+# What a draft's header may be changed to. The lines have their own PUT.
+DRAFT_HEADER = {"service_date_start", "service_date_end", "payment_terms_days", "note"}
+
+
+async def update_draft(pro_id: str, invoice_id: str, data: dict) -> dict:
+    """Edit a draft's header: the Leistungsdatum above all.
+
+    There was no way to set it. A draft took the job's lead date (the day the
+    customer first called) or, failing that, the day it was issued, and that
+    date decides which VAT period the revenue falls in.
+
+    `None` clears a field, so a wrongly prefilled end date can be removed.
+    """
+    inv = await pg.fetchrow(
+        "select id, status, service_date_start, service_date_end from invoices "
+        "where id = $1 and pro_id = $2", invoice_id, pro_id)
+    if not inv:
+        raise LookupError("Invoice not found")
+    if inv["status"] != "draft":
+        raise PermissionError("Only a draft invoice can be edited. Issue a Storno instead.")
+    payload = {k: v for k, v in data.items() if k in DRAFT_HEADER}
+    if not payload:
+        return await get(pro_id, invoice_id)
+    start = payload.get("service_date_start", inv["service_date_start"])
+    end = payload.get("service_date_end", inv["service_date_end"])
+    if start and end and end < start:
+        raise ValueError(
+            "Das Ende des Leistungszeitraums liegt vor seinem Beginn. "
+            "(The service period ends before it starts.)")
+    sql, args = pg.build_update("invoices", payload, "id = $1 and pro_id = $2",
+                                [invoice_id, pro_id])
+    await pg.execute(sql, *args)
+    return await get(pro_id, invoice_id)
+
+
 async def readiness(pro_id: str, invoice_id: str) -> dict:
     """What issue() would refuse over, asked before pressing the button.
 

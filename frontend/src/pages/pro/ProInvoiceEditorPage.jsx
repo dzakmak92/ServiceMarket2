@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { formatError } from '../../api/client';
 import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import {
   Receipt, Plus, Trash2, Loader2, AlertCircle, ChevronLeft, CheckCircle2,
-  FileText, Lock,
+  FileText, Lock, CalendarDays,
 } from 'lucide-react';
 
 /**
@@ -40,14 +40,25 @@ import {
 
 const KINDS = ['labor', 'material', 'travel', 'other'];
 
+/** A timestamp as the local calendar day, for an <input type="date">. */
+const dayOf = (ts) => {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('sv-SE');
+};
+
+/* Where each missing mandatory field is fixed. Supplier data lives in
+   Settings, recipient data on the customer, the rest on this screen. */
+const SUPPLIER_CODES = ['supplier_name', 'supplier_address', 'supplier_vat_id', 'supplier_tax_id'];
+const CUSTOMER_CODES = ['customer_name', 'customer_address', 'customer_vat_id'];
+
 /** Round to the cent, as the server does per line. */
 const cents = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
 
 export default function ProInvoiceEditorPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const navigate = useNavigate();
   const { jobId } = useParams();
-  const [search] = useSearchParams();
 
   const [job, setJob] = useState(null);
   const [lines, setLines] = useState([]);
@@ -55,6 +66,14 @@ export default function ProInvoiceEditorPage() {
   const [terms, setTerms] = useState(14);
   const [note, setNote] = useState('');
   const [docDisc, setDocDisc] = useState(0);      // the accepted quote's document discount
+  /* The Leistungsdatum, or the start and end of a Leistungszeitraum. It is a
+     mandatory invoice field and it decides the VAT period, and there was no
+     way to enter it: every invoice printed the lead date or the issue date. */
+  const [serviceStart, setServiceStart] = useState('');
+  const [serviceEnd, setServiceEnd] = useState('');
+  /* What issue() would refuse over, from GET /readiness — the same check the
+     server runs, so the button cannot disagree with it. */
+  const [readiness, setReadiness] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -68,6 +87,11 @@ export default function ProInvoiceEditorPage() {
         ]);
         setJob(j);
         setDocDisc(Number(pv.discount_pct) || 0);
+        // Prefilled from the work dates only. The lead date is when the
+        // customer called, not when the work was done.
+        setServiceStart(dayOf(j.started_at || j.scheduled_start));
+        const end = dayOf(j.completed_at || j.scheduled_end);
+        setServiceEnd(end && end !== dayOf(j.started_at || j.scheduled_start) ? end : '');
         setLines((pv.lines || []).map((l, i) => ({
           key: `p${i}`,
           description: l.description || '',
@@ -166,6 +190,37 @@ export default function ProInvoiceEditorPage() {
       return out;
     });
 
+  const loadReadiness = async (id) => {
+    try {
+      const { data } = await api.get(`/api/invoices/${id}/readiness`);
+      setReadiness(data);
+    } catch { setReadiness(null); }
+  };
+
+  const periodInvalid = !!(serviceStart && serviceEnd && serviceEnd < serviceStart);
+
+  /** The draft's header: dates, terms, note. Saved with the draft and again
+      whenever a date changes, so what the PDF prints is what is on screen. */
+  const saveHeader = async (id) => {
+    const { data } = await api.patch(`/api/invoices/${id}`, {
+      service_date_start: serviceStart || null,
+      service_date_end: serviceEnd || null,
+      payment_terms_days: parseInt(terms, 10) || 14,
+      note: note.trim() || null,
+    });
+    return data;
+  };
+
+  const saveDates = async () => {
+    if (!invoice || invoice.status !== 'draft' || periodInvalid) return;
+    try {
+      setInvoice(await saveHeader(invoice.id));
+      await loadReadiness(invoice.id);
+    } catch (e) {
+      setError(formatError(e));
+    }
+  };
+
   /** Create the draft, inheriting from the accepted quote where there is one. */
   const createDraft = async () => {
     setBusy('draft'); setError('');
@@ -205,6 +260,15 @@ export default function ProInvoiceEditorPage() {
         inv = replaced;
       }
       setInvoice(inv);
+      // The note and terms were collected here and never sent. A failure
+      // here leaves the draft in place (it exists now), so it is reported
+      // rather than retried by creating a second one.
+      try {
+        setInvoice(await saveHeader(data.id));
+      } catch (e) {
+        setError(formatError(e));
+      }
+      await loadReadiness(data.id);
     } catch (e) {
       setError(formatError(e) || t('proinv_draft_failed'));
     } finally { setBusy(''); }
@@ -216,10 +280,14 @@ export default function ProInvoiceEditorPage() {
     try {
       const { data } = await api.post(`/api/invoices/${invoice.id}/issue`, {
         payment_terms_days: parseInt(terms, 10) || 14,
+        service_date_start: serviceStart || null,
+        service_date_end: serviceEnd || null,
       });
       navigate(`/my-invoices?new=${data.id}`);
     } catch (e) {
-      setError(e?.response?.data?.detail || t('proinv_issue_failed'));
+      setError(formatError(e) || t('proinv_issue_failed'));
+      // A 422 names what is missing; refresh the list beside the button too.
+      loadReadiness(invoice.id);
     } finally { setBusy(''); }
   };
 
@@ -382,6 +450,34 @@ export default function ProInvoiceEditorPage() {
           )}
         </div>
 
+        {/* ── Leistungsdatum / Leistungszeitraum ───────────────────── */}
+        {(!invoice || invoice.status === 'draft') && (
+          <div className="card-lg mb-4" data-testid="proinv-service-dates">
+            <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-2 flex items-center gap-1">
+              <CalendarDays size={12} /> {t('inv_service_date')}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="text-[11px] text-ink-muted">
+                {t('inv_service_from')}
+                <input type="date" className="input w-full mt-0.5" value={serviceStart}
+                       onChange={(e) => setServiceStart(e.target.value)} onBlur={saveDates}
+                       data-testid="proinv-service-start" />
+              </label>
+              <label className="text-[11px] text-ink-muted">
+                {t('inv_service_to')}
+                <input type="date" className="input w-full mt-0.5" value={serviceEnd}
+                       min={serviceStart || undefined}
+                       onChange={(e) => setServiceEnd(e.target.value)} onBlur={saveDates}
+                       data-testid="proinv-service-end" />
+              </label>
+            </div>
+            <p className="text-[11px] text-ink-muted mt-2">{t('inv_service_help')}</p>
+            {periodInvalid && (
+              <p className="text-xs text-red-warn mt-1" role="alert">{t('inv_service_period_invalid')}</p>
+            )}
+          </div>
+        )}
+
         {/* ── Step 2: terms, then draft ─────────────────────────────── */}
         {!invoice ? (
           <>
@@ -402,7 +498,7 @@ export default function ProInvoiceEditorPage() {
             </div>
             <button
               onClick={createDraft}
-              disabled={busy === 'draft' || !payload().length}
+              disabled={busy === 'draft' || !payload().length || periodInvalid}
               className="btn-primary w-full"
               data-testid="proinv-create-draft"
             >
@@ -423,9 +519,34 @@ export default function ProInvoiceEditorPage() {
                 <p className="text-xs text-ink-muted mt-0.5">{t('proinv_draft_help')}</p>
               </div>
             </div>
+            {/* What the server would refuse over, said before the click.
+                Issuing used to succeed with no UID, no recipient and no
+                Leistungsdatum, and an issued invoice cannot be corrected. */}
+            {readiness && readiness.missing.length > 0 && (
+              <div className="card-lg mb-4 border-red-warn/40" data-testid="proinv-missing">
+                <p className="text-sm font-semibold text-ink">{t('inv_missing_title')}</p>
+                <ul className="mt-2 space-y-1 text-sm text-ink list-disc pl-5">
+                  {readiness.missing.map((m) => {
+                    const key = `inv_missing_${m.code}`;
+                    const label = t(key) === key ? (lang === 'de' ? m.de : m.en) : t(key);
+                    return (
+                      <li key={m.code} data-testid={`proinv-missing-${m.code}`}>
+                        {label}
+                        {SUPPLIER_CODES.includes(m.code) && (
+                          <> · <Link to="/settings?tab=invoice_details" className="underline text-teal">{t('inv_fix_in_settings')}</Link></>
+                        )}
+                        {CUSTOMER_CODES.includes(m.code) && job?.customer_id && (
+                          <> · <Link to={`/customers/${job.customer_id}`} className="underline text-teal">{t('inv_fix_customer')}</Link></>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
             <button
               onClick={issue}
-              disabled={busy === 'issue'}
+              disabled={busy === 'issue' || periodInvalid || (readiness && !readiness.ready)}
               className="btn-primary w-full"
               data-testid="proinv-issue"
             >

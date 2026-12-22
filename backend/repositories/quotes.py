@@ -557,6 +557,15 @@ async def accepted_discount_pct(pro_id: str, job_id: str) -> float:
     return float((row or {}).get("discount_pct") or 0)
 
 
+def _local_date(ts):
+    """A timestamptz as the calendar day in Austria/Germany. Taking .date()
+    of the UTC value moves late-evening work onto the next day."""
+    if ts is None:
+        return None
+    from zoneinfo import ZoneInfo
+    return ts.astimezone(ZoneInfo("Europe/Vienna")).date() if ts.tzinfo else ts.date()
+
+
 async def draft_invoice_from_job(pro_id: str, job_id: str, *,
                                  invoice_type: str = "standard") -> dict:
     """Build a draft invoice pre-filled from the accepted quote + Nachträge.
@@ -578,15 +587,22 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
         raise ValueError(
             "Nothing to invoice: this job has no accepted quote and no approved change orders.")
 
-    # The accepted quote's document discount comes with it. Without this the
-    # customer was billed the undiscounted total of the offer they signed.
+    # The work dates only, as a prefill the pro confirms in the editor.
+    # `created_at` is when the customer first called, which was printed as
+    # the Leistungsdatum and decided the VAT period; with no work date the
+    # field stays empty and issue() asks for it.
+    start = _local_date(job.get("started_at") or job.get("scheduled_start"))
+    end = _local_date(job.get("completed_at") or job.get("scheduled_end"))
+    if start and end and end < start:
+        end = None
 
     inv = await invoices_repo.create_draft(
         pro_id, job_id=job_id, customer_id=str(job["customer_id"]) if job["customer_id"] else None,
         invoice_type=invoice_type, lines=lines,
+        # The accepted quote's document discount comes with it. Without this
+        # the customer was billed the undiscounted total of the offer they signed.
         discount_pct=await accepted_discount_pct(pro_id, job_id),
-        service_date_start=job.get("started_at") or job.get("created_at"),
-        service_date_end=job.get("completed_at"),
+        service_date_start=start, service_date_end=end,
     )
 
     # Mark the change orders invoiced so the next invoice cannot bill them
