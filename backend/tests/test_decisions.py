@@ -57,6 +57,21 @@ def test_document_hash_changes_when_the_document_does():
     assert a["typed_name"] == "Franz Gruber"
 
 
+def test_blank_names_cannot_sign():
+    # Whitespace used to satisfy min_length and record a decision by nobody.
+    import pydantic
+    from routes.pm_pg_routes import CoDecisionIn, PortalAbnahmeIn
+    from routes.quote_routes import PortalAcceptIn
+    for model in (PortalAcceptIn, CoDecisionIn, PortalAbnahmeIn):
+        for blank in ("   ", " \t ", " a "):
+            try:
+                model(name=blank)
+            except pydantic.ValidationError:
+                continue
+            raise AssertionError(f"{model.__name__} accepted {blank!r}")
+        assert model(name="  Franz Gruber ").name == "Franz Gruber"
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

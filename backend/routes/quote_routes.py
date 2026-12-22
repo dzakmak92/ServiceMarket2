@@ -10,7 +10,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
@@ -491,7 +491,9 @@ async def portal_invoice_pdf(share_token: str, invoice_id: str):
 
 class PortalAcceptIn(BaseModel):
     # The typed name is the signature. Required: an acceptance nobody put a
-    # name to is not evidence of anything (see migration 045).
+    # name to is not evidence of anything (see migration 045). Stripped
+    # before the length check, or three spaces passed as a name.
+    model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(min_length=2, max_length=200)
 
 

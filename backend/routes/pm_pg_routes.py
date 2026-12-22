@@ -6,7 +6,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
@@ -455,7 +455,9 @@ portal_router = APIRouter(prefix="/portal", tags=["customer-portal"])
 class CoDecisionIn(BaseModel):
     # A typed name is the e-signature. It is what turns a verbal "yes, go
     # ahead" into something that survives a later dispute about whether the
-    # extra was ever agreed.
+    # extra was ever agreed. Stripped before the length check, or three
+    # spaces passed as a name and the approval recorded nobody.
+    model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(min_length=2, max_length=200)
 
 
@@ -550,6 +552,7 @@ async def portal_reject_co(share_token: str, co_id: str, body: CoDecisionIn,
 
 class PortalAbnahmeIn(BaseModel):
     """The customer's own sign-off. A typed name is the e-signature."""
+    model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(min_length=2, max_length=200)
     note: Optional[str] = None
 
