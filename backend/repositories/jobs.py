@@ -85,8 +85,9 @@ async def create_from_lead(pro_id: str, lead: dict) -> dict:
     customer_data = lead.get("customer") or {}
     customer = None
     created = False
+    near = None
     if customer_data.get("name"):
-        customer, created = await customers_repo.get_or_create(pro_id, customer_data)
+        customer, created, near = await customers_repo.get_or_create(pro_id, customer_data)
 
     job_data = {k: v for k, v in lead.items() if k != "customer"}
     if customer:
@@ -96,7 +97,8 @@ async def create_from_lead(pro_id: str, lead: dict) -> dict:
     job = await create(pro_id, job_data)
     job = await pg.fetchrow(
         "update jobs set lead_captured_at = now() where id = $1 returning *", job["id"])
-    return {"job": job, "customer": customer, "customer_created": created}
+    return {"job": job, "customer": customer, "customer_created": created,
+            "possible_duplicate": near}
 
 
 async def get(pro_id: str, job_id: str) -> Optional[dict]:

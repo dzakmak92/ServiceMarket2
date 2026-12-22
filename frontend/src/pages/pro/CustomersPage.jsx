@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import SkeletonList from '../../components/motion/SkeletonList';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import CustomerTaxFields, { useProCountry } from '../../components/pro/CustomerTaxFields';
 import {
   Loader2, Plus, Search, Mail, Phone, MapPin, MessageCircle, X, AlertCircle, User,
 } from 'lucide-react';
@@ -50,7 +51,7 @@ const ago = (iso, t) => {
 const EMPTY = {
   type: 'private', name: '', company_name: '', contact_person: '',
   email: '', phone: '', address: '', postal_code: '', city: '',
-  vat_id: '', notes: '',
+  vat_id: '', notes: '', country: '', is_bauleister: false,
 };
 
 /**
@@ -62,7 +63,10 @@ const EMPTY = {
  * matches across name, company, email, phone and city.
  */
 export default function CustomersPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const proCountry = useProCountry();
+  // Possible duplicates the server found for the form just sent.
+  const [dupes, setDupes] = useState(null);
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   /* `?q=` lets the search field on the home screen land here already filtered. */
@@ -132,26 +136,33 @@ export default function CustomersPage() {
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = async (e, force = false) => {
+    e?.preventDefault?.();
     if (!form.name.trim()) return;
     setSaving(true);
     setNotice('');
     setError('');
+    setDupes(null);
     try {
       const payload = Object.fromEntries(
-        Object.entries(form).filter(([, v]) => v !== '' && v !== null)
+        Object.entries({ ...form, country: form.country || proCountry || 'AT' })
+          .filter(([, v]) => v !== '' && v !== null && v !== false)
       );
-      const { data } = await api.post('/api/customers', payload);
-      // The API reports a likely duplicate instead of silently creating a
-      // second record — say so rather than pretending a new one was made.
-      setNotice(data.created ? t('customer_created') || 'Customer created'
-                             : t('customer_duplicate') || 'An existing customer matched — opened that one instead');
+      if (form.type !== 'business') { delete payload.vat_id; delete payload.is_bauleister; }
+      if (force) payload.force = true;
+      await api.post('/api/customers', payload);
+      setNotice(t('customer_created') || 'Customer created');
       setForm(EMPTY);
       setShowForm(false);
       await load();
     } catch (e2) {
-      setError(e2?.response?.data?.detail || t('cust_err_save'));
+      /* A possible duplicate is a question, not an error: nothing was merged
+         and nothing was created until the pro says which it is. */
+      if (e2?.response?.status === 409 && e2.response.data?.candidates) {
+        setDupes(e2.response.data.candidates);
+      } else {
+        setError(e2?.response?.data?.detail || t('cust_err_save'));
+      }
     } finally {
       setSaving(false);
     }
@@ -237,13 +248,8 @@ export default function CustomersPage() {
                    value={form.name} onChange={(e) => set('name', e.target.value)} />
 
             {form.type === 'business' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input className="input" placeholder={t('company_name') || 'Firmenname'}
-                       value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
-                {/* UID matters for §13b reverse charge on construction work. */}
-                <input className="input" placeholder={t('vat_id') || 'UID-Nummer'}
-                       value={form.vat_id} onChange={(e) => set('vat_id', e.target.value)} />
-              </div>
+              <input className="input w-full" placeholder={t('company_name') || 'Firmenname'}
+                     value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -263,8 +269,34 @@ export default function CustomersPage() {
                      value={form.city} onChange={(e) => set('city', e.target.value)} />
             </div>
 
+            {/* Country, UID and Bauleister: what the VAT treatment turns on. */}
+            <CustomerTaxFields form={{ ...form, country: form.country || proCountry || 'AT' }}
+                               set={set} t={t} lang={lang} />
+
             <textarea className="input w-full" rows={2} placeholder={t('notes') || 'Notizen'}
                       value={form.notes} onChange={(e) => set('notes', e.target.value)} />
+
+            {dupes && (
+              <div className="rounded-2xl border border-amber-text/40 bg-paper p-3 space-y-2"
+                   data-testid="customer-dupes">
+                <p className="text-[13px] text-ink font-bold">{t('cp_dupe_title')}</p>
+                <p className="text-[12px] text-ink-muted">{t('cp_dupe_help')}</p>
+                {dupes.map((c) => (
+                  <Link key={c.id} to={`/customers/${c.id}`} data-testid="customer-dupe-open"
+                        className="block rounded-xl border border-sm-border px-3 py-2 text-[13px] text-ink">
+                    <b>{t('cp_dupe_open', { name: c.company_name || c.name })}</b>
+                    <span className="block text-[12px] text-ink-muted">
+                      {[c.address, [c.postal_code, c.city].filter(Boolean).join(' '), c.email, c.phone]
+                        .filter(Boolean).join(' · ')}
+                    </span>
+                  </Link>
+                ))}
+                <button type="button" className="btn-secondary w-full" disabled={saving}
+                        onClick={() => submit(null, true)} data-testid="customer-dupe-force">
+                  {t('cp_dupe_force')}
+                </button>
+              </div>
+            )}
 
             <button type="submit" disabled={saving || !form.name.trim()}
                     className="btn-primary w-full" data-testid="customer-save">

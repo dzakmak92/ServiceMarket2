@@ -492,7 +492,11 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
   /* Escape closes it — nothing on this page did before. */
   useEscapeKey(true, onClose);
 
-  const [customer, setCustomer] = useState({ name: '', address: '', postal_code: '', city: '', country: 'AT', email: '' });
+  // Country empty: the server then takes the pro's own (a German pro's
+  // customer was stored as "AT" by this prefill).
+  const [customer, setCustomer] = useState({ name: '', address: '', postal_code: '', city: '', country: '', email: '' });
+  // Possible duplicates the server found; nothing is merged without a choice.
+  const [dupes, setDupes] = useState(null);
   const [items, setItems] = useState([{ description: '', qty: 1, unit_net: 0 }]);
   const [dueDays, setDueDays] = useState(14);
   const [note, setNote] = useState('');
@@ -514,7 +518,7 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
      There is also no `source` column anywhere in the backend — an invoice
      with no job is what "external" means here, and the list filter now says
      the same thing. */
-  const submit = async () => {
+  const submit = async ({ useId = null, force = false } = {}) => {
     if (!customer.name.trim()) { toast.error(t('myinv_ext_err_name')); return; }
     const lines = items
       .filter((it) => it.description.trim() && Number(it.unit_net) > 0)
@@ -531,15 +535,30 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
     try {
       /* The invoice needs a customer row: `customer_id` is a foreign key and
          the issued invoice freezes that record into its snapshot. */
-      const { data: made } = await api.post('/api/customers', {
-        name: customer.name.trim(),
-        address: customer.address || undefined,
-        postal_code: customer.postal_code || undefined,
-        city: customer.city || undefined,
-        country: customer.country || undefined,
-        email: customer.email || undefined,
-      });
-      const customerId = made?.customer?.id || made?.id;
+      let customerId = useId;
+      if (!customerId) {
+        let made;
+        try {
+          ({ data: made } = await api.post('/api/customers', {
+            name: customer.name.trim(),
+            address: customer.address || undefined,
+            postal_code: customer.postal_code || undefined,
+            city: customer.city || undefined,
+            country: (customer.country || '').trim().toUpperCase() || undefined,
+            email: customer.email || undefined,
+            force: force || undefined,
+          }));
+        } catch (e) {
+          /* The same name or email is already on file. This used to hand back
+             that record silently, and the invoice went to whoever it was. */
+          if (e?.response?.status === 409 && e.response.data?.candidates) {
+            setDupes(e.response.data.candidates);
+            return;
+          }
+          throw e;
+        }
+        customerId = made?.customer?.id || made?.id;
+      }
       if (!customerId) throw new Error('customer');
       const { data: inv } = await api.post('/api/invoices', {
         customer_id: customerId,
@@ -588,7 +607,7 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
               <input value={customer.city} onChange={(e) => setCustomer({ ...customer, city: e.target.value })} placeholder={t('myinv_ext_city')} className="sm-input text-sm col-span-2" data-testid="ext-customer-city" />
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input value={customer.country} onChange={(e) => setCustomer({ ...customer, country: e.target.value })} placeholder="AT" className="sm-input text-sm" data-testid="ext-customer-country" />
+              <input value={customer.country} onChange={(e) => setCustomer({ ...customer, country: e.target.value.toUpperCase().slice(0, 2) })} placeholder="AT / DE" className="sm-input text-sm" data-testid="ext-customer-country" />
               <input value={customer.email} onChange={(e) => setCustomer({ ...customer, email: e.target.value })} placeholder={t('myinv_ext_email')} className="sm-input text-sm" data-testid="ext-customer-email" />
             </div>
           </div>
@@ -632,11 +651,32 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
           </div>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder={t('myinv_ext_note')} className="sm-input w-full text-sm resize-none" data-testid="ext-note" />
           <p className="text-[10px] text-ink-muted">{t('myinv_ext_vat_note')}</p>
+          {dupes && (
+            <div className="rounded-[12px] border border-amber-text/40 p-3 space-y-2" data-testid="ext-dupes">
+              <p className="text-[13px] font-bold text-ink">{t('cp_dupe_title')}</p>
+              <p className="text-[12px] text-ink-muted">{t('cp_dupe_help')}</p>
+              {dupes.map((c) => (
+                <button key={c.id} type="button" disabled={saving}
+                        onClick={() => { setDupes(null); submit({ useId: c.id }); }}
+                        className="block w-full text-left rounded-[10px] border border-sm-border px-3 py-2 text-[13px]"
+                        data-testid="ext-dupe-use">
+                  <b>{t('cp_dupe_use', { name: c.company_name || c.name })}</b>
+                  <span className="block text-[12px] text-ink-muted">
+                    {[c.address, [c.postal_code, c.city].filter(Boolean).join(' '), c.email].filter(Boolean).join(' · ')}
+                  </span>
+                </button>
+              ))}
+              <button type="button" disabled={saving} className="btn-secondary w-full text-sm"
+                      onClick={() => { setDupes(null); submit({ force: true }); }} data-testid="ext-dupe-force">
+                {t('cp_dupe_force')}
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="px-5 py-3 border-t border-sm-border flex gap-2 sticky bottom-0 bg-paper">
           <button onClick={onClose} className="flex-1 border border-sm-border text-ink-soft text-sm py-2 rounded-[10px] hover:bg-cream-soft transition-colors" data-testid="ext-cancel">{t('btn_cancel') || 'Cancel'}</button>
-          <button onClick={submit} disabled={saving} className="flex-1 btn-primary text-sm py-2 rounded-[10px] disabled:opacity-50" data-testid="ext-submit">
+          <button onClick={() => submit()} disabled={saving} className="flex-1 btn-primary text-sm py-2 rounded-[10px] disabled:opacity-50" data-testid="ext-submit">
             {saving ? <Loader2 size={14} className="animate-spin mx-auto" /> : t('myinv_ext_create')}
           </button>
         </div>
