@@ -2,12 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
-import api, { apiBase, formatError } from '../../api/client';
+import api, { apiBase } from '../../api/client';
 import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel } from '../../utils/tier';
+import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 import {
   User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
   Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Shield,
@@ -987,19 +988,13 @@ function DocumentsCard({ t, proProfile, onUpdated }) {
     if (file.type !== 'application/pdf' && !file.type.startsWith('image/')) {
       setError(t('onboarding_doc_type_error')); return;
     }
-    if (file.size > 10 * 1024 * 1024) { setError(t('onboarding_doc_size_error')); return; }
     setBusy(kind); setError('');
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('kind', 'document');
-      const { data } = await api.post('/api/uploads', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const data = await uploadFile(file, { kind: 'document' });
       const r = await api.put(`/api/profile/pro/documents/${kind}`, { storage_ref: data.storage_ref });
       onUpdated(r.data);
     } catch (e) {
-      setError(e.response?.status === 503 ? t('settings_docs_unavailable') : formatError(e));
+      setError(e.response?.status === 503 ? t('settings_docs_unavailable') : uploadErrorMessage(e, t));
     } finally {
       setBusy('');
       if (inputs.current[kind]) inputs.current[kind].value = '';

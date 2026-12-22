@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLang } from '../contexts/LangContext';
-import api, { apiBase } from '../api/client';
+import { apiBase } from '../api/client';
+import { uploadFile, uploadErrorMessage } from '../utils/upload';
 import StoredImage from './StoredImage';
 import { signedUrl } from '../api/files';
 import { Plus, X, FileText, Image as ImageIcon, Loader2, AlertCircle, Paperclip } from 'lucide-react';
 
 const ALLOWED_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf';
 const MAX_FILES = 5;
-const MAX_BYTES = 10 * 1024 * 1024;
 
 /**
  * Two display modes:
@@ -37,16 +37,9 @@ export default function AttachmentUploader({ value = [], onChange, mode = 'form'
     setUploading(true);
     const uploaded = [];
     for (const file of files) {
-      if (file.size > MAX_BYTES) {
-        setError(`${file.name}: file too large (max 10 MB)`);
-        continue;
-      }
       try {
-        const fd = new FormData();
-        fd.append('file', file);
-        const { data } = await api.post('/api/uploads', fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        // Shrinks photos and refuses a PDF over 4 MB before sending; see utils/upload.
+        const data = await uploadFile(file);
         // Normalised to what this component and its consumers store. The
         // signed `url` the API also returns is deliberately dropped: it
         // expires within the hour, and a stored expiring URL is a thumbnail
@@ -58,7 +51,7 @@ export default function AttachmentUploader({ value = [], onChange, mode = 'form'
           content_type: data.content_type,
         });
       } catch (err) {
-        setError(err.response?.data?.detail || `Upload of ${file.name} failed`);
+        setError(`${file.name}: ${uploadErrorMessage(err, t)}`);
       }
     }
     if (uploaded.length) onChange([...value, ...uploaded]);
@@ -120,7 +113,7 @@ export default function AttachmentUploader({ value = [], onChange, mode = 'form'
           {uploading ? 'Uploading…' : 'Attach'}
           <span className="text-ink-muted">({cap})</span>
         </button>
-        <span className="text-[10px] text-ink-muted">JPG / PNG / WebP / PDF · max 10 MB</span>
+        <span className="text-[10px] text-ink-muted">{t('ops_upload_hint')}</span>
       </div>
       <input
         ref={inputRef}

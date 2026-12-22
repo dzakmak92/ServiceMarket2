@@ -46,6 +46,13 @@ LIMITS: dict[str, int] = {
     BUCKET_SIGNATURES: 1 * 1024 * 1024,
 }
 
+# What one request through the API can carry, whatever the bucket allows.
+# Vercel refuses a function body over 4.5 MB before this code runs; 4 MB
+# leaves room for the multipart envelope. The bucket limits above still apply
+# to files the server writes itself (PDF exports), which never cross that
+# boundary. The browser shrinks photos to fit (frontend/src/utils/upload.js).
+UPLOAD_BODY_LIMIT = 4 * 1024 * 1024
+
 ALLOWED: dict[str, set[str]] = {
     BUCKET_JOB_PHOTOS: {"image/jpeg", "image/png", "image/webp", "image/heic"},
     BUCKET_DOCUMENTS: {"image/jpeg", "image/png", "image/webp", "application/pdf"},

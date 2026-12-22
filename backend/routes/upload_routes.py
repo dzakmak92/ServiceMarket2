@@ -61,6 +61,12 @@ async def upload_file(
     body = await file.read()
     if not body:
         raise HTTPException(400, "Empty file")
+    if len(body) > storage.UPLOAD_BODY_LIMIT:
+        # Only reachable off Vercel, which rejects the request first; the same
+        # limit everywhere keeps local testing honest about production.
+        raise HTTPException(413, f"File is {len(body) / 1048576:.1f} MB; uploads are limited to "
+                                 f"{storage.UPLOAD_BODY_LIMIT // 1048576} MB. Photos are shrunk "
+                                 f"automatically in the app; a larger PDF needs compressing first.")
 
     content_type = file.content_type or storage.guess_type(file.filename or "")
     key = storage.build_key(pro_id, file.filename or "upload", job_id=job_id)

@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
-import api, { formatError } from '../api/client';
+import { formatError } from '../api/client';
 import { COUNTRIES, isKnownCity, searchCities } from '../data/cities';
 import TradeMark from '../components/TradeMark';
+import { uploadFile, uploadErrorMessage } from '../utils/upload';
 import {
   ChevronRight, ChevronLeft, CheckCircle2, Upload, FileText, Loader2,
   AlertCircle, MapPin, CloudSun, Award, Search, Plus, Check, ShieldCheck, Landmark,
@@ -110,23 +111,17 @@ export default function OnboardingPage() {
     if (!['application/pdf'].includes(file.type) && !file.type.startsWith('image/')) {
       setError(t('onboarding_doc_type_error')); return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setError(t('onboarding_doc_size_error')); return;
-    }
     setUploading((u) => ({ ...u, [kind]: true }));
     setError('');
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const { data } = await api.post('/api/uploads', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      // Photos are shrunk to fit the 4 MB request limit; see utils/upload.
+      const data = await uploadFile(file, { kind: 'document' });
       set(`${kind}_file_id`, data.storage_ref);
       set(`${kind}_filename`, file.name);
     } catch (e) {
       /* Say what can be done about it. This is not a dead end any more:
          the document can wait, and finishing without it is allowed. */
-      setError(`${formatError(e) || t('onboarding_upload_failed')} `
+      setError(`${uploadErrorMessage(e, t, t('onboarding_upload_failed'))} `
         + t('onboarding_upload_later'));
     } finally {
       setUploading((u) => ({ ...u, [kind]: false }));
@@ -630,7 +625,7 @@ function DocUploader({ kind, label, help, fileId, filename, uploading, onUpload,
       ) : (
         <label className={`flex items-center justify-center gap-2 p-4 border-2 border-dashed border-sm-border rounded-[14px] cursor-pointer hover:bg-cream-soft transition-colors ${uploading ? 'opacity-50' : ''}`}>
           {uploading ? <Loader2 size={18} className="text-teal animate-spin" /> : <Upload size={18} className="text-teal" />}
-          <span className="text-sm text-ink">{uploading ? t('onboarding_uploading') : t('onboarding_choose_file')}</span>
+          <span className="text-sm text-ink">{uploading ? t('onboarding_uploading') : t('ops_choose_file')}</span>
           <input
             type="file"
             accept="application/pdf,image/*"
