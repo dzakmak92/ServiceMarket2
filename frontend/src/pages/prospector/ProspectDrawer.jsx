@@ -3,9 +3,10 @@ import { toast } from 'sonner';
 import {
   X, Phone, Mail, Globe, MapPin, Star, ExternalLink, RefreshCw, Ban, ShieldCheck, Send, Check, UserRound,
   StickyNote, PhoneCall, FileText, Users, AtSign, Trash2, LocateFixed, LayoutTemplate, Upload, Sparkles,
-  ArrowRight, CalendarClock, Loader2, AlertTriangle, Info,
+  ArrowRight, CalendarClock, Loader2, AlertTriangle, Info, Download, Eraser,
 } from 'lucide-react';
 import api, { formatError } from '../../api/client';
+import { useLang } from '../../contexts/LangContext';
 import { STATUS, WEB, WEB_PARTS, WebBadge, fitParts, fmtDate, fmtDateTime, isoDay, mapsUrl } from './lib';
 
 /* The profile of one business. Four tabs instead of one long scroll:
@@ -81,11 +82,12 @@ const TONE = {
 let builderStatus = null; // fetched once per page load
 
 export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLabel }) {
+  const { t } = useLang();
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState('');
   const [tab, setTab] = useState('overview');
-  const [act, setAct] = useState({ kind: 'note', outcome: '', body: '', next_follow_up: '' });
+  const [act, setAct] = useState({ kind: 'note', outcome: '', body: '', next_follow_up: '', art14_notice: false });
   const [builder, setBuilder] = useState(builderStatus);
   const [build, setBuild] = useState(null);
   const pollRef = useRef(null);
@@ -214,8 +216,32 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   };
   const logActivity = async () => {
     if (!act.body.trim() && !act.outcome) { toast.error('Add a note or pick a result.'); return; }
+    const firstContact = ['letter', 'call', 'email', 'meeting'].includes(act.kind) && !d.prospect.art14_notified_at;
+    if (firstContact && !act.art14_notice) { toast.error(t('pr_art14_required')); return; }
     const ok = await post('activities', { ...act, outcome: act.outcome || null, next_follow_up: act.next_follow_up || null }, 'Saved to history');
-    if (ok) setAct({ kind: act.kind, outcome: '', body: '', next_follow_up: '' });
+    if (ok) setAct({ kind: act.kind, outcome: '', body: '', next_follow_up: '', art14_notice: false });
+  };
+  // Art. 15: everything held about this business, as one file.
+  const exportData = async () => {
+    try {
+      const { data } = await api.get(`/api/prospector/${id}/export`);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `prospect-${(data.prospect.ref_code || id).replace(/\//g, '-')}.json`; a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { toast.error(formatError(e)); }
+  };
+  // Art. 17: the row goes; its identifiers stay only as hashes on the block list.
+  const erase = async () => {
+    const reason = window.prompt(t('pr_erase_reason_prompt'));
+    if (!reason || reason.trim().length < 3) return;
+    if (!window.confirm(t('pr_erase_confirm').replace('{name}', d.prospect.name))) return;
+    setBusy(true);
+    try {
+      await api.delete(`/api/prospector/${id}`, { data: { reason: reason.trim() } });
+      toast.success(t('pr_erased')); onChanged(); onClose();
+    } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
   };
 
   if (!d) {
@@ -248,6 +274,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const address = [p.street, [p.postal_code, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const building = build && BUILDING.includes(build.status);
   const canBuild = builder?.configured && !building && !p.do_not_contact;
+  const needsArt14 = ['letter', 'call', 'email', 'meeting'].includes(act.kind) && !p.art14_notified_at;
   const TABS = [['overview', 'Overview'], ['activity', `Activity${d.activities.length ? ` (${d.activities.length})` : ''}`], ['website', 'Website check'], ['details', 'Details']];
 
   return (
@@ -322,7 +349,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                   {building ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                   {building ? 'Building…' : demos.some((m) => m.kind === 'site') ? 'Build a new draft' : chatMode ? 'Build website in Claude' : 'Build website with AI'}
                 </Btn>
-                <label className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-semibold border border-sm-border bg-paper text-ink hover:border-ink-muted cursor-pointer ${busy ? 'opacity-45 pointer-events-none' : ''}`}>
+                <label className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-semibold border border-sm-border bg-paper text-ink hover:border-ink-muted cursor-pointer ${busy || p.do_not_contact ? 'opacity-45 pointer-events-none' : ''}`}>
                   <Upload size={14} />Upload a file
                   <input type="file" accept=".html,.htm,text/html" className="hidden" onChange={uploadDemo} data-testid="upload-demo" />
                 </label>
@@ -364,7 +391,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
             <Card title="Pipeline">
               <div className="grid grid-cols-2 gap-2.5 text-[12px] text-ink-soft">
                 <label className="block">Stage
-                  <select value={p.status} disabled={busy} onChange={(e) => patch({ status: e.target.value })} data-testid="drawer-status"
+                  <select value={p.status} disabled={busy || p.do_not_contact} title={p.do_not_contact ? t('pr_stage_locked') : ''} onChange={(e) => patch({ status: e.target.value })} data-testid="drawer-status"
                     className="mt-1 w-full h-10 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13.5px] font-semibold">
                     {Object.entries(STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
                   </select>
@@ -439,6 +466,13 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 </label>
                 <Btn primary onClick={logActivity} disabled={busy} data-testid="activity-save" className="h-10 px-4"><Send size={14} />Save to history</Btn>
               </div>
+              {needsArt14 && (
+                <label className="mt-2.5 flex items-start gap-2 rounded-[10px] bg-amber-tint/50 border border-amber/30 px-2.5 py-2 text-[12.5px] text-ink cursor-pointer" data-testid="activity-art14">
+                  <input type="checkbox" className="accent-[#2d6a7f] mt-0.5 w-4 h-4 shrink-0" checked={act.art14_notice}
+                    onChange={(e) => setAct({ ...act, art14_notice: e.target.checked })} />
+                  <span><b>{t('pr_art14_first_contact')}</b> {t('pr_art14_first_contact_hint')}</span>
+                </label>
+              )}
               {['letter', 'call', 'email', 'meeting'].includes(act.kind) && ['new', 'researched'].includes(p.status) && (
                 <div className="text-[11.5px] text-ink-muted mt-1.5">Saving moves the stage to Contacted.</div>
               )}
@@ -557,9 +591,17 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                     className="w-full h-10 rounded-full border border-red-warn/40 text-red-warn text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-red-warn/5"><Ban size={14} />They objected – block all contact</button>
                 </>
               ) : (
-                <button disabled={busy} onClick={() => { if (window.confirm('Lift the block? Only do this if the objection was recorded by mistake.')) patch({ do_not_contact: false }, 'Block lifted'); }}
+                <button disabled={busy} onClick={() => { if (window.confirm(t('pr_lift_confirm'))) patch({ do_not_contact: false }, 'Block lifted'); }}
                   className="w-full h-10 rounded-full border border-sm-border text-ink-soft text-[12.5px] font-semibold">Recorded by mistake – lift the block</button>
               )}
+            </Card>
+
+            <Card title={t('pr_gdpr_title')}>
+              <p className="text-[12px] text-ink-soft mb-2">{t('pr_gdpr_hint')}</p>
+              <div className="flex flex-wrap gap-2">
+                <Btn onClick={exportData} disabled={busy} data-testid="drawer-export"><Download size={14} />{t('pr_export_data')}</Btn>
+                <Btn onClick={erase} disabled={busy} data-testid="drawer-erase" className="!border-red-warn/40 !text-red-warn"><Eraser size={14} />{t('pr_erase')}</Btn>
+              </div>
             </Card>
           </>
         )}

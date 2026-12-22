@@ -1,5 +1,22 @@
 const t = {
   en: {
+    // ── prospector ──
+    pr_art14_required: 'First contact: confirm the GDPR Art. 14 notice was part of it.',
+    pr_art14_first_contact: 'First contact – Art. 14 notice given.',
+    pr_art14_first_contact_hint: 'Where the data came from, why you hold it and that they can object at any time. Required with the first contact; the date is kept as proof.',
+    pr_stage_locked: 'They objected – lift the block first to change the stage.',
+    pr_lift_confirm: 'Lift the block? Only if the objection was recorded by mistake. This also removes their entries from the block list.',
+    pr_gdpr_title: 'Data protection',
+    pr_gdpr_hint: 'For a request under GDPR: export everything held about this business (Art. 15), or erase it (Art. 17). An erased business is kept out of future imports by hashed identifiers only.',
+    pr_export_data: 'Export data',
+    pr_erase: 'Erase (Art. 17)',
+    pr_erase_reason_prompt: 'Why is this business being erased? (e.g. "Request by e-mail of 12.01.")',
+    pr_erase_confirm: 'Erase {name} with its history, demos and builds? This cannot be undone.',
+    pr_erased: 'Erased. It stays out of future imports.',
+    pr_block_search: 'Search the block list (address, domain, phone, reason)',
+    pr_block_count: '{n} entries',
+    pr_block_none_found: 'No entry matches.',
+    pr_block_hashed: 'erased business (stored as hash only)',
     // ── security ──
     sec_pw_others_signed_out: 'All other devices have been signed out.',
     sec_logout_all: 'Sign out on all devices',
@@ -2062,6 +2079,23 @@ const t = {
   },
 
   de: {
+    // ── prospector ──
+    pr_art14_required: 'Erstkontakt: Bitte bestätigen, dass der Hinweis nach Art. 14 DSGVO dabei war.',
+    pr_art14_first_contact: 'Erstkontakt – Hinweis nach Art. 14 DSGVO gegeben.',
+    pr_art14_first_contact_hint: 'Woher die Daten stammen, wozu sie gespeichert sind und dass jederzeit widersprochen werden kann. Pflicht beim ersten Kontakt; das Datum wird als Nachweis gespeichert.',
+    pr_stage_locked: 'Widerspruch erfasst – erst die Sperre aufheben, dann die Phase ändern.',
+    pr_lift_confirm: 'Sperre aufheben? Nur wenn der Widerspruch versehentlich erfasst wurde. Ihre Einträge auf der Sperrliste werden dabei ebenfalls entfernt.',
+    pr_gdpr_title: 'Datenschutz',
+    pr_gdpr_hint: 'Für eine Anfrage nach DSGVO: alles zu diesem Betrieb exportieren (Art. 15) oder löschen (Art. 17). Ein gelöschter Betrieb wird nur über verschlüsselte Kennungen (Hash) von künftigen Importen ferngehalten.',
+    pr_export_data: 'Daten exportieren',
+    pr_erase: 'Löschen (Art. 17)',
+    pr_erase_reason_prompt: 'Warum wird dieser Betrieb gelöscht? (z. B. „Antrag per E-Mail vom 12.01.“)',
+    pr_erase_confirm: '{name} mit Verlauf, Demos und Builds löschen? Das kann nicht rückgängig gemacht werden.',
+    pr_erased: 'Gelöscht. Der Betrieb bleibt aus künftigen Importen draußen.',
+    pr_block_search: 'Sperrliste durchsuchen (Adresse, Domain, Telefon, Grund)',
+    pr_block_count: '{n} Einträge',
+    pr_block_none_found: 'Kein Eintrag passt.',
+    pr_block_hashed: 'gelöschter Betrieb (nur als Hash gespeichert)',
     // ── security ──
     sec_pw_others_signed_out: 'Alle anderen Geräte wurden abgemeldet.',
     sec_logout_all: 'Auf allen Geräten abmelden',
@@ -4009,6 +4043,23 @@ const t = {
   },
 
   tr: {
+    // ── prospector ──
+    pr_art14_required: 'İlk temas: GDPR Madde 14 bilgilendirmesinin yapıldığını onaylayın.',
+    pr_art14_first_contact: 'İlk temas – Madde 14 bilgilendirmesi yapıldı.',
+    pr_art14_first_contact_hint: 'Verilerin nereden geldiği, neden tutulduğu ve her zaman itiraz edilebileceği. İlk temasta zorunludur; tarih kanıt olarak saklanır.',
+    pr_stage_locked: 'İtiraz kayıtlı – aşamayı değiştirmek için önce engeli kaldırın.',
+    pr_lift_confirm: 'Engel kaldırılsın mı? Yalnızca itiraz yanlışlıkla kaydedildiyse. Engel listesindeki kayıtları da silinir.',
+    pr_gdpr_title: 'Veri koruma',
+    pr_gdpr_hint: 'GDPR talebi için: bu işletmeye ait her şeyi dışa aktarın (Madde 15) veya silin (Madde 17). Silinen işletme gelecekteki içe aktarmalardan yalnızca karma (hash) tanımlayıcılarla uzak tutulur.',
+    pr_export_data: 'Verileri dışa aktar',
+    pr_erase: 'Sil (Madde 17)',
+    pr_erase_reason_prompt: 'Bu işletme neden siliniyor? (ör. "12.01. tarihli e-posta talebi")',
+    pr_erase_confirm: '{name} geçmişi, demoları ve derlemeleriyle silinsin mi? Bu geri alınamaz.',
+    pr_erased: 'Silindi. Gelecekteki içe aktarmalara girmeyecek.',
+    pr_block_search: 'Engel listesinde ara (adres, alan adı, telefon, neden)',
+    pr_block_count: '{n} kayıt',
+    pr_block_none_found: 'Eşleşen kayıt yok.',
+    pr_block_hashed: 'silinmiş işletme (yalnızca karma olarak saklanır)',
     // ── security ──
     sec_pw_others_signed_out: 'Diğer tüm cihazlarda oturum kapatıldı.',
     sec_logout_all: 'Tüm cihazlarda oturumu kapat',
@@ -5888,6 +5939,23 @@ const t = {
   },
 
   es: {
+    // ── prospector ──
+    pr_art14_required: 'Primer contacto: confirme que incluyó el aviso del art. 14 RGPD.',
+    pr_art14_first_contact: 'Primer contacto: aviso del art. 14 entregado.',
+    pr_art14_first_contact_hint: 'De dónde proceden los datos, para qué se guardan y que pueden oponerse en cualquier momento. Obligatorio en el primer contacto; la fecha se guarda como prueba.',
+    pr_stage_locked: 'Se opusieron: levante primero el bloqueo para cambiar la fase.',
+    pr_lift_confirm: '¿Levantar el bloqueo? Solo si la oposición se registró por error. También se eliminan sus entradas de la lista de bloqueo.',
+    pr_gdpr_title: 'Protección de datos',
+    pr_gdpr_hint: 'Para una solicitud RGPD: exporte todo lo que se guarda de esta empresa (art. 15) o bórrela (art. 17). Una empresa borrada se excluye de futuras importaciones solo mediante identificadores cifrados (hash).',
+    pr_export_data: 'Exportar datos',
+    pr_erase: 'Borrar (art. 17)',
+    pr_erase_reason_prompt: '¿Por qué se borra esta empresa? (p. ej. «Solicitud por correo del 12.01.»)',
+    pr_erase_confirm: '¿Borrar {name} con su historial, demos y compilaciones? No se puede deshacer.',
+    pr_erased: 'Borrada. Queda fuera de futuras importaciones.',
+    pr_block_search: 'Buscar en la lista de bloqueo (dirección, dominio, teléfono, motivo)',
+    pr_block_count: '{n} entradas',
+    pr_block_none_found: 'Ninguna entrada coincide.',
+    pr_block_hashed: 'empresa borrada (solo se guarda como hash)',
     // ── security ──
     sec_pw_others_signed_out: 'Se ha cerrado la sesión en todos los demás dispositivos.',
     sec_logout_all: 'Cerrar sesión en todos los dispositivos',

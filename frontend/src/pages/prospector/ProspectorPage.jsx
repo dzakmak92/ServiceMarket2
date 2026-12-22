@@ -141,7 +141,7 @@ export default function ProspectorPage() {
     if (change.status === 'do_not_contact' && !window.confirm(`Mark ${checked.length} businesses as do-not-contact?`)) return;
     try {
       const { data } = await api.post('/api/prospector/bulk', { ids: checked, ...change });
-      toast.success(`${data.updated} updated`); setChecked([]); bump();
+      toast.success(`${data.updated} updated${data.skipped_blocked ? ` · ${data.skipped_blocked} objected, left blocked` : ''}`); setChecked([]); bump();
     } catch (e) { toast.error(formatError(e)); }
   };
   const saveView = async () => {

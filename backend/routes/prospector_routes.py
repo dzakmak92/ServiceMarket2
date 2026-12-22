@@ -14,8 +14,11 @@ outreach in Austria and Germany needs:
 So every prospect carries its consents, its objection flag and where the data
 came from, and `channels()` below turns that into what may be done today. An
 objection also lands in `prospect_suppressions`, which outlives a re-import.
+The block itself is enforced by the database (migration 070) and written only
+through services/prospect_guard.py, so no route can forget it.
 """
 import csv
+import hashlib
 import io
 import json
 import os
@@ -31,7 +34,7 @@ from pydantic import BaseModel, Field
 from auth import require_admin
 from db import pg
 from routes import prospector_chat_routes
-from services import site_builder, site_builder_chat, webscore
+from services import prospect_guard as guard, site_builder, site_builder_chat, webscore
 from services.prospect_categories import CATEGORIES, HOLD
 
 router = APIRouter(prefix="/prospector", tags=["prospector"])
@@ -374,7 +377,8 @@ async def export_csv(f: Filters = Depends(), limit: int = Query(20000, ge=1, le=
             "consent_email_at", "consent_phone_at", "source", "source_query", "collected_at"]
     rows = await pg.fetch(
         f"select {', '.join(c + '::text as ' + c if c in ('email',) else c for c in cols)} "
-        f"from prospects where {f.where} and not do_not_contact order by fit desc, id "
+        f"from prospects where {f.where} and not do_not_contact and status <> 'do_not_contact' "
+        f"order by fit desc, id "
         f"limit ${len(f.args) + 1}", *f.args, limit)
     buf = io.StringIO()
     buf.write("﻿")                     # Excel reads UTF-8 only with a BOM
@@ -407,30 +411,34 @@ class SuppressionIn(BaseModel):
     reason: Optional[str] = Field(default=None, max_length=500)
 
 
-def _digits(s: str) -> str:
-    return re.sub(r"\D", "", s or "")
-
-
-async def _apply_suppression(con, kind: str, value: str) -> int:
-    if kind == "domain":
-        sql, arg = "domain = $1 or email::text ilike '%@' || $1", value
-    elif kind == "email":
-        sql, arg = "email = $1::citext or $1 = any(emails)", value
-    elif kind == "phone":
-        sql, arg = "regexp_replace(coalesce(phone, ''), '\\D', '', 'g') = $1", _digits(value)
-    else:
-        sql, arg = "place_id = $1", value
-    res = await con.execute(
-        f"update prospects set do_not_contact = true, status = 'do_not_contact' where ({sql}) "
-        "and not do_not_contact", arg)
-    return int(res.split()[-1])
+_digits = guard.digits
 
 
 @router.get("/suppressions")
-async def list_suppressions(_: dict = Depends(require_admin)):
-    return {"rows": await pg.fetch(
-        "select id::text as id, kind, value, reason, created_at from prospect_suppressions "
-        "order by created_at desc limit 500")}
+async def list_suppressions(q: Optional[str] = Query(None, max_length=200),
+                            kind: Optional[str] = Query(None, pattern="^(domain|email|phone|place_id)$"),
+                            page: int = Query(1, ge=1), per_page: int = Query(100, ge=1, le=500),
+                            _: dict = Depends(require_admin)):
+    """The block list, searchable and paged (it used to stop at 500 rows)."""
+    w, a = ["true"], []
+    if q and q.strip():
+        term = q.strip().lower()
+        a.append(f"%{term}%")
+        cond = f"(value ilike ${len(a)} or reason ilike ${len(a)}"
+        if _digits(term) and len(_digits(term)) >= 3 and not re.search(r"[a-z@]", term):
+            a.append(f"%{_digits(term)}%")
+            cond += f" or (kind = 'phone' and value like ${len(a)})"
+        w.append(cond + ")")
+    if kind:
+        a.append(kind); w.append(f"kind = ${len(a)}")
+    cond = " and ".join(w)
+    total = await pg.fetchval(f"select count(*) from prospect_suppressions where {cond}", *a)
+    a2 = a + [per_page, (page - 1) * per_page]
+    rows = await pg.fetch(
+        f"select id::text as id, kind, value, reason, created_at, (value like 'h:%') as hashed "
+        f"from prospect_suppressions where {cond} order by created_at desc, id "
+        f"limit ${len(a2) - 1} offset ${len(a2)}", *a2)
+    return {"rows": rows, "total": total, "page": page, "per_page": per_page}
 
 
 @router.post("/suppressions")
@@ -440,13 +448,21 @@ async def add_suppression(body: SuppressionIn, _: dict = Depends(require_admin))
         value = re.sub(r"^(https?://)?(www\.)?", "", value).split("/")[0]
     elif body.kind == "phone":
         value = _digits(value)
+    if body.kind == "domain" and value in guard.SHARED_HOSTS:
+        raise HTTPException(422, "A mail provider or shared host is used by many businesses – block the "
+                                 "address instead")
+    if len(value) < 3:
+        raise HTTPException(422, "value too short")
     async with pg.transaction() as con:
+        # Counted before the insert: the insert's trigger blocks them.
+        hit = await con.fetchval(
+            "select count(*) from prospects where not do_not_contact "
+            "and id in (select prospect_suppression_targets($1, $2))", body.kind, value)
         await con.execute(
             "insert into prospect_suppressions (kind, value, reason) values ($1, $2, $3) "
             "on conflict (kind, value) do update set reason = coalesce(excluded.reason, prospect_suppressions.reason)",
             body.kind, value, body.reason)
-        hit = await _apply_suppression(con, body.kind, value)
-    return {"ok": True, "prospects_blocked": hit}
+    return {"ok": True, "prospects_blocked": int(hit or 0)}
 
 
 @router.delete("/suppressions/{sid}")
@@ -680,6 +696,10 @@ async def create_prospect(body: ProspectIn, _: dict = Depends(require_admin)):
         body.name.strip(), cat["key"], cat["wave"], body.street, body.postal_code, body.city, body.region,
         body.country, body.phone, (body.email or "").strip().lower(), body.website or None,
         _domain(body.website), body.notes, form, sole)
+    if pid is None:
+        # The insert trigger refused it: this business was erased at its own
+        # request, and its identifiers are kept (hashed) only to keep it out.
+        raise HTTPException(409, "This business asked for its data to be erased and cannot be added again")
     return {"id": pid}
 
 
@@ -693,13 +713,23 @@ class BulkIn(BaseModel):
 
 @router.post("/bulk")
 async def bulk(body: BulkIn, admin: dict = Depends(require_admin)):
+    if body.status and body.status not in STATUSES:
+        raise HTTPException(422, "unknown status")
+    if body.status == "do_not_contact":
+        # A bulk objection is an objection: block-list rows and log entries
+        # for each business, the same as one recorded in the drawer.
+        async with pg.transaction() as con:
+            n = await guard.record_objection(con, body.ids, admin.get("id"), note="Objection recorded (bulk)")
+            if body.priority is not None or body.next_follow_up or body.clear_follow_up:
+                await con.execute(
+                    "update prospects set priority = coalesce($2, priority), "
+                    "next_follow_up = case when $4 then null else coalesce($3, next_follow_up) end "
+                    "where id = any($1::uuid[])", body.ids, body.priority, body.next_follow_up,
+                    bool(body.clear_follow_up and not body.next_follow_up))
+        return {"updated": n, "skipped_blocked": 0}
     sets, args = [], [body.ids]
     if body.status:
-        if body.status not in STATUSES:
-            raise HTTPException(422, "unknown status")
         args.append(body.status); sets.append(f"status = ${len(args)}")
-        if body.status == "do_not_contact":
-            sets.append("do_not_contact = true")
         sets.append("last_activity_at = now()")
     if body.priority is not None:
         args.append(body.priority); sets.append(f"priority = ${len(args)}")
@@ -709,14 +739,19 @@ async def bulk(body: BulkIn, admin: dict = Depends(require_admin)):
         sets.append("next_follow_up = null")
     if not sets:
         raise HTTPException(422, "nothing to change")
+    # Objectors are left alone: a status change must not move a business out
+    # of its block (the database would refuse to anyway), and saying how many
+    # were skipped beats a count that silently does not add up.
     async with pg.transaction() as con:
-        res = await con.execute(
-            f"update prospects set {', '.join(sets)} where id = any($1::uuid[])", *args)
-        if body.status:
+        changed = await con.fetch(
+            f"update prospects set {', '.join(sets)} where id = any($1::uuid[]) and not do_not_contact "
+            "returning id", *args)
+        if body.status and changed:
             await con.execute(
                 "insert into prospect_activities (prospect_id, kind, outcome, created_by) "
-                "select unnest($1::uuid[]), 'status', $2, $3::uuid", body.ids, body.status, admin["id"])
-    return {"updated": int(res.split()[-1])}
+                "select unnest($1::uuid[]), 'status', $2, $3::uuid", [r["id"] for r in changed],
+                body.status, admin["id"])
+    return {"updated": len(changed), "skipped_blocked": len(set(body.ids)) - len(changed)}
 
 
 _UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -868,13 +903,16 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
         args.append(val)
         sets.append(f"{col} = ${len(args)}{cast}")
 
-    if "status" in data and data["status"] != cur["status"]:
+    lifting = data.get("do_not_contact") is False and guard.blocked(cur)
+    objecting = (data.get("do_not_contact") is True or data.get("status") == "do_not_contact") \
+        and not guard.blocked(cur)
+    if "status" in data and data["status"] != cur["status"] and data["status"] != "do_not_contact":
         if data["status"] not in STATUSES:
             raise HTTPException(422, "unknown status")
+        if guard.blocked(cur) and not lifting:
+            raise HTTPException(409, "This business objected – lift the block first to change its stage")
         put("status", data["status"])
         log.append(("status", data["status"], f"{cur['status']} → {data['status']}"))
-        if data["status"] == "do_not_contact":
-            data["do_not_contact"] = True
     if data.get("priority") is not None:
         put("priority", data["priority"])
     if data.get("next_follow_up"):
@@ -909,40 +947,102 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
             sets.append(f"{col} = " + ("now()" if data[key] else "null"))
             log.append(("consent", "granted" if data[key] else "withdrawn",
                         f"Consent for {label} {'recorded' if data[key] else 'withdrawn'}"))
-    if "art14_notified" in data and data["art14_notified"] is not None:
+    if "art14_notified" in data and data["art14_notified"] is not None \
+            and bool(cur.get("art14_notified_at")) != data["art14_notified"]:
         sets.append("art14_notified_at = " + ("now()" if data["art14_notified"] else "null"))
-    dnc = data.get("do_not_contact")
-    if dnc is not None and dnc != cur["do_not_contact"]:
-        put("do_not_contact", dnc)
-        if dnc:
-            if "status" not in data or data["status"] != "do_not_contact":
-                sets.append("status = 'do_not_contact'")
-            log.append(("objection", "do_not_contact", "Objection recorded"))
-        else:
-            if cur["status"] == "do_not_contact" and "status" not in data:
-                sets.append("status = 'not_interested'")
-            log.append(("objection", "lifted", "Block lifted"))
-    if not sets:
+        log.append(("note", "art14", "Art. 14 notice " + ("given" if data["art14_notified"] else "mark removed")))
+    if lifting:
+        # Both together, or the database keeps the block (migration 070).
+        sets.append("do_not_contact = false")
+        if "status" not in data or data["status"] == "do_not_contact":
+            sets.append("status = 'not_interested'")
+    if not sets and not objecting:
         return await get_prospect(pid, admin)
-    if log:
+    if log or lifting:
         sets.append("last_activity_at = now()")
     async with pg.transaction() as con:
-        await con.execute(f"update prospects set {', '.join(sets)} where id = $1::uuid", *args)
+        if lifting:
+            # The block list would put the block straight back; a lift is the
+            # owner's deliberate decision to drop this business's entries too.
+            gone = await guard.lift_block(con, pid)
+            log.append(("objection", "lifted", "Block lifted" + (
+                " – removed from the block list: " + ", ".join(f"{k} {v}" for k, v in gone) if gone else "")))
+        if sets:
+            await con.execute(f"update prospects set {', '.join(sets)} where id = $1::uuid", *args)
         for kind, outcome, text in log:
             await con.execute(
                 "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
                 "values ($1::uuid, $2, $3, $4, $5::uuid)", pid, kind, outcome, text, admin["id"])
-        if dnc:
-            # An objection has to outlive this row: a later re-import of the
-            # same business must come in blocked.
-            for kind, value in (("place_id", cur.get("place_id")), ("domain", cur.get("domain")),
-                                ("phone", _digits(cur.get("phone") or "")),
-                                ("email", (cur.get("email") or "").lower())):
-                if value and len(value) >= 3:
-                    await con.execute(
-                        "insert into prospect_suppressions (kind, value, reason) values ($1, $2, $3) "
-                        "on conflict (kind, value) do nothing", kind, value, f"Objection: {cur['name']}"[:500])
+        if objecting:
+            await guard.record_objection(con, [pid], admin.get("id"))
     return await get_prospect(pid, admin)
+
+
+@router.get("/{pid}/export")
+async def export_prospect(pid: str, _: dict = Depends(require_admin)):
+    """Everything held about one business, for an Art. 15 access request."""
+    p = await _load(pid)
+    acts = await pg.fetch(
+        "select kind, outcome, body, created_at from prospect_activities where prospect_id = $1::uuid "
+        "order by created_at", pid)
+    demos = await pg.fetch(
+        "select kind, title, created_at, delete_after from prospect_demos where prospect_id = $1::uuid "
+        "order by created_at", pid)
+    try:
+        builds = await pg.fetch(
+            "select status, started_at, finished_at, research_summary from prospect_builds "
+            "where prospect_id = $1::uuid order by started_at", pid)
+        for b in builds:
+            b["research_summary"] = _json(b.get("research_summary"))
+    except Exception:  # noqa: BLE001 — migration 023 not applied
+        builds = []
+    blocks = await pg.fetch(
+        "select s.kind, s.value, s.reason, s.created_at from prospect_suppressions s "
+        "join prospect_suppression_keys($1, $2, $3, $4, $5) k on k.kind = s.kind and k.value = s.value "
+        "where s.value not like 'h:%'",
+        p.get("place_id"), p.get("domain"), p.get("phone"), p.get("email"), p.get("emails"))
+    for k in ("fit",):
+        p.pop(k, None)
+    return {"exported_at": datetime.now(timezone.utc), "prospect": p, "activities": acts,
+            "demos": demos, "builds": builds, "block_list": blocks,
+            "source_note": "Collected from public listings (Google Maps / OpenStreetMap) or added by hand; "
+                           "see source and source_query."}
+
+
+class EraseIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=500)
+
+
+def _hashed(value: str) -> str:
+    """Same as SQL prospect_hash() (migration 070)."""
+    return "h:" + hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+@router.delete("/{pid}")
+async def erase_prospect(pid: str, body: EraseIn, admin: dict = Depends(require_admin)):
+    """Erase a business (Art. 17): the row, its log, demos and builds.
+
+    Its identifiers stay on the block list only as hashes, so a later
+    import or manual add cannot bring it back, and an erasure record keeps
+    the date and reason without naming anyone."""
+    cur = await _load(pid)
+    entries = guard.objection_entries(cur)
+    entries += [("email", e.strip().lower()) for e in (cur.get("emails") or []) if "@" in (e or "")]
+    entries = list(dict.fromkeys(entries))
+    async with pg.transaction() as con:
+        # Plaintext block-list rows for exactly these identifiers give way to
+        # their hashes: blocking keeps working, the address is no longer kept.
+        for kind, value in entries:
+            await con.execute("delete from prospect_suppressions where kind = $1 and value = $2", kind, value)
+        await con.execute("delete from prospects where id = $1::uuid", pid)
+        await con.executemany(
+            "insert into prospect_suppressions (kind, value, reason) values ($1, $2, $3) "
+            "on conflict (kind, value) do nothing",
+            [(k, _hashed(v), f"Gelöscht (Art. 17) {cur.get('ref_code') or ''}".strip()) for k, v in entries])
+        await con.execute(
+            "insert into prospect_erasures (ref_code, reason, keys_hashed, erased_by) values ($1, $2, $3, $4::uuid)",
+            cur.get("ref_code"), body.reason.strip(), len(entries), admin.get("id"))
+    return {"ok": True, "ref_code": cur.get("ref_code"), "keys_hashed": len(entries)}
 
 
 class ActivityIn(BaseModel):
@@ -951,6 +1051,12 @@ class ActivityIn(BaseModel):
     body: Optional[str] = Field(default=None, max_length=5000)
     next_follow_up: Optional[date] = None
     status: Optional[str] = None
+    # Ticked when this contact carried the Art. 14 GDPR notice (where the data
+    # came from, why, how to object). Required on the first contact.
+    art14_notice: bool = False
+
+
+CONTACT_KINDS = ("call", "letter", "email", "meeting")
 
 
 @router.post("/{pid}/activities")
@@ -958,13 +1064,37 @@ async def add_activity(pid: str, body: ActivityIn, admin: dict = Depends(require
     if body.kind not in ACTIVITY_KINDS:
         raise HTTPException(422, "unknown activity kind")
     cur = await _load(pid)
+    if body.kind == "objection" or body.status == "do_not_contact":
+        # An objection logged here is the same objection as anywhere else.
+        async with pg.transaction() as con:
+            if guard.blocked(cur):
+                await con.execute(
+                    "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+                    "values ($1::uuid, 'objection', $2, $3, $4::uuid)",
+                    pid, body.outcome or "do_not_contact", body.body, admin["id"])
+            else:
+                await guard.record_objection(con, [pid], admin.get("id"),
+                                             note=(body.body or "Objection recorded")[:5000])
+        return await get_prospect(pid, admin)
     ch = channels(cur)
     # The log refuses what the law refuses: an e-mail or a call cannot be
     # recorded as made to someone who may not be e-mailed or called.
-    gate = {"email": "email", "call": "phone", "letter": "letter"}.get(body.kind)
+    gate = {"email": "email", "call": "phone", "letter": "letter", "meeting": "letter"}.get(body.kind)
     if gate and not ch[gate]["allowed"]:
         raise HTTPException(409, ch[gate]["why"])
+    if body.status and body.status != cur["status"] and guard.blocked(cur):
+        raise HTTPException(409, "This business objected – lift the block first to change its stage")
+    # Art. 14(3)(b) GDPR: data not collected from the person must be explained
+    # at the latest with the first communication. The log will not record a
+    # first contact without that, so the date in the card is evidence.
+    art14_now = body.kind in CONTACT_KINDS and not cur.get("art14_notified_at")
+    if art14_now and not body.art14_notice:
+        raise HTTPException(409, {"code": "art14_required",
+                                  "message": "First contact: confirm the Art. 14 GDPR notice was given "
+                                             "(source of the data, purpose, right to object)"})
     sets, args = ["last_activity_at = now()"], [pid]
+    if art14_now:
+        sets.append("art14_notified_at = now()")
     if body.next_follow_up:
         args.append(body.next_follow_up); sets.append(f"next_follow_up = ${len(args)}")
     new_status = body.status
@@ -984,6 +1114,12 @@ async def add_activity(pid: str, body: ActivityIn, admin: dict = Depends(require
 
 @router.delete("/{pid}/activities/{aid}")
 async def delete_activity(pid: str, aid: str, admin: dict = Depends(require_admin)):
+    # Consent and objection entries are the proof the law asks for (§ 174 TKG,
+    # § 7 UWG, Art. 21 GDPR); a withdrawal is logged as a new entry instead.
+    kind = await pg.fetchval(
+        "select kind from prospect_activities where id = $1::uuid and prospect_id = $2::uuid", aid, pid)
+    if kind in ("consent", "objection"):
+        raise HTTPException(409, "Consent and objection records are kept as evidence and cannot be deleted")
     await pg.execute("delete from prospect_activities where id = $1::uuid and prospect_id = $2::uuid", aid, pid)
     return await get_prospect(pid, admin)
 
@@ -1010,6 +1146,7 @@ DEMO_CSP = "sandbox allow-scripts allow-popups allow-forms; frame-ancestors 'sel
 
 @router.get("/{pid}/demos/{did}", response_class=HTMLResponse)
 async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
+    guard.require_open(await _load(pid), "demo")
     try:
         row = await pg.fetchrow(
             "select html, delete_after from prospect_demos where id = $1::uuid and prospect_id = $2::uuid", did, pid)
@@ -1043,7 +1180,7 @@ class DemoIn(BaseModel):
 @router.post("/{pid}/demos")
 async def add_demo(pid: str, body: DemoIn, admin: dict = Depends(require_admin)):
     """Attach a demo website (one self-contained HTML file) to a prospect."""
-    await _load(pid)
+    guard.require_open(await _load(pid), "demo")
     if "<html" not in body.html[:5000].lower():
         raise HTTPException(422, "That file is not an HTML page")
     async with pg.transaction() as con:
@@ -1080,6 +1217,9 @@ def _build_starter(pid: str):
     async def start(job: dict) -> dict:
         store = site_builder.PgJobStore(pg)
         p = await _load(pid)
+        if guard.blocked(p):
+            return await store.update(job["id"], status="failed", finished_at="now",
+                                      error="Einspruch – keine Demo")
         doc = await store.research_of(job["id"]) or {}
         label = CAT_BY_KEY.get(p["category_key"], {}).get("label")
         return await site_builder.begin(store, site_builder.make_client(), p, label, job, doc)
@@ -1094,8 +1234,7 @@ def _api_base(request: Request) -> str:
 
 async def _start_chat_build(pid: str, admin: dict, request: Request) -> dict:
     p = await _load(pid)
-    if p.get("do_not_contact"):
-        raise HTTPException(409, "This business objected – no demo website")
+    guard.require_open(p, "demo website")
     store = site_builder.PgJobStore(pg)
     try:
         # A chat that never reported back must not block the business forever.
@@ -1140,6 +1279,7 @@ async def _start_chat_build(pid: str, admin: dict, request: Request) -> dict:
 async def start_build(pid: str, request: Request, admin: dict = Depends(require_admin)):
     """Start building the prospect's demo website: in a Claude Code chat when
     one is set up, otherwise with a Managed Agent."""
+    guard.require_open(await _load(pid), "demo website")
     if site_builder_chat.configured():
         return await _start_chat_build(pid, admin, request)
     missing = site_builder.missing_config()

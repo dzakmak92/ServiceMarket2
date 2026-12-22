@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { CalendarClock, Trash2, Play, AlertTriangle, Phone } from 'lucide-react';
 import api, { formatError } from '../../api/client';
+import { useLang } from '../../contexts/LangContext';
 import { STATUS, PIPELINE, WEB, WEB_ORDER, WebBadge, FitPill, fmt, fmtDate, fmtDateTime, pct, isoDay } from './lib';
 
 const Card = ({ title, children, right, className = '' }) => (
@@ -301,11 +302,21 @@ const RULES = [
   ['E-mail, SMS, messenger', 'Prior consent needed', 'Express consent needed', 'Applies to businesses too. A contact form on their site counts as electronic mail.'],
   ['Their website contact form', 'Prior consent needed', 'Express consent needed', 'Same rule as e-mail.'],
 ];
+const BLOCK_PAGE = 100;
+
 export function ComplianceTab({ stats, onChanged }) {
+  const { t } = useLang();
   const [rows, setRows] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [q, setQ] = useState('');
+  const [page, setPage] = useState(1);
   const [form, setForm] = useState({ kind: 'domain', value: '', reason: '' });
-  const load = () => api.get('/api/prospector/suppressions').then(({ data }) => setRows(data.rows)).catch((e) => toast.error(formatError(e)));
-  useEffect(() => { load(); }, []);
+  // The block list grows with every objection: searched and paged on the
+  // server instead of the first 500 rows only.
+  const load = useCallback(() => api.get('/api/prospector/suppressions', { params: { q: q.trim() || undefined, page, per_page: BLOCK_PAGE } })
+    .then(({ data }) => { setRows(data.rows); setTotal(data.total); }).catch((e) => toast.error(formatError(e))), [q, page]);
+  useEffect(() => { const h = setTimeout(load, 250); return () => clearTimeout(h); }, [load]);
+  const pages = Math.max(1, Math.ceil(total / BLOCK_PAGE));
   const add = async () => {
     if (form.value.trim().length < 3) return;
     try {
@@ -317,7 +328,7 @@ export function ComplianceTab({ stats, onChanged }) {
   return (
     <div className="space-y-4" data-testid="compliance-tab">
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        {[['Consent on record', fmt(stats?.consented)], ['Sole proprietors (personal data)', fmt(stats?.sole)], ['Block-list entries', fmt(rows.length)], ['Follow-ups due', fmt(stats?.follow_due)]].map(([l, v]) => (
+        {[['Consent on record', fmt(stats?.consented)], ['Sole proprietors (personal data)', fmt(stats?.sole)], ['Block-list entries', fmt(total)], ['Follow-ups due', fmt(stats?.follow_due)]].map(([l, v]) => (
           <div key={l} className="bg-paper rounded-[14px] border border-sm-border px-3.5 py-3"><div className="text-[11px] text-ink-muted font-semibold">{l}</div><div className="font-headings font-bold text-ink text-xl tabular-nums">{v}</div></div>
         ))}
       </div>
@@ -348,12 +359,24 @@ export function ComplianceTab({ stats, onChanged }) {
             className="mt-0.5 block w-full h-9 px-2 rounded-md border border-sm-border text-ink text-[13px]" /></label>
           <button onClick={add} data-testid="supp-add" className="h-9 px-4 rounded-full bg-ink text-paper text-[13px] font-semibold">Block</button>
         </div>
-        <div className="mt-3 divide-y divide-sm-border">
-          {rows.length === 0 && <div className="text-[12px] text-ink-muted py-2">Nobody has objected yet.</div>}
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
+          <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={t('pr_block_search')} data-testid="supp-search"
+            className="flex-1 min-w-[180px] h-9 px-2 rounded-md border border-sm-border text-ink text-[13px]" />
+          <span className="text-ink-muted tabular-nums">{t('pr_block_count').replace('{n}', fmt(total))}</span>
+          {pages > 1 && (
+            <span className="inline-flex items-center gap-1">
+              <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="h-8 px-2.5 rounded-full border border-sm-border disabled:opacity-40">‹</button>
+              <span className="tabular-nums text-ink-soft">{page} / {pages}</span>
+              <button disabled={page >= pages} onClick={() => setPage(page + 1)} className="h-8 px-2.5 rounded-full border border-sm-border disabled:opacity-40">›</button>
+            </span>
+          )}
+        </div>
+        <div className="mt-2 divide-y divide-sm-border" data-testid="supp-rows">
+          {rows.length === 0 && <div className="text-[12px] text-ink-muted py-2">{q.trim() ? t('pr_block_none_found') : 'Nobody has objected yet.'}</div>}
           {rows.map((r) => (
             <div key={r.id} className="py-1.5 flex items-center gap-3 text-[12px]">
               <span className="w-16 text-ink-muted uppercase text-[10px] font-bold">{r.kind.replace('_', ' ')}</span>
-              <span className="text-ink font-medium break-all flex-1">{r.value}</span>
+              <span className="text-ink font-medium break-all flex-1">{r.hashed ? <span className="text-ink-muted" title={r.value}>{t('pr_block_hashed')}</span> : r.value}</span>
               <span className="text-ink-soft hidden sm:block truncate max-w-[40%]">{r.reason}</span>
               <span className="text-ink-muted">{fmtDate(r.created_at)}</span>
               <button onClick={async () => { await api.delete(`/api/prospector/suppressions/${r.id}`); load(); }} className="text-ink-muted hover:text-red-warn" aria-label="Remove"><Trash2 size={13} /></button>
