@@ -66,7 +66,22 @@ check(resolve_treatment(TaxContext(supplier_is_kleinunternehmer=True), requested
 print("\n── mandatory legal notes ──")
 check("6 Abs. 1 Z 27" in legal_note("kleinunternehmer", "AT"), "AT cites §6(1)27 UStG")
 check("19 UStG" in legal_note("kleinunternehmer", "DE"), "DE cites §19 UStG")
-check("13b" in legal_note("reverse_charge_13b"), "§13b note names the paragraph")
+check("19 Abs. 1a UStG 1994" in legal_note("reverse_charge_13b", "AT")
+      and "13b" not in legal_note("reverse_charge_13b", "AT"),
+      "AT reverse charge cites § 19 Abs. 1a UStG 1994, not the German § 13b")
+check("§ 13b UStG" in legal_note("reverse_charge_13b", "DE")
+      and "Steuerschuldnerschaft des Leistungsempfängers" in legal_note("reverse_charge_13b", "DE"),
+      "DE reverse charge cites § 13b with the § 14a wording")
+at_bau = TaxContext(supplier_country="AT", customer_country="AT", customer_is_business=True,
+                    customer_is_bauleister=True)
+check(resolve_treatment(at_bau, requested="reverse_charge_13b") == "reverse_charge_13b",
+      "AT: a line marked Bauleistung to an AT Bauleister is reverse charge")
+try:
+    resolve_treatment(TaxContext(supplier_country="AT", customer_country="AT"),
+                      requested="reverse_charge_13b")
+    check(False, "reverse charge to a non-Bauleister is refused")
+except Exception as exc:
+    check("Bauleister" in str(exc), "reverse charge to a non-Bauleister is refused")
 check(legal_note("standard") is None, "standard needs no note")
 
 print("\n── §35a eligibility ──")

@@ -113,9 +113,10 @@ def resolve_treatment(ctx: TaxContext, *, requested: Optional[str] = None) -> st
 
     if requested == "reverse_charge_13b":
         raise TreatmentRefused(
-            "§13b reverse charge needs a customer in the same country who is "
-            "marked as a Bauleister. Set that on the customer, or remove the "
-            "reverse-charge treatment from this line.")
+            "Reverse Charge für Bauleistungen (AT § 19 Abs. 1a, DE § 13b UStG) "
+            "setzt einen Kunden im selben Land voraus, der als Bauleister "
+            "markiert ist. (Reverse charge for construction work needs a "
+            "customer in the same country who is marked as a Bauleister.)")
     if requested in ("kleinunternehmer", "intra_eu", "export"):
         raise TreatmentRefused(
             f"'{requested}' follows from the customer's country and status and "
@@ -138,6 +139,15 @@ def legal_note(treatment: str, country: str = DEFAULT_COUNTRY) -> Optional[str]:
                 "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet "
                 "(Kleinunternehmerregelung).")
     if treatment == "reverse_charge_13b":
+        # The enum keeps its German name, but the citation follows the
+        # invoice's country: an Austrian invoice citing § 13b cites a law that
+        # does not apply to it. AT: § 19 Abs. 1a UStG 1994. DE: § 13b UStG,
+        # whose § 14a Abs. 5 asks for the words "Steuerschuldnerschaft des
+        # Leistungsempfängers".
+        if c == "AT":
+            return ("Übergang der Steuerschuld auf den Leistungsempfänger gemäß "
+                    "§ 19 Abs. 1a UStG 1994 (Bauleistungen). Die Umsatzsteuer ist "
+                    "vom Leistungsempfänger abzuführen.")
         return ("Steuerschuldnerschaft des Leistungsempfängers gemäß § 13b UStG "
                 "(Bauleistung). Die Umsatzsteuer ist vom Leistungsempfänger abzuführen.")
     if treatment == "intra_eu":

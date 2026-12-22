@@ -47,6 +47,32 @@ const dayOf = (ts) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('sv-SE');
 };
 
+/* The rates per country, as tax_rules.RATES has them. Only for labelling
+   the choice: the server resolves the rate from the treatment. */
+const RATES = {
+  AT: { standard: 20, reduced: 10, reduced_alt: 13 },
+  DE: { standard: 19, reduced: 7 },
+};
+const RC = 'reverse_charge_13b';
+
+/** Reverse charge for Bauleistungen (AT § 19 Abs. 1a, DE § 13b) needs a
+    business customer in the pro's own country; a Kleinunternehmer charges
+    no VAT at all. The customer's Bauleister flag is the remaining condition,
+    and it can be set from this screen. */
+const rcPossible = (p, c) => {
+  if (!p || !c || p.is_kleinunternehmer || c.type !== 'business') return false;
+  const country = (p.invoice_country || 'AT').toUpperCase();
+  return (c.country || country).toUpperCase() === country;
+};
+
+/** The job's customer arrives as a JSON string from one endpoint and an
+    object from others. */
+const parseCustomer = (c) => {
+  if (!c) return null;
+  if (typeof c === 'object') return c;
+  try { return JSON.parse(c); } catch { return null; }
+};
+
 /* Where each missing mandatory field is fixed. Supplier data lives in
    Settings, recipient data on the customer, the rest on this screen. */
 const SUPPLIER_CODES = ['supplier_name', 'supplier_address', 'supplier_vat_id', 'supplier_tax_id'];
@@ -74,6 +100,11 @@ export default function ProInvoiceEditorPage() {
   /* What issue() would refuse over, from GET /readiness — the same check the
      server runs, so the button cannot disagree with it. */
   const [readiness, setReadiness] = useState(null);
+  /* Who issues and who receives: they decide which tax treatments a line may
+     have. Reverse charge for Bauleistungen could not be chosen anywhere, so a
+     Bauleister customer was billed VAT the pro was not allowed to charge. */
+  const [pro, setPro] = useState(null);
+  const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -81,11 +112,18 @@ export default function ProInvoiceEditorPage() {
   useEffect(() => {
     (async () => {
       try {
-        const [{ data: j }, { data: pv }] = await Promise.all([
+        const [{ data: j }, { data: pv }, { data: p }] = await Promise.all([
           api.get(`/api/jobs/${jobId}`),
           api.get(`/api/jobs/${jobId}/invoice-preview`),
+          api.get('/api/profile/pro'),
         ]);
+        const cust = parseCustomer(j.customer);
         setJob(j);
+        setPro(p);
+        setCustomer(cust);
+        // Reverse charge is not optional where it applies, so it starts on
+        // for every standard-rated line when the customer is a Bauleister.
+        const rcOn = rcPossible(p, cust) && cust.is_bauleister;
         setDocDisc(Number(pv.discount_pct) || 0);
         // Prefilled from the work dates only. The lead date is when the
         // customer called, not when the work was done.
@@ -104,8 +142,9 @@ export default function ProInvoiceEditorPage() {
              15 % line discount and a 10 % material rate came back as full
              price at 20 %, and the quote link was gone. */
           discount_pct: Number(l.discount_pct ?? 0),
-          tax_treatment: l.tax_treatment || undefined,
-          vat_rate: l.vat_rate ?? undefined,
+          ...(rcOn && (!l.tax_treatment || l.tax_treatment === 'standard')
+            ? { tax_treatment: RC, vat_rate: undefined }
+            : { tax_treatment: l.tax_treatment || undefined, vat_rate: l.vat_rate ?? undefined }),
           source_quote_line_id: l.source_quote_line_id || undefined,
           source_change_order_id: l.source_change_order_id || undefined,
           inherited: true,
@@ -161,6 +200,44 @@ export default function ProInvoiceEditorPage() {
       unit: 'pcs', unit_price: 0, kind: 'labor',
     }]);
   const removeLine = (i) => setLines((arr) => arr.filter((_, ix) => ix !== i));
+
+  const country = (pro?.invoice_country || 'AT').toUpperCase();
+  const rates = RATES[country] || RATES.AT;
+  const rcAllowed = rcPossible(pro, customer) && !!customer?.is_bauleister;
+  const treatmentOptions = [...Object.keys(rates), ...(rcAllowed ? [RC] : [])];
+  const treatmentLabel = (k) => (k === RC
+    ? t('inv_vat_reverse_charge')
+    : t('inv_vat_rate', { rate: rates[k] }));
+  /** The treatment a line shows: its own, or the one its rate implies. */
+  const treatmentOf = (l) => {
+    if (l.tax_treatment) return l.tax_treatment;
+    const r = Number(l.vat_rate);
+    return Object.keys(rates).find((k) => rates[k] === r) || 'standard';
+  };
+  /* The rate is cleared with the treatment so the server derives it: an
+     explicit 20 % left on a line switched to reverse charge or to 10 %
+     would contradict the treatment beside it. */
+  const setTreatment = (i, value) =>
+    setLines((arr) => arr.map((l, ix) => (ix === i
+      ? { ...l, tax_treatment: value, vat_rate: undefined } : l)));
+
+  const [savingBau, setSavingBau] = useState(false);
+  /** Mark the customer as Bauleister (or not) and switch the lines with it. */
+  const toggleBauleister = async (on) => {
+    setSavingBau(true); setError('');
+    try {
+      const { data } = await api.patch(`/api/customers/${customer.id}`, { is_bauleister: on });
+      setCustomer(data?.customer || (data?.id ? data : { ...customer, is_bauleister: on }));
+      setLines((arr) => arr.map((l) => {
+        const tr = treatmentOf(l);
+        if (on && tr === 'standard') return { ...l, tax_treatment: RC, vat_rate: undefined };
+        if (!on && tr === RC) return { ...l, tax_treatment: 'standard', vat_rate: undefined };
+        return l;
+      }));
+    } catch (e) {
+      setError(formatError(e));
+    } finally { setSavingBau(false); }
+  };
 
   /* Everything the line carries, not only the fields this screen edits.
      A PUT replaces the whole set, so any field left out of the payload was
@@ -248,6 +325,7 @@ export default function ProInvoiceEditorPage() {
         && (a.unit || 'pcs') === (b.unit || 'pcs')
         && a.kind === b.kind
         && Math.abs(Number(a.discount_pct || 0) - Number(b.discount_pct || 0)) < 0.005
+        && (!a.tax_treatment || a.tax_treatment === b.tax_treatment)
         && (a.vat_rate == null || b.vat_rate == null
           || Math.abs(Number(a.vat_rate) - Number(b.vat_rate)) < 0.005);
       const mine = payload();
@@ -322,6 +400,38 @@ export default function ProInvoiceEditorPage() {
           </div>
         )}
 
+        {/* ── Recipient: who the invoice is addressed to ─────────────── */}
+        {customer && (
+          <div className="card-lg mb-4" data-testid="proinv-customer">
+            <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-1">
+              {t('inv_recipient')}
+            </p>
+            <p className="text-sm text-ink font-semibold">{customer.company_name || customer.name}</p>
+            <p className="text-xs text-ink-muted">
+              {[customer.address, [customer.postal_code, customer.city].filter(Boolean).join(' '), customer.country]
+                .filter(Boolean).join(' · ')}
+              {customer.vat_id ? ` · ${customer.vat_id}` : ''}
+            </p>
+            {pro?.is_kleinunternehmer && (
+              <p className="text-[11px] text-ink-muted mt-2">{t('inv_vat_kleinunternehmer')}</p>
+            )}
+            {!invoice && rcPossible(pro, customer) && (
+              <label className="flex items-start gap-2 mt-3 text-sm text-ink cursor-pointer">
+                <input type="checkbox" className="mt-1" checked={!!customer.is_bauleister}
+                       disabled={savingBau}
+                       onChange={(e) => toggleBauleister(e.target.checked)}
+                       data-testid="proinv-bauleister" />
+                <span>
+                  {t('inv_bauleister_label')}
+                  <span className="block text-[11px] text-ink-muted">
+                    {t(country === 'DE' ? 'inv_bauleister_help_de' : 'inv_bauleister_help_at')}
+                  </span>
+                </span>
+              </label>
+            )}
+          </div>
+        )}
+
         {/* ── Step 1: the positions ─────────────────────────────────── */}
         <div className="card-lg mb-4">
           <div className="flex items-center justify-between mb-3">
@@ -351,7 +461,7 @@ export default function ProInvoiceEditorPage() {
                       {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
                       {Number(l.discount_pct) > 0 && ` − ${String(Number(l.discount_pct)).replace('.', ',')} %`}
                       {' · '}{t(`kind_${l.kind}`)}
-                      {' · '}{Number(l.vat_rate)}% USt
+                      {' · '}{l.tax_treatment === RC ? t('inv_vat_reverse_charge_short') : `${Number(l.vat_rate)}% USt`}
                     </span>
                   </span>
                   <span className="text-ink whitespace-nowrap">{fmtEur(l.net_amount)}</span>
@@ -412,6 +522,25 @@ export default function ProInvoiceEditorPage() {
                         {KINDS.map((k) => <option key={k} value={k}>{t(`kind_${k}`)}</option>)}
                       </select>
                     </label>
+                    {/* The tax treatment, per line: a reduced rate, or reverse
+                        charge for a Bauleistung. A Kleinunternehmer has no
+                        choice to make; the server zero-rates every line. */}
+                    {!pro?.is_kleinunternehmer && (
+                      <label className="text-[11px] text-ink-muted">
+                        {t('inv_vat_label')}
+                        <select className="input w-full mt-0.5" value={treatmentOf(l)}
+                                onChange={(e) => setTreatment(i, e.target.value)}
+                                data-testid={`proinv-vat-${i}`}>
+                          {(treatmentOptions.includes(treatmentOf(l))
+                            ? treatmentOptions : [...treatmentOptions, treatmentOf(l)])
+                            .map((k) => (
+                              <option key={k} value={k}>
+                                {rates[k] != null || k === RC ? treatmentLabel(k) : k}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                    )}
                   </div>
                 </div>
               )
@@ -447,6 +576,15 @@ export default function ProInvoiceEditorPage() {
           )}
           {!invoice && (
             <p className="text-[11px] text-ink-muted mt-2">{t('proinv_vat_note')}</p>
+          )}
+          {/* The sentences the invoice will carry for its treatments, so the
+              reverse-charge citation can be checked before issuing. */}
+          {invoice && (invoice.legal_notes || []).length > 0 && (
+            <div className="mt-3 space-y-1" data-testid="proinv-legal-notes">
+              {invoice.legal_notes.map((n) => (
+                <p key={n} className="text-[11px] italic text-ink-muted">{n}</p>
+              ))}
+            </div>
           )}
         </div>
 
