@@ -191,13 +191,66 @@ async def removal_request(body: RemovalIn, request: Request):
         details=(body.reason or "").strip() or None,
         ip=_ip(request), user_agent=request.headers.get("user-agent", "")[:400])
     # An objection binds from the moment it is made, not when someone reads
-    # it: the Prospector must stop contacting this business now.
+    # it: the Prospector stops contacting this address now. The form proves
+    # nothing about who sent it, so the business's whole domain is blocked
+    # only once the address confirms through the mailed link.
     try:
         await repo.suppress_objection(str(body.email))
     except Exception:  # noqa: BLE001 — the request itself is recorded
         logger.exception("removal request %s: suppression failed", row["id"])
+    try:
+        await _offer_domain_objection(str(body.email), str(row["id"]), request)
+    except Exception:  # noqa: BLE001
+        logger.exception("removal request %s: domain confirmation mail failed", row["id"])
     await _notify_operator(dict(row))
     return {"id": str(row["id"]), "due_at": row["due_at"]}
+
+
+async def _offer_domain_objection(email: str, request_id: str, request: Request) -> None:
+    from services import mailer
+    if not (repo.objection_domain(email) and mailer.configured()):
+        return
+    token = await repo.domain_confirmation(email, request_id)
+    if not token:
+        return
+    import os
+    base = (os.environ.get("FRONTEND_URL") or str(request.base_url)).rstrip("/")
+    domain = repo.objection_domain(email)
+    await mailer.send(to=email, subject="Ihr Widerspruch – für die ganze Domain bestätigen?", text=(
+        f"Ihre Adresse {email} ist für Werbung von ServiceMarket gesperrt.\n\n"
+        f"Soll das für alle Adressen von {domain} gelten (also für Ihren ganzen Betrieb), "
+        f"bestätigen Sie bitte hier innerhalb von {repo.REMOVAL_CONFIRM_DAYS} Tagen:\n"
+        f"{base}/api/privacy/removal-confirm/{token}\n\n"
+        "Wenn Sie nichts tun, bleibt es bei Ihrer Adresse.\n"))
+
+
+_CONFIRM_PAGE = """<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Widerspruch</title><style>body{{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;
+padding:0 1rem;color:#1f2933}}button{{font:inherit;padding:.6rem 1.2rem;border-radius:999px;border:0;
+background:#2d6a7f;color:#fff}}</style></head><body>{body}</body></html>"""
+
+
+@router.get("/removal-confirm/{token}")
+async def removal_confirm_page(token: str):
+    """A button, not an action: link scanners in mail systems open links."""
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(_CONFIRM_PAGE.format(body=(
+        "<h1>Widerspruch für die ganze Domain</h1><p>Damit sperren Sie alle Adressen Ihrer Domain "
+        "für Werbung von ServiceMarket.</p><form method=\"post\"><button type=\"submit\">Bestätigen</button></form>")),
+        headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
+
+@router.post("/removal-confirm/{token}")
+async def removal_confirm(token: str):
+    from fastapi.responses import HTMLResponse
+    domain = await repo.confirm_domain_objection(token)
+    import html
+    body = (f"<h1>Bestätigt</h1><p>Alle Adressen von {html.escape(domain)} sind gesperrt.</p>" if domain else
+            "<h1>Link nicht mehr gültig</h1><p>Der Link ist abgelaufen oder wurde schon verwendet. "
+            "Ihre eigene Adresse bleibt gesperrt.</p>")
+    return HTMLResponse(_CONFIRM_PAGE.format(body=body), status_code=200 if domain else 410,
+                        headers={"Cache-Control": "no-store"})
 
 
 # ── Admin: the requests and their deadlines ────────────────────────────

@@ -122,6 +122,42 @@ sup = s.get(f"{P}/suppressions", params={"q": f"erase-{tag}"}).json()["rows"]
 check(not sup, "the block list keeps no plaintext of an erased business")
 made.remove(pid4)
 
+print("\n── a /remove request blocks the address, not the domain ──")
+own = f"chef@remove-{tag}.example"
+pa = add("RemoveSame", email=own).json()["id"]
+pb = add("RemoveColleague", email=f"office@remove-{tag}.example").json()["id"]
+r = requests.post(f"{API}/api/privacy/removal-request", json={"email": own, "business_name": "TESTBLOCK"})
+check(r.status_code == 201, "removal request accepted")
+check(get(pa)["do_not_contact"], "the prospect with that exact address is blocked")
+check(not get(pb)["do_not_contact"], "another address at the same domain is not")
+sup = s.get(f"{P}/suppressions", params={"q": f"remove-{tag}"}).json()["rows"]
+check([x["kind"] for x in sup] == ["email"], "only the address went on the block list")
+db = os.environ.get("SM_DATABASE_URL")
+if db:
+    # The mailed link proves control of the mailbox; plant a token the way
+    # repositories/privacy.domain_confirmation stores it and follow it.
+    import asyncio, datetime, hashlib, json as _json
+    import asyncpg
+
+    async def plant(token, email, domain):
+        c = await asyncpg.connect(db, statement_cache_size=0)
+        until = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1)).isoformat()
+        await c.execute("insert into platform_settings (key, value) values ($1, $2::jsonb)",
+                        "removal_confirm:" + hashlib.sha256(token.encode()).hexdigest(),
+                        _json.dumps({"email": email, "domain": domain, "request_id": "t", "until": until}))
+        try:
+            await asyncio.wait_for(c.close(), 3)
+        except Exception:
+            pass
+    tok = uuid.uuid4().hex
+    asyncio.run(plant(tok, own, f"remove-{tag}.example"))
+    check(requests.get(f"{API}/api/privacy/removal-confirm/{tok}").ok, "confirmation page shows a button")
+    check(requests.post(f"{API}/api/privacy/removal-confirm/{tok}").ok, "confirming from the mailbox works")
+    check(get(pb)["do_not_contact"], "after confirmation the whole domain is blocked")
+    check(requests.post(f"{API}/api/privacy/removal-confirm/{tok}").status_code == 410, "the link is one use only")
+else:
+    print("  skip domain confirmation (SM_DATABASE_URL not set)")
+
 for pid in made:
     s.request("DELETE", f"{P}/{pid}", json={"reason": "test cleanup"})
 s.delete(f"{P}/suppressions/" + next((x["id"] for x in s.get(f"{P}/suppressions", params={"q": dom}).json()["rows"]), "00000000-0000-0000-0000-000000000000"))

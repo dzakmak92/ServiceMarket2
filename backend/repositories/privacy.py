@@ -380,33 +380,74 @@ FREEMAIL = frozenset({
 async def suppress_objection(email: str) -> int:
     """Add an Art. 21 objection to the Prospector block list.
 
-    The address always; its domain too when it is the business's own, because
-    a business that objects means the business, whichever mailbox it wrote
-    from. Matching prospects are flagged do-not-contact at once.
+    The exact address only. The form does not prove who sent it, so blocking
+    a whole domain on it would let one request silence a business that never
+    asked (or, for a mail provider, everyone on it). The domain follows only
+    once the address confirms through `domain_confirmation` below, and never
+    for a free-mail provider. The database (migration 070) blocks every
+    prospect carrying the address at once.
     """
     email = (email or "").strip().lower()
     if "@" not in email:
         return 0
-    domain = email.rsplit("@", 1)[1]
-    entries = [("email", email)]
-    if domain not in FREEMAIL:
-        entries.append(("domain", domain))
     async with pg.transaction() as con:
-        for kind, value in entries:
-            await con.execute(
-                "insert into prospect_suppressions (kind, value, reason) "
-                "values ($1, $2, 'Widerspruch über /remove (DSGVO Art. 21)') "
-                "on conflict (kind, value) do nothing", kind, value)
         n = await con.fetchval(
-            """
-            with u as (
-              update prospects set do_not_contact = true, updated_at = now()
-               where not do_not_contact
-                 and (lower(email) = $1 or ($2::text is not null and lower(domain) = $2))
-              returning 1)
-            select count(*) from u
-            """, email, domain if domain not in FREEMAIL else None)
+            "select count(*) from prospects where not do_not_contact "
+            "and id in (select prospect_suppression_targets('email', $1))", email)
+        await con.execute(
+            "insert into prospect_suppressions (kind, value, reason) "
+            "values ('email', $1, 'Widerspruch über /remove (DSGVO Art. 21)') "
+            "on conflict (kind, value) do nothing", email)
     return int(n or 0)
+
+
+REMOVAL_CONFIRM_DAYS = 14
+
+
+def objection_domain(email: str) -> Optional[str]:
+    """The domain a confirmed objection may extend to, or None."""
+    email = (email or "").strip().lower()
+    if "@" not in email:
+        return None
+    domain = email.rsplit("@", 1)[1]
+    return None if domain in FREEMAIL or "." not in domain else domain
+
+
+async def domain_confirmation(email: str, request_id: str) -> Optional[str]:
+    """A one-time token that, followed from the mailbox, extends the
+    objection to the address's domain. Only its hash is stored (in
+    platform_settings, like the other short-lived tokens)."""
+    domain = objection_domain(email)
+    if not domain:
+        return None
+    import hashlib
+    import secrets
+    token = secrets.token_urlsafe(24)
+    await pg.execute(
+        "insert into platform_settings (key, value) values ($1, $2::jsonb) "
+        "on conflict (key) do update set value = excluded.value, updated_at = now()",
+        "removal_confirm:" + hashlib.sha256(token.encode()).hexdigest(),
+        json.dumps({"email": email.strip().lower(), "domain": domain, "request_id": str(request_id),
+                    "until": (datetime.now(timezone.utc) + timedelta(days=REMOVAL_CONFIRM_DAYS)).isoformat()}))
+    return token
+
+
+async def confirm_domain_objection(token: str) -> Optional[str]:
+    """Apply a confirmed domain objection. Returns the domain, or None for an
+    unknown or expired token. One use only."""
+    import hashlib
+    key = "removal_confirm:" + hashlib.sha256((token or "").encode()).hexdigest()
+    row = await pg.fetchrow("delete from platform_settings where key = $1 returning value", key)
+    if not row:
+        return None
+    v = row["value"] if isinstance(row["value"], dict) else json.loads(row["value"])
+    if datetime.fromisoformat(v["until"]) < datetime.now(timezone.utc):
+        return None
+    await pg.execute(
+        "insert into prospect_suppressions (kind, value, reason) values ('domain', $1, $2) "
+        "on conflict (kind, value) do nothing",
+        v["domain"], f"Widerspruch über /remove, Domain per E-Mail an {v['email']} bestätigt (DSGVO Art. 21)")
+    return v["domain"]
 
 
 REQUEST_STATUSES = ("open", "in_progress", "answered", "refused")
@@ -583,8 +624,13 @@ async def sweep_security_traces() -> dict:
         "with d as (delete from platform_settings where key like 'login_attempt:%' "
         " and coalesce((value->>'last')::timestamptz, updated_at) < now() - interval '1 day' "
         " returning 1) select count(*) from d")
+    # Unconfirmed domain objections carry an e-mail address; they lapse.
+    confirms = await pg.fetchval(
+        "with d as (delete from platform_settings where key like 'removal_confirm:%' "
+        " and (value->>'until')::timestamptz < now() returning 1) select count(*) from d")
     return {"reset_tokens_deleted": int(tokens or 0),
-            "login_attempts_deleted": int(attempts or 0)}
+            "login_attempts_deleted": int(attempts or 0),
+            "removal_confirmations_lapsed": int(confirms or 0)}
 
 
 async def purge_due(*, limit: int = 50) -> dict:
