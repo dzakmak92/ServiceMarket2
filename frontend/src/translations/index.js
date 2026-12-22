@@ -31,6 +31,7 @@ const t = {
     cp_vat_registered: 'Registered as',
     cp_vat_save_first: 'Save the changes first, then check the VAT ID.',
     cp_vat_check: 'Check with the EU (VIES)',
+    cp_inv_share_text: 'Invoice {n} for {sum}. View and pay it here:\n{url}',
     // ── security ──
     sec_pw_others_signed_out: 'All other devices have been signed out.',
     sec_logout_all: 'Sign out on all devices',
@@ -2124,6 +2125,7 @@ const t = {
     cp_vat_registered: 'Eingetragen als',
     cp_vat_save_first: 'Erst speichern, dann die UID prüfen.',
     cp_vat_check: 'Bei der EU prüfen (VIES)',
+    cp_inv_share_text: 'Rechnung {n} über {sum}. Hier können Sie sie ansehen und bezahlen:\n{url}',
     // ── security ──
     sec_pw_others_signed_out: 'Alle anderen Geräte wurden abgemeldet.',
     sec_logout_all: 'Auf allen Geräten abmelden',
@@ -4102,6 +4104,7 @@ const t = {
     cp_vat_registered: 'Kayıtlı ad',
     cp_vat_save_first: 'Önce kaydedin, sonra KDV numarasını kontrol edin.',
     cp_vat_check: 'AB\'de kontrol et (VIES)',
+    cp_inv_share_text: '{n} numaralı fatura, tutar {sum}. Buradan görüntüleyip ödeyebilirsiniz:\n{url}',
     // ── security ──
     sec_pw_others_signed_out: 'Diğer tüm cihazlarda oturum kapatıldı.',
     sec_logout_all: 'Tüm cihazlarda oturumu kapat',
@@ -6012,6 +6015,7 @@ const t = {
     cp_vat_registered: 'Registrado como',
     cp_vat_save_first: 'Guarda primero los cambios y luego comprueba el NIF-IVA.',
     cp_vat_check: 'Comprobar en la UE (VIES)',
+    cp_inv_share_text: 'Factura {n} por {sum}. Puede verla y pagarla aquí:\n{url}',
     // ── security ──
     sec_pw_others_signed_out: 'Se ha cerrado la sesión en todos los demás dispositivos.',
     sec_logout_all: 'Cerrar sesión en todos los dispositivos',

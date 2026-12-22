@@ -800,7 +800,10 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     args.extend([limit, offset])
     rows = await pg.fetch(
         f"""
-        select i.*, c.name as customer_name, j.job_number, j.title as job_title
+        select i.*, c.name as customer_name, j.job_number, j.title as job_title,
+               -- For "teilen": the customer's portal link and the number to
+               -- send it to, read with the customer's own country.
+               j.share_token, c.phone as customer_phone, c.country as customer_country
           from invoices i {joins}
          where {clause}
          order by {draft_first}{col} {direction} nulls last, i.created_at desc

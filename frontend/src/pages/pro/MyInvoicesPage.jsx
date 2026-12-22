@@ -10,6 +10,8 @@ import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSn
 import AdminPagination from '../../components/admin/AdminPagination';
 import { dayKey } from '../../utils/schedule';
 import { fmtEur, fmtDateLong as fmtDate, fmtDate as fmtDateShort, moneyLocale } from '../../utils/money';
+import { waLink } from '../../utils/phone';
+import { useProCountry } from '../../components/pro/CustomerTaxFields';
 import {
   Receipt, Loader2, Download, Share2, CheckCircle2, FileText, Eye, X,
   TrendingUp, Banknote, Hourglass, AlertCircle, Search,
@@ -923,21 +925,29 @@ function ShareModal({ invoice, onClose, onDownload, t }) {
 
   const [sending, setSending] = useState(false);
 
+  /* The customer's portal link goes with it on both paths. Where a file
+     cannot be attached (desktop, WhatsApp Web) the message used to carry only
+     the number and the amount, so the customer got a figure and nothing to
+     open or pay from. An invoice without a job has no portal. */
+  const proCountry = useProCountry();
+  const portal = invoice.share_token ? `${window.location.origin}/p/${invoice.share_token}` : '';
+  const amount = new Intl.NumberFormat(moneyLocale(), { style: 'currency', currency: 'EUR' })
+    .format(invoice.brutto_total || 0);
+  const shareText = portal
+    ? t('cp_inv_share_text', { n: invoice.invoice_number, sum: amount, url: portal })
+    : `${invoice.invoice_number} — ${amount}`;
   const shareWhatsapp = async () => {
     setSending(true);
     try {
       const r = await api.get(`/api/invoices/${invoice.id}/pdf`, { responseType: 'blob' });
       const file = new File([r.data], `${invoice.invoice_number}.pdf`, { type: 'application/pdf' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: invoice.invoice_number,
-          text: `${invoice.invoice_number} — €${invoice.brutto_total.toFixed(2)}`,
-          files: [file],
-        });
+        await navigator.share({ title: invoice.invoice_number, text: shareText, files: [file] });
       } else {
-        // mobile fallback — open WhatsApp web with prefilled text + invoice URL
-        const txt = encodeURIComponent(`${invoice.invoice_number} — €${invoice.brutto_total.toFixed(2)}`);
-        window.open(`https://wa.me/?text=${txt}`, '_blank');
+        // Desktop: WhatsApp (Web) with the text, the portal link, and the
+        // customer's number read with their own country.
+        window.open(waLink(invoice.customer_phone, invoice.customer_country || proCountry || 'AT',
+                           shareText), '_blank');
       }
       onClose();
     } catch (e) {
