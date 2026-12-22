@@ -1,5 +1,8 @@
 const t = {
   en: {
+    // ── pro-app ──
+    pa_timer_elsewhere: "The timer is running on “{job}”. Starting it here stops it there.",
+    pa_hours_split: "{diary} h diary + {timer} h timer",
     // ── security ──
     sec_pw_others_signed_out: 'All other devices have been signed out.',
     sec_logout_all: 'Sign out on all devices',
@@ -2062,6 +2065,9 @@ const t = {
   },
 
   de: {
+    // ── pro-app ──
+    pa_timer_elsewhere: "Der Timer läuft gerade bei „{job}“. Start hier stoppt ihn dort.",
+    pa_hours_split: "{diary} h Tagebuch + {timer} h Zeiterfassung",
     // ── security ──
     sec_pw_others_signed_out: 'Alle anderen Geräte wurden abgemeldet.',
     sec_logout_all: 'Auf allen Geräten abmelden',
@@ -4009,6 +4015,9 @@ const t = {
   },
 
   tr: {
+    // ── pro-app ──
+    pa_timer_elsewhere: "Zamanlayıcı şu anda “{job}” işinde çalışıyor. Burada başlatmak onu orada durdurur.",
+    pa_hours_split: "{diary} sa günlük + {timer} sa zamanlayıcı",
     // ── security ──
     sec_pw_others_signed_out: 'Diğer tüm cihazlarda oturum kapatıldı.',
     sec_logout_all: 'Tüm cihazlarda oturumu kapat',
@@ -5888,6 +5897,9 @@ const t = {
   },
 
   es: {
+    // ── pro-app ──
+    pa_timer_elsewhere: "El temporizador está en marcha en «{job}». Iniciarlo aquí lo detiene allí.",
+    pa_hours_split: "{diary} h diario + {timer} h temporizador",
     // ── security ──
     sec_pw_others_signed_out: 'Se ha cerrado la sesión en todos los demás dispositivos.',
     sec_logout_all: 'Cerrar sesión en todos los dispositivos',

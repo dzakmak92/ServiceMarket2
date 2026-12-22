@@ -16,6 +16,7 @@ import MaterialsStep from './pm/MaterialsStep';
 import NotesStep from './pm/NotesStep';
 import BillingStep from './pm/BillingStep';
 import { stepStates } from '../../utils/jobSteps';
+import JobTimer from '../../components/pro/JobTimer';
 
 /**
  * The job, as the chain it is.
@@ -177,7 +178,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
       body: (
         <WorkBody job={job} pl={pl} data={data} t={t} state={states[2]} busy={busy}
                   can={allowed.includes('in_progress')} status={job.status}
-                  onStart={() => primary('start')} />
+                  onStart={() => primary('start')} onTimer={refresh} />
       ),
     },
     {
@@ -471,7 +472,7 @@ function ScheduleBody({ job, t, onSaved }) {
 }
 
 /** What has been booked against the job, and the button that starts it. */
-function WorkBody({ job, pl, data, t, state, busy, can, status, onStart }) {
+function WorkBody({ job, pl, data, t, state, busy, can, status, onStart, onTimer }) {
   const [now, setNow] = useState(Date.now());
   const running = state === 'run';
   useEffect(() => {
@@ -495,6 +496,9 @@ function WorkBody({ job, pl, data, t, state, busy, can, status, onStart }) {
           <Money label={t('job_elapsed')} value={hhmmss} strong />
         </Isle>
       )}
+      {/* The job clock above says how long since work began; this one is
+          the stopwatch whose hours go into the job's labour cost. */}
+      {running && <JobTimer jobId={job.id} t={t} onChange={onTimer} />}
       <Isle testid="job-work-recorded">
         <Money label={t('job_hours')} value={`${(pl.labour_hours || 0).toFixed(1)} h`} />
         <Money label={t('job_material')} value={fmtEur(data?.materials?.actual || 0)} />

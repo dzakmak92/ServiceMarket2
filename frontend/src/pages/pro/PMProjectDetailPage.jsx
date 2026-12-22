@@ -14,6 +14,7 @@ import {
 import { statusLabel } from '../../utils/jobStatus';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import JobChain from './JobChain';
+import JobTimer from '../../components/pro/JobTimer';
 import KanbanTab from './pm/KanbanTab';
 import GanttTab from './pm/GanttTab';
 import BillingTab from './pm/BillingTab';
@@ -472,8 +473,9 @@ function DiaryTab({ projectId, t }) {
   const [draft, setDraft] = useState({ note: '', hours: '' });
   // True when the entry went to the offline queue rather than the server.
   const [pending, setPending] = useState(false);
-  const [timer, setTimer] = useState(null);
-  const [now, setNow] = useState(Date.now());
+  // Stopwatch hours, kept apart from the hours written into the diary: the
+  // total used to count only the diary and ignored every timed interval.
+  const [timerHours, setTimerHours] = useState(0);
 
   const load = async () => {
     setLoading(true);
@@ -481,39 +483,16 @@ function DiaryTab({ projectId, t }) {
       const { data } = await api.get(`/api/jobs/${projectId}/diary`);
       setEntries(data.entries || []);
       setTotalHours(data.total_hours || 0);
+      try {
+        const { data: tl } = await api.get(`/api/jobs/${projectId}/time-logs`);
+        setTimerHours(Number(tl.total_hours) || 0);
+      } catch { setTimerHours(0); }
     } finally { setLoading(false); }
   };
-  const loadTimer = async () => {
-    try {
-      const { data: r } = await api.get('/api/timer');
-      setTimer(r.running);
-    } catch { setTimer(null); }
-  };
   useEffect(() => {
-    load(); loadTimer();
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
-  useEffect(() => {
-    if (!timer || timer.project_id !== projectId) return;
-    const i = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(i);
-  }, [timer, projectId]);
-
-  const isTimerOnThis = timer && timer.project_id === projectId;
-  const elapsedSec = isTimerOnThis ? Math.floor((now - new Date(timer.started_at).getTime()) / 1000) : 0;
-  const hh = String(Math.floor(elapsedSec / 3600)).padStart(2, '0');
-  const mm = String(Math.floor((elapsedSec % 3600) / 60)).padStart(2, '0');
-  const ss = String(elapsedSec % 60).padStart(2, '0');
-
-  const toggleTimer = async () => {
-    if (isTimerOnThis) {
-      await api.post(`/api/jobs/${projectId}/timer/stop`);
-    } else {
-      await api.post(`/api/jobs/${projectId}/timer/start`);
-    }
-    await loadTimer();
-    await load();
-  };
 
   const add = async () => {
     if (!draft.note.trim()) return;
@@ -550,21 +529,14 @@ function DiaryTab({ projectId, t }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="card-lg">
           <p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_diary_total')}</p>
-          <p className="text-2xl font-headings font-bold text-ink">{totalHours.toFixed(1)} h</p>
+          <p className="text-2xl font-headings font-bold text-ink" data-testid="pm-diary-total">{(totalHours + timerHours).toFixed(1)} h</p>
+          {timerHours > 0 && (
+            <p className="text-[11px] text-ink-muted mt-0.5">
+              {t('pa_hours_split', { diary: totalHours.toFixed(1), timer: timerHours.toFixed(1) })}
+            </p>
+          )}
         </div>
-        <div className={`card-lg flex items-center gap-3 ${isTimerOnThis ? 'border-amber bg-amber/5' : ''}`}>
-          <div>
-            <p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_timer_title')}</p>
-            <p className="text-2xl font-headings font-bold text-ink tabular-nums">{isTimerOnThis ? `${hh}:${mm}:${ss}` : '00:00:00'}</p>
-          </div>
-          <button
-            onClick={toggleTimer}
-            className={`btn-primary text-xs ml-auto ${isTimerOnThis ? 'bg-red-warn hover:bg-red-warn/90' : ''}`}
-            data-testid="pm-diary-timer-toggle"
-          >
-            {isTimerOnThis ? t('pm_timer_stop') : t('pm_timer_start')}
-          </button>
-        </div>
+        <JobTimer jobId={projectId} t={t} onChange={load} />
       </div>
 
       <div className="card-lg">
