@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import logging
 from collections import defaultdict
+from html import escape
 from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 from typing import Any, Optional
@@ -63,6 +64,13 @@ def _qty(v: Any) -> str:
     Same format as the quote PDF, so the two documents read alike."""
     s = f"{_d(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return s[:-3] if s.endswith(",00") else s
+
+
+def _esc(v: Any) -> str:
+    """Text for a reportlab Paragraph, which parses its input as markup: a
+    customer called "<Nord> GmbH" vanished from the issued invoice, and a
+    malformed tag made the PDF a permanent 500. Same rule as quote_pdf."""
+    return escape(str(v if v is not None else ""))
 
 
 def _position(line: dict) -> str:
@@ -162,16 +170,16 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     el: list[Any] = []
 
     # ── Sender line ────────────────────────────────────────────────────
-    el.append(Paragraph(" · ".join(filter(None, [
+    el.append(Paragraph(_esc(" · ".join(filter(None, [
         pro.get("business_name") or pro.get("name", ""),
         pro.get("business_address") or pro.get("address", ""),
         " ".join(filter(None, [pro.get("business_postal_code") or "",
                                pro.get("business_city") or ""])),
-    ])), small))
+    ]))), small))
     el.append(Spacer(1, 9 * mm))
 
     # ── Recipient + meta ───────────────────────────────────────────────
-    cust_block = "<br/>".join(x for x in [
+    cust_block = "<br/>".join(_esc(x) for x in [
         cust.get("company_name") or cust.get("name", ""),
         cust.get("contact_person") or "",
         cust.get("address", ""),
@@ -179,7 +187,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         cust.get("country", ""),
     ] if x)
 
-    meta = [f"<b>Rechnungs-Nr.:</b> {number}"]
+    meta = [f"<b>Rechnungs-Nr.:</b> {_esc(number)}"]
     if invoice.get("issue_date"):
         meta.append(f"<b>Rechnungsdatum:</b> {invoice['issue_date'].strftime('%d.%m.%Y')}")
 
@@ -193,11 +201,11 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     if invoice.get("due_date"):
         meta.append(f"<b>Fällig am:</b> {invoice['due_date'].strftime('%d.%m.%Y')}")
     if pro.get("vat_id"):
-        meta.append(f"<b>UID-Nr.:</b> {pro['vat_id']}")
+        meta.append(f"<b>UID-Nr.:</b> {_esc(pro['vat_id'])}")
     elif pro.get("tax_number"):
-        meta.append(f"<b>Steuernummer:</b> {pro['tax_number']}")
+        meta.append(f"<b>Steuernummer:</b> {_esc(pro['tax_number'])}")
     if cust.get("vat_id"):
-        meta.append(f"<b>UID Kunde:</b> {cust['vat_id']}")
+        meta.append(f"<b>UID Kunde:</b> {_esc(cust['vat_id'])}")
 
     t = Table([[Paragraph(cust_block, body), Paragraph("<br/>".join(meta), body)]],
               colWidths=[85 * mm, 85 * mm])
@@ -205,7 +213,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     el.extend([t, Spacer(1, 9 * mm)])
 
     el.append(Paragraph(
-        f"<b>{TYPE_TITLES.get(invoice.get('type', 'standard'), 'Rechnung')} {number}</b>", h1))
+        f"<b>{TYPE_TITLES.get(invoice.get('type', 'standard'), 'Rechnung')} {_esc(number)}</b>", h1))
     el.append(Spacer(1, 5 * mm))
 
     # ── Positions ──────────────────────────────────────────────────────
@@ -289,12 +297,12 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     # ── Mandatory legal notes ──────────────────────────────────────────
     for note in (invoice.get("legal_notes") or []):
-        el.append(Paragraph(f"<i>{note}</i>", small))
+        el.append(Paragraph(f"<i>{_esc(note)}</i>", small))
     if invoice.get("legal_notes"):
         el.append(Spacer(1, 4 * mm))
 
     if invoice.get("type") == "storno" and invoice.get("storno_reason"):
-        el.append(Paragraph(f"<i>Stornogrund: {invoice['storno_reason']}</i>", small))
+        el.append(Paragraph(f"<i>Stornogrund: {_esc(invoice['storno_reason'])}</i>", small))
         el.append(Spacer(1, 3 * mm))
 
     # ── Payment block + GiroCode ───────────────────────────────────────
@@ -302,14 +310,14 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     if iban and due > 0:
         pay = [
             f"<b>Bitte überweisen Sie {_eur(due)} auf folgendes Konto:</b>",
-            f"Empfänger: {pro.get('bank_account_holder') or pro.get('business_name') or pro.get('name','')}",
-            f"IBAN: {iban}",
+            f"Empfänger: {_esc(pro.get('bank_account_holder') or pro.get('business_name') or pro.get('name',''))}",
+            f"IBAN: {_esc(iban)}",
         ]
         if pro.get("bank_bic"):
-            pay.append(f"BIC: {pro['bank_bic']}")
+            pay.append(f"BIC: {_esc(pro['bank_bic'])}")
         if pro.get("bank_name"):
-            pay.append(f"Bank: {pro['bank_name']}")
-        pay.append(f"Verwendungszweck: {number}")
+            pay.append(f"Bank: {_esc(pro['bank_name'])}")
+        pay.append(f"Verwendungszweck: {_esc(number)}")
 
         qr_img = None
         try:
@@ -339,10 +347,10 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         el.append(Spacer(1, 4 * mm))
 
     if invoice.get("note"):
-        el.append(Paragraph(f"Anmerkung: {invoice['note']}", small))
+        el.append(Paragraph(f"Anmerkung: {_esc(invoice['note'])}", small))
     if pro.get("invoice_footer"):
         el.append(Spacer(1, 3 * mm))
-        el.append(Paragraph(f"<i>{pro['invoice_footer']}</i>", small))
+        el.append(Paragraph(f"<i>{_esc(pro['invoice_footer'])}</i>", small))
 
     doc.build(el)
     return buf.getvalue()

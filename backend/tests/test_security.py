@@ -65,3 +65,67 @@ def test_line_sources_are_checked_as_a_set(monkeypatch):
         asyncio.run(ownership.require_line_sources(PRO, lines))
     assert "q.pro_id = $2" in seen[0]
     asyncio.run(ownership.require_line_sources(PRO, [{"description": "no source"}]))
+
+
+# ── #23 user text in reportlab Paragraphs ──────────────────────────────
+HOSTILE = '<Nord> & Söhne <img src="http://127.0.0.1:9/x.png"/> <b'
+
+
+def _pdf_text(pdf: bytes) -> str:
+    from io import BytesIO
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() for p in PdfReader(BytesIO(pdf)).pages)
+
+
+def _no_fetch(monkeypatch):
+    """Fail the test if reportlab tries to open any URL or file for an <img>."""
+    import reportlab.lib.utils as rl_utils
+    real = rl_utils.open_for_read
+
+    def refuse(name, *a, **k):
+        # In-memory images (the GiroCode) are fine; a path or URL is not.
+        if isinstance(name, str):
+            raise AssertionError(f"reportlab tried to open {name}")
+        return real(name, *a, **k)
+
+    monkeypatch.setattr(rl_utils, "open_for_read", refuse)
+
+
+def test_invoice_pdf_prints_markup_as_text(monkeypatch):
+    import copy
+    from tests.test_invoice_pdf import INVOICE
+    from services.invoice_pdf import render_invoice_pdf
+    _no_fetch(monkeypatch)
+    inv = copy.deepcopy(INVOICE)
+    inv["customer_snapshot"]["name"] = HOSTILE
+    inv["pro_snapshot"]["business_name"] = HOSTILE
+    inv["note"] = HOSTILE
+    inv["pro_snapshot"]["invoice_footer"] = HOSTILE
+    text = _pdf_text(render_invoice_pdf(inv))
+    assert "<Nord> & Söhne" in text
+    assert 'src="http' in text          # printed, not interpreted
+
+
+def test_job_file_pdf_prints_markup_as_text(monkeypatch):
+    from services import job_file_layout as layout
+    _no_fetch(monkeypatch)
+    L = layout._L("de")
+    pdf = layout.render(
+        lang="de", L=L,
+        proj={"title": HOSTILE, "status": "done", "job_category": HOSTILE},
+        pro_snap={"business_name": HOSTILE}, cust={"name": HOSTILE, "city": "<Wien>"},
+        tasks_by_col={"done": [{"title": HOSTILE, "assignee": HOSTILE}]},
+        materials=[{"name": HOSTILE, "qty": 1, "unit": "<m>", "supplier": HOSTILE}],
+        diary=[{"entry_date": None, "hours": 1, "note": "[Sub] " + HOSTILE}],
+        total_hours=1, change_orders=[{"number": 1, "title": HOSTILE, "status": "approved"}],
+        payments=[], hourly_rate=50, quote_total=100, approved_extras=0, new_total=100,
+        materials_actual=0, labour_cost=50, profit=50, margin=50.0,
+        photo_flowables=[], logo_bytes=None)
+    text = _pdf_text(pdf)
+    assert "[Sub] <Nord> & Söhne" in text
+    assert "<Wien>" in text
+
+
+def test_quote_pdf_still_escapes():
+    from services.quote_pdf import _esc
+    assert _esc("<b>") == "&lt;b&gt;"
