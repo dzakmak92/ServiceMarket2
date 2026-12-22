@@ -22,7 +22,6 @@ backend/routes/admin_invoicing_routes.py
 backend/routes/admin_insights_routes.py
 backend/routes/misc_routes.py
 backend/routes/directory_routes.py
-backend/routes/feedback_routes.py
 backend/routes/privacy_routes.py
 backend/routes/analytics_routes.py
 backend/routes/live_location_routes.py
@@ -35,7 +34,6 @@ backend/services/invoicing.py
 backend/services/invoice_templates.py
 backend/services/pro_invoicing.py
 backend/services/tax_reports.py
-backend/services/tax_pdf.py
 backend/services/pm_pdf_export.py
 backend/services/billing_service.py
 backend/services/platform_settings.py
