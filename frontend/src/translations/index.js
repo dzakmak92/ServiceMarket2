@@ -1,6 +1,8 @@
 const t = {
   en: {
-    cookie_prefs_desc_essential: 'We only use cookies that are needed for the service to work, such as keeping you signed in. We use no analytics or marketing cookies.',
+    proinv_subtotal: 'Subtotal',
+    proinv_doc_discount: 'Discount {pct} % (from the quote)',
+        cookie_prefs_desc_essential: 'We only use cookies that are needed for the service to work, such as keeping you signed in. We use no analytics or marketing cookies.',
         ft_avv: 'Data processing (AVV)',
         plan_pilot_title: 'Your plan', plan_pilot_name: 'Pilot phase', plan_pilot_lead: 'Every feature is switched on for your account.', plan_pilot_inc_quotes: 'Calculations and quotes', plan_pilot_inc_invoices: 'Invoices and payments', plan_pilot_inc_projects: 'Jobs and projects', plan_pilot_inc_tax: 'Tax overview', plan_pilot_included: 'Included', plan_pilot_billing: 'During the pilot you are billed by invoice, as agreed with you.', plan_pilot_no_debit: 'Nothing is charged to a card or debited automatically.',
         settings_docs_title: 'Business documents', settings_docs_hint: 'Optional. Checked by us, then shown as badges on your profile. Never public.', settings_docs_unavailable: 'Uploads are not available right now. Please try again later.', doc_status_missing: 'Not uploaded', doc_status_pending: 'Being checked', doc_status_verified: 'Verified', doc_status_rejected: 'Rejected, please upload again', doc_upload: 'Upload', doc_replace: 'Replace',
@@ -1886,7 +1888,9 @@ const t = {
   },
 
   de: {
-    cookie_prefs_desc_essential: 'Wir verwenden nur Cookies, die für den Betrieb nötig sind, etwa um Sie angemeldet zu halten. Analyse- oder Marketing-Cookies setzen wir nicht ein.',
+    proinv_subtotal: 'Zwischensumme',
+    proinv_doc_discount: 'Rabatt {pct} % (aus dem Angebot)',
+        cookie_prefs_desc_essential: 'Wir verwenden nur Cookies, die für den Betrieb nötig sind, etwa um Sie angemeldet zu halten. Analyse- oder Marketing-Cookies setzen wir nicht ein.',
         ft_avv: 'Auftragsverarbeitung (AVV)',
         plan_pilot_title: 'Ihr Tarif', plan_pilot_name: 'Pilotphase', plan_pilot_lead: 'Für Ihr Konto sind alle Funktionen freigeschaltet.', plan_pilot_inc_quotes: 'Kalkulation und Angebote', plan_pilot_inc_invoices: 'Rechnungen und Zahlungen', plan_pilot_inc_projects: 'Aufträge und Projekte', plan_pilot_inc_tax: 'Steuerübersicht', plan_pilot_included: 'Enthalten', plan_pilot_billing: 'In der Pilotphase rechnen wir per Rechnung ab, wie mit Ihnen vereinbart.', plan_pilot_no_debit: 'Es wird nichts von einer Karte oder einem Konto automatisch abgebucht.',
         settings_docs_title: 'Firmendokumente', settings_docs_hint: 'Freiwillig. Wir prüfen sie, danach erscheinen sie als Abzeichen auf Ihrem Profil. Nie öffentlich.', settings_docs_unavailable: 'Hochladen ist gerade nicht möglich. Bitte später erneut versuchen.', doc_status_missing: 'Nicht hochgeladen', doc_status_pending: 'Wird geprüft', doc_status_verified: 'Geprüft', doc_status_rejected: 'Abgelehnt, bitte neu hochladen', doc_upload: 'Hochladen', doc_replace: 'Ersetzen',
@@ -3657,7 +3661,9 @@ const t = {
   },
 
   tr: {
-    cookie_prefs_desc_essential: 'Yalnızca hizmetin çalışması için gerekli çerezleri kullanırız, örneğin oturumunuzu açık tutmak için. Analiz veya pazarlama çerezi kullanmayız.',
+    proinv_subtotal: 'Ara toplam',
+    proinv_doc_discount: 'İndirim %{pct} (tekliften)',
+        cookie_prefs_desc_essential: 'Yalnızca hizmetin çalışması için gerekli çerezleri kullanırız, örneğin oturumunuzu açık tutmak için. Analiz veya pazarlama çerezi kullanmayız.',
         ft_avv: 'Veri işleme (AVV)',
         plan_pilot_title: 'Tarifeniz', plan_pilot_name: 'Pilot dönemi', plan_pilot_lead: 'Hesabınız için tüm özellikler açık.', plan_pilot_inc_quotes: 'Hesaplama ve teklifler', plan_pilot_inc_invoices: 'Faturalar ve ödemeler', plan_pilot_inc_projects: 'İşler ve projeler', plan_pilot_inc_tax: 'Vergi özeti', plan_pilot_included: 'Dahil', plan_pilot_billing: 'Pilot döneminde sizinle kararlaştırıldığı gibi faturayla ödeme alınır.', plan_pilot_no_debit: 'Karttan veya hesaptan otomatik çekim yapılmaz.',
         settings_docs_title: 'Firma belgeleri', settings_docs_hint: 'İsteğe bağlı. Kontrol ettikten sonra profilinizde rozet olarak görünür. Asla herkese açık değildir.', settings_docs_unavailable: 'Yükleme şu anda mümkün değil. Lütfen daha sonra tekrar deneyin.', doc_status_missing: 'Yüklenmedi', doc_status_pending: 'Kontrol ediliyor', doc_status_verified: 'Doğrulandı', doc_status_rejected: 'Reddedildi, lütfen tekrar yükleyin', doc_upload: 'Yükle', doc_replace: 'Değiştir',
@@ -5360,7 +5366,9 @@ const t = {
   },
 
   es: {
-    cookie_prefs_desc_essential: 'Solo usamos las cookies necesarias para que el servicio funcione, por ejemplo para mantener tu sesión iniciada. No usamos cookies de análisis ni de marketing.',
+    proinv_subtotal: 'Subtotal',
+    proinv_doc_discount: 'Descuento {pct} % (del presupuesto)',
+        cookie_prefs_desc_essential: 'Solo usamos las cookies necesarias para que el servicio funcione, por ejemplo para mantener tu sesión iniciada. No usamos cookies de análisis ni de marketing.',
         ft_avv: 'Encargo de tratamiento (AVV)',
         plan_pilot_title: 'Tu plan', plan_pilot_name: 'Fase piloto', plan_pilot_lead: 'Todas las funciones están activadas para tu cuenta.', plan_pilot_inc_quotes: 'Cálculos y presupuestos', plan_pilot_inc_invoices: 'Facturas y pagos', plan_pilot_inc_projects: 'Trabajos y proyectos', plan_pilot_inc_tax: 'Resumen fiscal', plan_pilot_included: 'Incluido', plan_pilot_billing: 'Durante la fase piloto te enviamos una factura, según lo acordado contigo.', plan_pilot_no_debit: 'No se carga nada en tarjeta ni se cobra automáticamente.',
         settings_docs_title: 'Documentos de empresa', settings_docs_hint: 'Opcional. Los revisamos y luego aparecen como distintivos en tu perfil. Nunca son públicos.', settings_docs_unavailable: 'La subida no está disponible ahora. Inténtalo más tarde.', doc_status_missing: 'No subido', doc_status_pending: 'En revisión', doc_status_verified: 'Verificado', doc_status_rejected: 'Rechazado, súbelo de nuevo', doc_upload: 'Subir', doc_replace: 'Reemplazar',

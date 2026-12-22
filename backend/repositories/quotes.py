@@ -549,6 +549,14 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
     return lines
 
 
+async def accepted_discount_pct(pro_id: str, job_id: str) -> float:
+    """The accepted quote's document discount, 0 when there is none."""
+    row = await pg.fetchrow(
+        "select discount_pct from quotes "
+        " where job_id = $1 and pro_id = $2 and status = 'accepted'", job_id, pro_id)
+    return float((row or {}).get("discount_pct") or 0)
+
+
 async def draft_invoice_from_job(pro_id: str, job_id: str, *,
                                  invoice_type: str = "standard") -> dict:
     """Build a draft invoice pre-filled from the accepted quote + Nachträge.
@@ -572,14 +580,11 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
 
     # The accepted quote's document discount comes with it. Without this the
     # customer was billed the undiscounted total of the offer they signed.
-    accepted = await pg.fetchrow(
-        "select discount_pct from quotes "
-        " where job_id = $1 and pro_id = $2 and status = 'accepted'", job_id, pro_id)
 
     inv = await invoices_repo.create_draft(
         pro_id, job_id=job_id, customer_id=str(job["customer_id"]) if job["customer_id"] else None,
         invoice_type=invoice_type, lines=lines,
-        discount_pct=float((accepted or {}).get("discount_pct") or 0),
+        discount_pct=await accepted_discount_pct(pro_id, job_id),
         service_date_start=job.get("started_at") or job.get("created_at"),
         service_date_end=job.get("completed_at"),
     )

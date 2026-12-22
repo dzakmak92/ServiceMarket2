@@ -57,6 +57,25 @@ def _pct(v: Any) -> str:
     return f"{_d(v):.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
+def _qty(v: Any) -> str:
+    """10 → "10", 2.5 → "2,50", 1250 → "1.250". With :g a numeric(12,3)
+    column printed "10.000" — ten thousand to a German reader, for ten hours.
+    Same format as the quote PDF, so the two documents read alike."""
+    s = f"{_d(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return s[:-3] if s.endswith(",00") else s
+
+
+def _position(line: dict) -> str:
+    """Description, plus the line discount when there is one: the Netto
+    column prints the discounted amount, and without this note 10 × 60,00 €
+    sat beside 510,00 € with nothing on the page explaining the difference."""
+    text = line.get("description", "") or ""
+    disc = _d(line.get("discount_pct"))
+    if disc:
+        text += f"\nabzgl. {_pct(disc)} % Rabatt"
+    return text
+
+
 def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
     """The rows under the position table, VAT broken out per rate.
 
@@ -193,8 +212,8 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     rows = [["Pos.", "Bezeichnung", "Menge", "Einheit", "Einzelpreis", "USt", "Netto"]]
     for i, l in enumerate(lines, 1):
         rows.append([
-            str(i), l.get("description", ""),
-            f"{_d(l.get('qty')):g}", l.get("unit", ""),
+            str(i), _position(l),
+            _qty(l.get("qty")), l.get("unit", ""),
             _eur(l.get("unit_price")),
             f"{_pct(l.get('vat_rate'))}%",
             _eur(l.get("net_amount")),

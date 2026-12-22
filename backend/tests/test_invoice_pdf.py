@@ -123,12 +123,18 @@ def main() -> int:
     if not ok:
         fails.append("invalid IBAN handling")
 
+    # The pytest-style checks below, so the script run covers them too.
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print("  ok   " + name)
+            except AssertionError as exc:
+                print("  FAIL " + name + (f": {exc}" if str(exc) else ""))
+                fails.append(name)
+
     print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
     return 1 if fails else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
 
 
 # ── Document discount: the per-rate rows must add up to the totals ────────
@@ -189,3 +195,22 @@ def test_rates_print_without_trailing_zeros():
     rows = dict(totals_rows({**inv, "discount_pct": D("10.00")}, lines))
     assert "Rabatt 10 %" in rows
     assert "zzgl. 10% USt auf 90,00 €" in rows
+
+
+def test_quantities_print_in_german_format():
+    from services.invoice_pdf import _qty
+    assert _qty(D("10.000")) == "10"
+    assert _qty(D("1.000")) == "1"
+    assert _qty(D("2.500")) == "2,50"
+    assert _qty(D("1250")) == "1.250"
+
+
+def test_line_discount_is_named_on_the_position():
+    from services.invoice_pdf import _position
+    assert _position({"description": "Malerarbeiten", "discount_pct": D("15.00")}) \
+        == "Malerarbeiten\nabzgl. 15 % Rabatt"
+    assert _position({"description": "Farbe", "discount_pct": D("0")}) == "Farbe"
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
