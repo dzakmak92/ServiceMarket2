@@ -86,3 +86,19 @@ def test_cors_development_allows_localhost(monkeypatch):
     c = TestClient(_build(monkeypatch, production=False))
     assert _preflight(c, "http://localhost:3000").headers.get(
         "access-control-allow-origin") == "http://localhost:3000"
+
+
+def test_busy_pool_answers_503(monkeypatch):
+    import asyncio
+
+    from db import pg
+
+    class Busy:
+        async def acquire(self, timeout=None):
+            raise asyncio.TimeoutError
+
+    monkeypatch.setattr(pg, "_pool", Busy())
+    c = TestClient(_build(monkeypatch, production=False))
+    r = c.post("/api/auth/login", json={"email": "a@b.at", "password": "x"})
+    assert r.status_code == 503, r.text
+    assert r.headers.get("retry-after") == "2"

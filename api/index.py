@@ -132,6 +132,16 @@ def _build_app():
         @app.exception_handler(NotOwned)
         async def _not_owned(_request: Request, exc: NotOwned):
             return JSONResponse({"detail": str(exc) or "Not found"}, status_code=404)
+
+        from db.pg import PoolTimeout
+
+        # Every connection on this instance is busy: say so and let the
+        # client retry, rather than holding the request open.
+        @app.exception_handler(PoolTimeout)
+        async def _pool_timeout(_request: Request, exc: PoolTimeout):
+            logger.error("database pool exhausted: %s", exc)
+            return JSONResponse({"detail": "The service is busy. Please try again."},
+                                status_code=503, headers={"Retry-After": "2"})
     except Exception as exc:  # noqa: BLE001 — must not propagate
         import_error = f"{type(exc).__name__}: {exc}"
         logger.error("route import failed — API routes are NOT mounted\n%s",
@@ -156,10 +166,12 @@ def _build_app():
             # Imported inside the guard: if backend/ is missing from the
             # bundle this raises ModuleNotFoundError, and an unguarded import
             # would abort lifespan as surely as a failed connection.
-            from db.pg import init_pool
-            # One connection per instance. Vercel may run many instances
-            # concurrently, and each holding ten would exhaust the pooler.
-            await init_pool(min_size=0, max_size=1)
+            from db.pg import init_pool, serverless_pool_size
+            # A few connections per instance, none idle (DB_POOL_MIN/MAX,
+            # default 0/3). Vercel may run many instances concurrently, and
+            # each holding ten would exhaust the pooler.
+            lo, hi = serverless_pool_size()
+            await init_pool(min_size=lo, max_size=hi)
         except Exception as exc:  # noqa: BLE001 — must not propagate
             logger.error("startup: Postgres pool unavailable: %s", _scrub(str(exc)))
 
