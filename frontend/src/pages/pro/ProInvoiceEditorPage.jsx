@@ -199,8 +199,11 @@ export default function ProInvoiceEditorPage() {
   const abschlaegeSoFar = jobInvoices
     .filter((i) => i.type === 'abschlag' && i.status !== 'draft' && !i.cancelled_at)
     .reduce((a, i) => a + Number(i.gross_total || 0), 0);
+  /* Without a contract sum there is nothing to take a percentage of, and the
+     server refuses one: the form shows only "Betrag", so it must send one. */
+  const mode = contract > 0 ? abMode : 'amount';
   const abGross = abValue == null ? 0
-    : abMode === 'percent' ? cents(contract * abValue / 100) : abValue;
+    : mode === 'percent' ? cents(contract * abValue / 100) : abValue;
 
   const setLine = (i, key, val) => {
     setLines((arr) => arr.map((l, ix) => (ix === i ? { ...l, [key]: val } : l)));
@@ -296,7 +299,7 @@ export default function ProInvoiceEditorPage() {
     setBusy('draft'); setError('');
     try {
       const { data } = await api.post(`/api/jobs/${jobId}/abschlag-invoice`,
-        abMode === 'percent' ? { percent: abValue } : { amount_gross: abValue });
+        mode === 'percent' ? { percent: abValue } : { amount_gross: abValue });
       adopt(data);
     } catch (e) {
       setError(formatError(e) || t('proinv_draft_failed'));
@@ -392,23 +395,23 @@ export default function ProInvoiceEditorPage() {
             )}
             <div className="flex gap-2 mb-3" role="radiogroup">
               {(contract > 0 ? ['percent', 'amount'] : ['amount']).map((m) => (
-                <button key={m} type="button" role="radio" aria-checked={abMode === m || contract <= 0}
+                <button key={m} type="button" role="radio" aria-checked={mode === m}
                         onClick={() => { setAbMode(m); setAbValue(null); }}
                         data-testid={`proinv-abschlag-mode-${m}`}
                         className={`px-3 py-1.5 rounded-[10px] border text-sm font-semibold
-                                    ${(abMode === m || contract <= 0) ? 'bg-teal text-paper border-teal' : 'border-sm-border text-ink'}`}>
+                                    ${mode === m ? 'bg-teal text-paper border-teal' : 'border-sm-border text-ink'}`}>
                   {t(m === 'percent' ? 'proinv_abschlag_percent' : 'proinv_abschlag_amount')}
                 </button>
               ))}
             </div>
             <label className="text-[11px] text-ink-muted block">
-              {t(abMode === 'percent' && contract > 0 ? 'proinv_abschlag_percent' : 'proinv_abschlag_amount')}
-              <NumberField min={0} max={abMode === 'percent' && contract > 0 ? 100 : undefined}
+              {t(mode === 'percent' ? 'proinv_abschlag_percent' : 'proinv_abschlag_amount')}
+              <NumberField min={0} max={mode === 'percent' ? 100 : undefined}
                            className="input w-full sm:w-48 mt-0.5" value={abValue}
                            data-testid="proinv-abschlag-value"
                            onChange={(v) => setAbValue(v)} />
             </label>
-            {abValue > 0 && abMode === 'percent' && contract > 0 && (
+            {abValue > 0 && mode === 'percent' && (
               <p className="text-sm text-ink mt-2" data-testid="proinv-abschlag-preview">
                 ≈ {fmtEur(abGross)} {t('proinv_abschlag_gross')}
               </p>
