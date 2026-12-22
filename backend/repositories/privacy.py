@@ -139,6 +139,7 @@ EXPORT_BY_PRO = [
                       "where i.pro_id = $1"),
     ("invoice_payments", "select p.* from invoice_payments p join invoices i on i.id = p.invoice_id "
                          "where i.pro_id = $1"),
+    ("invoice_reminders", "select * from invoice_reminders where pro_id = $1"),
     ("expenses", "select * from expenses where pro_id = $1"),
     ("job_tasks", "select t.* from job_tasks t join jobs j on j.id = t.job_id where j.pro_id = $1"),
     ("job_materials", "select m.* from job_materials m join jobs j on j.id = m.job_id where j.pro_id = $1"),
