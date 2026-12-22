@@ -221,6 +221,18 @@ async def mileage(year: int = Query(default=None), user: dict = Depends(get_curr
 
 
 # ── SVS and Einkommensteuer ────────────────────────────────────────────
+AT_ONLY = ("Die SVS- und Einkommensteuer-Schätzung rechnet nach österreichischem "
+           "Recht und ist für Unternehmen in Deutschland nicht verfügbar.")
+
+
+async def _require_at(pro_id: str) -> None:
+    """SVS exists only in Austria, and the income-tax tariff here is the
+    Austrian one. A German pro was shown an SVS bill of 1.590 EUR at zero
+    profit; better no estimate than one from the wrong country."""
+    if await repo.pro_country(pro_id) != "AT":
+        raise HTTPException(409, AT_ONLY)
+
+
 @router.get("/svs")
 async def svs(year: int = Query(default=None),
               profit_eur: Optional[float] = Query(default=None),
@@ -232,6 +244,7 @@ async def svs(year: int = Query(default=None),
     and being able to ask "what if" is the point of showing this at all.
     """
     pro_id = await require_pro_id(user)
+    await _require_at(pro_id)
     if profit_eur is None:
         profit_eur = (await repo.eur(pro_id, year or date.today().year))["profit"]
     return tax_at.svs_contribution(profit_eur)
@@ -242,6 +255,7 @@ async def income_tax(year: int = Query(default=None),
                      taxable_profit_eur: Optional[float] = Query(default=None),
                      user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
+    await _require_at(pro_id)
     if taxable_profit_eur is None:
         eur = await repo.eur(pro_id, year or date.today().year)
         # SVS is deductible from the income-tax base, so it comes off first.
@@ -262,6 +276,7 @@ async def liability(year: int = Query(default=None),
     euro is spoken for prices differently from one who finds out in February.
     """
     pro_id = await require_pro_id(user)
+    await _require_at(pro_id)
     eur = await repo.eur(pro_id, year or date.today().year)
     out = tax_at.liability(eur["income_net"], eur["expenses_net"])
     out["year"] = year or date.today().year
@@ -336,7 +351,10 @@ async def year_end_pdf(year: int = Query(default=None),
         ust_by_quarter={f"Q{q}": await repo.ust_va(pro_id, y, quarter=q)
                         for q in (1, 2, 3, 4)},
         mileage=await repo.mileage(pro_id, y),
-        liability=tax_at.liability(data["income_net"], data["expenses_net"]))
+        # Austrian SVS/ESt only; a German year report leaves that section out.
+        liability=(tax_at.liability(data["income_net"], data["expenses_net"])
+                   if data.get("country", "AT") == "AT" else None),
+        country=data.get("country", "AT"))
     return Response(content=pdf, media_type="application/pdf",
                     headers={"Content-Disposition":
                              f'attachment; filename="Steuer-{y}.pdf"'})
@@ -423,6 +441,19 @@ async def _share(token: str) -> dict:
     return row
 
 
+def _share_year(share: dict, year: Optional[int]) -> int:
+    """The one year this link was minted for.
+
+    The link said "one business and one year", but `?year=` read any year the
+    business had. A link handed over for 2025 is now refused for 2024; links
+    without a stored year are held to the year they were created in.
+    """
+    fixed = share["year"] or share["created_at"].year
+    if year is not None and year != fixed:
+        raise HTTPException(404, f"Dieser Link gilt nur für das Jahr {fixed}.")
+    return fixed
+
+
 @public_router.get("/accountant/{token}")
 async def accountant_view(token: str, year: Optional[int] = None):
     """The year, as an accountant needs it: EÜR, four USt-VA buckets, mileage.
@@ -432,7 +463,7 @@ async def accountant_view(token: str, year: Optional[int] = None):
     """
     share = await _share(token)
     pro_id = str(share["pro_id"])
-    y = year or share["year"] or date.today().year
+    y = _share_year(share, year)
     pro = await pg.fetchrow(
         "select business_name, business_address, business_postal_code, "
         "business_city, vat_id, tax_number, invoice_country, is_kleinunternehmer "
@@ -444,7 +475,8 @@ async def accountant_view(token: str, year: Optional[int] = None):
         "eur": eur,
         "ust_va": {f"Q{q}": await repo.ust_va(pro_id, y, quarter=q) for q in (1, 2, 3, 4)},
         "mileage": await repo.mileage(pro_id, y),
-        "liability": tax_at.liability(eur["income_net"], eur["expenses_net"]),
+        "liability": (tax_at.liability(eur["income_net"], eur["expenses_net"])
+                      if (pro.get("invoice_country") or "AT") == "AT" else None),
         "downloads": [
             {"label": "DATEV", "href": f"/api/tax/public/accountant/{token}/datev.csv"},
             {"label": "Erlöse", "href": f"/api/tax/public/accountant/{token}/revenue.csv"},
@@ -457,7 +489,7 @@ async def accountant_view(token: str, year: Optional[int] = None):
 async def accountant_csv(token: str, kind: str, year: Optional[int] = None):
     share = await _share(token)
     pro_id = str(share["pro_id"])
-    y = year or share["year"] or date.today().year
+    y = _share_year(share, year)
     if kind == "datev":
         return await _datev_response(pro_id, y, None)
     builder = {"revenue": repo.revenue_csv,

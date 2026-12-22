@@ -405,6 +405,18 @@ async def purge_due(request: Request):
         from repositories import quotes as quotes_repo
         return {"quotes_expired": await quotes_repo.expire_stale()}
 
+    # Recurring contracts' visits are topped up 90 days ahead by the same daily
+    # run; before, they ran out on the day the pro last pressed "generate".
+    async def recurring_top_up():
+        from repositories import recurring as recurring_repo
+        return {"recurring": await recurring_repo.top_up_all()}
+
+    # Unpaid invoices past their due date become 'overdue' without anyone
+    # having to open the list first.
+    async def overdue_marking():
+        from repositories import invoices as invoices_repo
+        return {"invoices_marked_overdue": await invoices_repo.mark_overdue()}
+
     # Spent reset tokens and old lockout counters hold IP addresses; the same
     # daily run removes them once they have no purpose left.
     async def security_traces():
@@ -427,6 +439,8 @@ async def purge_due(request: Request):
 
     await step("erasure", erasure)
     await step("quote_expiry", quote_expiry)
+    await step("recurring_top_up", recurring_top_up)
+    await step("overdue_marking", overdue_marking)
     await step("security_traces", security_traces)
     await step("prospect_purge", prospect_purge)
 

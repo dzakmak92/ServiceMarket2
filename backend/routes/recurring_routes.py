@@ -7,15 +7,19 @@ recurrence exists.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+import hmac
+import logging
+import os
+from datetime import date, time, timedelta
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from auth import get_current_user
 from repositories import recurring as repo
 from routes._pro import require_pro_id
+from services import local_time
 
 router = APIRouter(prefix="/recurring", tags=["recurring"])
 
@@ -39,6 +43,9 @@ class ContractIn(BaseModel):
     checklist: Optional[list] = None
     starts_on: date
     ends_on: Optional[date] = None
+    # Local wall-clock time and length of each visit; the calendar needs both.
+    visit_time: Optional[time] = None
+    visit_minutes: Optional[int] = Field(default=None, ge=15, le=720)
 
 
 class ContractPatch(BaseModel):
@@ -51,6 +58,8 @@ class ContractPatch(BaseModel):
     starts_on: Optional[date] = None
     ends_on: Optional[date] = None
     active: Optional[bool] = None
+    visit_time: Optional[time] = None
+    visit_minutes: Optional[int] = Field(default=None, ge=15, le=720)
 
 
 @router.get("")
@@ -68,7 +77,37 @@ async def create_contract(body: ContractIn, user: dict = Depends(get_current_use
         # Without it the visit day is whatever weekday starts_on happens to
         # fall on, which is rarely what was agreed.
         raise HTTPException(400, "weekly and fortnightly contracts need a weekday")
-    return await repo.create(pro_id, body.model_dump(exclude_none=True))
+    row = await repo.create(pro_id, body.model_dump(exclude_none=True))
+    # The visits exist the moment the contract does. Before, nothing appeared
+    # until the pro found and pressed "generate", although the page promised
+    # the appointments would arrive by themselves.
+    row["schedule"] = await repo.sync(pro_id, str(row["id"]))
+    return row
+
+
+def _cron_authorised(request: Request) -> None:
+    """Same shared secret and headers as /api/me/purge-due (see there): Vercel
+    Cron only sends GET with `Authorization: Bearer`. Fails closed when the
+    secret is not configured."""
+    secret = os.environ.get("CRON_SECRET") or os.environ.get("PURGE_SECRET")
+    if not secret:
+        raise HTTPException(503, "CRON_SECRET is not configured.")
+    supplied = (request.headers.get("x-purge-secret")
+                or (request.headers.get("authorization") or "").removeprefix("Bearer ").strip())
+    if not hmac.compare_digest(supplied or "", secret):
+        raise HTTPException(403, "Forbidden")
+
+
+# Declared before /{contract_id}, which would otherwise read "top-up" as an id.
+@router.api_route("/top-up", methods=["GET", "POST"])
+async def top_up(request: Request):
+    """Keep every active contract's visits generated 90 days ahead.
+
+    Also run by the daily /api/me/purge-due job, so it needs no schedule of
+    its own; this route exists to trigger it by hand or from another cron.
+    """
+    _cron_authorised(request)
+    return await repo.top_up_all()
 
 
 @router.get("/{contract_id}")
@@ -82,10 +121,28 @@ async def get_contract(contract_id: str, user: dict = Depends(get_current_user))
 @router.patch("/{contract_id}")
 async def patch_contract(contract_id: str, body: ContractPatch,
                          user: dict = Depends(get_current_user)):
-    row = await repo.update(await require_pro_id(user), contract_id,
-                            body.model_dump(exclude_none=True))
+    pro_id = await require_pro_id(user)
+    patch = body.model_dump(exclude_none=True)
+    previous = await repo.get(pro_id, contract_id)
+    if not previous:
+        raise HTTPException(404, "Contract not found")
+    starts = patch.get("starts_on", previous["starts_on"])
+    ends = patch.get("ends_on", previous["ends_on"])
+    if ends and starts and ends < starts:
+        raise HTTPException(400, "ends_on is before starts_on")
+    if patch.get("cadence", previous["cadence"]) in ("weekly", "fortnightly") \
+            and patch.get("weekday", previous["weekday"]) is None:
+        raise HTTPException(400, "weekly and fortnightly contracts need a weekday")
+    row = await repo.update(pro_id, contract_id, patch)
     if not row:
         raise HTTPException(404, "Contract not found")
+    # A changed weekday, cadence, end date or time moves the planned visits
+    # with it; generation alone only ever added, so the old ones stayed.
+    if repo.SCHEDULE_FIELDS & set(patch):
+        try:
+            row["schedule"] = await repo.sync(pro_id, contract_id, previous=dict(previous))
+        except Exception:  # noqa: BLE001 — the contract change itself is saved
+            logging.getLogger(__name__).exception("visit sync failed for %s", contract_id)
     return row
 
 
@@ -109,6 +166,8 @@ async def generate_visits(contract_id: str,
     """
     pro_id = await require_pro_id(user)
     try:
-        return await repo.generate(pro_id, contract_id, date.today() + timedelta(days=days))
+        country = await repo.pro_country(pro_id)
+        return await repo.generate(pro_id, contract_id,
+                                   local_time.today(country) + timedelta(days=days))
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc

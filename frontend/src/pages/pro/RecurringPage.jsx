@@ -29,7 +29,11 @@ const EMPTY = {
   customer_id: '', title: '', cadence: 'fortnightly', weekday: 2,
   price_per_visit: '', billing: 'per_visit',
   starts_on: dayKey(new Date()), ends_on: '',
+  visit_time: '08:00', visit_minutes: 60,
 };
+
+// Visit lengths offered in the form; the calendar snaps to quarter hours.
+const DURATIONS = [30, 45, 60, 90, 120, 180, 240];
 
 export default function RecurringPage() {
   const { t, lang } = useLang();
@@ -80,11 +84,16 @@ export default function RecurringPage() {
         cadence: form.cadence,
         billing: form.billing,
         starts_on: form.starts_on,
+        visit_time: form.visit_time || '08:00',
+        visit_minutes: Number(form.visit_minutes) || 60,
       };
       if (NEEDS_WEEKDAY.has(form.cadence)) body.weekday = Number(form.weekday);
       if (form.price_per_visit !== '') body.price_per_visit = Number(form.price_per_visit);
       if (form.ends_on) body.ends_on = form.ends_on;
-      await api.post('/api/recurring', body);
+      const { data } = await api.post('/api/recurring', body);
+      /* The server lays out the next 90 days of visits as soon as the
+         contract exists; say how many, so the pro knows where to look. */
+      if (data?.schedule?.created) setNotice(t('visits_created', { n: data.schedule.created }));
       setForm(EMPTY);
       setShowForm(false);
       await load();
@@ -194,13 +203,34 @@ export default function RecurringPage() {
                   keystroke, so a pro typing "82,50" produced 8250. */}
               <NumberField className="input" min={0} value={form.price_per_visit === '' ? null : Number(form.price_per_visit)}
                            onChange={(n) => set('price_per_visit', n == null ? '' : n)}
-                           placeholder={t('price_per_visit') || '€ pro Termin'} />
+                           placeholder={t('price_per_visit_net')} />
               <select className="input" value={form.billing} onChange={(e) => set('billing', e.target.value)}>
                 <option value="per_visit">{t('billing_per_visit') || 'pro Termin'}</option>
                 <option value="monthly">{t('billing_monthly') || 'monatlich'}</option>
                 <option value="quarterly">{t('billing_quarterly') || 'quartalsweise'}</option>
               </select>
             </div>
+
+            {!NO_SCHEDULE.has(form.cadence) && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-xs text-ink-muted">
+                  {t('recurring_visit_time')}
+                  <input className="input w-full" type="time" step={900} value={form.visit_time}
+                         onChange={(e) => set('visit_time', e.target.value)}
+                         data-testid="contract-visit-time" />
+                </label>
+                <label className="text-xs text-ink-muted">
+                  {t('recurring_visit_minutes')}
+                  <select className="input w-full" value={form.visit_minutes}
+                          onChange={(e) => set('visit_minutes', Number(e.target.value))}
+                          data-testid="contract-visit-minutes">
+                    {DURATIONS.map((m) => (
+                      <option key={m} value={m}>{t('recurring_minutes_n', { n: m })}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <label className="text-xs text-ink-muted">
@@ -214,6 +244,10 @@ export default function RecurringPage() {
                        onChange={(e) => set('ends_on', e.target.value)} />
               </label>
             </div>
+
+            {!NO_SCHEDULE.has(form.cadence) && (
+              <p className="text-xs text-ink-muted">{t('recurring_auto_hint')}</p>
+            )}
 
             <button type="submit" className="btn-primary w-full"
                     disabled={saving || !form.customer_id || !form.title.trim()}
@@ -246,6 +280,7 @@ export default function RecurringPage() {
                       {[c.customer_name,
                         t(`cadence_${c.cadence}`) || c.cadence,
                         NEEDS_WEEKDAY.has(c.cadence) && c.weekday != null ? WEEKDAYS[c.weekday] : null,
+                        !NO_SCHEDULE.has(c.cadence) ? (c.visit_time || '08:00').slice(0, 5) : null,
                       ].filter(Boolean).join(' · ')}
                     </div>
                     <div className="text-xs text-ink-muted mt-1">

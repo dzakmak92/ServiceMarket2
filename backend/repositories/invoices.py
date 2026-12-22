@@ -13,6 +13,7 @@ defect the MongoDB build shipped.
 """
 from __future__ import annotations
 
+import json
 from decimal import Decimal, ROUND_HALF_UP
 
 # Money is rounded per line and then summed, which is the convention every
@@ -494,16 +495,22 @@ async def issue(pro_id: str, invoice_id: str, *,
                                for k, v in dict(rec).items()}) if rec else None
 
         terms = payment_terms_days or inv["payment_terms_days"] or 14
+        # The business's own calendar day. The database clock is UTC, so an
+        # invoice issued in the first hour of 1 January was dated 31 December
+        # and numbered in the old year's series (the number trigger takes its
+        # year from issue_date).
+        from services import local_time
+        today = local_time.today(inv["invoice_country"])
         issued = await con.fetchrow(
             """
             update invoices set
               status = 'issued',
-              issue_date = current_date,
+              issue_date = $18::date,
               -- No fallback to today: the Leistungsdatum is checked above and
               -- a guessed one decides the wrong VAT period.
               service_date_start = coalesce($3, service_date_start),
               service_date_end   = coalesce($4, service_date_end),
-              due_date = current_date + $5::int,
+              due_date = $18::date + $5::int,
               payment_terms_days = $5::int,
               net_total = $6, vat_total = $7, gross_total = $8,
               labor_net = $9, material_net = $10,
@@ -517,7 +524,7 @@ async def issue(pro_id: str, invoice_id: str, *,
             invoice_id, pro_id, service_date_start, service_date_end, terms,
             net, vat, net + vat, labor, material, reverse_charge,
             prior_net, prior_gross, _j(pro_snap), _j(cust_snap), travel,
-            json.dumps(prior_list) if prior_list else None,
+            json.dumps(prior_list) if prior_list else None, today,
         )
 
         # GoBD: who issued what, when, for how much — in the same transaction,
@@ -582,8 +589,23 @@ async def storno(pro_id: str, invoice_id: str, reason: str, *,
                     f"Die Schlussrechnung {deducted_by} zieht diese Abschlagsrechnung "
                     "ab. Bitte zuerst die Schlussrechnung stornieren.")
 
+        from services import local_time
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
+
+        # A Schlussrechnung asked only for what was left after its Abschläge.
+        # Its Storno mirrors it as issued: the positions negated *and* the
+        # deductions reversed, so it credits exactly the amount that was asked
+        # for. Crediting the full positions credited the Abschläge as well,
+        # which the customer had already been billed for separately.
+        prior_list = _json_list(orig.get("prior_abschlaege"))
+        mirrored_prior = [{
+            **a,
+            "net": str(-_d(a.get("net"))), "vat": str(-_d(a.get("vat"))),
+            "gross": str(-_d(a.get("gross"))),
+            "rates": [{**r, "net": str(-_d(r.get("net"))), "vat": str(-_d(r.get("vat")))}
+                      for r in (a.get("rates") or [])],
+        } for a in prior_list]
 
         st = await con.fetchrow(
             """
@@ -592,9 +614,11 @@ async def storno(pro_id: str, invoice_id: str, reason: str, *,
               invoice_country, is_kleinunternehmer,
               net_total, vat_total, gross_total, labor_net, material_net, travel_net,
               has_reverse_charge, storno_of_id, storno_reason,
-              pro_snapshot, customer_snapshot, payment_terms_days, note, discount_pct)
-            values ($1,$2,$3,'storno','draft',current_date,$4,$5,$6,$7,
-                    $8,$9,$10,$11,$12,$19,$13,$14,$15,$16::jsonb,$17::jsonb,0,$18,$20)
+              pro_snapshot, customer_snapshot, payment_terms_days, note, discount_pct,
+              prior_payments_net, prior_payments_gross, prior_abschlaege)
+            values ($1,$2,$3,'storno','draft',$24::date,$4,$5,$6,$7,
+                    $8,$9,$10,$11,$12,$19,$13,$14,$15,$16::jsonb,$17::jsonb,0,$18,$20,
+                    $21,$22,$23::jsonb)
             returning *
             """,
             pro_id, orig["job_id"], orig["customer_id"],
@@ -608,6 +632,11 @@ async def storno(pro_id: str, invoice_id: str, reason: str, *,
             # The original's document discount, so the Storno's PDF breaks its
             # VAT down on the same discounted bases as the invoice it cancels.
             orig["discount_pct"] or 0,
+            -_d(orig["prior_payments_net"]), -_d(orig["prior_payments_gross"]),
+            json.dumps(mirrored_prior) if mirrored_prior else None,
+            # Local date, for the same reason as issue(): it decides the
+            # Storno's number year and VAT period.
+            local_time.today(orig["invoice_country"]),
         )
 
         for l in lines:
@@ -733,6 +762,9 @@ async def get(pro_id: str, invoice_id: str) -> Optional[dict]:
             inv["prior_abschlaege"] = (
                 await prior_abschlaege(pg, inv["job_id"]) if inv["status"] == "draft"
                 else _json_list(inv.get("prior_abschlaege")))
+        elif inv["type"] == "storno" and inv.get("prior_abschlaege"):
+            # The reversed deductions of a stornoed Schlussrechnung.
+            inv["prior_abschlaege"] = _json_list(inv.get("prior_abschlaege"))
         inv["lines"] = await pg.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
         inv["payments"] = await pg.fetch(
@@ -773,6 +805,9 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     box, the period picker and both sort selects were inert, and the list was
     whatever the first fifty rows happened to be.
     """
+    # Before reading, so the list and its payment_state filter see today's
+    # state rather than whatever the last payment left behind.
+    await mark_overdue(pro_id)
     where = ["i.pro_id = $1"]
     args: list[Any] = [pro_id]
     for col, val, cast in (("status", status, "::invoice_status"),
@@ -825,8 +860,14 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         select i.*, c.name as customer_name, j.job_number, j.title as job_title,
                -- For "teilen": the customer's portal link and the number to
                -- send it to, read with the customer's own country.
-               j.share_token, c.phone as customer_phone, c.country as customer_country
+               j.share_token, c.phone as customer_phone, c.country as customer_country,
+               r.level as last_reminder_level, r.sent_on as last_reminder_on,
+               r.n as reminder_count
           from invoices i {joins}
+          left join lateral (
+            select level, sent_on, count(*) over () as n from invoice_reminders
+             where invoice_id = i.id order by sent_on desc, created_at desc limit 1
+          ) r on true
          where {clause}
          order by {draft_first}{col} {direction} nulls last, i.created_at desc
          limit ${len(args)-1} offset ${len(args)}
@@ -935,6 +976,8 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
     putting it in a dunning list means chasing your own customer for a refund
     you issued.
     """
+    from services import local_time
+    await mark_overdue(pro_id)
     return await pg.fetch(
         """
         select i.id, i.invoice_number, i.type::text as type,
@@ -943,14 +986,88 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
                i.outstanding,
                c.name as customer_name, c.email as customer_email,
                c.phone as customer_phone,
-               current_date - i.due_date as days_overdue
+               $2::date - i.due_date as days_overdue,
+               r.level as last_reminder_level, r.sent_on as last_reminder_on,
+               r.n as reminder_count
           from invoices i
           left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
+          left join lateral (
+            select level, sent_on, count(*) over () as n from invoice_reminders
+             where invoice_id = i.id order by sent_on desc, created_at desc limit 1
+          ) r on true
          where i.pro_id = $1
            and i.status <> 'draft' and i.cancelled_at is null
            and i.type <> 'storno'
            and i.payment_state in ('unpaid','partial','overdue')
-           and i.due_date < current_date
+           and i.due_date < $2::date
            and i.outstanding > 0
          order by i.due_date
-        """, pro_id)
+        """, pro_id, local_time.today())
+
+
+# ── Overdue and reminders ─────────────────────────────────────────────
+REMINDER_LEVELS = ("reminder", "first", "second")
+
+
+async def mark_overdue(pro_id: Optional[str] = None) -> int:
+    """Turn unpaid invoices past their due date into 'overdue'.
+
+    payment_state was only ever recomputed when a payment row changed, so an
+    invoice nobody paid on stayed 'unpaid' for good and the list never said
+    it was late. Run on every list read (for one pro) and by the daily job
+    (for everyone). Part-paid invoices stay 'partial': the enum cannot say
+    both, and the overdue list already includes them by due date.
+
+    The business's own date, not the server's: just after midnight the UTC
+    date is still yesterday in Vienna and Berlin.
+    """
+    from services import local_time
+    args: list[Any] = [local_time.today()]
+    scope = ""
+    if pro_id:
+        args.append(pro_id)
+        scope = "and pro_id = $2"
+    n = await pg.fetchval(
+        f"""
+        with u as (
+          update invoices set payment_state = 'overdue'
+           where status not in ('draft', 'cancelled') and cancelled_at is null
+             and type <> 'storno' and payment_state = 'unpaid'
+             and due_date is not null and due_date < $1 and outstanding > 0 {scope}
+          returning 1)
+        select count(*) from u
+        """, *args)
+    return int(n or 0)
+
+
+async def list_reminders(pro_id: str, invoice_id: str) -> list[dict]:
+    return await pg.fetch(
+        "select id::text, level, channel, sent_on, note, created_at from invoice_reminders "
+        "where invoice_id = $1 and pro_id = $2 order by sent_on, created_at",
+        invoice_id, pro_id)
+
+
+async def record_reminder(pro_id: str, invoice_id: str, *, level: str,
+                          channel: str = "other", note: Optional[str] = None) -> list[dict]:
+    """Remember that a reminder went out. The same level twice on one day is
+    one reminder (unique index), so pressing copy again does not count."""
+    from services import local_time
+    if level not in REMINDER_LEVELS:
+        raise ValueError("Unbekannte Mahnstufe.")
+    inv = await pg.fetchrow(
+        "select status, type, cancelled_at, outstanding, invoice_country from invoices "
+        "where id = $1 and pro_id = $2", invoice_id, pro_id)
+    if not inv:
+        raise LookupError("Invoice not found")
+    if inv["status"] == "draft" or inv["type"] == "storno" or inv["cancelled_at"]:
+        raise ValueError("Für diese Rechnung kann keine Zahlungserinnerung erfasst werden.")
+    if _d(inv["outstanding"]) <= 0:
+        raise ValueError("Diese Rechnung ist bereits bezahlt.")
+    await pg.execute(
+        """
+        insert into invoice_reminders (invoice_id, pro_id, level, channel, sent_on, note)
+        values ($1, $2, $3, $4, $5, $6)
+        on conflict do nothing
+        """, invoice_id, pro_id, level, channel,
+        local_time.today(inv["invoice_country"]), (note or None))
+    return await list_reminders(pro_id, invoice_id)

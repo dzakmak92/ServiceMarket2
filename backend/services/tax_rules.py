@@ -391,7 +391,36 @@ def retention_notice(country: str, customer_is_business: bool) -> Optional[str]:
     return None
 
 
+# § 35a EStG covers Arbeits-, Maschinen- und Fahrtkosten; material does not
+# count. "other" lines are not known to be any of the three, so they are kept
+# out of the deductible figure rather than claimed on the customer's behalf.
+KINDS_35A = ("labor", "travel")
+
+
+def split_35a(lines: list, discount_pct=0) -> dict:
+    """The § 35a figures for a German household, from the invoice's lines.
+
+    Gross: the deduction is 20 % of the labour cost *including* VAT, so a net
+    figure cost the household the VAT part of its claim. Each line is reduced
+    by the document discount and rounded per line, as issue() does.
+    """
+    from decimal import Decimal, ROUND_HALF_UP
+    cent = Decimal("0.01")
+    keep = Decimal(1) - Decimal(str(discount_pct or 0)) / Decimal(100)
+    out = {"deductible_gross": Decimal(0), "deductible_vat": Decimal(0),
+           "other_gross": Decimal(0)}
+    for l in lines or []:
+        net = (Decimal(str(l.get("net_amount") or 0)) * keep).quantize(cent, ROUND_HALF_UP)
+        vat = (Decimal(str(l.get("vat_amount") or 0)) * keep).quantize(cent, ROUND_HALF_UP)
+        if l.get("kind") in KINDS_35A:
+            out["deductible_gross"] += net + vat
+            out["deductible_vat"] += vat
+        else:
+            out["other_gross"] += net + vat
+    return out
+
+
 def note_35a() -> str:
-    return ("Hinweis: Der ausgewiesene Lohnanteil ist gemäß § 35a EStG "
-            "steuerlich absetzbar. Voraussetzung ist die Zahlung per "
-            "Überweisung (keine Barzahlung).")
+    return ("Hinweis: Die ausgewiesenen Arbeits-, Maschinen- und Fahrtkosten "
+            "(inkl. USt) sind nach § 35a EStG steuerlich begünstigt. Voraussetzung "
+            "ist die Zahlung per Überweisung (keine Barzahlung).")

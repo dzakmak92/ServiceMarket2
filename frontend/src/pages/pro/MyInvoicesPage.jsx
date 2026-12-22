@@ -731,6 +731,7 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
     paid: 'status-done',
     issued: 'status-pending',
     partial: 'bg-amber/15 text-amber-deep border border-amber/40',
+    overdue: 'bg-red-warn/10 text-red-text border border-red-warn/30',
     storno: 'bg-red-warn/10 text-red-text border border-red-warn/30',
     cancelled: 'bg-ink-muted/15 text-ink-muted border border-ink-muted/30 line-through',
     draft: 'bg-ink-muted/15 text-ink-muted border border-ink-muted/30',
@@ -767,6 +768,15 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
             {isDraft ? t('myinv_draft_hint')
               : <>{fmtDate(inv.invoice_date)} · {dueLabel(inv, t)}</>}
           </p>
+          {/* The reminders sent, recorded by the dunning screen. */}
+          {!isDraft && inv.last_reminder_level && (
+            <p className="text-[11px] text-ink-muted" data-testid={`myinv-reminder-${inv.id}`}>
+              {t('overdue_last_sent', {
+                level: t(`overdue_stage_${inv.last_reminder_level}`),
+                date: fmtDate(inv.last_reminder_on),
+              })}
+            </p>
+          )}
         </div>
         <div className="text-right">
           <p className={`text-xl font-headings font-bold ${isStorno ? 'text-red-warn' : 'text-ink'}`}>{fmtEur(brutto)}</p>

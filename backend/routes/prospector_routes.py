@@ -376,12 +376,14 @@ async def export_csv(f: Filters = Depends(), limit: int = Query(20000, ge=1, le=
         f"select {', '.join(c + '::text as ' + c if c in ('email',) else c for c in cols)} "
         f"from prospects where {f.where} and not do_not_contact order by fit desc, id "
         f"limit ${len(f.args) + 1}", *f.args, limit)
+    from services import csv_safe
     buf = io.StringIO()
     buf.write("﻿")                     # Excel reads UTF-8 only with a BOM
     wr = csv.writer(buf, delimiter=";")
     wr.writerow(cols)
     for r in rows:
-        wr.writerow(["" if r[c] is None else r[c] for c in cols])
+        # Scraped names and notes are outside text; no formulas (services.csv_safe).
+        wr.writerow(csv_safe.row(["" if r[c] is None else r[c] for c in cols]))
     buf.seek(0)
     name = f"prospects-{date.today().isoformat()}.csv"
     return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv; charset=utf-8",

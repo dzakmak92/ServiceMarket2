@@ -148,6 +148,33 @@ async def overdue(user: dict = Depends(get_current_user)):
     return {"invoices": await repo.overdue_for_pro(await require_pro_id(user))}
 
 
+class ReminderIn(BaseModel):
+    level: str = Field(pattern="^(reminder|first|second)$")
+    channel: str = Field(default="other", pattern="^(copy|email|phone|letter|other)$")
+    note: Optional[str] = Field(default=None, max_length=500)
+
+
+@router.get("/{invoice_id}/reminders")
+async def reminders(invoice_id: str, user: dict = Depends(get_current_user)):
+    return {"reminders": await repo.list_reminders(await require_pro_id(user), invoice_id)}
+
+
+@router.post("/{invoice_id}/reminders", status_code=201)
+async def add_reminder(invoice_id: str, body: ReminderIn,
+                       user: dict = Depends(get_current_user)):
+    """Record a payment reminder as sent. The dunning screen calls this when
+    the pro copies or mails the text, so the next step is known next time."""
+    try:
+        rows = await repo.record_reminder(await require_pro_id(user), invoice_id,
+                                          level=body.level, channel=body.channel,
+                                          note=body.note)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    return {"reminders": rows}
+
+
 @router.post("", status_code=201)
 async def create_invoice(body: InvoiceIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
@@ -237,6 +264,9 @@ async def cashflow(user: dict = Depends(get_current_user)):
           left join invoices i
             on i.pro_id = $1
            and i.status <> 'draft'
+           -- A cancelled invoice keeps its outstanding figure (the Storno is a
+           -- separate row), so without this it was forecast as money coming in.
+           and i.cancelled_at is null and i.type <> 'storno'
            and i.outstanding > 0
            and date_trunc('week', i.due_date) = w.week_start
          group by w.week_start
@@ -247,6 +277,7 @@ async def cashflow(user: dict = Depends(get_current_user)):
     overdue = await pg.fetchval(
         "select coalesce(sum(outstanding), 0) from invoices "
         "where pro_id = $1 and status <> 'draft' and outstanding > 0 "
+        "and cancelled_at is null and type <> 'storno' "
         "and due_date < current_date",
         pro_id,
     )

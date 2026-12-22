@@ -26,11 +26,21 @@ import {
  */
 
 
-/** Days overdue → which reminder is the natural next one to send. */
-function stage(days) {
-  if (days <= 14) return { key: 'reminder', tone: 'bg-amber/15 text-amber-deep' };
-  if (days <= 30) return { key: 'first', tone: 'bg-amber/25 text-amber-deep' };
-  return { key: 'second', tone: 'bg-red-warn/15 text-red-text' };
+const LADDER = ['reminder', 'first', 'second'];
+const TONES = {
+  reminder: 'bg-amber/15 text-amber-deep',
+  first: 'bg-amber/25 text-amber-deep',
+  second: 'bg-red-warn/15 text-red-text',
+};
+
+/** Which reminder is the natural next one to send: by days overdue, but never
+    a step the customer has already had — the reminders sent are recorded now,
+    so a second friendly reminder is not offered after the first one went out. */
+function stage(days, lastSent) {
+  let i = days <= 14 ? 0 : days <= 30 ? 1 : 2;
+  const sent = LADDER.indexOf(lastSent);
+  if (sent >= 0) i = Math.max(i, Math.min(sent + 1, LADDER.length - 1));
+  return { key: LADDER[i], tone: TONES[LADDER[i]] };
 }
 
 export default function OverduePage() {
@@ -58,7 +68,7 @@ export default function OverduePage() {
   const total = rows.reduce((s, r) => s + Number(r.outstanding || 0), 0);
 
   const reminderText = (r) => {
-    const s = stage(r.days_overdue);
+    const s = stage(r.days_overdue, r.last_reminder_level);
     const lines = [
       `${t(`overdue_subject_${s.key}`)}: ${r.invoice_number}`,
       '',
@@ -79,11 +89,30 @@ export default function OverduePage() {
     return lines.filter((l) => l !== undefined).join('\n');
   };
 
+  /* Each reminder is recorded, with its level and channel, so the ladder
+     knows what was sent. Before, the text went to the clipboard and nothing
+     remembered it. The server keeps one row per level and day. */
+  const record = async (r, channel) => {
+    try {
+      const { data } = await api.post(`/api/invoices/${r.id}/reminders`, {
+        level: stage(r.days_overdue, r.last_reminder_level).key, channel,
+      });
+      const last = (data.reminders || []).slice(-1)[0];
+      if (last) {
+        setRows((rs) => rs.map((x) => (x.id === r.id ? {
+          ...x, last_reminder_level: last.level, last_reminder_on: last.sent_on,
+          reminder_count: (data.reminders || []).length,
+        } : x)));
+      }
+    } catch { /* recording failed — the reminder text itself still works */ }
+  };
+
   const copy = async (r) => {
     try {
       await navigator.clipboard.writeText(reminderText(r));
       setCopied(r.id);
       setTimeout(() => setCopied((c) => (c === r.id ? null : c)), 2500);
+      record(r, 'copy');
     } catch { /* clipboard blocked — the text is still on screen below */ }
   };
 
@@ -136,7 +165,7 @@ export default function OverduePage() {
 
             <div className="space-y-3">
               {rows.map((r) => {
-                const s = stage(r.days_overdue);
+                const s = stage(r.days_overdue, r.last_reminder_level);
                 return (
                   <div key={r.id} className="card-lg" data-testid={`overdue-row-${r.id}`}>
                     <div className="flex items-start justify-between gap-3">
@@ -161,6 +190,14 @@ export default function OverduePage() {
                     <p className="text-xs text-ink-muted mt-2">
                       {t('overdue_next')}: <strong>{t(`overdue_stage_${s.key}`)}</strong>
                     </p>
+                    {r.last_reminder_level && (
+                      <p className="text-xs text-ink-muted mt-0.5" data-testid={`overdue-last-${r.id}`}>
+                        {t('overdue_last_sent', {
+                          level: t(`overdue_stage_${r.last_reminder_level}`),
+                          date: fmtDate(r.last_reminder_on),
+                        })}
+                      </p>
+                    )}
 
                     <div className="flex flex-wrap items-center gap-2 mt-3 pt-3
                                     border-t border-sm-border">
@@ -173,6 +210,7 @@ export default function OverduePage() {
                         <a href={`mailto:${r.customer_email}`
                             + `?subject=${encodeURIComponent(`${t(`overdue_subject_${s.key}`)}: ${r.invoice_number}`)}`
                             + `&body=${encodeURIComponent(reminderText(r))}`}
+                           onClick={() => record(r, 'email')}
                            className="btn-ghost text-xs">
                           <Mail size={12} /> {t('overdue_email')}
                         </a>
