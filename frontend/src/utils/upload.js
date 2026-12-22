@@ -1,4 +1,5 @@
 import api, { formatError } from '../api/client';
+import { fmtNum } from './money';
 
 /*
  * Every file goes through one Vercel function, and Vercel refuses a request
@@ -32,7 +33,7 @@ export class UploadTooLargeError extends Error {
     super('too_large');
     this.name = 'UploadTooLargeError';
     this.isPdf = /pdf$/i.test(file?.type || '') || /\.pdf$/i.test(file?.name || '');
-    this.sizeMb = file ? (file.size / (1024 * 1024)).toFixed(1) : null;
+    this.sizeMb = file ? file.size / (1024 * 1024) : null;
   }
 }
 
@@ -126,7 +127,8 @@ export async function uploadFile(file, { kind, jobId, caption } = {}) {
 export function uploadErrorMessage(err, t, fallback) {
   if (err instanceof UploadTooLargeError || err?.name === 'UploadTooLargeError') {
     return (err.isPdf ? t('ops_upload_pdf_too_large') : t('ops_upload_too_large'))
-      .replace('{mb}', err.sizeMb ?? '?');
+      // In the app's locale: "6,2 MB" in German, not "6.2 MB".
+      .replace('{mb}', err.sizeMb == null ? '?' : fmtNum(err.sizeMb, 1));
   }
   return (err?.response && formatError(err)) || fallback || t('ops_upload_failed');
 }
