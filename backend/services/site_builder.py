@@ -126,12 +126,16 @@ async def usage(pg) -> dict:
     """This calendar month's spend (finished builds at their cost, running
     API builds at their full budget, since that is what they may still
     spend) and the number of builds running now."""
+    # A build started just before the month turned still holds a slot: the
+    # running count is not limited to this month, the spend is.
     r = await pg.fetchrow(
         "select coalesce(sum(case when status in ('researching','building','finishing') "
         "            then greatest(coalesce(cost_usd, 0), coalesce(budget_usd, 0)) "
-        "            else coalesce(cost_usd, 0) end), 0)::float8 as month_usd, "
+        "            else coalesce(cost_usd, 0) end) "
+        "         filter (where started_at >= date_trunc('month', now())), 0)::float8 as month_usd, "
         "       count(*) filter (where status in ('researching','building','finishing'))::int as running "
-        "from prospect_builds where started_at >= date_trunc('month', now())")
+        "from prospect_builds where started_at >= date_trunc('month', now()) "
+        "   or status in ('researching','building','finishing')")
     return {"month_usd": round(float(r["month_usd"] or 0), 2), "running": int(r["running"] or 0)}
 
 
