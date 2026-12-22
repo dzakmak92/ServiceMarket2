@@ -263,6 +263,12 @@ async def purge_due(request: Request):
     if not secret or not hmac.compare_digest(supplied or "", secret):
         raise HTTPException(403, "Forbidden")
     out = await repo.purge_due()
+    # Spent reset tokens and old lockout counters hold IP addresses; the same
+    # daily run removes them once they have no purpose left.
+    try:
+        out.update(await repo.sweep_security_traces())
+    except Exception:
+        logging.getLogger(__name__).exception("security trace sweep failed")
     # Prospect demo drafts are kept 60 days; the same daily run removes them.
     try:
         from db import pg

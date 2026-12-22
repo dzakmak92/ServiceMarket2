@@ -1,5 +1,7 @@
 const t = {
   en: {
+    // ── gdpr-portal ──
+    pv_kept_fields: "The retained records keep only what an invoice must show: the name and address of your business and of your customers, tax and VAT numbers, services and amounts, and the receipts behind your expenses. Phone numbers, email addresses, notes, photos, signatures, certificates and the bank details in your profile are deleted.",
     proinv_subtotal: 'Subtotal',
     proinv_doc_discount: 'Discount {pct} % (from the quote)',
         cookie_prefs_desc_essential: 'We only use cookies that are needed for the service to work, such as keeping you signed in. We use no analytics or marketing cookies.',
@@ -1888,6 +1890,8 @@ const t = {
   },
 
   de: {
+    // ── gdpr-portal ──
+    pv_kept_fields: "Auf den aufbewahrten Unterlagen bleiben nur die Angaben, die eine Rechnung tragen muss: Name und Anschrift Ihres Betriebs und Ihrer Kundinnen und Kunden, Steuer- und UID-Nummer, Leistungen und Beträge sowie die Belege zu Ausgaben. Telefonnummern, E-Mail-Adressen, Notizen, Fotos, Unterschriften, Nachweise und Bankdaten im Profil werden gelöscht.",
     proinv_subtotal: 'Zwischensumme',
     proinv_doc_discount: 'Rabatt {pct} % (aus dem Angebot)',
         cookie_prefs_desc_essential: 'Wir verwenden nur Cookies, die für den Betrieb nötig sind, etwa um Sie angemeldet zu halten. Analyse- oder Marketing-Cookies setzen wir nicht ein.',
@@ -3661,6 +3665,8 @@ const t = {
   },
 
   tr: {
+    // ── gdpr-portal ──
+    pv_kept_fields: "Saklanan belgelerde yalnızca bir faturada bulunması gereken bilgiler kalır: işletmenizin ve müşterilerinizin adı ve adresi, vergi ve KDV numarası, hizmetler ve tutarlar ile giderlere ait makbuzlar. Telefon numaraları, e-posta adresleri, notlar, fotoğraflar, imzalar, belgeler ve profildeki banka bilgileri silinir.",
     proinv_subtotal: 'Ara toplam',
     proinv_doc_discount: 'İndirim %{pct} (tekliften)',
         cookie_prefs_desc_essential: 'Yalnızca hizmetin çalışması için gerekli çerezleri kullanırız, örneğin oturumunuzu açık tutmak için. Analiz veya pazarlama çerezi kullanmayız.',
@@ -5366,6 +5372,8 @@ const t = {
   },
 
   es: {
+    // ── gdpr-portal ──
+    pv_kept_fields: "En los documentos conservados solo queda lo que debe figurar en una factura: el nombre y la dirección de tu empresa y de tus clientes, el número fiscal y de IVA, los servicios e importes y los justificantes de los gastos. Se eliminan los teléfonos, correos electrónicos, notas, fotos, firmas, certificados y los datos bancarios del perfil.",
     proinv_subtotal: 'Subtotal',
     proinv_doc_discount: 'Descuento {pct} % (del presupuesto)',
         cookie_prefs_desc_essential: 'Solo usamos las cookies necesarias para que el servicio funcione, por ejemplo para mantener tu sesión iniciada. No usamos cookies de análisis ni de marketing.',
