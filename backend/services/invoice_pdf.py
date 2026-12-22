@@ -343,34 +343,31 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     el.extend([wrap, Spacer(1, 5 * mm)])
 
     # ── §35a split ─────────────────────────────────────────────────────
-    labor = _d(invoice.get("labor_net"))
-    material = _d(invoice.get("material_net"))
-    travel = _d(invoice.get("travel_net"))
-    # § 35a covers Arbeits-, Maschinen- und Fahrtkosten; only material is
-    # excluded. Showing labour alone understates what the customer can claim.
-    deductible = labor + travel
-    if deductible:
-        # The split itself is always printed — it costs nothing and helps any
-        # customer read the invoice. The *claim* is gated, because § 35a is a
-        # German income-tax deduction available to private individuals only.
-        # This was ungated: an Austrian household was told about a German
-        # deduction it cannot take, and a German GmbH about one it cannot use,
-        # on every invoice with an hour of labour on it. `is_35a_eligible` has
-        # been sitting in tax_rules with the correct rule and no caller.
-        #
-        # Read from the frozen customer_snapshot rather than the live customer
-        # row, so a historic invoice reprints exactly as the customer received
-        # it even after they move country or become a business.
-        ctx = tax_rules.TaxContext(
-            supplier_country=(invoice.get("invoice_country") or "AT"),
-            customer_country=(cust.get("country") or invoice.get("invoice_country") or "AT"),
-            customer_is_business=(cust.get("type") == "business"),
-        )
+    # Printed only for a private recipient in Germany, the one reader who can
+    # use it: § 35a EStG is a German income-tax deduction for households. It
+    # needs an actual recipient — with no customer snapshot the country fell
+    # back to the pro's own and the hint went onto invoices addressed to
+    # nobody. Not on a Storno, which cancels a bill rather than documenting
+    # work.
+    #
+    # Read from the frozen customer_snapshot rather than the live customer
+    # row, so a historic invoice reprints exactly as the customer received it.
+    ctx = tax_rules.TaxContext(
+        supplier_country=(invoice.get("invoice_country") or "AT"),
+        customer_country=(cust.get("country") or invoice.get("invoice_country") or "AT"),
+        customer_is_business=(cust.get("type") == "business"),
+    )
+    split = tax_rules.split_35a(lines, invoice.get("discount_pct"))
+    if (cust.get("name") or cust.get("company_name")) and invoice.get("type") != "storno" \
+            and tax_rules.is_35a_eligible(ctx) and split["deductible_gross"]:
+        # Gross, because the deduction is taken on the labour cost including
+        # VAT; "other" positions sit with material, outside the claim.
         el.append(Paragraph(
-            f"<b>Aufteilung der Leistung</b> — Lohn- und Fahrtkosten: "
-            f"{_eur(deductible)} · Materialanteil: {_eur(material)}", small))
-        if tax_rules.is_35a_eligible(ctx):
-            el.append(Paragraph(tax_rules.note_35a(), small))
+            f"<b>Aufteilung der Leistung</b> — Arbeits-, Maschinen- und Fahrtkosten "
+            f"inkl. USt: {_eur(split['deductible_gross'])} "
+            f"(darin USt {_eur(split['deductible_vat'])}) · "
+            f"Material und Sonstiges inkl. USt: {_eur(split['other_gross'])}", small))
+        el.append(Paragraph(tax_rules.note_35a(), small))
         el.append(Spacer(1, 4 * mm))
 
     # ── Mandatory legal notes ──────────────────────────────────────────

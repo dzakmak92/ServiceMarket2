@@ -61,13 +61,10 @@ CHECKS = [
     ("20% VAT band shown",                       lambda t: "20% USt" in t),
     ("10% VAT band shown",                       lambda t: "10% USt" in t),
     ("0% band shown for the §13b line",          lambda t: "0% USt" in t),
-    # The split is always printed — it costs nothing and helps any customer
-    # read the invoice. The §35a *claim* is not: this customer is Austrian and
-    # private, and § 35a EStG is a German deduction. The previous assertion
-    # expected the claim here, which is the defect it was written to protect.
-    ("labour/material split shown",              lambda t: "Aufteilung der Leistung" in t
-                                                            and "Lohn- und Fahrtkosten" in t),
-    ("but no §35a claim to an Austrian customer", lambda t: "35a" not in t),
+    # This customer is Austrian and private, and § 35a EStG is a German
+    # deduction: neither the split nor the claim belongs on the invoice.
+    ("no §35a split to an Austrian customer",    lambda t: "Aufteilung der Leistung" not in t),
+    ("and no §35a claim to an Austrian customer", lambda t: "35a" not in t),
     ("§13b reverse-charge note present",         lambda t: "13b" in t),
     ("prior Abschläge deducted",                 lambda t: "Abschlagszahlungen" in t),
     ("remaining balance shown",                  lambda t: "Restbetrag" in t),
@@ -107,8 +104,8 @@ def main() -> int:
         for ok, name in (
             (("35a" in txt) is expected,
              f"§35a {'shown' if expected else 'not shown'} to {who}"),
-            ("Aufteilung der Leistung" in txt,
-             f"and the split is still printed for {who}"),
+            (("Aufteilung der Leistung" in txt) is expected,
+             f"and the split {'printed' if expected else 'left out'} for {who}"),
         ):
             print(("  ok   " if ok else "  FAIL ") + name)
             if not ok:
@@ -286,3 +283,50 @@ def test_schluss_without_stored_split_keeps_the_lump_line():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# ── § 35a: gross labour, "other" outside the claim, only with a recipient ──
+def _pdf_text(inv):
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() for p in PdfReader(BytesIO(render_invoice_pdf(inv))).pages)
+
+
+def _de_household(**extra):
+    return {**INVOICE, "type": "standard", "prior_payments_gross": D("0"),
+            "invoice_country": "DE",
+            "customer_snapshot": {**INVOICE["customer_snapshot"], "country": "DE",
+                                  "type": "private"},
+            "lines": [
+                {"description": "Arbeit", "qty": D("1"), "unit": "h", "unit_price": D("100"),
+                 "vat_rate": D("19"), "net_amount": D("100.00"), "vat_amount": D("19.00"),
+                 "kind": "labor"},
+                {"description": "Anfahrt", "qty": D("1"), "unit": "pauschal",
+                 "unit_price": D("20"), "vat_rate": D("19"), "net_amount": D("20.00"),
+                 "vat_amount": D("3.80"), "kind": "travel"},
+                {"description": "Fliesen", "qty": D("1"), "unit": "m²", "unit_price": D("50"),
+                 "vat_rate": D("19"), "net_amount": D("50.00"), "vat_amount": D("9.50"),
+                 "kind": "material"},
+                {"description": "Entsorgung", "qty": D("1"), "unit": "pauschal",
+                 "unit_price": D("10"), "vat_rate": D("19"), "net_amount": D("10.00"),
+                 "vat_amount": D("1.90"), "kind": "other"},
+            ], **extra}
+
+
+def test_35a_split_is_gross_and_other_sits_with_material():
+    from services.tax_rules import split_35a
+    s = split_35a(_de_household()["lines"])
+    assert s["deductible_gross"] == D("142.80")       # (100 + 20) × 1.19
+    assert s["deductible_vat"] == D("22.80")
+    assert s["other_gross"] == D("71.40")             # material + other, × 1.19
+    t = _pdf_text(_de_household())
+    assert "142,80" in t and "71,40" in t and "35a" in t
+
+
+def test_35a_needs_a_recipient():
+    t = _pdf_text(_de_household(customer_snapshot={}))
+    assert "35a" not in t and "Aufteilung der Leistung" not in t
+
+
+def test_35a_not_on_a_storno():
+    t = _pdf_text(_de_household(type="storno"))
+    assert "35a" not in t
