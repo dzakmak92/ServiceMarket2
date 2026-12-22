@@ -149,6 +149,26 @@ export default function ProInvoiceEditorPage() {
           source_change_order_id: l.source_change_order_id || undefined,
           inherited: true,
         })));
+        /* Resume this job's open draft instead of offering a new one. The
+           missing-fields card links away to Settings or the customer; coming
+           back used to show "create draft" again, which made a second draft
+           (or nothing, the Nachträge being marked invoiced by the first), and
+           the first one could not be issued from anywhere. */
+        const { data: open } = await api.get('/api/invoices',
+          { params: { job_id: jobId, status: 'draft', limit: 1 } });
+        const draftId = open?.invoices?.[0]?.id;
+        if (draftId) {
+          const [{ data: d }, { data: r }] = await Promise.all([
+            api.get(`/api/invoices/${draftId}`),
+            api.get(`/api/invoices/${draftId}/readiness`).catch(() => ({ data: null })),
+          ]);
+          setInvoice(d);
+          setReadiness(r);
+          setServiceStart(d.service_date_start || '');
+          setServiceEnd(d.service_date_end || '');
+          if (d.payment_terms_days) setTerms(d.payment_terms_days);
+          setNote(d.note || '');
+        }
       } catch (e) {
         setError(e?.response?.data?.detail || t('proinv_load_failed'));
       } finally { setLoading(false); }
