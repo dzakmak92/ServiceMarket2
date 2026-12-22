@@ -492,7 +492,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, onAccept
       ) : expired ? (
         // Shown, not hidden: a quote that vanished looked withdrawn.
         <p className="text-sm text-ink-muted inline-flex items-center gap-1.5" data-testid={`portal-quote-expired-${q.id}`}>
-          <Clock size={14} />
+          <Clock size={14} className="flex-shrink-0" />
           <span><span className="font-semibold">{t('portal_quote_expired')}</span> · {t('portal_quote_expired_hint')}</span>
         </p>
       ) : (
@@ -558,22 +558,22 @@ function PortalInvoice({ i, t, shareToken }) {
         )}
       </div>
       {pay && (
-        <div className="mt-2 rounded-[10px] bg-cream-soft p-3 flex gap-3 items-start" data-testid="portal-invoice-payment">
-          <dl className="text-xs grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 min-w-0 flex-1">
+        <div className="mt-2 rounded-[10px] bg-cream-soft p-3 flex flex-col sm:flex-row gap-3 sm:items-start" data-testid="portal-invoice-payment">
+          <dl className="text-xs grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 min-w-0 flex-1">
             <dt className="text-ink-muted">{t('portal_inv_amount')}</dt>
             <dd className="text-ink font-semibold">{fmtEur(pay.amount)}</dd>
             <dt className="text-ink-muted">{t('portal_inv_holder')}</dt>
             <dd className="text-ink break-words">{pay.account_holder}</dd>
             <dt className="text-ink-muted">IBAN</dt>
             <dd className="text-ink font-mono break-all">{pay.iban}</dd>
-            {pay.bic && (<><dt className="text-ink-muted">BIC</dt><dd className="text-ink font-mono">{pay.bic}</dd></>)}
+            {pay.bic && (<><dt className="text-ink-muted">BIC</dt><dd className="text-ink font-mono break-all">{pay.bic}</dd></>)}
             <dt className="text-ink-muted">{t('portal_inv_reference')}</dt>
-            <dd className="text-ink font-mono">{pay.reference}</dd>
+            <dd className="text-ink font-mono break-all">{pay.reference}</dd>
           </dl>
           {pay.qr && (
-            <figure className="flex-shrink-0 text-center">
+            <figure className="flex-shrink-0 text-center self-center sm:self-start">
               <img src={pay.qr} alt={t('portal_inv_qr_alt')} className="w-24 h-24 bg-paper rounded" />
-              <figcaption className="text-[10px] text-ink-muted mt-1 max-w-[96px]">{t('portal_inv_qr_hint')}</figcaption>
+              <figcaption className="text-[10px] text-ink-muted mt-1 max-w-[96px] mx-auto">{t('portal_inv_qr_hint')}</figcaption>
             </figure>
           )}
         </div>
