@@ -459,7 +459,10 @@ async def dashboard(pro_id: str, year: int) -> dict:
         "revenue_brutto": float(e["income_gross"]),
         "outstanding_brutto": float(open_inv["outstanding"]),
         "expenses_brutto": float(expenses_gross),
-        "profit_eur": float(e["income_net"]) - float(expenses_gross),
+        # The EÜR's own figure, net against net. This subtracted gross
+        # expenses from net income, so the dashboard's Gewinn was lower than
+        # the EÜR tab's by the input VAT and the two screens disagreed.
+        "profit_eur": float(e["profit"]),
         "current_quarter": f"Q{q}",
         "ust_due_this_quarter": float(this_q["payable"]),
         "is_kleinunternehmer": bool(klein),

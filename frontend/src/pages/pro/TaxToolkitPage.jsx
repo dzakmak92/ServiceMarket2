@@ -339,9 +339,8 @@ function EurTab({ year, t }) {
               value={fmtEur(data.income_net)} />
         <Tile icon={Hourglass} colour="text-red-warn" label={t('tax_expenses')}
               value={fmtEur(data.expenses_net)} />
-        {/* An EÜR is a net-against-net statement, so this is `profit`, not
-            the dashboard's `profit_eur` which subtracts gross expenses from
-            net revenue and understates it by the input VAT. */}
+        {/* An EÜR is a net-against-net statement. The dashboard's
+            `profit_eur` is now this same figure, so both screens agree. */}
         <Tile icon={Coins} colour="text-teal" label={t('tax_profit')}
               value={fmtEur(data.profit)} />
       </div>
