@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { AlertTriangle, X, Loader2 } from 'lucide-react';
 
 const CATEGORIES = [
-  { v: 'pricing', l: 'Pricing / fee dispute', hint: 'Contact fee, won-job fee or 1% Pay-Now fee.' },
+  { v: 'pricing', l: 'Pricing / fee dispute', hint: 'Contact fee or won-job fee.' },
   { v: 'no_show', l: 'No-show', hint: 'Customer never showed or stopped responding.' },
   { v: 'quality', l: 'Quality issue', hint: 'Disagreement about the job outcome.' },
   { v: 'communication', l: 'Communication', hint: 'Repeated rude / abusive messages, spam, etc.' },
