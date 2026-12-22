@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 import index  # noqa: E402
 from db import pg  # noqa: E402
-from repositories import privacy, quotes  # noqa: E402
+from repositories import invoices, privacy, quotes, recurring  # noqa: E402
+from services import site_builder  # noqa: E402
 
 AUTH = {"Authorization": "Bearer s3cret"}
 
@@ -34,12 +35,24 @@ def client(monkeypatch):
     async def sweep():
         return {"reset_tokens_deleted": 1, "login_attempts_deleted": 3}
 
+    async def top_up_all():
+        return {"contracts": 0, "visits_created": 0, "failed": 0}
+
+    async def mark_overdue():
+        return 0
+
+    async def expire_stuck(_pg):
+        return 0
+
     async def fetchval(sql, *a):
         return False            # no prospect tables in this database
 
     monkeypatch.setattr(privacy, "purge_due", purge_due)
     monkeypatch.setattr(quotes, "expire_stale", expire_stale)
     monkeypatch.setattr(privacy, "sweep_security_traces", sweep)
+    monkeypatch.setattr(recurring, "top_up_all", top_up_all)
+    monkeypatch.setattr(invoices, "mark_overdue", mark_overdue)
+    monkeypatch.setattr(site_builder, "expire_stuck", expire_stuck)
     monkeypatch.setattr(pg, "fetchval", fetchval)
     return TestClient(index._build_app())
 

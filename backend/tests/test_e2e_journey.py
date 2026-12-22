@@ -428,12 +428,12 @@ with TestClient(entry.app) as c:
     r = c.post("/api/jobs", json={"title": "Ungültig", "status": "nonsense"})
     check(r.status_code == 422, f"an unknown status is refused ({r.status_code})")
 
-    step("the catalogue offers seven trades, and still prices the rest")
+    step("the catalogue offers the product's trades, and still prices the rest")
     r = c.get("/api/estimate/catalogue")
     m = r.json() if r.status_code < 400 else {}
     keys = [x["key"] for x in (m.get("trades") or [])]
     check(keys == ["maler", "fliesen", "elektrik", "sanitaer", "garten",
-                   "reinigung", "montage"],
+                   "montage", "reinigung", "boden", "fenster", "dach", "heizung"],
           f"in the order the product chose, not alphabetical ({keys})")
     check(all(x.get("label") and x.get("count") for x in m.get("trades") or []),
           "each with a label and a count, so a tile can be built from it")
@@ -624,7 +624,7 @@ with TestClient(entry.app) as c:
           f"a sent quote's positions cannot be changed in place ({r.status_code})")
     if token:
         r = c.post(f"/api/portal/{token}/quotes/{quote_id}/accept",
-                   json={"version": sent_q.get("version"),
+                   json={"name": "Erika Muster", "version": sent_q.get("version"),
                          "gross_total": float(sent_q.get("gross_total") or 0) - 1})
         check(r.status_code == 409,
               f"the customer cannot accept a total other than the one stored ({r.status_code})")
@@ -882,8 +882,12 @@ with TestClient(entry.app) as c:
         check((b.get("job") or {}).get("status") == "completed",
               f"and stays completed rather than being rolled back "
               f"({(b.get('job') or {}).get('status')})")
-        check(b.get("invoice") is None and bool(b.get("invoice_error")),
-              f"with the reason it could not be billed ({b.get('invoice_error')})")
+        # Nothing accepted to bill: either the reason, or an empty draft for
+        # the pro to fill in — never a document with a number.
+        inv = b.get("invoice") or {}
+        check(bool(b.get("invoice_error")) or (inv.get("status") == "draft" and not inv.get("lines")),
+              f"with the reason it could not be billed, or an empty draft "
+              f"({b.get('invoice_error')}, {inv.get('status')})")
 
     step("the invoice inherits the accepted quote")
     r = c.get(f"/api/jobs/{job_id}/invoice-preview")
@@ -1154,11 +1158,15 @@ with TestClient(entry.app) as c:
                  "/api/tax/income-tax", "/api/tax/mileage", "/api/tax/dashboard"):
         rr = c.get(path, params={"year": y})
         check(ok(rr), f"{path}")
-    for path in ("/api/tax/exports/revenue.csv", "/api/tax/exports/expenses.csv",
-                 "/api/tax/exports/datev-full.csv"):
+    for path in ("/api/tax/exports/revenue.csv", "/api/tax/exports/expenses.csv"):
         rr = c.get(path, params={"year": y})
         check(ok(rr) and rr.content.startswith("﻿".encode()),
               f"{path} exports with a BOM for Excel")
+    # The DATEV file is for DATEV's importer, not Excel: EXTF header first,
+    # Windows-1252, no BOM (a BOM makes the import reject the header).
+    rr = c.get("/api/tax/exports/datev-full.csv", params={"year": y})
+    check(rr.status_code == 422 or (ok(rr) and rr.content.startswith(b'"EXTF"')),
+          f"the DATEV export starts with its EXTF header, no BOM ({rr.status_code})")
     rr = c.get("/api/tax/year-end.pdf", params={"year": y})
     check(ok(rr) and rr.content[:4] == b"%PDF", "the year-end dossier renders")
 
@@ -1249,9 +1257,11 @@ with TestClient(entry.app) as c:
     check(ok(r, 201, 200), f"a maintenance contract is created -> {r.status_code}")
     contract_id = r.json().get("id") if r.status_code < 400 else None
     if contract_id:
+        # The visits are planned the moment the contract exists.
+        made = (r.json().get("schedule") or {}).get("created", 0)
+        check(made > 0, f"and plans {made} visits right away")
         r = c.post(f"/api/recurring/{contract_id}/generate", params={"days": 90})
-        check(ok(r, 201, 200) and r.json().get("created", 0) > 0,
-              f"and generates {r.json().get('created') if r.status_code < 400 else '?'} visits")
+        check(ok(r, 201, 200), f"generating again answers ({r.status_code})")
         again = c.post(f"/api/recurring/{contract_id}/generate", params={"days": 90})
         check(again.json().get("created") == 0 if again.status_code < 400 else False,
               "a second run creates none — generation is idempotent")

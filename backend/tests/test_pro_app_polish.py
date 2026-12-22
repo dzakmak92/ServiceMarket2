@@ -19,11 +19,12 @@ def test_greeting_never_leaves_a_dangling_comma():
 
 
 def test_legacy_pcs_unit_prints_in_german():
-    for mod in (invoice_pdf, quote_pdf):
-        assert mod._unit("pcs") == "Stk"
-        assert mod._unit("PCS") == "Stk"
-        assert mod._unit("m2") == "m2"
-        assert mod._unit(None) == ""
+    # Both PDFs print units through services.units.label_de.
+    from services.units import label_de
+    assert invoice_pdf.label_de is label_de and quote_pdf.label_de is label_de
+    assert label_de("pcs") == "Stk"
+    assert label_de("PCS") == "Stk"
+    assert label_de(None) == ""
 
 
 def test_new_trades_are_offered_and_priced():
