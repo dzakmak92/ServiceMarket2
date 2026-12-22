@@ -10,6 +10,7 @@ import {
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { dayKey } from '../../utils/schedule';
 import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
+import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 
 const TABS = [
   { key: 'dashboard', icon: TrendingUp, labelKey: 'tax_tab_dashboard' },
@@ -539,14 +540,10 @@ function ReceiptsTab({ year, t }) {
     if (!file) return;
     setError('');
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('kind', 'receipt');
-      const { data } = await api.post('/api/uploads', fd,
-        { headers: { 'Content-Type': 'multipart/form-data' } });
+      const data = await uploadFile(file, { kind: 'receipt' });
       setForm((f) => ({ ...f, storage_ref: data.storage_ref, filename: data.filename }));
     } catch (ex) {
-      setError(ex?.response?.data?.detail || t('error_generic'));
+      setError(uploadErrorMessage(ex, t, t('error_generic')));
     } finally { e.target.value = ''; }
   };
 

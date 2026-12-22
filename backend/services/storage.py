@@ -46,6 +46,13 @@ LIMITS: dict[str, int] = {
     BUCKET_SIGNATURES: 1 * 1024 * 1024,
 }
 
+# What one request through the API can carry, whatever the bucket allows.
+# Vercel refuses a function body over 4.5 MB before this code runs; 4 MB
+# leaves room for the multipart envelope. The bucket limits above still apply
+# to files the server writes itself (PDF exports), which never cross that
+# boundary. The browser shrinks photos to fit (frontend/src/utils/upload.js).
+UPLOAD_BODY_LIMIT = 4 * 1024 * 1024
+
 ALLOWED: dict[str, set[str]] = {
     BUCKET_JOB_PHOTOS: {"image/jpeg", "image/png", "image/webp", "image/heic"},
     BUCKET_DOCUMENTS: {"image/jpeg", "image/png", "image/webp", "application/pdf"},
@@ -180,6 +187,40 @@ async def delete_prefix(bucket: str, prefix: str) -> int:
                             json={"prefixes": names},
                             headers=_headers({"Content-Type": "application/json"}))
     return len(names) if d.status_code < 300 else 0
+
+
+ALL_BUCKETS = (BUCKET_JOB_PHOTOS, BUCKET_DOCUMENTS, BUCKET_RECEIPTS, BUCKET_LOGOS, BUCKET_SIGNATURES)
+
+
+async def list_objects(bucket: str, prefix: str = "", *, page: int = 1000):
+    """Yield {"key", "size"} for every object under `prefix`, recursively.
+
+    Supabase lists one folder level per call and at most `page` entries at a
+    time; a folder comes back as an entry without an id. Used by the backup
+    tool, which has to find every object rather than the ones a row points at.
+    """
+    async with httpx.AsyncClient(timeout=60) as c:
+        pending = [prefix.strip("/")]
+        while pending:
+            folder = pending.pop()
+            offset = 0
+            while True:
+                r = await c.post(f"{_base()}/storage/v1/object/list/{bucket}",
+                                 json={"prefix": folder, "limit": page, "offset": offset,
+                                       "sortBy": {"column": "name", "order": "asc"}},
+                                 headers=_headers({"Content-Type": "application/json"}))
+                if r.status_code >= 300:
+                    raise StorageError(f"list {bucket}/{folder} failed ({r.status_code}): {r.text[:200]}")
+                items = r.json()
+                for o in items:
+                    key = f"{folder}/{o['name']}" if folder else o["name"]
+                    if o.get("id") is None:
+                        pending.append(key)
+                    else:
+                        yield {"key": key, "size": int((o.get("metadata") or {}).get("size") or 0)}
+                if len(items) < page:
+                    break
+                offset += page
 
 
 def parse_ref(storage_ref: str) -> tuple[str, str]:

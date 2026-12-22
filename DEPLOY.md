@@ -163,6 +163,52 @@ cold start because there is no MongoDB. Each returns once ported.
 - **60 s function limit** (Pro). The Job File PDF embeds up to 24 photos; on
   the Hobby plan's 10 s cap that one endpoint may time out.
 
+## Backups
+
+Nothing backs this system up by default. Supabase's own daily backups depend
+on the plan, cannot be downloaded on the free one, and do not cover Storage
+objects at all; `backend/tools/export_backup.py` reads MongoDB, which
+production no longer uses. Invoices must be kept 7 years (AT, § 132 BAO) or
+10 (DE, § 147 AO), so a copy you control is not optional.
+
+`backend/tools/backup_pg.py` makes one:
+
+```bash
+DATABASE_URL='postgresql://postgres:<pw>@db.<ref>.supabase.co:5432/postgres' \
+SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_KEY=<service key> \
+  python backend/tools/backup_pg.py --out /srv/sm-backups
+```
+
+- **Database:** `pg_dump` of the `public` schema in custom format to
+  `db/servicemarket-<UTC>.dump`, read back with `pg_restore --list` before the
+  run counts as good. Use port **5432** (direct or session pooler), not the
+  app's 6543 transaction pooler, which pg_dump cannot use; the tool refuses
+  it. `pg_dump` must be at least the server's major version.
+- **Storage:** every object in the five buckets, mirrored to
+  `storage/<bucket>/<key>`. Keys are never rewritten, so later runs only
+  fetch what is new.
+- **Manifest:** `manifests/<UTC>.json` lists sizes, the dump's sha256 and
+  every error. The exit status is non-zero if anything failed, so a cron job
+  can alert on it.
+- **Restore** into an empty database, then copy the buckets back:
+  `python backend/tools/backup_pg.py --restore db/<file>.dump --target "$EMPTY_DB_URL"`.
+  It installs the extensions migration 001 needs and stops at the first
+  error. This was rehearsed against Postgres 16: all 44 tables came back with
+  identical row counts, case-insensitive email lookup included. Repeat the
+  rehearsal against a scratch Supabase project before relying on it.
+
+Run it nightly from a machine you control — not from Vercel, whose functions
+stop after 60 s — for example `17 3 * * * cd /srv/servicemarket2 && python
+backend/tools/backup_pg.py --out /srv/sm-backups`. The output holds every
+customer's personal data: keep it on an encrypted volume inside the EU,
+readable only by you, and delete old dumps on a schedule you state in the
+Datenschutzerklärung.
+
+**Still to decide:** whether to enable Supabase point-in-time recovery
+(a paid add-on; check Project Settings → Database → Backups for what the
+current plan includes), where the nightly job runs, where the encrypted copy
+lives, and how long dumps are kept.
+
 ## Still to do before this replaces Emergent entirely
 
 1. **Extract the MongoDB data** — it lives in Emergent's container. Do this

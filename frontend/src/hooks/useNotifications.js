@@ -5,10 +5,9 @@ import { toast } from 'sonner';
 /**
  * Real-time notification hook.
  *
- * Strategy: open a Server-Sent Events stream to /api/notifications/stream (sub-second push)
- * AND keep a slow polling fallback (every 90s) to recover from disconnects, paused tabs,
- * or proxy buffering issues. On any new unread notification, fire a browser desktop
- * Notification (when permission is granted AND the tab is hidden).
+ * Strategy: poll /api/notifications every 90s (and when the bell is opened).
+ * On any new unread notification, fire a browser desktop Notification (when
+ * permission is granted AND the tab is hidden).
  */
 export function useNotifications(user) {
   const [notifications, setNotifications] = useState([]);
@@ -19,7 +18,6 @@ export function useNotifications(user) {
       : 'default'
   );
   const seenIds = useRef(new Set());
-  const eventSourceRef = useRef(null);
 
   const requestPermission = async () => {
     if (!('Notification' in window)) return 'denied';
@@ -96,46 +94,13 @@ export function useNotifications(user) {
     refresh();
     const t = setInterval(refresh, 90_000);
 
-    // 2) open SSE stream for instant pushes
-    const base = process.env.REACT_APP_BACKEND_URL || '';
-    const url = `${base}/api/notifications/stream`;
-    let es;
-    try {
-      es = new EventSource(url, { withCredentials: true });
-      eventSourceRef.current = es;
-      es.addEventListener('notification', (evt) => {
-        try {
-          const n = JSON.parse(evt.data);
-          // Single-item update — also refresh full list so unread count is correct
-          if (!seenIds.current.has(n.id)) {
-            seenIds.current.add(n.id);
-            showDesktopNotification(n);
-            setNotifications((curr) => [n, ...curr.filter((x) => x.id !== n.id)]);
-            setUnreadCount((c) => c + 1);
-          }
-        } catch {
-          /* malformed event */
-        }
-      });
-      es.onerror = () => {
-        // The notifications router is not mounted, so this URL is served the
-        // SPA's index.html. EventSource then rejects the text/html MIME type,
-        // fires onerror, and — because the browser auto-reconnects — does it
-        // again every few seconds for the life of the session, on every page.
-        // Close it after the connection has failed outright; the 90-second
-        // poll above is the fallback and covers the same ground.
-        if (es.readyState === EventSource.CLOSED) return;
-        try { es.close(); } catch { /* noop */ }
-      };
-    } catch {
-      /* SSE not supported — polling handles it */
-    }
+    // No SSE stream. The old /api/notifications/stream was never mounted, and
+    // a serverless function cannot hold a connection open anyway, so the
+    // browser reconnected to index.html every few seconds for nothing. The
+    // poll above is the whole mechanism.
 
-    return () => {
-      clearInterval(t);
-      try { es?.close(); } catch { /* noop */ }
-    };
-  }, [user, refresh, showDesktopNotification]);
+    return () => clearInterval(t);
+  }, [user, refresh]);
 
   const markOneRead = async (id) => {
     try {

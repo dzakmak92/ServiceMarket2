@@ -26,8 +26,23 @@ import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
 /* Billing, payouts, invoicing, toolkits and pay-now are hidden until there is
    a billing rail behind them: the API mounts none of /api/admin/billing*,
    /payouts, /toolkits or /paynow, so each tab opened on a 404. The
-   components stay in the tree for when the routes exist. */
-const TAB_KEYS = ['trades', 'overview', 'heatmap', 'verifications', 'users', 'projects', 'feedback', 'insights', 'support'];
+   components stay in the tree for when the routes exist.
+
+   Four more are hidden because what they show belongs to the marketplace the
+   migration removed, and porting them would mean building features rather
+   than restoring them:
+   - heatmap: the business-directory map, claim review and CSV import
+     (/api/directory/*). The 8,660 businesses now feed the Prospector, which
+     has its own map at /prospector.
+   - projects: homeowner job listings with budgets and quote counts. Jobs now
+     belong to one pro each; an admin view of them would be a cross-tenant
+     look at customer data, which wants a decision first.
+   - support: job disputes with contact fees and Pay-Now fees, none of which
+     exist any more. Pros reach us through /feedback, answered under Feedback.
+   - insights: an LLM summary of feedback and reviews; there are no reviews
+     and no model call on this API.
+   Overview and Feedback have Postgres routes now (admin_routes, feedback_routes). */
+const TAB_KEYS = ['trades', 'overview', 'verifications', 'users', 'feedback'];
 const TAB_LABELS = {
   trades: 'admin_trades',
   overview: 'admin_overview',
@@ -65,13 +80,13 @@ export default function AdminPage() {
   const bellRef = useRef(null);
   const flashTimer = useRef(null);
 
-  // Fetch admin-targeted notifications (issues, feedback, reported reviews)
+  // Admin-targeted notifications. feedback_routes writes them with
+  // kind 'feedback_new'; the Mongo-era filter read `type` with other names,
+  // so the bell stayed empty while feedback arrived.
   const fetchAdminNotifs = useCallback(async () => {
     try {
       const { data } = await api.get('/api/notifications');
-      const relevant = (data.notifications || []).filter(
-        (n) => ['new_issue', 'new_feedback', 'review_reported', 'new_report'].includes(n.type)
-      );
+      const relevant = (data.notifications || []).filter((n) => n.kind === 'feedback_new');
       setAdminNotifs(relevant);
     } catch { /* noop */ }
   }, []);
@@ -83,10 +98,8 @@ export default function AdminPage() {
   const handleBellNotifClick = async (notif) => {
     try { await api.patch(`/api/notifications/${notif.id}/read`); } catch { /* noop */ }
     setBellOpen(false);
-    // Navigate to the right tab
-    if (notif.link_to?.includes('feedback')) setTab('feedback');
-    else if (notif.link_to?.includes('support')) setTab('support');
-    else setTab('feedback');
+    // Feedback is the only admin notification, and the support tab is hidden.
+    setTab('feedback');
     fetchAdminNotifs();
   };
 

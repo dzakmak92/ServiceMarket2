@@ -37,3 +37,18 @@ jobs:
           CI: 'true'
           GENERATE_SOURCEMAP: 'false'
         run: npm run build
+
+  # Every path the frontend calls must be mounted by api/index.py or listed,
+  # with its reason, in the test's EXPECTED_MISSING. It was red for months
+  # because nothing ran it; a button wired to a 404 now fails the PR instead.
+  api-seam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install the function's dependencies
+        run: pip install -r api/requirements.txt
+      - name: frontend ↔ API seam
+        run: python backend/tests/test_api_seam.py

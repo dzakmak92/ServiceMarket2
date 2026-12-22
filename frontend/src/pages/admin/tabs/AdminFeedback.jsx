@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLang } from '../../../contexts/LangContext';
-import api from '../../../api/client';
+import api, { formatError } from '../../../api/client';
 import AdminFilterBar from '../../../components/admin/AdminFilterBar';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import { Loader2, MessageSquare, Lightbulb, AlertOctagon, CheckCircle, X } from 'lucide-react';
@@ -33,6 +33,8 @@ function DetailDrawer({ item, onClose, onUpdate }) {
     try {
       await onUpdate(item.id, { status, admin_response: response });
       onClose();
+    } catch {
+      /* onUpdate has shown the error; keep the drawer open with the text */
     } finally { setBusy(false); }
   };
   return (
@@ -101,6 +103,7 @@ export default function AdminFeedback({ flash }) {
   const [perPage, setPerPage] = useState(25);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [error, setError] = useState('');
 
   const [filters, setFilters] = useState({ kind: 'all', status: 'all' });
   const [search, setSearch] = useState('');
@@ -115,21 +118,29 @@ export default function AdminFeedback({ flash }) {
     if (year) params.set('year', year);
     params.set('page', page);
     params.set('per_page', perPage);
+    setError('');
     api.get(`/api/admin/feedback?${params.toString()}`)
       .then((r) => {
         setItems(r.data.items || []);
         setCounts(r.data.counts || {});
         setTotal(r.data.total || 0);
       })
+      // A failed load must not read as "no feedback yet".
+      .catch((e) => { setItems([]); setError(formatError(e)); })
       .finally(() => setLoading(false));
   }, [filters, search, year, page, perPage]);
 
   useEffect(() => { load(); }, [load]);
 
   const update = async (id, payload) => {
-    await api.patch(`/api/admin/feedback/${id}`, payload);
-    flash?.('Feedback updated');
-    load();
+    try {
+      await api.patch(`/api/admin/feedback/${id}`, payload);
+      flash?.(t('adm_fb_saved'));
+      load();
+    } catch (e) {
+      flash?.(formatError(e));
+      throw e;
+    }
   };
 
   return (
@@ -162,6 +173,11 @@ export default function AdminFeedback({ flash }) {
 
       {loading ? (
         <div className="flex items-center justify-center py-12"><Loader2 className="text-teal animate-spin" /></div>
+      ) : error ? (
+        <div className="admin-panel text-center py-10 text-sm" data-testid="feedback-error">
+          <p className="text-ink font-semibold">{t('adm_err_load')}</p>
+          <p className="text-xs text-ink-muted mt-1">{error}</p>
+        </div>
       ) : items.length === 0 ? (
         <div className="admin-panel text-center py-12 text-ink-muted">
           <MessageSquare size={32} className="mx-auto mb-2 opacity-50" />
