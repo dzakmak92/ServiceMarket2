@@ -372,6 +372,21 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
             raise ValueError("Cannot storno a Storno.")
         if orig["cancelled_by_storno_id"]:
             raise ValueError("This invoice has already been cancelled by a Storno.")
+        if orig["type"] == "abschlag" and orig["job_id"]:
+            # A live Schlussrechnung has already deducted this Abschlag. Cancel
+            # the Abschlag alone and the customer is let off its amount twice:
+            # once by the Storno, once by the deduction on the final invoice.
+            deducted_by = await con.fetchval(
+                """
+                select invoice_number from invoices
+                 where job_id = $1 and type = 'schluss' and status <> 'draft'
+                   and cancelled_at is null and prior_payments_gross > 0
+                 limit 1
+                """, orig["job_id"])
+            if deducted_by:
+                raise ValueError(
+                    f"Die Schlussrechnung {deducted_by} zieht diese Abschlagsrechnung "
+                    "ab. Bitte zuerst die Schlussrechnung stornieren.")
 
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
