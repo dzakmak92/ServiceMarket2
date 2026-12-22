@@ -5,7 +5,7 @@ import {
   StickyNote, PhoneCall, FileText, Users, AtSign, Trash2, LocateFixed, LayoutTemplate, Upload, Sparkles,
   ArrowRight, CalendarClock, Loader2, AlertTriangle, Info,
 } from 'lucide-react';
-import api, { formatError } from '../../api/client';
+import api, { apiBase, formatError } from '../../api/client';
 import { STATUS, WEB, WEB_PARTS, WebBadge, fitParts, fmtDate, fmtDateTime, isoDay, mapsUrl } from './lib';
 
 /* The profile of one business. Four tabs instead of one long scroll:
@@ -50,10 +50,6 @@ const Btn = ({ children, onClick, primary, disabled, title, className = '', ...r
     {children}
   </button>
 );
-
-// Scripts and links work inside a demo; same-origin, top navigation and
-// popups that escape the sandbox do not. Matches DEMO_CSP on the server.
-const DEMO_SANDBOX = 'allow-scripts allow-popups allow-forms';
 
 /* What to do next, in one sentence. Derived from the stage, the channels the
    law allows, the website rating and whether a demo exists. */
@@ -164,34 +160,19 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     } catch (e) { if (tabWin) tabWin.close(); toast.error(formatError(e)); }
   };
 
-  // Demo drafts are admin-only: fetch the HTML with the admin's session and
-  // show it in a new tab. The tab is opened inside the click so pop-up
-  // blockers let it through.
-  //
-  // The page is never given the app's origin. A demo is written by an LLM
-  // from scraped sites, and opened as a blob URL its scripts ran as this app
-  // with the admin's cookies. It now renders in an iframe sandboxed without
-  // allow-same-origin: an opaque origin, no cookies, no API, no access to
-  // this window or the one that opened it.
-  const openDemo = async (demo) => {
-    const tabWin = window.open('', '_blank');
-    try {
-      const res = await api.get(`/api/prospector/${id}/demos/${demo.id}`, { responseType: 'text' });
-      if (!tabWin) { toast.error('Allow pop-ups for this site to open the draft.'); return; }
-      tabWin.opener = null;
-      const doc = tabWin.document;
-      doc.title = demo.title || 'Demo';
-      doc.body.style.margin = '0';
-      const frame = doc.createElement('iframe');
-      frame.setAttribute('sandbox', DEMO_SANDBOX);
-      frame.setAttribute('referrerpolicy', 'no-referrer');
-      frame.style.cssText = 'border:0;width:100vw;height:100vh;display:block';
-      frame.srcdoc = typeof res.data === 'string' ? res.data : String(res.data || '');
-      doc.body.appendChild(frame);
-    } catch (e) {
-      if (tabWin) tabWin.close();
-      toast.error(formatError(e));
-    }
+  // Demo drafts are admin-only. The tab navigates straight to the API, which
+  // serves the page with `Content-Security-Policy: sandbox` (no
+  // allow-same-origin): an opaque origin, so its scripts — written by an LLM
+  // from scraped sites — get no cookies, no API and no access to this window.
+  // Writing it into a blank tab instead made it inherit this app's own CSP,
+  // which (rightly) blocks the demo's inline scripts and foreign images.
+  const openDemo = (demo) => {
+    const url = `${apiBase}/api/prospector/${id}/demos/${demo.id}`;
+    // Not 'noopener' in the features: that makes window.open return null,
+    // which is indistinguishable from a blocked pop-up.
+    const tabWin = window.open(url, '_blank');
+    if (tabWin) tabWin.opener = null;
+    else toast.error('Allow pop-ups for this site to open the draft.');
   };
   const deleteDemo = async (demo) => {
     if (!window.confirm(`Delete "${demo.title}"? This cannot be undone.`)) return;
