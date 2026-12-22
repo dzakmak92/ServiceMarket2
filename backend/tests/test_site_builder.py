@@ -765,3 +765,28 @@ def test_bundled_skill_matches_master():
     def digest(d):
         return {p.relative_to(d).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(d.rglob("*")) if p.is_file()}
     assert digest(bundled) == digest(master)
+
+
+def test_capacity_limits(monkeypatch):
+    """Monthly spend and concurrency ceilings from platform_settings."""
+    import asyncio
+    from services import site_builder as sb
+
+    class FakePg:
+        def __init__(self, setting, month_usd, running):
+            self.setting, self.row = setting, {"month_usd": month_usd, "running": running}
+
+        async def fetchval(self, sql, *a):
+            return self.setting
+
+        async def fetchrow(self, sql, *a):
+            return self.row
+
+    monkeypatch.setenv("SITE_BUILDER_BUDGET_USD", "8")
+    run = asyncio.run
+    assert run(sb.capacity_error(FakePg(None, 0, 0), paid=True)) is None
+    assert "Website-Builds" in run(sb.capacity_error(FakePg(None, 0, 3), paid=False))   # default 3
+    assert "Monatsbudget" in run(sb.capacity_error(FakePg(None, 95, 0), paid=True))     # default 100
+    assert run(sb.capacity_error(FakePg(None, 95, 0), paid=False)) is None              # chat costs nothing here
+    assert run(sb.capacity_error(FakePg({"monthly_usd": 500, "max_concurrent": 5}, 95, 4), paid=True)) is None
+    assert "ausgeschaltet" in run(sb.capacity_error(FakePg('{"max_concurrent": 0}', 0, 0), paid=False))

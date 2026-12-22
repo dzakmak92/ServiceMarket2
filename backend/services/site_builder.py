@@ -97,6 +97,89 @@ def max_minutes() -> int:
         return 120
 
 
+# ── Spend and concurrency limits ───────────────────────────────────────
+# Per-build budgets alone put no ceiling on a month: any number of builds
+# could run side by side. The limits live in platform_settings under
+# LIMITS_KEY so they can change without a deploy; these defaults apply until
+# someone sets them. A chat build runs on the owner's subscription and
+# reports no cost, so it counts towards concurrency only.
+LIMITS_KEY = "site_builder_limits"
+DEFAULT_LIMITS = {"monthly_usd": 100.0, "max_concurrent": 3}
+CHAT_STUCK_HOURS = 6
+
+
+async def limits(pg) -> dict:
+    out = dict(DEFAULT_LIMITS)
+    try:
+        v = await pg.fetchval("select value from platform_settings where key = $1", LIMITS_KEY)
+        v = json.loads(v) if isinstance(v, str) else (v or {})
+        if v.get("monthly_usd") is not None:
+            out["monthly_usd"] = max(0.0, float(v["monthly_usd"]))
+        if v.get("max_concurrent") is not None:
+            out["max_concurrent"] = max(0, int(v["max_concurrent"]))
+    except Exception:  # noqa: BLE001 — a malformed setting falls back to the defaults
+        logger.warning("site builder limits unreadable; using defaults")
+    return out
+
+
+async def usage(pg) -> dict:
+    """This calendar month's spend (finished builds at their cost, running
+    API builds at their full budget, since that is what they may still
+    spend) and the number of builds running now."""
+    r = await pg.fetchrow(
+        "select coalesce(sum(case when status in ('researching','building','finishing') "
+        "            then greatest(coalesce(cost_usd, 0), coalesce(budget_usd, 0)) "
+        "            else coalesce(cost_usd, 0) end), 0)::float8 as month_usd, "
+        "       count(*) filter (where status in ('researching','building','finishing'))::int as running "
+        "from prospect_builds where started_at >= date_trunc('month', now())")
+    return {"month_usd": round(float(r["month_usd"] or 0), 2), "running": int(r["running"] or 0)}
+
+
+async def capacity_error(pg, *, paid: bool) -> Optional[str]:
+    """Why no new build may start now, or None. `paid` is an API build that
+    spends up to budget_usd(); a chat build spends nothing here."""
+    lim, use = await limits(pg), await usage(pg)
+    if lim["max_concurrent"] == 0:
+        return "Website-Builds sind in den Einstellungen ausgeschaltet (max_concurrent = 0)."
+    if use["running"] >= lim["max_concurrent"]:
+        return (f"Es laufen bereits {use['running']} Website-Builds (Grenze {lim['max_concurrent']}). "
+                "Bitte warten, bis einer fertig ist.")
+    if paid and use["month_usd"] + budget_usd() > lim["monthly_usd"]:
+        return (f"Monatsbudget für Website-Builds erreicht: {use['month_usd']:.2f} von "
+                f"{lim['monthly_usd']:.0f} USD verbraucht oder reserviert.")
+    return None
+
+
+async def expire_stuck(pg) -> int:
+    """Close builds nobody will finish. An API build only moves when someone
+    polls it, so a closed browser left it "running" for good, holding a
+    concurrency slot and its reserved budget. Its agent session is
+    interrupted where the API is reachable."""
+    rows = await pg.fetch(
+        "update prospect_builds set status = 'failed', finished_at = now(), updated_at = now(), "
+        "  error = case when mode = 'chat' then $2 else $3 end "
+        "where status in ('researching','building','finishing') and ("
+        "  (coalesce(mode, 'api') <> 'chat' and started_at < now() - make_interval(mins => $1)) or "
+        "  (mode = 'chat' and started_at < now() - make_interval(hours => $4))) "
+        "returning session_id, coalesce(mode, 'api') as mode",
+        max_minutes() + 30,
+        f"Kein Ergebnis vom Claude-Code-Chat nach {CHAT_STUCK_HOURS} Stunden",
+        f"Zeitüberschreitung: nach {max_minutes()} Minuten ohne Abschluss geschlossen.",
+        CHAT_STUCK_HOURS)
+    sessions = [r["session_id"] for r in rows if r["mode"] != "chat" and r["session_id"]]
+    if sessions and not missing_config():
+        try:
+            client = make_client()
+            for sid in sessions:
+                try:
+                    await client.beta.sessions.events.send(sid, events=[{"type": "user.interrupt"}])
+                except Exception:  # noqa: BLE001 — already ended, or gone
+                    pass
+        except Exception:  # noqa: BLE001
+            logger.warning("site builder: could not interrupt expired sessions")
+    return len(rows)
+
+
 def has_sdk() -> bool:
     try:
         import anthropic  # noqa: F401

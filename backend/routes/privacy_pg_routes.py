@@ -466,4 +466,13 @@ async def purge_due(request: Request):
             out["prospect_builds_deleted"] = n
     except Exception:
         logging.getLogger(__name__).warning("prospect build purge skipped (migration 023 applied?)")
+    # Builds nobody polled any more stay "running" and hold a slot and their
+    # reserved budget; the daily run closes them.
+    try:
+        from db import pg
+        from services import site_builder
+        if isinstance(out, dict):
+            out["prospect_builds_expired"] = await site_builder.expire_stuck(pg)
+    except Exception:
+        logging.getLogger(__name__).warning("prospect build expiry skipped")
     return out

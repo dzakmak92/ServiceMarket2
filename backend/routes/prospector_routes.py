@@ -229,6 +229,12 @@ async def builder_status(_: dict = Depends(require_admin)):
     if not ready:
         st["missing"].append("database migration 023_prospect_builds.sql")
         st["configured"] = False
+    else:
+        try:
+            st["limits"] = await site_builder.limits(pg)
+            st["usage"] = await site_builder.usage(pg)
+        except Exception:  # noqa: BLE001 — informational only
+            pass
     return st
 
 
@@ -1479,7 +1485,20 @@ async def start_build(pid: str, request: Request, admin: dict = Depends(require_
     """Start building the prospect's demo website: in a Claude Code chat when
     one is set up, otherwise with a Managed Agent."""
     guard.require_open(await _load(pid), "demo website")
-    if site_builder_chat.configured():
+    # Spend and concurrency ceilings (platform_settings "site_builder_limits").
+    # Checked before the insert, so two starts in the same instant can pass
+    # one over the concurrency limit; the monthly figure still holds.
+    paid = not site_builder_chat.configured()
+    try:
+        await site_builder.expire_stuck(pg)
+        why = await site_builder.capacity_error(pg, paid=paid)
+    except HTTPException:
+        raise
+    except Exception:  # noqa: BLE001 — migration 023 missing: reported below
+        why = None
+    if why:
+        raise HTTPException(429, why)
+    if not paid:
         return await _start_chat_build(pid, admin, request)
     missing = site_builder.missing_config()
     if missing:
