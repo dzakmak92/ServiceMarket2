@@ -360,10 +360,12 @@ async def forgot_password(data: ForgotPasswordIn, request: Request):
               f"werden. Wenn Sie das nicht angefordert haben, ignorieren Sie "
               f"diese E-Mail — Ihr Passwort bleibt unverändert.\n"))
     if not delivered:
-        # The operator's only route to recover a locked-out user while there
-        # is no mailer. Never returned to the caller.
-        logger.warning("password reset link for %s (undeliverable): %s",
-                       row["email"], link)
+        # Never the link or the token: a log line is read by everyone with
+        # access to the Vercel dashboard and kept by every log drain, and a
+        # reset link in it is the account. Without a working mailer a reset
+        # cannot be completed — configure Resend (DEPLOY.md, "Email").
+        logger.error("password reset mail for user %s could not be sent "
+                     "(mailer configured: %s)", row["id"], mailer.configured())
     return same
 
 

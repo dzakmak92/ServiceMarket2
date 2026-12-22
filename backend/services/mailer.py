@@ -48,12 +48,12 @@ async def send(*, to: str, subject: str, text: str) -> bool:
     if os.environ.get("SMTP_HOST"):
         return _send_smtp(to=to, subject=subject, text=text)
 
-    # Deliberately loud. Without this line an operator has no way to complete
-    # a reset for a locked-out user, and no way to notice that the mailer is
-    # unconfigured in the first place.
+    # Deliberately loud, so an unconfigured mailer gets noticed. Only the
+    # subject: neither the recipient nor the body (which may carry a reset
+    # link) belongs in a log.
     logger.warning(
         "No mailer configured (set RESEND_API_KEY or SMTP_HOST). "
-        "Message NOT sent to %s — subject %r.", to, subject)
+        "Message NOT sent — subject %r.", subject)
     return False
 
 
