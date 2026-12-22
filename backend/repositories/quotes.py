@@ -547,7 +547,9 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
     def _co_treatment(rate):
         if rate is None:
             return {}
-        k = next((k for k in ("standard", "reduced", "reduced_alt")
+        # "zero" too: change_order_rate keeps a requested 0 %, and without it
+        # a Nachtrag the customer approved at 0 % was invoiced at standard.
+        k = next((k for k in ("standard", "reduced", "reduced_alt", "zero")
                   if rates.get(k) == float(rate)), None)
         return {"tax_treatment": k} if k else {}
 

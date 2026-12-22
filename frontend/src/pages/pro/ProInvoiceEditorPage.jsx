@@ -207,7 +207,8 @@ export default function ProInvoiceEditorPage() {
   const treatmentOptions = [...Object.keys(rates), ...(rcAllowed ? [RC] : [])];
   const treatmentLabel = (k) => (k === RC
     ? t('inv_vat_reverse_charge')
-    : t('inv_vat_rate', { rate: rates[k] }));
+    // 'zero' is not offered, but a 0 % Nachtrag arrives with it.
+    : t('inv_vat_rate', { rate: k === 'zero' ? 0 : rates[k] }));
   /** The treatment a line shows: its own, or the one its rate implies. */
   const treatmentOf = (l) => {
     if (l.tax_treatment) return l.tax_treatment;
@@ -535,7 +536,7 @@ export default function ProInvoiceEditorPage() {
                             ? treatmentOptions : [...treatmentOptions, treatmentOf(l)])
                             .map((k) => (
                               <option key={k} value={k}>
-                                {rates[k] != null || k === RC ? treatmentLabel(k) : k}
+                                {rates[k] != null || k === RC || k === 'zero' ? treatmentLabel(k) : k}
                               </option>
                             ))}
                         </select>
