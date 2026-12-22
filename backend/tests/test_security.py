@@ -129,3 +129,31 @@ def test_job_file_pdf_prints_markup_as_text(monkeypatch):
 def test_quote_pdf_still_escapes():
     from services.quote_pdf import _esc
     assert _esc("<b>") == "&lt;b&gt;"
+
+
+# ── #25 sessions end ───────────────────────────────────────────────────
+def test_refresh_token_never_outlives_the_session(monkeypatch):
+    import time
+    import jwt
+    import auth
+    monkeypatch.setenv("JWT_SECRET", "test-secret")
+    now = int(time.time())
+    fresh = jwt.decode(auth.create_refresh_token("u1", tv=3), "test-secret", algorithms=["HS256"])
+    assert fresh["tv"] == 3 and abs(fresh["auth_time"] - now) < 5
+    assert fresh["exp"] - now <= auth.REFRESH_TTL.total_seconds() + 5
+    # Signed in 29 days ago: the 7-day refresh window is cut to the 30-day cap.
+    old = now - 29 * 86400
+    tok = jwt.decode(auth.create_refresh_token("u1", auth_time=old), "test-secret",
+                     algorithms=["HS256"])
+    assert tok["auth_time"] == old
+    assert tok["exp"] <= old + auth.SESSION_MAX_AGE.total_seconds() + 1
+    assert not auth.session_expired(old)
+    assert auth.session_expired(now - 31 * 86400)
+
+
+def test_access_token_carries_the_version(monkeypatch):
+    import jwt
+    import auth
+    monkeypatch.setenv("JWT_SECRET", "test-secret")
+    p = jwt.decode(auth.create_access_token("u1", "a@b.at", 7), "test-secret", algorithms=["HS256"])
+    assert p["tv"] == 7 and p["type"] == "access"

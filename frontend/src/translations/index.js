@@ -1,5 +1,10 @@
 const t = {
   en: {
+    // ── security ──
+    sec_pw_others_signed_out: 'All other devices have been signed out.',
+    sec_logout_all: 'Sign out on all devices',
+    sec_logout_all_hint: 'Lost a phone or used a shared computer? This ends every session of your account, including this one.',
+    sec_logout_all_confirm: 'Yes, sign out everywhere',
     proinv_subtotal: 'Subtotal',
     proinv_doc_discount: 'Discount {pct} % (from the quote)',
         cookie_prefs_desc_essential: 'We only use cookies that are needed for the service to work, such as keeping you signed in. We use no analytics or marketing cookies.',
@@ -1888,6 +1893,11 @@ const t = {
   },
 
   de: {
+    // ── security ──
+    sec_pw_others_signed_out: 'Alle anderen Geräte wurden abgemeldet.',
+    sec_logout_all: 'Auf allen Geräten abmelden',
+    sec_logout_all_hint: 'Handy verloren oder an einem fremden Computer angemeldet? Damit enden alle Sitzungen Ihres Kontos, auch diese.',
+    sec_logout_all_confirm: 'Ja, überall abmelden',
     proinv_subtotal: 'Zwischensumme',
     proinv_doc_discount: 'Rabatt {pct} % (aus dem Angebot)',
         cookie_prefs_desc_essential: 'Wir verwenden nur Cookies, die für den Betrieb nötig sind, etwa um Sie angemeldet zu halten. Analyse- oder Marketing-Cookies setzen wir nicht ein.',
@@ -3661,6 +3671,11 @@ const t = {
   },
 
   tr: {
+    // ── security ──
+    sec_pw_others_signed_out: 'Diğer tüm cihazlarda oturum kapatıldı.',
+    sec_logout_all: 'Tüm cihazlarda oturumu kapat',
+    sec_logout_all_hint: 'Telefonunuzu mu kaybettiniz veya ortak bir bilgisayar mı kullandınız? Bu, hesabınızın bu oturum dahil tüm oturumlarını sonlandırır.',
+    sec_logout_all_confirm: 'Evet, her yerde oturumu kapat',
     proinv_subtotal: 'Ara toplam',
     proinv_doc_discount: 'İndirim %{pct} (tekliften)',
         cookie_prefs_desc_essential: 'Yalnızca hizmetin çalışması için gerekli çerezleri kullanırız, örneğin oturumunuzu açık tutmak için. Analiz veya pazarlama çerezi kullanmayız.',
@@ -5366,6 +5381,11 @@ const t = {
   },
 
   es: {
+    // ── security ──
+    sec_pw_others_signed_out: 'Se ha cerrado la sesión en todos los demás dispositivos.',
+    sec_logout_all: 'Cerrar sesión en todos los dispositivos',
+    sec_logout_all_hint: '¿Ha perdido el móvil o ha usado un ordenador compartido? Esto cierra todas las sesiones de su cuenta, también esta.',
+    sec_logout_all_confirm: 'Sí, cerrar sesión en todas partes',
     proinv_subtotal: 'Subtotal',
     proinv_doc_discount: 'Descuento {pct} % (del presupuesto)',
         cookie_prefs_desc_essential: 'Solo usamos las cookies necesarias para que el servicio funcione, por ejemplo para mantener tu sesión iniciada. No usamos cookies de análisis ni de marketing.',

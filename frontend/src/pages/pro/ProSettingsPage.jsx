@@ -11,7 +11,7 @@ import { isPremiumTier, planLabel } from '../../utils/tier';
 import {
   User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
   Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Eye, Shield,
-  KeyRound,
+  KeyRound, LogOut,
   MessageSquare, Pencil, MapPin, Receipt, Building2, Banknote, Sparkles, Check,
 } from 'lucide-react';
 
@@ -725,6 +725,7 @@ export default function ProSettingsPage() {
                   <button onClick={saveProfile} disabled={saving} className="btn-primary w-full">{t('btn_save_changes')}</button>
 
                   <ChangePassword t={t} />
+                  <LogoutEverywhere t={t} />
 
                   <div className="pt-4 border-t border-sm-border">
                     <button
@@ -1110,6 +1111,52 @@ function DocumentsCard({ t, proProfile, onUpdated }) {
   );
 }
 
+/* For the lost phone or the shared computer: ends every session of this
+   account, this one included, by bumping its token version on the server. */
+function LogoutEverywhere({ t }) {
+  const { logout } = useAuth();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const run = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await api.post('/api/auth/logout-all');
+      await logout().catch(() => {});
+      window.location.assign('/auth');
+    } catch (e) {
+      setError(formatError(e) || t('generic_error'));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="pt-4 border-t border-sm-border" data-testid="logout-everywhere">
+      <p className="text-xs text-ink-muted mb-2">{t('sec_logout_all_hint')}</p>
+      {!confirming ? (
+        <button className="btn-ghost w-full" onClick={() => setConfirming(true)}
+                data-testid="logout-everywhere-open">
+          <LogOut size={14} /> {t('sec_logout_all')}
+        </button>
+      ) : (
+        <div className="flex gap-2">
+          <button className="btn-primary flex-1" disabled={busy} onClick={run}
+                  data-testid="logout-everywhere-confirm">
+            {busy ? <Loader2 size={14} className="animate-spin" /> : <LogOut size={14} />}
+            {t('sec_logout_all_confirm')}
+          </button>
+          <button className="btn-ghost" disabled={busy} onClick={() => setConfirming(false)}>
+            {t('cancel')}
+          </button>
+        </div>
+      )}
+      {error && <p className="mt-2 text-xs text-red-warn" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function ChangePassword({ t }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
@@ -1127,7 +1174,11 @@ function ChangePassword({ t }) {
       const { data } = await api.post('/api/auth/change-password', {
         current_password: current, new_password: next,
       });
-      setMsg({ bad: false, text: `${t('pw_changed')} ${data.note || ''}`.trim() });
+      // The server ends every other session on a change; say so in the
+      // reader's language rather than echoing its German note.
+      setMsg({ bad: false, text: data.other_sessions_ended
+        ? `${t('pw_changed')} ${t('sec_pw_others_signed_out')}`
+        : t('pw_changed') });
       setCurrent(''); setNext(''); setAgain('');
     } catch (e) {
       setMsg({ bad: true, text: e?.response?.data?.detail || t('generic_error') });

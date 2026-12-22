@@ -17,9 +17,9 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 
-from auth import (JWT_ALGORITHM, clear_auth_cookies, create_access_token,
-                  create_refresh_token, get_current_user, get_jwt_secret,
-                  hash_password, is_admin, load_user, set_auth_cookies,
+from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
+                  get_jwt_secret, hash_password, is_admin, load_user,
+                  load_user_and_version, session_expired, start_session,
                   verify_password)
 from db import pg
 from repositories import ownership
@@ -177,8 +177,7 @@ async def register(data: RegisterIn, response: Response, request: Request):
         "user_agent": request.headers.get("user-agent", ""),
     }, request)
 
-    set_auth_cookies(response, create_access_token(row["id"], email),
-                     create_refresh_token(row["id"]))
+    start_session(response, row["id"], email)
     return await load_user(row["id"])
 
 
@@ -224,7 +223,7 @@ async def login(data: LoginIn, response: Response, request: Request):
         raise HTTPException(429, "Too many failed attempts. Try again in 15 minutes.")
 
     row = await pg.fetchrow(
-        "select id::text as id, email, password_hash, banned from users "
+        "select id::text as id, email, password_hash, banned, token_version from users "
         "where email = $1 and deleted_at is null", email)
 
     if not row or not verify_password(data.password, row["password_hash"] or ""):
@@ -236,8 +235,7 @@ async def login(data: LoginIn, response: Response, request: Request):
 
     await pg.execute("delete from platform_settings where key = $1",
                      f"login_attempt:{identifier}")
-    set_auth_cookies(response, create_access_token(row["id"], row["email"]),
-                     create_refresh_token(row["id"]))
+    start_session(response, row["id"], row["email"], row["token_version"])
 
     user = await load_user(row["id"])
     if user and user.get("role") == "tradesperson":
@@ -360,10 +358,13 @@ async def reset_password(data: ResetPasswordIn, response: Response):
         raise HTTPException(400, "Dieser Link ist abgelaufen oder wurde bereits verwendet.")
 
     async with pg.transaction() as con:
+        # The version bump signs out every existing session: a reset is
+        # often the answer to "someone else is in my account".
         user = await con.fetchrow(
-            "update users set password_hash = $2, updated_at = now() "
+            "update users set password_hash = $2, token_version = token_version + 1, "
+            "updated_at = now() "
             "where id = $1::uuid and deleted_at is null "
-            "returning id::text as id, email",
+            "returning id::text as id, email, token_version",
             row["user_id"], hash_password(data.new_password))
         if not user:
             raise HTTPException(400, "Dieses Konto besteht nicht mehr.")
@@ -377,8 +378,7 @@ async def reset_password(data: ResetPasswordIn, response: Response):
         "delete from platform_settings where key like $1",
         f"login_attempt:%:{user['email']}")
 
-    set_auth_cookies(response, create_access_token(user["id"], user["email"]),
-                     create_refresh_token(user["id"]))
+    start_session(response, user["id"], user["email"], user["token_version"])
     return {"reset": True, "email": user["email"]}
 
 
@@ -416,25 +416,39 @@ async def change_password(data: ChangePasswordIn, response: Response,
     if data.new_password == data.current_password:
         raise HTTPException(400, "The new password must differ from the current one.")
 
-    await pg.execute(
-        "update users set password_hash = $2, updated_at = now() where id = $1::uuid",
+    # Bumping the version ends every other session — the reason to change a
+    # password is usually that someone else may know it. This device gets
+    # fresh cookies at the new version and stays signed in.
+    tv = await pg.fetchval(
+        "update users set password_hash = $2, token_version = token_version + 1, "
+        "updated_at = now() where id = $1::uuid returning token_version",
         row["id"], hash_password(data.new_password))
     await pg.execute("delete from platform_settings where key = $1",
                      f"login_attempt:{identifier}")
 
-    # Re-issue the cookies. The old tokens stay valid until they expire — this
-    # deployment has no token denylist — so the honest thing is to say so
-    # rather than imply every other session was just killed.
-    set_auth_cookies(response, create_access_token(row["id"], email),
-                     create_refresh_token(row["id"]))
-    return {"changed": True,
-            "note": "Andere Geräte bleiben angemeldet, bis ihre Sitzung abläuft."}
+    start_session(response, row["id"], email, tv)
+    return {"changed": True, "other_sessions_ended": True,
+            "note": "Alle anderen Geräte wurden abgemeldet."}
 
 
 @router.post("/logout")
 async def logout(response: Response):
     clear_auth_cookies(response)
     return {"message": "Logged out"}
+
+
+@router.post("/logout-all")
+async def logout_all(response: Response, user: dict = Depends(get_current_user)):
+    """End every session of this account, this one included.
+
+    For the lost phone or the shared computer: a JWT cannot be recalled, but
+    one minted at an older token_version is no longer accepted anywhere.
+    """
+    await pg.execute(
+        "update users set token_version = token_version + 1, updated_at = now() "
+        "where id = $1::uuid", user["id"])
+    clear_auth_cookies(response)
+    return {"message": "Logged out everywhere"}
 
 
 @router.get("/me")
@@ -460,13 +474,21 @@ async def refresh(request: Request, response: Response):
     if payload.get("type") != "refresh":
         raise HTTPException(401, "Invalid token type")
 
-    user = await load_user(payload.get("sub", ""))
+    user, tv = await load_user_and_version(payload.get("sub", ""))
     if not user:
         raise HTTPException(401, "User not found")
+    if int(payload.get("tv") or 0) != tv:
+        raise HTTPException(401, "Session ended")
+    if user.get("banned"):
+        raise HTTPException(403, "This account has been suspended.")
+    # A token from before auth_time existed starts its clock now: still
+    # bounded, without signing everyone out on the day this ships.
+    auth_time = payload.get("auth_time")
+    if session_expired(auth_time):
+        raise HTTPException(401, "Session expired")
     # Rotate both: a refresh token that outlives its use is a stolen session
-    # with a seven-day lifetime.
-    set_auth_cookies(response, create_access_token(user["id"], user["email"]),
-                     create_refresh_token(user["id"]))
+    # with a seven-day lifetime. auth_time is carried over, not renewed.
+    start_session(response, user["id"], user["email"], tv, auth_time)
     return {"message": "Token refreshed"}
 
 
