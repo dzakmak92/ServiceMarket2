@@ -235,7 +235,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
            needs the rows themselves — and it has to be right straight after
            a Nachtrag was written one step above. */
         <BillingStep jobId={jobId} job={job} invoices={invoices} t={t}
-                     onOpen={() => navigate(`/jobs/${jobId}/invoice`)} />
+                     onOpen={(query = '') => navigate(`/jobs/${jobId}/invoice${query}`)} />
       ),
     },
   ];

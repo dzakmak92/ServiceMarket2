@@ -182,6 +182,31 @@ export default function MyInvoicesPage() {
   const markPaid = async (inv) => {
     setBusy(inv.id);
     try { await api.post(`/api/invoices/${inv.id}/mark-paid`); await load(); }
+    catch (e) { toast.error(formatError(e)); }
+    finally { setBusy(null); }
+  };
+
+  /* A draft can be finished from the list. An external invoice has no job
+     and therefore no editor to go back to, so without these it sat here with
+     no action at all — never issuable, never removable. */
+  const issueDraft = async (inv) => {
+    if (!window.confirm(t('myinv_issue_confirm'))) return;
+    setBusy(inv.id);
+    try {
+      const { data } = await api.post(`/api/invoices/${inv.id}/issue`, {});
+      toast.success(t('myinv_issued_ok', { n: data?.invoice_number || '' }));
+      await load();
+    } catch (e) { toast.error(formatError(e)); }
+    finally { setBusy(null); }
+  };
+  const deleteDraft = async (inv) => {
+    if (!window.confirm(t('proinv_delete_confirm'))) return;
+    setBusy(inv.id);
+    try {
+      await api.delete(`/api/invoices/${inv.id}`);
+      toast.success(t('proinv_deleted'));
+      await load();
+    } catch (e) { toast.error(formatError(e)); }
     finally { setBusy(null); }
   };
 
@@ -397,6 +422,8 @@ export default function MyInvoicesPage() {
                   onMarkPaid={() => markPaid(inv)}
                   onAddPayment={() => setPayDialog(inv)}
                   onStorno={() => setStornoDialog(inv)}
+                  onIssueDraft={() => issueDraft(inv)}
+                  onDeleteDraft={() => deleteDraft(inv)}
                 />
               ))}
               <AdminPagination
@@ -626,7 +653,8 @@ function StatCard({ icon: Icon, colour, label, value, sub }) {
 }
 
 
-function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid, onAddPayment, onStorno }) {
+function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid, onAddPayment, onStorno,
+  onIssueDraft, onDeleteDraft }) {
   const isStorno = !!inv.is_storno;
   const isCancelled = !!inv.cancelled_by_storno_id;
   /* "External" is an invoice with no job behind it — a paper invoice typed
@@ -714,11 +742,26 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
       <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-sm-border" data-testid={`myinv-actions-${inv.id}`}>
         {/* LEFT: read-only icons (Preview, Download, Share) */}
         <div className="flex items-center gap-1">
+          {/* Opens this draft, not a new one. The link went to the job's
+              editor, which drew up a fresh draft every time it was pressed. */}
           {isDraft && inv.job_id && (
-            <Link to={`/jobs/${inv.job_id}/invoice`} className="btn-secondary text-xs"
+            <Link to={`/jobs/${inv.job_id}/invoice?invoice=${inv.id}`} className="btn-secondary text-xs"
                   data-testid={`myinv-continue-${inv.id}`}>
               <FileText size={12} className="inline mr-1" />{t('myinv_continue_draft')}
             </Link>
+          )}
+          {isDraft && !inv.job_id && (
+            <button type="button" onClick={onIssueDraft} disabled={busy}
+                    className="btn-secondary text-xs" data-testid={`myinv-issue-${inv.id}`}>
+              <CheckCircle2 size={12} className="inline mr-1" />{t('myinv_issue_draft')}
+            </button>
+          )}
+          {isDraft && (
+            <button type="button" onClick={onDeleteDraft} disabled={busy}
+                    className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-semibold text-red-text hover:bg-red-warn/10"
+                    data-testid={`myinv-delete-${inv.id}`}>
+              <Trash2 size={12} /> {t('myinv_delete_draft')}
+            </button>
           )}
           {!isDraft && (<>
           <button
