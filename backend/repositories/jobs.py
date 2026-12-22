@@ -53,9 +53,10 @@ def new_token() -> str:
     return secrets.token_urlsafe(24)
 
 
-async def _check_links(pro_id: str, payload: dict) -> None:
-    await ownership.require(pro_id, customer_id=payload.get("customer_id"),
-                            recurring_contract_id=payload.get("recurring_contract_id"))
+async def _check_links(pro_id: str, payload: dict, current: Optional[dict] = None) -> None:
+    await ownership.require(pro_id, **ownership.changed(
+        current, customer_id=payload.get("customer_id"),
+        recurring_contract_id=payload.get("recurring_contract_id")))
 
 
 async def create(pro_id: str, data: dict) -> dict:
@@ -117,7 +118,12 @@ async def update(pro_id: str, job_id: str, data: dict) -> Optional[dict]:
     payload.pop("status", None)          # status moves through set_status()
     if not payload:
         return await get(pro_id, job_id)
-    await _check_links(pro_id, payload)
+    cur = await pg.fetchrow(
+        "select customer_id, recurring_contract_id from jobs "
+        "where id = $1 and pro_id = $2 and deleted_at is null", job_id, pro_id)
+    if not cur:
+        return None
+    await _check_links(pro_id, payload, cur)
     sql, args = pg.build_update(
         "jobs", payload, "id = $1 and pro_id = $2 and deleted_at is null", [job_id, pro_id])
     job = await pg.fetchrow(sql, *args)

@@ -129,7 +129,8 @@ async def update(pro_id: str, contract_id: str, data: dict) -> Optional[dict]:
     payload = {k: v for k, v in data.items() if v is not None}
     if not payload:
         return await get(pro_id, contract_id)
-    await ownership.require(pro_id, customer_id=payload.get("customer_id"))
+    await ownership.require(pro_id, **ownership.changed(
+        await get(pro_id, contract_id), customer_id=payload.get("customer_id")))
     sql, args = pg.build_update("recurring_contracts", payload,
                                 "id = $1 and pro_id = $2", [contract_id, pro_id])
     return await pg.fetchrow(sql, *args)

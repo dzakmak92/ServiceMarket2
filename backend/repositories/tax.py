@@ -241,9 +241,12 @@ EXPENSE_FIELDS = {
 OCR_REVIEW_THRESHOLD = 0.75
 
 
-async def _check_expense_links(pro_id: str, payload: dict) -> None:
-    await ownership.require(pro_id, job_id=payload.get("job_id"))
-    ownership.require_storage_ref(pro_id, payload.get("storage_ref"))
+async def _check_expense_links(pro_id: str, payload: dict,
+                               current: Optional[dict] = None) -> None:
+    links = ownership.changed(current, job_id=payload.get("job_id"),
+                              storage_ref=payload.get("storage_ref"))
+    await ownership.require(pro_id, job_id=links.get("job_id"))
+    ownership.require_storage_ref(pro_id, links.get("storage_ref"))
 
 
 async def create_expense(pro_id: str, data: dict) -> dict:
@@ -299,7 +302,12 @@ async def update_expense(pro_id: str, expense_id: str, data: dict) -> Optional[d
     if not payload:
         return await pg.fetchrow(
             "select * from expenses where id = $1 and pro_id = $2", expense_id, pro_id)
-    await _check_expense_links(pro_id, payload)
+    cur = await pg.fetchrow(
+        "select job_id, storage_ref from expenses where id = $1 and pro_id = $2",
+        expense_id, pro_id)
+    if not cur:
+        return None
+    await _check_expense_links(pro_id, payload, cur)
     # Any manual edit means a human has looked at it.
     payload["needs_review"] = False
 

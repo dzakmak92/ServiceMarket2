@@ -60,6 +60,16 @@ async def require(pro_id: str, **ids: Optional[str]) -> None:
             raise NotOwned(f"{label} not found")
 
 
+def changed(current: Optional[dict], **ids: Optional[str]) -> dict:
+    """The ids an update actually changes. Editing a row resends the links it
+    already has, and one of those may since have been soft-deleted (an
+    expense on a deleted job): re-checking it refused the whole edit, while a
+    link that stays as it was grants nothing new."""
+    cur = current or {}
+    return {k: v for k, v in ids.items()
+            if v and str(v) != str(cur.get(k) or "")}
+
+
 async def require_line_sources(pro_id: str, lines: list[dict]) -> None:
     """Invoice lines may point back at the quote line or Nachtrag they came
     from. Those pointers must be this business's too, or a pro could pin a

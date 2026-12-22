@@ -51,6 +51,16 @@ def test_require_refuses_foreign_and_malformed_ids(monkeypatch):
     assert issubclass(ownership.NotOwned, LookupError)
 
 
+def test_update_checks_only_links_that_change():
+    """An edit resends the links a row already has; one of them may since
+    have been soft-deleted, and re-checking it refused the whole edit."""
+    old, new = "77777777-7777-7777-7777-777777777777", "88888888-8888-8888-8888-888888888888"
+    cur = {"job_id": __import__("uuid").UUID(old), "storage_ref": None}
+    assert ownership.changed(cur, job_id=old, storage_ref=None) == {}
+    assert ownership.changed(cur, job_id=new) == {"job_id": new}
+    assert ownership.changed(None, customer_id=old) == {"customer_id": old}
+
+
 def test_line_sources_are_checked_as_a_set(monkeypatch):
     seen = []
 
