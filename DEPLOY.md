@@ -8,39 +8,78 @@ other host is involved.
 
 ## 1 · Import the repo
 
-Vercel → **Add New → Project** → import `dzakmak92/ServiceMarket2`, branch
-`claude/zip-extract-md-compare-poze9h`.
+Vercel → **Add New → Project** → import `dzakmak92/ServiceMarket2`; production
+deploys from `main`.
 
 Leave the build settings alone — `vercel.json` already declares them:
 
 | | |
 |---|---|
-| Build | `cd frontend && npm install && npm run build` |
+| Build | copies `.claude/skills/hosting-manager` into `backend/skills/`, then `cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build` (the CI job in `.github/workflows/build.yml` runs the same build with `CI=true`) |
 | Output | `frontend/build` |
-| Function | `api/index.py`, Python runtime, 1024 MB, 60 s |
+| Function | `api/index.py`, Python runtime, `maxDuration` 60 s, bundles `backend/**` minus `.vercelignore` |
+| Cron | `GET /api/me/purge-due` daily at 03:00 UTC |
+| Headers | security headers on every path; a Content-Security-Policy on every non-`/api` path — see "Security headers" below |
 | Region | `fra1` (Frankfurt) — EU residency, and closest to the Supabase project in `eu-west-1` |
 
 ## 2 · Environment variables
 
 Settings → Environment Variables. Set for **Production** *and* **Preview**.
 
+Every variable the code reads, grouped by who reads it. "—" means unset is
+a supported state.
+
+**The function (`api/index.py` and `backend/`)**
+
+| Name | Value | Default | Notes |
+|---|---|---|---|
+| `DATABASE_URL` | `postgresql://postgres.mctkeujyujhafhbyokvs:PASSWORD@aws-0-eu-west-1.pooler.supabase.com:6543/postgres` | required | **Transaction pooler**. Serverless opens and drops connections constantly; the direct connection would exhaust its limit within minutes. Port 6543 also switches asyncpg's statement cache off, which the pooler requires |
+| `JWT_SECRET` | a long random string | required | `openssl rand -base64 48`. Changing it later logs everyone out. Without it every authenticated request fails |
+| `SUPABASE_URL` | `https://mctkeujyujhafhbyokvs.supabase.co` | — | Storage. Without it and the key below, uploads answer 503 |
+| `SUPABASE_SERVICE_KEY` | Supabase → Settings → API → `service_role` | — | Bypasses RLS. Server-side only — never expose it to the browser |
+| `FRONTEND_URL` | `https://servicemarket.at` | — | The canonical origin. Feeds the CORS allowlist and, more importantly, the **password-reset link**. Unset, the link falls back to `request.base_url`, so a reset mail sends the user to whatever host the request happened to arrive on — including the `*.vercel.app` one. In production a localhost value is ignored for CORS |
+| `ENVIRONMENT` | `production` | — | Makes auth cookies `Secure`, turns off `/api/docs`, `/api/redoc` and `/api/openapi.json`, and drops the localhost CORS origins. Vercel's own `VERCEL_ENV=production` (set automatically) counts the same, so preview deployments keep the docs |
+| `ADMIN_EMAILS` | `owner@your-domain.at` | — | Comma-separated. Adds the admin panel to these accounts, on top of the owner's address, which is hard-coded in `backend/auth.py` (`OWNER_ADMIN_EMAIL`) and always admin. An address counts only when that account's `users.is_email_verified` is true. There is no verification mail yet, so set it by hand once: `update users set is_email_verified = true where email = 'owner@your-domain.at';`. Accounts with `role = 'admin'` are admins regardless |
+| `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly erasure job. **Without it the job refuses and no account is ever deleted** — see below |
+| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the endpoint compares that with `PURGE_SECRET` |
+| `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
+| `MAIL_FROM` | `no-reply@your-domain.at` | `no-reply@servicemarket.at` | Must be a domain verified with your mail provider |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_STARTTLS` | *(alternative to Resend)* | port `587`, STARTTLS on | Used only when `RESEND_API_KEY` is unset |
+| `PRIVACY_NOTIFY_EMAIL` | comma-separated addresses | the admin list | Who is mailed when a data-subject request arrives |
+| `DB_POOL_MIN` / `DB_POOL_MAX` | integers | `0` / `3` | Connections per function instance. None idle, because an instance can sit frozen and the pooler counts open clients; a few rather than one, because one serialised overlapping requests. Raise `DB_POOL_MAX` only with the pooler's client limit in mind (instances × max) |
+| `DB_ACQUIRE_TIMEOUT` | seconds | `10` | How long a request waits for a free connection before answering 503 with `Retry-After` |
+| `DB_COMMAND_TIMEOUT` | seconds | `30` | Longest a single statement may run |
+| `DB_CONNECT_TIMEOUT` | seconds | `10` | Longest opening a connection may take, so an unreachable database fails fast instead of eating the 60 s |
+| `DB_MAX_IDLE` | seconds | `60` | An idle connection is closed after this |
+| `ANTHROPIC_API_KEY` | Anthropic API key | — | Prospector "Build website" (`services/site_builder.py`). Without it the button reports what is missing |
+| `TREG_TOKEN` | Treg token | — | Prospector sourcing and the site builder's research (place, reviews, web mentions). Without it sourcing is off |
+| `SITE_BUILDER_BUDGET_USD` | number | `8` | Spending cap per website build |
+| `SITE_BUILDER_MAX_MINUTES` | minutes | `120` (at least 15) | Time cap per website build |
+| `CLAUDE_ROUTINE_URL` / `CLAUDE_ROUTINE_TOKEN` | routine fire URL and token | — | Prospector website chat (`services/site_builder_chat.py`). The misspelling `CLOUDE_…` is accepted too |
+| `VERCEL_ENV`, `VERCEL_REGION` | *(set by Vercel)* | — | Production detection, and the region `/api/health` reports |
+
+**The frontend build**
+
 | Name | Value | Notes |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://postgres.mctkeujyujhafhbyokvs:PASSWORD@aws-0-eu-west-1.pooler.supabase.com:6543/postgres` | **Transaction pooler**. Serverless opens and drops connections constantly; the direct connection would exhaust its limit within minutes |
-| `JWT_SECRET` | a long random string | `openssl rand -base64 48`. Changing it later logs everyone out |
-| `SUPABASE_URL` | `https://mctkeujyujhafhbyokvs.supabase.co` | |
-| `SUPABASE_SERVICE_KEY` | Supabase → Settings → API → `service_role` | Bypasses RLS. Server-side only — never expose it to the browser |
-| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret | Onboarding fails closed without it |
-| `REACT_APP_TURNSTILE_SITE_KEY` | Turnstile **site** key | Public by design |
-| `REACT_APP_BACKEND_URL` | *(leave empty)* | The API is same-origin under `/api` |
-| `FRONTEND_URL` | `https://servicemarket.at` | The canonical origin. Feeds the CORS allowlist and, more importantly, the **password-reset link**. Unset, the link falls back to `request.base_url`, so a reset mail sends the user to whatever host the request happened to arrive on — including the `*.vercel.app` one |
-| `ENVIRONMENT` | `production` | Makes auth cookies `Secure` |
-| `ADMIN_EMAILS` | `owner@your-domain.at` | Comma-separated. Adds the admin panel to these accounts, on top of the owner's address, which is hard-coded in `backend/auth.py` (`OWNER_ADMIN_EMAIL`) and always admin. An address counts only when that account's `users.is_email_verified` is true. There is no verification mail yet, so set it by hand once: `update users set is_email_verified = true where email = 'owner@your-domain.at';`. Accounts with `role = 'admin'` are admins regardless |
-| `PURGE_SECRET` | a long random string | `openssl rand -base64 32`. Authenticates the nightly erasure job. **Without it the job refuses and no account is ever deleted** — see below |
-| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | Vercel sends this as `Authorization: Bearer` on every cron invocation; the endpoint accepts either header |
-| `RESEND_API_KEY` | Resend API key | **Required for password reset.** Without it no reset mail is sent and locked-out users cannot get back in — see below |
-| `MAIL_FROM` | `no-reply@your-domain.at` | Must be a domain verified with your mail provider |
-| `SMTP_HOST` etc. | *(alternative to Resend)* | `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_STARTTLS`. Used only when `RESEND_API_KEY` is unset |
+| `REACT_APP_BACKEND_URL` | *(leave empty)* | The API is same-origin under `/api`. Unset in a production build means the same |
+| `ENABLE_HEALTH_CHECK` | `true` | Development server only (craco) |
+
+**Tools and tests (never set on Vercel)**
+
+| Name | Read by | Notes |
+|---|---|---|
+| `SUPABASE_ANON_KEY`, `PROSPECTOR_SECRET` (+ `SUPABASE_URL`, `TREG_TOKEN`) | `backend/tools/prospector/*.py` | The sourcing and website-rating scripts, run from a workstation |
+| `MONGO_URL`, `DB_NAME` | `backend/tools/export_backup.py`, `import_from_mongo.py`, `migrate_gridfs.py`, `restore_backup.py` | The MongoDB-era data, until it is imported |
+| `PG_DUMP` | `backend/tools/backup_pg.py` | Path to a `pg_dump` at least as new as the server |
+| `SM_API_URL`, `SM_ADMIN`, `SM_PRO` | `backend/tests/test_ops_admin.py` | Optional live half of that test (`email:password` pairs) |
+| `BACKUP_TEST_DSN`, `BACKUP_TEST_RESTORE_DSN` | `backend/tests/test_backup_pg.py` | Optional dump/restore rehearsal |
+| `SCRIPT_TEST_TIMEOUT` | `backend/tests/conftest.py` | Seconds per script-style test under pytest (default 900) |
+
+**Not read by any code** — safe to delete from the Vercel project if they are
+set: `TURNSTILE_SECRET_KEY` and `REACT_APP_TURNSTILE_SITE_KEY` (the challenge
+was removed from onboarding; `services/turnstile.py` is not called by any
+route), and every `LLM_*` variable (nothing reads them).
 
 If the password contains `@ / # ? : % & +`, percent-encode it — it sits
 between `:` and `@` in a URL and an unencoded `@` truncates the hostname.
@@ -53,9 +92,14 @@ outstanding tokens invalidated on redemption — but **delivery needs a
 provider**. Set `RESEND_API_KEY` and `MAIL_FROM`, or the `SMTP_*` variables.
 
 Until one is set the endpoint still answers normally (it deliberately never
-reveals whether an address is registered) and writes the undelivered link to
-the server log at WARNING. That is the only way to unlock someone in the
-meantime, and it is not a substitute for configuring the mailer.
+reveals whether an address is registered), but **a reset cannot be
+completed**: the link is not written anywhere. It used to be logged, which
+made the log a list of working account takeovers for anyone with access to
+the Vercel dashboard or a log drain; now only "password reset mail for user
+<id> could not be sent" is logged at ERROR. Configure Resend before relying
+on self-service resets. The Resend request itself (endpoint, bearer key,
+sender, recipient, link in the body) is covered by
+`backend/tests/test_reset_mail.py` against a mocked HTTP call.
 
 ### The erasure job
 
@@ -68,6 +112,16 @@ It fails closed: with no `PURGE_SECRET` it returns 503 rather than running
 unauthenticated, because an endpoint that erases accounts must never be
 reachable by accident. Set both variables, then confirm after the first
 night that the run is in the Vercel cron log.
+
+The same run expires stale quotes, deletes spent reset tokens and old
+login-throttle counters (`platform_settings` keys `login_attempt:*`, older
+than a day) and purges old Prospector demos and builds. Each step runs even
+if another fails, but a failure is no longer swallowed: it is logged with the
+step's name and context, listed under `failures` in the response, and the
+response is **500** — so a broken night shows as a failed cron invocation
+rather than a green one. An account whose deletion had to be postponed
+(its files could not be erased) counts as a failure too. Nothing alerts on
+that yet — see "Error tracking" below.
 
 ## 2b · The custom domain
 
@@ -83,14 +137,9 @@ records Vercel displays at the registrar. Current expected state:
 Vercel serves new projects from `216.198.79.1`; older documentation says
 `76.76.21.21`. Use whatever the dashboard shows rather than either of these.
 
-Three things break silently when the domain changes, and none of them
+Two things break silently when the domain changes, and none of them
 produces an error that names the domain:
 
-- **Turnstile is bound to a hostname allowlist.** The site key must list
-  `servicemarket.at`. If it does not, the widget fails on the new domain and
-  onboarding refuses *every* new account, because the backend fails closed
-  without a valid token. The existing sign-in path is unaffected, so this
-  looks like "registration is broken" rather than a domain problem.
 - **`FRONTEND_URL`** — see the table above. A reset link pointing at the old
   host is a reset link pointing at a host Google Safe Browsing has flagged.
 - **`MAIL_FROM` needs the domain verified with the mail provider.** Owning
@@ -124,35 +173,47 @@ https://servicemarket.at/api/health
 Expected:
 
 ```json
-{"status":"ok","database":true,"version":"2.0.0","region":"fra1"}
+{"status":"ok","database":"connected","database_url_set":true,
+ "routes_mounted":237,"version":"2.0.0","region":"fra1"}
 ```
 
-`"database": false` means `DATABASE_URL` is wrong or unreachable — run
-`python backend/tools/check_db.py` locally with the same value; it names the
-cause.
+`"database": "unavailable"` means `DATABASE_URL` is wrong or unreachable —
+the body then carries a `detail` and a password-free breakdown of the DSN,
+and `python backend/tools/check_db.py` run locally with the same value names
+the cause. An `import_error` means a route module failed to import and the
+API routes are not mounted.
 
-Interactive API docs: `/api/docs`.
+Interactive API docs (`/api/docs`, `/api/redoc`, `/api/openapi.json`) exist
+locally and on preview deployments only; production does not serve them.
 
 ---
 
 ## What is deployed, and what is not
 
-**Live (70 routes):** auth, customers, jobs, quotes, invoices + PDF, tax
-(USt-VA / EÜR / DATEV / expenses), project mode (tasks, materials, diary,
-timer, documents, Nachträge), uploads, and the token-scoped customer portal.
+**Live:** 196 paths (238 operations) under `/api`, all on Postgres — auth
+(login, registration, password change and reset, sessions), onboarding and
+the business profile, customers, jobs, quotes (versions, numbers, portal
+decisions), invoices and their PDF, payments, Nachträge, project mode
+(tasks, materials, diary, timer, documents), recurring work, estimates and
+templates, uploads with signed downloads, tax (USt-VA, EÜR, expenses,
+DATEV, Steuerberater share), notifications, feedback, privacy and
+data-subject rights including the erasure job, the admin panel and the
+Prospector. `/api/health` reports the exact count it mounted.
 
-**Not deployed yet** — still MongoDB-backed, listed in `.vercelignore`:
-billing and subscriptions, the admin panel, push notifications, the business
-directory, feedback and support, privacy/data-rights endpoints, live
-location, payment links, and the legacy PM/tax/invoicing modules.
-
-They are excluded rather than broken: importing them on Vercel would fail at
-cold start because there is no MongoDB. Each returns once ported.
+**Not live:** Stripe. `POST /api/webhook/stripe` is a logged placeholder that
+answers 200 and ignores the event; there is no subscription billing yet.
+The MongoDB-era modules are gone from `backend/routes/`; what is left of that
+era is in `backend/tools/` (export, import, GridFS move), which
+`.vercelignore` keeps out of the function.
 
 ## Serverless constraints worth knowing
 
-- **Pool size is 1 per instance.** Vercel may run many instances at once;
-  ten connections each would exhaust the pooler. Set in `api/index.py`.
+- **Pool size is 0–3 per instance** (`DB_POOL_MIN` / `DB_POOL_MAX`), with a
+  10 s wait for a free connection (`DB_ACQUIRE_TIMEOUT`) after which the
+  request gets 503. Vercel may run many instances at once; ten connections
+  each would exhaust the pooler. Against a local PGlite set `DB_POOL_MAX=1`:
+  it shares one backend between connections and their cached statements
+  collide.
 - **No background tasks.** A serverless function is killed once the response
   is sent, so the old subscription-expiry loop cannot live here. It becomes a
   Vercel Cron or a `pg_cron` job in Supabase.
@@ -220,31 +281,92 @@ lives, and how long dumps are kept.
    `api/index.py` is a logged placeholder until then.
 5. **Port the remaining routes** listed above.
 
-### Optional — AI features (B2 lead structuring, B5 vision)
+## Migrations
 
-Absent by default, and absent is a supported state: the app runs exactly as it
-does without them.
+`backend/db/migrations/NNN_name.sql` are applied in numeric order by
+`backend/tools/migrate.py`, which records each file in
+`public.app_migrations` (filename, sha256, when, and whether it was run,
+marked or adopted) and never runs a recorded file again:
 
-| Variable | Example | Notes |
-|---|---|---|
-| `LLM_BASE_URL` | `https://api.mistral.ai/v1` | Any OpenAI-compatible endpoint |
-| `LLM_API_KEY` | | Provider key |
-| `LLM_MODEL` | `pixtral-12b-2409` | Vision-capable model for B5 |
-| `LLM_VISION` | `1` | **Separate switch.** Without it images are refused even with a valid key |
-| `LLM_PROVIDER` | `Mistral (EU)` | Label recorded in the audit trail and disclosed to customers |
+```bash
+# what has run and what is pending — changes nothing
+DATABASE_URL='postgresql://postgres:<pw>@db.<ref>.supabase.co:5432/postgres' \
+  python backend/tools/migrate.py --status
+python backend/tools/migrate.py --dry-run      # what would run
+python backend/tools/migrate.py                # apply what is pending
+```
 
-**On choosing a provider.** Job photos are the inside of a customer's home —
-personal data under DSGVO, and you are the controller. Two things follow:
+- Each file runs in one transaction with its bookkeeping row; the first
+  failure rolls that file back and stops the run.
+- Use port **5432** (direct or session pooler), not the app's 6543.
+- A host other than localhost asks for a typed "yes" unless `--yes` is given.
+- A file changed after it was applied is reported, not re-run. Fix forward
+  with a new file.
+- Comment-only files (changes applied through Supabase and recorded here for
+  history, such as `011`) are recorded without being sent.
 
-- Free tiers that train on submitted data (Mistral's Experiment tier, Google's
-  free tier) are fine for development against synthetic photos and unsuitable
-  for real customer images.
-- The hosted Chinese APIs — DeepSeek, Qwen, Kimi, GLM — process prompts in
-  China, which has no EU adequacy decision, and Chinese law can compel
-  disclosure. Their *weights* are open (Qwen3 Apache 2.0, DeepSeek and GLM
-  MIT), so the same models can run on EU infrastructure (Scaleway, OVH,
-  Nebius) or self-hosted. That keeps the capability and removes the transfer.
+**Production, first time.** 001–046 were applied through Supabase. When
+`supabase_migrations.schema_migrations` exists, the runner adopts every file
+whose stem (`016_password_reset`), unique name part (`password_reset`) or
+version matches a row there, with source `supabase`, and never re-applies it.
+Files recorded under a different name in Supabase (for example `011`, applied
+as `builtin_trade_templates_maler_sanitaer`) will show as pending, so run
+`--status` first, and if 001–046 are all in, record them once with
 
-`LLM_VISION` exists so that setting a key can never silently start sending
-photos: enabling it is a decision made on purpose, with a processor agreement
-behind it.
+```bash
+python backend/tools/migrate.py --mark-applied --through 046
+```
+
+After that, new files are applied with the plain command. Run it from a
+workstation or CI, never from the function (`backend/tools/` is not in the
+bundle).
+
+## Security headers
+
+`vercel.json` sends `X-Content-Type-Options`, `Referrer-Policy`, HSTS and
+`X-Frame-Options: SAMEORIGIN` on every path, and on every non-`/api` path a
+Content-Security-Policy:
+
+- scripts from this origin only — no inline script anywhere. `index.html`
+  loads `error-guard.js` as a file, and `craco.config.js` drops CRA's inlined
+  webpack runtime, whose content changes with every build;
+- inline styles allowed (the UI libraries inject `<style>` elements);
+- images from this origin, `data:`/`blob:`, `*.supabase.co` (signed Storage
+  URLs) and `*.tile.openstreetmap.org` (the service-area map);
+- `connect-src` this origin and `*.supabase.co`; frames from this origin and
+  `blob:` only; `object-src 'none'`; `frame-ancestors 'self'`.
+
+`SAMEORIGIN` rather than `DENY` because the invoice preview frames the
+app's own `/api/invoices/<id>/pdf`. API responses carry no CSP from
+`vercel.json`; the one HTML page the API serves, a Prospector demo, sets its
+own `sandbox` policy so its scripts run in an opaque origin. Adding a new
+third-party origin (an analytics host, a font CDN, a map provider) means
+adding it to the policy, or the browser blocks it — check the console for
+"Refused to load".
+
+## Sign-in protection
+
+- **Throttling.** Failed logins (and failed current-password checks on
+  password change) feed three counters, each a 15-minute window: 5 per
+  IP + address, 20 per address from anywhere, 50 per IP across addresses.
+  Any one at its limit answers 429 for 15 minutes. The per-address limit can
+  be tripped by anyone against someone else's account; it is set high so it
+  only caps distributed guessing. The IP is the first `X-Forwarded-For` hop,
+  which Vercel sets; off Vercel a client can forge it, which defeats the two
+  IP-keyed counters but not the per-address one.
+- **Timing.** An unknown address costs a full bcrypt check, as a wrong
+  password does, and registration hashes before checking for a duplicate.
+- **Account enumeration — open decision.** Registration still answers an
+  existing address with 400 "Email already registered" and a new one with a
+  session. Making both identical means not signing the user in on
+  registration and finishing it by mail instead — a change to the sign-up
+  flow that needs a working mailer first. Not done; it needs the owner's call.
+
+## Error tracking
+
+There is none. Failures are only in the Vercel function logs: the erasure
+job now fails loudly (500 plus a logged step), pool exhaustion logs
+"database pool exhausted", a failed reset mail logs at ERROR — but nobody is
+told. Choosing a service (Sentry has an EU region; Vercel log drains are the
+alternative) means a new account and a processor agreement, so it is left
+for the owner. Until then, check the cron log after a night's run.
