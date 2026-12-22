@@ -40,6 +40,8 @@ LINE_FIELDS = {
 QUOTE_FIELDS = {
     "title", "intro", "assumptions", "valid_until", "discount_pct",
     "template_id", "ai_sources", "ai_confidence",
+    # Migration 051: "unverbindlich, vorbehaltlich Besichtigung".
+    "subject_to_site_visit",
 }
 TIERS = ("basic", "standard", "premium")
 
@@ -375,6 +377,39 @@ async def readdress_for_job(pro_id: str, job_id: str, customer_id: str) -> None:
                 "update quotes set customer_id = $2 where id = $1", q["id"], customer_id)
 
 
+# What a draft's header may be changed to. Lines have their own PUT.
+DRAFT_HEADER = {"valid_until", "subject_to_site_visit"}
+
+
+async def update_draft(pro_id: str, quote_id: str, data: dict) -> dict:
+    """Edit a draft's validity date and whether it is non-binding.
+
+    Neither could be changed after the estimator wrote the quote, so a quote
+    without a "gültig bis" stayed acceptable for ever. Drafts only: the
+    customer holding a sent version holds its date too.
+    """
+    q = await pg.fetchrow(
+        "select status::text as status from quotes where id = $1 and pro_id = $2",
+        quote_id, pro_id)
+    if not q:
+        raise LookupError("Quote not found")
+    if q["status"] != "draft":
+        raise PermissionError(
+            "Dieses Angebot hat der Kunde bereits erhalten und kann nicht mehr "
+            "geändert werden. Änderungen bitte als neue Version speichern.")
+    payload = {k: v for k, v in data.items() if k in DRAFT_HEADER}
+    vu = payload.get("valid_until")
+    if vu and isinstance(vu, date) and vu < date.today():
+        raise ValueError("Das Gültigkeitsdatum des Angebots liegt in der Vergangenheit.")
+    if "subject_to_site_visit" in payload and payload["subject_to_site_visit"] is None:
+        payload.pop("subject_to_site_visit")
+    if payload:
+        sql, args = pg.build_update("quotes", payload, "id = $1 and pro_id = $2",
+                                    [quote_id, pro_id])
+        await pg.execute(sql, *args)
+    return await get(pro_id, quote_id)
+
+
 async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = None,
                  **fields) -> dict:
     """Create version N+1 of a quote, as a draft.
@@ -431,8 +466,9 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
                 await _insert_lines(con, str(pending), lines, ctx)
         return await get(pro_id, str(pending))
 
-    for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id"):
-        payload.setdefault(k, old[k])
+    for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id",
+              "subject_to_site_visit"):
+        payload.setdefault(k, old.get(k))
     payload.update({
         "pro_id": pro_id, "job_id": old["job_id"], "customer_id": old["customer_id"],
         "group_id": old["group_id"], "tier": old["tier"],

@@ -92,6 +92,11 @@ class RejectIn(BaseModel):
     reason: str = ""
 
 
+class QuoteHeaderPatch(BaseModel):
+    valid_until: Optional[date] = None
+    subject_to_site_visit: Optional[bool] = None
+
+
 class SiteIn(BaseModel):
     address: Optional[str] = Field(default=None, max_length=200)
     postal_code: Optional[str] = Field(default=None, max_length=20)
@@ -177,6 +182,22 @@ async def replace_lines(quote_id: str, body: LinesIn, user: dict = Depends(get_c
         raise HTTPException(404, str(e))
     except PermissionError as e:
         raise HTTPException(409, str(e))
+
+
+@router.patch("/{quote_id}")
+async def patch_quote(quote_id: str, body: QuoteHeaderPatch,
+                      user: dict = Depends(get_current_user)):
+    """A draft's validity date and its "unverbindlich" flag. `valid_until:
+    null` clears the date; omitting a field leaves it alone."""
+    pro_id = await require_pro_id(user)
+    try:
+        return await repo.update_draft(pro_id, quote_id, body.model_dump(exclude_unset=True))
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @router.post("/{quote_id}/revise", status_code=201)

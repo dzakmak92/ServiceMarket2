@@ -25,6 +25,7 @@ copyable in a week; a year of one business's own hours is not.
 from __future__ import annotations
 
 import logging
+from datetime import date, timedelta
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -267,6 +268,20 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
         logger.exception("breakdown failed for %s", body.job_key)
         result["breakdown"] = None
     return result
+
+
+# How long an estimator-made quote stays acceptable unless the pro changes
+# it. A quote with no date stayed acceptable for ever; 30 days is the usual
+# term for trade quotes here, and it is editable on the draft.
+QUOTE_VALID_DAYS = 30
+
+
+def _validity(site_visit: bool) -> dict:
+    """A validity date for every estimator quote, and the "unverbindlich,
+    vorbehaltlich Besichtigung" flag where the catalogue says the price cannot
+    be known before seeing the site (migration 051)."""
+    return {"valid_until": date.today() + timedelta(days=QUOTE_VALID_DAYS),
+            "subject_to_site_visit": bool(site_visit)}
 
 
 async def _new_job(pro_id: str, data: dict) -> dict:
@@ -541,6 +556,7 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     fields = {
         "title": body.title or job_title,
         "assumptions": ref["assumptions"] or None,
+        **_validity(any(r["job"].get("site_visit_required") for r in results.values())),
         # Confidence travels with the document. A quote built from a `low`
         # entry should not look identical to one built from a corroborated
         # band once it is sitting in a list a week later. The column is
@@ -686,6 +702,7 @@ async def multi_position_quote(body: MultiQuoteIn,
             pro_id, job_id, lines=lines, tier=body.positions[0].tier,
             title=title,
             assumptions="\n".join(assumptions) or None,
+            **_validity(any(r["job"].get("site_visit_required") for r in localised)),
             ai_confidence=worst,
             ai_sources=[f"estimation_catalogue/{estimator.catalogue()['version']}"]
                        + [r["job"]["key"] for r in localised])]
