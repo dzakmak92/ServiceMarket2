@@ -238,6 +238,9 @@ async def cashflow(user: dict = Depends(get_current_user)):
           left join invoices i
             on i.pro_id = $1
            and i.status <> 'draft'
+           -- A cancelled invoice keeps its outstanding figure (the Storno is a
+           -- separate row), so without this it was forecast as money coming in.
+           and i.cancelled_at is null and i.type <> 'storno'
            and i.outstanding > 0
            and date_trunc('week', i.due_date) = w.week_start
          group by w.week_start
@@ -248,6 +251,7 @@ async def cashflow(user: dict = Depends(get_current_user)):
     overdue = await pg.fetchval(
         "select coalesce(sum(outstanding), 0) from invoices "
         "where pro_id = $1 and status <> 'draft' and outstanding > 0 "
+        "and cancelled_at is null and type <> 'storno' "
         "and due_date < current_date",
         pro_id,
     )
