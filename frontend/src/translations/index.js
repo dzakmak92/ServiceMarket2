@@ -3,6 +3,7 @@ const t = {
     // ── pro-app ──
     pa_timer_elsewhere: "The timer is running on “{job}”. Starting it here stops it there.",
     pa_hours_split: "{diary} h diary + {timer} h timer",
+    pa_plan_view: "View plan",
     // ── security ──
     sec_pw_others_signed_out: 'All other devices have been signed out.',
     sec_logout_all: 'Sign out on all devices',
@@ -1312,7 +1313,7 @@ const t = {
     admin_retry_requested: '✓ Retry requested',
     // Invoicing (Austrian §11 UStG compliant)
     invoicing_subs: 'Subscriptions', invoicing_fees: 'Contact Fees', invoicing_storno: 'Storno', invoicing_settings: 'Company Settings',
-    invoicing_subs_title: 'Pro-membership invoices', invoicing_subs_help: 'Invoices for the €29.99/month Pro plan. Auto-generated on the 15th for the previous month (or trigger manually).',
+    invoicing_subs_title: 'Pro-membership invoices', invoicing_subs_help: 'Invoices for the Pro plan. Auto-generated on the 15th for the previous month (or trigger manually).',
     invoicing_fees_title: 'Contact-fee invoices', invoicing_fees_help: 'Monthly aggregated invoices for accumulated contact fees. Auto-generated on the 1st for the previous month.',
     invoicing_storno_title: 'Storno / credit notes', invoicing_storno_help: 'Cancellation invoices issued for previously issued documents. Original invoice is marked cancelled and fees are released back to pending.',
     invoicing_pending_fees_title: 'Pending contact fees', invoicing_pending_fees_help: 'Group by pro. Edit a fee\'s amount before the monthly aggregation runs.',
@@ -2068,6 +2069,7 @@ const t = {
     // ── pro-app ──
     pa_timer_elsewhere: "Der Timer läuft gerade bei „{job}“. Start hier stoppt ihn dort.",
     pa_hours_split: "{diary} h Tagebuch + {timer} h Zeiterfassung",
+    pa_plan_view: "Tarif ansehen",
     // ── security ──
     sec_pw_others_signed_out: 'Alle anderen Geräte wurden abgemeldet.',
     sec_logout_all: 'Auf allen Geräten abmelden',
@@ -3273,7 +3275,7 @@ const t = {
     admin_retry_requested: '✓ Wiederholung angefordert',
     // Invoicing (DE)
     invoicing_subs: 'Abos', invoicing_fees: 'Kontaktgebühren', invoicing_storno: 'Storno', invoicing_settings: 'Firmendaten',
-    invoicing_subs_title: 'Pro-Mitgliedschaftsrechnungen', invoicing_subs_help: 'Rechnungen für das €29,99/Monat Pro-Abo. Automatisch am 15. für den Vormonat erstellt (oder manuell auslösen).',
+    invoicing_subs_title: 'Pro-Mitgliedschaftsrechnungen', invoicing_subs_help: 'Rechnungen für das Pro-Abo. Automatisch am 15. für den Vormonat erstellt (oder manuell auslösen).',
     invoicing_fees_title: 'Kontaktgebühren-Rechnungen', invoicing_fees_help: 'Monatliche Sammelrechnungen für angefallene Kontaktgebühren. Automatisch am 1. für den Vormonat erstellt.',
     invoicing_storno_title: 'Stornorechnungen / Gutschriften', invoicing_storno_help: 'Stornorechnungen für bereits ausgestellte Rechnungen. Die Originalrechnung wird storniert, Gebühren werden wieder freigegeben.',
     invoicing_pending_fees_title: 'Offene Kontaktgebühren', invoicing_pending_fees_help: 'Gruppiert nach Pro. Betrag einer Gebühr vor der monatlichen Sammelrechnung anpassen.',
@@ -4018,6 +4020,7 @@ const t = {
     // ── pro-app ──
     pa_timer_elsewhere: "Zamanlayıcı şu anda “{job}” işinde çalışıyor. Burada başlatmak onu orada durdurur.",
     pa_hours_split: "{diary} sa günlük + {timer} sa zamanlayıcı",
+    pa_plan_view: "Tarifeyi görüntüle",
     // ── security ──
     sec_pw_others_signed_out: 'Diğer tüm cihazlarda oturum kapatıldı.',
     sec_logout_all: 'Tüm cihazlarda oturumu kapat',
@@ -5234,7 +5237,7 @@ const t = {
     admin_retry_requested: '✓ Tekrar deneme istendi',
     // Invoicing (TR)
     invoicing_subs: 'Abonelikler', invoicing_fees: 'İletişim Ücretleri', invoicing_storno: 'İade', invoicing_settings: 'Şirket Bilgileri',
-    invoicing_subs_title: 'Pro üyelik faturaları', invoicing_subs_help: 'Aylık €29,99 Pro abonelik faturaları. Önceki ay için her ayın 15\'inde otomatik (veya manuel) oluşturulur.',
+    invoicing_subs_title: 'Pro üyelik faturaları', invoicing_subs_help: 'Pro abonelik faturaları. Önceki ay için her ayın 15\'inde otomatik (veya manuel) oluşturulur.',
     invoicing_fees_title: 'İletişim ücreti faturaları', invoicing_fees_help: 'Bir önceki ay biriken iletişim ücretleri için toplu faturalar. Her ayın 1\'inde otomatik oluşturulur.',
     invoicing_storno_title: 'İade / kredi notları', invoicing_storno_help: 'Daha önce kesilmiş faturalar için iptal belgeleri. Orijinal fatura iptal olarak işaretlenir, ücretler bekleyene geri döner.',
     invoicing_pending_fees_title: 'Bekleyen iletişim ücretleri', invoicing_pending_fees_help: 'Pro\'ya göre gruplandırılmış. Aylık toplama öncesi ücret tutarını düzenle.',
@@ -5900,6 +5903,7 @@ const t = {
     // ── pro-app ──
     pa_timer_elsewhere: "El temporizador está en marcha en «{job}». Iniciarlo aquí lo detiene allí.",
     pa_hours_split: "{diary} h diario + {timer} h temporizador",
+    pa_plan_view: "Ver plan",
     // ── security ──
     sec_pw_others_signed_out: 'Se ha cerrado la sesión en todos los demás dispositivos.',
     sec_logout_all: 'Cerrar sesión en todos los dispositivos',
@@ -7114,7 +7118,7 @@ const t = {
     admin_retry_requested: '✓ Reintento solicitado',
     // Invoicing (ES)
     invoicing_subs: 'Suscripciones', invoicing_fees: 'Tarifas de contacto', invoicing_storno: 'Anulación', invoicing_settings: 'Datos de la empresa',
-    invoicing_subs_title: 'Facturas de membresía Pro', invoicing_subs_help: 'Facturas del plan Pro de €29,99/mes. Auto-generadas el día 15 para el mes anterior (o manualmente).',
+    invoicing_subs_title: 'Facturas de membresía Pro', invoicing_subs_help: 'Facturas del plan Pro. Auto-generadas el día 15 para el mes anterior (o manualmente).',
     invoicing_fees_title: 'Facturas de tarifas de contacto', invoicing_fees_help: 'Facturas mensuales agregadas por las tarifas de contacto. Auto-generadas el día 1 para el mes anterior.',
     invoicing_storno_title: 'Notas de crédito / anulación', invoicing_storno_help: 'Anulaciones de facturas ya emitidas. La factura original se marca cancelada y las tarifas vuelven a pendiente.',
     invoicing_pending_fees_title: 'Tarifas de contacto pendientes', invoicing_pending_fees_help: 'Agrupadas por profesional. Edita el importe antes del cierre mensual.',
