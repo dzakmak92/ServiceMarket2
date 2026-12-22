@@ -22,10 +22,14 @@ export default function EInvoiceActions({ invoice, t }) {
 
   useEffect(() => {
     let live = true;
-    api.get(`/api/invoices/${invoice.id}`)
-      .then((r) => { if (live) setArchive(r.data?.archive || null); })
-      .catch(() => {});
-    return () => { live = false; };
+    const load = () => api.get(`/api/invoices/${invoice.id}`)
+      .then((r) => { if (live) setArchive(r.data?.archive || null); return r.data?.archive; })
+      .catch(() => null);
+    // An invoice issued before archiving existed is archived by the PDF
+    // request the preview makes at the same moment; look once more after it.
+    let timer;
+    load().then((a) => { if (!a && live) timer = setTimeout(load, 2500); });
+    return () => { live = false; clearTimeout(timer); };
   }, [invoice.id]);
 
   const order = (invoice.invoice_country || 'AT').toUpperCase() === 'AT'
