@@ -26,13 +26,15 @@ Postgres — `001` reaches into an `extensions` schema and `008` writes to
     create table storage.buckets (id text primary key, name text,
         public boolean, file_size_limit bigint, allowed_mime_types text[]);
 
+Against PGlite (one backend shared by every connection) also set
+DB_POOL_MAX=1: more than one cached-statement connection collides there.
+
 Without DATABASE_URL it skips rather than fails: not every checkout has a
 Postgres, and a test that cannot run is not a test that failed.
 """
 from __future__ import annotations
 
 import itertools
-import logging
 import os
 import sys
 from datetime import date, timedelta
@@ -77,23 +79,21 @@ def step(title):
     print(f"\n── {title} ──")
 
 
-# Captures the server-side log. With no mailer configured the reset endpoint
-# logs the link it could not deliver — which is both an operator's only route
-# to unlock someone today, and the only way this test can see a token that by
-# design never appears in a response body.
-_LOG: list[str] = []
+# Captures outgoing mail. The reset token by design never appears in a
+# response body, and no longer in a log line either (a logged link is the
+# account to anyone who can read the logs), so the test reads it where a user
+# would: in the message the mailer was asked to send.
+_MAIL: list[dict] = []
 
 
-class _Capture(logging.Handler):
-    def emit(self, record):
-        try:
-            _LOG.append(record.getMessage())
-        except Exception:  # noqa: BLE001
-            pass
+async def _capture_send(*, to, subject, text):
+    _MAIL.append({"to": to, "subject": subject, "text": text})
+    return True
 
 
-logging.getLogger().addHandler(_Capture())
-logging.getLogger().setLevel(logging.INFO)
+from services import mailer as _mailer  # noqa: E402
+
+_mailer.send = _capture_send
 
 
 def _query(sql, *args):
@@ -102,32 +102,35 @@ def _query(sql, *args):
     The app owns a pool bound to the TestClient's loop; borrowing it here
     would raise "another operation is in progress". A separate short-lived
     connection is simpler than threading the pool through.
+
+    No statement cache, and a bounded close: against PGlite (and a
+    transaction pooler) close() can wait forever for a reply that never
+    comes, which is what hung this test on the password-reset step — the
+    first place it opened a connection of its own.
     """
     import asyncio
     import asyncpg
 
     async def run():
-        con = await asyncpg.connect(os.environ["DATABASE_URL"])
+        con = await asyncpg.connect(os.environ["DATABASE_URL"], statement_cache_size=0)
         try:
             return await con.fetch(sql, *args)
         finally:
-            await con.close()
+            try:
+                await asyncio.wait_for(con.close(), 5)
+            except Exception:  # noqa: BLE001 — the rows are already read
+                con.terminate()
     return asyncio.run(run())
 
 
 def _reset_token_for(email):
-    """The clear token, recovered the only way it can be without a mailer.
-
-    `services.mailer` logs the link when nothing is configured to deliver it;
-    that log line is an operator's only route to unlock someone today. Here
-    the token is regenerated from the same source the endpoint used — the
-    caplog equivalent — by matching the stored hash against the logged link.
-    """
+    """The clear token, read from the reset mail sent to this address."""
     import re
-    for rec in _LOG:
-        m = re.search(r"token=([A-Za-z0-9_\-]+)", rec)
-        if m:
-            return m.group(1)
+    for mail in reversed(_MAIL):
+        if mail["to"] == email:
+            m = re.search(r"token=([A-Za-z0-9_\-]+)", mail["text"])
+            if m:
+                return m.group(1)
     return None
 
 
@@ -194,9 +197,24 @@ with TestClient(entry.app) as c:
     check(pro.get("business_address") == "Werkgasse 4", "and the street")
     check(abs((pro.get("service_center_lat") or 0) - 48.2082) < 0.001,
           f"the location step's coordinates were kept ({pro.get('service_center_lat')})")
+    # Refs sent at onboarding are dropped: no profile exists yet, so nothing
+    # can have been uploaded under it and a ref then is someone else's file.
+    # The documents arrive from Settings instead, under the pro's own prefix.
+    check(pro.get("meister_file_id") is None,
+          f"a document ref sent before the profile existed is dropped ({pro.get('meister_file_id')!r})")
+    pid = pro.get("id")
+    lic = c.put("/api/profile/pro/documents/licence",
+                json={"storage_ref": f"documents/{pid}/licence.pdf"})
+    mst = c.put("/api/profile/pro/documents/meister",
+                json={"storage_ref": f"documents/{pid}/meister.pdf"})
+    check(ok(lic) and ok(mst), f"documents are added from Settings ({lic.status_code}, {mst.status_code})")
+    bad = c.put("/api/profile/pro/documents/meister",
+                json={"storage_ref": f"documents/{pid}/../other/meister.pdf"})
+    check(bad.status_code == 400, f"a ref that walks out of the prefix is refused ({bad.status_code})")
+    pro = c.get("/api/profile/pro").json()
     # The Meisterbrief is its own document — filed under the licence it would
     # be a qualification nobody checked, shown as one that was.
-    check(pro.get("meister_file_id") == "documents/placeholder-meister",
+    check(pro.get("meister_file_id") == f"documents/{pid}/meister.pdf",
           f"the Meisterbrief is stored separately ({pro.get('meister_file_id')!r})")
     check(pro.get("meister_status") == "pending",
           f"and queued for verification like the licence ({pro.get('meister_status')!r})")

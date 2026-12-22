@@ -123,8 +123,19 @@ async def list_materials(pro_id: str, job_id: str) -> dict:
     }
 
 
+def _check_photos(pro_id: str, photos, keep=()) -> None:
+    """Material photos are storage refs signed later through /uploads/signed;
+    only this business's job photos may be added as one. Refs already on the
+    row (`keep`) pass as they are, so an old entry cannot block adding the
+    next photo."""
+    for ref in photos or []:
+        if ref not in keep:
+            ownership.require_storage_ref(pro_id, ref, ("job-photos",))
+
+
 async def create_material(pro_id: str, job_id: str, data: dict) -> dict:
     await _guard(pro_id, job_id)
+    _check_photos(pro_id, data.get("photos"))
     payload = {k: v for k, v in data.items() if k in MATERIAL_FIELDS and v is not None}
     payload["job_id"] = job_id
     sql, args = pg.build_insert("job_materials", payload)
@@ -134,6 +145,11 @@ async def create_material(pro_id: str, job_id: str, data: dict) -> dict:
 async def update_material(pro_id: str, job_id: str, material_id: str,
                           data: dict) -> Optional[dict]:
     await _guard(pro_id, job_id)
+    if data.get("photos"):
+        current = await pg.fetchval(
+            "select photos from job_materials where id = $1 and job_id = $2",
+            material_id, job_id)
+        _check_photos(pro_id, data["photos"], keep=set(current or []))
     payload = {k: v for k, v in data.items() if k in MATERIAL_FIELDS and v is not None}
     if not payload:
         return None
@@ -256,11 +272,24 @@ async def list_time_logs(pro_id: str, job_id: str) -> dict:
 
 
 # ── Documents ──────────────────────────────────────────────────────────
-async def add_document(pro_id: str, job_id: str, data: dict) -> dict:
+# Buckets a job document can live in: what POST /api/uploads writes for the
+# kinds a job takes. A logo or a licence scan is not a job document.
+JOB_DOC_BUCKETS = ("job-photos", "documents", "receipts", "signatures")
+
+
+async def add_document(pro_id: str, job_id: str, data: dict, *,
+                       just_uploaded: bool = False) -> dict:
     await _guard(pro_id, job_id)
     # The ref is signed into a URL later (portal, Jobakte), so it must name a
-    # file this business uploaded, not one it merely knows the key of.
-    ownership.require_storage_ref(pro_id, data.get("storage_ref"))
+    # file this business uploaded, not one it merely knows the key of — and
+    # one that exists. The upload route has just written it, so it skips the
+    # round trip to storage.
+    if not data.get("storage_ref"):
+        raise ownership.NotOwned("File not found")
+    if just_uploaded:
+        ownership.require_storage_ref(pro_id, data["storage_ref"], JOB_DOC_BUCKETS)
+    else:
+        await ownership.require_stored_file(pro_id, data["storage_ref"], JOB_DOC_BUCKETS)
     payload = {k: v for k, v in data.items()
                if k in {"kind", "storage_ref", "filename", "content_type",
                         "size_bytes", "caption", "taken_at", "customer_visible"}

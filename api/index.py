@@ -20,8 +20,11 @@ that, an import error means Vercel never receives an `app` object at all and
 every request returns INTERNAL_FUNCTION_INVOCATION_FAILED with no module name
 and no traceback — a failure that erases its own explanation.
 """
-from __future__ import annotations
-
+# No `from __future__ import annotations` here: the route functions below are
+# defined inside _build_app() and annotated with names imported there
+# (Request). Postponed annotations are strings resolved against module
+# globals, where those names do not exist, so FastAPI took `request` for a
+# query parameter: the Stripe webhook answered 422 and /api/openapi.json 500.
 import json
 import logging
 import os
@@ -49,15 +52,26 @@ def _build_app():
     from fastapi import FastAPI, Request
     from fastapi.middleware.cors import CORSMiddleware
 
-    app = FastAPI(title="ServiceMarket API", version="2.0.0", docs_url="/api/docs",
-                  openapi_url="/api/openapi.json")
+    # Production is ENVIRONMENT=production, or Vercel's own production marker
+    # (the same test auth._is_production makes for cookies).
+    production = (os.environ.get("VERCEL_ENV") == "production"
+                  or os.environ.get("ENVIRONMENT", "").lower() in ("production", "prod"))
+
+    # The interactive docs and the schema are a map of every route and field
+    # for anyone who asks; in production nobody needs them, so they are off.
+    app = FastAPI(title="ServiceMarket API", version="2.0.0",
+                  docs_url=None if production else "/api/docs",
+                  redoc_url=None if production else "/api/redoc",
+                  openapi_url=None if production else "/api/openapi.json")
 
     # In production the API is same-origin with the SPA, so CORS only matters
-    # for local development against a separately-served frontend.
+    # for local development against a separately-served frontend. A localhost
+    # origin with credentials in production would let any page served on a
+    # visitor's own machine call the API with their session.
     origins = [o for o in (
         os.environ.get("FRONTEND_URL"),
-        "http://localhost:3000", "http://localhost:3001",
-    ) if o]
+        *(() if production else ("http://localhost:3000", "http://localhost:3001")),
+    ) if o and not (production and ("localhost" in o or "127.0.0.1" in o))]
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"])
 
@@ -118,6 +132,16 @@ def _build_app():
         @app.exception_handler(NotOwned)
         async def _not_owned(_request: Request, exc: NotOwned):
             return JSONResponse({"detail": str(exc) or "Not found"}, status_code=404)
+
+        from db.pg import PoolTimeout
+
+        # Every connection on this instance is busy: say so and let the
+        # client retry, rather than holding the request open.
+        @app.exception_handler(PoolTimeout)
+        async def _pool_timeout(_request: Request, exc: PoolTimeout):
+            logger.error("database pool exhausted: %s", exc)
+            return JSONResponse({"detail": "The service is busy. Please try again."},
+                                status_code=503, headers={"Retry-After": "2"})
     except Exception as exc:  # noqa: BLE001 — must not propagate
         import_error = f"{type(exc).__name__}: {exc}"
         logger.error("route import failed — API routes are NOT mounted\n%s",
@@ -142,10 +166,12 @@ def _build_app():
             # Imported inside the guard: if backend/ is missing from the
             # bundle this raises ModuleNotFoundError, and an unguarded import
             # would abort lifespan as surely as a failed connection.
-            from db.pg import init_pool
-            # One connection per instance. Vercel may run many instances
-            # concurrently, and each holding ten would exhaust the pooler.
-            await init_pool(min_size=0, max_size=1)
+            from db.pg import init_pool, serverless_pool_size
+            # A few connections per instance, none idle (DB_POOL_MIN/MAX,
+            # default 0/3). Vercel may run many instances concurrently, and
+            # each holding ten would exhaust the pooler.
+            lo, hi = serverless_pool_size()
+            await init_pool(min_size=lo, max_size=hi)
         except Exception as exc:  # noqa: BLE001 — must not propagate
             logger.error("startup: Postgres pool unavailable: %s", _scrub(str(exc)))
 

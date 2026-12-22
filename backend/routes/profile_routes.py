@@ -225,10 +225,10 @@ async def set_document(kind: str, body: DocumentIn, user: dict = Depends(get_cur
         # Only a file this pro uploaded to the documents bucket. Without the
         # check a pro could point their badge at anyone's file.
         try:
-            bucket, key = storage.parse_ref(ref)
-        except storage.StorageError:
+            storage.normalize_ref(ref, pro_id=pro_id, buckets=(storage.BUCKET_DOCUMENTS,))
+        except storage.InvalidRef:
             raise HTTPException(400, "Invalid document reference")
-        if bucket != storage.BUCKET_DOCUMENTS or not key.startswith(f"{pro_id}/"):
+        if await storage.exists(*storage.parse_ref(ref)) is False:
             raise HTTPException(400, "Invalid document reference")
     file_col, status_col = cols
     # A new file goes back into the review queue; removing it clears the badge.

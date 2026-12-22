@@ -21,6 +21,7 @@ import zipfile
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
 
 from auth import get_current_user, require_admin
@@ -378,39 +379,64 @@ async def purge_due(request: Request):
     # accounts, and `==` on a str leaks its length and prefix through timing.
     if not secret or not hmac.compare_digest(supplied or "", secret):
         raise HTTPException(403, "Forbidden")
-    out = await repo.purge_due()
+    log = logging.getLogger(__name__)
+    out: dict = {}
+    failures: list[dict] = []
+
+    # Each step runs whatever the others do, but a failure is no longer
+    # swallowed: it is logged with its step and returned, and the response is
+    # a 500, so Vercel's cron log shows the run as failed instead of green.
+    async def step(name: str, fn):
+        try:
+            result = await fn()
+        except Exception as exc:  # noqa: BLE001 — recorded, reported below
+            log.exception("purge-due: step %s failed", name)
+            failures.append({"step": name, "error": f"{type(exc).__name__}: {exc}"[:300]})
+            return
+        if isinstance(result, dict):
+            out.update(result)
+
+    async def erasure():
+        return await repo.purge_due()
+
     # Offers past their validity date close themselves; before this nothing
     # did, so an expired quote stayed acceptable until the pro noticed.
-    try:
+    async def quote_expiry():
         from repositories import quotes as quotes_repo
-        out["quotes_expired"] = await quotes_repo.expire_stale()
-    except Exception:
-        logging.getLogger(__name__).exception("quote expiry failed")
+        return {"quotes_expired": await quotes_repo.expire_stale()}
+
     # Spent reset tokens and old lockout counters hold IP addresses; the same
     # daily run removes them once they have no purpose left.
-    try:
-        out.update(await repo.sweep_security_traces())
-    except Exception:
-        logging.getLogger(__name__).exception("security trace sweep failed")
-    # Prospect demo drafts are kept 60 days; the same daily run removes them.
-    try:
+    async def security_traces():
+        return await repo.sweep_security_traces()
+
+    # Prospect demo drafts are kept 60 days; website-build jobs keep the
+    # research they gave the agent (review texts, website text) as long.
+    async def prospect_purge():
         from db import pg
-        n = await pg.fetchval(
-            "with d as (delete from prospect_demos where delete_after < current_date returning 1) "
-            "select count(*) from d")
-        if isinstance(out, dict):
-            out["prospect_demos_deleted"] = n
-    except Exception:
-        logging.getLogger(__name__).exception("prospect demo purge failed")
-    # Website-build jobs keep the research they gave the agent (review texts,
-    # website text); they go after the same 60 days.
-    try:
-        from db import pg
-        n = await pg.fetchval(
-            "with d as (delete from prospect_builds where status in ('done', 'failed') "
-            "and started_at < now() - interval '60 days' returning 1) select count(*) from d")
-        if isinstance(out, dict):
-            out["prospect_builds_deleted"] = n
-    except Exception:
-        logging.getLogger(__name__).warning("prospect build purge skipped (migration 023 applied?)")
+        res = {}
+        if await pg.fetchval("select to_regclass('prospect_demos') is not null"):
+            res["prospect_demos_deleted"] = await pg.fetchval(
+                "with d as (delete from prospect_demos where delete_after < current_date "
+                "returning 1) select count(*) from d")
+        if await pg.fetchval("select to_regclass('prospect_builds') is not null"):
+            res["prospect_builds_deleted"] = await pg.fetchval(
+                "with d as (delete from prospect_builds where status in ('done', 'failed') "
+                "and started_at < now() - interval '60 days' returning 1) select count(*) from d")
+        return res
+
+    await step("erasure", erasure)
+    await step("quote_expiry", quote_expiry)
+    await step("security_traces", security_traces)
+    await step("prospect_purge", prospect_purge)
+
+    # An account whose files could not be erased is retried tomorrow, but
+    # today's run did not do its job for that person: that is a failure too.
+    if out.get("postponed"):
+        log.error("purge-due: %d account deletion(s) postponed: %s",
+                  len(out["postponed"]), out["postponed"])
+        failures.append({"step": "erasure", "error": f"{len(out['postponed'])} postponed"})
+    if failures:
+        out["failures"] = failures
+        return JSONResponse(out, status_code=500)
     return out

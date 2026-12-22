@@ -40,6 +40,43 @@ _init_lock = asyncio.Lock()
 _POOLER_PORTS = {"6543"}
 
 
+def _env_num(name: str, default: float, cast=float):
+    """A numeric setting from the environment, falling back on nonsense."""
+    raw = os.environ.get(name)
+    if raw in (None, ""):
+        return default
+    try:
+        value = cast(raw)
+    except ValueError:
+        logger.warning("%s=%r is not a number; using %s", name, raw, default)
+        return default
+    return value if value >= 0 else default
+
+
+def serverless_pool_size() -> tuple[int, int]:
+    """(min, max) for one serverless instance: DB_POOL_MIN / DB_POOL_MAX.
+
+    Defaults 0 and 3. Zero idle connections, because an instance can sit
+    frozen for minutes and Supabase's pooler counts every open client. A few
+    rather than one, because an instance can serve overlapping requests, and
+    a single connection serialised them — or deadlocked a request that
+    queried through the pool while holding a transaction, until Vercel's
+    60-second limit killed it.
+    """
+    lo = int(_env_num("DB_POOL_MIN", 0, int))
+    hi = max(1, int(_env_num("DB_POOL_MAX", 3, int)))
+    return min(lo, hi), hi
+
+
+def _acquire_timeout() -> float:
+    """DB_ACQUIRE_TIMEOUT, seconds a request waits for a free connection."""
+    return _env_num("DB_ACQUIRE_TIMEOUT", 10.0)
+
+
+class PoolTimeout(RuntimeError):
+    """No connection became free in time. Answered as 503, not a hang."""
+
+
 def _check_dsn(dsn: str) -> None:
     """Reject a DSN Python cannot parse, with an explanation.
 
@@ -94,8 +131,15 @@ async def init_pool(dsn: Optional[str] = None, *, min_size: int = 1, max_size: i
     # connection. Without the latter an unreachable database hangs until the
     # platform kills the request — on Vercel that is the full maxDuration
     # spent doing nothing, on every request, instead of failing quickly.
-    kwargs: dict[str, Any] = {"min_size": min_size, "max_size": max_size,
-                              "command_timeout": 30, "timeout": 10}
+    # Both overridable: DB_COMMAND_TIMEOUT (default 30 s) and
+    # DB_CONNECT_TIMEOUT (default 10 s). Idle connections are closed after
+    # DB_MAX_IDLE seconds (default 60), well inside the pooler's own limit.
+    kwargs: dict[str, Any] = {
+        "min_size": min_size, "max_size": max_size,
+        "command_timeout": _env_num("DB_COMMAND_TIMEOUT", 30.0),
+        "timeout": _env_num("DB_CONNECT_TIMEOUT", 10.0),
+        "max_inactive_connection_lifetime": _env_num("DB_MAX_IDLE", 60.0),
+    }
     if _is_transaction_pooler(dsn):
         # pgbouncer in transaction mode cannot hold prepared statements.
         kwargs["statement_cache_size"] = 0
@@ -150,28 +194,47 @@ async def get_pool() -> asyncpg.Pool:
         return _pool
 
 
+@asynccontextmanager
+async def connection() -> AsyncIterator[asyncpg.Connection]:
+    """A pooled connection, waited for at most DB_ACQUIRE_TIMEOUT seconds.
+
+    asyncpg waits forever by default. With a small pool that turned one slow
+    request into every request on the instance hanging until the platform
+    killed it; now the waiters fail fast with PoolTimeout.
+    """
+    p = await get_pool()
+    try:
+        con = await p.acquire(timeout=_acquire_timeout())
+    except asyncio.TimeoutError as exc:
+        raise PoolTimeout("no database connection became free in time") from exc
+    try:
+        yield con
+    finally:
+        await p.release(con)
+
+
 # ── Query helpers ──────────────────────────────────────────────────────
 # asyncpg returns Record objects; routes and repositories want plain dicts
 # so FastAPI can serialise them without a custom encoder.
 
 async def fetch(sql: str, *args: Any) -> list[dict]:
-    async with (await get_pool()).acquire() as con:
+    async with connection() as con:
         return [dict(r) for r in await con.fetch(sql, *args)]
 
 
 async def fetchrow(sql: str, *args: Any) -> Optional[dict]:
-    async with (await get_pool()).acquire() as con:
+    async with connection() as con:
         row = await con.fetchrow(sql, *args)
         return dict(row) if row else None
 
 
 async def fetchval(sql: str, *args: Any) -> Any:
-    async with (await get_pool()).acquire() as con:
+    async with connection() as con:
         return await con.fetchval(sql, *args)
 
 
 async def execute(sql: str, *args: Any) -> str:
-    async with (await get_pool()).acquire() as con:
+    async with connection() as con:
         return await con.execute(sql, *args)
 
 
@@ -187,7 +250,7 @@ async def transaction() -> AsyncIterator[asyncpg.Connection]:
             inv = await con.fetchrow("insert into invoices ... returning *")
             await con.executemany("insert into invoice_lines ...", rows)
     """
-    async with (await get_pool()).acquire() as con:
+    async with connection() as con:
         async with con.transaction():
             yield con
 
