@@ -527,7 +527,7 @@ async def portal_invoice_pdf(share_token: str, invoice_id: str):
     from fastapi.responses import Response
 
     from repositories import invoices as invoices_repo
-    from services.invoice_pdf import render_invoice_pdf
+    from services import invoice_archive as archive
 
     try:
         row = await pg.fetchrow(
@@ -542,7 +542,8 @@ async def portal_invoice_pdf(share_token: str, invoice_id: str):
     if not row:
         raise HTTPException(404, "Diese Rechnung ist über diesen Link nicht verfügbar.")
     inv = await invoices_repo.get(row["pro_id"], row["id"])
-    pdf = render_invoice_pdf(inv)
+    # The archived copy: the customer gets the document as it was issued.
+    pdf, _ = await archive.document(inv, "pdf", archive.pdf_renderer(inv))
     name = (inv.get("invoice_number") or "rechnung").replace("/", "-")
     return Response(content=pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'inline; filename="{name}.pdf"',

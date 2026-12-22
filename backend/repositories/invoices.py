@@ -321,7 +321,8 @@ async def readiness(pro_id: str, invoice_id: str) -> dict:
 
 async def issue(pro_id: str, invoice_id: str, *,
                 service_date_start=None, service_date_end=None,
-                payment_terms_days: Optional[int] = None) -> dict:
+                payment_terms_days: Optional[int] = None,
+                user_id: Optional[str] = None) -> dict:
     """Freeze and issue. One transaction, so the number is consumed only if
     the whole operation succeeds."""
     async with pg.transaction() as con:
@@ -496,6 +497,15 @@ async def issue(pro_id: str, invoice_id: str, *,
             json.dumps(prior_list) if prior_list else None,
         )
 
+        # GoBD: who issued what, when, for how much — in the same transaction,
+        # so there is no issued invoice without its record.
+        from services.invoice_archive import audit
+        await audit(con, pro_id=pro_id, user_id=user_id, entity_id=invoice_id,
+                    action="issued",
+                    detail={"invoice_number": issued["invoice_number"],
+                            "type": inv["type"], "gross_total": net + vat,
+                            "net_total": net, "vat_total": vat})
+
         # A Nachtrag counts as billed only once it is on an issued invoice
         # that bills work — not when a draft is drawn up. Flipping it at draft
         # time meant an abandoned draft swallowed it, and it was never on the
@@ -514,7 +524,8 @@ async def issue(pro_id: str, invoice_id: str, *,
     return dict(issued)
 
 
-async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
+async def storno(pro_id: str, invoice_id: str, reason: str, *,
+                 user_id: Optional[str] = None) -> dict:
     """Issue a credit note mirroring the original with negative amounts.
 
     An issued invoice is never edited or deleted; it is cancelled by a
@@ -608,6 +619,17 @@ async def storno(pro_id: str, invoice_id: str, reason: str) -> dict:
             "update invoices set cancelled_by_storno_id = $2, cancelled_at = now(), "
             "status = 'cancelled', storno_reason = $3 where id = $1",
             invoice_id, st["id"], (reason or "").strip()[:500])
+
+        from services.invoice_archive import audit
+        await audit(con, pro_id=pro_id, user_id=user_id, entity_id=str(st["id"]),
+                    action="storno_issued",
+                    detail={"invoice_number": st["invoice_number"],
+                            "cancels": orig["invoice_number"],
+                            "gross_total": st["gross_total"], "reason": reason})
+        await audit(con, pro_id=pro_id, user_id=user_id, entity_id=invoice_id,
+                    action="cancelled",
+                    detail={"invoice_number": orig["invoice_number"],
+                            "storno_number": st["invoice_number"], "reason": reason})
 
         # The Nachträge it billed are unbilled again — the invoice and its
         # Storno net to zero, so leaving them `invoiced` would keep them off
@@ -786,7 +808,8 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     return {"invoices": rows, "total": total}
 
 
-async def record_payment(pro_id: str, invoice_id: str, data: dict) -> dict:
+async def record_payment(pro_id: str, invoice_id: str, data: dict, *,
+                         user_id: Optional[str] = None) -> dict:
     """Record money received against an issued invoice.
 
     Every payment row counts as income in the EÜR and moves the invoice's
@@ -839,6 +862,11 @@ async def record_payment(pro_id: str, invoice_id: str, data: dict) -> dict:
         payload["invoice_id"] = invoice_id
         sql, args = pg.build_insert("invoice_payments", payload)
         pay = dict(await con.fetchrow(sql, *args))
+        from services.invoice_archive import audit
+        await audit(con, pro_id=pro_id, user_id=user_id, entity_id=invoice_id,
+                    action="payment_recorded",
+                    detail={"payment_id": pay.get("id"), "amount": amount,
+                            "method": pay.get("method"), "paid_on": pay.get("paid_on")})
 
     if inv["customer_id"]:
         await customers_repo.refresh_rollups(str(inv["customer_id"]))
@@ -849,15 +877,24 @@ def _eur_de(v: Decimal) -> str:
     return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-async def delete_payment(pro_id: str, invoice_id: str, payment_id: str) -> bool:
-    row = await pg.fetchrow(
-        """
-        delete from invoice_payments p
-         using invoices i
-         where p.id = $1 and p.invoice_id = $2 and i.id = p.invoice_id and i.pro_id = $3
-        returning p.id
-        """,
-        payment_id, invoice_id, pro_id)
+async def delete_payment(pro_id: str, invoice_id: str, payment_id: str, *,
+                         user_id: Optional[str] = None) -> bool:
+    from services.invoice_archive import audit
+    async with pg.transaction() as con:
+        row = await con.fetchrow(
+            """
+            delete from invoice_payments p
+             using invoices i
+             where p.id = $1 and p.invoice_id = $2 and i.id = p.invoice_id and i.pro_id = $3
+            returning p.id, p.amount, p.method::text as method, p.paid_on
+            """,
+            payment_id, invoice_id, pro_id)
+        if row:
+            # A removed payment changes the books as much as a recorded one.
+            await audit(con, pro_id=pro_id, user_id=user_id, entity_id=invoice_id,
+                        action="payment_deleted",
+                        detail={"payment_id": row["id"], "amount": row["amount"],
+                                "method": row["method"], "paid_on": row["paid_on"]})
     return row is not None
 
 

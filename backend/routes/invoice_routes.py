@@ -10,7 +10,6 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-import asyncio
 import io
 import zipfile
 
@@ -22,7 +21,7 @@ from db import pg
 from repositories import invoices as repo
 from services import tax_rules
 from routes._pro import require_pro_id
-from services.invoice_pdf import render_invoice_pdf
+from services import invoice_archive as archive
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
 
@@ -301,10 +300,11 @@ async def export_zip(year: Optional[int] = None,
             if name in used:
                 name = f"{name}-{inv['id'][:8]}"
             used.add(name)
-            # Off the event loop: rendering a PDF is CPU-bound, and five
-            # hundred of them in a row would stall every other request on
-            # the worker for the duration.
-            pdf = await asyncio.to_thread(render_invoice_pdf, inv)
+            # The archived copy, as for a single download. Rendering (for an
+            # invoice not archived yet) runs off the event loop: five hundred
+            # in a row would stall every other request on the worker.
+            pdf, _ = await archive.document(inv, "pdf", archive.pdf_renderer(inv),
+                                            user_id=user.get("id"))
             z.writestr(f"{name}.pdf", pdf)
 
     label = f"{year}" if year else "alle"
@@ -342,7 +342,8 @@ async def mark_paid(invoice_id: str, user: dict = Depends(get_current_user)):
         await repo.record_payment(
             pro_id, invoice_id,
             {"amount": outstanding, "method": "transfer",
-             "note": "Als bezahlt markiert (Zahlungsart nicht erfasst)"})
+             "note": "Als bezahlt markiert (Zahlungsart nicht erfasst)"},
+            user_id=user.get("id"))
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:
@@ -356,6 +357,11 @@ async def get_invoice(invoice_id: str, user: dict = Depends(get_current_user)):
     inv = await repo.get(await require_pro_id(user), invoice_id)
     if not inv:
         raise HTTPException(404, "Invoice not found")
+    row = await archive.stored(invoice_id) if inv.get("status") != "draft" else None
+    inv["archive"] = ({"sha256": row["sha256"], "created_at": row["created_at"],
+                       "backfilled": row["backfilled"],
+                       "location": "storage" if row["storage_ref"] else "database"}
+                      if row else None)
     return inv
 
 
@@ -431,7 +437,8 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
         await repo.issue(pro_id, invoice_id,
                          service_date_start=body.service_date_start,
                          service_date_end=body.service_date_end,
-                         payment_terms_days=body.payment_terms_days)
+                         payment_terms_days=body.payment_terms_days,
+                         user_id=user.get("id"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
@@ -444,7 +451,11 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
         raise HTTPException(422, str(e))
     except ValueError as e:
         raise HTTPException(400, str(e))
-    return await repo.get(pro_id, invoice_id)
+    inv = await repo.get(pro_id, invoice_id)
+    # The copy every later download serves, made now — as issued. It never
+    # fails the issue (see services/invoice_archive.py).
+    await archive.archive(inv, "pdf", archive.pdf_renderer(inv), user_id=user.get("id"))
+    return await get_invoice(invoice_id, user)
 
 
 @router.post("/{invoice_id}/storno", status_code=201)
@@ -454,12 +465,14 @@ async def storno_invoice(invoice_id: str, body: StornoIn,
     both it and its Storno stay in the series."""
     pro_id = await require_pro_id(user)
     try:
-        st = await repo.storno(pro_id, invoice_id, body.reason)
+        st = await repo.storno(pro_id, invoice_id, body.reason, user_id=user.get("id"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
         raise HTTPException(409, str(e))
-    return await repo.get(pro_id, str(st["id"]))
+    inv = await repo.get(pro_id, str(st["id"]))
+    await archive.archive(inv, "pdf", archive.pdf_renderer(inv), user_id=user.get("id"))
+    return await get_invoice(str(st["id"]), user)
 
 
 @router.post("/{invoice_id}/payments", status_code=201)
@@ -467,7 +480,8 @@ async def record_payment(invoice_id: str, body: PaymentIn,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     try:
-        await repo.record_payment(pro_id, invoice_id, body.model_dump(exclude_none=True))
+        await repo.record_payment(pro_id, invoice_id, body.model_dump(exclude_none=True),
+                                  user_id=user.get("id"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -479,7 +493,8 @@ async def record_payment(invoice_id: str, body: PaymentIn,
 async def delete_payment(invoice_id: str, payment_id: str,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    if not await repo.delete_payment(pro_id, invoice_id, payment_id):
+    if not await repo.delete_payment(pro_id, invoice_id, payment_id,
+                                     user_id=user.get("id")):
         raise HTTPException(404, "Payment not found")
     return await repo.get(pro_id, invoice_id)
 
@@ -490,9 +505,13 @@ async def invoice_pdf(invoice_id: str, user: dict = Depends(get_current_user)):
     inv = await repo.get(pro_id, invoice_id)
     if not inv:
         raise HTTPException(404, "Invoice not found")
-    pdf = render_invoice_pdf(inv)
+    # An issued invoice is served from its archived copy, so it reads the
+    # same however the renderer changes later; a draft is rendered fresh.
+    pdf, row = await archive.document(inv, "pdf", archive.pdf_renderer(inv),
+                                      user_id=user.get("id"))
     name = (inv.get("invoice_number") or "entwurf").replace("/", "-")
     return Response(
         content=pdf, media_type="application/pdf",
-        headers={"Content-Disposition": f'inline; filename="{name}.pdf"'},
+        headers={"Content-Disposition": f'inline; filename="{name}.pdf"',
+                 **archive.headers(row)},
     )
