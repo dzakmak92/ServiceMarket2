@@ -85,7 +85,10 @@ class StornoIn(BaseModel):
 
 
 class PaymentIn(BaseModel):
-    amount: float
+    # Positive and bounded. It was a bare float, so -500 and 10^9 were both
+    # accepted and booked as income; the repository also caps it at what is
+    # still open.
+    amount: float = Field(gt=0, le=10_000_000)
     method: str = Field(default="transfer",
                         pattern="^(transfer|card|sepa|sofort|cash|other)$")
     paid_on: Optional[date] = None

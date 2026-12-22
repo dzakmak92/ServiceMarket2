@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import SkeletonList from '../../components/motion/SkeletonList';
 import api, { formatError, apiBase } from '../../api/client';
 import useEscapeKey from '../../hooks/useEscapeKey';
+import NumberField from '../../components/NumberField';
 import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
@@ -803,10 +804,12 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
                 disabled={busy}
                 className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-amber/40 bg-amber/5 text-amber-deep hover:bg-amber/15 transition-colors"
                 data-testid={`myinv-online-payment-${inv.id}`}
-                title={t('myinv_btn_online_payment')}
+                title={t('myinv_payment_add')}
               >
+                {/* "Online-Zahlung" was the label, on the one button that
+                    opens the dialog for recording a payment received. */}
                 <CreditCard size={12} />
-                <span className="hidden xs:inline sm:inline">{t('myinv_btn_online_payment')}</span>
+                <span className="hidden xs:inline sm:inline">{t('myinv_payment_add')}</span>
               </button>
               <button
                 onClick={onMarkPaid}
@@ -991,19 +994,26 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
     } catch { /* noop */ }
   };
 
+  /* The API takes `amount` and a plain date. This sent `amount_eur` and an
+     ISO timestamp, the 422 was swallowed by a try with no catch, and
+     "Zahlung speichern" did nothing at all — no payment, no message. */
+  const tooMuch = Number(amount) > outstanding + 0.005;
   const add = async () => {
-    if (!amount || Number(amount) <= 0) return;
+    if (!amount || Number(amount) <= 0 || tooMuch) return;
     setBusy(true);
     try {
       const { data } = await api.post(`/api/invoices/${invoice.id}/payments`, {
-        amount_eur: Number(amount),
+        amount: Number(amount),
         method,
-        note,
-        paid_on: paidOn ? new Date(paidOn).toISOString() : null,
+        note: note.trim() || undefined,
+        paid_on: paidOn || undefined,
       });
       refresh(data);
       setNote('');
+      toast.success(t('myinv_payment_saved'));
       if (reload) await reload();
+    } catch (e) {
+      toast.error(formatError(e));
     } finally { setBusy(false); }
   };
 
@@ -1014,6 +1024,8 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
       const { data } = await api.get(`/api/invoices/${invoice.id}`);
       refresh(data);
       if (reload) await reload();
+    } catch (e) {
+      toast.error(formatError(e));
     } finally { setBusy(false); }
   };
 
@@ -1073,7 +1085,7 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
                 {payments.map((p) => (
                   <li key={p.id} className="flex items-center justify-between rounded-[8px] bg-cream-soft px-2.5 py-1.5 text-sm" data-testid={`myinv-payment-${p.id}`}>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-ink">{fmtEur(p.amount_eur)} <span className="text-[10px] text-ink-muted uppercase ml-1">{p.method}</span></p>
+                      <p className="font-medium text-ink">{fmtEur(p.amount)} <span className="text-[10px] text-ink-muted uppercase ml-1">{['transfer', 'cash', 'card', 'other'].includes(p.method) ? t(`myinv_method_${p.method}`) : p.method}</span></p>
                       <p className="text-[11px] text-ink-muted">{p.paid_on ? fmtDateShort(p.paid_on) : ''} {p.note ? `· ${p.note}` : ''}</p>
                     </div>
                     <button onClick={() => remove(p.id)} disabled={busy} className="text-ink-muted hover:text-red-warn" data-testid={`myinv-payment-delete-${p.id}`}><Trash2 size={12} /></button>
@@ -1090,7 +1102,11 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
                   <span className="text-[11px] text-ink-muted">{t('myinv_payment_amount')}</span>
-                  <input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="sm-input text-sm w-full" data-testid="myinv-payment-amount" />
+                  {/* NumberField, not type=number: a German "250,50" typed into
+                      a number input arrives as 25050. */}
+                  <NumberField min={0} value={amount === '' ? null : Number(amount)}
+                               onChange={(v) => setAmount(v ?? '')}
+                               className="sm-input text-sm w-full" data-testid="myinv-payment-amount" />
                 </label>
                 <label className="block">
                   <span className="text-[11px] text-ink-muted">{t('myinv_payment_method')}</span>
@@ -1113,7 +1129,12 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
                 className="sm-input text-sm w-full"
                 data-testid="myinv-payment-note"
               />
-              <button onClick={add} disabled={busy || !amount || Number(amount) <= 0} className="btn-primary text-sm w-full" data-testid="myinv-payment-save">
+              {tooMuch && (
+                <p className="text-[11px] text-red-text" data-testid="myinv-payment-too-much">
+                  {t('myinv_payment_too_much', { v: fmtEur(outstanding) })}
+                </p>
+              )}
+              <button onClick={add} disabled={busy || !amount || Number(amount) <= 0 || tooMuch} className="btn-primary text-sm w-full" data-testid="myinv-payment-save">
                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} {t('myinv_payment_save')}
               </button>
             </div>

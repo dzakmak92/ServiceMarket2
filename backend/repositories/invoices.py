@@ -612,23 +612,66 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
 
 
 async def record_payment(pro_id: str, invoice_id: str, data: dict) -> dict:
-    inv = await pg.fetchrow(
-        "select id, status from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
-    if not inv:
-        raise LookupError("Invoice not found")
-    if inv["status"] == "draft":
-        raise ValueError("Issue the invoice before recording a payment against it.")
+    """Record money received against an issued invoice.
 
-    allowed = {"amount", "method", "paid_on", "reference", "note", "beleg_ref", "psp_session_id"}
-    payload = {k: v for k, v in data.items() if k in allowed and v is not None}
-    payload["invoice_id"] = invoice_id
-    sql, args = pg.build_insert("invoice_payments", payload)
-    pay = await pg.fetchrow(sql, *args)
+    Every payment row counts as income in the EÜR and moves the invoice's
+    payment state, so what is accepted here is what the books will say. It
+    took anything: a negative amount, ten times the invoice, a payment on an
+    invoice already cancelled, or on the Storno credit note itself — and each
+    of those was then booked as revenue.
 
-    row = await pg.fetchrow("select customer_id from invoices where id = $1", invoice_id)
-    if row and row["customer_id"]:
-        await customers_repo.refresh_rollups(str(row["customer_id"]))
+    Locked for update so two payments racing for the last open euro cannot
+    both pass the outstanding check.
+    """
+    from datetime import date, timedelta
+
+    amount = _d(data.get("amount"))
+    if amount <= 0:
+        raise ValueError("Der Betrag muss größer als 0 sein.")
+    paid_on = data.get("paid_on")
+    # A day of slack: the server runs on UTC and the pro may be an hour
+    # ahead of it just after midnight.
+    if paid_on and paid_on > date.today() + timedelta(days=1):
+        raise ValueError("Das Zahlungsdatum liegt in der Zukunft.")
+
+    async with pg.transaction() as con:
+        inv = await con.fetchrow(
+            "select id, status, type, cancelled_at, outstanding, customer_id "
+            "from invoices where id = $1 and pro_id = $2 for update", invoice_id, pro_id)
+        if not inv:
+            raise LookupError("Invoice not found")
+        if inv["status"] == "draft":
+            raise ValueError(
+                "Die Rechnung ist noch ein Entwurf. Bitte zuerst ausstellen, "
+                "dann die Zahlung erfassen.")
+        if inv["type"] == "storno":
+            raise ValueError(
+                "Eine Stornorechnung ist eine Gutschrift — darauf wird keine "
+                "Zahlung erfasst.")
+        if inv["cancelled_at"] or inv["status"] == "cancelled":
+            raise ValueError(
+                "Diese Rechnung ist storniert. Zahlungen bitte auf der "
+                "korrigierten Rechnung erfassen.")
+        outstanding = _d(inv["outstanding"])
+        if amount > outstanding:
+            raise ValueError(
+                f"Der Betrag ist höher als der offene Betrag "
+                f"({_eur_de(outstanding)} €).")
+
+        allowed = {"amount", "method", "paid_on", "reference", "note", "beleg_ref", "psp_session_id"}
+        payload = {k: v for k, v in data.items() if k in allowed and v is not None}
+        payload["amount"] = amount
+        payload["invoice_id"] = invoice_id
+        sql, args = pg.build_insert("invoice_payments", payload)
+        pay = dict(await con.fetchrow(sql, *args))
+
+    if inv["customer_id"]:
+        await customers_repo.refresh_rollups(str(inv["customer_id"]))
     return pay
+
+
+def _eur_de(v: Decimal) -> str:
+    return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 async def delete_payment(pro_id: str, invoice_id: str, payment_id: str) -> bool:
