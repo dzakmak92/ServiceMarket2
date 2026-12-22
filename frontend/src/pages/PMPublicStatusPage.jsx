@@ -77,6 +77,8 @@ export default function PMPublicStatusPage() {
   const invoices = data.invoices || [];
   const diary = data.diary || [];
 
+  // A private customer sees gross prices (PAngV / PrAG); a business, net.
+  const business = data.customer_type === 'business';
   const accepted = quotes.find((q) => q.status === 'accepted');
   const openQuotes = quotes.filter((q) => q.status !== 'accepted');
   const pendingCos = cos.filter((c) => c.status === 'sent');
@@ -193,10 +195,7 @@ export default function PMPublicStatusPage() {
                       <p className="text-sm text-ink-soft whitespace-pre-wrap mt-1">{c.description}</p>
                     )}
                   </div>
-                  <p className="font-headings font-bold text-ink whitespace-nowrap text-right">
-                    {fmtEur(c.net_amount)}
-                    <span className="block text-[10px] font-normal text-ink-muted">{t('portal_net')}</span>
-                  </p>
+                  <CoPrice c={c} t={t} business={business} />
                 </div>
                 <div className="flex gap-2 mt-3">
                   <button
@@ -236,7 +235,7 @@ export default function PMPublicStatusPage() {
                 <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
                   <span className="text-ink-soft truncate">{c.co_number} · {c.title}</span>
                   <span className="flex items-center gap-2 whitespace-nowrap">
-                    <span className="text-ink">{fmtEur(c.net_amount)}</span>
+                    <span className="text-ink">{fmtEur(business ? c.net_amount : (c.gross_amount ?? c.net_amount))}</span>
                     <span className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full ${
                       c.status === 'rejected'
                         ? 'bg-red-warn/15 text-red-text'
@@ -507,5 +506,21 @@ function PortalInvoice({ i, t, shareToken }) {
         </div>
       )}
     </li>
+  );
+}
+
+
+/** A Nachtrag's price the way this customer has to be shown it. */
+function CoPrice({ c, t, business }) {
+  const gross = c.gross_amount ?? c.net_amount;
+  return (
+    <p className="font-headings font-bold text-ink whitespace-nowrap text-right" data-testid={`portal-co-price-${c.id}`}>
+      {fmtEur(business ? c.net_amount : gross)}
+      <span className="block text-[10px] font-normal text-ink-muted">
+        {business
+          ? t('portal_net')
+          : `${t('portal_incl_vat')} · ${fmtEur(c.net_amount)} ${t('portal_net')}`}
+      </span>
+    </p>
   );
 }

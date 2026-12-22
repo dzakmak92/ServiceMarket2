@@ -475,7 +475,9 @@ async def portal_change_orders(share_token: str):
     rows = await pg.fetch(
         """
         select co.id, co.co_number, co.title, co.description, co.net_amount,
-               co.vat_rate, co.status, co.sent_at, co.decided_at
+               co.vat_rate,
+               round(co.net_amount * (1 + coalesce(co.vat_rate, 0) / 100), 2) as gross_amount,
+               co.status, co.sent_at, co.decided_at
           from change_orders co
           join jobs j on j.id = co.job_id
          where j.share_token = $1 and j.deleted_at is null

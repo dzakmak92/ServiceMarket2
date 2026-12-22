@@ -198,11 +198,18 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "as done from job_tasks where job_id = $1", job["id"])
     total, done = int(tasks["total"] or 0), int(tasks["done"] or 0)
 
+    # Gross alongside net, computed here so the page does no money maths: a
+    # private customer must be shown the price they will pay (PAngV / PrAG),
+    # and "450,00 € netto" turned into 540 € on the invoice.
     change_orders = await pg.fetch(
         "select id, co_number, title, description, net_amount, vat_rate, "
+        "round(net_amount * (1 + coalesce(vat_rate, 0) / 100), 2) as gross_amount, "
         "status, sent_at, decided_at, approved_by "
         "from change_orders where job_id = $1 and status <> 'draft' "
         "order by created_at", job["id"])
+    customer_type = await pg.fetchval(
+        "select type::text from customers where id = $1", job["customer_id"]) \
+        if job["customer_id"] else None
 
     # Issued invoices only: a draft is not a document anyone has been given.
     invoices = [portal_invoice(r) for r in await pg.fetch(
@@ -224,6 +231,9 @@ async def get_by_share_token(token: str) -> Optional[dict]:
 
     return {
         "job": job,
+        # Private unless the pro said business: showing a consumer a net
+        # price is the error with legal weight, the reverse is only verbose.
+        "customer_type": customer_type or "private",
         "quotes": quotes,
         "pro": dict(pro) if pro else {},
         "progress": {"tasks_total": total, "tasks_done": done,
