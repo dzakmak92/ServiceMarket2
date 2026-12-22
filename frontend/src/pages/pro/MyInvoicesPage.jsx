@@ -27,6 +27,12 @@ const monthNames = () => Array.from({ length: 12 }, (_, i) =>
 
 const MYINV_TAB_KEYS = ['all', 'issued', 'partial', 'paid', 'storno', 'cancelled'];
 
+/* The Pay-Now link (Stripe-hosted card payment) is hidden until there is a
+   payment rail: /api/pay-link/* is not mounted, so the toggle answered every
+   click with an error and the customer page behind it could not load. Bank
+   transfers recorded below are unaffected. */
+const PAY_NOW_LIVE = false;
+
 /** The frozen counterparty, whatever shape the driver handed it back in. */
 function snapshotName(row) {
   const snap = row.customer_snapshot;
@@ -991,7 +997,7 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
           </div>
 
           {/* Pay-Now link (Stripe-hosted, 1% service fee added) */}
-          {outstanding > 0 && (
+          {PAY_NOW_LIVE && outstanding > 0 && (
             <div className="rounded-[10px] border border-teal/30 bg-teal/5 p-3" data-testid="myinv-paylink-section">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-1.5 min-w-0">

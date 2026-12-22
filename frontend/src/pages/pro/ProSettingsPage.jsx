@@ -10,12 +10,15 @@ import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel } from '../../utils/tier';
 import {
   User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
-  Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Eye, Shield,
+  Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Shield,
   KeyRound,
-  MessageSquare, Pencil, MapPin, Receipt, Building2, Banknote, Sparkles, Check,
+  MessageSquare, Pencil, MapPin, Receipt, Building2, Banknote,
 } from 'lucide-react';
 
-const TABS = ['about_me', 'services_areas', 'portfolio', 'invoice_details', 'notifications', 'account', 'privacy'];
+/* No 'portfolio' tab: it posted photos to /api/profile/pro/portfolio, which
+   the API does not mount, so every upload failed. PortfolioTab stays below
+   for when there is a public profile to show the photos on. */
+const TABS = ['about_me', 'services_areas', 'invoice_details', 'notifications', 'account', 'privacy'];
 const APP_LANG_OPTIONS = [
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch' },
@@ -434,7 +437,7 @@ export default function ProSettingsPage() {
                     <h2 className="font-headings font-bold text-ink text-lg mb-1 flex items-center gap-2">
                       <MapPin size={16} className="text-teal" /> {t('settings_geo_fence_title')}
                     </h2>
-                    <p className="text-xs text-ink-muted mb-4">{t('settings_geo_fence_help')}</p>
+                    <p className="text-xs text-ink-muted mb-4">{t('ops_geo_fence_help')}</p>
                     <ServiceRadiusPicker
                       proForm={proForm}
                       setProForm={setProForm}
@@ -873,21 +876,16 @@ function PortfolioTab({ proProfile, onChange, t }) {
 
 
 // ──────────────────────────────────────────────
+/* The logo, and only the logo. This section used to sell "White-Label" with
+   a choice of three invoice templates, read from /api/invoices/templates/list
+   — never mounted, so the grid was always empty — and the invoice and quote
+   PDFs use neither a template nor the logo. The logo is used by the Job File
+   export, so that is what the copy says until the invoice PDF carries it. */
 function WhiteLabelSection({ t, proProfile, reload }) {
-  const [tplList, setTplList] = useState([]);
-  const [currentTpl, setCurrentTpl] = useState(proProfile?.invoice_template || 'classic');
-  const [logoUrl, setLogoUrl] = useState(null);
+  const [logoUrl, setLogoUrl] = useState(proProfile?.logo_url || null);
   const [uploading, setUploading] = useState(false);
-  const [switching, setSwitching] = useState(null);
-  const [previewKey, setPreviewKey] = useState(null);
 
-  useEffect(() => {
-    api.get('/api/invoices/templates/list').then((r) => {
-      setTplList(r.data.templates || []);
-      setCurrentTpl(r.data.current || 'classic');
-      setLogoUrl(r.data.logo_url || null);
-    }).catch(() => {});
-  }, []);
+  useEffect(() => { setLogoUrl(proProfile?.logo_url || null); }, [proProfile?.logo_url]);
 
   const onLogoUpload = async (e) => {
     const f = e.target.files?.[0];
@@ -902,116 +900,53 @@ function WhiteLabelSection({ t, proProfile, reload }) {
       if (reload) reload();
     } catch (err) {
       window.alert(err?.response?.data?.detail || t('err_upload_failed'));
-    } finally { setUploading(false); }
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
   };
 
   const removeLogo = async () => {
     if (!window.confirm(t('settings_logo_remove_confirm'))) return;
-    await api.delete('/api/profile/pro/logo');
-    setLogoUrl(null);
-    if (reload) reload();
-  };
-
-  const pickTemplate = async (key) => {
-    setSwitching(key);
     try {
-      await api.patch('/api/profile/pro/invoice-template', { invoice_template: key });
-      setCurrentTpl(key);
+      await api.delete('/api/profile/pro/logo');
+      setLogoUrl(null);
       if (reload) reload();
-    } finally { setSwitching(null); }
+    } catch (err) {
+      window.alert(err?.response?.data?.detail || t('err_generic'));
+    }
   };
 
   return (
     <div className="border-t border-sm-border pt-4 mt-2" data-testid="white-label-section">
       <div className="flex items-center gap-2 mb-1">
-        <Sparkles size={16} className="text-teal" />
-        <h3 className="font-headings font-bold text-ink text-base">{t('settings_white_label_title')}</h3>
-        <span className="text-[10px] uppercase font-bold tracking-wider bg-teal/10 text-teal px-2 py-0.5 rounded-full">{t('settings_pro_perk')}</span>
+        <ImageIcon size={16} className="text-teal" />
+        <h3 className="font-headings font-bold text-ink text-base">{t('ops_logo_title')}</h3>
       </div>
-      <p className="text-xs text-ink-muted mb-4">{t('settings_white_label_help')}</p>
+      <p className="text-xs text-ink-muted mb-4" data-testid="logo-usage-note">{t('ops_logo_help')}</p>
 
-      {/* Logo upload */}
-      <div className="mb-5">
-        <label className="block text-sm font-medium text-ink mb-2">{t('settings_logo_label')}</label>
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="w-24 h-24 rounded-[12px] border-2 border-dashed border-sm-border bg-cream-soft flex items-center justify-center overflow-hidden flex-shrink-0" data-testid="logo-preview">
-            {logoUrl ? (
-              <img src={logoUrl} alt="logo" className="max-w-full max-h-full object-contain" />
-            ) : (
-              <ImageIcon size={28} className="text-ink-muted" />
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="btn-primary text-xs cursor-pointer inline-flex">
-              {uploading ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />}
-              {logoUrl ? t('settings_logo_replace') : t('settings_logo_upload')}
-              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoUpload} disabled={uploading} className="hidden" data-testid="logo-input" />
-            </label>
-            {logoUrl && (
-              <button onClick={removeLogo} className="btn-ghost text-xs text-red-warn" data-testid="logo-remove">
-                <Trash2 size={12} /> {t('settings_logo_remove')}
-              </button>
-            )}
-            <p className="text-[11px] text-ink-muted max-w-xs">{t('settings_logo_help')}</p>
-          </div>
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="w-24 h-24 rounded-[12px] border-2 border-dashed border-sm-border bg-cream-soft flex items-center justify-center overflow-hidden flex-shrink-0" data-testid="logo-preview">
+          {logoUrl ? (
+            <img src={logoUrl} alt="logo" className="max-w-full max-h-full object-contain" />
+          ) : (
+            <ImageIcon size={28} className="text-ink-muted" />
+          )}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label className="btn-primary text-xs cursor-pointer inline-flex">
+            {uploading ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />}
+            {logoUrl ? t('settings_logo_replace') : t('settings_logo_upload')}
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoUpload} disabled={uploading} className="hidden" data-testid="logo-input" />
+          </label>
+          {logoUrl && (
+            <button onClick={removeLogo} className="btn-ghost text-xs text-red-warn" data-testid="logo-remove">
+              <Trash2 size={12} /> {t('settings_logo_remove')}
+            </button>
+          )}
+          <p className="text-[11px] text-ink-muted max-w-xs">{t('settings_logo_help')}</p>
         </div>
       </div>
-
-      {/* Template picker */}
-      <div>
-        <label className="block text-sm font-medium text-ink mb-2">{t('settings_template_label')}</label>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2" data-testid="template-grid">
-          {tplList.map((tpl) => {
-            const active = currentTpl === tpl.key;
-            return (
-              <div
-                key={tpl.key}
-                className={`rounded-[10px] border-2 p-3 cursor-pointer transition-all relative ${active ? 'border-teal bg-teal/5' : 'border-sm-border hover:border-teal/40'}`}
-                onClick={() => !active && pickTemplate(tpl.key)}
-                data-testid={`template-${tpl.key}`}
-              >
-                {active && (
-                  <span className="absolute top-2 right-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal text-paper">
-                    <Check size={10} />
-                  </span>
-                )}
-                <p className="font-headings font-bold text-ink text-sm capitalize">{tpl.name}</p>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); setPreviewKey(tpl.key); }}
-                  className="text-[11px] text-teal hover:underline mt-2 inline-flex items-center gap-1"
-                  data-testid={`template-preview-${tpl.key}`}
-                >
-                  <Eye size={10} /> {t('settings_template_preview')}
-                </button>
-                {switching === tpl.key && <Loader2 size={12} className="absolute bottom-2 right-2 text-teal animate-spin" />}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Preview modal */}
-      {previewKey && (
-        <div
-          className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setPreviewKey(null)}
-          data-testid="template-preview-modal"
-        >
-          <div className="bg-paper rounded-[14px] max-w-3xl w-full h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 border-b border-sm-border">
-              <p className="font-headings font-bold text-ink capitalize">{previewKey} {t('settings_template_preview_title')}</p>
-              <button onClick={() => setPreviewKey(null)} className="btn-ghost text-xs">✕</button>
-            </div>
-            <iframe
-              src={`${apiBase}/api/invoices/templates/${previewKey}/preview`}
-              title="preview"
-              className="flex-1 w-full"
-              data-testid="template-preview-iframe"
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

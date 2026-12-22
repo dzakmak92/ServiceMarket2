@@ -10,6 +10,12 @@ import {
   BellRing, BellOff, Zap, Globe, Check,
 } from 'lucide-react';
 
+/* Web push stays off until the API has a /api/push router and VAPID keys.
+   Neither exists, so "Enable" asked the browser for permission and then
+   posted the subscription to a 404 — the pro saw it switched on and never
+   received anything. The hook still registers the service worker. */
+const WEB_PUSH_LIVE = false;
+
 const LANGUAGES = [
   { code: 'en', label: 'EN', name: 'English' },
   { code: 'de', label: 'DE', name: 'Deutsch' },
@@ -240,7 +246,7 @@ export default function Header() {
                           </button>
                         )}
                       </div>
-                      {user.role === 'tradesperson' && push.supported && (
+                      {WEB_PUSH_LIVE && user.role === 'tradesperson' && push.supported && (
                         <div className="px-4 py-2.5 border-b border-sm-border bg-amber/5 flex items-center justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-semibold text-amber-deep flex items-center gap-1.5">

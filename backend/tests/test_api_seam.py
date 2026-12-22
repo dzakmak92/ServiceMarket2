@@ -67,36 +67,49 @@ DYNAMIC_TAIL = {
     "/api/quotes/{}/{}",            # act(id, 'send'|'accept'|'reject')
     "/api/portal/{}/change-orders/{}/{}",   # …/approve | …/reject
     "/api/invoices/stats{}",        # a query string, not a segment
+    "/api/prospector/{}/{}",        # post('demos'|'activities'|'rescore')
 }
+
+# Admin tabs AdminPage.jsx keeps out of TAB_KEYS. The components stay in the
+# tree, so their calls are still in the source; none of them can be reached.
+_HIDDEN_ADMIN_TABS = (
+    "/api/admin/billing", "/api/admin/invoices", "/api/admin/invoice-templates",
+    "/api/admin/online-payments", "/api/admin/pay-now", "/api/admin/payouts",
+    "/api/admin/platform-settings", "/api/admin/share-tokens",
+    "/api/admin/tax/ocr-audit", "/api/admin/toolkits",          # no billing rail
+    "/api/admin/jobs", "/api/admin/fees", "/api/admin/support",  # marketplace projects/disputes
+    "/api/admin/insights",                                       # LLM summary, no model call here
+    "/api/directory/",                                           # heatmap, claim review
+)
 
 # Deliberately absent, each with the reason it is absent. A gap that is a
 # decision belongs here; a gap that is a bug belongs in the failure list.
+# Every entry is either unreachable from the UI (hidden tab, switched-off
+# section, unrouted page) or says so to the user — never a live button that
+# answers 404.
 EXPECTED_MISSING = {
-    # ── The marketplace, removed by the migration ──────────────────────
-    **{p: "marketplace removed" for p in calls
-       if p.startswith(("/api/admin/", "/api/directory/", "/api/bookings",
-                        "/api/availability", "/api/feedback"))},
+    **{p: "admin tab hidden in AdminPage.jsx" for p in calls
+       if p.startswith(_HIDDEN_ADMIN_TABS)},
+    # Exact, not a prefix: /api/admin/pros/{}/verify is mounted and used.
+    "/api/admin/pros": "admin tab hidden in AdminPage.jsx (toolkits)",
     # ── Phase 8: the payment rail is deliberately last ─────────────────
     # Narrow on purpose. A blanket "/payments" match also swallowed
     # /api/invoices/{}/payments, which exists and works — recording a
     # manual bank transfer against an invoice needs no PSP. The rot check
     # below is what caught that.
+    # BillingPage is not routed (/billing renders PilotPlanPage); the Pay-Now
+    # section in MyInvoicesPage is behind PAY_NOW_LIVE = false.
     **{p: "payments deferred to phase 8" for p in calls
        if p.startswith(("/api/billing/", "/api/pay-link/", "/api/payouts"))
        or "/jobs/" in p and "/payments" in p
        or "/portal/" in p and "/payments" in p},
-    # ── Not yet ported, each still on the list ─────────────────────────
-    "/api/notifications": "notifications not ported",
-    "/api/notifications/read-all": "notifications not ported",
-    "/api/notifications/{}/read": "notifications not ported",
-    "/api/push/subscribe": "web push not ported",
-    "/api/push/unsubscribe": "web push not ported",
-    "/api/push/test": "web push not ported",
-    "/api/push/public-key": "web push not ported",
-    "/api/profile/pro/portfolio": "portfolio not ported",
-    "/api/profile/pro/portfolio/{}": "portfolio not ported",
-    "/api/analytics/pro-insights": "analytics not ported",
-    "/api/invoices/templates/list": "template picker not ported",
+    # ── Switched off in the UI until there is something behind them ────
+    "/api/push/subscribe": "web push hidden (Header WEB_PUSH_LIVE = false)",
+    "/api/push/unsubscribe": "web push hidden (Header WEB_PUSH_LIVE = false)",
+    "/api/push/test": "web push hidden (Header WEB_PUSH_LIVE = false)",
+    "/api/push/public-key": "web push hidden (Header WEB_PUSH_LIVE = false)",
+    "/api/profile/pro/portfolio": "portfolio tab removed from settings TABS",
+    "/api/profile/pro/portfolio/{}": "portfolio tab removed from settings TABS",
     # Nachtrag→invoice needed no endpoint of its own in the end:
     # POST /jobs/{id}/draft-invoice already inherits every approved change
     # order and flips it to `invoiced`, so the rewritten editor gets it for
@@ -151,6 +164,14 @@ for path, what in [
     ("/api/me/marketing-prefs", "Art. 7(3) withdrawal"),
     ("/api/privacy/data-rights-request", "Art. 12-22 request register"),
     ("/api/privacy/removal-request", "Art. 21 objection"),
+    ("/api/feedback", "feedback page"),
+    ("/api/feedback/mine", "a pro's own feedback and the replies"),
+    ("/api/admin/feedback", "admin feedback list"),
+    ("/api/admin/feedback/{}", "admin reply"),
+    ("/api/admin/stats", "admin overview counts"),
+    ("/api/notifications", "notification bell"),
+    ("/api/notifications/{}/read", "marking one read"),
+    ("/api/notifications/read-all", "marking all read"),
 ]:
     check(path in mounted, f"{what}: {path}")
 
