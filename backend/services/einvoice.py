@@ -15,6 +15,12 @@ syntaxes and is checked by tests/test_einvoice.py (mandatory business terms
 present, totals and VAT breakdown consistent), but it has NOT been run through
 the official validators (KoSIT for XRechnung, the ebInterface XSD), which are
 not installed here. The output says so; nothing here claims certification.
+In review (2026-12-22), sample UBL and CII output — standard, Storno,
+Schluss, Kleinunternehmer, reverse charge, export, AT and DE, plus every
+issued invoice in the local test data — passed the UBL 2.1 and Factur-X
+EN 16931 XSDs and the CEN EN 16931 schematron (both as shipped in the
+factur-x package, run with Saxon outside this app). Not run: the XRechnung
+CIUS rules (BR-DE-*) of the KoSIT validator, and any ebInterface XSD.
 
 Decisions worth knowing:
   · The document discount is folded into each line's allowance, exactly as
