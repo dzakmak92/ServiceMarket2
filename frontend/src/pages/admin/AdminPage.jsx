@@ -80,13 +80,13 @@ export default function AdminPage() {
   const bellRef = useRef(null);
   const flashTimer = useRef(null);
 
-  // Fetch admin-targeted notifications (issues, feedback, reported reviews)
+  // Admin-targeted notifications. feedback_routes writes them with
+  // kind 'feedback_new'; the Mongo-era filter read `type` with other names,
+  // so the bell stayed empty while feedback arrived.
   const fetchAdminNotifs = useCallback(async () => {
     try {
       const { data } = await api.get('/api/notifications');
-      const relevant = (data.notifications || []).filter(
-        (n) => ['new_issue', 'new_feedback', 'review_reported', 'new_report'].includes(n.type)
-      );
+      const relevant = (data.notifications || []).filter((n) => n.kind === 'feedback_new');
       setAdminNotifs(relevant);
     } catch { /* noop */ }
   }, []);
@@ -98,10 +98,8 @@ export default function AdminPage() {
   const handleBellNotifClick = async (notif) => {
     try { await api.patch(`/api/notifications/${notif.id}/read`); } catch { /* noop */ }
     setBellOpen(false);
-    // Navigate to the right tab
-    if (notif.link_to?.includes('feedback')) setTab('feedback');
-    else if (notif.link_to?.includes('support')) setTab('support');
-    else setTab('feedback');
+    // Feedback is the only admin notification, and the support tab is hidden.
+    setTab('feedback');
     fetchAdminNotifs();
   };
 

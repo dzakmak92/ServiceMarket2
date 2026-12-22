@@ -74,6 +74,14 @@ ui = (ROOT / "frontend" / "src" / "pages" / "admin" / "tabs" / "AdminOverview.js
 check("stats?." not in ui and "?? 0}" not in ui and "?? 0)" not in ui,
       "the overview does not fall back to zeros")
 
+print("\n── the admin bell reads what feedback_routes writes ──")
+fb_src = (ROOT / "backend" / "routes" / "feedback_routes.py").read_text(encoding="utf-8")
+page = (ROOT / "frontend" / "src" / "pages" / "admin" / "AdminPage.jsx").read_text(encoding="utf-8")
+check("'feedback_new'" in fb_src and "n.kind === 'feedback_new'" in page,
+      "AdminPage filters notifications on kind 'feedback_new'")
+check("n.type" not in page, "no filter on the Mongo-era `type` field")
+check("setTab('support')" not in page, "a bell click cannot open the hidden support tab")
+
 base = os.environ.get("SM_API_URL")
 if base:
     import requests
