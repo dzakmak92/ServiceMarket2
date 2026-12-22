@@ -246,6 +246,29 @@ async def issue(pro_id: str, invoice_id: str, *,
             raise ValueError(
                 "Dieser Auftrag ist bereits vollständig abgerechnet. Eine "
                 "Abschlagsrechnung ist nicht mehr möglich.")
+        # A third: an older draft still carrying the quote's positions or a
+        # Nachtrag that another invoice has since billed. Drafts are no longer
+        # duplicated, but one drawn up before the final invoice is still in the
+        # list with an "Ausstellen" button, and issuing it billed it all again.
+        if inv["type"] in ("standard", "schluss") and inv["job_id"]:
+            q_ids = [l["source_quote_line_id"] for l in lines if l["source_quote_line_id"]]
+            co_ids = [l["source_change_order_id"] for l in lines if l["source_change_order_id"]]
+            if q_ids or co_ids:
+                twice = await con.fetchval(
+                    """
+                    select i.invoice_number from invoice_lines l
+                      join invoices i on i.id = l.invoice_id
+                     where i.job_id = $1 and i.id <> $2 and i.status <> 'draft'
+                       and i.cancelled_at is null and i.type in ('standard', 'schluss')
+                       and (l.source_quote_line_id = any($3::uuid[])
+                            or l.source_change_order_id = any($4::uuid[]))
+                     limit 1
+                    """, inv["job_id"], invoice_id, q_ids, co_ids)
+                if twice:
+                    raise ValueError(
+                        f"Positionen dieses Entwurfs sind bereits mit Rechnung "
+                        f"{twice} abgerechnet. Bitte den Entwurf löschen oder "
+                        "diese Positionen entfernen.")
 
         # The document discount, applied after each line's own. `quotes` has
         # always had one and `invoices` did not, so an offer accepted at 10 %

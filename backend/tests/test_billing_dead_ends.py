@@ -227,6 +227,20 @@ with TestClient(entry.app) as c:
     check(r.status_code == 200 and r.json().get("invoice_number"),
           "an external draft (no job) can be issued")
 
+    step("a stale draft cannot bill the contract a second time")
+    job = new_job("Alter Entwurf")
+    q = c.post("/api/quotes", json={"job_id": job["id"], "lines": LABOUR(70)}).json()
+    c.post(f"/api/quotes/{q['id']}/accept")
+    first = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+    stale = c.post("/api/invoices", json={"job_id": job["id"], "customer_id": cust["id"], "lines": [
+        {k: l[k] for k in ("kind", "description", "unit", "source_quote_line_id")}
+        | {"qty": float(l["qty"]), "unit_price": float(l["unit_price"])}
+        for l in first["lines"]]}).json()
+    check(c.post(f"/api/invoices/{first['id']}/issue").status_code == 200, "the first one is issued")
+    r = c.post(f"/api/invoices/{stale['id']}/issue")
+    check(r.status_code == 400 and first["id"] != stale["id"],
+          f"the older copy of the same positions is refused ({r.status_code} {detail(r)})")
+
     step("a job with no quote can still be invoiced")
     job = new_job("Telefonauftrag")
     r = c.post(f"/api/jobs/{job['id']}/draft-invoice")
