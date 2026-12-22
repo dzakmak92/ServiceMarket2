@@ -141,6 +141,8 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
         """
         select q.*, c.name as customer_name, j.job_number,
                j.title as job_title, j.share_token,
+               c.phone as customer_phone, c.email::text as customer_email,
+               c.country as customer_country,
                -- The unsent next version, if one is being written. The
                -- editor opens on whatever was clicked, and a pro looking at
                -- the version the customer holds needs to know the change
@@ -766,6 +768,9 @@ async def list_for_pro(pro_id: str, *, job_id: Optional[str] = None,
         select q.*, c.name as customer_name, j.job_number, j.title as job_title,
                j.category as job_category, j.share_token,
                c.phone as customer_phone, c.email::text as customer_email,
+               -- Which country the phone number is from: "0151 …" is German
+               -- for a Berlin customer and was sent to wa.me/43151….
+               c.country as customer_country,
                -- Whether the job this quote won has been paid for. The
                -- dashboard funnel needs the last step to be a subset of the
                -- quotes above it; counting paid invoices instead let "paid"
