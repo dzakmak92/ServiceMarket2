@@ -157,3 +157,25 @@ def test_access_token_carries_the_version(monkeypatch):
     monkeypatch.setenv("JWT_SECRET", "test-secret")
     p = jwt.decode(auth.create_access_token("u1", "a@b.at", 7), "test-secret", algorithms=["HS256"])
     assert p["tv"] == 7 and p["type"] == "access"
+
+
+# ── #26 admin rights ───────────────────────────────────────────────────
+def test_no_admin_by_default(monkeypatch):
+    import auth
+    monkeypatch.delenv("ADMIN_EMAILS", raising=False)
+    assert auth._admin_emails() == frozenset()
+    src = Path(auth.__file__).read_text()
+    assert "gmail" not in src.lower()
+
+
+def test_admin_email_needs_a_verified_account(monkeypatch):
+    import auth
+    monkeypatch.setattr(auth, "ADMIN_EMAILS", frozenset({"owner@example.at"}))
+    assert not auth.is_admin({"email": "owner@example.at", "role": "tradesperson",
+                              "is_email_verified": False})
+    assert auth.is_admin({"email": "Owner@Example.at", "role": "tradesperson",
+                          "is_email_verified": True})
+    assert not auth.is_admin({"email": "someone@example.at", "role": "tradesperson",
+                              "is_email_verified": True})
+    assert auth.is_admin({"email": "x@y.at", "role": "admin"})
+    assert not auth.is_admin(None)

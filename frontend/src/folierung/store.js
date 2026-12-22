@@ -7,25 +7,14 @@
  * Funktionen auf `api` umgestellt; Wizard, Preisseite und öffentliche Seite
  * bleiben, wie sie sind.
  *
- * Freischaltung: das Modul ist für genau die Profile sichtbar, die in
- * REACT_APP_FOLIERUNG_USERS stehen (kommagetrennte E-Mails). Ohne Variable
- * gilt die Vorgabe unten: der Betrieb, für den das Modul gebaut wurde. Ein
- * Admin sieht es immer.
+ * Freischaltung: serverseitig über pro_profiles.enabled_trades (Migration
+ * 020), vom Admin gesetzt. Die frühere E-Mail-Liste hier im Code lag im
+ * öffentlichen Bundle und wurde nirgends mehr gelesen; sie ist entfernt.
  */
 import { DEFAULT_SETTINGS } from './pricing';
 
 const SETTINGS_KEY = 'folierung_settings_v1';
 const CALCS_KEY = 'folierung_calcs_v1';
-
-const ALLOWED = (process.env.REACT_APP_FOLIERUNG_USERS || 'dzakmak92@gmail.com')
-  .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-
-export function canUseFolierung(user) {
-  if (!user) return false;
-  if (user.role === 'admin') return true;
-  if (user.role !== 'tradesperson') return false;
-  return ALLOWED.includes(String(user.email || '').toLowerCase());
-}
 
 function read(key, fallback) {
   try {

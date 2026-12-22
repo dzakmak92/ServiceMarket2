@@ -195,16 +195,30 @@ async def get_current_user_optional(request: Request) -> Optional[dict]:
 
 # Owners who run the platform from their own tradesperson login. An account has
 # one role, and the owner works in the app as a pro; this list adds the admin
-# panel on top instead of forcing a second login. Comma-separated; set
-# ADMIN_EMAILS to an empty string in Vercel to switch it off.
-ADMIN_EMAILS = frozenset(
-    e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "dzakmak92@gmail.com").split(",") if e.strip())
+# panel on top instead of forcing a second login. Comma-separated.
+#
+# No default: without ADMIN_EMAILS nobody is an admin by address. A default
+# baked into the source made whoever first registered that address on a fresh
+# environment the admin of it.
+def _admin_emails() -> frozenset[str]:
+    return frozenset(e.strip().lower()
+                     for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip())
+
+
+ADMIN_EMAILS = _admin_emails()
 
 
 def is_admin(user: Optional[dict]) -> bool:
+    """`role = 'admin'` is set out of band and stands on its own. An address on
+    ADMIN_EMAILS counts only once the account has proved it owns that address
+    (`is_email_verified`): registration does not check the mailbox, so the
+    string alone is something anyone can type."""
     if not user:
         return False
-    return user.get("role") == "admin" or str(user.get("email") or "").lower() in ADMIN_EMAILS
+    if user.get("role") == "admin":
+        return True
+    return (str(user.get("email") or "").lower() in ADMIN_EMAILS
+            and bool(user.get("is_email_verified")))
 
 
 async def require_admin(request: Request) -> dict:
