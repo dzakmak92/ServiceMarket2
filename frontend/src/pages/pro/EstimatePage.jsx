@@ -2281,10 +2281,11 @@ function RateCard({ rates, open, onToggle, onSave, onReset }) {
               </span>
               {editing === r.key ? (
                 <span className="flex items-center gap-1 shrink-0">
-                  <input
-                    type="number" min="0" step="0.01" autoFocus
-                    className="input h-8 w-24 text-xs" value={value}
-                    onChange={(e) => setValue(e.target.value)}
+                  {/* NumberField: "65,50" in type="number" arrived as 6550. */}
+                  <NumberField
+                    min={0} autoFocus
+                    className="input h-8 w-24 text-xs" value={value === '' ? null : Number(value)}
+                    onChange={(v) => setValue(v == null ? '' : String(v))}
                     onKeyDown={(e) => { if (e.key === 'Enter') commit(r); }}
                     aria-label={r.label || r.key}
                   />

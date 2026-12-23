@@ -165,8 +165,18 @@ def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
         + (" (Höchstbeitragsgrundlage)" if svs["basis_capped"] else "")
         + f" · Pension: {_fmt(svs['pension_eur'])} · "
         f"Kranken: {_fmt(svs['health_eur'])} · "
+        f"Selbständigenvorsorge: {_fmt(svs.get('vorsorge_eur', 0))} · "
         f"Unfall: {_fmt(svs['accident_eur'])} → "
         f"<b>{_fmt(svs['total_eur'])}/Jahr ({_fmt(svs['monthly_eur'])}/Monat)</b>", body))
+    if liability.get("svs_expenses_excluded_eur"):
+        el.append(Paragraph(
+            f"Als Ausgabe gebuchte SVS-Beiträge ({_fmt(liability['svs_expenses_excluded_eur'])}) "
+            "sind im Gewinn für diese Schätzung nicht abgezogen, damit SVS nicht "
+            "doppelt zählt.", small))
+    if liability.get("values_note"):
+        # A year without confirmed values is computed with the latest
+        # confirmed ones, and the dossier says which.
+        el.append(Paragraph(liability["values_note"], small))
 
     el.append(Spacer(1, 4 * mm))
     el.append(Paragraph("5. Einkommensteuer (Schätzung)", h2))

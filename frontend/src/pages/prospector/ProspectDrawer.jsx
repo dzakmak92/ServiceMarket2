@@ -248,8 +248,11 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     if (!window.confirm(t('pr_erase_confirm').replace('{name}', d.prospect.name))) return;
     setBusy(true);
     try {
-      await api.delete(`/api/prospector/${id}`, { data: { reason: reason.trim() } });
-      toast.success(t('pr_erased')); onChanged(); onClose();
+      const { data } = await api.delete(`/api/prospector/${id}`, { data: { reason: reason.trim() } });
+      // Duplicate rows of the same business go with it (Art. 17 covers them too).
+      const twins = (data?.erased || []).filter((r) => r && r !== data.ref_code);
+      toast.success(twins.length ? t('pr_erased_twins', { n: twins.length, refs: twins.join(', ') }) : t('pr_erased'));
+      onChanged(); onClose();
     } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
   };
 

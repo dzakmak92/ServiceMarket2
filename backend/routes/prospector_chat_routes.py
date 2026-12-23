@@ -81,7 +81,7 @@ async def read_build(bid: str, authorization: Optional[str] = Header(None)):
     acts = await pg.fetch(
         "select kind, outcome, body, created_at from prospect_activities "
         "where prospect_id = $1::uuid order by created_at desc limit 50", b["prospect_id"])
-    for k in ("directory_id", "duplicate_of", "invite_hash", "user_id"):
+    for k in ("directory_id", "duplicate_of", "invite_hash", "user_id", "id_keys"):
         p.pop(k, None)
     return jsonable_encoder({"build": {"id": b["id"], "status": b["status"], "demo_id": b["demo_id"]},
                              "prospect": dict(p), "activities": [dict(a) for a in acts]})

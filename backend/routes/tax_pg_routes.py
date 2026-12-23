@@ -28,7 +28,7 @@ from auth import get_current_user
 from db import pg
 from repositories import tax as repo
 from routes._pro import require_pro_id
-from services import tax_at
+from services import tax_at, tax_rules, uva_deadlines
 
 router = APIRouter(prefix="/tax", tags=["tax"])
 
@@ -40,7 +40,9 @@ class ExpenseIn(BaseModel):
     description: Optional[str] = None
     net_amount: Optional[float] = None
     gross_amount: Optional[float] = None
-    vat_rate: float = 20
+    # None = the standard rate of the pro's country (19 % DE, 20 % AT),
+    # decided server-side; a rate the country does not have is refused.
+    vat_rate: Optional[float] = None
     payment_method: Optional[str] = Field(
         default=None, pattern="^(transfer|card|sepa|sofort|cash|other)$")
     # Input VAT is only reclaimable against a valid supplier invoice.
@@ -83,6 +85,15 @@ async def ust_va(year: int, month: Optional[int] = Query(default=None, ge=1, le=
     """
     pro_id = await require_pro_id(user)
     return await repo.ust_va(pro_id, year, month=month, quarter=quarter)
+
+
+@router.get("/deadlines")
+async def deadlines(year: int = Query(default=None), user: dict = Depends(get_current_user)):
+    """The year's UVA/UStVA due dates for the pro's country, quarterly and
+    monthly — computed, so the screen no longer prints fixed strings."""
+    pro_id = await require_pro_id(user)
+    return uva_deadlines.schedule(await repo.pro_country(pro_id),
+                                  year or date.today().year)
 
 
 @router.get("/eur")
@@ -175,19 +186,52 @@ async def categories():
     return {"categories": repo.EXPENSE_CATEGORIES}
 
 
+@router.get("/receipt-vat-rates")
+async def receipt_vat_rates(user: dict = Depends(get_current_user)):
+    """The VAT rates the receipt form offers, from the pro's tax country —
+    the same `invoice_country` the invoices are taxed by."""
+    country = await repo.pro_country(await require_pro_id(user))
+    return {"country": country, "rates": tax_rules.receipt_rates(country),
+            "default": tax_rules.standard_rate(country)}
+
+
+async def _expense_rate(pro_id: str, data: dict, *, default: bool) -> dict:
+    """Fill in the country's standard rate, or refuse one it does not have.
+
+    A German receipt stored at 20 % claimed Vorsteuer at a rate that does not
+    exist in Germany; Austrian rates stay as they were for Austrian pros.
+    """
+    country = await repo.pro_country(pro_id)
+    rate = data.get("vat_rate")
+    if rate is None:
+        if default:
+            data["vat_rate"] = tax_rules.standard_rate(country)
+        return data
+    if float(rate) not in tax_rules.valid_rates(country):
+        allowed = ", ".join(f"{r:g} %" for r in tax_rules.receipt_rates(country))
+        raise HTTPException(
+            400, f"USt-Satz {float(rate):g} % gibt es in {country} nicht. "
+                 f"Möglich: {allowed}. Ausländische USt bitte mit 0 % erfassen. "
+                 f"(VAT rate {float(rate):g} % does not exist in {country}.)")
+    data["vat_rate"] = float(rate)
+    return data
+
+
 @router.post("/expenses", status_code=201)
 async def create_expense(body: ExpenseIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     if not (body.net_amount or body.gross_amount):
         raise HTTPException(400, "Provide net_amount or gross_amount")
-    return await repo.create_expense(pro_id, body.model_dump(exclude_none=True))
+    data = await _expense_rate(pro_id, body.model_dump(exclude_none=True), default=True)
+    return await repo.create_expense(pro_id, data)
 
 
 @router.patch("/expenses/{expense_id}")
 async def update_expense(expense_id: str, body: ExpensePatch,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    row = await repo.update_expense(pro_id, expense_id, body.model_dump(exclude_none=True))
+    data = await _expense_rate(pro_id, body.model_dump(exclude_none=True), default=False)
+    row = await repo.update_expense(pro_id, expense_id, data)
     if not row:
         raise HTTPException(404, "Expense not found")
     return row
@@ -245,9 +289,14 @@ async def svs(year: int = Query(default=None),
     """
     pro_id = await require_pro_id(user)
     await _require_at(pro_id)
+    y = year or date.today().year
+    excluded = 0.0
     if profit_eur is None:
-        profit_eur = (await repo.eur(pro_id, year or date.today().year))["profit"]
-    return tax_at.svs_contribution(profit_eur)
+        eur = await repo.eur(pro_id, y)
+        # SVS booked as an expense is not taken off twice.
+        excluded = eur["svs_paid_net"]
+        profit_eur = eur["profit"] + excluded
+    return {**tax_at.svs_contribution(profit_eur, y), "svs_expenses_excluded_eur": excluded}
 
 
 @router.get("/income-tax")
@@ -256,15 +305,18 @@ async def income_tax(year: int = Query(default=None),
                      user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     await _require_at(pro_id)
+    y = year or date.today().year
     if taxable_profit_eur is None:
-        eur = await repo.eur(pro_id, year or date.today().year)
+        eur = await repo.eur(pro_id, y)
         # SVS is deductible from the income-tax base, so it comes off first.
         # Running both against the same profit — the obvious thing to do —
         # overstates income tax by about a quarter of the SVS bill: 6.130 EUR
-        # on a 60.000 EUR profit.
-        svs_due = tax_at.svs_contribution(eur["profit"])["total_eur"]
-        taxable_profit_eur = max(eur["profit"] - svs_due, 0)
-    return tax_at.income_tax(taxable_profit_eur)
+        # on a 60.000 EUR profit. SVS already booked as an expense is added
+        # back first, so it is not deducted twice.
+        profit = eur["profit"] + eur["svs_paid_net"]
+        svs_due = tax_at.svs_contribution(profit, y)["total_eur"]
+        taxable_profit_eur = max(profit - svs_due, 0)
+    return tax_at.income_tax(taxable_profit_eur, y)
 
 
 @router.get("/liability")
@@ -277,10 +329,10 @@ async def liability(year: int = Query(default=None),
     """
     pro_id = await require_pro_id(user)
     await _require_at(pro_id)
-    eur = await repo.eur(pro_id, year or date.today().year)
-    out = tax_at.liability(eur["income_net"], eur["expenses_net"])
-    out["year"] = year or date.today().year
-    return out
+    y = year or date.today().year
+    eur = await repo.eur(pro_id, y)
+    return tax_at.liability(eur["income_net"], eur["expenses_net"], y,
+                            svs_paid_net=eur["svs_paid_net"])
 
 
 # ── Exports ────────────────────────────────────────────────────────────
@@ -352,7 +404,8 @@ async def year_end_pdf(year: int = Query(default=None),
                         for q in (1, 2, 3, 4)},
         mileage=await repo.mileage(pro_id, y),
         # Austrian SVS/ESt only; a German year report leaves that section out.
-        liability=(tax_at.liability(data["income_net"], data["expenses_net"])
+        liability=(tax_at.liability(data["income_net"], data["expenses_net"], y,
+                                    svs_paid_net=data["svs_paid_net"])
                    if data.get("country", "AT") == "AT" else None),
         country=data.get("country", "AT"))
     return Response(content=pdf, media_type="application/pdf",
@@ -475,7 +528,8 @@ async def accountant_view(token: str, year: Optional[int] = None):
         "eur": eur,
         "ust_va": {f"Q{q}": await repo.ust_va(pro_id, y, quarter=q) for q in (1, 2, 3, 4)},
         "mileage": await repo.mileage(pro_id, y),
-        "liability": (tax_at.liability(eur["income_net"], eur["expenses_net"])
+        "liability": (tax_at.liability(eur["income_net"], eur["expenses_net"], y,
+                                       svs_paid_net=eur["svs_paid_net"])
                       if (pro.get("invoice_country") or "AT") == "AT" else None),
         "downloads": [
             {"label": "DATEV", "href": f"/api/tax/public/accountant/{token}/datev.csv"},

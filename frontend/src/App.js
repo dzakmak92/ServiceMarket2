@@ -133,8 +133,6 @@ function OnboardingRoute() {
 function AppShell() {
   const { user, loading } = useAuth();
   const { t } = useLang();
-  // Replay anything captured offline as soon as the connection returns.
-  React.useEffect(() => startAutoFlush(api), []);
   const signedIn = !!user;
   React.useEffect(() => {
     if (!signedIn) return undefined;
@@ -142,8 +140,6 @@ function AppShell() {
     return () => clearTimeout(id);
   }, [signedIn]);
   const location = useLocation();
-
-  if (loading) return <Loader />;
 
   const hideChrome =
     location.pathname === "/auth" ||
@@ -164,6 +160,14 @@ function AppShell() {
     location.pathname === "/remove" ||
     location.pathname === "/avv";
   const showChrome = !!user && !hideChrome;
+  /* Replay what was captured offline as soon as the connection returns —
+     only for the signed-in pro whose entries they are, and only on app
+     pages. It ran for every visitor, and a 401 on a public page (imprint,
+     customer link) deleted the entries and sent the visitor to /auth. */
+  const flushUserId = showChrome && !loading ? user.id : null;
+  React.useEffect(() => startAutoFlush(api, flushUserId), [flushUserId]);
+
+  if (loading) return <Loader />;
   /* The legal links on every page a person can land on: sign-in, the app,
      the customer portal and the payment page (§ 5 ECG wants the imprint
      "leicht und unmittelbar erreichbar"). It was rendered only inside the
@@ -355,6 +359,17 @@ function AppShell() {
         <Route path="/pro-calendar" element={<Navigate to="/schedule" replace />} />
         <Route
           path="/jobs/:jobId/invoice"
+          element={
+            <ProtectedRoute roles={["tradesperson"]}>
+              <ProInvoiceEditorPage />
+            </ProtectedRoute>
+          }
+        />
+        {/* The same editor for a draft with no job behind it — an external
+            invoice typed in on "Meine Rechnungen". It had no screen at all,
+            so it could not be given a Leistungsdatum and never be issued. */}
+        <Route
+          path="/invoices/:invoiceId/edit"
           element={
             <ProtectedRoute roles={["tradesperson"]}>
               <ProInvoiceEditorPage />

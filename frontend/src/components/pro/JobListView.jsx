@@ -132,7 +132,11 @@ function JobRow({ j, i, tab, q, worth, t, act, navigate, locale }) {
   const skin = late ? 'bg-red-warn/[.07] border-red-warn/25'
     : aged ? aged.card : 'bg-paper border-sm-border';
 
-  const amount = tab === 'pipeline' ? Number(q?.net_total || j.contract_amount || 0) : worth(j);
+  /* Gross, from utils/moneyFigures via the page: a pipeline job at its
+     offer's dearest tier, a won one at its agreed amount. This read the
+     quote's net total in the pipeline and the gross contract sum elsewhere,
+     and the card called both "netto". */
+  const amount = worth(j);
 
   let pill;
   if (tab === 'live') {

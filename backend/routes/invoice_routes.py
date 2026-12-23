@@ -220,17 +220,6 @@ async def stats(year: Optional[int] = None, user: dict = Depends(get_current_use
           count(*)                                                        as issued_count,
           coalesce(sum(paid_total), 0)                                    as paid_brutto,
           count(*) filter (where payment_state = 'paid')                  as paid_count,
-          -- Receivables, so a cancelled invoice and the credit note that
-          -- cancelled it are both out. Without the exclusion the dashboard
-          -- told a tradesperson they were owed money on an invoice they had
-          -- themselves cancelled, and it is the one figure on the screen
-          -- they would act on.
-          coalesce(sum(outstanding) filter (
-            where outstanding > 0 and cancelled_at is null
-              and type <> 'storno'), 0)                                   as pending_brutto,
-          count(*) filter (
-            where outstanding > 0 and cancelled_at is null
-              and type <> 'storno')                                       as pending_count,
           coalesce(sum(gross_total) filter (
             where date_trunc('month', issue_date) = date_trunc('month', current_date)
           ), 0)                                                           as this_month_brutto
@@ -238,7 +227,15 @@ async def stats(year: Optional[int] = None, user: dict = Depends(get_current_use
         """,
         pro_id, year,
     )
-    return {k: float(v) if isinstance(v, Decimal) else v for k, v in (row or {}).items()}
+    out = {k: float(v) if isinstance(v, Decimal) else v for k, v in (row or {}).items()}
+    # Receivables: what is still owed, by the one definition Werkzeuge uses
+    # too (repo.RECEIVABLE_SQL). A cancelled invoice and the credit note that
+    # cancelled it are both out. Over every year unless a year is chosen —
+    # an unpaid invoice from last December is still owed in January.
+    owed = await repo.receivables(pro_id, year=year)
+    out["pending_brutto"] = float(owed["gross"])
+    out["pending_count"] = owed["count"]
+    return out
 
 
 @router.get("/cashflow")

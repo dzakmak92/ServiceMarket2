@@ -101,9 +101,12 @@ async def list_for_pro(pro_id: str, *, active: Optional[bool] = None) -> dict:
         select c.*, cu.name as customer_name,
                (select count(*) from jobs j
                  where j.recurring_contract_id = c.id and j.deleted_at is null) as visits_total,
+               -- The same visits /api/jobs/counts calls "wartung": a
+               -- cancelled or closed visit is not one still to come.
                (select count(*) from jobs j
                  where j.recurring_contract_id = c.id and j.deleted_at is null
-                   and j.visit_date >= current_date) as visits_upcoming
+                   and j.visit_date >= current_date
+                   and j.status not in ('closed','cancelled')) as visits_upcoming
           from recurring_contracts c
           join customers cu on cu.id = c.customer_id and cu.pro_id = c.pro_id
          where {' and '.join(where)}

@@ -160,8 +160,11 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
       /* An agreed amount with no quote document behind it is normal — the job
          was taken over the phone. Printing "none" beside a green tick read as
          a contradiction; the figure is what was agreed either way. */
-      value: quote ? fmtEur(quote.net_total)
-        : (job.contract_amount ? fmtEur(job.contract_amount) : t('job_step_quote_none')),
+      /* Each figure says which it is. This printed the quote's net total
+         here and the gross contract sum on the bill step below, unlabelled,
+         so one job showed € 355,16 and € 426,20 for the same order. */
+      value: quote ? `${fmtEur(quote.net_total)} ${t('ov_net')}`
+        : (job.contract_amount ? `${fmtEur(job.contract_amount)} ${t('ov_gross')}` : t('job_step_quote_none')),
       body: <QuoteBody quote={quote} job={job} t={t} state={states[0]} navigate={navigate} />,
     },
     {
@@ -198,7 +201,9 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
     },
     {
       key: 'bill', title: t('job_step_bill'),
-      value: invoices.length ? fmtEur(pl.revenue_eur || 0) : fmtEur(job.contract_amount || 0),
+      /* Invoiced revenue is net (pm.py revenue_eur); the contract sum is gross. */
+      value: invoices.length ? `${fmtEur(pl.revenue_eur || 0)} ${t('ov_net')}`
+        : `${fmtEur(job.contract_amount || 0)} ${t('ov_gross')}`,
       body: <BillBody job={job} invoices={invoices} t={t} jobId={jobId} navigate={navigate} />,
     },
   ];
@@ -235,7 +240,9 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
     },
     {
       key: 'bill', title: t('job_step_bill'),
-      value: invoices.length ? fmtEur(pl.revenue_eur || 0) : fmtEur(job.contract_amount || 0),
+      /* Invoiced revenue is net (pm.py revenue_eur); the contract sum is gross. */
+      value: invoices.length ? `${fmtEur(pl.revenue_eur || 0)} ${t('ov_net')}`
+        : `${fmtEur(job.contract_amount || 0)} ${t('ov_gross')}`,
       body: (
         /* It loads its own Nachträge and material totals rather than taking
            them from the overview: the overview carries sums, and this step
@@ -381,7 +388,7 @@ function QuoteBody({ quote, job, t, state, navigate }) {
       <>
         {job?.contract_amount > 0 && (
           <Isle testid="job-quote-agreed">
-            <Money label={t('job_quote_agreed')} value={fmtEur(job.contract_amount)} strong />
+            <Money label={`${t('job_quote_agreed')} (${t('ov_gross')})`} value={fmtEur(job.contract_amount)} strong />
           </Isle>
         )}
         <p className="text-[13px] text-ink-soft mb-2.5">{t('job_quote_none_help')}</p>
@@ -609,9 +616,9 @@ function BillBody({ job, invoices, t, jobId, navigate }) {
     <>
       <Isle testid="job-bill-basis">
         {invoices.length === 0
-          ? <Money label={t('job_bill_basis')} value={fmtEur(job.contract_amount || 0)} strong />
+          ? <Money label={`${t('job_bill_basis')} (${t('ov_gross')})`} value={fmtEur(job.contract_amount || 0)} strong />
           : invoices.map((inv) => (
-            <Money key={inv.id} label={`${inv.invoice_number} · ${inv.status}`}
+            <Money key={inv.id} label={`${inv.invoice_number || t('myinv_no_number_yet')} · ${inv.status} (${t('ov_gross')})`}
                    value={fmtEur(inv.gross_total)} />
           ))}
       </Isle>

@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -362,9 +363,20 @@ async def log_request(**fields) -> dict:
     vals = [fields[k] for k in cols]
     placeholders = ", ".join(
         f"${i + 1}::inet" if c == "ip" else f"${i + 1}" for i, c in enumerate(cols))
-    return await pg.fetchrow(
-        f"insert into data_rights_requests ({', '.join(cols)}) "
-        f"values ({placeholders}) returning *", *vals)
+    try:
+        return await pg.fetchrow(
+            f"insert into data_rights_requests ({', '.join(cols)}) "
+            f"values ({placeholders}) returning *", *vals)
+    except Exception as exc:  # noqa: BLE001
+        # Before migration 075 there is no ref_code/phone column. The request
+        # must be recorded regardless (its deadline runs): keep them in the
+        # details instead.
+        extra = {k: fields.pop(k) for k in ("ref_code", "phone") if fields.get(k)}
+        if not extra or "column" not in str(exc):
+            raise
+        fields["details"] = "\n".join(filter(None, [fields.get("details")] + [
+            f"{'Kennnummer' if k == 'ref_code' else 'Telefon'}: {v}" for k, v in extra.items()]))
+        return await log_request(**fields)
 
 
 # Free-mail domains are shared by millions; an objection sent from one blocks
@@ -378,28 +390,82 @@ FREEMAIL = frozenset({
 })
 
 
-async def suppress_objection(email: str) -> int:
-    """Add an Art. 21 objection to the Prospector block list.
+def normalise_ref_code(v: Optional[str]) -> Optional[str]:
+    """The Prospector's number as printed on a letter, in its stored form:
+    "43/wi/19", "43 WI 00019" and "43-WI-00019" are all 43/WI/00019."""
+    m = re.match(r"^\s*(43|49)\s*[/\\.\-\s]?\s*([A-Za-z]{2})\s*[/\\.\-\s]?\s*([0-9]{1,7})\s*$", v or "")
+    if not m:
+        return None
+    n = m.group(3).lstrip("0") or "0"
+    return f"{m.group(1)}/{m.group(2).upper()}/{n.zfill(5)}"
 
-    The exact address only. The form does not prove who sent it, so blocking
-    a whole domain on it would let one request silence a business that never
-    asked (or, for a mail provider, everyone on it). The domain follows only
-    once the address confirms through `domain_confirmation` below, and never
-    for a free-mail provider. The database (migration 070) blocks every
-    prospect carrying the address at once.
+
+async def suppress_objection(email: str, *, ref_code: Optional[str] = None,
+                             phone: Optional[str] = None) -> list[str]:
+    """Add an Art. 21 objection from /remove to the Prospector block list.
+    Returns the numbers (ref_code) of the businesses it matched.
+
+    Three ways to find the business, each blocked at once:
+
+      * the number printed on our letter (ref_code): that business, with its
+        duplicate rows, is blocked as if the owner had recorded the objection
+        (its place, domain, phone and e-mail go on the block list);
+      * the phone it gave, compared as E.164 ("01 555 0009" is +4315550009
+        for an Austrian business): the number goes on the block list, which
+        blocks every business listed with it;
+      * the exact address. The form does not prove who sent it, so blocking
+        a whole domain on it would let one request silence a business that
+        never asked (or, for a mail provider, everyone on it). The domain
+        follows only once the address confirms through `domain_confirmation`
+        below, and never for a free-mail provider.
+
+    The database (migrations 070 and 075) blocks every prospect carrying an
+    entry. Nothing matched is not an error: the request is then marked as
+    not matched for the owner to resolve by hand.
     """
+    from services import prospect_guard as guard  # imports this module
     email = (email or "").strip().lower()
-    if "@" not in email:
-        return 0
+    ref = normalise_ref_code(ref_code)
+    reason = "Widerspruch über /remove (DSGVO Art. 21)"
     async with pg.transaction() as con:
-        n = await con.fetchval(
-            "select count(*) from prospects where not do_not_contact "
-            "and id in (select prospect_suppression_targets('email', $1))", email)
-        await con.execute(
-            "insert into prospect_suppressions (kind, value, reason) "
-            "values ('email', $1, 'Widerspruch über /remove (DSGVO Art. 21)') "
-            "on conflict (kind, value) do nothing", email)
-    return int(n or 0)
+        by_ref = await con.fetch(
+            "select id::text as id, country from prospects where ref_code = $1", ref) if ref else []
+        # A phone written nationally needs the country: the business's, if
+        # the number found it; otherwise both readings (AT and DE).
+        countries = [r["country"] for r in by_ref] or ["AT", "DE"]
+        phones = sorted({p for p in (guard.phone_e164(phone, c) for c in countries) if p}) if phone else []
+        found: set[str] = {r["id"] for r in by_ref}
+        if "@" in email:
+            found |= {str(x) for x in await con.fetchval(
+                "select coalesce(array_agg(t), '{}') from prospect_suppression_targets('email', $1) t", email)}
+        for ph in phones:
+            found |= {str(x) for x in await con.fetchval(
+                "select coalesce(array_agg(t), '{}') from prospect_suppression_targets('phone', $1) t", ph)}
+        refs = []
+        if found:
+            refs = [r["ref_code"] for r in await con.fetch(
+                "select ref_code from prospects where id = any($1::uuid[]) order by ref_code", list(found))]
+            # Flag and log first (the block-list rows below would otherwise
+            # block them silently, without the objection in their history).
+            await guard.record_objection(con, found, None, note="Widerspruch über /remove (DSGVO Art. 21)",
+                                         reason=reason, block_identifiers=[r["id"] for r in by_ref])
+        entries = ([("email", email)] if "@" in email else []) + [("phone", p) for p in phones]
+        if entries:
+            await con.execute(
+                "insert into prospect_suppressions (kind, value, reason) "
+                "select e.kind, e.value, $3 from unnest($1::text[], $2::text[]) e(kind, value) "
+                "on conflict (kind, value) do nothing",
+                [k for k, _ in entries], [v for _, v in entries], reason)
+    return refs
+
+
+async def record_match(request_id: str, refs: list[str]) -> None:
+    """Note on a /remove request whether it found a business. "unmatched"
+    is shown in the admin list as "nicht zugeordnet": the owner resolves it
+    by hand before the next contact."""
+    await pg.execute(
+        "update data_rights_requests set prospect_match = $2, matched_refs = $3 where id = $1::uuid",
+        request_id, "matched" if refs else "unmatched", list(refs) or None)
 
 
 REMOVAL_CONFIRM_DAYS = 14
@@ -471,8 +537,14 @@ async def list_requests(*, status: Optional[str] = None) -> list[dict]:
         f"""
         select id, kind, request_type, name, email::text as email, business_name,
                details, status, submitted_at, due_at, answered_at, response_note,
-               (status in ('open', 'in_progress') and due_at < now()) as overdue
-          from data_rights_requests {where}
+               (status in ('open', 'in_progress') and due_at < now()) as overdue,
+               -- Read through jsonb so the list keeps working before 075.
+               to_jsonb(d) ->> 'ref_code' as ref_code, to_jsonb(d) ->> 'phone' as phone,
+               to_jsonb(d) ->> 'prospect_match' as prospect_match,
+               array(select jsonb_array_elements_text(
+                       coalesce(nullif(to_jsonb(d) -> 'matched_refs', 'null'::jsonb), '[]'::jsonb)))
+                 as matched_refs
+          from data_rights_requests d {where}
          order by (status in ('open', 'in_progress')) desc, due_at asc
          limit 500
         """, *args)

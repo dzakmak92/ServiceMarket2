@@ -195,7 +195,8 @@ async def add_diary(pro_id: str, job_id: str, data: dict) -> dict:
     """
     await _guard(pro_id, job_id)
     payload = {k: v for k, v in data.items()
-               if k in {"entry_date", "text", "hours", "weather", "author", "photos"}
+               if k in {"entry_date", "text", "hours", "weather", "author", "photos",
+                        "customer_visible"}
                and v is not None}
     payload["job_id"] = job_id
 
@@ -216,6 +217,15 @@ async def add_diary(pro_id: str, job_id: str, data: dict) -> dict:
     # id cannot read someone else's entry.
     return await pg.fetchrow(
         "select * from job_diary where id = $1 and job_id = $2", client_id, job_id)
+
+
+async def set_diary_visibility(pro_id: str, job_id: str, entry_id: str,
+                               visible: bool) -> Optional[dict]:
+    """Show one entry on the customer page /p/:token, or hide it again."""
+    await _guard(pro_id, job_id)
+    return await pg.fetchrow(
+        "update job_diary set customer_visible = $3 "
+        "where id = $1 and job_id = $2 returning *", entry_id, job_id, visible)
 
 
 async def delete_diary(pro_id: str, job_id: str, entry_id: str) -> bool:

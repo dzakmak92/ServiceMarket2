@@ -119,6 +119,29 @@ class ProfilePatch(BaseModel):
     def _tax_number(cls, v: Optional[str]) -> Optional[str]:
         return v.strip()[:40] if v is not None else v
 
+    @field_validator("business_name", "business_address")
+    @classmethod
+    def _not_blank(cls, v: Optional[str], info) -> Optional[str]:
+        """Leave out to keep, but never set to blank.
+
+        Every invoice prints the business name and address. Settings used to
+        PATCH its whole form, and when GET /api/profile/pro had failed that
+        form was still the empty default: one Save wrote '' over the name,
+        address, UID and IBAN and said "saved". A blank name or address is
+        now refused, and because the update is one statement the rest of
+        such a wiping request is refused with it.
+        """
+        if v is None:
+            return v
+        clean = v.strip()
+        if not clean:
+            label = ("Firmenname" if info.field_name == "business_name"
+                     else "Geschäftsadresse")
+            raise PydanticCustomError(
+                "blank_field",
+                f"{label} darf nicht leer sein. (This field cannot be empty.)")
+        return clean
+
 
 class TemplatePatch(BaseModel):
     invoice_template: str = Field(min_length=1, max_length=40)
