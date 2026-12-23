@@ -58,6 +58,10 @@ def _total(job_key: str, answers: dict, **kw) -> list[float]:
     return estimator.estimate(job_key, answers, **kw)["total_net"]
 
 
+def _run(job_key: str, answers: dict, **kw) -> dict:
+    return estimator.estimate(job_key, answers, **kw)
+
+
 def build(job_key: str, answers: dict, applied: list[str], form: list[dict],
           **kw: Any) -> dict:
     """The breakdown and the alternatives for one estimate.
@@ -107,16 +111,23 @@ def build(job_key: str, answers: dict, applied: list[str], form: list[dict],
     alternatives: dict[str, list[dict]] = {}
     for k in priced:
         q = by_key[k]
-        current = _total(job_key, answers, **kw)
+        cur = _run(job_key, answers, **kw)
+        current = cur["total_net"]
         opts = []
         for value, label in (q.get("options") or []):
             trial = dict(answers)
             trial[k] = value
-            t = _total(job_key, trial, **kw)
+            run = _run(job_key, trial, **kw)
+            t = run["total_net"]
             opts.append({
                 "value": value,
                 "label": label,
                 "total_net": [round(t[0], 2), round(t[1], 2)],
+                # What the positions would come to — the figure the calculator
+                # card and the quote carry, so the card can show each option's
+                # effect in the same money as the total under it.
+                "lines_net": round(run["lines_net"], 2),
+                "lines_delta": round(run["lines_net"] - cur["lines_net"], 2),
                 # Against what is selected now, because that is the
                 # comparison being made when someone looks at the chip.
                 "delta": [round(t[0] - current[0], 2), round(t[1] - current[1], 2)],

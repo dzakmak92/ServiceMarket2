@@ -103,6 +103,12 @@ class Question:
     material_uplift: dict = field(default_factory=dict)  # {answer: Range}
     drops: dict = field(default_factory=dict)            # {answer: [op key]}
     drops_disposal: dict = field(default_factory=dict)   # {answer: [op key]}
+    # {"condition": [uplift key, ...]}: this question's uplift does not apply
+    # when the shared condition (or access) answer is one of these. For a cost
+    # that axis already prices — "Voll möbliert" in a flat answered "bewohnt"
+    # is the same furniture the occupancy uplift already pays to cover and
+    # move, and counting it twice put up to +28 % on top of +75 %.
+    uplift_void_if: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -174,6 +180,16 @@ def validate_questions(jobs) -> None:
                                 f"{j.key}/{q.key}: {name} names {k!r}, which the job has not got")
                 if q.default is not None and _get(table, q.default):
                     problems.append(f"{j.key}/{q.key}: the default answer {name}")
+            # A void rule must name a shared axis and keys that axis prices,
+            # or it silently never fires.
+            for axis, keys in q.uplift_void_if.items():
+                table = {"condition": COND_UPLIFT, "access": ACCESS_UPLIFT}.get(axis)
+                if table is None:
+                    problems.append(f"{j.key}/{q.key}: uplift_void_if names {axis!r}")
+                    continue
+                for k in keys:
+                    if k not in table:
+                        problems.append(f"{j.key}/{q.key}: uplift_void_if {axis} {k!r} unknown")
             # Removing a disposal cost that is not there reads as a saving on
             # the quote and is not one.
             for answer, keys in q.drops_disposal.items():

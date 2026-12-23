@@ -47,7 +47,8 @@ def _u(**kw):
     return {"uplift": kw.get("uplift", {}),
             "material_uplift": kw.get("material", {}),
             "drops": kw.get("drops", {}),
-            "drops_disposal": kw.get("no_disposal", {})}
+            "drops_disposal": kw.get("no_disposal", {}),
+            "uplift_void_if": kw.get("void_if", {})}
 
 
 PRICING: dict[str, dict] = {
@@ -69,7 +70,13 @@ PRICING: dict[str, dict] = {
     # Furniture was `affects="note"` and cost nothing. Moving a fully furnished
     # room, covering it and uncovering it daily is the most reliable half-day
     # of unbilled work in the trade.
-    "moebel": _u(uplift={"teilweise": (0.06, 0.12), "voll": (0.15, 0.28)}),
+    #
+    # But only in a room the condition answer calls empty. "Renovierung,
+    # bewohnt" and "Altbau, bewohnt" already add 30-75 % labour and up to
+    # 2,5 h of setup for exactly this — covering, moving, tidying daily — so
+    # "Voll möbliert" on top of them counted the same furniture twice.
+    "moebel": _u(uplift={"teilweise": (0.06, 0.12), "voll": (0.15, 0.28)},
+                 void_if={"condition": ["renovierung_bewohnt", "altbau_bewohnt"]}),
 
     # Both of these mean an extra coat, and one of them means a different
     # product. The notes promised them; the totals did not contain them.
@@ -578,6 +585,7 @@ def apply(jobs) -> list:
                 continue
             q.uplift = dict(entry["uplift"])
             q.material_uplift = dict(entry["material_uplift"])
+            q.uplift_void_if = {a: list(v) for a, v in entry["uplift_void_if"].items()}
             # An operation named for one job but absent from another sharing
             # the same question is simply not dropped there — the green-waste
             # entry names five collection operations across five templates.

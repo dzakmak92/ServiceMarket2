@@ -120,6 +120,9 @@ class EstimateToQuoteIn(EstimateIn):
     # receive and what both sides are held to. It defaults to German, so a pro
     # who never touches it produces exactly the document they produced before.
     lang: str = Field(default="de", pattern="^(de|en|tr|es)$")
+    # Verbindlicher Kostenvoranschlag? Unverbindlich unless the pro says so:
+    # see `_validity` and services/kva_terms.py.
+    kva_binding: bool = False
 
 
 class PositionIn(BaseModel):
@@ -170,6 +173,7 @@ class MultiQuoteIn(BaseModel):
     customer_id: Optional[str] = None
     title: Optional[str] = None
     lang: str = Field(default="de", pattern="^(de|en|tr|es)$")
+    kva_binding: bool = False
 
 
 async def _country_for(pro_id: str) -> str:
@@ -303,12 +307,20 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
 QUOTE_VALID_DAYS = 30
 
 
-def _validity(site_visit: bool) -> dict:
-    """A validity date for every estimator quote, and the "unverbindlich,
+def _validity(site_visit: bool, binding: bool = False) -> dict:
+    """A validity date for every estimator quote, the "unverbindlich,
     vorbehaltlich Besichtigung" flag where the catalogue says the price cannot
-    be known before seeing the site (migration 051)."""
+    be known before seeing the site (migration 051), and whether the
+    Kostenvoranschlag is binding (migration 080).
+
+    Always stated on an estimator quote. In Austria a Kostenvoranschlag the
+    contract rests on is binding unless the opposite is stated expressly
+    (§ 5 Abs. 2 KSchG), and these prices come from a few answers given at a
+    distance — so the default is unverbindlich, and a site-visit template is
+    never binding."""
     return {"valid_until": date.today() + timedelta(days=QUOTE_VALID_DAYS),
-            "subject_to_site_visit": bool(site_visit)}
+            "subject_to_site_visit": bool(site_visit),
+            "kva_binding": bool(binding) and not site_visit}
 
 
 async def _new_job(pro_id: str, data: dict) -> dict:
@@ -587,7 +599,8 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     fields = {
         "title": body.title or job_title,
         "assumptions": ref["assumptions"] or None,
-        **_validity(any(r["job"].get("site_visit_required") for r in results.values())),
+        **_validity(any(r["job"].get("site_visit_required") for r in results.values()),
+                    body.kva_binding),
         # Confidence travels with the document. A quote built from a `low`
         # entry should not look identical to one built from a corroborated
         # band once it is sitting in a list a week later. The column is
@@ -733,7 +746,8 @@ async def multi_position_quote(body: MultiQuoteIn,
             pro_id, job_id, lines=lines, tier=body.positions[0].tier,
             title=title,
             assumptions="\n".join(assumptions) or None,
-            **_validity(any(r["job"].get("site_visit_required") for r in localised)),
+            **_validity(any(r["job"].get("site_visit_required") for r in localised),
+                        body.kva_binding),
             ai_confidence=worst,
             ai_sources=[f"estimation_catalogue/{estimator.catalogue()['version']}"]
                        + [r["job"]["key"] for r in localised])]

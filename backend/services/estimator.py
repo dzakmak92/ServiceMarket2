@@ -144,7 +144,8 @@ MAX_UPLIFT = 3.0
 PV_ZERO_MAX_KWP = 30.0
 
 
-def _variant_effects(job: dict, answers: dict) -> tuple:
+def _variant_effects(job: dict, answers: dict,
+                     shared: Optional[dict] = None) -> tuple:
     """What the answered form does to hours, material and scope.
 
     Returns the additive labour uplift, the additive material uplift, the
@@ -152,6 +153,11 @@ def _variant_effects(job: dict, answers: dict) -> tuple:
     lose their tip fee, and the questions that carried any of it — the last so
     that `answers_applied` can name them instead of the pro having to guess
     which of five taps was the one that mattered.
+
+    `shared` is the condition and access the estimate actually uses (after
+    defaults). A question carrying `uplift_void_if` adds nothing when that
+    answer already prices the same cost — "Voll möbliert" in a flat answered
+    "bewohnt" is the furniture the occupancy uplift already pays for.
     """
     up = [0.0, 0.0]
     mat = [0.0, 0.0]
@@ -166,7 +172,9 @@ def _variant_effects(job: dict, answers: dict) -> tuple:
         # JSON keys are strings, and a bool answer arrives as True/False. Both
         # spellings are accepted so a checkbox can carry an uplift.
         moved = False
-        for field, sink in (("uplift", up), ("material_uplift", mat)):
+        void = any((shared or {}).get(ax) in keys
+                   for ax, keys in (q.get("uplift_void_if") or {}).items())
+        for field, sink in (() if void else (("uplift", up), ("material_uplift", mat))):
             table = q.get(field) or {}
             rng = table.get(given)
             if rng is None:
@@ -598,7 +606,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # price for an intact one. The catalogue now says what each answer costs
     # and this reads it. `variant_up` is the sum of what was answered.
     (variant_up, variant_mat, dropped, no_disposal,
-     priced_answers) = _variant_effects(job, answers)
+     priced_answers) = _variant_effects(job, answers,
+                                        {"condition": condition, "access": access})
 
     # Additive, never multiplicative. Stacking multipliers produced a 5.7x
     # worst case in v0 that no customer would have signed. The variant uplifts

@@ -1489,7 +1489,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -1742,7 +1748,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -2036,7 +2048,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -2309,7 +2327,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -2558,7 +2582,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -2849,7 +2879,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -3052,7 +3088,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -3370,7 +3412,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -4319,7 +4367,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -4640,7 +4694,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
         }
       ],
       "note_keys": [

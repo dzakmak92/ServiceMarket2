@@ -626,12 +626,14 @@ function QuoteTerms({ quote, t, onSaved, onError }) {
       onSaved(data);
     } catch (e) { onError(e); } finally { setSaving(false); }
   };
+  const kva = quote.kva_clause;
   if (!draft) {
-    if (!quote.valid_until && !quote.subject_to_site_visit) return null;
+    if (!quote.valid_until && !quote.subject_to_site_visit && !kva) return null;
     return (
       <p className="text-xs text-ink-muted mt-3" data-testid="quote-terms">
         {[quote.valid_until && `${t('valid_until')} ${fmtDate(quote.valid_until)}`,
-          quote.subject_to_site_visit && t('cp_q_nonbinding')].filter(Boolean).join(' · ')}
+          quote.subject_to_site_visit ? t('cp_q_nonbinding') : kva?.label]
+          .filter(Boolean).join(' · ')}
       </p>
     );
   }
@@ -653,6 +655,30 @@ function QuoteTerms({ quote, t, onSaved, onError }) {
                data-testid="quote-site-visit" />
         <span className="text-ink">{t('cp_q_nonbinding')}</span>
       </label>
+      {/* Verbindlicher Kostenvoranschlag or not (migration 080). Locked to
+          unverbindlich while the site-visit reservation is on. */}
+      <div role="radiogroup" aria-label={t('est_kva_label')}
+           className="flex items-center gap-1.5" data-testid="quote-kva">
+        <span className="text-ink-muted">{t('est_kva_label')}</span>
+        {[[false, 'est_kva_nonbinding'], [true, 'est_kva_binding']].map(([v, k]) => (
+          <button key={k} type="button" role="radio"
+                  aria-checked={quote.kva_binding === v}
+                  disabled={saving || (v && !!quote.subject_to_site_visit)}
+                  onClick={() => patch({ kva_binding: v })}
+                  data-testid={`quote-kva-${v ? 'binding' : 'nonbinding'}`}
+                  className={`rounded-full border px-2.5 py-1 text-[12px] font-bold
+                              disabled:opacity-50
+                              ${quote.kva_binding === v ? 'border-navy bg-navy/[.08] text-ink'
+                                                        : 'border-sm-border text-ink-muted'}`}>
+            {t(k)}
+          </button>
+        ))}
+      </div>
+      {kva && (
+        <p className="basis-full text-[11.5px] text-ink-soft" data-testid="quote-kva-clause">
+          <b>{kva.label}:</b> {kva.text}
+        </p>
+      )}
     </div>
   );
 }
