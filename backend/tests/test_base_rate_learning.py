@@ -41,6 +41,8 @@ class FakeCon:
             return [dict(ln) for ln in self.quote_lines
                     if ln.get("rate_key") and ln.get("is_selected", True)
                     and ln["unit_price"] > 0]
+        if "from quote_template_lines" in sql:
+            return []   # no quote templates in these tests
         if "from pro_rate_samples" in sql:
             key = args[1]
             return [s for (q, k), s in self.samples.items() if k == key]

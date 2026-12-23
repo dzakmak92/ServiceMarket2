@@ -91,9 +91,10 @@ async def learn_from_quote(con, pro_id: str, quote_id: str) -> int:
     # pro's own) are learned too: templates.lines_for joins pro_rates by
     # them. The estimator never reads them (it only reads job-scoped keys and
     # the two trade-wide ones), so a template rate cannot reprice a job.
+    candidates = sorted({ln["rate_key"] for ln in lines if ln["rate_key"] not in index})
     template_keys = {r["rate_key"] for r in await con.fetch(
         "select distinct rate_key from quote_template_lines where rate_key = any($1::text[])",
-        [ln["rate_key"] for ln in lines if ln["rate_key"] not in index])}
+        candidates)} if candidates else set()
     for ln in lines:
         key = ln["rate_key"]
         if key in seen:
