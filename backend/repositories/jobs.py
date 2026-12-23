@@ -17,6 +17,7 @@ from typing import Any, Optional
 from db import pg
 from repositories import customers as customers_repo
 from repositories import ownership
+from repositories.invoices import RECEIVABLE_SQL
 
 WRITABLE = {
     "customer_id", "mode", "status", "title", "description", "category",
@@ -42,6 +43,88 @@ TRANSITIONS: dict[str, set[str]] = {
     "closed":      set(),
     "cancelled":   set(),
 }
+
+
+# Where a job stands once its paperwork has moved. Run on every event that
+# can change the answer — invoice issued, Storno, payment recorded or
+# removed, Nachtrag sent or decided — inside that event's transaction.
+#
+# A job billed without a quote stayed `completed` for ever: `/complete` only
+# moves it to `invoiced` when the draft it draws up already has positions,
+# and a phone job's draft is empty until the pro fills it in. Nothing on
+# issue or payment touched the job again, so a paid job sat under "Fertig –
+# Rechnung erstellen" inviting a second invoice for the same work.
+#
+#   billed  a standard or Schlussrechnung is issued and not cancelled. An
+#           Abschlag bills part of the job and leaves the rest open, so it
+#           does not count; a Storno cancels, so it does not either.
+#   owed    any invoice on the job still has money outstanding
+#           (invoices.RECEIVABLE_SQL — the definition every "offen" uses).
+#   pending a Nachtrag is with the customer (sent) or agreed and not yet
+#           billed (approved). The job is not finished with: a closed job's
+#           portal takes no decisions (decisions.CLOSED_JOB), so closing it
+#           would leave the customer unable to approve the extra.
+#
+#   billed, nothing owed or pending → closed
+#   billed, money owed or pending   → invoiced
+#   not billed because a Storno cancelled the final invoice, and no draft
+#   with positions waiting           → completed again, so the corrected
+#                                      invoice is offered (a draft with
+#                                      positions is what `invoiced` meant
+#                                      before issue, quote_routes.complete_job)
+#   not billed, closed, but a draft or a Nachtrag is waiting → invoiced
+#   anything else                    → left as it is. A job the pro marked
+#                                      invoiced by hand (billed outside the
+#                                      app) is not second-guessed.
+#
+# Only jobs already past the work are touched: a job still in progress keeps
+# its status whatever has been invoiced on it.
+BILLING_STATUS_SQL = """
+with s as (
+  select j.id, j.status::text as status,
+         exists (select 1 from invoices i
+                  where i.job_id = j.id and i.type in ('standard', 'schluss')
+                    and i.status <> 'draft' and i.cancelled_at is null) as billed,
+         exists (select 1 from invoices i
+                  where i.job_id = j.id and i.type in ('standard', 'schluss')
+                    and i.status = 'draft'
+                    and exists (select 1 from invoice_lines l
+                                 where l.invoice_id = i.id)) as drafted,
+         exists (select 1 from invoices i
+                  where i.job_id = j.id and {receivable}) as owed,
+         exists (select 1 from change_orders c
+                  where c.job_id = j.id and c.status in ('sent', 'approved')) as pending,
+         exists (select 1 from invoices i
+                  where i.job_id = j.id and i.type in ('standard', 'schluss')
+                    and i.cancelled_at is not null) as stornoed
+    from jobs j
+   where j.id = $1 and j.deleted_at is null
+     and j.status in ('completed', 'invoiced', 'closed')
+), t as (
+  select id, status,
+         case when billed and not owed and not pending then 'closed'
+              when billed then 'invoiced'
+              when stornoed and not drafted then 'completed'
+              when status = 'closed' and (drafted or pending) then 'invoiced'
+              else status end as target
+    from s
+)
+update jobs j set status = t.target::job_status
+  from t
+ where j.id = t.id and t.status <> t.target
+returning j.status::text as status
+""".format(receivable=RECEIVABLE_SQL)
+
+
+async def sync_billing_status(con, job_id) -> Optional[str]:
+    """Bring a finished job's status in line with its invoices.
+
+    `con` is the invoice event's transaction, so the job never disagrees
+    with the invoice that moved it. Returns the new status, or None when
+    nothing changed (or there is no job)."""
+    if not job_id:
+        return None
+    return await con.fetchval(BILLING_STATUS_SQL, job_id)
 
 
 def _clean(data: dict) -> dict:

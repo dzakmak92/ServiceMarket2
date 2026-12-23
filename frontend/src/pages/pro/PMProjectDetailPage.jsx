@@ -312,10 +312,12 @@ function MaterialsTab({ projectId, t }) {
     if (!draft.name.trim()) return;
     await api.post(`/api/jobs/${projectId}/materials`, {
       name: draft.name.trim(),
-      qty: Number(draft.qty) || 1,
+      /* NumberField hands back numbers (or '' when empty), never text, so
+         nothing here re-reads a string with Number(). */
+      qty: typeof draft.qty === 'number' && draft.qty > 0 ? draft.qty : 1,
       unit: draft.unit || 'Stk',
-      planned_cost: Number(draft.planned_cost) || 0,
-      actual_cost: draft.actual_cost === '' ? null : Number(draft.actual_cost),
+      planned_cost: typeof draft.planned_cost === 'number' ? draft.planned_cost : 0,
+      actual_cost: typeof draft.actual_cost === 'number' ? draft.actual_cost : null,
       supplier: draft.supplier || null,
       barcode: draft.barcode || null,
       brand: draft.brand || null,
@@ -509,7 +511,7 @@ function DiaryTab({ projectId, t }) {
       body: {
         client_id: newId(),
         text: draft.note.trim(),
-        hours: Number(draft.hours) || 0,
+        hours: typeof draft.hours === 'number' ? draft.hours : 0,
         // Shown on the customer page only when ticked (migration 077).
         customer_visible: !!draft.visible,
       },
@@ -563,7 +565,8 @@ function DiaryTab({ projectId, t }) {
         </div>
         <div className="mt-2 flex items-center gap-2 flex-wrap">
           <label className="text-xs text-ink-muted flex items-center gap-1">{t('pm_diary_hours')}:
-            <input type="number" step="0.25" value={draft.hours} onChange={(e) => setDraft((d) => ({ ...d, hours: e.target.value }))} className="sm-input text-xs w-20" data-testid="pm-diary-hours" />
+            {/* NumberField: "1,5" typed into type="number" arrived as 15 h. */}
+            <NumberField min={0} value={draft.hours === '' ? null : Number(draft.hours)} onChange={(v) => setDraft((d) => ({ ...d, hours: v ?? '' }))} className="sm-input text-xs w-20" data-testid="pm-diary-hours" />
           </label>
           <button onClick={add} className="btn-primary text-xs ml-auto" data-testid="pm-diary-create"><Plus size={12} /> {t('pm_diary_add')}</button>
         </div>

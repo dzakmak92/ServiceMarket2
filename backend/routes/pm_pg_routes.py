@@ -370,9 +370,20 @@ async def change_orders(job_id: str, user: dict = Depends(get_current_user)):
         raise _nf(e)
 
 
+# A Nachtrag of nothing is a margin leak with a signature on it. German
+# decimals typed into the job screens ("450,50") were read as NaN and sent as
+# 0, the Nachtrag saved at EUR 0, went to the customer, was approved in the
+# portal, and a EUR 0 line went onto the Schlussrechnung. Refused here on
+# create, on correction and on send, whatever the screen sent.
+CO_ZERO = ("Ein Nachtrag braucht einen Betrag über 0 €. Bitte tragen Sie den "
+           "Nettobetrag ein (z. B. 450,50).")
+
+
 @router.post("/{job_id}/change-orders", status_code=201)
 async def add_change_order(job_id: str, body: ChangeOrderIn,
                            user: dict = Depends(get_current_user)):
+    if body.amount() <= 0:
+        raise HTTPException(422, CO_ZERO)
     try:
         data = body.model_dump(exclude_none=True, exclude={"items"})
         data["net_amount"] = body.amount()
@@ -399,6 +410,8 @@ async def patch_change_order(job_id: str, co_id: str, body: ChangeOrderPatch,
         data = body.model_dump(exclude_none=True, exclude={"items"})
         if body.items or body.net_amount is not None:
             data["net_amount"] = body.amount()
+            if data["net_amount"] <= 0:
+                raise HTTPException(422, CO_ZERO)
         row = await repo.update_change_order(
             await require_pro_id(user), job_id, co_id, data)
     except LookupError as e:
@@ -414,6 +427,8 @@ async def send_change_order(job_id: str, co_id: str, user: dict = Depends(get_cu
         row = await repo.send_change_order(await require_pro_id(user), job_id, co_id)
     except LookupError as e:
         raise _nf(e)
+    except repo.ZeroChangeOrder:
+        raise HTTPException(422, CO_ZERO)
     if not row:
         raise HTTPException(409, "Change order not found or already sent")
     return row

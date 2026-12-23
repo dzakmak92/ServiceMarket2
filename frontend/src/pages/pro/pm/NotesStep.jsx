@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, Plus, Send } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import { fmtEur, moneyLocale } from '../../../utils/money';
+import { parseDecimal } from '../../../utils/number';
 import { DiaryVisibilityToggle, DiaryVisibilityCheckbox } from '../../../components/pro/DiaryVisibility';
 
 /**
@@ -59,29 +60,49 @@ export default function NotesStep({ jobId, t, onCount }) {
      declare, Pydantic dropped it without complaint, and every entry written
      from here was saved blank — with its hours, which is what made it look
      like it had worked. */
+  /* German decimals. These read the field with Number(), which makes "1,5"
+     NaN: the hours went to the server as NaN, were dropped, and the entry
+     was saved without them. A Nachtrag of "450,50" went as `Number() || 0`
+     — saved at € 0,00, with the send button under it. parseDecimal reads
+     both conventions and says null when it cannot, and null is refused here
+     rather than guessed at. */
   const saveNote = async () => {
     if (!note.text.trim()) return;
-    setBusy(true);
+    const raw = String(note.hours).trim();
+    const hours = raw === '' ? null : parseDecimal(raw);
+    if (raw !== '' && (hours == null || hours < 0)) {
+      setErr(t('job_num_bad', { v: raw })); return;
+    }
+    setBusy(true); setErr('');
     try {
       await api.post(`/api/jobs/${jobId}/diary`, {
         text: note.text.trim(),
-        ...(note.hours === '' ? {} : { hours: Number(note.hours) }),
+        ...(hours == null ? {} : { hours }),
         customer_visible: !!note.visible,
       });
       setNote({ text: '', hours: '', visible: false }); setForm(null); await load();
+    } catch (e) {
+      setErr(formatError(e));
     } finally { setBusy(false); }
   };
 
   const saveCo = async () => {
     if (!co.title.trim()) return;
-    setBusy(true);
+    const raw = String(co.amount).trim();
+    const amount = parseDecimal(raw);
+    if (raw !== '' && amount == null) { setErr(t('job_num_bad', { v: raw })); return; }
+    /* The server refuses it too (422); saying so here keeps what was typed. */
+    if (amount == null || amount <= 0) { setErr(t('job_co_zero')); return; }
+    setBusy(true); setErr('');
     try {
       // No vat_rate: the server resolves it from the pro's country rules.
       await api.post(`/api/jobs/${jobId}/change-orders`, {
         title: co.title.trim(),
-        items: [{ description: co.title.trim(), qty: 1, unit_net: Number(co.amount) || 0 }],
+        items: [{ description: co.title.trim(), qty: 1, unit_net: amount }],
       });
       setCo({ title: '', amount: '' }); setForm(null); await load();
+    } catch (e) {
+      setErr(formatError(e));
     } finally { setBusy(false); }
   };
 
@@ -112,7 +133,7 @@ export default function NotesStep({ jobId, t, onCount }) {
 
   return (
     <div data-testid="job-notes">
-      {err && <p className="text-[12px] text-red-text mb-2" role="alert">{err}</p>}
+      {err && !form && <p className="text-[12px] text-red-text mb-2" role="alert">{err}</p>}
       {stream.length === 0 && (
         <p className="text-[12.5px] text-ink-faint text-center py-2" data-testid="job-notes-empty">
           {t('job_notes_empty')}
@@ -198,9 +219,10 @@ export default function NotesStep({ jobId, t, onCount }) {
                    onChange={(e) => setNote({ ...note, hours: e.target.value })}
                    className="w-[70px] rounded-lg border border-step-now-line bg-paper px-2 py-1.5
                               text-[13px] font-extrabold tabular-nums outline-none" />
-            <Save onCancel={() => setForm(null)} onSave={saveNote} busy={busy} t={t}
+            <Save onCancel={() => { setForm(null); setErr(''); }} onSave={saveNote} busy={busy} t={t}
                   testid="job-note-save" />
           </div>
+          {err && <p className="text-[12px] text-red-text mt-2" role="alert" data-testid="job-note-error">{err}</p>}
         </div>
       )}
 
@@ -215,21 +237,22 @@ export default function NotesStep({ jobId, t, onCount }) {
                    onChange={(e) => setCo({ ...co, amount: e.target.value })}
                    className="w-[92px] rounded-lg border border-step-run-line bg-paper px-2 py-1.5
                               text-[13px] font-extrabold tabular-nums outline-none" />
-            <Save onCancel={() => setForm(null)} onSave={saveCo} busy={busy} t={t}
+            <Save onCancel={() => { setForm(null); setErr(''); }} onSave={saveCo} busy={busy} t={t}
                   testid="job-co-save" />
           </div>
+          {err && <p className="text-[12px] text-red-text mt-2" role="alert" data-testid="job-co-error">{err}</p>}
         </div>
       )}
 
       {/* The buttons at the foot, after the content — not 470 px before it. */}
       <div className="flex gap-2 mt-3 pt-3 border-t border-sm-border">
-        <button type="button" onClick={() => setForm(form === 'note' ? null : 'note')}
+        <button type="button" onClick={() => { setErr(''); setForm(form === 'note' ? null : 'note'); }}
                 data-testid="job-notes-new"
                 className="flex-1 min-h-[44px] rounded-xl bg-teal-deep text-paper text-[12.5px]
                            font-extrabold flex items-center justify-center gap-1.5">
           <Plus size={16} /> {t('job_notes_new')}
         </button>
-        <button type="button" onClick={() => setForm(form === 'co' ? null : 'co')}
+        <button type="button" onClick={() => { setErr(''); setForm(form === 'co' ? null : 'co'); }}
                 data-testid="job-co-new"
                 className="flex-1 min-h-[44px] rounded-xl bg-amber text-on-amber text-[12.5px]
                            font-extrabold flex items-center justify-center gap-1.5">
