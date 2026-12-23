@@ -369,11 +369,32 @@ async def update_change_order(pro_id: str, job_id: str, co_id: str,
     return await pg.fetchrow(sql, *args)
 
 
+class ZeroChangeOrder(ValueError):
+    """send_change_order refused: the Nachtrag is worth nothing."""
+
+
 async def send_change_order(pro_id: str, job_id: str, co_id: str) -> Optional[dict]:
+    """Draft → sent. A Nachtrag of EUR 0 or less is refused: the customer
+    would approve nothing in the portal and the Schlussrechnung would carry
+    a EUR 0 line for work that was done (see pm_pg_routes.CO_ZERO). The
+    amount is checked in the same statement that sends, so a correction
+    racing the send cannot slip a zero through."""
     await _guard(pro_id, job_id)
-    return await pg.fetchrow(
+    row = await pg.fetchrow(
         "update change_orders set status = 'sent', sent_at = now() "
-        "where id = $1 and job_id = $2 and status = 'draft' returning *", co_id, job_id)
+        "where id = $1 and job_id = $2 and status = 'draft' "
+        "and coalesce(net_amount, 0) > 0 returning *", co_id, job_id)
+    if row is None and await pg.fetchval(
+            "select 1 from change_orders where id = $1 and job_id = $2 "
+            "and status = 'draft' and coalesce(net_amount, 0) <= 0", co_id, job_id):
+        raise ZeroChangeOrder(co_id)
+    if row:
+        # An extra agreed after the job was paid off and closed: the job is
+        # open again (invoiced), or the customer's portal would refuse the
+        # decision on a closed job.
+        from repositories import jobs as jobs_repo
+        await jobs_repo.sync_billing_status(pg, job_id)
+    return row
 
 
 async def delete_change_order(pro_id: str, job_id: str, co_id: str) -> bool:
@@ -408,6 +429,10 @@ async def decide_change_order(co_id: str, *, approve: bool, signed_by: str = "",
         if row and make_evidence:
             from services.decisions import record
             await record(con, make_evidence(dict(row)))
+        if row:
+            # A rejection can leave a paid-off job with nothing pending: closed.
+            from repositories import jobs as jobs_repo
+            await jobs_repo.sync_billing_status(con, row["job_id"])
     return dict(row) if row else None
 
 

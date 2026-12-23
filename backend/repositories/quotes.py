@@ -36,6 +36,10 @@ LINE_FIELDS = {
     # position and this set silently dropped it, which cut the link at exactly
     # the point it became worth something — the accepted quote.
     "rate_key",
+    # What the estimator multiplied onto the base rate for this job's answers
+    # (migration 082). Learning divides it back out; without it an accepted
+    # Altbau price would be learned as the standard rate.
+    "uplift",
 }
 QUOTE_FIELDS = {
     "title", "intro", "assumptions", "valid_until", "discount_pct",
@@ -256,8 +260,14 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "select type::text from customers where id = $1", job["customer_id"]) \
         if job["customer_id"] else None
 
+    # Today's account, for an invoice issued before the pro entered one (see
+    # portal_invoice). Read apart from `pro` below, which is sent to the page.
+    bank = await pg.fetchrow(
+        "select bank_iban, bank_bic, bank_name, bank_account_holder, business_name "
+        "from pro_profiles where id = $1", job["pro_id"])
+
     # Issued invoices only: a draft is not a document anyone has been given.
-    invoices = [portal_invoice(r) for r in await pg.fetch(
+    invoices = [portal_invoice(r, current_bank=bank) for r in await pg.fetch(
         "select id, invoice_number, type::text as type, status::text as status, "
         "payment_state::text as payment_state, issue_date, due_date, "
         "gross_total, paid_total, outstanding, cancelled_by_storno_id, "
@@ -305,7 +315,7 @@ async def get_by_share_token(token: str) -> Optional[dict]:
     }
 
 
-def portal_invoice(row: dict) -> dict:
+def portal_invoice(row: dict, current_bank: Optional[dict] = None) -> dict:
     """One invoice as the customer may see it, with how to pay it.
 
     A cancelled invoice and its Storno were both listed as unpaid, next to
@@ -313,6 +323,14 @@ def portal_invoice(row: dict) -> dict:
     whether it is payable at all, and a payable one carries the account and
     a GiroCode for the amount still open — the same data the PDF prints,
     taken from the snapshot frozen at issue, not from today's profile.
+
+    Except where the snapshot has no account at all. A new pro's first
+    invoices went out before any IBAN was entered, and entering one later
+    changed nothing: the issued PDF is a fixed document and stays as it is,
+    but the customer was left with an open invoice and no way to pay it. For
+    those — and only those — the page offers the account on file now
+    (`current_bank`), marked `from_profile` so it is clear where it came
+    from. An account frozen at issue is never replaced.
     """
     import base64
     import json as _json
@@ -331,12 +349,20 @@ def portal_invoice(row: dict) -> dict:
     r["payable"] = not cancelled and not is_storno and outstanding > 0.005
     r["payment"] = None
     iban = (snap.get("bank_iban") or "").strip()
+    from_profile = False
+    if not iban and current_bank and (current_bank.get("bank_iban") or "").strip():
+        snap = {**snap, **{k: current_bank.get(k) for k in (
+            "bank_iban", "bank_bic", "bank_name", "bank_account_holder")}}
+        if not snap.get("business_name"):
+            snap["business_name"] = current_bank.get("business_name")
+        iban = (current_bank.get("bank_iban") or "").strip()
+        from_profile = True
     if r["payable"] and iban:
         holder = snap.get("bank_account_holder") or snap.get("business_name") or ""
         pay = {"iban": iban, "bic": snap.get("bank_bic") or None,
                "account_holder": holder, "bank_name": snap.get("bank_name") or None,
                "reference": r["invoice_number"], "amount": round(outstanding, 2),
-               "qr": None}
+               "qr": None, "from_profile": from_profile}
         if is_valid_iban(iban):
             try:
                 png = build_epc_qr_png(name=holder, iban=iban, bic=snap.get("bank_bic"),

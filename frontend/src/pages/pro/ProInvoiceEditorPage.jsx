@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { formatError } from '../../api/client';
 import NumberField from '../../components/NumberField';
+import { isValidIban, lookupBankFromIban } from '../../utils/ibanBicLookup';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtDate } from '../../utils/money';
 import { toast } from 'sonner';
@@ -63,6 +64,20 @@ import {
  * so the button opens a summary — recipient, Leistungsdatum, net, VAT, gross,
  * due date — with a PDF preview of the draft, and only "verbindlich
  * ausstellen" there issues it.
+ *
+ * **A job that already has its invoice shows that invoice.** Going back to
+ * this screen after issuing opened an empty "Neue Kundenrechnung", and a
+ * second invoice for the same visit was issued without a word. Now the
+ * issued one is shown with "Rechnung ansehen"; a further invoice is a
+ * deliberate choice ("Zusätzliche Rechnung trotzdem ausstellen"), and the
+ * server refuses it (409 job_already_invoiced) unless that choice is sent as
+ * `confirm_additional`. A draft carrying only Nachträge approved after the
+ * final invoice is the normal way to bill them and needs no confirmation.
+ *
+ * **No bank account, no silent invoice.** The PDF prints the IBAN and the
+ * GiroCode frozen at issue; without an account the customer has no way to
+ * pay and the issued document can never be given one. The confirmation asks
+ * for the IBAN right here, or for an explicit "ohne Bankverbindung".
  */
 
 const KINDS = ['labor', 'material', 'travel', 'other'];
@@ -170,6 +185,15 @@ export default function ProInvoiceEditorPage() {
   const [error, setError] = useState('');
   /* The summary shown between "Ausstellen" and the real issue. */
   const [confirming, setConfirming] = useState(false);
+  /* The pro chose to bill a job again that already has its invoice. */
+  const [additional, setAdditional] = useState(false);
+  /* The server's 409 job_already_invoiced, if issuing ran into it. */
+  const [conflict, setConflict] = useState(null);
+  /* The IBAN asked for in the confirmation when the profile has none. */
+  const [bankForm, setBankForm] = useState({ holder: '', iban: '' });
+  const [bankBusy, setBankBusy] = useState(false);
+  const [bankMsg, setBankMsg] = useState('');
+  const [noBankOk, setNoBankOk] = useState(false);
 
   const type = invoice?.type || wantedType || 'standard';
 
@@ -553,11 +577,12 @@ export default function ProInvoiceEditorPage() {
     } finally { setBusy(''); }
   };
 
-  /** The draft as the PDF the customer would get, before it is final. */
-  const previewPdf = async () => {
+  /** An invoice as PDF: the draft as the customer would get it, or one
+   *  already issued on this job (served as archived). */
+  const openPdf = async (id) => {
     const win = window.open('', '_blank');
     try {
-      const r = await api.get(`/api/invoices/${invoice.id}/pdf`, { responseType: 'blob' });
+      const r = await api.get(`/api/invoices/${id}/pdf`, { responseType: 'blob' });
       const url = URL.createObjectURL(new Blob([r.data], { type: 'application/pdf' }));
       if (win) win.location.href = url; else window.open(url, '_blank');
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -565,6 +590,30 @@ export default function ProInvoiceEditorPage() {
       if (win) win.close();
       setError(formatError(e));
     }
+  };
+
+  const previewPdf = () => openPdf(invoice.id);
+
+  /** Save the account typed into the confirmation to the profile, so this
+   *  invoice — and every later one — prints it with a GiroCode. */
+  const saveBank = async () => {
+    const iban = bankForm.iban.replace(/\s/g, '').toUpperCase();
+    if (!isValidIban(iban)) { setBankMsg(t('proinv_bank_invalid')); return; }
+    setBankBusy(true); setBankMsg('');
+    try {
+      const body = { bank_iban: iban };
+      const holder = bankForm.holder.trim() || pro?.business_name || '';
+      if (holder) body.bank_account_holder = holder;
+      const match = lookupBankFromIban(iban);
+      if (match?.bic && !pro?.bank_bic) body.bank_bic = match.bic;
+      if (match?.name && !pro?.bank_name) body.bank_name = match.name;
+      await api.patch('/api/profile/pro', body);
+      setPro((p) => ({ ...(p || {}), ...body }));
+      toast.success(t('proinv_bank_saved'));
+      await loadReadiness(invoice.id);
+    } catch (e) {
+      setBankMsg(formatError(e));
+    } finally { setBankBusy(false); }
   };
 
   /** Freeze it. The number is allocated here and the lines become immutable.
@@ -578,9 +627,19 @@ export default function ProInvoiceEditorPage() {
         payment_terms_days: parseInt(terms, 10) || 14,
         service_date_start: serviceStart || null,
         service_date_end: serviceEnd || null,
+        /* Only after the summary said which invoice this one would sit
+           beside, and the pro pressed the button that says so. */
+        ...(dup ? { confirm_additional: true } : {}),
       });
       navigate(`/my-invoices?new=${data.id}`);
     } catch (e) {
+      const d = e?.response?.data?.detail;
+      if (e?.response?.status === 409 && d?.code === 'job_already_invoiced') {
+        /* Issued from elsewhere meanwhile: show it and ask again. */
+        setConflict(d);
+        setBusy('');
+        return;
+      }
       setError(formatError(e) || t('proinv_issue_failed'));
       setConfirming(false);
       // A 422 names what is missing; refresh the list beside the button too.
@@ -620,6 +679,22 @@ export default function ProInvoiceEditorPage() {
     </div>
   );
 
+  /* The invoices that already bill this job in full. */
+  const issuedFinal = jobInvoices.filter((i) => i.status !== 'draft' && i.status !== 'cancelled'
+    && !i.cancelled_at && (i.type === 'standard' || i.type === 'schluss'));
+  /* Nachträge approved after the final invoice are billed on their own. */
+  const onlyNachtraege = lines.length > 0 && lines.every((l) => l.source_change_order_id);
+  const showExisting = !!jobId && !invoice && issuedFinal.length > 0 && !additional
+    && !onlyNachtraege && type !== 'abschlag';
+  /* The invoice this draft would duplicate, as readiness or a 409 said. */
+  const dup = conflict || readiness?.already_invoiced || null;
+  const bankMissing = !!(readiness?.warnings || []).some((w) => w.code === 'supplier_bank');
+  /* Settings sends the pro back here once the missing field is filled in. */
+  const here = invoice
+    ? (jobId ? `/jobs/${jobId}/invoice?invoice=${invoice.id}` : `/invoices/${invoice.id}/edit`)
+    : '';
+  const settingsLink = `/settings?tab=invoice_details${here ? `&return=${encodeURIComponent(here)}` : ''}`;
+
   const abschlagForm = type === 'abschlag' && !invoice;
   const title = type === 'abschlag' ? t('proinv_title_abschlag')
     : type === 'schluss' ? t('proinv_title_schluss')
@@ -628,6 +703,60 @@ export default function ProInvoiceEditorPage() {
   const customerId = invoice?.customer_id || job?.customer_id;
   const custName = customer?.company_name || customer?.name || '';
   const fmtDay = (d) => (d ? fmtDate(d) : '—');
+
+  /* The job is billed already: show what was issued, not an empty form. */
+  if (showExisting) return (
+    <div className="min-h-screen bg-cream pb-24">
+      <div className="page-container py-8 max-w-3xl">
+        <button onClick={() => navigate(-1)} className="btn-ghost mb-4">
+          <ChevronLeft size={14} /> {t('btn_back')}
+        </button>
+        <div className="flex items-start gap-3 mb-6">
+          <Receipt size={28} className="text-teal" />
+          <div>
+            <h1 className="text-3xl font-headings font-bold text-ink" data-testid="proinv-title">
+              {t('proinv_already_title')}
+            </h1>
+            <p className="text-ink-muted text-sm">{`${job?.title || ''} · ${job?.job_number || ''}`}</p>
+          </div>
+        </div>
+        {error && (
+          <div className="card-lg mb-4 flex items-start gap-3 border-red-warn/40" data-testid="proinv-error-card">
+            <AlertCircle size={18} className="text-red-warn mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-ink">{error}</p>
+          </div>
+        )}
+        <div className="card-lg mb-4" data-testid="proinv-already">
+          <ul className="space-y-3">
+            {issuedFinal.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-2"
+                  data-testid={`proinv-already-${i.id}`}>
+                <span className="text-sm text-ink">
+                  <span className="font-mono font-semibold">{i.invoice_number}</span>
+                  {' · '}{fmtDay(i.issue_date)}{' · '}{fmtEur(i.gross_total)}
+                </span>
+                <span className="flex gap-2">
+                  <button type="button" onClick={() => openPdf(i.id)} className="btn-ghost text-xs"
+                          data-testid={`proinv-already-pdf-${i.id}`}>
+                    <Eye size={12} /> {t('proinv_already_pdf')}
+                  </button>
+                  <Link to={`/my-invoices?q=${encodeURIComponent(i.invoice_number || '')}`}
+                        className="btn-secondary text-xs" data-testid={`proinv-already-view-${i.id}`}>
+                    <FileText size={12} /> {t('proinv_already_view')}
+                  </Link>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-ink-muted mt-4">{t('proinv_already_help')}</p>
+        </div>
+        <button type="button" onClick={() => setAdditional(true)} className="btn-ghost text-sm"
+                data-testid="proinv-additional">
+          <Plus size={14} /> {t('proinv_issue_additional')}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-cream pb-24">
@@ -653,6 +782,18 @@ export default function ProInvoiceEditorPage() {
                data-testid="proinv-error-card">
             <AlertCircle size={18} className="text-red-warn mt-0.5 flex-shrink-0" />
             <p className="text-sm text-ink">{error}</p>
+          </div>
+        )}
+
+        {/* Beside an invoice that already bills this job: say which. */}
+        {jobId && issuedFinal.length > 0 && (!invoice || invoice.status === 'draft') && (
+          <div className="card-lg mb-4 border-amber/40 bg-amber/5 flex items-start gap-3"
+               data-testid="proinv-beside">
+            <AlertCircle size={16} className="text-amber-deep mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-ink">
+              {t(onlyNachtraege ? 'proinv_already_nachtrag' : 'proinv_already_beside',
+                { n: issuedFinal.map((i) => i.invoice_number).join(', ') })}
+            </p>
           </div>
         )}
 
@@ -1012,7 +1153,12 @@ export default function ProInvoiceEditorPage() {
                       <li key={m.code} data-testid={`proinv-missing-${m.code}`}>
                         {label}
                         {SUPPLIER_CODES.includes(m.code) && (
-                          <> · <Link to="/settings?tab=invoice_details" className="underline text-teal">{t('inv_fix_in_settings')}</Link></>
+                          <> · <Link to={settingsLink} className="underline text-teal"
+                                     data-testid={`proinv-fix-${m.code}`}>
+                            {/* An Austrian Kleinunternehmer has no UID: the
+                                fix is the switch beside the UID field. */}
+                            {t(m.code === 'supplier_vat_id' ? 'inv_fix_vat_or_ku' : 'inv_fix_in_settings')}
+                          </Link></>
                         )}
                         {CUSTOMER_CODES.includes(m.code) && customerId && (
                           <> · <Link to={`/customers/${customerId}`} className="underline text-teal">{t('inv_fix_customer')}</Link></>
@@ -1021,6 +1167,47 @@ export default function ProInvoiceEditorPage() {
                     );
                   })}
                 </ul>
+              </div>
+            )}
+            {/* No account on file: the issued PDF would carry no IBAN and no
+                GiroCode, for good. Asked for here, where it still helps. */}
+            {bankMissing && (
+              <div className="card-lg mb-4 border-amber/40 bg-amber/5" data-testid="proinv-bank-missing">
+                <p className="text-sm font-semibold text-ink flex items-center gap-2">
+                  <AlertCircle size={16} className="text-amber-deep flex-shrink-0" />
+                  {t('proinv_bank_missing_title')}
+                </p>
+                <p className="text-xs text-ink-muted mt-1">{t('proinv_bank_missing_help')}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                  <label className="text-[11px] text-ink-muted">
+                    {t('proinv_bank_holder')}
+                    <input className="input w-full mt-0.5" value={bankForm.holder}
+                           placeholder={pro?.business_name || ''}
+                           onChange={(e) => setBankForm((f) => ({ ...f, holder: e.target.value }))}
+                           data-testid="proinv-bank-holder" />
+                  </label>
+                  <label className="text-[11px] text-ink-muted">
+                    {t('proinv_bank_iban')}
+                    <input className="input w-full mt-0.5 font-mono" value={bankForm.iban}
+                           placeholder={country === 'DE' ? 'DE89 3704 0044 0532 0130 00' : 'AT61 1904 3002 3457 3201'}
+                           onChange={(e) => setBankForm((f) => ({ ...f, iban: e.target.value.toUpperCase() }))}
+                           data-testid="proinv-bank-iban" />
+                  </label>
+                </div>
+                {bankMsg && <p className="text-xs text-red-warn mt-1" role="alert">{bankMsg}</p>}
+                <div className="flex flex-wrap items-center gap-3 mt-3">
+                  <button type="button" onClick={saveBank} disabled={bankBusy || !bankForm.iban.trim()}
+                          className="btn-secondary text-sm" data-testid="proinv-bank-save">
+                    {bankBusy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                    {t('proinv_bank_save')}
+                  </button>
+                  <Link to={settingsLink} className="text-xs underline text-teal">{t('proinv_bank_settings')}</Link>
+                </div>
+                <label className="flex items-start gap-2 mt-3 text-xs text-ink cursor-pointer">
+                  <input type="checkbox" className="mt-0.5" checked={noBankOk}
+                         onChange={(e) => setNoBankOk(e.target.checked)} data-testid="proinv-bank-skip" />
+                  <span>{t('proinv_bank_skip')}</span>
+                </label>
               </div>
             )}
             <div className="flex gap-2 mb-2">
@@ -1073,6 +1260,14 @@ export default function ProInvoiceEditorPage() {
                     </div>
                   ))}
                 </dl>
+                {dup && (
+                  <p className="text-sm text-ink mt-3 rounded-[10px] border border-amber/50 bg-amber/10 px-3 py-2"
+                     role="alert" data-testid="proinv-confirm-dup">
+                    {t('proinv_dup_warning', {
+                      n: dup.invoice_number, d: fmtDay(dup.issue_date), v: fmtEur(Number(dup.gross_total || 0)),
+                    })}
+                  </p>
+                )}
                 <p className="text-[12px] text-ink-muted mt-3">{t('proinv_confirm_help')}</p>
                 <button type="button" onClick={previewPdf} disabled={!!busy}
                         className="btn-ghost text-sm mt-2" data-testid="proinv-confirm-preview">
@@ -1083,10 +1278,10 @@ export default function ProInvoiceEditorPage() {
                           className="btn-secondary flex-1" data-testid="proinv-confirm-back">
                     {t('btn_back')}
                   </button>
-                  <button type="button" onClick={issue} disabled={!!busy}
+                  <button type="button" onClick={issue} disabled={!!busy || (bankMissing && !noBankOk)}
                           className="btn-primary flex-1" data-testid="proinv-confirm-issue">
                     {busy === 'issue' ? <Loader2 size={16} className="animate-spin" />
-                      : <><Lock size={16} /> {t('proinv_confirm_issue')}</>}
+                      : <><Lock size={16} /> {t(dup ? 'proinv_issue_additional' : 'proinv_confirm_issue')}</>}
                   </button>
                 </div>
               </div>

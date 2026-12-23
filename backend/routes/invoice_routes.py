@@ -11,6 +11,7 @@ from decimal import Decimal
 from typing import Optional
 
 import io
+import uuid
 import zipfile
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -85,6 +86,9 @@ class IssueIn(BaseModel):
     service_date_start: Optional[date] = None
     service_date_end: Optional[date] = None
     payment_terms_days: Optional[int] = Field(default=None, ge=0, le=180)
+    # The pro's explicit "yes, a further invoice" on a job that already has
+    # its invoice. Without it that is refused with 409 job_already_invoiced.
+    confirm_additional: bool = False
 
 
 class StornoIn(BaseModel):
@@ -104,6 +108,17 @@ class PaymentIn(BaseModel):
     # Austrian Belegerteilungspflicht: a cash payment still owes the customer
     # a receipt. From 1 Oct 2026 a digital Beleg counts the same as paper.
     beleg_ref: Optional[str] = None
+
+
+class RefundIn(BaseModel):
+    """Money paid back to the customer on a cancelled invoice. A positive
+    figure; it is booked as a negative payment."""
+    amount: float = Field(gt=0, le=10_000_000)
+    method: str = Field(default="transfer",
+                        pattern="^(transfer|card|sepa|sofort|cash|other)$")
+    paid_on: Optional[date] = None
+    reference: Optional[str] = Field(default=None, max_length=200)
+    note: Optional[str] = Field(default=None, max_length=500)
 
 
 def _lines(items) -> list[dict]:
@@ -162,8 +177,11 @@ async def reminders(invoice_id: str, user: dict = Depends(get_current_user)):
 @router.post("/{invoice_id}/reminders", status_code=201)
 async def add_reminder(invoice_id: str, body: ReminderIn,
                        user: dict = Depends(get_current_user)):
-    """Record a payment reminder as sent. The dunning screen calls this when
-    the pro copies or mails the text, so the next step is known next time."""
+    """Record a payment reminder as sent. The dunning screen calls this only
+    on "Als gesendet markieren": copying or opening the mail is a preview,
+    and recording it there escalated the ladder on every click. Refused
+    (409) when it would skip a level or escalate before the last text's
+    deadline."""
     try:
         rows = await repo.record_reminder(await require_pro_id(user), invoice_id,
                                           level=body.level, channel=body.channel,
@@ -172,6 +190,22 @@ async def add_reminder(invoice_id: str, body: ReminderIn,
         raise HTTPException(404, str(e))
     except ValueError as e:
         raise HTTPException(409, str(e))
+    return {"reminders": rows}
+
+
+@router.delete("/{invoice_id}/reminders/{reminder_id}")
+async def remove_reminder(invoice_id: str, reminder_id: str,
+                          user: dict = Depends(get_current_user)):
+    """Undo "Als gesendet markieren" on the same day it was pressed."""
+    try:
+        uuid.UUID(invoice_id)
+        uuid.UUID(reminder_id)
+    except ValueError:
+        raise HTTPException(404, "Reminder not found")
+    try:
+        rows = await repo.delete_reminder(await require_pro_id(user), invoice_id, reminder_id)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
     return {"reminders": rows}
 
 
@@ -205,22 +239,37 @@ async def stats(year: Optional[int] = None, user: dict = Depends(get_current_use
 
     Gross, not net: these sit next to a bank balance, and a tradesperson
     reconciles against what actually arrives.
+
+    Issued revenue counts every euro once (gross_total − prior_payments_gross, the rule revenue.csv uses too): a
+    Schlussrechnung by its Restbetrag, because its gross_total restates the
+    whole job including the Abschläge already counted on their own. The
+    Storno of one mirrors it. Summing gross_total counted each Abschlag twice
+    on every job billed in stages.
     """
     pro_id = await require_pro_id(user)
     row = await pg.fetchrow(
         """
         with scope as (
-          select * from invoices
-           where pro_id = $1
-             and status <> 'draft'
-             and extract(year from issue_date) = coalesce($2, extract(year from current_date))
+          -- `issued`: what this document adds to revenue. A Storno mirrors
+          -- the one it cancels, read from that one: a Storno of a
+          -- Schlussrechnung issued before its deduction was reversed carries
+          -- none of its own (the USt-VA mirrors the original as well).
+          select i.*,
+                 case when i.type = 'storno' and o.id is not null
+                      then -(o.gross_total - o.prior_payments_gross)
+                      else i.gross_total - i.prior_payments_gross end as issued
+            from invoices i
+            left join invoices o on o.id = i.storno_of_id
+           where i.pro_id = $1
+             and i.status <> 'draft'
+             and extract(year from i.issue_date) = coalesce($2, extract(year from current_date))
         )
         select
-          coalesce(sum(gross_total), 0)                                   as issued_brutto,
+          coalesce(sum(issued), 0)                                        as issued_brutto,
           count(*)                                                        as issued_count,
           coalesce(sum(paid_total), 0)                                    as paid_brutto,
           count(*) filter (where payment_state = 'paid')                  as paid_count,
-          coalesce(sum(gross_total) filter (
+          coalesce(sum(issued) filter (
             where date_trunc('month', issue_date) = date_trunc('month', current_date)
           ), 0)                                                           as this_month_brutto
         from scope
@@ -466,11 +515,16 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
                          service_date_start=body.service_date_start,
                          service_date_end=body.service_date_end,
                          payment_terms_days=body.payment_terms_days,
-                         user_id=user.get("id"))
+                         user_id=user.get("id"),
+                         confirm_additional=body.confirm_additional)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
         raise HTTPException(409, str(e))
+    except repo.AlreadyInvoiced as e:
+        # Structured, so the editor can name the invoice and offer the
+        # deliberate "issue an additional invoice anyway" step.
+        raise HTTPException(409, e.detail())
     except repo.ForeignSite as e:
         raise HTTPException(422, str(e))
     except repo.IncompleteInvoice as e:
@@ -510,6 +564,23 @@ async def record_payment(invoice_id: str, body: PaymentIn,
     try:
         await repo.record_payment(pro_id, invoice_id, body.model_dump(exclude_none=True),
                                   user_id=user.get("id"))
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return await repo.get(pro_id, invoice_id)
+
+
+@router.post("/{invoice_id}/refunds", status_code=201)
+async def record_refund(invoice_id: str, body: RefundIn,
+                        user: dict = Depends(get_current_user)):
+    """"Rückzahlung erfasst": what the customer had paid on an invoice that
+    has since been cancelled, paid back (or kept against the corrected
+    invoice). Without it that money stayed income for good."""
+    pro_id = await require_pro_id(user)
+    try:
+        await repo.record_refund(pro_id, invoice_id, body.model_dump(exclude_none=True),
+                                 user_id=user.get("id"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
