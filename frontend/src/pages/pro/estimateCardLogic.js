@@ -77,3 +77,193 @@ export function bandReading(est, net) {
   const verdict = value > band[1] ? 'over' : value < band[0] ? 'under' : 'in';
   return { value, band, perPiece, verdict };
 }
+
+/* ── Wave B: one visit, charged once ─────────────────────────────────────
+
+   The estimator marks what a line is (`line_role`): the setup line, the
+   Mindesteinsatz top-up, the container, the Notdienst-Anfahrt. The card and
+   the quote apply the same three rules to them, so the total above the button
+   is the figure on the document. The server side is
+   backend/services/estimate_merge.py; the test runs both on real estimates
+   and compares them. */
+
+export const ROLE = {
+  setup: 'setup',
+  minCallout: 'min_callout',
+  container: 'container',
+  notdienstFee: 'notdienst_anfahrt',
+  fee: 'fee',
+};
+
+const ONCE_PER_QUOTE = [ROLE.container, ROLE.notdienstFee];
+const SETUP_SHARE_SUFFIX = ' (weitere Position, 25 %)';
+
+/** One line's net, with its own waste factor. */
+export const lineNet = (ln) => ln.qty * (1 + (ln.waste_factor || 0)) * ln.unit_price;
+const r2 = (n) => Math.round(n * 100) / 100;
+const sum = (lines) => lines.reduce((n, ln) => n + lineNet(ln), 0);
+
+/** The trade a position's setup and Mindesteinsatz are counted per. */
+export const tradeOf = (est) => est?.job?.rate_trade || est?.job?.trade || '';
+
+/** The Mindesteinsatz rate key of a position, as the estimator writes it. */
+export const minKey = (est) => `${tradeOf(est)}.mindesteinsatz`;
+
+/** A further setup line's hours: 25 %, to thousandths, half up. Integer
+ *  arithmetic, the same as `estimate_merge.share_qty`, so the two agree on
+ *  every input. */
+export function shareQty(qty) {
+  const n = Math.round(Number(qty) * 1000);
+  return Math.floor((n + 2) / 4) / 1000;
+}
+
+/**
+ * One position as the card shows it: the lines in the price and what they
+ * come to, with the Mindesteinsatz recomputed from what is left.
+ *
+ * The server tops the positions up to the trade's minimum (`min_callout_net`)
+ * with a line of its own. It does not know which positions the pro has
+ * unticked on the card since, so the top-up is worked out again here — from
+ * the lines still in the price — rather than read off the line. Unticking the
+ * Mindesteinsatz itself takes it out.
+ *
+ * `display` is every line for the breakdown (unticked ones included, so they
+ * can be put back); `lines` and `net` are what is in the price; `workNet` is
+ * the same without the top-up, which is what the band is compared with.
+ */
+export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
+  const out = new Set(excluded || []);
+  const all = est?.lines || [];
+  const plain = all.filter((ln) => ln.line_role !== ROLE.minCallout);
+  const work = plain.filter((ln) => !out.has(ln.rate_key));
+  const workNet = sum(work);
+  const floor = Number(est?.min_callout_net) || 0;
+  const key = minKey(est);
+  const had = all.find((ln) => ln.line_role === ROLE.minCallout);
+  const refused = out.has(key);
+  const top = floor > 0 && !refused && workNet < floor - 0.005 ? r2(floor - workNet) : 0;
+  const base = had || { kind: 'other', description: minLabel, unit: 'psch', waste_factor: 0,
+                        rate_key: key, line_role: ROLE.minCallout, uplift: 1 };
+  const minLine = top > 0 ? { ...base, qty: 1, unit_price: top } : null;
+  const shownMin = minLine || (refused && floor > 0
+    ? { ...base, qty: 1, unit_price: had ? had.unit_price : 0 } : null);
+  return {
+    display: shownMin ? [...plain, shownMin] : plain,
+    lines: minLine ? [...work, minLine] : work,
+    net: r2(workNet + top),
+    workNet: r2(workNet),
+    topUp: top,
+  };
+}
+
+/**
+ * Several positions on one quote: what is charged once.
+ *
+ *   1. the container and the Notdienst-Anfahrt once per quote (dearest kept);
+ *   2. per trade, the dearest setup line whole and every further one at 25 %
+ *      of its hours, same rate;
+ *   3. per trade, one Mindesteinsatz top-up for the trade's positions
+ *      together, unless the pro unticked it on any of them.
+ *
+ * `parts` is `[{ est, excluded }]` in quote order. Returns each position's
+ * net after the merge (before its Nachlass), the trade top-ups, and what the
+ * merge took off, so the bar can show it.
+ */
+export function mergeQuote(parts) {
+  const pos = (parts || []).map((p) => {
+    const out = new Set(p.excluded || []);
+    return { est: p.est, excluded: p.excluded || [],
+             lines: (p.est?.lines || []).filter((ln) => !out.has(ln.rate_key))
+               .map((ln) => ({ ...ln })) };
+  });
+
+  let dropped = 0;
+  ONCE_PER_QUOTE.forEach((role) => {
+    const found = [];
+    pos.forEach((p, i) => p.lines.forEach((ln) => {
+      if (ln.line_role === role) found.push([i, ln]);
+    }));
+    if (found.length < 2) return;
+    let keep = found[0];
+    found.forEach((f) => { if (lineNet(f[1]) > lineNet(keep[1])) keep = f; });
+    found.forEach(([i, ln]) => {
+      if (ln === keep[1]) return;
+      dropped += lineNet(ln);
+      pos[i].lines = pos[i].lines.filter((x) => x !== ln);
+    });
+  });
+
+  let setupCut = 0;
+  const byTrade = new Map();
+  pos.forEach((p) => p.lines.forEach((ln) => {
+    if (ln.line_role !== ROLE.setup) return;
+    const t = tradeOf(p.est);
+    if (!byTrade.has(t)) byTrade.set(t, []);
+    byTrade.get(t).push(ln);
+  }));
+  byTrade.forEach((group) => {
+    if (group.length < 2) return;
+    let keep = group[0];
+    group.forEach((ln) => { if (lineNet(ln) > lineNet(keep)) keep = ln; });
+    group.forEach((ln) => {
+      if (ln === keep) return;
+      const before = lineNet(ln);
+      ln.qty = shareQty(ln.qty);
+      ln.setup_merged = true;
+      ln.description = `${ln.description}${SETUP_SHARE_SUFFIX}`;
+      setupCut += before - lineNet(ln);
+    });
+  });
+
+  const trades = new Map();
+  pos.forEach((p, i) => {
+    const t = tradeOf(p.est);
+    if (!trades.has(t)) trades.set(t, { floor: null, refused: false, last: i, net: 0 });
+    const s = trades.get(t);
+    s.last = i;
+    if (p.excluded.includes(minKey(p.est))) s.refused = true;
+    p.lines = p.lines.filter((ln) => ln.line_role !== ROLE.minCallout);
+    s.net += sum(p.lines);
+    const floor = p.est?.min_callout_net;
+    if (floor !== null && floor !== undefined) s.floor = Math.max(s.floor || 0, Number(floor));
+  });
+  const extras = [];
+  trades.forEach((s, trade) => {
+    if (s.refused || s.floor === null || s.net >= s.floor - 0.005) return;
+    extras.push({ trade, after: s.last, amount: r2(s.floor - s.net), floor: s.floor });
+  });
+
+  const positions = pos.map((p) => ({ lines: p.lines, net: sum(p.lines) }));
+  return {
+    positions,
+    extras,
+    setupCut: r2(setupCut),
+    dropped: r2(dropped),
+    total: positions.reduce((n, p) => n + p.net, 0) + extras.reduce((n, e) => n + e.amount, 0),
+  };
+}
+
+/**
+ * The unit prices that make the in-price positions come to `target` per unit.
+ *
+ * Only the work lines scale. The setup line is the hourly rate — scaling it
+ * printed a Stundensatz the pro never set (eng-14: 40,70 €/h from an 8,50 €/m²
+ * target) — and the Mindesteinsatz, the container and fixed fees are not
+ * prices per unit of anything. Those stay; the rest absorb the difference.
+ * Null when the target cannot be reached that way.
+ */
+export function perUnitEdits(lines, qty, target) {
+  const fixedRole = new Set([ROLE.setup, ROLE.minCallout, ROLE.container,
+                             ROLE.notdienstFee, ROLE.fee]);
+  const isFixed = (ln) => fixedRole.has(ln.line_role)
+    || (ln.unit === 'h' && /\.stundensatz$/.test(ln.rate_key || ''));
+  const scale = (lines || []).filter((ln) => !isFixed(ln));
+  const fixed = sum((lines || []).filter(isFixed));
+  const base = sum(scale);
+  if (!(qty > 0) || !(base > 0) || !(target > 0)) return null;
+  const factor = (target * qty - fixed) / base;
+  if (!(factor > 0)) return null;
+  const out = {};
+  scale.forEach((ln) => { out[ln.rate_key] = r2(ln.unit_price * factor); });
+  return out;
+}

@@ -689,6 +689,20 @@ def container_price(cat: dict, country: str, size: str,
     return price, d, entry.get("label_de") or CONTAINER_LABEL
 
 
+def _notdienst_fee_priced(job: dict, country: str, want_tier: int,
+                          dropped: set) -> bool:
+    """Whether this job prices a Notdienst-Anfahrt fee in `country` once the
+    Notdienst factor applies — an operation `estimate()` will price as a fee
+    line with `only_if: "notdienst"`."""
+    for op in job["operations"]:
+        if (op.get("fee_net") is not None and op.get("only_if") == "notdienst"
+                and TIER_ORDER.get(op.get("tier_min", "basic"), 0) <= want_tier
+                and not op.get("optional") and op["key"] not in dropped
+                and _fee_for(op, country)):
+            return True
+    return False
+
+
 def _fee_for(op: dict, country: str) -> Optional[tuple[float, float]]:
     """An operation's fixed fee in `country`, net, or None (`fee_net`)."""
     fee = (op.get("fee_net") or {}).get(country)
@@ -896,9 +910,16 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # The setup line is billed in hours, so the Notdienst factor is the whole
     # of its uplift: 142.50 on a night call-out is 90.00 x 1.583, and learning
     # takes the 90.00.
+    # Except where a Notdienst-Anfahrt fee is priced for this job: the setup
+    # line includes the drive, and that fee is the night premium on the
+    # call-out. Both would charge the night twice for one journey, so with
+    # the fee the setup stays at the weekday rate and the factor applies to
+    # the labour lines only. Without one (DE) the setup carries the factor.
+    setup_factor = (1.0 if emergency and _notdienst_fee_priced(
+        job, country, want_tier, dropped) else notdienst)
     _line(kind="labor", description=SETUP_LABEL, qty=_mid(setup), unit="h",
-          unit_price=(setup_rate if setup_rate is not None else h_mid) * notdienst,
-          uplift=notdienst, rate_key=setup_rate_key(job),
+          unit_price=(setup_rate if setup_rate is not None else h_mid) * setup_factor,
+          uplift=setup_factor, rate_key=setup_rate_key(job),
           rate_source="pro" if setup_rate is not None else rate_basis,
           line_role=ROLE_SETUP)
 
@@ -1081,8 +1102,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # business has one rate; the rate band is regional uncertainty, reported
     # apart in `hourly_used`.
     h_eff = h_mid * notdienst
-    labour = ((hours[0] - work_exempt[0]) * h_eff + work_exempt[0] * h_mid,
-              (hours[1] - work_exempt[1]) * h_eff + work_exempt[1] * h_mid)
+    labour = tuple((work[i] - work_exempt[i]) * h_eff + work_exempt[i] * h_mid
+                   + setup[i] * h_mid * setup_factor for i in (0, 1))
     total = (labour[0] + material[0] + disposal[0],
              labour[1] + material[1] + disposal[1])
 

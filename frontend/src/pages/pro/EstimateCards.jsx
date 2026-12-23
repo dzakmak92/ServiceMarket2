@@ -5,7 +5,7 @@ import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
 import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
-         isLever } from './estimateCardLogic';
+         isLever, positionLines, mergeQuote, perUnitEdits, ROLE } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -92,8 +92,11 @@ const lineNet = (ln) => ln.qty * (1 + (ln.waste_factor || 0)) * ln.unit_price;
  * by construction rather than by coincidence.
  */
 function included(est, excluded) {
-  const out = (est?.lines || []).filter((ln) => !(excluded || []).includes(ln.rate_key));
-  return { lines: out, net: round2(out.reduce((n, ln) => n + lineNet(ln), 0)) };
+  /* With the Mindesteinsatz worked out again from what is left in the price
+     (Wave B, E6): the server's top-up was for every line, and the pro may
+     have unticked some since. `workNet` is the same without the top-up, which
+     is what the band compares — a per-visit floor is not a price per m². */
+  return positionLines(est, excluded);
 }
 
 /**
@@ -198,7 +201,9 @@ function Note({ note, tone = 'normal' }) {
  * model's own estimate are different claims.
  */
 function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, t, tid }) {
-  const lines = est?.lines || [];
+  /* The Mindesteinsatz as the card prices it now, not as the server first
+     wrote it — see `included`. */
+  const lines = est ? included(est, excluded).display : [];
   if (!lines.length) return null;
   const moved = new Set(est.qty_adjusted || []);
   const out = new Set(excluded || []);
@@ -216,6 +221,9 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
           const price = rate !== undefined && rate !== '' ? (parseDecimal(String(rate)) ?? 0) : ln.unit_price;
           const sum = qty * (1 + (ln.waste_factor || 0)) * price;
           const on = !out.has(ln.rate_key);
+          /* Worked out, not typed: the gap to the trade's minimum. To do
+             without it the pro unticks it. */
+          const fixed = ln.line_role === ROLE.minCallout;
           return (
             <div key={ln.rate_key + ln.description}
                  className={`flex gap-2 px-2.5 py-2 border-b border-rule/60 last:border-b-0
@@ -253,6 +261,16 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                     : ln.kind === 'other' ? 'est_kind_other' : 'est_kind_labour')}
                 </span>
               </p>
+              {fixed ? (
+                <p className="mt-1.5 flex items-center gap-1.5"
+                   data-testid={`estimate-min-callout-${tid}`}>
+                  <span className="text-[10px] leading-snug text-ink-muted">
+                    {t('est_min_callout_hint')}
+                  </span>
+                  <em className="ml-auto not-italic text-[13px] font-extrabold text-navy
+                                 tabular-nums">{fmtEur(sum)}</em>
+                </p>
+              ) : (
               <p className="mt-1.5 flex items-center gap-1.5">
                 {/* Editable, and filled so it reads as a field rather than as
                     a printed figure. */}
@@ -298,6 +316,7 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                 <em className="ml-auto not-italic text-[13px] font-extrabold text-navy
                                tabular-nums">{fmtEur(sum)}</em>
               </p>
+              )}
               {(moved.has(ln.rate_key) || own !== undefined) && (
                 <p className="mt-1 flex items-center gap-2 text-[9.5px] font-bold text-amber-text">
                   {/* Just "your figure" — not "the catalogue said N". The
@@ -440,6 +459,43 @@ function BandCheck({ est, job, net, t }) {
   );
 }
 
+/**
+ * What the price already contains that the positions do not say by
+ * themselves (Wave B).
+ *
+ *  · the Notdienst factor, when the time asked for carries one — the night or
+ *    evening rate is in every position, not a surcharge still to come;
+ *  · the Mindesteinsatz top-up, when the work comes to less than one visit;
+ *  · "Obergrenze erreicht" when the condition, access and answer uplifts hit
+ *    the ceiling (`uplift_clamped`, int-14): further hard answers stop moving
+ *    the price, so this one wants a look on site.
+ */
+function PriceNotes({ est, topUp, t, tid }) {
+  if (!est) return null;
+  const factor = Number(est.notdienst_factor) || 1;
+  const items = [];
+  if (factor > 1) {
+    items.push(['notdienst', t(est.notdienst_slot === 'abend' ? 'est_notdienst_abend'
+                                                               : 'est_notdienst_nacht',
+                               { f: fmtNum(factor) })]);
+  }
+  if (topUp > 0) items.push(['min', t('est_min_callout_added', { v: fmtEur(topUp) })]);
+  if (est.uplift_clamped) items.push(['clamped', t('est_uplift_clamped')]);
+  if (!items.length) return null;
+  return (
+    <div className="mb-3 space-y-1" data-testid={`estimate-price-notes-${tid}`}>
+      {items.map(([k, text]) => (
+        <p key={k} data-testid={`estimate-price-note-${k}-${tid}`}
+           className={`rounded-[9px] border px-2.5 py-1.5 text-[11px] font-bold leading-snug
+                       ${k === 'clamped' ? 'border-amber/40 bg-amber/[.09] text-amber-text'
+                                         : 'border-navy/15 bg-navy/[.04] text-ink'}`}>
+          {text}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 /* Per-zone chrome.
 
    `rest` is the card at rest — not open, not ticked — and it is the only state
@@ -514,10 +570,11 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
      typed string while somebody is typing into it. */
   const perUnitShown = state?.perUnit !== undefined && state.perUnit !== ''
     ? state.perUnit
-    : (qtyNow > 0 && est ? round2(inc.net / qtyNow) : '');
+    : (qtyNow > 0 && est ? round2(inc.workNet / qtyNow) : '');
   const amount = est ? inc.net : null;
-  const dropped = est ? (est.lines || []).length - inc.lines.length : 0;
   const { pct: disc, eur: discEur, net } = discountOf(state, amount);
+  /* The band reads the work: the same Nachlass, without the Mindesteinsatz. */
+  const bandNet = est ? discountOf(state, inc.workNet).net : null;
   const given = amount == null ? 0 : amount - net;
   /* The combined figure only when there are two to combine — repeating one
      line's own amount as its "zusammen" says nothing. */
@@ -639,7 +696,8 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               number it was a verdict on. It is a reading of the €/unit
               against the catalogue's own band, so it belongs beside the two
               fields that produce it. */}
-          <BandCheck est={est} job={job} net={net} t={t} />
+          <BandCheck est={est} job={job} net={bandNet} t={t} />
+          <PriceNotes est={est} topUp={inc.topUp} t={t} tid={tid} />
 
           {/* Until there is a quantity the two fields sit inside a green
               block that says what is missing, directly under the title.
@@ -709,7 +767,9 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               <input
                 type="text" inputMode="decimal" min="0" step="any"
                 value={perUnitShown}
-                onChange={(e) => onPerUnit(job.key, inc.lines, qtyNow, e.target.value)}
+                onChange={(e) => onPerUnit(job.key,
+                  inc.lines.filter((ln) => ln.line_role !== ROLE.minCallout),
+                  qtyNow, e.target.value)}
                 placeholder="—"
                 data-testid={`estimate-per-unit-${tid}`}
                 className="w-full rounded-[9px] border border-navy/25 bg-navy/[.05] px-2.5 py-2
@@ -998,9 +1058,18 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
 }
 
 export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
-                                        onSelection, only = null, vat,
+                                        onSelection, only = null, vat, hourly = null,
                                         initialPicked = null, onPickedChange }) {
   const { t } = useLang();
+  /* "Mein Stundensatz" (E12, eng-07). Prefilled from Settings and sent with
+     every estimate and every position of the quote, so the hourly rate the
+     pro typed there finally prices the work. Held as the typed string; an
+     empty field means the catalogue's regional rate. Per trade page, because
+     the component is keyed by trade. */
+  const [ownRate, setOwnRate] = useState(() => (hourly > 0 ? String(hourly).replace('.', ',') : ''));
+  const rateNum = parseDecimal(String(ownRate));
+  const hourlyRate = rateNum != null && rateNum > 0 && rateNum <= 1000 ? rateNum : null;
+  const settingsRate = hourly > 0 ? String(hourly).replace('.', ',') : '';
   /* Ein Entwurf aus Angebote › Entwürfe bringt seine Auswahl mit. */
   const [picked, setPicked] = useState(() => initialPicked || {});
 
@@ -1020,6 +1089,13 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     return !v;
   });
   const bump = useCallback(() => setTick((n) => n + 1), []);
+  /* Every priced position is priced again at the new rate. */
+  const changeRate = (value) => {
+    setOwnRate(value);
+    setPicked((cur) => Object.fromEntries(Object.entries(cur).map(([k, v]) => [
+      k, v?.est ? { ...v, loading: true } : v])));
+    bump();
+  };
   /* Verbindlich or not, per quote. Unverbindlich by default: in Austria a
      Kostenvoranschlag a contract rests on is binding unless the opposite is
      stated expressly (§ 5 Abs. 2 KSchG), and these prices come from a few
@@ -1037,6 +1113,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
         try {
           const { data } = await api.post('/api/estimate',
             { job_key: key, answers: p.answers, tier: 'standard',
+              hourly_rate: hourlyRate,
               qty_overrides: numeric(p.qtyOverrides),
               rate_overrides: numeric(p.rateEdits) },
             { params: { lang } });
@@ -1226,13 +1303,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     setPicked((cur) => {
       if (!cur[key]) return cur;
       const target = parseDecimal(String(value)) ?? NaN;
-      const base = lines.reduce((n, ln) => n + lineNet(ln), 0);
-      if (!(qty > 0) || !(base > 0) || !Number.isFinite(target) || target <= 0) {
-        return { ...cur, [key]: { ...cur[key], perUnit: value } };
-      }
-      const factor = (target * qty) / base;
-      const next = { ...(cur[key].rateEdits || {}) };
-      lines.forEach((ln) => { next[ln.rate_key] = round2(ln.unit_price * factor); });
+      /* The work lines absorb the target; the Stundensatz, the Mindesteinsatz,
+         the container and fixed fees keep their price (eng-14). */
+      const edits = Number.isFinite(target) ? perUnitEdits(lines, qty, target) : null;
+      if (!edits) return { ...cur, [key]: { ...cur[key], perUnit: value } };
+      const next = { ...(cur[key].rateEdits || {}), ...edits };
       return { ...cur, [key]: { ...cur[key], perUnit: value, rateEdits: next, loading: true } };
     });
     bump();
@@ -1246,14 +1321,22 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
 
   /* The single percentage that produces the same net as the two figures the
      pro typed — see `discountOf` — applied to what is still in the price. */
-  const pctOf = (p) => discountOf(p, included(p.est, p.excluded).net).pct_effective;
-  const netOf = (p) => discountOf(p, included(p.est, p.excluded).net).net;
-
   const chosen = Object.entries(picked).filter(([, p]) => p.checked && p.est);
+  /* One visit, charged once (E6, E7, E11): the setup per trade merged, one
+     Mindesteinsatz per trade, one container and one Notdienst-Anfahrt per
+     quote — the same rules the quote applies (estimate_merge.py), so this bar
+     is the document's total. Each position's Nachlass applies to what the
+     merge left of it; the trade top-ups carry none. */
+  const merged = mergeQuote(chosen.map(([, p]) => ({ est: p.est, excluded: p.excluded })));
+  const adjusted = new Map(chosen.map(([k], i) => [k, merged.positions[i]?.net || 0]));
+  const pctOf = (p, k) => discountOf(p, adjusted.get(k)).pct_effective;
+  const netOf = (p, k) => discountOf(p, adjusted.get(k)).net;
+  const extrasNet = merged.extras.reduce((n, e) => n + e.amount, 0);
+
   // Same figure as the cards, for the same reason: this bar sits directly
   // above the button that creates the quote, so it is a promise about it.
-  const gross = chosen.reduce((s, [, p]) => s + included(p.est, p.excluded).net, 0);
-  const total = chosen.reduce((s, [, p]) => s + netOf(p), 0);
+  const gross = merged.total;
+  const total = chosen.reduce((s, [k, p]) => s + netOf(p, k), 0) + extrasNet;
   const given = gross - total;
   /* The quote has always stored net, VAT and gross — the `quote_lines`
      trigger computes all three on insert — but this bar reported the net
@@ -1265,9 +1348,19 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   const rateOf = (p) => Number((p.est?.vat || vat)?.rate) || 0;
   const rates = new Set(chosen.map(([, p]) => rateOf(p)));
   const vatRate = rates.size === 1 ? [...rates][0] : (Number(vat?.rate) || 0);
-  const taxed = (netFor) => chosen.reduce((s, [, p]) => s + netFor(p) * (1 + rateOf(p) / 100), 0);
-  const grossShown = withVat ? taxed((p) => included(p.est, p.excluded).net) : gross;
+  const extrasTaxed = merged.extras.reduce(
+    (n, e) => n + e.amount * (1 + rateOf(chosen[e.after]?.[1]) / 100), 0);
+  const taxed = (netFor) => chosen.reduce((s, [k, p]) => s + netFor(p, k) * (1 + rateOf(p) / 100), 0)
+    + extrasTaxed;
+  const grossShown = withVat ? taxed((p, k) => adjusted.get(k)) : gross;
   const totalShown = withVat ? taxed(netOf) : total;
+  /* What the merge did, said under the total so the figure is not a mystery
+     beside the sum of the cards. */
+  const mergeNotes = [
+    merged.setupCut > 0.005 && t('est_merge_setup', { v: fmtEur(merged.setupCut) }),
+    merged.dropped > 0.005 && t('est_merge_once', { v: fmtEur(merged.dropped) }),
+    ...merged.extras.map((e) => t('est_merge_min', { v: fmtEur(e.amount) })),
+  ].filter(Boolean);
 
   /* Ticked, but no quantity typed yet, so it has no price and cannot go into
      the quote. Somebody who ticks a position means to send it — dropping it
@@ -1285,6 +1378,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      because changing one changes the draft that would be saved. */
   const positions = chosen.map(([key, p]) => ({
     job_key: key, answers: p.answers, tier: 'standard',
+    hourly_rate: hourlyRate,
     qty_overrides: numeric(p.qtyOverrides),
     rate_overrides: numeric(p.rateEdits),
     excluded: p.excluded || [],
@@ -1380,6 +1474,42 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
 
   return (
     <>
+      {/* Mein Stundensatz. One field for the page, above the templates, so
+          it is set once and every card and the quote use it. Prefilled from
+          Settings; empty means the catalogue's regional rate, which the
+          placeholder says. The Notdienst factor still goes on top. */}
+      <div data-testid="estimate-own-rate"
+           className="mb-3 flex items-center gap-2.5 rounded-[12px] border border-navy/15
+                      bg-navy/[.04] px-3 py-2">
+        <label htmlFor="est-own-rate" className="min-w-0 flex-1">
+          <span className="block text-[9.5px] font-extrabold uppercase tracking-[.06em]
+                           text-ink-muted">{t('est_own_hourly')}</span>
+          <span className="block text-[10.5px] leading-snug text-ink-soft">
+            {hourlyRate ? (ownRate === settingsRate ? t('est_own_hourly_settings')
+                                                    : t('est_own_hourly_this'))
+              : t('est_own_hourly_catalogue')}
+          </span>
+        </label>
+        <span className="inline-flex shrink-0 items-center rounded-[9px] border border-navy/25
+                         bg-paper pl-2 pr-1.5">
+          <input id="est-own-rate" type="text" inputMode="decimal"
+                 value={ownRate} placeholder="—"
+                 onChange={(e) => changeRate(e.target.value)}
+                 data-testid="estimate-own-rate-input"
+                 className="w-[58px] bg-transparent py-1.5 text-right text-[13px] font-bold
+                            text-ink outline-none" />
+          <u className="not-italic no-underline pl-1 text-[10px] font-bold text-ink-muted">€/h</u>
+        </span>
+        {settingsRate && ownRate !== settingsRate && (
+          <button type="button" onClick={() => changeRate(settingsRate)}
+                  data-testid="estimate-own-rate-reset"
+                  className="shrink-0 rounded-full border border-rule bg-paper px-2 py-1
+                             text-[10px] font-extrabold text-navy">
+            {t('est_line_reset')}
+          </button>
+        )}
+      </div>
+
       {/* With the dial on, the rows follow it with nothing in between: the
           dial already names the open group and says how many are in it, so a
           zone panel and a section heading under it are the same sentence
@@ -1465,7 +1595,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           hidden while you scrolled. The spacer keeps the last row clear.
           Folierung uses the same bar. */}
       {(chosen.length > 0 || pending.length > 0) && (
-        <div className="h-[104px] md:hidden" aria-hidden="true" />
+        <div className={`${mergeNotes.length ? 'h-[120px]' : 'h-[104px]'} md:hidden`}
+             aria-hidden="true" />
       )}
       {(chosen.length > 0 || pending.length > 0) && (
         <div data-testid="estimate-total-bar"
@@ -1536,6 +1667,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                 {t('est_discount_given', { v: fmtEur(given) })}
               </p>
             )}
+            {mergeNotes.length > 0 && (
+              <p className="text-[9.5px] font-bold text-teal" data-testid="estimate-merge-notes">
+                {mergeNotes.join(' · ')}
+              </p>
+            )}
           </div>
 
           {chosen.length > 0 && vatRate > 0 && (
@@ -1562,13 +1698,14 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           <button type="button" disabled={quoting || pending.length > 0 || !chosen.length}
                   onClick={() => onQuote(chosen.map(([key, p]) => ({
                     job_key: key, answers: p.answers, tier: 'standard',
+                    hourly_rate: hourlyRate,
                     /* The corrections went with the draft and not with the
                        quote, so a position the pro had halved was quoted at
                        full quantity. */
                     qty_overrides: numeric(p.qtyOverrides),
                     rate_overrides: numeric(p.rateEdits),
                     excluded: p.excluded || [],
-                    discount_pct: pctOf(p),
+                    discount_pct: pctOf(p, key),
                   })), { binding: bindingNow })}
                   data-testid="estimate-multi-quote"
                   className="btn-amber !px-4 !py-2.5 !text-[13px]

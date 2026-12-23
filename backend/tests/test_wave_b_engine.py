@@ -208,6 +208,20 @@ def test_notdienst_anfahrt_fee_once_at_night_never_by_day_or_in_de():
         st = E.estimate("elektrik.stoerungssuche", {"zeit": "nacht_sonntag", "qty": 3})
         assert [ln["qty"] for ln in st["lines"]
                 if ln.get("line_role") == E.ROLE_NOTDIENST_FEE] == [1]
+        # The setup line includes the drive and the fee is the night premium
+        # on it: with the fee the setup stays at the weekday rate, the labour
+        # lines carry the factor. Without a fee (DE) the setup carries it.
+        setup = night["lines"][0]
+        assert setup["line_role"] == E.ROLE_SETUP and setup["uplift"] == 1.0
+        assert setup["unit_price"] == 90.0
+        assert all(ln["uplift"] >= 2.1 for ln in night["lines"]
+                   if ln["kind"] == "labor" and ln.get("line_role") is None)
+        de = E.estimate("sanitaer.rohrbruch", {"zeit": "nacht_sonntag"}, country="DE")
+        assert close(de["lines"][0]["uplift"], de["notdienst_factor"], tol=0.001)
+        # the range agrees with the positions about it
+        assert night["total_net"][0] <= night["lines_net"] <= night["total_net"][1]
+        same_rates(learned(night["lines"]), learned(
+            E.estimate("sanitaer.rohrbruch", {"zeit": "regulaer"})["lines"]))
         # the range carries it, learning never does
         assert night["total_net"][0] >= 85
         assert "sanitaer.rohrbruch.notdienst_anfahrt" not in learned(night["lines"])
@@ -453,3 +467,30 @@ def test_without_rate_trade_nothing_changes(key):
     job = E.get_job(key)
     assert E.rate_trade(job) == job["trade"]
     assert E.setup_rate_key(job) == f"{job['trade']}.stundensatz"
+
+
+# ── axes (E9, data side): read from the catalogue, never a fixed list ───
+
+def test_a_new_axis_is_asked_and_none_hides_it():
+    cat = wave_b(fields=())
+    mods = cat["modifiers"]
+    mods["condition_axes"]["elektro"] = copy.deepcopy(mods["condition_axes"]["gebaeude"])
+    mods["condition_axes"]["elektro"]["label_de"] = "Zustand der Anlage"
+    mods["access_axes"]["dach"] = copy.deepcopy(mods["access_axes"]["gebaeude"])
+    _job(cat, "elektrik.steckdose")["condition_axis"] = "elektro"
+    _job(cat, "elektrik.steckdose")["access_axis"] = "dach"
+    _job(cat, "elektrik.leuchte_montieren")["condition_axis"] = "none"
+    _job(cat, "elektrik.leuchte_montieren")["access_axis"] = "none"
+    with using(cat):
+        form = {q["key"]: q for q in E.survey("elektrik.steckdose")["form"]}
+        assert form["condition"]["axis"] == "elektro"
+        assert form["condition"]["label_de"] == "Zustand der Anlage"
+        assert form["access"]["axis"] == "dach"
+        worst = max(mods["condition_uplift"], key=lambda k: mods["condition_uplift"][k][1])
+        hard = E.estimate("elektrik.steckdose", {"condition": worst})
+        assert hard["lines_net"] > E.estimate("elektrik.steckdose", {})["lines_net"]
+        # "none": not asked, and an answer posted anyway is not priced
+        form = {q["key"] for q in E.survey("elektrik.leuchte_montieren")["form"]}
+        assert "condition" not in form and "access" not in form
+        assert (E.estimate("elektrik.leuchte_montieren", {"condition": worst})["lines_net"]
+                == E.estimate("elektrik.leuchte_montieren", {})["lines_net"])
