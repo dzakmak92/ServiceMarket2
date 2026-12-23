@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, Plus, Send } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import { fmtEur, moneyLocale } from '../../../utils/money';
+import { DiaryVisibilityToggle, DiaryVisibilityCheckbox } from '../../../components/pro/DiaryVisibility';
 
 /**
  * Step 5 — the site diary and the extras that come out of it.
@@ -33,7 +34,8 @@ export default function NotesStep({ jobId, t, onCount }) {
   const [cos, setCos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(null);       // 'note' | 'co' | null
-  const [note, setNote] = useState({ text: '', hours: '' });
+  // `visible`: shown on the customer page. Off unless the pro ticks it.
+  const [note, setNote] = useState({ text: '', hours: '', visible: false });
   const [co, setCo] = useState({ title: '', amount: '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -64,8 +66,9 @@ export default function NotesStep({ jobId, t, onCount }) {
       await api.post(`/api/jobs/${jobId}/diary`, {
         text: note.text.trim(),
         ...(note.hours === '' ? {} : { hours: Number(note.hours) }),
+        customer_visible: !!note.visible,
       });
-      setNote({ text: '', hours: '' }); setForm(null); await load();
+      setNote({ text: '', hours: '', visible: false }); setForm(null); await load();
     } finally { setBusy(false); }
   };
 
@@ -154,6 +157,10 @@ export default function NotesStep({ jobId, t, onCount }) {
              className="rounded-xl border border-sm-border bg-paper px-3 py-2.5 mb-1.5">
           <p className="flex items-baseline gap-2 text-[10.5px] font-bold text-ink-faint">
             {day(it.at)}
+            <DiaryVisibilityToggle
+              jobId={jobId} entry={it.row} t={t}
+              onChanged={(row) => setEntries((list) => list.map((e) => (e.id === row.id ? { ...e, ...row } : e)))}
+            />
             {it.row.hours ? (
               <b className="ml-auto tabular-nums text-ink-soft">
                 {t('job_notes_h', { h: Number(it.row.hours).toFixed(1).replace('.', ',') })}
@@ -181,6 +188,10 @@ export default function NotesStep({ jobId, t, onCount }) {
           <textarea value={note.text} onChange={(e) => setNote({ ...note, text: e.target.value })}
                     rows={3} placeholder={t('job_notes_ph')} data-testid="job-note-text"
                     className="w-full bg-transparent text-[13px] outline-none resize-none" />
+          <div className="my-1.5">
+            <DiaryVisibilityCheckbox checked={note.visible} t={t} testid="job-note-visible"
+                                     onChange={(v) => setNote({ ...note, visible: v })} />
+          </div>
           <div className="flex items-center gap-2 mt-1">
             <span className="text-[11.5px] font-bold text-ink-muted">{t('job_notes_hours')}</span>
             <input value={note.hours} inputMode="decimal" data-testid="job-note-hours"
