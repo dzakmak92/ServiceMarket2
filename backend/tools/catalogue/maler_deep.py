@@ -25,6 +25,8 @@ it is the one that moves the number most.
 is the single most common source of an argument on site. It is asked, it is
 priced, and it produces a note.
 """
+from dataclasses import replace
+
 from schema import JobType as J, Operation as Op, Question as Q
 
 G, S = "Maler & Tapezierer", "Maler & Lackierer"
@@ -41,8 +43,11 @@ Q_UNTERGRUND = Q("untergrund", "Untergrund", "choice", affects="variant",
                           ("altbau_leimfarbe", "Altbau, Leim- oder Kalkfarbe"),
                           ("schadhaft", "Rissig oder abblätternd")],
                  default="putz_gestrichen",
+                 # "schadhaft" carries a 20-40 % uplift for the repair, so it
+                 # attaches the note that says the repair is priced, not the
+                 # one that says damaged substrate is excluded (mal-03).
                  note_if={"altbau_leimfarbe": "leimfarbe_altanstrich",
-                          "schadhaft": "untergrund_tragfaehig"},
+                          "schadhaft": "untergrund_ausbessern"},
                  help_de="Was schon an der Wand ist, entscheidet über den Aufwand davor.")
 Q_FARBWECHSEL = Q("farbwechsel", "Deutlicher Farbwechsel", "bool", affects="variant",
                   default=False, note_if={"True": "deckkraft_farbwechsel"},
@@ -60,7 +65,15 @@ Q_GERUEST = Q("geruest", "Gerüst", "choice", affects="note",
               options=[("bauseits", "Wird bauseits gestellt"),
                        ("noetig", "Wird benötigt"),
                        ("nicht_noetig", "Nicht nötig, Leiter reicht")],
-              default="noetig", note_if={"noetig": "geruest_nicht_enthalten"})
+              default="noetig",
+              # One note per answer (mal-02). "Wird benötigt" printed "wird
+              # bauseits beigestellt", so a customer who had just asked for a
+              # scaffold read that they were to supply it themselves.
+              note_if={"noetig": "geruest_erforderlich",
+                       "bauseits": "geruest_nicht_enthalten"})
+# Windows are painted from inside or from a ladder; a scaffold is the
+# exception, so the window job does not open on "Wird benötigt".
+Q_GERUEST_FENSTER = replace(Q_GERUEST, default="nicht_noetig")
 
 MALER_DEEP = [
     # ── Innen: Flächen ────────────────────────────────────────────────
@@ -197,7 +210,7 @@ MALER_DEEP = [
       confidence="medium", sources=SRC,
       # Patterned wallpaper is the one Maler job where material dominates and
       # where Verschnitt is a real number rather than a rounding allowance.
-      note_keys=["verschnitt_muster", "untergrund_eben", "tapete_bauseits_moeglich"],
+      note_keys=["untergrund_eben", "tapete_bauseits_moeglich"],
       guided_form=[
           Q("ansatz", "Musteransatz", "choice", affects="variant",
             options=[("ohne", "Kein Ansatz / uni"), ("gerade", "Gerader Ansatz"),
@@ -225,7 +238,7 @@ MALER_DEEP = [
             options=[("intakt", "Intakt, nur anschleifen"),
                      ("abblaetternd", "Abblätternd"),
                      ("furnier_roh", "Furnier oder roh")],
-            default="intakt", note_if={"abblaetternd": "untergrund_tragfaehig"}),
+            default="intakt", note_if={"abblaetternd": "altanstrich_entfernen"}),
           Q_BAUJAHR],
       operations=[
           Op("demontage", "Beschläge demontieren und montieren", "Stk", (0.25, 0.45)),
@@ -269,7 +282,7 @@ MALER_DEEP = [
                      ("schaeden", "Holzschäden sichtbar")],
             default="verwittert",
             note_if={"schaeden": "untergrund_tragfaehig"}),
-          Q_BAUJAHR, Q_GERUEST],
+          Q_BAUJAHR, Q_GERUEST_FENSTER],
       operations=[
           Op("demontage", "Beschläge lösen und wieder montieren", "Stk", (0.30, 0.55)),
           Op("vorbereiten", "Altanstrich anschleifen, lose Teile entfernen", "Stk", (0.70, 1.60)),
@@ -298,7 +311,7 @@ MALER_DEEP = [
                      ("unbekannt", "Unbekannt")],
             default="unbekannt",
             note_if={"unbekannt": "schimmel_ursache_extra",
-                     "wasserschaden": "folgeschaeden"}),
+                     "wasserschaden": "wasserschaden_trocknung"}),
           Q("umfang_gross", "Mehr als 0,5 m² befallen", "bool", affects="note",
             default=True, note_if={"True": "schimmel_grossflaechig"}),
           Q_MOEBEL],
@@ -336,7 +349,9 @@ MALER_DEEP = [
       setup_hours=(0.6, 1.2), typical_size=(3, 25),
       market_band_at=(9, 28), market_band_de=(9, 30),
       confidence="low", sources=SRC,
-      note_keys=["untergrund_tragfaehig", "statik_nicht_tragend"],
+      # Not `untergrund_tragfaehig`: "Risse … sind nicht enthalten" on the
+      # job whose operations are opening and filling the cracks.
+      note_keys=["statik_nicht_tragend"],
       guided_form=[
           Q("laenge", "Risslänge gesamt", "number", unit="lfm", affects="qty", default=8),
           Q("art", "Art des Risses", "choice", affects="variant",
@@ -365,7 +380,7 @@ MALER_DEEP = [
       # failure, and it was the band that was wrong, not the coefficients.
       market_band_at=(12, 34), market_band_de=(13, 38),
       confidence="medium", sources=SRC_FAS,
-      note_keys=["geruest_nicht_enthalten", "witterung", "fassade_haftung"],
+      note_keys=["witterung", "fassade_haftung"],
       guided_form=[
           Q("untergrund_aussen", "Untergrund", "choice", affects="variant",
             options=[("putz_intakt", "Putz, intakt gestrichen"),
@@ -392,7 +407,7 @@ MALER_DEEP = [
       setup_hours=(1.5, 3.0), typical_size=(60, 250),
       market_band_at=(7, 18), market_band_de=(7, 20),
       confidence="low", sources=SRC_FAS,
-      note_keys=["witterung", "geruest_nicht_enthalten"],
+      note_keys=["witterung"],
       guided_form=[
           Q("verschmutzung", "Verschmutzung", "choice", affects="variant",
             options=[("staub", "Staub und Flugschmutz"),
@@ -413,7 +428,7 @@ MALER_DEEP = [
       # Published 120-220 (AT) / 130-250 (DE) include Gerüst.
       market_band_at=(105, 200), market_band_de=(112, 225),
       confidence="low", sources=SRC_FAS,
-      note_keys=["geruest_nicht_enthalten", "witterung", "wdvs_details",
+      note_keys=["witterung", "wdvs_details",
                  "foerderung"],
       guided_form=[
           Q("daemmstoff", "Dämmstoff", "choice", affects="variant",

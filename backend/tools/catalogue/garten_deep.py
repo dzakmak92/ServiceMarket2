@@ -39,7 +39,12 @@ SRC = ["daibau.at/baukostenrechner/gartengestaltung", "my-hammer.at/gartenbau",
 Q_ABTRANSPORT = Q("gruenschnitt", "Grünschnitt", "choice", affects="variant",
                   options=[("abtransport", "Wird abtransportiert"),
                            ("verbleibt", "Verbleibt vor Ort")],
-                  default="abtransport", note_if={"verbleibt": "gruenschnitt_verbleibt"})
+                  # Both answers carry their own note. "Abtransport … kalkuliert"
+                  # sat in the jobs' fixed notes and kept printing beside
+                  # "der Entsorgungsanteil entfällt" when the clippings stayed.
+                  default="abtransport",
+                  note_if={"abtransport": "gruenschnitt_entsorgung",
+                           "verbleibt": "gruenschnitt_verbleibt"})
 Q_LEITUNGEN = Q("leitungen", "Erdleitungen im Bereich bekannt", "choice", affects="note",
                 options=[("keine", "Keine bekannt"), ("bekannt", "Ja, eingemessen"),
                          ("unbekannt", "Unbekannt")],
@@ -54,7 +59,7 @@ GARTEN_DEEP = [
       setup_hours=(0.35, 0.65), typical_size=(150, 800),
       market_band_at=(0.10, 0.35), market_band_de=(0.10, 0.38),
       confidence="medium", sources=SRC,
-      note_keys=["mindestpauschale", "gruenschnitt_entsorgung"],
+      note_keys=["mindestpauschale"],
       guided_form=[
           Q("flaeche", "Rasenfläche", "number", unit="m2", affects="qty", default=400),
           Q("haeufigkeit", "Häufigkeit", "choice", affects="note",
@@ -92,7 +97,7 @@ GARTEN_DEEP = [
       setup_hours=(0.4, 0.8), typical_size=(150, 800),
       market_band_at=(0.20, 0.65), market_band_de=(0.20, 0.70),
       confidence="low", sources=SRC,
-      note_keys=["gruenschnitt_entsorgung", "mindestpauschale"],
+      note_keys=["mindestpauschale"],
       guided_form=[
           Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=400),
           Q("menge", "Laubmenge", "choice", affects="variant",
@@ -109,7 +114,7 @@ GARTEN_DEEP = [
       setup_hours=(0.5, 1.0), typical_size=(15, 80),
       market_band_at=(4, 12), market_band_de=(4, 13),
       confidence="medium", sources=SRC,
-      note_keys=["vogelschutz_zeitraum", "abtransport"],
+      note_keys=["vogelschutz_zeitraum"],
       guided_form=[
           Q("laenge", "Heckenlänge", "number", unit="lfm", affects="qty", default=40),
           Q("hoehe", "Höhe", "choice", affects="variant",
@@ -284,8 +289,11 @@ GARTEN_DEEP = [
             default="bis_175"),
           Q_LEITUNGEN],
       operations=[
+          # Most of the dug soil goes back round the root balls; what leaves
+          # is what the substrate displaces. 120-260 kg/lfm put 4-9 t and
+          # "Mehrere Mulden" on 35 m of hedge (gar-02).
           Op("graben", "Pflanzgraben ausheben", "lfm", (0.18, 0.35),
-             debris_kg_per_unit=(120, 260), debris_type="aushub"),
+             debris_kg_per_unit=(30, 80), debris_type="aushub"),
           Op("substrat", "Substrat und Dünger", "lfm", (0.06, 0.12),
              material_per_unit=(3.00, 7.00)),
           Op("pflanzen", "Pflanzen setzen und wässern", "lfm", (0.22, 0.45),
@@ -313,8 +321,9 @@ GARTEN_DEEP = [
           Q_LEITUNGEN],
       operations=[
           Op("planung", "Verlegeplan und Einmessen", "m2", (0.006, 0.014)),
-          Op("graben", "Gräben ziehen und schließen", "m2", (0.030, 0.060),
-             debris_kg_per_unit=(25, 60), debris_type="aushub"),
+          # The trench is closed with the soil that came out of it — the
+          # operation says so — so nothing leaves the site (gar-02).
+          Op("graben", "Gräben ziehen und schließen", "m2", (0.030, 0.060)),
           Op("rohre", "Rohre und Regner setzen", "m2", (0.035, 0.070),
              material_per_unit=(4.50, 10.00), waste_factor=0.08),
           Op("steuerung", "Ventilbox und Steuerung", "m2", (0.008, 0.018),
@@ -456,8 +465,10 @@ GARTEN_DEEP = [
             default="sickerschacht", note_if={"kanal": "kanalanschluss_genehmigung"}),
           Q_LEITUNGEN],
       operations=[
+          # Only the soil the pipe and filter gravel displace leaves; the rest
+          # goes back in under "Graben schließen und verdichten" (gar-02).
           Op("graben", "Graben ausheben", "lfm", (0.35, 0.70),
-             debris_kg_per_unit=(450, 950), debris_type="aushub"),
+             debris_kg_per_unit=(150, 270), debris_type="aushub"),
           Op("verlegen", "Rohr, Vlies und Filterkies einbringen", "lfm", (0.30, 0.60),
              material_per_unit=(14, 30), waste_factor=0.05),
           Op("schliessen", "Graben schließen und verdichten", "lfm", (0.20, 0.40))]),

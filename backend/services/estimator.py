@@ -135,6 +135,14 @@ DEFAULT_ANSWER = {"condition": "renovierung_leer", "access": "eg_oder_lift"}
 # silently, because a quote that hit the ceiling is one to look at by hand.
 MAX_UPLIFT = 3.0
 
+# § 12 Abs. 3 Nr. 1 Satz 2 UStG (gesetze-im-internet.de, read 23.12.2026):
+# "Die Voraussetzungen des Satzes 1 gelten als erfüllt, wenn die installierte
+# Bruttoleistung der Photovoltaikanlage laut Marktstammdatenregister nicht mehr
+# als 30 Kilowatt (peak) beträgt oder betragen wird". Nr. 4 extends the 0 % to
+# "die Installation von Photovoltaikanlagen sowie der Speicher". Also restated
+# in the BMF-Schreiben of 27.02.2023, III C 2 - S 7220/22/10002 :010.
+PV_ZERO_MAX_KWP = 30.0
+
 
 def _variant_effects(job: dict, answers: dict) -> tuple:
     """What the answered form does to hours, material and scope.
@@ -862,7 +870,29 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     for ln in lines:
         ln["uplift"] = round(ln["uplift"], 4)
 
-    notes = notes_for(job, answers, extra_keys=op_notes,
+    # ── VAT that follows from the job, not from the business ──
+    #
+    # A German PV installation for the operator of a system on or near a
+    # dwelling is taxed at 0 % (§ 12 Abs. 3 UStG; the BMF-Schreiben of
+    # 27.02.2023 presumes the conditions met up to 30 kW(peak) gross in the
+    # Marktstammdatenregister and extends the rate to the installation). The
+    # estimate used to carry the business's 19 %, so the customer's price was
+    # shown 19 % too high. The lines carry the treatment so the quote created
+    # from them is taxed the same way; the customer on the quote can still
+    # override it (a Kleinunternehmer, a cross-border customer).
+    vat_treatment = None
+    vat_note = None
+    if country == "DE" and job.get("vat_treatment_de") == "pv_zero":
+        if qty <= PV_ZERO_MAX_KWP:
+            vat_treatment = "zero"
+            vat_note = "nullsteuersatz_pv"
+            for ln in lines:
+                ln["tax_treatment"] = "zero"
+        else:
+            vat_note = "pv_ust_pruefen"
+
+    notes = notes_for(job, answers,
+                      extra_keys=op_notes + ([vat_note] if vat_note else []),
                       emergency=notdienst > 1.0, country=country)
 
     return {
@@ -935,6 +965,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         "lines": lines,
         "notes": notes,
         "assumptions": assumptions_text(notes),
+        # None: the business's own treatment applies. "zero": this job is
+        # 0 % in this country whatever the business's standard rate is.
+        "vat_treatment": vat_treatment,
     }
 
 
@@ -1007,7 +1040,14 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
     keys: list[str] = list(job.get("note_keys") or []) + list(extra_keys or [])
 
     for q in job.get("guided_form") or []:
+        # An unanswered question is priced at its default — that is what the
+        # market bands were validated at — so it is noted at its default too.
+        # Otherwise the same request carried the default's price without the
+        # default's terms: a façade posted without `geruest` was priced
+        # "Gerüst wird benötigt" and said nothing about who supplies it.
         given = answers.get(q["key"])
+        if given is None:
+            given = q.get("default")
         if given is None:
             continue
         # note_if keys are strings in JSON, booleans included ("True"/"False").
@@ -1056,9 +1096,21 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
             continue
         seen.add(k)
         out.append({"key": k, "severity": cat["notes"][k]["severity"],
-                    "text_de": cat["notes"][k]["de"]})
+                    "text_de": note_text(cat["notes"][k], country)})
     out.sort(key=lambda n: order.get(n["severity"], 9))
     return out
+
+
+def note_text(note: dict, country: Optional[str] = None) -> str:
+    """A note's German text for the country the quote is written in.
+
+    Most notes say the same thing in both markets. The ones that cite a rule
+    do not: the German grid code (§ 19 NAV) is not the Austrian one, and a
+    German funding programme means nothing to an Austrian customer. Those
+    carry `de_country`; `de` stays the text for anyone who did not say which
+    country — the survey before a pro is known, an old caller.
+    """
+    return (note.get("de_country") or {}).get(country or "") or note["de"]
 
 
 def assumptions_text(notes: list[dict]) -> str:
@@ -1066,7 +1118,7 @@ def assumptions_text(notes: list[dict]) -> str:
     return "\n".join(f"• {n['text_de']}" for n in notes)
 
 
-def survey(job_key: str) -> dict:
+def survey(job_key: str, country: Optional[str] = None) -> dict:
     """Everything the UI needs to render the guided form for one job.
 
     The shared condition and access questions are appended in the wording the
@@ -1170,7 +1222,8 @@ def survey(job_key: str) -> dict:
         "tiers_differ": len(tiers_present) > 1,
         "tiers_present": tiers_present,
         "form": form,
-        "always_notes": [{"key": k, **cat["notes"][k]}
+        "always_notes": [{"key": k, **cat["notes"][k],
+                          "de": note_text(cat["notes"][k], country)}
                          for k in (job.get("note_keys") or []) if k in cat["notes"]],
         "operations": [{"key": o["key"], "label_de": o["label_de"], "unit": o["unit"],
                         "kind": o["kind"], "tier_min": o["tier_min"],

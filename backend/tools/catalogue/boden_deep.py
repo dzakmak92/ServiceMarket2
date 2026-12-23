@@ -26,7 +26,20 @@ underfloor heating and build-up height each change the work before anything is
 laid, and three of the four are invisible from a photograph. They are the
 questions, and eight of these job types need a site visit because of them.
 """
+from dataclasses import replace
+
 from schema import JobType as J, Operation as Op, Question as Q
+
+
+def _noting(q, **note_if):
+    """The same question with other notes on some answers.
+
+    For jobs whose operations already contain what the shared note says is
+    missing — a Spachtel position, an Abdichtung — so the question can keep
+    its options and prices while the quote stops contradicting itself.
+    """
+    merged = {**q.note_if, **note_if}
+    return replace(q, note_if={k: v for k, v in merged.items() if v})
 
 G = "Boden & Fliesen"
 S_FL, S_BO = "Fliesenleger", "Bodenleger"
@@ -75,6 +88,12 @@ Q_UNTERGRUND_TREPPE = Q("untergrund", "Untergrund der Stufen", "choice",
                         note_if={"fliesen_bestand": "aufbauhoehe",
                                  "holz": "untergrund_eben",
                                  "unbekannt": "untergrund_eben"})
+# For the jobs that price a Spachtel- or Nivellier-position of their own:
+# "Ausgleichsarbeiten sind nicht enthalten" sat directly under that line.
+Q_UNTERGRUND_GESPACHTELT = _noting(Q_UNTERGRUND, holzdielen="ausgleich_teilweise",
+                                   unbekannt="ausgleich_teilweise")
+# The levelling job itself is the Ausgleich; it cannot exclude itself.
+Q_UNTERGRUND_AUSGLEICH = _noting(Q_UNTERGRUND, holzdielen=None, unbekannt=None)
 Q_FBH = Q("fussbodenheizung", "Fußbodenheizung vorhanden", "bool", affects="note",
           default=False, note_if={"True": "fbh_aufheizprotokoll"})
 Q_BAUJAHR = Q("baujahr", "Baujahr", "number", unit="Jahr", affects="note",
@@ -90,7 +109,14 @@ Q_RAUM = Q("raum", "Raum", "choice", affects="variant",
            options=[("wohnraum", "Wohnraum"), ("kueche", "Küche"),
                     ("bad", "Bad oder Dusche"), ("aussen", "Außenbereich")],
            default="wohnraum",
-           note_if={"bad": "abdichtung_nassbereich", "aussen": "frostsicher_aussen"})
+           # fl-01: "Verbundabdichtung … ist enthalten" was printed here on
+           # jobs that price no Abdichtung at all. The wall job, which does,
+           # uses Q_RAUM_ABGEDICHTET below.
+           note_if={"bad": "abdichtung_nicht_enthalten", "aussen": "frostsicher_aussen"})
+Q_RAUM_ABGEDICHTET = _noting(Q_RAUM, bad="abdichtung_nassbereich")
+# Regrouting and resealing touch neither the Abdichtung nor a frost-proof
+# build-up, so in those jobs the room only moves the hours.
+Q_RAUM_FUGEN = _noting(Q_RAUM, bad=None, aussen=None)
 Q_TUEREN = Q("tueren_kuerzen", "Türblätter müssen gekürzt werden", "bool",
              affects="note", default=False, note_if={"True": "tuerblatt_kuerzen"})
 Q_BELAG_BAUSEITS = Q("belag_bauseits", "Belag wird beigestellt", "bool",
@@ -140,7 +166,7 @@ BODEN_DEEP = [
       setup_hours=(1.2, 2.0), typical_size=(8, 40),
       market_band_at=(35, 60), market_band_de=(35, 65),
       confidence="high", sources=SRC_FL,
-      note_keys=["untergrund_eben", "verschnitt_muster", "belag_nicht_enthalten"],
+      note_keys=["untergrund_eben", "belag_nicht_enthalten"],
       guided_form=[Q_UNTERGRUND, Q_VERLEGEART, Q_RAUM, Q_FBH, Q_TUEREN,
                    Q_BELAG_BAUSEITS],
       operations=[
@@ -156,7 +182,7 @@ BODEN_DEEP = [
       market_band_at=(40, 70), market_band_de=(40, 75),
       confidence="high", sources=SRC_FL,
       note_keys=["abdichtung_nassbereich", "belag_nicht_enthalten"],
-      guided_form=[Q_UNTERGRUND_WAND, Q_VERLEGEART, Q_RAUM, Q_BELAG_BAUSEITS],
+      guided_form=[Q_UNTERGRUND_WAND, Q_VERLEGEART, Q_RAUM_ABGEDICHTET, Q_BELAG_BAUSEITS],
       operations=[
           Op("abdichtung", "Verbundabdichtung Nassbereich", "m2", (0.10, 0.18),
              material_per_unit=(3.00, 5.50)),
@@ -173,14 +199,14 @@ BODEN_DEEP = [
       # Two people, a levelling system and the buttering-floating method. It is
       # the same trade doing a materially different job, and quoting it at the
       # 30x60 rate is how a tiler loses a day.
-      note_keys=["untergrund_eben", "grossformat_zweiter_mann",
+      note_keys=["ausgleich_teilweise", "grossformat_zweiter_mann",
                  "belag_nicht_enthalten"],
       guided_form=[
           Q("format", "Format", "choice", affects="variant",
             options=[("60x120", "60 x 120"), ("100x100", "100 x 100"),
                      ("120x240", "120 x 240 oder größer")],
-            default="60x120", note_if={"120x240": "grossformat_zweiter_mann"}),
-          Q_UNTERGRUND, Q_RAUM, Q_FBH, Q_BELAG_BAUSEITS],
+            default="60x120", note_if={"120x240": "grossformat_xxl"}),
+          Q_UNTERGRUND_GESPACHTELT, Q_RAUM, Q_FBH, Q_BELAG_BAUSEITS],
       operations=[
           Op("nivellieren", "Untergrund prüfen und nivellieren", "m2", (0.10, 0.18),
              material_per_unit=(2.00, 4.50)),
@@ -196,7 +222,7 @@ BODEN_DEEP = [
       setup_hours=(1.0, 1.8), typical_size=(2, 12),
       market_band_at=(70, 140), market_band_de=(70, 150),
       confidence="low", sources=SRC_FL,
-      note_keys=["verschnitt_muster", "belag_nicht_enthalten"],
+      note_keys=["belag_nicht_enthalten"],
       guided_form=[Q_UNTERGRUND_WAND, Q_RAUM, Q_BELAG_BAUSEITS],
       operations=[
           Op("grundierung", "Grundierung", "m2", (0.04, 0.07)),
@@ -234,7 +260,7 @@ BODEN_DEEP = [
       setup_hours=(2.0, 3.5), typical_size=(10, 35),
       market_band_at=(60, 120), market_band_de=(60, 130),
       confidence="low", sources=SRC_FL,
-      note_keys=["frostsicher_aussen", "gefaelle", "witterung",
+      note_keys=["terrasse_abdichtung", "gefaelle", "witterung",
                  "belag_nicht_enthalten"],
       guided_form=[
           Q("aufbau", "Aufbau", "choice", affects="variant",
@@ -267,7 +293,7 @@ BODEN_DEEP = [
       confidence="medium", sources=SRC_FL,
       # ÖNORM B 3407 / DIN 18534. The one line a bathroom quote cannot omit
       # and the one most often left out to win the job.
-      note_keys=["abdichtung_nassbereich", "fliesen_folgt"],
+      note_keys=["abdichtung_nassbereich", "belag_folgt"],
       guided_form=[
           Q("beanspruchung", "Beanspruchungsklasse", "choice", affects="variant",
             options=[("w1", "W1-I, Wand mit Spritzwasser"),
@@ -295,7 +321,7 @@ BODEN_DEEP = [
                      ("teilweise", "Schadhafte Fugen"),
                      ("komplett", "Alle Fugen ausfräsen")],
             default="komplett"),
-          Q_RAUM],
+          Q_RAUM_FUGEN],
       operations=[
           Op("ausfraesen", "Fugen ausfräsen", "m2", (0.15, 0.30),
              debris_kg_per_unit=(1.5, 3.5)),
@@ -317,7 +343,7 @@ BODEN_DEEP = [
           Q("laenge", "Fugenlänge", "number", unit="lfm", affects="qty", default=8),
           Q("schimmel", "Schimmel in der Fuge", "bool", affects="note",
             default=False, note_if={"True": "schimmel_ursache_extra"}),
-          Q_RAUM],
+          Q_RAUM_FUGEN],
       operations=[
           Op("entfernen", "Altfuge entfernen", "lfm", (0.06, 0.12)),
           Op("reinigen", "Reinigen und entfetten", "lfm", (0.03, 0.06)),
@@ -389,13 +415,13 @@ BODEN_DEEP = [
       setup_hours=(1.0, 1.8), typical_size=(15, 60),
       market_band_at=(12, 28), market_band_de=(12, 30),
       confidence="medium", sources=SRC_BO,
-      note_keys=["untergrund_eben", "ausgleich_trocknung"],
+      note_keys=["ausgleich_trocknung"],
       guided_form=[
           Q("hoehe", "Ausgleichshöhe", "choice", affects="variant",
             options=[("bis_5", "Bis 5 mm"), ("bis_15", "5 bis 15 mm"),
                      ("ueber_15", "Über 15 mm")],
             default="bis_5", note_if={"ueber_15": "aufbauhoehe"}),
-          Q_UNTERGRUND, Q_FBH],
+          Q_UNTERGRUND_AUSGLEICH, Q_FBH],
       operations=[
           Op("grundierung", "Grundierung", "m2", (0.03, 0.06),
              material_per_unit=(1.00, 2.00)),
@@ -422,13 +448,13 @@ BODEN_DEEP = [
       setup_hours=(1.0, 1.8), typical_size=(15, 55),
       market_band_at=(18, 38), market_band_de=(18, 40),
       confidence="medium", sources=SRC_BO,
-      note_keys=["untergrund_eben", "belag_nicht_enthalten", "raumklima"],
+      note_keys=["ausgleich_teilweise", "belag_nicht_enthalten", "raumklima"],
       guided_form=[
           Q("verlegung", "Verlegung", "choice", affects="variant",
             options=[("klick", "Klick, schwimmend"),
                      ("vollflaechig", "Vollflächig verklebt")],
-            default="klick", note_if={"vollflaechig": "trocknung_nutzung"}),
-          Q_UNTERGRUND, Q_FBH, Q_TUEREN, Q_BELAG_BAUSEITS],
+            default="klick", note_if={"vollflaechig": "kleber_aushaerten"}),
+          Q_UNTERGRUND_GESPACHTELT, Q_FBH, Q_TUEREN, Q_BELAG_BAUSEITS],
       operations=[
           Op("spachteln", "Untergrund spachteln", "m2", (0.08, 0.14),
              material_per_unit=(2.00, 3.50)),
@@ -441,8 +467,8 @@ BODEN_DEEP = [
       setup_hours=(1.0, 1.8), typical_size=(15, 60),
       market_band_at=(30, 60), market_band_de=(32, 65),
       confidence="high", sources=SRC_BO,
-      note_keys=["untergrund_eben", "raumklima", "belag_nicht_enthalten"],
-      guided_form=[Q_UNTERGRUND, Q_VERLEGEART, Q_FBH, Q_TUEREN,
+      note_keys=["ausgleich_teilweise", "raumklima", "belag_nicht_enthalten"],
+      guided_form=[Q_UNTERGRUND_GESPACHTELT, Q_VERLEGEART, Q_FBH, Q_TUEREN,
                    Q_BELAG_BAUSEITS],
       operations=[
           Op("spachteln", "Untergrund spachteln", "m2", (0.08, 0.14),

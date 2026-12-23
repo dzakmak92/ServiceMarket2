@@ -266,6 +266,13 @@ PRICING: dict[str, dict] = {
 
     # ══ Sanitär ═════════════════════════════════════════════════════════
 
+    # A boiler that has gone more than two years without a service is dirtier
+    # inside and more often needs a seal or an electrode. The answer used to
+    # attach a note saying so and add nothing; the default ("under two
+    # years") stays free, so the band is unaffected. Trade reasoning.
+    "sanitaer.therme_wartung/letzte": _u(uplift={"ueber_2j": (0.15, 0.30)},
+                                         material={"ueber_2j": (0.15, 0.35)}),
+
     "montageart": _u(uplift={"stand": (-0.15, -0.08),
                              "umbau_wandhaengend": (0.60, 1.10)},
                      material={"umbau_wandhaengend": (0.50, 1.00)}),
@@ -322,6 +329,19 @@ PRICING: dict[str, dict] = {
     "symptom": _u(uplift={"teilausfall": (0.15, 0.30), "flackern": (0.20, 0.40)}),
     "vernetzt": _u(uplift={"True": (0.10, 0.25)}, material={"True": (0.30, 0.60)}),
     "durchbruch": _u(uplift={"True": (0.20, 0.45)}),
+    # The outdoor socket prices its wall penetration as an operation of its
+    # own and defaults to needing one, so "no" removes the operation rather
+    # than "yes" adding a surcharge on top of it.
+    "elektrik.aussensteckdose/durchbruch": _u(drops={"False": ["durchfuehrung"]}),
+    "elektrik.wallbox/fi_vorhanden": _u(drops={"True": ["fi"]}),
+    # svc-09: fabric supplied by the customer removes the fabric line.
+    "polster.sofa/stoff_bauseits": _u(drops={"True": ["stoff"]}),
+    # Measuring time grows with the circuits; the visit, the Sichtprüfung and
+    # the Protokoll do not. Roughly 0.1 h per circuit on ~2.2 h of labour at
+    # the default (up to 12): ~18 circuits add a quarter to a half, ~30 add
+    # most of it again. Trade reasoning, not a price book.
+    "elektrik.e_befund/stromkreise": _u(uplift={"13_24": (0.20, 0.40),
+                                               "ueber_24": (0.60, 1.00)}),
     # `unbekannt` is the default, so the catalogue already prices the
     # contingency; what moves is finding out it was warranted, or not.
     "altanlage": _u(uplift={"modern": (-0.12, -0.06), "mit_pe": (-0.06, 0.00),

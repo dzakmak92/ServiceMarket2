@@ -456,12 +456,22 @@ REINIGUNG = [
       ]),
     J(key="reinigung.unterhalt_buero", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Unterhaltsreinigung Büro (pro Einsatz)",
-      unit="m2", setup_hours=(0.2, 0.4), typical_size=(80, 400),
-      market_band_at=(1.2, 3.5), market_band_de=(1.3, 3.8),
-      confidence="medium", note_keys=[],
+      # svc-02. The band was the market's price per m2 per MONTH (1.50-3.50
+      # EUR netto, meister-job.de 02.09.2026) used as a price per VISIT, and
+      # the hours (14-33 m2/h) were fitted to it: 240 m2 three times a week
+      # came to ~6,800 EUR a month. ÖNORM D 2050:2017 Tabelle 1 gives
+      # Büros 180 m2/h (Vollreinigung) and 250 m2/h (Teilreinigung),
+      # Nassräume 60 m2/h, so 0.004-0.0065 h/m2 for a mixed office. The band
+      # is per visit at the default frequency (3x a week, 13 visits a month):
+      # 1.50-3.50 / 13 = 0.12-0.27 EUR/m2, widened a little for the setup
+      # share on small offices.
+      # Setup is the cleaner's arrival and cart, not a craftsman's site setup.
+      unit="m2", setup_hours=(0.15, 0.3), typical_size=(80, 400),
+      market_band_at=(0.12, 0.30), market_band_de=(0.12, 0.32),
+      confidence="medium", note_keys=["unterhalt_monatlich"],
       operations=[
-          Op("reinigung", "Böden, Sanitär, Papierkorb", "m2", (0.03, 0.072),
-             material_per_unit=(0.06, 0.18)),
+          Op("reinigung", "Böden, Sanitär, Papierkorb", "m2", (0.004, 0.0065),
+             material_per_unit=(0.01, 0.03)),
       ]),
 ]
 
@@ -471,8 +481,22 @@ POLSTER = [
       segment="Polsterei", label_de="Sofa neu beziehen (3-Sitzer)", unit="Stk",
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
       market_band_at=(900, 2400), market_band_de=(950, 2500), band_basis="total",
-      confidence="low", note_keys=["stoff_bauseits_moeglich", "transport_werkstatt"],
+      confidence="low", note_keys=["transport_werkstatt"],
+      # "Beistellung des Bezugsstoffs … möglich; Materialanteil entfällt dann"
+      # was printed with no way to say so; the question now removes the
+      # fabric line (svc-09).
+      guided_form=[
+          Q("stoff_bauseits", "Bezugsstoff wird beigestellt", "bool", affects="variant",
+            default=False, note_if={False: "stoff_bauseits_moeglich",
+                                    True: "stoff_bauseits"})],
       operations=[
+          # "Abholung und Rücklieferung in die Werkstatt sind enthalten" was
+          # printed over a total with no transport in it (svc-09). Two people
+          # and a van, there and back: meister-job.de (02.09.2026) gives about
+          # 100 EUR, hausjournal.net 120-180 EUR; 2-3 h at the Polster rate
+          # comes to 80-186 EUR.
+          Op("transport", "Abholung und Rücklieferung (Werkstatt)", "Stk", (2.0, 3.0),
+             kind="travel"),
           Op("demontage", "Altbezug abnehmen", "Stk", (2.0, 4.0)),
           Op("stoff", "Bezugsstoff", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(280, 700), waste_factor=0.12),
@@ -484,6 +508,8 @@ POLSTER = [
 SOLAR = [
     J(key="solar.pv_dach", trade="solar", group="Erneuerbare Energien",
       segment="Solarteur", label_de="PV-Anlage Schrägdach", unit="kWp",
+      # geb-04: 0 % VAT in Germany up to 30 kWp, see `vat_de` in schema.py.
+      vat_de="pv_zero",
       setup_hours=(3.0, 6.0), typical_size=(5, 15),
       market_band_at=(1300, 2100), market_band_de=(1250, 2000), confidence="medium",
       note_keys=["netzanmeldung", "statik_dach", "geruest_erforderlich", "foerderung"],

@@ -697,6 +697,9 @@ JOB_TITLES: dict[str, dict[str, str]] = {
 # What the form asks. Shared across templates wherever the wording is.
 
 QUESTIONS: dict[str, dict[str, str]] = {
+    'Bezugsstoff wird beigestellt': {
+        "en": 'Fabric supplied by the customer', "tr": 'Döşemelik kumaş müşteri tarafından sağlanıyor',
+        "es": 'El cliente aporta la tela de tapicería'},
     'Raumhöhe': {
         "en": 'Room height', "tr": 'Tavan yüksekliği',
         "es": 'Altura del techo'},
@@ -1404,6 +1407,15 @@ QUESTIONS: dict[str, dict[str, str]] = {
 # What a tap on the form actually says.
 
 OPTIONS: dict[str, dict[str, str]] = {
+    'Bis 12': {
+        "en": 'Up to 12', "tr": "12'ye kadar",
+        "es": 'Hasta 12'},
+    '13 bis 24': {
+        "en": '13 to 24', "tr": '13 ile 24 arası',
+        "es": 'De 13 a 24'},
+    'Mehr als 24': {
+        "en": 'More than 24', "tr": "24'ten fazla",
+        "es": 'Más de 24'},
     'Bis 2,60 m': {
         "en": 'Up to 2.60 m', "tr": "2,60 m'ye kadar", "es": 'Hasta 2,60 m'},
     'Bis 3,20 m': {
@@ -2804,6 +2816,15 @@ OPTIONS: dict[str, dict[str, str]] = {
 # What the customer reads on the quote and the invoice.
 
 QUOTE_LINES: dict[str, dict[str, str]] = {
+    'Abholung und Rücklieferung (Werkstatt)': {
+        "en": 'Collection and return delivery (workshop)', "tr": 'Teslim alma ve geri teslim (atölye)',
+        "es": 'Recogida y devolución (taller)'},
+    'Absicherung (LS) im Verteiler': {
+        "en": 'Circuit breaker (MCB) in the distribution board', "tr": 'Dağıtım panosunda otomatik sigorta',
+        "es": 'Magnetotérmico en el cuadro eléctrico'},
+    'FI-Schutzschalter Typ A EV bzw. Typ B': {
+        "en": 'RCD type A EV or type B', "tr": 'Kaçak akım rölesi Tip A EV veya Tip B',
+        "es": 'Interruptor diferencial tipo A EV o tipo B'},
     'Riss öffnen und entstauben': {
         "en": 'Open out and dust off the crack', "tr": 'Çatlağı açıp tozunu alma',
         "es": 'Abrir la fisura y desempolvar'},
@@ -3560,9 +3581,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Ablauf und Gefälle herstellen': {
         "en": 'Form the waste and the fall', "tr": 'Gider ve eğim oluşturma',
         "es": 'Ejecutar desagüe y pendiente'},
-    'Absicherung und FI im Verteiler': {
-        "en": 'Protection and RCD in the board', "tr": 'Panoda sigorta ve kaçak akım rölesi',
-        "es": 'Protección y diferencial en el cuadro'},
     'Abstützung stellen': {
         "en": 'Install propping', "tr": 'Destek kurma',
         "es": 'Colocar apeos'},
@@ -3994,6 +4012,105 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
 # What the pro forwards to a customer as the terms of the quote.
 
 NOTES: dict[str, dict[str, str]] = {
+    'Außenbeläge werden frostsicher und mit Gefälle ausgeführt. Abdichtung und Drainageschicht sind enthalten; der tragende Untergrund wird als normgerecht angenommen.': {
+        "en": 'Outdoor coverings are laid frost-proof and with a fall. Waterproofing and the drainage layer are included; the load-bearing base is assumed to meet the standards.', "tr": 'Dış mekân kaplamaları dona dayanıklı ve eğimli uygulanır. Su yalıtımı ve drenaj katmanı dahildir; taşıyıcı zeminin standartlara uygun olduğu varsayılır.',
+        "es": 'Los revestimientos exteriores se colocan resistentes a las heladas y con pendiente. La impermeabilización y la capa drenante están incluidas; se supone que la base portante cumple la normativa.'},
+    'Bei deutlichem Farbwechsel, besonders dunkel auf hell oder bei intensiven Farbtönen, ist ein dritter Anstrich erforderlich. Er ist im Preis berücksichtigt.': {
+        "en": 'A marked colour change, especially dark to light or with intense shades, needs a third coat. It is included in the price.', "tr": 'Belirgin renk değişiminde, özellikle koyudan açığa veya yoğun tonlarda, üçüncü kat boya gerekir. Bu fiyata dahildir.',
+        "es": 'Un cambio de color marcado, sobre todo de oscuro a claro o con tonos intensos, requiere una tercera mano. Está incluida en el precio.'},
+    'Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen. Ein üblicher Mehraufwand ist im Preis berücksichtigt; größere Reparaturen werden nach Aufwand verrechnet.': {
+        "en": 'If the last service was a long time ago, expect additional cleaning and parts. The usual extra work is included in the price; larger repairs are charged by time and material.', "tr": 'Son bakım uzun zaman önce yapıldıysa ek temizlik ve parça ihtiyacı beklenmelidir. Olağan ek iş fiyata dahildir; büyük onarımlar harcanan emek ve malzemeye göre faturalandırılır.',
+        "es": 'Si el último mantenimiento fue hace tiempo, hay que contar con limpieza y piezas adicionales. El trabajo adicional habitual está incluido en el precio; las reparaciones mayores se facturan según tiempo y material.'},
+    'Bei vollflächiger Verklebung ist der Belag bis zur Aushärtung des Klebstoffs nach Herstellerangabe nur eingeschränkt belastbar.': {
+        "en": 'With fully bonded installation, the covering can only be used with restrictions until the adhesive has cured as specified by the manufacturer.', "tr": 'Tam yüzey yapıştırmada kaplama, yapıştırıcı üreticinin belirttiği şekilde kürlenene kadar ancak sınırlı olarak kullanılabilir.',
+        "es": 'Con encolado total, el revestimiento solo admite un uso limitado hasta que el adhesivo haya fraguado según las indicaciones del fabricante.'},
+    'Das Angebot gilt für den Aufbau auf einem tragfähigen, trockenen Bestand. Rückbau und Entsorgung des alten Dachaufbaus sind nicht enthalten.': {
+        "en": 'The quote assumes building up on a sound, dry existing structure. Removal and disposal of the old roof build-up are not included.', "tr": 'Teklif, sağlam ve kuru mevcut yapı üzerine uygulama için geçerlidir. Eski çatı katmanlarının sökümü ve bertarafı dahil değildir.',
+        "es": 'La oferta parte de construir sobre una base existente firme y seca. El desmontaje y la eliminación de la antigua estructura de cubierta no están incluidos.'},
+    'Das Ausbessern rissiger oder abblätternder Stellen (lose Teile entfernen, Risse schließen, spachteln) ist im Preis berücksichtigt. Großflächige Putzschäden, Schimmel und Feuchteschäden sind nicht enthalten.': {
+        "en": 'Repairing cracked or flaking areas (removing loose material, closing cracks, filling) is included in the price. Extensive plaster damage, mould and damp damage are not included.', "tr": 'Çatlak veya dökülen yerlerin onarımı (gevşek parçaların alınması, çatlakların kapatılması, macunlama) fiyata dahildir. Geniş sıva hasarları, küf ve nem hasarları dahil değildir.',
+        "es": 'La reparación de zonas agrietadas o desconchadas (retirar partes sueltas, cerrar grietas, emplastecer) está incluida en el precio. Los daños extensos en el enlucido, el moho y los daños por humedad no están incluidos.'},
+    'Das Entfernen loser und abblätternder Altanstriche ist im Preis berücksichtigt. Schäden am Holz darunter werden nach Aufwand verrechnet.': {
+        "en": 'Removing loose and flaking old paint is included in the price. Damage to the wood underneath is charged by time and material.', "tr": 'Gevşek ve dökülen eski boyanın alınması fiyata dahildir. Altındaki ahşaptaki hasarlar harcanan emek ve malzemeye göre faturalandırılır.',
+        "es": 'La eliminación de pintura vieja suelta o desconchada está incluida en el precio. Los daños en la madera de debajo se facturan según tiempo y material.'},
+    'Das Gerüst wird bauseits gestellt; Auf- und Abbau sowie Standzeit sind nicht im Angebot enthalten.': {
+        "en": 'The scaffolding is provided by the client; erection, dismantling and hire time are not included in the quote.', "tr": 'İskele mal sahibi tarafından sağlanır; kurulumu, sökümü ve kiralama süresi teklife dahil değildir.',
+        "es": 'El andamio lo aporta la propiedad; el montaje, el desmontaje y el tiempo de alquiler no están incluidos en la oferta.'},
+    'Das Spachteln bzw. Nivellieren kleinerer Unebenheiten ist im Preis enthalten. Ein vollflächiger Ausgleich größerer Höhenunterschiede ist nicht enthalten und wird nach Aufwand verrechnet.': {
+        "en": 'Filling or levelling minor unevenness is included in the price. Full-surface levelling of larger height differences is not included and is charged by time and material.', "tr": 'Küçük pürüzlerin macunlanması veya tesviyesi fiyata dahildir. Büyük yükseklik farklarının tüm yüzeyde tesviyesi dahil değildir ve harcanan emek ve malzemeye göre faturalandırılır.',
+        "es": 'El emplastecido o nivelado de pequeñas irregularidades está incluido en el precio. La nivelación de toda la superficie con desniveles mayores no está incluida y se factura según tiempo y material.'},
+    'Der Bezugsstoff wird vom Auftraggeber beigestellt; der Materialanteil entfällt. Für Menge und Eignung des beigestellten Stoffs wird nicht gehaftet.': {
+        "en": 'The upholstery fabric is supplied by the customer; the material share is dropped. No liability is accepted for the quantity and suitability of the supplied fabric.', "tr": 'Döşemelik kumaş müşteri tarafından sağlanır; malzeme payı düşer. Sağlanan kumaşın miktarı ve uygunluğu için sorumluluk kabul edilmez.',
+        "es": 'La tela de tapicería la aporta el cliente; se suprime la parte de material. No se asume responsabilidad por la cantidad ni la idoneidad de la tela aportada.'},
+    'Der Heizkörper muss kalt sein und die Heizung während der Arbeiten und der Trocknung abgeschaltet bleiben.': {
+        "en": 'The radiator must be cold and the heating must stay off during the work and while drying.', "tr": 'Radyatör soğuk olmalı ve ısıtma, çalışma ve kuruma süresince kapalı kalmalıdır.',
+        "es": 'El radiador debe estar frío y la calefacción apagada durante el trabajo y el secado.'},
+    'Der Heizkörper wird zum Lackieren abgenommen und wieder montiert; dieser Mehraufwand ist im Preis berücksichtigt. Absperren, Entleeren und Wiederbefüllen der Heizung durch einen Installateur sind nicht enthalten.': {
+        "en": 'The radiator is taken down for painting and refitted; this extra work is included in the price. Isolating, draining and refilling the heating system by a plumber are not included.', "tr": 'Radyatör boyama için sökülür ve yeniden takılır; bu ek iş fiyata dahildir. Isıtma sisteminin bir tesisatçı tarafından kapatılması, boşaltılması ve yeniden doldurulması dahil değildir.',
+        "es": 'El radiador se desmonta para lacarlo y se vuelve a montar; este trabajo adicional está incluido en el precio. El cierre, vaciado y rellenado de la calefacción por un instalador no están incluidos.'},
+    'Diagonal-, Muster- oder versetzte Verlegung erhöht Verlegeaufwand und Verschnitt. Der Mehraufwand ist im Preis berücksichtigt; bei beigestelltem Material ist die Mehrmenge bei der Bestellung einzuplanen.': {
+        "en": 'Diagonal, patterned or offset laying increases laying time and offcuts. The extra work is included in the price; if the material is supplied by the client, allow for the extra quantity when ordering.', "tr": 'Çapraz, desenli veya kaydırmalı döşeme işçiliği ve fireyi artırır. Ek iş fiyata dahildir; malzeme mal sahibi tarafından sağlanıyorsa fazla miktar sipariş verilirken hesaba katılmalıdır.',
+        "es": 'La colocación en diagonal, con dibujo o desplazada aumenta el trabajo y los recortes. El trabajo adicional está incluido en el precio; si la propiedad aporta el material, debe prever la cantidad adicional al hacer el pedido.'},
+    'Die Anmeldung der Anlage beim Netzbetreiber ist enthalten; Zählertausch und Entgelte des Netzbetreibers sind es nicht.': {
+        "en": "Registering the system with the grid operator is included; meter replacement and the grid operator's charges are not.", "tr": 'Sistemin şebeke işletmecisine kaydı dahildir; sayaç değişimi ve şebeke işletmecisinin ücretleri dahil değildir.',
+        "es": 'El registro de la instalación ante el operador de red está incluido; el cambio de contador y las tarifas del operador de red no.'},
+    'Die Anmeldung der Ladeeinrichtung beim Netzbetreiber nach dessen technischen Anschlussbedingungen ist enthalten, eine allfällige Netzverstärkung nicht.': {
+        "en": 'Registering the charging point with the grid operator under its technical connection conditions is included; any grid reinforcement is not.', "tr": 'Şarj ünitesinin şebeke işletmecisinin teknik bağlantı koşullarına göre bildirimi dahildir; olası şebeke güçlendirmesi dahil değildir.',
+        "es": 'La notificación del punto de recarga al operador de red según sus condiciones técnicas de conexión está incluida; un posible refuerzo de la red no.'},
+    'Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht.': {
+        "en": 'Charging points must be notified to the grid operator before commissioning (§ 19(2) NAV); prior approval is only needed above a total rated power of 12 kVA per installation. The notification is included; any grid reinforcement is not.', "tr": "Şarj üniteleri devreye alınmadan önce şebeke işletmecisine bildirilmelidir (§ 19 Abs. 2 NAV); önceden onay ancak tesis başına toplam anma gücü 12 kVA'yı aşarsa gerekir. Bildirim dahildir; olası şebeke güçlendirmesi dahil değildir.",
+        "es": 'Los puntos de recarga deben notificarse al operador de red antes de su puesta en servicio (§ 19, apdo. 2 NAV); la autorización previa solo es necesaria si la potencia nominal total supera 12 kVA por instalación. La notificación está incluida; un posible refuerzo de la red no.'},
+    'Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten.': {
+        "en": 'The wallbox itself is not included in the price; it is supplied by the client or quoted separately.', "tr": 'Wallbox cihazının kendisi fiyata dahil değildir; mal sahibi tarafından sağlanır veya ayrıca teklif edilir.',
+        "es": 'El wallbox en sí no está incluido en el precio; lo aporta la propiedad o se presupuesta aparte.'},
+    'Eine Nachkontrolle ist nicht enthalten; sie und weitere Behandlungen werden nach Aufwand verrechnet.': {
+        "en": 'A follow-up inspection is not included; it and any further treatments are charged by time and material.', "tr": 'Kontrol ziyareti dahil değildir; bu ve ek uygulamalar harcanan emek ve malzemeye göre faturalandırılır.',
+        "es": 'No se incluye una revisión posterior; esta y los tratamientos adicionales se facturan según tiempo y material.'},
+    'Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten.': {
+        "en": 'Bonded waterproofing in wet areas to ÖNORM B 3407 / DIN 18534 is not included and is quoted separately if required.', "tr": "Islak alanlarda ÖNORM B 3407 / DIN 18534'e göre bileşik su yalıtımı dahil değildir; gerekirse ayrıca teklif edilir.",
+        "es": 'La impermeabilización adherida en zonas húmedas según ÖNORM B 3407 / DIN 18534 no está incluida y se presupuesta aparte si es necesaria.'},
+    'Fliesen- und Malerarbeiten auf der Abdichtung sind nicht Teil dieser Position und werden gesondert angeboten.': {
+        "en": 'Tiling and painting on top of the waterproofing are not part of this item and are quoted separately.', "tr": 'Su yalıtımı üzerindeki fayans ve boya işleri bu kalemin parçası değildir ve ayrıca teklif edilir.',
+        "es": 'El alicatado y la pintura sobre la impermeabilización no forman parte de esta partida y se presupuestan aparte.'},
+    'Für Formate ab 120x240 ist der zusätzliche Aufwand für Transport, Zuschnitt und Verlegung im Preis berücksichtigt.': {
+        "en": 'For formats from 120x240 upwards, the extra work for transport, cutting and laying is included in the price.', "tr": '120x240 ve üzeri formatlarda taşıma, kesim ve döşeme için ek iş fiyata dahildir.',
+        "es": 'Para formatos a partir de 120x240, el trabajo adicional de transporte, corte y colocación está incluido en el precio.'},
+    'Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Da keiner vorhanden ist, ist die Ergänzung im Preis enthalten.': {
+        "en": 'Charging points need an RCD type B or type A EV. As none is installed, adding one is included in the price.', "tr": 'Şarj üniteleri için Tip B veya Tip A EV kaçak akım rölesi gerekir. Mevcut olmadığından eklenmesi fiyata dahildir.',
+        "es": 'Los puntos de recarga requieren un diferencial tipo B o tipo A EV. Como no hay ninguno, su instalación está incluida en el precio.'},
+    'Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt; dieser Aufwand ist im Preis enthalten.': {
+        "en": 'Large formats from 60x120 upwards are laid by two people using the buttering-floating method with a levelling system; this work is included in the price.', "tr": '60x120 ve üzeri büyük formatlar, nivelman sistemiyle iki kişi tarafından kombine yöntemle döşenir; bu iş fiyata dahildir.',
+        "es": 'Los formatos grandes a partir de 60x120 se colocan entre dos personas mediante el método de doble encolado con sistema nivelador; este trabajo está incluido en el precio.'},
+    'Lieferung und Installation an den Betreiber unterliegen dem Nullsteuersatz nach § 12 Abs. 3 UStG, wenn die Anlage auf oder in der Nähe eines Wohngebäudes installiert wird; bei einer Bruttoleistung laut Marktstammdatenregister bis 30 kW (peak) gelten die Voraussetzungen als erfüllt.': {
+        "en": 'Supply and installation to the operator are subject to the zero rate under § 12(3) UStG if the system is installed on or near a residential building; for a gross output of up to 30 kW (peak) as registered in the Marktstammdatenregister, the conditions are deemed met.', "tr": "Sistem bir konut binasının üzerine veya yakınına kurulursa, işletmeciye teslim ve kurulum § 12 Abs. 3 UStG uyarınca sıfır oranlı KDV'ye tabidir; Marktstammdatenregister'e göre brüt gücü 30 kW (peak)'e kadar olan sistemlerde koşullar sağlanmış sayılır.",
+        "es": 'El suministro y la instalación al operador tributan al tipo cero según el § 12, apdo. 3 UStG si la instalación se monta sobre un edificio residencial o cerca de él; con una potencia bruta de hasta 30 kW (pico) según el Marktstammdatenregister se consideran cumplidas las condiciones.'},
+    'Nach einem Wasserschaden muss das Bauteil vor der Sanierung ausgetrocknet sein. Eine technische Trocknung ist nicht enthalten.': {
+        "en": 'After water damage, the component must be dried out before remediation. Technical drying is not included.', "tr": 'Su hasarından sonra yapı elemanı sanasyondan önce kurumuş olmalıdır. Teknik kurutma dahil değildir.',
+        "es": 'Tras un daño por agua, el elemento debe estar seco antes del saneamiento. El secado técnico no está incluido.'},
+    'Nikotin-, Ruß- und Wasserflecken schlagen durch Dispersionsfarbe durch. Der dafür nötige Isoliergrund ist im Preis berücksichtigt.': {
+        "en": 'Nicotine, soot and water stains bleed through emulsion paint. The insulating primer this needs is included in the price.', "tr": 'Nikotin, is ve su lekeleri dispersiyon boyanın içinden geçer. Bunun için gereken yalıtım astarı fiyata dahildir.',
+        "es": 'Las manchas de nicotina, hollín y agua traspasan la pintura plástica. La imprimación aislante necesaria está incluida en el precio.'},
+    'Ob Rauchwarnmelder vorgeschrieben sind und wer sie warten muss (Eigentümer oder Mieter), richtet sich nach dem Baurecht des jeweiligen Landes.': {
+        "en": 'Whether smoke alarms are required and who must maintain them (owner or tenant) depends on the building law of the respective state.', "tr": 'Duman dedektörlerinin zorunlu olup olmadığı ve bakımını kimin yapması gerektiği (mal sahibi veya kiracı), ilgili eyaletin yapı mevzuatına bağlıdır.',
+        "es": 'Si los detectores de humo son obligatorios y quién debe mantenerlos (propietario o inquilino) depende de la normativa de construcción de cada estado federado.'},
+    'Ob für den barrierefreien Umbau eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.': {
+        "en": 'Whether funding is available for the barrier-free conversion should be clarified with the responsible funding body before placing the order. Applying is not included.', "tr": 'Engelsiz dönüşüm için destek alınıp alınamayacağı, sipariş verilmeden önce yetkili destek kurumuyla netleştirilmelidir. Başvuru dahil değildir.',
+        "es": 'Si existe una ayuda para la reforma sin barreras debe aclararse con el organismo competente antes de hacer el encargo. La solicitud no está incluida.'},
+    'Förderung (Stand 12/2026, bitte prüfen): Der KfW-Zuschuss 455-B kann derzeit nicht beantragt werden; die KfW kündigt den Neustart für den Verlauf des Jahres 2027 an. Ein Antrag ist nur vor Abschluss des Auftrags möglich. Die Pflegekasse kann bis zu 4.180 € je Maßnahme bezuschussen (§ 40 Abs. 4 SGB XI). Antragstellung ist nicht enthalten.': {
+        "en": 'Funding (as of 12/2026, please check): the KfW grant 455-B cannot be applied for at present; KfW announces a restart during 2027. An application is only possible before the order is placed. The long-term care fund (Pflegekasse) can contribute up to €4,180 per measure (§ 40(4) SGB XI). Applying is not included.', "tr": "Destek (12/2026 itibarıyla, lütfen kontrol edin): KfW 455-B hibesine şu anda başvurulamıyor; KfW yeniden başlatmayı 2027 yılı içinde duyuruyor. Başvuru yalnızca sipariş verilmeden önce mümkündür. Bakım sigortası (Pflegekasse) önlem başına 4.180 €'ya kadar destek verebilir (§ 40 Abs. 4 SGB XI). Başvuru dahil değildir.",
+        "es": 'Ayudas (a 12/2026, compruébelo): la subvención 455-B de KfW no puede solicitarse actualmente; KfW anuncia su reanudación a lo largo de 2027. Solo puede solicitarse antes de cerrar el encargo. La caja de dependencia (Pflegekasse) puede subvencionar hasta 4.180 € por medida (§ 40, apdo. 4 SGB XI). La solicitud no está incluida.'},
+    'Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Die Abstimmung mit der Hausverwaltung erfolgt bauseits.': {
+        "en": "Without a working shut-off valve, the riser has to be shut off. Coordination with the property management is the client's responsibility.", "tr": 'Çalışan bir kapatma vanası yoksa kolon hattı kapatılmalıdır. Bina yönetimiyle koordinasyon mal sahibinin sorumluluğundadır.',
+        "es": 'Sin una llave de paso que funcione hay que cerrar la columna montante. La coordinación con la administración de la finca corre a cargo de la propiedad.'},
+    'Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; sie ist im Preis berücksichtigt.': {
+        "en": 'Without an existing connection box, a new supply line from the distribution board is needed; it is included in the price.', "tr": 'Mevcut bir bağlantı kutusu yoksa dağıtım panosundan yeni bir besleme hattı gerekir; bu fiyata dahildir.',
+        "es": 'Sin una caja de conexión existente se necesita una nueva línea desde el cuadro eléctrico; está incluida en el precio.'},
+    'Preis je Einsatz. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei dreimal pro Woche das 13-Fache und bei täglicher Reinigung (Montag bis Freitag) das 21,7-Fache.': {
+        "en": 'Price per visit. Per month this comes to about 4.3 times with weekly cleaning, 13 times with cleaning three times a week and 21.7 times with daily cleaning (Monday to Friday).', "tr": 'Ziyaret başına fiyat. Aylık olarak haftalık temizlikte yaklaşık 4,3 katı, haftada üç kez temizlikte 13 katı ve günlük temizlikte (pazartesiden cumaya) 21,7 katı tutar.',
+        "es": 'Precio por servicio. Al mes supone aproximadamente 4,3 veces con limpieza semanal, 13 veces con limpieza tres veces por semana y 21,7 veces con limpieza diaria (de lunes a viernes).'},
+    'Über 30 kW (peak) gilt die Vereinfachungsregel des § 12 Abs. 3 UStG nicht; ob der Nullsteuersatz anwendbar ist, ist im Einzelfall zu prüfen. Das Angebot weist den Regelsteuersatz aus.': {
+        "en": 'Above 30 kW (peak) the simplification rule of § 12(3) UStG does not apply; whether the zero rate applies must be checked case by case. The quote shows the standard VAT rate.', "tr": "30 kW (peak) üzerinde § 12 Abs. 3 UStG'nin basitleştirme kuralı uygulanmaz; sıfır oranın geçerli olup olmadığı her durumda ayrıca incelenmelidir. Teklif standart KDV oranını gösterir.",
+        "es": 'Por encima de 30 kW (pico) no se aplica la regla de simplificación del § 12, apdo. 3 UStG; si procede el tipo cero debe comprobarse caso por caso. La oferta muestra el tipo general de IVA.'},
     'Das zu montierende Element wird bauseits beigestellt und ist nicht im Preis enthalten. Der Preis umfasst Montage sowie Befestigungs- und Dichtmaterial.': {
         "en": 'The item to be fitted is supplied by the client and is not included in the price. The price covers the fitting plus fixings and sealant.', "tr": 'Monte edilecek eleman müşteri tarafından temin edilir ve fiyata dahil değildir. Fiyat, montaj ile bağlantı ve sızdırmazlık malzemesini kapsar.',
         "es": 'El elemento a montar lo aporta el cliente y no está incluido en el precio. El precio cubre el montaje y el material de fijación y sellado.'},
@@ -4015,9 +4132,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Für Schäden an Gebäuden, Leitungen und Bepflanzung im Fallbereich besteht Haftpflichtversicherung. Der Fallbereich ist vor Arbeitsbeginn zu räumen; nicht entfernte Gegenstände sind nicht gedeckt.': {
         "en": 'Damage to buildings, services and planting within the felling zone is covered by liability insurance. The felling zone must be cleared before work starts; items left in place are not covered.', "tr": 'Devrilme alanındaki binalara, hatlara ve bitkilere verilecek zararlar sorumluluk sigortası kapsamındadır. Devrilme alanı işe başlamadan önce boşaltılmalıdır; kaldırılmayan eşyalar kapsam dışıdır.',
         "es": 'Los daños a edificios, conducciones y plantaciones dentro de la zona de caída están cubiertos por el seguro de responsabilidad civil. La zona de caída debe despejarse antes de comenzar; los objetos no retirados no están cubiertos.'},
-    'Der Heizkörper muss kalt sein und die Heizung während der Arbeiten und der Trocknung abgeschaltet bleiben. Entleeren oder Abmontieren ist nicht erforderlich und nicht enthalten.': {
-        "en": 'The radiator must be cold and the heating switched off during the work and while the paint dries. Draining or removing it is neither necessary nor included.', "tr": 'Radyatör soğuk olmalı ve çalışma ile kuruma süresince ısıtma kapalı kalmalıdır. Boşaltma veya sökme gerekli değildir ve dahil değildir.',
-        "es": 'El radiador debe estar frío y la calefacción apagada durante los trabajos y el secado. No es necesario vaciarlo ni desmontarlo, y no está incluido.'},
     'Beistellung der Tapete durch den Auftraggeber ist möglich; der Materialanteil entfällt dann. Für Maßhaltigkeit, Chargengleichheit und ausreichende Menge beigestellter Ware wird nicht gehaftet.': {
         "en": 'The client may supply the wallpaper, in which case the material element falls away. No liability is accepted for the dimensional accuracy, batch consistency or sufficiency of goods supplied by the client.', "tr": 'Duvar kâğıdının müşteri tarafından temin edilmesi mümkündür; bu durumda malzeme payı düşer. Müşteri tarafından temin edilen malın ölçü doğruluğu, parti aynılığı ve miktar yeterliliği için sorumluluk kabul edilmez.',
         "es": 'El cliente puede aportar el papel pintado, en cuyo caso se descuenta la parte de material. No se asume responsabilidad por la exactitud dimensional, la homogeneidad de lote ni la cantidad suficiente del material aportado.'},
@@ -4033,9 +4147,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Anstriche vor etwa 1960 können Blei enthalten. Trockenes Schleifen ist dann unzulässig; staubarme Verfahren sind nicht im Angebot enthalten.': {
         "en": 'Paint from before about 1960 may contain lead. Dry sanding is then not permitted; low-dust methods are not included in the quote.', "tr": 'Yaklaşık 1960 öncesi boyalar kurşun içerebilir. Bu durumda kuru zımparalama yasaktır; az tozlu yöntemler teklife dahil değildir.',
         "es": 'Las pinturas anteriores a 1960 aproximadamente pueden contener plomo. En ese caso no se permite el lijado en seco; los métodos de bajo polvo no están incluidos en la oferta.'},
-    'Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Abstimmung mit der Hausverwaltung und Mehraufwand sind nicht enthalten.': {
-        "en": 'Without a working shut-off valve the riser has to be isolated. Coordination with the building management and the extra work involved are not included.', "tr": 'Çalışır durumda bir kesme vanası yoksa ana kolonun kapatılması gerekir. Bina yönetimiyle koordinasyon ve ek iş yükü dahil değildir.',
-        "es": 'Sin una llave de corte operativa hay que cerrar el montante. La coordinación con la administración de la finca y el sobrecoste no están incluidos.'},
     'Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; nicht im Angebot enthalten.': {
         "en": 'If there is no existing junction box, a new supply line from the distribution board is required; this is not included in the quote.', "tr": 'Mevcut bir bağlantı kutusu yoksa, dağıtım panosundan yeni bir besleme hattı çekilmesi gerekir; teklife dahil değildir.',
         "es": 'Si no existe caja de conexión, se requiere una nueva línea desde el cuadro eléctrico; no está incluida en la oferta.'},
@@ -4048,9 +4159,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Radikalschnitt ist zwischen 1. März und 30. September gesetzlich eingeschränkt.': {
         "en": 'Hard cutting back is legally restricted between 1 March and 30 September.', "tr": 'Radikal budama, 1 Mart ile 30 Eylül arasında yasal olarak kısıtlıdır.',
         "es": 'La poda radical está legalmente restringida entre el 1 de marzo y el 30 de septiembre.'},
-    'Rauchwarnmelderpflicht besteht in allen österreichischen Bundesländern und deutschen Ländern; Wartung obliegt je nach Landesrecht Eigentümer oder Mieter.': {
-        "en": 'Smoke alarms are mandatory in every Austrian and German state; depending on regional law, maintenance is the duty of either the owner or the tenant.', "tr": 'Duman dedektörü zorunluluğu tüm Avusturya ve Almanya eyaletlerinde geçerlidir; bakım, eyalet mevzuatına göre mülk sahibine veya kiracıya aittir.',
-        "es": 'La instalación de detectores de humo es obligatoria en todos los estados de Austria y Alemania; según la normativa autonómica, el mantenimiento corresponde al propietario o al inquilino.'},
     'Raumklima 18-24 °C und 45-65 % rel. Luftfeuchte sind bauseits sicherzustellen.': {
         "en": 'The client must ensure indoor conditions of 18-24 °C and 45-65 % relative humidity.', "tr": '18-24 °C oda sıcaklığı ve %45-65 bağıl nem koşullarının sağlanması mal sahibine aittir.',
         "es": 'La propiedad debe garantizar unas condiciones ambientales de 18-24 °C y 45-65 % de humedad relativa.'},
@@ -4096,9 +4204,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Verschleißteile (Kette, Bremsbeläge, Züge) sind nicht enthalten.': {
         "en": 'Wear parts (chain, brake pads, cables) are not included.', "tr": 'Aşınan parçalar (zincir, fren balatası, teller) dahil değildir.',
         "es": 'Las piezas de desgaste (cadena, pastillas de freno, cables) no están incluidas.'},
-    'Verschnitt ist mit dem angegebenen Prozentsatz kalkuliert. Diagonal- oder Musterverlegung erhöht den Verschnitt.': {
-        "en": 'Wastage is calculated at the percentage stated. Diagonal or patterned laying increases wastage.', "tr": 'Fire, belirtilen yüzdeye göre hesaplanmıştır. Diyagonal veya desenli döşeme fireyi artırır.',
-        "es": 'El desperdicio está calculado con el porcentaje indicado. La colocación en diagonal o con dibujo lo incrementa.'},
     'Viele Smart-Home-Aktoren benötigen einen Neutralleiter in der Schalterdose. Fehlt er, ist eine Leitungsergänzung nötig; Mehraufwand nach Aufwand.': {
         "en": 'Many smart-home actuators need a neutral conductor in the switch box. If there is none, additional wiring is required; the extra work is charged on a time-and-materials basis.', "tr": 'Birçok akıllı ev aktüatörü, anahtar kutusunda nötr iletken gerektirir. Yoksa hat takviyesi gerekir; ek iş yükü sarf esasına göre faturalandırılır.',
         "es": 'Muchos actuadores domóticos necesitan un conductor neutro en la caja del interruptor. Si no lo hay, se requiere cableado adicional; el sobrecoste se factura según el tiempo y el material empleados.'},
@@ -4159,12 +4264,12 @@ NOTES: dict[str, dict[str, str]] = {
     'Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Ist keiner vorhanden, wird er ergänzt und gesondert verrechnet.': {
         "en": 'Charging equipment requires a type B or type A EV residual-current device. If none is present, one is added and charged separately.', "tr": 'Şarj üniteleri için tip B ya da tip A EV kaçak akım rölesi gereklidir. Mevcut değilse eklenir ve ayrıca faturalandırılır.',
         "es": 'Los puntos de recarga requieren un diferencial de tipo B o de tipo A EV. Si no existe, se instala y se factura aparte.'},
+    'Für Einsätze außerhalb der Geschäftszeiten gelten Zuschläge.': {
+        "en": 'Call-outs outside business hours are subject to surcharges.', "tr": 'Mesai saatleri dışındaki müdahalelerde ek ücret uygulanır.',
+        "es": 'Las intervenciones fuera del horario comercial están sujetas a recargos.'},
     'Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt.': {
         "en": 'For a sale or letting, the certificate is issued as of the handover date.', "tr": 'Satış veya kiralama için rapor, devir tarihi esas alınarak düzenlenir.',
         "es": 'En caso de venta o alquiler, el certificado se emite con fecha de la entrega.'},
-    'Für barrierefreie Umbauten bestehen Förderungen (AT: Länder/Pflegefonds, DE: KfW 455-B, Pflegekasse). Antragstellung ist nicht enthalten.': {
-        "en": 'Grants are available for accessibility conversions (Austria: provincial funds and the care fund; Germany: KfW 455-B and the long-term care insurance fund). Filing the application is not included.', "tr": 'Engelsiz dönüşümler için teşvikler mevcuttur (AT: eyaletler/bakım fonu, DE: KfW 455-B, bakım sigortası). Başvurunun yapılması dahil değildir.',
-        "es": 'Existen ayudas para reformas de accesibilidad (Austria: fondos de los estados y fondo de dependencia; Alemania: KfW 455-B y caja de dependencia). La presentación de la solicitud no está incluida.'},
     'Für diese Arbeiten ist ein Gerüst erforderlich; es ist nicht im Angebot enthalten.': {
         "en": 'Scaffolding is required for this work; it is not included in the quote.', "tr": 'Bu işler için iskele gereklidir; teklife dahil değildir.',
         "es": 'Estos trabajos requieren andamio, que no está incluido en la oferta.'},
@@ -4183,15 +4288,9 @@ NOTES: dict[str, dict[str, str]] = {
     'Geprüfte Geräte erhalten eine Prüfplakette mit Datum der nächsten Prüfung.': {
         "en": 'Tested appliances receive a test label showing the date of the next inspection.', "tr": 'Test edilen cihazlara, bir sonraki muayene tarihini gösteren bir test etiketi yapıştırılır.',
         "es": 'Los aparatos revisados reciben una etiqueta de control con la fecha de la próxima revisión.'},
-    'Gerüst ist nicht im Angebot enthalten und wird bauseits beigestellt.': {
-        "en": 'Scaffolding is not included in the quote and is provided by the client.', "tr": 'İskele teklife dahil değildir ve mal sahibi tarafından sağlanır.',
-        "es": 'El andamio no está incluido en la oferta y lo aporta la propiedad.'},
     'Grenzabstände und Zustimmung des Nachbarn sind bauseits zu klären.': {
         "en": "Boundary distances and the neighbour's consent must be settled by the client.", "tr": 'Sınır mesafeleri ve komşunun onayı mal sahibi tarafından açıklığa kavuşturulmalıdır.',
         "es": 'Las distancias a linderos y el consentimiento del vecino debe gestionarlos la propiedad.'},
-    'Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt. Ab 120x240 steigt der Aufwand nochmals deutlich und wird gesondert bewertet.': {
-        "en": 'Large formats from 60x120 upwards are laid by two people using the buttering-floating method with a levelling system. From 120x240 the effort rises considerably again and is assessed separately.', "tr": "60x120 ve üzeri büyük formatlar, nivelman sistemiyle iki kişi tarafından kombine yöntemle döşenir. 120x240'tan itibaren iş yükü bir kez daha belirgin şekilde artar ve ayrıca değerlendirilir.",
-        "es": 'Los formatos grandes a partir de 60x120 se colocan entre dos personas mediante el método de doble encolado con sistema nivelador. A partir de 120x240 el esfuerzo aumenta notablemente de nuevo y se valora por separado.'},
     'Halteverbotszonen sind bauseits zu beantragen; Kosten nicht enthalten.': {
         "en": 'No-parking zones must be applied for by the client; the cost is not included.', "tr": 'Park yasağı bölgeleri mal sahibi tarafından talep edilmelidir; masraflar dahil değildir.',
         "es": 'Las zonas de prohibición de estacionamiento debe solicitarlas la propiedad; su coste no está incluido.'},
@@ -4219,9 +4318,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Laboranalysen und Materialprüfungen werden gesondert verrechnet.': {
         "en": 'Laboratory analyses and material tests are charged separately.', "tr": 'Laboratuvar analizleri ve malzeme testleri ayrıca faturalandırılır.',
         "es": 'Los análisis de laboratorio y los ensayos de materiales se facturan aparte.'},
-    'Ladeeinrichtungen sind beim Netzbetreiber zu melden, ab 11 kW genehmigungspflichtig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht.': {
-        "en": 'Charging equipment must be registered with the grid operator, and from 11 kW upwards requires approval. Registration is included; any grid reinforcement is not.', "tr": 'Şarj üniteleri şebeke işletmecisine bildirilmelidir; 11 kW üzeri izne tabidir. Bildirim dahildir, olası şebeke güçlendirmesi dahil değildir.',
-        "es": 'Los puntos de recarga deben comunicarse a la distribuidora eléctrica y, a partir de 11 kW, requieren autorización. La comunicación está incluida; un eventual refuerzo de red no.'},
     'Leistung ist behördlich vorgeschrieben; Intervalle richten sich nach der Landesverordnung.': {
         "en": 'This service is required by law; the intervals follow the applicable regional regulation.', "tr": 'Bu hizmet yasal olarak zorunludur; aralıklar ilgili eyalet yönetmeliğine göre belirlenir.',
         "es": 'Esta prestación es obligatoria por ley; los intervalos se rigen por la normativa autonómica aplicable.'},
@@ -4237,9 +4333,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Neue Fugenmasse trocknet farblich anders auf als die gealterte Bestandsfuge. Teilerneuerungen bleiben sichtbar.': {
         "en": 'Fresh grout dries to a different shade than aged existing grout. Partial renewals stay visible.', "tr": 'Yeni derz dolgusu, yaşlanmış mevcut derzden farklı bir tonda kurur. Kısmi yenilemeler görünür kalır.',
         "es": 'La lechada nueva seca con un tono distinto al de la junta existente envejecida. Las renovaciones parciales seguirán siendo visibles.'},
-    'Nikotin-, Ruß- und Wasserflecken schlagen durch Dispersionsfarbe durch. Ein Isoliergrund ist erforderlich und wird gesondert ausgewiesen.': {
-        "en": 'Nicotine, soot and water stains bleed through emulsion paint. A stain-blocking primer is required and is shown as a separate item.', "tr": 'Nikotin, is ve su lekeleri dispersiyon boyanın altından vurur. Yalıtım astarı gereklidir ve ayrı kalem olarak gösterilir.',
-        "es": 'Las manchas de nicotina, hollín y agua traspasan la pintura plástica. Se requiere una imprimación aislante, que se indica como partida aparte.'},
     'Ohne Ersatzfliesen aus derselben Charge ist ein exakt gleicher Farbton und Kaliber nicht erreichbar. Ein sichtbarer Unterschied ist kein Mangel.': {
         "en": 'Without replacement tiles from the same batch, an exact match in shade and calibre cannot be achieved. A visible difference is not a defect.', "tr": 'Aynı partiden yedek fayans olmadan tam olarak aynı renk tonu ve kalibre elde edilemez. Görünür bir fark kusur sayılmaz.',
         "es": 'Sin azulejos de repuesto del mismo lote no es posible lograr un tono y un calibre idénticos. Una diferencia visible no constituye un defecto.'},
@@ -4318,9 +4411,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Eine Anwachsgarantie setzt die vereinbarte Bewässerung und Pflege voraus und ist nur mit Pflegevertrag möglich.': {
         "en": 'An establishment guarantee depends on the agreed watering and care and is only available with a maintenance contract.', "tr": 'Tutma garantisi, üzerinde anlaşılan sulama ve bakımın yapılmasına bağlıdır ve yalnızca bakım sözleşmesiyle mümkündür.',
         "es": 'La garantía de arraigo exige el riego y los cuidados acordados y solo es posible con un contrato de mantenimiento.'},
-    'Eine Nachkontrolle ist im Preis enthalten; weitere Behandlungen nach Aufwand.': {
-        "en": 'One follow-up inspection is included in the price; any further treatments are charged on a time-and-materials basis.', "tr": 'Bir kez sonradan kontrol fiyata dahildir; ilave uygulamalar sarf esasına göre faturalandırılır.',
-        "es": 'Una revisión de control está incluida en el precio; los tratamientos adicionales se facturan según el tiempo y el material empleados.'},
     'Eine neue Steuerleitung ist erforderlich und gesondert kalkuliert.': {
         "en": 'A new control cable is required and is costed separately.', "tr": 'Yeni bir kumanda hattı gereklidir ve ayrıca hesaplanmıştır.',
         "es": 'Se requiere una nueva línea de control, presupuestada por separado.'},
@@ -4399,9 +4489,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Angebot gilt für vom Boden bzw. Innenraum erreichbare Flächen.': {
         "en": 'The quote covers surfaces reachable from the ground or from inside.', "tr": 'Teklif yerden veya iç mekandan erişilebilen yüzeyler içindir.',
         "es": 'La oferta cubre las superficies accesibles desde el suelo o desde el interior.'},
-    'Anmeldung beim Netzbetreiber und Zählertausch sind nicht im Angebot enthalten.': {
-        "en": 'Registration with the network operator and any meter change are not included.', "tr": 'Şebeke işletmecisine bildirim ve sayaç değişimi dahil değildir.',
-        "es": 'El alta ante la distribuidora y el cambio de contador no están incluidos.'},
     'Anstriche vor etwa 1960 können Blei enthalten. Trockenes Schleifen ist dann unzulässig; staubarme Verfahren sind nicht im Angebot enthalten.': {
         "en": 'Coatings from before about 1960 may contain lead. Dry sanding is then prohibited; low-dust methods are not included in the quote.', "tr": 'Yaklaşık 1960 öncesi boyalar kurşun içerebilir. Bu durumda kuru zımpara yasaktır; az tozlu yöntemler teklife dahil değildir.',
         "es": 'Las pinturas anteriores a 1960 pueden contener plomo. El lijado en seco queda prohibido; los métodos de bajo polvo no están incluidos.'},
@@ -4453,12 +4540,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Bei beengtem Fallraum wird der Baum in Stücken abgetragen und abgeseilt. Der Mehraufwand gegenüber einer Fällung im Ganzen wird nach tatsächlichem Aufwand verrechnet.': {
         "en": 'Where the fall zone is confined the tree is taken down in sections and lowered. The extra over a single fell is charged on time and material.', "tr": 'Devrilme alanı darsa ağaç parçalar halinde indirilir. Tek parça kesime göre ek iş harcamaya göre faturalanır.',
         "es": 'Si la zona de caída es reducida, el árbol se desmonta por tramos y se desciende. El sobrecoste frente a la tala entera se factura por administración.'},
-    'Bei deutlichem Farbwechsel, besonders dunkel auf hell oder bei intensiven Farbtönen, ist ein dritter Anstrich erforderlich. Dieser ist im Grundpreis nicht enthalten und wird gesondert ausgewiesen.': {
-        "en": 'A marked change of colour — especially dark to light, or strong shades — needs a third coat. That is not in the base price and is shown separately.', "tr": 'Belirgin renk değişiminde, özellikle koyudan açığa veya yoğun tonlarda, üçüncü kat gerekir. Bu temel fiyata dahil değildir ve ayrı gösterilir.',
-        "es": 'Un cambio de color marcado —sobre todo de oscuro a claro o con tonos intensos— requiere una tercera mano. No está en el precio base y se indica aparte.'},
-    'Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen.': {
-        "en": 'If the last service was some time ago, expect extra cleaning and parts.', "tr": 'Son bakım üzerinden uzun süre geçtiyse ek temizlik ve parça beklenmelidir.',
-        "es": 'Si el último mantenimiento fue hace tiempo, cabe esperar más limpieza y piezas.'},
     'Bei mehreren Ladepunkten oder begrenztem Hausanschluss ist ein Lastmanagement erforderlich.': {
         "en": 'With several charge points, or a limited supply, load management is required.', "tr": 'Birden fazla şarj noktası veya sınırlı bağlantıda yük yönetimi gerekir.',
         "es": 'Con varios puntos de recarga o una acometida limitada se requiere gestión de carga.'},

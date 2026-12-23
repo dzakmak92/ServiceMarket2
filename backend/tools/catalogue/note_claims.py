@@ -1,0 +1,295 @@
+"""Every note that says what the price contains has to agree with the price.
+
+A note is a promise the pro forwards to the customer. "Die Verbundabdichtung
+ist enthalten" over a bathroom floor that prices no Abdichtung, "Gerüst wird
+bauseits beigestellt" printed for the answer "Gerüst wird benötigt", "der
+dritte Anstrich wird gesondert ausgewiesen" on an answer whose 25 % uplift is
+that third coat: each of these sold the customer one thing and priced another
+(findings fl-01, mal-02, mal-03, svc-09, geb-06, inn-03, inn-14, elek-02).
+
+So every note whose German text speaks about scope — enthalten, kalkuliert,
+berücksichtigt, im Preis, entfällt — has an entry in `NOTE_CLAIMS` saying
+what the arithmetic must look like wherever the note is printed, and `check`
+walks every job in every answer state the form can produce:
+
+  * every question at its default (how the app opens and how the bands are
+    validated), and
+  * each single answer changed from there.
+
+In each state it works out which operations are priced — optional ones, ones
+above the standard tier and ones the answers drop are not — and which notes
+the estimator prints, and tests each claim. A new scope note without an entry
+fails the export, so the next "ist enthalten" has to say what it rests on.
+
+The regexes match an operation's key or German label.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Optional
+
+# Words that make a note a statement about what the price contains.
+SCOPE_WORDS = re.compile(r"enthalten|kalkuliert|im Preis|berücksichtigt|entfällt|inbegriffen")
+
+TIER_RANK = {"basic": 0, "standard": 1, "premium": 2}
+
+
+@dataclass(frozen=True)
+class Claim:
+    """What has to hold wherever the note is printed.
+
+    needs       — an active operation matches this regex
+    forbids     — no active operation matches this regex
+    debris      — True: something is carted away (debris after drops) /
+                  False: nothing is
+    waste       — an active operation carries a Verschnitt factor
+    material    — an active operation carries material
+    priced      — the note comes from an answer, and that answer moves the
+                  price (uplift, material or a dropped line); a fixed note
+                  cannot say a variant is "berücksichtigt"
+    unpriced    — if the note comes from an answer, that answer does not add
+                  to the price ("nicht enthalten" on a surcharged answer)
+    drop_offered— the form has an answer that removes a line ("Beistellung …
+                  möglich; Materialanteil entfällt dann")
+    neutral     — no arithmetic claim; the reason says why
+    """
+    needs: Optional[str] = None
+    forbids: Optional[str] = None
+    debris: Optional[bool] = None
+    waste: bool = False
+    material: bool = False
+    priced: bool = False
+    unpriced: bool = False
+    drop_offered: bool = False
+    neutral: str = ""
+    # `needs` is also met when the answer that printed the note is the one
+    # surcharged for that work ("Unterputz" on a TV bracket prices the chase).
+    or_priced: bool = False
+    # Jobs where the arithmetic is right for a reason the rules cannot see.
+    except_jobs: dict = field(default_factory=dict)
+
+
+N = lambda reason: Claim(neutral=reason)  # noqa: E731 — a table, read as one
+
+NOTE_CLAIMS: dict[str, Claim] = {
+    # Printed only when the estimator applied the Notdienst factor to the
+    # labour lines (estimator.notes_for, emergency=notdienst > 1.0).
+    "nacht_zuschlag": N("attached by the estimator only when the Notdienst factor is in the line uplift"),
+    # ── what is included ─────────────────────────────────────────────
+    "abdichtung_nassbereich": Claim(needs=r"[Aa]bdicht"),
+    "terrasse_abdichtung": Claim(needs=r"Abdichtung"),
+    "altgeraet_entsorgung": Claim(needs=r"[Dd]emont|[Ee]ntfern|[Aa]bbau|[Aa]usbau|[Ee]ntsorg|[Tt]ausch"),
+    "oeffnung_wand": Claim(
+        needs=r"[Öö]ffn|[Ss]chließ|[Ss]chlitz|[Dd]urchbruch|[Ss]temm|[Ff]räs", or_priced=True,
+        except_jobs={"sanitaer.waschmaschinenanschluss":
+                     "Unterputz is the baseline; Aufputz carries the -20..-30 % "
+                     "discount, so the chase is in the base hours."}),
+    "abtransport": Claim(debris=True),
+    "gruenschnitt_entsorgung": Claim(debris=True),
+    "netzanmeldung": Claim(needs=r"Anmeldung"),
+    "netzbetreiber_meldung": Claim(needs=r"Anmeld|Meldung"),
+    "anlage_entleeren": Claim(needs=r"[Ee]ntleer|[Bb]efüll"),
+    "transport_werkstatt": Claim(needs=r"Abholung|Transport|Rücklieferung"),
+    "altoel_entsorgung": Claim(needs=r"Öl"),
+    "fi_typ_b": Claim(needs=r"\bFI\b|^fi$"),
+    "messprotokoll_netzwerk": Claim(needs=r"[Mm]ess|[Pp]rotokoll"),
+    "grossformat_zweiter_mann": Claim(needs=r"Kombi|[Nn]ivellier"),
+    "ausgleich_teilweise": Claim(needs=r"[Ss]pachtel|[Nn]ivellier|[Aa]usgleich"),
+    "mauerdurchbruch": Claim(needs=r"[Dd]urchführung|[Dd]urchbruch", or_priced=True,
+                             forbids=r"Putz|Maler|[Aa]nstrich"),
+    "element_enthalten": Claim(material=True),
+    "steigleitung_zusatz": Claim(priced=True),
+    "neue_leitung_noetig": Claim(priced=True),
+    "neue_zuleitung_enthalten": Claim(priced=True),
+    "wartungsstau": Claim(priced=True),
+    "deckkraft_farbwechsel": Claim(priced=True),
+    "nikotin_sperrgrund": Claim(priced=True),
+    "untergrund_ausbessern": Claim(priced=True),
+    "altanstrich_entfernen": Claim(priced=True),
+    "grossformat_xxl": Claim(priced=True),
+    "verschnitt_muster": Claim(priced=True),
+    "heizkoerper_demontage": Claim(priced=True),
+    "stoff_bauseits": Claim(priced=True),
+    "gruenschnitt_verbleibt": Claim(priced=True, debris=False),
+    "stoff_bauseits_moeglich": Claim(drop_offered=True),
+    "tapete_bauseits_moeglich": Claim(drop_offered=True),
+
+    # ── what is not included ─────────────────────────────────────────
+    "abdichtung_nicht_enthalten": Claim(forbids=r"[Aa]bdicht"),
+    "e_befund": Claim(forbids=r"[Bb]efund|Anlagenprüfung|Messungen nach"),
+    "rauchfangkehrer": Claim(forbids=r"Rauchfangkehrer|Abnahme"),
+    # Not `unpriced`: a surcharge for plasterboard or a hollow wall pays for
+    # handling that substrate, not for repairing it. Where the surcharge IS
+    # the repair, the answer prints `untergrund_ausbessern` instead.
+    "untergrund_tragfaehig": Claim(forbids=r"[Rr]iss|Schimmel"),
+    "untergrund_eben": Claim(forbids=r"[Ss]pachtel|[Nn]ivellier|[Aa]usgleich"),
+    "geruest_nicht_enthalten": Claim(forbids=r"Gerüst"),
+    "geruest_erforderlich": Claim(forbids=r"Gerüst"),
+    # The "Bühne" answer on Regie work surcharges the hours of working from
+    # one, not its hire; the note is about the hire.
+    "arbeitsbuehne": Claim(forbids=r"[Bb]ühne|Gerüst"),
+    "hoehenarbeit_sicherung": Claim(forbids=r"[Bb]ühne|Gerüst"),
+    "folgeschaeden": Claim(forbids=r"Trocknung|Maler|[Aa]nstrich"),
+    "wasserschaden_trocknung": Claim(forbids=r"technische Trocknung|Trocknungsgerät|Bautrockn"),
+    "statik_pflicht": Claim(forbids=r"[Ss]tatische|Berechnung|Freigabe"),
+    "statik_stuetzmauer": Claim(forbids=r"[Ss]tatik|Bemessung"),
+    "pool_untergrund": Claim(forbids=r"Bemessung"),
+    "hydraulischer_abgleich": Claim(forbids=r"[Aa]bgleich"),
+    "estrich_folgt": Claim(forbids=r"Estrich"),
+    "entwaesserung": Claim(forbids=r"Kanal"),
+    "laibung_nacharbeit": Claim(forbids=r"Maler|[Aa]nstrich"),
+    "nachkontrolle": Claim(forbids=r"Nachkontrolle"),
+    "verschleissteile_extra": Claim(forbids=r"Verschleiß|Kette|Bremsbel"),
+    "bleirohre_vor_1970": Claim(forbids=r"Blei"),
+    "elektro_anschluss": Claim(forbids=r"Elektroanschluss|Absicherung"),
+    "fliesen_anschluss": Claim(forbids=r"Fliesen (verlegen|kleben|ergänzen)|[Vv]erfliesen"),
+    "fliesen_folgt": Claim(forbids=r"Fliesen (verlegen|kleben)|[Vv]erfliesen|Maler|[Aa]nstrich"),
+    "fliesen_nicht_enthalten": Claim(forbids=r"Fliesen (verlegen|kleben)|[Vv]erfliesen|Maler|[Aa]nstrich"),
+    "vorwand_erforderlich": Claim(forbids=r"Fliesen (verlegen|kleben)|[Vv]erfliesen|Maler|[Aa]nstrich|Trockenbau"),
+    "foerderung": Claim(forbids=r"Förder|Antrag"),
+    "foerderung_barrierefrei": Claim(forbids=r"Förder|Antrag"),
+    "klassische_nullung": Claim(forbids=r"Nullung|Schutzleiter"),
+    "wallbox_bauseits": Claim(forbids=r"Wallbox \(Gerät\)|Ladestation liefern"),
+    "neue_zuleitung_noetig": Claim(unpriced=True),
+    "befund_maengel_extra": Claim(forbids=r"Mängel|Behebung"),
+    "erdarbeiten_extra": Claim(forbids=r"Erdarbeit|Graben|Künette"),
+    "schimmel_grossflaechig": Claim(forbids=r"Ursach|Raumluft"),
+    "schimmel_ursache_extra": Claim(forbids=r"Ursach"),
+    "bleifarbe_vor_1960": Claim(forbids=r"staubarm"),
+    "asbest_vor_1990": Claim(forbids=r"TRGS|Asbest"),
+    "restfeuchte_messung": Claim(forbids=r"CM-Messung|Restfeuchte"),
+    "fbh_aufheizprotokoll": Claim(forbids=r"Aufheiz"),
+    "tuerblatt_kuerzen": Claim(forbids=r"Türblatt|[Tt]üren kürzen", unpriced=True),
+    "wasseranschluss_bauseits": Claim(forbids=r"Druckerhöh"),
+    "bodenaustausch_moeglich": Claim(forbids=r"Bodenaustausch"),
+    "stubben_extra": Claim(forbids=r"Wurzel|Stubben|Stock"),
+    "winterfest_machen": Claim(forbids=r"[Ww]interfest|[Ee]ntleer"),
+    "tor_separat": Claim(forbids=r"\bTor\b|\bTür\b"),
+    "gelaender_separat": Claim(forbids=r"Geländer|Handlauf"),
+    "oel_nachpflege": Claim(forbids=r"Nachpflege|Pflegeöl"),
+    "rueckbau_nicht_enthalten": Claim(forbids=r"Rückbau|Abbruch|[Dd]emont|[Ee]ntfern", debris=False),
+
+    # ── scope words, but no claim the arithmetic can test ────────────
+    "staub": N("Staubschutz and daily sweeping sit in the setup line "
+               "(Anfahrt, Einrichten und Schutz) every job carries."),
+    "koordination_gewerke": N("coordination is the pro's own time in setup; the "
+                              "other trades are excluded in the same sentence."),
+    "kein_lift": N("carrying is in the labour hours and the access uplift."),
+    "genehmigung_bau": N("an authority's permit, never a priced line."),
+    "halteverbot": N("an authority's fee, never a priced line."),
+    "belag_nicht_enthalten": N("the material lines are consumables (Kleber, Fuge); "
+                               "the covering itself is never a line."),
+    "element_bauseits": N("the element is never a line on these jobs; the "
+                          "sentence names the fixing material that is."),
+    "wdvs_details": N("says the details are only covered as a lump; no line "
+                      "claims them in detail."),
+    "asbest_bauteile_vor_1990": N("a hazard warning; no job prices TRGS 519 work."),
+}
+
+
+def _matches(rx: str, op) -> bool:
+    return bool(re.search(rx, op.key) or re.search(rx, op.label_de))
+
+
+def _get(table: dict, answer):
+    hit = table.get(answer)
+    return hit if hit is not None else table.get(str(answer))
+
+
+def _moves_price(q, answer) -> bool:
+    return bool((_get(q.uplift, answer) or (0, 0)) != (0, 0)
+                or (_get(q.material_uplift, answer) or (0, 0)) != (0, 0)
+                or _get(q.drops, answer)
+                or _get(q.drops_disposal, answer))
+
+
+def _states(job):
+    """Defaults, then each single answer changed from the defaults."""
+    base = {q.key: q.default for q in job.guided_form if q.default is not None}
+    yield dict(base)
+    for q in job.guided_form:
+        if q.type == "choice":
+            alts = [o[0] for o in q.options]
+        elif q.type == "bool":
+            alts = [True, False]
+        else:
+            continue
+        for a in alts:
+            if a != base.get(q.key):
+                yield {**base, q.key: a}
+
+
+def _printed(job, answers, active):
+    """{note_key: the (question, answer) that attached it, or None}."""
+    out: dict[str, Optional[tuple]] = {k: None for k in job.note_keys}
+    for op in active:
+        for k in op.note_keys:
+            out.setdefault(k, None)
+    for q in job.guided_form:
+        if q.key not in answers:
+            continue
+        k = _get(q.note_if, answers[q.key])
+        if k:
+            # A note fixed on the job stays fixed; the answer only adds it.
+            if k not in out:
+                out[k] = (q, answers[q.key])
+    return out
+
+
+def check(jobs, notes: dict) -> list[str]:
+    """Problems, one line each. Empty means every scope note holds."""
+    problems: list[str] = []
+    for key, note in notes.items():
+        if SCOPE_WORDS.search(note["de"]) and key not in NOTE_CLAIMS:
+            problems.append(f"note {key!r} speaks about scope but has no entry in "
+                            f"note_claims.NOTE_CLAIMS: {note['de'][:70]}…")
+    seen = set()
+    for job in jobs:
+        offers_drop = any(any(t for t in q.drops.values()) for q in job.guided_form)
+        for answers in _states(job):
+            dropped, no_disposal = set(), set()
+            for q in job.guided_form:
+                if q.key in answers:
+                    dropped.update(_get(q.drops, answers[q.key]) or ())
+                    no_disposal.update(_get(q.drops_disposal, answers[q.key]) or ())
+            active = [op for op in job.operations
+                      if not op.optional and op.key not in dropped
+                      and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]]
+            for k, source in _printed(job, answers, active).items():
+                c = NOTE_CLAIMS.get(k)
+                if c is None or c.neutral:
+                    continue
+                if job.key in c.except_jobs:
+                    continue
+                fail = []
+                if (c.needs and not any(_matches(c.needs, op) for op in active)
+                        and not (c.or_priced and source is not None and _moves_price(*source))):
+                    fail.append(f"no priced line matches /{c.needs}/")
+                if c.forbids:
+                    hit = [op.label_de for op in active if _matches(c.forbids, op)]
+                    if hit:
+                        fail.append(f"priced line(s) {hit} contradict it")
+                if c.debris is not None:
+                    carted = any(op.debris_kg_per_unit[1] > 0 and op.key not in no_disposal
+                                 for op in active)
+                    if carted != c.debris:
+                        fail.append("nothing is carted away" if c.debris
+                                    else "debris is priced")
+                if c.waste and not any(op.waste_factor > 0 for op in active):
+                    fail.append("no line carries Verschnitt")
+                if c.material and not any(op.material_per_unit[1] > 0 for op in active):
+                    fail.append("no line carries material")
+                if c.priced and (source is None or not _moves_price(*source)):
+                    fail.append("printed without an answer that moves the price")
+                if c.unpriced and source is not None and _moves_price(*source):
+                    fail.append(f"printed for {source[0].key}={source[1]!r}, "
+                                f"which is surcharged")
+                if c.drop_offered and not offers_drop:
+                    fail.append("no answer removes a line")
+                for f in fail:
+                    msg = f"{k}: {f} — {job.key}"
+                    if msg not in seen:
+                        seen.add(msg)
+                        problems.append(f"{msg} (answers {answers})")
+    return problems

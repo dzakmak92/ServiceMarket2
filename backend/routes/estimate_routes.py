@@ -213,6 +213,21 @@ async def _own_vat(pro_id: str) -> dict[str, Any]:
     }
 
 
+def _job_vat(own: dict[str, Any], result: dict) -> dict[str, Any]:
+    """The business's VAT, corrected for a job that is taxed differently.
+
+    Only one case today: a German PV installation at 0 % (§ 12 Abs. 3 UStG),
+    which the estimator marks as `vat_treatment = "zero"`. A Kleinunternehmer
+    charges nothing anyway and keeps its own label. The catalogue-wide figure
+    in `/catalogue` stays the business's standard rate; this one is per
+    estimate, so the card can show the price the customer will pay.
+    """
+    if (result.get("vat_treatment") == "zero" and own.get("treatment") == "standard"
+            and own.get("country") == "DE"):
+        return {**own, "rate": 0.0, "treatment": "zero", "basis": "§ 12 Abs. 3 UStG"}
+    return own
+
+
 async def _rates_for(pro_id: str) -> dict[str, dict]:
     """The rate card with each rate's unit, so the estimator can refuse one
     that does not match the line it would price."""
@@ -255,6 +270,16 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
     result = estimator.estimate(body.job_key, body.answers, **kw)
     if cal:
         result["calibration_note"] = calib.explain(cal)
+    own = await _own_vat(pro_id)
+    result["vat"] = _job_vat(own, result)
+    if result.get("vat_treatment") == "zero" and own.get("country") != "DE":
+        # The German zero rate is for a German invoice. A business invoicing
+        # from Austria that prices a job at German rates keeps its own
+        # treatment; the quote resolves it against the customer.
+        result["vat_treatment"] = None
+        for ln in result.get("lines") or []:
+            if ln.get("tax_treatment") == "zero":
+                ln.pop("tax_treatment")
 
     # How it adds up, and what the other options would cost. Computed by
     # running the estimator again rather than by re-deriving its arithmetic —
@@ -401,9 +426,13 @@ async def job_survey(job_key: str, lang: str = Query(default="de", pattern="^(de
     question actually does to it rather than from how it is declared, so the
     label cannot go stale the next time a question is priced or unpriced.
     """
-    await trades.require_job(await require_pro_id(user), job_key)
+    pro_id = await require_pro_id(user)
+    await trades.require_job(pro_id, job_key)
     try:
-        out = dict(estimator.survey(job_key))
+        # The country decides which wording a note that cites a rule uses
+        # (`de_country` in the catalogue) — the same invoicing country the
+        # estimate itself is computed against.
+        out = dict(estimator.survey(job_key, await _country_for(pro_id)))
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
     out["form"] = [catalogue_ui.decorate_question(q, lang) for q in out.get("form") or []]

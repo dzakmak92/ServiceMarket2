@@ -168,7 +168,10 @@ DACH = [
       segment="Dachdecker", label_de="Flachdach abdichten (Bitumen 2-lagig)",
       unit="m2", setup_hours=(2.5, 5.0), typical_size=(50, 200),
       market_band_at=(60, 130), market_band_de=(62, 135), confidence="low",
-      note_keys=["gefaelle", "witterung", "abtransport"],
+      # Not `abtransport`: nothing here is taken off the roof and the disposal
+      # is 0 EUR, yet the quote said "Abtransport und Deponiegebühren sind
+      # kalkuliert" (geb-06). Removal of the old build-up is Wave C scope.
+      note_keys=["gefaelle", "witterung", "rueckbau_nicht_enthalten"],
       operations=[
           Op("untergrund", "Untergrund vorbereiten", "m2", (0.08, 0.16)),
           Op("daemmung", "Dämmung verlegen", "m2", (0.10, 0.18),

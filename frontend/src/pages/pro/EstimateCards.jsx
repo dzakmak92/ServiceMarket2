@@ -482,7 +482,9 @@ const ZONE = {
 /** One template: a checkbox, and everything it needs once it is checked. */
 function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 onInclude, onPerUnit, onDiscount, t, zone, alsoIn, section, vat }) {
-  const vatRate = Number(vat?.rate) || 0;
+  /* An estimate can carry its own VAT: a German PV installation is 0 %
+     (§ 12 Abs. 3 UStG) whatever the business normally charges. */
+  const vatRate = Number((state?.est?.vat || vat)?.rate) || 0;
   const z = ZONE[zone];
   /* A cross-listed template is on the page twice, so its test ids have to say
      which copy. Rows that appear once keep the plain id they always had —
@@ -1246,8 +1248,15 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      trigger computes all three on insert — but this bar reported the net
      while the card foot above it reported the gross, so the figure read just
      before pressing the button was not the figure on the document. */
-  const vatRate = Number(vat?.rate) || 0;
-  const withTax = (n) => (withVat ? n * (1 + vatRate / 100) : n);
+  /* Per position, because a position can be taxed apart from the business's
+     standard rate (German PV, 0 %). The label shows the one rate when all
+     chosen positions share it, else the standard rate. */
+  const rateOf = (p) => Number((p.est?.vat || vat)?.rate) || 0;
+  const rates = new Set(chosen.map(([, p]) => rateOf(p)));
+  const vatRate = rates.size === 1 ? [...rates][0] : (Number(vat?.rate) || 0);
+  const taxed = (netFor) => chosen.reduce((s, [, p]) => s + netFor(p) * (1 + rateOf(p) / 100), 0);
+  const grossShown = withVat ? taxed((p) => included(p.est, p.excluded).net) : gross;
+  const totalShown = withVat ? taxed(netOf) : total;
 
   /* Ticked, but no quantity typed yet, so it has no price and cannot go into
      the quote. Somebody who ticks a position means to send it — dropping it
@@ -1474,11 +1483,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                 {given > 0 && (
                   <span className="font-headings text-[17px] font-extrabold tabular-nums
                                    text-ink-faint line-through decoration-1">
-                    {fmtEur(withTax(gross))}
+                    {fmtEur(grossShown)}
                   </span>
                 )}
                 <span className="font-headings text-[17px] font-extrabold text-ink tabular-nums">
-                  {fmtEur(withTax(total))}
+                  {fmtEur(totalShown)}
                 </span>
               </p>
             )}
