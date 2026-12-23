@@ -4,7 +4,7 @@ import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtDateLong as fmtDate } from '../../utils/money';
 import {
-  AlertTriangle, Loader2, Copy, Check, Eye, CheckCircle2, Mail, Phone,
+  AlertTriangle, Loader2, Copy, Check, Eye, CheckCircle2, Mail, Phone, Send, Undo2,
 } from 'lucide-react';
 
 /**
@@ -23,6 +23,19 @@ import {
  * stops short of computing Verzugszinsen or Mahnspesen, which depend on
  * whether the customer is a business (§ 456 UGB / § 288 BGB) and on terms
  * this app does not know.
+ *
+ * Which level comes next is decided by what was recorded as sent, never by
+ * the days alone: the first message for an invoice is always the friendly
+ * Zahlungserinnerung (a "2. Mahnung … wurde bereits angemahnt" as the first
+ * contact is untrue), then one level at a time, the next only after the
+ * previous text's 7-day deadline. The server works this out
+ * (next_reminder_level, reminder_level_now, next_reminder_from) and refuses
+ * a skipped or early level as well.
+ *
+ * Copying the text or opening the mail is a preview and records nothing.
+ * Copy used to record a reminder each time, so three clicks sent the ladder
+ * from reminder to 2. Mahnung within seconds. A level is recorded only by
+ * "Als gesendet markieren", and can be taken back the same day.
  */
 
 
@@ -33,14 +46,22 @@ const TONES = {
   second: 'bg-red-warn/15 text-red-text',
 };
 
-/** Which reminder is the natural next one to send: by days overdue, but never
-    a step the customer has already had — the reminders sent are recorded now,
-    so a second friendly reminder is not offered after the first one went out. */
-function stage(days, lastSent) {
-  let i = days <= 14 ? 0 : days <= 30 ? 1 : 2;
-  const sent = LADDER.indexOf(lastSent);
-  if (sent >= 0) i = Math.max(i, Math.min(sent + 1, LADDER.length - 1));
-  return { key: LADDER[i], tone: TONES[LADDER[i]] };
+/** The level whose text the row offers now, and the next one on the ladder.
+    From the recorded reminders (the server's fields); an older API without
+    them falls back to "one after the last recorded", never to the days.
+    The days only colour the badge: how urgent, not what has been said. */
+function stage(r) {
+  const fallback = LADDER[Math.min(LADDER.indexOf(r.last_reminder_level) + 1, LADDER.length - 1)];
+  const next = r.next_reminder_level || fallback;
+  const now = r.reminder_level_now || next;
+  const urgency = r.days_overdue <= 14 ? 'reminder' : r.days_overdue <= 30 ? 'first' : 'second';
+  return {
+    key: now, next, opensOn: r.next_reminder_from || null,
+    // While the deadline of the last text runs, the row offers that same
+    // text again (a resend) and nothing to mark.
+    waiting: !!r.next_reminder_from,
+    tone: TONES[urgency],
+  };
 }
 
 export default function OverduePage() {
@@ -50,6 +71,10 @@ export default function OverduePage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
   const [copied, setCopied] = useState(null);
+  const [marking, setMarking] = useState(null);
+  const [rowError, setRowError] = useState({});
+  // How the text left, for the record: the mail button sets 'email'.
+  const [channel, setChannel] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -68,7 +93,7 @@ export default function OverduePage() {
   const total = rows.reduce((s, r) => s + Number(r.outstanding || 0), 0);
 
   const reminderText = (r) => {
-    const s = stage(r.days_overdue, r.last_reminder_level);
+    const s = stage(r);
     const lines = [
       `${t(`overdue_subject_${s.key}`)}: ${r.invoice_number}`,
       '',
@@ -89,30 +114,38 @@ export default function OverduePage() {
     return lines.filter((l) => l !== undefined).join('\n');
   };
 
-  /* Each reminder is recorded, with its level and channel, so the ladder
-     knows what was sent. Before, the text went to the clipboard and nothing
-     remembered it. The server keeps one row per level and day. */
-  const record = async (r, channel) => {
+  /* Recorded only when the pro says the reminder went out. The server
+     keeps one row per level and day and answers the next step, so the list
+     is reloaded rather than guessed. */
+  const markSent = async (r) => {
+    setMarking(r.id);
+    setRowError((e) => ({ ...e, [r.id]: '' }));
     try {
-      const { data } = await api.post(`/api/invoices/${r.id}/reminders`, {
-        level: stage(r.days_overdue, r.last_reminder_level).key, channel,
+      await api.post(`/api/invoices/${r.id}/reminders`, {
+        level: stage(r).key, channel: channel[r.id] || 'other',
       });
-      const last = (data.reminders || []).slice(-1)[0];
-      if (last) {
-        setRows((rs) => rs.map((x) => (x.id === r.id ? {
-          ...x, last_reminder_level: last.level, last_reminder_on: last.sent_on,
-          reminder_count: (data.reminders || []).length,
-        } : x)));
-      }
-    } catch { /* recording failed — the reminder text itself still works */ }
+      await load();
+    } catch (e) {
+      setRowError((x) => ({ ...x, [r.id]: e?.response?.data?.detail || t('error_generic') }));
+    } finally { setMarking(null); }
   };
 
+  const undoSent = async (r) => {
+    setMarking(r.id);
+    try {
+      await api.delete(`/api/invoices/${r.id}/reminders/${r.last_reminder_id}`);
+      await load();
+    } catch { setRowError((x) => ({ ...x, [r.id]: t('error_generic') })); }
+    finally { setMarking(null); }
+  };
+
+  /* A preview: the same level gives the same text however often it is
+     copied, and nothing is recorded. */
   const copy = async (r) => {
     try {
       await navigator.clipboard.writeText(reminderText(r));
       setCopied(r.id);
       setTimeout(() => setCopied((c) => (c === r.id ? null : c)), 2500);
-      record(r, 'copy');
     } catch { /* clipboard blocked — the text is still on screen below */ }
   };
 
@@ -165,7 +198,7 @@ export default function OverduePage() {
 
             <div className="space-y-3">
               {rows.map((r) => {
-                const s = stage(r.days_overdue, r.last_reminder_level);
+                const s = stage(r);
                 return (
                   <div key={r.id} className="card-lg" data-testid={`overdue-row-${r.id}`}>
                     <div className="flex items-start justify-between gap-3">
@@ -187,8 +220,11 @@ export default function OverduePage() {
                       </div>
                     </div>
 
-                    <p className="text-xs text-ink-muted mt-2">
-                      {t('overdue_next')}: <strong>{t(`overdue_stage_${s.key}`)}</strong>
+                    <p className="text-xs text-ink-muted mt-2" data-testid={`overdue-next-${r.id}`}>
+                      {t('overdue_next')}: <strong>{t(`overdue_stage_${s.next}`)}</strong>
+                      {s.waiting && (
+                        <> · {t('overdue_next_from', { date: fmtDate(s.opensOn) })}</>
+                      )}
                     </p>
                     {r.last_reminder_level && (
                       <p className="text-xs text-ink-muted mt-0.5" data-testid={`overdue-last-${r.id}`}>
@@ -196,12 +232,33 @@ export default function OverduePage() {
                           level: t(`overdue_stage_${r.last_reminder_level}`),
                           date: fmtDate(r.last_reminder_on),
                         })}
+                        {r.last_reminder_undoable && r.last_reminder_id && (
+                          <button onClick={() => undoSent(r)} disabled={marking === r.id}
+                                  className="ml-2 underline text-ink-soft inline-flex items-center gap-0.5"
+                                  data-testid={`overdue-undo-${r.id}`}>
+                            <Undo2 size={11} /> {t('overdue_undo')}
+                          </button>
+                        )}
                       </p>
+                    )}
+                    {s.waiting && (
+                      <p className="text-[11px] text-ink-muted mt-0.5">
+                        {t('overdue_resend_hint', { level: t(`overdue_stage_${s.key}`) })}
+                      </p>
+                    )}
+                    {!pro?.bank_iban && (
+                      <p className="text-[11px] text-amber-deep mt-1" data-testid={`overdue-no-iban-${r.id}`}>
+                        {t('overdue_no_iban')}{' '}
+                        <Link to="/settings" className="underline">{t('nav_settings')}</Link>
+                      </p>
+                    )}
+                    {rowError[r.id] && (
+                      <p className="text-[11px] text-red-text mt-1" role="alert">{rowError[r.id]}</p>
                     )}
 
                     <div className="flex flex-wrap items-center gap-2 mt-3 pt-3
                                     border-t border-sm-border">
-                      <button onClick={() => copy(r)} className="btn-primary text-xs"
+                      <button onClick={() => copy(r)} className="btn-ghost text-xs"
                               data-testid={`overdue-copy-${r.id}`}>
                         {copied === r.id ? <Check size={12} /> : <Copy size={12} />}
                         {copied === r.id ? t('overdue_copied') : t('overdue_copy')}
@@ -210,10 +267,21 @@ export default function OverduePage() {
                         <a href={`mailto:${r.customer_email}`
                             + `?subject=${encodeURIComponent(`${t(`overdue_subject_${s.key}`)}: ${r.invoice_number}`)}`
                             + `&body=${encodeURIComponent(reminderText(r))}`}
-                           onClick={() => record(r, 'email')}
+                           onClick={() => setChannel((c) => ({ ...c, [r.id]: 'email' }))}
                            className="btn-ghost text-xs">
                           <Mail size={12} /> {t('overdue_email')}
                         </a>
+                      )}
+                      {!s.waiting && (
+                        <button onClick={() => markSent(r)} disabled={marking === r.id}
+                                className="btn-primary text-xs"
+                                title={t('overdue_mark_sent_hint')}
+                                data-testid={`overdue-sent-${r.id}`}>
+                          {marking === r.id
+                            ? <Loader2 size={12} className="animate-spin" />
+                            : <Send size={12} />}
+                          {t('overdue_mark_sent')}
+                        </button>
                       )}
                       {r.customer_phone && (
                         <a href={`tel:${r.customer_phone}`} className="btn-ghost text-xs">
