@@ -84,6 +84,11 @@ class RemovalIn(BaseModel):
     business_name: Optional[str] = Field(default=None, max_length=200)
     listing_id: Optional[str] = None
     reason: Optional[str] = Field(default=None, max_length=1000)
+    # From a letter: the number printed on it (43/WI/00019), and the phone
+    # the business is listed with. Many businesses written to have no
+    # e-mail on file, so the address alone would find nothing.
+    ref_code: Optional[str] = Field(default=None, max_length=40)
+    phone: Optional[str] = Field(default=None, max_length=60)
 
 
 REQUEST_LABELS_DE = {
@@ -136,8 +141,18 @@ async def _notify_operator(row: dict) -> None:
             else REQUEST_LABELS_DE.get(row.get("request_type") or "", "Anfrage"))
     due = row["due_at"].strftime("%d.%m.%Y") if row.get("due_at") else "?"
     title = f"Datenschutz-Anfrage: {kind}"
+    match = ""
+    if row.get("prospect_match") == "unmatched":
+        # Nothing on the Prospector list was blocked: someone has to find it.
+        title += " – nicht zugeordnet"
+        match = "Im Prospector nicht zugeordnet – bitte von Hand suchen und sperren.\n"
+    elif row.get("prospect_match") == "matched":
+        match = f"Im Prospector gesperrt: {', '.join(row.get('matched_refs') or [])}\n"
+    given = "".join(f"{label}: {row[k]}\n" for k, label in (("ref_code", "Kennnummer"), ("phone", "Telefon"))
+                    if row.get(k))
     body = (f"{kind}\n"
             f"Von: {row.get('name') or row.get('business_name') or '-'} <{row['email']}>\n"
+            f"{given}{match}"
             f"Eingegangen: {row['submitted_at'].strftime('%d.%m.%Y %H:%M')}\n"
             f"Antwort fällig bis: {due}\n\n"
             f"{row.get('details') or ''}\n")
@@ -186,17 +201,25 @@ async def removal_request(body: RemovalIn, request: Request):
     """Objection to a directory listing under Art. 21."""
     if not (body.listing_id or (body.business_name or "").strip()):
         raise HTTPException(400, "listing_id oder business_name erforderlich")
+    ref = (body.ref_code or "").strip() or None
+    phone = (body.phone or "").strip() or None
     row = await repo.log_request(
         kind="removal", email=str(body.email).lower(),
         business_name=(body.business_name or "").strip() or None,
         details=(body.reason or "").strip() or None,
+        ref_code=repo.normalise_ref_code(ref) or ref, phone=phone,
         ip=_ip(request), user_agent=request.headers.get("user-agent", "")[:400])
     # An objection binds from the moment it is made, not when someone reads
-    # it: the Prospector stops contacting this address now. The form proves
-    # nothing about who sent it, so the business's whole domain is blocked
-    # only once the address confirms through the mailed link.
+    # it: the Prospector stops contacting this address, this phone and the
+    # business with this number now. The form proves nothing about who sent
+    # it, so the business's whole domain is blocked only once the address
+    # confirms through the mailed link. Whether anything was found is kept
+    # for the admin only: the answer below is the same either way, so the
+    # form cannot be used to learn whether a business is on our list.
     try:
-        await repo.suppress_objection(str(body.email))
+        refs = await repo.suppress_objection(str(body.email), ref_code=ref, phone=phone)
+        await repo.record_match(str(row["id"]), refs)
+        row = {**dict(row), "prospect_match": "matched" if refs else "unmatched", "matched_refs": refs}
     except Exception:  # noqa: BLE001 — the request itself is recorded
         logger.exception("removal request %s: suppression failed", row["id"])
     try:
