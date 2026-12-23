@@ -10,6 +10,7 @@ import { fmtEur0 } from '../../utils/money';
 import { planLabel } from '../../utils/tier';
 import { useCalcDrafts } from '../../components/pro/CalcDraftList';
 import SkeletonList from '../../components/motion/SkeletonList';
+import { openQuoteFigures, jobPipeline, JOB_LIVE, JOB_DONE } from '../../utils/moneyFigures';
 
 /**
  * Werkzeuge, design E2.
@@ -24,9 +25,7 @@ import SkeletonList from '../../components/motion/SkeletonList';
  */
 
 const DAY = 86400000;
-const LIVE = ['accepted', 'scheduled', 'in_progress'];
-const UNBILLED = [...LIVE, 'completed'];
-const OPEN_Q = ['sent', 'viewed', 'negotiating'];
+const UNBILLED = [...JOB_LIVE, ...JOB_DONE];
 const WAIT_DAYS = 7;
 const NAVY_CARD = 'radial-gradient(120% 140% at 100% 0%, #2f74b8 0%, #1e5490 45%, #173a5e 100%)';
 
@@ -117,56 +116,85 @@ export default function ToolsPage() {
 
   useEffect(() => {
     let live = true;
+    /* The same requests the pages behind the cards make — jobs per mode,
+       as Aufträge and Projekte load them, and the contracts Wartung lists —
+       so each card can show the figure its page opens on. One mixed list of
+       200 jobs cut differently from either page's. */
     Promise.all([
       api.get('/api/profile/pro').catch(() => null),
       api.get('/api/jobs/counts').catch(() => null),
-      api.get('/api/jobs', { params: { limit: 200 } }).catch(() => null),
+      api.get('/api/jobs', { params: { limit: 200, mode: 'simple' } }).catch(() => null),
+      api.get('/api/jobs', { params: { limit: 200, mode: 'project' } }).catch(() => null),
+      api.get('/api/jobs', { params: { limit: 200, mode: 'recurring' } }).catch(() => null),
       api.get('/api/quotes', { params: { limit: 200 } }).catch(() => null),
       api.get('/api/invoices/stats').catch(() => null),
       api.get('/api/invoices/overdue').catch(() => null),
       api.get('/api/customers', { params: { limit: 1 } }).catch(() => null),
-    ]).then(([p, c, j, q, s, o, cu]) => {
+      api.get('/api/recurring').catch(() => null),
+    ]).then(([p, c, js, jp, jr, q, s, o, cu, rc]) => {
       if (!live) return;
       setData({
         profile: p?.data || {},
         counts: c?.data || {},
-        jobs: j?.data?.jobs || [],
+        simple: js?.data?.jobs || [],
+        project: jp?.data?.jobs || [],
+        recurring: jr?.data?.jobs || [],
         quotes: q?.data?.quotes || [],
         stats: s?.data || {},
         overdue: o?.data?.invoices || [],
         customers: cu?.data?.total ?? (cu?.data?.customers || []).length,
+        contracts: rc?.data?.contracts || [],
       });
     });
     return () => { live = false; };
   }, []);
 
+  /* Every figure here is defined in utils/moneyFigures and is the one the
+     page behind its card opens on. They were not: Angebote summed every tier
+     and left drafts out, Aufträge and Projekte counted a different set of
+     jobs from their pages, and Rechnungen counted unpaid invoices from one
+     endpoint and summed them from another.
+
+     Gross throughout, except Kalkulation (no VAT decided yet) and Wartung
+     (a contract's price per visit is net). Those two are named as net under
+     the cards and are not added into the gross total above. */
   const m = useMemo(() => {
     if (!data) return null;
-    const { jobs, quotes, counts, stats } = data;
-    const notRecurring = jobs.filter((j) => j.mode !== 'recurring' && j.status !== 'cancelled');
-    const simpleLive = notRecurring.filter((j) => j.mode !== 'project' && LIVE.includes(j.status));
-    const projects = notRecurring.filter((j) => j.mode === 'project' && !['closed', 'invoiced'].includes(j.status));
-    const unbilled = notRecurring.filter((j) => UNBILLED.includes(j.status));
-    const done = notRecurring.filter((j) => j.status === 'completed');
+    const { simple, project, recurring, quotes, counts, stats, contracts } = data;
+    const live = (j) => j.status !== 'cancelled';
+    const jobsP = jobPipeline(simple.filter(live), quotes);
+    const projP = jobPipeline(project.filter(live), quotes);
+    const simpleLive = simple.filter((j) => JOB_LIVE.includes(j.status));
+    const projects = project.filter((j) => !['closed', 'invoiced', 'cancelled'].includes(j.status));
+    const unbilled = [...simple, ...project].filter((j) => UNBILLED.includes(j.status));
+    const done = [...simple, ...project].filter((j) => j.status === 'completed');
+    const worthOf = (j) => (j.mode === 'project' ? projP : jobsP).worth(j);
     const today0 = new Date(); today0.setHours(0, 0, 0, 0);
-    const visits = jobs.filter((j) => j.mode === 'recurring' && !['closed', 'cancelled'].includes(j.status)
+    const visits = recurring.filter((j) => !['closed', 'cancelled'].includes(j.status)
       && (j.visit_date || j.scheduled_start) && +new Date(j.visit_date || j.scheduled_start) >= +today0);
     const soon = visits.filter((j) => +new Date(j.visit_date || j.scheduled_start) < +today0 + 7 * DAY);
-    const openQ = quotes.filter((q) => OPEN_Q.includes(q.status));
-    const waiting = openQ.filter((q) => daysSince(q.sent_at || q.created_at) > WAIT_DAYS);
+    const open = openQuoteFigures(quotes);
+    const waiting = open.list.filter((q) => q.status !== 'draft' && daysSince(q.sent_at || q.created_at) > WAIT_DAYS);
     const freshDrafts = drafts.filter((d) => daysSince(d.updatedAt) <= 7);
+    /* What the planned visits are worth: the contract's price per visit, net,
+       times the visits still to come — what /recurring lists per contract.
+       The visits themselves carry no amount, so this read € 0 beside
+       contracts priced at € 120 a visit. */
+    const visitsNet = contracts.reduce((a, c) => a + (c.active === false ? 0
+      : Number(c.price_per_visit || 0) * Number(c.visits_upcoming || 0)), 0);
     return {
       calc: sum(drafts, (d) => d.net),
-      offered: sum(openQ, (q) => q.gross_total),
-      booked: sum(unbilled, (j) => j.contract_amount),
+      offered: open.gross,
+      booked: sum(unbilled, worthOf),
       billed: Number(stats.pending_brutto || 0),
-      doneSum: sum(done, (j) => j.contract_amount),
-      openQ, waiting, freshDrafts, simpleLive, projects, visits, soon,
+      doneSum: sum(done, worthOf),
+      open, waiting, freshDrafts, simpleLive, projects, visits, soon, jobsP, projP, visitsNet,
       simpleToday: simpleLive.filter((j) => isToday(j.scheduled_start)).length,
       projRunning: projects.filter((j) => j.status === 'in_progress').length,
-      unpaid: Number(counts.rechnung ?? stats.pending_count ?? 0),
+      unpaid: Number(stats.pending_count ?? counts.rechnung ?? 0),
       ready: Number(counts.awaiting_invoice ?? done.length),
-      apptToday: jobs.filter((j) => j.status !== 'cancelled' && isToday(j.scheduled_start || j.visit_date)).length,
+      apptToday: [...simple, ...project, ...recurring]
+        .filter((j) => j.status !== 'cancelled' && isToday(j.scheduled_start || j.visit_date)).length,
     };
   }, [data, drafts]);
 
@@ -178,13 +206,15 @@ export default function ToolsPage() {
     );
   }
 
+  /* The calculations are net and stay out of the gross total; their bar
+     says so. */
   const bars = [
-    { key: 'calc', label: t('tools_bar_calc'), v: m.calc, color: '#a68af0' },
+    { key: 'calc', label: t('tools_bar_calc_net'), v: m.calc, color: '#a68af0', net: true },
     { key: 'offered', label: t('tools_bar_offered'), v: m.offered, color: '#f5b452' },
     { key: 'booked', label: t('tools_bar_booked'), v: m.booked, color: '#8cc0f0' },
     { key: 'billed', label: t('tools_bar_billed'), v: m.billed, color: '#7fd08f' },
   ];
-  const total = bars.reduce((s, b) => s + b.v, 0);
+  const total = bars.reduce((s, b) => s + (b.net ? 0 : b.v), 0);
   const peak = Math.max(...bars.map((b) => b.v), 1);
 
   /* One sentence on where the money is stuck, and only when it is. */
@@ -192,21 +222,24 @@ export default function ToolsPage() {
   if (m.doneSum > 0) hint = { b: t('tools_hint_done', { v: fmtEur0(m.doneSum) }), s: t('tools_hint_done_sub') };
   else if (data.overdue.length) hint = { b: t('tools_hint_overdue', { n: data.overdue.length }), s: t('tools_hint_overdue_sub') };
   else if (m.waiting.length) hint = { b: t('tools_hint_waiting', { n: m.waiting.length }), s: t('tools_hint_waiting_sub') };
-  else if (!total) hint = { b: t('tools_hint_empty'), s: t('tools_hint_empty_sub') };
+  else if (!total && !m.calc) hint = { b: t('tools_hint_empty'), s: t('tools_hint_empty_sub') };
 
   const steps = [
     { key: 'kalkulation', to: '/estimate', icon: Calculator, color: '#7d68c9', label: t('stage_kalkulation'),
       amount: m.calc, values: [{ n: drafts.length, label: t('tools_v_active') }, { n: m.freshDrafts.length, label: t('tools_v_new') }] },
+    /* "€ x offen · n Angebote", as the Angebote page opens. */
     { key: 'angebote', to: '/quotes', icon: FileText, color: '#5b48a6', label: t('home_step_quotes'),
-      amount: m.offered, values: [{ n: m.openQ.length, label: t('tools_v_open') }, { n: m.waiting.length, label: t('tools_v_waiting'), hot: m.waiting.length > 0 }] },
+      amount: m.offered, values: [{ n: m.open.count, label: t('tools_v_open') }, { n: m.waiting.length, label: t('tools_v_waiting'), hot: m.waiting.length > 0 }] },
+    /* "€ x unterwegs · n Aufträge" / "· n Projekte", as their pages open. */
     { key: 'auftraege', to: '/projects?mode=simple', icon: Briefcase, color: '#3d7fc0', label: t('home_step_jobs'),
-      amount: sum(m.simpleLive, (j) => j.contract_amount), values: [{ n: m.simpleLive.length, label: t('tools_v_total') }, { n: m.simpleToday, label: t('tools_v_today') }] },
+      amount: m.jobsP.total, values: [{ n: m.jobsP.counts.jobs, label: t('tools_v_total') }, { n: m.simpleToday, label: t('tools_v_today') }] },
     { key: 'projekte', to: '/projects?mode=project', icon: Building2, color: '#2b5f99', label: t('home_step_projects'),
-      amount: sum(m.projects, (j) => j.contract_amount), values: [{ n: m.projects.length, label: t('tools_v_active') }, { n: m.projRunning, label: t('tools_v_running') }] },
+      amount: m.projP.total, values: [{ n: m.projP.counts.projects, label: t('tools_v_active') }, { n: m.projRunning, label: t('tools_v_running') }] },
+    /* "Offen" on Meine Rechnungen: the same endpoint, sum and count. */
     { key: 'rechnungen', to: data.overdue.length ? '/overdue' : '/my-invoices', icon: Receipt, color: '#4f9a6c', label: t('stage_rechnung'),
       amount: m.billed, values: [{ n: m.unpaid, label: t('tools_v_open') }, { n: m.ready, label: t('tools_v_ready'), hot: m.ready > 0 }] },
     { key: 'wartung', to: '/recurring', icon: Wrench, color: '#367a52', label: t('stage_wartung'),
-      amount: sum(m.visits, (j) => j.contract_amount), values: [{ n: Number(data.counts.wartung ?? m.visits.length), label: t('tools_v_planned') }, { n: m.soon.length, label: t('tools_v_soon') }] },
+      amount: m.visitsNet, values: [{ n: Number(data.counts.wartung ?? m.visits.length), label: t('tools_v_planned') }, { n: m.soon.length, label: t('tools_v_soon') }] },
   ];
   const groups = [
     { title: t('tools_group_before'), steps: steps.slice(0, 2) },
@@ -236,7 +269,7 @@ export default function ToolsPage() {
                  style={{ gap: D.heroGap, background: NAVY_CARD, padding: D.hero, boxShadow: '0 12px 24px rgba(23,58,94,.22)' }}
                  data-testid="tools-hero">
           <div className="flex items-baseline justify-between gap-3 mb-1">
-            <span className="text-[13px]" style={{ color: '#c8daed' }}>{t('tools_in_flow')}</span>
+            <span className="text-[13px]" style={{ color: '#c8daed' }}>{t('tools_in_flow_gross')}</span>
             <b className="font-headings font-bold tabular-nums" style={{ fontSize: D.total }} data-testid="tools-total">{fmtEur0(total)}</b>
           </div>
           <div className="grid gap-x-3" style={{ gridTemplateColumns: `repeat(${D.barGrid}, minmax(0,1fr))`, rowGap: D.heroGap }}>
@@ -276,6 +309,8 @@ export default function ToolsPage() {
               </div>
             </div>
           ))}
+          {/* Which basis each card is on, said once rather than guessed. */}
+          <p className="text-[11.5px] text-ink-muted mx-0.5" data-testid="tools-basis-note">{t('tools_basis_note')}</p>
         </section>
 
         {/* ── the office ─────────────────────────────────────────── */}
