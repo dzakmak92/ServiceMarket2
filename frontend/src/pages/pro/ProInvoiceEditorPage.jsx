@@ -4,6 +4,7 @@ import api, { formatError } from '../../api/client';
 import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtDate } from '../../utils/money';
+import { billsJob, invoiceWordKey } from '../../utils/invoiceState';
 import { toast } from 'sonner';
 import {
   Receipt, Plus, Trash2, Loader2, AlertCircle, ChevronLeft, CheckCircle2,
@@ -653,6 +654,33 @@ export default function ProInvoiceEditorPage() {
                data-testid="proinv-error-card">
             <AlertCircle size={18} className="text-red-warn mt-0.5 flex-shrink-0" />
             <p className="text-sm text-ink">{error}</p>
+          </div>
+        )}
+
+        {/* The job is already billed and this would draw up a second invoice.
+            Opened from a paid job's "Rechnung erstellen", this page said
+            "Neue Kundenrechnung … € 0,00" with no word of the invoice the
+            customer had already paid. A second one is still allowed — extra
+            work happens — but not without saying what is already there. */}
+        {jobId && !invoice && jobInvoices.some(billsJob) && (
+          <div className="card-lg mb-4 flex items-start gap-3 border-amber/60 bg-amber/10"
+               data-testid="proinv-already-billed" role="status">
+            <AlertCircle size={18} className="text-amber-deep mt-0.5 flex-shrink-0" />
+            <div className="text-sm text-ink">
+              <p>{t('proinv_already_billed')}</p>
+              <ul className="mt-2 space-y-1">
+                {jobInvoices.filter(billsJob).map((i) => (
+                  <li key={i.id}>
+                    <Link to={`/my-invoices?q=${encodeURIComponent(i.invoice_number || '')}`}
+                          className="font-semibold text-teal underline"
+                          data-testid={`proinv-already-billed-${i.invoice_number}`}>
+                      {i.invoice_number}
+                    </Link>
+                    {' · '}{t(invoiceWordKey(i))}{' · '}{fmtEur(i.gross_total)}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
 

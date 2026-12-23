@@ -575,6 +575,12 @@ async def issue(pro_id: str, invoice_id: str, *,
                     "update change_orders set status = 'invoiced' "
                     "where id = any($1::uuid[]) and status = 'approved'", co_ids)
 
+        # The job follows its invoice: a finished job whose standard or final
+        # invoice is now issued has been billed, and leaves "Fertig – Rechnung
+        # erstellen". Same transaction, so the two never disagree.
+        from repositories import jobs as jobs_repo
+        await jobs_repo.sync_billing_status(con, inv["job_id"])
+
     if issued and issued["customer_id"]:
         await customers_repo.refresh_rollups(str(issued["customer_id"]))
     return dict(issued)
@@ -717,6 +723,11 @@ async def storno(pro_id: str, invoice_id: str, reason: str, *,
             await con.execute(
                 "update change_orders set status = 'approved' "
                 "where id = any($1::uuid[]) and status = 'invoiced'", co_ids)
+
+        # A cancelled final invoice un-bills the job: it goes back to
+        # "Fertig – Rechnung erstellen" so the corrected invoice can follow.
+        from repositories import jobs as jobs_repo
+        await jobs_repo.sync_billing_status(con, orig["job_id"])
 
     # Outside the transaction, like issue() and record_payment(). Without it
     # the customer's lifetime value keeps counting an invoice that has just
@@ -941,7 +952,7 @@ async def record_payment(pro_id: str, invoice_id: str, data: dict, *,
 
     async with pg.transaction() as con:
         inv = await con.fetchrow(
-            "select id, status, type, cancelled_at, outstanding, customer_id "
+            "select id, status, type, cancelled_at, outstanding, customer_id, job_id "
             "from invoices where id = $1 and pro_id = $2 for update", invoice_id, pro_id)
         if not inv:
             raise LookupError("Invoice not found")
@@ -974,6 +985,11 @@ async def record_payment(pro_id: str, invoice_id: str, data: dict, *,
                     action="payment_recorded",
                     detail={"payment_id": pay.get("id"), "amount": amount,
                             "method": pay.get("method"), "paid_on": pay.get("paid_on")})
+        # Paid in full and nothing else open on the job: it is closed. The
+        # payment trigger has already rolled payment_state up in this
+        # transaction, so the job reads the state the payment produced.
+        from repositories import jobs as jobs_repo
+        await jobs_repo.sync_billing_status(con, inv["job_id"])
 
     if inv["customer_id"]:
         await customers_repo.refresh_rollups(str(inv["customer_id"]))
@@ -993,10 +1009,14 @@ async def delete_payment(pro_id: str, invoice_id: str, payment_id: str, *,
             delete from invoice_payments p
              using invoices i
              where p.id = $1 and p.invoice_id = $2 and i.id = p.invoice_id and i.pro_id = $3
-            returning p.id, p.amount, p.method::text as method, p.paid_on
+            returning p.id, p.amount, p.method::text as method, p.paid_on,
+                      i.job_id
             """,
             payment_id, invoice_id, pro_id)
         if row:
+            # A removed payment can reopen a closed job: money is owed again.
+            from repositories import jobs as jobs_repo
+            await jobs_repo.sync_billing_status(con, row["job_id"])
             # A removed payment changes the books as much as a recorded one.
             await audit(con, pro_id=pro_id, user_id=user_id, entity_id=invoice_id,
                         action="payment_deleted",
