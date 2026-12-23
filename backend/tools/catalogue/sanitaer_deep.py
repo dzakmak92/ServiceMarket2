@@ -28,7 +28,7 @@ SANITAER_DEEP = [
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(120, 260), market_band_de=(125, 280), band_basis="total",
       confidence="high", emergency_capable=True, sources=SRC,
-      note_keys=["nacht_zuschlag", "notdienst_pauschale"],
+      note_keys=["notdienst_pauschale"],
       guided_form=[
           Q("zeit", "Einsatzzeit", "choice", affects="variant",
             options=[("regulaer", "Werktag 7-17 Uhr"), ("abend", "Abend/Samstag"),

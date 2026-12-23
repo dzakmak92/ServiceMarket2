@@ -100,10 +100,24 @@ BLEIFARBE_JOBS = {
 }
 
 # Answers that mean the work is not happening on an ordinary weekday. The
-# catalogue prices these off the Notdienst rate rather than an uplift, because
-# in both markets a call-out at night is sold as a different service, not the
-# same service with a surcharge.
+# catalogue states the Notdienst hourly rate per country; the estimator turns
+# it into a factor on the trade's own rate (`notdienst_factor`) and carries
+# that factor in each labour line's `uplift`, like the condition and access
+# answers. Two things depend on it being a factor rather than a second rate:
+#
+#   * learning divides it out. Priced as a different rate with an uplift of
+#     1.0, one accepted night call-out taught 142.50 EUR/h as the business's
+#     weekday Sanitär rate (+58 % on every later quote) and 142.50 as the
+#     Türöffnung rate (x3.06);
+#   * it applies on top of the business's own rates. Priced as a rate, it was
+#     skipped whenever the pro's own hourly or a learned rate priced the line,
+#     so a Sunday Rohrbruch cost exactly the weekday price while the quote
+#     still announced surcharges.
 OUT_OF_HOURS = {"nacht_sonntag"}
+
+# The note that says the Notdienst rate is in the positions. Attached only
+# when the factor was actually applied.
+NOTDIENST_NOTE = "nacht_zuschlag"
 
 # What an unanswered form is priced at, and — deliberately the same thing —
 # what the market bands were validated at. Anything absent falls back to the
@@ -241,15 +255,92 @@ def get_job(job_key: str) -> Optional[dict]:
 
 
 def rate_key(job: dict, op: dict) -> str:
-    """The `pro_rates.key` this operation learns from.
+    """The `pro_rates.key` this operation learns from: `{job_key}.{op_key}`.
 
     The catalogue does not carry rate keys — it is a physical model of hours
-    and material, deliberately free of anyone's prices. The join to a business's
-    own pricing is made here, by convention, so a pro who overrides
-    "elektrik.steckdose_setzen" once has it applied on every job that contains
-    that operation.
+    and material, deliberately free of anyone's prices. The join to a
+    business's own pricing is made here, by convention.
+
+    Scoped to the job, not the trade. It used to be `{trade}.{op_key}`, and 69
+    of those keys were shared by 104 of the 149 jobs with different units and
+    a different amount of work behind one unit: `sanitaer.montage` is 0.5-1 h
+    per tap (79.99 EUR) and 10-18 h per bathroom (1,493.10 EUR), `garten.aushub`
+    is per m² on a patio and per pool on a pool. One accepted bathroom then priced the next WC swap
+    at 3,791 instead of 426 EUR, and one pool made a patio eleven times dearer.
+    A business's price for "Montage" only means something for the job it was
+    charged on.
+
+    Two keys stay trade-wide on purpose, because they are the same thing on
+    every job of the trade: the setup line at the hourly rate
+    (`setup_rate_key`) and the disposal lump sum (`disposal_rate_key`).
     """
-    return f"{job['trade']}.{op['key']}"
+    return f"{job['key']}.{op['key']}"
+
+
+def setup_rate_key(job: dict) -> str:
+    """The hourly rate of the trade, shared by every job's setup line."""
+    return f"{job['trade']}.stundensatz"
+
+
+def disposal_rate_key(job: dict) -> str:
+    """The disposal lump sum, priced from the tonnage on every job."""
+    return f"{job['trade']}.entsorgung"
+
+
+def norm_unit(unit) -> str:
+    """A unit in one spelling, so `m²` and `m2`, `Stk` and `pcs` compare equal."""
+    u = str(unit or "").strip().lower().replace("²", "2").replace("³", "3")
+    return {"pcs": "stk", "stück": "stk", "st": "stk", "st.": "stk",
+            "pauschal": "psch", "pausch": "psch", "pauschale": "psch"}.get(u, u)
+
+
+@lru_cache(maxsize=1)
+def rate_key_index() -> dict:
+    """Every rate key the estimator can write, with its unit, job and trade.
+
+    What learning checks a quote line against: a key the catalogue does not
+    produce (a pre-083 `{trade}.{op}` key, a hand-typed one) or a line whose
+    unit was edited away from the catalogue's is not evidence about this rate.
+    Hidden trades included — a quote that cites one still teaches.
+    """
+    out: dict[str, dict] = {}
+    for job in catalogue()["jobs"]:
+        out[setup_rate_key(job)] = {"unit": "h", "job": None, "trade": job["trade"]}
+        out[disposal_rate_key(job)] = {"unit": "psch", "job": None, "trade": job["trade"]}
+        for op in job["operations"]:
+            rk = rate_key(job, op)
+            has_labour = any(op["hours_per_unit"])
+            entry = {"unit": op["unit"], "job": job["key"], "trade": job["trade"]}
+            if has_labour:
+                out[rk] = entry
+            if any(op["material_per_unit"]):
+                out[rk if not has_labour else f"{rk}.material"] = entry
+    return out
+
+
+def _own_rate(rates: dict, key: str, unit: str, refused: list) -> Optional[float]:
+    """The business's own base rate for `key`, if it may price a line in `unit`.
+
+    `rates` values are either a bare amount (unit unknown, trusted) or a
+    mapping with `amount` and `unit` as `pro_rates` stores them. A rate whose
+    unit differs from the line's is refused and reported, never applied: a
+    price per m² on a line counted per piece is not a price, it is a typo
+    waiting to be sent.
+    """
+    val = rates.get(key)
+    if val is None:
+        return None
+    if isinstance(val, dict):
+        amount = parse_number(val.get("amount"))
+        have = val.get("unit")
+        if have and norm_unit(have) != norm_unit(unit):
+            refused.append(key)
+            return None
+    else:
+        amount = parse_number(val)
+    if amount is None or amount < 0:
+        return None
+    return amount
 
 
 def qty_question(job: dict) -> Optional[dict]:
@@ -428,11 +519,14 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     """Estimate one job.
 
     `answers` are the guided-form values. `rates` maps a rate key (see
-    `rate_key`) to the business's own EUR amount per unit and overrides the
-    catalogue default wherever it applies. It is a *base* rate — the price on
-    an ordinary job — and the condition, access and substrate uplift is
-    applied on top of it exactly as on the catalogue figure. Each line reports
-    that factor as `uplift`, which is what lets learning divide it back out.
+    `rate_key`) to the business's own EUR amount per unit — a bare number, or
+    `{"amount", "unit"}` as `pro_rates` stores it — and overrides the
+    catalogue default wherever it applies. A rate whose unit is not the
+    line's is refused (`rates_refused`). It is a *base* rate — the price on
+    an ordinary weekday job — and the condition, access, substrate and
+    Notdienst uplift is applied on top of it exactly as on the catalogue
+    figure. Each line reports that factor as `uplift`, which is what lets
+    learning divide it back out.
     `calibration` is what this business's own finished jobs have shown about
     its speed — see
     `services.calibration` — and scales the hours, setup included, because a
@@ -512,17 +606,34 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     emergency = bool(
         (as_bool(answers.get("emergency")) or out_of_hours) and job.get("emergency_capable"))
 
+    # The weekday base rate first, whoever sets it; Notdienst goes on top.
+    trade_rate = _rng(cat["hourly_rates"][country][job["trade"]])
     safe_hourly = _clamp_hourly(hourly)
     if safe_hourly:
         h_lo, h_hi = safe_hourly
         rate_basis = "pro"
-    elif emergency:
-        h_lo, h_hi = _rng(cat["hourly_notdienst"][country])
-        rate_basis = "notdienst"
     else:
-        h_lo, h_hi = _rng(cat["hourly_rates"][country][job["trade"]])
+        h_lo, h_hi = trade_rate
         rate_basis = "catalogue"
-    h_mid = (h_lo + h_hi) / 2
+    # The Notdienst factor: the catalogue's Notdienst rate over the trade's
+    # weekday rate, mid to mid (sanitaer AT 142.5 / 90 = 1.583). On the
+    # catalogue's own rate this reproduces the Notdienst rate exactly, so the
+    # catalogue-priced numbers do not move; what changes is that the factor
+    # now also lands on the pro's own hourly and learned rates, and that every
+    # line says it carries it. Never below 1: a night call-out is not cheaper.
+    notdienst = 1.0
+    if emergency:
+        nd = _rng(cat["hourly_notdienst"][country])
+        notdienst = max(_mid(nd) / _mid(trade_rate), 1.0)
+        if rate_basis == "catalogue":
+            # The catalogue's own Notdienst band, unchanged, for the range.
+            h_lo, h_hi = nd
+            rate_basis = "notdienst"
+        else:
+            h_lo, h_hi = h_lo * notdienst, h_hi * notdienst
+    # The base rate the lines are priced at; the factor rides in `uplift`.
+    h_mid = ((safe_hourly[0] + safe_hourly[1]) / 2 if safe_hourly
+             else _mid(trade_rate))
 
     work = [0.0, 0.0]
     material = [0.0, 0.0]
@@ -551,10 +662,14 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # the top of the quote is the point of separating it out at all.
     setup = (float(job["setup_hours"][0]) + setup_add[0],
              float(job["setup_hours"][1]) + setup_add[1])
-    setup_rate = rates.get(f"{job['trade']}.stundensatz")
+    refused: list[str] = []
+    setup_rate = _own_rate(rates, setup_rate_key(job), "h", refused)
+    # The setup line is billed in hours, so the Notdienst factor is the whole
+    # of its uplift: 142.50 on a night call-out is 90.00 x 1.583, and learning
+    # takes the 90.00.
     _line(kind="labor", description=SETUP_LABEL, qty=_mid(setup), unit="h",
-          unit_price=setup_rate if setup_rate is not None else h_mid,
-          rate_key=f"{job['trade']}.stundensatz",
+          unit_price=(setup_rate if setup_rate is not None else h_mid) * notdienst,
+          uplift=notdienst, rate_key=setup_rate_key(job),
           rate_source="pro" if setup_rate is not None else rate_basis)
 
     for op in job["operations"]:
@@ -619,7 +734,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         has_material = any(mpu)
 
         if has_labour:
-            own = rates.get(rk)
+            own = _own_rate(rates, rk, op["unit"], refused)
             # The uplift is carried in the unit price, not applied later. A
             # position that reads 0.07 h/m² on a job quoted at 0.10 h/m² is a
             # position the customer can argue down to the wrong number.
@@ -631,7 +746,10 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             # as-is meant that from the first accepted quote on, the answers
             # the form presents as the biggest price levers moved nothing but
             # the setup hours.
-            lab_up = (up_lo + up_hi) / 2
+            #
+            # The Notdienst factor joins it for the same reason: it is a price
+            # on top of the base, on the catalogue's rate and the pro's alike.
+            lab_up = (up_lo + up_hi) / 2 * notdienst
             _line(kind=kind if kind != "material" else "labor",
                   description=op["label_de"], qty=qty, unit=op["unit"],
                   unit_price=(own * lab_up if own is not None
@@ -641,7 +759,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
 
         if has_material:
             mat_rk = rk if not has_labour else f"{rk}.material"
-            own = rates.get(mat_rk)
+            own = _own_rate(rates, mat_rk, op["unit"], refused)
             mat_up = (mat_lo + mat_hi) / 2
             _line(kind="material",
                   description=op["label_de"] if not has_labour
@@ -694,7 +812,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
 
     if disposal[1] > 0:
         _line(kind="other", description=DISPOSAL_LABEL, qty=1, unit="psch",
-              unit_price=_mid(disposal), rate_key=f"{job['trade']}.entsorgung",
+              unit_price=_mid(disposal), rate_key=disposal_rate_key(job),
               rate_source="catalogue")
 
     # ── the pro's own unit prices, for this calculation only ──
@@ -745,7 +863,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         ln["uplift"] = round(ln["uplift"], 4)
 
     notes = notes_for(job, answers, extra_keys=op_notes,
-                      emergency=emergency, country=country)
+                      emergency=notdienst > 1.0, country=country)
 
     return {
         "job": {
@@ -780,6 +898,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         "country": country, "tier": tier,
         "condition": condition, "access": access,
         "emergency": emergency, "rate_basis": rate_basis,
+        # What the Notdienst answer multiplied every labour line by (1.0 on a
+        # weekday). Already inside each line's `uplift`.
+        "notdienst_factor": round(notdienst, 4),
         "hours": [round(hours[0], 2), round(hours[1], 2)],
         "setup_hours": [round(setup[0], 2), round(setup[1], 2)],
         "hourly_used": [round(h_lo, 2), round(h_hi, 2)],
@@ -801,6 +922,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # catalogue. Zero means lines_net should sit inside total_net; above
         # zero means the two are measuring different things on purpose.
         "rates_applied": sum(1 for ln in lines if ln["rate_source"] == "pro"),
+        # Own rates that were not used because their unit is not the line's.
+        "rates_refused": sorted(set(refused)),
         "per_unit": ([round(total[0] / qty, 2), round(total[1] / qty, 2)]
                      if qty else None),
         # Copied. `catalogue()` is lru_cached, so this handed the caller a
@@ -916,8 +1039,14 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
         if baujahr < 1970 and job["trade"] == "sanitaer":
             keys.append("bleirohre_vor_1970")
 
+    # The note says the Notdienst rate is in the positions, so it is attached
+    # exactly when it is — whatever else asked for it (a job's standing
+    # `note_keys`, a `note_if` on the `zeit` answer). `emergency` here means
+    # "the factor was applied", which the estimator decides.
     if emergency:
-        keys.append("nacht_zuschlag")
+        keys.append(NOTDIENST_NOTE)
+    else:
+        keys = [k for k in keys if k != NOTDIENST_NOTE]
 
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
     seen: set[str] = set()

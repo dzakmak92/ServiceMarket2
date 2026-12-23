@@ -778,7 +778,7 @@
     },
     "nacht_zuschlag": {
       "severity": "low",
-      "de": "Für Einsätze außerhalb der Geschäftszeiten gelten Zuschläge."
+      "de": "Notdienst-Stundensatz (Nacht, Sonn- und Feiertag) ist in den Positionen enthalten."
     },
     "regie_abrechnung": {
       "severity": "low",
@@ -17557,7 +17557,6 @@
         }
       ],
       "note_keys": [
-        "nacht_zuschlag",
         "notdienst_pauschale"
       ],
       "labour_variance": 3.43,
@@ -24087,8 +24086,7 @@
         }
       ],
       "note_keys": [
-        "identitaetsnachweis",
-        "nacht_zuschlag"
+        "identitaetsnachweis"
       ],
       "labour_variance": 3.69,
       "site_visit_required": false,

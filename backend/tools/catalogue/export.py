@@ -136,7 +136,7 @@ NOTES = {
   "schluessel_uebergabe": {"severity":"low","de":"Schlüsselübergabe ist zu vereinbaren; Schlüsselverwaltung nach Absprache."},
   "erreichbarkeit": {"severity":"low","de":"Angebot gilt für vom Boden bzw. Innenraum erreichbare Flächen."},
   "identitaetsnachweis": {"severity":"low","de":"Ein Identitäts- und Wohnsitznachweis ist vor der Öffnung vorzulegen."},
-  "nacht_zuschlag": {"severity":"low","de":"Für Einsätze außerhalb der Geschäftszeiten gelten Zuschläge."},
+  "nacht_zuschlag": {"severity":"low","de":"Notdienst-Stundensatz (Nacht, Sonn- und Feiertag) ist in den Positionen enthalten."},
   "regie_abrechnung": {"severity":"low","de":"Abrechnung nach tatsächlichem Aufwand; angefangene Viertelstunden werden gerundet."},
   "behoerdlich_vorgeschrieben": {"severity":"low","de":"Leistung ist behördlich vorgeschrieben; Intervalle richten sich nach der Landesverordnung."},
   "rdks_sensoren": {"severity":"low","de":"RDKS-Sensoren werden geprüft; Ersatz bei Defekt nach Aufwand."},

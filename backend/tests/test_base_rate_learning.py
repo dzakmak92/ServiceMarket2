@@ -132,7 +132,7 @@ def test_median_is_over_base_rates_across_mixed_jobs():
     con = accept(E.estimate(JOB, HARDEST), con, quote_id="q3")
     # Three different jobs at catalogue prices are one base rate, not three.
     assert close(lines_net(HARD, con.rates), lines_net(HARD))
-    samples = [s for (q, k), s in con.samples.items() if k == "maler.anstrich2"]
+    samples = [s for (q, k), s in con.samples.items() if k == "maler.innenanstrich.anstrich2"]
     assert len({round(s["amount"] / s["uplift"], 1) for s in samples}) == 1
 
 
@@ -160,11 +160,11 @@ def test_calibration_is_taken_out_too():
 
 
 def test_a_typed_price_for_one_job_is_learned_as_its_base():
-    est = E.estimate(JOB, HARD, rate_overrides={"maler.anstrich2": 10.0})
-    ln = next(ln for ln in est["lines"] if ln["rate_key"] == "maler.anstrich2")
+    est = E.estimate(JOB, HARD, rate_overrides={"maler.innenanstrich.anstrich2": 10.0})
+    ln = next(ln for ln in est["lines"] if ln["rate_key"] == "maler.innenanstrich.anstrich2")
     assert ln["unit_price"] == 10.0 and ln["uplift"] > 1.5
     learned = accept(est).rates
-    assert close(learned["maler.anstrich2"], 10.0 / ln["uplift"])
+    assert close(learned["maler.innenanstrich.anstrich2"], 10.0 / ln["uplift"])
 
 
 def test_samples_without_a_known_uplift_do_not_vote():

@@ -284,8 +284,8 @@ check(not mislabelled,
       f"price_effect follows the money ({len(mislabelled)}): {mislabelled[:3]}")
 
 print("\n── the pro's own rate wins ──")
-own = E.estimate(key, {"qty": 60}, rates={"maler.anstrich2": 9.5})
-line = next(l for l in own["lines"] if l["rate_key"] == "maler.anstrich2")
+own = E.estimate(key, {"qty": 60}, rates={"maler.innenanstrich.anstrich2": 9.5})
+line = next(l for l in own["lines"] if l["rate_key"] == "maler.innenanstrich.anstrich2")
 # A learned rate is a base rate: the answers' uplift rides on top of it, as on
 # the catalogue figure (calc-01).
 check(line["unit_price"] == round(9.5 * line["uplift"], 2) and line["rate_source"] == "pro",

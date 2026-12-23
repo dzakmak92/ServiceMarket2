@@ -54,7 +54,7 @@ BAUEN = [
       segment="Schlüsseldienst", label_de="Türöffnung (zugefallen)", unit="Stk",
       setup_hours=(0.8, 1.4), typical_size=(1, 1),
       market_band_at=(90, 250), market_band_de=(95, 280), band_basis="total",
-      confidence="medium", note_keys=["identitaetsnachweis", "nacht_zuschlag"],
+      confidence="medium", note_keys=["identitaetsnachweis"],
       operations=[
           Op("oeffnung", "Tür zerstörungsfrei öffnen", "Stk", (0.4, 1.0)),
           Op("anfahrt", "Anfahrt", "Stk", (0.3, 0.7), kind="travel"),

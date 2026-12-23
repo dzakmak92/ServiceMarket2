@@ -36,6 +36,7 @@ from db import pg
 from repositories import estimates as estimates_repo
 from repositories import jobs as jobs_repo
 from repositories import quotes as quotes_repo
+from repositories import rates as rates_repo
 from routes._pro import require_pro_id
 from services import calibration as calib
 from services import catalogue_ui
@@ -212,9 +213,10 @@ async def _own_vat(pro_id: str) -> dict[str, Any]:
     }
 
 
-async def _rates_for(pro_id: str) -> dict[str, float]:
-    rows = await pg.fetch("select key, amount from pro_rates where pro_id = $1", pro_id)
-    return {r["key"]: float(r["amount"]) for r in rows}
+async def _rates_for(pro_id: str) -> dict[str, dict]:
+    """The rate card with each rate's unit, so the estimator can refuse one
+    that does not match the line it would price."""
+    return await rates_repo.for_pro(pro_id)
 
 
 async def _calibration_for(pro_id: str, job_key: str, use: bool) -> Optional[dict]:
