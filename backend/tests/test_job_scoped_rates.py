@@ -119,7 +119,10 @@ def test_the_same_job_still_learns():
     learned = learned_from(est, scale=1.2).rates
     assert "sanitaer.wc_tauschen.montage" in learned
     warm = E.estimate("sanitaer.wc_tauschen", {}, country="AT", rates=learned)
-    assert warm["rates_applied"] == len(warm["lines"]) - 1   # all but disposal
+    # Every line but disposal. Wave B folds the WC's 2-5 EUR of disposal into
+    # the setup (catalogue FOLD_DISPOSAL), so there may be no disposal line.
+    priced = [ln for ln in warm["lines"] if ln["kind"] != "disposal"]
+    assert warm["rates_applied"] == len(priced)
     assert close(warm["lines_net"], est["lines_net"] * 1.2, tol=0.02)
 
 
@@ -202,18 +205,20 @@ def test_the_weekday_after_an_accepted_night_quote():
 
 def test_catalogue_priced_night_quotes_do_not_move():
     est = E.estimate("sanitaer.rohrbruch", NIGHT, country="AT")
-    assert est["lines_net"] == 1409.53 and est["total_net"] == [702.25, 2299.7]
+    # Wave B rates (catalogue 4.1): AT Sanitär 77-125 (mid 101) and the
+    # Notdienst hourly 150-230 (mid 190), was 65-115 and 115-170.
+    assert est["lines_net"] == 1838.6 and est["total_net"] == [835.5, 3215.75]
     setup = est["lines"][0]
     assert setup["rate_key"] == "sanitaer.stundensatz"
-    assert setup["unit_price"] == 142.5 and close(setup["uplift"], 142.5 / 90, tol=0.0005)
-    assert est["notdienst_factor"] == round(142.5 / 90, 4)
+    assert setup["unit_price"] == 190.0 and close(setup["uplift"], 190 / 101, tol=0.0005)
+    assert est["notdienst_factor"] == round(190 / 101, 4)
     assert E.estimate("sanitaer.rohrbruch", DAY, country="AT")["notdienst_factor"] == 1.0
 
 
 def test_night_costs_more_on_own_rates_and_own_hourly_too():
     job = "sanitaer.rohrbruch"
     day_rates = learned_from(E.estimate(job, DAY, country="AT")).rates
-    f = 142.5 / 90
+    f = 190 / 101   # Notdienst mid / Sanitär mid at the Wave B rates
     for kw in ({"hourly": (85, 85)}, {"rates": day_rates}):
         day = E.estimate(job, DAY, country="AT", **kw)
         night = E.estimate(job, NIGHT, country="AT", **kw)

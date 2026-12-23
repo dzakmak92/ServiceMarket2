@@ -178,9 +178,11 @@ ELEKTRIK = [
               note_if={"neue_zuleitung": "neue_zuleitung_enthalten"}),
             Q_ALTANLAGE, Q_BAUJAHR],
         operations=[
-            Op("dose", "Dose setzen (Dosenfräse)", "Stk", (0.28, 0.50),
+            # elek-13: one socket priced 165 EUR, six 611; elektroklar.at 2026
+            # Steckdose 89, weitere 59 EUR gross. Hours as the review proposed.
+            Op("dose", "Dose setzen (Dosenfräse)", "Stk", (0.22, 0.38),
                debris_kg_per_unit=(2, 6)),
-            Op("anschluss", "Verdrahten und anschließen", "Stk", (0.18, 0.32)),
+            Op("anschluss", "Verdrahten und anschließen", "Stk", (0.10, 0.18)),
             Op("material", "Dose, Einsatz, Abdeckung", "Stk", (0.0, 0.0),
                kind="material", material_per_unit=(12, 35)),
         ],

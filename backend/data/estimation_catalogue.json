@@ -78,6 +78,28 @@
         "default": "renovierung_leer",
         "help_de": "Bewohnt heißt: abstimmen, abdecken, Wasser nur kurz abstellen."
       },
+      "elektro": {
+        "label_de": "Zustand der Wohnung",
+        "options": {
+          "neubau": "Neubau, leer",
+          "renovierung_leer": "Renovierung, Wohnung leer",
+          "renovierung_bewohnt": "Renovierung, bewohnt",
+          "altbau_bewohnt": "Altbau, bewohnt"
+        },
+        "default": "renovierung_leer",
+        "help_de": "Bewohnt heißt: Möbel abrücken, abdecken, Strom nur kurz abschalten."
+      },
+      "fuellgrad": {
+        "label_de": "Füllgrad der Räume",
+        "options": {
+          "neubau": "Wenig Inhalt, frei zugänglich",
+          "renovierung_leer": "Normal möbliert",
+          "renovierung_bewohnt": "Voll, dicht gestellt",
+          "altbau_bewohnt": "Überfüllt, Messie-Haushalt"
+        },
+        "default": "renovierung_leer",
+        "help_de": "Je dichter gestellt, desto mehr wird einzeln getragen und sortiert."
+      },
       "flaeche": {
         "label_de": "Zustand der Fläche",
         "options": {
@@ -187,6 +209,16 @@
         "default": "eg_oder_lift",
         "help_de": "Wie die Arbeitshöhe erreicht wird. Gerüst und Bühne werden gesondert angeboten."
       },
+      "dach": {
+        "label_de": "Dachneigung und Zugang",
+        "options": {
+          "eg_oder_lift": "Normal geneigt, vom Gerüst aus begehbar",
+          "og_ohne_lift": "Steil, Arbeiten mit Dachhaken und Seilsicherung",
+          "enge_treppe": "Sehr steil (über 45°) oder viele Gauben und Anschlüsse"
+        },
+        "default": "eg_oder_lift",
+        "help_de": "Je steiler und verwinkelter, desto langsamer. Gerüst und Fangschutz werden gesondert angeboten."
+      },
       "werkstatt": {
         "label_de": "Wo wird gearbeitet",
         "options": {
@@ -202,8 +234,8 @@
   "hourly_rates": {
     "AT": {
       "maler": [
-        38,
-        55
+        52,
+        72
       ],
       "fliesen": [
         42,
@@ -214,12 +246,12 @@
         58
       ],
       "sanitaer": [
-        68,
-        112
+        77,
+        125
       ],
       "elektrik": [
-        62,
-        110
+        68,
+        115
       ],
       "trockenbau": [
         40,
@@ -250,8 +282,8 @@
         70
       ],
       "heizung": [
-        68,
-        110
+        77,
+        125
       ],
       "umzug": [
         30,
@@ -278,30 +310,42 @@
         85
       ],
       "metallbau": [
-        48,
-        72
+        55,
+        85
       ],
       "geruest": [
         38,
         58
       ],
       "kfz": [
-        35,
-        58
+        95,
+        170
       ],
       "fahrrad": [
         35,
         58
       ],
       "gutachter": [
-        35,
-        58
+        90,
+        150
+      ],
+      "glaser": [
+        60,
+        90
+      ],
+      "garten_pflege": [
+        30,
+        45
+      ],
+      "galabau": [
+        45,
+        62
       ]
     },
     "DE": {
       "maler": [
-        35,
-        60
+        45,
+        68
       ],
       "fliesen": [
         40,
@@ -376,41 +420,109 @@
         90
       ],
       "metallbau": [
-        48,
-        75
+        55,
+        85
       ],
       "geruest": [
         38,
         60
       ],
       "kfz": [
-        35,
-        60
+        100,
+        185
       ],
       "fahrrad": [
         35,
         60
       ],
       "gutachter": [
-        35,
-        60
+        114,
+        170
+      ],
+      "glaser": [
+        45,
+        72
+      ],
+      "garten_pflege": [
+        30,
+        45
+      ],
+      "galabau": [
+        48,
+        68
       ]
     }
   },
   "hourly_notdienst": {
     "AT": [
-      125,
-      160
+      150,
+      230
     ],
     "DE": [
       120,
       170
     ]
   },
+  "notdienst_factors": {
+    "AT": {
+      "abend": [
+        1.5,
+        1.9
+      ],
+      "nacht_sonntag": [
+        1.9,
+        2.3
+      ]
+    },
+    "DE": {
+      "abend": [
+        1.25,
+        1.5
+      ],
+      "nacht_sonntag": [
+        1.5,
+        2.0
+      ]
+    }
+  },
+  "min_callout_net": {
+    "AT": {
+      "elektrik": [
+        150,
+        170
+      ],
+      "sanitaer": [
+        138,
+        140
+      ]
+    },
+    "DE": {
+      "elektrik": [
+        67.23,
+        100.84
+      ],
+      "sanitaer": [
+        58.82,
+        84.03
+      ],
+      "maler": [
+        126.05,
+        168.07
+      ]
+    }
+  },
+  "container_fee": {
+    "DE": {
+      "skip_7_10m3": {
+        "per_container": 148.36,
+        "per_day": 2.21
+      }
+    }
+  },
   "disposal_per_tonne": {
     "AT": {
       "bauschutt": [
-        75,
+        40,
         130
       ],
       "aushub": [
@@ -422,8 +534,8 @@
         70
       ],
       "sperrmuell": [
-        130,
-        260
+        200,
+        400
       ],
       "altholz": [
         60,
@@ -432,6 +544,18 @@
       "metall": [
         0,
         0
+      ],
+      "baumischabfall": [
+        200,
+        400
+      ],
+      "altholz_a4": [
+        154.5,
+        154.5
+      ],
+      "altholz_a2_a3": [
+        154.5,
+        154.5
       ]
     },
     "DE": {
@@ -444,7 +568,7 @@
         30
       ],
       "gruenschnitt": [
-        30,
+        39,
         75
       ],
       "sperrmuell": [
@@ -458,6 +582,18 @@
       "metall": [
         0,
         0
+      ],
+      "baumischabfall": [
+        268,
+        268
+      ],
+      "altholz_a4": [
+        100,
+        204
+      ],
+      "altholz_a2_a3": [
+        75,
+        102
       ]
     }
   },
@@ -1502,10 +1638,10 @@
         "moebel_bauseits",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.42,
+      "labour_variance": 2.36,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.35,
+      "small_job_premium": 1.36,
       "operations": [
         {
           "key": "abdecken",
@@ -1760,10 +1896,10 @@
       "note_keys": [
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.49,
+      "labour_variance": 2.43,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.52,
+      "small_job_premium": 1.54,
       "operations": [
         {
           "key": "abdecken",
@@ -2062,10 +2198,10 @@
         "trocknung_nutzung",
         "musteranstrich"
       ],
-      "labour_variance": 2.49,
+      "labour_variance": 2.44,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "abdecken",
@@ -2340,10 +2476,10 @@
         "untergrund_tragfaehig",
         "staub"
       ],
-      "labour_variance": 2.56,
+      "labour_variance": 2.49,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.19,
+      "small_job_premium": 1.2,
       "operations": [
         {
           "key": "grundierung",
@@ -2596,10 +2732,10 @@
         "staub",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.52,
+      "labour_variance": 2.45,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.16,
+      "small_job_premium": 1.17,
       "operations": [
         {
           "key": "grundierung",
@@ -2892,10 +3028,10 @@
         "altbau_untergrund",
         "staub"
       ],
-      "labour_variance": 3.47,
+      "labour_variance": 3.31,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.3,
+      "small_job_premium": 1.4,
       "operations": [
         {
           "key": "loesen",
@@ -2903,8 +3039,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.07,
-            0.16
+            0.053,
+            0.12
           ],
           "material_per_unit": [
             0.0,
@@ -2926,8 +3062,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.03,
-            0.06
+            0.022,
+            0.045
           ],
           "material_per_unit": [
             0.0,
@@ -3101,10 +3237,10 @@
         "untergrund_eben",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.46,
+      "labour_variance": 2.41,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.17,
+      "small_job_premium": 1.19,
       "operations": [
         {
           "key": "vorbereiten",
@@ -3112,8 +3248,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.03,
-            0.055
+            0.027,
+            0.05
           ],
           "material_per_unit": [
             0.0,
@@ -3135,8 +3271,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.09,
-            0.15
+            0.08,
+            0.135
           ],
           "material_per_unit": [
             0.0,
@@ -3158,8 +3294,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.055,
-            0.085
+            0.05,
+            0.076
           ],
           "material_per_unit": [
             0.0,
@@ -3425,10 +3561,10 @@
         "untergrund_eben",
         "tapete_bauseits_moeglich"
       ],
-      "labour_variance": 2.65,
+      "labour_variance": 2.64,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.24,
+      "small_job_premium": 1.28,
       "operations": [
         {
           "key": "vorbereiten",
@@ -3579,12 +3715,12 @@
           "help_de": "",
           "uplift": {
             "abblaetternd": [
-              0.35,
-              0.6
+              0.52,
+              0.78
             ],
             "furnier_roh": [
-              0.15,
-              0.3
+              0.32,
+              0.48
             ]
           },
           "material_uplift": {
@@ -3616,10 +3752,10 @@
         "lack_demontage",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.99,
+      "labour_variance": 2.79,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.32,
+      "small_job_premium": 1.49,
       "operations": [
         {
           "key": "demontage",
@@ -3627,8 +3763,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.25,
-            0.45
+            0.2,
+            0.35
           ],
           "material_per_unit": [
             0.0,
@@ -3650,31 +3786,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.45,
-            0.9
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
-        {
-          "key": "grundieren",
-          "label_de": "Grundierung",
-          "unit": "Stk",
-          "kind": "labor",
-          "hours_per_unit": [
-            0.3,
-            0.55
+            0.35,
+            0.6
           ],
           "material_per_unit": [
             0.0,
@@ -3696,8 +3809,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.95,
-            1.8
+            0.7,
+            1.35
           ],
           "material_per_unit": [
             0.0,
@@ -3853,10 +3966,10 @@
         "heizkoerper_kalt",
         "trocknung_nutzung"
       ],
-      "labour_variance": 3.07,
+      "labour_variance": 2.78,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.25,
+      "small_job_premium": 1.37,
       "operations": [
         {
           "key": "abdecken",
@@ -3864,8 +3977,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.35
+            0.1,
+            0.2
           ],
           "material_per_unit": [
             0.0,
@@ -3887,8 +4000,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.65
+            0.2,
+            0.4
           ],
           "material_per_unit": [
             0.0,
@@ -3910,8 +4023,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            1.0
+            0.4,
+            0.7
           ],
           "material_per_unit": [
             0.0,
@@ -4023,19 +4136,19 @@
             ]
           ],
           "affects": "variant",
-          "default": "verwittert",
+          "default": "gut",
           "note_if": {
             "schaeden": "untergrund_tragfaehig"
           },
           "help_de": "",
           "uplift": {
-            "gut": [
-              -0.2,
-              -0.12
+            "verwittert": [
+              0.12,
+              0.2
             ],
             "schaeden": [
-              0.3,
-              0.55
+              0.42,
+              0.75
             ]
           },
           "material_uplift": {},
@@ -4094,19 +4207,19 @@
         "holzschutz_intervall",
         "lack_demontage"
       ],
-      "labour_variance": 3.17,
+      "labour_variance": 3.07,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.29,
+      "small_job_premium": 1.48,
       "operations": [
         {
           "key": "demontage",
-          "label_de": "Beschläge lösen und wieder montieren",
+          "label_de": "Beschläge und Glas abkleben",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.55
+            0.15,
+            0.3
           ],
           "material_per_unit": [
             0.0,
@@ -4128,8 +4241,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.7,
-            1.6
+            0.4,
+            0.9
           ],
           "material_per_unit": [
             0.0,
@@ -4151,8 +4264,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.35,
-            0.7
+            0.15,
+            0.35
           ],
           "material_per_unit": [
             0.0,
@@ -4174,8 +4287,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.9,
-            1.8
+            0.6,
+            1.2
           ],
           "material_per_unit": [
             0.0,
@@ -4222,8 +4335,8 @@
       "label_de": "Schimmelsanierung Innenwand",
       "unit": "m2",
       "setup_hours": [
-        1.2,
-        2.5
+        1.25,
+        2.65
       ],
       "typical_size": [
         2,
@@ -4381,10 +4494,10 @@
         "raumklima",
         "staub"
       ],
-      "labour_variance": 3.0,
+      "labour_variance": 2.92,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 2.09,
+      "small_job_premium": 2.21,
       "operations": [
         {
           "key": "abschotten",
@@ -4424,8 +4537,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            3.0,
-            9.0
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -4708,10 +4821,10 @@
         "musteranstrich",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.78,
+      "labour_variance": 2.75,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.29,
+      "small_job_premium": 1.32,
       "operations": [
         {
           "key": "grundieren",
@@ -4790,8 +4903,8 @@
       "label_de": "Risse sanieren",
       "unit": "lfm",
       "setup_hours": [
-        0.6,
-        1.2
+        0.65,
+        1.25
       ],
       "typical_size": [
         3,
@@ -4924,10 +5037,10 @@
       "note_keys": [
         "statik_nicht_tragend"
       ],
-      "labour_variance": 3.4,
+      "labour_variance": 3.31,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.61,
+      "small_job_premium": 1.84,
       "operations": [
         {
           "key": "oeffnen",
@@ -4935,8 +5048,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.06,
-            0.14
+            0.045,
+            0.105
           ],
           "material_per_unit": [
             0.0,
@@ -4944,8 +5057,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.3,
-            0.9
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -4958,8 +5071,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.09,
-            0.2
+            0.065,
+            0.15
           ],
           "material_per_unit": [
             0.0,
@@ -4981,8 +5094,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.05,
-            0.11
+            0.035,
+            0.085
           ],
           "material_per_unit": [
             0.0,
@@ -5189,10 +5302,10 @@
         "witterung",
         "fassade_haftung"
       ],
-      "labour_variance": 2.58,
+      "labour_variance": 2.55,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.15,
+      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "reinigen",
@@ -5464,10 +5577,10 @@
       "note_keys": [
         "witterung"
       ],
-      "labour_variance": 2.87,
+      "labour_variance": 2.83,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.17,
+      "small_job_premium": 1.19,
       "operations": [
         {
           "key": "reinigen",
@@ -5695,7 +5808,7 @@
         "wdvs_details",
         "foerderung"
       ],
-      "labour_variance": 2.29,
+      "labour_variance": 2.31,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.04,
@@ -5990,10 +6103,10 @@
         "witterung",
         "holzschutz_intervall"
       ],
-      "labour_variance": 2.94,
+      "labour_variance": 2.88,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.3,
+      "small_job_premium": 1.31,
       "operations": [
         {
           "key": "vorbereiten",
@@ -6072,8 +6185,8 @@
       "label_de": "Bodenbeschichtung Garage oder Keller",
       "unit": "m2",
       "setup_hours": [
-        1.5,
-        3.0
+        1.55,
+        3.1
       ],
       "typical_size": [
         15,
@@ -6182,10 +6295,10 @@
         "trocknung_nutzung",
         "raumklima"
       ],
-      "labour_variance": 2.44,
+      "labour_variance": 2.47,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.22,
+      "small_job_premium": 1.26,
       "operations": [
         {
           "key": "schleifen",
@@ -6202,8 +6315,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.5,
-            1.5
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -6391,10 +6504,10 @@
         "asbest_vor_1990",
         "staub"
       ],
-      "labour_variance": 2.76,
+      "labour_variance": 2.9,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.68,
+      "small_job_premium": 1.69,
       "operations": [
         {
           "key": "abschlagen",
@@ -6580,10 +6693,10 @@
         "staub",
         "dickbett_mehraufwand"
       ],
-      "labour_variance": 2.88,
+      "labour_variance": 3.05,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.39,
+      "small_job_premium": 1.4,
       "operations": [
         {
           "key": "abschlagen",
@@ -8706,8 +8819,8 @@
       "label_de": "Fugen erneuern",
       "unit": "m2",
       "setup_hours": [
-        1.0,
-        1.8
+        1.05,
+        1.9
       ],
       "typical_size": [
         4,
@@ -8855,7 +8968,7 @@
       "labour_variance": 2.97,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.67,
+      "small_job_premium": 1.7,
       "operations": [
         {
           "key": "ausfraesen",
@@ -8872,8 +8985,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            1.5,
-            3.5
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -9173,8 +9286,8 @@
       "label_de": "Einzelne Fliesen ersetzen",
       "unit": "Stk",
       "setup_hours": [
-        0.4,
-        0.7
+        0.45,
+        0.75
       ],
       "typical_size": [
         1,
@@ -9254,10 +9367,10 @@
       "note_keys": [
         "fliesen_ersatz_farbton"
       ],
-      "labour_variance": 3.16,
+      "labour_variance": 3.13,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.3,
+      "small_job_premium": 1.33,
       "operations": [
         {
           "key": "entfernen",
@@ -9274,8 +9387,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            3,
-            6
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -9637,10 +9750,10 @@
         "asbest_vor_1990",
         "staub"
       ],
-      "labour_variance": 3.8,
+      "labour_variance": 3.85,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.32,
+      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "entfernen",
@@ -10731,8 +10844,8 @@
       "label_de": "Parkett oder Dielen abschleifen und versiegeln",
       "unit": "m2",
       "setup_hours": [
-        1.5,
-        2.5
+        1.55,
+        2.6
       ],
       "typical_size": [
         15,
@@ -10897,8 +11010,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.5,
-            1.2
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -11227,6 +11340,7 @@
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "garten_pflege",
       "guided_form": [
         {
           "key": "flaeche",
@@ -11318,7 +11432,7 @@
       "note_keys": [
         "mindestpauschale"
       ],
-      "labour_variance": 3.62,
+      "labour_variance": 3.47,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.76,
@@ -11429,6 +11543,7 @@
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "garten_pflege",
       "guided_form": [
         {
           "key": "flaeche",
@@ -11501,10 +11616,10 @@
         "bewaesserung_bauseits",
         "witterung"
       ],
-      "labour_variance": 3.01,
+      "labour_variance": 2.88,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.24,
+      "small_job_premium": 1.22,
       "operations": [
         {
           "key": "kurz_maehen",
@@ -11635,6 +11750,7 @@
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "garten_pflege",
       "guided_form": [
         {
           "key": "flaeche",
@@ -11715,10 +11831,10 @@
       "note_keys": [
         "mindestpauschale"
       ],
-      "labour_variance": 3.71,
+      "labour_variance": 3.59,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.5,
+      "small_job_premium": 1.49,
       "operations": [
         {
           "key": "zusammen",
@@ -11803,6 +11919,7 @@
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "garten_pflege",
       "guided_form": [
         {
           "key": "laenge",
@@ -11922,7 +12039,7 @@
       "note_keys": [
         "vogelschutz_zeitraum"
       ],
-      "labour_variance": 3.99,
+      "labour_variance": 3.84,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.29,
@@ -12010,6 +12127,7 @@
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "garten_pflege",
       "guided_form": [
         {
           "key": "anzahl",
@@ -12101,7 +12219,7 @@
         "vogelschutz_zeitraum",
         "baumschutz_satzung"
       ],
-      "labour_variance": 4.47,
+      "labour_variance": 4.29,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.18,
@@ -12189,6 +12307,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "anzahl",
@@ -12311,7 +12430,7 @@
         "faellung_haftung",
         "stubben_extra"
       ],
-      "labour_variance": 4.84,
+      "labour_variance": 4.24,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.11,
@@ -12422,6 +12541,7 @@
       "condition_axis": "raeumflaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "garten_pflege",
       "guided_form": [
         {
           "key": "flaeche",
@@ -12514,7 +12634,7 @@
         "streumittel_vorgabe",
         "wartungsvertrag"
       ],
-      "labour_variance": 4.8,
+      "labour_variance": 4.57,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.04,
@@ -12602,6 +12722,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "flaeche",
@@ -12693,10 +12814,10 @@
         "bewaesserung_bauseits",
         "witterung"
       ],
-      "labour_variance": 2.73,
+      "labour_variance": 2.63,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.19,
+      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "fraesen",
@@ -12804,6 +12925,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "flaeche",
@@ -12895,10 +13017,10 @@
         "bewaesserung_bauseits",
         "rollrasen_sofort_verlegen"
       ],
-      "labour_variance": 2.18,
+      "labour_variance": 2.13,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "vorbereitung",
@@ -12983,6 +13105,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "flaeche",
@@ -13075,10 +13198,10 @@
         "anwachsgarantie",
         "bewaesserung_bauseits"
       ],
-      "labour_variance": 3.22,
+      "labour_variance": 3.03,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.23,
+      "small_job_premium": 1.25,
       "operations": [
         {
           "key": "aushub",
@@ -13209,6 +13332,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "laenge",
@@ -13308,7 +13432,7 @@
         "anwachsgarantie",
         "bewaesserung_bauseits"
       ],
-      "labour_variance": 3.31,
+      "labour_variance": 3.07,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.13,
@@ -13419,6 +13543,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "flaeche",
@@ -13549,7 +13674,7 @@
         "wasseranschluss_bauseits",
         "winterfest_machen"
       ],
-      "labour_variance": 2.72,
+      "labour_variance": 2.62,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.09,
@@ -13683,6 +13808,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "flaeche",
@@ -13801,7 +13927,7 @@
         "entwaesserung",
         "abtransport"
       ],
-      "labour_variance": 2.67,
+      "labour_variance": 2.56,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.06,
@@ -13935,6 +14061,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "flaeche",
@@ -14036,10 +14163,10 @@
         "holzschutz_intervall",
         "gefaelle"
       ],
-      "labour_variance": 2.53,
+      "labour_variance": 2.43,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "unterbau",
@@ -14147,6 +14274,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "laenge",
@@ -14262,10 +14390,10 @@
         "grenzabstand",
         "leitungen_im_boden"
       ],
-      "labour_variance": 2.58,
+      "labour_variance": 2.47,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "fundamente",
@@ -14350,6 +14478,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "laenge",
@@ -14497,10 +14626,10 @@
         "windlast_fest",
         "holzschutz_intervall"
       ],
-      "labour_variance": 2.68,
+      "labour_variance": 2.57,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.08,
+      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "fundamente",
@@ -14585,6 +14714,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "flaeche",
@@ -14673,7 +14803,7 @@
         "unterbau_tragfaehig",
         "abtransport"
       ],
-      "labour_variance": 2.6,
+      "labour_variance": 2.48,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.08,
@@ -14784,6 +14914,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "laenge",
@@ -14904,10 +15035,10 @@
         "entwaesserung",
         "abtransport"
       ],
-      "labour_variance": 3.16,
+      "labour_variance": 2.89,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "graben",
@@ -15015,6 +15146,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "stufen",
@@ -15100,10 +15232,10 @@
         "absturzsicherung_norm",
         "gefaelle"
       ],
-      "labour_variance": 2.86,
+      "labour_variance": 2.69,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "aushub",
@@ -15211,6 +15343,7 @@
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "groesse",
@@ -15371,7 +15504,7 @@
         "genehmigung_bau",
         "leitungen_im_boden"
       ],
-      "labour_variance": 2.69,
+      "labour_variance": 2.63,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.01,
@@ -15476,8 +15609,8 @@
       "label_de": "WC tauschen (wandhängend)",
       "unit": "Stk",
       "setup_hours": [
-        0.6,
-        1.0
+        0.65,
+        1.05
       ],
       "typical_size": [
         1,
@@ -15647,10 +15780,10 @@
         "absperrventil",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.99,
+      "labour_variance": 2.94,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.09,
+      "small_job_premium": 1.1,
       "operations": [
         {
           "key": "demontage",
@@ -15667,8 +15800,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            20,
-            35
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -15752,8 +15885,8 @@
       "label_de": "Waschtisch mit Armatur tauschen",
       "unit": "Stk",
       "setup_hours": [
-        0.5,
-        0.9
+        0.55,
+        0.95
       ],
       "typical_size": [
         1,
@@ -15929,10 +16062,10 @@
       "note_keys": [
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.94,
+      "labour_variance": 2.9,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.1,
+      "small_job_premium": 1.11,
       "operations": [
         {
           "key": "demontage",
@@ -15949,8 +16082,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            15,
-            30
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -16157,7 +16290,7 @@
         "gasleitung_normgerecht",
         "foerderung"
       ],
-      "labour_variance": 1.97,
+      "labour_variance": 1.99,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.03,
@@ -16180,7 +16313,7 @@
             35,
             60
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "metall",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -16262,8 +16395,8 @@
       "label_de": "Rohrbruch orten und reparieren",
       "unit": "psch",
       "setup_hours": [
-        0.8,
-        1.5
+        0.85,
+        1.6
       ],
       "typical_size": [
         1,
@@ -16416,7 +16549,7 @@
         "folgeschaeden",
         "oeffnung_wand"
       ],
-      "labour_variance": 4.09,
+      "labour_variance": 4.03,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.09,
@@ -16459,8 +16592,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            30,
-            90
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -16512,6 +16645,37 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "notdienst_anfahrt",
+          "label_de": "Notdienst-Anfahrt",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "fee_net": {
+            "AT": [
+              70,
+              100
+            ]
+          },
+          "only_if": "notdienst"
         }
       ]
     },
@@ -16521,8 +16685,8 @@
       "label_de": "Steckdose setzen (Unterputz, Bestand)",
       "unit": "Stk",
       "setup_hours": [
-        0.2,
-        0.35
+        0.25,
+        0.4
       ],
       "typical_size": [
         1,
@@ -16543,7 +16707,7 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -16705,10 +16869,10 @@
         "e_befund",
         "altbau_leitungen"
       ],
-      "labour_variance": 3.37,
+      "labour_variance": 3.16,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.73,
+      "small_job_premium": 2.0,
       "operations": [
         {
           "key": "dose",
@@ -16716,8 +16880,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.28,
-            0.5
+            0.22,
+            0.38
           ],
           "material_per_unit": [
             0.0,
@@ -16725,8 +16889,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            2,
-            6
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -16739,8 +16903,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.18,
-            0.32
+            0.1,
+            0.18
           ],
           "material_per_unit": [
             0.0,
@@ -16809,7 +16973,7 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -16981,10 +17145,10 @@
         "e_befund",
         "staub"
       ],
-      "labour_variance": 3.26,
+      "labour_variance": 3.16,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.48,
+      "small_job_premium": 1.49,
       "operations": [
         {
           "key": "schlitz",
@@ -17108,7 +17272,7 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -17229,7 +17393,7 @@
         "e_befund",
         "abschaltung"
       ],
-      "labour_variance": 3.17,
+      "labour_variance": 3.08,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.05,
@@ -17252,7 +17416,7 @@
             8,
             18
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "metall",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -17499,10 +17663,10 @@
         "staub",
         "abtransport"
       ],
-      "labour_variance": 2.87,
+      "labour_variance": 3.47,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.2,
+      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "abbruch",
@@ -17525,7 +17689,11 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "disposal": {
+            "type": "bauschutt",
+            "container": "skip_7_10m3"
+          }
         },
         {
           "key": "entsorgung",
@@ -17589,10 +17757,10 @@
         "asbest_vor_1990",
         "staub"
       ],
-      "labour_variance": 2.81,
+      "labour_variance": 3.4,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.34,
+      "small_job_premium": 1.36,
       "operations": [
         {
           "key": "abbruch",
@@ -17656,12 +17824,12 @@
         1
       ],
       "market_band_at": [
-        120,
-        260
+        90,
+        180
       ],
       "market_band_de": [
-        125,
-        280
+        90,
+        180
       ],
       "band_basis": "total",
       "sources": [
@@ -17674,7 +17842,7 @@
       "segment": "Sanitär- / Klempner",
       "messy": false,
       "emergency_capable": true,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -17755,34 +17923,11 @@
       "note_keys": [
         "notdienst_pauschale"
       ],
-      "labour_variance": 3.43,
+      "labour_variance": 3.47,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.13,
+      "small_job_premium": 1.24,
       "operations": [
-        {
-          "key": "anfahrt",
-          "label_de": "Anfahrt Notdienst",
-          "unit": "Stk",
-          "kind": "travel",
-          "hours_per_unit": [
-            0.5,
-            0.9
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
         {
           "key": "diagnose",
           "label_de": "Erstdiagnose vor Ort",
@@ -17805,6 +17950,37 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "notdienst_anfahrt",
+          "label_de": "Notdienst-Anfahrt",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "fee_net": {
+            "AT": [
+              70,
+              100
+            ]
+          },
+          "only_if": "notdienst"
         }
       ]
     },
@@ -17840,7 +18016,7 @@
       "segment": "Rohrreinigung",
       "messy": false,
       "emergency_capable": true,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -17949,10 +18125,10 @@
       "note_keys": [
         "folgeschaeden"
       ],
-      "labour_variance": 3.32,
+      "labour_variance": 3.28,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.15,
+      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "reinigung",
@@ -17999,6 +18175,37 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "notdienst_anfahrt",
+          "label_de": "Notdienst-Anfahrt",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "fee_net": {
+            "AT": [
+              70,
+              100
+            ]
+          },
+          "only_if": "notdienst"
         }
       ]
     },
@@ -18034,7 +18241,7 @@
       "segment": "Rohrreinigung",
       "messy": false,
       "emergency_capable": true,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -18126,12 +18333,7 @@
           "default": "regulaer",
           "note_if": {},
           "help_de": "",
-          "uplift": {
-            "abend": [
-              0.2,
-              0.4
-            ]
-          },
+          "uplift": {},
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
@@ -18141,7 +18343,7 @@
         "folgeschaeden",
         "fremdkoerper"
       ],
-      "labour_variance": 3.6,
+      "labour_variance": 3.55,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.1,
@@ -18191,6 +18393,37 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "notdienst_anfahrt",
+          "label_de": "Notdienst-Anfahrt",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "fee_net": {
+            "AT": [
+              70,
+              100
+            ]
+          },
+          "only_if": "notdienst"
         }
       ]
     },
@@ -18306,10 +18539,10 @@
       "note_keys": [
         "protokoll_versicherung"
       ],
-      "labour_variance": 3.56,
+      "labour_variance": 3.41,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.17,
+      "small_job_premium": 1.18,
       "operations": [
         {
           "key": "befahrung",
@@ -18355,7 +18588,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         }
       ]
     },
@@ -18391,7 +18625,7 @@
       "segment": "Sanitär- / Klempner",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -18498,10 +18732,10 @@
       "note_keys": [
         "absperrventil"
       ],
-      "labour_variance": 3.4,
+      "labour_variance": 3.37,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.2,
+      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "demontage",
@@ -18606,7 +18840,7 @@
       "segment": "Sanitär- / Klempner",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -18710,7 +18944,7 @@
       "note_keys": [
         "ersatzteil_verfuegbarkeit"
       ],
-      "labour_variance": 3.69,
+      "labour_variance": 3.66,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.08,
@@ -18792,8 +19026,8 @@
       "label_de": "Badewanne tauschen",
       "unit": "Stk",
       "setup_hours": [
-        1.0,
-        1.8
+        1.05,
+        1.95
       ],
       "typical_size": [
         1,
@@ -18939,7 +19173,7 @@
       "labour_variance": 2.84,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "demontage",
@@ -18956,8 +19190,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            40,
-            120
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -19123,7 +19357,7 @@
         "fliesen_folgt",
         "foerderung_barrierefrei"
       ],
-      "labour_variance": 2.93,
+      "labour_variance": 2.94,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.03,
@@ -19146,7 +19380,7 @@
             180,
             400
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "baumischabfall",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -19398,7 +19632,7 @@
         "wand_lot",
         "silikon_wartungsfuge"
       ],
-      "labour_variance": 3.56,
+      "labour_variance": 3.51,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.08,
@@ -19607,7 +19841,7 @@
       "labour_variance": 2.82,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "demontage",
@@ -19810,10 +20044,10 @@
         "bleirohre_vor_1970",
         "abstimmung_hausgemeinschaft"
       ],
-      "labour_variance": 3.15,
+      "labour_variance": 3.12,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.17,
+      "small_job_premium": 1.2,
       "operations": [
         {
           "key": "stemmen",
@@ -19821,8 +20055,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.25,
-            0.45
+            0.2,
+            0.36
           ],
           "material_per_unit": [
             0.0,
@@ -19844,8 +20078,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.55
+            0.25,
+            0.46
           ],
           "material_per_unit": [
             14,
@@ -19913,8 +20147,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.38
+            0.16,
+            0.3
           ],
           "material_per_unit": [
             3,
@@ -19938,8 +20172,8 @@
       "label_de": "Waschmaschinenanschluss setzen",
       "unit": "Stk",
       "setup_hours": [
-        0.5,
-        0.9
+        0.55,
+        0.95
       ],
       "typical_size": [
         1,
@@ -20062,10 +20296,10 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.16,
+      "labour_variance": 3.13,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "leitung",
@@ -20082,8 +20316,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            15,
-            40
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -20147,7 +20381,7 @@
       "segment": "Sanitär- / Klempner",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -20241,10 +20475,10 @@
         "rauchfangkehrer",
         "wartungsvertrag"
       ],
-      "labour_variance": 3.0,
+      "labour_variance": 3.13,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "wartung",
@@ -20252,8 +20486,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.2,
-            2.0
+            1.0,
+            1.8
           ],
           "material_per_unit": [
             0.0,
@@ -20405,10 +20639,10 @@
       "note_keys": [
         "protokoll_versicherung"
       ],
-      "labour_variance": 3.83,
+      "labour_variance": 3.7,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.07,
+      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "pruefung",
@@ -20454,7 +20688,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         }
       ]
     },
@@ -20556,7 +20791,7 @@
         "fliesen_nicht_enthalten",
         "abdichtung_nicht_enthalten"
       ],
-      "labour_variance": 2.98,
+      "labour_variance": 3.0,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.03,
@@ -20579,7 +20814,7 @@
             280,
             600
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "baumischabfall",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -20590,8 +20825,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            10,
-            18
+            9,
+            16
           ],
           "material_per_unit": [
             280,
@@ -20636,8 +20871,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            8,
-            14
+            7,
+            13
           ],
           "material_per_unit": [
             0.0,
@@ -20807,7 +21042,7 @@
         "koordination_gewerke",
         "bad_nicht_nutzbar"
       ],
-      "labour_variance": 2.93,
+      "labour_variance": 2.96,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.02,
@@ -20818,8 +21053,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            14,
-            26
+            12,
+            23
           ],
           "material_per_unit": [
             0.0,
@@ -20830,7 +21065,7 @@
             900,
             2100
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "baumischabfall",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -20984,7 +21219,7 @@
       "segment": "Elektriker",
       "messy": false,
       "emergency_capable": true,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -21108,34 +21343,11 @@
         "e_befund",
         "folgearbeiten_nach_aufwand"
       ],
-      "labour_variance": 3.84,
+      "labour_variance": 3.66,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.13,
       "operations": [
-        {
-          "key": "anfahrt",
-          "label_de": "Anfahrt",
-          "unit": "Stk",
-          "kind": "travel",
-          "hours_per_unit": [
-            0.3,
-            0.6
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
         {
           "key": "messung",
           "label_de": "Messtechnische Eingrenzung",
@@ -21181,6 +21393,37 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "notdienst_anfahrt",
+          "label_de": "Notdienst-Anfahrt",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "fee_net": {
+            "AT": [
+              70,
+              100
+            ]
+          },
+          "only_if": "notdienst"
         }
       ]
     },
@@ -21216,7 +21459,7 @@
       "segment": "Elektriker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -21329,7 +21572,7 @@
         "befund_maengel_extra",
         "befund_intervall"
       ],
-      "labour_variance": 3.67,
+      "labour_variance": 3.44,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.08,
@@ -21401,7 +21644,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         }
       ]
     },
@@ -21437,7 +21681,7 @@
       "segment": "Elektriker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -21529,10 +21773,10 @@
         "befund_intervall",
         "pruefplakette"
       ],
-      "labour_variance": 4.65,
+      "labour_variance": 4.43,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.35,
+      "small_job_premium": 1.36,
       "operations": [
         {
           "key": "pruefung",
@@ -21614,7 +21858,7 @@
       "segment": "Elektriker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -21743,10 +21987,10 @@
       "note_keys": [
         "e_befund"
       ],
-      "labour_variance": 3.43,
+      "labour_variance": 3.32,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.65,
+      "small_job_premium": 1.66,
       "operations": [
         {
           "key": "tausch",
@@ -21828,7 +22072,7 @@
       "segment": "Elektriker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -21905,7 +22149,7 @@
       "note_keys": [
         "untergrund_tragfaehig"
       ],
-      "labour_variance": 4.22,
+      "labour_variance": 4.05,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.43,
@@ -21990,7 +22234,7 @@
       "segment": "Elektriker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -22067,7 +22311,7 @@
       "note_keys": [
         "rauchmelder_pflicht"
       ],
-      "labour_variance": 3.26,
+      "labour_variance": 3.21,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.17,
@@ -22126,8 +22370,8 @@
       "label_de": "Außensteckdose setzen (IP44)",
       "unit": "Stk",
       "setup_hours": [
-        0.4,
-        0.8
+        0.45,
+        0.85
       ],
       "typical_size": [
         1,
@@ -22152,8 +22396,8 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "umfeld",
-      "access_axis": "grundstueck",
+      "condition_axis": "elektro",
+      "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
         {
@@ -22230,10 +22474,10 @@
       "note_keys": [
         "e_befund"
       ],
-      "labour_variance": 3.5,
+      "labour_variance": 3.36,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.29,
+      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "durchfuehrung",
@@ -22250,8 +22494,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            3,
-            10
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -22338,7 +22582,7 @@
       "segment": "Elektriker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -22406,7 +22650,7 @@
         "e_befund",
         "anschluss_konzessioniert"
       ],
-      "labour_variance": 3.68,
+      "labour_variance": 3.54,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.14,
@@ -22468,7 +22712,7 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -22568,10 +22812,10 @@
       "note_keys": [
         "messprotokoll_netzwerk"
       ],
-      "labour_variance": 3.33,
+      "labour_variance": 3.23,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.42,
+      "small_job_premium": 1.43,
       "operations": [
         {
           "key": "leitung",
@@ -22674,8 +22918,8 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "umfeld",
-      "access_axis": "grundstueck",
+      "condition_axis": "elektro",
+      "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
         {
@@ -22782,7 +23026,7 @@
         "foerderung",
         "lastmanagement"
       ],
-      "labour_variance": 3.29,
+      "labour_variance": 3.21,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.06,
@@ -22936,7 +23180,7 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -23026,10 +23270,10 @@
         "abschaltung",
         "e_befund"
       ],
-      "labour_variance": 3.53,
+      "labour_variance": 3.42,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.52,
+      "small_job_premium": 1.53,
       "operations": [
         {
           "key": "montage",
@@ -23111,7 +23355,7 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -23245,10 +23489,10 @@
         "koordination_gewerke",
         "abschaltung"
       ],
-      "labour_variance": 3.28,
+      "labour_variance": 3.12,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.04,
+      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "schlitze",
@@ -23256,8 +23500,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.22,
-            0.4
+            0.165,
+            0.3
           ],
           "material_per_unit": [
             0.0,
@@ -23279,8 +23523,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.36
+            0.15,
+            0.27
           ],
           "material_per_unit": [
             7,
@@ -23302,8 +23546,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.06,
-            0.12
+            0.045,
+            0.09
           ],
           "material_per_unit": [
             6,
@@ -23325,8 +23569,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.14,
-            0.26
+            0.105,
+            0.195
           ],
           "material_per_unit": [
             9,
@@ -23348,8 +23592,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.14,
-            0.26
+            0.105,
+            0.195
           ],
           "material_per_unit": [
             2,
@@ -23371,8 +23615,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.05,
-            0.1
+            0.04,
+            0.075
           ],
           "material_per_unit": [
             0.0,
@@ -23422,7 +23666,7 @@
       "segment": "Elektriker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -23522,7 +23766,7 @@
         "neutralleiter_noetig",
         "system_bindung"
       ],
-      "labour_variance": 3.38,
+      "labour_variance": 3.33,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.1,
@@ -23630,7 +23874,7 @@
       "segment": "Elektriker",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "wohnung",
+      "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -23728,7 +23972,7 @@
       "note_keys": [
         "bestandsleitung_nutzbar"
       ],
-      "labour_variance": 3.51,
+      "labour_variance": 3.43,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.08,
@@ -23841,7 +24085,7 @@
         "staub",
         "abtransport"
       ],
-      "labour_variance": 3.09,
+      "labour_variance": 3.14,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.05,
@@ -24064,10 +24308,10 @@
         "aufmass_vor_fertigung",
         "absturzsicherung_norm"
       ],
-      "labour_variance": 2.92,
+      "labour_variance": 2.88,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.16,
+      "small_job_premium": 1.18,
       "operations": [
         {
           "key": "aufmass",
@@ -24113,7 +24357,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         },
         {
           "key": "montage",
@@ -24169,7 +24414,7 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "none",
       "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
@@ -24225,7 +24470,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         },
         {
           "key": "abbau",
@@ -24279,9 +24525,9 @@
       "group": "Bauen & Renovieren",
       "segment": "Schlüsseldienst",
       "messy": false,
-      "emergency_capable": true,
-      "condition_axis": "gebaeude",
-      "access_axis": "gebaeude",
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
       "vat_treatment_de": null,
       "guided_form": [
         {
@@ -24309,8 +24555,8 @@
           "help_de": "Zugefallen ist eine Minutensache. Abgesperrt ist eine andere Arbeit.",
           "uplift": {
             "abgesperrt": [
-              0.5,
-              1.0
+              1.05,
+              1.26
             ],
             "sicherheitsschloss": [
               0.9,
@@ -24346,8 +24592,12 @@
           "help_de": "",
           "uplift": {
             "abend": [
-              0.2,
-              0.4
+              0.53,
+              0.74
+            ],
+            "nacht_sonntag": [
+              0.84,
+              1.05
             ]
           },
           "material_uplift": {},
@@ -24389,31 +24639,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            1.0
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
-        {
-          "key": "anfahrt",
-          "label_de": "Anfahrt",
-          "unit": "Stk",
-          "kind": "travel",
-          "hours_per_unit": [
-            0.3,
-            0.7
+            0.7,
+            1.7
           ],
           "material_per_unit": [
             0.0,
@@ -24466,7 +24693,7 @@
       "note_keys": [
         "aufmass_vor_fertigung"
       ],
-      "labour_variance": 3.02,
+      "labour_variance": 3.04,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.27,
@@ -24579,10 +24806,10 @@
         "altgeraet_entsorgung",
         "element_enthalten"
       ],
-      "labour_variance": 2.73,
+      "labour_variance": 2.7,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.13,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "demontage",
@@ -24599,8 +24826,31 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            30,
-            55
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Alttür und Zarge",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -24714,7 +24964,7 @@
         "aufmass_vor_fertigung",
         "untergrund_eben"
       ],
-      "labour_variance": 2.91,
+      "labour_variance": 2.82,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.07,
@@ -24786,7 +25036,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         },
         {
           "key": "montage",
@@ -25050,10 +25301,10 @@
         "abtransport",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 3.26,
+      "labour_variance": 3.32,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.33,
+      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "demontage",
@@ -25160,8 +25411,31 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            35,
-            70
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Altfenster",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -25494,14 +25768,15 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "rate_trade": "glaser",
       "guided_form": [],
       "note_keys": [
         "aufmass_vor_fertigung"
       ],
-      "labour_variance": 3.07,
+      "labour_variance": 3.04,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.21,
+      "small_job_premium": 1.23,
       "operations": [
         {
           "key": "ausbau",
@@ -25518,8 +25793,31 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            18,
-            40
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Altglas",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            10,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -25603,7 +25901,7 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "dach",
       "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
@@ -25612,7 +25910,7 @@
         "asbest_vor_1990",
         "abtransport"
       ],
-      "labour_variance": 2.61,
+      "labour_variance": 2.67,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.03,
@@ -25638,7 +25936,11 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "disposal": {
+            "type": "bauschutt",
+            "container": "skip_7_10m3"
+          }
         },
         {
           "key": "lattung",
@@ -25740,14 +26042,14 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "dach",
       "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "geruest_erforderlich",
         "witterung"
       ],
-      "labour_variance": 2.89,
+      "labour_variance": 2.88,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.19,
@@ -25770,7 +26072,7 @@
             2,
             5
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "metall",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -25852,7 +26154,7 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "dach",
       "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
@@ -25965,7 +26267,7 @@
       "messy": false,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "dach",
       "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
@@ -26038,10 +26340,10 @@
         "hydraulischer_abgleich",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.91,
+      "labour_variance": 2.94,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.18,
+      "small_job_premium": 1.19,
       "operations": [
         {
           "key": "demontage",
@@ -26061,7 +26363,7 @@
             25,
             55
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "metall",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -26173,10 +26475,10 @@
         "estrich_folgt",
         "aufbauhoehe"
       ],
-      "labour_variance": 2.62,
+      "labour_variance": 2.66,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.1,
+      "small_job_premium": 1.11,
       "operations": [
         {
           "key": "daemmung",
@@ -26287,7 +26589,7 @@
         "stromanschluss_bauseits",
         "heizlastberechnung"
       ],
-      "labour_variance": 2.3,
+      "labour_variance": 2.34,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.01,
@@ -26310,7 +26612,7 @@
             80,
             200
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "metall",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -26422,10 +26724,10 @@
         "rauchfangkehrer",
         "brandschutz_abstand"
       ],
-      "labour_variance": 3.21,
+      "labour_variance": 3.24,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.08,
+      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "anschluss",
@@ -26503,7 +26805,7 @@
       "segment": "Umzugsunternehmen",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [],
@@ -26512,10 +26814,10 @@
         "kein_lift",
         "versicherung"
       ],
-      "labour_variance": 3.23,
+      "labour_variance": 3.19,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "verpacken",
@@ -26584,7 +26886,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         }
       ]
     },
@@ -26616,7 +26919,7 @@
       "segment": "Transportunternehmen",
       "messy": true,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
+      "condition_axis": "fuellgrad",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [],
@@ -26624,10 +26927,10 @@
         "abtransport",
         "wertgegenstaende"
       ],
-      "labour_variance": 3.51,
+      "labour_variance": 3.54,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "raeumen",
@@ -26650,7 +26953,11 @@
           "debris_type": "sperrmuell",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "disposal": {
+            "type": "sperrmuell",
+            "container": "skip_7_10m3"
+          }
         },
         {
           "key": "entsorgung",
@@ -27050,7 +27357,7 @@
       "messy": false,
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
-      "access_axis": "gebaeude",
+      "access_axis": "none",
       "vat_treatment_de": null,
       "guided_form": [
         {
@@ -27198,7 +27505,7 @@
       "segment": "Schädlingsbekämpfung",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "verschmutzung",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -27505,7 +27812,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.64,
+      "labour_variance": 3.67,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.1,
@@ -28407,7 +28714,7 @@
       "note_keys": [
         "transport_werkstatt"
       ],
-      "labour_variance": 3.05,
+      "labour_variance": 3.04,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.02,
@@ -28433,7 +28740,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         },
         {
           "key": "demontage",
@@ -28535,7 +28843,7 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "dach",
       "vat_treatment_de": "pv_zero",
       "guided_form": [],
       "note_keys": [
@@ -28671,7 +28979,7 @@
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -29082,7 +29390,7 @@
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -29373,10 +29681,10 @@
       "note_keys": [
         "element_bauseits"
       ],
-      "labour_variance": 3.44,
+      "labour_variance": 3.27,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.17,
+      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "demontage",
@@ -29393,8 +29701,31 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            18,
-            35
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Alttür",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -29681,7 +30012,7 @@
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -29817,7 +30148,7 @@
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -30179,7 +30510,7 @@
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -30336,7 +30667,7 @@
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
+      "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
@@ -30569,10 +30900,10 @@
         "unabhaengigkeit",
         "laborkosten_extra"
       ],
-      "labour_variance": 3.96,
+      "labour_variance": 3.97,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.05,
+      "small_job_premium": 1.1,
       "operations": [
         {
           "key": "ortstermin",
@@ -30580,8 +30911,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            3.0,
-            6.0
+            2.0,
+            4.0
           ],
           "material_per_unit": [
             0.0,
@@ -30603,8 +30934,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            8.0,
-            18.0
+            3.0,
+            8.0
           ],
           "material_per_unit": [
             0.0,
@@ -30618,7 +30949,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "uplift_exempt": true
         }
       ]
     },
@@ -30658,10 +30990,10 @@
         "aw_modellabhaengig",
         "altoel_entsorgung"
       ],
-      "labour_variance": 3.02,
+      "labour_variance": 3.26,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.04,
+      "small_job_premium": 1.11,
       "operations": [
         {
           "key": "arbeit",
@@ -30669,8 +31001,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            1.5
+            0.3,
+            0.6
           ],
           "material_per_unit": [
             0.0,
@@ -30746,10 +31078,10 @@
       "note_keys": [
         "rdks_sensoren"
       ],
-      "labour_variance": 3.65,
+      "labour_variance": 3.46,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "wechsel",
@@ -30757,8 +31089,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.2
+            0.35,
+            0.6
           ],
           "material_per_unit": [
             0.0,

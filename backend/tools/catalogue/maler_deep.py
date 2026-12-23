@@ -185,9 +185,12 @@ MALER_DEEP = [
           Q_MOEBEL],
       operations=[
           # Raufaser peels; woodchip painted over five times does not.
-          Op("loesen", "Tapete lösen und abziehen", "m2", (0.070, 0.160),
+          # Wave B re-fit (rates-07): the hours were fitted at a Maler rate
+          # of 38-55 EUR/h; at the sourced 52-72 they priced 14.49 EUR/m²
+          # against the 5-12 band. Cut by a quarter, as rates-07 estimates.
+          Op("loesen", "Tapete lösen und abziehen", "m2", (0.053, 0.120),
              debris_kg_per_unit=(0.4, 1.2), debris_type="sperrmuell"),
-          Op("reste", "Kleisterreste waschen", "m2", (0.030, 0.060))]),
+          Op("reste", "Kleisterreste waschen", "m2", (0.022, 0.045))]),
 
     J(key="maler.tapezieren", trade="maler", group=G, segment=S,
       label_de="Raufaser tapezieren und streichen", unit="m2",
@@ -197,9 +200,11 @@ MALER_DEEP = [
       note_keys=["untergrund_eben", "trocknung_nutzung"],
       guided_form=[Q_UNTERGRUND, Q_MOEBEL],
       operations=[
-          Op("vorbereiten", "Untergrund vorbereiten und grundieren", "m2", (0.030, 0.055)),
-          Op("tapezieren", "Raufaser ansetzen und tapezieren", "m2", (0.090, 0.150)),
-          Op("anstrich2", "Zwei Anstriche", "m2", (0.055, 0.085)),
+          # Wave B re-fit (rates-07): fitted at a Maler rate of 38-55 EUR/h;
+          # at the sourced 52-72 it priced 23.11 EUR/m² against 11-22. -10 %.
+          Op("vorbereiten", "Untergrund vorbereiten und grundieren", "m2", (0.027, 0.050)),
+          Op("tapezieren", "Raufaser ansetzen und tapezieren", "m2", (0.080, 0.135)),
+          Op("anstrich2", "Zwei Anstriche", "m2", (0.050, 0.076)),
           Op("mat", "Raufaser, Kleister und Farbe", "m2", (0, 0), kind="material",
              material_per_unit=(2.40, 4.20), waste_factor=0.12)]),
 
@@ -241,10 +246,15 @@ MALER_DEEP = [
             default="intakt", note_if={"abblaetternd": "altanstrich_entfernen"}),
           Q_BAUJAHR],
       operations=[
-          Op("demontage", "Beschläge demontieren und montieren", "Stk", (0.25, 0.45)),
-          Op("schleifen", "Schleifen und entstauben", "Stk", (0.45, 0.90)),
-          Op("grundieren", "Grundierung", "Stk", (0.30, 0.55)),
-          Op("lackieren", "Zweimal lackieren mit Zwischenschliff", "Stk", (0.95, 1.80)),
+          # mal-06 and the Wave B re-fit: at the sourced Maler rates one door
+          # priced 295 EUR AT against 120-260 and 257 EUR DE against
+          # aroundhome's 170-250 incl. frame. Cut by about a sixth.
+          Op("demontage", "Beschläge demontieren und montieren", "Stk", (0.20, 0.35)),
+          Op("schleifen", "Schleifen und entstauben", "Stk", (0.35, 0.60)),
+          # No primer on an intact lacquer: it is sanded and recoated (mal-06).
+          # The Grundierung is priced in the "abblätternd" and "Furnier oder
+          # roh" answers instead (pricing.py `altlack`).
+          Op("lackieren", "Zweimal lackieren mit Zwischenschliff", "Stk", (0.70, 1.35)),
           Op("mat", "Grundierung und Lack", "Stk", (0, 0), kind="material",
              material_per_unit=(9.00, 22.00), waste_factor=0.10)]),
 
@@ -262,9 +272,11 @@ MALER_DEEP = [
                      ("guss_alt", "Alter Gussradiator")],
             default="flach")],
       operations=[
-          Op("abdecken", "Abdecken und Abkleben", "Stk", (0.20, 0.35)),
-          Op("schleifen", "Entrosten und anschleifen", "Stk", (0.30, 0.65)),
-          Op("lackieren", "Heizkörperlack, zwei Aufträge", "Stk", (0.50, 1.00)),
+          # mal-05: 1.0-2.0 h per flat panel against a market of 40-105 EUR
+          # (aroundhome 07/2026 40-85; daibau.at 2026 54-105 per radiator).
+          Op("abdecken", "Abdecken und Abkleben", "Stk", (0.10, 0.20)),
+          Op("schleifen", "Entrosten und anschleifen", "Stk", (0.20, 0.40)),
+          Op("lackieren", "Heizkörperlack, zwei Aufträge", "Stk", (0.40, 0.70)),
           Op("mat", "Grundierung und Heizkörperlack", "Stk", (0, 0), kind="material",
              material_per_unit=(7.00, 16.00), waste_factor=0.10)]),
 
@@ -280,14 +292,19 @@ MALER_DEEP = [
             options=[("gut", "Gut, nur anschleifen"),
                      ("verwittert", "Verwittert, Altanstrich lose"),
                      ("schaeden", "Holzschäden sichtbar")],
-            default="verwittert",
+            # mal-04: a window repainted on schedule is the common case;
+            # "verwittert" was the default and the zero-uplift base.
+            default="gut",
             note_if={"schaeden": "untergrund_tragfaehig"}),
           Q_BAUJAHR, Q_GERUEST_FENSTER],
       operations=[
-          Op("demontage", "Beschläge lösen und wieder montieren", "Stk", (0.30, 0.55)),
-          Op("vorbereiten", "Altanstrich anschleifen, lose Teile entfernen", "Stk", (0.70, 1.60)),
-          Op("grundieren", "Holzgrundierung", "Stk", (0.35, 0.70)),
-          Op("lackieren", "Zweimal Wetterschutzlack", "Stk", (0.90, 1.80)),
+          # mal-04: 285 EUR per window against 60-160 (aroundhome 30.07.2026
+          # inside only 60-100; aroundhome 16.09.2026 60-160 per window).
+          # Beschläge and glass are taped, not taken off.
+          Op("demontage", "Beschläge und Glas abkleben", "Stk", (0.15, 0.30)),
+          Op("vorbereiten", "Altanstrich anschleifen, lose Teile entfernen", "Stk", (0.40, 0.90)),
+          Op("grundieren", "Holzgrundierung", "Stk", (0.15, 0.35)),
+          Op("lackieren", "Zweimal Wetterschutzlack", "Stk", (0.60, 1.20)),
           Op("mat", "Grundierung, Lack und Dichtstoff", "Stk", (0, 0), kind="material",
              material_per_unit=(14.00, 32.00), waste_factor=0.10)]),
 
@@ -361,10 +378,13 @@ MALER_DEEP = [
             default="haarriss",
             note_if={"setzriss": "statik_nicht_tragend"})],
       operations=[
-          Op("oeffnen", "Riss öffnen und entstauben", "lfm", (0.060, 0.140),
+          # Wave B re-fit (rates-07): 30.86 EUR/lfm AT at the sourced Maler
+          # rate against 9-28 at the check size, and 30.32 at the 8 lfm the
+          # form opens on. -22 %.
+          Op("oeffnen", "Riss öffnen und entstauben", "lfm", (0.045, 0.105),
              debris_kg_per_unit=(0.3, 0.9)),
-          Op("verfuellen", "Armieren und verspachteln", "lfm", (0.090, 0.200)),
-          Op("schleifen", "Schleifen und ausbessern", "lfm", (0.050, 0.110)),
+          Op("verfuellen", "Armieren und verspachteln", "lfm", (0.065, 0.150)),
+          Op("schleifen", "Schleifen und ausbessern", "lfm", (0.035, 0.085)),
           Op("mat", "Armierband, Spachtel, Grundierung", "lfm", (0, 0), kind="material",
              material_per_unit=(1.20, 3.00), waste_factor=0.10)]),
 

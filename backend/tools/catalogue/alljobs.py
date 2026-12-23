@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0, '.')
 import axes
+import economics
 import pricing
 from extra_forms import EXTRA_FORMS
 from schema import validate_questions
@@ -83,6 +84,11 @@ _unused = pricing.apply(ALL_JOBS)
 assert not _unused, (
     "pricing entries that matched no question — a renamed question stops being "
     f"priced silently: {_unused}")
+
+# Rate classes, travel, disposal and the Notdienst call-out (Wave B). After
+# the answer prices, because a folded disposal must not leave a question
+# dropping a tonnage that is no longer there.
+economics.apply(ALL_JOBS)
 
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every

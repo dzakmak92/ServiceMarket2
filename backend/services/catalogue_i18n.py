@@ -224,6 +224,40 @@ AXES: dict[str, dict[str, str]] = {
         "tr": "Sadece iskeleden erişilebilir",
         "es": "Solo accesible desde andamio"},
 
+    # Condition options — clearance (svc-05)
+    "Füllgrad der Räume": {
+        "en": "How full the rooms are", "tr": "Odaların doluluk durumu",
+        "es": "Grado de ocupación de las habitaciones"},
+    "Wenig Inhalt, frei zugänglich": {
+        "en": "Little in them, easy to reach", "tr": "Az eşya, rahat erişim",
+        "es": "Poco contenido, de fácil acceso"},
+    "Normal möbliert": {
+        "en": "Normally furnished", "tr": "Normal eşyalı",
+        "es": "Amueblado con normalidad"},
+    "Voll, dicht gestellt": {
+        "en": "Full, tightly packed", "tr": "Dolu, sıkışık yerleştirilmiş",
+        "es": "Lleno, muy abarrotado"},
+    "Überfüllt, Messie-Haushalt": {
+        "en": "Overfilled, hoarder household", "tr": "Aşırı dolu, istifçi hanesi",
+        "es": "Desbordado, vivienda con acumulación compulsiva"},
+
+    # Access options — roof (geb-08)
+    "Dachneigung und Zugang": {
+        "en": "Roof pitch and access", "tr": "Çatı eğimi ve erişim",
+        "es": "Pendiente del tejado y acceso"},
+    "Normal geneigt, vom Gerüst aus begehbar": {
+        "en": "Normal pitch, walkable from the scaffold",
+        "tr": "Normal eğimli, iskeleden üzerinde yürünebilir",
+        "es": "Pendiente normal, transitable desde el andamio"},
+    "Steil, Arbeiten mit Dachhaken und Seilsicherung": {
+        "en": "Steep, working with roof hooks and a rope harness",
+        "tr": "Dik, çatı kancası ve halat emniyetiyle çalışma",
+        "es": "Empinado, trabajo con ganchos de tejado y cuerda de seguridad"},
+    "Sehr steil (über 45°) oder viele Gauben und Anschlüsse": {
+        "en": "Very steep (over 45°) or many dormers and junctions",
+        "tr": "Çok dik (45° üzeri) veya çok sayıda çatı penceresi ve birleşim",
+        "es": "Muy empinado (más de 45°) o muchas buhardas y encuentros"},
+
     # Access options — workshop
     "In der Werkstatt": {
         "en": "At the workshop", "tr": "Atölyede", "es": "En el taller"},
@@ -2816,6 +2850,22 @@ OPTIONS: dict[str, dict[str, str]] = {
 # What the customer reads on the quote and the invoice.
 
 QUOTE_LINES: dict[str, dict[str, str]] = {
+    # Wave B: the night call-out fee and the per-piece disposal lines.
+    'Notdienst-Anfahrt': {
+        "en": 'Emergency call-out fee', "tr": 'Acil servis gidiş ücreti',
+        "es": 'Tarifa de desplazamiento de urgencia'},
+    'Entsorgung Altfenster': {
+        "en": 'Disposal of the old window', "tr": 'Eski pencerenin bertarafı',
+        "es": 'Eliminación de la ventana antigua'},
+    'Entsorgung Altglas': {
+        "en": 'Disposal of the old glass', "tr": 'Eski camın bertarafı',
+        "es": 'Eliminación del vidrio antiguo'},
+    'Entsorgung Alttür und Zarge': {
+        "en": 'Disposal of the old door and frame', "tr": 'Eski kapı ve kasanın bertarafı',
+        "es": 'Eliminación de la puerta y el marco antiguos'},
+    'Entsorgung Alttür': {
+        "en": 'Disposal of the old door', "tr": 'Eski kapının bertarafı',
+        "es": 'Eliminación de la puerta antigua'},
     'Abholung und Rücklieferung (Werkstatt)': {
         "en": 'Collection and return delivery (workshop)', "tr": 'Teslim alma ve geri teslim (atölye)',
         "es": 'Recogida y devolución (taller)'},
@@ -3647,12 +3697,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Altwanne ausbauen': {
         "en": 'Remove the old bath', "tr": 'Eski küveti sökme',
         "es": 'Retirar la bañera antigua'},
-    'Anfahrt': {
-        "en": 'Travel to site', "tr": 'Gidiş',
-        "es": 'Desplazamiento'},
-    'Anfahrt Notdienst': {
-        "en": 'Emergency call-out travel', "tr": 'Acil servis gidişi',
-        "es": 'Desplazamiento de urgencia'},
     'Anlage inkl. Außenstation': {
         "en": 'System including door station', "tr": 'Dış ünite dahil sistem',
         "es": 'Sistema incl. placa exterior'},
@@ -3758,9 +3802,9 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Beschläge demontieren und montieren': {
         "en": 'Remove and refit ironmongery', "tr": 'Donanımı sökme ve takma',
         "es": 'Desmontar y montar herrajes'},
-    'Beschläge lösen und wieder montieren': {
-        "en": 'Free off and refit ironmongery', "tr": 'Donanımı sökme ve yeniden takma',
-        "es": 'Soltar y volver a montar herrajes'},
+    'Beschläge und Glas abkleben': {
+        "en": 'Mask the ironmongery and glass', "tr": 'Donanımı ve camı bantla kapatma',
+        "es": 'Enmascarar herrajes y vidrio'},
     'Bezugsstoff': {
         "en": 'Cover fabric', "tr": 'Kılıf kumaşı',
         "es": 'Tela de tapizado'},
