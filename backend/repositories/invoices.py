@@ -21,6 +21,7 @@ from decimal import Decimal, ROUND_HALF_UP
 # generated columns, the PDF's per-rate table and the USt-VA grouping all
 # agree on it.
 CENT = Decimal("0.01")
+from datetime import date, timedelta
 from typing import Any, Optional
 
 from db import pg
@@ -1018,7 +1019,8 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
     """
     from services import local_time
     await mark_overdue(pro_id)
-    return await pg.fetch(
+    today = local_time.today()
+    rows = await pg.fetch(
         """
         select i.id, i.invoice_number, i.type::text as type,
                i.payment_state::text as payment_state,
@@ -1027,14 +1029,20 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
                c.name as customer_name, c.email as customer_email,
                c.phone as customer_phone,
                $2::date - i.due_date as days_overdue,
+               r.id::text as last_reminder_id,
                r.level as last_reminder_level, r.sent_on as last_reminder_on,
-               r.n as reminder_count
+               r.n as reminder_count,
+               top.rank as top_reminder_rank
           from invoices i
           left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
           left join lateral (
-            select level, sent_on, count(*) over () as n from invoice_reminders
+            select id, level, sent_on, count(*) over () as n from invoice_reminders
              where invoice_id = i.id order by sent_on desc, created_at desc limit 1
           ) r on true
+          left join lateral (
+            select max(array_position(array['reminder','first','second'], level)) as rank
+              from invoice_reminders where invoice_id = i.id
+          ) top on true
          where i.pro_id = $1
            and i.status <> 'draft' and i.cancelled_at is null
            and i.type <> 'storno'
@@ -1042,11 +1050,52 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
            and i.due_date < $2::date
            and i.outstanding > 0
          order by i.due_date
-        """, pro_id, local_time.today())
+        """, pro_id, today)
+    for row in rows:
+        row.update(reminder_ladder(row.pop("top_reminder_rank"),
+                                   row.get("last_reminder_on"), today))
+        row["last_reminder_undoable"] = row.get("last_reminder_on") == today
+    return rows
 
 
 # ── Overdue and reminders ─────────────────────────────────────────────
 REMINDER_LEVELS = ("reminder", "first", "second")
+REMINDER_LABELS = {"reminder": "Zahlungserinnerung", "first": "1. Mahnung",
+                   "second": "2. Mahnung"}
+# Days between one level and the next. Every reminder text asks for payment
+# "innerhalb der nächsten 7 Tage", so the next, harsher level waits until
+# that deadline has passed. Not a legal period, the pro's own stated term.
+REMINDER_GAP_DAYS = 7
+
+
+def reminder_ladder(top_rank: Optional[int], last_on: Optional[date],
+                    today: date) -> dict:
+    """The next reminder level for an invoice, from what was recorded.
+
+    Never from the days overdue: an invoice 40 days late that nobody has
+    chased yet gets the friendly Zahlungserinnerung first, because the
+    2. Mahnung says "wurde bereits angemahnt", which would be untrue. One
+    level at a time, and the next only once the previous text's 7-day
+    deadline is over. `top_rank` is the 1-based rank of the highest level
+    recorded (None when nothing was), `last_on` the date of the latest.
+
+    Returns next_reminder_level, the level the pro may send now
+    (reminder_level_now: the next one, or the one already sent while the
+    wait runs, so copying again repeats the same text), and
+    next_reminder_from: the date the next level opens, or None when it is
+    open now.
+    """
+    top = (top_rank or 0) - 1            # -1 when nothing was sent
+    nxt = min(top + 1, len(REMINDER_LEVELS) - 1)
+    opens = None
+    if nxt > top >= 0 and last_on is not None:
+        opens = last_on + timedelta(days=REMINDER_GAP_DAYS)
+        if opens <= today:
+            opens = None
+    now = nxt if opens is None else top
+    return {"next_reminder_level": REMINDER_LEVELS[nxt],
+            "reminder_level_now": REMINDER_LEVELS[now],
+            "next_reminder_from": opens}
 
 
 async def mark_overdue(pro_id: Optional[str] = None) -> int:
@@ -1089,8 +1138,9 @@ async def list_reminders(pro_id: str, invoice_id: str) -> list[dict]:
 
 async def record_reminder(pro_id: str, invoice_id: str, *, level: str,
                           channel: str = "other", note: Optional[str] = None) -> list[dict]:
-    """Remember that a reminder went out. The same level twice on one day is
-    one reminder (unique index), so pressing copy again does not count."""
+    """Remember that a reminder went out. Called only when the pro says it
+    was sent ("Als gesendet markieren"), never on copy. The same level twice
+    on one day is one reminder (unique index)."""
     from services import local_time
     if level not in REMINDER_LEVELS:
         raise ValueError("Unbekannte Mahnstufe.")
@@ -1103,11 +1153,56 @@ async def record_reminder(pro_id: str, invoice_id: str, *, level: str,
         raise ValueError("Für diese Rechnung kann keine Zahlungserinnerung erfasst werden.")
     if _d(inv["outstanding"]) <= 0:
         raise ValueError("Diese Rechnung ist bereits bezahlt.")
+    today = local_time.today(inv["invoice_country"])
+    # The ladder, enforced here as well as on the screen: no level skipped
+    # (a "2. Mahnung" claims an earlier one went out), and no escalation
+    # before the last text's deadline has run. The same level again, a
+    # resend, is fine.
+    seen = await pg.fetchrow(
+        """
+        select max(array_position(array['reminder','first','second'], level)) as rank,
+               max(sent_on) as last_on
+          from invoice_reminders where invoice_id = $1 and pro_id = $2
+        """, invoice_id, pro_id)
+    top = (seen["rank"] or 0) - 1
+    want = REMINDER_LEVELS.index(level)
+    if want > top + 1:
+        raise ValueError(
+            f"Bitte zuerst die {REMINDER_LABELS[REMINDER_LEVELS[top + 1]]} versenden: "
+            "die Mahnstufen folgen aufeinander.")
+    if want == top + 1:
+        opens = reminder_ladder(seen["rank"], seen["last_on"], today)["next_reminder_from"]
+        if opens is not None:
+            raise ValueError(
+                f"Die {REMINDER_LABELS[level]} ist frühestens am "
+                f"{opens.strftime('%d.%m.%Y')} möglich: die Frist aus der letzten "
+                "Erinnerung läuft noch.")
     await pg.execute(
         """
         insert into invoice_reminders (invoice_id, pro_id, level, channel, sent_on, note)
         values ($1, $2, $3, $4, $5, $6)
         on conflict do nothing
-        """, invoice_id, pro_id, level, channel,
-        local_time.today(inv["invoice_country"]), (note or None))
+        """, invoice_id, pro_id, level, channel, today, (note or None))
+    return await list_reminders(pro_id, invoice_id)
+
+
+async def delete_reminder(pro_id: str, invoice_id: str, reminder_id: str) -> list[dict]:
+    """Take back a reminder marked as sent by mistake. Only one recorded
+    today: an older entry is history the customer may already have."""
+    from services import local_time
+    country = await pg.fetchval(
+        "select invoice_country from invoices where id = $1 and pro_id = $2",
+        invoice_id, pro_id)
+    if country is None:
+        raise LookupError("Invoice not found")
+    n = await pg.fetchval(
+        """
+        with d as (
+          delete from invoice_reminders
+           where id = $1 and invoice_id = $2 and pro_id = $3 and sent_on = $4
+          returning 1)
+        select count(*) from d
+        """, reminder_id, invoice_id, pro_id, local_time.today(country))
+    if not n:
+        raise LookupError("Reminder not found")
     return await list_reminders(pro_id, invoice_id)

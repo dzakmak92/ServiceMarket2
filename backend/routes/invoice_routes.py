@@ -11,6 +11,7 @@ from decimal import Decimal
 from typing import Optional
 
 import io
+import uuid
 import zipfile
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -162,8 +163,11 @@ async def reminders(invoice_id: str, user: dict = Depends(get_current_user)):
 @router.post("/{invoice_id}/reminders", status_code=201)
 async def add_reminder(invoice_id: str, body: ReminderIn,
                        user: dict = Depends(get_current_user)):
-    """Record a payment reminder as sent. The dunning screen calls this when
-    the pro copies or mails the text, so the next step is known next time."""
+    """Record a payment reminder as sent. The dunning screen calls this only
+    on "Als gesendet markieren": copying or opening the mail is a preview,
+    and recording it there escalated the ladder on every click. Refused
+    (409) when it would skip a level or escalate before the last text's
+    deadline."""
     try:
         rows = await repo.record_reminder(await require_pro_id(user), invoice_id,
                                           level=body.level, channel=body.channel,
@@ -172,6 +176,22 @@ async def add_reminder(invoice_id: str, body: ReminderIn,
         raise HTTPException(404, str(e))
     except ValueError as e:
         raise HTTPException(409, str(e))
+    return {"reminders": rows}
+
+
+@router.delete("/{invoice_id}/reminders/{reminder_id}")
+async def remove_reminder(invoice_id: str, reminder_id: str,
+                          user: dict = Depends(get_current_user)):
+    """Undo "Als gesendet markieren" on the same day it was pressed."""
+    try:
+        uuid.UUID(invoice_id)
+        uuid.UUID(reminder_id)
+    except ValueError:
+        raise HTTPException(404, "Reminder not found")
+    try:
+        rows = await repo.delete_reminder(await require_pro_id(user), invoice_id, reminder_id)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
     return {"reminders": rows}
 
 
