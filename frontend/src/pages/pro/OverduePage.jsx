@@ -269,12 +269,6 @@ export default function OverduePage() {
                         {t('overdue_resend_hint', { level: t(`overdue_stage_${s.key}`) })}
                       </p>
                     )}
-                    {!pro?.bank_iban && (
-                      <p className="text-[11px] text-amber-deep mt-1" data-testid={`overdue-no-iban-${r.id}`}>
-                        {t('overdue_no_iban')}{' '}
-                        <Link to="/settings" className="underline">{t('nav_settings')}</Link>
-                      </p>
-                    )}
                     {rowError[r.id] && (
                       <p className="text-[11px] text-red-text mt-1" role="alert">{rowError[r.id]}</p>
                     )}
