@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
+from repositories import ownership
 from repositories import pm as repo
 from routes._pro import require_pro_id
 
@@ -421,6 +422,13 @@ async def record_abnahme(job_id: str, body: AbnahmeIn,
                          user: dict = Depends(get_current_user)):
     """Pro-side record of an on-site handover."""
     pro_id = await require_pro_id(user)
+    if body.signature_ref:
+        # Shown in the Jobakte as the customer's signature: only this
+        # business's upload to the signatures bucket can stand in for one.
+        try:
+            await ownership.require_stored_file(pro_id, body.signature_ref, ("signatures",))
+        except LookupError as e:
+            raise _nf(e)
     row = await pg.fetchrow(
         """
         update jobs

@@ -58,16 +58,13 @@ CHECKS = [
     ("invoice number present",                   lambda t: "RG-2026-0007" in t),
     ("Leistungszeitraum present (§11/§14 UStG)", lambda t: "Leistungszeitraum" in t and "01.06.2026" in t),
     ("supplier UID present",                     lambda t: "ATU12345678" in t),
-    ("20% VAT band shown",                       lambda t: "20% USt" in t),
-    ("10% VAT band shown",                       lambda t: "10% USt" in t),
-    ("0% band shown for the §13b line",          lambda t: "0% USt" in t),
-    # The split is always printed — it costs nothing and helps any customer
-    # read the invoice. The §35a *claim* is not: this customer is Austrian and
-    # private, and § 35a EStG is a German deduction. The previous assertion
-    # expected the claim here, which is the defect it was written to protect.
-    ("labour/material split shown",              lambda t: "Aufteilung der Leistung" in t
-                                                            and "Lohn- und Fahrtkosten" in t),
-    ("but no §35a claim to an Austrian customer", lambda t: "35a" not in t),
+    ("20% VAT band shown",                       lambda t: "20 % USt" in t),
+    ("10% VAT band shown",                       lambda t: "10 % USt" in t),
+    ("0% band shown for the §13b line",          lambda t: "0 % USt" in t),
+    # This customer is Austrian and private, and § 35a EStG is a German
+    # deduction: neither the split nor the claim belongs on the invoice.
+    ("no §35a split to an Austrian customer",    lambda t: "Aufteilung der Leistung" not in t),
+    ("and no §35a claim to an Austrian customer", lambda t: "35a" not in t),
     ("§13b reverse-charge note present",         lambda t: "13b" in t),
     ("prior Abschläge deducted",                 lambda t: "Abschlagszahlungen" in t),
     ("remaining balance shown",                  lambda t: "Restbetrag" in t),
@@ -107,8 +104,8 @@ def main() -> int:
         for ok, name in (
             (("35a" in txt) is expected,
              f"§35a {'shown' if expected else 'not shown'} to {who}"),
-            ("Aufteilung der Leistung" in txt,
-             f"and the split is still printed for {who}"),
+            (("Aufteilung der Leistung" in txt) is expected,
+             f"and the split {'printed' if expected else 'left out'} for {who}"),
         ):
             print(("  ok   " if ok else "  FAIL ") + name)
             if not ok:
@@ -165,8 +162,8 @@ def test_discount_rows_explain_the_gap():
 def test_vat_per_rate_uses_discounted_bases():
     inv, lines = _discounted_invoice()
     rows = dict(totals_rows(inv, lines))
-    assert rows["zzgl. 10% USt auf 90,00 €"] == "9,00 €"
-    assert rows["zzgl. 20% USt auf 540,00 €"] == "108,00 €"
+    assert rows["zzgl. 10 % USt auf 90,00 €"] == "9,00 €"
+    assert rows["zzgl. 20 % USt auf 540,00 €"] == "108,00 €"
     # 9 + 108 = 117, the invoice's own VAT total; before the fix the rows
     # said 10 + 120 = 130.
     assert rows["Gesamtbetrag (brutto)"] == "747,00 €"
@@ -176,7 +173,7 @@ def test_storno_mirrors_the_discounted_breakdown():
     inv, lines = _discounted_invoice(sign=-1)
     rows = dict(totals_rows(inv, lines))
     assert rows["Rabatt 10 %"] == "70,00 €"
-    assert rows["zzgl. 20% USt auf -540,00 €"] == "-108,00 €"
+    assert rows["zzgl. 20 % USt auf -540,00 €"] == "-108,00 €"
 
 
 def test_no_discount_prints_no_discount_rows():
@@ -185,7 +182,7 @@ def test_no_discount_prints_no_discount_rows():
            "vat_total": D("130.00"), "gross_total": D("830.00")}
     rows = totals_rows(inv, lines)
     assert rows[0] == ["Nettobetrag", "700,00 €"]
-    assert ["zzgl. 10% USt auf 100,00 €", "10,00 €"] in rows
+    assert ["zzgl. 10 % USt auf 100,00 €", "10,00 €"] in rows
 
 
 def test_rates_print_without_trailing_zeros():
@@ -194,7 +191,7 @@ def test_rates_print_without_trailing_zeros():
     lines = [{**l, "vat_rate": D(str(l["vat_rate"])) + D("0.00")} for l in lines]
     rows = dict(totals_rows({**inv, "discount_pct": D("10.00")}, lines))
     assert "Rabatt 10 %" in rows
-    assert "zzgl. 10% USt auf 90,00 €" in rows
+    assert "zzgl. 10 % USt auf 90,00 €" in rows
 
 
 def test_quantities_print_in_german_format():
@@ -203,6 +200,38 @@ def test_quantities_print_in_german_format():
     assert _qty(D("1.000")) == "1"
     assert _qty(D("2.500")) == "2,50"
     assert _qty(D("1250")) == "1.250"
+    # "7.500 h" read as seven thousand five hundred hours.
+    assert _qty(D("7.500")) == "7,50"
+    assert _qty(D("0.125")) == "0,125"
+
+
+def test_units_print_in_german():
+    from services.units import label_de, uncefact_code
+    assert label_de("pcs") == "Stk" and label_de("h") == "Std."
+    assert label_de("m2") == "m²" and label_de("psch") == "pauschal"
+    assert label_de("Eimer") == "Eimer"
+    assert uncefact_code("h") == "HUR" and uncefact_code("Eimer") == "C62"
+
+
+def test_rendered_lines_use_german_units_and_wrap():
+    inv = {**INVOICE, "lines": [
+        {"description": "Malerarbeiten " + "sehr lange Beschreibung " * 8,
+         "qty": D("7.500"), "unit": "h", "unit_price": D("60.00"),
+         "discount_pct": D("10"), "vat_rate": D("20"), "net_amount": D("405.00"),
+         "vat_amount": D("81.00"), "kind": "labor"},
+        {"description": "Anfahrt", "qty": D("1"), "unit": "pcs",
+         "unit_price": D("35.00"), "vat_rate": D("20"), "net_amount": D("35.00"),
+         "vat_amount": D("7.00"), "kind": "travel"}]}
+    t = _text(inv)
+    assert "7,50" in t and "Std." in t and "7.500" not in t
+    assert "Stk" in t and "pcs" not in t
+    assert "abzgl. 10 % Rabatt" in t
+
+
+def test_latin_extended_names_survive():
+    inv = {**INVOICE, "customer_snapshot": {**INVOICE["customer_snapshot"],
+                                            "name": "Dragan Kovačević"}}
+    assert "Kovačević" in _text(inv)
 
 
 def test_line_discount_is_named_on_the_position():
@@ -268,10 +297,10 @@ def test_schluss_deducts_each_abschlag_with_its_vat():
     # Each Abschlag by number and date, with its own net and tax per rate.
     assert "abzüglich Abschlagsrechnung RG-2026-0018 vom 02.11.2026 | -690,00 €" in text
     assert "abzüglich Abschlagsrechnung RG-2026-0019 vom 20.11.2026 | -500,00 €" in text
-    assert "darin netto 217,39 € zzgl. 20% USt 43,48 €" in text
+    assert "darin netto 217,39 € zzgl. 20 % USt 43,48 €" in text
     # What is left, per rate, adds up to the amount payable.
-    assert "verbleibende 20% USt auf 982,61 € | 196,52 €" in text
-    assert "verbleibende 10% USt auf 482,61 € | 48,26 €" in text
+    assert "verbleibende 20 % USt auf 982,61 € | 196,52 €" in text
+    assert "verbleibende 10 % USt auf 482,61 € | 48,26 €" in text
     assert "Restbetrag netto | 1.465,22 €" in text
     assert rows[-1] == ["Restbetrag (zahlbar)", "1.710,00 €"]
     assert D("1465.22") + D("196.52") + D("48.26") == D("1710.00")
@@ -286,3 +315,50 @@ def test_schluss_without_stored_split_keeps_the_lump_line():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# ── § 35a: gross labour, "other" outside the claim, only with a recipient ──
+def _pdf_text(inv):
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() for p in PdfReader(BytesIO(render_invoice_pdf(inv))).pages)
+
+
+def _de_household(**extra):
+    return {**INVOICE, "type": "standard", "prior_payments_gross": D("0"),
+            "invoice_country": "DE",
+            "customer_snapshot": {**INVOICE["customer_snapshot"], "country": "DE",
+                                  "type": "private"},
+            "lines": [
+                {"description": "Arbeit", "qty": D("1"), "unit": "h", "unit_price": D("100"),
+                 "vat_rate": D("19"), "net_amount": D("100.00"), "vat_amount": D("19.00"),
+                 "kind": "labor"},
+                {"description": "Anfahrt", "qty": D("1"), "unit": "pauschal",
+                 "unit_price": D("20"), "vat_rate": D("19"), "net_amount": D("20.00"),
+                 "vat_amount": D("3.80"), "kind": "travel"},
+                {"description": "Fliesen", "qty": D("1"), "unit": "m²", "unit_price": D("50"),
+                 "vat_rate": D("19"), "net_amount": D("50.00"), "vat_amount": D("9.50"),
+                 "kind": "material"},
+                {"description": "Entsorgung", "qty": D("1"), "unit": "pauschal",
+                 "unit_price": D("10"), "vat_rate": D("19"), "net_amount": D("10.00"),
+                 "vat_amount": D("1.90"), "kind": "other"},
+            ], **extra}
+
+
+def test_35a_split_is_gross_and_other_sits_with_material():
+    from services.tax_rules import split_35a
+    s = split_35a(_de_household()["lines"])
+    assert s["deductible_gross"] == D("142.80")       # (100 + 20) × 1.19
+    assert s["deductible_vat"] == D("22.80")
+    assert s["other_gross"] == D("71.40")             # material + other, × 1.19
+    t = _pdf_text(_de_household())
+    assert "142,80" in t and "71,40" in t and "35a" in t
+
+
+def test_35a_needs_a_recipient():
+    t = _pdf_text(_de_household(customer_snapshot={}))
+    assert "35a" not in t and "Aufteilung der Leistung" not in t
+
+
+def test_35a_not_on_a_storno():
+    t = _pdf_text(_de_household(type="storno"))
+    assert "35a" not in t

@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import api, { apiBase } from '../api/client';
+import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur, fmtDateLong as fmtDate } from '../utils/money';
 import {
   Loader2, AlertCircle, CheckCircle2, Clock, BookOpen, ShieldCheck,
   FileSignature, Receipt, Hammer, MapPin, Mail, Phone, Check, X, FileDown,
+  Image as ImageIcon, Eye,
 } from 'lucide-react';
 
 /**
@@ -31,34 +32,84 @@ const TIER_LABEL = { basic: 'tier_basic', standard: 'tier_standard', premium: 't
 const CLOSED_JOB = ['cancelled', 'closed'];
 const ABNAHME_JOB = ['in_progress', 'completed', 'invoiced'];
 
+const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+
+/* A quote's totals for a choice of optional positions, added up exactly the
+   way the recalc_quote_totals trigger does (VAT rounded per line, then the
+   document discount). The server recomputes on acceptance and refuses if the
+   two disagree, so this is what the customer is shown, not what binds them. */
+function quoteTotals(q, picked) {
+  const d = 1 - Number(q.discount_pct || 0) / 100;
+  let n = 0;
+  let v = 0;
+  (q.lines || []).forEach((l) => {
+    if (l.is_optional && !picked.has(String(l.id))) return;
+    const net = Number(l.net_amount || 0);
+    n += net;
+    v += r2((net * Number(l.vat_rate || 0)) / 100);
+  });
+  const net = r2(n * d);
+  const vat = r2(v * d);
+  return { net, vat, gross: r2(net + vat) };
+}
+
 export default function PMPublicStatusPage() {
   const { shareToken } = useParams();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
+  /* A refusal is shown at the button that caused it. It used to be one line
+     at the very bottom of the page, below the Abnahme section, where a
+     customer who pressed "Annehmen" at the top never scrolled to. */
+  const [fail, setFail] = useState({ key: '', msg: '' });
+  const [notice, setNotice] = useState('');
+  const [docs, setDocs] = useState([]);
+  const failFor = (key) => (fail.key === key ? fail.msg : '');
 
   const load = useCallback(() => (
     api.get(`/api/portal/${shareToken}`)
       .then((r) => { setData(r.data); setError(''); })
-      .catch((e) => setError(e?.response?.data?.detail || t('portal_link_invalid')))
+      .catch((e) => setError(errorText(e, t('portal_link_invalid'))))
       .finally(() => setLoading(false))
   ), [shareToken, t]);
 
   useEffect(() => { load(); }, [load]);
 
+  // Only what the business marked customer-visible; each link is minted for
+  // this share token and expires (routes/upload_routes.portal_documents).
+  useEffect(() => {
+    api.get(`/api/portal/${shareToken}/documents`)
+      .then((r) => setDocs(r.data?.documents || []))
+      .catch(() => setDocs([]));
+  }, [shareToken]);
+
+  /* The server's sentences are German; a customer reading the page in
+     another language gets the same meaning in theirs instead of a German
+     line in an English page (or, before, an English one in a German page). */
+  const portalError = (e) => {
+    const status = e?.response?.status;
+    const detail = e?.response?.data?.detail;
+    if (!e?.response) return t('cp_portal_err_offline');
+    if (lang === 'de' && typeof detail === 'string') return detail;
+    if (status === 404) return t('portal_link_invalid');
+    if (status === 409) return t('cp_portal_err_changed');
+    return t('generic_error');
+  };
+
   const act = async (fn, key) => {
-    setBusy(key);
-    try { await fn(); await load(); }
+    setBusy(key); setFail({ key: '', msg: '' });
+    try { await fn(); await load(); return true; }
     catch (e) {
       /* 409: the offer changed since this page loaded. Fetch the current
          version so the customer sees what they would now be agreeing to,
          then say why the click did nothing. */
       if (e?.response?.status === 409) await load();
-      setError(e?.response?.data?.detail || t('generic_error'));
+      setFail({ key, msg: portalError(e) });
+      return false;
     }
     finally { setBusy(null); }
   };
@@ -104,14 +155,14 @@ export default function PMPublicStatusPage() {
 
   // A binding yes needs a name and a second look at the amount. "Kunde" was
   // sent in place of an empty name, which recorded nobody.
-  const hasName = () => {
+  const hasName = (key) => {
     if (signer.length >= 2) return true;
-    setError(t('portal_name_needed'));
+    setFail({ key, msg: t('portal_name_needed') });
     document.getElementById('portal-name')?.focus();
     return false;
   };
-  const confirmed = (key, number, amount) => {
-    if (!hasName()) return false;
+  const confirmed = (key, number, amount, actKey) => {
+    if (!hasName(actKey)) return false;
     return window.confirm(t(key).replace('{n}', number || '').replace('{a}', fmtEur(amount)));
   };
   const decidedCos = cos.filter((c) => c.status !== 'sent');
@@ -136,6 +187,11 @@ export default function PMPublicStatusPage() {
       </header>
 
       <main className="page-container py-6 max-w-3xl space-y-4">
+        {data.preview && (
+          <p className="card text-xs text-ink-soft flex items-start gap-1.5" data-testid="portal-preview-note">
+            <Eye size={13} className="mt-0.5 shrink-0" /> {t('cp_portal_preview')}
+          </p>
+        )}
         <div>
           <p className="text-xs uppercase font-bold text-ink-muted tracking-wider">
             {job.job_number}
@@ -147,6 +203,16 @@ export default function PMPublicStatusPage() {
             </p>
           )}
         </div>
+
+        {/* The pro's own line for the customer, set on the job's share tab. */}
+        {job.customer_status_note && (
+          <section className="card-lg border-l-4 border-teal" data-testid="portal-status-note">
+            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-1">
+              {t('pa_portal_note_title')}
+            </p>
+            <p className="text-sm text-ink whitespace-pre-wrap">{job.customer_status_note}</p>
+          </section>
+        )}
 
         {/* Who is doing the work. A customer asked to approve money should not
             have to guess who is asking. */}
@@ -207,7 +273,7 @@ export default function PMPublicStatusPage() {
               className="input w-full"
               value={name}
               autoComplete="name"
-              onChange={(e) => { setName(e.target.value); setError(''); }}
+              onChange={(e) => { setName(e.target.value); setFail({ key: '', msg: '' }); }}
               data-testid="portal-abnahme-name"
             />
             <p className="text-[11px] text-ink-muted mt-1.5">{t('portal_sign_hint')}</p>
@@ -222,25 +288,35 @@ export default function PMPublicStatusPage() {
             {accepted && (
               <QuoteCard q={accepted} t={t} accepted decision={decidedBy('quote', accepted.id)} />
             )}
+            {notice && (
+              <p className="text-sm text-ink-soft card" role="status" data-testid="portal-notice">{notice}</p>
+            )}
             {openQuotes.map((q) => (
               <QuoteCard
                 key={q.id}
                 q={q}
                 t={t}
                 busy={busy === `q${q.id}`}
-                disabled={!!accepted || jobClosed}
+                disabled={!!accepted || jobClosed || !!q.blocked}
+                error={failFor(`q${q.id}`)}
                 /* What was on screen goes with the "yes": if the business
                    changed the offer since this page loaded, the server
                    refuses rather than binding the customer to a price they
-                   never saw. The typed name is the signature. */
-                onAccept={() => confirmed('portal_confirm_accept', q.quote_number, q.gross_total) && act(
+                   never saw. The typed name is the signature. With optional
+                   positions the choice goes too, and the server adds it up. */
+                onAccept={(options, total) => confirmed('portal_confirm_accept', q.quote_number, total, `q${q.id}`) && act(
                   () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/accept`,
-                    { name: signer, version: q.version, gross_total: Number(q.gross_total) }),
+                    { name: signer, version: q.version, gross_total: Number(total),
+                      ...(options ? { options } : {}) }),
                   `q${q.id}`)}
-                onReject={() => act(
-                  () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/reject`,
-                                 { reason: '', name: signer || undefined }),
-                  `q${q.id}`)}
+                onReject={async (reason) => {
+                  const ok = await act(
+                    () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/reject`,
+                                   { reason, name: signer || undefined }),
+                    `q${q.id}`);
+                  if (ok) setNotice(t('cp_portal_rejected'));
+                  return ok;
+                }}
               />
             ))}
             {expiredQuotes.map((q) => <QuoteCard key={q.id} q={q} t={t} expired />)}
@@ -268,7 +344,8 @@ export default function PMPublicStatusPage() {
                     className="btn-primary text-sm flex-1"
                     disabled={busy === `c${c.id}`}
                     onClick={() => confirmed('portal_confirm_approve', c.co_number,
-                                             business ? c.net_amount : (c.gross_amount ?? c.net_amount)) && act(
+                                             business ? c.net_amount : (c.gross_amount ?? c.net_amount),
+                                             `c${c.id}`) && act(
                       () => api.post(`/api/portal/${shareToken}/change-orders/${c.id}/approve`,
                                      { name: signer }),
                       `c${c.id}`)}
@@ -279,7 +356,7 @@ export default function PMPublicStatusPage() {
                   <button
                     className="btn-ghost text-sm"
                     disabled={busy === `c${c.id}`}
-                    onClick={() => hasName() && act(
+                    onClick={() => hasName(`c${c.id}`) && act(
                       () => api.post(`/api/portal/${shareToken}/change-orders/${c.id}/reject`,
                                      { name: signer }),
                       `c${c.id}`)}
@@ -288,6 +365,7 @@ export default function PMPublicStatusPage() {
                     <X size={14} /> {t('portal_decline')}
                   </button>
                 </div>}
+                <ErrorNote msg={failFor(`c${c.id}`)} />
               </div>
             ))}
           </section>
@@ -345,6 +423,8 @@ export default function PMPublicStatusPage() {
             </ul>
           </section>
         )}
+
+        {docs.length > 0 && <PortalDocuments docs={docs} t={t} />}
 
         {diary.length > 0 && (
           <section className="card-lg" data-testid="portal-diary">
@@ -412,6 +492,7 @@ export default function PMPublicStatusPage() {
                   ? <Loader2 size={14} className="animate-spin" />
                   : <><Check size={14} /> {t('portal_abnahme_confirm')}</>}
               </button>
+              <ErrorNote msg={failFor('abnahme')} />
             </>
           )}
         </section>
@@ -424,51 +505,126 @@ export default function PMPublicStatusPage() {
   );
 }
 
+/** A refusal, where it happened. */
+function ErrorNote({ msg }) {
+  if (!msg) return null;
+  return (
+    <p className="text-sm text-red-warn mt-2 flex items-start gap-1.5" role="alert" data-testid="portal-action-error">
+      <AlertCircle size={14} className="mt-0.5 shrink-0" /> <span>{msg}</span>
+    </p>
+  );
+}
+
+
 /** One quote with its positions, so the customer sees what they are agreeing
     to rather than a single number at the bottom of a page. */
-function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, onAccept, onReject }) {
-  const lines = (q.lines || []).filter((l) => l.is_selected || !l.is_optional);
+function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, onAccept, onReject }) {
+  const all = q.lines || [];
+  const fixed = all.filter((l) => !l.is_optional);
+  const optional = all.filter((l) => l.is_optional);
+  const open = !accepted && !expired;
+  /* Optional positions were filtered out unless the business had preselected
+     them, so the customer never saw what else was on offer and could not
+     choose it. Shown with a tick box now while the quote is open; once it is
+     decided, what was chosen is what was agreed. */
+  const [picked, setPicked] = useState(
+    () => new Set(optional.filter((l) => l.is_selected).map((l) => String(l.id))));
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState('');
+  const shownOptional = open ? optional : optional.filter((l) => l.is_selected);
+  const totals = open && optional.length ? quoteTotals(q, picked)
+    : { gross: Number(q.gross_total || 0), net: Number(q.net_total || 0) };
+  const toggle = (id) => setPicked((cur) => {
+    const next = new Set(cur);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const lineRow = (l, opt) => (
+    <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
+      {opt && open ? (
+        <label className="flex items-start gap-2 min-w-0 cursor-pointer">
+          <input type="checkbox" className="mt-1 h-4 w-4 accent-teal shrink-0"
+                 checked={picked.has(String(l.id))} disabled={disabled || busy}
+                 onChange={() => toggle(String(l.id))}
+                 data-testid={`portal-option-${l.id}`} />
+          <span className="text-ink min-w-0">
+            {l.description}
+            <span className="block text-[11px] text-ink-muted">
+              {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
+            </span>
+          </span>
+        </label>
+      ) : (
+        <span className="text-ink min-w-0">
+          {l.description}
+          <span className="block text-[11px] text-ink-muted">
+            {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
+          </span>
+        </span>
+      )}
+      <span className={`whitespace-nowrap ${opt && open && !picked.has(String(l.id)) ? 'text-ink-muted' : 'text-ink'}`}>
+        {opt && open ? '+ ' : ''}{fmtEur(l.net_amount)}
+      </span>
+    </li>
+  );
   return (
     <div
       className={`card-lg ${accepted ? 'border-green-pos/40 bg-green-pos/5' : ''} ${expired ? 'opacity-75' : ''}`}
       data-testid={`portal-quote-${q.id}`}
     >
-      <div className="flex items-start justify-between gap-3 mb-2">
+      {/* Stacked on a phone: the tier badge sat inside a squeezed title column
+          and ran into the price and its VAT line beside it at 375px. */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3 mb-2">
         <div className="min-w-0">
-          <p className="font-headings font-bold text-ink">
-            {q.title || t('quote')}
+          <p className="font-headings font-bold text-ink break-words">{q.title || t('quote')}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
             {q.tier && (
-              <span className="ml-2 text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-cream-deep text-ink-soft">
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-cream-deep text-ink-soft">
                 {t(TIER_LABEL[q.tier] || 'tier_standard')}
               </span>
             )}
+            {q.quote_number && <span className="text-xs text-ink-muted font-mono">{q.quote_number}</span>}
           </p>
-          {q.quote_number && <p className="text-xs text-ink-muted font-mono">{q.quote_number}</p>}
         </div>
-        <div className="text-right whitespace-nowrap">
-          <p className="text-2xl font-headings font-bold text-ink">{fmtEur(q.gross_total)}</p>
+        <div className="sm:text-right shrink-0">
+          <p className="text-2xl font-headings font-bold text-ink" data-testid={`portal-quote-total-${q.id}`}>
+            {fmtEur(totals.gross)}
+          </p>
           <p className="text-[10px] text-ink-muted">
-            {t('portal_incl_vat')} · {fmtEur(q.net_total)} {t('portal_net')}
+            {t('portal_incl_vat')} · {fmtEur(totals.net)} {t('portal_net')}
           </p>
         </div>
       </div>
 
+      {q.subject_to_site_visit && (
+        <p className="text-xs text-amber-deep bg-amber/10 rounded-[10px] p-2.5 mb-3" data-testid="portal-quote-nonbinding">
+          {t('cp_portal_nonbinding')}
+        </p>
+      )}
+
       {q.intro && <p className="text-sm text-ink-soft mb-3">{q.intro}</p>}
 
-      {lines.length > 0 && (
+      {fixed.length > 0 && (
         <ul className="divide-y divide-sm-border border-y border-sm-border mb-3">
-          {lines.map((l) => (
-            <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
-              <span className="text-ink min-w-0">
-                {l.description}
-                <span className="block text-[11px] text-ink-muted">
-                  {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
-                </span>
-              </span>
-              <span className="text-ink whitespace-nowrap">{fmtEur(l.net_amount)}</span>
-            </li>
-          ))}
+          {fixed.map((l) => lineRow(l, false))}
         </ul>
+      )}
+
+      {shownOptional.length > 0 && (
+        <div className="mb-3" data-testid={`portal-optional-${q.id}`}>
+          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+            {t('cp_portal_optional')}
+          </p>
+          {open && <p className="text-[11px] text-ink-muted">{t('cp_portal_optional_hint')}</p>}
+          <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
+            {shownOptional.map((l) => lineRow(l, true))}
+          </ul>
+          {open && (
+            <p className="text-sm text-ink font-semibold text-right mt-1.5">
+              {t('cp_portal_total')}: {fmtEur(totals.gross)}
+            </p>
+          )}
+        </div>
       )}
 
       {/* The assumptions travel with the price. They are the difference
@@ -506,23 +662,104 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, onAccept
           <Clock size={14} className="flex-shrink-0" />
           <span><span className="font-semibold">{t('portal_quote_expired')}</span> · {t('portal_quote_expired_hint')}</span>
         </p>
+      ) : q.blocked === 'job_has_contract' ? (
+        // The buttons used to be greyed out with no word on why.
+        <p className="text-sm text-ink-soft inline-flex items-start gap-1.5" data-testid={`portal-quote-blocked-${q.id}`}>
+          <AlertCircle size={14} className="mt-0.5 flex-shrink-0" /> {t('cp_portal_blocked')}
+        </p>
+      ) : rejecting ? (
+        /* A decline is a decision too: one tap on "Ablehnen" used to end the
+           offer with no way to say why. Now a second step, with room for a
+           reason the business is sent with the notice. */
+        <div className="rounded-[10px] border border-sm-border p-3" data-testid={`portal-reject-panel-${q.id}`}>
+          <p className="text-sm font-semibold text-ink mb-2">{t('cp_portal_reject_title')}</p>
+          <label htmlFor={`reject-${q.id}`} className="block text-xs text-ink-soft mb-1">
+            {t('cp_portal_reject_reason')}
+          </label>
+          <textarea id={`reject-${q.id}`} className="input w-full" rows={2} maxLength={500}
+                    value={reason} onChange={(e) => setReason(e.target.value)}
+                    data-testid={`portal-reject-reason-${q.id}`} />
+          <div className="flex gap-2 mt-2">
+            <button className="btn-ghost flex-1" disabled={busy}
+                    onClick={() => { setRejecting(false); setReason(''); }}>
+              {t('cp_portal_cancel')}
+            </button>
+            <button className="btn-secondary flex-1" disabled={busy}
+                    onClick={async () => { if (await onReject(reason.trim())) setRejecting(false); }}
+                    data-testid={`portal-reject-confirm-${q.id}`}>
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <><X size={14} /> {t('cp_portal_reject_confirm')}</>}
+            </button>
+          </div>
+        </div>
       ) : (
         <div className="flex gap-2">
           <button
             className="btn-primary flex-1"
             disabled={disabled || busy}
-            onClick={onAccept}
+            onClick={() => onAccept(optional.length ? [...picked] : null, totals.gross)}
             data-testid={`portal-accept-${q.id}`}
           >
             {busy ? <Loader2 size={14} className="animate-spin" />
                   : <><Check size={14} /> {t('portal_accept_quote')}</>}
           </button>
-          <button className="btn-ghost" disabled={disabled || busy} onClick={onReject}>
+          <button className="btn-ghost" disabled={disabled || busy} onClick={() => setRejecting(true)}
+                  data-testid={`portal-reject-${q.id}`}>
             <X size={14} /> {t('portal_decline')}
           </button>
         </div>
       )}
+      <ErrorNote msg={error} />
     </div>
+  );
+}
+
+
+/** Photos and documents the business chose to share. Each link is signed for
+    this page and runs out; nothing else in the job's files is listed. */
+function PortalDocuments({ docs, t }) {
+  const isImage = (d) => String(d.kind || '').startsWith('photo') || /\.(jpe?g|png|webp|gif|heic)$/i.test(d.filename || '');
+  const photos = docs.filter((d) => isImage(d) && d.url);
+  const files = docs.filter((d) => !(isImage(d) && d.url));
+  return (
+    <section className="card-lg" data-testid="portal-documents">
+      <div className="flex items-center gap-2 mb-2">
+        <ImageIcon size={14} className="text-teal" />
+        <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+          {t('cp_portal_documents')}
+        </p>
+      </div>
+      {photos.length > 0 && (
+        <ul className="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-2">
+          {photos.map((d) => (
+            <li key={d.id}>
+              <a href={d.url} target="_blank" rel="noopener noreferrer" className="block">
+                <img src={d.url} alt={d.caption || d.filename || ''} loading="lazy"
+                     className="w-full aspect-square object-cover rounded-[8px] bg-cream-deep" />
+              </a>
+              {d.caption && <p className="text-[10px] text-ink-muted mt-0.5 truncate">{d.caption}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {files.length > 0 && (
+        <ul className="space-y-1.5">
+          {files.map((d) => (
+            <li key={d.id} className="text-sm flex items-center gap-2 min-w-0">
+              <FileDown size={13} className="text-ink-muted shrink-0" />
+              {d.url ? (
+                <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-teal underline truncate">
+                  {d.caption || d.filename}
+                </a>
+              ) : (
+                <span className="text-ink-muted truncate">
+                  {d.caption || d.filename} · {t('cp_portal_doc_unavailable')}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

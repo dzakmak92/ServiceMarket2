@@ -3,6 +3,7 @@ import api from '../../../api/client';
 import { dayKey } from '../../../utils/schedule';
 import { Loader2, CalendarDays, AlertCircle, Users, Link2 } from 'lucide-react';
 import Gantt from 'frappe-gantt';
+import { useLang } from '../../../contexts/LangContext';
 import '../../../vendor/frappe-gantt.css';
 
 /* Local, not UTC. `toISOString()` shifts a task starting at local
@@ -10,7 +11,17 @@ import '../../../vendor/frappe-gantt.css';
    bar on the timeline was drawn a day early. */
 const isoDay = (d) => dayKey(d);
 
+const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g,
+  (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// frappe-gantt's mode names are API values; only the labels are translated.
+const VIEW_LABEL = {
+  'Quarter Day': 'pa_gantt_quarter_day', 'Half Day': 'pa_gantt_half_day',
+  Day: 'pa_gantt_day', Week: 'pa_gantt_week', Month: 'pa_gantt_month',
+};
+
 export default function GanttTab({ projectId, t }) {
+  const { lang } = useLang();
   const containerRef = useRef(null);
   const ganttRef = useRef(null);
   const [tasks, setTasks] = useState([]);
@@ -65,15 +76,23 @@ export default function GanttTab({ projectId, t }) {
         bar_corner_radius: 4,
         padding: 16,
         date_format: 'YYYY-MM-DD',
-        custom_popup_html: (task) => `
-          <div class="gantt-popup">
-            <strong>${task.name}</strong>
-            <p>${task.start} → ${task.end}</p>
-            <p>Progress: ${task.progress}%</p>
-          </div>
-        `,
+        /* frappe-gantt 1.x reads `language` for month names and `popup` for
+           the card; `custom_popup_html` is the 0.x name and was ignored, so
+           the library's English "days … Progress" card showed instead. */
+        language: lang,
+        popup: (p) => {
+          // set_title writes innerHTML; a task title is text, not markup.
+          p.set_title(escapeHtml(p.task.name));
+          p.set_subtitle('');
+          const fmt = (d) => new Date(d).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+          p.set_details(t('pa_gantt_popup', {
+            from: fmt(p.task._start),
+            to: fmt(new Date(p.task._end.getTime() - 1000)),
+            pct: Math.round(p.task.progress),
+          }));
+        },
         on_date_change: async (task, start, end) => {
-          // Persist the new dates back to MongoDB
+          // Persist the new dates
           try {
             await api.patch(`/api/jobs/${projectId}/tasks/${task.id}`, {
               start_at: new Date(start).toISOString(),
@@ -82,10 +101,13 @@ export default function GanttTab({ projectId, t }) {
           } catch (e) { console.error('failed to save date', e); }
         },
       });
+      // The library hard-codes its "Today" button text.
+      const today = ganttRef.current?.$today_button;
+      if (today) today.textContent = t('pa_gantt_today');
     } catch (e) {
       console.error('Gantt render failed', e);
     }
-  }, [tasks, loading, viewMode, projectId]);
+  }, [tasks, loading, viewMode, projectId, lang, t]);
 
   if (loading) return <div className="flex justify-center py-10"><Loader2 size={20} className="text-teal animate-spin" /></div>;
 
@@ -97,14 +119,14 @@ export default function GanttTab({ projectId, t }) {
           <p className="text-sm font-headings font-bold text-ink">{t('pm_gantt_title')}</p>
         </div>
         <div className="flex items-center gap-1">
-          {['Quarter Day', 'Half Day', 'Day', 'Week', 'Month'].map((v) => (
+          {Object.keys(VIEW_LABEL).map((v) => (
             <button
               key={v}
               onClick={() => setViewMode(v)}
               className={`text-[11px] px-2 py-1 rounded-[8px] transition-colors ${viewMode === v ? 'bg-teal text-paper' : 'text-ink-muted hover:bg-cream-deep'}`}
               data-testid={`pm-gantt-view-${v.replace(/\s/g, '').toLowerCase()}`}
             >
-              {v}
+              {t(VIEW_LABEL[v])}
             </button>
           ))}
         </div>

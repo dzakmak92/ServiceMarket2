@@ -22,41 +22,150 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Global 401 handler — silently redirect to /auth when the session expires,
-// rather than leaving every page to handle it. Skip the /auth/me bootstrap
-// call so the AuthContext can decide whether the user is logged in or not.
+/* Silent session refresh. The access cookie lives 60 minutes; the refresh
+   cookie keeps the session going (rotated on every use, ended by the server
+   after 30 days or when token_version changes). Without this the app threw
+   every pro back to the sign-in form once an hour, mid-invoice.
+
+   One refresh is in flight at a time: when a page fires five requests at
+   once and all of them 401, they share the same refresh and are retried
+   after it, instead of racing five rotations of the same refresh token. */
+const NO_REFRESH = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh',
+  '/api/auth/logout', '/api/auth/forgot-password', '/api/auth/reset-password'];
+// 401 reasons a fresh access token can cure. "Session ended" (password
+// changed, logged out everywhere) and a ban cannot, so those skip the call.
+const REFRESHABLE = new Set(['Not authenticated', 'Token expired', 'Invalid token']);
+
+let refreshPromise = null;
+let lastRefreshAt = Date.now();
+
+/* Resolves true when renewed, false when the server refused (401/403: the
+   session is over), and null when the refresh itself could not be answered
+   (offline, a 5xx). Only a refusal may end the session: clearing a good
+   refresh cookie over a dropped connection signed people out on site. */
+export function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = api.post('/api/auth/refresh', null, { _isRefresh: true })
+      .then(() => { lastRefreshAt = Date.now(); return true; })
+      .catch((e) => ([401, 403].includes(e?.response?.status) ? false : null))
+      .finally(() => { setTimeout(() => { refreshPromise = null; }, 0); });
+  }
+  return refreshPromise;
+}
+
+export function msSinceRefresh() { return Date.now() - lastRefreshAt; }
+
 let redirecting = false;
+function redirectToLogin() {
+  if (redirecting || typeof window === 'undefined') return;
+  const path = window.location.pathname;
+  if (path === '/auth') return;
+  redirecting = true;
+  // The refresh cookie is stale by now; clear both so the sign-in form
+  // starts clean instead of bouncing on a dead session.
+  api.post('/api/auth/logout', null, { _isRefresh: true }).catch(() => {}).finally(() => {
+    setTimeout(() => {
+      redirecting = false;
+      window.location.assign(`/auth?next=${encodeURIComponent(path + window.location.search)}`);
+    }, 50);
+  });
+}
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error?.response?.status;
-    const url = error?.config?.url || '';
-    const isAuthBootstrap = url.includes('/api/auth/me') || url.includes('/api/auth/login') || url.includes('/api/auth/register');
+    const config = error?.config || {};
+    const url = config.url || '';
+    if (status !== 401 || config._isRefresh) return Promise.reject(error);
+
+    const detail = error?.response?.data?.detail;
+    const skip = NO_REFRESH.some((u) => url.includes(u));
+    if (!skip && !config._retried && REFRESHABLE.has(detail)) {
+      const renewed = await refreshSession();
+      if (renewed) {
+        config._retried = true;
+        return api(config);
+      }
+      // Not refused, just not reachable: keep the session and let the
+      // screen show its error instead of signing the pro out.
+      if (renewed === null) return Promise.reject(error);
+    }
+
     /* Some calls are best-effort mirrors that a logged-out visitor is
        expected to fail: the cookie banner writes its choice to localStorage
        and then tries to mirror it to the server for the GDPR audit trail.
-       That POST 401s for anonymous visitors — which is fine and its own
-       catch says so — but this interceptor fired first and navigated the
-       page. The result: answering the cookie banner threw every logged-out
-       visitor onto the sign-in form, from the privacy policy, from
-       forgot-password, and from the payment, quote and accountant links sent
-       to people who have no account at all. */
-    const optional = error?.config?.skipAuthRedirect === true;
-    if (status === 401 && !isAuthBootstrap && !optional
-        && !redirecting && typeof window !== 'undefined') {
-      const path = window.location.pathname;
-      if (path !== '/auth') {
-        redirecting = true;
-        // Defer to next tick so any in-flight setState completes first.
-        setTimeout(() => {
-          redirecting = false;
-          window.location.assign(`/auth?next=${encodeURIComponent(path)}`);
-        }, 50);
-      }
-    }
+       That POST 401s for anonymous visitors, and redirecting on it threw
+       every logged-out visitor onto the sign-in form, from the privacy
+       policy, forgot-password, and the payment, quote and accountant links
+       sent to people who have no account at all. The /auth/me bootstrap is
+       left to the AuthContext for the same reason. */
+    const isAuthBootstrap = url.includes('/api/auth/me') || skip;
+    if (!isAuthBootstrap && config.skipAuthRedirect !== true) redirectToLogin();
     return Promise.reject(error);
   }
 );
+
+/* Server messages a person may see, mapped to the interface language.
+   The API answers in English for most errors ("This link is no longer
+   valid.", "Invalid email or password") and FastAPI's validation answers in
+   Pydantic's words ("String should have at least 8 characters"), which is
+   what a German tradesperson was shown. Unknown messages pass through. */
+let errLang = 'de';
+let errStrings = null;
+export function setErrorLang(lang, strings) { errLang = lang; errStrings = strings; }
+const tr = (key, vars = {}) => {
+  const str = (errStrings && errStrings[key]) || key;
+  return Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{${k}}`, v), str);
+};
+
+const SERVER_MESSAGES = {
+  'This link is no longer valid.': 'pa_err_link_invalid',
+  'Dieser Link ist nicht mehr gültig.': 'pa_err_link_invalid',
+  'Invitation revoked or invalid': 'pa_err_link_invalid',
+  'Invalid email or password': 'pa_err_login',
+  'Email already registered': 'pa_err_email_taken',
+  'Too many failed attempts. Try again in 15 minutes.': 'pa_err_too_many',
+  'This account has been suspended.': 'pa_err_suspended',
+  'The current password is not correct.': 'pa_err_current_pw',
+  'The new password must differ from the current one.': 'pa_err_pw_same',
+  'You must accept the Terms of Service and Privacy Policy to create an account.': 'pa_err_accept_terms',
+  'Not authenticated': 'pa_err_session', 'Session ended': 'pa_err_session',
+  'Session expired': 'pa_err_session', 'Token expired': 'pa_err_session',
+  'Forbidden': 'pa_err_forbidden', 'Pro access required': 'pa_err_forbidden',
+  'Tradesperson account required': 'pa_err_forbidden', 'Not your file': 'pa_err_forbidden',
+  'Job not found': 'pa_err_not_found', 'Quote not found': 'pa_err_not_found',
+  'Invoice not found': 'pa_err_not_found', 'Customer not found': 'pa_err_not_found',
+  'Task not found': 'pa_err_not_found', 'Material not found': 'pa_err_not_found',
+  'Document not found': 'pa_err_not_found', 'Payment not found': 'pa_err_not_found',
+  'Entry not found': 'pa_err_not_found', 'Expense not found': 'pa_err_not_found',
+  'Storage is not configured on this server.': 'pa_err_storage',
+  'File storage is not configured': 'pa_err_storage',
+  'scheduled_end must be after scheduled_start': 'pa_err_end_before_start',
+  'times must fall on a quarter hour': 'pa_err_quarter',
+  'Empty file': 'pa_err_empty_file',
+};
+
+const has = (loc, word) => (loc || []).some((p) => String(p).toLowerCase().includes(word));
+
+function validationMessage(items) {
+  const out = [];
+  for (const d of items) {
+    const loc = d?.loc || [];
+    const type = d?.type || '';
+    let msg;
+    if (has(loc, 'token')) msg = tr('pa_err_link_invalid');
+    else if (has(loc, 'password') && type === 'string_too_short') {
+      msg = tr('pa_err_pw_short', { n: d?.ctx?.min_length ?? 8 });
+    } else if (has(loc, 'email')) msg = tr('pa_err_email_invalid');
+    else if (type === 'missing') msg = tr('pa_err_required');
+    else if (type === 'string_too_short') msg = tr('pa_err_too_short');
+    else if (type === 'string_too_long') msg = tr('pa_err_too_long', { n: d?.ctx?.max_length ?? '' });
+    else msg = tr('pa_err_check_input');
+    if (!out.includes(msg)) out.push(msg);
+  }
+  return out.join(' ');
+}
 
 // Format API error detail (handles string or array)
 /* A server's default reason phrase is not a message for a person. FastAPI
@@ -65,19 +174,29 @@ api.interceptors.response.use(
    words "Not Found" and nothing else. */
 const GENERIC = new Set([
   'Not Found', 'Internal Server Error', 'Method Not Allowed', 'Bad Request',
-  'Unprocessable Entity', 'Forbidden', 'Unauthorized', 'Service Unavailable',
+  'Unprocessable Entity', 'Unauthorized', 'Service Unavailable',
 ]);
 
 export function formatError(e) {
   const detail = e?.response?.data?.detail;
-  if (!detail) return e?.message || 'Something went wrong. Please try again.';
-  if (typeof detail === 'string') {
-    return GENERIC.has(detail.trim())
-      ? 'This is not available right now. Please try again later.'
-      : detail;
+  if (!detail) {
+    if (e?.response) return tr('pa_err_generic');
+    return e?.message === 'Network Error' ? tr('pa_err_network') : (e?.message || tr('pa_err_generic'));
   }
-  if (Array.isArray(detail)) return detail.map(d => d?.msg || String(d)).filter(Boolean).join(' ');
+  if (typeof detail === 'string') {
+    const d = detail.trim();
+    if (SERVER_MESSAGES[d]) return tr(SERVER_MESSAGES[d]);
+    return GENERIC.has(d) ? tr('pa_err_unavailable') : detail;
+  }
+  if (Array.isArray(detail)) return validationMessage(detail);
   return String(detail);
+}
+
+/* For the screens that print the server's reason or their own fallback:
+   the reason goes through the same translation as formatError, and a
+   validation list no longer reaches React as an array of objects. */
+export function errorText(e, fallback) {
+  return e?.response?.data?.detail ? formatError(e) : fallback;
 }
 
 export default api;

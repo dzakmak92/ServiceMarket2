@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import api, { apiBase } from '../../api/client';
+import api, { apiBase, formatError } from '../../api/client';
 import StoredImage from '../../components/StoredImage';
 import { signedUrl } from '../../api/files';
 import { sendOrQueue, newId } from '../../offline/queue';
@@ -14,6 +14,7 @@ import {
 import { statusLabel } from '../../utils/jobStatus';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import JobChain from './JobChain';
+import JobTimer from '../../components/pro/JobTimer';
 import KanbanTab from './pm/KanbanTab';
 import GanttTab from './pm/GanttTab';
 import BillingTab from './pm/BillingTab';
@@ -266,7 +267,7 @@ function MaterialsTab({ projectId, t }) {
   const [items, setItems] = useState([]);
   const [totals, setTotals] = useState({ planned: 0, actual: 0, variance: 0 });
   const [loading, setLoading] = useState(true);
-  const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'pcs', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
+  const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
   const [scanOpen, setScanOpen] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
@@ -309,14 +310,14 @@ function MaterialsTab({ projectId, t }) {
     await api.post(`/api/jobs/${projectId}/materials`, {
       name: draft.name.trim(),
       qty: Number(draft.qty) || 1,
-      unit: draft.unit || 'pcs',
+      unit: draft.unit || 'Stk',
       planned_cost: Number(draft.planned_cost) || 0,
       actual_cost: draft.actual_cost === '' ? null : Number(draft.actual_cost),
       supplier: draft.supplier || null,
       barcode: draft.barcode || null,
       brand: draft.brand || null,
     });
-    setDraft({ name: '', qty: 1, unit: 'pcs', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
+    setDraft({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
     await load();
   };
 
@@ -472,8 +473,9 @@ function DiaryTab({ projectId, t }) {
   const [draft, setDraft] = useState({ note: '', hours: '' });
   // True when the entry went to the offline queue rather than the server.
   const [pending, setPending] = useState(false);
-  const [timer, setTimer] = useState(null);
-  const [now, setNow] = useState(Date.now());
+  // Stopwatch hours, kept apart from the hours written into the diary: the
+  // total used to count only the diary and ignored every timed interval.
+  const [timerHours, setTimerHours] = useState(0);
 
   const load = async () => {
     setLoading(true);
@@ -481,39 +483,16 @@ function DiaryTab({ projectId, t }) {
       const { data } = await api.get(`/api/jobs/${projectId}/diary`);
       setEntries(data.entries || []);
       setTotalHours(data.total_hours || 0);
+      try {
+        const { data: tl } = await api.get(`/api/jobs/${projectId}/time-logs`);
+        setTimerHours(Number(tl.total_hours) || 0);
+      } catch { setTimerHours(0); }
     } finally { setLoading(false); }
   };
-  const loadTimer = async () => {
-    try {
-      const { data: r } = await api.get('/api/timer');
-      setTimer(r.running);
-    } catch { setTimer(null); }
-  };
   useEffect(() => {
-    load(); loadTimer();
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
-  useEffect(() => {
-    if (!timer || timer.project_id !== projectId) return;
-    const i = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(i);
-  }, [timer, projectId]);
-
-  const isTimerOnThis = timer && timer.project_id === projectId;
-  const elapsedSec = isTimerOnThis ? Math.floor((now - new Date(timer.started_at).getTime()) / 1000) : 0;
-  const hh = String(Math.floor(elapsedSec / 3600)).padStart(2, '0');
-  const mm = String(Math.floor((elapsedSec % 3600) / 60)).padStart(2, '0');
-  const ss = String(elapsedSec % 60).padStart(2, '0');
-
-  const toggleTimer = async () => {
-    if (isTimerOnThis) {
-      await api.post(`/api/jobs/${projectId}/timer/stop`);
-    } else {
-      await api.post(`/api/jobs/${projectId}/timer/start`);
-    }
-    await loadTimer();
-    await load();
-  };
 
   const add = async () => {
     if (!draft.note.trim()) return;
@@ -550,21 +529,14 @@ function DiaryTab({ projectId, t }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="card-lg">
           <p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_diary_total')}</p>
-          <p className="text-2xl font-headings font-bold text-ink">{totalHours.toFixed(1)} h</p>
+          <p className="text-2xl font-headings font-bold text-ink" data-testid="pm-diary-total">{(totalHours + timerHours).toFixed(1)} h</p>
+          {timerHours > 0 && (
+            <p className="text-[11px] text-ink-muted mt-0.5">
+              {t('pa_hours_split', { diary: totalHours.toFixed(1), timer: timerHours.toFixed(1) })}
+            </p>
+          )}
         </div>
-        <div className={`card-lg flex items-center gap-3 ${isTimerOnThis ? 'border-amber bg-amber/5' : ''}`}>
-          <div>
-            <p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_timer_title')}</p>
-            <p className="text-2xl font-headings font-bold text-ink tabular-nums">{isTimerOnThis ? `${hh}:${mm}:${ss}` : '00:00:00'}</p>
-          </div>
-          <button
-            onClick={toggleTimer}
-            className={`btn-primary text-xs ml-auto ${isTimerOnThis ? 'bg-red-warn hover:bg-red-warn/90' : ''}`}
-            data-testid="pm-diary-timer-toggle"
-          >
-            {isTimerOnThis ? t('pm_timer_stop') : t('pm_timer_start')}
-          </button>
-        </div>
+        <JobTimer jobId={projectId} t={t} onChange={load} />
       </div>
 
       <div className="card-lg">
@@ -615,8 +587,8 @@ function DiaryTab({ projectId, t }) {
 // ──────────────────────────────────────────────
 function ShareTab({ project, reload, t }) {
   const [note, setNote] = useState(project.customer_status_note || '');
-  const [hourlyRate, setHourlyRate] = useState(project.hourly_rate_eur || 65);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [copied, setCopied] = useState({ share: false, sub: false });
   const [rotating, setRotating] = useState(false);
   const [subBusy, setSubBusy] = useState(false);
@@ -625,14 +597,17 @@ function ShareTab({ project, reload, t }) {
   const publicUrl = `${window.location.origin}/p/${project.share_token}`;
   const subUrl = subToken ? `${window.location.origin}/sub/${subToken}` : null;
 
+  /* Only the note. A per-job hourly rate sat beside it and was never
+     stored either; labour is valued at the business rate from the profile,
+     so the field promised a setting that does not exist. */
   const saveSettings = async () => {
-    setSaving(true);
+    setSaving(true); setSaveError('');
     try {
-      await api.patch(`/api/jobs/${project.id}`, {
-        customer_status_note: note,
-        hourly_rate_eur: Number(hourlyRate) || 65,
-      });
+      await api.patch(`/api/jobs/${project.id}`, { customer_status_note: note.trim() });
       await reload();
+      toast.success(t('pa_status_note_saved'));
+    } catch (e) {
+      setSaveError(formatError(e));
     } finally { setSaving(false); }
   };
 
@@ -710,7 +685,7 @@ function ShareTab({ project, reload, t }) {
         )}
       </div>
 
-      {/* Customer status note + hourly rate */}
+      {/* Customer status note */}
       <div className="card-lg space-y-4">
         <div>
           <label className="block">
@@ -726,20 +701,7 @@ function ShareTab({ project, reload, t }) {
             <p className="text-[11px] text-ink-muted mt-1">{t('pm_status_note_help')}</p>
           </label>
         </div>
-        <div>
-          <label className="block">
-            <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2">{t('pm_hourly_rate')}</p>
-            <input
-              type="number"
-              step="0.5"
-              value={hourlyRate}
-              onChange={(e) => setHourlyRate(e.target.value)}
-              className="sm-input text-sm w-32"
-              data-testid="pm-hourly-rate"
-            />
-            <p className="text-[11px] text-ink-muted mt-1">{t('pm_hourly_rate_help')}</p>
-          </label>
-        </div>
+        {saveError && <p className="text-[12px] text-red-warn">{saveError}</p>}
         <div className="flex justify-end">
           <button onClick={saveSettings} disabled={saving} className="btn-primary text-xs" data-testid="pm-status-note-save">
             {saving ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />} {t('btn_save')}

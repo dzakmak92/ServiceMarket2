@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
 import { statusLabel } from '../../utils/jobStatus';
 import { fmtEur, fmtDate } from '../../utils/money';
+import CustomerTaxFields from '../../components/pro/CustomerTaxFields';
+import { normaliseVatId } from '../../utils/euVat';
 import {
   ArrowLeft, Loader2, AlertCircle, Mail, Phone, MapPin, Building2, User,
   Save, Trash2, Briefcase, Receipt,
@@ -38,9 +40,11 @@ const Field = ({ label, children }) => (
 export default function CustomerDetailPage() {
   const { customerId } = useParams();
   const navigate = useNavigate();
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
   const [customer, setCustomer] = useState(null);
+  const [vies, setVies] = useState(null);       // last VIES answer, this visit
+  const [checking, setChecking] = useState(false);
   const [form, setForm] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -65,6 +69,8 @@ export default function CustomerDetailPage() {
         postal_code: data.postal_code || '',
         city: data.city || '',
         vat_id: data.vat_id || '',
+        country: data.country || 'AT',
+        is_bauleister: !!data.is_bauleister,
         notes: data.notes || '',
       });
       // Their history, from the list endpoints that already filter by customer.
@@ -105,6 +111,19 @@ export default function CustomerDetailPage() {
     } catch (e2) {
       setError(formatError(e2));
     } finally { setSaving(false); }
+  };
+
+  /* Ask the EU's VIES register. "unavailable" is common (member-state
+     registers go offline) and changes nothing on the record. */
+  const checkVat = async () => {
+    setChecking(true); setError(''); setVies(null);
+    try {
+      const { data } = await api.post(`/api/customers/${customerId}/check-vat`);
+      setVies(data);
+      if (data.customer) setCustomer(data.customer);
+    } catch (e) {
+      setError(formatError(e));
+    } finally { setChecking(false); }
   };
 
   const remove = async () => {
@@ -223,19 +242,10 @@ export default function CustomerDetailPage() {
           </Field>
 
           {form.type === 'business' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Field label={t('company_name')}>
-                <input className="input w-full" value={form.company_name}
-                       onChange={(e) => set('company_name', e.target.value)} />
-              </Field>
-              {/* The UID decides §13b reverse charge on construction work, so
-                  a typo here is a wrong invoice, not an untidy record. */}
-              <Field label={t('vat_id')}>
-                <input className="input w-full" value={form.vat_id}
-                       onChange={(e) => set('vat_id', e.target.value)}
-                       data-testid="customer-edit-vat" />
-              </Field>
-            </div>
+            <Field label={t('company_name')}>
+              <input className="input w-full" value={form.company_name}
+                     onChange={(e) => set('company_name', e.target.value)} />
+            </Field>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -266,6 +276,16 @@ export default function CustomerDetailPage() {
               </Field>
             </div>
           </div>
+
+          {/* Country, UID and Bauleister decide the VAT treatment, so a typo
+              here is a wrong invoice, not an untidy record. */}
+          <CustomerTaxFields form={form} set={set} t={t} lang={lang} labelled />
+          {form.type === 'business' && customer.vat_id && (
+            <VatStatus customer={customer} vies={vies} checking={checking}
+                       dirty={normaliseVatId(form.vat_id) !== customer.vat_id
+                              || form.country !== customer.country}
+                       onCheck={checkVat} t={t} />
+          )}
 
           <Field label={t('notes')}>
             <textarea className="input w-full" rows={2} value={form.notes}
@@ -335,6 +355,35 @@ export default function CustomerDetailPage() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+
+/** Whether the stored UID has been confirmed, and the button that asks VIES. */
+function VatStatus({ customer, vies, checking, dirty, onCheck, t }) {
+  const at = customer.vat_id_validated_at;
+  let line = at ? t('cp_vat_ok', { date: fmtDate(at) }) : t('cp_vat_unchecked');
+  let tone = at ? 'text-green-pos' : 'text-ink-muted';
+  if (vies?.status === 'invalid') { line = t('cp_vat_invalid'); tone = 'text-red-warn'; }
+  if (vies?.status === 'unavailable') { line = t('cp_vat_unavailable'); tone = 'text-amber-text'; }
+  return (
+    <div className="rounded-xl border border-sm-border bg-row px-3 py-2.5 space-y-1.5"
+         data-testid="customer-vat-status">
+      <p className={`text-[12.5px] font-bold ${tone}`}>{line}</p>
+      {vies?.status === 'valid' && (vies.name || vies.address) && (
+        <p className="text-[12px] text-ink-muted whitespace-pre-line">
+          {t('cp_vat_registered')}: {[vies.name, vies.address].filter(Boolean).join('\n')}
+        </p>
+      )}
+      {dirty ? (
+        <p className="text-[12px] text-ink-muted">{t('cp_vat_save_first')}</p>
+      ) : (
+        <button type="button" onClick={onCheck} disabled={checking}
+                className="btn-secondary !text-[12.5px] !py-1.5" data-testid="customer-vat-check">
+          {checking ? <Loader2 size={14} className="animate-spin mx-auto" /> : t('cp_vat_check')}
+        </button>
+      )}
     </div>
   );
 }

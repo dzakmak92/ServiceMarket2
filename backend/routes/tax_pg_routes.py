@@ -91,16 +91,73 @@ async def eur(year: int = Query(default=None), user: dict = Depends(get_current_
     return await repo.eur(pro_id, year or date.today().year)
 
 
-@router.get("/exports/datev.csv")
-async def datev(year: int = Query(default=None), user: dict = Depends(get_current_user)):
-    pro_id = await require_pro_id(user)
-    y = year or date.today().year
-    csv_text = await repo.datev_csv(pro_id, y)
+async def _datev_response(pro_id: str, year: int, quarter: Optional[int]) -> Response:
+    """The EXTF Buchungsstapel: Windows-1252, no BOM, named the way DATEV's
+    import dialog lists it. A missing revenue account is a 422 naming it."""
+    from services.datev import MissingAccounts
+    try:
+        body = await repo.datev_extf(pro_id, year, quarter)
+    except MissingAccounts as exc:
+        raise HTTPException(422, str(exc)) from exc
+    period = f"{year}" + (f"-Q{quarter}" if quarter else "")
     return Response(
-        content=csv_text.encode("utf-8-sig"),   # BOM: Excel/DATEV expect it
-        media_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="datev-{y}.csv"'},
-    )
+        content=body, media_type="text/csv; charset=windows-1252",
+        headers={"Content-Disposition":
+                 f'attachment; filename="EXTF_Buchungsstapel_{period}.csv"'})
+
+
+@router.get("/exports/datev.csv")
+async def datev(year: int = Query(default=None),
+                quarter: Optional[int] = Query(default=None, ge=1, le=4),
+                user: dict = Depends(get_current_user)):
+    pro_id = await require_pro_id(user)
+    return await _datev_response(pro_id, year or date.today().year, quarter)
+
+
+class DatevSettingsIn(BaseModel):
+    skr: str = Field(default="03", pattern="^(03|04)$")
+    berater: Optional[int] = Field(default=None, ge=1001, le=9999999)
+    mandant: Optional[int] = Field(default=None, ge=1, le=99999)
+    # Personal accounts are one digit longer than the 4-digit Sachkonten.
+    debitor: str = Field(default="10000", pattern=r"^\d{5,9}$")
+    accounts: dict[str, str] = {}
+
+
+@router.get("/datev-settings")
+async def get_datev_settings(year: Optional[int] = None,
+                             user: dict = Depends(get_current_user)):
+    """The settings, and the tax classes the year actually books to, each
+    with the account it would use — so the form asks only for what a given
+    pro needs, and says which defaults apply."""
+    from services import datev as dv
+    pro_id = await require_pro_id(user)
+    s = await repo.datev_settings(pro_id)
+    needed = await repo.datev_needed_classes(pro_id, year or date.today().year)
+    return {"settings": s, "classes": [
+        {"key": c, "label": dv.CLASS_LABELS.get(c, c),
+         "default": dv.account_for(c, {**s, "accounts": {}}),
+         "account": dv.account_for(c, s)} for c in needed]}
+
+
+@router.put("/datev-settings")
+async def put_datev_settings(body: DatevSettingsIn, user: dict = Depends(get_current_user)):
+    from services import datev as dv
+    bad = [v for v in body.accounts.values() if v and not v.strip().isdigit()]
+    if bad or any(len(v.strip()) > 8 for v in body.accounts.values()):
+        raise HTTPException(400, "Konten bestehen nur aus Ziffern (höchstens 8).")
+    unknown = [k for k in body.accounts if k not in dv.CLASS_LABELS]
+    if unknown:
+        raise HTTPException(400, f"Unbekannte Steuerklasse: {', '.join(unknown)}")
+    # A revenue account longer than the Sachkontenlänge is read by DATEV as a
+    # personal account; the length is the debtor's minus one.
+    width = dv.account_length({"debitor": body.debitor})
+    if any(v.strip() and len(v.strip()) != width for v in body.accounts.values()):
+        raise HTTPException(
+            400, f"Erlöskonten haben bei einem {len(body.debitor)}-stelligen Debitorenkonto "
+                 f"genau {width} Stellen (Debitorenkonten sind eine Stelle länger "
+                 "als Sachkonten).")
+    return {"settings": await repo.save_datev_settings(
+        await require_pro_id(user), body.model_dump())}
 
 
 @router.get("/expenses")
@@ -164,6 +221,18 @@ async def mileage(year: int = Query(default=None), user: dict = Depends(get_curr
 
 
 # ── SVS and Einkommensteuer ────────────────────────────────────────────
+AT_ONLY = ("Die SVS- und Einkommensteuer-Schätzung rechnet nach österreichischem "
+           "Recht und ist für Unternehmen in Deutschland nicht verfügbar.")
+
+
+async def _require_at(pro_id: str) -> None:
+    """SVS exists only in Austria, and the income-tax tariff here is the
+    Austrian one. A German pro was shown an SVS bill of 1.590 EUR at zero
+    profit; better no estimate than one from the wrong country."""
+    if await repo.pro_country(pro_id) != "AT":
+        raise HTTPException(409, AT_ONLY)
+
+
 @router.get("/svs")
 async def svs(year: int = Query(default=None),
               profit_eur: Optional[float] = Query(default=None),
@@ -175,6 +244,7 @@ async def svs(year: int = Query(default=None),
     and being able to ask "what if" is the point of showing this at all.
     """
     pro_id = await require_pro_id(user)
+    await _require_at(pro_id)
     if profit_eur is None:
         profit_eur = (await repo.eur(pro_id, year or date.today().year))["profit"]
     return tax_at.svs_contribution(profit_eur)
@@ -185,6 +255,7 @@ async def income_tax(year: int = Query(default=None),
                      taxable_profit_eur: Optional[float] = Query(default=None),
                      user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
+    await _require_at(pro_id)
     if taxable_profit_eur is None:
         eur = await repo.eur(pro_id, year or date.today().year)
         # SVS is deductible from the income-tax base, so it comes off first.
@@ -205,6 +276,7 @@ async def liability(year: int = Query(default=None),
     euro is spoken for prices differently from one who finds out in February.
     """
     pro_id = await require_pro_id(user)
+    await _require_at(pro_id)
     eur = await repo.eur(pro_id, year or date.today().year)
     out = tax_at.liability(eur["income_net"], eur["expenses_net"])
     out["year"] = year or date.today().year
@@ -239,10 +311,11 @@ async def export_expenses(year: int = Query(default=None),
 
 @router.get("/exports/datev-full.csv")
 async def export_datev_full(year: int = Query(default=None),
+                            quarter: Optional[int] = Query(default=None, ge=1, le=4),
                             user: dict = Depends(get_current_user)):
+    """The name the screen's button has always used; same file as datev.csv."""
     pro_id = await require_pro_id(user)
-    y = year or date.today().year
-    return _csv_response(await repo.datev_csv(pro_id, y), f"DATEV-{y}.csv")
+    return await _datev_response(pro_id, year or date.today().year, quarter)
 
 
 @router.get("/year-end.pdf")
@@ -278,7 +351,10 @@ async def year_end_pdf(year: int = Query(default=None),
         ust_by_quarter={f"Q{q}": await repo.ust_va(pro_id, y, quarter=q)
                         for q in (1, 2, 3, 4)},
         mileage=await repo.mileage(pro_id, y),
-        liability=tax_at.liability(data["income_net"], data["expenses_net"]))
+        # Austrian SVS/ESt only; a German year report leaves that section out.
+        liability=(tax_at.liability(data["income_net"], data["expenses_net"])
+                   if data.get("country", "AT") == "AT" else None),
+        country=data.get("country", "AT"))
     return Response(content=pdf, media_type="application/pdf",
                     headers={"Content-Disposition":
                              f'attachment; filename="Steuer-{y}.pdf"'})
@@ -365,6 +441,19 @@ async def _share(token: str) -> dict:
     return row
 
 
+def _share_year(share: dict, year: Optional[int]) -> int:
+    """The one year this link was minted for.
+
+    The link said "one business and one year", but `?year=` read any year the
+    business had. A link handed over for 2025 is now refused for 2024; links
+    without a stored year are held to the year they were created in.
+    """
+    fixed = share["year"] or share["created_at"].year
+    if year is not None and year != fixed:
+        raise HTTPException(404, f"Dieser Link gilt nur für das Jahr {fixed}.")
+    return fixed
+
+
 @public_router.get("/accountant/{token}")
 async def accountant_view(token: str, year: Optional[int] = None):
     """The year, as an accountant needs it: EÜR, four USt-VA buckets, mileage.
@@ -374,7 +463,7 @@ async def accountant_view(token: str, year: Optional[int] = None):
     """
     share = await _share(token)
     pro_id = str(share["pro_id"])
-    y = year or share["year"] or date.today().year
+    y = _share_year(share, year)
     pro = await pg.fetchrow(
         "select business_name, business_address, business_postal_code, "
         "business_city, vat_id, tax_number, invoice_country, is_kleinunternehmer "
@@ -386,7 +475,8 @@ async def accountant_view(token: str, year: Optional[int] = None):
         "eur": eur,
         "ust_va": {f"Q{q}": await repo.ust_va(pro_id, y, quarter=q) for q in (1, 2, 3, 4)},
         "mileage": await repo.mileage(pro_id, y),
-        "liability": tax_at.liability(eur["income_net"], eur["expenses_net"]),
+        "liability": (tax_at.liability(eur["income_net"], eur["expenses_net"])
+                      if (pro.get("invoice_country") or "AT") == "AT" else None),
         "downloads": [
             {"label": "DATEV", "href": f"/api/tax/public/accountant/{token}/datev.csv"},
             {"label": "Erlöse", "href": f"/api/tax/public/accountant/{token}/revenue.csv"},
@@ -399,8 +489,10 @@ async def accountant_view(token: str, year: Optional[int] = None):
 async def accountant_csv(token: str, kind: str, year: Optional[int] = None):
     share = await _share(token)
     pro_id = str(share["pro_id"])
-    y = year or share["year"] or date.today().year
-    builder = {"datev": repo.datev_csv, "revenue": repo.revenue_csv,
+    y = _share_year(share, year)
+    if kind == "datev":
+        return await _datev_response(pro_id, y, None)
+    builder = {"revenue": repo.revenue_csv,
                "expenses": repo.expenses_csv}.get(kind)
     if not builder:
         raise HTTPException(404, "Unknown export")

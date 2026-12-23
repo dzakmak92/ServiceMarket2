@@ -19,6 +19,8 @@ import logging
 from datetime import date
 from typing import Any, Optional
 
+import asyncpg
+
 from db import pg
 from repositories import customers as customers_repo
 from repositories import rates as rates_repo
@@ -38,8 +40,23 @@ LINE_FIELDS = {
 QUOTE_FIELDS = {
     "title", "intro", "assumptions", "valid_until", "discount_pct",
     "template_id", "ai_sources", "ai_confidence",
+    # Migration 051: "unverbindlich, vorbehaltlich Besichtigung".
+    "subject_to_site_visit",
 }
 TIERS = ("basic", "standard", "premium")
+
+# The job side of an acceptance. A lead or quoted job moves to `accepted`.
+# A job the pro already booked as ordered by phone (PATCH /schedule with
+# order_confirmed) is `accepted` or `scheduled` before the customer clicks;
+# it keeps its status but must still get the agreed amount, or the Abschlag
+# and the bill basis would read 0. An amount already set is not overwritten.
+ACCEPT_JOB_SQL = (
+    "update jobs set "
+    "status = case when status in ('lead','quoted') "
+    "then 'accepted'::job_status else status end, "
+    "contract_amount = $2 "
+    "where id = $1 and (status in ('lead','quoted') "
+    "or (status in ('accepted','scheduled') and contract_amount is null))")
 
 
 async def _tax_context(pro_id: str, customer_id: Optional[str]) -> tax_rules.TaxContext:
@@ -139,6 +156,8 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
         """
         select q.*, c.name as customer_name, j.job_number,
                j.title as job_title, j.share_token,
+               c.phone as customer_phone, c.email::text as customer_email,
+               c.country as customer_country,
                -- The unsent next version, if one is being written. The
                -- editor opens on whatever was clicked, and a pro looking at
                -- the version the customer holds needs to know the change
@@ -178,7 +197,8 @@ async def get_by_share_token(token: str) -> Optional[dict]:
                j.site_address, j.site_postal_code, j.site_city,
                j.scheduled_start, j.scheduled_end, j.started_at,
                j.completed_at, j.abnahme_at, j.abnahme_signed_by,
-               j.contract_amount, j.created_at
+               j.contract_amount, j.created_at,
+               nullif(btrim(j.customer_status_note), '') as customer_status_note
           from jobs j
          where j.share_token = $1 and j.deleted_at is null
         """, token)
@@ -198,9 +218,14 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "and status in ('sent','viewed','negotiating','accepted','expired') "
         "order by case tier when 'basic' then 0 when 'standard' then 1 else 2 end",
         job["id"])
+    has_contract = any(q["status"] == "accepted" for q in quotes)
     for q in quotes:
         q["lines"] = await pg.fetch(
             "select * from quote_lines where quote_id = $1 order by position", q["id"])
+        # Sent before the job had its accepted quote: it can no longer be
+        # accepted, and the page says why instead of greying the buttons.
+        if has_contract and q["status"] != "accepted":
+            q["blocked"] = "job_has_contract"
 
     # Who is doing the work. A customer with an anonymous link is being asked
     # to approve money without knowing who is asking.
@@ -338,6 +363,67 @@ async def replace_lines(pro_id: str, quote_id: str, lines: list[dict]) -> dict:
     return await get(pro_id, quote_id)
 
 
+async def readdress_for_job(pro_id: str, job_id: str, customer_id: str) -> None:
+    """Follow a job's new customer.
+
+    Drafts take the customer and are re-taxed for them, because the customer
+    decides the treatment. A sent quote that went out with no customer at all
+    only gains the address: its price is what the customer holds, so its
+    lines are left exactly as they are.
+    """
+    rows = await pg.fetch(
+        "select id, status::text as status, customer_id from quotes "
+        "where job_id = $1 and pro_id = $2", job_id, pro_id)
+    ctx = await _tax_context(pro_id, customer_id)
+    for q in rows:
+        if q["status"] == "draft":
+            lines = await pg.fetch(
+                "select * from quote_lines where quote_id = $1 order by position", q["id"])
+            carried = [tax_rules.resolve_carried(ctx, tax_rules.carried_line(dict(l)))
+                       for l in lines]
+            async with pg.transaction() as con:
+                await con.execute(
+                    "update quotes set customer_id = $2 where id = $1", q["id"], customer_id)
+                await con.execute("delete from quote_lines where quote_id = $1", q["id"])
+                await _insert_lines(con, str(q["id"]), carried, ctx)
+        elif q["customer_id"] is None:
+            await pg.execute(
+                "update quotes set customer_id = $2 where id = $1", q["id"], customer_id)
+
+
+# What a draft's header may be changed to. Lines have their own PUT.
+DRAFT_HEADER = {"valid_until", "subject_to_site_visit"}
+
+
+async def update_draft(pro_id: str, quote_id: str, data: dict) -> dict:
+    """Edit a draft's validity date and whether it is non-binding.
+
+    Neither could be changed after the estimator wrote the quote, so a quote
+    without a "gültig bis" stayed acceptable for ever. Drafts only: the
+    customer holding a sent version holds its date too.
+    """
+    q = await pg.fetchrow(
+        "select status::text as status from quotes where id = $1 and pro_id = $2",
+        quote_id, pro_id)
+    if not q:
+        raise LookupError("Quote not found")
+    if q["status"] != "draft":
+        raise PermissionError(
+            "Dieses Angebot hat der Kunde bereits erhalten und kann nicht mehr "
+            "geändert werden. Änderungen bitte als neue Version speichern.")
+    payload = {k: v for k, v in data.items() if k in DRAFT_HEADER}
+    vu = payload.get("valid_until")
+    if vu and isinstance(vu, date) and vu < date.today():
+        raise ValueError("Das Gültigkeitsdatum des Angebots liegt in der Vergangenheit.")
+    if "subject_to_site_visit" in payload and payload["subject_to_site_visit"] is None:
+        payload.pop("subject_to_site_visit")
+    if payload:
+        sql, args = pg.build_update("quotes", payload, "id = $1 and pro_id = $2",
+                                    [quote_id, pro_id])
+        await pg.execute(sql, *args)
+    return await get(pro_id, quote_id)
+
+
 async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = None,
                  **fields) -> dict:
     """Create version N+1 of a quote, as a draft.
@@ -394,8 +480,9 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
                 await _insert_lines(con, str(pending), lines, ctx)
         return await get(pro_id, str(pending))
 
-    for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id"):
-        payload.setdefault(k, old[k])
+    for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id",
+              "subject_to_site_visit"):
+        payload.setdefault(k, old.get(k))
     payload.update({
         "pro_id": pro_id, "job_id": old["job_id"], "customer_id": old["customer_id"],
         "group_id": old["group_id"], "tier": old["tier"],
@@ -441,6 +528,17 @@ async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
             return dict(await con.fetchrow("select * from quotes where id = $1", quote_id))
         if q["status"] not in ("draft", "sent"):
             raise PermissionError("Über dieses Angebot ist bereits entschieden.")
+        # The job already has its contract. A second offer the customer can
+        # never accept (one accepted quote per job) is worse than none: they
+        # saw greyed-out buttons and no reason. More work is a Nachtrag; a
+        # replacement means taking the first acceptance back.
+        other = await con.fetchval(
+            "select coalesce(quote_number, 'ohne Nummer') from quotes "
+            "where job_id = (select job_id from quotes where id = $1) "
+            "and status = 'accepted' and id <> $1 and id is distinct from $2 limit 1",
+            quote_id, q["supersedes_id"])
+        if other:
+            raise PermissionError(MSG_JOB_HAS_CONTRACT.format(n=other))
         if q["supersedes_id"]:
             prev = await con.fetchval(
                 "select status::text from quotes where id = $1 for update",
@@ -472,6 +570,20 @@ async def mark_viewed(quote_id: str) -> None:
         "viewed_count = viewed_count + 1 where id = $1", quote_id)
 
 
+# Pro side: what to do instead. Portal side: why the button is not there.
+MSG_JOB_HAS_CONTRACT = (
+    "Auf diesem Auftrag ist bereits Angebot {n} angenommen. Zusätzliche "
+    "Arbeiten bitte als Nachtrag erfassen – oder die Annahme von {n} zuerst "
+    "zurücknehmen, wenn dieses Angebot es ersetzen soll.")
+# Two acceptances racing on one job, caught on the unique index: the winner's
+# number is not known inside the aborted transaction.
+MSG_JOB_HAS_CONTRACT_RACE = (
+    "Auf diesem Auftrag wurde soeben ein anderes Angebot angenommen. "
+    "Zusätzliche Arbeiten bitte als Nachtrag erfassen.")
+MSG_PORTAL_HAS_CONTRACT = (
+    "Für diesen Auftrag haben Sie bereits ein Angebot angenommen. Zusätzliche "
+    "Leistungen bekommen Sie als Nachtrag zur Freigabe.")
+
 STALE_QUOTE = ("Dieses Angebot wurde inzwischen geändert. Bitte die aktuelle "
                "Fassung prüfen und erneut entscheiden.")
 
@@ -486,7 +598,7 @@ class QuoteExpired(ValueError):
 
 
 async def accept(quote_id: str, *, pro_id: Optional[str] = None,
-                 expected: Optional[dict] = None,
+                 expected: Optional[dict] = None, options: Optional[list] = None,
                  portal: bool = False, make_evidence=None) -> dict:
     """Accept a quote. Reachable from the pro side (verbal acceptance on site)
     and from the customer portal, hence the optional pro scope.
@@ -516,7 +628,11 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
             if q["status"] == "expired" or is_expired(q["valid_until"]):
                 raise QuoteExpired(q["valid_until"] or date.today())
         if q["status"] in ("expired", "superseded", "rejected"):
-            raise ValueError(f"A {q['status']} quote cannot be accepted.")
+            raise ValueError({
+                "expired": "Dieses Angebot ist abgelaufen.",
+                "superseded": STALE_QUOTE,
+                "rejected": "Dieses Angebot wurde bereits abgelehnt.",
+            }[q["status"]])
 
         if expected:
             # The customer accepts what was on their screen, or nothing. The
@@ -526,13 +642,45 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
             if expected.get("version") is not None \
                     and int(expected["version"]) != int(q["version"]):
                 raise ValueError(STALE_QUOTE)
-            if expected.get("gross_total") is not None \
-                    and abs(float(expected["gross_total"]) - float(q["gross_total"])) > 0.005:
+
+        if options is not None:
+            # The customer's choice of optional positions. Only optional
+            # lines of this quote move; the totals follow from the
+            # recalc_quote_totals trigger, so the accepted amount is the
+            # server's sum, never the browser's. Rolled back with everything
+            # else if the acceptance fails below.
+            await con.execute(
+                "update quote_lines set is_selected = (id::text = any($2::text[])) "
+                "where quote_id = $1 and is_optional",
+                quote_id, [str(o) for o in options])
+            q = await con.fetchrow("select * from quotes where id = $1", quote_id)
+
+        if expected and expected.get("gross_total") is not None:
+            # With options the page adds the lines up itself, the same way
+            # the trigger does; a cent of float rounding is not a new offer.
+            tol = 0.02 if options is not None else 0.005
+            if abs(float(expected["gross_total"]) - float(q["gross_total"])) > tol:
                 raise ValueError(STALE_QUOTE)
 
-        accepted = await con.fetchrow(
-            "update quotes set status = 'accepted', decided_at = now() "
-            "where id = $1 returning *", quote_id)
+        # One accepted quote per job (quotes_one_accepted_per_job). Checked
+        # first so the answer is a sentence, not the unique index's 500.
+        # Tiers of the same group are not "other": accepting one supersedes
+        # the rest below.
+        other = await con.fetchval(
+            "select coalesce(quote_number, 'ohne Nummer') from quotes "
+            "where job_id = $1 and status = 'accepted' and id <> $2 limit 1",
+            q["job_id"], quote_id)
+        if other:
+            raise ValueError(MSG_PORTAL_HAS_CONTRACT if portal
+                             else MSG_JOB_HAS_CONTRACT.format(n=other))
+        try:
+            accepted = await con.fetchrow(
+                "update quotes set status = 'accepted', decided_at = now() "
+                "where id = $1 returning *", quote_id)
+        except asyncpg.UniqueViolationError:
+            # Two acceptances racing on one job: the other one won.
+            raise ValueError(MSG_PORTAL_HAS_CONTRACT if portal
+                             else MSG_JOB_HAS_CONTRACT_RACE) from None
         # A quote accepted on the doorstep may never have been sent; it is a
         # contract now and needs its number all the same.
         await con.execute("select assign_quote_number($1)", quote_id)
@@ -549,9 +697,7 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
             "where group_id = $1 and id <> $2 and status not in ('accepted','superseded')",
             q["group_id"], quote_id)
         await con.execute(
-            "update jobs set status = 'accepted', contract_amount = $2 "
-            "where id = $1 and status in ('lead','quoted')",
-            q["job_id"], q["gross_total"])
+            ACCEPT_JOB_SQL, q["job_id"], q["gross_total"])
 
         # Acceptance is the moment a price stops being an opinion. Inside the
         # transaction on purpose: a quote accepted without its rates learned
@@ -629,7 +775,9 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
         if q["status"] == "accepted":
             job = await con.fetchrow(
                 "select status from jobs where id = $1", q["job_id"])
-            if job and job["status"] not in ("accepted", "quoted", "lead"):
+            # A date is not work: scheduling an accepted job (or booking a
+            # job ordered by phone) must not lock its quote.
+            if job and job["status"] not in ("accepted", "scheduled", "quoted", "lead"):
                 raise PermissionError(
                     "The work on this job has already started — reopening the "
                     "quote would say it was never agreed. Raise a Nachtrag or "
@@ -645,7 +793,7 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
                 q["group_id"], quote_id)
             await con.execute(
                 "update jobs set status = 'quoted', contract_amount = null "
-                "where id = $1 and status = 'accepted'", q["job_id"])
+                "where id = $1 and status in ('accepted','scheduled')", q["job_id"])
             keys = [r["key"] for r in await con.fetch(
                 "delete from pro_rate_samples where quote_id = $1 returning key",
                 quote_id)]
@@ -695,6 +843,9 @@ async def list_for_pro(pro_id: str, *, job_id: Optional[str] = None,
         select q.*, c.name as customer_name, j.job_number, j.title as job_title,
                j.category as job_category, j.share_token,
                c.phone as customer_phone, c.email::text as customer_email,
+               -- Which country the phone number is from: "0151 …" is German
+               -- for a Berlin customer and was sent to wa.me/43151….
+               c.country as customer_country,
                -- Whether the job this quote won has been paid for. The
                -- dashboard funnel needs the last step to be a subset of the
                -- quotes above it; counting paid invoices instead let "paid"
@@ -789,7 +940,7 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
             "kind": co["kind"],
             "description": f"Nachtrag: {co['title']}",
             "qty": 1,
-            "unit": "pcs",
+            "unit": "Stk",
             "unit_price": co["net_amount"],
             **_co_treatment(co["vat_rate"]),
             "source_change_order_id": str(co["id"]),
@@ -819,6 +970,33 @@ async def _open_draft(pro_id: str, job_id: str, invoice_type: str) -> Optional[d
         "select id from invoices where pro_id = $1 and job_id = $2 "
         "and type = $3::invoice_type and status = 'draft' "
         "order by created_at desc limit 1", pro_id, job_id, invoice_type)
+
+
+async def recurring_contract_of(pro_id: str, job: dict) -> Optional[dict]:
+    if not job.get("recurring_contract_id"):
+        return None
+    return await pg.fetchrow(
+        "select * from recurring_contracts where id = $1 and pro_id = $2",
+        job["recurring_contract_id"], pro_id)
+
+
+async def recurring_visit_line(pro_id: str, job: dict) -> Optional[dict]:
+    """The invoice position for one visit of a per-visit contract, or None.
+
+    price_per_visit is taken as the net price, like every other price in the
+    editor. Monthly and quarterly contracts get no line here: they are billed
+    per period, and a line per visit would bill them twice.
+    """
+    contract = await recurring_contract_of(pro_id, job)
+    if not contract or contract["billing"] != "per_visit" \
+            or contract["price_per_visit"] is None:
+        return None
+    visit = job.get("visit_date")
+    label = contract["title"]
+    if visit:
+        label = f"{label} – Termin vom {visit.strftime('%d.%m.%Y')}"
+    return {"position": 1, "kind": "labor", "description": label[:300],
+            "qty": 1, "unit": "pauschal", "unit_price": contract["price_per_visit"]}
 
 
 async def draft_invoice_from_job(pro_id: str, job_id: str, *,
@@ -877,6 +1055,14 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
         lines = [l for l in lines if l.get("source_change_order_id")]
         for i, l in enumerate(lines, start=1):
             l["position"] = i
+
+    # A visit from a Wartungsvertrag billed per visit: the contract's price is
+    # the position. It was read by no code, so a completed visit produced an
+    # empty draft and the agreed fee had to be typed in by hand every time.
+    if not lines and job.get("recurring_contract_id"):
+        visit_line = await recurring_visit_line(pro_id, job)
+        if visit_line:
+            lines = [visit_line]
 
     # The work dates only, as a prefill the pro confirms in the editor.
     # `created_at` is when the customer first called, which was printed as
@@ -1072,18 +1258,27 @@ async def convert(quote_id: str, pro_id: str, *, mode: str,
             raise ValueError("This quote is not attached to a job.")
 
         if q["status"] != "accepted":
-            await con.execute(
-                "update quotes set status = 'accepted', decided_at = now() where id = $1",
-                quote_id)
+            # The same one-contract-per-job rule as accept(): without this
+            # check the unique index answered "Annehmen + Auftrag" with a 500.
+            other = await con.fetchval(
+                "select coalesce(quote_number, 'ohne Nummer') from quotes "
+                "where job_id = $1 and status = 'accepted' and id <> $2 limit 1",
+                q["job_id"], quote_id)
+            if other:
+                raise ValueError(MSG_JOB_HAS_CONTRACT.format(n=other))
+            try:
+                await con.execute(
+                    "update quotes set status = 'accepted', decided_at = now() where id = $1",
+                    quote_id)
+            except asyncpg.UniqueViolationError:
+                raise ValueError(MSG_JOB_HAS_CONTRACT_RACE) from None
             await con.execute("select assign_quote_number($1)", quote_id)
             await con.execute(
                 "update quotes set status = 'superseded' "
                 "where group_id = $1 and id <> $2 and status not in ('accepted','superseded')",
                 q["group_id"], quote_id)
             await con.execute(
-                "update jobs set status = 'accepted', contract_amount = $2 "
-                "where id = $1 and status in ('lead','quoted')",
-                q["job_id"], q["gross_total"])
+                ACCEPT_JOB_SQL, q["job_id"], q["gross_total"])
             try:
                 await rates_repo.learn_from_quote(con, str(q["pro_id"]), quote_id)
             except Exception:  # noqa: BLE001

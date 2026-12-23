@@ -32,6 +32,13 @@ def _sender() -> str:
     return os.environ.get("MAIL_FROM") or "no-reply@servicemarket.at"
 
 
+def greeting(name: object) -> str:
+    """The salutation line. An account without a name got "Hallo ," with
+    the comma hanging off nothing; a neutral greeting reads as intended."""
+    n = str(name or "").strip()
+    return f"Hallo {n}," if n else "Guten Tag,"
+
+
 def configured() -> bool:
     """Whether anything would actually be delivered."""
     return bool(os.environ.get("RESEND_API_KEY") or os.environ.get("SMTP_HOST"))
@@ -48,12 +55,12 @@ async def send(*, to: str, subject: str, text: str) -> bool:
     if os.environ.get("SMTP_HOST"):
         return _send_smtp(to=to, subject=subject, text=text)
 
-    # Deliberately loud. Without this line an operator has no way to complete
-    # a reset for a locked-out user, and no way to notice that the mailer is
-    # unconfigured in the first place.
+    # Deliberately loud, so an unconfigured mailer gets noticed. Only the
+    # subject: neither the recipient nor the body (which may carry a reset
+    # link) belongs in a log.
     logger.warning(
         "No mailer configured (set RESEND_API_KEY or SMTP_HOST). "
-        "Message NOT sent to %s — subject %r.", to, subject)
+        "Message NOT sent — subject %r.", subject)
     return False
 
 
@@ -67,11 +74,18 @@ async def _send_resend(*, to: str, subject: str, text: str) -> bool:
                 json={"from": _sender(), "to": [to], "subject": subject, "text": text},
             )
         if r.status_code >= 400:
-            logger.error("Resend refused the message (%s): %s", r.status_code, r.text[:300])
+            # Only Resend's error name, not its message: the message can quote
+            # the recipient or the account's own address ("you can only send
+            # testing emails to ..."), and neither belongs in a log.
+            try:
+                name = str((r.json() or {}).get("name") or "")[:60]
+            except ValueError:
+                name = ""
+            logger.error("Resend refused the message (%s %s)", r.status_code, name)
             return False
         return True
     except Exception as exc:  # noqa: BLE001 — delivery must never 500 the caller
-        logger.error("Resend request failed: %s", exc)
+        logger.error("Resend request failed: %s", type(exc).__name__)
         return False
 
 
@@ -93,5 +107,7 @@ def _send_smtp(*, to: str, subject: str, text: str) -> bool:
             s.send_message(msg)
         return True
     except Exception as exc:  # noqa: BLE001
-        logger.error("SMTP delivery failed: %s", exc)
+        # The type only: SMTPRecipientsRefused and friends spell out the
+        # recipient's address in their text.
+        logger.error("SMTP delivery failed: %s", type(exc).__name__)
         return False

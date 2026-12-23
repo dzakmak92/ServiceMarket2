@@ -52,3 +52,19 @@ jobs:
         run: pip install -r api/requirements.txt
       - name: frontend ↔ API seam
         run: python backend/tests/test_api_seam.py
+
+  # Every backend test that needs no database. Script-style files run as
+  # scripts under pytest (backend/tests/conftest.py); the ones that need a
+  # database skip themselves without DATABASE_URL. Installing
+  # backend/requirements.txt here is also what keeps that file installable.
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install the backend's dependencies
+        run: pip install -r backend/requirements.txt
+      - name: pytest (no database)
+        run: python -m pytest -q -rs backend/tests

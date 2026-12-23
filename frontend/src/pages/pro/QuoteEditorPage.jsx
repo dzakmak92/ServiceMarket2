@@ -13,7 +13,7 @@ import {
 
 
 const BLANK_LINE = {
-  kind: 'labor', description: '', qty: 1, unit: 'pcs',
+  kind: 'labor', description: '', qty: 1, unit: 'Stk',
   unit_price: 0, waste_factor: 0, discount_pct: 0, is_optional: false, is_selected: true,
 };
 
@@ -149,7 +149,7 @@ export default function QuoteEditorPage() {
       description: l.description.trim(),
       detail: l.detail || undefined,
       qty: Number(l.qty) || 0,
-      unit: l.unit || 'pcs',
+      unit: l.unit || 'Stk',
       unit_price: Number(l.unit_price) || 0,
       waste_factor: Number(l.waste_factor) || 0,
       discount_pct: Number(l.discount_pct) || 0,
@@ -261,6 +261,9 @@ export default function QuoteEditorPage() {
               </div>
             </div>
           </div>
+
+          <QuoteTerms quote={quote} t={t} onSaved={setQuote}
+                      onError={(e) => setError(e?.response?.data?.detail || t('generic_error'))} />
 
           {editable && quote.status !== 'draft' && (
             <p className="text-xs text-ink-muted mt-3 flex items-start gap-1.5"
@@ -600,6 +603,53 @@ export default function QuoteEditorPage() {
           onDone={() => { setConverting(false); load(); }}
         />
       )}
+    </div>
+  );
+}
+
+
+/** Validity date and "unverbindlich, vorbehaltlich Besichtigung".
+
+    Neither could be changed after the estimator wrote the quote, and a quote
+    without a date stayed acceptable for ever. Editable on a draft and saved
+    as soon as it changes; a sent quote shows what the customer holds. */
+function QuoteTerms({ quote, t, onSaved, onError }) {
+  const [saving, setSaving] = useState(false);
+  const draft = quote.status === 'draft';
+  const patch = async (body) => {
+    setSaving(true);
+    try {
+      const { data } = await api.patch(`/api/quotes/${quote.id}`, body);
+      onSaved(data);
+    } catch (e) { onError(e); } finally { setSaving(false); }
+  };
+  if (!draft) {
+    if (!quote.valid_until && !quote.subject_to_site_visit) return null;
+    return (
+      <p className="text-xs text-ink-muted mt-3" data-testid="quote-terms">
+        {[quote.valid_until && `${t('valid_until')} ${fmtDate(quote.valid_until)}`,
+          quote.subject_to_site_visit && t('cp_q_nonbinding')].filter(Boolean).join(' · ')}
+      </p>
+    );
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]" data-testid="quote-terms">
+      <label className="flex items-center gap-2">
+        <span className="text-ink-muted">{t('valid_until')}</span>
+        <input type="date" className="input !h-9 !py-1 !w-auto" min={today}
+               value={quote.valid_until ? String(quote.valid_until).slice(0, 10) : ''}
+               disabled={saving}
+               onChange={(e) => patch({ valid_until: e.target.value || null })}
+               data-testid="quote-valid-until" />
+      </label>
+      <label className="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" className="h-4 w-4 accent-teal" disabled={saving}
+               checked={!!quote.subject_to_site_visit}
+               onChange={(e) => patch({ subject_to_site_visit: e.target.checked })}
+               data-testid="quote-site-visit" />
+        <span className="text-ink">{t('cp_q_nonbinding')}</span>
+      </label>
     </div>
   );
 }

@@ -96,7 +96,7 @@ async def upload_file(
             "kind": doc_kind, "storage_ref": ref, "filename": file.filename,
             "content_type": content_type, "size_bytes": len(body),
             "caption": caption, "customer_visible": customer_visible,
-        })
+        }, just_uploaded=True)
     return out
 
 
@@ -113,10 +113,8 @@ async def get_signed_url(storage_ref: str, ttl: int = 3600,
         raise HTTPException(503, "Storage is not configured on this server.")
     pro_id = await require_pro_id(user)
     try:
-        bucket, key = storage.parse_ref(storage_ref)
-    except storage.StorageError as e:
-        raise HTTPException(400, str(e))
-    if not key.startswith(f"{pro_id}/"):
+        bucket, key = storage.normalize_ref(storage_ref, pro_id=pro_id)
+    except storage.InvalidRef:
         raise HTTPException(403, "Not your file")
     try:
         return {"url": await storage.signed_url(bucket, key, min(ttl, 86400))}
@@ -127,10 +125,16 @@ async def get_signed_url(storage_ref: str, ttl: int = 3600,
 @router.delete("")
 async def delete_file(storage_ref: str, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    bucket, key = storage.parse_ref(storage_ref)
-    if not key.startswith(f"{pro_id}/"):
+    try:
+        bucket, key = storage.normalize_ref(storage_ref, pro_id=pro_id)
+    except storage.InvalidRef:
         raise HTTPException(403, "Not your file")
-    await pg.execute("delete from job_documents where storage_ref = $1", storage_ref)
+    # Scoped to this pro's jobs as well as the key: the key check above is the
+    # same normalised one every other path uses, and the row delete must not
+    # reach further than the file delete does.
+    await pg.execute(
+        "delete from job_documents d using jobs j where d.job_id = j.id "
+        "and j.pro_id = $2 and d.storage_ref = $1", f"{bucket}/{key}", pro_id)
     return {"deleted": await storage.delete(bucket, key)}
 
 

@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import CustomerCard, { fmtWhen, relDay } from '../../components/pro/CustomerCard';
+import CustomerPicker from '../../components/pro/CustomerPicker';
+import { useLang } from '../../contexts/LangContext';
 import StepCard, { Knot, Isle, Segment } from '../../components/pro/StepCard';
 import useJobAction from '../../hooks/useJobAction';
 import { fmtEur, fmtDate, fmtDateTime, moneyLocale } from '../../utils/money';
@@ -16,6 +18,7 @@ import MaterialsStep from './pm/MaterialsStep';
 import NotesStep from './pm/NotesStep';
 import BillingStep from './pm/BillingStep';
 import { stepStates } from '../../utils/jobSteps';
+import JobTimer from '../../components/pro/JobTimer';
 
 /**
  * The job, as the chain it is.
@@ -54,6 +57,10 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
   /* Each project step reports its own headline figure up, so the shut card
      can say "4 / 9" or "3 of 5 bought" without every step being mounted. */
   const [counts, setCounts] = useState({});
+  // 'existing' | 'new' while the customer sheet is open, else null.
+  const [picking, setPicking] = useState(null);
+  const [assigning, setAssigning] = useState(false);
+  const { lang } = useLang();
   /* Seeded from the overview payload the chain already loads, so a shut card
      can say "4 / 9" without mounting the task list to find out. The step
      itself overwrites this the moment it is opened, which is also the moment
@@ -177,7 +184,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
       body: (
         <WorkBody job={job} pl={pl} data={data} t={t} state={states[2]} busy={busy}
                   can={allowed.includes('in_progress')} status={job.status}
-                  onStart={() => primary('start')} />
+                  onStart={() => primary('start')} onTimer={refresh} />
       ),
     },
     {
@@ -265,9 +272,27 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
               header, so the title belongs in it or nowhere. */}
           <CustomerCard customer={customer} job={job} t={t}
                         subtitle={[job.title, job.category].filter(Boolean).join(' · ')}
-                        onEdit={() => navigate(`/customers?job=${jobId}`)}
-                        onPick={() => navigate(`/customers?job=${jobId}`)}
+                        onEdit={() => setPicking('existing')}
+                        onPick={(how) => setPicking(how === 'new' ? 'new' : 'existing')}
                         testid="job-customer" />
+          {picking && (
+            <CustomerPicker t={t} lang={lang} mode={picking} current={customer} busy={assigning}
+                            onClose={() => setPicking(null)}
+                            onPick={async (c) => {
+                              /* Writes the choice to the job. The server
+                                 carries it onto the job's draft quotes and
+                                 any draft invoice without a recipient. */
+                              setAssigning(true);
+                              try {
+                                await api.patch(`/api/jobs/${jobId}`, { customer_id: c.id });
+                                setPicking(null);
+                                toast.success(t('cp_assigned', { name: c.company_name || c.name }));
+                                await refresh();
+                              } catch (e) {
+                                toast.error(formatError(e));
+                              } finally { setAssigning(false); }
+                            }} />
+          )}
         </div>
 
         {CHAIN.map((s, i) => (
@@ -360,7 +385,7 @@ function QuoteBody({ quote, job, t, state, navigate }) {
           </Isle>
         )}
         <p className="text-[13px] text-ink-soft mb-2.5">{t('job_quote_none_help')}</p>
-        <Btn kind="primary" testid="job-quote-create" onClick={() => navigate('/estimate')}>
+        <Btn kind="primary" testid="job-quote-create" onClick={() => navigate(`/estimate?job=${job.id}`)}>
           <FileText size={16} /> {t('job_quote_create')}
         </Btn>
       </>
@@ -410,6 +435,11 @@ function ScheduleBody({ job, t, onSaved }) {
   const [minutes, setMinutes] = useState(
     start && end ? Math.max(15, Math.round((end - start) / 60000)) : 120);
   const [busy, setBusy] = useState(false);
+  /* Booking the work on a job nobody has ordered yet: the date alone does
+     not say whether this is the job or a site visit, so the pro says it.
+     Ticked, the job moves on to "Terminiert" and can be started. */
+  const unordered = job.status === 'lead' || job.status === 'quoted';
+  const [ordered, setOrdered] = useState(true);
 
   const save = async () => {
     const s = instantOf(day, time);
@@ -419,6 +449,7 @@ function ScheduleBody({ job, t, onSaved }) {
       await api.patch(`/api/jobs/${job.id}/schedule`, {
         scheduled_start: s.toISOString(),
         scheduled_end: new Date(s.getTime() + minutes * 60000).toISOString(),
+        order_confirmed: unordered && ordered,
       });
       toast.success(t('job_sched_saved'));
       await onSaved?.();
@@ -461,6 +492,14 @@ function ScheduleBody({ job, t, onSaved }) {
           </button>
         ))}
       </div>
+      {unordered && (
+        <label className="flex items-start gap-2 mb-2.5 text-[13px] text-ink"
+               data-testid="job-sched-ordered">
+          <input type="checkbox" checked={ordered} onChange={(e) => setOrdered(e.target.checked)}
+                 className="mt-0.5 w-4 h-4 accent-teal" />
+          <span>{t('pa_sched_ordered')}</span>
+        </label>
+      )}
       <Btn kind={start ? 'ghost' : 'primary'} onClick={save} disabled={busy}
            testid="job-sched-save">
         {busy ? <Loader2 size={15} className="animate-spin" /> : <CalendarClock size={15} />}
@@ -471,7 +510,7 @@ function ScheduleBody({ job, t, onSaved }) {
 }
 
 /** What has been booked against the job, and the button that starts it. */
-function WorkBody({ job, pl, data, t, state, busy, can, status, onStart }) {
+function WorkBody({ job, pl, data, t, state, busy, can, status, onStart, onTimer }) {
   const [now, setNow] = useState(Date.now());
   const running = state === 'run';
   useEffect(() => {
@@ -495,6 +534,9 @@ function WorkBody({ job, pl, data, t, state, busy, can, status, onStart }) {
           <Money label={t('job_elapsed')} value={hhmmss} strong />
         </Isle>
       )}
+      {/* The job clock above says how long since work began; this one is
+          the stopwatch whose hours go into the job's labour cost. */}
+      {running && <JobTimer jobId={job.id} t={t} onChange={onTimer} />}
       <Isle testid="job-work-recorded">
         <Money label={t('job_hours')} value={`${(pl.labour_hours || 0).toFixed(1)} h`} />
         <Money label={t('job_material')} value={fmtEur(data?.materials?.actual || 0)} />

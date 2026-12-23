@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import CalcDraftList, { useCalcDrafts } from '../../components/pro/CalcDraftList';
 import SkeletonList from '../../components/motion/SkeletonList';
-import api from '../../api/client';
+import api, { errorText } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
@@ -290,7 +290,7 @@ export default function QuotesPage() {
       setQuotes(q.quotes || []);
       setJobs(j.jobs || []);
     } catch (e) {
-      setError(e?.response?.data?.detail || t('quotes_err_load'));
+      setError(errorText(e, t('quotes_err_load')));
     } finally {
       setLoading(false);
     }
@@ -302,11 +302,17 @@ export default function QuotesPage() {
   useEffect(() => { load(); }, [load]);
 
   /* One pass, three lists. `superseded` belongs to none of the three — it is a
-     version a newer one replaced, not an outcome — so it appears under Offen,
-     where its own card already says "ersetzt" and offers no verdict. */
+     version a newer one replaced, or a tier the customer did not choose, not
+     an outcome and nothing still waiting — so it is in none of them. Listing
+     it under Offen made that tab disagree with the open total above it
+     ("€ 0 offen" over € 3.360 of replaced tiers). It stays reachable from its
+     job and from the quote that replaced it. */
   const byTab = useMemo(() => {
     const out = { drafts: [], open: [], won: [], lost: [] };
-    quotes.forEach((q) => out[VERDICT_OF[q.status] || 'open'].push(q));
+    quotes.forEach((q) => {
+      if (q.status === 'superseded') return;
+      out[VERDICT_OF[q.status] || 'open'].push(q);
+    });
     return out;
   }, [quotes]);
   const shown = byTab[tab];
@@ -352,7 +358,7 @@ export default function QuotesPage() {
     try {
       await openQuotePdf(id);
     } catch (e) {
-      setError(e?.response?.data?.detail || t('generic_error'));
+      setError(errorText(e, t('generic_error')));
       window.scrollTo({ top: 0 });
     } finally {
       setBusyId(null);
@@ -372,7 +378,7 @@ export default function QuotesPage() {
       // says why. Shown at the top, because the row it belongs to is about
       // to be somewhere else in the list.
       setDeleting(null);
-      setError(e?.response?.data?.detail || t('generic_error'));
+      setError(errorText(e, t('generic_error')));
       window.scrollTo({ top: 0 });
     } finally {
       setBusyId(null);
@@ -395,7 +401,7 @@ export default function QuotesPage() {
       ok = true;
       await load();
     } catch (e) {
-      setError(e?.response?.data?.detail || `Could not ${path} the quote`);
+      setError(errorText(e, t('generic_error')));
     } finally {
       setBusyId(null);
     }

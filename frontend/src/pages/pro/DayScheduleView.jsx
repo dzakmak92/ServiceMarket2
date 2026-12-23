@@ -1373,7 +1373,7 @@ function CompletedSheet({ appt, hasToolkit, onInvoice, onUnlock, onClose, t }) {
             <div className="flex items-start gap-2.5 bg-cream-soft rounded-[12px] p-3 mb-3">
               <Lock size={16} className="text-ink-muted flex-none mt-0.5" />
               <p className="text-[0.71875rem] text-ink-soft leading-relaxed">
-                {t('day_invoice_locked')}
+                {t('einv_day_invoice_locked')}
               </p>
             </div>
             <button

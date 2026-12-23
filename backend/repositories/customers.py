@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from db import pg
+from services import phone as phone_mod
 
 # Columns a caller may set. Anything else in the payload is ignored rather
 # than trusted — this is the write boundary for user input.
@@ -121,50 +122,102 @@ async def search(pro_id: str, *, q: str = "", limit: int = 50, offset: int = 0,
     return {"customers": rows, "total": total}
 
 
-async def find_duplicate(pro_id: str, *, email: str = "", phone: str = "",
-                         name: str = "") -> Optional[dict]:
-    """Best-effort duplicate detection before creating from a captured lead.
+def _norm_name(v: Optional[str]) -> str:
+    return " ".join((v or "").split()).casefold()
 
-    The same customer arrives repeatedly through different channels — a
-    MyHammer lead this month, a phone call the next. Silently accumulating
-    three records for one person destroys the repeat-customer view that makes
-    the CRM worth having.
+
+async def pro_country(pro_id: str) -> str:
+    return (await pg.fetchval(
+        "select coalesce(nullif(invoice_country, ''), 'AT') from pro_profiles where id = $1",
+        pro_id)) or "AT"
+
+
+async def find_candidates(pro_id: str, data: dict) -> list[dict]:
+    """Existing records that may be the person being entered, strongest first.
+
+    This used to return the first row matching the same email, *or the same
+    last seven phone digits*, or the same name — and the caller then used that
+    row instead of the one typed. A Graz customer was merged into a Munich one
+    that way, and the external invoice went to the wrong person. Now it only
+    finds; deciding is the pro's (or, for lead intake, `get_or_create`'s strict
+    rule below). Phones are compared as full international numbers, read with
+    each record's own country.
     """
-    if email:
-        row = await pg.fetchrow(
-            "select * from customers where pro_id = $1 and lower(email) = lower($2) "
-            "and deleted_at is null limit 1", pro_id, email.strip())
-        if row:
-            return row
-    if phone:
-        digits = "".join(ch for ch in phone if ch.isdigit())
-        if len(digits) >= 7:
-            row = await pg.fetchrow(
-                "select * from customers where pro_id = $1 and deleted_at is null "
-                "and regexp_replace(coalesce(phone,''), '\\D', '', 'g') like $2 limit 1",
-                pro_id, f"%{digits[-7:]}")
-            if row:
-                return row
-    if name:
-        row = await pg.fetchrow(
-            "select * from customers where pro_id = $1 and deleted_at is null "
-            "and lower(name) = lower($2) limit 1", pro_id, name.strip())
-        if row:
-            return row
-    return None
+    country = data.get("country") or await pro_country(pro_id)
+    email = (data.get("email") or "").strip()
+    phone = phone_mod.e164_digits(data.get("phone"), country)
+    name = _norm_name(data.get("name"))
+    if not (email or phone or name):
+        return []
+
+    rows = await pg.fetch(
+        "select * from customers where pro_id = $1 and deleted_at is null and ("
+        " ($2 <> '' and lower(email::text) = lower($2))"
+        " or ($3 <> '' and right(regexp_replace(coalesce(phone,''), '\\D', '', 'g'), 6) = $3)"
+        " or ($4 <> '' and lower(regexp_replace(btrim(name), '\\s+', ' ', 'g')) = $4))"
+        " order by created_at limit 20",
+        pro_id, email, (phone or "")[-6:], name)
+
+    out = []
+    for r in rows:
+        why = []
+        if email and (r.get("email") or "").lower() == email.lower():
+            why.append("email")
+        if phone and phone_mod.e164_digits(r.get("phone"), r.get("country")) == phone:
+            why.append("phone")
+        if name and _norm_name(r.get("name")) == name:
+            why.append("name")
+        if why:
+            out.append({**r, "match": why})
+    out.sort(key=lambda r: (-("email" in r["match"]) - ("phone" in r["match"]), -len(r["match"])))
+    return out
 
 
-async def get_or_create(pro_id: str, data: dict) -> tuple[dict, bool]:
-    """Returns (customer, created). Used by lead intake."""
-    existing = await find_duplicate(
-        pro_id,
-        email=data.get("email") or "",
-        phone=data.get("phone") or "",
-        name=data.get("name") or "",
-    )
-    if existing:
-        return existing, False
-    return await create(pro_id, data), True
+# What may differ between two records before they stop being the same person.
+_IDENTITY = ("name", "email", "phone", "address", "postal_code", "city")
+
+
+def _conflicts(existing: dict, data: dict) -> list[str]:
+    """Fields typed now that contradict what is stored. A blank on either side
+    is not a contradiction: a lead often carries only a name and a phone."""
+    out = []
+    for k in _IDENTITY:
+        new, old = data.get(k), existing.get(k)
+        if not new or not old:
+            continue
+        if k == "phone":
+            same = phone_mod.e164_digits(new, data.get("country") or existing.get("country")) \
+                == phone_mod.e164_digits(old, existing.get("country"))
+        elif k == "name":
+            same = _norm_name(new) == _norm_name(old)
+        else:
+            same = " ".join(str(new).split()).casefold() == " ".join(str(old).split()).casefold()
+        if not same:
+            out.append(k)
+    return out
+
+
+async def get_or_create(pro_id: str, data: dict) -> tuple[dict, bool, Optional[dict]]:
+    """Returns (customer, created, possible_duplicate). Used by lead intake.
+
+    Reuses a record only on a strict match — the same email, or the same full
+    phone number *and* the same name — and only when nothing typed contradicts
+    it. Anything weaker creates a new record and reports the near miss, so the
+    pro can swap it on the job; a wrong merge is the one mistake that cannot be
+    seen afterwards.
+    """
+    candidates = await find_candidates(pro_id, data)
+    for c in candidates:
+        strict = "email" in c["match"] or {"phone", "name"} <= set(c["match"])
+        if strict and not _conflicts(c, data):
+            c = {k: v for k, v in c.items() if k != "match"}
+            return c, False, None
+    near = None
+    if candidates:
+        first = candidates[0]
+        near = {"id": str(first["id"]), "name": first.get("company_name") or first.get("name"),
+                "match": first["match"]}
+    return await create(pro_id, data), True, near
 
 
 async def refresh_rollups(customer_id: str) -> None:

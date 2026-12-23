@@ -10,7 +10,6 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-import asyncio
 import io
 import zipfile
 
@@ -22,7 +21,7 @@ from db import pg
 from repositories import invoices as repo
 from services import tax_rules
 from routes._pro import require_pro_id
-from services.invoice_pdf import render_invoice_pdf
+from services import invoice_archive as archive
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
 
@@ -149,6 +148,33 @@ async def overdue(user: dict = Depends(get_current_user)):
     return {"invoices": await repo.overdue_for_pro(await require_pro_id(user))}
 
 
+class ReminderIn(BaseModel):
+    level: str = Field(pattern="^(reminder|first|second)$")
+    channel: str = Field(default="other", pattern="^(copy|email|phone|letter|other)$")
+    note: Optional[str] = Field(default=None, max_length=500)
+
+
+@router.get("/{invoice_id}/reminders")
+async def reminders(invoice_id: str, user: dict = Depends(get_current_user)):
+    return {"reminders": await repo.list_reminders(await require_pro_id(user), invoice_id)}
+
+
+@router.post("/{invoice_id}/reminders", status_code=201)
+async def add_reminder(invoice_id: str, body: ReminderIn,
+                       user: dict = Depends(get_current_user)):
+    """Record a payment reminder as sent. The dunning screen calls this when
+    the pro copies or mails the text, so the next step is known next time."""
+    try:
+        rows = await repo.record_reminder(await require_pro_id(user), invoice_id,
+                                          level=body.level, channel=body.channel,
+                                          note=body.note)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    return {"reminders": rows}
+
+
 @router.post("", status_code=201)
 async def create_invoice(body: InvoiceIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
@@ -238,6 +264,9 @@ async def cashflow(user: dict = Depends(get_current_user)):
           left join invoices i
             on i.pro_id = $1
            and i.status <> 'draft'
+           -- A cancelled invoice keeps its outstanding figure (the Storno is a
+           -- separate row), so without this it was forecast as money coming in.
+           and i.cancelled_at is null and i.type <> 'storno'
            and i.outstanding > 0
            and date_trunc('week', i.due_date) = w.week_start
          group by w.week_start
@@ -248,6 +277,7 @@ async def cashflow(user: dict = Depends(get_current_user)):
     overdue = await pg.fetchval(
         "select coalesce(sum(outstanding), 0) from invoices "
         "where pro_id = $1 and status <> 'draft' and outstanding > 0 "
+        "and cancelled_at is null and type <> 'storno' "
         "and due_date < current_date",
         pro_id,
     )
@@ -301,10 +331,11 @@ async def export_zip(year: Optional[int] = None,
             if name in used:
                 name = f"{name}-{inv['id'][:8]}"
             used.add(name)
-            # Off the event loop: rendering a PDF is CPU-bound, and five
-            # hundred of them in a row would stall every other request on
-            # the worker for the duration.
-            pdf = await asyncio.to_thread(render_invoice_pdf, inv)
+            # The archived copy, as for a single download. Rendering (for an
+            # invoice not archived yet) runs off the event loop: five hundred
+            # in a row would stall every other request on the worker.
+            pdf, _ = await archive.document(inv, "pdf", archive.pdf_renderer(inv),
+                                            user_id=user.get("id"))
             z.writestr(f"{name}.pdf", pdf)
 
     label = f"{year}" if year else "alle"
@@ -342,7 +373,8 @@ async def mark_paid(invoice_id: str, user: dict = Depends(get_current_user)):
         await repo.record_payment(
             pro_id, invoice_id,
             {"amount": outstanding, "method": "transfer",
-             "note": "Als bezahlt markiert (Zahlungsart nicht erfasst)"})
+             "note": "Als bezahlt markiert (Zahlungsart nicht erfasst)"},
+            user_id=user.get("id"))
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:
@@ -356,6 +388,11 @@ async def get_invoice(invoice_id: str, user: dict = Depends(get_current_user)):
     inv = await repo.get(await require_pro_id(user), invoice_id)
     if not inv:
         raise HTTPException(404, "Invoice not found")
+    row = await archive.stored(invoice_id) if inv.get("status") != "draft" else None
+    inv["archive"] = ({"sha256": row["sha256"], "created_at": row["created_at"],
+                       "backfilled": row["backfilled"],
+                       "location": "storage" if row["storage_ref"] else "database"}
+                      if row else None)
     return inv
 
 
@@ -431,7 +468,8 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
         await repo.issue(pro_id, invoice_id,
                          service_date_start=body.service_date_start,
                          service_date_end=body.service_date_end,
-                         payment_terms_days=body.payment_terms_days)
+                         payment_terms_days=body.payment_terms_days,
+                         user_id=user.get("id"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
@@ -444,7 +482,11 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
         raise HTTPException(422, str(e))
     except ValueError as e:
         raise HTTPException(400, str(e))
-    return await repo.get(pro_id, invoice_id)
+    inv = await repo.get(pro_id, invoice_id)
+    # The copy every later download serves, made now — as issued. It never
+    # fails the issue (see services/invoice_archive.py).
+    await archive.archive_at_issue(inv, user_id=user.get("id"))
+    return await get_invoice(invoice_id, user)
 
 
 @router.post("/{invoice_id}/storno", status_code=201)
@@ -454,12 +496,14 @@ async def storno_invoice(invoice_id: str, body: StornoIn,
     both it and its Storno stay in the series."""
     pro_id = await require_pro_id(user)
     try:
-        st = await repo.storno(pro_id, invoice_id, body.reason)
+        st = await repo.storno(pro_id, invoice_id, body.reason, user_id=user.get("id"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
         raise HTTPException(409, str(e))
-    return await repo.get(pro_id, str(st["id"]))
+    inv = await repo.get(pro_id, str(st["id"]))
+    await archive.archive_at_issue(inv, user_id=user.get("id"))
+    return await get_invoice(str(st["id"]), user)
 
 
 @router.post("/{invoice_id}/payments", status_code=201)
@@ -467,7 +511,8 @@ async def record_payment(invoice_id: str, body: PaymentIn,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     try:
-        await repo.record_payment(pro_id, invoice_id, body.model_dump(exclude_none=True))
+        await repo.record_payment(pro_id, invoice_id, body.model_dump(exclude_none=True),
+                                  user_id=user.get("id"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -479,7 +524,8 @@ async def record_payment(invoice_id: str, body: PaymentIn,
 async def delete_payment(invoice_id: str, payment_id: str,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    if not await repo.delete_payment(pro_id, invoice_id, payment_id):
+    if not await repo.delete_payment(pro_id, invoice_id, payment_id,
+                                     user_id=user.get("id")):
         raise HTTPException(404, "Payment not found")
     return await repo.get(pro_id, invoice_id)
 
@@ -490,9 +536,67 @@ async def invoice_pdf(invoice_id: str, user: dict = Depends(get_current_user)):
     inv = await repo.get(pro_id, invoice_id)
     if not inv:
         raise HTTPException(404, "Invoice not found")
-    pdf = render_invoice_pdf(inv)
+    # An issued invoice is served from its archived copy, so it reads the
+    # same however the renderer changes later; a draft is rendered fresh.
+    pdf, row = await archive.document(inv, "pdf", archive.pdf_renderer(inv),
+                                      user_id=user.get("id"))
     name = (inv.get("invoice_number") or "entwurf").replace("/", "-")
     return Response(
         content=pdf, media_type="application/pdf",
-        headers={"Content-Disposition": f'inline; filename="{name}.pdf"'},
+        headers={"Content-Disposition": f'inline; filename="{name}.pdf"',
+                 **archive.headers(row)},
     )
+
+
+@router.get("/{invoice_id}/einvoice/{fmt}.xml")
+async def invoice_einvoice(invoice_id: str, fmt: str, user: dict = Depends(get_current_user)):
+    """The issued invoice as XRechnung (UBL), EN 16931 CII or ebInterface 6.1.
+
+    Generated from the frozen invoice and archived like the PDF on first
+    request, so every later download is the same document. Structurally
+    checked, not run through the official validators (see services/einvoice.py).
+    """
+    from services import einvoice
+
+    if fmt not in einvoice.FORMATS:
+        raise HTTPException(404, "Unknown e-invoice format")
+    pro_id = await require_pro_id(user)
+    inv = await repo.get(pro_id, invoice_id)
+    if not inv:
+        raise HTTPException(404, "Invoice not found")
+    if inv.get("status") == "draft":
+        raise HTTPException(409, "Eine E-Rechnung gibt es erst für eine ausgestellte Rechnung.")
+    extra = await pg.fetchrow(
+        """
+        select o.invoice_number as storno_of_number, o.issue_date as storno_of_date,
+               o.discount_pct as storno_of_discount_pct,
+               j.job_number, u.email as seller_email, u.phone as seller_phone,
+               c.email as buyer_email
+          from invoices i
+          join pro_profiles p on p.id = i.pro_id
+          join users u on u.id = p.user_id
+          left join invoices o on o.id = i.storno_of_id
+          left join jobs j on j.id = i.job_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
+         where i.id = $1 and i.pro_id = $2
+        """, invoice_id, pro_id) or {}
+    inv = {**inv, "storno_of_number": extra.get("storno_of_number"),
+           "storno_of_date": extra.get("storno_of_date"),
+           "storno_of_discount_pct": extra.get("storno_of_discount_pct"),
+           "job_number": extra.get("job_number")}
+    contact = {k: extra.get(k) for k in ("seller_email", "seller_phone", "buyer_email")}
+
+    async def render() -> bytes:
+        return einvoice.build(inv, fmt, contact=contact)
+
+    try:
+        data, row = await archive.document(inv, fmt, render, user_id=user.get("id"))
+    except einvoice.MissingData as exc:
+        raise HTTPException(422, str(exc)) from exc
+    name = einvoice.FORMATS[fmt]["filename"].format(
+        n=(inv.get("invoice_number") or "rechnung").replace("/", "-"))
+    return Response(content=data, media_type="application/xml",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"',
+                             "X-EInvoice-Validation": "structure-only; not checked by the "
+                                                      "official validator",
+                             **archive.headers(row)})

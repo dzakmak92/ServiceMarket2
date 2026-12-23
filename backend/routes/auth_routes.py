@@ -47,7 +47,15 @@ def _client_ip(request: Request):
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-MAX_FAILED_LOGINS = 5
+# Three counters, each a sliding 15-minute window that restarts after 15
+# quiet minutes. The ip+email pair stops one attacker guessing one password;
+# the address alone stops guesses spread over many addresses (a botnet); the
+# address of the caller alone stops one machine sweeping many accounts. The
+# per-address limit is high on purpose: anyone can trip it for someone else's
+# account, so it is a ceiling on distributed guessing, not the first line.
+MAX_FAILED_LOGINS = 5          # per ip + email
+MAX_FAILED_PER_EMAIL = 20      # per email, from anywhere
+MAX_FAILED_PER_IP = 50         # per ip, across all addresses
 LOCKOUT = timedelta(minutes=15)
 
 
@@ -59,6 +67,9 @@ class RegisterIn(BaseModel):
     accepted_privacy: bool = False
     policy_version: Optional[str] = None
     marketing_opt_in: bool = False
+    # A Prospector invite link (/auth?invite=…): links the new account to the
+    # business it was sent to.
+    invite: Optional[str] = Field(default=None, max_length=100)
 
 
 class LoginIn(BaseModel):
@@ -91,6 +102,11 @@ TRADE_TO_CATEGORY = {
     "maler": "painting", "fliesen": "tiling", "elektrik": "electrical",
     "sanitaer": "plumbing", "garten": "gardening", "reinigung": "home_cleaning",
     "montage": "handyman",
+    "boden": "flooring", "fenster": "windows", "dach": "roofing", "heizung": "hvac",
+    # Work the catalogue has no calculator for. It is a profile entry only:
+    # the estimator never offers a trade it cannot price, so quotes for this
+    # work are written by hand.
+    "sonstiges": "other",
 }
 ONBOARDING_TRADES = frozenset(TRADE_TO_CATEGORY.values())
 
@@ -155,6 +171,10 @@ async def register(data: RegisterIn, response: Response, request: Request):
         raise HTTPException(
             400, "You must accept the Terms of Service and Privacy Policy to create an account.")
 
+    # Hashed before asking whether the address is taken, so both answers cost
+    # one bcrypt round. The refusal itself still differs from a success —
+    # see DEPLOY.md, "Account enumeration", for the open decision.
+    password_hash = hash_password(data.password)
     if await pg.fetchval("select 1 from users where email = $1", email):
         raise HTTPException(400, "Email already registered")
 
@@ -166,7 +186,7 @@ async def register(data: RegisterIn, response: Response, request: Request):
         values ($1, $2, $3, 'tradesperson', $4, $5, now())
         returning id::text as id, email, name, role
         """,
-        email, hash_password(data.password), data.name.strip(),
+        email, password_hash, data.name.strip(),
         bool(data.marketing_opt_in), policy_version)
 
     await _record_consent(row["id"], "registration", {
@@ -177,64 +197,97 @@ async def register(data: RegisterIn, response: Response, request: Request):
         "user_agent": request.headers.get("user-agent", ""),
     }, request)
 
+    if data.invite:
+        try:
+            from services import prospect_sales
+            await prospect_sales.claim_invite(pg, data.invite, row["id"], email)
+        except Exception:  # noqa: BLE001 — the account exists either way
+            logger.exception("invite claim failed for user %s", row["id"])
+
     start_session(response, row["id"], email)
     return await load_user(row["id"])
 
 
-async def _is_locked_out(identifier: str) -> bool:
-    """True while this ip+email is inside its lockout window.
+def _throttle_keys(ip: Optional[str], email: str) -> list[tuple[str, int]]:
+    """(platform_settings key, limit) for each counter a failure feeds.
 
-    Keyed on ip *and* email so one attacker cannot lock a legitimate user out
-    of their own account by hammering their address from somewhere else.
+    All start with `login_attempt:` so the daily sweep
+    (repositories.privacy.sweep_security_traces) removes them, and the pair
+    and the per-address key both end in `:{email}` so a password reset or an
+    account deletion clears them with one pattern.
     """
-    import json as _json
-    attempt = await pg.fetchrow(
-        "select value from platform_settings where key = $1",
-        f"login_attempt:{identifier}")
-    if not attempt:
-        return False
-    v = attempt["value"] if isinstance(attempt["value"], dict) else _json.loads(attempt["value"])
-    if int(v.get("count", 0)) < MAX_FAILED_LOGINS:
-        return False
-    return datetime.now(timezone.utc) - datetime.fromisoformat(v["last"]) < LOCKOUT
+    ip = ip or "unknown"
+    return [(f"login_attempt:{ip}:{email}", MAX_FAILED_LOGINS),
+            (f"login_attempt:email:{email}", MAX_FAILED_PER_EMAIL),
+            (f"login_attempt:ip:{ip}", MAX_FAILED_PER_IP)]
 
 
-async def _record_failure(identifier: str) -> None:
-    await pg.execute(
-        """
-        insert into platform_settings (key, value)
-        values ($1, jsonb_build_object('count', 1, 'last', $2::text))
-        on conflict (key) do update
-          set value = jsonb_build_object(
-                'count', coalesce((platform_settings.value->>'count')::int, 0) + 1,
-                'last', $2::text),
-              updated_at = now()
-        """,
-        f"login_attempt:{identifier}", datetime.now(timezone.utc).isoformat())
+async def _is_locked_out(keys: list[tuple[str, int]]) -> bool:
+    """True while any of the counters is at its limit inside the window."""
+    rows = await pg.fetch(
+        "select key, (value->>'count')::int as count, "
+        "       (value->>'last')::timestamptz as last "
+        "  from platform_settings where key = any($1::text[])",
+        [k for k, _ in keys])
+    limits = dict(keys)
+    now = datetime.now(timezone.utc)
+    return any(int(r["count"] or 0) >= limits[r["key"]]
+               and r["last"] is not None and now - r["last"] < LOCKOUT
+               for r in rows)
+
+
+async def _record_failure(keys: list[tuple[str, int]]) -> None:
+    # A failure after a quiet window starts the count again. Without that a
+    # typo a month ago and four today locked the account on the fifth.
+    now = datetime.now(timezone.utc).isoformat()
+    for key, _limit in keys:
+        await pg.execute(
+            """
+            insert into platform_settings (key, value)
+            values ($1, jsonb_build_object('count', 1, 'last', $2::text))
+            on conflict (key) do update
+              set value = jsonb_build_object(
+                    'count', case
+                        when (platform_settings.value->>'last')::timestamptz
+                             < $2::timestamptz - $3::interval then 1
+                        else coalesce((platform_settings.value->>'count')::int, 0) + 1 end,
+                    'last', $2::text),
+                  updated_at = now()
+            """,
+            key, now, LOCKOUT)
 
 
 @router.post("/login")
 async def login(data: LoginIn, response: Response, request: Request):
     email = data.email.lower().strip()
-    ip = request.client.host if request.client else "unknown"
-    identifier = f"{ip}:{email}"
+    keys = _throttle_keys(_client_ip(request), email)
 
-    if await _is_locked_out(identifier):
+    if await _is_locked_out(keys):
         raise HTTPException(429, "Too many failed attempts. Try again in 15 minutes.")
 
     row = await pg.fetchrow(
         "select id::text as id, email, password_hash, banned, token_version from users "
         "where email = $1 and deleted_at is null", email)
 
-    if not row or not verify_password(data.password, row["password_hash"] or ""):
-        await _record_failure(identifier)
+    # verify_password runs a full bcrypt check even without a row, so an
+    # unknown address costs what a wrong password costs.
+    if not verify_password(data.password, (row["password_hash"] if row else "") or "") or not row:
+        await _record_failure(keys)
         raise HTTPException(401, "Invalid email or password")
 
     if row["banned"]:
         raise HTTPException(403, "This account has been suspended.")
 
-    await pg.execute("delete from platform_settings where key = $1",
-                     f"login_attempt:{identifier}")
+    # The owner got in: their pair and address counters go. The per-ip
+    # counter stays — a valid login of one's own must not reset a sweep.
+    await pg.execute("delete from platform_settings where key = any($1::text[])",
+                     [k for k, _ in keys[:2]])
+    # For the admin user list. Never allowed to stop a sign-in (migration 074
+    # may not be applied yet).
+    try:
+        await pg.execute("update users set last_login_at = now() where id = $1::uuid", row["id"])
+    except Exception:  # noqa: BLE001
+        logger.warning("last_login_at not recorded (migration 074 applied?)")
     start_session(response, row["id"], row["email"], row["token_version"])
 
     user = await load_user(row["id"])
@@ -322,16 +375,18 @@ async def forgot_password(data: ForgotPasswordIn, request: Request):
     delivered = await mailer.send(
         to=row["email"],
         subject="Passwort zurücksetzen",
-        text=(f"Hallo {row['name'] or ''},\n\n"
+        text=(f"{mailer.greeting(row['name'])}\n\n"
               f"mit diesem Link setzen Sie Ihr Passwort neu:\n\n{link}\n\n"
               f"Der Link gilt eine Stunde und kann nur einmal verwendet "
               f"werden. Wenn Sie das nicht angefordert haben, ignorieren Sie "
               f"diese E-Mail — Ihr Passwort bleibt unverändert.\n"))
     if not delivered:
-        # The operator's only route to recover a locked-out user while there
-        # is no mailer. Never returned to the caller.
-        logger.warning("password reset link for %s (undeliverable): %s",
-                       row["email"], link)
+        # Never the link or the token: a log line is read by everyone with
+        # access to the Vercel dashboard and kept by every log drain, and a
+        # reset link in it is the account. Without a working mailer a reset
+        # cannot be completed — configure Resend (DEPLOY.md, "Email").
+        logger.error("password reset mail for user %s could not be sent "
+                     "(mailer configured: %s)", row["id"], mailer.configured())
     return same
 
 
@@ -400,17 +455,16 @@ async def change_password(data: ChangePasswordIn, response: Response,
     endpoint that can be used to guess one.
     """
     email = (user.get("email") or "").lower().strip()
-    ip = request.client.host if request.client else "unknown"
-    identifier = f"{ip}:{email}"
+    keys = _throttle_keys(_client_ip(request), email)
 
-    if await _is_locked_out(identifier):
+    if await _is_locked_out(keys):
         raise HTTPException(429, "Too many failed attempts. Try again in 15 minutes.")
 
     row = await pg.fetchrow(
         "select id::text as id, password_hash from users "
         "where id = $1::uuid and deleted_at is null", user["id"])
     if not row or not verify_password(data.current_password, row["password_hash"] or ""):
-        await _record_failure(identifier)
+        await _record_failure(keys)
         raise HTTPException(401, "The current password is not correct.")
 
     if data.new_password == data.current_password:
@@ -423,8 +477,8 @@ async def change_password(data: ChangePasswordIn, response: Response,
         "update users set password_hash = $2, token_version = token_version + 1, "
         "updated_at = now() where id = $1::uuid returning token_version",
         row["id"], hash_password(data.new_password))
-    await pg.execute("delete from platform_settings where key = $1",
-                     f"login_attempt:{identifier}")
+    await pg.execute("delete from platform_settings where key = any($1::text[])",
+                     [k for k, _ in keys[:2]])
 
     start_session(response, row["id"], email, tv)
     return {"changed": True, "other_sessions_ended": True,
@@ -517,7 +571,8 @@ async def onboarding(data: OnboardingIn, request: Request,
 
     def _own_ref(ref):
         ref = (ref or "").strip() or None
-        return ref if ref and existing_pro and ownership.storage_ref_owned(existing_pro, ref) else None
+        return ref if ref and existing_pro and ownership.storage_ref_owned(
+            existing_pro, ref, ("documents",)) else None
 
     licence_file_id = _own_ref(licence_file_id)
     data.insurance_file_id = _own_ref(data.insurance_file_id)

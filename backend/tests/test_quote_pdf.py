@@ -81,6 +81,29 @@ r = totals_rows({"discount_pct": D("100"), "net_total": D("0.00"),
 check("Zwischensumme" not in [k for k, _ in r],
       "100 % off skips the subtotal rather than dividing by zero")
 
+print("\n── the rendered positions read as German ──")
+from io import BytesIO  # noqa: E402
+
+from pypdf import PdfReader  # noqa: E402
+
+from services.quote_pdf import render_quote_pdf  # noqa: E402
+
+pdf = render_quote_pdf(
+    {"quote_number": "AN-2026-0001", "discount_pct": D("2.5"), "net_total": D("682.50"),
+     "vat_total": D("136.50"), "gross_total": D("819.00"),
+     "lines": [{"description": "Malerarbeiten", "qty": D("7.5"), "unit": "h",
+                "unit_price": D("60"), "discount_pct": D("10"), "net_amount": D("405.00"),
+                "vat_rate": D("20"), "kind": "labor"},
+               {"description": "Anfahrt", "qty": D("1"), "unit": "pcs",
+                "unit_price": D("295"), "net_amount": D("295.00"),
+                "vat_rate": D("20"), "kind": "travel"}]},
+    pro={"business_name": "Test GmbH"}, customer={"name": "Erika"})
+text = "\n".join(p.extract_text() for p in PdfReader(BytesIO(pdf)).pages)
+check("7,50 Std." in text and "7.500" not in text, "7,5 hours print as 7,50 Std.")
+check("1 Stk" in text and "pcs" not in text, "pcs prints as Stk")
+check("abzgl. 10 % Rabatt" in text, "the line discount is named on the position")
+check("Rabatt 2,5 %" in text, "a 2,5 % document discount is not rounded to 2 %")
+
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
 for f in fails:
     print("  ·", f)

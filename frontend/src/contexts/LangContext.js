@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback } from 'react';
 import translations from '../translations';
 import { setDurationUnits, dateLocale } from '../utils/schedule';
 import { setMoneyLocale } from '../utils/money';
+import { setErrorLang } from '../api/client';
 
 const LangContext = createContext(null);
 
@@ -38,6 +39,7 @@ export function LangProvider({ children }) {
      de-AT regardless of the chosen language. Registered during render for
      the same reason as the units above. */
   setMoneyLocale(dateLocale(lang));
+  setErrorLang(lang, units);
 
   const changeLang = useCallback((newLang) => {
     setLang(newLang);

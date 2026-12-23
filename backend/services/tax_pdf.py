@@ -2,6 +2,7 @@
 from html import escape
 from io import BytesIO
 from datetime import datetime
+from typing import Optional
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib import colors
@@ -17,7 +18,8 @@ def _fmt(v: float) -> str:
 
 def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
                         outstanding: float, ust_by_quarter: dict,
-                        mileage: dict, liability: dict) -> bytes:
+                        mileage: dict, liability: Optional[dict],
+                        country: str = "AT") -> bytes:
     """Builds a single multi-section PDF the pro hands to the accountant.
 
     Sections:
@@ -89,7 +91,9 @@ def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
     el.append(Spacer(1, 6 * mm))
 
     # ── 2. USt-VA quarters ──
-    el.append(Paragraph("2. Umsatzsteuer-Voranmeldung (USt-VA)", h2))
+    de = (country or "AT").upper() == "DE"
+    el.append(Paragraph("2. Umsatzsteuer-Voranmeldung (UStVA)" if de
+                        else "2. Umsatzsteuer-Voranmeldung (USt-VA)", h2))
     # Netto, USt and Vorsteuer, then what is actually payable — the last
     # column is the one that gets transcribed onto the form, and computing it
     # from the other three in the reader's head is how it gets transcribed
@@ -123,6 +127,7 @@ def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
     if pro_snapshot.get("is_kleinunternehmer"):
         el.append(Spacer(1, 3 * mm))
         el.append(Paragraph(
+            "<i>Hinweis: Kleinunternehmer gemäß § 19 UStG — keine USt ausgewiesen.</i>" if de else
             "<i>Hinweis: Kleinunternehmer gemäß § 6 Abs. 1 Z. 27 UStG — keine USt ausgewiesen.</i>", small))
 
     el.append(Spacer(1, 6 * mm))
@@ -145,6 +150,13 @@ def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
     el.append(Spacer(1, 6 * mm))
 
     # ── 4. SVS + ESt ──
+    # Austrian only: SVS does not exist in Germany and the tariff is Austria's.
+    if liability is None:
+        el.append(Spacer(1, 8 * mm))
+        el.append(Paragraph(
+            f"Erstellt: {datetime.now().strftime('%d.%m.%Y %H:%M')} · ServiceMarket Tax Toolkit", small))
+        doc.build(el)
+        return buf.getvalue()
     svs, est = liability["svs"], liability["income_tax"]
     el.append(Paragraph("4. SVS-Beiträge (Schätzung)", h2))
     el.append(Paragraph(

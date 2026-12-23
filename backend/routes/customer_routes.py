@@ -7,11 +7,15 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
 
 from auth import get_current_user
+from db import pg
 from repositories import customers as repo
 from routes._pro import require_pro_id
+from services import eu_vat
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
@@ -33,9 +37,42 @@ class CustomerIn(BaseModel):
     tags: Optional[list[str]] = None
 
 
+class CustomerCreate(CustomerIn):
+    # "Andere Person – neu anlegen": the pro has seen the possible duplicates
+    # and says this is someone else.
+    force: bool = False
+
+
 class CustomerPatch(CustomerIn):
     name: Optional[str] = Field(default=None, min_length=1, max_length=200)
     type: Optional[str] = Field(default=None, pattern="^(private|business)$")
+
+
+def _check_vat(data: dict, current: Optional[dict] = None) -> None:
+    """Normalise the UID and refuse one that cannot belong to the country.
+
+    Checked against the merged record, so changing only the country of a
+    customer with an Austrian UID to Germany is caught as well.
+    """
+    cur = current or {}
+    if current is not None:
+        same_uid = ("vat_id" not in data
+                    or eu_vat.normalise(data["vat_id"]) == eu_vat.normalise(cur.get("vat_id")))
+        same_country = (data.get("country") or cur.get("country")) == cur.get("country")
+        if same_uid and same_country:
+            # The edit form sends every field. A UID stored before this check
+            # existed ("ATU 1234") must not make the customer's phone number
+            # uneditable: an unchanged UID in an unchanged country is left as
+            # it is, and checked the day somebody changes either.
+            data.pop("vat_id", None)
+            return
+    if data.get("vat_id"):
+        data["vat_id"] = eu_vat.normalise(data["vat_id"])
+    vat_id = data["vat_id"] if "vat_id" in data else cur.get("vat_id")
+    country = data.get("country") or cur.get("country")
+    msg = eu_vat.problem(vat_id, country)
+    if msg:
+        raise HTTPException(422, msg)
 
 
 @router.get("")
@@ -51,17 +88,26 @@ async def list_customers(
 
 
 @router.post("", status_code=201)
-async def create_customer(body: CustomerIn, user: dict = Depends(get_current_user)):
+async def create_customer(body: CustomerCreate, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    data = body.model_dump(exclude_none=True)
+    data = body.model_dump(exclude_none=True, exclude={"force"})
+    # No country sent: the pro's own, which is where most of their customers
+    # are. The column used to default to 'AT' for everyone, German pros too.
+    data.setdefault("country", await repo.pro_country(pro_id))
+    _check_vat(data)
 
     # Surface a likely duplicate rather than silently creating a second record
-    # for the same person — three half-populated rows for one customer would
-    # destroy the repeat-business view the CRM exists to give.
-    dup = await repo.find_duplicate(
-        pro_id, email=data.get("email", ""), phone=data.get("phone", ""), name=data["name"])
-    if dup:
-        return {"customer": dup, "created": False, "duplicate_of": str(dup["id"])}
+    # for the same person — but never by handing back the existing row in
+    # place of what was typed. That merged a Graz customer into a Munich one.
+    # 409 with the candidates; the pro picks one or says "create anyway".
+    if not body.force:
+        candidates = await repo.find_candidates(pro_id, data)
+        if candidates:
+            return JSONResponse(status_code=409, content=jsonable_encoder({
+                "detail": "Es gibt bereits einen ähnlichen Kunden. Bitte den vorhandenen "
+                          "verwenden oder bestätigen, dass es eine andere Person ist.",
+                "candidates": candidates[:5],
+            }))
 
     return {"customer": await repo.create(pro_id, data), "created": True}
 
@@ -83,10 +129,55 @@ async def update_customer(customer_id: str, body: CustomerPatch,
     # PATCH. Omitting a field must leave it alone; sending it as null must
     # clear it. With exclude_none there was no way to say the second, so a
     # phone number typed wrong could be corrected but never removed.
-    cust = await repo.update(pro_id, customer_id, body.model_dump(exclude_unset=True))
+    data = body.model_dump(exclude_unset=True)
+    current = await repo.get(pro_id, customer_id)
+    if not current:
+        raise HTTPException(404, "Customer not found")
+    if data.get("country") is None:
+        data.pop("country", None)       # the column cannot be blank
+    _check_vat(data, current)
+    cust = await repo.update(pro_id, customer_id, data)
     if not cust:
         raise HTTPException(404, "Customer not found")
+    # A confirmation is about one UID in one country. Changing either makes
+    # it a statement about something that was never checked.
+    changed = (("vat_id" in data and (data["vat_id"] or None) != (current.get("vat_id") or None))
+               or ("country" in data and data["country"] != current.get("country")))
+    if changed and cust.get("vat_id_validated_at"):
+        cust = await pg.fetchrow(
+            "update customers set vat_id_validated_at = null "
+            "where id = $1 and pro_id = $2 returning *", customer_id, pro_id)
     return cust
+
+
+@router.post("/{customer_id}/check-vat")
+async def check_vat(customer_id: str, user: dict = Depends(get_current_user)):
+    """Ask the EU's VIES register whether the customer's UID is valid.
+
+    "valid" stamps `vat_id_validated_at`, which is what lets intra-EU reverse
+    charge apply. "invalid" clears it. "unavailable" (the member state's
+    register is down, or the network is) changes nothing: not being able to
+    ask is not an answer.
+    """
+    pro_id = await require_pro_id(user)
+    cust = await repo.get(pro_id, customer_id)
+    if not cust:
+        raise HTTPException(404, "Customer not found")
+    if not cust.get("vat_id"):
+        raise HTTPException(400, "Für diesen Kunden ist keine UID hinterlegt.")
+    msg = eu_vat.problem(cust["vat_id"], cust.get("country"))
+    if msg:
+        raise HTTPException(422, msg)
+    result = await eu_vat.vies_check(cust["vat_id"])
+    if result["status"] == "valid":
+        cust = await pg.fetchrow(
+            "update customers set vat_id_validated_at = now() "
+            "where id = $1 and pro_id = $2 returning *", customer_id, pro_id)
+    elif result["status"] == "invalid" and cust.get("vat_id_validated_at"):
+        cust = await pg.fetchrow(
+            "update customers set vat_id_validated_at = null "
+            "where id = $1 and pro_id = $2 returning *", customer_id, pro_id)
+    return {**result, "customer": cust}
 
 
 @router.delete("/{customer_id}")

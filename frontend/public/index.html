@@ -33,7 +33,9 @@
         Learn how to configure a non-root public URL by running `npm run build`.
         -->
         <title>ServiceMarket</title>
-        <script>window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);</script>
+        <!-- A file, not an inline script: the Content-Security-Policy in
+             vercel.json allows scripts from this origin only. -->
+        <script src="%PUBLIC_URL%/error-guard.js"></script>
         <!-- Removed: a third-party script from the scaffolding vendor,
              loaded on every page with full access to the authenticated
              origin. Nothing in the product depends on it. -->

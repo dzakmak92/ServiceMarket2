@@ -25,6 +25,7 @@ copyable in a week; a year of one business's own hours is not.
 from __future__ import annotations
 
 import logging
+from datetime import date, timedelta
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -269,6 +270,52 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
     return result
 
 
+# How long an estimator-made quote stays acceptable unless the pro changes
+# it. A quote with no date stayed acceptable for ever; 30 days is the usual
+# term for trade quotes here, and it is editable on the draft.
+QUOTE_VALID_DAYS = 30
+
+
+def _validity(site_visit: bool) -> dict:
+    """A validity date for every estimator quote, and the "unverbindlich,
+    vorbehaltlich Besichtigung" flag where the catalogue says the price cannot
+    be known before seeing the site (migration 051)."""
+    return {"valid_until": date.today() + timedelta(days=QUOTE_VALID_DAYS),
+            "subject_to_site_visit": bool(site_visit)}
+
+
+async def _new_job(pro_id: str, data: dict) -> dict:
+    try:
+        return await jobs_repo.create(pro_id, data)
+    except LookupError as exc:          # a customer id that is not this pro's
+        raise HTTPException(404, str(exc)) from exc
+
+
+async def _attach_customer(pro_id: str, job_id: str, customer_id: Optional[str]) -> None:
+    """The customer picked in the estimator, for a job that already exists.
+
+    The estimator sent `customer_id` only when it created the job, so a quote
+    written onto an existing job with no customer stayed addressed to nobody
+    — and so did the invoice drawn from it. A job that already has someone
+    else is not silently reassigned.
+    """
+    if not customer_id:
+        return
+    job = await jobs_repo.get(pro_id, job_id)
+    if not job:
+        raise HTTPException(404, "Job not found")
+    if job.get("customer_id"):
+        if str(job["customer_id"]) != str(customer_id):
+            raise HTTPException(409, "Dieser Auftrag gehört bereits zu einem anderen "
+                                     "Kunden. Wähle den Auftrag dieses Kunden oder "
+                                     "lege einen neuen an.")
+        return
+    try:
+        await jobs_repo.update(pro_id, job_id, {"customer_id": customer_id})
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+
+
 @router.get("/catalogue")
 async def get_catalogue(lang: str = Query(default="de", pattern="^(de|en|tr|es)$"),
                         user: dict = Depends(get_current_user)):
@@ -495,8 +542,10 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     # lead until the quote is sent, which is exactly what it is.
     job_id = body.job_id
     created_job = None
-    if not job_id:
-        created_job = await jobs_repo.create(pro_id, {
+    if job_id:
+        await _attach_customer(pro_id, job_id, body.customer_id)
+    else:
+        created_job = await _new_job(pro_id, {
             "title": body.title or job_title,
             "category": ref["job"]["trade"],
             "customer_id": body.customer_id,
@@ -507,6 +556,7 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     fields = {
         "title": body.title or job_title,
         "assumptions": ref["assumptions"] or None,
+        **_validity(any(r["job"].get("site_visit_required") for r in results.values())),
         # Confidence travels with the document. A quote built from a `low`
         # entry should not look identical to one built from a corroborated
         # band once it is sitting in a list a week later. The column is
@@ -633,8 +683,10 @@ async def multi_position_quote(body: MultiQuoteIn,
 
     job_id = body.job_id
     created_job = None
-    if not job_id:
-        created_job = await jobs_repo.create(pro_id, {
+    if job_id:
+        await _attach_customer(pro_id, job_id, body.customer_id)
+    else:
+        created_job = await _new_job(pro_id, {
             "title": title,
             "category": ref["job"]["trade"],
             "customer_id": body.customer_id,
@@ -650,6 +702,7 @@ async def multi_position_quote(body: MultiQuoteIn,
             pro_id, job_id, lines=lines, tier=body.positions[0].tier,
             title=title,
             assumptions="\n".join(assumptions) or None,
+            **_validity(any(r["job"].get("site_visit_required") for r in localised)),
             ai_confidence=worst,
             ai_sources=[f"estimation_catalogue/{estimator.catalogue()['version']}"]
                        + [r["job"]["key"] for r in localised])]

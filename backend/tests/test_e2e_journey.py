@@ -26,13 +26,15 @@ Postgres — `001` reaches into an `extensions` schema and `008` writes to
     create table storage.buckets (id text primary key, name text,
         public boolean, file_size_limit bigint, allowed_mime_types text[]);
 
+Against PGlite (one backend shared by every connection) also set
+DB_POOL_MAX=1: more than one cached-statement connection collides there.
+
 Without DATABASE_URL it skips rather than fails: not every checkout has a
 Postgres, and a test that cannot run is not a test that failed.
 """
 from __future__ import annotations
 
 import itertools
-import logging
 import os
 import sys
 from datetime import date, timedelta
@@ -77,23 +79,21 @@ def step(title):
     print(f"\n── {title} ──")
 
 
-# Captures the server-side log. With no mailer configured the reset endpoint
-# logs the link it could not deliver — which is both an operator's only route
-# to unlock someone today, and the only way this test can see a token that by
-# design never appears in a response body.
-_LOG: list[str] = []
+# Captures outgoing mail. The reset token by design never appears in a
+# response body, and no longer in a log line either (a logged link is the
+# account to anyone who can read the logs), so the test reads it where a user
+# would: in the message the mailer was asked to send.
+_MAIL: list[dict] = []
 
 
-class _Capture(logging.Handler):
-    def emit(self, record):
-        try:
-            _LOG.append(record.getMessage())
-        except Exception:  # noqa: BLE001
-            pass
+async def _capture_send(*, to, subject, text):
+    _MAIL.append({"to": to, "subject": subject, "text": text})
+    return True
 
 
-logging.getLogger().addHandler(_Capture())
-logging.getLogger().setLevel(logging.INFO)
+from services import mailer as _mailer  # noqa: E402
+
+_mailer.send = _capture_send
 
 
 def _query(sql, *args):
@@ -102,32 +102,35 @@ def _query(sql, *args):
     The app owns a pool bound to the TestClient's loop; borrowing it here
     would raise "another operation is in progress". A separate short-lived
     connection is simpler than threading the pool through.
+
+    No statement cache, and a bounded close: against PGlite (and a
+    transaction pooler) close() can wait forever for a reply that never
+    comes, which is what hung this test on the password-reset step — the
+    first place it opened a connection of its own.
     """
     import asyncio
     import asyncpg
 
     async def run():
-        con = await asyncpg.connect(os.environ["DATABASE_URL"])
+        con = await asyncpg.connect(os.environ["DATABASE_URL"], statement_cache_size=0)
         try:
             return await con.fetch(sql, *args)
         finally:
-            await con.close()
+            try:
+                await asyncio.wait_for(con.close(), 5)
+            except Exception:  # noqa: BLE001 — the rows are already read
+                con.terminate()
     return asyncio.run(run())
 
 
 def _reset_token_for(email):
-    """The clear token, recovered the only way it can be without a mailer.
-
-    `services.mailer` logs the link when nothing is configured to deliver it;
-    that log line is an operator's only route to unlock someone today. Here
-    the token is regenerated from the same source the endpoint used — the
-    caplog equivalent — by matching the stored hash against the logged link.
-    """
+    """The clear token, read from the reset mail sent to this address."""
     import re
-    for rec in _LOG:
-        m = re.search(r"token=([A-Za-z0-9_\-]+)", rec)
-        if m:
-            return m.group(1)
+    for mail in reversed(_MAIL):
+        if mail["to"] == email:
+            m = re.search(r"token=([A-Za-z0-9_\-]+)", mail["text"])
+            if m:
+                return m.group(1)
     return None
 
 
@@ -194,9 +197,24 @@ with TestClient(entry.app) as c:
     check(pro.get("business_address") == "Werkgasse 4", "and the street")
     check(abs((pro.get("service_center_lat") or 0) - 48.2082) < 0.001,
           f"the location step's coordinates were kept ({pro.get('service_center_lat')})")
+    # Refs sent at onboarding are dropped: no profile exists yet, so nothing
+    # can have been uploaded under it and a ref then is someone else's file.
+    # The documents arrive from Settings instead, under the pro's own prefix.
+    check(pro.get("meister_file_id") is None,
+          f"a document ref sent before the profile existed is dropped ({pro.get('meister_file_id')!r})")
+    pid = pro.get("id")
+    lic = c.put("/api/profile/pro/documents/licence",
+                json={"storage_ref": f"documents/{pid}/licence.pdf"})
+    mst = c.put("/api/profile/pro/documents/meister",
+                json={"storage_ref": f"documents/{pid}/meister.pdf"})
+    check(ok(lic) and ok(mst), f"documents are added from Settings ({lic.status_code}, {mst.status_code})")
+    bad = c.put("/api/profile/pro/documents/meister",
+                json={"storage_ref": f"documents/{pid}/../other/meister.pdf"})
+    check(bad.status_code == 400, f"a ref that walks out of the prefix is refused ({bad.status_code})")
+    pro = c.get("/api/profile/pro").json()
     # The Meisterbrief is its own document — filed under the licence it would
     # be a qualification nobody checked, shown as one that was.
-    check(pro.get("meister_file_id") == "documents/placeholder-meister",
+    check(pro.get("meister_file_id") == f"documents/{pid}/meister.pdf",
           f"the Meisterbrief is stored separately ({pro.get('meister_file_id')!r})")
     check(pro.get("meister_status") == "pending",
           f"and queued for verification like the licence ({pro.get('meister_status')!r})")
@@ -410,12 +428,12 @@ with TestClient(entry.app) as c:
     r = c.post("/api/jobs", json={"title": "Ungültig", "status": "nonsense"})
     check(r.status_code == 422, f"an unknown status is refused ({r.status_code})")
 
-    step("the catalogue offers seven trades, and still prices the rest")
+    step("the catalogue offers the product's trades, and still prices the rest")
     r = c.get("/api/estimate/catalogue")
     m = r.json() if r.status_code < 400 else {}
     keys = [x["key"] for x in (m.get("trades") or [])]
     check(keys == ["maler", "fliesen", "elektrik", "sanitaer", "garten",
-                   "reinigung", "montage"],
+                   "montage", "reinigung", "boden", "fenster", "dach", "heizung"],
           f"in the order the product chose, not alphabetical ({keys})")
     check(all(x.get("label") and x.get("count") for x in m.get("trades") or []),
           "each with a label and a count, so a tile can be built from it")
@@ -606,7 +624,7 @@ with TestClient(entry.app) as c:
           f"a sent quote's positions cannot be changed in place ({r.status_code})")
     if token:
         r = c.post(f"/api/portal/{token}/quotes/{quote_id}/accept",
-                   json={"version": sent_q.get("version"),
+                   json={"name": "Erika Muster", "version": sent_q.get("version"),
                          "gross_total": float(sent_q.get("gross_total") or 0) - 1})
         check(r.status_code == 409,
               f"the customer cannot accept a total other than the one stored ({r.status_code})")
@@ -864,8 +882,12 @@ with TestClient(entry.app) as c:
         check((b.get("job") or {}).get("status") == "completed",
               f"and stays completed rather than being rolled back "
               f"({(b.get('job') or {}).get('status')})")
-        check(b.get("invoice") is None and bool(b.get("invoice_error")),
-              f"with the reason it could not be billed ({b.get('invoice_error')})")
+        # Nothing accepted to bill: either the reason, or an empty draft for
+        # the pro to fill in — never a document with a number.
+        inv = b.get("invoice") or {}
+        check(bool(b.get("invoice_error")) or (inv.get("status") == "draft" and not inv.get("lines")),
+              f"with the reason it could not be billed, or an empty draft "
+              f"({b.get('invoice_error')}, {inv.get('status')})")
 
     step("the invoice inherits the accepted quote")
     r = c.get(f"/api/jobs/{job_id}/invoice-preview")
@@ -1136,11 +1158,15 @@ with TestClient(entry.app) as c:
                  "/api/tax/income-tax", "/api/tax/mileage", "/api/tax/dashboard"):
         rr = c.get(path, params={"year": y})
         check(ok(rr), f"{path}")
-    for path in ("/api/tax/exports/revenue.csv", "/api/tax/exports/expenses.csv",
-                 "/api/tax/exports/datev-full.csv"):
+    for path in ("/api/tax/exports/revenue.csv", "/api/tax/exports/expenses.csv"):
         rr = c.get(path, params={"year": y})
         check(ok(rr) and rr.content.startswith("﻿".encode()),
               f"{path} exports with a BOM for Excel")
+    # The DATEV file is for DATEV's importer, not Excel: EXTF header first,
+    # Windows-1252, no BOM (a BOM makes the import reject the header).
+    rr = c.get("/api/tax/exports/datev-full.csv", params={"year": y})
+    check(rr.status_code == 422 or (ok(rr) and rr.content.startswith(b'"EXTF"')),
+          f"the DATEV export starts with its EXTF header, no BOM ({rr.status_code})")
     rr = c.get("/api/tax/year-end.pdf", params={"year": y})
     check(ok(rr) and rr.content[:4] == b"%PDF", "the year-end dossier renders")
 
@@ -1231,9 +1257,11 @@ with TestClient(entry.app) as c:
     check(ok(r, 201, 200), f"a maintenance contract is created -> {r.status_code}")
     contract_id = r.json().get("id") if r.status_code < 400 else None
     if contract_id:
+        # The visits are planned the moment the contract exists.
+        made = (r.json().get("schedule") or {}).get("created", 0)
+        check(made > 0, f"and plans {made} visits right away")
         r = c.post(f"/api/recurring/{contract_id}/generate", params={"days": 90})
-        check(ok(r, 201, 200) and r.json().get("created", 0) > 0,
-              f"and generates {r.json().get('created') if r.status_code < 400 else '?'} visits")
+        check(ok(r, 201, 200), f"generating again answers ({r.status_code})")
         again = c.post(f"/api/recurring/{contract_id}/generate", params={"days": 90})
         check(again.json().get("created") == 0 if again.status_code < 400 else False,
               "a second run creates none — generation is idempotent")

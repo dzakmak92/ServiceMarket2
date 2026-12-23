@@ -66,7 +66,7 @@ async def notify_pro(pro_id: str, *, kind: str, title: str, body: str,
         try:
             out["mailed"] = await mailer.send(
                 to=owner["email"], subject=title,
-                text=f"Hallo {owner['name'] or ''},\n\n{body}{link}\n")
+                text=f"{mailer.greeting(owner['name'])}\n\n{body}{link}\n")
         except Exception:  # noqa: BLE001
             logger.exception("notify_pro: mail failed for pro %s", pro_id)
     return out

@@ -74,10 +74,14 @@ async def read_build(bid: str, authorization: Optional[str] = Header(None)):
         "from prospects p where p.id = $1::uuid", b["prospect_id"])
     if not p:
         raise HTTPException(404, "Prospect not found")
+    if p.get("do_not_contact") or p.get("status") == "do_not_contact":
+        # Objected after the build started: the chat gets nothing more.
+        await _fail(bid, "Einspruch – keine Demo")
+        raise HTTPException(409, "Dieser Betrieb hat widersprochen – keine Demo")
     acts = await pg.fetch(
         "select kind, outcome, body, created_at from prospect_activities "
         "where prospect_id = $1::uuid order by created_at desc limit 50", b["prospect_id"])
-    for k in ("directory_id", "duplicate_of"):
+    for k in ("directory_id", "duplicate_of", "invite_hash", "user_id"):
         p.pop(k, None)
     return jsonable_encoder({"build": {"id": b["id"], "status": b["status"], "demo_id": b["demo_id"]},
                              "prospect": dict(p), "activities": [dict(a) for a in acts]})
@@ -129,8 +133,8 @@ async def save_page(bid: str, body: PageIn, authorization: Optional[str] = Heade
     """Save the finished page as this prospect's demo and close the build."""
     b = await _build(bid, authorization)
     _active(b)
-    p = await pg.fetchrow("select name, do_not_contact from prospects where id = $1::uuid", b["prospect_id"])
-    if not p or p["do_not_contact"]:
+    p = await pg.fetchrow("select name, do_not_contact, status from prospects where id = $1::uuid", b["prospect_id"])
+    if not p or p["do_not_contact"] or p.get("status") == "do_not_contact":
         await _fail(bid, "Einspruch – keine Demo")
         raise HTTPException(409, "Dieser Betrieb hat widersprochen – keine Demo")
     report = _checked(body.html)
@@ -161,6 +165,8 @@ async def replace_page(bid: str, body: PageIn, authorization: Optional[str] = He
     b = await _build(bid, authorization)
     if b["status"] != "done" or not b["demo_id"]:
         raise HTTPException(409, "Dieser Build hat noch keine gespeicherte Seite")
+    if await pg.fetchval("select do_not_contact from prospects where id = $1::uuid", b["prospect_id"]):
+        raise HTTPException(409, "Dieser Betrieb hat widersprochen – keine Demo")
     report = _checked(body.html)
     n = await pg.execute("update prospect_demos set html = $3 where id = $1::uuid and prospect_id = $2::uuid",
                          b["demo_id"], b["prospect_id"], body.html)

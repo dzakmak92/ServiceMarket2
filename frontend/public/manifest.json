@@ -1,14 +1,14 @@
 {
   "name": "ServiceMarket",
   "short_name": "ServiceMarket",
-  "description": "Find and hire trusted local tradespeople",
+  "description": "Angebote, Aufträge, Stunden und Rechnungen für Handwerksbetriebe",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAFAF8",
   "theme_color": "#0D9488",
   "orientation": "portrait-primary",
   "scope": "/",
-  "lang": "en",
+  "lang": "de",
   "icons": [
     {
       "src": "/favicon.ico",

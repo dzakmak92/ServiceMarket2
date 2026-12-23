@@ -79,6 +79,13 @@ let webpackConfig = {
       webpackConfig.plugins.push(new webpack.DefinePlugin({
         'process.env.REACT_APP_VERSION': JSON.stringify(appVersion()),
       }));
+
+      // CRA inlines the webpack runtime into index.html. Its content, and so
+      // its hash, changes with every build, which a static Content-Security-
+      // Policy in vercel.json cannot allow without 'unsafe-inline'. As a
+      // separate file it is covered by script-src 'self'.
+      webpackConfig.plugins = webpackConfig.plugins.filter(
+        (p) => p.constructor.name !== 'InlineChunkHtmlPlugin');
       return webpackConfig;
     },
   },

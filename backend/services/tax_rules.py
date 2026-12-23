@@ -148,6 +148,42 @@ def resolve_treatment(ctx: TaxContext, *, requested: Optional[str] = None) -> st
     return resolved
 
 
+def carried_line(line: dict) -> dict:
+    """A stored line, ready to be resolved again under a different customer.
+
+    A draft follows its job's customer, and the customer is what decides the
+    treatment: a line resolved as `standard` for "no customer yet" may be
+    intra-EU or §13b for the business actually chosen. So the context-driven
+    treatments are dropped and resolved afresh; only what the pro asked for
+    explicitly (a reduced rate, a Bauleistung) is asked for again. A forced
+    0 % from a zero-rated treatment must not survive as an explicit rate, or
+    the line would stay at 0 % after becoming taxable.
+    """
+    out = dict(line)
+    old = out.get("tax_treatment")
+    if old in ZERO_RATED:
+        out.pop("vat_rate", None)
+    if old not in ("reduced", "reduced_alt", "zero", "reverse_charge_13b"):
+        out.pop("tax_treatment", None)
+    return out
+
+
+def resolve_carried(ctx: TaxContext, line: dict) -> dict:
+    """resolve_treatment for a carried line, never refusing.
+
+    A draft whose new customer cannot take the Bauleistung reverse charge is
+    re-resolved by its context instead of blocking the change: the pro sees
+    the draft before anything is sent and can correct it there.
+    """
+    out = dict(line)
+    try:
+        resolve_treatment(ctx, requested=out.get("tax_treatment"))
+    except TreatmentRefused:
+        out.pop("tax_treatment", None)
+        out.pop("vat_rate", None)
+    return out
+
+
 def legal_note(treatment: str, country: str = DEFAULT_COUNTRY) -> Optional[str]:
     """The sentence the invoice must carry for a non-standard treatment.
 
@@ -355,7 +391,36 @@ def retention_notice(country: str, customer_is_business: bool) -> Optional[str]:
     return None
 
 
+# § 35a EStG covers Arbeits-, Maschinen- und Fahrtkosten; material does not
+# count. "other" lines are not known to be any of the three, so they are kept
+# out of the deductible figure rather than claimed on the customer's behalf.
+KINDS_35A = ("labor", "travel")
+
+
+def split_35a(lines: list, discount_pct=0) -> dict:
+    """The § 35a figures for a German household, from the invoice's lines.
+
+    Gross: the deduction is 20 % of the labour cost *including* VAT, so a net
+    figure cost the household the VAT part of its claim. Each line is reduced
+    by the document discount and rounded per line, as issue() does.
+    """
+    from decimal import Decimal, ROUND_HALF_UP
+    cent = Decimal("0.01")
+    keep = Decimal(1) - Decimal(str(discount_pct or 0)) / Decimal(100)
+    out = {"deductible_gross": Decimal(0), "deductible_vat": Decimal(0),
+           "other_gross": Decimal(0)}
+    for l in lines or []:
+        net = (Decimal(str(l.get("net_amount") or 0)) * keep).quantize(cent, ROUND_HALF_UP)
+        vat = (Decimal(str(l.get("vat_amount") or 0)) * keep).quantize(cent, ROUND_HALF_UP)
+        if l.get("kind") in KINDS_35A:
+            out["deductible_gross"] += net + vat
+            out["deductible_vat"] += vat
+        else:
+            out["other_gross"] += net + vat
+    return out
+
+
 def note_35a() -> str:
-    return ("Hinweis: Der ausgewiesene Lohnanteil ist gemäß § 35a EStG "
-            "steuerlich absetzbar. Voraussetzung ist die Zahlung per "
-            "Überweisung (keine Barzahlung).")
+    return ("Hinweis: Die ausgewiesenen Arbeits-, Maschinen- und Fahrtkosten "
+            "(inkl. USt) sind nach § 35a EStG steuerlich begünstigt. Voraussetzung "
+            "ist die Zahlung per Überweisung (keine Barzahlung).")

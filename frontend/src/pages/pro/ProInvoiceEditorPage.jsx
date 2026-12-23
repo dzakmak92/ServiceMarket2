@@ -102,7 +102,7 @@ const editable = (l, i) => ({
   key: l.id || `p${i}`,
   description: l.description || '',
   qty: Number(l.qty ?? 1),
-  unit: l.unit || 'pcs',
+  unit: l.unit || 'Stk',
   unit_price: Number(l.unit_price ?? 0),
   kind: l.kind || 'labor',
   /* Kept from the quote / Nachtrag. Mapping only the five editable fields
@@ -288,7 +288,7 @@ export default function ProInvoiceEditorPage() {
   const addLine = () => {
     setLines((arr) => [...arr, {
       key: `n${arr.length}${Date.now()}`, description: '', qty: 1,
-      unit: 'pcs', unit_price: 0, kind: 'labor',
+      unit: 'Stk', unit_price: 0, kind: 'labor',
     }]);
     setDirty(true);
   };
@@ -353,7 +353,7 @@ export default function ProInvoiceEditorPage() {
         position: i + 1,
         description: l.description.trim(),
         qty: Number(l.qty) || 1,
-        unit: l.unit || 'pcs',
+        unit: l.unit || 'Stk',
         unit_price: Number(l.unit_price) || 0,
         kind: l.kind,
         discount_pct: Number(l.discount_pct) || 0,
@@ -421,7 +421,7 @@ export default function ProInvoiceEditorPage() {
         // sends floats (qty × Verschnitt), and 11.000000000000002 is not an edit.
         && Math.abs(Number(a.qty) - Number(b.qty)) < 0.0005
         && Math.abs(Number(a.unit_price) - Number(b.unit_price)) < 0.005
-        && (a.unit || 'pcs') === (b.unit || 'pcs')
+        && (a.unit || 'Stk') === (b.unit || 'Stk')
         && a.kind === b.kind
         && Math.abs(Number(a.discount_pct || 0) - Number(b.discount_pct || 0)) < 0.005
         && (!a.tax_treatment || a.tax_treatment === b.tax_treatment)

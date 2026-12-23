@@ -6,6 +6,7 @@ import { formatError } from '../api/client';
 import { COUNTRIES, isKnownCity, searchCities } from '../data/cities';
 import TradeMark from '../components/TradeMark';
 import { uploadFile, uploadErrorMessage } from '../utils/upload';
+import { PRO_TRADES as TRADES } from '../utils/trade';
 import {
   ChevronRight, ChevronLeft, CheckCircle2, Upload, FileText, Loader2,
   AlertCircle, MapPin, CloudSun, Award, Search, Plus, Check, ShieldCheck, Landmark,
@@ -23,19 +24,6 @@ const STEPS = [
   { key: 'docs', pct: 100 },
 ];
 
-/* The seven the estimator offers, in the order it offers them, with the value
-   `pro_profiles.service_categories` has always used. No new column: the
-   marketplace's word for a trade and the estimator's word for it name the same
-   trade, and the settings page already edits this list. */
-const TRADES = [
-  { cat: 'painting', key: 'maler', n: 19 },
-  { cat: 'tiling', key: 'fliesen', n: 13 },
-  { cat: 'electrical', key: 'elektrik', n: 17 },
-  { cat: 'plumbing', key: 'sanitaer', n: 20 },
-  { cat: 'gardening', key: 'garten', n: 20 },
-  { cat: 'home_cleaning', key: 'reinigung', n: 9 },
-  { cat: 'handyman', key: 'montage', n: 11 },
-];
 
 /* Only the languages the app is actually translated into. Offering one it is
    not would be a promise the next screen breaks. */
@@ -410,7 +398,7 @@ export default function OnboardingPage() {
                           {t(`trade_${tr.key}`)}
                         </b>
                         <em className="block not-italic text-[10.5px] text-ink-muted">
-                          {t('est_templates_n', { n: tr.n })}
+                          {tr.n ? t('est_templates_n', { n: tr.n }) : t('pa_trade_manual')}
                         </em>
                       </span>
                       <span aria-hidden="true"

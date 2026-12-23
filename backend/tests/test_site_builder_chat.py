@@ -82,8 +82,9 @@ def test_stale():
 def test_prompt_keeps_house_rules():
     text = (Path(chat.__file__).parent / "site_builder_chat_prompt.md").read_text()
     for must in ("noindex", "nicht öffentlich", "BITTE ERGÄNZEN", "No people and no animals", "never a head or face",
-                 "routine-fire-payload", "Never"):
+                 "routine-fire-payload", "Never", "No photos and no stock", "site_builder_qa.py"):
         assert must in text
+    assert "free-licence stock" not in text
 
 
 def test_routes_chat_mode(monkeypatch):

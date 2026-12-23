@@ -27,6 +27,7 @@ from io import BytesIO
 from typing import Any, Optional
 
 from services import tax_rules
+from services.units import label_de
 from services.epc_qr import build_epc_qr_png
 
 logger = logging.getLogger(__name__)
@@ -62,7 +63,11 @@ def _qty(v: Any) -> str:
     """10 → "10", 2.5 → "2,50", 1250 → "1.250". With :g a numeric(12,3)
     column printed "10.000" — ten thousand to a German reader, for ten hours.
     Same format as the quote PDF, so the two documents read alike."""
-    s = f"{_d(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    d = _d(v)
+    # A third decimal only when there is one: 0,125 m³ must not print as
+    # 0,13, and 2,5 h keeps the familiar "2,50".
+    places = 3 if d != d.quantize(CENT) else 2
+    s = f"{d:,.{places}f}".replace(",", "X").replace(".", ",").replace("X", ".")
     return s[:-3] if s.endswith(",00") else s
 
 
@@ -82,6 +87,19 @@ def _position(line: dict) -> str:
     if disc:
         text += f"\nabzgl. {_pct(disc)} % Rabatt"
     return text
+
+
+def _position_cell(line: dict, style) -> Any:
+    """The description as a wrapping Paragraph. A bare string in a reportlab
+    Table never wraps, so a long position ran across the Menge and price
+    columns. The discount note keeps its own line, in the muted size."""
+    from reportlab.platypus import Paragraph
+    text = _position(line)
+    head, _, note = text.partition("\n")
+    html = _esc(head).replace("\n", "<br/>")
+    if note:
+        html += f"<br/><font size=7 color='#555555'>{_esc(note)}</font>"
+    return Paragraph(html, style)
 
 
 def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
@@ -125,7 +143,7 @@ def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
         b = by_rate[rate]
         # A 0% band still has to appear — it is what tells the reader which
         # positions carry no VAT and why.
-        rows.append([f"zzgl. {_pct(rate)}% USt auf {_eur(b['net'])}", _eur(b["vat"])])
+        rows.append([f"zzgl. {_pct(rate)} % USt auf {_eur(b['net'])}", _eur(b["vat"])])
     rows.append(["Gesamtbetrag (brutto)", _eur(invoice.get("gross_total"))])
     return rows
 
@@ -168,9 +186,12 @@ def deduction_rows(invoice: dict) -> list[list[str]]:
         return []
     gross = _d(invoice.get("gross_total"))
     items = _prior_list(invoice.get("prior_abschlaege"))
+    # The Storno of a Schlussrechnung carries the deductions negated: it
+    # reverses them, so the same rows read as a reversal with a plus amount.
+    verb = ("Rücknahme Abzug" if invoice.get("type") == "storno" else "abzüglich")
     rows: list[list[str]] = []
     if not items:
-        rows.append(["abzüglich bisheriger Abschlagszahlungen", "-" + _eur(prior)])
+        rows.append([f"{verb} bisheriger Abschlagszahlungen", _eur(-prior)])
         rows.append(["Restbetrag", _eur(gross - prior)])
         return rows
 
@@ -185,14 +206,14 @@ def deduction_rows(invoice: dict) -> list[list[str]]:
 
     for a in items:
         when = f" vom {_date(a.get('issue_date'))}" if a.get("issue_date") else ""
-        rows.append([f"abzüglich Abschlagsrechnung {a.get('invoice_number') or ''}{when}",
-                     "-" + _eur(a.get("gross"))])
+        rows.append([f"{verb} Abschlagsrechnung {a.get('invoice_number') or ''}{when}",
+                     _eur(-_d(a.get("gross")))])
         for r in a.get("rates") or []:
             rate = _d(r.get("vat_rate"))
             # On one line with no amount in the right-hand column: the gross
             # above is what is deducted, this is what it consisted of.
             rows.append([f"darin netto {_eur(r.get('net'))} zzgl. "
-                         f"{_pct(rate)}% USt {_eur(r.get('vat'))}", ""])
+                         f"{_pct(rate)} % USt {_eur(r.get('vat'))}", ""])
             b = rest[rate]
             b["net"] -= _d(r.get("net"))
             b["vat"] -= _d(r.get("vat"))
@@ -200,7 +221,7 @@ def deduction_rows(invoice: dict) -> list[list[str]]:
     rows.append(["Restbetrag netto", _eur(sum((b["net"] for b in rest.values()), Decimal(0)))])
     for rate in sorted(rest):
         b = rest[rate]
-        rows.append([f"verbleibende {_pct(rate)}% USt auf {_eur(b['net'])}", _eur(b["vat"])])
+        rows.append([f"verbleibende {_pct(rate)} % USt auf {_eur(b['net'])}", _eur(b["vat"])])
     rows.append(["Restbetrag (zahlbar)", _eur(gross - prior)])
     return rows
 
@@ -238,11 +259,17 @@ def render_invoice_pdf(invoice: dict) -> bytes:
         title=number, author=pro.get("business_name") or pro.get("name", ""),
     )
     styles = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=styles["Normal"], fontName="Helvetica",
+    # The quote PDF's embedded Liberation Sans: Helvetica has no glyphs for
+    # Latin Extended, so a customer called Kovačević got black boxes in their
+    # own name on the invoice. Same font, same fallback, as the Angebot.
+    from services.quote_pdf import _fonts
+    REG, BOLD, _ITAL = _fonts()
+    body = ParagraphStyle("body", parent=styles["Normal"], fontName=REG,
                           fontSize=9, leading=11)
     small = ParagraphStyle("small", parent=body, fontSize=7,
-                           textColor=colors.HexColor("#666"))
-    h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontSize=20, leading=23, spaceAfter=4)
+                           textColor=colors.HexColor("#666666"))
+    h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontName=BOLD, fontSize=20,
+                        leading=23, spaceAfter=4)
     el: list[Any] = []
 
     # ── Sender line ────────────────────────────────────────────────────
@@ -295,22 +322,24 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     el.append(Spacer(1, 5 * mm))
 
     # ── Positions ──────────────────────────────────────────────────────
+    cell = ParagraphStyle("cell", parent=body, fontSize=8.5, leading=10.5)
     rows = [["Pos.", "Bezeichnung", "Menge", "Einheit", "Einzelpreis", "USt", "Netto"]]
     for i, l in enumerate(lines, 1):
         rows.append([
-            str(i), _position(l),
-            _qty(l.get("qty")), l.get("unit", ""),
+            str(i), _position_cell(l, cell),
+            _qty(l.get("qty")), label_de(l.get("unit")),
             _eur(l.get("unit_price")),
-            f"{_pct(l.get('vat_rate'))}%",
+            f"{_pct(l.get('vat_rate'))} %",
             _eur(l.get("net_amount")),
         ])
     tbl = Table(rows, colWidths=[11*mm, 66*mm, 16*mm, 15*mm, 24*mm, 13*mm, 25*mm], repeatRows=1)
     tbl.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTNAME", (0, 0), (-1, -1), REG),
+        ("FONTNAME", (0, 0), (-1, 0), BOLD),
         ("FONTSIZE", (0, 0), (-1, -1), 8.5),
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8F1F5")),
-        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#999")),
-        ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#CCC")),
+        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#999999")),
+        ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#CCCCCC")),
         ("ALIGN", (2, 1), (-1, -1), "RIGHT"),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 3),
@@ -330,47 +359,45 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     tt = Table(trows, colWidths=[85 * mm, 30 * mm])
     style = [
+        ("FONTNAME", (0, 0), (-1, -1), REG),
         ("ALIGN", (0, 0), (-1, -1), "RIGHT"), ("FONTSIZE", (0, 0), (-1, -1), 9),
         ("LINEABOVE", (0, -1), (-1, -1), 0.8, colors.black),
-        ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+        ("FONTNAME", (0, -1), (-1, -1), BOLD),
         ("TOPPADDING", (0, -1), (-1, -1), 4),
     ]
     if prior:
-        style.append(("FONTNAME", (0, gross_row), (-1, gross_row), "Helvetica-Bold"))
+        style.append(("FONTNAME", (0, gross_row), (-1, gross_row), BOLD))
     tt.setStyle(TableStyle(style))
     wrap = Table([["", tt]], colWidths=[55 * mm, 115 * mm])
     wrap.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "RIGHT")]))
     el.extend([wrap, Spacer(1, 5 * mm)])
 
     # ── §35a split ─────────────────────────────────────────────────────
-    labor = _d(invoice.get("labor_net"))
-    material = _d(invoice.get("material_net"))
-    travel = _d(invoice.get("travel_net"))
-    # § 35a covers Arbeits-, Maschinen- und Fahrtkosten; only material is
-    # excluded. Showing labour alone understates what the customer can claim.
-    deductible = labor + travel
-    if deductible:
-        # The split itself is always printed — it costs nothing and helps any
-        # customer read the invoice. The *claim* is gated, because § 35a is a
-        # German income-tax deduction available to private individuals only.
-        # This was ungated: an Austrian household was told about a German
-        # deduction it cannot take, and a German GmbH about one it cannot use,
-        # on every invoice with an hour of labour on it. `is_35a_eligible` has
-        # been sitting in tax_rules with the correct rule and no caller.
-        #
-        # Read from the frozen customer_snapshot rather than the live customer
-        # row, so a historic invoice reprints exactly as the customer received
-        # it even after they move country or become a business.
-        ctx = tax_rules.TaxContext(
-            supplier_country=(invoice.get("invoice_country") or "AT"),
-            customer_country=(cust.get("country") or invoice.get("invoice_country") or "AT"),
-            customer_is_business=(cust.get("type") == "business"),
-        )
+    # Printed only for a private recipient in Germany, the one reader who can
+    # use it: § 35a EStG is a German income-tax deduction for households. It
+    # needs an actual recipient — with no customer snapshot the country fell
+    # back to the pro's own and the hint went onto invoices addressed to
+    # nobody. Not on a Storno, which cancels a bill rather than documenting
+    # work.
+    #
+    # Read from the frozen customer_snapshot rather than the live customer
+    # row, so a historic invoice reprints exactly as the customer received it.
+    ctx = tax_rules.TaxContext(
+        supplier_country=(invoice.get("invoice_country") or "AT"),
+        customer_country=(cust.get("country") or invoice.get("invoice_country") or "AT"),
+        customer_is_business=(cust.get("type") == "business"),
+    )
+    split = tax_rules.split_35a(lines, invoice.get("discount_pct"))
+    if (cust.get("name") or cust.get("company_name")) and invoice.get("type") != "storno" \
+            and tax_rules.is_35a_eligible(ctx) and split["deductible_gross"]:
+        # Gross, because the deduction is taken on the labour cost including
+        # VAT; "other" positions sit with material, outside the claim.
         el.append(Paragraph(
-            f"<b>Aufteilung der Leistung</b> — Lohn- und Fahrtkosten: "
-            f"{_eur(deductible)} · Materialanteil: {_eur(material)}", small))
-        if tax_rules.is_35a_eligible(ctx):
-            el.append(Paragraph(tax_rules.note_35a(), small))
+            f"<b>Aufteilung der Leistung</b> — Arbeits-, Maschinen- und Fahrtkosten "
+            f"inkl. USt: {_eur(split['deductible_gross'])} "
+            f"(darin USt {_eur(split['deductible_vat'])}) · "
+            f"Material und Sonstiges inkl. USt: {_eur(split['other_gross'])}", small))
+        el.append(Paragraph(tax_rules.note_35a(), small))
         el.append(Spacer(1, 4 * mm))
 
     # ── Mandatory legal notes ──────────────────────────────────────────
@@ -422,7 +449,7 @@ def render_invoice_pdf(invoice: dict) -> bytes:
                    colWidths=[120 * mm, 35 * mm])
         pt.setStyle(TableStyle([
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCC")),
+            ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
             ("LEFTPADDING", (0, 0), (-1, -1), 8), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
             ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
             ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFAF7")),

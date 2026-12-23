@@ -25,7 +25,7 @@ import logging
 import mimetypes
 import os
 import uuid
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 import httpx
 
@@ -94,7 +94,12 @@ def is_configured() -> bool:
 
 
 def build_key(pro_id: str, filename: str, *, job_id: Optional[str] = None) -> str:
+    # Only letters and digits survive from the client's extension: the key is
+    # later validated segment by segment (normalize_ref), and an extension
+    # like ".%2e%2e" or ".a/b" must not be able to smuggle a path into it.
     ext = os.path.splitext(filename or "")[1].lower()[:10]
+    ext = "." + "".join(c for c in ext if c.isascii() and c.isalnum()) if ext else ""
+    ext = "" if ext == "." else ext
     mid = f"{job_id}/" if job_id else ""
     return f"{pro_id}/{mid}{uuid.uuid4().hex}{ext}"
 
@@ -273,12 +278,83 @@ async def list_objects(bucket: str, prefix: str = "", *, page: int = 1000):
                 offset += page
 
 
-def parse_ref(storage_ref: str) -> tuple[str, str]:
-    """`bucket/key/with/slashes` → (bucket, key)."""
-    if "/" not in (storage_ref or ""):
-        raise StorageError(f"malformed storage ref: {storage_ref!r}")
-    bucket, key = storage_ref.split("/", 1)
+class InvalidRef(StorageError):
+    """A storage ref that is malformed, outside the caller's prefix, or in a
+    bucket the field does not take. Answered like a missing file."""
+
+
+# Characters that mean something to a URL or a path resolver. A key this
+# module builds never contains them; a ref that does was made up by a client.
+_REF_FORBIDDEN = set("\\%?#\x00") | {chr(c) for c in range(0x20)} | {chr(0x7f)}
+REF_MAX_LEN = 500
+
+
+def normalize_ref(storage_ref: Optional[str], *, pro_id: Optional[str] = None,
+                  buckets: Optional[Iterable[str]] = None) -> tuple[str, str]:
+    """Validate a client-supplied ref and return (bucket, key).
+
+    The only place that decides whether a ref is acceptable, so every read and
+    write path asks the same question. A substring test for ".." is not
+    enough: "a/./b", "a//b", a backslash or a percent-encoded dot all reach
+    the storage API as something other than what the prefix check saw. So the
+    key is checked segment by segment instead — no empty, "." or ".."
+    segment, and nothing a URL or path resolver would reinterpret.
+
+    `pro_id` requires the key to sit under that pro's prefix (build_key puts
+    every object there). `buckets` limits which buckets the field may point
+    into; by default any of this app's buckets, never an arbitrary one.
+    """
+    ref = (storage_ref or "").strip()
+    if not ref or len(ref) > REF_MAX_LEN or "/" not in ref:
+        raise InvalidRef("malformed storage ref")
+    if any(c in _REF_FORBIDDEN for c in ref):
+        raise InvalidRef("malformed storage ref")
+    bucket, key = ref.split("/", 1)
+    allowed = set(buckets) if buckets is not None else set(ALL_BUCKETS)
+    if bucket not in allowed:
+        raise InvalidRef("storage ref names a bucket this field does not take")
+    segments = key.split("/")
+    if len(segments) < 2 or any(s in ("", ".", "..") for s in segments):
+        raise InvalidRef("malformed storage ref")
+    if pro_id is not None and segments[0] != str(pro_id):
+        raise InvalidRef("storage ref is outside this account")
     return bucket, key
+
+
+def parse_ref(storage_ref: str) -> tuple[str, str]:
+    """`bucket/key/with/slashes` → (bucket, key), validated (no owner check).
+
+    Kept for the call sites that only need the split; it now refuses the same
+    traversal shapes normalize_ref does, so no path can sign or delete a key
+    the prefix check did not actually look at.
+    """
+    return normalize_ref(storage_ref)
+
+
+async def exists(bucket: str, key: str) -> Optional[bool]:
+    """Whether the object is there: True, False, or None when it cannot tell.
+
+    Asks the sign endpoint, which the app already depends on and which
+    refuses a missing object with "not_found". Anything else that goes wrong
+    (no storage configured, a network error, an unexpected status) is None,
+    so a storage hiccup never blocks saving an expense — the ref has passed
+    the prefix check either way.
+    """
+    if not is_configured():
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=15) as c:
+            r = await c.post(f"{_base()}/storage/v1/object/sign/{bucket}/{key}",
+                             json={"expiresIn": 60},
+                             headers=_headers({"Content-Type": "application/json"}))
+    except httpx.HTTPError:
+        return None
+    if r.status_code < 300:
+        return True
+    body = r.text.lower()
+    if r.status_code in (400, 404) and ("not_found" in body or "not found" in body):
+        return False
+    return None
 
 
 async def signed_url_for(storage_ref: str, ttl: int = DEFAULT_SIGNED_TTL) -> str:

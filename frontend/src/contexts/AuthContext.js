@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api, { formatError } from '../api/client';
+import api, { formatError, refreshSession, msSinceRefresh } from '../api/client';
+
+// Renew a little before the 60-minute access token runs out, so downloads
+// opened as plain links (PDFs) never meet an expired cookie.
+const REFRESH_EVERY_MS = 45 * 60 * 1000;
 
 const AuthContext = createContext(null);
 
@@ -11,7 +15,13 @@ export function AuthProvider({ children }) {
     try {
       // validateStatus prevents Axios from throwing on 401 so we don't
       // pollute the browser console with expected "not logged in" errors.
-      const { data, status } = await api.get('/api/auth/me', { validateStatus: (s) => s < 500 });
+      const opts = { validateStatus: (s) => s < 500 };
+      let { data, status } = await api.get('/api/auth/me', opts);
+      // Back after an hour away: the access cookie is gone but the refresh
+      // cookie may still be good, so try it once before showing the login.
+      if (status === 401 && await refreshSession()) {
+        ({ data, status } = await api.get('/api/auth/me', opts));
+      }
       setUser(status === 200 ? data : false);
     } catch {
       setUser(false);
@@ -21,6 +31,20 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => { checkAuth(); }, [checkAuth]);
+
+  const signedIn = !!user;
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    const tick = () => {
+      if (document.visibilityState === 'visible' && msSinceRefresh() >= REFRESH_EVERY_MS) {
+        // A failed refresh is left to the next request's 401 handling.
+        refreshSession();
+      }
+    };
+    const id = setInterval(tick, 60 * 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+  }, [signedIn]);
 
   const login = async (email, password) => {
     const { data } = await api.post('/api/auth/login', { email, password });

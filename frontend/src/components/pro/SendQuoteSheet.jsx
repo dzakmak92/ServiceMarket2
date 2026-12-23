@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { X, MessageCircle, Mail, Link2, Share2, Check } from 'lucide-react';
 import useSheetModal from '../../hooks/useSheetModal';
 import { moneyLocale } from '../../utils/money';
+import { waLink } from '../../utils/phone';
+import { useProCountry } from './CustomerTaxFields';
 
 /**
  * How an Angebot actually reaches the customer.
@@ -30,7 +32,11 @@ export default function SendQuoteSheet({ q, t, onClose, onSend }) {
     sum: gross,
     url,
   });
-  const phone = String(q.customer_phone || '').replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^0/, '43');
+  /* Read with the customer's country (else the pro's), not as Austrian:
+     "0151 2345678" for a Berlin customer is +49, and "0049 …" is already
+     international. See utils/phone. */
+  const proCountry = useProCountry();
+  const wa = waLink(q.customer_phone, q.customer_country || proCountry || 'AT', text);
   const mail = q.customer_email || '';
   const subject = [[t('quote'), q.quote_number].filter(Boolean).join(' '), q.title || q.job_title].filter(Boolean).join(' · ');
 
@@ -69,7 +75,7 @@ export default function SendQuoteSheet({ q, t, onClose, onSend }) {
         {url && (
           <div className="grid gap-2">
             <a className={row} data-testid="send-whatsapp" onClick={send} target="_blank" rel="noreferrer"
-               href={`https://wa.me/${phone}?text=${encodeURIComponent(text)}`}>
+               href={wa}>
               <span className={ico} style={{ background: '#e3f6ea', color: '#1f8a4c' }}><MessageCircle size={19} /></span>
               <span className="min-w-0"><b className="block text-[14px] text-ink">WhatsApp</b>
                 <small className="block text-[12px] text-ink-muted truncate">{q.customer_phone || t('send_sheet_pick_contact')}</small></span>

@@ -3,9 +3,10 @@ import { toast } from 'sonner';
 import {
   X, Phone, Mail, Globe, MapPin, Star, ExternalLink, RefreshCw, Ban, ShieldCheck, Send, Check, UserRound,
   StickyNote, PhoneCall, FileText, Users, AtSign, Trash2, LocateFixed, LayoutTemplate, Upload, Sparkles,
-  ArrowRight, CalendarClock, Loader2, AlertTriangle, Info,
+  ArrowRight, CalendarClock, Loader2, AlertTriangle, Info, Download, Eraser, Link2, UserPlus,
 } from 'lucide-react';
-import api, { formatError } from '../../api/client';
+import api, { apiBase, formatError } from '../../api/client';
+import { useLang } from '../../contexts/LangContext';
 import { STATUS, WEB, WEB_PARTS, WebBadge, fitParts, fmtDate, fmtDateTime, isoDay, mapsUrl } from './lib';
 
 /* The profile of one business. Four tabs instead of one long scroll:
@@ -51,10 +52,6 @@ const Btn = ({ children, onClick, primary, disabled, title, className = '', ...r
   </button>
 );
 
-// Scripts and links work inside a demo; same-origin, top navigation and
-// popups that escape the sandbox do not. Matches DEMO_CSP on the server.
-const DEMO_SANDBOX = 'allow-scripts allow-popups allow-forms';
-
 /* What to do next, in one sentence. Derived from the stage, the channels the
    law allows, the website rating and whether a demo exists. */
 function nextStep(p, ch, demos, build) {
@@ -81,13 +78,16 @@ const TONE = {
 let builderStatus = null; // fetched once per page load
 
 export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLabel }) {
+  const { t } = useLang();
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState('');
   const [tab, setTab] = useState('overview');
-  const [act, setAct] = useState({ kind: 'note', outcome: '', body: '', next_follow_up: '' });
+  const [act, setAct] = useState({ kind: 'note', outcome: '', body: '', next_follow_up: '', art14_notice: false });
   const [builder, setBuilder] = useState(builderStatus);
   const [build, setBuild] = useState(null);
+  const [place, setPlace] = useState(null); // address editor: null = closed
+  const [linkEmail, setLinkEmail] = useState('');
   const pollRef = useRef(null);
   const bodyRef = useRef(null);
   const openTab = (k) => { setTab(k); if (bodyRef.current) bodyRef.current.scrollTop = 0; };
@@ -135,7 +135,8 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     try {
       const { data } = await api.patch(`/api/prospector/${id}`, body);
       take(data); onChanged(); if (okMsg) toast.success(okMsg);
-    } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
+      return true;
+    } catch (e) { toast.error(formatError(e)); return false; } finally { setBusy(false); }
   };
   const post = async (path, body, okMsg) => {
     setBusy(true);
@@ -164,34 +165,19 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     } catch (e) { if (tabWin) tabWin.close(); toast.error(formatError(e)); }
   };
 
-  // Demo drafts are admin-only: fetch the HTML with the admin's session and
-  // show it in a new tab. The tab is opened inside the click so pop-up
-  // blockers let it through.
-  //
-  // The page is never given the app's origin. A demo is written by an LLM
-  // from scraped sites, and opened as a blob URL its scripts ran as this app
-  // with the admin's cookies. It now renders in an iframe sandboxed without
-  // allow-same-origin: an opaque origin, no cookies, no API, no access to
-  // this window or the one that opened it.
-  const openDemo = async (demo) => {
-    const tabWin = window.open('', '_blank');
-    try {
-      const res = await api.get(`/api/prospector/${id}/demos/${demo.id}`, { responseType: 'text' });
-      if (!tabWin) { toast.error('Allow pop-ups for this site to open the draft.'); return; }
-      tabWin.opener = null;
-      const doc = tabWin.document;
-      doc.title = demo.title || 'Demo';
-      doc.body.style.margin = '0';
-      const frame = doc.createElement('iframe');
-      frame.setAttribute('sandbox', DEMO_SANDBOX);
-      frame.setAttribute('referrerpolicy', 'no-referrer');
-      frame.style.cssText = 'border:0;width:100vw;height:100vh;display:block';
-      frame.srcdoc = typeof res.data === 'string' ? res.data : String(res.data || '');
-      doc.body.appendChild(frame);
-    } catch (e) {
-      if (tabWin) tabWin.close();
-      toast.error(formatError(e));
-    }
+  // Demo drafts are admin-only. The tab navigates straight to the API, which
+  // serves the page with `Content-Security-Policy: sandbox` (no
+  // allow-same-origin): an opaque origin, so its scripts — written by an LLM
+  // from scraped sites — get no cookies, no API and no access to this window.
+  // Writing it into a blank tab instead made it inherit this app's own CSP,
+  // which (rightly) blocks the demo's inline scripts and foreign images.
+  const openDemo = (demo) => {
+    const url = `${apiBase}/api/prospector/${id}/demos/${demo.id}`;
+    // Not 'noopener' in the features: that makes window.open return null,
+    // which is indistinguishable from a blocked pop-up.
+    const tabWin = window.open(url, '_blank');
+    if (tabWin) tabWin.opener = null;
+    else toast.error('Allow pop-ups for this site to open the draft.');
   };
   const deleteDemo = async (demo) => {
     if (!window.confirm(`Delete "${demo.title}"? This cannot be undone.`)) return;
@@ -214,8 +200,57 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   };
   const logActivity = async () => {
     if (!act.body.trim() && !act.outcome) { toast.error('Add a note or pick a result.'); return; }
+    const firstContact = ['letter', 'call', 'email', 'meeting'].includes(act.kind) && !d.prospect.art14_notified_at;
+    if (firstContact && !act.art14_notice) { toast.error(t('pr_art14_required')); return; }
     const ok = await post('activities', { ...act, outcome: act.outcome || null, next_follow_up: act.next_follow_up || null }, 'Saved to history');
-    if (ok) setAct({ kind: act.kind, outcome: '', body: '', next_follow_up: '' });
+    if (ok) setAct({ kind: act.kind, outcome: '', body: '', next_follow_up: '', art14_notice: false });
+  };
+  // Links go to the clipboard; the prompt is the fallback where it is blocked.
+  const copyLink = async (url, okMsg) => {
+    try { await navigator.clipboard.writeText(url); toast.success(okMsg); } catch { window.prompt(okMsg, url); }
+  };
+  const makeInvite = async () => {
+    try {
+      const { data } = await api.post(`/api/prospector/${id}/invite`);
+      await copyLink(data.url, t('pr_invite_copied')); reload(); onChanged();
+    } catch (e) { toast.error(formatError(e)); }
+  };
+  const linkAccount = async () => {
+    if (!linkEmail.trim()) return;
+    if (await post('account', { email: linkEmail.trim() }, t('pr_account_linked'))) setLinkEmail('');
+  };
+  const unlinkAccount = async () => {
+    if (!window.confirm(t('pr_unlink_confirm'))) return;
+    setBusy(true);
+    try { const { data } = await api.delete(`/api/prospector/${id}/account`); take(data); onChanged(); } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
+  };
+  const shareDemo = async (demo) => {
+    try {
+      const { data } = await api.post(`/api/prospector/${id}/demos/${demo.id}/share`);
+      await copyLink(data.url, t('pr_share_copied').replace('{date}', fmtDate(data.expires_at))); reload();
+    } catch (e) { toast.error(formatError(e)); }
+  };
+  // Art. 15: everything held about this business, as one file.
+  const exportData = async () => {
+    try {
+      const { data } = await api.get(`/api/prospector/${id}/export`);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `prospect-${(data.prospect.ref_code || id).replace(/\//g, '-')}.json`; a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { toast.error(formatError(e)); }
+  };
+  // Art. 17: the row goes; its identifiers stay only as hashes on the block list.
+  const erase = async () => {
+    const reason = window.prompt(t('pr_erase_reason_prompt'));
+    if (!reason || reason.trim().length < 3) return;
+    if (!window.confirm(t('pr_erase_confirm').replace('{name}', d.prospect.name))) return;
+    setBusy(true);
+    try {
+      await api.delete(`/api/prospector/${id}`, { data: { reason: reason.trim() } });
+      toast.success(t('pr_erased')); onChanged(); onClose();
+    } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
   };
 
   if (!d) {
@@ -248,6 +283,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const address = [p.street, [p.postal_code, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const building = build && BUILDING.includes(build.status);
   const canBuild = builder?.configured && !building && !p.do_not_contact;
+  const needsArt14 = ['letter', 'call', 'email', 'meeting'].includes(act.kind) && !p.art14_notified_at;
   const TABS = [['overview', 'Overview'], ['activity', `Activity${d.activities.length ? ` (${d.activities.length})` : ''}`], ['website', 'Website check'], ['details', 'Details']];
 
   return (
@@ -303,7 +339,10 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                       <div className="flex-1 min-w-0">
                         <div className="text-[13px] font-semibold text-ink truncate">{m.kind === 'compare' ? 'Before / after comparison' : 'Website draft'}</div>
                         <div className="text-[11px] text-ink-muted">Made {fmtDate(m.created_at)} · deleted on {fmtDate(m.delete_after)}</div>
+                        {m.shared && <div className="text-[11px] text-teal-deep">{t('pr_share_active').replace('{date}', fmtDate(m.share_expires_at))}{m.share_viewed_at ? ` · ${t('pr_share_viewed').replace('{date}', fmtDate(m.share_viewed_at))}` : ''}</div>}
                       </div>
+                      <button onClick={() => shareDemo(m)} disabled={busy || p.do_not_contact} data-testid="share-demo"
+                        className="w-8 h-8 rounded-full text-ink-muted hover:text-teal hover:bg-teal-tint/40 flex items-center justify-center disabled:opacity-40" aria-label={t('pr_share_demo')} title={t('pr_share_demo_hint')}><Link2 size={14} /></button>
                       <Btn onClick={() => openDemo(m)} data-testid="open-demo" className="h-8 px-2.5"><ExternalLink size={13} />Open</Btn>
                       <button onClick={() => deleteDemo(m)} disabled={busy} className="w-8 h-8 rounded-full text-ink-muted hover:text-red-warn hover:bg-red-warn/5 flex items-center justify-center" aria-label={`Delete ${m.title}`} title="Delete this draft"><Trash2 size={14} /></button>
                     </li>
@@ -322,7 +361,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                   {building ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                   {building ? 'Building…' : demos.some((m) => m.kind === 'site') ? 'Build a new draft' : chatMode ? 'Build website in Claude' : 'Build website with AI'}
                 </Btn>
-                <label className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-semibold border border-sm-border bg-paper text-ink hover:border-ink-muted cursor-pointer ${busy ? 'opacity-45 pointer-events-none' : ''}`}>
+                <label className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-semibold border border-sm-border bg-paper text-ink hover:border-ink-muted cursor-pointer ${busy || p.do_not_contact ? 'opacity-45 pointer-events-none' : ''}`}>
                   <Upload size={14} />Upload a file
                   <input type="file" accept=".html,.htm,text/html" className="hidden" onChange={uploadDemo} data-testid="upload-demo" />
                 </label>
@@ -340,8 +379,32 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
             <Card title="Contact">
               <dl className="space-y-2.5 text-[13px]">
                 <Row icon={MapPin} label="Address">
-                  <div className="text-ink">{address || '–'}</div>
+                  {place ? (
+                    <div className="space-y-2" data-testid="address-editor">
+                      <input value={place.street} onChange={(e) => setPlace({ ...place, street: e.target.value })} placeholder={t('pr_addr_street')} aria-label={t('pr_addr_street')}
+                        className="w-full h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-street" />
+                      <div className="grid grid-cols-[90px_1fr_80px] gap-2">
+                        <input value={place.postal_code} onChange={(e) => setPlace({ ...place, postal_code: e.target.value })} placeholder={t('pr_addr_postal')} aria-label={t('pr_addr_postal')}
+                          className="h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-postal" />
+                        <input value={place.city} onChange={(e) => setPlace({ ...place, city: e.target.value })} placeholder={t('pr_addr_city')} aria-label={t('pr_addr_city')}
+                          className="h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-city" />
+                        <select value={place.country} onChange={(e) => setPlace({ ...place, country: e.target.value })} aria-label={t('pr_add_country')}
+                          className="h-9 px-1 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-country">
+                          <option value="AT">AT</option><option value="DE">DE</option>
+                        </select>
+                      </div>
+                      {place.country !== p.country && <div className="text-[11.5px] text-amber-text">{t('pr_country_change_hint')}</div>}
+                      <div className="flex gap-1.5">
+                        <Btn primary disabled={busy} data-testid="edit-address-save" className="h-8 px-3"
+                          onClick={async () => { if (await patch(place, t('pr_address_saved'))) setPlace(null); }}>{t('pr_save')}</Btn>
+                        <Btn onClick={() => setPlace(null)} className="h-8 px-3">{t('pr_cancel')}</Btn>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-ink">{address || '–'} <span className="text-ink-muted">· {p.country}{p.region ? ` · ${p.region}` : ''}</span></div>
+                  )}
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
+                    {!place && <Btn onClick={() => setPlace({ street: p.street || '', postal_code: p.postal_code || '', city: p.city || '', country: p.country })} className="h-8 px-2.5" data-testid="edit-address">{t('pr_edit_address')}</Btn>}
                     {p.lat && <Btn onClick={() => onLocate(p)} className="h-8 px-2.5"><LocateFixed size={13} />Show on map</Btn>}
                     <a href={mapsUrl(p)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full border border-sm-border text-[12.5px] font-semibold text-ink hover:border-ink-muted"><ExternalLink size={13} />Google Maps</a>
                   </div>
@@ -364,7 +427,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
             <Card title="Pipeline">
               <div className="grid grid-cols-2 gap-2.5 text-[12px] text-ink-soft">
                 <label className="block">Stage
-                  <select value={p.status} disabled={busy} onChange={(e) => patch({ status: e.target.value })} data-testid="drawer-status"
+                  <select value={p.status} disabled={busy || p.do_not_contact} title={p.do_not_contact ? t('pr_stage_locked') : ''} onChange={(e) => patch({ status: e.target.value })} data-testid="drawer-status"
                     className="mt-1 w-full h-10 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13.5px] font-semibold">
                     {Object.entries(STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
                   </select>
@@ -401,6 +464,28 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                   className="mt-1 w-full rounded-[10px] border border-sm-border px-2.5 py-2 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-teal" />
               </label>
               <div className="text-[11px] text-ink-muted">Saved when you tap outside the box.</div>
+            </Card>
+
+            <Card title={t('pr_account_title')}>
+              {d.account ? (
+                <div className="text-[12.5px]" data-testid="prospect-account">
+                  <div className="text-ink"><b>{d.account.business_name || d.account.name}</b> · {d.account.email}</div>
+                  <div className="text-ink-muted text-[11.5px]">{t('pr_account_since').replace('{date}', fmtDate(d.account.created_at))}
+                    {' · '}{d.account.onboarding_complete ? t('pr_account_onboarded') : t('pr_account_not_onboarded')}</div>
+                  <button onClick={unlinkAccount} disabled={busy} className="mt-1.5 text-[11.5px] text-ink-muted hover:text-ink underline">{t('pr_unlink')}</button>
+                </div>
+              ) : (
+                <>
+                  <p className="text-[12px] text-ink-soft mb-2">{t('pr_account_hint')}</p>
+                  <Btn onClick={makeInvite} disabled={busy || p.do_not_contact} data-testid="make-invite"><UserPlus size={14} />{t('pr_make_invite')}</Btn>
+                  {p.invite_expires_at && <div className="text-[11px] text-ink-muted mt-1">{t('pr_invite_open').replace('{date}', fmtDate(p.invite_expires_at))}</div>}
+                  <div className="flex gap-1.5 mt-2.5">
+                    <input value={linkEmail} onChange={(e) => setLinkEmail(e.target.value)} placeholder={t('pr_link_email')} type="email" data-testid="link-email"
+                      className="flex-1 min-w-0 h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" />
+                    <Btn onClick={linkAccount} disabled={busy || !linkEmail.trim()}>{t('pr_link')}</Btn>
+                  </div>
+                </>
+              )}
             </Card>
           </>
         )}
@@ -439,6 +524,13 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 </label>
                 <Btn primary onClick={logActivity} disabled={busy} data-testid="activity-save" className="h-10 px-4"><Send size={14} />Save to history</Btn>
               </div>
+              {needsArt14 && (
+                <label className="mt-2.5 flex items-start gap-2 rounded-[10px] bg-amber-tint/50 border border-amber/30 px-2.5 py-2 text-[12.5px] text-ink cursor-pointer" data-testid="activity-art14">
+                  <input type="checkbox" className="accent-[#2d6a7f] mt-0.5 w-4 h-4 shrink-0" checked={act.art14_notice}
+                    onChange={(e) => setAct({ ...act, art14_notice: e.target.checked })} />
+                  <span><b>{t('pr_art14_first_contact')}</b> {t('pr_art14_first_contact_hint')}</span>
+                </label>
+              )}
               {['letter', 'call', 'email', 'meeting'].includes(act.kind) && ['new', 'researched'].includes(p.status) && (
                 <div className="text-[11.5px] text-ink-muted mt-1.5">Saving moves the stage to Contacted.</div>
               )}
@@ -557,9 +649,17 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                     className="w-full h-10 rounded-full border border-red-warn/40 text-red-warn text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-red-warn/5"><Ban size={14} />They objected – block all contact</button>
                 </>
               ) : (
-                <button disabled={busy} onClick={() => { if (window.confirm('Lift the block? Only do this if the objection was recorded by mistake.')) patch({ do_not_contact: false }, 'Block lifted'); }}
+                <button disabled={busy} onClick={() => { if (window.confirm(t('pr_lift_confirm'))) patch({ do_not_contact: false }, 'Block lifted'); }}
                   className="w-full h-10 rounded-full border border-sm-border text-ink-soft text-[12.5px] font-semibold">Recorded by mistake – lift the block</button>
               )}
+            </Card>
+
+            <Card title={t('pr_gdpr_title')}>
+              <p className="text-[12px] text-ink-soft mb-2">{t('pr_gdpr_hint')}</p>
+              <div className="flex flex-wrap gap-2">
+                <Btn onClick={exportData} disabled={busy} data-testid="drawer-export"><Download size={14} />{t('pr_export_data')}</Btn>
+                <Btn onClick={erase} disabled={busy} data-testid="drawer-erase" className="!border-red-warn/40 !text-red-warn"><Eraser size={14} />{t('pr_erase')}</Btn>
+              </div>
             </Card>
           </>
         )}

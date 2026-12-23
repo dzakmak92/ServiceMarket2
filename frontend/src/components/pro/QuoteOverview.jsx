@@ -17,7 +17,20 @@ import { RowMenu } from './CompactRow';
  * switches; this view is for reading the pile at a glance.
  */
 
-const OPEN = ['draft', 'sent', 'viewed', 'negotiating'];
+/* What an open pile is worth. Tiers of one offer (Basis/Standard/Premium)
+   are alternatives — at most one of them can be won — so a group counts once,
+   at its highest price, and never three times. Hero and list both use this,
+   so the two figures cannot disagree. */
+export function openWorth(list) {
+  const best = new Map();
+  list.forEach((q) => {
+    const k = q.group_id || q.id;
+    best.set(k, Math.max(best.get(k) || 0, Number(q.gross_total || 0)));
+  });
+  let sum = 0;
+  best.forEach((v) => { sum += v; });
+  return sum;
+}
 const PARTS = [
   { key: 'draft', tab: 'open', stroke: 'rgba(255,255,255,.45)', label: 'quote_status_draft' },
   { key: 'out', tab: 'open', stroke: '#ffffff', label: 'quote_status_sent' },
@@ -41,13 +54,13 @@ export default function QuoteOverview({
   verdictControls, rowMenu,
 }) {
   const skin = SKINS.jobs;
-  const amounts = { draft: 0, out: 0, won: 0, lost: 0 };
-  const n = { draft: 0, out: 0 };
-  for (const q of quotes) {
-    const v = Number(q.gross_total || 0);
-    if (q.status === 'draft') { amounts.draft += v; n.draft += 1; }
-    else if (OPEN.includes(q.status)) { amounts.out += v; n.out += 1; }
-  }
+  /* From the same list the Offen tab shows. The hero used to sum the raw
+     quotes while the tab listed superseded tiers too, so it read "€ 0 offen"
+     over a list worth € 3.360. Superseded quotes are in neither now. */
+  const openDrafts = byTab.open.filter((q) => q.status === 'draft');
+  const openOut = byTab.open.filter((q) => q.status !== 'draft');
+  const amounts = { draft: openWorth(openDrafts), out: openWorth(openOut), won: 0, lost: 0 };
+  const n = { draft: openDrafts.length, out: openOut.length };
   for (const q of byTab.won) amounts.won += Number(q.gross_total || 0);
   for (const q of byTab.lost) amounts.lost += Number(q.gross_total || 0);
   const openTotal = amounts.draft + amounts.out;
@@ -60,7 +73,8 @@ export default function QuoteOverview({
   }).filter((a) => a.len > 0);
 
   const rows = tab === 'drafts' ? [] : (byTab[tab] || []);
-  const leadSum = rows.reduce((s, q) => s + Number(q.gross_total || 0), 0);
+  const leadSum = tab === 'open' ? amounts.draft + amounts.out
+    : rows.reduce((s, q) => s + Number(q.gross_total || 0), 0);
 
   return (
     <div className="grid gap-4" data-testid="qv">
