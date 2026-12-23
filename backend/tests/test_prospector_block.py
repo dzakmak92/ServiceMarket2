@@ -1,6 +1,7 @@
-"""Prospector objections hold on every path (pain points: Major #31, #32).
+"""Prospector objections hold on every path (pain points: Major #31, #32;
+pro-01 twins on erasure, pro-02 phone formats, pro-03 /remove by number).
 
-Needs a running API on a database with migrations up to 070 and an admin:
+Needs a running API on a database with migrations up to 075 and an admin:
 
     SM_API_URL=http://127.0.0.1:8125 SM_ADMIN=admin@x:pw \
         python backend/tests/test_prospector_block.py
@@ -158,9 +159,92 @@ if db:
 else:
     print("  skip domain confirmation (SM_DATABASE_URL not set)")
 
+print("\n── phones are one number however written (pro-02) ──")
+num = str(uuid.uuid4().int)[:6]
+pa = add("PhoneIntl", phone=f"+43 1 {num} 09").json()["id"]
+r = s.post(f"{P}/suppressions", json={"kind": "phone", "value": f"01 {num} 09", "reason": "TESTBLOCK"})
+check(r.ok and r.json()["value"] == f"+431{num}09", "a national number is stored as E.164")
+check(r.ok and r.json()["prospects_matched"] == 1 and get(pa)["do_not_contact"],
+      "the national form blocks the business Google lists as +43")
+pb = add("Phone0043", phone=f"+43 1 {num} 19").json()["id"]
+r = s.post(f"{P}/suppressions", json={"kind": "phone", "value": f"0043 (0)1 {num} 19"})
+check(r.ok and r.json()["prospects_blocked"] == 1 and get(pb)["do_not_contact"], "0043 and (0) forms match too")
+pc = add("PhoneDE", phone=f"+49 30 {num} 29", country="DE").json()["id"]
+r = s.post(f"{P}/suppressions", json={"kind": "phone", "value": f"030 {num} 29", "country": "DE"})
+check(r.ok and r.json()["value"] == f"+4930{num}29" and get(pc)["do_not_contact"], "a German number with country DE")
+r = s.post(f"{P}/suppressions", json={"kind": "phone", "value": f"0664 {num} 99"})
+check(r.ok and r.json()["prospects_matched"] == 0 and r.json()["value"] == f"+43664{num}99",
+      "an entry matching nobody says so, with the stored form")
+r = add("PhoneLater", phone=f"+43 664 {num} 99")
+check(r.ok and get(r.json()["id"])["do_not_contact"], "a business added later with the +43 form comes in blocked")
+check(get(pa).get("phone_e164") == f"+431{num}09", "the prospect carries its E.164 number")
+
+print("\n── an erasure takes the duplicate twins along (pro-01) ──")
+if db:
+    import asyncio as _aio
+    import asyncpg as _apg
+
+    async def sql(q, *a):
+        c = await _apg.connect(db, statement_cache_size=0)
+        try:
+            return await c.fetch(q, *a)
+        finally:
+            try:
+                await _aio.wait_for(c.close(), 3)
+            except Exception:  # noqa: BLE001
+                pass
+    twin_name = f"Twin {num}"
+    pg_ = add(twin_name, phone=f"+43 1 {num} 07", street="Testgasse 7", postal_code="1010", city="Wien").json()["id"]
+    # The OSM copy: national phone format, no place id, linked by duplicate_of.
+    po = add(twin_name, phone=f"01 {num} 07", postal_code="1010", city="Wien").json()["id"]
+    # Same name, same postcode, never linked: the same business sourced twice.
+    pn = add(twin_name.upper(), postal_code="1010", city="Wien").json()["id"]
+    other = add(f"Other {num}", postal_code="1010", city="Wien").json()["id"]
+    _aio.run(sql("update prospects set duplicate_of = $1::uuid where id = $2::uuid", pg_, po))
+    refs = {x: get(x)["ref_code"] for x in (pg_, po, pn)}
+    r = s.request("DELETE", f"{P}/{pg_}", json={"reason": "Art. 17 request by letter"})
+    check(r.ok and set(r.json()["erased"]) == set(refs.values()), "the erasure names every row it took")
+    check(all(s.get(f"{P}/{x}").status_code == 404 for x in (pg_, po, pn)), "the twin and the namesake are gone too")
+    check(s.get(f"{P}/{other}").ok, "another business at the same postcode stays")
+    left = s.get(f"{P}/list", params={"q": twin_name, "include_dnc": "true"}).json()["rows"]
+    check(not left, "nothing with that name survives in the list")
+    n = _aio.run(sql("select count(*) as n from prospect_erasures where ref_code = any($1::text[])", list(refs.values())))
+    check(n[0]["n"] == 3, "one erasure record per row")
+    r = add("Comeback", phone=f"01 {num} 07")
+    check(r.status_code == 409, "the national form of the erased phone cannot come back")
+    for x in (pg_, po, pn):
+        made.remove(x)
+else:
+    print("  skip (SM_DATABASE_URL not set)")
+
+print("\n── /remove finds a business by the letter's number or its phone (pro-03) ──")
+pe = add("RemoveByRef").json()["id"]
+ref = get(pe)["ref_code"]
+r1 = requests.post(f"{API}/api/privacy/removal-request",
+                   json={"email": f"chef-{tag}@gmail.com", "business_name": "TESTBLOCK", "ref_code": ref.lower().replace("/", " ")})
+check(r1.status_code == 201 and get(pe)["do_not_contact"], "the number from the letter blocks the business at once")
+check(any(a["kind"] == "objection" for a in s.get(f"{P}/{pe}").json()["activities"]), "and logs the objection")
+pf = add("RemoveByPhone", phone=f"+43 1 {num} 33").json()["id"]
+r2 = requests.post(f"{API}/api/privacy/removal-request",
+                   json={"email": f"x-{tag}@gmail.com", "business_name": "TESTBLOCK", "phone": f"01 {num} 33"})
+check(r2.status_code == 201 and get(pf)["do_not_contact"], "a phone in national form blocks the business")
+r3 = requests.post(f"{API}/api/privacy/removal-request",
+                   json={"email": f"nobody-{tag}@gmail.com", "business_name": "Nobody", "ref_code": "43/ZZ/99999"})
+check(r3.status_code == 201 and set(r3.json()) == set(r1.json()), "the answer is the same whether or not it matched")
+reqs = {x["id"]: x for x in s.get(f"{API}/api/privacy/admin/requests").json()["requests"]}
+check(reqs.get(r1.json()["id"], {}).get("prospect_match") == "matched"
+      and ref in reqs[r1.json()["id"]].get("matched_refs", []), "the admin sees which business it matched")
+check(reqs.get(r3.json()["id"], {}).get("prospect_match") == "unmatched", "an unmatched one is marked for the admin")
+check(reqs.get(r1.json()["id"], {}).get("ref_code") == ref, "the number is stored in its normal form")
+for rid in (r1, r2, r3):
+    s.patch(f"{API}/api/privacy/admin/requests/{rid.json()['id']}", json={"status": "answered", "response_note": "test"})
+
 for pid in made:
     s.request("DELETE", f"{P}/{pid}", json={"reason": "test cleanup"})
 s.delete(f"{P}/suppressions/" + next((x["id"] for x in s.get(f"{P}/suppressions", params={"q": dom}).json()["rows"]), "00000000-0000-0000-0000-000000000000"))
+for x in s.get(f"{P}/suppressions", params={"q": num}).json()["rows"]:
+    if not x["hashed"]:
+        s.delete(f"{P}/suppressions/{x['id']}")
 
 print()
 if fails:
