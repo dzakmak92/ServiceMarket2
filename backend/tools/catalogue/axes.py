@@ -71,6 +71,30 @@ CONDITION_AXES: dict[str, Axis] = {
         "renovierung_leer",
         "Bewohnt heißt: abstimmen, abdecken, Wasser nur kurz abstellen."),
 
+    # The same four levels for electrical work. `wohnung` told an electrician
+    # doing an E-Befund "Wasser nur kurz abstellen" (elek-14); what occupancy
+    # costs an electrician is moving furniture to reach sockets and boxes,
+    # covering, and switching circuits off only briefly.
+    "elektro": Axis(
+        "Zustand der Wohnung",
+        {"neubau": "Neubau, leer",
+         "renovierung_leer": "Renovierung, Wohnung leer",
+         "renovierung_bewohnt": "Renovierung, bewohnt",
+         "altbau_bewohnt": "Altbau, bewohnt"},
+        "renovierung_leer",
+        "Bewohnt heißt: Möbel abrücken, abdecken, Strom nur kurz abschalten."),
+
+    # A clearance is slowed by how full the rooms are, not by whether the
+    # building is broom-clean (svc-05).
+    "fuellgrad": Axis(
+        "Füllgrad der Räume",
+        {"neubau": "Wenig Inhalt, frei zugänglich",
+         "renovierung_leer": "Normal möbliert",
+         "renovierung_bewohnt": "Voll, dicht gestellt",
+         "altbau_bewohnt": "Überfüllt, Messie-Haushalt"},
+        "renovierung_leer",
+        "Je dichter gestellt, desto mehr wird einzeln getragen und sortiert."),
+
     "flaeche": Axis(
         "Zustand der Fläche",
         {"neubau": "Neuanlage, frei",
@@ -184,6 +208,19 @@ ACCESS_AXES: dict[str, Axis] = {
         "eg_oder_lift",
         "Wie die Arbeitshöhe erreicht wird. Gerüst und Bühne werden gesondert angeboten."),
 
+    # On a roof (geb-08). `hoehe` offered "vom Boden oder von der Leiter" as
+    # the default and "nur über Gerüst" as the dearest answer: the first is
+    # impossible on a roof and the second is the normal case, with the
+    # scaffold priced separately. What slows roof work is pitch and
+    # complexity — securing every move, carrying material on the slope.
+    "dach": Axis(
+        "Dachneigung und Zugang",
+        {"eg_oder_lift": "Normal geneigt, vom Gerüst aus begehbar",
+         "og_ohne_lift": "Steil, Arbeiten mit Dachhaken und Seilsicherung",
+         "enge_treppe": "Sehr steil (über 45°) oder viele Gauben und Anschlüsse"},
+        "eg_oder_lift",
+        "Je steiler und verwinkelter, desto langsamer. Gerüst und Fangschutz werden gesondert angeboten."),
+
     "werkstatt": Axis(
         "Wo wird gearbeitet",
         {"eg_oder_lift": "In der Werkstatt",
@@ -205,7 +242,7 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
     "fliesen":    ("gebaeude", "gebaeude"),
     "boden":      ("gebaeude", "gebaeude"),
     "garten":     ("flaeche", "grundstueck"),
-    "elektrik":   ("wohnung", "gebaeude"),
+    "elektrik":   ("elektro", "gebaeude"),
     "sanitaer":   ("wohnung", "gebaeude"),
     "heizung":    ("wohnung", "gebaeude"),
     "reinigung":  ("verschmutzung", "gebaeude"),
@@ -220,9 +257,11 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
     "umzug":      ("gebaeude", "gebaeude"),
     "gutachter":  ("gebaeude", "gebaeude"),
     # Whole trades that never work inside a flat.
-    "dach":       ("umfeld", "hoehe"),
-    "solar":      ("umfeld", "hoehe"),
-    "geruest":    ("umfeld", "hoehe"),
+    "dach":       ("umfeld", "dach"),
+    "solar":      ("umfeld", "dach"),
+    # The scaffolder builds the access; asking how the work surface is
+    # reached ("Nur über Gerüst erreichbar") is the question with no answer.
+    "geruest":    ("umfeld", "none"),
     "kfz":        ("fahrzeug", "werkstatt"),
     "fahrrad":    ("fahrzeug", "werkstatt"),
     "polster":    ("moebel", "werkstatt"),
@@ -241,12 +280,47 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # ── Fliesen: one of them is outdoors on the ground ──
     "fliesen.terrasse":            ("flaeche", "grundstueck"),
 
-    # ── Elektrik: two jobs that happen on an outside wall ──
-    "elektrik.aussensteckdose":    ("umfeld", "grundstueck"),
-    "elektrik.wallbox":            ("umfeld", "grundstueck"),
+    # ── Elektrik ──
+    # The outside-wall jobs used the facade and garden wording ("Balkone und
+    # Fenster in Nutzung", "Ob die Maschine bis zur Fläche kommt"); they are
+    # electrical installations and take the trade's own wording (elek-14).
+    # Service calls get none (below).
 
-    # ── Sanitär: the pipe's condition is the survey's result, not its input ──
+    # ── Service jobs: no renovation condition (E9; mon-08, san-12, elek-14,
+    # svc-05) ──
+    # A drain, a boiler service, a socket test or a TV bracket is not slowed
+    # by an occupied flat the way a renovation is, and the honest answer
+    # "bewohnt" added 30-50 %. Where the axis is "none" the question is not
+    # asked and the condition stays at the value the market band was checked
+    # at, so the unanswered price does not move. Access stays where carrying
+    # still matters.
     "sanitaer.kamerabefahrung":    ("none", "gebaeude"),
+    "sanitaer.rohrreinigung_waschbecken": ("none", "gebaeude"),
+    "sanitaer.rohrreinigung_wc":   ("none", "gebaeude"),
+    "sanitaer.therme_wartung":     ("none", "gebaeude"),
+    "sanitaer.armatur":            ("none", "gebaeude"),
+    "sanitaer.spuelkasten":        ("none", "gebaeude"),
+    "sanitaer.notdienst_anfahrt":  ("none", "gebaeude"),
+    "elektrik.e_befund":           ("none", "gebaeude"),
+    "elektrik.geraetepruefung":    ("none", "gebaeude"),
+    "elektrik.stoerungssuche":     ("none", "gebaeude"),
+    "elektrik.herdanschluss":      ("none", "gebaeude"),
+    "elektrik.schalter_tauschen":  ("none", "gebaeude"),
+    "montage.stunde":              ("none", "gebaeude"),
+    "montage.tv_wandhalterung":    ("none", "gebaeude"),
+    "montage.schliesszylinder":    ("none", "gebaeude"),
+    "montage.regal":               ("none", "gebaeude"),
+    "montage.moebel":              ("none", "gebaeude"),
+    "montage.fliegengitter":       ("none", "gebaeude"),
+    # A lockout: nothing to carry and no renovation (svc-05).
+    "schluessel.tueroeffnung":     ("none", "none"),
+    # `befall` (Ausmaß) already asks what the condition axis asked again.
+    "reinigung.schaedlinge":       ("none", "gebaeude"),
+    # `geschosse` already asks about the floors.
+    "reinigung.hausbetreuung":     ("verschmutzung", "none"),
+    # A move: the flat's renovation state is not the question; carrying is.
+    "umzug.wohnung":               ("none", "gebaeude"),
+    "umzug.entruempelung":         ("fuellgrad", "gebaeude"),
 
     # ── Reinigung: three of the nine are not a dwelling ──
     "reinigung.tiefgarage":        ("verschmutzung", "grundstueck"),

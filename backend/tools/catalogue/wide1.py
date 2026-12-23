@@ -49,15 +49,22 @@ BAUEN = [
              material_per_unit=(2.20, 4.50)),
           Op("abbau", "Gerüst abbauen", "m2", (0.03, 0.06)),
       ]),
-    J(key="schluessel.tueroeffnung", messy=False, emergency_capable=True,
+    # Priced as AK Wien surveys it: one price per opening, and the time of
+    # day and the lock as surcharges on that price (svc-03, mon-05; the
+    # uplifts and their sources are in pricing.py). It is deliberately not
+    # `emergency_capable`: the Notdienst hourly rate on every hour priced a
+    # night opening at 359 EUR net against AK Wien's 145-160. The separate
+    # "Anfahrt" operation is gone (E8, rates-11): the setup line is already
+    # the Anfahrt, and the opening keeps the travel hours it carried, so the
+    # weekday price (117.27 EUR AT against AK Wien Ø 111 net) is unchanged.
+    J(key="schluessel.tueroeffnung", messy=False,
       trade="montage", group="Bauen & Renovieren",
       segment="Schlüsseldienst", label_de="Türöffnung (zugefallen)", unit="Stk",
       setup_hours=(0.8, 1.4), typical_size=(1, 1),
       market_band_at=(90, 250), market_band_de=(95, 280), band_basis="total",
       confidence="medium", note_keys=["identitaetsnachweis"],
       operations=[
-          Op("oeffnung", "Tür zerstörungsfrei öffnen", "Stk", (0.4, 1.0)),
-          Op("anfahrt", "Anfahrt", "Stk", (0.3, 0.7), kind="travel"),
+          Op("oeffnung", "Tür zerstörungsfrei öffnen", "Stk", (0.7, 1.7)),
       ]),
     J(key="steinmetz.fensterbank", trade="maurer", group="Bauen & Renovieren",
       segment="Steinmetz", label_de="Fensterbank Naturstein tauschen", unit="Stk",

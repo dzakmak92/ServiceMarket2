@@ -108,8 +108,12 @@ def test_the_harness_voids_the_same_uplift():
 
 
 def _band_value(r):
-    """The card's rule (frontend/src/pages/pro/estimateCardLogic.js)."""
-    return r["lines_net"] / r["qty"]
+    """The card's rule (frontend/src/pages/pro/estimateCardLogic.js).
+
+    On the work without the Mindesteinsatz top-up (Wave B, E6): that line is
+    a per-visit floor, not a price per piece, and the card's band reads the
+    same figure (`positionLines().workNet`)."""
+    return r["lines_net_before_minimum"] / r["qty"]
 
 
 NAMED = ("maler.holzfenster_streichen", "elektrik.rauchmelder", "elektrik.datendose",

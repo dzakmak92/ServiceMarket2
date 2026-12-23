@@ -4,7 +4,8 @@ The data branch adds the catalogue fields in parallel, so every rule here is
 tested against a copy of the shipped catalogue with the fields added the way
 the Wave B contract states them (CONTRACT.md and the data agent's shapes).
 Without the fields the estimator must price exactly as before; that half is
-tested against the shipped file.
+tested against the catalogue with every Wave B field taken out (`plain()`),
+so it holds whether or not the data branch's catalogue is in.
 
   E2   per-slot Notdienst factor in each line's uplift, Notdienst-Anfahrt fee
   E6   Mindesteinsatz line, per trade on a multi-position quote
@@ -36,6 +37,35 @@ from test_base_rate_learning import FakeCon  # noqa: E402
 
 SHIPPED = E.catalogue()
 
+
+def plain() -> dict:
+    """The catalogue with every Wave B field removed: what the estimator saw
+    before Wave B. The data branch ships these fields; the tests add their own
+    on top of this so they do not depend on its values."""
+    cat = copy.deepcopy(SHIPPED)
+    for k in ("notdienst_factors", "min_callout_net", "container_fee"):
+        cat.pop(k, None)
+    for job in cat["jobs"]:
+        job.pop("rate_trade", None)
+        job["operations"] = [op for op in job["operations"] if op.get("fee_net") is None]
+        for op in job["operations"]:
+            op.pop("uplift_exempt", None)
+            op.pop("disposal", None)
+    return cat
+
+
+PLAIN = plain()
+
+
+def _mid_rate(country, trade):
+    lo, hi = PLAIN["hourly_rates"][country][trade]
+    return (lo + hi) / 2
+
+
+SAN = _mid_rate("AT", "sanitaer")                       # the setup's weekday rate
+ND_RATIO = round(max((PLAIN["hourly_notdienst"]["AT"][0] + PLAIN["hourly_notdienst"]["AT"][1])
+                     / 2 / SAN, 1.0), 4)               # the flat fallback factor
+
 FACTORS = {"AT": {"abend": [1.5, 1.9], "nacht_sonntag": [1.9, 2.3]},
            "DE": {"abend": [1.25, 1.5], "nacht_sonntag": [1.5, 2.0]}}
 MIN_CALLOUT = {"AT": {"elektrik": [150, 170], "sanitaer": [138, 140], "maler": [150, 200]},
@@ -49,7 +79,7 @@ def _job(cat, key):
 
 def wave_b(fields=("factors", "min", "container", "fee", "exempt")) -> dict:
     """The shipped catalogue with the Wave B fields, as the contract shapes them."""
-    cat = copy.deepcopy(SHIPPED)
+    cat = plain()
     want = set(fields)
     if "factors" in want:
         cat["notdienst_factors"] = copy.deepcopy(FACTORS)
@@ -70,8 +100,11 @@ def wave_b(fields=("factors", "min", "container", "fee", "exempt")) -> dict:
                 "uplift_exempt": True, "fee_net": {"AT": [70, 100]},
                 "only_if": "notdienst"})
     if "exempt" in want:
+        # A fixture choice: the shipped exempt operations (reports, workshop
+        # fabrication, scaffold rent, transport) sit on jobs with no night
+        # rate, and this one is tested against condition, access and night.
         for op in _job(cat, "elektrik.stoerungssuche")["operations"]:
-            if op["key"] == "anfahrt":
+            if op["key"] == "behebung":
                 op["uplift_exempt"] = True
     return cat
 
@@ -112,7 +145,8 @@ def roles(est):
 
 # ── without the fields nothing moves ─────────────────────────────────────
 
-def test_shipped_catalogue_writes_none_of_the_new_lines():
+def test_without_the_fields_none_of_the_new_lines():
+  with using(PLAIN):
     for job in E.jobs(include_hidden=True):
         for country in ("AT", "DE"):
             r = E.estimate(job["key"], {}, country=country)
@@ -122,13 +156,14 @@ def test_shipped_catalogue_writes_none_of_the_new_lines():
             assert r["min_callout_net"] is None and r["container_fee"] is None
 
 
-def test_shipped_catalogue_evening_is_not_a_notdienst():
-    # Without `notdienst_factors` an evening cost what it did before.
+def test_without_factors_an_evening_is_not_a_notdienst():
+  # Without `notdienst_factors` an evening cost what it did before.
+  with using(PLAIN):
     r = E.estimate("sanitaer.notdienst_anfahrt", {"zeit": "abend"})
     day = E.estimate("sanitaer.notdienst_anfahrt", {"zeit": "regulaer"})
     assert r["notdienst_factor"] == 1.0 and r["lines_net"] == day["lines_net"]
     night = E.estimate("sanitaer.notdienst_anfahrt", {"zeit": "nacht_sonntag"})
-    assert night["notdienst_factor"] == round(142.5 / 90, 4)
+    assert night["notdienst_factor"] == ND_RATIO
 
 
 # ── E2: the per-slot factor ──────────────────────────────────────────────
@@ -142,8 +177,8 @@ def test_slot_factor_lands_in_every_uplift_on_catalogue_own_and_learned_rates():
         assert eve["notdienst_factor"] == 1.7 and eve["notdienst_slot"] == "abend"
         assert night["notdienst_factor"] == 2.1
         assert eve["notdienst_factor_range"] == [1.5, 1.9]
-        # catalogue rate: setup = 90 x 1.7
-        assert eve["lines"][0]["unit_price"] == round(90 * 1.7, 2)
+        # catalogue rate: setup = the Sanitär mid x 1.7
+        assert eve["lines"][0]["unit_price"] == round(SAN * 1.7, 2)
         assert close(eve["lines"][0]["uplift"], 1.7)
         # own hourly
         own = E.estimate(job, {"zeit": "abend"}, hourly=(80, 80))
@@ -176,7 +211,7 @@ def test_a_missing_slot_falls_back_to_the_flat_ratio():
     del cat["notdienst_factors"]["AT"]["nacht_sonntag"]
     with using(cat):
         r = E.estimate("sanitaer.rohrbruch", {"zeit": "nacht_sonntag"})
-        assert r["notdienst_factor"] == round(142.5 / 90, 4)
+        assert r["notdienst_factor"] == ND_RATIO
         # and an evening with no factor is a weekday
         cat["notdienst_factors"]["AT"].pop("abend")
         assert E.estimate("sanitaer.notdienst_anfahrt",
@@ -213,7 +248,7 @@ def test_notdienst_anfahrt_fee_once_at_night_never_by_day_or_in_de():
         # lines carry the factor. Without a fee (DE) the setup carries it.
         setup = night["lines"][0]
         assert setup["line_role"] == E.ROLE_SETUP and setup["uplift"] == 1.0
-        assert setup["unit_price"] == 90.0
+        assert setup["unit_price"] == SAN
         assert all(ln["uplift"] >= 2.1 for ln in night["lines"]
                    if ln["kind"] == "labor" and ln.get("line_role") is None)
         de = E.estimate("sanitaer.rohrbruch", {"zeit": "nacht_sonntag"}, country="DE")
@@ -238,7 +273,7 @@ def test_uplift_exempt_operation_is_priced_flat():
 
         def line(r, suffix):
             return next(ln for ln in r["lines"] if ln["rate_key"].endswith(suffix))
-        a, b = line(easy, ".anfahrt"), line(hard, ".anfahrt")
+        a, b = line(easy, ".behebung"), line(hard, ".behebung")
         assert a["unit_price"] == b["unit_price"] and b["uplift"] == 1.0
         # the other operations still move
         assert line(hard, ".messung")["unit_price"] > line(easy, ".messung")["unit_price"] * 2
@@ -249,7 +284,8 @@ def test_uplift_exempt_operation_is_priced_flat():
 # ── E6: Mindesteinsatz ───────────────────────────────────────────────────
 
 def test_mindesteinsatz_tops_up_a_small_job_and_stays_out_of_the_band():
-    plain = E.estimate("elektrik.rauchmelder", {"qty": 1}, country="AT")
+    with using(PLAIN):
+        plain = E.estimate("elektrik.rauchmelder", {"qty": 1}, country="AT")
     with using(wave_b()):
         r = E.estimate("elektrik.rauchmelder", {"qty": 1})
         top = [ln for ln in r["lines"] if ln.get("line_role") == E.ROLE_MIN_CALLOUT]
@@ -272,7 +308,8 @@ def test_mindesteinsatz_tops_up_a_small_job_and_stays_out_of_the_band():
 # ── E11: container ───────────────────────────────────────────────────────
 
 def test_container_line_once_and_never_learned():
-    plain = E.estimate("fliesen.entfernen_dickbett", {"qty": 20}, country="DE")
+    with using(PLAIN):
+        plain = E.estimate("fliesen.entfernen_dickbett", {"qty": 20}, country="DE")
     cat = wave_b()
     with using(cat):
         r = E.estimate("fliesen.entfernen_dickbett", {"qty": 20}, country="DE")
@@ -334,11 +371,14 @@ def test_setup_merged_per_trade_dearest_whole_others_a_quarter():
 def test_one_mindesteinsatz_per_trade_and_none_when_refused():
     small = [("elektrik.rauchmelder", {"qty": 1}, []),
              ("elektrik.schalter_tauschen", {"qty": 1}, [])]
-    with using(wave_b()):
+    cat = wave_b()
+    # A floor above the two positions together, whatever the rates are.
+    cat["min_callout_net"]["AT"]["elektrik"] = [300, 300]
+    with using(cat):
         lines, report = M.quote_lines(_parts(small))
         tops = [ln for ln in lines if ln.get("line_role") == E.ROLE_MIN_CALLOUT]
         assert len(tops) == 1 and lines[-1] is tops[0]
-        assert close(sum(M.line_net(ln) for ln in lines), 160.0, tol=0.0001)
+        assert close(sum(M.line_net(ln) for ln in lines), 300.0, tol=0.0001)
         assert report["min_callout"][0]["trade"] == "elektrik"
         got = learned(lines)
         assert "elektrik.mindesteinsatz" not in got
@@ -414,7 +454,7 @@ def test_range_is_one_rate_times_the_hours_spread():
     assert close(r["total_net"][0], lo, tol=0.001) and close(r["total_net"][1], hi, tol=0.001)
     assert r["total_net"][0] <= r["lines_net"] <= r["total_net"][1]
     # the rate band is still reported, apart
-    assert r["hourly_used"] == [38.0, 55.0]
+    assert r["hourly_used"] == [float(x) for x in E.catalogue()["hourly_rates"]["AT"]["maler"]]
 
 
 def test_band_check_reads_lines_net_at_the_app_open_size():

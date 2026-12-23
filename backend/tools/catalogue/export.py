@@ -4,7 +4,8 @@ from alljobs import ALL_JOBS
 from axes import CONDITION_AXES, ACCESS_AXES
 from engine import estimate
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
-                    HOURLY_NOTDIENST, DISPOSAL_PER_T)
+                    HOURLY_NOTDIENST, DISPOSAL_PER_T, NOTDIENST_FACTORS,
+                    MIN_CALLOUT_NET, CONTAINER_FEE)
 
 JOBS = ALL_JOBS
 
@@ -485,6 +486,10 @@ out = {"version": 1, "countries": ["AT","DE"],
                      "condition_axes": {k: asdict(a) for k, a in CONDITION_AXES.items()},
                      "access_axes": {k: asdict(a) for k, a in ACCESS_AXES.items()}},
        "hourly_rates": HOURLY, "hourly_notdienst": HOURLY_NOTDIENST,
+       # Wave B contract §1-3; sources beside the constants in schema.py.
+       "notdienst_factors": NOTDIENST_FACTORS,
+       "min_callout_net": MIN_CALLOUT_NET,
+       "container_fee": CONTAINER_FEE,
        "disposal_per_tonne": DISPOSAL_PER_T,
        "site_visit_required": sorted(SITE_VISIT),
        "labour_variance_note": LABOUR_VARIANCE_NOTE,
@@ -507,6 +512,8 @@ for j in JOBS:
         "messy": j.messy, "emergency_capable": j.emergency_capable,
         "condition_axis": j.condition_axis, "access_axis": j.access_axis,
         "vat_treatment_de": j.vat_de or None,
+        # Written only where set: the trade's own rate is the default.
+        **({"rate_trade": j.rate_trade} if j.rate_trade else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             "options": q.options, "affects": q.affects, "default": q.default,
@@ -536,6 +543,12 @@ for j in JOBS:
             "debris_type": o.debris_type,
             "optional": o.optional, "tier_min": o.tier_min,
             "note_keys": o.note_keys,
+            # Wave B contract §3, §4, §6 — written only where set.
+            **({"uplift_exempt": True} if o.uplift_exempt else {}),
+            **({"fee_net": o.fee_net} if o.fee_net else {}),
+            **({"only_if": o.only_if} if o.only_if else {}),
+            **({"disposal": {"type": o.debris_type, "container": o.container}}
+               if o.container else {}),
         } for o in j.operations],
     })
 

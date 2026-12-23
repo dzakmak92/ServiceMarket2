@@ -284,10 +284,9 @@ MONTAGE_FORMS = {
                    ("sicherheitsschloss", "Sicherheitsschloss oder Mehrfachverriegelung")],
           default="zugefallen",
           help_de="Zugefallen ist eine Minutensache. Abgesperrt ist eine andere Arbeit."),
-        # The template already carried the `nacht_zuschlag` note while
-        # `emergency_capable` was False, so the surcharge it promised could
-        # never be applied. Both are fixed: the flag is set on the job and this
-        # is the question that reaches it.
+        # The time of day is a surcharge on the whole opening, as AK Wien
+        # surveys it (pricing.py), not the Notdienst hourly rate: the job is
+        # not `emergency_capable` and prints no `nacht_zuschlag` note.
         Q("zeit", "Einsatzzeit", "choice", affects="variant",
           options=[("regulaer", "Werktag 7-17 Uhr"),
                    ("abend", "Abend oder Samstag"),
@@ -631,7 +630,11 @@ GUTACHTER = [
       market_band_at=(900, 2500), market_band_de=(950, 2600), band_basis="total",
       confidence="low", note_keys=["unabhaengigkeit", "laborkosten_extra"],
       operations=[
-          Op("ortstermin", "Ortstermin und Aufnahme", "Stk", (3.0, 6.0)),
-          Op("gutachten", "Auswertung und Gutachten", "Stk", (8.0, 18.0)),
+          # geb-02 / rates-08: 13.7-32.8 h at 35-58 EUR/h reached the band
+          # only because the rate was a third of the market. At the JVEG /
+          # meister-job rates the hours are the review's: Ortstermin 2-4 h,
+          # Bericht 3-8 h (written at the desk, so uplift-exempt).
+          Op("ortstermin", "Ortstermin und Aufnahme", "Stk", (2.0, 4.0)),
+          Op("gutachten", "Auswertung und Gutachten", "Stk", (3.0, 8.0)),
       ]),
 ]

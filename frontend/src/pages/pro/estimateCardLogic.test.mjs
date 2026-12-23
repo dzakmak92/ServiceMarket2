@@ -52,7 +52,9 @@ for (const { key, country, form, est } of cases) {
     ok(s && (q.options || []).every(([v]) => s.has(String(v))),
        `${key} ${country}: every ${q.key} option has a price effect`);
   }
-  const b = bandReading(est, est.lines_net);
+  /* On the work, as the card reads it: without the Mindesteinsatz top-up,
+     which is a per-visit floor and not a price per piece (Wave B, E6). */
+  const b = bandReading(est, positionLines(est, []).workNet);
   /* No untouched form may open "über dem Band" because a per-piece band was
      held against several pieces. A per-unit band can still be over on its own
      merits (fliesen.fugen_sanieren AT, a catalogue value) — that is the band's
@@ -83,9 +85,18 @@ import copy, json, sys
 sys.path.insert(0, ${JSON.stringify(backend)})
 from services import estimator as E, estimate_merge as M
 cat = copy.deepcopy(E.catalogue())
+# Every Wave B field out first, then this test's own, so the figures below do
+# not depend on the catalogue's values.
+for k in ("notdienst_factors", "min_callout_net", "container_fee"):
+    cat.pop(k, None)
+for j in cat["jobs"]:
+    j.pop("rate_trade", None)
+    j["operations"] = [o for o in j["operations"] if o.get("fee_net") is None]
+    for o in j["operations"]:
+        o.pop("uplift_exempt", None); o.pop("disposal", None)
 job = lambda k: next(j for j in cat["jobs"] if j["key"] == k)
 cat["notdienst_factors"] = {"AT": {"abend": [1.5, 1.9], "nacht_sonntag": [1.9, 2.3]}}
-cat["min_callout_net"] = {"AT": {"elektrik": [150, 170], "maler": [150, 200]}, "DE": {"elektrik": [67, 101]}}
+cat["min_callout_net"] = {"AT": {"elektrik": [300, 300], "maler": [150, 200]}, "DE": {"elektrik": [67, 101]}}
 cat["container_fee"] = {"DE": {"skip_7_10m3": {"per_container": 148.36, "per_day": 2.21}}}
 for k in ("fliesen.entfernen_dickbett", "fliesen.entfernen_duennbett"):
     job(k)["operations"][0]["disposal"] = {"type": "bauschutt", "container": "skip_7_10m3"}
@@ -135,20 +146,20 @@ for (const m of merged) {
 }
 const two = merged[1];
 const mq = mergeQuote(two.parts);
-ok(mq.extras.length === 1 && Math.abs(mq.total - 160) < 0.01,
-   'two small Elektrik positions: one Mindesteinsatz, total = 160,00');
+ok(mq.extras.length === 1 && Math.abs(mq.total - 300) < 0.01,
+   'two small Elektrik positions: one Mindesteinsatz, total = the 300,00 floor');
 const maler = mergeQuote(merged[0].parts);
 ok(maler.setupCut > 0 && maler.positions[1].lines.some((ln) => ln.setup_merged),
    'Maler walls + ceiling: the second setup is a quarter');
 
 console.log('\n── one position on the card ──');
-const tiny = merged[1].parts[0].est;      // one Rauchmelder, AT, min 160
+const tiny = merged[1].parts[0].est;      // one Rauchmelder, AT, floor 300
 const pl = positionLines(tiny, []);
-ok(Math.abs(pl.net - 160) < 0.01 && pl.topUp > 0, `the Mindesteinsatz tops one Rauchmelder up to 160 (${pl.net})`);
+ok(Math.abs(pl.net - 300) < 0.01 && pl.topUp > 0, `the Mindesteinsatz tops one Rauchmelder up to 300 (${pl.net})`);
 ok(Math.abs(pl.workNet - tiny.lines_net_before_minimum) < 0.01, 'workNet is the work without the top-up');
 const dropOne = tiny.lines.find((ln) => ln.line_role !== ROLE.minCallout && ln.line_role !== ROLE.setup);
 const pl2 = positionLines(tiny, [dropOne.rate_key]);
-ok(Math.abs(pl2.net - 160) < 0.01 && pl2.topUp > pl.topUp, 'unticking a position grows the top-up, the net stays at the minimum');
+ok(Math.abs(pl2.net - 300) < 0.01 && pl2.topUp > pl.topUp, 'unticking a position grows the top-up, the net stays at the minimum');
 const pl3 = positionLines(tiny, ['elektrik.mindesteinsatz']);
 ok(Math.abs(pl3.net - pl3.workNet) < 0.001 && pl3.display.some((ln) => ln.line_role === ROLE.minCallout),
    'unticking the Mindesteinsatz takes it out and keeps it on screen to put back');

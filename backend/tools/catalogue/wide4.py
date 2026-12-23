@@ -21,7 +21,9 @@ FAHRZEUGE = [
       market_band_at=(120, 320), market_band_de=(130, 340), band_basis="total",
       confidence="low", note_keys=["aw_modellabhaengig", "altoel_entsorgung"],
       operations=[
-          Op("arbeit", "Ölwechsel, Filter, Sichtprüfung", "Stk", (0.8, 1.5)),
+          # geb-02: an oil change at 0.8-1.5 h hid a rate a third of the
+          # market's (AK OÖ 23.09.2026 Mechaniker Ø 139 EUR/h).
+          Op("arbeit", "Ölwechsel, Filter, Sichtprüfung", "Stk", (0.3, 0.6)),
           Op("material", "Öl und Filter", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(55, 150)),
       ]),
@@ -30,7 +32,10 @@ FAHRZEUGE = [
       unit="Stk", setup_hours=(0.1, 0.2), typical_size=(1, 1),
       market_band_at=(50, 120), market_band_de=(55, 130), band_basis="total",
       confidence="medium", note_keys=["rdks_sensoren"],
-      operations=[Op("wechsel", "Räder wechseln und wuchten", "Stk", (0.6, 1.2))]),
+      # Wave B re-fit at the AK OÖ Kfz rate (geb-02). No source for the
+      # hours (the review lists the Reifenwechsel split as provisional); cut
+      # so the sourced rate stays inside the 50-120 / 55-130 band.
+      operations=[Op("wechsel", "Räder wechseln und wuchten", "Stk", (0.35, 0.6))]),
     J(key="fahrrad.service", messy=False, trade="fahrrad", group="Fahrzeuge",
       segment="Fahrradwerkstatt", label_de="Fahrrad-Service (groß)", unit="Stk",
       setup_hours=(0.1, 0.3), typical_size=(1, 1),

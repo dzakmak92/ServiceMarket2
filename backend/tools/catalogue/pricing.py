@@ -100,15 +100,19 @@ PRICING: dict[str, dict] = {
     # The customer is buying the paper. It is the whole material line.
     "material_bauseits": _u(drops={"True": ["mat"]}),
 
-    "altlack": _u(uplift={"abblaetternd": (0.35, 0.60),
-                          "furnier_roh": (0.15, 0.30)},
+    # Both carry the Grundierung that left the base operations (mal-06):
+    # 0.30-0.55 h on 1.65-3.15 h of base work is +17-18 %.
+    "altlack": _u(uplift={"abblaetternd": (0.52, 0.78),
+                          "furnier_roh": (0.32, 0.48)},
                   material={"furnier_roh": (0.10, 0.20)}),
     # A ribbed radiator has roughly three times the surface of a flat panel and
     # every bit of it is brush work.
     "maler.heizkoerper_lackieren/typ": _u(
         uplift={"rippen": (0.35, 0.60), "guss_alt": (0.50, 0.85)}),
     "maler.holzfenster_streichen/zustand_holz": _u(
-        uplift={"gut": (-0.20, -0.12), "schaeden": (0.30, 0.55)}),
+        # "gut" is the default and the base since mal-04; the other two are
+        # the old spread restated against it.
+        uplift={"verwittert": (0.12, 0.20), "schaeden": (0.42, 0.75)}),
     "maler.holzschutz/zustand_holz": _u(
         uplift={"neu": (-0.15, -0.08), "lasiert_intakt": (-0.12, -0.06)}),
     "maler.strukturputz/art": _u(
@@ -461,11 +465,21 @@ PRICING: dict[str, dict] = {
                     material={"fix": (-0.20, -0.12), "schwenkarm": (0.30, 0.60)}),
     "kabel": _u(uplift={"kanal": (0.15, 0.30), "unterputz": (0.60, 1.20)},
                 material={"kanal": (0.20, 0.50), "unterputz": (0.30, 0.70)}),
-    "schloss": _u(uplift={"abgesperrt": (0.50, 1.00),
+    # Türöffnung is priced the way AK Wien surveys it (svc-03, mon-05): one
+    # price per opening, with the time of day and the lock as surcharges on
+    # the whole job, not the Notdienst hourly rate on every hour. AK Wien
+    # Handwerkerkosten 2026 (gross, 15 firms), zugefallen: Werktag Ø 133.22,
+    # Werktag 22 Uhr Ø 173.66 (+30 %), Sonn-/Feiertag 22 Uhr Ø 192.06 (+44 %);
+    # EVVA EPS versperrt Werktag Ø 209.35 (+57 %). The review's whole-job
+    # spreads: abend +25-35 %, nacht/So +40-50 %, abgesperrt +50-60 %.
+    # These uplifts land on the opening operation only (the setup line takes
+    # none), so each is the whole-job percentage times 117.27 / 55.80 =
+    # 2.10: the default job is 117.27 EUR AT, of which 55.80 per unit of
+    # uplift sits in the opening.
+    "schloss": _u(uplift={"abgesperrt": (1.05, 1.26),
                           "sicherheitsschloss": (0.90, 1.80)}),
-    # `nacht_sonntag` is deliberately absent: it switches the whole job to the
-    # Notdienst hourly rate, and an uplift on top would charge the night twice.
-    "schluessel.tueroeffnung/zeit": _u(uplift={"abend": (0.20, 0.40)}),
+    "schluessel.tueroeffnung/zeit": _u(uplift={"abend": (0.53, 0.74),
+                                               "nacht_sonntag": (0.84, 1.05)}),
     "beschaedigung": _u(uplift={"False": (-0.20, -0.12)}),
 
     # ══ The questions the thin templates were missing ═══════════════════
@@ -500,7 +514,6 @@ PRICING: dict[str, dict] = {
                           "kein_warmwasser": (0.10, 0.25)}),
     "sanitaer.rohrreinigung_wc/verfahren": _u(
         uplift={"hochdruck": (0.35, 0.70)}, material={"hochdruck": (0.25, 0.55)}),
-    "sanitaer.rohrreinigung_wc/zeit": _u(uplift={"abend": (0.20, 0.40)}),
     "sanitaer.rohrreinigung_waschbecken/verfahren": _u(
         uplift={"spirale": (0.25, 0.50), "hochdruck": (0.55, 1.10)},
         material={"hochdruck": (0.25, 0.55)}),

@@ -26,7 +26,14 @@ SANITAER_DEEP = [
     J(key="sanitaer.notdienst_anfahrt", messy=False, trade="sanitaer", group=G, segment=S,
       label_de="Notdienst-Anfahrt und Erstdiagnose", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
-      market_band_at=(120, 260), market_band_de=(125, 280), band_basis="total",
+      # The band is the one the unanswered form is checked at: a weekday
+      # call-out, AT 90-180 net (san-03). Night and weekend, with the
+      # Notdienst factor and the Notdienst-Anfahrt, the same job should land
+      # in AT 190-350 net, which contains werkflow.at's "Notdienst-Einsatz
+      # (Anfahrt + 1 h) 190-320 netto" (2026). DE has no source of its own;
+      # its old band (125-280, unsourced) was the night band too, so it takes
+      # the same weekday band.
+      market_band_at=(90, 180), market_band_de=(90, 180), band_basis="total",
       confidence="high", emergency_capable=True, sources=SRC,
       note_keys=["notdienst_pauschale"],
       guided_form=[
@@ -34,8 +41,10 @@ SANITAER_DEEP = [
             options=[("regulaer", "Werktag 7-17 Uhr"), ("abend", "Abend/Samstag"),
                      ("nacht_sonntag", "Nacht oder Sonn-/Feiertag")],
             default="regulaer", note_if={"nacht_sonntag": "nacht_zuschlag"})],
-      operations=[Op("anfahrt", "Anfahrt Notdienst", "Stk", (0.5, 0.9), kind="travel"),
-                  Op("diagnose", "Erstdiagnose vor Ort", "Stk", (0.4, 0.8))]),
+      # No "Anfahrt" operation: the setup line is the Anfahrt, and the night
+      # surcharge on the travel is the Notdienst-Anfahrt (economics.py). Both
+      # together billed the journey twice (rates-11, int-12).
+      operations=[Op("diagnose", "Erstdiagnose vor Ort", "Stk", (0.4, 0.8))]),
 
     J(key="sanitaer.rohrreinigung_waschbecken", messy=False, trade="sanitaer", group=G,
       segment="Rohrreinigung", label_de="Verstopfung Waschbecken/Dusche lösen",
@@ -186,14 +195,16 @@ SANITAER_DEEP = [
                               ("verzinkt", "Verzinkter Stahl"), ("blei", "Blei"),
                               ("unbekannt", "Unbekannt")],
                      default="unbekannt", note_if={"blei": "bleirohre_vor_1970"})],
-      operations=[Op("stemmen", "Schlitze stemmen", "lfm", (0.25, 0.45),
+      # Wave B re-fit (rates-07): 206.89 EUR/lfm AT at the sourced
+      # Sanitär rate (77-125) against 85-190. -18 % on the wall work.
+      operations=[Op("stemmen", "Schlitze stemmen", "lfm", (0.20, 0.36),
                      debris_kg_per_unit=(8, 18)),
-                  Op("verlegen", "Rohr verlegen und pressen", "lfm", (0.30, 0.55),
+                  Op("verlegen", "Rohr verlegen und pressen", "lfm", (0.25, 0.46),
                      material_per_unit=(14, 30)),
                   Op("daemmung", "Dämmung nach ÖNORM", "lfm", (0.08, 0.15),
                      material_per_unit=(3, 8)),
                   Op("druckprobe", "Druckprobe und Protokoll", "lfm", (0.05, 0.10)),
-                  Op("verschliessen", "Schlitze verschließen", "lfm", (0.20, 0.38),
+                  Op("verschliessen", "Schlitze verschließen", "lfm", (0.16, 0.30),
                      material_per_unit=(3, 7))]),
 
     J(key="sanitaer.waschmaschinenanschluss", trade="sanitaer", group=G, segment=S,
@@ -223,7 +234,9 @@ SANITAER_DEEP = [
                      options=[("unter_2j", "Vor unter 2 Jahren"),
                               ("ueber_2j", "Vor über 2 Jahren / unbekannt")],
                      default="unter_2j", note_if={"ueber_2j": "wartungsstau"})],
-      operations=[Op("wartung", "Wartung, Reinigung, Abgasmessung", "Stk", (1.2, 2.0)),
+      # Wave B re-fit (rates-07): 285.69 EUR AT at the sourced Sanitär rate
+      # against 170-280.
+      operations=[Op("wartung", "Wartung, Reinigung, Abgasmessung", "Stk", (1.0, 1.8)),
                   Op("material", "Dichtungen und Verschleißteile", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(25, 65))]),
 
@@ -253,11 +266,14 @@ SANITAER_DEEP = [
                      default=False, note_if={True: "steigleitung_zusatz"})],
       operations=[Op("demontage", "Altbestand demontieren", "Stk", (6, 11),
                      debris_kg_per_unit=(280, 600)),
-                  Op("rohinstallation", "Rohinstallation Wasser/Abwasser", "Stk", (10, 18),
+                  # Wave B re-fit: 7,134 EUR AT at the sourced Sanitär rate,
+                  # with the strip-out now tipped as Baumischabfall, against
+                  # 3,500-7,000.
+                  Op("rohinstallation", "Rohinstallation Wasser/Abwasser", "Stk", (9, 16),
                      material_per_unit=(280, 620)),
                   Op("objekte", "Sanitärobjekte und Armaturen", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(900, 2200)),
-                  Op("montage", "Montage und Anschluss", "Stk", (8, 14)),
+                  Op("montage", "Montage und Anschluss", "Stk", (7, 13)),
                   Op("abnahme", "Dichtheitsprüfung und Übergabe", "Stk", (1.0, 2.0))]),
 
     J(key="sanitaer.bad_komplett", trade="sanitaer", group=G, segment=S,
@@ -278,7 +294,9 @@ SANITAER_DEEP = [
                      note_if={"unbekannt": "dickbett_mehraufwand"}),
                    Q("zweitbad", "Zweites Bad/WC vorhanden?", "bool", affects="note",
                      default=False, note_if={False: "bad_nicht_nutzbar"})],
-      operations=[Op("demontage", "Komplettdemontage inkl. Fliesen", "Stk", (14, 26),
+      # Wave B re-fit: 16,139 EUR AT at the sourced Sanitär rate, with the
+      # strip-out now tipped as Baumischabfall, against 9,000-16,000.
+      operations=[Op("demontage", "Komplettdemontage inkl. Fliesen", "Stk", (12, 23),
                      debris_kg_per_unit=(900, 2100)),
                   Op("rohinstallation", "Rohinstallation und Elektro", "Stk", (14, 24),
                      material_per_unit=(420, 900)),

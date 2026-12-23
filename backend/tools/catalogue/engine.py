@@ -1,6 +1,6 @@
 """Estimator + band validation harness."""
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
-                    DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3)
+                    DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE)
 
 MAX_UPLIFT = 3.0   # keep in step with services/estimator.py
 
@@ -43,7 +43,10 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
              access="eg_oder_lift", tier="standard", hourly=None, answers=None):
     order = {"basic": 0, "standard": 1, "premium": 2}
     want = order[tier]
-    h_lo, h_hi = hourly or HOURLY[country][job.trade]
+    # The rate class, where the job names one (`rate_trade`, Wave B): a
+    # Glaser or a mowing round is not priced at the window fitter's or the
+    # paving crew's rate. The estimator reads the same field.
+    h_lo, h_hi = hourly or HOURLY[country][getattr(job, "rate_trade", "") or job.trade]
     cu_lo, cu_hi = COND_UPLIFT[condition]
     au_lo, au_hi = ACCESS_UPLIFT[access]
     su_lo, su_hi = COND_SETUP_ADD[condition] if getattr(job, "messy", True) else (0.0, 0.0)
@@ -58,11 +61,21 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     debris_lo = debris_hi = 0.0
     disp_lo = disp_hi = 0.0
     lines = []
+    containers = set()
     for op in job.operations:
         if order[op.tier_min] > want or op.optional or op.key in dropped:
             continue
-        wl = qty * op.hours_per_unit[0] * up_lo
-        wh = qty * op.hours_per_unit[1] * up_hi
+        # A fee that only applies out of hours (the Notdienst-Anfahrt) is not
+        # part of the weekday price the bands describe.
+        if op.only_if:
+            continue
+        # Travel and offsite work take the same time whatever the site is like
+        # (contract §4): no condition, access or answer uplift.
+        ul, uh = (1.0, 1.0) if op.uplift_exempt else (up_lo, up_hi)
+        wl = qty * op.hours_per_unit[0] * ul
+        wh = qty * op.hours_per_unit[1] * uh
+        if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):
+            containers.add(op.container)
         ml = qty * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
         mh = qty * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
         work_lo += wl; work_hi += wh; mat_lo += ml; mat_hi += mh
@@ -79,6 +92,13 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     setup = (job.setup_hours[0] + su_lo, job.setup_hours[1] + su_hi)
     hours = (work_lo + setup[0], work_hi + setup[1])
     labour = (hours[0] * h_lo, hours[1] * h_hi)
+    # One skip per quote, however many operations fill it (contract §3). The
+    # rent is counted for one day: the KAEV day rate is 2.21 EUR, so the
+    # number of days barely moves a band.
+    for c in sorted(containers):
+        fee = CONTAINER_FEE[country][c]
+        disp_lo += fee["per_container"] + fee["per_day"]
+        disp_hi += fee["per_container"] + fee["per_day"]
     disposal = (disp_lo, disp_hi)
     total = (labour[0] + mat_lo + disposal[0], labour[1] + mat_hi + disposal[1])
     return {"job": job, "qty": qty, "hours": hours, "setup": setup,

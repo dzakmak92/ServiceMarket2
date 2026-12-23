@@ -55,6 +55,11 @@ def test_no_rate_key_is_shared_between_jobs_except_the_trade_wide_two():
             k = ln["rate_key"]
             if k.endswith(TRADE_WIDE) and k.count(".") == 1:
                 continue
+            # The Mindesteinsatz (per trade) and the container (per size) are
+            # shared by design and never learned (Wave B), so they cannot
+            # carry one job's price into another.
+            if E.never_learned(k) and not k.startswith(job["key"] + "."):
+                continue
             assert k.startswith(job["key"] + "."), (job["key"], k)
             assert owner.setdefault(k, job["key"]) == job["key"], (k, owner[k], job["key"])
 
@@ -65,6 +70,8 @@ def test_every_rate_key_has_one_unit():
         for ln in E.estimate(job["key"], {}, country="AT")["lines"]:
             u = E.norm_unit(ln["unit"])
             assert units.setdefault(ln["rate_key"], u) == u, ln["rate_key"]
+            if E.never_learned(ln["rate_key"]):
+                continue   # not in the index: nothing is learned under it
             assert E.norm_unit(E.rate_key_index()[ln["rate_key"]]["unit"]) == u
 
 
@@ -119,7 +126,10 @@ def test_the_same_job_still_learns():
     learned = learned_from(est, scale=1.2).rates
     assert "sanitaer.wc_tauschen.montage" in learned
     warm = E.estimate("sanitaer.wc_tauschen", {}, country="AT", rates=learned)
-    assert warm["rates_applied"] == len(warm["lines"]) - 1   # all but disposal
+    # Every line but disposal. Wave B folds the WC's 2-5 EUR of disposal into
+    # the setup (catalogue FOLD_DISPOSAL), so there may be no disposal line.
+    priced = [ln for ln in warm["lines"] if ln["kind"] != "disposal"]
+    assert warm["rates_applied"] == len(priced)
     assert close(warm["lines_net"], est["lines_net"] * 1.2, tol=0.02)
 
 
@@ -202,27 +212,34 @@ def test_the_weekday_after_an_accepted_night_quote():
 
 def test_catalogue_priced_night_quotes_do_not_move():
     est = E.estimate("sanitaer.rohrbruch", NIGHT, country="AT")
-    # The positions do not move. The range does (E10): one rate (142.50, the
-    # Notdienst mid) times the hours spread, where it was the cheapest
-    # Notdienst rate times the fastest hours to the dearest times the slowest
-    # ([702.25, 2299.7], x3.3 wide).
-    assert est["lines_net"] == 1409.53 and est["total_net"] == [791.85, 2073.51]
+    # Wave B (catalogue 4.1 rates, engine E2/E10): AT Sanitär 77-125 (mid 101)
+    # and `notdienst_factors` AT nacht_sonntag 1.9-2.3 (mid 2.1) in every
+    # labour line's uplift. The range is one rate times the hours spread.
+    assert est["lines_net"] == 1917.86 and est["total_net"] == [1102.68, 2800.96]
+    # The Notdienst-Anfahrt fee (70-100, line at 85) is the night premium on
+    # the call-out, so the setup line, which includes the drive, stays at the
+    # weekday rate; the labour lines carry the factor.
     setup = est["lines"][0]
     assert setup["rate_key"] == "sanitaer.stundensatz"
-    assert setup["unit_price"] == 142.5 and close(setup["uplift"], 142.5 / 90, tol=0.0005)
-    assert est["notdienst_factor"] == round(142.5 / 90, 4)
+    assert setup["unit_price"] == 101.0 and setup["uplift"] == 1.0
+    assert [ln["unit_price"] for ln in est["lines"]
+            if ln.get("line_role") == E.ROLE_NOTDIENST_FEE] == [85.0]
+    assert est["notdienst_factor"] == 2.1
     assert E.estimate("sanitaer.rohrbruch", DAY, country="AT")["notdienst_factor"] == 1.0
 
 
 def test_night_costs_more_on_own_rates_and_own_hourly_too():
     job = "sanitaer.rohrbruch"
     day_rates = learned_from(E.estimate(job, DAY, country="AT")).rates
-    f = 142.5 / 90
+    f = 2.1   # notdienst_factors AT nacht_sonntag, mid
     for kw in ({"hourly": (85, 85)}, {"rates": day_rates}):
         day = E.estimate(job, DAY, country="AT", **kw)
         night = E.estimate(job, NIGHT, country="AT", **kw)
+        # The setup line is left out: beside the Notdienst-Anfahrt fee it
+        # stays at the weekday rate (see above).
         labour = lambda e: sum(ln["qty"] * ln["unit_price"] for ln in e["lines"]  # noqa: E731
-                               if ln["kind"] in ("labor", "travel"))
+                               if ln["kind"] in ("labor", "travel")
+                               and ln.get("line_role") != E.ROLE_SETUP)
         assert close(labour(night), labour(day) * f, tol=0.002), kw
         assert night["lines_net"] > day["lines_net"] * 1.4
         assert "zeit" in night["answers_applied"]

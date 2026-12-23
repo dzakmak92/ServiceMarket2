@@ -42,8 +42,10 @@ ELEKTRIK_DEEP = [
             options=[("regulaer", "Werktag"), ("nacht_sonntag", "Nacht/Sonntag")],
             default="regulaer", note_if={"nacht_sonntag": "nacht_zuschlag"}),
           Q_ALTANLAGE],
-      operations=[Op("anfahrt", "Anfahrt", "Stk", (0.3, 0.6), kind="travel"),
-                  Op("messung", "Messtechnische Eingrenzung", "Stk", (0.6, 1.2)),
+      # No "Anfahrt" operation (elek-15): the setup line is the Anfahrt,
+      # 0.5-0.9 h at the Elektrik rate ≈ 64 EUR AT, against AK Wien 2026
+      # Elektriker Anfahrt eigener Bezirk Ø 78.37 gross = 65.31 net.
+      operations=[Op("messung", "Messtechnische Eingrenzung", "Stk", (0.6, 1.2)),
                   Op("behebung", "Behebung im Rahmen der Erstmaßnahme", "Stk", (0.4, 0.85),
                      material_per_unit=(15, 60))]),
 
@@ -241,17 +243,20 @@ ELEKTRIK_DEEP = [
           Q("ausstattung", "Ausstattungsgrad", "choice", affects="variant",
             options=[("basic", "Standard"), ("standard", "Gehoben"),
                      ("premium", "Smart Home")], default="standard")],
-      operations=[Op("schlitze", "Schlitze und Dosen", "m2", (0.22, 0.40),
+      # elek-05: labour x0.75, giving about 120-130 EUR/m² (elektroklar 2026:
+      # 120-180 EUR/m² gross; EnBW 02/2026 Altbau 60-150). At the sourced AT
+      # Elektrik rate (68-115) the old hours priced 184 EUR/m² against 85-180.
+      operations=[Op("schlitze", "Schlitze und Dosen", "m2", (0.165, 0.30),
                      debris_kg_per_unit=(6, 14)),
-                  Op("leitungen", "Leitungen verlegen", "m2", (0.20, 0.36),
+                  Op("leitungen", "Leitungen verlegen", "m2", (0.15, 0.27),
                      material_per_unit=(7, 15)),
-                  Op("verteiler", "Verteiler neu", "m2", (0.06, 0.12),
+                  Op("verteiler", "Verteiler neu", "m2", (0.045, 0.09),
                      material_per_unit=(6, 14)),
-                  Op("geraete", "Schalter, Steckdosen, Auslässe", "m2", (0.14, 0.26),
+                  Op("geraete", "Schalter, Steckdosen, Auslässe", "m2", (0.105, 0.195),
                      material_per_unit=(9, 22)),
-                  Op("verschliessen", "Schlitze verschließen", "m2", (0.14, 0.26),
+                  Op("verschliessen", "Schlitze verschließen", "m2", (0.105, 0.195),
                      material_per_unit=(2, 5)),
-                  Op("pruefung", "Messung, Befund, Übergabe", "m2", (0.05, 0.10))]),
+                  Op("pruefung", "Messung, Befund, Übergabe", "m2", (0.04, 0.075))]),
 
     J(key="elektrik.smarthome", trade="elektrik", group=G, segment=S, messy=False,
       label_de="Smart-Home-Nachrüstung (Schalter/Jalousie)", unit="Stk",
