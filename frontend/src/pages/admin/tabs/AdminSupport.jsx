@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import NumberField from '../../../components/NumberField';
 import { useLang } from '../../../contexts/LangContext';
 import api from '../../../api/client';
 import AdminFilterBar from '../../../components/admin/AdminFilterBar';
@@ -119,12 +120,10 @@ function FeePanel({ jobId, flash }) {
               <div className="mt-2 pt-2 border-t border-sm-border space-y-2">
                 <div className="flex gap-2 items-center">
                   <label className="text-[10px] uppercase font-bold text-ink-muted">€</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={editAmount}
-                    onChange={(e) => setEditAmount(e.target.value)}
+                  <NumberField
+                    min={0}
+                    value={editAmount === '' ? null : Number(editAmount)}
+                    onChange={(v) => setEditAmount(v == null ? '' : String(v))}
                     className="admin-input text-xs h-8 flex-1"
                     data-testid={`fee-edit-amount-${f.id}`}
                   />

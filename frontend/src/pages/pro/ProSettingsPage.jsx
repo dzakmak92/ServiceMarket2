@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import NumberField from '../../components/NumberField';
 import { Link, useLocation } from 'react-router-dom';
 import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -155,7 +156,7 @@ export default function ProSettingsPage() {
         business_name: proForm.business_name,
         tagline: proForm.tagline,
         description: proForm.description,
-        hourly_rate: proForm.hourly_rate ? parseInt(proForm.hourly_rate) : 0,
+        hourly_rate: proForm.hourly_rate ? Number(proForm.hourly_rate) : 0,
         years_experience: proForm.years_experience ? parseInt(proForm.years_experience) : 0,
         service_categories: selectedCats,
         service_areas: proForm.service_areas.split(',').map((s) => s.trim()).filter(Boolean),
@@ -348,7 +349,9 @@ export default function ProSettingsPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_hourly_rate')}</label>
-                        <input type="number" value={proForm.hourly_rate} onChange={(e) => setProForm((f) => ({ ...f, hourly_rate: e.target.value }))} className="sm-input" min="0" />
+                        {/* NumberField, and no parseInt on save: "65,50" in type="number"
+                            arrived as 6550, and parseInt dropped any cents. */}
+                        <NumberField value={proForm.hourly_rate === '' ? null : Number(proForm.hourly_rate)} onChange={(v) => setProForm((f) => ({ ...f, hourly_rate: v ?? '' }))} className="sm-input" min={0} data-testid="settings-hourly-rate" />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_years_exp')}</label>

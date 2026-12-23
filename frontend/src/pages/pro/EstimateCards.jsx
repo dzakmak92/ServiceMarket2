@@ -3,6 +3,7 @@ import { ChevronDown, Loader2, MapPin, Info, Repeat2 } from 'lucide-react';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
+import { parseDecimal } from '../../utils/number';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -69,8 +70,8 @@ const unit = (u) => UNIT[u] || u;
 function numeric(overrides) {
   const out = {};
   Object.entries(overrides || {}).forEach(([k, v]) => {
-    const n = Number(String(v).replace(',', '.'));
-    if (Number.isFinite(n) && n >= 0) out[k] = n;
+    const n = parseDecimal(String(v));
+    if (n != null && n >= 0) out[k] = n;
   });
   return out;
 }
@@ -110,7 +111,7 @@ function included(est, excluded) {
  * percentage rather than the two figures the pro typed.
  */
 function discountOf(state, amount) {
-  const num = (v) => Math.max(Number(String(v ?? '').replace(',', '.')) || 0, 0);
+  const num = (v) => Math.max(parseDecimal(String(v ?? '')) || 0, 0);
   const pct = Math.min(num(state?.discount), 100);
   const eur = num(state?.discountEur);
   if (amount == null || !(amount > 0)) return { pct, eur, net: amount, pct_effective: 0 };
@@ -123,7 +124,7 @@ function hasQty(state) {
   const qq = qtyQuestion(state?.form);
   if (!qq) return true;               // a Pauschale job prices without one
   const v = state.answers[qq.key];
-  return v !== undefined && v !== null && v !== '' && Number(v) > 0;
+  return v !== undefined && v !== null && v !== '' && (parseDecimal(String(v)) || 0) > 0;
 }
 
 /** The quantity question, which is the one field that is always editable. */
@@ -215,8 +216,8 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
         {lines.map((ln) => {
           const own = overrides?.[ln.rate_key];
           const rate = rates?.[ln.rate_key];
-          const qty = own !== undefined && own !== '' ? Number(own) : ln.qty;
-          const price = rate !== undefined && rate !== '' ? Number(rate) : ln.unit_price;
+          const qty = own !== undefined && own !== '' ? (parseDecimal(String(own)) ?? 0) : ln.qty;
+          const price = rate !== undefined && rate !== '' ? (parseDecimal(String(rate)) ?? 0) : ln.unit_price;
           const sum = qty * (1 + (ln.waste_factor || 0)) * price;
           const on = !out.has(ln.rate_key);
           return (
@@ -262,7 +263,7 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                 <span className="inline-flex items-center rounded-[8px] border border-navy/25
                                  bg-navy/[.05] pl-1.5 pr-1">
                   <input
-                    type="number" inputMode="decimal" min="0" step="any"
+                    type="text" inputMode="decimal" min="0" step="any"
                     value={own !== undefined ? own : ln.qty}
                     onChange={(e) => onQty(ln.rate_key, e.target.value)}
                     data-testid={`estimate-line-qty-${tid}-${ln.rate_key}`}
@@ -286,7 +287,7 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                 <span className="inline-flex items-center rounded-[8px] border border-navy/25
                                  bg-navy/[.05] pl-1.5 pr-1">
                   <input
-                    type="number" inputMode="decimal" min="0" step="any"
+                    type="text" inputMode="decimal" min="0" step="any"
                     value={rate !== undefined ? rate : ln.unit_price}
                     onChange={(e) => onRate(ln, e.target.value)}
                     data-testid={`estimate-line-rate-${tid}-${ln.rate_key}`}
@@ -675,7 +676,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 {qq ? lbl(qq) : t('est_qty')}
               </span>
               <input
-                type="number" inputMode="decimal" min="0"
+                type="text" inputMode="decimal" min="0"
                 value={qq ? (state.answers[qq.key] ?? '') : ''}
                 onChange={(e) => qq && onAnswer(job.key, qq.key, e.target.value)}
                 placeholder={unit(job.unit)}
@@ -713,7 +714,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                   without touching the rate card the whole business quotes
                   from. */}
               <input
-                type="number" inputMode="decimal" min="0" step="any"
+                type="text" inputMode="decimal" min="0" step="any"
                 value={perUnitShown}
                 onChange={(e) => onPerUnit(job.key, inc.lines, qtyNow, e.target.value)}
                 placeholder="—"
@@ -910,7 +911,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                                       bg-paper pl-2 pr-1.5 ${given > 0
                                         ? 'border-amber/50' : 'border-rule'}`}>
                       <input
-                        type="number" inputMode="decimal" min="0" step="any"
+                        type="text" inputMode="decimal" min="0" step="any"
                         {...(max ? { max } : {})}
                         value={state[field] ?? ''} placeholder="0"
                         onChange={(e) => onDiscount(job.key, field, e.target.value)}
@@ -1211,7 +1212,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   const perUnit = (key, lines, qty, value) => {
     setPicked((cur) => {
       if (!cur[key]) return cur;
-      const target = Number(String(value).replace(',', '.'));
+      const target = parseDecimal(String(value)) ?? NaN;
       const base = lines.reduce((n, ln) => n + lineNet(ln), 0);
       if (!(qty > 0) || !(base > 0) || !Number.isFinite(target) || target <= 0) {
         return { ...cur, [key]: { ...cur[key], perUnit: value } };
