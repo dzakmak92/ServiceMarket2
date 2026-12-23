@@ -13,16 +13,33 @@
  * Eintrag: { id, kind: 'folierung' | 'estimate', trade, title, sub, step,
  *            steps, net, updatedAt, payload }
  */
-const KEY = 'sm_calc_drafts_v1';
+import { scopedKey, onAccountChange } from './userScope';
+
+/* Je Konto: `sm_calc_drafts_v1:<user id>`. Der Schlüssel war global, und nach
+   einem Kontowechsel im selben Browser sah der nächste Betrieb die Entwürfe
+   (Kunde, Mengen, Preis) des vorigen und konnte daraus ein Angebot machen.
+   Ohne angemeldetes Konto wird nichts gelesen und nichts geschrieben. */
+const BASE_KEY = 'sm_calc_drafts_v1';
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 export const DRAFTS_EVENT = 'sm-drafts';
 
+function notify() {
+  try { window.dispatchEvent(new Event(DRAFTS_EVENT)); } catch { /* kein window */ }
+}
+// Listen neu lesen, sobald ein anderes Konto angemeldet ist.
+onAccountChange(notify);
+
 function read() {
-  try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch { return []; }
+  const key = scopedKey(BASE_KEY);
+  if (!key) return [];
+  try { return JSON.parse(localStorage.getItem(key) || '[]') || []; } catch { return []; }
 }
 function write(list) {
-  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* privat oder voll */ }
-  try { window.dispatchEvent(new Event(DRAFTS_EVENT)); } catch { /* kein window */ }
+  const key = scopedKey(BASE_KEY);
+  if (key) {
+    try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* privat oder voll */ }
+  }
+  notify();
 }
 
 export function listDrafts() {

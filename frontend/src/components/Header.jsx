@@ -5,6 +5,8 @@ import { useLang } from '../contexts/LangContext';
 import { useNotifications } from '../hooks/useNotifications';
 import { useWebPush } from '../hooks/useWebPush';
 import { isPremiumTier } from '../utils/tier';
+import OfflineQueueBadge from './OfflineQueueBadge';
+import { count as queuedCount } from '../offline/queue';
 import {
   Bell, ChevronDown, Hammer, LogOut, Settings, LayoutDashboard, MessageSquare,
   BellRing, BellOff, Zap, Globe, Check,
@@ -78,6 +80,10 @@ export default function Header() {
   }, []);
 
   const handleLogout = async () => {
+    // Unsent offline entries stay on this device for this account and go out
+    // when it signs in again; say so before the pro signs out.
+    const waiting = await queuedCount(user?.id);
+    if (waiting > 0 && !window.confirm(t('offline_logout_confirm', { n: waiting }))) return;
     await logout();
     navigate('/auth');
   };
@@ -194,6 +200,7 @@ export default function Header() {
           <div className="flex items-center gap-1.5 flex-none">
             {user && (
               <>
+                <OfflineQueueBadge userId={user.id} t={t} />
                 {/* Notification bell */}
                 <div className="relative flex-none" ref={notifRef}>
                   <button

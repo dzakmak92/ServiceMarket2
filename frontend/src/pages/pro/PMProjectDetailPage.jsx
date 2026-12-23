@@ -15,6 +15,7 @@ import { statusLabel } from '../../utils/jobStatus';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import JobChain from './JobChain';
 import JobTimer from '../../components/pro/JobTimer';
+import { DiaryVisibilityToggle, DiaryVisibilityCheckbox } from '../../components/pro/DiaryVisibility';
 import KanbanTab from './pm/KanbanTab';
 import GanttTab from './pm/GanttTab';
 import BillingTab from './pm/BillingTab';
@@ -470,7 +471,7 @@ function DiaryTab({ projectId, t }) {
   const [entries, setEntries] = useState([]);
   const [totalHours, setTotalHours] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [draft, setDraft] = useState({ note: '', hours: '' });
+  const [draft, setDraft] = useState({ note: '', hours: '', visible: false });
   // True when the entry went to the offline queue rather than the server.
   const [pending, setPending] = useState(false);
   // Stopwatch hours, kept apart from the hours written into the diary: the
@@ -504,10 +505,12 @@ function DiaryTab({ projectId, t }) {
         client_id: newId(),
         text: draft.note.trim(),
         hours: Number(draft.hours) || 0,
+        // Shown on the customer page only when ticked (migration 077).
+        customer_visible: !!draft.visible,
       },
       label: 'Bautagebuch',
     });
-    setDraft({ note: '', hours: '' });
+    setDraft({ note: '', hours: '', visible: false });
     setPending(queued);
     if (!queued) await load();
   };
@@ -549,6 +552,10 @@ function DiaryTab({ projectId, t }) {
           className="sm-textarea text-sm w-full"
           data-testid="pm-diary-note"
         />
+        <div className="mt-2">
+          <DiaryVisibilityCheckbox checked={draft.visible} t={t} testid="pm-diary-visible"
+                                   onChange={(v) => setDraft((d) => ({ ...d, visible: v }))} />
+        </div>
         <div className="mt-2 flex items-center gap-2 flex-wrap">
           <label className="text-xs text-ink-muted flex items-center gap-1">{t('pm_diary_hours')}:
             <input type="number" step="0.25" value={draft.hours} onChange={(e) => setDraft((d) => ({ ...d, hours: e.target.value }))} className="sm-input text-xs w-20" data-testid="pm-diary-hours" />
@@ -570,6 +577,12 @@ function DiaryTab({ projectId, t }) {
                   {e.hours > 0 && <span className="ml-2">· {e.hours.toFixed(1)} h</span>}
                   {e.source === 'timer' && <span className="ml-2 inline-block bg-amber/15 text-amber-deep text-[9px] uppercase px-1 rounded">timer</span>}
                   {e.source === 'sub' && <span className="ml-2 inline-block bg-teal/15 text-teal text-[9px] uppercase px-1 rounded">sub</span>}
+                  <span className="ml-2">
+                    <DiaryVisibilityToggle
+                      jobId={projectId} entry={e} t={t}
+                      onChanged={(row) => setEntries((list) => list.map((x) => (x.id === row.id ? { ...x, ...row } : x)))}
+                    />
+                  </span>
                 </p>
               </div>
               <button onClick={() => remove(e.id)} className="text-ink-muted hover:text-red-warn" data-testid={`pm-diary-delete-${e.id}`}><Trash2 size={14} /></button>

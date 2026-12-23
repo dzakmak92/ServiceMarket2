@@ -265,14 +265,19 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "where job_id = $1 and status <> 'draft' "
         "order by issue_date, invoice_number", job["id"])]
 
-    # `job_diary` has no visibility flag, so nothing here is filtered by one.
-    # The Bautagebuch is the record of what was done on site and the customer
-    # is entitled to see their own; photos are storage keys and are left out
-    # until the portal can sign them.
-    diary = await pg.fetch(
-        "select entry_date, text, hours from job_diary "
-        "where job_id = $1 and text <> '' "
-        "order by entry_date desc limit 10", job["id"])
+    # Only the entries the pro marked "Für Kunden sichtbar" (migration 077).
+    # This published every note, the pro's private ones and the subs' too.
+    # Photos are storage keys and are left out until the portal can sign
+    # them. Without the column (077 not applied yet) nothing is shown: an
+    # empty diary is the safe failure, a leaked note is not.
+    try:
+        diary = await pg.fetch(
+            "select entry_date, text, hours from job_diary "
+            "where job_id = $1 and customer_visible and text <> '' "
+            "order by entry_date desc, created_at desc limit 10", job["id"])
+    except asyncpg.UndefinedColumnError:
+        logger.warning("job_diary.customer_visible missing (migration 077 applied?)")
+        diary = []
 
     # Who decided what, for the customer's own record. No address or
     # browser: that evidence is for a dispute, not for display.

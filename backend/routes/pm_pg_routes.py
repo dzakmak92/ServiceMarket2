@@ -73,6 +73,14 @@ class DiaryIn(BaseModel):
     weather: Optional[str] = None
     author: Optional[str] = None
     photos: Optional[list[str]] = None
+    # Shown on the customer page only when true (migration 077). Left out,
+    # the entry is internal.
+    customer_visible: Optional[bool] = None
+
+
+class DiaryPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    customer_visible: bool
 
 
 class DocumentIn(BaseModel):
@@ -247,6 +255,20 @@ async def add_diary(job_id: str, body: DiaryIn, user: dict = Depends(get_current
                                     body.model_dump(exclude_none=True))
     except LookupError as e:
         raise _nf(e)
+
+
+@router.patch("/{job_id}/diary/{entry_id}")
+async def patch_diary(job_id: str, entry_id: str, body: DiaryPatch,
+                      user: dict = Depends(get_current_user)):
+    """Publish an entry on the customer page, or take it off again."""
+    try:
+        row = await repo.set_diary_visibility(
+            await require_pro_id(user), job_id, entry_id, body.customer_visible)
+    except LookupError as e:
+        raise _nf(e)
+    if not row:
+        raise HTTPException(404, "Entry not found")
+    return row
 
 
 @router.delete("/{job_id}/diary/{entry_id}")
