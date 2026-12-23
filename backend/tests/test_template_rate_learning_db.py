@@ -74,8 +74,8 @@ async def main() -> int:
         check(old == 0, "an old trade-wide key that no template uses is not learned")
         check(key not in E.rate_key_index(), "the template key is not an estimator key")
     finally:
-        await c.close()
-    print("ALL PASS" if not fails else f"{len(fails)} FAIL")
+        print("ALL PASS" if not fails else f"{len(fails)} FAIL", flush=True)
+        c.terminate()   # the local PGlite server can stall a graceful close
     return 1 if fails else 0
 
 

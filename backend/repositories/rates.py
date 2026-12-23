@@ -102,6 +102,12 @@ async def learn_from_quote(con, pro_id: str, quote_id: str) -> int:
             continue
         seen.add(key)
         uplift = ln["uplift"]
+        if uplift is None and key in template_keys:
+            # A template line carries no condition, access or Notdienst
+            # factor: what was charged is the base rate. Without this the
+            # sample has no uplift and never votes (base_amounts), so template
+            # quotes stopped teaching when 082 made rates base rates.
+            uplift = 1.0
         await con.execute(
             """
             insert into pro_rate_samples (pro_id, key, amount, unit, quote_id, uplift)
