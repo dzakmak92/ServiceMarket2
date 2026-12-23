@@ -177,9 +177,14 @@ prov = E.estimate("maler.wohnung_komplett",
                   {"wohnflaeche": 85, "untergrund": "altbau_leimfarbe",
                    "farbwechsel": True, "condition": "altbau_bewohnt",
                    "access": "enge_treppe", "moebel": "voll"})
+# `moebel` is not among them: in a flat answered "Altbau, bewohnt" the
+# occupancy uplift already prices the furniture (pricing.py `uplift_void_if`),
+# so "Voll möbliert" adds nothing there and is reported as recorded only.
 check(set(prov["answers_applied"]) ==
-      {"wohnflaeche", "condition", "access", "untergrund", "farbwechsel", "moebel"},
+      {"wohnflaeche", "condition", "access", "untergrund", "farbwechsel"},
       f"priced answers reported: {prov['answers_applied']}")
+check("moebel" in prov["answers_recorded"],
+      "furniture in an occupied flat is recorded, not charged twice")
 check(not (set(prov["answers_applied"]) & set(prov["answers_recorded"])),
       "no answer is claimed both ways")
 

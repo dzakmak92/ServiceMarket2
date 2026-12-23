@@ -596,7 +596,17 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
         </div>
       </div>
 
-      {q.subject_to_site_visit && (
+      {/* Verbindlich or not, in the words the PDF prints (the clause comes
+          from the server, services/kva_terms.py, in the language of the
+          contract). A quote made before that existed has no clause and keeps
+          the site-visit sentence it always had. */}
+      {q.kva_clause ? (
+        <p className={`text-xs rounded-[10px] p-2.5 mb-3 ${q.kva_clause.binding
+             ? 'text-ink-soft bg-navy/[.05]' : 'text-amber-deep bg-amber/10'}`}
+           data-testid={q.kva_clause.binding ? 'portal-quote-binding' : 'portal-quote-nonbinding'}>
+          <b>{q.kva_clause.label}:</b> {q.kva_clause.text}
+        </p>
+      ) : q.subject_to_site_visit && (
         <p className="text-xs text-amber-deep bg-amber/10 rounded-[10px] p-2.5 mb-3" data-testid="portal-quote-nonbinding">
           {t('cp_portal_nonbinding')}
         </p>

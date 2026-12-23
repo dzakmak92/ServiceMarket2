@@ -5,7 +5,7 @@ from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
 MAX_UPLIFT = 3.0   # keep in step with services/estimator.py
 
 
-def _variant(job, answers):
+def _variant(job, answers, shared=None):
     """The additive effect of the answered form. Mirrors `_variant_effects`.
 
     Both files have to agree or the band check stops describing what the app
@@ -20,7 +20,11 @@ def _variant(job, answers):
         if q.key not in (answers or {}):
             continue
         given = answers[q.key]
-        for table, sink in ((q.uplift, up), (q.material_uplift, mat)):
+        # Mirrors the estimator: an uplift the condition/access answer
+        # already prices is not added a second time.
+        void = any((shared or {}).get(ax) in keys
+                   for ax, keys in q.uplift_void_if.items())
+        for table, sink in (() if void else ((q.uplift, up), (q.material_uplift, mat))):
             rng = table.get(given)
             if rng:
                 sink[0] += rng[0]
@@ -38,7 +42,8 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     cu_lo, cu_hi = COND_UPLIFT[condition]
     au_lo, au_hi = ACCESS_UPLIFT[access]
     su_lo, su_hi = COND_SETUP_ADD[condition] if getattr(job, "messy", True) else (0.0, 0.0)
-    vu, vm, dropped, no_disposal = _variant(job, answers)
+    vu, vm, dropped, no_disposal = _variant(
+        job, answers, {"condition": condition, "access": access})
     up_lo = min(1 + cu_lo + au_lo + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu_hi + au_hi + vu[1], MAX_UPLIFT)
     mf_lo, mf_hi = max(1 + vm[0], 0.0), max(1 + vm[1], 0.0)

@@ -4,6 +4,8 @@ import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
+import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
+         isLever } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -125,12 +127,6 @@ function hasQty(state) {
   if (!qq) return true;               // a Pauschale job prices without one
   const v = state.answers[qq.key];
   return v !== undefined && v !== null && v !== '' && (parseDecimal(String(v)) || 0) > 0;
-}
-
-/** The quantity question, which is the one field that is always editable. */
-function qtyQuestion(form) {
-  return (form || []).find((q) => q.is_quantity)
-      || (form || []).find((q) => q.affects === 'qty' && q.type === 'number');
 }
 
 /**
@@ -392,33 +388,26 @@ function Waste({ est, t }) {
 /**
  * The check a pro would do in their head, done on the card.
  *
- * `market_band` is what the catalogue says this work goes for, and until now it
- * was printed on the collapsed row and nowhere else — so the one moment it
- * matters, when a quantity or an answer has just moved the price, it was off
- * screen. Comparing the same basis the band is quoted on: `per_unit` bands
- * against €/unit, `total` bands against the position total.
+ * `market_band` is what the catalogue says this work goes for. The figure held
+ * against it is the net the card arrived at — after unticked positions, typed
+ * prices and the Nachlass — divided by the quantity, because the catalogue
+ * validates every band per unit of the quantity axis: a `per_unit` band per
+ * m², a `total` band per piece ("one window, one WC"). Comparing the whole of
+ * a six-detector position with the price of one detector is how eight
+ * templates opened "über dem Band" before anything was touched. See
+ * `bandReading`.
  */
 function BandCheck({ est, job, net, t }) {
-  const band = est?.market_band;
-  if (!band || band.length !== 2) return null;
-  const perUnit = est.band_basis === 'per_unit';
-  /* `lines_net / qty`, never `per_unit[1]`.
-     `per_unit` is the top of the model's *range* divided by the quantity, and
-     the card quotes what the positions come to. Checking one against the band
-     while quoting the other is how a position that quotes at 11,18 €/m² —
-     comfortably inside a 5–12 band — got flagged as 18,87 €/m² and over it.
-     The check has to judge the figure the customer will actually be sent, so
-     it takes the net the card arrived at: after positions were unticked,
-     after prices were typed over, after the Nachlass. */
-  const value = perUnit ? (est.qty ? net / est.qty : null) : net;
-  if (!value) return null;
+  const r = bandReading(est, net);
+  if (!r) return null;
+  const { value, band, perPiece, verdict } = r;
   const span = band[1] - band[0];
   const pos = span > 0 ? ((value - band[0]) / span) * 100 : 100;
-  const inside = value >= band[0] && value <= band[1];
   /* Clamped for the bar only. The figure beside it is never clamped, and the
      sentence says which side it fell off — a marker parked on the end of a
      bar reads as "just about inside", which is the opposite of the truth. */
   const at = Math.max(0, Math.min(100, pos));
+  const per = perPiece ? ` / ${unit(job.unit)}` : '';
   return (
     <div className="mb-3 rounded-[11px] border border-navy/15 bg-navy/[.04] px-2.5 py-2"
          data-testid="estimate-band">
@@ -426,14 +415,16 @@ function BandCheck({ est, job, net, t }) {
         {t('est_check')}
       </p>
       <p className="mt-1 flex items-baseline gap-2">
-        <b className="text-[15px] font-extrabold text-navy tabular-nums">
-          {fmtEur(value)}{perUnit ? ` / ${unit(job.unit)}` : ''}
+        <b className="text-[15px] font-extrabold text-navy tabular-nums"
+           data-testid="estimate-band-value">
+          {fmtEur(value)}{per}
         </b>
-        <span className={`ml-auto rounded-full px-1.5 py-[1px] text-[9px] font-extrabold
-                          ${inside ? 'bg-green-pos/15 text-green-text'
-                                   : 'bg-amber/20 text-amber-text'}`}>
-          {inside ? t('est_check_in') : value > band[1] ? t('est_check_over')
-                                                        : t('est_check_under')}
+        <span data-testid="estimate-band-verdict" data-verdict={verdict}
+              className={`ml-auto rounded-full px-1.5 py-[1px] text-[9px] font-extrabold
+                          ${verdict === 'in' ? 'bg-green-pos/15 text-green-text'
+                                             : 'bg-amber/20 text-amber-text'}`}>
+          {verdict === 'in' ? t('est_check_in') : verdict === 'over' ? t('est_check_over')
+                                                                    : t('est_check_under')}
         </span>
       </p>
       <div className="relative mt-2 h-[7px] rounded-full bg-navy/10">
@@ -443,7 +434,7 @@ function BandCheck({ est, job, net, t }) {
       </div>
       <p className="mt-1 text-[10px] text-ink-soft">
         {t('est_check_band', { lo: fmtEur(band[0]), hi: fmtEur(band[1]),
-          u: perUnit ? `/ ${unit(job.unit)}` : '' })}
+          u: perPiece ? `/ ${unit(job.unit)}` : '' })}
       </p>
     </div>
   );
@@ -554,10 +545,10 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
   const footer = topNote(always);
   const hidden = (always.length ? always.length - 1 : 0) + Math.max(byField.size - 1, 0);
 
-  /* Fields other than the quantity, two to a row. Bool questions get a full
-     row because a switch beside a select reads as one control with a stray
-     tick next to it. */
-  const fields = form.filter((q) => q !== qq && q.key !== 'condition' && q.key !== 'access');
+  /* Fields other than the quantity — Zustand and Zugang first, because they
+     move the price most (see `cardFields`). They used to be filtered out here,
+     so every card was priced as an empty flat with a lift. */
+  const fields = cardFields(form);
 
   return (
     <div data-testid={`estimate-card-${tid}`}
@@ -757,11 +748,21 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               const given = q.type === 'bool'
                 ? !!state.answers[q.key] : state.answers[q.key] ?? '';
               const pick = (v) => onAnswer(job.key, q.key, v);
+              /* Zustand and Zugang say what each answer costs, over the
+                 cheapest one, in the money the card totals — so "Altbau,
+                 bewohnt" reads as "+ 260 €" before it is tapped. */
+              const lever = isLever(q);
+              const extra = lever ? optionSurcharges(est, q.key) : null;
               return (
                 <div key={q.key}>
                   <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase
                                    tracking-[.06em] text-ink-muted mb-1">
                     <span className="min-w-0 truncate">{lbl(q)}</span>
+                    {lever && (
+                      <span className="shrink-0 rounded-full bg-navy/10 px-1.5 py-[1px]
+                                       text-[8px] font-extrabold tracking-normal normal-case
+                                       text-navy">{t('est_effect_price')}</span>
+                    )}
                     {free && (
                       <span className="shrink-0 rounded-full bg-ink/[.06] px-1.5 py-[1px]
                                        text-[8px] font-extrabold tracking-normal normal-case
@@ -801,6 +802,15 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                                         ${on ? 'border-[1.5px] border-navy bg-navy/[.07] text-ink'
                                              : 'border-rule bg-paper text-ink-soft'}`}>
                             {l}
+                            {extra && extra.has(String(v)) && (
+                              <span data-testid={`estimate-opt-delta-${tid}-${q.key}-${v}`}
+                                    className={`mt-0.5 block text-[10.5px] font-extrabold
+                                                tabular-nums ${extra.get(String(v)) >= 0.5
+                                                  ? 'text-amber-text' : 'text-ink-muted'}`}>
+                                {extra.get(String(v)) >= 0.5
+                                  ? `+ ${fmtEur(extra.get(String(v)))}` : t('est_opt_base')}
+                              </span>
+                            )}
                             {on && (
                               <svg viewBox="0 0 12 10" aria-hidden="true"
                                    className="absolute right-2 top-2 h-[9px] w-[11px]
@@ -1008,6 +1018,12 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     return !v;
   });
   const bump = useCallback(() => setTick((n) => n + 1), []);
+  /* Verbindlich or not, per quote. Unverbindlich by default: in Austria a
+     Kostenvoranschlag a contract rests on is binding unless the opposite is
+     stated expressly (§ 5 Abs. 2 KSchG), and these prices come from a few
+     answers given at a distance. The quote prints the clause for the pro's
+     country (backend/services/kva_terms.py). */
+  const [binding, setBinding] = useState(false);
 
   useEffect(() => {
     const keys = Object.keys(picked).filter((k) => picked[k]?.form && hasQty(picked[k]));
@@ -1076,12 +1092,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
          zero would still price as 57,5 m² and the screen would be lying — it
          is left blank, and a position with no quantity is simply not priced
          yet. A quote is a promise about a number somebody typed. */
-      const qq = qtyQuestion(data.form || []);
-      const seed = {};
-      (data.form || []).forEach((q) => {
-        if (q === qq) return;
-        if (q.default !== null && q.default !== undefined) seed[q.key] = q.default;
-      });
+      const seed = seedAnswers(data.form || []);
       /* The spinner has to mean "a price is coming". A Pauschale job prices
          straight away and keeps spinning until it does; a job that wants a
          quantity is not waiting on anything until one is typed, and a spinner
@@ -1298,6 +1309,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      order the API happened to send. */
   const byKey = new Map(jobs.map((j) => [j.key, j]));
   const say = (de, other) => (lang !== 'de' && other?.[lang]) || de;
+  /* A position the catalogue prices only after a site visit cannot be quoted
+     as binding — the server writes such a quote unverbindlich whatever is
+     chosen (estimate_routes._validity) — so the choice says so up front. */
+  const visitNeeded = chosen.some(([k]) => byKey.get(k)?.site_visit_required);
+  const bindingNow = binding && !visitNeeded;
 
   /* Section labels resolved once, so a cross-listing notice can name the other
      group in the reader's own language without the API having to send that
@@ -1440,15 +1456,39 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           hidden while you scrolled. The spacer keeps the last row clear.
           Folierung uses the same bar. */}
       {(chosen.length > 0 || pending.length > 0) && (
-        <div className="h-[64px] md:hidden" aria-hidden="true" />
+        <div className="h-[104px] md:hidden" aria-hidden="true" />
       )}
       {(chosen.length > 0 || pending.length > 0) && (
         <div data-testid="estimate-total-bar"
              className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30
                         md:sticky md:bottom-0 md:-mx-4 md:mt-4 md:z-20
-                        flex items-center justify-between gap-3
-                        border-t border-sm-border bg-paper px-4 py-2.5
+                        border-t border-sm-border bg-paper px-4 pt-2 pb-2.5
                         shadow-[0_-3px_14px_rgba(26,58,82,.07)]">
+          <div role="radiogroup" aria-label={t('est_kva_label')}
+               data-testid="estimate-kva"
+               className="mb-2 flex items-center gap-2 text-[10.5px]">
+            <span className="font-bold text-ink-muted">{t('est_kva_label')}</span>
+            {[[false, 'est_kva_nonbinding'], [true, 'est_kva_binding']].map(([v, k]) => (
+              <button key={k} type="button" role="radio" aria-checked={bindingNow === v}
+                      disabled={v && visitNeeded}
+                      onClick={() => setBinding(v)}
+                      data-testid={`estimate-kva-${v ? 'binding' : 'nonbinding'}`}
+                      className={`rounded-full border px-2.5 py-1 font-bold
+                                  focus-visible:outline-none focus-visible:ring-4
+                                  focus-visible:ring-teal/30
+                                  disabled:opacity-50
+                                  ${bindingNow === v ? 'border-navy bg-navy/[.08] text-ink'
+                                                     : 'border-sm-border bg-paper text-ink-muted'}`}>
+                {t(k)}
+              </button>
+            ))}
+            {visitNeeded && (
+              <span className="min-w-0 truncate text-ink-muted" data-testid="estimate-kva-visit">
+                {t('est_kva_visit')}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[9.5px] text-ink-muted">
               {chosen.length > 0 && (
@@ -1520,12 +1560,13 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                     rate_overrides: numeric(p.rateEdits),
                     excluded: p.excluded || [],
                     discount_pct: pctOf(p),
-                  })))}
+                  })), { binding: bindingNow })}
                   data-testid="estimate-multi-quote"
                   className="btn-amber !px-4 !py-2.5 !text-[13px]
                              disabled:opacity-50 disabled:cursor-not-allowed">
             {quoting ? <Loader2 size={14} className="animate-spin" /> : t('est_create_quote')}
           </button>
+          </div>
         </div>
       )}
     </>

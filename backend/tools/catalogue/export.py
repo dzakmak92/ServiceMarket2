@@ -400,6 +400,8 @@ for j in JOBS:
             "material_uplift": {str(k): v for k, v in q.material_uplift.items()},
             "drops": {str(k): v for k, v in q.drops.items()},
             "drops_disposal": {str(k): v for k, v in q.drops_disposal.items()},
+            # Written only where set, so the other questions stay byte-stable.
+            **({"uplift_void_if": q.uplift_void_if} if q.uplift_void_if else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
         "labour_variance": round(spread, 2),

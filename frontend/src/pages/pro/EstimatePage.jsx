@@ -642,7 +642,8 @@ export default function EstimatePage() {
       and the rate card. This is the other case, and it is the more common one
       — a bathroom is tiling and plumbing and painting, and quoting it as three
       documents is something nobody does by hand. */
-  const createMultiQuote = async (positions, { then = 'confirm', who, ask = true } = {}) => {
+  const createMultiQuote = async (positions, { then = 'confirm', who, ask = true,
+                                              binding = false } = {}) => {
     /* Ask who it is for before the quote exists. Without a customer the PDF
        opens "Guten Tag," with no address, and the invoice drawn from it
        later has no recipient. Going on without one stays possible — a quote
@@ -651,13 +652,14 @@ export default function EstimatePage() {
        the draft is being kept on the way somewhere else. */
     const forId = who === undefined ? customerId : (who?.id || '');
     if (!forId && ask && then !== 'home') {
-      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false }) });
+      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false, binding }) });
       return null;
     }
     setCreating(true); setError(''); setNotice('');
     try {
       const { data } = await api.post('/api/estimate/quote/multi', {
         positions, job_id: targetJob || null, customer_id: forId || null, lang,
+        kva_binding: !!binding,
       });
       /* Report the outcome where the button is.
 
@@ -1824,7 +1826,12 @@ function Result({ result, calculating, form, overrides, setOverrides }) {
   const band = result.market_band;
   // The band is per unit or per job depending on the entry, and comparing the
   // wrong one to the wrong one is how a sane estimate looks alarming.
-  const compare = result.band_basis === 'per_unit' ? result.per_unit : result.total_net;
+  // `per_unit` is the range over the quantity, and the catalogue validates
+  // every band per unit of the quantity axis — a `total` band per piece — so
+  // that is the like-for-like figure for both bases. The whole range against
+  // a one-window band flagged every multi-window job.
+  const compare = result.per_unit || result.total_net;
+  const perPiece = result.band_basis === 'per_unit' || Number(result.qty) !== 1;
   const outside = band && ((compare[0] + compare[1]) / 2 < band[0]
     || (compare[0] + compare[1]) / 2 > band[1]);
 
@@ -1853,7 +1860,7 @@ function Result({ result, calculating, form, overrides, setOverrides }) {
       {band && (
         <p className={`text-xs ${outside ? 'text-amber-700' : 'text-ink-muted'}`}>
           <Info size={12} className="inline mr-1 -mt-0.5" />
-          {t('est_market_rate')} {result.band_basis === 'per_unit'
+          {t('est_market_rate')} {perPiece
             ? `${fmtEur2(band[0])}–${fmtEur2(band[1])} / ${result.job.unit}`
             : `${fmtEur(band[0])}–${fmtEur(band[1])}`} in {result.country}
           {outside && t('est_outside_band')}

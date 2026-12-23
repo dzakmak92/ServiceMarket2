@@ -100,6 +100,8 @@ class RejectIn(BaseModel):
 class QuoteHeaderPatch(BaseModel):
     valid_until: Optional[date] = None
     subject_to_site_visit: Optional[bool] = None
+    # Migration 080: verbindlicher / unverbindlicher Kostenvoranschlag.
+    kva_binding: Optional[bool] = None
 
 
 class SiteIn(BaseModel):
