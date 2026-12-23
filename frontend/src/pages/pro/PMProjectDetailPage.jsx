@@ -1,4 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import NumberField from '../../components/NumberField';
+import { parseDecimal } from '../../utils/number';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import api, { apiBase, formatError } from '../../api/client';
@@ -382,10 +384,11 @@ function MaterialsTab({ projectId, t }) {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
           <input className="sm-input text-xs col-span-2" placeholder={t('pm_material_name')} value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} data-testid="pm-material-name" />
-          <input className="sm-input text-xs" type="number" step="0.01" placeholder={t('pm_material_qty')} value={draft.qty} onChange={(e) => setDraft((d) => ({ ...d, qty: e.target.value }))} data-testid="pm-material-qty" />
+          {/* NumberField: a German "12,5" typed into type="number" arrived as 125. */}
+          <NumberField min={0} className="sm-input text-xs" placeholder={t('pm_material_qty')} value={draft.qty === '' ? null : Number(draft.qty)} onChange={(v) => setDraft((d) => ({ ...d, qty: v ?? '' }))} data-testid="pm-material-qty" />
           <input className="sm-input text-xs" placeholder={t('pm_material_unit')} value={draft.unit} onChange={(e) => setDraft((d) => ({ ...d, unit: e.target.value }))} />
-          <input className="sm-input text-xs" type="number" step="0.01" placeholder={t('pm_material_planned')} value={draft.planned_cost} onChange={(e) => setDraft((d) => ({ ...d, planned_cost: e.target.value }))} data-testid="pm-material-planned" />
-          <input className="sm-input text-xs" type="number" step="0.01" placeholder={t('pm_material_actual')} value={draft.actual_cost} onChange={(e) => setDraft((d) => ({ ...d, actual_cost: e.target.value }))} data-testid="pm-material-actual" />
+          <NumberField min={0} className="sm-input text-xs" placeholder={t('pm_material_planned')} value={draft.planned_cost === '' ? null : Number(draft.planned_cost)} onChange={(v) => setDraft((d) => ({ ...d, planned_cost: v ?? '' }))} data-testid="pm-material-planned" />
+          <NumberField min={0} className="sm-input text-xs" placeholder={t('pm_material_actual')} value={draft.actual_cost === '' ? null : Number(draft.actual_cost)} onChange={(v) => setDraft((d) => ({ ...d, actual_cost: v ?? '' }))} data-testid="pm-material-actual" />
         </div>
         <div className="flex items-center gap-2 mt-2 flex-wrap">
           <input className="sm-input text-xs flex-1" placeholder={t('pm_material_supplier')} value={draft.supplier} onChange={(e) => setDraft((d) => ({ ...d, supplier: e.target.value }))} />
@@ -433,10 +436,12 @@ function MaterialsTab({ projectId, t }) {
                 <td className="p-2 text-right" data-label={t('pm_material_planned')}>{fmtEur(m.planned_cost)}</td>
                 <td className="p-2 text-right" data-label={t('pm_material_actual')}>
                   <input
-                    type="number"
-                    defaultValue={m.actual_cost ?? ''}
+                    type="text" inputMode="decimal"
+                    defaultValue={m.actual_cost == null ? '' : String(m.actual_cost).replace('.', ',')}
                     onBlur={(e) => {
-                      const v = e.target.value === '' ? null : Number(e.target.value);
+                      /* parseDecimal reads "12,50" as 12.5; Number() read it as NaN. */
+                      const v = e.target.value.trim() === '' ? null : parseDecimal(e.target.value);
+                      if (e.target.value.trim() !== '' && v == null) return;
                       if (v !== m.actual_cost) updateField(m.id, 'actual_cost', v);
                     }}
                     className="sm-input text-xs w-24 text-right"

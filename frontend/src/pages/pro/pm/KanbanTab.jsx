@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import NumberField from '../../../components/NumberField';
 import { toast } from 'sonner';
 import api, { errorText } from '../../../api/client';
 import useEscapeKey from '../../../hooks/useEscapeKey';
@@ -270,12 +271,12 @@ function TemplatesModal({ projectId, onClose, onApplied, t }) {
                 {hasPercentMilestones(tpl) && (
                   <div className="mt-2 pt-2 border-t border-sm-border/60">
                     <label className="text-[11px] text-ink-muted block mb-1">{t('pm_template_contract_value')}</label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      placeholder="€ 0.00"
-                      value={baseAmounts[tpl.id] || ''}
-                      onChange={(e) => setBaseAmounts((s) => ({ ...s, [tpl.id]: e.target.value }))}
+                    {/* NumberField: "1200,50" in type="number" arrived as 120050. */}
+                    <NumberField
+                      min={0}
+                      placeholder="€ 0,00"
+                      value={baseAmounts[tpl.id] ?? null}
+                      onChange={(v) => setBaseAmounts((s) => ({ ...s, [tpl.id]: v }))}
                       className="sm-input text-xs w-full"
                       data-testid={`pm-template-base-${tpl.id}`}
                     />

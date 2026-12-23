@@ -262,7 +262,8 @@ export function DayCard({ j, t, act }) {
            style={{ background: run ? '#fff' : '#f3f6f9', color: '#1a3a52' }}>
         <span className="text-[14px] font-bold tabular-nums truncate">
           {amount > 0 ? fmtEur(amount) : '—'}
-          {amount > 0 && <small className="font-medium text-[11px] text-ink-faint ml-1">{t('ov_net')}</small>}
+          {/* contract_amount is the accepted quote's gross total. */}
+          {amount > 0 && <small className="font-medium text-[11px] text-ink-faint ml-1">{t('ov_gross')}</small>}
         </span>
         <span className="flex items-center gap-1.5 shrink-0">
           <Btn run={run} a={route ? { key: 'route', icon: CornerUpRight, label: t('day_route'), href: route, external: true }

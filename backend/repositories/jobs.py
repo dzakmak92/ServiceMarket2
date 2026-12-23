@@ -386,8 +386,10 @@ async def dashboard_counts(pro_id: str) -> dict:
     # written-off ones. A storno carries a negative total and nets its
     # original out, so counting documents here would double-count a
     # correction; this counts what is still outstanding.
-    out["rechnung"] = int(await pg.fetchval(
-        "select count(*) from invoices where pro_id = $1 and status <> 'draft' "
-        "and payment_state in ('unpaid','partial','overdue') and outstanding > 0",
-        pro_id) or 0)
+    #
+    # The definition is invoices.RECEIVABLE_SQL, shared with the "Offen" tile
+    # on Meine Rechnungen, so the two can no longer disagree. Cancelled
+    # invoices and the Stornos that cancel them are out, as there.
+    from repositories import invoices as invoices_repo
+    out["rechnung"] = (await invoices_repo.receivables(pro_id))["count"]
     return out

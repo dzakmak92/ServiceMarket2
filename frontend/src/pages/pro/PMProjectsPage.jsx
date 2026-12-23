@@ -6,6 +6,7 @@ import {
   Briefcase, Loader2, Search, CalendarClock, LayoutDashboard, List,
 } from 'lucide-react';
 import { moneyLocale, fmtEur } from '../../utils/money';
+import { jobPipeline, JOB_LIVE as LIVE, JOB_PIPE as PIPE, JOB_DONE as DONE } from '../../utils/moneyFigures';
 import useJobAction from '../../hooks/useJobAction';
 import JobListView from '../../components/pro/JobListView';
 import {
@@ -34,13 +35,6 @@ import {
  * list — which on the Läuft tab is a job with a live timer.
  */
 
-const LIVE = ['accepted', 'scheduled', 'in_progress'];
-const PIPE = ['lead', 'quoted'];
-const DONE = ['completed'];
-/* A quote still waiting on the customer. "Angesehen" and "in Verhandlung"
-   are as open as "versendet" — counting only `sent` made a job whose quote
-   had been opened look as if it had none, and offered to write a second. */
-const OPEN_Q = ['sent', 'viewed', 'negotiating'];
 
 const TABS = [
   { key: 'live', statuses: LIVE, labelKey: 'ov_tab_live' },
@@ -115,57 +109,19 @@ export default function PMProjectsPage() {
 
   const act = useJobAction({ t, onChanged: () => load() });
 
-  /* Two maps out of one list: the quote a pipeline job is waiting on, and the
-     accepted one that says what a live job is worth. The second matters
-     because `jobs.contract_amount` is only filled on acceptance — a job that
-     was accepted through an older path can still be null there, and a ring
-     that then reports € 0 for four booked jobs is worse than no ring. */
-  /* Quotes are not filtered by mode, the job list is. Counting a quote whose
-     job is not on this screen made the ring claim € 250 offered above a
-     Pipeline tab that showed nothing — the one promise this ring makes is
-     that its total is what the three tabs contain. */
-  const mine = useMemo(() => new Set(jobs.map((j) => j.id)), [jobs]);
-  const sentFor = useMemo(() => {
-    const m = {};
-    for (const q of quotes) {
-      if (OPEN_Q.includes(q.status) && q.job_id && mine.has(q.job_id) && !m[q.job_id]) m[q.job_id] = q;
-    }
-    return m;
-  }, [quotes, mine]);
-  const wonFor = useMemo(() => {
-    const m = {};
-    for (const q of quotes) if (q.status === 'accepted' && q.job_id && !m[q.job_id]) m[q.job_id] = q;
-    return m;
-  }, [quotes]);
-  const worth = useCallback(
-    (j) => Number(j.contract_amount || wonFor[j.id]?.net_total || 0), [wonFor]);
+  /* The ring, the line under the pills and every card's amount, from one
+     place (utils/moneyFigures), all gross. The ring added the *net* total of
+     sent quotes to the *gross* contract sum of accepted jobs, counted every
+     tier of an offer, and the cards labelled the gross contract sum "netto".
+     Werkzeuge reads the same function, so its Aufträge and Projekte cards
+     say what this page says.
 
-  const amounts = useMemo(() => {
-    const a = { offered: 0, booked: 0, running: 0, done: 0 };
-    for (const q of quotes) {
-      if (OPEN_Q.includes(q.status) && mine.has(q.job_id)) a.offered += Number(q.net_total || 0);
-    }
-    for (const j of jobs) {
-      const v = worth(j);
-      if (j.status === 'in_progress') a.running += v;
-      else if (j.status === 'accepted' || j.status === 'scheduled') a.booked += v;
-      else if (j.status === 'completed') a.done += v;
-    }
-    return a;
-  }, [jobs, quotes, worth, mine]);
-  const total = amounts.offered + amounts.booked + amounts.running + amounts.done;
-
-  /* What the total is counting, so the figure is a claim rather than a bare
-     number. Counted over the same rows the three tabs hold — a job that is
-     invoiced or cancelled is in neither the money nor the count. */
-  const counts = useMemo(() => {
-    const inTabs = jobs.filter((j) => LIVE.includes(j.status) || PIPE.includes(j.status)
-      || DONE.includes(j.status));
-    return {
-      jobs: inTabs.filter((j) => j.mode !== 'project').length,
-      projects: inTabs.filter((j) => j.mode === 'project').length,
-    };
-  }, [jobs]);
+     Quotes are matched to the jobs on this screen only: counting a quote
+     whose job is not here made the ring claim money above an empty tab. */
+  const pipe = useMemo(() => jobPipeline(jobs, quotes), [jobs, quotes]);
+  const { amounts, total, counts, sentFor, wonFor } = pipe;
+  /* A card's amount, whatever tab it is on. */
+  const worth = pipe.amountOf;
 
   const buckets = useMemo(() => {
     const b = { live: [], pipeline: [], done: [] };
@@ -216,8 +172,7 @@ export default function PMProjectsPage() {
   const skin = isProject ? SKIN.projects : SKIN.jobs;
   const tileSkin = isProject ? SKINS.projects : SKINS.jobs;
   /* What the selected status is worth, for the line under the pills. */
-  const leadSum = rows.reduce((sum, j) => sum + (tab === 'pipeline'
-    ? Number(sentFor[j.id]?.net_total || j.contract_amount || 0) : worth(j)), 0);
+  const leadSum = rows.reduce((sum, j) => sum + pipe.amountOf(j), 0);
 
   return (
     <div className="min-h-screen bg-paper pb-28 md:pb-12">

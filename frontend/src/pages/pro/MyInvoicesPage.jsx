@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import SkeletonList from '../../components/motion/SkeletonList';
 import api, { formatError, apiBase } from '../../api/client';
 import useEscapeKey from '../../hooks/useEscapeKey';
@@ -66,6 +66,7 @@ export default function MyInvoicesPage() {
   const { t, lang } = useLang();
   const MONTHS = useMemo(monthNames, [lang]);
   const location = useLocation();
+  const navigate = useNavigate();
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -119,8 +120,10 @@ export default function MyInvoicesPage() {
       // "fällig in undefined Tagen" while the totals above them were right.
       setRows((data.invoices || []).map((r) => ({
         ...r,
-        brutto_total: Number(r.gross_total || 0),
-        netto_total: Number(r.net_total || 0),
+        /* A draft's header totals are 0.00 until it is issued; the list
+           sends what its lines come to so far as draft_gross. */
+        brutto_total: Number((r.status === 'draft' ? r.draft_gross : r.gross_total) || 0),
+        netto_total: Number((r.status === 'draft' ? r.draft_net : r.net_total) || 0),
         invoice_date: r.issue_date,
         payment_due_days: r.payment_terms_days,
         payment_status: r.payment_state,
@@ -196,19 +199,11 @@ export default function MyInvoicesPage() {
     finally { setBusy(null); }
   };
 
-  /* A draft can be finished from the list. An external invoice has no job
-     and therefore no editor to go back to, so without these it sat here with
-     no action at all — never issuable, never removable. */
-  const issueDraft = async (inv) => {
-    if (!window.confirm(t('myinv_issue_confirm'))) return;
-    setBusy(inv.id);
-    try {
-      const { data } = await api.post(`/api/invoices/${inv.id}/issue`, {});
-      toast.success(t('myinv_issued_ok', { n: data?.invoice_number || '' }));
-      await load();
-    } catch (e) { toast.error(formatError(e)); }
-    finally { setBusy(null); }
-  };
+  /* A draft is finished in the invoice editor — a jobless one at
+     /invoices/:id/edit. The list used to issue it in place by posting an
+     empty body, and issue() refuses an invoice with no Leistungsdatum, so an
+     external invoice answered every click with a 422 and could only be
+     deleted. */
   const deleteDraft = async (inv) => {
     if (!window.confirm(t('proinv_delete_confirm'))) return;
     setBusy(inv.id);
@@ -432,7 +427,6 @@ export default function MyInvoicesPage() {
                   onMarkPaid={() => markPaid(inv)}
                   onAddPayment={() => setPayDialog(inv)}
                   onStorno={() => setStornoDialog(inv)}
-                  onIssueDraft={() => issueDraft(inv)}
                   onDeleteDraft={() => deleteDraft(inv)}
                 />
               ))}
@@ -482,7 +476,9 @@ export default function MyInvoicesPage() {
       {showExternal && (
         <ExternalInvoiceModal
           onClose={() => setShowExternal(false)}
-          onCreated={async () => { setShowExternal(false); setSourceFilter('external'); await load(); }}
+          /* Straight into the editor: that is where the VAT per line, the
+             readiness check and the confirmation before issuing are. */
+          onCreated={(id) => { setShowExternal(false); navigate(`/invoices/${id}/edit`); }}
           t={t}
         />
       )}
@@ -500,13 +496,21 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
   const [customer, setCustomer] = useState({ name: '', address: '', postal_code: '', city: '', country: '', email: '' });
   // Possible duplicates the server found; nothing is merged without a choice.
   const [dupes, setDupes] = useState(null);
-  const [items, setItems] = useState([{ description: '', qty: 1, unit_net: 0 }]);
+  /* Numbers, not the text of an <input type="number">: Chromium drops the
+     comma there, so "1200,50" arrived as 120050. NumberField reads both
+     conventions and hands back a number (or null). */
+  const [items, setItems] = useState([{ description: '', qty: 1, unit_net: null, kind: 'labor' }]);
+  /* The Leistungsdatum (and, for work over several days, the end of the
+     Leistungszeitraum). Mandatory on an invoice and the date that decides
+     the VAT period; without it issue() refuses the draft. */
+  const [serviceStart, setServiceStart] = useState('');
+  const [serviceEnd, setServiceEnd] = useState('');
   const [dueDays, setDueDays] = useState(14);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
 
   const setItem = (i, patch) => setItems((arr) => arr.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
-  const addItem = () => setItems((arr) => [...arr, { description: '', qty: 1, unit_net: 0 }]);
+  const addItem = () => setItems((arr) => [...arr, { description: '', qty: 1, unit_net: null, kind: 'labor' }]);
   const removeItem = (i) => setItems((arr) => (arr.length > 1 ? arr.filter((_, idx) => idx !== i) : arr));
 
   const netTotal = items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.unit_net) || 0), 0);
@@ -523,11 +527,16 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
      the same thing. */
   const submit = async ({ useId = null, force = false } = {}) => {
     if (!customer.name.trim()) { toast.error(t('myinv_ext_err_name')); return; }
+    if (!serviceStart) { toast.error(t('myinv_ext_err_date')); return; }
+    if (serviceEnd && serviceEnd < serviceStart) { toast.error(t('inv_service_period_invalid')); return; }
+    /* The kind was forced to "other" on every line. It decides the
+       labour/material split printed for § 35a EStG, so it is chosen here and
+       can still be changed in the editor before issuing. */
     const lines = items
       .filter((it) => it.description.trim() && Number(it.unit_net) > 0)
       .map((it, i) => ({
         position: i + 1,
-        kind: 'other',
+        kind: it.kind || 'labor',
         description: it.description.trim(),
         qty: Number(it.qty) || 1,
         unit: 'Stk',
@@ -566,6 +575,8 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
       const { data: inv } = await api.post('/api/invoices', {
         customer_id: customerId,
         lines,
+        service_date_start: serviceStart,
+        service_date_end: serviceEnd && serviceEnd !== serviceStart ? serviceEnd : null,
         payment_terms_days: Number(dueDays) || 14,
         note: note.trim() || null,
       });
@@ -581,7 +592,7 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
         return;
       }
       toast.success(t('myinv_ext_created'));
-      onCreated();
+      onCreated(created.id);
     } catch (e) {
       toast.error(formatError(e) || t('myinv_ext_err_generic'));
     } finally { setSaving(false); }
@@ -620,23 +631,49 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
             <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted mb-2">{t('myinv_ext_items')}</p>
             <div className="space-y-2">
               {items.map((it, i) => (
-                <div key={i} className="flex items-end gap-2" data-testid={`ext-li-${i}`}>
-                  <div className="flex-1">
-                    <input value={it.description} onChange={(e) => setItem(i, { description: e.target.value })} placeholder={t('myinv_ext_li_desc')} className="sm-input w-full text-sm" data-testid={`ext-li-desc-${i}`} />
+                <div key={i} className="space-y-1.5 border-b border-sm-border pb-2 last:border-0" data-testid={`ext-li-${i}`}>
+                  <div className="flex items-center gap-2">
+                    <input value={it.description} onChange={(e) => setItem(i, { description: e.target.value })} placeholder={t('myinv_ext_li_desc')} aria-label={t('myinv_ext_li_desc')} className="sm-input w-full text-sm flex-1" data-testid={`ext-li-desc-${i}`} />
+                    <button onClick={() => removeItem(i)} className="p-2 text-ink-muted hover:text-red-warn" aria-label={t('remove')} data-testid={`ext-remove-line-${i}`}><Trash size={14} /></button>
                   </div>
-                  <div className="w-14">
-                    <input type="number" min="0" step="1" value={it.qty} onChange={(e) => setItem(i, { qty: e.target.value })} placeholder={t('inv_qty')} className="sm-input w-full text-sm" data-testid={`ext-li-qty-${i}`} />
+                  <div className="grid grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)] gap-2">
+                    <label className="text-[10px] text-ink-muted">
+                      {t('inv_qty')}
+                      <NumberField min={0} value={it.qty} onChange={(v) => setItem(i, { qty: v })} className="sm-input w-full text-sm" data-testid={`ext-li-qty-${i}`} />
+                    </label>
+                    <label className="text-[10px] text-ink-muted">
+                      {t('myinv_ext_li_price')}
+                      <NumberField min={0} value={it.unit_net} onChange={(v) => setItem(i, { unit_net: v })} placeholder="0,00" className="sm-input w-full text-sm" data-testid={`ext-li-price-${i}`} />
+                    </label>
+                    <label className="text-[10px] text-ink-muted">
+                      {t('proinv_kind')}
+                      <select value={it.kind} onChange={(e) => setItem(i, { kind: e.target.value })} className="sm-input w-full text-sm" data-testid={`ext-li-kind-${i}`}>
+                        {['labor', 'material', 'travel', 'other'].map((k) => <option key={k} value={k}>{t(`kind_${k}`)}</option>)}
+                      </select>
+                    </label>
                   </div>
-                  <div className="w-24">
-                    <input type="number" min="0" step="0.01" value={it.unit_net} onChange={(e) => setItem(i, { unit_net: e.target.value })} placeholder={t('inv_net')} className="sm-input w-full text-sm" data-testid={`ext-li-price-${i}`} />
-                  </div>
-                  <button onClick={() => removeItem(i)} className="p-2 text-ink-muted hover:text-red-warn" data-testid={`ext-remove-line-${i}`}><Trash size={14} /></button>
                 </div>
               ))}
             </div>
             <button onClick={addItem} className="mt-2 text-xs font-semibold text-teal flex items-center gap-1 hover:underline" data-testid="ext-add-line">
               <PlusCircle size={14} /> {t('myinv_ext_add_line')}
             </button>
+          </div>
+
+          {/* Leistungsdatum / Leistungszeitraum */}
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted mb-2">{t('inv_service_date')}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-[11px] text-ink-muted">
+                {t('inv_service_from')}
+                <input type="date" required value={serviceStart} onChange={(e) => setServiceStart(e.target.value)} className="sm-input w-full text-sm" data-testid="ext-service-start" />
+              </label>
+              <label className="text-[11px] text-ink-muted">
+                {t('inv_service_to')}
+                <input type="date" value={serviceEnd} min={serviceStart || undefined} onChange={(e) => setServiceEnd(e.target.value)} className="sm-input w-full text-sm" data-testid="ext-service-end" />
+              </label>
+            </div>
+            <p className="text-[10px] text-ink-muted mt-1">{t('inv_service_help')}</p>
           </div>
 
           {/* Due + note */}
@@ -648,7 +685,7 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
             <div className="flex items-end">
               <div className="w-full text-right">
                 <p className="text-[11px] text-ink-muted">{t('myinv_ext_net_total')}</p>
-                <p className="text-lg font-headings font-bold text-ink" data-testid="ext-net-total">{netTotal.toFixed(2)} €</p>
+                <p className="text-lg font-headings font-bold text-ink" data-testid="ext-net-total">{fmtEur(netTotal)}</p>
               </div>
             </div>
           </div>
@@ -680,7 +717,7 @@ function ExternalInvoiceModal({ onClose, onCreated, t }) {
         <div className="px-5 py-3 border-t border-sm-border flex gap-2 sticky bottom-0 bg-paper">
           <button onClick={onClose} className="flex-1 border border-sm-border text-ink-soft text-sm py-2 rounded-[10px] hover:bg-cream-soft transition-colors" data-testid="ext-cancel">{t('btn_cancel') || 'Cancel'}</button>
           <button onClick={() => submit()} disabled={saving} className="flex-1 btn-primary text-sm py-2 rounded-[10px] disabled:opacity-50" data-testid="ext-submit">
-            {saving ? <Loader2 size={14} className="animate-spin mx-auto" /> : t('myinv_ext_create')}
+            {saving ? <Loader2 size={14} className="animate-spin mx-auto" /> : t('myinv_ext_create_draft')}
           </button>
         </div>
       </div>
@@ -704,7 +741,7 @@ function StatCard({ icon: Icon, colour, label, value, sub }) {
 
 
 function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid, onAddPayment, onStorno,
-  onIssueDraft, onDeleteDraft }) {
+  onDeleteDraft }) {
   const isStorno = !!inv.is_storno;
   const isCancelled = !!inv.cancelled_by_storno_id;
   /* "External" is an invoice with no job behind it — a paper invoice typed
@@ -811,10 +848,10 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
             </Link>
           )}
           {isDraft && !inv.job_id && (
-            <button type="button" onClick={onIssueDraft} disabled={busy}
-                    className="btn-secondary text-xs" data-testid={`myinv-issue-${inv.id}`}>
-              <CheckCircle2 size={12} className="inline mr-1" />{t('myinv_issue_draft')}
-            </button>
+            <Link to={`/invoices/${inv.id}/edit`} className="btn-secondary text-xs"
+                  data-testid={`myinv-continue-${inv.id}`}>
+              <FileText size={12} className="inline mr-1" />{t('myinv_finish_draft')}
+            </Link>
           )}
           {isDraft && (
             <button type="button" onClick={onDeleteDraft} disabled={busy}

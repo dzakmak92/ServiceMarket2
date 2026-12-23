@@ -484,11 +484,11 @@ function SvsTab({ year, t }) {
     <div className="space-y-4">
       <div className="card-lg flex items-center gap-3 flex-wrap">
         <label className="text-sm text-ink-soft">{t('tax_profit_override')}:</label>
-        <input
-          type="number"
-          step="100"
-          value={profitOverride}
-          onChange={(e) => setProfitOverride(e.target.value)}
+        {/* NumberField: "45000,50" in type="number" arrived as 4500050. */}
+        <NumberField
+          min={0}
+          value={profitOverride === '' ? null : Number(profitOverride)}
+          onChange={(v) => setProfitOverride(v == null ? '' : String(v))}
           className="sm-input w-32 text-sm"
           placeholder={t('tax_profit_auto')}
           data-testid="tax-profit-override"
