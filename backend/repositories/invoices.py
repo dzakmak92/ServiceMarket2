@@ -102,6 +102,131 @@ class IncompleteInvoice(ValueError):
         super().__init__(tax_rules.missing_message(missing))
 
 
+class AlreadyInvoiced(ValueError):
+    """issue() refused: the job already has a live standard or final invoice.
+
+    A second one on top bills the customer twice for the same work. It is
+    not forbidden — a forgotten extra can be billed on its own — but it has
+    to be asked for (`confirm_additional`), not happen because the editor
+    offered an empty form after the first invoice.
+    """
+
+    def __init__(self, existing: dict):
+        self.existing = existing
+        n = existing.get("invoice_number") or ""
+        day = existing.get("issue_date")
+        when = f" am {day.strftime('%d.%m.%Y')}" if day else ""
+        gross = _eur_de(_d(existing.get("gross_total")))
+        super().__init__(
+            f"Für diesen Auftrag wurde{when} bereits die Rechnung {n} über "
+            f"{gross} € ausgestellt. Eine weitere Rechnung würde den Kunden "
+            "doppelt belasten. Wenn Sie wirklich eine zusätzliche Rechnung "
+            "ausstellen möchten, bestätigen Sie das bitte ausdrücklich. "
+            f"(Invoice {n} has already been issued for this job.)")
+
+    def detail(self) -> dict:
+        e = self.existing
+        return {"code": "job_already_invoiced", "message": str(self),
+                "invoice_id": str(e.get("id")) if e.get("id") else None,
+                "invoice_number": e.get("invoice_number"),
+                "issue_date": e["issue_date"].isoformat() if e.get("issue_date") else None,
+                "gross_total": str(_d(e.get("gross_total")))}
+
+
+async def _already_invoiced(con, inv, lines) -> Optional[dict]:
+    """The live standard/final invoice a new standard invoice would duplicate.
+
+    Only a `standard` draft is checked: an Abschlag after the final invoice
+    and a second Schlussrechnung are refused outright elsewhere. A draft that
+    carries nothing but approved Nachträge is the intended way to bill extras
+    after the final invoice, and the Nachtrag check in issue() already stops
+    one from being billed twice, so it needs no confirmation.
+    """
+    if inv["type"] != "standard" or not inv["job_id"]:
+        return None
+    if lines and all(l["source_change_order_id"] for l in lines):
+        return None
+    row = await con.fetchrow(
+        """
+        select id, invoice_number, issue_date, gross_total from invoices
+         where job_id = $1 and id <> $2 and status <> 'draft'
+           and cancelled_at is null and type in ('standard', 'schluss')
+         order by issue_date desc, invoice_number desc
+         limit 1
+        """, inv["job_id"], inv["id"])
+    return dict(row) if row else None
+
+
+async def _follow_profile(con, pro_id: str, inv) -> bool:
+    """Bring a draft in line with the pro's tax status as it is now.
+
+    create_draft() wrote `invoice_country` and `is_kleinunternehmer` onto the
+    draft and nothing ever looked again. An Austrian pro who drew up a draft,
+    then (rightly) ticked "Kleinunternehmer" in Settings, kept a draft that
+    charged 20 % and demanded a UID they do not have: readiness and issue()
+    both read the stale header, so the button stayed disabled for good and
+    the only way out was to delete the draft and start over.
+
+    A draft has no legal effect yet, so it follows the profile: the header is
+    updated and the lines are re-taxed the way readdress_drafts_for_job()
+    re-taxes them for a new customer. An issued invoice keeps what it was
+    issued with — it never reaches here — and a Storno copies its original.
+    Returns whether anything changed.
+    """
+    if inv["status"] != "draft" or inv["type"] == "storno":
+        return False
+    pro = await con.fetchrow(
+        "select invoice_country, is_kleinunternehmer from pro_profiles where id = $1", pro_id)
+    if not pro:
+        return False
+    country = (pro["invoice_country"] or "AT").upper()
+    ku = bool(pro["is_kleinunternehmer"])
+    old_country = (inv["invoice_country"] or "AT").upper()
+    if country == old_country and ku == bool(inv["is_kleinunternehmer"]):
+        return False
+    ctx = await _tax_context(pro_id, str(inv["customer_id"]) if inv["customer_id"] else None,
+                             con=con)
+    rows = await con.fetch(
+        "select * from invoice_lines where invoice_id = $1 order by position", inv["id"])
+    carried = []
+    for l in rows:
+        line = tax_rules.carried_line(dict(l))
+        if country != old_country:
+            # 20 % is an Austrian rate; a line moving to a German invoice
+            # takes the German one for the same treatment.
+            line.pop("vat_rate", None)
+        carried.append(tax_rules.resolve_carried(ctx, line))
+    await con.execute(
+        "update invoices set invoice_country = $2, is_kleinunternehmer = $3 where id = $1",
+        inv["id"], country, ku)
+    await con.execute("delete from invoice_lines where invoice_id = $1", inv["id"])
+    await _insert_lines(con, str(inv["id"]), carried, ctx)
+    return True
+
+
+async def follow_profile(pro_id: str, invoice_id: str) -> bool:
+    """_follow_profile() for one draft, in its own transaction.
+
+    Read first without one: nearly always the draft already matches, and
+    every open of a draft passes through here."""
+    row = await pg.fetchrow(
+        """
+        select 1 from invoices i join pro_profiles p on p.id = i.pro_id
+         where i.id = $1 and i.pro_id = $2 and i.status = 'draft' and i.type <> 'storno'
+           and (upper(coalesce(p.invoice_country, 'AT')) <> upper(coalesce(i.invoice_country, 'AT'))
+                or coalesce(p.is_kleinunternehmer, false) <> coalesce(i.is_kleinunternehmer, false))
+        """, invoice_id, pro_id)
+    if not row:
+        return False
+    async with pg.transaction() as con:
+        inv = await con.fetchrow(
+            "select * from invoices where id = $1 and pro_id = $2 for update",
+            invoice_id, pro_id)
+        if not inv:
+            return False
+        return await _follow_profile(con, pro_id, inv)
+
+
 def _money(v: Decimal) -> Decimal:
     return v.quantize(CENT, rounding=ROUND_HALF_UP)
 
@@ -174,12 +299,15 @@ async def _assert_owned(pro_id: str, *, customer_id: Optional[str] = None,
 
 
 async def _tax_context(pro_id: str, customer_id: Optional[str],
-                       *, is_bauleistung: bool = False) -> tax_rules.TaxContext:
-    pro = await pg.fetchrow(
+                       *, is_bauleistung: bool = False, con=None) -> tax_rules.TaxContext:
+    # `con`: read on the caller's transaction rather than taking a second
+    # pool connection while that one is held.
+    db = con or pg
+    pro = await db.fetchrow(
         "select invoice_country, is_kleinunternehmer from pro_profiles where id = $1", pro_id)
     cust = None
     if customer_id:
-        cust = await pg.fetchrow(
+        cust = await db.fetchrow(
             "select country, type, vat_id, vat_id_validated_at, is_bauleister "
             "from customers where id = $1 and pro_id = $2", customer_id, pro_id)
     return tax_rules.TaxContext(
@@ -330,19 +458,30 @@ async def update_draft(pro_id: str, invoice_id: str, data: dict) -> dict:
     return await get(pro_id, invoice_id)
 
 
+BANK_WARNING = (
+    "Keine Bankverbindung hinterlegt: Auf der Rechnung stehen weder IBAN noch "
+    "QR-Code, Ihr Kunde weiß nicht, wohin er überweisen soll.",
+    "No bank details on file: the invoice will carry no IBAN and no QR code, "
+    "so your customer cannot transfer the money.")
+
+
 async def readiness(pro_id: str, invoice_id: str) -> dict:
     """What issue() would refuse over, asked before pressing the button.
 
     Same rule (tax_rules.missing_for_issue), so the screen and the server
     cannot disagree about whether a draft is complete.
     """
+    # The draft follows the pro's current tax status before it is judged:
+    # a Kleinunternehmer is not asked for a UID because the draft predates
+    # the box being ticked.
+    await follow_profile(pro_id, invoice_id)
     inv = await pg.fetchrow(
         "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
     if not inv:
         raise LookupError("Invoice not found")
     lines = await pg.fetch(
-        "select net_amount, vat_amount, tax_treatment from invoice_lines "
-        "where invoice_id = $1", invoice_id)
+        "select net_amount, vat_amount, tax_treatment, source_change_order_id "
+        "from invoice_lines where invoice_id = $1", invoice_id)
     keep = Decimal(1) - _d(inv["discount_pct"] or 0) / Decimal(100)
     gross = sum(((_d(l["net_amount"]) + _d(l["vat_amount"])) * keep) for l in lines)
     pro = await pg.fetchrow(
@@ -360,10 +499,22 @@ async def readiness(pro_id: str, invoice_id: str) -> dict:
         reverse_charge=any(l["tax_treatment"] == "reverse_charge_13b" for l in lines),
     )
     blocked = await _site_refusal(pg.fetchrow, inv)
+    # Not mandatory by law, so not in `missing`, but an invoice without an
+    # account is one the customer cannot pay: the PDF prints no bank block
+    # and no GiroCode, and that copy is frozen at issue.
+    warnings = []
+    if inv["type"] != "storno" and not ((pro or {}).get("bank_iban") or "").strip():
+        warnings.append({"code": "supplier_bank", "de": BANK_WARNING[0], "en": BANK_WARNING[1]})
+    existing = (await _already_invoiced(pg, inv, lines)
+                if inv["status"] == "draft" else None)
     return {
         "ready": not missing and not blocked and inv["status"] == "draft",
         "missing": [{"code": c, "de": tax_rules.MISSING_LABELS[c][0],
                      "en": tax_rules.MISSING_LABELS[c][1]} for c in missing],
+        "warnings": warnings,
+        # The live invoice this one would duplicate; issuing then needs
+        # `confirm_additional`.
+        "already_invoiced": AlreadyInvoiced(existing).detail() if existing else None,
         # Not a missing field but a refusal: the work site is abroad.
         "blocked": blocked,
         "site_country": await _site_country(inv) if blocked else None,
@@ -373,9 +524,14 @@ async def readiness(pro_id: str, invoice_id: str) -> dict:
 async def issue(pro_id: str, invoice_id: str, *,
                 service_date_start=None, service_date_end=None,
                 payment_terms_days: Optional[int] = None,
-                user_id: Optional[str] = None) -> dict:
+                user_id: Optional[str] = None,
+                confirm_additional: bool = False) -> dict:
     """Freeze and issue. One transaction, so the number is consumed only if
-    the whole operation succeeds."""
+    the whole operation succeeds.
+
+    `confirm_additional` is the pro saying "yes, a further invoice on a job
+    that already has its invoice" — without it that is refused with
+    AlreadyInvoiced."""
     async with pg.transaction() as con:
         inv = await con.fetchrow(
             "select * from invoices where id = $1 and pro_id = $2 for update",
@@ -384,6 +540,11 @@ async def issue(pro_id: str, invoice_id: str, *,
             raise LookupError("Invoice not found")
         if inv["status"] != "draft":
             raise PermissionError(f"Invoice {inv['invoice_number']} is already issued.")
+        # Issued under the tax status the pro has now, not the one they had
+        # when the draft was drawn up (see _follow_profile).
+        if await _follow_profile(con, pro_id, inv):
+            inv = await con.fetchrow(
+                "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
 
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
@@ -429,6 +590,15 @@ async def issue(pro_id: str, invoice_id: str, *,
                         f"Positionen dieses Entwurfs sind bereits mit Rechnung "
                         f"{twice} abgerechnet. Bitte den Entwurf löschen oder "
                         "diese Positionen entfernen.")
+        # A fourth, and the one that happened: the job already has its
+        # invoice, and a second draft with hand-typed positions (or a
+        # Wartungsvertrag's price) was issued beside it — RG-0002 and RG-0003
+        # for the same visit, without a word. The checks above only see
+        # positions that carry a quote or Nachtrag id.
+        if not confirm_additional:
+            existing = await _already_invoiced(con, inv, lines)
+            if existing:
+                raise AlreadyInvoiced(existing)
 
         # The document discount, applied after each line's own. `quotes` has
         # always had one and `invoices` did not, so an offer accepted at 10 %
@@ -781,6 +951,12 @@ def _json_list(v: Any) -> list:
 async def get(pro_id: str, invoice_id: str) -> Optional[dict]:
     inv = await pg.fetchrow(
         "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
+    # A draft shown is a draft as it would be issued: under the pro's current
+    # tax status, so the editor's totals match what issue() will freeze.
+    if inv and inv["status"] == "draft" and inv["type"] != "storno" \
+            and await follow_profile(pro_id, invoice_id):
+        inv = await pg.fetchrow(
+            "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
     if inv:
         # What a Schlussrechnung deducts. Frozen once issued; on a draft it is
         # what issue() would deduct today, so the editor can show the
@@ -1096,6 +1272,10 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
                i.outstanding,
                c.name as customer_name, c.email as customer_email,
                c.phone as customer_phone,
+               -- The customer's page shows the account and a GiroCode for
+               -- what is open, also for an invoice issued before the pro
+               -- entered an IBAN; the reminder links to it.
+               j.share_token,
                $2::date - i.due_date as days_overdue,
                r.id::text as last_reminder_id,
                r.level as last_reminder_level, r.sent_on as last_reminder_on,
@@ -1103,6 +1283,8 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
                top.rank as top_reminder_rank
           from invoices i
           left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
+          left join jobs j on j.id = i.job_id and j.pro_id = i.pro_id
+                          and j.deleted_at is null
           left join lateral (
             select id, level, sent_on, count(*) over () as n from invoice_reminders
              where invoice_id = i.id order by sent_on desc, created_at desc limit 1

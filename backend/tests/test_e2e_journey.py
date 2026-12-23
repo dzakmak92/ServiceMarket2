@@ -1034,7 +1034,14 @@ with TestClient(entry.app) as c:
         check(ok(r, 201, 200), f"a second invoice is drafted -> {r.status_code}")
         wrong_id = r.json().get("id") if r.status_code < 400 else None
         if wrong_id:
+            # The job already has its invoice: a second one is refused unless
+            # the pro confirms it, which is how "Versehentlich verrechnet"
+            # happens by accident in the first place.
             r = c.post(f"/api/invoices/{wrong_id}/issue", json={})
+            check(r.status_code == 409
+                  and (r.json().get("detail") or {}).get("code") == "job_already_invoiced",
+                  f"a second invoice on an invoiced job needs confirming ({r.status_code})")
+            r = c.post(f"/api/invoices/{wrong_id}/issue", json={"confirm_additional": True})
             check(ok(r), "and issued")
 
             # "Mark paid" settled the balance with method='manual', which is

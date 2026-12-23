@@ -105,10 +105,18 @@ export default function OverduePage() {
         .replace('{due}', fmtDate(r.due_date))
         .replace('{days}', String(r.days_overdue)),
     ];
+    /* Today's account, not the one frozen on the invoice: an invoice issued
+       before the IBAN was entered has none, and the reminder is the place
+       to tell the customer where to pay. */
     if (pro?.bank_iban) {
       lines.push('', `${t('overdue_bank')}: ${pro.bank_iban}`
         + (pro.bank_account_holder ? ` (${pro.bank_account_holder})` : ''),
+        ...(pro.bank_bic ? [`BIC: ${pro.bank_bic}`] : []),
         `${t('overdue_reference')}: ${r.invoice_number}`);
+    }
+    /* The customer's page shows the open amount with a GiroCode to scan. */
+    if (r.share_token) {
+      lines.push('', `${t('overdue_pay_link')}: ${window.location.origin}/p/${r.share_token}`);
     }
     lines.push('', t('overdue_signoff'), pro?.business_name || '');
     return lines.filter((l) => l !== undefined).join('\n');
@@ -171,6 +179,21 @@ export default function OverduePage() {
             <p className="text-ink-muted text-sm">{t('overdue_subtitle')}</p>
           </div>
         </div>
+
+        {/* Without an account the reminders ask for money and do not say
+            where to send it. */}
+        {rows.length > 0 && pro && !pro.bank_iban && (
+          <div className="card-lg mb-4 border-amber/40 bg-amber/5 flex items-start gap-3"
+               data-testid="overdue-no-bank">
+            <AlertTriangle size={16} className="text-amber-deep mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-ink">
+              {t('overdue_no_bank')}{' '}
+              <Link to="/settings?tab=invoice_details&return=/overdue" className="underline text-teal font-semibold">
+                {t('inv_fix_in_settings')}
+              </Link>
+            </p>
+          </div>
+        )}
 
         {rows.length === 0 ? (
           <div className="card-lg text-center py-12" data-testid="overdue-empty">

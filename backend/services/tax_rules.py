@@ -255,7 +255,12 @@ MISSING_LABELS: dict[str, tuple[str, str]] = {
     "supplier_name": ("Dein Firmenname", "your business name"),
     "supplier_address": ("Deine Geschäftsadresse (Straße, PLZ, Ort)",
                          "your business address (street, postcode, city)"),
-    "supplier_vat_id": ("Deine UID-Nummer", "your VAT ID (UID)"),
+    # Asked only of an Austrian business that is not a Kleinunternehmer, so
+    # the label says the way out for one who is.
+    "supplier_vat_id": ("Ihre UID-Nummer (als Kleinunternehmer ohne UID: "
+                        "„Kleinunternehmer“ ankreuzen und die Steuernummer eintragen)",
+                        "your VAT ID (UID); as a Kleinunternehmer without one: tick "
+                        "Kleinunternehmer and enter your tax number"),
     "supplier_tax_id": ("Deine USt-IdNr. oder Steuernummer",
                         "your VAT ID or tax number"),
     "customer": ("ein Kunde (Rechnungsempfänger)", "a customer (the recipient)"),

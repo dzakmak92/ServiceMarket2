@@ -86,6 +86,9 @@ class IssueIn(BaseModel):
     service_date_start: Optional[date] = None
     service_date_end: Optional[date] = None
     payment_terms_days: Optional[int] = Field(default=None, ge=0, le=180)
+    # The pro's explicit "yes, a further invoice" on a job that already has
+    # its invoice. Without it that is refused with 409 job_already_invoiced.
+    confirm_additional: bool = False
 
 
 class StornoIn(BaseModel):
@@ -512,11 +515,16 @@ async def issue_invoice(invoice_id: str, body: IssueIn = IssueIn(),
                          service_date_start=body.service_date_start,
                          service_date_end=body.service_date_end,
                          payment_terms_days=body.payment_terms_days,
-                         user_id=user.get("id"))
+                         user_id=user.get("id"),
+                         confirm_additional=body.confirm_additional)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
         raise HTTPException(409, str(e))
+    except repo.AlreadyInvoiced as e:
+        # Structured, so the editor can name the invoice and offer the
+        # deliberate "issue an additional invoice anyway" step.
+        raise HTTPException(409, e.detail())
     except repo.ForeignSite as e:
         raise HTTPException(422, str(e))
     except repo.IncompleteInvoice as e:
