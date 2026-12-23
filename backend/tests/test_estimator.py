@@ -286,7 +286,10 @@ check(not mislabelled,
 print("\n── the pro's own rate wins ──")
 own = E.estimate(key, {"qty": 60}, rates={"maler.anstrich2": 9.5})
 line = next(l for l in own["lines"] if l["rate_key"] == "maler.anstrich2")
-check(line["unit_price"] == 9.5 and line["rate_source"] == "pro", "learned rate replaces the default")
+# A learned rate is a base rate: the answers' uplift rides on top of it, as on
+# the catalogue figure (calc-01).
+check(line["unit_price"] == round(9.5 * line["uplift"], 2) and line["rate_source"] == "pro",
+      "learned rate replaces the default, with the answers' uplift on top")
 check(all(l["rate_source"] == "catalogue"
           for l in E.estimate(key, {"qty": 60})["lines"]), "without rates everything is catalogue")
 
