@@ -242,7 +242,13 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "leitungsortung", "lack_demontage", "netzanmeldung", "stueckfaellung",
           "oeffnung_wand", "raeumpflicht_uebertragung", "grossformat_zweiter_mann",
           "anlage_entleeren", "kein_lift", "transport_werkstatt",
-          "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk"}
+          "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk",
+          # Prices "Abdichtung und Drainage" as its own position.
+          "terrasse_abdichtung"}
+# This list only covers the plainest wording. The full check — every scope
+# note against the priced lines, in every answer state — is
+# tools/catalogue/note_claims.py, run by the export and by
+# tests/test_catalogue_note_claims.py.
 overclaim = [k for k, n in cat["notes"].items()
              if INCLUSION.search(n["de"]) and k not in HONEST]
 check(not overclaim, f"no note promises unpriced work: {overclaim}")

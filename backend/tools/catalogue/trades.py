@@ -173,7 +173,9 @@ ELEKTRIK = [
               options=[("vorhanden", "Vorhanden, abzweigbar"),
                        ("neue_zuleitung", "Neue Zuleitung erforderlich")],
               default="vorhanden",
-              note_if={"neue_zuleitung": "neue_zuleitung_noetig"}),
+              # The answer carries a 45-90 % uplift for that feed, so the
+              # note says it is priced rather than "nicht im Angebot enthalten".
+              note_if={"neue_zuleitung": "neue_zuleitung_enthalten"}),
             Q_ALTANLAGE, Q_BAUJAHR],
         operations=[
             Op("dose", "Dose setzen (Dosenfräse)", "Stk", (0.28, 0.50),

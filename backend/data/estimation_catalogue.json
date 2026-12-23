@@ -562,7 +562,7 @@
     },
     "geruest_nicht_enthalten": {
       "severity": "medium",
-      "de": "Gerüst ist nicht im Angebot enthalten und wird bauseits beigestellt."
+      "de": "Das Gerüst wird bauseits gestellt; Auf- und Abbau sowie Standzeit sind nicht im Angebot enthalten."
     },
     "moebel_bauseits": {
       "severity": "low",
@@ -582,7 +582,7 @@
     },
     "verschnitt_muster": {
       "severity": "low",
-      "de": "Verschnitt ist mit dem angegebenen Prozentsatz kalkuliert. Diagonal- oder Musterverlegung erhöht den Verschnitt."
+      "de": "Diagonal-, Muster- oder versetzte Verlegung erhöht Verlegeaufwand und Verschnitt. Der Mehraufwand ist im Preis berücksichtigt; bei beigestelltem Material ist die Mehrmenge bei der Bestellung einzuplanen."
     },
     "dehnungsfuge": {
       "severity": "low",
@@ -599,6 +599,10 @@
     "folgeschaeden": {
       "severity": "medium",
       "de": "Trocknung und Folgeschäden (Maler, Boden) sind nicht enthalten."
+    },
+    "wasserschaden_trocknung": {
+      "severity": "medium",
+      "de": "Nach einem Wasserschaden muss das Bauteil vor der Sanierung ausgetrocknet sein. Eine technische Trocknung ist nicht enthalten."
     },
     "oeffnung_wand": {
       "severity": "medium",
@@ -638,7 +642,7 @@
     },
     "netzanmeldung": {
       "severity": "high",
-      "de": "Anmeldung beim Netzbetreiber und Zählertausch sind nicht im Angebot enthalten."
+      "de": "Die Anmeldung der Anlage beim Netzbetreiber ist enthalten; Zählertausch und Entgelte des Netzbetreibers sind es nicht."
     },
     "heizlastberechnung": {
       "severity": "high",
@@ -742,7 +746,7 @@
     },
     "nachkontrolle": {
       "severity": "medium",
-      "de": "Eine Nachkontrolle ist im Preis enthalten; weitere Behandlungen nach Aufwand."
+      "de": "Eine Nachkontrolle ist nicht enthalten; sie und weitere Behandlungen werden nach Aufwand verrechnet."
     },
     "laborkosten_extra": {
       "severity": "medium",
@@ -818,7 +822,7 @@
     },
     "kein_absperrventil": {
       "severity": "high",
-      "de": "Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Abstimmung mit der Hausverwaltung und Mehraufwand sind nicht enthalten."
+      "de": "Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Die Abstimmung mit der Hausverwaltung erfolgt bauseits."
     },
     "fallstrang_verdacht": {
       "severity": "high",
@@ -878,7 +882,7 @@
     },
     "wartungsstau": {
       "severity": "medium",
-      "de": "Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen."
+      "de": "Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen. Ein üblicher Mehraufwand ist im Preis berücksichtigt; größere Reparaturen werden nach Aufwand verrechnet."
     },
     "protokoll_versicherung": {
       "severity": "low",
@@ -894,7 +898,10 @@
     },
     "foerderung_barrierefrei": {
       "severity": "low",
-      "de": "Für barrierefreie Umbauten bestehen Förderungen (AT: Länder/Pflegefonds, DE: KfW 455-B, Pflegekasse). Antragstellung ist nicht enthalten."
+      "de": "Ob für den barrierefreien Umbau eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.",
+      "de_country": {
+        "DE": "Förderung (Stand 12/2026, bitte prüfen): Der KfW-Zuschuss 455-B kann derzeit nicht beantragt werden; die KfW kündigt den Neustart für den Verlauf des Jahres 2027 an. Ein Antrag ist nur vor Abschluss des Auftrags möglich. Die Pflegekasse kann bis zu 4.180 € je Maßnahme bezuschussen (§ 40 Abs. 4 SGB XI). Antragstellung ist nicht enthalten."
+      }
     },
     "silikon_wartungsfuge": {
       "severity": "low",
@@ -910,11 +917,18 @@
     },
     "fi_typ_b": {
       "severity": "high",
-      "de": "Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Ist keiner vorhanden, wird er ergänzt und gesondert verrechnet."
+      "de": "Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Da keiner vorhanden ist, ist die Ergänzung im Preis enthalten."
     },
     "netzbetreiber_meldung": {
       "severity": "high",
-      "de": "Ladeeinrichtungen sind beim Netzbetreiber zu melden, ab 11 kW genehmigungspflichtig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht."
+      "de": "Die Anmeldung der Ladeeinrichtung beim Netzbetreiber nach dessen technischen Anschlussbedingungen ist enthalten, eine allfällige Netzverstärkung nicht.",
+      "de_country": {
+        "DE": "Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht."
+      }
+    },
+    "wallbox_bauseits": {
+      "severity": "medium",
+      "de": "Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten."
     },
     "neutralleiter_noetig": {
       "severity": "high",
@@ -946,7 +960,7 @@
     },
     "rauchmelder_pflicht": {
       "severity": "medium",
-      "de": "Rauchwarnmelderpflicht besteht in allen österreichischen Bundesländern und deutschen Ländern; Wartung obliegt je nach Landesrecht Eigentümer oder Mieter."
+      "de": "Ob Rauchwarnmelder vorgeschrieben sind und wer sie warten muss (Eigentümer oder Mieter), richtet sich nach dem Baurecht des jeweiligen Landes."
     },
     "erdarbeiten_extra": {
       "severity": "medium",
@@ -971,6 +985,10 @@
     "mauerdurchbruch": {
       "severity": "medium",
       "de": "Wanddurchführung wird fachgerecht abgedichtet; Putz- und Malerarbeiten sind nicht enthalten."
+    },
+    "neue_zuleitung_enthalten": {
+      "severity": "high",
+      "de": "Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; sie ist im Preis berücksichtigt."
     },
     "arbeitsbuehne": {
       "severity": "medium",
@@ -1022,11 +1040,19 @@
     },
     "deckkraft_farbwechsel": {
       "severity": "medium",
-      "de": "Bei deutlichem Farbwechsel, besonders dunkel auf hell oder bei intensiven Farbtönen, ist ein dritter Anstrich erforderlich. Dieser ist im Grundpreis nicht enthalten und wird gesondert ausgewiesen."
+      "de": "Bei deutlichem Farbwechsel, besonders dunkel auf hell oder bei intensiven Farbtönen, ist ein dritter Anstrich erforderlich. Er ist im Preis berücksichtigt."
     },
     "nikotin_sperrgrund": {
       "severity": "medium",
-      "de": "Nikotin-, Ruß- und Wasserflecken schlagen durch Dispersionsfarbe durch. Ein Isoliergrund ist erforderlich und wird gesondert ausgewiesen."
+      "de": "Nikotin-, Ruß- und Wasserflecken schlagen durch Dispersionsfarbe durch. Der dafür nötige Isoliergrund ist im Preis berücksichtigt."
+    },
+    "untergrund_ausbessern": {
+      "severity": "medium",
+      "de": "Das Ausbessern rissiger oder abblätternder Stellen (lose Teile entfernen, Risse schließen, spachteln) ist im Preis berücksichtigt. Großflächige Putzschäden, Schimmel und Feuchteschäden sind nicht enthalten."
+    },
+    "altanstrich_entfernen": {
+      "severity": "medium",
+      "de": "Das Entfernen loser und abblätternder Altanstriche ist im Preis berücksichtigt. Schäden am Holz darunter werden nach Aufwand verrechnet."
     },
     "trocknung_nutzung": {
       "severity": "medium",
@@ -1058,7 +1084,31 @@
     },
     "grossformat_zweiter_mann": {
       "severity": "medium",
-      "de": "Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt. Ab 120x240 steigt der Aufwand nochmals deutlich und wird gesondert bewertet."
+      "de": "Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt; dieser Aufwand ist im Preis enthalten."
+    },
+    "grossformat_xxl": {
+      "severity": "medium",
+      "de": "Für Formate ab 120x240 ist der zusätzliche Aufwand für Transport, Zuschnitt und Verlegung im Preis berücksichtigt."
+    },
+    "ausgleich_teilweise": {
+      "severity": "medium",
+      "de": "Das Spachteln bzw. Nivellieren kleinerer Unebenheiten ist im Preis enthalten. Ein vollflächiger Ausgleich größerer Höhenunterschiede ist nicht enthalten und wird nach Aufwand verrechnet."
+    },
+    "abdichtung_nicht_enthalten": {
+      "severity": "high",
+      "de": "Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten."
+    },
+    "terrasse_abdichtung": {
+      "severity": "high",
+      "de": "Außenbeläge werden frostsicher und mit Gefälle ausgeführt. Abdichtung und Drainageschicht sind enthalten; der tragende Untergrund wird als normgerecht angenommen."
+    },
+    "belag_folgt": {
+      "severity": "medium",
+      "de": "Fliesen- und Malerarbeiten auf der Abdichtung sind nicht Teil dieser Position und werden gesondert angeboten."
+    },
+    "kleber_aushaerten": {
+      "severity": "medium",
+      "de": "Bei vollflächiger Verklebung ist der Belag bis zur Aushärtung des Klebstoffs nach Herstellerangabe nur eingeschränkt belastbar."
     },
     "belag_nicht_enthalten": {
       "severity": "medium",
@@ -1190,7 +1240,11 @@
     },
     "heizkoerper_kalt": {
       "severity": "medium",
-      "de": "Der Heizkörper muss kalt sein und die Heizung während der Arbeiten und der Trocknung abgeschaltet bleiben. Entleeren oder Abmontieren ist nicht erforderlich und nicht enthalten."
+      "de": "Der Heizkörper muss kalt sein und die Heizung während der Arbeiten und der Trocknung abgeschaltet bleiben."
+    },
+    "heizkoerper_demontage": {
+      "severity": "medium",
+      "de": "Der Heizkörper wird zum Lackieren abgenommen und wieder montiert; dieser Mehraufwand ist im Preis berücksichtigt. Absperren, Entleeren und Wiederbefüllen der Heizung durch einen Installateur sind nicht enthalten."
     },
     "tapete_bauseits_moeglich": {
       "severity": "low",
@@ -1211,6 +1265,26 @@
     "element_enthalten": {
       "severity": "low",
       "de": "Das Element ist im Preis enthalten. Die Spanne entspricht der angegebenen Ausführung; eine höherwertige Ausführung wird gesondert verrechnet."
+    },
+    "rueckbau_nicht_enthalten": {
+      "severity": "high",
+      "de": "Das Angebot gilt für den Aufbau auf einem tragfähigen, trockenen Bestand. Rückbau und Entsorgung des alten Dachaufbaus sind nicht enthalten."
+    },
+    "stoff_bauseits": {
+      "severity": "low",
+      "de": "Der Bezugsstoff wird vom Auftraggeber beigestellt; der Materialanteil entfällt. Für Menge und Eignung des beigestellten Stoffs wird nicht gehaftet."
+    },
+    "unterhalt_monatlich": {
+      "severity": "low",
+      "de": "Preis je Einsatz. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei dreimal pro Woche das 13-Fache und bei täglicher Reinigung (Montag bis Freitag) das 21,7-Fache."
+    },
+    "nullsteuersatz_pv": {
+      "severity": "high",
+      "de": "Lieferung und Installation an den Betreiber unterliegen dem Nullsteuersatz nach § 12 Abs. 3 UStG, wenn die Anlage auf oder in der Nähe eines Wohngebäudes installiert wird; bei einer Bruttoleistung laut Marktstammdatenregister bis 30 kW (peak) gelten die Voraussetzungen als erfüllt."
+    },
+    "pv_ust_pruefen": {
+      "severity": "high",
+      "de": "Über 30 kW (peak) gilt die Vereinfachungsregel des § 12 Abs. 3 UStG nicht; ob der Nullsteuersatz anwendbar ist, ist im Einzelfall zu prüfen. Das Angebot weist den Regelsteuersatz aus."
     },
     "asbest_bauteile_vor_1990": {
       "severity": "critical",
@@ -1252,6 +1326,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -1284,7 +1359,7 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_tragfaehig"
+            "schadhaft": "untergrund_ausbessern"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -1531,6 +1606,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -1563,7 +1639,7 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_tragfaehig"
+            "schadhaft": "untergrund_ausbessern"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -1782,6 +1858,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "wohnflaeche",
@@ -1829,7 +1906,7 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_tragfaehig"
+            "schadhaft": "untergrund_ausbessern"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -2123,6 +2200,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -2155,7 +2233,7 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_tragfaehig"
+            "schadhaft": "untergrund_ausbessern"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -2371,6 +2449,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -2403,7 +2482,7 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_tragfaehig"
+            "schadhaft": "untergrund_ausbessern"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -2643,6 +2722,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "tapetenart",
@@ -2863,6 +2943,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -2895,7 +2976,7 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_tragfaehig"
+            "schadhaft": "untergrund_ausbessern"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -3111,6 +3192,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "ansatz",
@@ -3212,7 +3294,7 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_tragfaehig"
+            "schadhaft": "untergrund_ausbessern"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -3292,7 +3374,6 @@
         }
       ],
       "note_keys": [
-        "verschnitt_muster",
         "untergrund_eben",
         "tapete_bauseits_moeglich"
       ],
@@ -3406,6 +3487,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -3444,7 +3526,7 @@
           "affects": "variant",
           "default": "intakt",
           "note_if": {
-            "abblaetternd": "untergrund_tragfaehig"
+            "abblaetternd": "altanstrich_entfernen"
           },
           "help_de": "",
           "uplift": {
@@ -3642,6 +3724,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -3703,7 +3786,9 @@
           "options": [],
           "affects": "variant",
           "default": false,
-          "note_if": {},
+          "note_if": {
+            "True": "heizkoerper_demontage"
+          },
           "help_de": "",
           "uplift": {
             "True": [
@@ -3853,6 +3938,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -3943,9 +4029,10 @@
             ]
           ],
           "affects": "note",
-          "default": "noetig",
+          "default": "nicht_noetig",
           "note_if": {
-            "noetig": "geruest_nicht_enthalten"
+            "noetig": "geruest_erforderlich",
+            "bauseits": "geruest_nicht_enthalten"
           },
           "help_de": "",
           "uplift": {},
@@ -4115,6 +4202,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -4158,7 +4246,7 @@
           "default": "unbekannt",
           "note_if": {
             "unbekannt": "schimmel_ursache_extra",
-            "wasserschaden": "folgeschaeden"
+            "wasserschaden": "wasserschaden_trocknung"
           },
           "help_de": "",
           "uplift": {},
@@ -4395,6 +4483,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "art",
@@ -4475,7 +4564,7 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_tragfaehig"
+            "schadhaft": "untergrund_ausbessern"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -4669,6 +4758,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -4772,7 +4862,6 @@
         }
       ],
       "note_keys": [
-        "untergrund_tragfaehig",
         "statik_nicht_tragend"
       ],
       "labour_variance": 3.4,
@@ -4907,6 +4996,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund_aussen",
@@ -5025,7 +5115,8 @@
           "affects": "note",
           "default": "noetig",
           "note_if": {
-            "noetig": "geruest_nicht_enthalten"
+            "noetig": "geruest_erforderlich",
+            "bauseits": "geruest_nicht_enthalten"
           },
           "help_de": "",
           "uplift": {},
@@ -5035,7 +5126,6 @@
         }
       ],
       "note_keys": [
-        "geruest_nicht_enthalten",
         "witterung",
         "fassade_haftung"
       ],
@@ -5171,6 +5261,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "verschmutzung",
@@ -5238,7 +5329,8 @@
           "affects": "note",
           "default": "noetig",
           "note_if": {
-            "noetig": "geruest_nicht_enthalten"
+            "noetig": "geruest_erforderlich",
+            "bauseits": "geruest_nicht_enthalten"
           },
           "help_de": "",
           "uplift": {},
@@ -5310,8 +5402,7 @@
         }
       ],
       "note_keys": [
-        "witterung",
-        "geruest_nicht_enthalten"
+        "witterung"
       ],
       "labour_variance": 2.87,
       "site_visit_required": false,
@@ -5422,6 +5513,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "daemmstoff",
@@ -5528,7 +5620,8 @@
           "affects": "note",
           "default": "noetig",
           "note_if": {
-            "noetig": "geruest_nicht_enthalten"
+            "noetig": "geruest_erforderlich",
+            "bauseits": "geruest_nicht_enthalten"
           },
           "help_de": "",
           "uplift": {},
@@ -5538,7 +5631,6 @@
         }
       ],
       "note_keys": [
-        "geruest_nicht_enthalten",
         "witterung",
         "wdvs_details",
         "foerderung"
@@ -5721,6 +5813,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "zustand_holz",
@@ -5947,6 +6040,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund_boden",
@@ -6161,6 +6255,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "baujahr",
@@ -6346,6 +6441,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "bett",
@@ -6534,6 +6630,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -6677,7 +6774,7 @@
           "affects": "variant",
           "default": "wohnraum",
           "note_if": {
-            "bad": "abdichtung_nassbereich",
+            "bad": "abdichtung_nicht_enthalten",
             "aussen": "frostsicher_aussen"
           },
           "help_de": "",
@@ -6754,7 +6851,6 @@
       ],
       "note_keys": [
         "untergrund_eben",
-        "verschnitt_muster",
         "belag_nicht_enthalten"
       ],
       "labour_variance": 2.53,
@@ -6890,6 +6986,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -7206,6 +7303,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "format",
@@ -7229,7 +7327,7 @@
           "affects": "variant",
           "default": "60x120",
           "note_if": {
-            "120x240": "grossformat_zweiter_mann"
+            "120x240": "grossformat_xxl"
           },
           "help_de": "",
           "uplift": {
@@ -7283,8 +7381,8 @@
           "note_if": {
             "estrich_neu": "restfeuchte_messung",
             "fliesen_bestand": "aufbauhoehe",
-            "holzdielen": "untergrund_eben",
-            "unbekannt": "untergrund_eben"
+            "holzdielen": "ausgleich_teilweise",
+            "unbekannt": "ausgleich_teilweise"
           },
           "help_de": "",
           "uplift": {
@@ -7344,7 +7442,7 @@
           "affects": "variant",
           "default": "wohnraum",
           "note_if": {
-            "bad": "abdichtung_nassbereich",
+            "bad": "abdichtung_nicht_enthalten",
             "aussen": "frostsicher_aussen"
           },
           "help_de": "",
@@ -7403,7 +7501,7 @@
         }
       ],
       "note_keys": [
-        "untergrund_eben",
+        "ausgleich_teilweise",
         "grossformat_zweiter_mann",
         "belag_nicht_enthalten"
       ],
@@ -7563,6 +7661,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -7652,7 +7751,7 @@
           "affects": "variant",
           "default": "wohnraum",
           "note_if": {
-            "bad": "abdichtung_nassbereich",
+            "bad": "abdichtung_nicht_enthalten",
             "aussen": "frostsicher_aussen"
           },
           "help_de": "",
@@ -7694,7 +7793,6 @@
         }
       ],
       "note_keys": [
-        "verschnitt_muster",
         "belag_nicht_enthalten"
       ],
       "labour_variance": 2.83,
@@ -7830,6 +7928,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "stufen",
@@ -8089,6 +8188,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "aufbau",
@@ -8169,7 +8269,7 @@
         }
       ],
       "note_keys": [
-        "frostsicher_aussen",
+        "terrasse_abdichtung",
         "gefaelle",
         "witterung",
         "belag_nicht_enthalten"
@@ -8330,6 +8430,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "beanspruchung",
@@ -8438,7 +8539,7 @@
       ],
       "note_keys": [
         "abdichtung_nassbereich",
-        "fliesen_folgt"
+        "belag_folgt"
       ],
       "labour_variance": 2.72,
       "site_visit_required": false,
@@ -8573,6 +8674,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "umfang",
@@ -8636,10 +8738,7 @@
           ],
           "affects": "variant",
           "default": "wohnraum",
-          "note_if": {
-            "bad": "abdichtung_nassbereich",
-            "aussen": "frostsicher_aussen"
-          },
+          "note_if": {},
           "help_de": "",
           "uplift": {
             "kueche": [
@@ -8826,6 +8925,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -8884,10 +8984,7 @@
           ],
           "affects": "variant",
           "default": "wohnraum",
-          "note_if": {
-            "bad": "abdichtung_nassbereich",
-            "aussen": "frostsicher_aussen"
-          },
+          "note_if": {},
           "help_de": "",
           "uplift": {
             "kueche": [
@@ -9044,6 +9141,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -9229,6 +9327,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -9422,6 +9521,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "belagsart",
@@ -9586,6 +9686,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "hoehe",
@@ -9666,9 +9767,7 @@
           "default": "estrich_alt",
           "note_if": {
             "estrich_neu": "restfeuchte_messung",
-            "fliesen_bestand": "aufbauhoehe",
-            "holzdielen": "untergrund_eben",
-            "unbekannt": "untergrund_eben"
+            "fliesen_bestand": "aufbauhoehe"
           },
           "help_de": "",
           "uplift": {
@@ -9708,7 +9807,6 @@
         }
       ],
       "note_keys": [
-        "untergrund_eben",
         "ausgleich_trocknung"
       ],
       "labour_variance": 2.75,
@@ -9797,6 +9895,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -10068,6 +10167,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "verlegung",
@@ -10087,7 +10187,7 @@
           "affects": "variant",
           "default": "klick",
           "note_if": {
-            "vollflaechig": "trocknung_nutzung"
+            "vollflaechig": "kleber_aushaerten"
           },
           "help_de": "",
           "uplift": {
@@ -10137,8 +10237,8 @@
           "note_if": {
             "estrich_neu": "restfeuchte_messung",
             "fliesen_bestand": "aufbauhoehe",
-            "holzdielen": "untergrund_eben",
-            "unbekannt": "untergrund_eben"
+            "holzdielen": "ausgleich_teilweise",
+            "unbekannt": "ausgleich_teilweise"
           },
           "help_de": "",
           "uplift": {
@@ -10213,7 +10313,7 @@
         }
       ],
       "note_keys": [
-        "untergrund_eben",
+        "ausgleich_teilweise",
         "belag_nicht_enthalten",
         "raumklima"
       ],
@@ -10326,6 +10426,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "untergrund",
@@ -10359,8 +10460,8 @@
           "note_if": {
             "estrich_neu": "restfeuchte_messung",
             "fliesen_bestand": "aufbauhoehe",
-            "holzdielen": "untergrund_eben",
-            "unbekannt": "untergrund_eben"
+            "holzdielen": "ausgleich_teilweise",
+            "unbekannt": "ausgleich_teilweise"
           },
           "help_de": "",
           "uplift": {
@@ -10484,7 +10585,7 @@
         }
       ],
       "note_keys": [
-        "untergrund_eben",
+        "ausgleich_teilweise",
         "raumklima",
         "belag_nicht_enthalten"
       ],
@@ -10597,6 +10698,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "zustand_belag",
@@ -10824,6 +10926,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "verlegung",
@@ -11063,6 +11166,7 @@
       "emergency_capable": false,
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -11137,6 +11241,7 @@
           "affects": "variant",
           "default": "abtransport",
           "note_if": {
+            "abtransport": "gruenschnitt_entsorgung",
             "verbleibt": "gruenschnitt_verbleibt"
           },
           "help_de": "",
@@ -11151,8 +11256,7 @@
         }
       ],
       "note_keys": [
-        "mindestpauschale",
-        "gruenschnitt_entsorgung"
+        "mindestpauschale"
       ],
       "labour_variance": 3.62,
       "site_visit_required": false,
@@ -11264,6 +11368,7 @@
       "emergency_capable": false,
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -11318,6 +11423,7 @@
           "affects": "variant",
           "default": "abtransport",
           "note_if": {
+            "abtransport": "gruenschnitt_entsorgung",
             "verbleibt": "gruenschnitt_verbleibt"
           },
           "help_de": "",
@@ -11468,6 +11574,7 @@
       "emergency_capable": false,
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -11531,6 +11638,7 @@
           "affects": "variant",
           "default": "abtransport",
           "note_if": {
+            "abtransport": "gruenschnitt_entsorgung",
             "verbleibt": "gruenschnitt_verbleibt"
           },
           "help_de": "",
@@ -11545,7 +11653,6 @@
         }
       ],
       "note_keys": [
-        "gruenschnitt_entsorgung",
         "mindestpauschale"
       ],
       "labour_variance": 3.71,
@@ -11635,6 +11742,7 @@
       "emergency_capable": false,
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -11737,6 +11845,7 @@
           "affects": "variant",
           "default": "abtransport",
           "note_if": {
+            "abtransport": "gruenschnitt_entsorgung",
             "verbleibt": "gruenschnitt_verbleibt"
           },
           "help_de": "",
@@ -11751,8 +11860,7 @@
         }
       ],
       "note_keys": [
-        "vogelschutz_zeitraum",
-        "abtransport"
+        "vogelschutz_zeitraum"
       ],
       "labour_variance": 3.99,
       "site_visit_required": false,
@@ -11841,6 +11949,7 @@
       "emergency_capable": false,
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -11914,6 +12023,7 @@
           "affects": "variant",
           "default": "abtransport",
           "note_if": {
+            "abtransport": "gruenschnitt_entsorgung",
             "verbleibt": "gruenschnitt_verbleibt"
           },
           "help_de": "",
@@ -12018,6 +12128,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -12250,6 +12361,7 @@
       "emergency_capable": false,
       "condition_axis": "raeumflaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -12429,6 +12541,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -12630,6 +12743,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -12808,6 +12922,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -13033,6 +13148,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -13132,10 +13248,10 @@
         "anwachsgarantie",
         "bewaesserung_bauseits"
       ],
-      "labour_variance": 3.37,
+      "labour_variance": 3.31,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "graben",
@@ -13152,8 +13268,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            120,
-            260
+            30,
+            80
           ],
           "debris_type": "aushub",
           "optional": false,
@@ -13242,6 +13358,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -13372,10 +13489,10 @@
         "wasseranschluss_bauseits",
         "winterfest_machen"
       ],
-      "labour_variance": 2.82,
+      "labour_variance": 2.72,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.08,
+      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "planung",
@@ -13415,10 +13532,10 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            25,
-            60
+            0.0,
+            0.0
           ],
-          "debris_type": "aushub",
+          "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -13505,6 +13622,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -13756,6 +13874,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -13967,6 +14086,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -14169,6 +14289,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -14403,6 +14524,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -14601,6 +14723,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -14721,10 +14844,10 @@
         "entwaesserung",
         "abtransport"
       ],
-      "labour_variance": 3.35,
+      "labour_variance": 3.16,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "graben",
@@ -14741,8 +14864,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            450,
-            950
+            150,
+            270
           ],
           "debris_type": "aushub",
           "optional": false,
@@ -14831,6 +14954,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "stufen",
@@ -15026,6 +15150,7 @@
       "emergency_capable": false,
       "condition_axis": "flaeche",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "groesse",
@@ -15315,6 +15440,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -15590,6 +15716,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -15848,6 +15975,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "abgas",
@@ -16098,6 +16226,7 @@
       "emergency_capable": true,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "ort",
@@ -16356,6 +16485,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -16429,7 +16559,7 @@
           "affects": "variant",
           "default": "vorhanden",
           "note_if": {
-            "neue_zuleitung": "neue_zuleitung_noetig"
+            "neue_zuleitung": "neue_zuleitung_enthalten"
           },
           "help_de": "",
           "uplift": {
@@ -16621,6 +16751,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -16919,6 +17050,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "stromkreise",
@@ -17166,6 +17298,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "statik_nicht_tragend"
@@ -17299,6 +17432,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "asbest_vor_1990",
@@ -17388,6 +17522,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "statik_nicht_tragend",
@@ -17481,6 +17616,7 @@
       "emergency_capable": true,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "zeit",
@@ -17647,6 +17783,7 @@
       "emergency_capable": true,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "art",
@@ -17697,7 +17834,7 @@
             ]
           ],
           "affects": "note",
-          "default": null,
+          "default": "akut",
           "note_if": {
             "wiederkehrend": "kamera_empfohlen"
           },
@@ -17840,6 +17977,7 @@
       "emergency_capable": true,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "umfang",
@@ -18031,6 +18169,7 @@
       "emergency_capable": false,
       "condition_axis": "none",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -18195,6 +18334,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "absperrventil",
@@ -18409,6 +18549,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "typ",
@@ -18620,6 +18761,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "fliesen",
@@ -18845,6 +18987,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "baujahr",
@@ -19077,6 +19220,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "wand",
@@ -19282,6 +19426,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "liter",
@@ -19510,6 +19655,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "baujahr",
@@ -19581,10 +19727,14 @@
             [
               "blei",
               "Blei"
+            ],
+            [
+              "unbekannt",
+              "Unbekannt"
             ]
           ],
           "affects": "note",
-          "default": null,
+          "default": "unbekannt",
           "note_if": {
             "blei": "bleirohre_vor_1970"
           },
@@ -19757,6 +19907,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "entfernung",
@@ -19851,9 +20002,7 @@
           "drops_disposal": {}
         }
       ],
-      "note_keys": [
-        "oeffnung_wand"
-      ],
+      "note_keys": [],
       "labour_variance": 3.16,
       "site_visit_required": false,
       "quote_mode": "fixed",
@@ -19941,6 +20090,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "typ",
@@ -19986,14 +20136,24 @@
               "Vor über 2 Jahren / unbekannt"
             ]
           ],
-          "affects": "note",
-          "default": null,
+          "affects": "variant",
+          "default": "unter_2j",
           "note_if": {
             "ueber_2j": "wartungsstau"
           },
           "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
+          "uplift": {
+            "ueber_2j": [
+              0.15,
+              0.3
+            ]
+          },
+          "material_uplift": {
+            "ueber_2j": [
+              0.15,
+              0.35
+            ]
+          },
           "drops": {},
           "drops_disposal": {}
         },
@@ -20109,6 +20269,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "umfang",
@@ -20272,6 +20433,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "baujahr",
@@ -20333,7 +20495,7 @@
       ],
       "note_keys": [
         "fliesen_nicht_enthalten",
-        "abdichtung_nassbereich"
+        "abdichtung_nicht_enthalten"
       ],
       "labour_variance": 2.98,
       "site_visit_required": false,
@@ -20491,6 +20653,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "baujahr",
@@ -20764,6 +20927,7 @@
       "emergency_capable": true,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "symptom",
@@ -20995,6 +21159,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "objekt",
@@ -21036,14 +21201,36 @@
         {
           "key": "stromkreise",
           "label_de": "Anzahl Stromkreise",
-          "type": "number",
-          "unit": "Stk",
-          "options": [],
-          "affects": "qty",
-          "default": 12,
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_12",
+              "Bis 12"
+            ],
+            [
+              "13_24",
+              "13 bis 24"
+            ],
+            [
+              "ueber_24",
+              "Mehr als 24"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_12",
           "note_if": {},
           "help_de": "",
-          "uplift": {},
+          "uplift": {
+            "13_24": [
+              0.2,
+              0.4
+            ],
+            "ueber_24": [
+              0.6,
+              1.0
+            ]
+          },
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
@@ -21068,7 +21255,7 @@
             ]
           ],
           "affects": "note",
-          "default": null,
+          "default": "periodisch",
           "note_if": {
             "verkauf": "befund_uebergabe"
           },
@@ -21193,6 +21380,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -21369,6 +21557,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -21582,6 +21771,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "art",
@@ -21743,6 +21933,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -21904,6 +22095,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "durchbruch",
@@ -21913,16 +22105,17 @@
           "options": [],
           "affects": "variant",
           "default": true,
-          "note_if": {},
+          "note_if": {
+            "True": "mauerdurchbruch"
+          },
           "help_de": "",
-          "uplift": {
-            "True": [
-              0.2,
-              0.45
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "durchfuehrung"
             ]
           },
-          "material_uplift": {},
-          "drops": {},
           "drops_disposal": {}
         },
         {
@@ -21976,8 +22169,7 @@
         }
       ],
       "note_keys": [
-        "e_befund",
-        "mauerdurchbruch"
+        "e_befund"
       ],
       "labour_variance": 3.5,
       "site_visit_required": false,
@@ -22089,6 +22281,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "vorhanden",
@@ -22218,6 +22411,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -22423,6 +22617,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "entfernung",
@@ -22506,7 +22701,7 @@
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": false,
           "note_if": {
             "False": "fi_typ_b"
@@ -22514,13 +22709,17 @@
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "True": [
+              "fi"
+            ]
+          },
           "drops_disposal": {}
         }
       ],
       "note_keys": [
         "netzbetreiber_meldung",
-        "fi_typ_b",
+        "wallbox_bauseits",
         "foerderung",
         "lastmanagement"
       ],
@@ -22554,16 +22753,39 @@
         },
         {
           "key": "absicherung",
-          "label_de": "Absicherung und FI im Verteiler",
+          "label_de": "Absicherung (LS) im Verteiler",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            1.6
+            0.5,
+            1.0
           ],
           "material_per_unit": [
-            120,
-            280
+            30,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fi",
+          "label_de": "FI-Schutzschalter Typ A EV bzw. Typ B",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.6
+          ],
+          "material_per_unit": [
+            90,
+            200
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -22629,12 +22851,12 @@
       "label_de": "Verteiler erweitern (einzelne Stromkreise)",
       "unit": "Stk",
       "setup_hours": [
-        0.5,
-        1.0
+        0.75,
+        1.5
       ],
       "typical_size": [
         1,
-        1
+        4
       ],
       "market_band_at": [
         220,
@@ -22657,6 +22879,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "stromkreise",
@@ -22744,10 +22967,10 @@
         "abschaltung",
         "e_befund"
       ],
-      "labour_variance": 3.57,
+      "labour_variance": 3.53,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.18,
+      "small_job_premium": 1.52,
       "operations": [
         {
           "key": "montage",
@@ -22778,8 +23001,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.8
+            0.15,
+            0.3
           ],
           "material_per_unit": [
             0.0,
@@ -22831,6 +23054,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "wohnflaeche",
@@ -22958,7 +23182,6 @@
         }
       ],
       "note_keys": [
-        "e_befund",
         "staub",
         "koordination_gewerke",
         "abschaltung"
@@ -23142,6 +23365,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -23349,6 +23573,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "parteien",
@@ -23550,6 +23775,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "statik_pflicht",
@@ -23685,6 +23911,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "statik_nicht_tragend"
@@ -23772,6 +23999,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "aufmass_vor_fertigung",
@@ -23883,6 +24111,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "standzeit",
@@ -23994,6 +24223,7 @@
       "emergency_capable": true,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "schloss",
@@ -24173,6 +24403,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "aufmass_vor_fertigung"
@@ -24283,6 +24514,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "aufmass_vor_fertigung",
@@ -24418,6 +24650,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "aufmass_vor_fertigung",
@@ -24552,6 +24785,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "montageanleitung_bauseits"
@@ -24616,6 +24850,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "anschluesse_vorhanden",
@@ -24751,6 +24986,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "abtransport",
@@ -24839,6 +25075,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "aufmass_vor_fertigung",
@@ -24974,6 +25211,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "stromanschluss_bauseits"
@@ -25084,6 +25322,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "untergrund_tragfaehig",
@@ -25196,6 +25435,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "aufmass_vor_fertigung"
@@ -25306,6 +25546,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "geruest_erforderlich",
@@ -25442,6 +25683,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "geruest_erforderlich",
@@ -25553,11 +25795,12 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "gefaelle",
         "witterung",
-        "abtransport"
+        "rueckbau_nicht_enthalten"
       ],
       "labour_variance": 2.45,
       "site_visit_required": true,
@@ -25665,6 +25908,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "behoerdlich_vorgeschrieben"
@@ -25729,6 +25973,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "anlage_entleeren",
@@ -25864,6 +26109,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "estrich_folgt",
@@ -25975,6 +26221,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "foerderung",
@@ -26111,6 +26358,7 @@
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "rauchfangkehrer",
@@ -26199,6 +26447,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "halteverbot",
@@ -26311,6 +26560,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "abtransport",
@@ -26399,6 +26649,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -26571,6 +26822,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -26741,6 +26993,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "geschosse",
@@ -26889,6 +27142,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "schaedling",
@@ -27092,6 +27346,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -27275,6 +27530,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -27482,6 +27738,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -27676,6 +27933,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "grundstueck",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -27838,20 +28096,20 @@
       "label_de": "Unterhaltsreinigung Büro (pro Einsatz)",
       "unit": "m2",
       "setup_hours": [
-        0.2,
-        0.4
+        0.15,
+        0.3
       ],
       "typical_size": [
         80,
         400
       ],
       "market_band_at": [
-        1.2,
-        3.5
+        0.12,
+        0.3
       ],
       "market_band_de": [
-        1.3,
-        3.8
+        0.12,
+        0.32
       ],
       "band_basis": "per_unit",
       "sources": [],
@@ -27862,6 +28120,7 @@
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "flaeche",
@@ -27999,11 +28258,13 @@
           "drops_disposal": {}
         }
       ],
-      "note_keys": [],
-      "labour_variance": 4.38,
+      "note_keys": [
+        "unterhalt_monatlich"
+      ],
+      "labour_variance": 3.08,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.05,
+      "small_job_premium": 1.36,
       "operations": [
         {
           "key": "reinigung",
@@ -28011,12 +28272,12 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.03,
-            0.072
+            0.004,
+            0.0065
           ],
           "material_per_unit": [
-            0.06,
-            0.18
+            0.01,
+            0.03
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -28060,16 +28321,62 @@
       "emergency_capable": false,
       "condition_axis": "moebel",
       "access_axis": "werkstatt",
-      "guided_form": [],
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "stoff_bauseits",
+          "label_de": "Bezugsstoff wird beigestellt",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "False": "stoff_bauseits_moeglich",
+            "True": "stoff_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "True": [
+              "stoff"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
-        "stoff_bauseits_moeglich",
         "transport_werkstatt"
       ],
-      "labour_variance": 3.1,
+      "labour_variance": 3.05,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.03,
+      "small_job_premium": 1.02,
       "operations": [
+        {
+          "key": "transport",
+          "label_de": "Abholung und Rücklieferung (Werkstatt)",
+          "unit": "Stk",
+          "kind": "travel",
+          "hours_per_unit": [
+            2.0,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "demontage",
           "label_de": "Altbezug abnehmen",
@@ -28171,6 +28478,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": "pv_zero",
       "guided_form": [],
       "note_keys": [
         "netzanmeldung",
@@ -28307,6 +28615,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "stunden",
@@ -28458,6 +28767,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "laenge",
@@ -28716,6 +29026,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -28876,6 +29187,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -29086,6 +29398,7 @@
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "bauart",
@@ -29312,6 +29625,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -29447,6 +29761,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -29620,6 +29935,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -29807,6 +30123,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -29963,6 +30280,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [
         {
           "key": "anzahl",
@@ -30187,6 +30505,7 @@
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "unabhaengigkeit",
@@ -30275,6 +30594,7 @@
       "emergency_capable": false,
       "condition_axis": "fahrzeug",
       "access_axis": "werkstatt",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "aw_modellabhaengig",
@@ -30363,6 +30683,7 @@
       "emergency_capable": false,
       "condition_axis": "fahrzeug",
       "access_axis": "werkstatt",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "rdks_sensoren"
@@ -30427,6 +30748,7 @@
       "emergency_capable": false,
       "condition_axis": "fahrzeug",
       "access_axis": "werkstatt",
+      "vat_treatment_de": null,
       "guided_form": [],
       "note_keys": [
         "verschleissteile_extra"

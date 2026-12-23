@@ -58,12 +58,20 @@ ELEKTRIK_DEEP = [
           Q("objekt", "Objekt", "choice", affects="variant",
             options=[("wohnung", "Wohnung"), ("haus", "Einfamilienhaus"),
                      ("gewerbe", "Gewerbeobjekt")], default="wohnung"),
-          Q("stromkreise", "Anzahl Stromkreise", "number", unit="Stk", default=12,
-            affects="qty"),
+          # One Befund covers one installation. The circuit count used to be the
+          # job's quantity, so the opening state (12 circuits) priced twelve
+          # complete inspections — Sichtprüfung and Protokoll included — at
+          # 1,269-4,686 EUR against a 150-350 EUR band. The circuits make the
+          # measuring take longer; they do not multiply the visit. So they are
+          # a band of the installation's size and move the hours only.
+          Q("stromkreise", "Anzahl Stromkreise", "choice", affects="variant",
+            options=[("bis_12", "Bis 12"), ("13_24", "13 bis 24"),
+                     ("ueber_24", "Mehr als 24")],
+            default="bis_12"),
           Q("anlass", "Anlass", "choice", affects="note",
             options=[("verkauf", "Verkauf/Vermietung"), ("periodisch", "Periodisch"),
                      ("schaden", "Nach Schaden")],
-            note_if={"verkauf": "befund_uebergabe"})],
+            default="periodisch", note_if={"verkauf": "befund_uebergabe"})],
       operations=[Op("sichtpruefung", "Sichtprüfung", "Stk", (0.4, 0.8)),
                   Op("messung", "Messungen nach ÖVE/ÖNORM E 8001 bzw. DIN VDE 0100-600",
                      "Stk", (0.8, 1.4)),
@@ -124,9 +132,14 @@ ELEKTRIK_DEEP = [
       label_de="Außensteckdose setzen (IP44)", unit="Stk",
       setup_hours=(0.4, 0.8), typical_size=(1, 3),
       market_band_at=(180, 450), market_band_de=(190, 480), band_basis="total",
-      confidence="low", sources=SRC, note_keys=["e_befund", "mauerdurchbruch"],
+      confidence="low", sources=SRC, note_keys=["e_befund"],
+      # The penetration is its own operation (`durchfuehrung`), so answering
+      # "no" removes that operation; it used to carry a 20-45 % uplift on the
+      # default answer instead, which priced the hole twice and left it in
+      # the quote when there was none to make.
       guided_form=[Q("durchbruch", "Wanddurchführung nötig?", "bool",
-                     affects="variant", default=True),
+                     affects="variant", default=True,
+                     note_if={True: "mauerdurchbruch"}),
                    Q("entfernung", "Entfernung zum Verteiler", "number", unit="lfm",
                      default=6, affects="qty")],
       operations=[Op("durchfuehrung", "Wanddurchführung herstellen", "Stk", (0.5, 1.0),
@@ -168,7 +181,7 @@ ELEKTRIK_DEEP = [
       setup_hours=(0.6, 1.2), typical_size=(1, 1),
       market_band_at=(500, 1500), market_band_de=(550, 1600), band_basis="total",
       confidence="high", sources=["wallbox-kosten.at/wallbox-kosten/installation"],
-      note_keys=["netzbetreiber_meldung", "fi_typ_b", "foerderung",
+      note_keys=["netzbetreiber_meldung", "wallbox_bauseits", "foerderung",
                  "lastmanagement"],
       guided_form=[
           Q("entfernung", "Entfernung Verteiler zur Wallbox", "number", unit="lfm",
@@ -180,12 +193,19 @@ ELEKTRIK_DEEP = [
             default="aufputz", note_if={"erdverlegt": "erdarbeiten_extra"}),
           Q("verteiler_platz", "Platz im Verteiler frei?", "bool", affects="note",
             default=True, note_if={False: "verteiler_erweiterung"}),
-          Q("fi_vorhanden", "FI Typ A/B vorhanden?", "bool", affects="note",
+          # The FI is its own position now and an existing one removes it
+          # (elek-02): the total used to carry 120-280 EUR of FI material
+          # whatever the answer, under a note saying it was billed separately.
+          Q("fi_vorhanden", "FI Typ A/B vorhanden?", "bool", affects="variant",
             default=False, note_if={False: "fi_typ_b"})],
       operations=[Op("zuleitung", "Zuleitung verlegen", "Stk", (1.5, 3.0),
                      material_per_unit=(90, 220)),
-                  Op("absicherung", "Absicherung und FI im Verteiler", "Stk", (0.8, 1.6),
-                     material_per_unit=(120, 280)),
+                  # Split from one "Absicherung und FI" line with 0.8-1.6 h and
+                  # 120-280 EUR, unchanged in sum when the FI is needed.
+                  Op("absicherung", "Absicherung (LS) im Verteiler", "Stk", (0.5, 1.0),
+                     material_per_unit=(30, 80)),
+                  Op("fi", "FI-Schutzschalter Typ A EV bzw. Typ B", "Stk", (0.3, 0.6),
+                     material_per_unit=(90, 200)),
                   Op("montage", "Wallbox montieren und anschließen", "Stk", (1.0, 2.0)),
                   Op("inbetriebnahme", "Inbetriebnahme, Messung, Anmeldung", "Stk",
                      (0.8, 1.5))]),
@@ -193,7 +213,11 @@ ELEKTRIK_DEEP = [
     # ── Verteiler und Sanierung ──────────────────────────────────────
     J(key="elektrik.verteiler_klein", trade="elektrik", group=G, segment=S,
       label_de="Verteiler erweitern (einzelne Stromkreise)", unit="Stk",
-      setup_hours=(0.5, 1.0), typical_size=(1, 1),
+      # The per-installation part of the check (Isolations-/Schleifenmessung
+      # set-up, Beschriftung of the board) sits in the setup; only the work per
+      # new circuit scales. Unchanged at one circuit, where the band is
+      # checked; two circuits no longer double the whole Prüfung.
+      setup_hours=(0.75, 1.5), typical_size=(1, 4),
       market_band_at=(220, 650), market_band_de=(240, 700), band_basis="total",
       confidence="medium", sources=SRC, note_keys=["abschaltung", "e_befund"],
       guided_form=[Q("stromkreise", "Neue Stromkreise", "number", unit="Stk",
@@ -202,14 +226,15 @@ ELEKTRIK_DEEP = [
                      default=True, note_if={False: "verteiler_erweiterung"})],
       operations=[Op("montage", "Automaten und FI ergänzen", "Stk", (0.8, 1.6),
                      material_per_unit=(45, 130)),
-                  Op("pruefung", "Prüfung und Beschriftung", "Stk", (0.4, 0.8))]),
+                  Op("pruefung", "Prüfung und Beschriftung", "Stk", (0.15, 0.3))]),
 
     J(key="elektrik.wohnung_neuinstallation", trade="elektrik", group=G, segment=S,
       label_de="Elektroinstallation Wohnung komplett", unit="m2",
       setup_hours=(3.0, 6.0), typical_size=(50, 120),
       market_band_at=(85, 180), market_band_de=(90, 190), confidence="medium",
-      sources=SRC, note_keys=["e_befund", "staub", "koordination_gewerke",
-                              "abschaltung"],
+      # No `e_befund` ("Elektrobefund … nicht enthalten"): the job ends with
+      # its own "Messung, Befund, Übergabe" position.
+      sources=SRC, note_keys=["staub", "koordination_gewerke", "abschaltung"],
       guided_form=[
           Q("wohnflaeche", "Wohnfläche", "number", unit="m2", default=75, affects="qty"),
           Q_BAUJAHR, Q_ALTANLAGE,

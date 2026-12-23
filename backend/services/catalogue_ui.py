@@ -1043,9 +1043,13 @@ FIELD_HELP_NOT_QTY: dict[str, str] = {
 QTY_HELP: dict[str, dict[str, str]] = {
     "typical": {
         "de": "Typisch {lo}–{hi} {unit}",
-        "en": "Unknown buried services mean digging carefully. That is priced; chasing and making good are not.",
-        "tr": "Bilinmeyen yeraltı hatları dikkatli kazı demek. Bu hesapta; kırım ve sıva değil.",
-        "es": "Conducciones enterradas desconocidas obligan a excavar con cuidado. Eso está calculado; rozar y repasar no.",
+        # E21: these three were a field-help sentence about buried services,
+        # pasted into the wrong row — every English, Turkish and Spanish
+        # quantity field said it instead of the typical size. The parity test
+        # in tests/test_catalogue_data_fixes.py keeps the placeholders in step.
+        "en": "Typically {lo}–{hi} {unit}",
+        "tr": "Genellikle {lo}–{hi} {unit}",
+        "es": "Normalmente {lo}–{hi} {unit}",
     },
     "whole": {
         "de": "Preis gilt je {unit}",

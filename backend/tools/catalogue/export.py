@@ -80,16 +80,25 @@ NOTES = {
   "untergrund_tragfaehig": {"severity":"medium","de":"Angebot gilt für tragfähigen, trockenen Untergrund. Risse, Schimmel oder nicht tragfähige Altanstriche sind nicht enthalten."},
   "untergrund_eben": {"severity":"medium","de":"Untergrund wird als eben und tragfähig angenommen. Ausgleichsarbeiten sind nicht enthalten."},
   "altbau_untergrund": {"severity":"medium","de":"Bei Altbauten ist der Untergrund oft nicht lot- und fluchtgerecht. Ausgleich nach Aufwand."},
-  "geruest_nicht_enthalten": {"severity":"medium","de":"Gerüst ist nicht im Angebot enthalten und wird bauseits beigestellt."},
+  # Attached only when the customer said they supply the scaffold. It was
+  # also printed for "Gerüst wird benötigt", telling the customer to supply
+  # the very scaffold they had just asked the painter to bring (mal-02).
+  "geruest_nicht_enthalten": {"severity":"medium","de":"Das Gerüst wird bauseits gestellt; Auf- und Abbau sowie Standzeit sind nicht im Angebot enthalten."},
   "moebel_bauseits": {"severity":"low","de":"Möbel werden bauseits ausgeräumt bzw. mittig gestellt und abgedeckt."},
   "staub": {"severity":"low","de":"Staubschutz und tägliche Grobreinigung sind enthalten. Feinreinigung nicht enthalten."},
   "altgeraet_entsorgung": {"severity":"low","de":"Entsorgung des Altgeräts ist enthalten."},
   "witterung": {"severity":"low","de":"Ausführung witterungsabhängig; Verzögerungen begründen keinen Preisnachlass."},
-  "verschnitt_muster": {"severity":"low","de":"Verschnitt ist mit dem angegebenen Prozentsatz kalkuliert. Diagonal- oder Musterverlegung erhöht den Verschnitt."},
+  # Printed only for the answers that surcharge it. As a fixed note it said
+  # "mit dem angegebenen Prozentsatz kalkuliert" on jobs where the covering —
+  # the thing that is cut — is not in the price at all.
+  "verschnitt_muster": {"severity":"low","de":"Diagonal-, Muster- oder versetzte Verlegung erhöht Verlegeaufwand und Verschnitt. Der Mehraufwand ist im Preis berücksichtigt; bei beigestelltem Material ist die Mehrmenge bei der Bestellung einzuplanen."},
   "dehnungsfuge": {"severity":"low","de":"Dehnungsfugen werden nach Herstellervorgabe ausgeführt."},
   "raumklima": {"severity":"low","de":"Raumklima 18-24 °C und 45-65 % rel. Luftfeuchte sind bauseits sicherzustellen."},
   "absperrventil": {"severity":"low","de":"Funktionsfähiges Absperrventil wird vorausgesetzt."},
   "folgeschaeden": {"severity":"medium","de":"Trocknung und Folgeschäden (Maler, Boden) sind nicht enthalten."},
+  # The mould job paints the wall again itself, so "Folgeschäden (Maler …)
+  # nicht enthalten" contradicted its own last line.
+  "wasserschaden_trocknung": {"severity":"medium","de":"Nach einem Wasserschaden muss das Bauteil vor der Sanierung ausgetrocknet sein. Eine technische Trocknung ist nicht enthalten."},
   "oeffnung_wand": {"severity":"medium","de":"Öffnen und Verschließen von Wand bzw. Boden ist enthalten; Oberflächenwiederherstellung nicht."},
   "abtransport": {"severity":"low","de":"Abtransport und Deponiegebühren sind kalkuliert; Mulde bauseits stellplatzpflichtig."},
 
@@ -101,7 +110,9 @@ NOTES = {
   "brandschutz_abstand": {"severity":"high","de":"Die vorgeschriebenen Sicherheitsabstände zu brennbaren Bauteilen sind einzuhalten; bauseits zu prüfen."},
   "genehmigung_bau": {"severity":"high","de":"Baubehördliche Genehmigung ist bauseits einzuholen und nicht im Angebot enthalten."},
   "genehmigung_strasse": {"severity":"high","de":"Genehmigung für die Nutzung öffentlichen Grundes ist bauseits einzuholen."},
-  "netzanmeldung": {"severity":"high","de":"Anmeldung beim Netzbetreiber und Zählertausch sind nicht im Angebot enthalten."},
+  # The PV job prices "Inbetriebnahme und Anmeldung" as its own position; the
+  # note said the Anmeldung was not included.
+  "netzanmeldung": {"severity":"high","de":"Die Anmeldung der Anlage beim Netzbetreiber ist enthalten; Zählertausch und Entgelte des Netzbetreibers sind es nicht."},
   "heizlastberechnung": {"severity":"high","de":"Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 / DIN EN 12831 wird empfohlen."},
   "geruest_erforderlich": {"severity":"high","de":"Für diese Arbeiten ist ein Gerüst erforderlich; es ist nicht im Angebot enthalten."},
   "aufmass_vor_fertigung": {"severity":"high","de":"Fertigung erst nach Aufmaß vor Ort. Maßabweichungen zum Plan können den Preis ändern."},
@@ -127,7 +138,8 @@ NOTES = {
   "versicherung": {"severity":"medium","de":"Transportversicherung deckt den gesetzlichen Rahmen; Höherwertversicherung auf Wunsch."},
   "wertgegenstaende": {"severity":"medium","de":"Wertgegenstände und persönliche Unterlagen sind vor Beginn zu entnehmen."},
   "raeumung_waehrend": {"severity":"medium","de":"Die Räume sind während der Behandlung und der Nachwirkzeit nicht zu betreten."},
-  "nachkontrolle": {"severity":"medium","de":"Eine Nachkontrolle ist im Preis enthalten; weitere Behandlungen nach Aufwand."},
+  # Said "im Preis enthalten" on a job with no follow-up visit in it (svc-09).
+  "nachkontrolle": {"severity":"medium","de":"Eine Nachkontrolle ist nicht enthalten; sie und weitere Behandlungen werden nach Aufwand verrechnet."},
   "laborkosten_extra": {"severity":"medium","de":"Laboranalysen und Materialprüfungen werden gesondert verrechnet."},
   "unabhaengigkeit": {"severity":"medium","de":"Das Gutachten wird unabhängig erstellt; ein bestimmtes Ergebnis kann nicht zugesagt werden."},
   "transport_werkstatt": {"severity":"low","de":"Abholung und Rücklieferung in die Werkstatt sind enthalten."},
@@ -148,7 +160,9 @@ NOTES = {
 
   # ── Sanitär depth ────────────────────────────────────────────────────
   "bleirohre_vor_1970": {"severity":"critical","de":"Bleileitungen sind gesundheitsschädlich und in Gebäuden vor 1970 möglich. Wird Blei vorgefunden, ist der gesamte Strang zu tauschen; dies ist im Angebot nicht enthalten."},
-  "kein_absperrventil": {"severity":"high","de":"Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Abstimmung mit der Hausverwaltung und Mehraufwand sind nicht enthalten."},
+  # "Mehraufwand … nicht enthalten" was printed for an answer that carries a
+  # 15-35 % surcharge for exactly that Mehraufwand.
+  "kein_absperrventil": {"severity":"high","de":"Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Die Abstimmung mit der Hausverwaltung erfolgt bauseits."},
   "fallstrang_verdacht": {"severity":"high","de":"Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Fallstrangreinigung und ggf. Kamerabefahrung werden gesondert verrechnet."},
   "aufbauhoehe_kritisch": {"severity":"high","de":"Für eine bodengleiche Dusche ist eine ausreichende Aufbauhöhe erforderlich. Ist sie nicht gegeben, sind Ablaufvariante oder Aufbau anzupassen; Mehraufwand nach Aufwand."},
   "abstimmung_hausgemeinschaft": {"severity":"high","de":"Arbeiten am Steigstrang erfordern Abstimmung mit Hausverwaltung und Miteigentümern sowie eine Wasserabschaltung."},
@@ -163,18 +177,46 @@ NOTES = {
   "ersatzteil_verfuegbarkeit": {"severity":"medium","de":"Bei unbekanntem Hersteller kann die Ersatzteilbeschaffung Mehraufwand verursachen oder einen Komplettaustausch erfordern."},
   "kamera_empfohlen": {"severity":"medium","de":"Bei wiederkehrenden Verstopfungen wird eine Kamerabefahrung empfohlen, um die Ursache zu finden."},
   "fremdkoerper": {"severity":"medium","de":"Schäden durch Fremdkörper (Feuchttücher, Hygieneartikel) sind nicht vom Angebot gedeckt."},
-  "wartungsstau": {"severity":"medium","de":"Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen."},
+  "wartungsstau": {"severity":"medium","de":"Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen. Ein üblicher Mehraufwand ist im Preis berücksichtigt; größere Reparaturen werden nach Aufwand verrechnet."},
   "protokoll_versicherung": {"severity":"low","de":"Das Protokoll ist für die Vorlage bei Versicherung oder Hausverwaltung geeignet."},
   "notdienst_pauschale": {"severity":"low","de":"Die Anfahrtspauschale wird bei Auftragserteilung angerechnet."},
   "wartungsvertrag": {"severity":"low","de":"Im Rahmen eines Wartungsvertrags gelten reduzierte Sätze und ein bevorzugter Termin."},
-  "foerderung_barrierefrei": {"severity":"low","de":"Für barrierefreie Umbauten bestehen Förderungen (AT: Länder/Pflegefonds, DE: KfW 455-B, Pflegekasse). Antragstellung ist nicht enthalten."},
+  # Per country (san-16). The old text sent German customers to KfW 455-B,
+  # which takes no applications at present, and named an Austrian
+  # "Pflegefonds" route that could not be confirmed, so the AT text names no
+  # programme. DE, checked 23.12.2026:
+  #   · kfw.de, Barrierereduzierung (455-B): "Diesen Zuschuss können Sie nicht
+  #     mehr beantragen" / "Antragstellung ist auch in 2027 wieder möglich" /
+  #     "Die Förderung startet daher erst im Verlauf des Jahres 2027"; a
+  #     Vorhaben must not have begun, and "Als Beginn eines Vorhabens gilt der
+  #     Abschluss von Liefer- oder Leistungsverträgen".
+  #   · § 40 Abs. 4 Satz 2 SGB XI (gesetze-im-internet.de): "Die Zuschüsse
+  #     dürfen einen Betrag in Höhe von 4 180 Euro je Maßnahme nicht
+  #     übersteigen."
+  # The KfW status changes with the federal budget, hence "Stand … bitte prüfen".
+  "foerderung_barrierefrei": {"severity":"low","de":"Ob für den barrierefreien Umbau eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.",
+                              "de_country":{"DE":"Förderung (Stand 12/2026, bitte prüfen): Der KfW-Zuschuss 455-B kann derzeit nicht beantragt werden; die KfW kündigt den Neustart für den Verlauf des Jahres 2027 an. Ein Antrag ist nur vor Abschluss des Auftrags möglich. Die Pflegekasse kann bis zu 4.180 € je Maßnahme bezuschussen (§ 40 Abs. 4 SGB XI). Antragstellung ist nicht enthalten."}},
   "silikon_wartungsfuge": {"severity":"low","de":"Silikonfugen sind Wartungsfugen und von der Gewährleistung ausgenommen (ÖNORM B 2207 / IVD)."},
 
   # ── Elektrik depth ───────────────────────────────────────────────────
   "klassische_nullung": {"severity":"critical","de":"Klassische Nullung ohne getrennten Schutzleiter entspricht nicht dem Stand der Technik. Ein Weiterbetrieb nach Eingriff ist unzulässig; die betroffenen Stromkreise sind zu sanieren. Nicht im Angebot enthalten."},
   "altanlage_unbekannt": {"severity":"high","de":"Der Zustand der Bestandsanlage ist nicht bekannt. Zeigt sich beim Öffnen eine nicht normgerechte Ausführung, sind Zusatzarbeiten erforderlich, die nach Aufwand verrechnet werden."},
-  "fi_typ_b": {"severity":"high","de":"Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Ist keiner vorhanden, wird er ergänzt und gesondert verrechnet."},
-  "netzbetreiber_meldung": {"severity":"high","de":"Ladeeinrichtungen sind beim Netzbetreiber zu melden, ab 11 kW genehmigungspflichtig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht."},
+  # Attached when no suitable RCD is there — and the FI is then its own priced
+  # position, dropped when one is. It said "gesondert verrechnet" while the
+  # total always carried 120-280 EUR of FI material (elek-02).
+  "fi_typ_b": {"severity":"high","de":"Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Da keiner vorhanden ist, ist die Ergänzung im Preis enthalten."},
+  # Per country (elek-11). "ab 11 kW genehmigungspflichtig" is wrong for
+  # Germany: § 19 Abs. 2 NAV (gesetze-im-internet.de, read 23.12.2026) —
+  # "Auch Ladeeinrichtungen für Elektrofahrzeuge sind dem Netzbetreiber vor
+  # deren Inbetriebnahme mitzuteilen. Deren Inbetriebnahme bedarf darüber
+  # hinaus der vorherigen Zustimmung des Netzbetreibers, sofern ihre
+  # Summen-Bemessungsleistung 12 Kilovoltampere je elektrischer Anlage
+  # überschreitet". The Austrian rule sits in each Netzbetreiber's technical
+  # conditions rather than in a statute on RIS, so the AT text states only
+  # what the quote does and cites no threshold.
+  "netzbetreiber_meldung": {"severity":"high","de":"Die Anmeldung der Ladeeinrichtung beim Netzbetreiber nach dessen technischen Anschlussbedingungen ist enthalten, eine allfällige Netzverstärkung nicht.",
+                            "de_country":{"DE":"Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht."}},
+  "wallbox_bauseits": {"severity":"medium","de":"Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten."},
   "neutralleiter_noetig": {"severity":"high","de":"Viele Smart-Home-Aktoren benötigen einen Neutralleiter in der Schalterdose. Fehlt er, ist eine Leitungsergänzung nötig; Mehraufwand nach Aufwand."},
   "anschluss_konzessioniert": {"severity":"high","de":"Der Anschluss darf nur durch ein konzessioniertes Elektrounternehmen erfolgen."},
   "neue_zuleitung_noetig": {"severity":"high","de":"Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; nicht im Angebot enthalten."},
@@ -182,13 +224,21 @@ NOTES = {
   "befund_maengel_extra": {"severity":"medium","de":"Der Befund dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten."},
   "befund_intervall": {"severity":"medium","de":"Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer)."},
   "befund_uebergabe": {"severity":"medium","de":"Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt."},
-  "rauchmelder_pflicht": {"severity":"medium","de":"Rauchwarnmelderpflicht besteht in allen österreichischen Bundesländern und deutschen Ländern; Wartung obliegt je nach Landesrecht Eigentümer oder Mieter."},
+  # elek-12. The old text claimed a duty "in allen österreichischen
+  # Bundesländern"; in Austria it is tied to new building and major
+  # alteration, with an existing-building duty in one Land only — and the
+  # sixteen German Landesbauordnungen could not each be read on an official
+  # source here. So the note claims no duty; it says where the answer is.
+  "rauchmelder_pflicht": {"severity":"medium","de":"Ob Rauchwarnmelder vorgeschrieben sind und wer sie warten muss (Eigentümer oder Mieter), richtet sich nach dem Baurecht des jeweiligen Landes."},
   "erdarbeiten_extra": {"severity":"medium","de":"Erdarbeiten für eine erdverlegte Zuleitung sind nicht enthalten."},
   "lastmanagement": {"severity":"medium","de":"Bei mehreren Ladepunkten oder begrenztem Hausanschluss ist ein Lastmanagement erforderlich."},
   "bestandsleitung_nutzbar": {"severity":"medium","de":"Angebot geht von einer nutzbaren Bestandsleitung aus. Ist sie es nicht, wird eine neue Leitung nach Aufwand verrechnet."},
   "neue_leitung_noetig": {"severity":"medium","de":"Eine neue Steuerleitung ist erforderlich und gesondert kalkuliert."},
   "folgearbeiten_nach_aufwand": {"severity":"medium","de":"Die Erstmaßnahme umfasst Eingrenzung und Sofortbehebung. Weitergehende Instandsetzung wird nach Aufwand verrechnet."},
   "mauerdurchbruch": {"severity":"medium","de":"Wanddurchführung wird fachgerecht abgedichtet; Putz- und Malerarbeiten sind nicht enthalten."},
+  # `neue_zuleitung_noetig` says the feed is not included; on the socket job
+  # the answer that attaches it carries a 45-90 % uplift for exactly that feed.
+  "neue_zuleitung_enthalten": {"severity":"high","de":"Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; sie ist im Preis berücksichtigt."},
   "arbeitsbuehne": {"severity":"medium","de":"Ab 3 m Raumhöhe ist eine Arbeitsbühne oder ein Gerüst erforderlich; nicht enthalten."},
   "system_bindung": {"severity":"low","de":"Die Auswahl bindet an ein Hersteller-Ökosystem; ein späterer Wechsel bedeutet Austausch der Aktoren."},
   "messprotokoll_netzwerk": {"severity":"low","de":"Ein Messprotokoll der Strecken ist enthalten."},
@@ -202,8 +252,13 @@ NOTES = {
   "bleifarbe_vor_1960": {"severity":"high","de":"Anstriche vor etwa 1960 können Blei enthalten. Trockenes Schleifen ist dann unzulässig; staubarme Verfahren sind nicht im Angebot enthalten."},
   "fassade_haftung": {"severity":"high","de":"Die Tragfähigkeit des Altanstrichs wird vor Ort mittels Kratz- und Klebebandprobe geprüft. Ist der Untergrund kreidend oder nicht tragfähig, sind Zusatzarbeiten erforderlich."},
   "wdvs_details": {"severity":"high","de":"Sockelausbildung, Laibungen, Rollladenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt."},
-  "deckkraft_farbwechsel": {"severity":"medium","de":"Bei deutlichem Farbwechsel, besonders dunkel auf hell oder bei intensiven Farbtönen, ist ein dritter Anstrich erforderlich. Dieser ist im Grundpreis nicht enthalten und wird gesondert ausgewiesen."},
-  "nikotin_sperrgrund": {"severity":"medium","de":"Nikotin-, Ruß- und Wasserflecken schlagen durch Dispersionsfarbe durch. Ein Isoliergrund ist erforderlich und wird gesondert ausgewiesen."},
+  # Both answers carry an uplift, so the third coat and the Isoliergrund are
+  # in the total already. The notes said "nicht enthalten … gesondert
+  # ausgewiesen", which reads as billing them twice (mal-03).
+  "deckkraft_farbwechsel": {"severity":"medium","de":"Bei deutlichem Farbwechsel, besonders dunkel auf hell oder bei intensiven Farbtönen, ist ein dritter Anstrich erforderlich. Er ist im Preis berücksichtigt."},
+  "nikotin_sperrgrund": {"severity":"medium","de":"Nikotin-, Ruß- und Wasserflecken schlagen durch Dispersionsfarbe durch. Der dafür nötige Isoliergrund ist im Preis berücksichtigt."},
+  "untergrund_ausbessern": {"severity":"medium","de":"Das Ausbessern rissiger oder abblätternder Stellen (lose Teile entfernen, Risse schließen, spachteln) ist im Preis berücksichtigt. Großflächige Putzschäden, Schimmel und Feuchteschäden sind nicht enthalten."},
+  "altanstrich_entfernen": {"severity":"medium","de":"Das Entfernen loser und abblätternder Altanstriche ist im Preis berücksichtigt. Schäden am Holz darunter werden nach Aufwand verrechnet."},
   "trocknung_nutzung": {"severity":"medium","de":"Zwischen den Anstrichen sind Trocknungszeiten einzuhalten. Die Räume sind während der Arbeiten und mindestens 24 Stunden danach nur eingeschränkt nutzbar."},
   "lack_demontage": {"severity":"medium","de":"Beschläge, Griffe und Dichtungen werden demontiert und wieder montiert. Defekte Beschläge werden nicht ersetzt."},
   "musteranstrich": {"severity":"low","de":"Farbtöne und Strukturen wirken auf der Fläche anders als auf der Musterkarte. Ein Musteranstrich vor Ausführung wird empfohlen und ist gesondert zu beauftragen."},
@@ -212,7 +267,25 @@ NOTES = {
   "restfeuchte_messung": {"severity":"high","de":"Vor Verlegung ist die Belegreife des Estrichs mittels CM-Messung nachzuweisen (Zementestrich max. 2,0 CM-%, mit Fußbodenheizung 1,8). Die Messung ist nicht enthalten; bei zu hoher Restfeuchte verschiebt sich der Termin."},
   "fbh_aufheizprotokoll": {"severity":"high","de":"Bei Fußbodenheizung ist ein Aufheiz- bzw. Funktionsheizprotokoll erforderlich und vor Verlegebeginn vorzulegen. Erstellung ist nicht enthalten."},
   "frostsicher_aussen": {"severity":"high","de":"Außenbeläge werden frostsicher und mit Gefälle ausgeführt. Bestehende Abdichtung und Untergrundaufbau werden als normgerecht angenommen."},
-  "grossformat_zweiter_mann": {"severity":"medium","de":"Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt. Ab 120x240 steigt der Aufwand nochmals deutlich und wird gesondert bewertet."},
+  "grossformat_zweiter_mann": {"severity":"medium","de":"Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt; dieser Aufwand ist im Preis enthalten."},
+  # 120x240 carries a 25-45 % uplift; the note said it was "gesondert bewertet".
+  "grossformat_xxl": {"severity":"medium","de":"Für Formate ab 120x240 ist der zusätzliche Aufwand für Transport, Zuschnitt und Verlegung im Preis berücksichtigt."},
+  # Where a job prices a Spachtel- or Nivellier-position of its own,
+  # "Ausgleichsarbeiten sind nicht enthalten" contradicted the line above it
+  # (fl-13, inn-03). What is in and what is not, said once.
+  "ausgleich_teilweise": {"severity":"medium","de":"Das Spachteln bzw. Nivellieren kleinerer Unebenheiten ist im Preis enthalten. Ein vollflächiger Ausgleich größerer Höhenunterschiede ist nicht enthalten und wird nach Aufwand verrechnet."},
+  # fl-01: five tiling jobs printed "Verbundabdichtung … ist enthalten" for a
+  # bathroom while pricing no Abdichtung. Until it is priced as a position
+  # (catalogue Wave C), the quote says so.
+  "abdichtung_nicht_enthalten": {"severity":"high","de":"Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten."},
+  # The frost-proof terrace prices "Abdichtung und Drainage"; the shared
+  # outdoor note said the existing Abdichtung was assumed (fl-13).
+  "terrasse_abdichtung": {"severity":"high","de":"Außenbeläge werden frostsicher und mit Gefälle ausgeführt. Abdichtung und Drainageschicht sind enthalten; der tragende Untergrund wird als normgerecht angenommen."},
+  # On the tiler's own Abdichtung, "erfolgen durch das Folgegewerk" named the
+  # tiler as somebody else (fl-13).
+  "belag_folgt": {"severity":"medium","de":"Fliesen- und Malerarbeiten auf der Abdichtung sind nicht Teil dieser Position und werden gesondert angeboten."},
+  # Glued vinyl used the painter's "Zwischen den Anstrichen …" (inn-14).
+  "kleber_aushaerten": {"severity":"medium","de":"Bei vollflächiger Verklebung ist der Belag bis zur Aushärtung des Klebstoffs nach Herstellerangabe nur eingeschränkt belastbar."},
   "belag_nicht_enthalten": {"severity":"medium","de":"Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung). Fliesen bzw. Bodenbelag sind nicht enthalten und werden gesondert verrechnet."},
   "tuerblatt_kuerzen": {"severity":"medium","de":"Durch die neue Aufbauhöhe können Türblätter zu kürzen sein. Tischlerarbeiten sind nicht enthalten."},
   "schleifen_restdicke": {"severity":"medium","de":"Abschleifen setzt eine ausreichende Nutzschicht voraus. Bei zu geringer Restdicke oder durchgeschliffenen Stellen ist eine Sanierung nicht möglich; die Prüfung erfolgt vor Ort."},
@@ -277,7 +350,10 @@ NOTES = {
 
   # `anlage_entleeren` drains the heating system. That is what a plumber does
   # to change a radiator, not what a painter does to lacquer one.
-  "heizkoerper_kalt": {"severity":"medium","de":"Der Heizkörper muss kalt sein und die Heizung während der Arbeiten und der Trocknung abgeschaltet bleiben. Entleeren oder Abmontieren ist nicht erforderlich und nicht enthalten."},
+  "heizkoerper_kalt": {"severity":"medium","de":"Der Heizkörper muss kalt sein und die Heizung während der Arbeiten und der Trocknung abgeschaltet bleiben."},
+  # "Abmontieren ist nicht erforderlich und nicht enthalten" was printed with
+  # the answer "Heizkörper abnehmen", which carries a 30-60 % uplift (mal-03).
+  "heizkoerper_demontage": {"severity":"medium","de":"Der Heizkörper wird zum Lackieren abgenommen und wieder montiert; dieser Mehraufwand ist im Preis berücksichtigt. Absperren, Entleeren und Wiederbefüllen der Heizung durch einen Installateur sind nicht enthalten."},
 
   # `stoff_bauseits_moeglich` offers to let the customer supply the covering
   # fabric — an upholsterer's arrangement, on a wallpapering job.
@@ -311,6 +387,28 @@ NOTES = {
   # get at a burst pipe is exposed to a different set of materials, and telling
   # that customer their floor adhesive may contain asbestos describes work that
   # is not happening. See `notes_for` in the estimator.
+  # ── added with the Wave A note audit ──────────────────────────────────
+  # Flat roof: the operations lay insulation and two layers of membrane on
+  # what is there; none removes anything and the disposal is 0 EUR, but the
+  # job carried "Abtransport und Deponiegebühren sind kalkuliert" (geb-06).
+  "rueckbau_nicht_enthalten": {"severity":"high","de":"Das Angebot gilt für den Aufbau auf einem tragfähigen, trockenen Bestand. Rückbau und Entsorgung des alten Dachaufbaus sind nicht enthalten."},
+  "stoff_bauseits": {"severity":"low","de":"Der Bezugsstoff wird vom Auftraggeber beigestellt; der Materialanteil entfällt. Für Menge und Eignung des beigestellten Stoffs wird nicht gehaftet."},
+  "unterhalt_monatlich": {"severity":"low","de":"Preis je Einsatz. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei dreimal pro Woche das 13-Fache und bei täglicher Reinigung (Montag bis Freitag) das 21,7-Fache."},
+  # § 12 Abs. 3 Nr. 1 and Nr. 4 UStG (gesetze-im-internet.de/ustg_1980/__12.html,
+  # read 23.12.2026), also restated in the BMF-Schreiben of 27.02.2023
+  # (III C 2 - S 7220/22/10002 :010): 0 % "für die
+  # Lieferungen von Solarmodulen an den Betreiber einer
+  # Photovoltaikanlage, einschließlich der für den Betrieb … wesentlichen
+  # Komponenten und der Speicher …, wenn die Photovoltaikanlage auf oder in
+  # der Nähe von Privatwohnungen, Wohnungen sowie öffentlichen und anderen
+  # Gebäuden, die für dem Gemeinwohl dienende Tätigkeiten genutzt werden,
+  # installiert wird. Die Voraussetzungen des Satzes 1 gelten als erfüllt,
+  # wenn die installierte Bruttoleistung der Photovoltaikanlage laut
+  # Marktstammdatenregister (MaStR) nicht mehr als 30 kW (peak) beträgt oder
+  # betragen wird." … "Auch … die Installation unterliegt dem Nullsteuersatz".
+  "nullsteuersatz_pv": {"severity":"high","de":"Lieferung und Installation an den Betreiber unterliegen dem Nullsteuersatz nach § 12 Abs. 3 UStG, wenn die Anlage auf oder in der Nähe eines Wohngebäudes installiert wird; bei einer Bruttoleistung laut Marktstammdatenregister bis 30 kW (peak) gelten die Voraussetzungen als erfüllt."},
+  "pv_ust_pruefen": {"severity":"high","de":"Über 30 kW (peak) gilt die Vereinfachungsregel des § 12 Abs. 3 UStG nicht; ob der Nullsteuersatz anwendbar ist, ist im Einzelfall zu prüfen. Das Angebot weist den Regelsteuersatz aus."},
+
   "asbest_bauteile_vor_1990": {"severity":"critical","de":"In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."},
 }
 
@@ -359,6 +457,26 @@ assert not _wrong, (
     "note is on the wrong job or NOTE_TRADE_WORDS needs the trade adding:\n  "
     + "\n  ".join(_wrong))
 
+# A note that says what the price contains has to agree with the price, in
+# every answer state the form can produce — see note_claims.py.
+import note_claims  # noqa: E402 — the table above is what it checks
+_claims = note_claims.check(ALL_JOBS, NOTES)
+assert not _claims, (
+    "notes that contradict the priced lines:\n  " + "\n  ".join(_claims))
+
+# The quantity a form opens with is the size the estimate is shown for, so it
+# has to be a size the job is actually quoted at. E-Befund opened on "12
+# Stromkreise" for a job whose typical size is one installation and priced the
+# inspection twelve times (int-04).
+_qty_out = []
+for j in ALL_JOBS:
+    for q in j.guided_form:
+        if (q.affects == "qty" and q.unit == j.unit and isinstance(q.default, (int, float))
+                and not j.typical_size[0] <= q.default <= max(j.typical_size[1], j.typical_size[0])):
+            _qty_out.append(f"{j.key}/{q.key} default {q.default} outside typical "
+                            f"size {j.typical_size}")
+assert not _qty_out, "quantity defaults outside the typical size:\n  " + "\n  ".join(_qty_out)
+
 out = {"version": 1, "countries": ["AT","DE"],
        "modifiers": {"condition_uplift": COND_UPLIFT, "condition_setup_add": COND_SETUP_ADD,
                      "access_uplift": ACCESS_UPLIFT,
@@ -388,6 +506,7 @@ for j in JOBS:
         "confidence": j.confidence, "group": j.group, "segment": j.segment,
         "messy": j.messy, "emergency_capable": j.emergency_capable,
         "condition_axis": j.condition_axis, "access_axis": j.access_axis,
+        "vat_treatment_de": j.vat_de or None,
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             "options": q.options, "affects": q.affects, "default": q.default,

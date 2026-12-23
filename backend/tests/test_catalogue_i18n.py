@@ -47,6 +47,11 @@ for axis in (list(cat["modifiers"]["condition_axes"].values())
     SURFACES["axis text"].add(axis["label_de"])
     SURFACES["axis text"].update(axis["options"].values())
 SURFACES["notes"].update(n["de"] for n in cat["notes"].values())
+# A note that cites a rule has a German text per country (`de_country`); the
+# country's own wording is what a German or Austrian quote prints, so it needs
+# its translation as much as the default does.
+for n in cat["notes"].values():
+    SURFACES["notes"].update((n.get("de_country") or {}).values())
 
 # Strings the estimator composes rather than reads. Collected by running real
 # estimates, because that is the only way to see them: the setup position, the

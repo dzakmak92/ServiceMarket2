@@ -20,13 +20,19 @@ def _variant(job, answers):
         if q.key not in (answers or {}):
             continue
         given = answers[q.key]
+
+        # Bool answers are keyed "True"/"False" in the tables, as in the
+        # JSON; both spellings are tried, exactly as `_variant_effects` does.
+        def _get(table):
+            hit = table.get(given)
+            return hit if hit is not None else table.get(str(given))
         for table, sink in ((q.uplift, up), (q.material_uplift, mat)):
-            rng = table.get(given)
+            rng = _get(table)
             if rng:
                 sink[0] += rng[0]
                 sink[1] += rng[1]
-        dropped.update(q.drops.get(given) or ())
-        no_disposal.update(q.drops_disposal.get(given) or ())
+        dropped.update(_get(q.drops) or ())
+        no_disposal.update(_get(q.drops_disposal) or ())
     return up, mat, dropped, no_disposal
 
 

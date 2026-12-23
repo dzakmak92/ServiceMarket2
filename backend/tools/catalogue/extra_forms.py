@@ -217,7 +217,8 @@ EXTRA_FORMS: dict[str, list] = {
           default=True),
     ],
     "maler.heizkoerper_lackieren": [
-        Q("demontage", "Heizkörper abnehmen", "bool", affects="variant", default=False),
+        Q("demontage", "Heizkörper abnehmen", "bool", affects="variant", default=False,
+          note_if={True: "heizkoerper_demontage"}),
     ],
     "maler.risse_sanieren": [
         Q("breite", "Rissbreite", "choice", affects="variant",

@@ -119,12 +119,34 @@ def validate_questions(jobs) -> None:
         quietly failing to remove the material it promises to remove.
      4. Ranges run low-to-high and never below -1.0, which would price labour
         as a credit.
+     5. A choice question opens on one of its own options and a yes/no
+        question on True or False. A default of None renders as a blank
+        select (the form seeds only non-null defaults), and a default that is
+        not offered can never be the answer the band was validated at.
+
+    Bool answers are stored under the string keys "True"/"False" (JSON has no
+    other kind of key) while `default` is a real bool. Rule 1 used to look the
+    default up only as given, so `table.get(True)` missed the "True" entry and
+    a default that carried a 20-45 % uplift passed — `elektrik.aussensteckdose`
+    opened 15 % above the price its band had been checked at. Every lookup of
+    an answer below therefore tries the value and then its string form, the
+    same two spellings the estimator accepts.
     """
+    def _get(table, answer):
+        hit = table.get(answer)
+        return hit if hit is not None else table.get(str(answer))
+
     problems: list[str] = []
     for j in jobs:
         ops = {o.key for o in j.operations}
         for q in j.guided_form:
             offered = {v for v, _ in q.options} or {True, False}
+            if q.type == "choice" and q.default not in offered:
+                problems.append(
+                    f"{j.key}/{q.key}: default {q.default!r} is not one of its options")
+            if q.type == "bool" and not isinstance(q.default, bool):
+                problems.append(f"{j.key}/{q.key}: a yes/no question needs a True/False default, "
+                                f"not {q.default!r}")
             for name, table in (("uplift", q.uplift),
                                 ("material_uplift", q.material_uplift)):
                 for answer, rng in table.items():
@@ -137,7 +159,7 @@ def validate_questions(jobs) -> None:
                         problems.append(f"{j.key}/{q.key}: {name}[{answer!r}] runs backwards")
                     if rng[0] <= -1.0:
                         problems.append(f"{j.key}/{q.key}: {name}[{answer!r}] would invert the price")
-                if q.default is not None and table.get(q.default, (0.0, 0.0)) != (0.0, 0.0):
+                if q.default is not None and (_get(table, q.default) or (0.0, 0.0)) != (0.0, 0.0):
                     problems.append(
                         f"{j.key}/{q.key}: the default answer {q.default!r} carries a "
                         f"{name} — the market band was validated without it")
@@ -150,7 +172,7 @@ def validate_questions(jobs) -> None:
                         if k not in ops:
                             problems.append(
                                 f"{j.key}/{q.key}: {name} names {k!r}, which the job has not got")
-                if q.default is not None and table.get(q.default):
+                if q.default is not None and _get(table, q.default):
                     problems.append(f"{j.key}/{q.key}: the default answer {name}")
             # Removing a disposal cost that is not there reads as a saving on
             # the quote and is not one.
@@ -223,6 +245,14 @@ class JobType:
     # across seven files. See `Axis` above for why this is wording only.
     condition_axis: str = "gebaeude"
     access_axis: str = "gebaeude"
+    # How a German quote for this job is taxed, when it is not the standard
+    # rate. "pv_zero": § 12 Abs. 3 UStG, 0 % on the supply and installation of
+    # a PV system (modules, essential components, storage) to its operator on
+    # or near a dwelling, presumed met up to 30 kW(peak) gross per the MaStR.
+    # The estimator applies it to DE estimates up to 30 kWp and says so in a
+    # note; above that it keeps the standard rate and says why. Empty means
+    # the business's own standard treatment.
+    vat_de: str = ""
 
 
 # Condition and access are shared across trades: a painter and a tiler are
