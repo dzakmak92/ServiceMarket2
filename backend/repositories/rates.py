@@ -21,7 +21,17 @@ A median moves with the business and shrugs off one bad week.
 decision about one customer, not a rate. Included, it would drag the median
 toward nothing.
 
-And one rule above all three: **a rate the pro typed is never overwritten.**
+**A learned rate is a base rate.** The estimator prices an occupied Altbau up
+a narrow stair at about 1.5x the labour of an empty flat, and that factor rides
+in the line's unit price. Learning the price as charged made the factor the new
+standard: the next Altbau quote applied nothing on top, and the next empty flat
+was quoted at Altbau prices. So every quote line carries the `uplift` it was
+priced with, a sample stores it, and the median is taken over
+`amount / uplift`. A sample whose uplift is unknown — written before migration
+082, or a line the estimator never priced — is kept as evidence but does not
+vote: guessing 1.0 for it is the exact error this rule exists to stop.
+
+And one rule above all four: **a rate the pro typed is never overwritten.**
 That is what `pro_rates.is_manual` is for. A figure somebody entered on purpose
 is an instruction; letting the next two accepted quotes outvote it would turn
 the settings screen into a suggestion box.
@@ -51,7 +61,7 @@ async def learn_from_quote(con, pro_id: str, quote_id: str) -> int:
     """
     lines = await con.fetch(
         """
-        select rate_key, unit, description, unit_price
+        select rate_key, unit, description, unit_price, uplift
           from quote_lines
          where quote_id = $1 and rate_key is not null and is_selected
            and unit_price > 0
@@ -68,13 +78,16 @@ async def learn_from_quote(con, pro_id: str, quote_id: str) -> int:
         if key in seen:
             continue
         seen.add(key)
+        uplift = ln["uplift"]
         await con.execute(
             """
-            insert into pro_rate_samples (pro_id, key, amount, unit, quote_id)
-            values ($1, $2, $3, $4, $5)
+            insert into pro_rate_samples (pro_id, key, amount, unit, quote_id, uplift)
+            values ($1, $2, $3, $4, $5, $6)
             on conflict (quote_id, key) do update
-                set amount = excluded.amount, observed_at = now()
-            """, pro_id, key, float(ln["unit_price"]), ln["unit"], quote_id)
+                set amount = excluded.amount, uplift = excluded.uplift,
+                    observed_at = now()
+            """, pro_id, key, float(ln["unit_price"]), ln["unit"], quote_id,
+            float(uplift) if uplift is not None and float(uplift) > 0 else None)
         learned += 1
 
     for key in seen:
@@ -82,6 +95,23 @@ async def learn_from_quote(con, pro_id: str, quote_id: str) -> int:
         unit = next((ln["unit"] for ln in lines if ln["rate_key"] == key), None)
         await _recompute(con, pro_id, key, label=label, unit=unit)
     return learned
+
+
+def base_amounts(rows) -> list[float]:
+    """The base rate each sample witnesses: what was charged, uplift taken out.
+
+    Samples without a known uplift are left out rather than read as 1.0 — see
+    the module docstring.
+    """
+    out = []
+    for r in rows:
+        amount, uplift = r["amount"], r["uplift"]
+        if amount is None or uplift is None:
+            continue
+        amount, uplift = float(amount), float(uplift)
+        if amount > 0 and uplift > 0:
+            out.append(amount / uplift)
+    return out
 
 
 async def recompute(con, pro_id: str, key: str) -> None:
@@ -105,9 +135,9 @@ async def _recompute(con, pro_id: str, key: str, *, label: Optional[str] = None,
         return
 
     rows = await con.fetch(
-        "select amount from pro_rate_samples where pro_id = $1 and key = $2",
+        "select amount, uplift from pro_rate_samples where pro_id = $1 and key = $2",
         pro_id, key)
-    amounts = [float(r["amount"]) for r in rows if float(r["amount"]) > 0]
+    amounts = base_amounts(rows)
     if not amounts:
         return
     median = round(statistics.median(amounts), 2)
@@ -152,9 +182,15 @@ async def detail(pro_id: str) -> list[dict]:
                s.n_samples, s.low, s.high
           from pro_rates r
           left join lateral (
-                 select count(*) as n_samples, min(amount) as low, max(amount) as high
+                 -- In the same terms as the median beside it: base rates, and
+                 -- only the samples that vote. A spread of prices as charged
+                 -- next to a median of base rates would put an Altbau price
+                 -- above a "high" that is really an empty flat's.
+                 select count(*) as n_samples,
+                        round(min(amount / uplift), 2) as low,
+                        round(max(amount / uplift), 2) as high
                    from pro_rate_samples p
-                  where p.pro_id = r.pro_id and p.key = r.key
+                  where p.pro_id = r.pro_id and p.key = r.key and p.uplift > 0
                ) s on true
          where r.pro_id = $1
          order by r.trade nulls last, r.key

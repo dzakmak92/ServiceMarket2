@@ -562,9 +562,15 @@ with TestClient(entry.app) as c:
     # the quote survived, the link back to pro_rates did not, and accepting an
     # edited quote taught the business nothing. Creation was unaffected only
     # because the estimator writes to the repository and never crosses a model.
+    # The uplift too (migration 082): the factor the estimator priced the line
+    # with, which learning divides out. Without it an edited quote teaches
+    # nothing rather than teaching an Altbau price as the standard rate.
+    check(all(l.get("uplift") is not None for l in q.get("lines", [])),
+          "every estimator position carries the uplift it was priced with")
     edited = [{**{k: l[k] for k in ("kind", "description", "unit", "rate_key")},
                "position": i + 1, "qty": float(l["qty"]) + 1,
-               "unit_price": float(l["unit_price"])}
+               "unit_price": float(l["unit_price"]),
+               "uplift": float(l["uplift"]) if l.get("uplift") is not None else None}
               for i, l in enumerate(q.get("lines", []))]
     r = c.put(f"/api/quotes/{quote_id}/lines", json={"lines": edited})
     check(ok(r), f"a draft's positions can be replaced -> {r.status_code}")
@@ -574,6 +580,9 @@ with TestClient(entry.app) as c:
     check(all(l.get("rate_key") for l in r.json().get("lines", []))
           if r.status_code < 400 else False,
           "and every position keeps its rate_key, so acceptance can still learn")
+    check(all(l.get("uplift") is not None for l in r.json().get("lines", []))
+          if r.status_code < 400 else False,
+          "and its uplift, so what it learns is a base rate")
 
     r = c.post(f"/api/quotes/{quote_id}/revise", json={"lines": edited})
     check(ok(r, 201, 200), f"a revision is created -> {r.status_code}")
@@ -648,6 +657,10 @@ with TestClient(entry.app) as c:
     rates = r.json().get("rates", []) if r.status_code < 400 else []
     check(len(rates) > 0, f"{len(rates)} rates learned from the accepted quote")
     check(all(float(x["amount"]) > 0 for x in rates), "all positive")
+    # Learned as base rates (calc-01): the accepted quote's own positions,
+    # re-estimated with the rates it taught, come back at the same prices.
+    check(all((x.get("n_samples") or 0) > 0 for x in rates if not x["is_manual"]),
+          "every learned rate is backed by a sample that votes")
     if rates:
         k = rates[0]["key"]
         r = c.put("/api/profile/pro/rates", json={"key": k, "amount": 55.5})

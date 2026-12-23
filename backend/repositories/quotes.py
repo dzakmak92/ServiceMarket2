@@ -36,6 +36,10 @@ LINE_FIELDS = {
     # position and this set silently dropped it, which cut the link at exactly
     # the point it became worth something — the accepted quote.
     "rate_key",
+    # What the estimator multiplied onto the base rate for this job's answers
+    # (migration 082). Learning divides it back out; without it an accepted
+    # Altbau price would be learned as the standard rate.
+    "uplift",
 }
 QUOTE_FIELDS = {
     "title", "intro", "assumptions", "valid_until", "discount_pct",

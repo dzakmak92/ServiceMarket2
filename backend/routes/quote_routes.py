@@ -58,6 +58,11 @@ class QuoteLineIn(BaseModel):
     # the repository directly; the moment a quote was edited or revised, the
     # key was gone and accepting it taught nothing.
     rate_key: Optional[str] = Field(default=None, max_length=120)
+    # The estimator's condition/access/substrate factor on this line's price,
+    # carried through edits for the same reason as rate_key: learning divides
+    # it out, and a line that lost it teaches nothing rather than teaching an
+    # Altbau price as the standard rate.
+    uplift: Optional[float] = Field(default=None, gt=0, le=100)
 
 
 class QuoteIn(BaseModel):
@@ -548,7 +553,7 @@ _PORTAL_JOB_HIDDEN = ("id", "pro_id", "customer_id")
 _PORTAL_QUOTE_HIDDEN = ("pro_id", "customer_id", "job_id", "supersedes_id",
                         "template_id", "group_id", "ai_confidence", "ai_sources",
                         "legacy_id")
-_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "waste_factor")
+_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "waste_factor", "uplift")
 
 
 def _public_quote(q):

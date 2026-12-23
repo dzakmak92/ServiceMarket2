@@ -59,7 +59,8 @@ from services import estimator as E  # noqa: E402
 base = E.estimate("maler.innenanstrich", {"qty": 60})
 own = E.estimate("maler.innenanstrich", {"qty": 60}, rates={"maler.anstrich2": 9.00})
 line = next(l for l in own["lines"] if l["rate_key"] == "maler.anstrich2")
-check(line["unit_price"] == 9.00, "a learned rate replaces the catalogue default")
+check(line["unit_price"] == round(9.00 * line["uplift"], 2),
+      "a learned rate replaces the catalogue default, the answers' uplift on top")
 check(line["rate_source"] == "pro", "and is labelled as the business's own")
 check(all(l["rate_source"] == "catalogue" for l in base["lines"]),
       "with no learned rates, every position says catalogue")

@@ -159,6 +159,9 @@ export default function QuoteEditorPage() {
       // rates, so dropping it on an edit would mean accepting the quote taught
       // the estimator nothing — silently, and only for quotes that were edited.
       rate_key: l.rate_key || undefined,
+      // The surcharge factor the estimator priced this line with. Same reason:
+      // without it an accepted Altbau price would be learned as the normal one.
+      uplift: Number(l.uplift) > 0 ? Number(l.uplift) : undefined,
     }));
 
   const run = async (what, fn) => {

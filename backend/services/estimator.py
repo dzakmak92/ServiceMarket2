@@ -429,8 +429,12 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
 
     `answers` are the guided-form values. `rates` maps a rate key (see
     `rate_key`) to the business's own EUR amount per unit and overrides the
-    catalogue default wherever it applies. `calibration` is what this business's
-    own finished jobs have shown about its speed — see
+    catalogue default wherever it applies. It is a *base* rate — the price on
+    an ordinary job — and the condition, access and substrate uplift is
+    applied on top of it exactly as on the catalogue figure. Each line reports
+    that factor as `uplift`, which is what lets learning divide it back out.
+    `calibration` is what this business's own finished jobs have shown about
+    its speed — see
     `services.calibration` — and scales the hours, setup included, because a
     business that is a fifth slower is a fifth slower at unloading the van too.
 
@@ -531,6 +535,13 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         kw.setdefault("waste_factor", 0.0)
         kw.setdefault("is_optional", False)
         kw.setdefault("is_selected", not kw["is_optional"])
+        # The factor this line's unit price carries on top of its base rate:
+        # condition, access and substrate answers (and, further down, the
+        # business's measured speed). Stored on the quote line so that
+        # learning can take it back out — see repositories/rates.py. Without
+        # it an accepted Altbau price became the standard rate and the next
+        # Altbau answer had nothing left to add.
+        kw.setdefault("uplift", 1.0)
         kw["position"] = len(lines) + 1
         kw["unit_price"] = round(float(kw["unit_price"]), 2)
         kw["qty"] = round(float(kw["qty"]), 2)
@@ -612,26 +623,36 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             # The uplift is carried in the unit price, not applied later. A
             # position that reads 0.07 h/m² on a job quoted at 0.10 h/m² is a
             # position the customer can argue down to the wrong number.
+            #
+            # And it is applied to the business's own rate exactly as to the
+            # catalogue's. An own rate is a base price — what this business
+            # charges per m² on an ordinary job — so an occupied Altbau up a
+            # narrow stair costs that business more too. Using the own rate
+            # as-is meant that from the first accepted quote on, the answers
+            # the form presents as the biggest price levers moved nothing but
+            # the setup hours.
+            lab_up = (up_lo + up_hi) / 2
             _line(kind=kind if kind != "material" else "labor",
                   description=op["label_de"], qty=qty, unit=op["unit"],
-                  unit_price=(own if own is not None
-                              else _mid(hpu) * ((up_lo + up_hi) / 2) * h_mid),
-                  rate_key=rk,
+                  unit_price=(own * lab_up if own is not None
+                              else _mid(hpu) * lab_up * h_mid),
+                  uplift=lab_up, rate_key=rk,
                   rate_source="pro" if own is not None else "catalogue")
 
         if has_material:
             mat_rk = rk if not has_labour else f"{rk}.material"
             own = rates.get(mat_rk)
+            mat_up = (mat_lo + mat_hi) / 2
             _line(kind="material",
                   description=op["label_de"] if not has_labour
                   else f"{op['label_de']} — Material",
                   qty=qty, unit=op["unit"],
                   # Same rule as labour: the uplift rides in the unit price, so
                   # the positions the pro sends add up to the total the app
-                  # showed them.
-                  unit_price=(own if own is not None
-                              else _mid(mpu) * ((mat_lo + mat_hi) / 2)),
-                  waste_factor=waste, rate_key=mat_rk,
+                  # showed them — on an own rate as on the catalogue's.
+                  unit_price=(own * mat_up if own is not None
+                              else _mid(mpu) * mat_up),
+                  uplift=mat_up, waste_factor=waste, rate_key=mat_rk,
                   rate_source="pro" if own is not None else "catalogue")
 
     # The business's own measured speed, applied last and to everything. It
@@ -661,6 +682,10 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
                 ln["qty"] = round(ln["qty"] * cal, 2)
             else:
                 ln["unit_price"] = round(ln["unit_price"] * cal, 2)
+                # Part of what the price carries on top of the base rate. A
+                # slow business's accepted price learned as its base would
+                # have the slowness applied a second time on the next quote.
+                ln["uplift"] = ln["uplift"] * cal
 
     hours = (work[0] + setup[0], work[1] + setup[1])
     labour = (hours[0] * h_lo, hours[1] * h_hi)
@@ -687,6 +712,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             continue
         moved = ln["qty"] * (1 + ln["waste_factor"]) * (own - ln["unit_price"])
         ln["unit_price"] = round(own, 2)
+        # `uplift` stays: the typed price is a price for this job, Altbau and
+        # all, so learning from it must take the same factor out.
         ln["rate_source"] = "pro"
         total = (total[0] + moved, total[1] + moved)
         repriced.append(ln["rate_key"])
@@ -711,6 +738,11 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # they are the same number.
     lines_net = sum(
         ln["qty"] * (1 + ln["waste_factor"]) * ln["unit_price"] for ln in lines)
+
+    # Four places is what numeric(8,4) on quote_lines.uplift holds, and more
+    # than enough: learning divides a two-decimal price by it.
+    for ln in lines:
+        ln["uplift"] = round(ln["uplift"], 4)
 
     notes = notes_for(job, answers, extra_keys=op_notes,
                       emergency=emergency, country=country)
