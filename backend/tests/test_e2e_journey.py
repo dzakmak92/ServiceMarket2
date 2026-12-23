@@ -1122,8 +1122,15 @@ with TestClient(entry.app) as c:
     # The sixth tile was Garantie, which had no feature behind it. It is
     # Rechnungen now, so every tile on the screen leads somewhere real.
     check("garantie" not in k, "and no longer pretends to count warranties")
-    check(k.get("rechnung", 0) >= 1,
-          f"the invoice issued above is counted as outstanding ({k.get('rechnung')})")
+    # The journey's invoices are one paid in full and one cancelled by a
+    # Storno, so nothing is owed. This used to expect at least one: it passed
+    # only because the tile counted the cancelled invoice, which Meine
+    # Rechnungen ("Offen") did not — the same pro saw two different figures.
+    # Both now read invoices.RECEIVABLE_SQL.
+    st = c.get("/api/invoices/stats").json()
+    check(k.get("rechnung") == st.get("pending_count") == 0,
+          f"a paid and a cancelled invoice are not outstanding, on the tile "
+          f"and on Meine Rechnungen alike ({k.get('rechnung')} / {st.get('pending_count')})")
     check(all(isinstance(v, int) for v in k.values()),
           "every figure is a number the tile can print")
     # The originals are still there; the dashboard reads them.

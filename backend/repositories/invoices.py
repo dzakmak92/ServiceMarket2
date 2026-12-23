@@ -44,6 +44,32 @@ class ForeignSite(ValueError):
     (see tax_rules.foreign_site_refusal)."""
 
 
+# What "offen" means wherever money owed is counted: issued, not paid off,
+# not cancelled, and not itself a credit note. Werkzeuge (via
+# /api/jobs/counts) and Meine Rechnungen (via /api/invoices/stats) counted it
+# two different ways — one with cancelled invoices and Stornos, one without,
+# one over every year and one over the current year only — so the same pro
+# was told "8 offen" on one screen and "6 Rechn." on the next. Both read this.
+RECEIVABLE_SQL = (
+    "status <> 'draft' and payment_state in ('unpaid','partial','overdue') "
+    "and outstanding > 0 and cancelled_at is null and type <> 'storno'")
+
+
+async def receivables(pro_id: str, *, year: Optional[int] = None) -> dict:
+    """Money issued and still owed, gross: the count and the sum.
+
+    Over every year unless one is asked for. An invoice from December that is
+    still unpaid in January is still owed; scoping it to the current year made
+    it vanish from "offen" on New Year's Day.
+    """
+    row = await pg.fetchrow(
+        f"select count(*) as n, coalesce(sum(outstanding), 0) as gross "
+        f"from invoices where pro_id = $1 and {RECEIVABLE_SQL} "
+        f"and ($2::int is null or extract(year from issue_date) = $2::int)",
+        pro_id, year)
+    return {"count": int(row["n"] or 0), "gross": _d(row["gross"] or 0)}
+
+
 async def _site_country(inv) -> Optional[str]:
     if not inv["job_id"]:
         return None
@@ -862,12 +888,26 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
                -- send it to, read with the customer's own country.
                j.share_token, c.phone as customer_phone, c.country as customer_country,
                r.level as last_reminder_level, r.sent_on as last_reminder_on,
-               r.n as reminder_count
+               r.n as reminder_count,
+               -- What a draft comes to so far. Its header totals stay 0.00
+               -- until issue() computes them, so the list showed every draft
+               -- at € 0,00 and a price typed wrong (1200,50 read as 120050)
+               -- was invisible until the invoice had a number. Separate
+               -- fields, so nothing that sums gross_total starts counting
+               -- drafts. Discounted per line, as issue() does.
+               dl.net as draft_net, dl.gross as draft_gross
           from invoices i {joins}
           left join lateral (
             select level, sent_on, count(*) over () as n from invoice_reminders
              where invoice_id = i.id order by sent_on desc, created_at desc limit 1
           ) r on true
+          left join lateral (
+            select coalesce(sum(round(l.net_amount * (1 - coalesce(i.discount_pct, 0) / 100), 2)), 0) as net,
+                   coalesce(sum(round(l.net_amount * (1 - coalesce(i.discount_pct, 0) / 100), 2)
+                              + round(l.vat_amount * (1 - coalesce(i.discount_pct, 0) / 100), 2)), 0) as gross
+              from invoice_lines l
+             where l.invoice_id = i.id and i.status = 'draft'
+          ) dl on true
          where {clause}
          order by {draft_first}{col} {direction} nulls last, i.created_at desc
          limit ${len(args)-1} offset ${len(args)}

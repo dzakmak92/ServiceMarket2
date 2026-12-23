@@ -7,7 +7,7 @@ import { fmtEur, fmtDate } from '../../utils/money';
 import { toast } from 'sonner';
 import {
   Receipt, Plus, Trash2, Loader2, AlertCircle, ChevronLeft, CheckCircle2,
-  FileText, Lock, Save, CalendarDays,
+  FileText, Lock, Save, CalendarDays, Eye,
 } from 'lucide-react';
 
 /**
@@ -51,6 +51,18 @@ import {
  *     own net and VAT. The server picks it by itself when Abschläge exist.
  * `?skip=` and `?mat=` carry what the billing step left unticked or added, so
  * the parts the pro chose there are the parts that end up on the invoice.
+ *
+ * **A draft with no job comes through here too**, as `/invoices/:id/edit`.
+ * "Neue externe Rechnung" on Meine Rechnungen creates one, and it used to
+ * have no screen at all: its only action was an "Ausstellen" button that
+ * posted an empty body, and issue() refuses an invoice with no
+ * Leistungsdatum, so the draft could only ever be deleted. It now gets the
+ * same lines, VAT choice, dates, readiness list and confirmation as any other.
+ *
+ * **Issuing asks first.** The number is allocated and the document frozen,
+ * so the button opens a summary — recipient, Leistungsdatum, net, VAT, gross,
+ * due date — with a PDF preview of the draft, and only "verbindlich
+ * ausstellen" there issues it.
  */
 
 const KINDS = ['labor', 'material', 'travel', 'other'];
@@ -119,7 +131,8 @@ const editable = (l, i) => ({
 export default function ProInvoiceEditorPage() {
   const { t, lang } = useLang();
   const navigate = useNavigate();
-  const { jobId } = useParams();
+  /* One of the two: a job's invoice, or a draft that has no job. */
+  const { jobId, invoiceId } = useParams();
   const [search] = useSearchParams();
   const wantedType = TYPES.includes(search.get('type')) ? search.get('type') : null;
   const wantedId = search.get('invoice');
@@ -155,6 +168,8 @@ export default function ProInvoiceEditorPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  /* The summary shown between "Ausstellen" and the real issue. */
+  const [confirming, setConfirming] = useState(false);
 
   const type = invoice?.type || wantedType || 'standard';
 
@@ -169,8 +184,40 @@ export default function ProInvoiceEditorPage() {
     }
   };
 
+  /** A draft with no job: the invoice, its customer and the pro. A draft that
+   *  does belong to a job is sent to that job's editor, which knows its
+   *  contract, Abschläge and Nachträge. */
+  const loadJobless = async () => {
+    const [{ data: inv }, { data: p }] = await Promise.all([
+      api.get(`/api/invoices/${invoiceId}`),
+      api.get('/api/profile/pro'),
+    ]);
+    if (inv.job_id) {
+      navigate(`/jobs/${inv.job_id}/invoice?invoice=${inv.id}`, { replace: true });
+      return;
+    }
+    if (inv.status !== 'draft') {
+      navigate(`/my-invoices?q=${encodeURIComponent(inv.invoice_number || '')}`, { replace: true });
+      return;
+    }
+    setPro(p);
+    if (inv.customer_id) {
+      const { data: c } = await api.get(`/api/customers/${inv.customer_id}`);
+      setCustomer(parseCustomer(c?.customer || c));
+    }
+    adopt(inv);
+    setTerms(inv.payment_terms_days ?? 14);
+    loadReadiness(inv.id);
+  };
+
   useEffect(() => {
     (async () => {
+      if (!jobId) {
+        try { await loadJobless(); } catch (e) {
+          setError(e?.response?.data?.detail || t('proinv_load_failed'));
+        } finally { setLoading(false); }
+        return;
+      }
       try {
         const [{ data: j }, { data: list }, { data: p }] = await Promise.all([
           api.get(`/api/jobs/${jobId}`),
@@ -232,7 +279,7 @@ export default function ProInvoiceEditorPage() {
       } finally { setLoading(false); }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jobId]);
+  }, [jobId, invoiceId]);
 
   /* Net only before the draft exists or while it has unsaved edits. The VAT
      depends on the treatment the server resolves per line — country,
@@ -280,6 +327,13 @@ export default function ProInvoiceEditorPage() {
   const mode = contract > 0 ? abMode : 'amount';
   const abGross = abValue == null ? 0
     : mode === 'percent' ? cents(contract * abValue / 100) : abValue;
+
+  /* Any change after the summary was shown makes it stale. */
+  useEffect(() => { setConfirming(false); }, [dirty, serviceStart, serviceEnd, terms, note]);
+  /* It opens below the fold on a phone; bring it to where the thumb is. */
+  useEffect(() => {
+    if (confirming) document.getElementById('proinv-confirm-title')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [confirming]);
 
   const setLine = (i, key, val) => {
     setLines((arr) => arr.map((l, ix) => (ix === i ? { ...l, [key]: val } : l)));
@@ -483,6 +537,36 @@ export default function ProInvoiceEditorPage() {
     } finally { setBusy(''); }
   };
 
+  /** Step one of issuing: save what is on screen, then show what would be
+   *  issued. The figures in the summary are the server's, from the saved
+   *  lines, so they are the ones the PDF will carry. */
+  const askIssue = async () => {
+    setBusy('issue'); setError('');
+    try {
+      if (dirty) await saveLines();
+      setInvoice(await saveHeader(invoice.id));
+      const { data } = await api.get(`/api/invoices/${invoice.id}/readiness`);
+      setReadiness(data);
+      if (data.ready) setConfirming(true);
+    } catch (e) {
+      setError(formatError(e) || t('proinv_issue_failed'));
+    } finally { setBusy(''); }
+  };
+
+  /** The draft as the PDF the customer would get, before it is final. */
+  const previewPdf = async () => {
+    const win = window.open('', '_blank');
+    try {
+      const r = await api.get(`/api/invoices/${invoice.id}/pdf`, { responseType: 'blob' });
+      const url = URL.createObjectURL(new Blob([r.data], { type: 'application/pdf' }));
+      if (win) win.location.href = url; else window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+      if (win) win.close();
+      setError(formatError(e));
+    }
+  };
+
   /** Freeze it. The number is allocated here and the lines become immutable.
    *  Unsaved edits are saved first — issuing what was on screen, not what
    *  was last stored. */
@@ -498,6 +582,7 @@ export default function ProInvoiceEditorPage() {
       navigate(`/my-invoices?new=${data.id}`);
     } catch (e) {
       setError(formatError(e) || t('proinv_issue_failed'));
+      setConfirming(false);
       // A 422 names what is missing; refresh the list beside the button too.
       loadReadiness(invoice.id);
     } finally { setBusy(''); }
@@ -509,7 +594,7 @@ export default function ProInvoiceEditorPage() {
     try {
       await api.delete(`/api/invoices/${invoice.id}`);
       toast.success(t('proinv_deleted'));
-      navigate(-1);
+      if (jobId) navigate(-1); else navigate('/my-invoices');
     } catch (e) {
       setError(formatError(e));
     } finally { setBusy(''); }
@@ -521,9 +606,28 @@ export default function ProInvoiceEditorPage() {
     </div>
   );
 
+  /* A jobless draft that could not be loaded has nothing to fall back on:
+     there is no job to draw a new one up from. */
+  if (!jobId && !invoice) return (
+    <div className="min-h-screen bg-cream pb-24">
+      <div className="page-container py-8 max-w-3xl">
+        <Link to="/my-invoices" className="btn-ghost mb-4"><ChevronLeft size={14} /> {t('btn_back')}</Link>
+        <div className="card-lg flex items-start gap-3 border-red-warn/40" data-testid="proinv-error-card">
+          <AlertCircle size={18} className="text-red-warn mt-0.5 flex-shrink-0" />
+          <p className="text-sm text-ink">{error || t('proinv_load_failed')}</p>
+        </div>
+      </div>
+    </div>
+  );
+
   const abschlagForm = type === 'abschlag' && !invoice;
   const title = type === 'abschlag' ? t('proinv_title_abschlag')
-    : type === 'schluss' ? t('proinv_title_schluss') : t('proinv_create_title');
+    : type === 'schluss' ? t('proinv_title_schluss')
+      : !jobId ? t('proinv_title_external') : t('proinv_create_title');
+  /* Where the customer's missing fields are fixed. */
+  const customerId = invoice?.customer_id || job?.customer_id;
+  const custName = customer?.company_name || customer?.name || '';
+  const fmtDay = (d) => (d ? fmtDate(d) : '—');
 
   return (
     <div className="min-h-screen bg-cream pb-24">
@@ -538,7 +642,9 @@ export default function ProInvoiceEditorPage() {
             <h1 className="text-3xl font-headings font-bold text-ink" data-testid="proinv-title">
               {title}
             </h1>
-            <p className="text-ink-muted text-sm">{job?.title} · {job?.job_number}</p>
+            <p className="text-ink-muted text-sm">
+              {jobId ? `${job?.title || ''} · ${job?.job_number || ''}` : t('proinv_external_sub')}
+            </p>
           </div>
         </div>
 
@@ -908,8 +1014,8 @@ export default function ProInvoiceEditorPage() {
                         {SUPPLIER_CODES.includes(m.code) && (
                           <> · <Link to="/settings?tab=invoice_details" className="underline text-teal">{t('inv_fix_in_settings')}</Link></>
                         )}
-                        {CUSTOMER_CODES.includes(m.code) && job?.customer_id && (
-                          <> · <Link to={`/customers/${job.customer_id}`} className="underline text-teal">{t('inv_fix_customer')}</Link></>
+                        {CUSTOMER_CODES.includes(m.code) && customerId && (
+                          <> · <Link to={`/customers/${customerId}`} className="underline text-teal">{t('inv_fix_customer')}</Link></>
                         )}
                       </li>
                     );
@@ -929,17 +1035,62 @@ export default function ProInvoiceEditorPage() {
                   : <><Trash2 size={16} /> {t('proinv_delete_draft')}</>}
               </button>
             </div>
-            <button
-              onClick={issue}
-              disabled={!!busy || !payload().length || periodInvalid
-                || (!dirty && readiness && !readiness.ready)}
-              className="btn-primary w-full"
-              data-testid="proinv-issue"
-            >
-              {busy === 'issue'
-                ? <Loader2 size={16} className="animate-spin" />
-                : <><Lock size={16} /> {t('proinv_issue')}</>}
-            </button>
+            {!confirming ? (
+              <button
+                onClick={askIssue}
+                disabled={!!busy || !payload().length || periodInvalid
+                  || (!dirty && readiness && !readiness.ready)}
+                className="btn-primary w-full"
+                data-testid="proinv-issue"
+              >
+                {busy === 'issue'
+                  ? <Loader2 size={16} className="animate-spin" />
+                  : <><Lock size={16} /> {t('proinv_issue')}</>}
+              </button>
+            ) : (
+              /* The last look. Everything here is what the server holds now,
+                 and none of it can be changed once the number is allocated. */
+              <div className="card-lg border-teal/50" role="alertdialog"
+                   aria-labelledby="proinv-confirm-title" data-testid="proinv-confirm">
+                <p id="proinv-confirm-title" className="font-headings font-bold text-ink text-base">
+                  {t('proinv_confirm_title')}
+                </p>
+                <dl className="mt-3 space-y-1 text-sm">
+                  {[
+                    [t('inv_recipient'), custName || '—', 'customer'],
+                    [t('inv_service_date'), `${fmtDay(serviceStart)}${serviceEnd ? ` – ${fmtDay(serviceEnd)}` : ''}`, 'date'],
+                    [t('proinv_net_total'), fmtEur(totals.net), 'net'],
+                    ...(totals.gross !== null ? [
+                      [t('proinv_confirm_vat'), fmtEur(cents(totals.gross - totals.net)), 'vat'],
+                      [t('proinv_gross_total'), fmtEur(totals.gross), 'gross', true],
+                    ] : []),
+                    [t('proinv_terms_days'), String(parseInt(terms, 10) || 0), 'terms'],
+                  ].map(([k, v, id, strong]) => (
+                    <div key={id} className="flex items-baseline justify-between gap-3">
+                      <dt className={`min-w-0 ${strong ? 'text-ink font-semibold' : 'text-ink-muted'}`}>{k}</dt>
+                      <dd className={`text-right tabular-nums ${id === 'customer' ? 'min-w-0 break-words' : 'shrink-0 whitespace-nowrap'} ${strong ? 'text-ink font-bold' : 'text-ink'}`}
+                          data-testid={`proinv-confirm-${id}`}>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="text-[12px] text-ink-muted mt-3">{t('proinv_confirm_help')}</p>
+                <button type="button" onClick={previewPdf} disabled={!!busy}
+                        className="btn-ghost text-sm mt-2" data-testid="proinv-confirm-preview">
+                  <Eye size={14} /> {t('proinv_confirm_preview')}
+                </button>
+                <div className="flex gap-2 mt-3">
+                  <button type="button" onClick={() => setConfirming(false)} disabled={!!busy}
+                          className="btn-secondary flex-1" data-testid="proinv-confirm-back">
+                    {t('btn_back')}
+                  </button>
+                  <button type="button" onClick={issue} disabled={!!busy}
+                          className="btn-primary flex-1" data-testid="proinv-confirm-issue">
+                    {busy === 'issue' ? <Loader2 size={16} className="animate-spin" />
+                      : <><Lock size={16} /> {t('proinv_confirm_issue')}</>}
+                  </button>
+                </div>
+              </div>
+            )}
             <p className="text-[11px] text-ink-muted text-center mt-2 inline-flex items-center gap-1 w-full justify-center">
               <CheckCircle2 size={11} /> {t('proinv_issue_help')}
             </p>

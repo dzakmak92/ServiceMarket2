@@ -361,6 +361,17 @@ function AppShell() {
             </ProtectedRoute>
           }
         />
+        {/* The same editor for a draft with no job behind it — an external
+            invoice typed in on "Meine Rechnungen". It had no screen at all,
+            so it could not be given a Leistungsdatum and never be issued. */}
+        <Route
+          path="/invoices/:invoiceId/edit"
+          element={
+            <ProtectedRoute roles={["tradesperson"]}>
+              <ProInvoiceEditorPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/tax"
           element={
