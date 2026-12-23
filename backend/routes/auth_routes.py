@@ -562,10 +562,13 @@ async def onboarding(data: OnboardingIn, request: Request,
     licence_file_id = (data.licence_file_id or "").strip() or None
 
     # A document ref is shown to the admin as a signed URL, so it must be a
-    # file this account uploaded. Before the profile exists nothing can have
-    # been uploaded, so a ref sent then is someone else's. Dropped rather than
-    # refused: a 4xx here is what once left accounts stuck in onboarding, and
-    # the documents can be added from Settings.
+    # file this account uploaded. The documents step uploads under a bare
+    # profile row that /api/uploads creates for a pro still in onboarding
+    # (upload_routes._ensure_onboarding_profile), so the prefix check below
+    # holds; with no row at all nothing can have been uploaded, and a ref
+    # sent then is someone else's. Dropped rather than refused: a 4xx here
+    # is what once left accounts stuck in onboarding, and the documents can
+    # be added from Settings.
     existing_pro = await pg.fetchval(
         "select id::text from pro_profiles where user_id::text = $1", user["id"])
 

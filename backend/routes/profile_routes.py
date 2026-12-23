@@ -228,8 +228,8 @@ class DocumentIn(BaseModel):
 
 
 # kind in the URL → the column pair it writes. The documents are optional at
-# onboarding (and cannot be uploaded there at all: /api/uploads needs the
-# profile that onboarding creates), so this is where they arrive.
+# onboarding (where /api/uploads creates a bare profile row to upload under
+# and /auth/onboarding stores the refs), so this is where later ones arrive.
 _DOC_COLUMNS = {
     "licence": ("licence_file_id", "licence_status"),
     "insurance": ("insurance_file_id", "insurance_status"),
