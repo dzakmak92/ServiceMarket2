@@ -106,6 +106,17 @@ class PaymentIn(BaseModel):
     beleg_ref: Optional[str] = None
 
 
+class RefundIn(BaseModel):
+    """Money paid back to the customer on a cancelled invoice. A positive
+    figure; it is booked as a negative payment."""
+    amount: float = Field(gt=0, le=10_000_000)
+    method: str = Field(default="transfer",
+                        pattern="^(transfer|card|sepa|sofort|cash|other)$")
+    paid_on: Optional[date] = None
+    reference: Optional[str] = Field(default=None, max_length=200)
+    note: Optional[str] = Field(default=None, max_length=500)
+
+
 def _lines(items) -> list[dict]:
     return [i.model_dump(exclude_none=True) for i in (items or [])]
 
@@ -205,22 +216,37 @@ async def stats(year: Optional[int] = None, user: dict = Depends(get_current_use
 
     Gross, not net: these sit next to a bank balance, and a tradesperson
     reconciles against what actually arrives.
+
+    Issued revenue counts every euro once (gross_total − prior_payments_gross, the rule revenue.csv uses too): a
+    Schlussrechnung by its Restbetrag, because its gross_total restates the
+    whole job including the Abschläge already counted on their own. The
+    Storno of one mirrors it. Summing gross_total counted each Abschlag twice
+    on every job billed in stages.
     """
     pro_id = await require_pro_id(user)
     row = await pg.fetchrow(
         """
         with scope as (
-          select * from invoices
-           where pro_id = $1
-             and status <> 'draft'
-             and extract(year from issue_date) = coalesce($2, extract(year from current_date))
+          -- `issued`: what this document adds to revenue. A Storno mirrors
+          -- the one it cancels, read from that one: a Storno of a
+          -- Schlussrechnung issued before its deduction was reversed carries
+          -- none of its own (the USt-VA mirrors the original as well).
+          select i.*,
+                 case when i.type = 'storno' and o.id is not null
+                      then -(o.gross_total - o.prior_payments_gross)
+                      else i.gross_total - i.prior_payments_gross end as issued
+            from invoices i
+            left join invoices o on o.id = i.storno_of_id
+           where i.pro_id = $1
+             and i.status <> 'draft'
+             and extract(year from i.issue_date) = coalesce($2, extract(year from current_date))
         )
         select
-          coalesce(sum(gross_total), 0)                                   as issued_brutto,
+          coalesce(sum(issued), 0)                                        as issued_brutto,
           count(*)                                                        as issued_count,
           coalesce(sum(paid_total), 0)                                    as paid_brutto,
           count(*) filter (where payment_state = 'paid')                  as paid_count,
-          coalesce(sum(gross_total) filter (
+          coalesce(sum(issued) filter (
             where date_trunc('month', issue_date) = date_trunc('month', current_date)
           ), 0)                                                           as this_month_brutto
         from scope
@@ -510,6 +536,23 @@ async def record_payment(invoice_id: str, body: PaymentIn,
     try:
         await repo.record_payment(pro_id, invoice_id, body.model_dump(exclude_none=True),
                                   user_id=user.get("id"))
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return await repo.get(pro_id, invoice_id)
+
+
+@router.post("/{invoice_id}/refunds", status_code=201)
+async def record_refund(invoice_id: str, body: RefundIn,
+                        user: dict = Depends(get_current_user)):
+    """"Rückzahlung erfasst": what the customer had paid on an invoice that
+    has since been cancelled, paid back (or kept against the corrected
+    invoice). Without it that money stayed income for good."""
+    pro_id = await require_pro_id(user)
+    try:
+        await repo.record_refund(pro_id, invoice_id, body.model_dump(exclude_none=True),
+                                 user_id=user.get("id"))
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:

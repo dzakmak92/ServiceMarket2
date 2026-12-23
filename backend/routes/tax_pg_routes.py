@@ -522,6 +522,10 @@ async def accountant_view(token: str, year: Optional[int] = None):
         "business_city, vat_id, tax_number, invoice_country, is_kleinunternehmer "
         "from pro_profiles where id = $1", pro_id) or {}
     eur = await repo.eur(pro_id, y)
+    # The open credits name the customer for the pro's own screen; this view
+    # carries no customer names.
+    eur["open_credits"] = [{k: v for k, v in oc.items() if k != "customer"}
+                           for oc in eur.get("open_credits") or []]
     return {
         "business": dict(pro),
         "year": y,

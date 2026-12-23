@@ -189,34 +189,126 @@ async def pro_country(pro_id: str) -> str:
         "select invoice_country from pro_profiles where id = $1", pro_id)) or "AT").upper()
 
 
+CENT = Decimal("0.01")
+
+
+def _net_part(paid: Decimal, due_net: Decimal, due_gross: Decimal) -> Decimal:
+    """The net share of `paid` euros received on an invoice asking for
+    `due_gross`, of which `due_net` is net."""
+    if not due_gross:
+        return paid
+    from decimal import ROUND_HALF_UP
+    return (paid * due_net / due_gross).quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def income_from_payments(payments: list[dict], start: date, end: date
+                         ) -> tuple[Decimal, Decimal]:
+    """Gross and net income from the payments received in [start, end).
+
+    Each payment is netted by the invoice it pays, never by a ratio over
+    other invoices. Netting every euro received by the year's overall
+    net/gross ratio gave a figure that moved whenever an unrelated invoice
+    was issued or cancelled, and a 20 % invoice paid in a year that also
+    billed 10 % work was netted at neither rate.
+
+    What an invoice asks for is gross_total − prior_payments_gross, of which
+    net_total − prior_payments_net is net: for a Schlussrechnung that is the
+    Restbetrag after the Abschläge it deducted (each Abschlag is netted by
+    its own payments), for everything else the whole invoice. A part payment
+    pays every rate on the invoice in proportion. A Kleinunternehmer's or a
+    reverse-charge invoice has no VAT in it, so net is what was paid.
+
+    The net is taken on the running total paid on the invoice and differenced,
+    so the payments that settle an invoice add up to its net exactly, to the
+    cent — two halves of 156,66 do not round to 133,34 when the invoice says
+    133,33. A refund (a negative row) runs the same total back down.
+
+    `payments` holds, per invoice, every payment received before `end` in the
+    order received, each with `invoice_id`, `amount`, `paid_on`, `due_net`
+    and `due_gross`.
+    """
+    gross = net = Decimal(0)
+    cum: dict = {}
+    for p in payments:
+        key = p["invoice_id"]
+        amount = Decimal(str(p["amount"]))
+        due_net, due_gross = Decimal(str(p["due_net"])), Decimal(str(p["due_gross"]))
+        before = cum.get(key, Decimal(0))
+        after = before + amount
+        cum[key] = after
+        if start <= p["paid_on"] < end:
+            gross += amount
+            net += _net_part(after, due_net, due_gross) - _net_part(before, due_net, due_gross)
+    return gross, net
+
+
+async def _income(pro_id: str, start: date, end: date) -> tuple[Decimal, Decimal]:
+    payments = await pg.fetch(
+        """
+        select p.invoice_id, p.amount, p.paid_on,
+               i.net_total - i.prior_payments_net as due_net,
+               i.gross_total - i.prior_payments_gross as due_gross
+          from invoice_payments p
+          join invoices i on i.id = p.invoice_id
+         where i.pro_id = $1 and p.paid_on < $3
+           and p.invoice_id in (
+             select q.invoice_id from invoice_payments q
+              where q.paid_on >= $2 and q.paid_on < $3)
+         order by p.invoice_id, p.paid_on, p.created_at, p.id
+        """, pro_id, start, end)
+    return income_from_payments([dict(p) for p in payments], start, end)
+
+
+async def _open_credits(pro_id: str) -> list[dict]:
+    """Money received on an invoice that has since been cancelled.
+
+    A Storno takes the invoice's VAT out of the USt-VA, but the customer's
+    money is still in the account. Until it is paid back (Rückzahlung, a
+    negative payment row booked on the day it leaves) it is income without
+    an invoice behind it, and the EÜR and the USt-VA cannot agree. Listed so
+    the pro sees it and can book the repayment; not limited to the year,
+    because a credit from last December is still owed.
+
+    Also lists payments that legacy data booked on a Storno credit note
+    itself — record_payment() refuses those now — so they can be checked.
+    """
+    rows = await pg.fetch(
+        """
+        select i.id, i.invoice_number, i.type::text as type, i.paid_total,
+               i.cancelled_at, s.invoice_number as storno_number,
+               coalesce(nullif(c.company_name, ''), c.name) as customer
+          from invoices i
+          left join invoices s on s.id = i.cancelled_by_storno_id
+          left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
+         where i.pro_id = $1 and i.status <> 'draft' and i.paid_total <> 0
+           and (i.cancelled_at is not null or i.type = 'storno')
+         order by i.issue_date, i.invoice_number
+        """, pro_id)
+    return [{
+        "invoice_id": str(r["id"]),
+        "invoice_number": r["invoice_number"],
+        "kind": "payment_on_storno" if r["type"] == "storno" else "refund_due",
+        "amount": float(r["paid_total"]),
+        "storno_number": r["storno_number"],
+        "customer": r["customer"],
+    } for r in rows]
+
+
 async def eur(pro_id: str, year: int) -> dict:
     """Einnahmen-Ausgaben-Rechnung (AT) / EÜR (DE) — cash-basis P&L.
 
     Income is what was actually PAID in the year, not what was invoiced.
     A tradesperson on cash-basis accounting who reports issued invoices
     overstates a year in which a December invoice is settled in January.
+
+    Each payment is netted by the invoice it pays (income_from_payments).
+    Money paid back on a cancelled invoice is a negative payment in the year
+    it leaves; what is still held on one is listed in `open_credits`.
     """
     start, end = _period(year)
 
-    income = await pg.fetchrow(
-        """
-        select coalesce(sum(p.amount), 0) as gross
-          from invoice_payments p
-          join invoices i on i.id = p.invoice_id
-         where i.pro_id = $1 and p.paid_on >= $2 and p.paid_on < $3
-        """, pro_id, start, end)
-
-    # Net out the VAT collected on those payments, proportionally.
-    ratio = await pg.fetchrow(
-        """
-        select coalesce(sum(net_total), 0) as net, coalesce(sum(gross_total), 0) as gross
-          from invoices
-         where pro_id = $1 and status <> 'draft'
-           and issue_date >= $2 and issue_date < $3
-        """, pro_id, start, end)
-    g = Decimal(str(ratio["gross"] or 0))
-    net_ratio = (Decimal(str(ratio["net"] or 0)) / g) if g else Decimal(1)
-    income_net = Decimal(str(income["gross"])) * net_ratio
+    income_gross, income_net = await _income(pro_id, start, end)
+    open_credits = await _open_credits(pro_id)
 
     expenses = await pg.fetch(
         """
@@ -233,8 +325,13 @@ async def eur(pro_id: str, year: int) -> dict:
     return {
         "year": year,
         "svs_paid_net": float(svs_paid),
-        "income_gross": float(income["gross"]),
-        "income_net": float(round(income_net, 2)),
+        "income_gross": float(income_gross),
+        "income_net": float(income_net),
+        # The VAT inside the money received: what the USt-VA reports on the
+        # same invoices, once they are paid in full and every open credit
+        # below has been repaid.
+        "income_vat": float(income_gross - income_net),
+        "open_credits": open_credits,
         "expenses_net": float(exp_net),
         "profit": float(round(income_net - exp_net, 2)),
         "by_category": [
@@ -613,23 +710,53 @@ def _de(v) -> str:
 
 
 async def revenue_csv(pro_id: str, year: int) -> str:
+    """Every issued document of the year, each with the revenue it adds.
+
+    Netto/USt/Brutto are what the document itself contributes, so the column
+    sums equal the USt-VA and DATEV, which book a Schlussrechnung at its
+    Restbetrag. A Schlussrechnung restates the whole job and deducts the
+    Abschläge already listed on their own rows; listing it at its full total
+    counted every Abschlag twice. The full figure and the deduction are in
+    the last two columns, so nothing on the printed invoice is hidden. A
+    Storno mirrors the document it cancels.
+    """
     start, end = _period(year)
     rows = await pg.fetch(
         """
-        select i.issue_date, i.invoice_number, i.net_total, i.vat_total,
-               i.gross_total, i.status, c.name as customer, c.country
+        select i.issue_date, i.invoice_number, i.type::text as type,
+               -- A Storno mirrors the document it cancels, read from that
+               -- one: a Storno of a Schlussrechnung issued before its
+               -- deduction was reversed carries none of its own, and the
+               -- USt-VA mirrors the original as well.
+               case when o.id is not null then -(o.net_total - o.prior_payments_net)
+                    else i.net_total - i.prior_payments_net end as net,
+               case when o.id is not null
+                    then -(o.vat_total - (o.prior_payments_gross - o.prior_payments_net))
+                    else i.vat_total - (i.prior_payments_gross - i.prior_payments_net) end as vat,
+               case when o.id is not null then -(o.gross_total - o.prior_payments_gross)
+                    else i.gross_total - i.prior_payments_gross end as gross,
+               i.gross_total,
+               case when o.id is not null then -o.prior_payments_gross
+                    else i.prior_payments_gross end as prior_payments_gross,
+               i.status, c.name as customer, c.country
           from invoices i
+          left join invoices o on o.id = i.storno_of_id and i.type = 'storno'
           left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
          where i.pro_id = $1 and i.status <> 'draft'
            and i.issue_date >= $2 and i.issue_date < $3
          order by i.issue_date, i.invoice_number
         """, pro_id, start, end)
+    kinds = {"standard": "Rechnung", "abschlag": "Abschlagsrechnung",
+             "schluss": "Schlussrechnung", "storno": "Stornorechnung"}
     return _csv(
         ["Belegdatum", "Rechnungsnummer", "Kunde", "Land", "Netto", "USt",
-         "Brutto", "Status"],
+         "Brutto", "Status", "Art", "Rechnungsbetrag brutto",
+         "abzgl. Abschläge brutto"],
         [[r["issue_date"].strftime("%d.%m.%Y"), r["invoice_number"] or "",
-          r["customer"] or "", r["country"] or "", _de(r["net_total"]),
-          _de(r["vat_total"]), _de(r["gross_total"]), r["status"]]
+          r["customer"] or "", r["country"] or "", _de(r["net"]),
+          _de(r["vat"]), _de(r["gross"]), r["status"],
+          kinds.get(r["type"], r["type"]), _de(r["gross_total"]),
+          _de(r["prior_payments_gross"])]
          for r in rows])
 
 
