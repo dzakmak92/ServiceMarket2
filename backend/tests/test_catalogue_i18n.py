@@ -64,6 +64,14 @@ CONTAINERS = {"Big Bag (bis 1 t)", "3 m³ Mulde", "7 m³ Mulde",
 SURFACES["estimator lines"] = {E.SETUP_LABEL, E.DISPOSAL_LABEL, "Material"}
 SURFACES["estimator lines"].update(E.TRADE_LABELS.values())
 SURFACES["estimator lines"].update(CONTAINERS)
+# Wave B: the lines and the note the estimator and the multi-position merge
+# write when the catalogue carries the new fields (Mindesteinsatz, container
+# fee, Notdienst-Anfahrt, evening factor). The current catalogue may not
+# trigger them yet, so they are listed rather than discovered.
+SURFACES["estimator lines"].update({
+    E.MIN_CALLOUT_LABEL, E.CONTAINER_LABEL, E.DISPOSAL_WEIGHT_LABEL,
+    E.NOTDIENST_FEE_LABEL, E.SETUP_MERGE_SUFFIX})
+SURFACES["notes"].update(n["de"] for n in E.ENGINE_NOTES.values())
 
 ALL = set().union(*SURFACES.values())
 DONE = I.translated_keys()

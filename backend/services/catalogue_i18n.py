@@ -4609,6 +4609,26 @@ NOTES: dict[str, dict[str, str]] = {
 # to repeat.
 
 ESTIMATE_STRINGS: dict[str, dict[str, str]] = {
+    # Wave B: lines and notes the estimator and the multi-position merge write.
+    'Mindesteinsatz': {
+        "en": 'Minimum call-out charge', "tr": 'Asgari servis ücreti',
+        "es": 'Cargo mínimo por servicio'},
+    'Notdienst-Anfahrt': {
+        "en": 'Emergency call-out travel', "tr": 'Acil servis yol ücreti',
+        "es": 'Desplazamiento de urgencia'},
+    'Container (Stellung, Miete und Abholung)': {
+        "en": 'Skip (delivery, hire and collection)', "tr": 'Konteyner (getirme, kira ve alma)',
+        "es": 'Contenedor (entrega, alquiler y recogida)'},
+    'Entsorgung nach Gewicht': {
+        "en": 'Disposal by weight', "tr": 'Ağırlığa göre bertaraf',
+        "es": 'Retirada de residuos por peso'},
+    ' (weitere Position, 25 %)': {
+        "en": ' (further item, 25 %)', "tr": ' (ek kalem, %25)',
+        "es": ' (partida adicional, 25 %)'},
+    'Abend- und Samstagszuschlag ist in den Positionen enthalten.': {
+        "en": 'The evening and Saturday surcharge is included in the items.',
+        "tr": 'Akşam ve cumartesi zammı kalemlere dahildir.',
+        "es": 'El recargo de tarde y sábado está incluido en las partidas.'},
     'Anfahrt, Einrichten und Schutzmaßnahmen': {
         "en": 'Travel, set-up and protective measures', "tr": 'Yol, hazırlık ve koruma önlemleri',
         "es": 'Desplazamiento, preparación y medidas de protección'},

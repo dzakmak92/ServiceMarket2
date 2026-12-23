@@ -99,6 +99,10 @@ async def learn_from_quote(con, pro_id: str, quote_id: str) -> int:
         key = ln["rate_key"]
         if key in seen:
             continue
+        # The Mindesteinsatz, the container and fixed fees are not prices for
+        # work (Wave B): never a rate, even if a template line shares the key.
+        if estimator.never_learned(key):
+            continue
         if key not in template_keys and not learnable(key, ln["unit"], index):
             continue
         seen.add(key)

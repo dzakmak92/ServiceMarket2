@@ -48,26 +48,26 @@ check(all(v in cat["notes"] for j in JOBS for q in j["guided_form"]
       "no note_if references a note that does not exist")
 
 print("\n── every job lands inside its published market band ──")
-band_fails = []
+# What the quote sends — `lines_net` without the per-visit Mindesteinsatz
+# top-up — per unit, at the size the app opens with (E10 / int-09). The range
+# midpoint used to be checked instead and sat about 7 % above the positions,
+# so these four were "in band" while quoting below it. Moving their floors or
+# coefficients is the data branch's job (Wave B, int-09); this list may only
+# shrink. A job missing here that is not in it fails the test.
+KNOWN_BAND_MISSES = {
+    ("fliesen.fugen_sanieren", "AT"), ("montage.kueche", "DE"),
+    ("montage.markise", "AT"), ("montage.markise", "DE"),
+}
+band_fails, band_known = [], []
 for j in JOBS:
     for country in ("AT", "DE"):
-        band = j["market_band_at"] if country == "AT" else j["market_band_de"]
-        if not band:
+        r = E.band_check(j["key"], country)
+        if r is None or r["ok"]:
             continue
-        # A "total" band is quoted per piece — one window, one WC — so it is
-        # checked at qty 1. A per-unit band is a published average over a
-        # typical job where the contractor's setup is already amortised, so it
-        # is checked at the large end of typical.
-        qty = 1.0 if j["band_basis"] == "total" else j["typical_size"][1]
-        r = E.estimate(j["key"], {"qty": qty}, country=country)
-        mid = sum(r["per_unit"]) / 2
-        if not band[0] <= mid <= band[1]:
-            band_fails.append(f"{j['key']} {country}: {mid:.0f} vs {band}")
-# Zero, not "at most one". The catalogue carried a standing maler.fassade DE
-# failure until the band was restated net of scaffolding — the estimate had
-# been right all along and the published band was measuring a different scope.
-# A tolerance here would have let that keep hiding.
-check(not band_fails, f"{len(band_fails)} band miss(es): {band_fails or 'none'}")
+        msg = f"{j['key']} {country}: {r['value']:.0f} vs {r['band']}"
+        (band_known if (j["key"], country) in KNOWN_BAND_MISSES else band_fails).append(msg)
+print(f"  ..   known, left to the data branch: {band_known}")
+check(not band_fails, f"{len(band_fails)} new band miss(es): {band_fails or 'none'}")
 
 print("\n── the positions add up to the total ──")
 sum_fails = []

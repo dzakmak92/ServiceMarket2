@@ -43,6 +43,7 @@ from services import catalogue_ui
 from services import trades
 from services import catalogue_i18n
 from services import estimate_breakdown
+from services import estimate_merge
 from services import estimator
 from services import tax_rules
 
@@ -375,6 +376,10 @@ async def get_catalogue(lang: str = Query(default="de", pattern="^(de|en|tr|es)$
     out["trades"] = [t for t in out["trades"] if t["key"] in enabled]
     out["enabled_trades"] = enabled
     out["vat"] = await _own_vat(pro_id)
+    # "Mein Stundensatz" on the card is prefilled from Settings (E12, eng-07):
+    # the hourly rate the pro typed there never reached an estimate before.
+    hourly = await pg.fetchval("select hourly_rate from pro_profiles where id = $1", pro_id)
+    out["hourly_rate"] = float(hourly) if hourly and float(hourly) > 0 else None
     return out
 
 
@@ -694,7 +699,7 @@ async def multi_position_quote(body: MultiQuoteIn,
 
     localised = [catalogue_ui.localise_estimate(r, body.lang) for r in results]
 
-    lines = []
+    parts = []
     for pos, r in zip(body.positions, localised):
         if pos.excluded:
             drop = set(pos.excluded)
@@ -705,7 +710,19 @@ async def multi_position_quote(body: MultiQuoteIn,
         if pos.discount_pct:
             for ln in r["lines"]:
                 ln["discount_pct"] = pos.discount_pct
-        lines.extend(r["lines"])
+        # Copies: the merge edits quantities and descriptions, and in German
+        # `r` is the estimate itself, whose snapshot is stored below as the
+        # prediction for this position on its own.
+        parts.append({"result": r, "lines": [dict(ln) for ln in r["lines"]],
+                      "excluded": pos.excluded})
+    # One visit, charged once: the setup merged per trade (E7), one
+    # Mindesteinsatz per trade (E6), one container and one Notdienst-Anfahrt
+    # per quote (E11, E2). See services/estimate_merge.py; the card applies
+    # the same rules to the total it shows above this button.
+    lines, merged = estimate_merge.quote_lines(
+        parts,
+        suffix=catalogue_i18n.translate(estimator.SETUP_MERGE_SUFFIX, body.lang),
+        min_label=catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, body.lang))
     # `position` is 1..n within each estimate, so concatenating produces six
     # lines numbered 1 and the quote renders them in whatever order the
     # database returns. Renumbered across the whole document.
@@ -774,5 +791,7 @@ async def multi_position_quote(body: MultiQuoteIn,
     total = [round(sum(r["total_net"][0] for r in localised), 2),
              round(sum(r["total_net"][1] for r in localised), 2)]
     return {"quotes": created, "positions": localised, "total_net": total,
+            "lines_net": round(sum(estimate_merge.line_net(ln) for ln in lines), 2),
+            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")},
             "estimate_ids": estimate_ids, "job_id": job_id,
             "job_created": created_job is not None}

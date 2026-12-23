@@ -202,7 +202,11 @@ def test_the_weekday_after_an_accepted_night_quote():
 
 def test_catalogue_priced_night_quotes_do_not_move():
     est = E.estimate("sanitaer.rohrbruch", NIGHT, country="AT")
-    assert est["lines_net"] == 1409.53 and est["total_net"] == [702.25, 2299.7]
+    # The positions do not move. The range does (E10): one rate (142.50, the
+    # Notdienst mid) times the hours spread, where it was the cheapest
+    # Notdienst rate times the fastest hours to the dearest times the slowest
+    # ([702.25, 2299.7], x3.3 wide).
+    assert est["lines_net"] == 1409.53 and est["total_net"] == [791.85, 2073.51]
     setup = est["lines"][0]
     assert setup["rate_key"] == "sanitaer.stundensatz"
     assert setup["unit_price"] == 142.5 and close(setup["uplift"], 142.5 / 90, tol=0.0005)
