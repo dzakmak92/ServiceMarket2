@@ -134,7 +134,15 @@ def test_the_eight_reported_templates_open_inside_or_under(job_key):
     form = estimator.survey(job_key)["form"]
     for c in ("AT", "DE"):
         r = estimator.estimate(job_key, _defaults(form), country=c)
+        if job_key == "elektrik.e_befund":
+            # Since the data fix (int-04) the Befund is one per installation,
+            # so there is no multi-piece default left to compare.
+            assert r["qty"] == 1
+            assert _band_value(r) <= r["market_band"][1]
+            continue
         assert r["qty"] > 1, "the report was about multi-piece defaults"
-        if c == "AT":   # every one of them was over in AT (verteiler_klein only there)
-            assert r["lines_net"] > r["market_band"][1], "the old whole-net check was over"
+        # All eight used to read "über dem Band" in AT on the whole net. The
+        # Wave A data fixes (int-04, elek-06 setup) moved e_befund and
+        # verteiler_klein inside on the whole net too, so only the per-piece
+        # reading below is asserted.
         assert _band_value(r) <= r["market_band"][1]

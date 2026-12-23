@@ -4261,12 +4261,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Notdienst-Stundensatz (Nacht, Sonn- und Feiertag) ist in den Positionen enthalten.': {
         "en": 'The emergency hourly rate (night, Sundays and public holidays) is included in the line items.', "tr": 'Acil servis saat ücreti (gece, pazar ve resmî tatil) kalemlere dahildir.',
         "es": 'La tarifa horaria de urgencia (noche, domingos y festivos) está incluida en las partidas.'},
-    'Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Ist keiner vorhanden, wird er ergänzt und gesondert verrechnet.': {
-        "en": 'Charging equipment requires a type B or type A EV residual-current device. If none is present, one is added and charged separately.', "tr": 'Şarj üniteleri için tip B ya da tip A EV kaçak akım rölesi gereklidir. Mevcut değilse eklenir ve ayrıca faturalandırılır.',
-        "es": 'Los puntos de recarga requieren un diferencial de tipo B o de tipo A EV. Si no existe, se instala y se factura aparte.'},
-    'Für Einsätze außerhalb der Geschäftszeiten gelten Zuschläge.': {
-        "en": 'Call-outs outside business hours are subject to surcharges.', "tr": 'Mesai saatleri dışındaki müdahalelerde ek ücret uygulanır.',
-        "es": 'Las intervenciones fuera del horario comercial están sujetas a recargos.'},
     'Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt.': {
         "en": 'For a sale or letting, the certificate is issued as of the handover date.', "tr": 'Satış veya kiralama için rapor, devir tarihi esas alınarak düzenlenir.',
         "es": 'En caso de venta o alquiler, el certificado se emite con fecha de la entrega.'},
