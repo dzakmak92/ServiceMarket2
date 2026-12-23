@@ -981,6 +981,74 @@ async def record_payment(pro_id: str, invoice_id: str, data: dict, *,
     return pay
 
 
+async def record_refund(pro_id: str, invoice_id: str, data: dict, *,
+                        user_id: Optional[str] = None) -> dict:
+    """Book money paid back to the customer on a cancelled invoice.
+
+    A Storno cancels the invoice and its VAT, but whatever the customer had
+    paid on it stayed booked as income with nothing to undo it: the EÜR kept
+    the money while the USt-VA dropped the tax. The repayment is a negative
+    payment row on the cancelled invoice, dated the day the money left, so
+    the cash-basis EÜR takes it off in that year, netted at the invoice's own
+    rate — exactly what was counted when it came in.
+
+    Where the money was not paid back but kept against the corrected invoice,
+    the same step books it: refunded here and received there, on one date.
+
+    Only on a cancelled invoice and only up to what is still held on it.
+    """
+    from datetime import date, timedelta
+
+    amount = _d(data.get("amount"))
+    if amount <= 0:
+        raise ValueError("Der Betrag muss größer als 0 sein.")
+    paid_on = data.get("paid_on")
+    if paid_on and paid_on > date.today() + timedelta(days=1):
+        raise ValueError("Das Datum der Rückzahlung liegt in der Zukunft.")
+
+    async with pg.transaction() as con:
+        inv = await con.fetchrow(
+            "select id, status, type, cancelled_at, paid_total, customer_id, invoice_number "
+            "from invoices where id = $1 and pro_id = $2 for update", invoice_id, pro_id)
+        if not inv:
+            raise LookupError("Invoice not found")
+        if inv["type"] == "storno":
+            raise ValueError(
+                "Die Rückzahlung wird auf der stornierten Rechnung erfasst, "
+                "nicht auf der Stornorechnung.")
+        if not inv["cancelled_at"]:
+            raise ValueError(
+                "Eine Rückzahlung wird nur auf einer stornierten Rechnung erfasst.")
+        held = _d(inv["paid_total"])
+        if held <= 0:
+            raise ValueError("Auf dieser Rechnung ist kein Guthaben des Kunden offen.")
+        if amount > held:
+            raise ValueError(
+                f"Der Betrag ist höher als das Guthaben des Kunden ({_eur_de(held)} €).")
+
+        payload = {
+            "invoice_id": invoice_id,
+            "amount": -amount,
+            "method": data.get("method") or "transfer",
+            "note": (data.get("note") or "").strip()[:500] or "Rückzahlung",
+        }
+        for k in ("paid_on", "reference"):
+            if data.get(k):
+                payload[k] = data[k]
+        sql, args = pg.build_insert("invoice_payments", payload)
+        pay = dict(await con.fetchrow(sql, *args))
+        from services.invoice_archive import audit
+        await audit(con, pro_id=pro_id, user_id=user_id, entity_id=invoice_id,
+                    action="refund_recorded",
+                    detail={"payment_id": pay.get("id"), "amount": -amount,
+                            "invoice_number": inv["invoice_number"],
+                            "method": pay.get("method"), "paid_on": pay.get("paid_on")})
+
+    if inv["customer_id"]:
+        await customers_repo.refresh_rollups(str(inv["customer_id"]))
+    return pay
+
+
 def _eur_de(v: Decimal) -> str:
     return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
