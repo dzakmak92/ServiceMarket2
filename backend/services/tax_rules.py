@@ -50,6 +50,23 @@ def valid_rates(country: str = DEFAULT_COUNTRY) -> set[float]:
     return set((RATES.get((country or DEFAULT_COUNTRY).upper()) or RATES[DEFAULT_COUNTRY]).values())
 
 
+def receipt_rates(country: str = DEFAULT_COUNTRY) -> list[float]:
+    """The rates a receipt (Eingangsrechnung) can carry, highest first.
+
+    The same table the invoices use, keyed by the pro's own country
+    (`pro_profiles.invoice_country`). The receipt form offered AT's 20/13/10/0
+    to everyone and the API defaulted to 20 %, so a German pro's 119 € receipt
+    was booked as 99,17 + 19,83 and Kz 66 overstated the Vorsteuer. A receipt
+    at a foreign rate is not domestic Vorsteuer either way; it is entered at
+    0 % (gross = cost).
+    """
+    return sorted(valid_rates(country), reverse=True)
+
+
+def standard_rate(country: str = DEFAULT_COUNTRY) -> float:
+    return vat_rate("standard", country)
+
+
 def change_order_rate(ctx: "TaxContext", requested: Optional[float] = None) -> float:
     """The VAT rate a Nachtrag is agreed at, from the pro's own rules.
 

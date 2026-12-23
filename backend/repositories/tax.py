@@ -19,7 +19,7 @@ from typing import Any, Optional
 
 from db import pg
 from repositories import ownership
-from services import csv_safe, ustva_de
+from services import csv_safe, tax_rules, uva_deadlines, ustva_de
 
 # The five categories a tradesperson's expenses actually fall into, plus a
 # catch-all. Kept short on purpose: a long list means everything lands in
@@ -27,8 +27,14 @@ from services import csv_safe, ustva_de
 EXPENSE_CATEGORIES = [
     "Material", "Werkzeug", "Fahrzeug", "Treibstoff", "Werbung",
     "Büro", "Telefon", "Versicherung", "Miete", "Fortbildung",
-    "Bewirtung", "Anlagen", "Sonstige",
+    "Bewirtung", "Anlagen", "SVS-Beiträge", "Sonstige",
 ]
+
+# SVS contributions booked as an expense. The SVS/ESt estimate computes its
+# own SVS figure and subtracts it, so these are left out of the profit it
+# starts from (otherwise SVS came off twice). The EÜR itself keeps them: they
+# are Betriebsausgaben.
+SVS_CATEGORY = "SVS-Beiträge"
 
 
 def _period(year: int, month: Optional[int] = None,
@@ -167,10 +173,13 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
     # A German business files the UStVA by Kennzahl, by a different deadline,
     # and not at all as a Kleinunternehmer; it was shown the Austrian screen.
     # The Austrian output above stays exactly as it was.
+    # The due date for this period, by the pro's country: AT the 15th of the
+    # second following month (§ 21 Abs. 1 UStG 1994), DE the 10th of the
+    # following month (§ 18 Abs. 1 UStG).
+    due = uva_deadlines.deadline(country, year, month=month, quarter=quarter)
+    out["deadline"] = due.isoformat() if due else None
     if country == "DE":
         out.update(ustva_de.kennzahlen(rows, input_vat=in_vat, payable=out_vat - in_vat))
-        due = ustva_de.deadline(year, month=month, quarter=quarter)
-        out["deadline"] = due.isoformat() if due else None
         out["filing_required"] = not klein
     return out
 
@@ -219,8 +228,11 @@ async def eur(pro_id: str, year: int) -> dict:
         """, pro_id, start, end)
 
     exp_net = sum(Decimal(str(e["net"])) for e in expenses)
+    svs_paid = sum(Decimal(str(e["net"])) for e in expenses
+                   if e["category"] == SVS_CATEGORY)
     return {
         "year": year,
+        "svs_paid_net": float(svs_paid),
         "income_gross": float(income["gross"]),
         "income_net": float(round(income_net, 2)),
         "expenses_net": float(exp_net),
@@ -359,7 +371,11 @@ async def create_expense(pro_id: str, data: dict) -> dict:
     # Derive whichever of net/vat/gross was not supplied.
     gross = Decimal(str(payload.get("gross_amount") or 0))
     net = Decimal(str(payload.get("net_amount") or 0))
-    rate = Decimal(str(payload.get("vat_rate", 20)))
+    if payload.get("vat_rate") is None:
+        # The pro's own country decides, as on the invoices; this defaulted
+        # to Austria's 20 % for everyone.
+        payload["vat_rate"] = tax_rules.standard_rate(await pro_country(pro_id))
+    rate = Decimal(str(payload["vat_rate"]))
     if gross and not net:
         net = (gross / (1 + rate / 100)).quantize(Decimal("0.01"))
         payload["net_amount"] = net

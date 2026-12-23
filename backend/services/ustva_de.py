@@ -27,7 +27,7 @@ the tax is entered with cents. Both are given.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal, ROUND_DOWN
 from typing import Optional
 
@@ -101,25 +101,12 @@ def kennzahlen(rows: list[dict], *, input_vat: Decimal, payable: Decimal) -> dic
     }
 
 
-def _next_workday(d: date) -> date:
-    # Saturday/Sunday only; public holidays differ by Land and are not known
-    # here, which the screen says.
-    while d.weekday() >= 5:
-        d += timedelta(days=1)
-    return d
-
-
 def deadline(year: int, *, month: Optional[int] = None,
              quarter: Optional[int] = None) -> Optional[date]:
     """§ 18 Abs. 1 UStG: the 10th day after the end of the period.
 
     Without Dauerfristverlängerung; with it the date moves one month later.
+    Kept as the name callers know; the rule lives in `uva_deadlines`.
     """
-    if month:
-        end_month = month
-    elif quarter:
-        end_month = quarter * 3
-    else:
-        return None
-    y, m = (year + 1, 1) if end_month == 12 else (year, end_month + 1)
-    return _next_workday(date(y, m, 10))
+    from services import uva_deadlines
+    return uva_deadlines.de_deadline(year, month=month, quarter=quarter)

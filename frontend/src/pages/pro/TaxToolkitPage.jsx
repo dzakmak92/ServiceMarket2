@@ -235,6 +235,13 @@ function UstvaTab({ year, t, isDE }) {
                   value={fmtEur(data.payable)} />
           </div>
           {isDE && <UstvaKennzahlen data={data} t={t} />}
+          {/* Austria: computed on the server from § 21 Abs. 1 UStG 1994, like
+              the German date inside the Kennzahlen card. */}
+          {!isDE && data.deadline && (
+            <p className="text-xs text-ink-muted" data-testid="tax-uva-deadline">
+              {t('tax_deadline_due_line', { date: fmtDate(data.deadline) })}
+            </p>
+          )}
           <div className="card-lg">
             <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2">{t('tax_ustva_buckets')}</p>
             <div className="overflow-x-auto -mx-1">
@@ -490,18 +497,26 @@ function SvsTab({ year, t }) {
       {svs && (
         <div className="card-lg">
           <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2">{t('tax_svs_title')}</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
             <div><p className="text-[10px] uppercase text-ink-muted">{t('tax_svs_pension')}</p><p className="font-bold text-ink">{fmtEur(svs.pension_eur)}</p></div>
             <div><p className="text-[10px] uppercase text-ink-muted">{t('tax_svs_health')}</p><p className="font-bold text-ink">{fmtEur(svs.health_eur)}</p></div>
+            <div><p className="text-[10px] uppercase text-ink-muted">{t('tax_svs_vorsorge')}</p><p className="font-bold text-ink" data-testid="tax-svs-vorsorge">{fmtEur(svs.vorsorge_eur)}</p></div>
             <div><p className="text-[10px] uppercase text-ink-muted">{t('tax_svs_accident')}</p><p className="font-bold text-ink">{fmtEur(svs.accident_eur)}</p></div>
             <div><p className="text-[10px] uppercase text-ink-muted">{t('tax_svs_total')}</p><p className="font-bold text-teal">{fmtEur(svs.total_eur)}/y · {fmtEur(svs.monthly_eur)}/m</p></div>
           </div>
+          <ValuesStand data={svs} t={t} />
+          {Number(svs.svs_expenses_excluded_eur) > 0 && (
+            <p className="text-[11px] text-ink-muted mt-1">
+              {t('tax_svs_booked_excluded', { amount: fmtEur(svs.svs_expenses_excluded_eur) })}
+            </p>
+          )}
         </div>
       )}
       {est && (
         <div className="card-lg">
           <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2">{t('tax_est_title')}</p>
-          <div className="grid grid-cols-3 gap-3 text-sm mb-3">
+          <ValuesStand data={est} t={t} />
+          <div className="grid grid-cols-3 gap-3 text-sm mb-3 mt-2">
             <div><p className="text-[10px] uppercase text-ink-muted">{t('tax_est_profit')}</p><p className="font-bold text-ink">{fmtEur(est.taxable_profit_eur)}</p></div>
             <div><p className="text-[10px] uppercase text-ink-muted">{t('tax_est_tax')}</p><p className="font-bold text-red-warn">{fmtEur(est.estimated_tax_eur)}</p></div>
             <div><p className="text-[10px] uppercase text-ink-muted">{t('tax_est_eff_rate')}</p><p className="font-bold text-ink">{est.effective_rate_pct}%</p></div>
@@ -529,6 +544,26 @@ function SvsTab({ year, t }) {
         </div>
       )}
     </div>
+  );
+}
+
+/* Which year's official values an estimate was computed with. A year
+   without confirmed values (say 2027 before SVS and BMF publish) is computed
+   with the latest confirmed ones, and says so instead of passing them off as
+   that year's. */
+function ValuesStand({ data, t }) {
+  if (!data) return null;
+  if (data.values_confirmed === false) {
+    return (
+      <p className="text-xs text-amber-deep mt-1" role="note" data-testid="tax-values-stand">
+        {t('tax_values_stand', { year: data.values_year, selected: data.year })}
+      </p>
+    );
+  }
+  return (
+    <p className="text-[11px] text-ink-muted mt-1" data-testid="tax-values-year">
+      {t('tax_values_year', { year: data.values_year ?? data.year })}
+    </p>
   );
 }
 
@@ -567,11 +602,17 @@ function ReceiptsTab({ year, t, isDE }) {
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  /* The rates of the pro's tax country, from the server — the same country
+     the invoices are taxed by. This was a fixed [20, 13, 10, 0] with 20 as
+     the default, so a German pro could not book 19 % or 7 % at all. Until
+     the answer arrives the select offers nothing rather than guessing. */
+  const [vat, setVat] = useState({ rates: [], default: '' });
+  const [staleRate, setStaleRate] = useState(null);
 
   const blank = () => ({
     expense_date: dayKey(new Date()),
     vendor: '', category: 'Material', description: '',
-    gross_amount: '', vat_rate: 20, vat_deductible: true,
+    gross_amount: '', vat_rate: vat.default, vat_deductible: true,
     payment_method: 'card', job_id: '',
     storage_ref: null, filename: null,
   });
@@ -580,12 +621,16 @@ function ReceiptsTab({ year, t, isDE }) {
   const load = async () => {
     setLoading(true);
     try {
-      const [{ data }, { data: cats }] = await Promise.all([
+      const [{ data }, { data: cats }, { data: rates }] = await Promise.all([
         api.get(`/api/tax/expenses?year=${year}&limit=500`),
         api.get('/api/tax/expense-categories').catch(() => ({ data: { categories: [] } })),
+        api.get('/api/tax/receipt-vat-rates'),
       ]);
       setRows(data.expenses || []);
       setCategories(cats.categories || []);
+      setVat({ rates: rates.rates || [], default: rates.default ?? '' });
+      // A form opened before the rates arrived gets the country's default.
+      setForm((f) => (f.vat_rate === '' ? { ...f, vat_rate: rates.default ?? '' } : f));
     } catch (e) {
       setError(e?.response?.data?.detail || t('error_generic'));
     } finally { setLoading(false); }
@@ -617,11 +662,18 @@ function ReceiptsTab({ year, t, isDE }) {
 
   const startEdit = (r) => {
     setEditing(r.id);
+    /* A row stored at a rate this country does not have (a German receipt
+       saved at 20 % by the old form) opens with no rate chosen and says why,
+       instead of quietly showing the nearest option. */
+    const stored = r.vat_rate == null ? null : Number(r.vat_rate);
+    const known = stored != null && vat.rates.map(Number).includes(stored);
+    setStaleRate(stored != null && !known ? stored : null);
     setForm({
       expense_date: (r.expense_date || '').slice(0, 10),
       vendor: r.vendor || '', category: r.category || 'Sonstige',
       description: r.description || '',
-      gross_amount: r.gross_amount ?? '', vat_rate: r.vat_rate ?? 20,
+      gross_amount: r.gross_amount ?? '',
+      vat_rate: known ? stored : (stored == null ? vat.default : ''),
       vat_deductible: r.vat_deductible !== false,
       payment_method: r.payment_method || 'card',
       job_id: r.job_id || '',
@@ -632,7 +684,7 @@ function ReceiptsTab({ year, t, isDE }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.gross_amount) return;
+    if (!form.gross_amount || form.vat_rate === '') return;
     setSaving(true); setError('');
     // gross, not net: a tradesperson reads the Brutto off the paper in their
     // hand. The server derives net and VAT from it.
@@ -652,7 +704,7 @@ function ReceiptsTab({ year, t, isDE }) {
     try {
       if (editing) await api.patch(`/api/tax/expenses/${editing}`, body);
       else await api.post('/api/tax/expenses', body);
-      setOpen(false); setEditing(null); setForm(blank());
+      setOpen(false); setEditing(null); setStaleRate(null); setForm(blank());
       await load();
     } catch (ex) {
       setError(ex?.response?.data?.detail || t('error_generic'));
@@ -690,7 +742,7 @@ function ReceiptsTab({ year, t, isDE }) {
           </p>
         </div>
         <button type="button" className="btn-primary text-sm"
-                onClick={() => { setEditing(null); setForm(blank()); setOpen((o) => !o); }}
+                onClick={() => { setEditing(null); setStaleRate(null); setForm(blank()); setOpen((o) => !o); }}
                 data-testid="tax-expense-new">
           {open ? t('cancel') : t('tax_expense_add')}
         </button>
@@ -729,10 +781,11 @@ function ReceiptsTab({ year, t, isDE }) {
             </label>
             <label className="block">
               <span className="text-xs text-ink-muted">{t('vat')} %</span>
-              <select className="input w-full" value={form.vat_rate}
+              <select className="input w-full" value={form.vat_rate} required
                       onChange={(e) => set('vat_rate', e.target.value)}
                       data-testid="tax-expense-vat">
-                {[20, 13, 10, 0].map((v) => <option key={v} value={v}>{v}%</option>)}
+                {form.vat_rate === '' && <option value="">{t('tax_expense_rate_choose')}</option>}
+                {vat.rates.map((v) => <option key={v} value={v}>{v}%</option>)}
               </select>
             </label>
             <label className="block">
@@ -744,6 +797,13 @@ function ReceiptsTab({ year, t, isDE }) {
               </select>
             </label>
           </div>
+
+          {staleRate != null && (
+            <p className="text-xs text-amber-deep" role="alert" data-testid="tax-expense-rate-invalid">
+              {t('tax_expense_rate_invalid', { rate: staleRate })}
+            </p>
+          )}
+          <p className="text-[11px] text-ink-muted">{t('tax_expense_foreign_vat_hint')}</p>
 
           <input className="input w-full" placeholder={t('description')} value={form.description}
                  onChange={(e) => set('description', e.target.value)} />
@@ -790,7 +850,8 @@ function ReceiptsTab({ year, t, isDE }) {
             <span className="block text-[11px] text-ink-muted mt-1">{t(isDE ? 'tax_upload_help_de' : 'tax_upload_help')}</span>
           </label>
 
-          <button type="submit" className="btn-primary w-full" disabled={saving || !form.gross_amount}
+          <button type="submit" className="btn-primary w-full"
+                  disabled={saving || !form.gross_amount || form.vat_rate === ''}
                   data-testid="tax-expense-save">
             {saving ? <Loader2 size={16} className="animate-spin mx-auto" />
                     : (editing ? t('save') : t('tax_expense_add'))}
@@ -815,6 +876,10 @@ function ReceiptsTab({ year, t, isDE }) {
                     {r.vat_rate != null && <span className="ml-2">· {r.vat_rate}%</span>}
                     {r.vat_deductible === false && (
                       <span className="ml-2 text-amber-deep">· {t('tax_expense_no_vat')}</span>
+                    )}
+                    {r.needs_review && (
+                      <span className="ml-2 text-amber-deep" data-testid="tax-expense-review">
+                        · {t('tax_expense_needs_review')}</span>
                     )}
                   </p>
                 </div>
@@ -939,28 +1004,55 @@ function ReportsTab({ year, t, isDE }) {
         )}
       </div>
 
-      <div className="card-lg">
-        <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-1"><Calendar size={12} /> {t('tax_ustva_deadlines')}</p>
-        {/* Germany: the 10th after the quarter (§ 18 Abs. 1 UStG), one month
-            later with Dauerfristverlängerung, and months named the German way. */}
-        {isDE ? (
-          <ul className="text-sm space-y-1" data-testid="tax-deadlines-de">
-            <li>· {t('tax_q1_de')} → <b>{t('tax_d_de_q1')}</b></li>
-            <li>· {t('tax_q2')} → <b>{t('tax_d_de_q2')}</b></li>
-            <li>· {t('tax_q3')} → <b>{t('tax_d_de_q3')}</b></li>
-            <li>· {t('tax_q4')} → <b>{t('tax_d_de_q4')}</b> ({year + 1})</li>
+      <DeadlinesCard year={year} t={t} isDE={isDE} />
+    </div>
+  );
+}
+
+/* The year's filing dates, computed on the server for the pro's country.
+   These were fixed strings — "Q1 → 15. April" for Austria, a month early:
+   § 21 Abs. 1 UStG 1994 makes the UVA due on the 15th of the *second* month
+   after the period. Germany's dates are moved off weekends there too. */
+function DeadlinesCard({ year, t, isDE }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    setData(null); setError('');
+    api.get(`/api/tax/deadlines?year=${year}`)
+      .then((r) => setData(r.data))
+      .catch((e) => setError(formatError(e)));
+  }, [year]);
+  const qLabel = (q) => t(q === 1 && isDE ? 'tax_q1_de' : `tax_q${q}`);
+  const row = (label, d, key, testid) => (
+    <li key={key} data-testid={testid}>
+      · {label} → <b>{fmtDate(d.due)}</b>
+      {d.due_extended && (
+        <span className="text-ink-muted"> ({t('tax_deadline_with_dfv', { date: fmtDate(d.due_extended) })})</span>
+      )}
+    </li>
+  );
+  return (
+    <div className="card-lg" data-testid="tax-deadlines">
+      <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-1"><Calendar size={12} /> {t('tax_ustva_deadlines')}</p>
+      {error && <p className="text-sm text-red-warn" role="alert">{error}</p>}
+      {!data && !error && <Loader2 size={16} className="text-teal animate-spin" />}
+      {data && (
+        <>
+          <ul className="text-sm space-y-1" data-testid={isDE ? 'tax-deadlines-de' : 'tax-deadlines-at'}>
+            {data.quarterly.map((d) => row(qLabel(d.quarter), d, `q${d.quarter}`, `tax-deadline-q${d.quarter}`))}
           </ul>
-        ) : (
-          <ul className="text-sm space-y-1">
-            <li>· {t('tax_q1')} → <b>{t('tax_d_apr')}</b></li>
-            <li>· {t('tax_q2')} → <b>{t('tax_d_jul')}</b></li>
-            <li>· {t('tax_q3')} → <b>{t('tax_d_oct')}</b></li>
-            <li>· {t('tax_q4')} → <b>{t('tax_d_jan')}</b> ({year + 1})</li>
-          </ul>
-        )}
-        {isDE && <p className="text-[11px] text-ink-muted mt-2">{t('tax_de_deadline_help')}</p>}
-        <p className="text-[11px] text-ink-muted mt-2">{t('tax_ustva_deadlines_help')}</p>
-      </div>
+          <details className="mt-2">
+            <summary className="text-xs text-ink-soft cursor-pointer">{t('tax_deadlines_monthly')}</summary>
+            <ul className="text-sm space-y-1 mt-1" data-testid="tax-deadlines-monthly">
+              {data.monthly.map((d) => row(
+                t('tax_deadline_month', { month: `${String(d.month).padStart(2, '0')}/${year}` }),
+                d, `m${d.month}`, `tax-deadline-m${d.month}`))}
+            </ul>
+          </details>
+        </>
+      )}
+      <p className="text-[11px] text-ink-muted mt-2">{t(isDE ? 'tax_de_deadline_help' : 'tax_at_deadline_help')}</p>
+      <p className="text-[11px] text-ink-muted mt-2">{t('tax_ustva_deadlines_help')}</p>
     </div>
   );
 }
