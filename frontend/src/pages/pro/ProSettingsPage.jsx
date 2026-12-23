@@ -100,6 +100,12 @@ export default function ProSettingsPage() {
     if (t0 && t0 !== tab) setTab(t0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search]);
+  /* Where the pro came from to fix something, e.g. an invoice draft whose
+     readiness list linked here. Only a path inside the app. */
+  const returnTo = (() => {
+    const r = new URLSearchParams(location.search).get('return') || '';
+    return r.startsWith('/') && !r.startsWith('//') ? r : '';
+  })();
   const [proProfile, setProProfile] = useState(null);
   const [userForm, setUserForm] = useState({ name: '', phone: '', city: '', lang: 'en' });
   const [proForm, setProForm] = useState({
@@ -718,6 +724,25 @@ export default function ProSettingsPage() {
                     </div>
                     <p className="text-[11px] text-ink-muted sm:col-span-2 -mt-1">{t('inv_set_tax_ids_help')}</p>
                   </div>
+                  {/* Beside the UID, because it decides whether one is needed.
+                      It was only on "Über mich", so an Austrian
+                      Kleinunternehmer sent here by a draft asking for a UID
+                      found the help text but not the switch. */}
+                  <div className="rounded-[12px] border border-sm-border bg-cream-soft p-3" data-testid="kleinunternehmer-row-invoice">
+                    <label className="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={!!proForm.is_kleinunternehmer}
+                        onChange={(e) => setProForm((f) => ({ ...f, is_kleinunternehmer: e.target.checked }))}
+                        className="h-4 w-4 mt-0.5"
+                        data-testid="kleinunternehmer-toggle-invoice"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{t('settings_kleinunternehmer')}</p>
+                        <p className="text-xs text-ink-muted">{t('settings_kleinunternehmer_help')}</p>
+                      </div>
+                    </label>
+                  </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_invoice_footer')}</label>
                     <textarea
@@ -737,6 +762,11 @@ export default function ProSettingsPage() {
                     {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
                   </button>
                   {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
+                  {returnTo && (
+                    <Link to={returnTo} className="btn-secondary w-full" data-testid="settings-return">
+                      {t('settings_back_to_invoice')}
+                    </Link>
+                  )}
                   {!proProfile?.has_invoice_toolkit && (
                     <div className="rounded-[12px] border border-amber/40 bg-amber/10 p-3 text-sm text-amber-deep flex items-center gap-2">
                       <AlertCircle size={14} />

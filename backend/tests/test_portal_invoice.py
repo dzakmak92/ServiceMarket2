@@ -63,6 +63,41 @@ def test_snapshot_as_json_text():
     assert r["payment"]["iban"] == SNAP["bank_iban"]
 
 
+NOW = {"bank_iban": "DE89370400440532013000", "bank_bic": "COBADEFFXXX",
+       "bank_account_holder": "Dieter Elektro", "bank_name": "Commerzbank",
+       "business_name": "Dieter Elektro e.K."}
+
+
+def test_invoice_issued_without_iban_offers_the_account_on_file_now():
+    # Issued before the pro entered an IBAN: the PDF stays as issued, but the
+    # customer's page must still say where to pay.
+    r = portal_invoice(_row(pro_snapshot={"business_name": "Dieter Elektro e.K."}),
+                       current_bank=NOW)
+    assert r["payment"]["iban"] == NOW["bank_iban"]
+    assert r["payment"]["account_holder"] == "Dieter Elektro"
+    assert r["payment"]["from_profile"] is True
+    assert r["payment"]["qr"].startswith("data:image/png;base64,")
+
+
+def test_iban_frozen_at_issue_is_never_replaced():
+    r = portal_invoice(_row(), current_bank=NOW)
+    assert r["payment"]["iban"] == SNAP["bank_iban"]
+    assert r["payment"]["from_profile"] is False
+
+
+def test_no_account_anywhere_still_no_payment_box():
+    r = portal_invoice(_row(pro_snapshot={}), current_bank={"bank_iban": "  "})
+    assert r["payable"] and r["payment"] is None
+
+
+def test_paid_or_cancelled_invoice_gets_no_account_from_profile():
+    paid = portal_invoice(_row(pro_snapshot={}, outstanding=0, payment_state="paid"),
+                          current_bank=NOW)
+    gone = portal_invoice(_row(pro_snapshot={}, cancelled_by_storno_id="x"),
+                          current_bank=NOW)
+    assert paid["payment"] is None and gone["payment"] is None
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

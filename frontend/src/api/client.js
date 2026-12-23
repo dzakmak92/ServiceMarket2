@@ -189,6 +189,9 @@ export function formatError(e) {
     return GENERIC.has(d) ? tr('pa_err_unavailable') : detail;
   }
   if (Array.isArray(detail)) return validationMessage(detail);
+  /* A structured refusal ({code, message, …}, e.g. job_already_invoiced)
+     carries its sentence in `message`; String() made it "[object Object]". */
+  if (typeof detail === 'object' && typeof detail.message === 'string') return detail.message;
   return String(detail);
 }
 
