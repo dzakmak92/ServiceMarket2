@@ -90,6 +90,11 @@ assert not _unused, (
 # dropping a tonnage that is no longer there.
 economics.apply(ALL_JOBS)
 
+# A job with no condition (or access) axis carries no hidden default uplift
+# any more; its fitted price is kept by folding that uplift into its own
+# hours once, here, after every operation is in place (see `axes.py`).
+NONE_AXIS_FOLDED = axes.fold_none_axis_uplift(ALL_JOBS)
+
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every
 # market band in the catalogue was validated with no answers given.

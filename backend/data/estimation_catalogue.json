@@ -17775,7 +17775,7 @@
       ],
       "market_band_at": [
         600,
-        2700
+        1513
       ],
       "market_band_de": [
         176,
@@ -17785,7 +17785,8 @@
       "sources": [
         "infina.at/ratgeber/badsanierung (27.04.2026, USt n. a., AT): WC 600-2.700, Badewanne 900-3.300 inkl. Montage; Komplettbad 800-3.000 €/m²",
         "meister-job.de/was-kosten-toilette-einbauen (09/2026, Beispiel brutto, DE): Montage 70-150, Demontage und Entsorgung 40-50, Wand-WC 100-800",
-        "aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur 250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, Komplettbad 5 m² 6.000-17.500"
+        "aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur 250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, Komplettbad 5 m² 6.000-17.500",
+        "clean-invoice.com/gaeste-wc-renovieren-kosten (04/2026, USt n. a., DE): WC austauschen 200-400, Waschbecken und Armatur 400-800"
       ],
       "confidence": "medium",
       "group": "Sanitär",
@@ -20527,7 +20528,7 @@
       "note_keys": [
         "notdienst_pauschale"
       ],
-      "labour_variance": 3.47,
+      "labour_variance": 3.25,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.24,
@@ -20538,8 +20539,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.8
+            0.474,
+            0.948
           ],
           "material_per_unit": [
             0.0,
@@ -20729,7 +20730,7 @@
       "note_keys": [
         "folgeschaeden"
       ],
-      "labour_variance": 3.28,
+      "labour_variance": 3.07,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.16,
@@ -20740,8 +20741,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            1.0
+            0.5925,
+            1.185
           ],
           "material_per_unit": [
             0.0,
@@ -20946,7 +20947,7 @@
         "folgeschaeden",
         "fremdkoerper"
       ],
-      "labour_variance": 3.55,
+      "labour_variance": 3.25,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.1,
@@ -20957,8 +20958,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            1.6
+            0.948,
+            1.896
           ],
           "material_per_unit": [
             0.0,
@@ -20980,8 +20981,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.6
+            0.3555,
+            0.711
           ],
           "material_per_unit": [
             0.0,
@@ -21145,7 +21146,7 @@
       "note_keys": [
         "protokoll_versicherung"
       ],
-      "labour_variance": 3.41,
+      "labour_variance": 3.22,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.69,
@@ -21156,8 +21157,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.04,
-            0.0733
+            0.0474,
+            0.086861
           ],
           "material_per_unit": [
             0.0,
@@ -21370,7 +21371,7 @@
       "note_keys": [
         "absperrventil"
       ],
-      "labour_variance": 3.67,
+      "labour_variance": 3.5,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.12,
@@ -21381,8 +21382,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.6
+            0.3555,
+            0.711
           ],
           "material_per_unit": [
             0.0,
@@ -21404,8 +21405,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            1.0
+            0.5925,
+            1.185
           ],
           "material_per_unit": [
             0.0,
@@ -21603,10 +21604,10 @@
       "note_keys": [
         "ersatzteil_verfuegbarkeit"
       ],
-      "labour_variance": 3.86,
+      "labour_variance": 3.66,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "oeffnen",
@@ -21614,8 +21615,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.1,
-            0.3
+            0.1185,
+            0.3555
           ],
           "material_per_unit": [
             0.0,
@@ -21637,8 +21638,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.9
+            0.474,
+            1.0665
           ],
           "material_per_unit": [
             0.0,
@@ -23456,7 +23457,7 @@
         "rauchfangkehrer",
         "wartungsvertrag"
       ],
-      "labour_variance": 3.13,
+      "labour_variance": 2.9,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.07,
@@ -23467,8 +23468,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            1.8
+            1.185,
+            2.133
           ],
           "material_per_unit": [
             0.0,
@@ -24310,10 +24311,10 @@
         "e_befund",
         "folgearbeiten_nach_aufwand"
       ],
-      "labour_variance": 3.66,
+      "labour_variance": 3.42,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.13,
+      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "messung",
@@ -24321,8 +24322,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.2
+            0.711,
+            1.422
           ],
           "material_per_unit": [
             0.0,
@@ -24344,8 +24345,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.85
+            0.474,
+            1.00725
           ],
           "material_per_unit": [
             15,
@@ -24540,7 +24541,7 @@
         "befund_maengel_extra",
         "befund_intervall"
       ],
-      "labour_variance": 3.44,
+      "labour_variance": 3.18,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.08,
@@ -24551,8 +24552,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.8
+            0.474,
+            0.948
           ],
           "material_per_unit": [
             0.0,
@@ -24574,8 +24575,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            1.4
+            0.948,
+            1.659
           ],
           "material_per_unit": [
             0.0,
@@ -24740,10 +24741,10 @@
         "befund_intervall",
         "pruefplakette"
       ],
-      "labour_variance": 3.59,
+      "labour_variance": 3.29,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.72,
+      "small_job_premium": 1.74,
       "operations": [
         {
           "key": "pruefung",
@@ -24751,8 +24752,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.03,
-            0.06
+            0.03555,
+            0.0711
           ],
           "material_per_unit": [
             0.0,
@@ -24774,8 +24775,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.005,
-            0.01
+            0.005925,
+            0.01185
           ],
           "material_per_unit": [
             0.0,
@@ -24953,10 +24954,10 @@
       "note_keys": [
         "e_befund"
       ],
-      "labour_variance": 3.32,
+      "labour_variance": 3.11,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.66,
+      "small_job_premium": 1.68,
       "operations": [
         {
           "key": "tausch",
@@ -24964,8 +24965,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.25,
-            0.45
+            0.29625,
+            0.53325
           ],
           "material_per_unit": [
             0.0,
@@ -25848,10 +25849,10 @@
         "e_befund",
         "anschluss_konzessioniert"
       ],
-      "labour_variance": 3.54,
+      "labour_variance": 3.31,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.14,
+      "small_job_premium": 1.15,
       "operations": [
         {
           "key": "anschluss",
@@ -25859,8 +25860,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.2
+            0.711,
+            1.422
           ],
           "material_per_unit": [
             12,
@@ -25882,8 +25883,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.5,
-            3.0
+            1.7775,
+            3.555
           ],
           "material_per_unit": [
             60,
@@ -28304,7 +28305,7 @@
       "note_keys": [
         "identitaetsnachweis"
       ],
-      "labour_variance": 3.69,
+      "labour_variance": 3.47,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.27,
@@ -28315,8 +28316,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.7,
-            1.7
+            0.8295,
+            2.0145
           ],
           "material_per_unit": [
             0.0,
@@ -28338,8 +28339,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.15,
-            0.25
+            0.17775,
+            0.29625
           ],
           "material_per_unit": [
             25,
@@ -30966,7 +30967,7 @@
       "note_keys": [
         "behoerdlich_vorgeschrieben"
       ],
-      "labour_variance": 3.01,
+      "labour_variance": 2.78,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.16,
@@ -30977,8 +30978,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.9
+            0.474,
+            1.0665
           ],
           "material_per_unit": [
             0.0,
@@ -32041,8 +32042,8 @@
       "label_de": "Wohnungsumzug",
       "unit": "m3",
       "setup_hours": [
-        1.0,
-        2.0
+        1.4,
+        2.8
       ],
       "typical_size": [
         20,
@@ -32295,7 +32296,7 @@
       "note_keys": [
         "versicherung"
       ],
-      "labour_variance": 2.78,
+      "labour_variance": 2.57,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.08,
@@ -32306,8 +32307,8 @@
           "unit": "m3",
           "kind": "labor",
           "hours_per_unit": [
-            0.25,
-            0.5
+            0.29625,
+            0.5925
           ],
           "material_per_unit": [
             2.5,
@@ -32329,8 +32330,8 @@
           "unit": "m3",
           "kind": "labor",
           "hours_per_unit": [
-            0.55,
-            0.85
+            0.65175,
+            1.00725
           ],
           "material_per_unit": [
             0.0,
@@ -33195,7 +33196,7 @@
         "nachkontrolle",
         "raeumung_waehrend"
       ],
-      "labour_variance": 3.79,
+      "labour_variance": 3.6,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.05,
@@ -33206,8 +33207,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            1.2
+            0.5925,
+            1.422
           ],
           "material_per_unit": [
             0.0,
@@ -33229,8 +33230,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            2.5
+            1.185,
+            2.9625
           ],
           "material_per_unit": [
             45,
@@ -34688,7 +34689,7 @@
         },
         {
           "key": "system",
-          "label_de": "AC-Anschluss, Zählerplatz, Inbetriebnahme und Anmeldung beim Netzbetreiber",
+          "label_de": "Fixkosten je Anlage: AC-Anschluss, Inbetriebnahme, Anmeldung (ohne Netzbetreiber-Entgelte)",
           "unit": "psch",
           "kind": "material",
           "hours_per_unit": [
@@ -34792,7 +34793,7 @@
       "note_keys": [
         "regie_abrechnung"
       ],
-      "labour_variance": 1.95,
+      "labour_variance": 1.76,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.23,
@@ -34803,8 +34804,8 @@
           "unit": "h",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            1.0
+            1.185,
+            1.185
           ],
           "material_per_unit": [
             0.0,
@@ -35295,7 +35296,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.77,
+      "labour_variance": 3.57,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.13,
@@ -35306,8 +35307,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            1
+            0.474,
+            1.185
           ],
           "material_per_unit": [
             18,
@@ -35904,7 +35905,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.82,
+      "labour_variance": 3.44,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.11,
@@ -35915,8 +35916,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.2,
-            2.5
+            1.422,
+            2.9625
           ],
           "material_per_unit": [
             0.0,
@@ -36082,10 +36083,10 @@
       "note_keys": [
         "leitungsortung"
       ],
-      "labour_variance": 4.53,
+      "labour_variance": 4.21,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.21,
+      "small_job_premium": 1.22,
       "operations": [
         {
           "key": "montage",
@@ -36093,8 +36094,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.8
+            0.3555,
+            0.948
           ],
           "material_per_unit": [
             5,
@@ -36431,7 +36432,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.72,
+      "labour_variance": 3.59,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.11,
@@ -36442,8 +36443,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.8
+            0.3555,
+            0.948
           ],
           "material_per_unit": [
             25,
@@ -36659,10 +36660,10 @@
         "untergrund_tragfaehig",
         "leitungsortung"
       ],
-      "labour_variance": 3.47,
+      "labour_variance": 3.24,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.08,
+      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "montage",
@@ -36670,8 +36671,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            2.0
+            1.185,
+            2.37
           ],
           "material_per_unit": [
             15,
@@ -36759,7 +36760,7 @@
         "unabhaengigkeit",
         "laborkosten_extra"
       ],
-      "labour_variance": 3.87,
+      "labour_variance": 3.73,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.06,
@@ -36770,8 +36771,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2.0,
-            4.0
+            2.37,
+            4.74
           ],
           "material_per_unit": [
             0.0,

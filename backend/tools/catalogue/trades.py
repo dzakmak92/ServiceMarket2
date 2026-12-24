@@ -45,13 +45,22 @@ SANITAER = [
         # about twice the work (meister-job 09/2026: Montage 70-150 EUR,
         # Demontage 40-50 EUR gross). Hours as the review proposed.
         setup_hours=(0.5, 0.8), typical_size=(1, 1),
-        # AT: infina.at 04/2026 WC 600-2,700 incl. installation (VAT not
-        # stated). DE: meister-job 09/2026, the sum of its parts — Montage
-        # 70-150 + Demontage/Entsorgung 40-50 + Wand-WC 100-800 = 210-1,000
-        # gross = 176-840 net.
-        market_band_at=(600, 2700), market_band_de=(176, 840),
+        # DE: meister-job 09/2026, the sum of its parts — Montage 70-150 +
+        # Demontage/Entsorgung 40-50 + Wand-WC 100-800 = 210-1,000 gross =
+        # 176-840 net. That is this job's scope: a ceramic onto a Vorwand
+        # that is already there.
+        # AT (Wave C merge review): infina.at 04/2026 gives "WC 600-2,700
+        # incl. installation" in a Badsanierung guide, where the WC comes
+        # with its Vorwand and concealed cistern. That scope is not this
+        # job's — clean-invoice 04/2026 prices the Vorwandelement on top of
+        # a swap (material 200-400 + Einbau 300-600) — so its top end is
+        # not a swap. The band keeps infina's 600 floor (the one AT figure)
+        # and ends at aroundhome 02/2026's wall-hung WC including fitting,
+        # 1,800 gross = 1,513 net: the same scope without the Vorwand.
+        market_band_at=(600, 1513), market_band_de=(176, 840),
         band_basis="total", note_keys=["absperrventil", "altgeraet_entsorgung"],
-        confidence="medium", sources=[SRC_INFINA, SRC_MJ_WC, SRC_AROUNDHOME],
+        confidence="medium", sources=[SRC_INFINA, SRC_MJ_WC, SRC_AROUNDHOME,
+                                             SRC_CI_GAESTE_WC],
         guided_form=[
             Q("anzahl", "Anzahl WCs", "number", unit="Stk", affects="qty", default=1),
             Q("montageart", "Montageart", "choice", affects="variant",

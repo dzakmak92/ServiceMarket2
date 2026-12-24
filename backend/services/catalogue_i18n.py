@@ -5665,10 +5665,10 @@ _GEBAEUDE_WAVE_C: dict[str, dict[str, dict[str, str]]] = {
                                                   "tr": 'Sobayı getir, taşı ve kur',
                                                   "es": 'Entregar, subir e instalar la estufa'},
         'DC-Verkabelung': {"en": 'DC wiring', "tr": 'DC kablolama', "es": 'Cableado de CC'},
-        'AC-Anschluss, Zählerplatz, Inbetriebnahme und Anmeldung beim Netzbetreiber': {
-            "en": 'AC connection, meter position, commissioning and grid registration',
-            "tr": 'AC bağlantısı, sayaç yeri, devreye alma ve şebeke kaydı',
-            "es": 'Conexión de CA, cuadro de contador, puesta en marcha y alta ante la distribuidora'},
+        'Fixkosten je Anlage: AC-Anschluss, Inbetriebnahme, Anmeldung (ohne Netzbetreiber-Entgelte)': {
+            "en": 'Fixed cost per system: AC connection, commissioning, registration (grid operator fees excluded)',
+            "tr": 'Sistem başına sabit maliyet: AC bağlantısı, devreye alma, kayıt (şebeke işletmecisi ücretleri hariç)',
+            "es": 'Coste fijo por instalación: conexión de CA, puesta en marcha, alta (sin tasas de la distribuidora)'},
         'Anfahrt und Unterlagen sichten': {"en": 'Travel and reviewing documents',
                                            "tr": 'Yol ve belgelerin incelenmesi',
                                            "es": 'Desplazamiento y revisión de documentos'},

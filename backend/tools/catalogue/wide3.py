@@ -812,11 +812,17 @@ SOLAR = [
              kind="material", material_per_unit=(400, 600)),
           Op("dc_ac", "DC-Verkabelung", "kWp", (0.6, 1.0),
              material_per_unit=(50, 90)),
-          # The per-system part of the block, net EUR per country: AC side,
-          # meter position and the grid operator's registration, which were
-          # priced per kWp ("Inbetriebnahme und Anmeldung", 0.8-1.6 h/kWp).
-          # 4,300-4,800 plus the 6-12 h setup makes the 5,000-5,500 block.
-          Op("system", "AC-Anschluss, Zählerplatz, Inbetriebnahme und Anmeldung beim Netzbetreiber",
+          # The per-system part of the block, net EUR per country. It is the
+          # fixed share of a turnkey system's price that the VZ NRW size curve
+          # (42W-PV) shows, not a registration fee: the grid operator's own
+          # charges are excluded (note `netzanmeldung`). What it pays for is
+          # the work that comes once per system whatever its size: the AC
+          # side, commissioning and filing the registration, which were priced
+          # per kWp ("Inbetriebnahme und Anmeldung", 0.8-1.6 h/kWp). A new
+          # meter cabinet (42W-PV: 1,500-5,000 EUR) is not in it. 4,300-4,800
+          # plus the 6-12 h setup makes the 5,000-5,500 block. Label reworded
+          # in the Wave C merge so the line says it is a fixed system cost.
+          Op("system", "Fixkosten je Anlage: AC-Anschluss, Inbetriebnahme, Anmeldung (ohne Netzbetreiber-Entgelte)",
              "psch", (0.0, 0.0), kind="material",
              fee_net={"AT": [4300, 4800], "DE": [4300, 4800]}),
       ]),

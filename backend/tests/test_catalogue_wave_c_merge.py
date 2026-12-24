@@ -1,0 +1,170 @@
+"""Wave C merge: what joining the eight family branches had to settle.
+
+* A job without a condition or access axis carries no hidden default uplift,
+  and its price did not move when the uplift went (it was folded into the
+  job's own hours).
+* A yes/no answer reads the same whether it arrives as True, "true", "ja" or
+  1 — in the uplifts, drops, adds and notes alike, in the estimator and in the
+  generator's harness.
+* Two data reviews: the PV system line says what its amount is, and the AT
+  band of the WC swap is the swap's, not a Badsanierung's.
+"""
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools" / "catalogue"))
+
+from services import estimator as E  # noqa: E402
+from services.answer_match import answer_key, by_answer  # noqa: E402
+
+JOBS = {j["key"]: j for j in E.catalogue()["jobs"]}
+NO_COND = sorted(k for k, j in JOBS.items() if j["condition_axis"] == "none")
+NO_ACC = sorted(k for k, j in JOBS.items() if j["access_axis"] == "none")
+
+
+# ── a) no axis, no uplift ────────────────────────────────────────────────
+
+# Default positions (lines_net_before_minimum per unit at the app's opening
+# quantity, net, AT) measured on the family branches before the fix. The fold
+# keeps every one of them; ±1 % is the brief's tolerance.
+BEFORE_AT = {
+    "sanitaer.notdienst_anfahrt": 117.26, "sanitaer.rohrreinigung_wc": 242.93,
+    "sanitaer.kamerabefahrung": 197.65, "sanitaer.armatur": 375.57,
+    "elektrik.stoerungssuche": 266.9, "elektrik.e_befund": 266.68,
+    "elektrik.herdanschluss": 162.25, "schluessel.tueroeffnung": 117.27,
+    "dach.kaminkehren": 52.44, "umzug.wohnung": 45.25,
+    "reinigung.schaedlinge": 215.81, "montage.stunde": 60.68,
+    "montage.moebel": 115.89, "gutachter.bauschaden": 1236.6,
+}
+
+
+def test_the_axis_none_jobs_are_the_ones_measured():
+    assert set(BEFORE_AT) <= set(NO_COND)
+    assert len(NO_COND) == 23 and len(NO_ACC) == 7
+
+
+@pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))
+def test_a_job_without_an_axis_has_no_uplift_for_it(job):
+    j = JOBS[job]
+    est = E.estimate(job, {}, country="AT")
+    if j["condition_axis"] == "none":
+        assert est["condition"] is None
+    if j["access_axis"] == "none":
+        assert est["access"] is None
+    # Without the questions there is nothing for an uplift to come from:
+    # every labour line is at 1.0 unless one of the job's own answers moved it.
+    if j["condition_axis"] == "none" and j["access_axis"] == "none":
+        assert all(abs((ln.get("uplift") or 1.0) - 1.0) < 1e-9 for ln in est["lines"]), \
+            [(ln["rate_key"], ln.get("uplift")) for ln in est["lines"]]
+    # And a posted answer for the axis the job does not have changes nothing.
+    hard = E.estimate(job, {"condition": "altbau_bewohnt", "access": "enge_treppe"},
+                      country="AT")
+    if j["condition_axis"] == "none" and j["access_axis"] == "none":
+        assert hard["lines_net"] == est["lines_net"]
+
+
+def test_a_job_with_an_axis_still_takes_the_default_uplift():
+    est = E.estimate("maler.innenanstrich", {"qty": 50}, country="AT")
+    assert est["condition"] == "renovierung_leer"
+    assert any(abs(ln.get("uplift", 1) - 1.185) < 1e-6 for ln in est["lines"])
+
+
+@pytest.mark.parametrize("job,before", sorted(BEFORE_AT.items()))
+def test_the_default_price_did_not_move(job, before):
+    bc = E.band_check(job, "AT")
+    assert abs(bc["value"] - before) <= before * 0.01, (bc["value"], before)
+
+
+def test_the_fold_reached_exactly_the_jobs_without_an_axis():
+    import alljobs
+    folded = set(alljobs.NONE_AXIS_FOLDED)
+    # The access default (eg_oder_lift) costs 0, so a job whose only missing
+    # axis is access has nothing to fold; a condition-"none" job always has.
+    expected = {j.key for j in alljobs.ALL_JOBS if j.condition_axis == "none"}
+    assert folded == expected
+
+
+def test_the_harness_prices_an_axis_none_job_without_the_uplift():
+    import alljobs
+    import engine
+    job = next(j for j in alljobs.ALL_JOBS if j.key == "umzug.wohnung")
+    a = engine.estimate(job, 40, condition="renovierung_leer")
+    b = engine.estimate(job, 40, condition="altbau_bewohnt", access="enge_treppe")
+    assert a["total"] == b["total"]
+    assert a["setup"] == tuple(job.setup_hours)
+
+
+# ── b) yes/no answers ────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("given,key", [
+    (True, "True"), (False, "False"), ("true", "True"), ("False", "False"),
+    ("ja", "True"), ("Nein", "False"), (" yes ", "True"), ("no", "False"),
+    (1, "True"), (0, "False"), ("1", "True"), ("0", "False"),
+    ("vielleicht", "vielleicht"),
+])
+def test_a_yes_no_answer_has_one_key(given, key):
+    assert answer_key("bool", given) == key
+
+
+def test_a_choice_keeps_its_literal_ja_nein():
+    assert answer_key("choice", "nein") == "nein"
+    assert by_answer("choice", {"nein": ["x"]}, "nein") == ["x"]
+    assert by_answer("choice", {"False": ["x"]}, "nein") is None
+
+
+def _lines(est):
+    return {ln["rate_key"].rsplit(".", 1)[-1] for ln in est["lines"]}
+
+
+@pytest.mark.parametrize("yes,no", [("ja", "nein"), ("true", "false"), (1, 0), ("1", "0")])
+def test_string_booleans_price_like_booleans(yes, no):
+    # adds: the Fensterbank is only priced on a yes.
+    t = E.estimate("fenster.tausch", {"qty": 3, "fensterbank": True})
+    s = E.estimate("fenster.tausch", {"qty": 3, "fensterbank": yes})
+    f = E.estimate("fenster.tausch", {"qty": 3, "fensterbank": no})
+    assert s["lines_net"] == t["lines_net"] and "fensterbank" in _lines(s)
+    assert "fensterbank" not in _lines(f)
+    # adds on a no: a cooker without a supply line gets one.
+    base = E.estimate("elektrik.herdanschluss", {"vorhanden": False})
+    assert E.estimate("elektrik.herdanschluss", {"vorhanden": no})["lines_net"] == base["lines_net"]
+    assert "zuleitung" in _lines(E.estimate("elektrik.herdanschluss", {"vorhanden": no}))
+    # drops: wallpaper the customer supplies is not priced, and says so.
+    d = E.estimate("maler.designtapete", {"qty": 20, "material_bauseits": yes})
+    assert d["lines_net"] == E.estimate(
+        "maler.designtapete", {"qty": 20, "material_bauseits": True})["lines_net"]
+    assert "tapete_bauseits_moeglich" in [n["key"] for n in d["notes"]]
+    # uplift + note_if: nicotine is priced and noted.
+    n = E.estimate("maler.innenanstrich", {"qty": 50, "nikotin": yes})
+    assert n["lines_net"] == E.estimate(
+        "maler.innenanstrich", {"qty": 50, "nikotin": True})["lines_net"]
+    assert n["lines_net"] > E.estimate("maler.innenanstrich", {"qty": 50, "nikotin": no})["lines_net"]
+
+
+def test_the_harness_reads_string_booleans_too():
+    import alljobs
+    import engine
+    job = next(j for j in alljobs.ALL_JOBS if j.key == "fenster.tausch")
+    assert engine.estimate(job, 3, answers={"fensterbank": "ja"})["total"] == \
+        engine.estimate(job, 3, answers={"fensterbank": True})["total"]
+    assert engine.estimate(job, 3, answers={"fensterbank": "nein"})["total"] == \
+        engine.estimate(job, 3, answers={"fensterbank": False})["total"]
+
+
+# ── c) data reviews ──────────────────────────────────────────────────────
+
+def test_the_pv_system_line_says_it_is_a_fixed_cost():
+    op = next(o for o in JOBS["solar.pv_dach"]["operations"] if o["key"] == "system")
+    assert op["label_de"].startswith("Fixkosten je Anlage")
+    assert "beim Netzbetreiber" not in op["label_de"]
+    assert "Netzbetreiber-Entgelte" in op["label_de"]
+
+
+def test_the_wc_swap_band_is_a_swap_not_a_bathroom():
+    j = JOBS["sanitaer.wc_tauschen"]
+    assert j["market_band_at"] == [600, 1513]
+    for c in ("AT", "DE"):
+        assert E.band_check("sanitaer.wc_tauschen", c)["ok"]

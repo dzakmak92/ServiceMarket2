@@ -385,3 +385,50 @@ def validate(jobs) -> None:
     for name, (c, a) in list(JOB_AXES.items()) + [(t, v) for t, v in TRADE_AXES.items()]:
         assert c == "none" or c in CONDITION_AXES, f"{name}: unknown condition axis {c!r}"
         assert a == "none" or a in ACCESS_AXES, f"{name}: unknown access axis {a!r}"
+
+
+# ── A job without an axis carries no condition or access uplift ──────────
+#
+# Until the Wave C merge a job whose axis is "none" — never asked about the
+# building or the stairs — was still priced at the default answer of the
+# axis it does not have: +12-25 % on every labour line and +0.4-0.8 h of
+# setup for "renovierung_leer" (the access default "eg_oder_lift" is 0).
+# A hidden surcharge nobody could see or answer. The estimator and the
+# harness now apply none (services/estimator.py, engine.py).
+#
+# Every such job was fitted to its market band WITH that uplift in its
+# price, so the default price must not move when the uplift goes. The
+# uplift is folded into the job's own coefficients here, once, from the same
+# constants the engine used to apply: the hours of every operation that took
+# the uplift (all but `uplift_exempt`) times 1 + the mid of the default
+# uplift — the line price is priced at the mid, so the positions stay to
+# the cent — and the setup add of the default condition onto
+# `setup_hours` for a `messy` job.
+DEFAULT_CONDITION = "renovierung_leer"
+DEFAULT_ACCESS = "eg_oder_lift"
+
+
+def fold_none_axis_uplift(jobs) -> list[str]:
+    """Folds the old hidden default uplift into the jobs without an axis.
+    Returns the keys of the jobs it changed."""
+    from schema import COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT
+    folded = []
+    for j in jobs:
+        no_cond = j.condition_axis == "none"
+        no_acc = j.access_axis == "none"
+        up = 0.0
+        if no_cond:
+            up += sum(COND_UPLIFT[DEFAULT_CONDITION]) / 2
+        if no_acc:
+            up += sum(ACCESS_UPLIFT[DEFAULT_ACCESS]) / 2
+        setup = COND_SETUP_ADD[DEFAULT_CONDITION] if no_cond and j.messy else (0.0, 0.0)
+        if not up and not any(setup):
+            continue
+        for o in j.operations:
+            if o.uplift_exempt or not any(o.hours_per_unit):
+                continue
+            o.hours_per_unit = tuple(round(h * (1 + up), 6) for h in o.hours_per_unit)
+        j.setup_hours = (round(j.setup_hours[0] + setup[0], 4),
+                         round(j.setup_hours[1] + setup[1], 4))
+        folded.append(j.key)
+    return folded

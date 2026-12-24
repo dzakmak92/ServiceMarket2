@@ -2,6 +2,7 @@
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE,
                     op_qty)
+from services.answer_match import by_answer
 
 MAX_UPLIFT = 3.0   # keep in step with services/estimator.py
 
@@ -22,10 +23,10 @@ def _variant(job, answers, shared=None):
             continue
         given = answers[q.key]
         # Bool answers are keyed "True"/"False" in the tables, as in the
-        # JSON; both spellings are tried, exactly as `_variant_effects` does.
-        def _get(table):
-            hit = table.get(given)
-            return hit if hit is not None else table.get(str(given))
+        # JSON; "ja", "false" and 1 read the same — one reader shared with
+        # `_variant_effects` (services/answer_match.py, Wave C merge).
+        def _get(table, q=q, given=given):
+            return by_answer(q.type, table, given)
         # Mirrors the estimator: an uplift the condition/access answer
         # already prices is not added a second time.
         void = any((shared or {}).get(ax) in keys
@@ -53,9 +54,15 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     # Glaser or a mowing round is not priced at the window fitter's or the
     # paving crew's rate. The estimator reads the same field.
     h_lo, h_hi = hourly or HOURLY[country][getattr(job, "rate_trade", "") or job.trade]
-    cu_lo, cu_hi = COND_UPLIFT[condition]
-    au_lo, au_hi = ACCESS_UPLIFT[access]
-    su_lo, su_hi = COND_SETUP_ADD[condition] if getattr(job, "messy", True) else (0.0, 0.0)
+    # A job with no condition or access axis carries no uplift for it
+    # (Wave C merge; mirrors the estimator — the old default is folded into
+    # those jobs' hours by `axes.fold_none_axis_uplift`).
+    no_cond = getattr(job, "condition_axis", "gebaeude") == "none"
+    no_acc = getattr(job, "access_axis", "gebaeude") == "none"
+    cu_lo, cu_hi = (0.0, 0.0) if no_cond else COND_UPLIFT[condition]
+    au_lo, au_hi = (0.0, 0.0) if no_acc else ACCESS_UPLIFT[access]
+    su_lo, su_hi = (COND_SETUP_ADD[condition]
+                    if getattr(job, "messy", True) and not no_cond else (0.0, 0.0))
     vu, vm, dropped, no_disposal, added = _variant(
         job, answers, {"condition": condition, "access": access})
     up_lo = min(1 + cu_lo + au_lo + vu[0], MAX_UPLIFT)

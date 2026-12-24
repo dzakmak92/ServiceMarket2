@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from schema import op_qty
+from services.answer_match import by_answer
 
 # Words that make a note a statement about what the price contains.
 SCOPE_WORDS = re.compile(r"enthalten|kalkuliert|im Preis|berücksichtigt|entfällt|inbegriffen")
@@ -239,17 +240,18 @@ def _matches(rx: str, op) -> bool:
     return bool(re.search(rx, op.key) or re.search(rx, op.label_de))
 
 
-def _get(table: dict, answer):
-    hit = table.get(answer)
-    return hit if hit is not None else table.get(str(answer))
+def _get(q, table: dict, answer):
+    """The row of `q`'s answer table for `answer`; a yes/no reads as the
+    estimator reads it (services/answer_match.py, Wave C merge)."""
+    return by_answer(q.type, table, answer)
 
 
 def _moves_price(q, answer) -> bool:
-    return bool((_get(q.uplift, answer) or (0, 0)) != (0, 0)
-                or (_get(q.material_uplift, answer) or (0, 0)) != (0, 0)
-                or _get(q.drops, answer)
-                or _get(q.drops_disposal, answer)
-                or _get(q.adds, answer))
+    return bool((_get(q, q.uplift, answer) or (0, 0)) != (0, 0)
+                or (_get(q, q.material_uplift, answer) or (0, 0)) != (0, 0)
+                or _get(q, q.drops, answer)
+                or _get(q, q.drops_disposal, answer)
+                or _get(q, q.adds, answer))
 
 
 def _states(job):
@@ -277,7 +279,7 @@ def _printed(job, answers, active):
     for q in job.guided_form:
         if q.key not in answers:
             continue
-        k = _get(q.note_if, answers[q.key])
+        k = _get(q, q.note_if, answers[q.key])
         if k:
             # A note fixed on the job stays fixed; the answer only adds it.
             if k not in out:
@@ -299,9 +301,9 @@ def check(jobs, notes: dict) -> list[str]:
             dropped, no_disposal, added = set(), set(), set()
             for q in job.guided_form:
                 if q.key in answers:
-                    dropped.update(_get(q.drops, answers[q.key]) or ())
-                    no_disposal.update(_get(q.drops_disposal, answers[q.key]) or ())
-                    added.update(_get(q.adds, answers[q.key]) or ())
+                    dropped.update(_get(q, q.drops, answers[q.key]) or ())
+                    no_disposal.update(_get(q, q.drops_disposal, answers[q.key]) or ())
+                    added.update(_get(q, q.adds, answers[q.key]) or ())
             # An operation only an answer adds (`adds`) is out otherwise.
             dropped |= {k for q in job.guided_form for v in q.adds.values()
                         for k in v} - added

@@ -62,7 +62,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
 
-from services import catalogue_i18n, op_quantity
+from services import answer_match, catalogue_i18n, op_quantity
 
 logger = logging.getLogger(__name__)
 
@@ -198,6 +198,13 @@ MAX_UPLIFT = 3.0
 PV_ZERO_MAX_KWP = 30.0
 
 
+def _by_answer(q: dict, table: Optional[dict], given: Any):
+    """The row of an answer-keyed table for `given`. A yes/no question reads
+    "ja", "false", 1 and True alike (`services.answer_match`, Wave C merge);
+    every other answer is its own string, as it always was."""
+    return answer_match.by_answer(q.get("type"), table, given)
+
+
 def _variant_effects(job: dict, answers: dict,
                      shared: Optional[dict] = None) -> tuple:
     """What the answered form does to hours, material and scope.
@@ -223,25 +230,20 @@ def _variant_effects(job: dict, answers: dict,
         if q["key"] not in answers:
             continue
         given = answers[q["key"]]
-        # JSON keys are strings, and a bool answer arrives as True/False. Both
-        # spellings are accepted so a checkbox can carry an uplift.
+        # JSON keys are strings, and a bool answer arrives as True/False (or,
+        # from a stored or hand-built request, "ja"/"false"/1): `_by_answer`
+        # reads every spelling, so a checkbox can carry an uplift.
         moved = False
         void = any((shared or {}).get(ax) in keys
                    for ax, keys in (q.get("uplift_void_if") or {}).items())
         for field, sink in (() if void else (("uplift", up), ("material_uplift", mat))):
-            table = q.get(field) or {}
-            rng = table.get(given)
-            if rng is None:
-                rng = table.get(str(given))
+            rng = _by_answer(q, q.get(field), given)
             if rng:
                 sink[0] += float(rng[0])
                 sink[1] += float(rng[1])
                 moved = True
         for field, sink in (("drops", dropped), ("drops_disposal", no_disposal)):
-            table = q.get(field) or {}
-            keys = table.get(given)
-            if keys is None:
-                keys = table.get(str(given))
+            keys = _by_answer(q, q.get(field), given)
             if keys:
                 sink.update(keys)
                 moved = True
@@ -289,10 +291,7 @@ def _added_operations(job: dict, answers: dict) -> tuple[set, set, list]:
             gated.update(keys)
         if not table or q["key"] not in answers:
             continue
-        given = answers[q["key"]]
-        keys = table.get(given)
-        if keys is None:
-            keys = table.get(str(given))
+        keys = _by_answer(q, table, answers[q["key"]])
         if keys:
             added.update(keys)
             priced.append(q["key"])
@@ -927,23 +926,33 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # it can only have come from a stale form or a hand-built request. It is
     # discarded rather than applied: a caller must not be able to add 75 % to a
     # job by posting a field the screen does not show.
-    condition = answers.get("condition") if axis_for(job, "condition") else None
-    if condition not in mods["condition_uplift"]:
+    #
+    # And no default stands in for it either (Wave C merge). The default used
+    # to: a lock-out, a camera survey or a move was priced +12-25 % for
+    # "renovierung_leer" (and +0.4-0.8 h setup where messy), a condition
+    # nobody asked and nobody could answer. Without an axis the uplift is 0;
+    # the catalogue folded the old default into those jobs' own hours
+    # (tools/catalogue/axes.py `fold_none_axis_uplift`), so their prices
+    # stand. `condition`/`access` come back None for such a job.
+    has_cond = axis_for(job, "condition") is not None
+    has_acc = axis_for(job, "access") is not None
+    condition = answers.get("condition") if has_cond else None
+    if has_cond and condition not in mods["condition_uplift"]:
         condition = DEFAULT_ANSWER["condition"]
-    access = answers.get("access") if axis_for(job, "access") else None
-    if access not in mods["access_uplift"]:
+    access = answers.get("access") if has_acc else None
+    if has_acc and access not in mods["access_uplift"]:
         access = DEFAULT_ANSWER["access"]
     qty, qty_source = resolve_qty_detail(job, answers)
     posted = answers
     answers = derive_answers(job, answers, qty)
 
-    cond_up = _rng(mods["condition_uplift"][condition])
-    acc_up = _rng(mods["access_uplift"][access])
+    cond_up = _rng(mods["condition_uplift"][condition]) if has_cond else (0.0, 0.0)
+    acc_up = _rng(mods["access_uplift"][access]) if has_acc else (0.0, 0.0)
     # Dusty work in an occupied flat needs protection and daily cleanup; a
     # service call does not. `messy` is the catalogue's declaration of which
     # this is, and 25 of the job types set it False.
     setup_add = (_rng(mods["condition_setup_add"][condition])
-                 if job.get("messy", True) else (0.0, 0.0))
+                 if has_cond and job.get("messy", True) else (0.0, 0.0))
 
     # What the rest of the form costs. Until now the answer was "nothing": the
     # estimator read quantity, condition, access and the Notdienst flag, so a
@@ -1650,10 +1659,11 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
             given = q.get("default")
         if given is None:
             continue
-        # note_if keys are strings in JSON, booleans included ("True"/"False").
-        for value, note_key in (q.get("note_if") or {}).items():
-            if str(given) == value:
-                keys.append(note_key)
+        # note_if keys are strings in JSON, booleans included ("True"/"False");
+        # a yes/no is read the same way as for the price (`_by_answer`).
+        note_key = _by_answer(q, q.get("note_if"), given)
+        if note_key:
+            keys.append(note_key)
 
     # Baujahr is a number, so it cannot be expressed as a note_if mapping.
     try:
