@@ -85,6 +85,15 @@ class Operation:
     #   "each:<key>"   the job's quantity times that answer: metres of cable
     #                  per socket on a job priced per socket
     qty_from: str = ""
+    # Wave C (Sanitär, san-05/07/10/11). `rate_trade` on an OPERATION prices
+    # that one line at another `hourly_rates` row — the tiler and the
+    # electrician inside a full bathroom. Not `JobType.rate_trade` (Wave B),
+    # which sets the rate class of the whole job. The pro's own hourly does
+    # not reach such a line; a learned rate for the line still does.
+    rate_trade: str = ""
+    # No Notdienst factor on this line: the repair after a night's
+    # make-safe is done on the next working day.
+    weekday_rate: bool = False
 
 
 def op_qty(job, op, qty: float, answers: Optional[dict] = None) -> float:
@@ -208,6 +217,11 @@ def validate_questions(jobs) -> None:
     problems: list[str] = []
     for j in jobs:
         ops = {o.key for o in j.operations}
+        # Wave C: an operation's own rate names a row that exists in both
+        # countries (its own quantity is checked below, `rule_problem`).
+        for o in j.operations:
+            if o.rate_trade and not all(o.rate_trade in HOURLY[c] for c in HOURLY):
+                problems.append(f"{j.key}/{o.key}: no hourly rate {o.rate_trade!r}")
         for q in j.guided_form:
             offered = {v for v, _ in q.options} or {True, False}
             if q.type == "choice" and q.default not in offered:

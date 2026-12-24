@@ -196,7 +196,11 @@ def test_a_night_quote_teaches_the_weekday_rates():
         for country in ("AT", "DE"):
             night = learned_from(E.estimate(job, _answers(job, True), country=country)).rates
             day = learned_from(E.estimate(job, _answers(job, False), country=country)).rates
-            assert night.keys() == day.keys()
+            # Wave C (san-07): the Rohrbruch's make-safe line is priced only
+            # at night (`only_if="notdienst"`); every line both quotes share
+            # teaches the same weekday rate.
+            assert day.keys() <= night.keys()
+            assert night.keys() - day.keys() <= {"sanitaer.rohrbruch.absichern"}
             for k in day:
                 assert close(night[k], day[k], tol=0.002), (job, country, k, night[k], day[k])
 
@@ -215,7 +219,14 @@ def test_catalogue_priced_night_quotes_do_not_move():
     # Wave B (catalogue 4.1 rates, engine E2/E10): AT Sanitär 77-125 (mid 101)
     # and `notdienst_factors` AT nacht_sonntag 1.9-2.3 (mid 2.1) in every
     # labour line's uplift. The range is one rate times the hours spread.
-    assert est["lines_net"] == 1917.86 and est["total_net"] == [1102.68, 2800.96]
+    # Wave C (san-07): was 1,917.86 [1,102.68, 2,800.96] with every repair
+    # line at x2.1. At night the plumber makes safe (a night-only line at the
+    # factor); locating, opening and the repair follow on a working day and
+    # keep the weekday rate.
+    assert est["lines_net"] == 1504.95 and est["total_net"] == [904.72, 2150.78]
+    by = {ln["rate_key"].rsplit(".", 1)[-1]: ln for ln in est["lines"]}
+    assert by["absichern"]["uplift"] >= 2.1
+    assert all(by[k]["uplift"] < 1.3 for k in ("ortung", "oeffnen", "reparatur"))
     # The Notdienst-Anfahrt fee (70-100, line at 85) is the night premium on
     # the call-out, so the setup line, which includes the drive, stays at the
     # weekday rate; the labour lines carry the factor.
@@ -229,7 +240,11 @@ def test_catalogue_priced_night_quotes_do_not_move():
 
 
 def test_night_costs_more_on_own_rates_and_own_hourly_too():
-    job = "sanitaer.rohrbruch"
+    # Wave C (san-07): the Rohrbruch now keeps the weekday rate on its repair
+    # lines and prices a night-only make-safe instead (tested in
+    # test_sanitaer_wave_c.py); the WC blockage is a call-out whose every
+    # line is done at night, which is what this test is about.
+    job = "sanitaer.rohrreinigung_wc"
     day_rates = learned_from(E.estimate(job, DAY, country="AT")).rates
     f = 2.1   # notdienst_factors AT nacht_sonntag, mid
     for kw in ({"hourly": (85, 85)}, {"rates": day_rates}):

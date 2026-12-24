@@ -63,6 +63,10 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     mf_lo, mf_hi = max(1 + vm[0], 0.0), max(1 + vm[1], 0.0)
 
     work_lo = work_hi = 0.0
+    # Wave C: hours priced at another trade's rate (`Operation.rate_trade`)
+    # and their money, kept apart from the job's own rate.
+    alt_h = [0.0, 0.0]
+    alt_eur = [0.0, 0.0]
     mat_lo = mat_hi = 0.0
     debris_lo = debris_hi = 0.0
     disp_lo = disp_hi = 0.0
@@ -93,6 +97,10 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
         ml = oq * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
         mh = oq * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
         work_lo += wl; work_hi += wh; mat_lo += ml; mat_hi += mh
+        if op.rate_trade:
+            r = HOURLY[country][op.rate_trade]
+            alt_h[0] += wl; alt_h[1] += wh
+            alt_eur[0] += wl * r[0]; alt_eur[1] += wh * r[1]
         d_lo, d_hi = ((0.0, 0.0) if op.key in no_disposal
                       else (oq * op.debris_kg_per_unit[0],
                             oq * op.debris_kg_per_unit[1]))
@@ -105,7 +113,8 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
 
     setup = (job.setup_hours[0] + su_lo, job.setup_hours[1] + su_hi)
     hours = (work_lo + setup[0], work_hi + setup[1])
-    labour = (hours[0] * h_lo, hours[1] * h_hi)
+    labour = ((hours[0] - alt_h[0]) * h_lo + alt_eur[0],
+              (hours[1] - alt_h[1]) * h_hi + alt_eur[1])
     # One skip per quote, however many operations fill it (contract §3). The
     # rent is counted for one day: the KAEV day rate is 2.21 EUR, so the
     # number of days barely moves a band.

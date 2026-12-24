@@ -465,6 +465,16 @@ NOTES = {
   "nullsteuersatz_pv": {"severity":"high","de":"Lieferung und Installation an den Betreiber unterliegen dem Nullsteuersatz nach § 12 Abs. 3 UStG, wenn die Anlage auf oder in der Nähe eines Wohngebäudes installiert wird; bei einer Bruttoleistung laut Marktstammdatenregister bis 30 kW (peak) gelten die Voraussetzungen als erfüllt."},
   "pv_ust_pruefen": {"severity":"high","de":"Über 30 kW (peak) gilt die Vereinfachungsregel des § 12 Abs. 3 UStG nicht; ob der Nullsteuersatz anwendbar ist, ist im Einzelfall zu prüfen. Das Angebot weist den Regelsteuersatz aus."},
 
+  # ── Wave C, Sanitär (san-02, san-07) ─────────────────────────────────
+  # The customer supplies the WC, basin, tap or screen ("Wer liefert?").
+  # The wording follows `stoff_bauseits` and `tapete_bauseits_moeglich`.
+  "produkt_bauseits": {"severity":"medium","de":"Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Für Eignung und Mängel beigestellter Ware wird nicht gehaftet."},
+  # Rohrbruch, "Wasser ist abgestellt": nein. It used to print the note about
+  # a missing shut-off valve, which says something else.
+  "wasser_nicht_abgestellt": {"severity":"high","de":"Das Wasser ist noch nicht abgestellt. Bitte schließen Sie bis zum Eintreffen den Haupt- oder Wohnungsabsperrhahn, sofern er erreichbar ist."},
+  # Rohrbruch out of hours: make safe now, repair on the next working day.
+  "reparatur_werktag": {"severity":"medium","de":"Außerhalb der regulären Arbeitszeit wird die Schadensstelle abgesichert und provisorisch abgedichtet. Die Reparatur und, soweit nötig, Leckortung und Öffnen erfolgen am nächsten Werktag und sind zum regulären Stundensatz kalkuliert."},
+
   "asbest_bauteile_vor_1990": {"severity":"critical","de":"In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."},
   # ── Wave C: Montage, Küche, Tischler, Fenster, Glaser (mon-06, mon-12,
   # mon-13, mon-20) ─────────────────────────────────────────────────────
@@ -626,10 +636,14 @@ for j in JOBS:
             **({"uplift_exempt": True} if o.uplift_exempt else {}),
             **({"fee_net": o.fee_net} if o.fee_net else {}),
             **({"only_if": o.only_if} if o.only_if else {}),
-            # Wave C, written only where set (`services/op_quantity.py`).
-            **({"qty_from": o.qty_from} if o.qty_from else {}),
             **({"disposal": {"type": o.debris_type, "container": o.container}}
                if o.container else {}),
+            # Wave C (schema.Operation) — written only where set. `qty_from`
+            # is read by `services/op_quantity.py`; `rate_trade` here is the
+            # operation's own rate class, not the job's.
+            **({"qty_from": o.qty_from} if o.qty_from else {}),
+            **({"rate_trade": o.rate_trade} if o.rate_trade else {}),
+            **({"weekday_rate": True} if o.weekday_rate else {}),
         } for o in j.operations],
     })
 

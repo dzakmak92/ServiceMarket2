@@ -25,13 +25,33 @@ Q_ALTANLAGE = Q("altanlage", "Zustand der Bestandsanlage", "choice", affects="no
 
 # ── Sanitär ───────────────────────────────────────────────────────────
 # Bands here are per PIECE (unit Stk), so band_basis is the whole job.
+#
+# Wave C (san-02): the four "tauschen/montieren" jobs priced labour and
+# Kleinmaterial only, while their labels — and every price a customer
+# compares them with — include the WC, the basin, the tap or the screen. Each
+# now carries the product as its own material line, and `liefert` ("Wer
+# liefert?", priced in pricing.py) removes it when the customer supplies it.
+# The product ranges are the review's (finding san-02), inside the cited
+# market figures; they are estimates, not a price list.
+from sanitaer_deep import (SRC_AROUNDHOME, SRC_INFINA, SRC_DAIBAU,  # noqa: E402
+                           SRC_REDUCO, SRC_BOSCH, SRC_CI_GAESTE_WC, SRC_MJ_WC,
+                           SRC_CI_LECK, Q_LIEFERT)
+
 SANITAER = [
     JobType(
         key="sanitaer.wc_tauschen", messy=False, trade="sanitaer",
         label_de="WC tauschen (wandhängend)", unit="Stk",
-        setup_hours=(0.6, 1.0), typical_size=(1, 1),
-        market_band_at=(280, 650), market_band_de=(300, 700),
+        # san-08: 2.8-5.4 h for a ceramic swap on an existing Vorwand was
+        # about twice the work (meister-job 09/2026: Montage 70-150 EUR,
+        # Demontage 40-50 EUR gross). Hours as the review proposed.
+        setup_hours=(0.5, 0.8), typical_size=(1, 1),
+        # AT: infina.at 04/2026 WC 600-2,700 incl. installation (VAT not
+        # stated). DE: meister-job 09/2026, the sum of its parts — Montage
+        # 70-150 + Demontage/Entsorgung 40-50 + Wand-WC 100-800 = 210-1,000
+        # gross = 176-840 net.
+        market_band_at=(600, 2700), market_band_de=(176, 840),
         band_basis="total", note_keys=["absperrventil", "altgeraet_entsorgung"],
+        confidence="medium", sources=[SRC_INFINA, SRC_MJ_WC, SRC_AROUNDHOME],
         guided_form=[
             Q("anzahl", "Anzahl WCs", "number", unit="Stk", affects="qty", default=1),
             Q("montageart", "Montageart", "choice", affects="variant",
@@ -46,22 +66,30 @@ SANITAER = [
                        ("aufputz", "Aufputz")],
               default="unterputz_bleibt",
               note_if={"unterputz_neu": "oeffnung_wand"}),
+            Q_LIEFERT,
             Q_ABSPERR, Q_BAUJAHR],
         operations=[
-            Op("demontage", "Altgerät demontieren", "Stk", (0.5, 0.9),
+            Op("demontage", "Altgerät demontieren", "Stk", (0.3, 0.6),
                debris_kg_per_unit=(20, 35)),
-            Op("montage", "WC montieren und anschließen", "Stk", (1.3, 2.2)),
-            Op("dichtheit", "Dichtheitsprüfung", "Stk", (0.2, 0.4)),
+            Op("montage", "WC montieren und anschließen", "Stk", (0.8, 1.5)),
+            Op("dichtheit", "Dichtheitsprüfung", "Stk", (0.1, 0.2)),
             Op("material", "Kleinmaterial, Dichtungen, Silikon", "Stk", (0.0, 0.0),
                kind="material", material_per_unit=(35, 80)),
+            # Inside meister-job's Wand-WC 100-800 gross (84-672 net).
+            Op("keramik", "WC-Keramik inkl. WC-Sitz", "Stk", (0.0, 0.0),
+               kind="material", material_per_unit=(180, 450)),
         ],
     ),
     JobType(
         key="sanitaer.waschtisch", messy=False, trade="sanitaer",
         label_de="Waschtisch mit Armatur tauschen", unit="Stk",
         setup_hours=(0.5, 0.9), typical_size=(1, 1),
-        market_band_at=(220, 520), market_band_de=(240, 560),
+        # AT: daibau 03/2026 Waschbecken-Montage 150-1,050 (VAT not stated).
+        # DE: clean-invoice 04/2026 Waschbecken und Armatur 400-800 (VAT not
+        # stated).
+        market_band_at=(150, 1050), market_band_de=(400, 800),
         band_basis="total", note_keys=["altgeraet_entsorgung"],
+        confidence="medium", sources=[SRC_DAIBAU, SRC_CI_GAESTE_WC, SRC_AROUNDHOME],
         guided_form=[
             Q("anzahl", "Anzahl Waschtische", "number", unit="Stk", affects="qty",
               default=1),
@@ -76,6 +104,7 @@ SANITAER = [
                        ("neu", "Neu herzustellen")],
               default="passend",
               note_if={"versetzen": "oeffnung_wand", "neu": "oeffnung_wand"}),
+            Q_LIEFERT,
             Q_ABSPERR, Q_BAUJAHR],
         operations=[
             Op("demontage", "Altgerät demontieren", "Stk", (0.4, 0.7),
@@ -83,15 +112,28 @@ SANITAER = [
             Op("montage", "Waschtisch und Armatur montieren", "Stk", (1.0, 1.8)),
             Op("material", "Eckventile, Siphon, Kleinmaterial", "Stk", (0.0, 0.0),
                kind="material", material_per_unit=(45, 95)),
+            Op("waschtisch", "Waschtisch inkl. Befestigung", "Stk", (0.0, 0.0),
+               kind="material", material_per_unit=(120, 450)),
+            # aroundhome: Waschtischarmatur 250-600 gross including fitting.
+            Op("armatur", "Waschtischarmatur", "Stk", (0.0, 0.0),
+               kind="material", material_per_unit=(60, 250)),
         ],
     ),
     JobType(
         key="sanitaer.therme_tausch", trade="sanitaer",
         label_de="Gastherme tauschen", unit="Stk",
         setup_hours=(1.0, 1.8), typical_size=(1, 1),
-        market_band_at=(2600, 4800), market_band_de=(2800, 5200),
-        band_basis="total",
-        note_keys=["rauchfangkehrer", "gasleitung_normgerecht", "foerderung"],
+        # DE: reduco 12/2026 Gasetagenheizung 1:1 3,500-5,000 (VAT not
+        # stated, not re-opened). AT: no source for a like-for-like swap
+        # without a new flue — Bosch AT gives 4,800-12,000 with Abgas and a
+        # 3,500-6,000 device, above this job's device line — so the AT band is
+        # the old, unsourced one (confidence low).
+        market_band_at=(2600, 4800), market_band_de=(3500, 5000),
+        band_basis="total", confidence="low", sources=[SRC_REDUCO, SRC_BOSCH],
+        # san-18: the hydraulic balancing is not part of a 1:1 swap here;
+        # say so rather than price an unverified figure.
+        note_keys=["rauchfangkehrer", "gasleitung_normgerecht", "foerderung",
+                   "hydraulischer_abgleich"],
         guided_form=[
             Q("abgas", "Abgasführung", "choice", affects="variant",
               options=[("bestand_nutzbar", "Bestand weiter nutzbar"),
@@ -115,6 +157,10 @@ SANITAER = [
             Op("geraet", "Gastherme inkl. Montagezubehör", "Stk", (0.0, 0.0),
                kind="material", material_per_unit=(1800, 2900)),
             Op("montage", "Montage, Anschluss Gas/Wasser/Strom", "Stk", (4.5, 7.0)),
+            # san-18: a condensing boiler needs its condensate drained and
+            # neutralised; the review's figure (catalogue/sanitaer/jobs.md).
+            Op("kondensat", "Kondensatanschluss und Neutralisation", "Stk", (0.5, 1.0),
+               material_per_unit=(40, 120)),
             Op("inbetriebnahme", "Inbetriebnahme und Einregulierung", "Stk", (1.2, 2.0)),
         ],
     ),
@@ -122,8 +168,13 @@ SANITAER = [
         key="sanitaer.rohrbruch", trade="sanitaer",
         label_de="Rohrbruch orten und reparieren", unit="psch",
         setup_hours=(0.8, 1.5), typical_size=(1, 1),
-        market_band_at=(350, 1200), market_band_de=(380, 1300),
-        band_basis="total", note_keys=["folgeschaeden", "oeffnung_wand"],
+        # AT: daibau 03/2026 Rohrbruch 250-2,150 (VAT not stated). DE:
+        # clean-invoice 03/2026 Leckortung 200-600 plus a repair in wall or
+        # floor 500-2,000 = 700-2,600 (not re-opened; the default prices both).
+        market_band_at=(250, 2150), market_band_de=(700, 2600),
+        # `oeffnung_wand` rides on the opening line: a visible leak drops it.
+        band_basis="total", note_keys=["folgeschaeden"],
+        confidence="medium", sources=[SRC_DAIBAU, SRC_CI_LECK],
         # The one job in this file that is sold at night. Notdienst is a
         # different service at a different rate, not a surcharge on this one.
         emergency_capable=True,
@@ -134,20 +185,31 @@ SANITAER = [
                        ("unbekannt", "Unbekannt")],
               default="unbekannt",
               note_if={"boden": "leitungsortung", "unbekannt": "leitungsortung"}),
+            # san-07: "nicht abgestellt" printed the note about a missing
+            # valve, which says something else.
             Q("wasser_ab", "Wasser ist abgestellt", "bool", affects="note",
-              default=False, note_if={"False": "kein_absperrventil"}),
+              default=False, note_if={"False": "wasser_nicht_abgestellt"}),
             Q("zeit", "Einsatzzeit", "choice", affects="variant",
-              options=[("regulaer", "Werktag 7-17 Uhr"),
+              options=[("regulaer", "Werktag 7-17 Uhr"), ("abend", "Abend/Samstag"),
                        ("nacht_sonntag", "Nacht oder Sonn-/Feiertag")],
               default="regulaer", note_if={"nacht_sonntag": "nacht_zuschlag"}),
             Q("folgeschaden", "Bereits Wasserschaden sichtbar", "bool",
               affects="note", default=True, note_if={"True": "folgeschaeden"}),
             Q_BAUJAHR],
+        # san-07: out of hours a Meister makes safe — shuts off, secures,
+        # fits a temporary seal — and repairs on the next working day. The
+        # make-safe is the Notdienst position; locating, opening and the
+        # repair keep the weekday rate (`weekday_rate`), so a night call no
+        # longer bills the whole repair at twice the rate.
         operations=[
-            Op("ortung", "Leckortung", "psch", (1.0, 2.5)),
+            Op("absichern", "Absichern und Provisorium (Notdienst)", "psch", (1.0, 2.0),
+               only_if="notdienst", note_keys=["reparatur_werktag"]),
+            Op("ortung", "Leckortung", "psch", (1.0, 2.5), weekday_rate=True),
             Op("oeffnen", "Wand/Boden öffnen", "psch", (1.0, 2.5),
-               debris_kg_per_unit=(30, 90)),
-            Op("reparatur", "Rohr reparieren, Dichtheitsprüfung", "psch", (1.5, 3.5)),
+               debris_kg_per_unit=(30, 90), weekday_rate=True,
+               note_keys=["oeffnung_wand"]),
+            Op("reparatur", "Rohr reparieren, Dichtheitsprüfung", "psch", (1.5, 3.5),
+               weekday_rate=True),
             Op("material", "Rohrmaterial, Fittings", "psch", (0.0, 0.0),
                kind="material", material_per_unit=(60, 220)),
         ],

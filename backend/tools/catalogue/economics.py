@@ -10,7 +10,7 @@ job or operation cannot silently fall out of its class.
 What each table does to the price is in the comment above it. The values with
 a source carry it there or beside the constant in `schema.py`.
 """
-from schema import Operation as Op, HOURLY, DISPOSAL_PER_T, NOTDIENST_ANFAHRT_NET
+from schema import Operation as Op, HOURLY, DISPOSAL_PER_T, NOTDIENST_ANFAHRT_NET, op_qty
 
 # ── Rate class ───────────────────────────────────────────────────────────
 #
@@ -161,8 +161,11 @@ def _disposal_eur(job, country):
     lo = hi = 0.0
     for o in job.operations:
         r = rates.get(o.debris_type, rates["bauschutt"])
-        lo += q * o.debris_kg_per_unit[0] / 1000 * r[0]
-        hi += q * o.debris_kg_per_unit[1] / 1000 * r[1]
+        # An operation with its own quantity (`qty_from`, Wave C) at the
+        # default the estimate opens with — the one `op_qty`.
+        oq = op_qty(job, o, q)
+        lo += oq * o.debris_kg_per_unit[0] / 1000 * r[0]
+        hi += oq * o.debris_kg_per_unit[1] / 1000 * r[1]
     return lo, hi
 
 
