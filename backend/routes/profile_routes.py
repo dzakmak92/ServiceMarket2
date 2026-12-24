@@ -399,6 +399,45 @@ class RateIn(BaseModel):
     unit: Optional[str] = Field(default=None, max_length=20)
 
 
+class PriceIndexIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    opt_in: bool
+
+
+@router.get("/pro/price-index")
+async def get_price_index_opt_in(user: dict = Depends(get_current_user)):
+    """Whether this business contributes to the pooled price index (086)."""
+    row = await pg.fetchrow(
+        "select price_index_opt_in, price_index_opt_in_at from pro_profiles where id = $1",
+        await require_pro_id(user))
+    return {"opt_in": bool((row or {}).get("price_index_opt_in")),
+            "opt_in_at": (row or {}).get("price_index_opt_in_at")}
+
+
+@router.put("/pro/price-index")
+async def set_price_index_opt_in(body: PriceIndexIn, user: dict = Depends(get_current_user)):
+    """Switch the contribution on or off.
+
+    Off rebuilds the index straight away, so this business's quotes are out of
+    it when the switch says so; should that fail, the daily rebuild (which
+    starts from scratch, services/price_index.py) takes them out tomorrow."""
+    row = await pg.fetchrow(
+        """update pro_profiles
+              set price_index_opt_in = $2,
+                  price_index_opt_in_at = case when $2 then now() else price_index_opt_in_at end
+            where id = $1
+        returning price_index_opt_in, price_index_opt_in_at""",
+        await require_pro_id(user), body.opt_in)
+    if not body.opt_in:
+        from services import price_index
+        try:
+            await price_index.recompute()
+        except Exception:  # noqa: BLE001 — the switch is saved; tomorrow's run removes them
+            import logging
+            logging.getLogger(__name__).exception("price index rebuild after opt-out failed")
+    return {"opt_in": bool(row["price_index_opt_in"]), "opt_in_at": row["price_index_opt_in_at"]}
+
+
 @router.get("/pro/rates")
 async def list_rates(user: dict = Depends(get_current_user)):
     """What this business charges, and the evidence for it.

@@ -116,6 +116,21 @@ export function printedCents(ln) {
 }
 const printed = (lines) => lines.reduce((n, ln) => n + printedCents(ln), 0) / 100;
 
+/** The pooled market band for a line (cov-11, migration 086), on the line's
+ *  own footing: the index pools base prices (the estimator's condition,
+ *  access and Notdienst uplift divided out), so it is multiplied back by this
+ *  line's uplift before it stands next to this line's price. Null without a
+ *  cell, with fewer than five quotes behind it, or for a unit that differs. */
+export function marketBand(ln, cell) {
+  if (!ln || !cell || !(Number(cell.n) >= 5)) return null;
+  const norm = (u) => String(u || '').trim().toLowerCase()
+    .replace('²', '2').replace('³', '3').replace(/^(pcs|stück|st\.?)$/, 'stk');
+  if (cell.unit && norm(cell.unit) !== norm(ln.unit)) return null;
+  const up = Number(ln.uplift) > 0 ? Number(ln.uplift) : 1;
+  return { lo: r2(cell.p25 * up), mid: r2(cell.median * up), hi: r2(cell.p75 * up),
+           n: Number(cell.n), region: cell.region || null };
+}
+
 /** The trade a position's setup and Mindesteinsatz are counted per. */
 export const tradeOf = (est) => est?.job?.rate_trade || est?.job?.trade || '';
 

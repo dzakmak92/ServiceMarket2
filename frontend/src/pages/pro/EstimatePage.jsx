@@ -78,7 +78,10 @@ export default function EstimatePage() {
      an address with nothing at it. */
   useEffect(() => {
     if (!meta) return;
-    const first = meta.trades?.[0]?.key || (folAllowed ? FOL_KEY : null);
+    /* The first trade chosen at onboarding, not whichever the catalogue
+       lists first (E22, eng-12): an Elektriker used to land on Maler. */
+    const first = meta.chosen_trades?.find((k) => meta.trades?.some((x) => x.key === k))
+      || meta.trades?.[0]?.key || (folAllowed ? FOL_KEY : null);
     /* A trade switched off by the admin (or typed into the address bar) goes
        to the first one that is on, rather than to a 403. */
     if (trade) {
@@ -360,10 +363,21 @@ export default function EstimatePage() {
 
   /* Order is the trades that actually have a dial, so a swipe never lands on
      an empty pane. */
-  const tradeList = useMemo(() => [
-    ...(meta?.trades || []),
-    ...(folAllowed ? [{ key: FOL_KEY, label: t('nav_folierung'), count: FOL_SURFACES.length }] : []),
-  ], [meta, folAllowed, t]);
+  /* The trades chosen at onboarding first, in the order they were chosen;
+     the others after them and, on the trade row, behind "Weitere Gewerke"
+     (E22). Without a choice on the profile the row is what it always was. */
+  const [primaryTrades, moreTrades] = useMemo(() => {
+    const all = meta?.trades || [];
+    const chosen = (meta?.chosen_trades || []).filter((k) => all.some((x) => x.key === k));
+    const fol = folAllowed
+      ? [{ key: FOL_KEY, label: t('nav_folierung'), count: FOL_SURFACES.length }] : [];
+    if (!chosen.length) return [[...all, ...fol], []];
+    const first = chosen.map((k) => all.find((x) => x.key === k));
+    const rest = all.filter((x) => !chosen.includes(x.key));
+    return [[...first, ...fol], rest];
+  }, [meta, folAllowed, t]);
+  const tradeList = useMemo(() => [...primaryTrades, ...moreTrades],
+    [primaryTrades, moreTrades]);
 
   const swipeOrder = useMemo(
     () => tradeList.map((tr) => tr.key).filter((k) => dials[k]),
@@ -554,8 +568,9 @@ export default function EstimatePage() {
               <ArrowLeft size={16} />
               {t('back')}
             </button>
-            <TradeRow trades={tradeList} value={trade}
+            <TradeRow trades={primaryTrades} more={moreTrades} value={trade}
                       onChange={(k) => leave(`/estimate/${k}`)}
+                      moreLabel={t('est_more_trades')} lessLabel={t('est_fewer_trades')}
                       label={t('est_pick_trade')} unit={t('est_templates')} />
           </div>
           <FolierungPanel ref={folRef} renderDial={swipeOrder.length > 1 ? ({ surface, onSurface }) => (
@@ -606,8 +621,9 @@ export default function EstimatePage() {
               <ArrowLeft size={16} />
               {t('back')}
             </button>
-            <TradeRow trades={tradeList} value={trade}
+            <TradeRow trades={primaryTrades} more={moreTrades} value={trade}
                       onChange={(k) => leave(`/estimate/${k}`)}
+                      moreLabel={t('est_more_trades')} lessLabel={t('est_fewer_trades')}
                       label={t('est_pick_trade')} unit={t('est_templates')} />
           </div>
         ) : (

@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
 const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
-        printedCents } = await import(
+        printedCents, marketBand } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
@@ -178,6 +178,15 @@ ok(edits && !(setupLine.rate_key in edits), 'the setup line is not repriced');
 const after = wall.lines.reduce((n, ln) => n + lineNet({ ...ln, unit_price: edits[ln.rate_key] ?? ln.unit_price }), 0);
 ok(Math.abs(after - 8.5 * 40) < 0.5, `and the positions come to 8,50 €/m² (${(after / 40).toFixed(2)})`);
 ok(shareQty(1.75) === 0.438 && shareQty(1.5) === 0.375, 'a quarter of the hours, half up on thousandths');
+
+console.log('\n── market values from the price index ──');
+const cell = { p25: 10, median: 12, p75: 14, n: 7, unit: 'm2', region: '11' };
+const mb = marketBand({ unit: 'm²', uplift: 1.2 }, cell);
+ok(mb && mb.lo === 12 && mb.mid === 14.4 && mb.hi === 16.8 && mb.n === 7,
+   'the base band is put back on the line\'s uplift');
+ok(marketBand({ unit: 'm2' }, { ...cell, n: 4 }) === null, 'fewer than five quotes: nothing shown');
+ok(marketBand({ unit: 'Stk' }, cell) === null, 'another unit: nothing shown');
+ok(marketBand({ unit: 'm2' }, undefined) === null, 'no cell: nothing shown');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

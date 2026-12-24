@@ -28,6 +28,25 @@ async def list_trades(_: dict = Depends(require_admin)):
     }
 
 
+@router.get("/price-index")
+async def price_index_cells(country: Optional[str] = Query(default=None, pattern="^(AT|DE)$"),
+                            _: dict = Depends(require_admin)):
+    """The pooled price index as it stands (migration 086): exposable cells
+    only (n >= 5 from at least three businesses), no business or customer
+    data. The feed a catalogue / VortexUnit export reads."""
+    from services import price_index
+    cells = await price_index.cells_for_export(country)
+    return {"cells": cells, "total": len(cells),
+            "min_n": price_index.MIN_N, "min_businesses": price_index.MIN_BUSINESSES}
+
+
+@router.post("/price-index/recompute")
+async def price_index_recompute(_: dict = Depends(require_admin)):
+    """Rebuild the index now rather than at the next daily run."""
+    from services import price_index
+    return await price_index.recompute()
+
+
 @router.get("/users")
 async def list_users(role: Optional[str] = Query(default=None, pattern="^(tradesperson|customer|admin)$"),
                      q: Optional[str] = None,

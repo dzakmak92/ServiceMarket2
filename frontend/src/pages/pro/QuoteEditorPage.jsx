@@ -6,6 +6,7 @@ import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtEur0, fmtNum, fmtDate } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
+import { groupTitles, oz } from '../../utils/quoteTitles';
 import {
   ArrowLeft, Loader2, Plus, Trash2, Save, FileDown, Check, Ban,
   AlertCircle, CalendarPlus, Pencil,
@@ -108,10 +109,10 @@ export default function QuoteEditorPage() {
   // A new line lands in the section it was added from, and opens straight
   // away — it has no description yet, so there is nothing to read and every
   // reason to be typing.
-  const addLine = (kind) => {
+  const addLine = (kind, trade) => {
     setLines((ls) => {
       setEditing(ls.length);
-      return [...ls, { ...BLANK_LINE, kind }];
+      return [...ls, { ...BLANK_LINE, kind, ...(trade ? { trade } : {}) }];
     });
     setDirty(true);
   };
@@ -134,12 +135,30 @@ export default function QuoteEditorPage() {
   /* The sections, in KINDS order, carrying the indices into `lines` so an edit
      still writes to the right row. Only kinds with lines get a section: an
      empty "MATERIAL — € 0,00" heading is a subtotal of nothing. */
-  const sections = useMemo(() => KINDS
-    .map((kind) => ({
-      kind,
-      rows: lines.map((l, i) => [l, i]).filter(([l]) => (l.kind || 'labor') === kind),
-    }))
-    .filter((s) => s.rows.length), [lines]);
+  /* A quote from two or more trades reads by Titel instead (E23), as its PDF
+     does: one heading per Gewerk, OZ numbers 1.1, 1.2 …, a subtotal each.
+     utils/quoteTitles.js holds the rule; a line added here joins the Titel
+     it was added from. */
+  const sections = useMemo(() => {
+    const pairs = lines.map((l, i) => [l, i]);
+    const titles = groupTitles(pairs, ([l]) => l.trade);
+    if (titles) {
+      return titles.map((g) => {
+        const name = t(`qt_title_${g.trade}`);
+        return {
+          key: `titel-${g.trade}`, kind: 'labor', trade: g.trade, n: g.n,
+          label: `${g.n} · ${name === `qt_title_${g.trade}` ? g.trade : name}`,
+          rows: g.items,
+        };
+      });
+    }
+    return KINDS
+      .map((kind) => ({
+        key: kind, kind, label: t(kind),
+        rows: pairs.filter(([l]) => (l.kind || 'labor') === kind),
+      }))
+      .filter((sec) => sec.rows.length);
+  }, [lines, t]);
 
   const payload = () => lines
     .filter((l) => (l.description || '').trim())
@@ -162,6 +181,10 @@ export default function QuoteEditorPage() {
       // The surcharge factor the estimator priced this line with. Same reason:
       // without it an accepted Altbau price would be learned as the normal one.
       uplift: Number(l.uplift) > 0 ? Number(l.uplift) : undefined,
+      // The catalogue job and Gewerk (migration 085): the Titel of a
+      // multi-trade quote, on this screen and on its PDF.
+      job_key: l.job_key || undefined,
+      trade: l.trade || undefined,
     }));
 
   const run = async (what, fn) => {
@@ -310,20 +333,23 @@ export default function QuoteEditorPage() {
             deliberate act on one row. */}
         <div data-testid="quote-editor-lines">
           {sections.map((sec) => (
-            <div key={sec.kind}>
+            <div key={sec.key}>
               <div className="flex items-baseline justify-between px-1 mt-4 mb-1.5">
                 <span className="text-[10px] font-extrabold uppercase tracking-[.12em]
-                                 text-ink-muted">{t(sec.kind)}</span>
+                                 text-ink-muted"
+                      data-testid={sec.trade ? `quote-editor-titel-${sec.trade}` : undefined}>
+                  {sec.label}
+                </span>
                 {/* The subtotal is why the grouping is worth having: "wie viel
                     davon ist Material" is a question with an answer now. */}
                 <span className="text-[13px] font-bold text-ink tabular-nums"
-                      data-testid={`quote-editor-subtotal-${sec.kind}`}>
+                      data-testid={`quote-editor-subtotal-${sec.trade || sec.kind}`}>
                   {fmtEur(sec.rows.reduce((s, [l]) => s + lineNet(l), 0))}
                 </span>
               </div>
 
               <div className="card !p-0 overflow-hidden">
-                {sec.rows.map(([l, i]) => {
+                {sec.rows.map(([l, i], row) => {
                   const open = editing === i;
                   return (
                     <div key={l.id || i} data-testid="quote-editor-line"
@@ -331,6 +357,11 @@ export default function QuoteEditorPage() {
                       <div className="flex items-start gap-2.5 px-3.5 py-3">
                         <div className="min-w-0 flex-1">
                           <div className="text-[14px] font-bold text-ink leading-snug">
+                            {sec.n && (
+                              <span className="text-ink-muted tabular-nums mr-1.5">
+                                {oz(sec.n, row + 1)}
+                              </span>
+                            )}
                             {(l.description || '').trim() || t('description')}
                           </div>
                           {/* How the amount was arrived at, in the notation a
@@ -473,8 +504,8 @@ export default function QuoteEditorPage() {
 
                 {editable && (
                   <button type="button"
-                          data-testid={`quote-editor-add-${sec.kind}`}
-                          onClick={() => addLine(sec.kind)}
+                          data-testid={`quote-editor-add-${sec.trade || sec.kind}`}
+                          onClick={() => addLine(sec.kind, sec.trade)}
                           className="w-full min-h-[42px] text-[13px] font-bold text-teal
                                      border-t border-sm-border flex items-center
                                      justify-center gap-1.5">
