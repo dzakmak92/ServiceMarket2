@@ -205,7 +205,6 @@ def _variant_effects(job: dict, answers: dict,
     mat = [0.0, 0.0]
     dropped: set[str] = set()
     no_disposal: set[str] = set()
-    added: set[str] = set()
     priced: list[str] = []
 
     for q in job.get("guided_form") or []:
@@ -226,8 +225,7 @@ def _variant_effects(job: dict, answers: dict,
                 sink[0] += float(rng[0])
                 sink[1] += float(rng[1])
                 moved = True
-        for field, sink in (("drops", dropped), ("drops_disposal", no_disposal),
-                            ("adds", added)):
+        for field, sink in (("drops", dropped), ("drops_disposal", no_disposal)):
             table = q.get(field) or {}
             keys = table.get(given)
             if keys is None:
@@ -238,13 +236,7 @@ def _variant_effects(job: dict, answers: dict,
         if moved:
             priced.append(q["key"])
 
-    return tuple(up), tuple(mat), dropped, no_disposal, priced, added
-
-
-def conditional_ops(job: dict) -> set:
-    """Operations priced only when an answer adds them (`adds`, Wave C)."""
-    return {k for q in job.get("guided_form") or []
-            for keys in (q.get("adds") or {}).values() for k in keys}
+    return tuple(up), tuple(mat), dropped, no_disposal, priced
 
 
 def op_qty(job: dict, op: dict, qty: float, answers: Optional[dict]) -> float:
@@ -266,6 +258,36 @@ def op_qty(job: dict, op: dict, qty: float, answers: Optional[dict]) -> float:
             v = parse_number(q.get("default"))
         n *= max(v or 0.0, 0.0)
     return n
+
+
+def _added_operations(job: dict, answers: dict) -> tuple[set, set, list]:
+    """Operations that exist only for an answer (`adds`), and which are in.
+
+    The reverse of `drops`: a gate on a fence, an old surface to break out
+    under new paving, a 24-hour standby on a winter service. Such an
+    operation is skipped unless the answer that adds it was given — the
+    default answer may not add anything (`schema.validate_questions`), so a
+    form left at its defaults prices exactly what the market band was
+    checked at. Returns the gated keys, the added keys and the questions
+    that added something (for `answers_applied`).
+    """
+    gated: set[str] = set()
+    added: set[str] = set()
+    priced: list[str] = []
+    for q in job.get("guided_form") or []:
+        table = q.get("adds") or {}
+        for keys in table.values():
+            gated.update(keys)
+        if not table or q["key"] not in answers:
+            continue
+        given = answers[q["key"]]
+        keys = table.get(given)
+        if keys is None:
+            keys = table.get(str(given))
+        if keys:
+            added.update(keys)
+            priced.append(q["key"])
+    return gated, added, priced
 
 
 @lru_cache(maxsize=1)
@@ -879,15 +901,20 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # price for an intact one. The catalogue now says what each answer costs
     # and this reads it. `variant_up` is the sum of what was answered.
     (variant_up, variant_mat, dropped, no_disposal,
-     priced_answers, added) = _variant_effects(job, answers,
-                                               {"condition": condition, "access": access})
-    conditional = conditional_ops(job)
-    # A number that sets an operation's quantity moved the money when it was
-    # answered, so it is reported as applied rather than recorded.
+     priced_answers) = _variant_effects(job, answers,
+                                        {"condition": condition, "access": access})
+    gated, added, adds_priced = _added_operations(job, answers)
+    # Not priced: what an answer removed, and what only another answer adds.
+    # `dropped` stays the answers' removals, which is what the result reports.
+    inactive = dropped | (gated - added)
+    priced_answers = priced_answers + [k for k in adds_priced if k not in priced_answers]
+    # A number that sets an operation's quantity (`qty_from`, Wave C,
+    # elektrik) moved the money when it was answered, so it is reported as
+    # applied rather than recorded.
     priced_answers += sorted({op["qty_from"] for op in job["operations"]
                               if op.get("qty_from") and op["qty_from"] in answers
-                              and op["key"] not in dropped
-                              and (op["key"] not in conditional or op["key"] in added)})
+                              and op["key"] not in inactive
+                              and op["qty_from"] not in priced_answers})
 
     # Additive, never multiplicative. Stacking multipliers produced a 5.7x
     # worst case in v0 that no customer would have signed. The variant uplifts
@@ -974,7 +1001,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # the fee the setup stays at the weekday rate and the factor applies to
     # the labour lines only. Without one (DE) the setup carries the factor.
     setup_factor = (1.0 if emergency and _notdienst_fee_priced(
-        job, country, want_tier, dropped) else notdienst)
+        job, country, want_tier, inactive) else notdienst)
     _line(kind="labor", description=SETUP_LABEL, qty=_mid(setup), unit="h",
           unit_price=(setup_rate if setup_rate is not None else h_mid) * setup_factor,
           uplift=setup_factor, rate_key=setup_rate_key(job),
@@ -991,17 +1018,16 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # have gone on passing while the app quoted something else. The
         # shipped catalogue has no optional operations today, which is exactly
         # why the drift was invisible.
-        if op.get("optional"):
+        # Wave C: an optional operation that an answer can add (`adds`) is
+        # governed by that answer — `inactive` holds it unless it was given.
+        if op.get("optional") and op["key"] not in gated:
             continue
         # An answer can remove an operation outright. "Belag wird beigestellt"
         # means the customer is buying the tiles, "Grünschnitt verbleibt vor
         # Ort" means nobody is paying a tip fee. Both were already printed on
         # the quote as assumptions while the total went on containing the cost
         # they said was not there.
-        if op["key"] in dropped:
-            continue
-        # The inverse: an operation that only an answer brings in (`adds`).
-        if op["key"] in conditional and op["key"] not in added:
+        if op["key"] in inactive:
             continue
         oq = op_qty(job, op, qty, answers)
         if oq <= 0 and op.get("fee_net") is None:

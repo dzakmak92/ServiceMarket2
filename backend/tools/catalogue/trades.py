@@ -245,7 +245,7 @@ ELEKTRIK = [
             # Only with Aufputz or Hohlraum (pricing.py). elek-08 review:
             # Kabelkanal or Rohr about 1.5-4 EUR/lfm.
             Op("kanal", "Kabelkanal bzw. Leerrohr", "lfm", (0.0, 0.0), kind="material",
-               material_per_unit=(1.50, 4.00)),
+               material_per_unit=(1.50, 4.00), optional=True),
         ],
     ),
     JobType(
@@ -285,7 +285,7 @@ ELEKTRIK = [
             Op("stromkreis", "Leitungsschutzschalter je Stromkreis, verdrahten", "Stk",
                (0.3, 0.5), material_per_unit=(15, 30), qty_from="stromkreise"),
             Op("uess", "Überspannungsschutz Typ 1+2", "Stk", (0.5, 0.5),
-               material_per_unit=(120, 250)),
+               material_per_unit=(120, 250), optional=True),
             Op("pruefung", "Prüfung und Protokoll", "Stk", (1.0, 2.0)),
         ],
     ),

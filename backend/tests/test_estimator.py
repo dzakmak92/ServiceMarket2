@@ -249,7 +249,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "anlage_entleeren", "kein_lift", "transport_werkstatt",
           "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk",
           # Prices "Abdichtung und Drainage" as its own position.
-          "terrasse_abdichtung"}
+          "terrasse_abdichtung",
+          # Printed for the big-tree answers, which add a day of
+          # Hubarbeitsbühne (garten Wave C); note_claims checks the line.
+          "skt_erforderlich"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by
@@ -271,10 +274,10 @@ for j in JOBS:
     for q in E.survey(j["key"])["form"]:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
-        # `adds` / `scales` (catalogue Wave C, elektrik): an answer that adds
-        # a priced position, or a number that sets a position's quantity.
         priced = bool(q.get("uplift") or q.get("material_uplift")
                       or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      # `adds`: the answer brings in a priced line; `scales`: a
+                      # number sets a line's quantity (Wave C, garten / elektrik).
                       or q.get("adds") or q.get("scales"))
         if not priced:
             continue
@@ -291,10 +294,10 @@ for j in JOBS:
     for q in E.survey(j["key"])["form"]:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
-        # `adds` / `scales` (catalogue Wave C, elektrik): an answer that adds
-        # a priced position, or a number that sets a position's quantity.
         priced = bool(q.get("uplift") or q.get("material_uplift")
                       or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      # `adds`: the answer brings in a priced line; `scales`: a
+                      # number sets a line's quantity (Wave C, garten / elektrik).
                       or q.get("adds") or q.get("scales"))
         effect = U.decorate_question(q)["price_effect"]
         if priced and effect == "note":

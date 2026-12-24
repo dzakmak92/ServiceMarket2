@@ -494,6 +494,10 @@
       "sanitaer": [
         138,
         140
+      ],
+      "garten_pflege": [
+        50,
+        50
       ]
     },
     "DE": {
@@ -1274,7 +1278,7 @@
     },
     "skt_erforderlich": {
       "severity": "high",
-      "de": "Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Bühnenmiete und Stellplatzgenehmigung sind gesondert zu bewerten."
+      "de": "Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Ein Miettag Hubarbeitsbühne ist kalkuliert; die Stellplatzgenehmigung ist bauseits einzuholen."
     },
     "stueckfaellung": {
       "severity": "high",
@@ -1312,10 +1316,6 @@
       "severity": "medium",
       "de": "Die Einleitung von Drainagewasser in den Kanal ist genehmigungspflichtig und vielerorts unzulässig. Die Klärung erfolgt bauseits."
     },
-    "wasseranalyse": {
-      "severity": "low",
-      "de": "Bei Brunnen- oder Zisternenwasser ist eine Wasseranalyse zu empfehlen; eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu."
-    },
     "anwachsgarantie": {
       "severity": "low",
       "de": "Eine Anwachsgarantie setzt die vereinbarte Bewässerung und Pflege voraus und ist nur mit Pflegevertrag möglich."
@@ -1334,15 +1334,45 @@
     },
     "mindestpauschale": {
       "severity": "low",
-      "de": "Für kleine Flächen gilt eine Mindestpauschale je Einsatz — Anfahrt und Rüstzeit fallen unabhängig von der Größe an."
+      "de": "Für kleine Flächen gilt eine Mindestpauschale je Einsatz — Anfahrt und Rüstzeit fallen unabhängig von der Größe an.",
+      "de_country": {
+        "DE": "Anfahrt und Rüstzeit fallen je Einsatz unabhängig von der Flächengröße an; bei kleinen Flächen machen sie den Großteil des Preises aus."
+      }
     },
     "rollrasen_sofort_verlegen": {
       "severity": "low",
       "de": "Rollrasen muss innerhalb von 24 Stunden nach Lieferung verlegt und gewässert werden. Der Termin ist witterungs- und lieferabhängig."
     },
-    "tor_separat": {
+    "tor_standard": {
       "severity": "low",
-      "de": "Tore und Türen sind nicht im Laufmeterpreis enthalten und werden gesondert angeboten."
+      "de": "Das Tor ist als handbetätigtes Standardtor kalkuliert; Antrieb, Sondermaße und Sonderanfertigung werden gesondert angeboten."
+    },
+    "holz_verbleibt": {
+      "severity": "low",
+      "de": "Stammholz und Häckselgut verbleiben vor Ort; der Entsorgungsanteil entfällt."
+    },
+    "faellgenehmigung_auflagen": {
+      "severity": "medium",
+      "de": "Die Fällgenehmigung liegt laut Auftraggeber vor. Auflagen aus dem Bescheid, etwa eine Ersatzpflanzung, sind nicht im Angebot enthalten."
+    },
+    "rueckfluss_en1717": {
+      "severity": "high",
+      "de": "Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 bzw. DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten."
+    },
+    "eigenwasser_pumpe": {
+      "severity": "medium",
+      "de": "Für Brunnen- oder Zisternenwasser ist eine Pumpe bzw. ein Hauswasserwerk erforderlich; sie ist nicht im Angebot enthalten. Eine Wasseranalyse wird empfohlen: eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu."
+    },
+    "sickerschacht_separat": {
+      "severity": "medium",
+      "de": "Ein Sickerschacht ist nicht im Angebot enthalten und wird gesondert angeboten. Die Versickerung ist bauseits zu klären."
+    },
+    "draenung_gebaeude": {
+      "severity": "medium",
+      "de": "Das Angebot gilt für eine Drainage im Garten. Eine Dränung zum Schutz von Gebäuden erfordert eine eigene Planung und Bemessung.",
+      "de_country": {
+        "DE": "Das Angebot gilt für eine Drainage im Garten. Eine Dränung zum Schutz von Gebäuden ist nach DIN 4095 zu planen und zu bemessen."
+      }
     },
     "gelaender_separat": {
       "severity": "low",
@@ -11321,26 +11351,26 @@
       "label_de": "Rasen mähen (pro Einsatz)",
       "unit": "m2",
       "setup_hours": [
-        0.35,
-        0.65
+        0.375,
+        0.625
       ],
       "typical_size": [
         150,
         800
       ],
       "market_band_at": [
-        0.1,
-        0.35
+        0.12,
+        0.4
       ],
       "market_band_de": [
-        0.1,
-        0.38
+        0.08,
+        0.25
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gartnerei (29.05.2026)",
+        "lokali.at/at/ratgeber/gartenpflege-kosten-oesterreich (07.12.2026)",
+        "clean-invoice.com/wissen/gewerke/gartenpflege-kosten (2026)"
       ],
       "confidence": "medium",
       "group": "Garten & Außenbereich",
@@ -11386,7 +11416,7 @@
               "Wöchentlich"
             ]
           ],
-          "affects": "note",
+          "affects": "variant",
           "default": "14_taegig",
           "note_if": {
             "14_taegig": "wartungsvertrag",
@@ -11442,10 +11472,10 @@
       "note_keys": [
         "mindestpauschale"
       ],
-      "labour_variance": 3.47,
+      "labour_variance": 2.78,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.76,
+      "small_job_premium": 1.89,
       "operations": [
         {
           "key": "maehen",
@@ -11453,8 +11483,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.0012,
-            0.0025
+            0.00105,
+            0.00175
           ],
           "material_per_unit": [
             0.0,
@@ -11476,8 +11506,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.0003,
-            0.0007
+            0.000375,
+            0.000625
           ],
           "material_per_unit": [
             0.0,
@@ -11499,8 +11529,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.0003,
-            0.0007
+            0.000375,
+            0.000625
           ],
           "material_per_unit": [
             0.0,
@@ -11521,31 +11551,30 @@
     {
       "key": "garten.vertikutieren",
       "trade": "garten",
-      "label_de": "Vertikutieren mit Nachsaat",
+      "label_de": "Rasen vertikutieren",
       "unit": "m2",
       "setup_hours": [
-        0.6,
-        1.1
+        0.6375,
+        1.0625
       ],
       "typical_size": [
         150,
         500
       ],
       "market_band_at": [
-        0.5,
-        1.6
+        0.9,
+        2.2
       ],
       "market_band_de": [
-        0.5,
-        1.7
+        0.3,
+        1.0
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gartnerei (29.05.2026)",
+        "clean-invoice.com/wissen/gewerke/gartenpflege-kosten (2026)"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "group": "Garten & Außenbereich",
       "segment": "Garten- & Landschaftsbau",
       "messy": false,
@@ -11591,6 +11620,25 @@
           "drops_disposal": {}
         },
         {
+          "key": "nachsaat",
+          "label_de": "Mit Nachsaat und Startdünger",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "nachsaat"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
           "key": "gruenschnitt",
           "label_de": "Grünschnitt",
           "type": "choice",
@@ -11626,10 +11674,10 @@
         "bewaesserung_bauseits",
         "witterung"
       ],
-      "labour_variance": 2.88,
+      "labour_variance": 2.65,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.22,
+      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "kurz_maehen",
@@ -11637,8 +11685,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.0012,
-            0.0022
+            0.001275,
+            0.002125
           ],
           "material_per_unit": [
             0.0,
@@ -11660,8 +11708,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.0035,
-            0.0065
+            0.004313,
+            0.007187
           ],
           "material_per_unit": [
             0.0,
@@ -11683,8 +11731,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.002,
-            0.004
+            0.002625,
+            0.004375
           ],
           "material_per_unit": [
             0.0,
@@ -11706,8 +11754,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.001,
-            0.002
+            0.001125,
+            0.001875
           ],
           "material_per_unit": [
             0.15,
@@ -11728,11 +11776,11 @@
     {
       "key": "garten.laub",
       "trade": "garten",
-      "label_de": "Laub beseitigen",
+      "label_de": "Laub beseitigen (pro Einsatz)",
       "unit": "m2",
       "setup_hours": [
-        0.4,
-        0.8
+        0.45,
+        0.75
       ],
       "typical_size": [
         150,
@@ -11743,14 +11791,12 @@
         0.65
       ],
       "market_band_de": [
-        0.2,
-        0.7
+        0.15,
+        0.4
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "clean-invoice.com/wissen/gewerke/gartenpflege-kosten (2026)"
       ],
       "confidence": "low",
       "group": "Garten & Außenbereich",
@@ -11841,7 +11887,7 @@
       "note_keys": [
         "mindestpauschale"
       ],
-      "labour_variance": 3.59,
+      "labour_variance": 2.97,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.49,
@@ -11852,8 +11898,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.0025,
-            0.005
+            0.002812,
+            0.004687
           ],
           "material_per_unit": [
             0.0,
@@ -11875,8 +11921,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.0008,
-            0.0018
+            0.000975,
+            0.001625
           ],
           "material_per_unit": [
             0.0,
@@ -11897,29 +11943,28 @@
     {
       "key": "garten.hecke_schnitt",
       "trade": "garten",
-      "label_de": "Hecke schneiden",
+      "label_de": "Hecke schneiden (pro Schnitt)",
       "unit": "lfm",
       "setup_hours": [
-        0.5,
-        1.0
+        0.5625,
+        0.9375
       ],
       "typical_size": [
         15,
         80
       ],
       "market_band_at": [
-        4,
-        12
+        5,
+        15
       ],
       "market_band_de": [
-        4,
-        13
+        5,
+        12
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gartnerei (29.05.2026)",
+        "clean-invoice.com/wissen/gewerke/gartenpflege-kosten (2026)"
       ],
       "confidence": "medium",
       "group": "Garten & Außenbereich",
@@ -12049,10 +12094,10 @@
       "note_keys": [
         "vogelschutz_zeitraum"
       ],
-      "labour_variance": 3.84,
+      "labour_variance": 2.87,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.29,
+      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "schnitt",
@@ -12060,8 +12105,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.05,
-            0.11
+            0.06,
+            0.1
           ],
           "material_per_unit": [
             0.0,
@@ -12083,8 +12128,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.02,
-            0.05
+            0.02625,
+            0.04375
           ],
           "material_per_unit": [
             0.0,
@@ -12108,28 +12153,29 @@
       "label_de": "Baumschnitt / Kronenpflege",
       "unit": "Stk",
       "setup_hours": [
-        0.8,
-        1.5
+        0.8625,
+        1.4375
       ],
       "typical_size": [
         1,
         6
       ],
       "market_band_at": [
-        150,
-        600
+        250,
+        700
       ],
       "market_band_de": [
-        150,
-        650
+        250,
+        800
       ],
       "band_basis": "total",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gartnerei (29.05.2026)",
+        "daibau.at/baukostenrechner/hochbau, Baumfällung (2026)",
+        "clean-invoice.com/wissen/gewerke/gartenpflege-kosten (2026)",
+        "garten-kalb.de/unsere-preise (ab 2027, netto)"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "group": "Garten & Außenbereich",
       "segment": "Baumpflege",
       "messy": false,
@@ -12137,7 +12183,7 @@
       "condition_axis": "bewuchs",
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
-      "rate_trade": "garten_pflege",
+      "rate_trade": "galabau",
       "guided_form": [
         {
           "key": "anzahl",
@@ -12170,7 +12216,7 @@
             ],
             [
               "gross",
-              "Über 10 m, Seilklettertechnik"
+              "Über 10 m, Hubarbeitsbühne oder Seilklettertechnik"
             ]
           ],
           "affects": "variant",
@@ -12181,17 +12227,22 @@
           "help_de": "",
           "uplift": {
             "obstbaum": [
-              -0.35,
-              -0.25
+              -0.5,
+              -0.4
             ],
             "gross": [
-              0.45,
-              0.85
+              1.2,
+              2.0
             ]
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "gross": [
+              "buehne"
+            ]
+          }
         },
         {
           "key": "gruenschnitt",
@@ -12229,10 +12280,10 @@
         "vogelschutz_zeitraum",
         "baumschutz_satzung"
       ],
-      "labour_variance": 4.29,
+      "labour_variance": 2.64,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.18,
+      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "schnitt",
@@ -12240,8 +12291,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.6,
-            4.2
+            1.875,
+            3.125
           ],
           "material_per_unit": [
             0.0,
@@ -12263,8 +12314,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.9,
-            2.2
+            1.0125,
+            1.6875
           ],
           "material_per_unit": [
             0.0,
@@ -12279,6 +12330,39 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "buehne",
+          "label_de": "Hubarbeitsbühne, ein Miettag",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              430,
+              430
+            ],
+            "DE": [
+              430,
+              430
+            ]
+          }
         }
       ]
     },
@@ -12288,8 +12372,8 @@
       "label_de": "Baum fällen inkl. Entsorgung",
       "unit": "Stk",
       "setup_hours": [
-        1.2,
-        2.2
+        1.275,
+        2.125
       ],
       "typical_size": [
         1,
@@ -12300,14 +12384,14 @@
         1500
       ],
       "market_band_de": [
-        350,
-        1600
+        400,
+        1100
       ],
       "band_basis": "total",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/hochbau, Baumfällung (2026)",
+        "angebots-meister.de/blog/galabau-preise-2026 (21.12.2026, netto)",
+        "garten-kalb.de/unsere-preise (ab 2027, netto)"
       ],
       "confidence": "low",
       "group": "Garten & Außenbereich",
@@ -12371,7 +12455,12 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "ueber_15": [
+              "buehne"
+            ]
+          }
         },
         {
           "key": "umfeld",
@@ -12426,24 +12515,55 @@
           "affects": "note",
           "default": "offen",
           "note_if": {
-            "offen": "baumschutz_satzung"
+            "offen": "baumschutz_satzung",
+            "liegt_vor": "faellgenehmigung_auflagen"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "holz",
+          "label_de": "Holz",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "abtransport",
+              "Wird abtransportiert"
+            ],
+            [
+              "verbleibt",
+              "Bleibt als Brennholz vor Ort"
+            ]
+          ],
+          "affects": "variant",
+          "default": "abtransport",
+          "note_if": {
+            "abtransport": "gruenschnitt_entsorgung",
+            "verbleibt": "holz_verbleibt"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {
+            "verbleibt": [
+              "aufarbeiten"
+            ]
+          }
         }
       ],
       "note_keys": [
-        "baumschutz_satzung",
         "faellung_haftung",
         "stubben_extra"
       ],
-      "labour_variance": 4.24,
+      "labour_variance": 2.88,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "sichern",
@@ -12451,8 +12571,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.2,
-            3.0
+            1.575,
+            2.625
           ],
           "material_per_unit": [
             0.0,
@@ -12474,8 +12594,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2.0,
-            5.5
+            2.8125,
+            4.6875
           ],
           "material_per_unit": [
             0.0,
@@ -12497,8 +12617,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.8,
-            4.5
+            2.3625,
+            3.9375
           ],
           "material_per_unit": [
             0.0,
@@ -12513,6 +12633,39 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "buehne",
+          "label_de": "Hubarbeitsbühne, ein Miettag",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              430,
+              430
+            ],
+            "DE": [
+              430,
+              430
+            ]
+          }
         }
       ]
     },
@@ -12522,16 +12675,16 @@
       "label_de": "Winterdienst (Saison)",
       "unit": "m2",
       "setup_hours": [
-        0.2,
-        0.4
+        0.225,
+        0.375
       ],
       "typical_size": [
         50,
         400
       ],
       "market_band_at": [
-        2.5,
-        8.0
+        4.5,
+        7.5
       ],
       "market_band_de": [
         2.5,
@@ -12539,11 +12692,10 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/winterdienst (2026)",
+        "hausjournal.net/winterdienst-kosten (16.03.2023)"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "group": "Garten & Außenbereich",
       "segment": "Garten- & Landschaftsbau",
       "messy": false,
@@ -12597,15 +12749,16 @@
             "werktags": [
               -0.25,
               -0.15
-            ],
-            "bereitschaft_24": [
-              0.3,
-              0.6
             ]
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "bereitschaft_24": [
+              "bereitschaft"
+            ]
+          }
         },
         {
           "key": "streumittel",
@@ -12644,7 +12797,7 @@
         "streumittel_vorgabe",
         "wartungsvertrag"
       ],
-      "labour_variance": 4.57,
+      "labour_variance": 2.81,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.04,
@@ -12655,8 +12808,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.045,
-            0.13
+            0.065625,
+            0.109375
           ],
           "material_per_unit": [
             0.0,
@@ -12678,8 +12831,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.012,
-            0.035
+            0.017625,
+            0.029375
           ],
           "material_per_unit": [
             0.3,
@@ -12694,6 +12847,39 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "bereitschaft",
+          "label_de": "Bereitschaftspauschale 24 h, November bis März",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              200,
+              300
+            ],
+            "DE": [
+              100,
+              500
+            ]
+          }
         }
       ]
     },
@@ -12703,26 +12889,25 @@
       "label_de": "Rasen neu anlegen (Saat)",
       "unit": "m2",
       "setup_hours": [
-        1.5,
-        3.0
+        1.6875,
+        2.8125
       ],
       "typical_size": [
         80,
         400
       ],
       "market_band_at": [
-        8,
-        20
+        5,
+        12
       ],
       "market_band_de": [
         8,
-        22
+        20
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gartnerei (29.05.2026)",
+        "angebots-meister.de/blog/galabau-preise-2026 (21.12.2026, netto)"
       ],
       "confidence": "medium",
       "group": "Garten & Außenbereich",
@@ -12824,7 +13009,7 @@
         "bewaesserung_bauseits",
         "witterung"
       ],
-      "labour_variance": 2.63,
+      "labour_variance": 2.32,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.21,
@@ -12835,8 +13020,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.02,
-            0.04
+            0.0225,
+            0.0375
           ],
           "material_per_unit": [
             0.0,
@@ -12858,8 +13043,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.01,
-            0.025
+            0.013125,
+            0.021875
           ],
           "material_per_unit": [
             2.2,
@@ -12881,8 +13066,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.008,
-            0.018
+            0.00975,
+            0.01625
           ],
           "material_per_unit": [
             0.6,
@@ -12906,26 +13091,25 @@
       "label_de": "Rollrasen verlegen",
       "unit": "m2",
       "setup_hours": [
-        1.5,
-        3.0
+        1.6875,
+        2.8125
       ],
       "typical_size": [
         60,
         300
       ],
       "market_band_at": [
-        14,
-        30
+        16,
+        24
       ],
       "market_band_de": [
         15,
-        32
+        47
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gartnerei (29.05.2026)",
+        "angebots-meister.de/blog/galabau-preise-2026 (21.12.2026, netto)"
       ],
       "confidence": "medium",
       "group": "Garten & Außenbereich",
@@ -13027,7 +13211,7 @@
         "bewaesserung_bauseits",
         "rollrasen_sofort_verlegen"
       ],
-      "labour_variance": 2.13,
+      "labour_variance": 2.07,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.14,
@@ -13038,8 +13222,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.025,
-            0.045
+            0.02625,
+            0.04375
           ],
           "material_per_unit": [
             2.0,
@@ -13061,8 +13245,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.03,
-            0.055
+            0.031875,
+            0.053125
           ],
           "material_per_unit": [
             6.0,
@@ -13086,28 +13270,27 @@
       "label_de": "Beet anlegen und bepflanzen",
       "unit": "m2",
       "setup_hours": [
-        1.0,
-        2.0
+        1.125,
+        1.875
       ],
       "typical_size": [
         5,
         40
       ],
       "market_band_at": [
-        35,
-        110
+        40,
+        80
       ],
       "market_band_de": [
-        35,
-        120
+        60,
+        95
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gartnerei (29.05.2026)",
+        "aroundhome.de/gartenbau-landschaftsbau/kosten-preise (10.10.2025)"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "group": "Garten & Außenbereich",
       "segment": "Garten- & Landschaftsbau",
       "messy": true,
@@ -13188,19 +13371,13 @@
           "default": true,
           "note_if": {},
           "help_de": "",
-          "uplift": {
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
             "False": [
-              -0.12,
-              -0.08
+              "mulch"
             ]
           },
-          "material_uplift": {
-            "False": [
-              -0.2,
-              -0.12
-            ]
-          },
-          "drops": {},
           "drops_disposal": {}
         }
       ],
@@ -13208,10 +13385,10 @@
         "anwachsgarantie",
         "bewaesserung_bauseits"
       ],
-      "labour_variance": 3.03,
+      "labour_variance": 2.59,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.25,
+      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "aushub",
@@ -13219,8 +13396,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.1,
-            0.22
+            0.09,
+            0.15
           ],
           "material_per_unit": [
             0.0,
@@ -13242,8 +13419,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.08,
-            0.16
+            0.0675,
+            0.1125
           ],
           "material_per_unit": [
             4.0,
@@ -13265,12 +13442,12 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.45
+            0.16875,
+            0.28125
           ],
           "material_per_unit": [
-            14.0,
-            40.0
+            12.0,
+            32.0
           ],
           "waste_factor": 0.05,
           "debris_kg_per_unit": [
@@ -13288,8 +13465,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.06,
-            0.12
+            0.0675,
+            0.1125
           ],
           "material_per_unit": [
             2.5,
@@ -13313,16 +13490,16 @@
       "label_de": "Hecke pflanzen",
       "unit": "lfm",
       "setup_hours": [
-        1.0,
-        2.0
+        1.125,
+        1.875
       ],
       "typical_size": [
         10,
         60
       ],
       "market_band_at": [
-        30,
-        95
+        40,
+        100
       ],
       "market_band_de": [
         30,
@@ -13330,11 +13507,10 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gartnerei (29.05.2026)",
+        "aroundhome.de/gartenbau-landschaftsbau/kosten-preise (10.10.2025)"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "group": "Garten & Außenbereich",
       "segment": "Garten- & Landschaftsbau",
       "messy": true,
@@ -13356,6 +13532,51 @@
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "art",
+          "label_de": "Heckenpflanze",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "hainbuche",
+              "Hainbuche"
+            ],
+            [
+              "zypresse",
+              "Zypresse"
+            ],
+            [
+              "kirschlorbeer",
+              "Kirschlorbeer"
+            ],
+            [
+              "eibe",
+              "Eibe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zypresse",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "hainbuche": [
+              -0.45,
+              -0.3
+            ],
+            "kirschlorbeer": [
+              0.3,
+              0.6
+            ],
+            "eibe": [
+              0.6,
+              1.0
+            ]
+          },
           "drops": {},
           "drops_disposal": {}
         },
@@ -13442,7 +13663,7 @@
         "anwachsgarantie",
         "bewaesserung_bauseits"
       ],
-      "labour_variance": 3.07,
+      "labour_variance": 2.75,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.13,
@@ -13453,8 +13674,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.18,
-            0.35
+            0.19875,
+            0.33125
           ],
           "material_per_unit": [
             0.0,
@@ -13476,8 +13697,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.06,
-            0.12
+            0.0675,
+            0.1125
           ],
           "material_per_unit": [
             3.0,
@@ -13499,8 +13720,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.22,
-            0.45
+            0.25125,
+            0.41875
           ],
           "material_per_unit": [
             12.0,
@@ -13524,16 +13745,16 @@
       "label_de": "Bewässerungsanlage einbauen",
       "unit": "m2",
       "setup_hours": [
-        2.0,
-        4.0
+        2.25,
+        3.75
       ],
       "typical_size": [
         100,
         500
       ],
       "market_band_at": [
-        8,
-        22
+        7.7,
+        22.5
       ],
       "market_band_de": [
         8,
@@ -13541,9 +13762,7 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/bewasserungssysteme (2026)"
       ],
       "confidence": "low",
       "group": "Garten & Außenbereich",
@@ -13604,16 +13823,16 @@
             ]
           },
           "material_uplift": {
-            "manuell": [
-              -0.25,
-              -0.15
-            ],
             "smart": [
               0.25,
               0.5
             ]
           },
-          "drops": {},
+          "drops": {
+            "manuell": [
+              "steuerung"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -13638,39 +13857,9 @@
           "affects": "note",
           "default": "hausanschluss",
           "note_if": {
-            "brunnen": "wasseranalyse",
-            "zisterne": "wasseranalyse"
-          },
-          "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
-        },
-        {
-          "key": "leitungen",
-          "label_de": "Erdleitungen im Bereich bekannt",
-          "type": "choice",
-          "unit": "",
-          "options": [
-            [
-              "keine",
-              "Keine bekannt"
-            ],
-            [
-              "bekannt",
-              "Ja, eingemessen"
-            ],
-            [
-              "unbekannt",
-              "Unbekannt"
-            ]
-          ],
-          "affects": "note",
-          "default": "unbekannt",
-          "note_if": {
-            "unbekannt": "leitungen_im_boden",
-            "bekannt": "leitungen_im_boden"
+            "hausanschluss": "rueckfluss_en1717",
+            "brunnen": "eigenwasser_pumpe",
+            "zisterne": "eigenwasser_pumpe"
           },
           "help_de": "",
           "uplift": {},
@@ -13684,10 +13873,10 @@
         "wasseranschluss_bauseits",
         "winterfest_machen"
       ],
-      "labour_variance": 2.62,
+      "labour_variance": 2.47,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.09,
+      "small_job_premium": 1.2,
       "operations": [
         {
           "key": "planung",
@@ -13695,8 +13884,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.006,
-            0.014
+            0.0075,
+            0.0125
           ],
           "material_per_unit": [
             0.0,
@@ -13718,8 +13907,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.03,
-            0.06
+            0.016875,
+            0.028125
           ],
           "material_per_unit": [
             0.0,
@@ -13741,12 +13930,12 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.035,
-            0.07
+            0.0225,
+            0.0375
           ],
           "material_per_unit": [
-            4.5,
-            10.0
+            2.5,
+            6.0
           ],
           "waste_factor": 0.08,
           "debris_kg_per_unit": [
@@ -13760,16 +13949,16 @@
         },
         {
           "key": "steuerung",
-          "label_de": "Ventilbox und Steuerung",
-          "unit": "m2",
-          "kind": "labor",
+          "label_de": "Steuergerät und Ventilbox, montiert",
+          "unit": "psch",
+          "kind": "other",
           "hours_per_unit": [
-            0.008,
-            0.018
+            0.0,
+            0.0
           ],
           "material_per_unit": [
-            1.8,
-            4.5
+            0.0,
+            0.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -13779,7 +13968,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              585,
+              975
+            ],
+            "DE": [
+              585,
+              975
+            ]
+          }
         }
       ]
     },
@@ -13789,26 +13988,26 @@
       "label_de": "Pflasterung (Betonstein)",
       "unit": "m2",
       "setup_hours": [
-        2.0,
-        4.0
+        2.25,
+        3.75
       ],
       "typical_size": [
         25,
         150
       ],
       "market_band_at": [
-        60,
-        130
+        90,
+        195
       ],
       "market_band_de": [
-        60,
-        140
+        70,
+        160
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/pflasterung (29.06.2026)",
+        "angebots-meister.de/blog/galabau-preise-2026 (21.12.2026, netto)",
+        "garten-kalb.de/unsere-preise (ab 2027, netto)"
       ],
       "confidence": "medium",
       "group": "Garten & Außenbereich",
@@ -13884,6 +14083,70 @@
           "drops_disposal": {}
         },
         {
+          "key": "altbelag",
+          "label_de": "Alter Belag",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keiner",
+              "Keiner, unbefestigter Boden"
+            ],
+            [
+              "pflaster",
+              "Altes Pflaster oder Platten"
+            ],
+            [
+              "asphalt_beton",
+              "Asphalt oder Beton"
+            ]
+          ],
+          "affects": "variant",
+          "default": "keiner",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "pflaster": [
+              "altpflaster"
+            ],
+            "asphalt_beton": [
+              "altasphalt"
+            ]
+          }
+        },
+        {
+          "key": "rand",
+          "label_de": "Randeinfassung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neu",
+              "Neue Randsteine setzen"
+            ],
+            [
+              "vorhanden",
+              "Vorhanden, bleibt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "neu",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "vorhanden": [
+              "rand"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
           "key": "entwaesserung_vorhanden",
           "label_de": "Entwässerung vorhanden",
           "type": "bool",
@@ -13937,19 +14200,19 @@
         "entwaesserung",
         "abtransport"
       ],
-      "labour_variance": 2.56,
+      "labour_variance": 2.51,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "aushub",
-          "label_de": "Aushub und Abtransport (Minibagger)",
+          "label_de": "Aushub mit Minibagger",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.09,
-            0.17
+            0.0975,
+            0.1625
           ],
           "material_per_unit": [
             0.0,
@@ -13966,13 +14229,36 @@
           "note_keys": []
         },
         {
+          "key": "maschinen",
+          "label_de": "Minibagger und Rüttelplatte",
+          "unit": "m2",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            2.0,
+            4.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
           "key": "unterbau",
           "label_de": "Frostschutz und Tragschicht",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.11,
-            0.2
+            0.11625,
+            0.19375
           ],
           "material_per_unit": [
             12,
@@ -13994,8 +14280,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.05,
-            0.11
+            0.06,
+            0.1
           ],
           "material_per_unit": [
             3,
@@ -14017,14 +14303,83 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.28,
-            0.52
+            0.3,
+            0.5
           ],
           "material_per_unit": [
             18,
             38
           ],
           "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "rand",
+          "label_de": "Randeinfassung setzen (ca. 0,5 lfm je m² Fläche)",
+          "unit": "m2",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            45
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "altpflaster",
+          "label_de": "Altpflaster aufnehmen und entsorgen",
+          "unit": "m2",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30,
+            70
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "altasphalt",
+          "label_de": "Asphalt oder Beton aufbrechen und entsorgen",
+          "unit": "m2",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            40,
+            140
+          ],
+          "waste_factor": 0.0,
           "debris_kg_per_unit": [
             0.0,
             0.0
@@ -14042,28 +14397,27 @@
       "label_de": "Holz- oder WPC-Terrasse bauen",
       "unit": "m2",
       "setup_hours": [
-        2.0,
-        3.5
+        2.0625,
+        3.4375
       ],
       "typical_size": [
         12,
         45
       ],
       "market_band_at": [
-        95,
-        220
+        90,
+        190
       ],
       "market_band_de": [
-        95,
-        230
+        90,
+        180
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/holzterrassen (2026)",
+        "angebots-meister.de/blog/galabau-preise-2026 (21.12.2026, netto)"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "group": "Garten & Außenbereich",
       "segment": "Garten- & Landschaftsbau",
       "messy": true,
@@ -14166,6 +14520,34 @@
           },
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "untergrund",
+          "label_de": "Untergrund",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "erdreich",
+              "Erdreich, wird hergestellt"
+            ],
+            [
+              "platte",
+              "Bestehende Betonplatte"
+            ]
+          ],
+          "affects": "variant",
+          "default": "erdreich",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "platte": [
+              "unterbau"
+            ]
+          },
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -14173,10 +14555,10 @@
         "holzschutz_intervall",
         "gefaelle"
       ],
-      "labour_variance": 2.43,
+      "labour_variance": 2.27,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.07,
+      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "unterbau",
@@ -14184,8 +14566,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.4
+            0.16875,
+            0.28125
           ],
           "material_per_unit": [
             8.0,
@@ -14207,12 +14589,12 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.55
+            0.2625,
+            0.4375
           ],
           "material_per_unit": [
-            14.0,
-            28.0
+            12.0,
+            24.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -14230,12 +14612,12 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.45,
-            0.8
+            0.35625,
+            0.59375
           ],
           "material_per_unit": [
-            45.0,
-            95.0
+            40.0,
+            80.0
           ],
           "waste_factor": 0.08,
           "debris_kg_per_unit": [
@@ -14272,9 +14654,9 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/panel_zaune (2026)",
+        "angebots-meister.de/blog/galabau-preise-2026 (21.12.2026, netto)",
+        "aroundhome.de/zaun/preise-kosten (12.01.2026)"
       ],
       "confidence": "medium",
       "group": "Garten & Außenbereich",
@@ -14349,58 +14731,57 @@
         },
         {
           "key": "tor",
-          "label_de": "Mit Tor oder Türe",
-          "type": "bool",
-          "unit": "",
-          "options": [],
-          "affects": "note",
-          "default": true,
-          "note_if": {
-            "True": "tor_separat"
-          },
-          "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
-        },
-        {
-          "key": "leitungen",
-          "label_de": "Erdleitungen im Bereich bekannt",
+          "label_de": "Tor oder Gartentür",
           "type": "choice",
           "unit": "",
           "options": [
             [
-              "keine",
-              "Keine bekannt"
+              "kein",
+              "Kein Tor"
             ],
             [
-              "bekannt",
-              "Ja, eingemessen"
+              "einfluegelig",
+              "Gartentür, einflügelig"
             ],
             [
-              "unbekannt",
-              "Unbekannt"
+              "zweifluegelig",
+              "Tor, zweiflügelig"
+            ],
+            [
+              "schiebetor",
+              "Schiebetor"
             ]
           ],
-          "affects": "note",
-          "default": "unbekannt",
+          "affects": "variant",
+          "default": "kein",
           "note_if": {
-            "unbekannt": "leitungen_im_boden",
-            "bekannt": "leitungen_im_boden"
+            "einfluegelig": "tor_standard",
+            "zweifluegelig": "tor_standard",
+            "schiebetor": "tor_standard"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "einfluegelig": [
+              "tor_einfluegelig"
+            ],
+            "zweifluegelig": [
+              "tor_zweifluegelig"
+            ],
+            "schiebetor": [
+              "tor_schiebetor"
+            ]
+          }
         }
       ],
       "note_keys": [
         "grenzabstand",
         "leitungen_im_boden"
       ],
-      "labour_variance": 2.47,
+      "labour_variance": 2.32,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.07,
@@ -14411,8 +14792,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.55
+            0.31875,
+            0.53125
           ],
           "material_per_unit": [
             8,
@@ -14434,8 +14815,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.4
+            0.225,
+            0.375
           ],
           "material_per_unit": [
             22,
@@ -14450,6 +14831,105 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "tor_einfluegelig",
+          "label_de": "Gartentür einflügelig, handbetätigt",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              550,
+              550
+            ],
+            "DE": [
+              550,
+              550
+            ]
+          }
+        },
+        {
+          "key": "tor_zweifluegelig",
+          "label_de": "Tor zweiflügelig, handbetätigt",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              1000,
+              1000
+            ],
+            "DE": [
+              1000,
+              1000
+            ]
+          }
+        },
+        {
+          "key": "tor_schiebetor",
+          "label_de": "Schiebetor, handbetätigt",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              1400,
+              1400
+            ],
+            "DE": [
+              1400,
+              1400
+            ]
+          }
         }
       ]
     },
@@ -14459,8 +14939,8 @@
       "label_de": "Sichtschutzwand montieren",
       "unit": "lfm",
       "setup_hours": [
-        1.2,
-        2.2
+        1.275,
+        2.125
       ],
       "typical_size": [
         6,
@@ -14471,14 +14951,12 @@
         230
       ],
       "market_band_de": [
-        90,
-        240
+        115,
+        255
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "aroundhome.de/zaun/preise-kosten (12.01.2026)"
       ],
       "confidence": "low",
       "group": "Garten & Außenbereich",
@@ -14636,7 +15114,7 @@
         "windlast_fest",
         "holzschutz_intervall"
       ],
-      "labour_variance": 2.57,
+      "labour_variance": 2.43,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.09,
@@ -14647,8 +15125,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.45,
-            0.85
+            0.4875,
+            0.8125
           ],
           "material_per_unit": [
             12,
@@ -14670,8 +15148,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            0.95
+            0.54375,
+            0.90625
           ],
           "material_per_unit": [
             55,
@@ -14692,19 +15170,19 @@
     {
       "key": "garten.mauer_gabione",
       "trade": "garten",
-      "label_de": "Gabionen- oder Trockenmauer",
+      "label_de": "Gabionenmauer",
       "unit": "m2",
       "setup_hours": [
-        2.0,
-        3.5
+        2.0625,
+        3.4375
       ],
       "typical_size": [
         6,
         35
       ],
       "market_band_at": [
-        190,
-        420
+        200,
+        513
       ],
       "market_band_de": [
         190,
@@ -14712,11 +15190,10 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/gabionen (2026)",
+        "aroundhome.de/zaun/preise-kosten (12.01.2026)"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "group": "Garten & Außenbereich",
       "segment": "Garten- & Landschaftsbau",
       "messy": true,
@@ -14813,7 +15290,7 @@
         "unterbau_tragfaehig",
         "abtransport"
       ],
-      "labour_variance": 2.48,
+      "labour_variance": 2.35,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.08,
@@ -14824,8 +15301,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.55,
-            1.0
+            0.58125,
+            0.96875
           ],
           "material_per_unit": [
             22,
@@ -14847,8 +15324,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            0.95
+            0.54375,
+            0.90625
           ],
           "material_per_unit": [
             35,
@@ -14870,8 +15347,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.7,
-            1.3
+            0.75,
+            1.25
           ],
           "material_per_unit": [
             45,
@@ -14895,8 +15372,8 @@
       "label_de": "Drainage verlegen",
       "unit": "lfm",
       "setup_hours": [
-        1.5,
-        3.0
+        1.6875,
+        2.8125
       ],
       "typical_size": [
         10,
@@ -14907,14 +15384,12 @@
         130
       ],
       "market_band_de": [
-        45,
-        140
+        50,
+        150
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "meister-job.de/was-kosten-drainage-verlegen (02.09.2026)"
       ],
       "confidence": "low",
       "group": "Garten & Außenbereich",
@@ -15000,38 +15475,8 @@
           "affects": "note",
           "default": "sickerschacht",
           "note_if": {
+            "sickerschacht": "sickerschacht_separat",
             "kanal": "kanalanschluss_genehmigung"
-          },
-          "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
-        },
-        {
-          "key": "leitungen",
-          "label_de": "Erdleitungen im Bereich bekannt",
-          "type": "choice",
-          "unit": "",
-          "options": [
-            [
-              "keine",
-              "Keine bekannt"
-            ],
-            [
-              "bekannt",
-              "Ja, eingemessen"
-            ],
-            [
-              "unbekannt",
-              "Unbekannt"
-            ]
-          ],
-          "affects": "note",
-          "default": "unbekannt",
-          "note_if": {
-            "unbekannt": "leitungen_im_boden",
-            "bekannt": "leitungen_im_boden"
           },
           "help_de": "",
           "uplift": {},
@@ -15043,9 +15488,10 @@
       "note_keys": [
         "leitungen_im_boden",
         "entwaesserung",
-        "abtransport"
+        "abtransport",
+        "draenung_gebaeude"
       ],
-      "labour_variance": 2.89,
+      "labour_variance": 2.52,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.13,
@@ -15056,8 +15502,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.35,
-            0.7
+            0.39375,
+            0.65625
           ],
           "material_per_unit": [
             0.0,
@@ -15079,8 +15525,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.6
+            0.3375,
+            0.5625
           ],
           "material_per_unit": [
             14,
@@ -15102,8 +15548,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.4
+            0.225,
+            0.375
           ],
           "material_per_unit": [
             0.0,
@@ -15118,6 +15564,39 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "kontrollschacht",
+          "label_de": "Kontroll- und Spülschacht",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              110,
+              110
+            ],
+            "DE": [
+              110,
+              110
+            ]
+          }
         }
       ]
     },
@@ -15135,20 +15614,19 @@
         12
       ],
       "market_band_at": [
-        160,
+        180,
         450
       ],
       "market_band_de": [
-        160,
-        470
+        170,
+        350
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/landschaftsbau (2026)",
+        "bauprofessor.de/blockstufe (12/2026, netto)"
       ],
-      "confidence": "low",
+      "confidence": "medium",
       "group": "Garten & Außenbereich",
       "segment": "Pflaster- & Straßenbau",
       "messy": true,
@@ -15181,7 +15659,7 @@
           "options": [
             [
               "betonstein",
-              "Betonstein"
+              "Legestufen aus Betonstein"
             ],
             [
               "naturstein",
@@ -15189,7 +15667,7 @@
             ],
             [
               "blockstufen",
-              "Blockstufen"
+              "Blockstufen aus Beton"
             ]
           ],
           "affects": "variant",
@@ -15220,6 +15698,52 @@
           "drops_disposal": {}
         },
         {
+          "key": "breite",
+          "label_de": "Stufenbreite",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_100",
+              "Bis 100 cm"
+            ],
+            [
+              "bis_150",
+              "100 bis 150 cm"
+            ],
+            [
+              "ueber_150",
+              "Über 150 cm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_100",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "bis_150": [
+              0.1,
+              0.2
+            ],
+            "ueber_150": [
+              0.25,
+              0.4
+            ]
+          },
+          "material_uplift": {
+            "bis_150": [
+              0.35,
+              0.55
+            ],
+            "ueber_150": [
+              0.7,
+              1.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "gelaender",
           "label_de": "Mit Geländer",
           "type": "bool",
@@ -15242,10 +15766,10 @@
         "absturzsicherung_norm",
         "gefaelle"
       ],
-      "labour_variance": 2.69,
+      "labour_variance": 2.44,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.18,
       "operations": [
         {
           "key": "aushub",
@@ -15253,8 +15777,8 @@
           "unit": "Stufe",
           "kind": "labor",
           "hours_per_unit": [
-            0.55,
-            1.1
+            0.3,
+            0.5
           ],
           "material_per_unit": [
             0.0,
@@ -15276,8 +15800,8 @@
           "unit": "Stufe",
           "kind": "labor",
           "hours_per_unit": [
-            0.7,
-            1.3
+            0.4125,
+            0.6875
           ],
           "material_per_unit": [
             28,
@@ -15299,12 +15823,12 @@
           "unit": "Stufe",
           "kind": "labor",
           "hours_per_unit": [
-            0.85,
-            1.6
+            0.525,
+            0.875
           ],
           "material_per_unit": [
-            55,
-            130
+            35,
+            75
           ],
           "waste_factor": 0.05,
           "debris_kg_per_unit": [
@@ -15324,8 +15848,8 @@
       "label_de": "Pool einbauen (GFK-Becken, Standard)",
       "unit": "Stk",
       "setup_hours": [
-        4.0,
-        8.0
+        4.5,
+        7.5
       ],
       "typical_size": [
         1,
@@ -15336,14 +15860,14 @@
         45000
       ],
       "market_band_de": [
-        19000,
-        48000
+        15000,
+        50000
       ],
       "band_basis": "total",
       "sources": [
-        "daibau.at/baukostenrechner/gartengestaltung",
-        "my-hammer.at/gartenbau",
-        "galabau-preise.de"
+        "daibau.at/baukostenrechner/schwimmbecken (2026)",
+        "angebots-meister.de/blog/galabau-preise-2026 (21.12.2026, netto)",
+        "aroundhome.de/gartenbau-landschaftsbau/pool-bauen-lassen-kosten (20.02.2026)"
       ],
       "confidence": "low",
       "group": "Garten & Außenbereich",
@@ -15476,37 +16000,6 @@
               "aushub"
             ]
           }
-        },
-        {
-          "key": "leitungen",
-          "label_de": "Erdleitungen im Bereich bekannt",
-          "type": "choice",
-          "unit": "",
-          "options": [
-            [
-              "keine",
-              "Keine bekannt"
-            ],
-            [
-              "bekannt",
-              "Ja, eingemessen"
-            ],
-            [
-              "unbekannt",
-              "Unbekannt"
-            ]
-          ],
-          "affects": "note",
-          "default": "unbekannt",
-          "note_if": {
-            "unbekannt": "leitungen_im_boden",
-            "bekannt": "leitungen_im_boden"
-          },
-          "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -15514,7 +16007,7 @@
         "genehmigung_bau",
         "leitungen_im_boden"
       ],
-      "labour_variance": 2.63,
+      "labour_variance": 2.51,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.01,
@@ -15525,8 +16018,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            14,
-            26
+            15.0,
+            25.0
           ],
           "material_per_unit": [
             0.0,
@@ -15571,8 +16064,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            45,
-            90
+            50.625,
+            84.375
           ],
           "material_per_unit": [
             0.0,
@@ -15594,8 +16087,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            12,
-            26
+            14.25,
+            23.75
           ],
           "material_per_unit": [
             1200,
@@ -17285,7 +17778,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         }
@@ -17513,7 +18006,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -22433,7 +22926,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": [],
           "per_job": true
@@ -22827,7 +23320,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": [],
           "per_job": true
@@ -22978,7 +23471,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         }
@@ -23198,7 +23691,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": [],
           "qty_from": "laenge"
@@ -23512,7 +24005,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -23558,7 +24051,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -23985,7 +24478,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -24342,7 +24835,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },

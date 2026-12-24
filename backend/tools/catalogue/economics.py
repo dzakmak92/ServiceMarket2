@@ -25,9 +25,11 @@ RATE_TRADE = {
     "garten.vertikutieren": "garten_pflege",
     "garten.laub": "garten_pflege",
     "garten.hecke_schnitt": "garten_pflege",
-    "garten.baumschnitt": "garten_pflege",
     "garten.winterdienst": "garten_pflege",
     "garten.baumfaellung": "galabau",
+    # Wave C: crown work from a ladder, a lift or a rope is not a mowing
+    # round either (daibau Baumfällung 2026: Höhenarbeit 40-60 EUR/h).
+    "garten.baumschnitt": "galabau",
     "garten.rasen_neu": "galabau",
     "garten.rollrasen": "galabau",
     "garten.beet_anlegen": "galabau",

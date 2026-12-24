@@ -37,7 +37,11 @@ def _variant(job, answers, shared=None):
         dropped.update(_get(q.drops) or ())
         no_disposal.update(_get(q.drops_disposal) or ())
         added.update(_get(q.adds) or ())
-    return up, mat, dropped, no_disposal, added
+    # An operation that only an answer adds (`adds`) is out unless that
+    # answer was given. Mirrors `_added_operations` in the estimator.
+    gated = {k for q in job.guided_form for keys in q.adds.values() for k in keys}
+    dropped |= gated - added
+    return up, mat, dropped, no_disposal
 
 
 def op_qty(job, op, qty, answers=None):
@@ -69,10 +73,9 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     cu_lo, cu_hi = COND_UPLIFT[condition]
     au_lo, au_hi = ACCESS_UPLIFT[access]
     su_lo, su_hi = COND_SETUP_ADD[condition] if getattr(job, "messy", True) else (0.0, 0.0)
-    vu, vm, dropped, no_disposal, added = _variant(
+    vu, vm, dropped, no_disposal = _variant(
         job, answers, {"condition": condition, "access": access})
-    # Operations an answer adds are priced only when it does (Wave C).
-    conditional = {k for q in job.guided_form for v in q.adds.values() for k in v}
+    gated = {k for q in job.guided_form for keys in q.adds.values() for k in keys}
     up_lo = min(1 + cu_lo + au_lo + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu_hi + au_hi + vu[1], MAX_UPLIFT)
     mf_lo, mf_hi = max(1 + vm[0], 0.0), max(1 + vm[1], 0.0)
@@ -84,9 +87,10 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     lines = []
     containers = set()
     for op in job.operations:
-        if order[op.tier_min] > want or op.optional or op.key in dropped:
-            continue
-        if op.key in conditional and op.key not in added:
+        # An `optional` operation an answer can add (`adds`) is governed by
+        # that answer: `_variant` drops it unless the answer was given.
+        if order[op.tier_min] > want or op.key in dropped or (
+                op.optional and op.key not in gated):
             continue
         # A fee that only applies out of hours (the Notdienst-Anfahrt) is not
         # part of the weekday price the bands describe.

@@ -167,7 +167,14 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "bodenaustausch_moeglich": Claim(forbids=r"Bodenaustausch"),
     "stubben_extra": Claim(forbids=r"Wurzel|Stubben|Stock"),
     "winterfest_machen": Claim(forbids=r"[Ww]interfest|[Ee]ntleer"),
-    "tor_separat": Claim(forbids=r"\bTor\b|\bTür\b"),
+    # ── Garten, catalogue Wave C ──
+    "tor_standard": Claim(priced=True, needs=r"[Tt]or\b|Gartentür"),
+    "holz_verbleibt": Claim(priced=True, debris=False),
+    "faellgenehmigung_auflagen": Claim(forbids=r"Ersatzpflanz|Auflage"),
+    "rueckfluss_en1717": Claim(forbids=r"Systemtrenner|Rückfl|Sicherungseinrichtung"),
+    "eigenwasser_pumpe": Claim(forbids=r"Pumpe|Hauswasserwerk"),
+    "sickerschacht_separat": Claim(forbids=r"[Ss]ickerschacht"),
+    "skt_erforderlich": Claim(needs=r"[Bb]ühne"),
     "gelaender_separat": Claim(forbids=r"Geländer|Handlauf"),
     "oel_nachpflege": Claim(forbids=r"Nachpflege|Pflegeöl"),
     "rueckbau_nicht_enthalten": Claim(forbids=r"Rückbau|Abbruch|[Dd]emont|[Ee]ntfern", debris=False),
@@ -250,8 +257,9 @@ def check(jobs, notes: dict) -> list[str]:
     seen = set()
     for job in jobs:
         offers_drop = any(any(t for t in q.drops.values()) for q in job.guided_form)
-        # Operations only an answer brings in (Wave C `adds`).
-        conditional = {k for q in job.guided_form for v in q.adds.values() for k in v}
+        # Operations only an answer brings in (Wave C `adds`). Such an
+        # operation may be `optional` (the service branch's form of `adds`).
+        gated = {k for q in job.guided_form for v in q.adds.values() for k in v}
         for answers in _states(job):
             dropped, no_disposal, added = set(), set(), set()
             for q in job.guided_form:
@@ -259,9 +267,12 @@ def check(jobs, notes: dict) -> list[str]:
                     dropped.update(_get(q.drops, answers[q.key]) or ())
                     no_disposal.update(_get(q.drops_disposal, answers[q.key]) or ())
                     added.update(_get(q.adds, answers[q.key]) or ())
+            # An operation only an answer adds (`adds`) is out otherwise.
+            dropped |= {k for q in job.guided_form for v in q.adds.values()
+                        for k in v} - added
             active = [op for op in job.operations
-                      if not op.optional and op.key not in dropped
-                      and (op.key not in conditional or op.key in added)
+                      if not (op.optional and op.key not in gated)
+                      and op.key not in dropped
                       and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]]
             for k, source in _printed(job, answers, active).items():
                 c = NOTE_CLAIMS.get(k)

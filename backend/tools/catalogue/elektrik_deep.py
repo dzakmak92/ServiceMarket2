@@ -217,7 +217,7 @@ ELEKTRIK_DEEP = [
                   # 9-28 EUR times the Dimmer surcharge (+40-90 %). elektroklar
                   # prices a Dimmer 30 EUR gross above a switch.
                   Op("dimmer", "Dimmer setzen", "Stk", (0.25, 0.45),
-                     material_per_unit=(12.6, 53.2), per_job=True)]),
+                     material_per_unit=(12.6, 53.2), per_job=True, optional=True)]),
 
     # Per piece (E5). The AT legal note is in export.py (elek-12).
     J(key="elektrik.rauchmelder", trade="elektrik", group=G, segment=S, messy=False,
@@ -264,7 +264,7 @@ ELEKTRIK_DEEP = [
                   Op("dose", "Dose setzen und anschließen", "Stk", (0.4, 0.8),
                      material_per_unit=(22, 55)),
                   Op("fi", "FI-Schutzschalter 30 mA ergänzen", "Stk", (0.5, 0.5),
-                     material_per_unit=(40, 60), per_job=True)]),
+                     material_per_unit=(40, 60), per_job=True, optional=True)]),
 
     # elek-16: "keine Dose vorhanden" printed "nicht im Angebot enthalten" and
     # priced the same 154 EUR. It now adds the review's Zuleitung position
@@ -282,7 +282,7 @@ ELEKTRIK_DEEP = [
       operations=[Op("anschluss", "Anschließen und prüfen", "Stk", (0.6, 1.2),
                      material_per_unit=(12, 35)),
                   Op("zuleitung", "Zuleitung 5×2,5 mm² mit LS 3-polig vom Verteiler", "Stk",
-                     (1.5, 3.0), material_per_unit=(60, 150))]),
+                     (1.5, 3.0), material_per_unit=(60, 150), optional=True)]),
 
     # calc-10 / elek-08. The cable length per socket priced nothing and the
     # Kanal answers kept the chase. Review: Leitung 0.04-0.08 h/lfm
@@ -306,7 +306,7 @@ ELEKTRIK_DEEP = [
                   Op("leitung", "Datenleitung verlegen", "lfm", (0.02, 0.04),
                      material_per_unit=(1.2, 2.5), qty_from="laenge"),
                   Op("kanal", "Kabelkanal bzw. Leerrohr", "lfm", (0.0, 0.0), kind="material",
-                     material_per_unit=(1.50, 4.00), qty_from="laenge"),
+                     material_per_unit=(1.50, 4.00), qty_from="laenge", optional=True),
                   Op("dose", "Dose setzen und auflegen", "Stk", (0.30, 0.45),
                      material_per_unit=(15, 35)),
                   Op("messung", "Messung und Protokoll", "Stk", (0.1, 0.2))]),
@@ -352,10 +352,10 @@ ELEKTRIK_DEEP = [
                   Op("fi", "FI-Schutzschalter Typ A EV bzw. Typ B", "Stk", (0.3, 0.6),
                      material_per_unit=(90, 200)),
                   Op("verteiler_erweitern", "Verteiler erweitern (Unterverteiler)", "Stk",
-                     (1.5, 3.0), material_per_unit=(150, 400)),
+                     (1.5, 3.0), material_per_unit=(150, 400), optional=True),
                   Op("montage", "Wallbox montieren und anschließen", "Stk", (1.5, 2.5)),
                   Op("geraet", "Wallbox (Gerät) 11 kW liefern", "Stk", (0.0, 0.0),
-                     kind="material", material_per_unit=(450, 900)),
+                     kind="material", material_per_unit=(450, 900), optional=True),
                   Op("inbetriebnahme", "Inbetriebnahme, Messung, Anmeldung", "Stk",
                      (0.8, 1.5))]),
 
@@ -408,7 +408,7 @@ ELEKTRIK_DEEP = [
       # 120-180 EUR/m² gross; EnBW 02/2026 Altbau 60-150). At the sourced AT
       # Elektrik rate (68-115) the old hours priced 184 EUR/m² against 85-180.
       operations=[Op("rueckbau", "Altinstallation stilllegen und zurückbauen", "m2",
-                     (0.08, 0.15)),
+                     (0.08, 0.15), optional=True),
                   Op("schlitze", "Schlitze und Dosen", "m2", (0.165, 0.30),
                      debris_kg_per_unit=(6, 14)),
                   Op("leitungen", "Leitungen verlegen", "m2", (0.15, 0.27),
@@ -446,7 +446,7 @@ ELEKTRIK_DEEP = [
                      material_per_unit=(80, 250), per_job=True),
                   Op("montage", "Aktoren setzen und einlernen", "Stk", (0.38, 0.75)),
                   Op("neutralleiter", "Neutralleiter zur Schalterdose ergänzen", "Stk",
-                     (0.3, 0.6)),
+                     (0.3, 0.6), optional=True),
                   Op("material", "Aktor und Bedienteil", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(55, 150)),
                   Op("konfiguration", "System konfigurieren", "Stk", (0.2, 0.5))]),

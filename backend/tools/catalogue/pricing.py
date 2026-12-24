@@ -49,7 +49,6 @@ def _u(**kw):
             "drops": kw.get("drops", {}),
             "drops_disposal": kw.get("no_disposal", {}),
             "uplift_void_if": kw.get("void_if", {}),
-            # Wave C: operations an answer adds (schema.Question.adds).
             "adds": kw.get("adds", {})}
 
 
@@ -226,14 +225,23 @@ PRICING: dict[str, dict] = {
                                                   "zusammen", "gruenschnitt",
                                                   "haeckseln"]}),
     "aushub_abtransport": _u(no_disposal={"verbleibt": ["aushub"]}),
+    # The trunk stays as firewood: the cutting happens, the tip fee does not
+    # (S4: keeping the wood lowers the cost; gar-16).
+    "garten.baumfaellung/holz": _u(no_disposal={"verbleibt": ["aufarbeiten"]}),
 
     "garten.hecke_schnitt/hoehe": _u(
         uplift={"bis_150": (-0.20, -0.12), "ueber_250": (0.25, 0.50)}),
     "seiten": _u(uplift={"einseitig": (-0.35, -0.25)}),
+    # gar-06: a fruit tree reachable from the ground at 80-250 EUR, a tree
+    # over 10 m at 700-2,000 (daibau gartnerei 29.05.2026). The big tree
+    # brings a day of Hubarbeitsbühne (430 EUR net, garten-kalb.de, gar-01);
+    # where the crew climbs instead, the pro takes the line out.
     "garten.baumschnitt/groesse": _u(
-        uplift={"obstbaum": (-0.35, -0.25), "gross": (0.45, 0.85)}),
+        uplift={"obstbaum": (-0.50, -0.40), "gross": (1.20, 2.00)},
+        adds={"gross": ["buehne"]}),
     "garten.baumfaellung/groesse": _u(
-        uplift={"bis_8": (-0.30, -0.20), "ueber_15": (0.40, 0.75)}),
+        uplift={"bis_8": (-0.30, -0.20), "ueber_15": (0.40, 0.75)},
+        adds={"ueber_15": ["buehne"]}),
     "umfeld": _u(uplift={"frei": (-0.30, -0.20)}),
     "menge": _u(uplift={"leicht": (-0.30, -0.20)}),
     "moos": _u(uplift={"False": (-0.15, -0.08)}),
@@ -251,11 +259,45 @@ PRICING: dict[str, dict] = {
     "funktion": _u(uplift={"stuetz": (0.25, 0.50)}, material={"stuetz": (0.20, 0.40)}),
     "bepflanzung": _u(uplift={"bodendecker": (-0.15, -0.10), "gehoelze": (0.15, 0.30)},
                       material={"bodendecker": (-0.25, -0.15), "gehoelze": (0.30, 0.60)}),
-    "vlies": _u(uplift={"False": (-0.12, -0.08)}, material={"False": (-0.20, -0.12)}),
-    "steuerung": _u(uplift={"manuell": (-0.15, -0.10), "smart": (0.10, 0.20)},
-                    material={"manuell": (-0.25, -0.15), "smart": (0.25, 0.50)}),
-    "bereitschaft": _u(uplift={"werktags": (-0.25, -0.15),
-                               "bereitschaft_24": (0.30, 0.60)}),
+    # Without fleece and mulch the mulch line goes, not 8-20 % of the
+    # planting and the substrate (gar-15).
+    "vlies": _u(drops={"False": ["mulch"]}),
+    # Manual watering needs no controller: the once-per-system line goes
+    # (gar-03). "smart" keeps its old reasoned surcharge; no source prices
+    # the dearer controller.
+    "garten.bewaesserung/steuerung": _u(
+        uplift={"manuell": (-0.15, -0.10), "smart": (0.10, 0.20)},
+        material={"smart": (0.25, 0.50)},
+        drops={"manuell": ["steuerung"]}),
+    # 24-hour standby is a monthly fee in the market, not more clearing
+    # (daibau winterdienst 2026: Bereitschaft 40-60 EUR/month; gar-04).
+    "bereitschaft": _u(uplift={"werktags": (-0.25, -0.15)},
+                       adds={"bereitschaft_24": ["bereitschaft"]}),
+    "garten.vertikutieren/nachsaat": _u(drops={"False": ["nachsaat"]}),
+    # gar-14, daibau gartnerei 29.05.2026 per m incl. plants: Hainbuche
+    # 25-75, Zypresse 40-100 (the default), Kirschlorbeer 45-125, Eibe
+    # 50-140. The mids differ by -20 / +15 / +25 EUR per m against Zypresse;
+    # on 31 EUR of material per m that is these shares of the material.
+    "garten.hecke_pflanzen/art": _u(
+        material={"hainbuche": (-0.45, -0.30), "kirschlorbeer": (0.30, 0.60),
+                  "eibe": (0.60, 1.00)}),
+    # gar-08, daibau pflasterung 29.06.2026: old paving out 30-70 EUR/m2,
+    # asphalt or concrete 40-140; edging 30-90 EUR/m (already in the default).
+    "garten.pflaster/altbelag": _u(adds={"pflaster": ["altpflaster"],
+                                         "asphalt_beton": ["altasphalt"]}),
+    "garten.pflaster/rand": _u(drops={"vorhanden": ["rand"]}),
+    "garten.terrasse_holz/untergrund": _u(drops={"platte": ["unterbau"]}),
+    # gar-09, aroundhome Zaun 12.01.2026: manual gates from 550 / 1,000 /
+    # 1,400 EUR, once per fence.
+    "garten.zaun/tor": _u(adds={"einfluegelig": ["tor_einfluegelig"],
+                                "zweifluegelig": ["tor_zweifluegelig"],
+                                "schiebetor": ["tor_schiebetor"]}),
+    # Wider steps are more concrete and heavier to set. Reasoned from the
+    # width alone (S18's example is 80 cm): 150 cm is about 1.5x the
+    # material, over 150 about 1.8-2x.
+    "garten.treppe_aussen/breite": _u(
+        uplift={"bis_150": (0.10, 0.20), "ueber_150": (0.25, 0.40)},
+        material={"bis_150": (0.35, 0.55), "ueber_150": (0.70, 1.00)}),
     "streumittel": _u(material={"salz": (-0.15, 0.00)}),
     "garten.terrasse_holz/material": _u(
         material={"laerche": (-0.20, -0.10), "bangkirai": (0.15, 0.40)}),
@@ -641,6 +683,8 @@ def apply(jobs) -> list:
             q.drops_disposal = {a: [k for k in v if k in ops]
                                 for a, v in entry["drops_disposal"].items()}
             q.drops_disposal = {a: v for a, v in q.drops_disposal.items() if v}
-            q.adds = {a: [k for k in v if k in ops] for a, v in entry["adds"].items()}
-            q.adds = {a: v for a, v in q.adds.items() if v}
+            # Not filtered by the job's operations like `drops`: an answer
+            # that adds an operation the job has not got is a typo, and
+            # `validate_questions` fails the build on it.
+            q.adds = {a: list(v) for a, v in entry["adds"].items()}
     return sorted(set(PRICING) - used)
