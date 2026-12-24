@@ -612,6 +612,8 @@
     "dach.ziegel_umdecken",
     "elektrik.leitung_verlegen",
     "elektrik.verteiler",
+    "elektrik.wallbox",
+    "elektrik.wohnung_neuinstallation",
     "fenster.markise",
     "fenster.rolladen",
     "fenster.tausch",
@@ -1383,6 +1385,14 @@
     "fi_nachruesten": {
       "severity": "high",
       "de": "Ohne FI-Schutzschalter entspricht die Anlage nicht dem Stand der Technik. Bei Eingriffen in den Verteiler ist die Nachrüstung erforderlich (ÖVE/ÖNORM E 8001, DIN VDE 0100-410) und wird gesondert angeboten."
+    },
+    "fi_nachruesten_enthalten": {
+      "severity": "high",
+      "de": "Ein FI-Schutzschalter ist nicht vorhanden oder nicht bekannt. Die Nachrüstung ist im Preis enthalten und entfällt, wenn ein geeigneter FI vorhanden ist."
+    },
+    "leuchte_bauseits": {
+      "severity": "medium",
+      "de": "Leuchten, Spots und Leuchtmittel sind nicht enthalten und werden bauseits beigestellt."
     },
     "hoehenarbeit_sicherung": {
       "severity": "high",
@@ -17190,27 +17200,31 @@
       "label_de": "Steckdose setzen (Unterputz, Bestand)",
       "unit": "Stk",
       "setup_hours": [
-        0.25,
-        0.4
+        0.55,
+        0.85
       ],
       "typical_size": [
         1,
         6
       ],
       "market_band_at": [
-        70,
-        180
+        60,
+        140
       ],
       "market_band_de": [
-        75,
-        190
+        55,
+        130
       ],
-      "band_basis": "total",
-      "sources": [],
+      "band_basis": "per_unit",
+      "sources": [
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)",
+        "clean-invoice.com/wissen/allgemein/elektroinstallation-kosten (2026)"
+      ],
       "confidence": "medium",
       "group": "Elektrik",
       "segment": "Elektriker",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
       "condition_axis": "elektro",
       "access_axis": "gebaeude",
@@ -17374,10 +17388,10 @@
         "e_befund",
         "altbau_leitungen"
       ],
-      "labour_variance": 3.16,
+      "labour_variance": 3.05,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 2.0,
+      "small_job_premium": 1.76,
       "operations": [
         {
           "key": "dose",
@@ -17472,7 +17486,10 @@
         38
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "hausjournal.net/steckdosen-verlegen-kosten (22.02.2022)",
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)"
+      ],
       "confidence": "medium",
       "group": "Elektrik",
       "segment": "Elektriker",
@@ -17522,19 +17539,27 @@
             "unterputz": "staub"
           },
           "help_de": "",
-          "uplift": {
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
             "hohlraum": [
-              -0.3,
-              -0.2
+              "schlitz",
+              "verschliessen"
             ],
             "aufputz": [
-              -0.35,
-              -0.25
+              "schlitz",
+              "verschliessen"
             ]
           },
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "hohlraum": [
+              "kanal"
+            ],
+            "aufputz": [
+              "kanal"
+            ]
+          }
         },
         {
           "key": "untergrund",
@@ -17647,8 +17672,7 @@
         }
       ],
       "note_keys": [
-        "e_befund",
-        "staub"
+        "e_befund"
       ],
       "labour_variance": 3.16,
       "site_visit_required": true,
@@ -17746,6 +17770,29 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "kanal",
+          "label_de": "Kabelkanal bzw. Leerrohr",
+          "unit": "lfm",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1.5,
+            4.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ]
     },
@@ -17767,11 +17814,16 @@
         2200
       ],
       "market_band_de": [
-        950,
-        2400
+        750,
+        1900
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)",
+        "clean-invoice.com/wissen/allgemein/elektroinstallation-kosten (2026)",
+        "werkflow.at/elektriker-kosten (2026, netto)"
+      ],
       "confidence": "medium",
       "group": "Elektrik",
       "segment": "Elektriker",
@@ -17787,48 +17839,37 @@
           "type": "number",
           "unit": "Stk",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": 12,
+          "note_if": {},
+          "help_de": "Je Stromkreis ein Leitungsschutzschalter, verdrahtet und beschriftet.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "stromkreis"
+          ]
+        },
+        {
+          "key": "uess",
+          "label_de": "Überspannungsschutz einbauen?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
           "note_if": {},
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
-        },
-        {
-          "key": "fi_vorhanden",
-          "label_de": "FI-Schutzschalter vorhanden",
-          "type": "bool",
-          "unit": "",
-          "options": [],
-          "affects": "note",
-          "default": false,
-          "note_if": {
-            "False": "fi_nachruesten"
-          },
-          "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
-        },
-        {
-          "key": "platz",
-          "label_de": "Platz im Verteilerfeld ausreichend",
-          "type": "bool",
-          "unit": "",
-          "options": [],
-          "affects": "note",
-          "default": true,
-          "note_if": {
-            "False": "verteiler_erweiterung"
-          },
-          "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "uess"
+            ]
+          }
         },
         {
           "key": "altanlage",
@@ -17877,28 +17918,13 @@
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
-        },
-        {
-          "key": "baujahr",
-          "label_de": "Baujahr",
-          "type": "number",
-          "unit": "Jahr",
-          "options": [],
-          "affects": "note",
-          "default": null,
-          "note_if": {},
-          "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
         }
       ],
       "note_keys": [
         "e_befund",
         "abschaltung"
       ],
-      "labour_variance": 3.08,
+      "labour_variance": 2.82,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.05,
@@ -17928,16 +17954,16 @@
         },
         {
           "key": "montage",
-          "label_de": "Verteiler montieren und verdrahten",
+          "label_de": "Verteiler setzen, FI-Schutzschalter und Klemmen",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            5.0,
-            9.0
+            2.5,
+            4.0
           ],
           "material_per_unit": [
-            0.0,
-            0.0
+            150,
+            300
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -17946,6 +17972,53 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "stromkreis",
+          "label_de": "Leitungsschutzschalter je Stromkreis, verdrahten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            15,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "stromkreise"
+        },
+        {
+          "key": "uess",
+          "label_de": "Überspannungsschutz Typ 1+2",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.5
+          ],
+          "material_per_unit": [
+            120,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -17961,29 +18034,6 @@
           "material_per_unit": [
             0.0,
             0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
-        {
-          "key": "material",
-          "label_de": "Verteiler, LS-Schalter, FI",
-          "unit": "Stk",
-          "kind": "material",
-          "hours_per_unit": [
-            0.0,
-            0.0
-          ],
-          "material_per_unit": [
-            320,
-            780
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -21715,9 +21765,9 @@
       ],
       "band_basis": "total",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "wien.arbeiterkammer.at Handwerkerkosten 2026 (Erhebung 10/2026, inkl. MwSt)",
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "alboush-elektro.de/preise (2026)"
       ],
       "confidence": "medium",
       "group": "Elektrik",
@@ -21955,11 +22005,12 @@
       ],
       "band_basis": "total",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "elektro-zentrum.at/e-befunde (2026, inkl. 20 % USt)",
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "werkflow.at/elektriker-kosten (2026, netto)",
+        "Leipziger Stadtwerke / Elektro-Innung Gutschein EV44 2026 (brutto)"
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "group": "Elektrik",
       "segment": "Elektriker",
       "messy": false,
@@ -21993,8 +22044,8 @@
           "help_de": "",
           "uplift": {
             "haus": [
-              0.25,
-              0.5
+              0.9,
+              1.5
             ],
             "gewerbe": [
               0.55,
@@ -22161,25 +22212,24 @@
       "unit": "Stk",
       "setup_hours": [
         0.4,
-        0.8
+        0.7
       ],
       "typical_size": [
         10,
         60
       ],
       "market_band_at": [
-        6,
-        18
+        4,
+        12
       ],
       "market_band_de": [
-        6,
-        20
+        4,
+        12
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "clean-invoice.com/elektropruefung/kosten-und-kalkulation-elektropruefung (11.02.2026)",
+        "Leipziger Stadtwerke / Elektro-Innung Gutschein EV44 2026 (brutto)"
       ],
       "confidence": "medium",
       "group": "Elektrik",
@@ -22278,10 +22328,10 @@
         "befund_intervall",
         "pruefplakette"
       ],
-      "labour_variance": 4.43,
+      "labour_variance": 3.59,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.36,
+      "small_job_premium": 1.72,
       "operations": [
         {
           "key": "pruefung",
@@ -22289,8 +22339,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.06,
-            0.14
+            0.03,
+            0.06
           ],
           "material_per_unit": [
             0.0,
@@ -22312,8 +22362,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.01,
-            0.03
+            0.005,
+            0.01
           ],
           "material_per_unit": [
             0.0,
@@ -22349,14 +22399,13 @@
         120
       ],
       "market_band_de": [
-        48,
-        130
+        40,
+        110
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)"
       ],
       "confidence": "medium",
       "group": "Elektrik",
@@ -22551,8 +22600,8 @@
       "label_de": "Leuchte montieren",
       "unit": "Stk",
       "setup_hours": [
-        0.3,
-        0.6
+        0.4,
+        1.0
       ],
       "typical_size": [
         1,
@@ -22566,11 +22615,10 @@
         58,
         170
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)"
       ],
       "confidence": "medium",
       "group": "Elektrik",
@@ -22594,10 +22642,6 @@
             [
               "haengeleuchte",
               "Hängeleuchte"
-            ],
-            [
-              "spots",
-              "Einbauspots"
             ]
           ],
           "affects": "variant",
@@ -22608,10 +22652,6 @@
             "haengeleuchte": [
               0.1,
               0.2
-            ],
-            "spots": [
-              0.35,
-              0.7
             ]
           },
           "material_uplift": {},
@@ -22634,7 +22674,7 @@
           "drops_disposal": {}
         },
         {
-          "key": "hoehe",
+          "key": "deckenhoehe",
           "label_de": "Raumhöhe über 3 m?",
           "type": "bool",
           "unit": "",
@@ -22652,12 +22692,13 @@
         }
       ],
       "note_keys": [
-        "untergrund_tragfaehig"
+        "untergrund_tragfaehig",
+        "leuchte_bauseits"
       ],
-      "labour_variance": 4.05,
+      "labour_variance": 3.45,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.43,
+      "small_job_premium": 2.01,
       "operations": [
         {
           "key": "montage",
@@ -22665,8 +22706,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.9
+            0.3,
+            0.5
           ],
           "material_per_unit": [
             0.0,
@@ -22708,6 +22749,203 @@
       ]
     },
     {
+      "key": "elektrik.einbauspots",
+      "trade": "elektrik",
+      "label_de": "Einbauspots setzen (Decke)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.7
+      ],
+      "typical_size": [
+        2,
+        12
+      ],
+      "market_band_at": [
+        32,
+        90
+      ],
+      "market_band_de": [
+        32,
+        90
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)"
+      ],
+      "confidence": "low",
+      "group": "Elektrik",
+      "segment": "Elektriker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "elektro",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Spots",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 6,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ausschnitt",
+          "label_de": "Deckenausschnitte",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neu",
+              "Neu bohren (Gipskarton oder Holz)"
+            ],
+            [
+              "vorhanden",
+              "Vorhanden, Spots werden getauscht"
+            ]
+          ],
+          "affects": "variant",
+          "default": "neu",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "vorhanden": [
+              "bohrung"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "dimmer",
+          "label_de": "Dimmer setzen?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "dimmer"
+            ]
+          }
+        },
+        {
+          "key": "deckenhoehe",
+          "label_de": "Raumhöhe über 3 m?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "arbeitsbuehne"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "e_befund",
+        "leuchte_bauseits"
+      ],
+      "labour_variance": 3.16,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 1.61,
+      "operations": [
+        {
+          "key": "bohrung",
+          "label_de": "Deckenausschnitt bohren (Dosensäge)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Spot einsetzen, verdrahten und anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            3,
+            8
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dimmer",
+          "label_de": "Dimmer setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.45
+          ],
+          "material_per_unit": [
+            12.6,
+            53.2
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "per_job": true
+        }
+      ]
+    },
+    {
       "key": "elektrik.rauchmelder",
       "trade": "elektrik",
       "label_de": "Rauchwarnmelder montieren",
@@ -22728,11 +22966,10 @@
         38,
         100
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "Leipziger Stadtwerke / Elektro-Innung Gutschein EV44 2026 (brutto)",
+        "alboush-elektro.de/preise (2026)"
       ],
       "confidence": "medium",
       "group": "Elektrik",
@@ -22892,9 +23129,8 @@
       ],
       "band_basis": "total",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "hausjournal.net/steckdosen-verlegen-kosten (22.02.2022)"
       ],
       "confidence": "low",
       "group": "Elektrik",
@@ -22928,18 +23164,41 @@
         },
         {
           "key": "entfernung",
-          "label_de": "Entfernung zum Verteiler",
+          "label_de": "Leitungslänge je Steckdose",
           "type": "number",
           "unit": "lfm",
           "options": [],
-          "affects": "qty",
+          "affects": "variant",
           "default": 6,
+          "note_if": {},
+          "help_de": "Vom Verteiler oder der nächsten abzweigbaren Dose.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "leitung"
+          ]
+        },
+        {
+          "key": "fi_vorhanden",
+          "label_de": "FI-Schutzschalter 30 mA vorhanden?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
           "note_if": {},
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "fi"
+            ]
+          }
         },
         {
           "key": "montageort",
@@ -22979,10 +23238,10 @@
       "note_keys": [
         "e_befund"
       ],
-      "labour_variance": 3.36,
+      "labour_variance": 3.35,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.3,
+      "small_job_premium": 1.32,
       "operations": [
         {
           "key": "durchfuehrung",
@@ -23010,15 +23269,15 @@
         {
           "key": "leitung",
           "label_de": "Zuleitung verlegen",
-          "unit": "Stk",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.55,
-            1.0
+            0.08,
+            0.15
           ],
           "material_per_unit": [
-            15,
-            40
+            2,
+            4
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -23028,7 +23287,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "entfernung"
         },
         {
           "key": "dose",
@@ -23052,6 +23312,30 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "fi",
+          "label_de": "FI-Schutzschalter 30 mA ergänzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.5
+          ],
+          "material_per_unit": [
+            40,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "per_job": true
         }
       ]
     },
@@ -23078,9 +23362,9 @@
       ],
       "band_basis": "total",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)",
+        "alboush-elektro.de/preise (2026)"
       ],
       "confidence": "medium",
       "group": "Elektrik",
@@ -23100,31 +23384,32 @@
           "affects": "variant",
           "default": true,
           "note_if": {
-            "False": "neue_zuleitung_noetig"
+            "False": "neue_zuleitung_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "zuleitung"
+            ]
+          }
         },
         {
           "key": "geraet",
-          "label_de": "Gerät",
+          "label_de": "Anschlüsse",
           "type": "choice",
           "unit": "",
           "options": [
             [
               "herd",
-              "Herd mit Kochfeld"
+              "Ein Anschluss (Herd mit Kochfeld)"
             ],
             [
-              "autark",
-              "Autarkes Kochfeld"
-            ],
-            [
-              "induktion_stark",
-              "Induktion, mehrphasig"
+              "getrennt",
+              "Zwei Anschlüsse (Kochfeld und Backrohr getrennt)"
             ]
           ],
           "affects": "variant",
@@ -23132,19 +23417,15 @@
           "note_if": {},
           "help_de": "",
           "uplift": {
-            "autark": [
-              0.1,
-              0.25
-            ],
-            "induktion_stark": [
-              0.35,
-              0.7
+            "getrennt": [
+              1.0,
+              1.0
             ]
           },
           "material_uplift": {
-            "induktion_stark": [
-              0.25,
-              0.6
+            "getrennt": [
+              1.0,
+              1.0
             ]
           },
           "drops": {},
@@ -23182,6 +23463,29 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "zuleitung",
+          "label_de": "Zuleitung 5×2,5 mm² mit LS 3-polig vom Verteiler",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            60,
+            150
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ]
     },
@@ -23206,11 +23510,10 @@
         130,
         340
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "alboush-elektro.de/preise (2026)",
+        "clean-invoice.com/wissen/allgemein/elektroinstallation-kosten (2026)"
       ],
       "confidence": "low",
       "group": "Elektrik",
@@ -23242,14 +23545,19 @@
           "type": "number",
           "unit": "lfm",
           "options": [],
-          "affects": "qty",
+          "affects": "variant",
           "default": 12,
           "note_if": {},
-          "help_de": "",
+          "help_de": "Je Dose, vom Verteiler oder Patchfeld bis zur Dose.",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "scales": [
+            "schlitz",
+            "leitung",
+            "kanal"
+          ]
         },
         {
           "key": "verlegung",
@@ -23274,19 +23582,25 @@
           "default": "unterputz",
           "note_if": {},
           "help_de": "",
-          "uplift": {
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
             "kanal": [
-              -0.25,
-              -0.15
+              "schlitz"
             ],
             "aufputz": [
-              -0.3,
-              -0.2
+              "schlitz"
             ]
           },
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "kanal": [
+              "kanal"
+            ],
+            "aufputz": [
+              "kanal"
+            ]
+          }
         },
         {
           "key": "patchfeld",
@@ -23317,23 +23631,23 @@
       "note_keys": [
         "messprotokoll_netzwerk"
       ],
-      "labour_variance": 3.23,
+      "labour_variance": 3.09,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.43,
+      "small_job_premium": 1.47,
       "operations": [
         {
-          "key": "leitung",
-          "label_de": "Datenleitung verlegen",
-          "unit": "Stk",
+          "key": "schlitz",
+          "label_de": "Schlitz fräsen und schließen",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.45,
-            0.85
+            0.02,
+            0.04
           ],
           "material_per_unit": [
-            14,
-            35
+            0.0,
+            0.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -23343,7 +23657,56 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "laenge"
+        },
+        {
+          "key": "leitung",
+          "label_de": "Datenleitung verlegen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.04
+          ],
+          "material_per_unit": [
+            1.2,
+            2.5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "laenge"
+        },
+        {
+          "key": "kanal",
+          "label_de": "Kabelkanal bzw. Leerrohr",
+          "unit": "lfm",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1.5,
+            4.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "laenge"
         },
         {
           "key": "dose",
@@ -23351,12 +23714,12 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.28,
-            0.5
+            0.3,
+            0.45
           ],
           "material_per_unit": [
-            18,
-            45
+            15,
+            35
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -23374,8 +23737,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.4
+            0.1,
+            0.2
           ],
           "material_per_unit": [
             0.0,
@@ -23416,9 +23779,11 @@
       ],
       "band_basis": "total",
       "sources": [
-        "wallbox-kosten.at/wallbox-kosten/installation"
+        "adac.de wallbox-kosten (18.11.2026)",
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "elektrikshop.de/nym-j-5x6.html (2026, inkl. 19 % MwSt)"
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "group": "Elektrik",
       "segment": "Elektriker",
       "messy": true,
@@ -23433,14 +23798,17 @@
           "type": "number",
           "unit": "lfm",
           "options": [],
-          "affects": "qty",
+          "affects": "variant",
           "default": 10,
           "note_if": {},
           "help_de": "Der größte Kostentreiber. Über 20 m wird die Zuleitung teuer.",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "scales": [
+            "zuleitung"
+          ]
         },
         {
           "key": "verlegung",
@@ -23492,16 +23860,19 @@
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": true,
-          "note_if": {
-            "False": "verteiler_erweiterung"
-          },
+          "note_if": {},
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "verteiler_erweitern"
+            ]
+          }
         },
         {
           "key": "fi_vorhanden",
@@ -23523,31 +23894,52 @@
             ]
           },
           "drops_disposal": {}
+        },
+        {
+          "key": "liefern",
+          "label_de": "Wallbox mitliefern?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "False": "wallbox_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "geraet"
+            ]
+          }
         }
       ],
       "note_keys": [
         "netzbetreiber_meldung",
-        "wallbox_bauseits",
         "foerderung",
         "lastmanagement"
       ],
-      "labour_variance": 3.21,
-      "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.06,
+      "labour_variance": 2.89,
+      "site_visit_required": true,
+      "quote_mode": "regie",
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "zuleitung",
-          "label_de": "Zuleitung verlegen",
-          "unit": "Stk",
+          "label_de": "Zuleitung 5×6 mm² verlegen",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            1.5,
-            3.0
+            0.12,
+            0.2
           ],
           "material_per_unit": [
-            90,
-            220
+            7,
+            9
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -23557,7 +23949,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "entfernung"
         },
         {
           "key": "absicherung",
@@ -23606,13 +23999,36 @@
           "note_keys": []
         },
         {
+          "key": "verteiler_erweitern",
+          "label_de": "Verteiler erweitern (Unterverteiler)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            150,
+            400
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
           "key": "montage",
           "label_de": "Wallbox montieren und anschließen",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            2.0
+            1.5,
+            2.5
           ],
           "material_per_unit": [
             0.0,
@@ -23625,6 +24041,29 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geraet",
+          "label_de": "Wallbox (Gerät) 11 kW liefern",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            450,
+            900
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -23659,12 +24098,12 @@
       "label_de": "Verteiler erweitern (einzelne Stromkreise)",
       "unit": "Stk",
       "setup_hours": [
-        0.75,
-        1.5
+        0.5,
+        1.0
       ],
       "typical_size": [
         1,
-        4
+        1
       ],
       "market_band_at": [
         220,
@@ -23676,14 +24115,13 @@
       ],
       "band_basis": "total",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)"
       ],
       "confidence": "medium",
       "group": "Elektrik",
       "segment": "Elektriker",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
       "condition_axis": "elektro",
       "access_axis": "gebaeude",
@@ -23695,14 +24133,17 @@
           "type": "number",
           "unit": "Stk",
           "options": [],
-          "affects": "qty",
+          "affects": "variant",
           "default": 2,
           "note_if": {},
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "scales": [
+            "montage"
+          ]
         },
         {
           "key": "platz",
@@ -23743,31 +24184,17 @@
           "affects": "variant",
           "default": "unbekannt",
           "note_if": {
-            "nachruesten": "fi_nachruesten",
-            "unbekannt": "fi_nachruesten"
+            "nachruesten": "fi_nachruesten_enthalten",
+            "unbekannt": "fi_nachruesten_enthalten"
           },
           "help_de": "",
-          "uplift": {
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
             "vorhanden": [
-              -0.25,
-              -0.15
-            ],
-            "nachruesten": [
-              0.35,
-              0.7
+              "fi"
             ]
           },
-          "material_uplift": {
-            "vorhanden": [
-              -0.3,
-              -0.18
-            ],
-            "nachruesten": [
-              0.45,
-              0.95
-            ]
-          },
-          "drops": {},
           "drops_disposal": {}
         }
       ],
@@ -23775,23 +24202,23 @@
         "abschaltung",
         "e_befund"
       ],
-      "labour_variance": 3.42,
+      "labour_variance": 2.97,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.53,
+      "small_job_premium": 1.08,
       "operations": [
         {
-          "key": "montage",
-          "label_de": "Automaten und FI ergänzen",
+          "key": "fi",
+          "label_de": "FI-Schutzschalter nachrüsten",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            1.6
+            1.0,
+            1.5
           ],
           "material_per_unit": [
             45,
-            130
+            110
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -23804,13 +24231,37 @@
           "note_keys": []
         },
         {
+          "key": "montage",
+          "label_de": "Leitungsschutzschalter setzen und verdrahten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            8,
+            25
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "stromkreise"
+        },
+        {
           "key": "pruefung",
           "label_de": "Prüfung und Beschriftung",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.15,
-            0.3
+            0.4,
+            0.7
           ],
           "material_per_unit": [
             0.0,
@@ -23851,9 +24302,10 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
+        "enbw.com Ratgeber Elektrik im Haus erneuern (11.02.2026)",
+        "clean-invoice.com/wissen/allgemein/elektroinstallation-kosten (2026)",
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)"
       ],
       "confidence": "medium",
       "group": "Elektrik",
@@ -23950,15 +24402,15 @@
           "options": [
             [
               "basic",
-              "Standard"
+              "Einfach"
             ],
             [
               "standard",
-              "Gehoben"
+              "Standard"
             ],
             [
               "premium",
-              "Smart Home"
+              "Gehoben / Smart Home"
             ]
           ],
           "affects": "variant",
@@ -23987,6 +24439,26 @@
           },
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "rueckbau",
+          "label_de": "Altinstallation zurückbauen?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "rueckbau"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -23994,11 +24466,34 @@
         "koordination_gewerke",
         "abschaltung"
       ],
-      "labour_variance": 3.12,
-      "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.05,
+      "labour_variance": 3.09,
+      "site_visit_required": true,
+      "quote_mode": "regie",
+      "small_job_premium": 1.08,
       "operations": [
+        {
+          "key": "rueckbau",
+          "label_de": "Altinstallation stilllegen und zurückbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.08,
+            0.15
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "schlitze",
           "label_de": "Schlitze und Dosen",
@@ -24067,6 +24562,30 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "uess",
+          "label_de": "Überspannungsschutz Typ 1+2",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            150,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "per_job": true
         },
         {
           "key": "geraete",
@@ -24160,11 +24679,10 @@
         120,
         320
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)",
+        "alboush-elektro.de/preise (2026)"
       ],
       "confidence": "low",
       "group": "Elektrik",
@@ -24209,17 +24727,21 @@
               "Unbekannt"
             ]
           ],
-          "affects": "note",
+          "affects": "variant",
           "default": "unbekannt",
           "note_if": {
-            "nein": "neutralleiter_noetig",
             "unbekannt": "neutralleiter_noetig"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "nein": [
+              "neutralleiter"
+            ]
+          }
         },
         {
           "key": "system",
@@ -24234,48 +24756,55 @@
             [
               "wlan",
               "WLAN"
-            ],
-            [
-              "bus",
-              "Bussystem, verdrahtet"
             ]
           ],
           "affects": "variant",
           "default": "funk",
-          "note_if": {
-            "funk": "system_bindung",
-            "bus": "neue_leitung_noetig"
-          },
+          "note_if": {},
           "help_de": "",
           "uplift": {
             "wlan": [
               -0.1,
               -0.05
-            ],
-            "bus": [
-              0.55,
-              1.1
             ]
           },
-          "material_uplift": {
-            "bus": [
-              0.35,
-              0.8
-            ]
-          },
+          "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
         }
       ],
       "note_keys": [
-        "neutralleiter_noetig",
         "system_bindung"
       ],
       "labour_variance": 3.33,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.1,
+      "small_job_premium": 1.44,
       "operations": [
+        {
+          "key": "gateway",
+          "label_de": "Zentrale bzw. Gateway einrichten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            80,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "per_job": true
+        },
         {
           "key": "montage",
           "label_de": "Aktoren setzen und einlernen",
@@ -24296,6 +24825,29 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "neutralleiter",
+          "label_de": "Neutralleiter zur Schalterdose ergänzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -24370,14 +24922,13 @@
       ],
       "band_basis": "total",
       "sources": [
-        "fixbuddy.at/was-kostet-elektriker",
-        "werkflow.at/elektriker-kosten",
-        "daibau.at/baukostenrechner/elektroinstallationen"
+        "hausjournal.net/tuersprechanlage-preise (09.11.2022)",
+        "alboush-elektro.de/preise (2026)"
       ],
       "confidence": "low",
       "group": "Elektrik",
       "segment": "Elektriker",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
       "condition_axis": "elektro",
       "access_axis": "gebaeude",
@@ -24389,14 +24940,17 @@
           "type": "number",
           "unit": "Stk",
           "options": [],
-          "affects": "qty",
+          "affects": "variant",
           "default": 1,
           "note_if": {},
-          "help_de": "",
+          "help_de": "Je Partei eine Innenstation; die Außenstation ist eine.",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "scales": [
+            "innenstation"
+          ]
         },
         {
           "key": "leitung",
@@ -24477,10 +25031,10 @@
       "note_keys": [
         "bestandsleitung_nutzbar"
       ],
-      "labour_variance": 3.43,
+      "labour_variance": 3.83,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.08,
+      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "demontage",
@@ -24488,8 +25042,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.2
+            0.5,
+            1.0
           ],
           "material_per_unit": [
             0.0,
@@ -24506,17 +25060,17 @@
           "note_keys": []
         },
         {
-          "key": "anlage",
-          "label_de": "Anlage inkl. Außenstation",
+          "key": "aussenstation",
+          "label_de": "Außenstation setzen und anschließen",
           "unit": "Stk",
-          "kind": "material",
+          "kind": "labor",
           "hours_per_unit": [
-            0.0,
-            0.0
+            1.0,
+            2.0
           ],
           "material_per_unit": [
-            220,
-            700
+            150,
+            600
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -24529,13 +25083,37 @@
           "note_keys": []
         },
         {
-          "key": "montage",
-          "label_de": "Montage und Inbetriebnahme",
+          "key": "innenstation",
+          "label_de": "Innenstation je Partei",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2.0,
-            4.0
+            0.4,
+            0.8
+          ],
+          "material_per_unit": [
+            60,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "parteien"
+        },
+        {
+          "key": "inbetriebnahme",
+          "label_de": "Inbetriebnahme und Funktionsprüfung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
           ],
           "material_per_unit": [
             0.0,

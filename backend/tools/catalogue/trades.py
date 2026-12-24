@@ -155,13 +155,26 @@ SANITAER = [
 ]
 
 # ── Elektrik ──────────────────────────────────────────────────────────
+# Sources and the Wave C values: see `elektrik_deep.py` (SOURCES) and the
+# comment above each job.
+from elektrik_deep import SOURCES as _SRC  # noqa: E402
+
 ELEKTRIK = [
     JobType(
         key="elektrik.steckdose", trade="elektrik",
         label_de="Steckdose setzen (Unterputz, Bestand)", unit="Stk",
-        setup_hours=(0.2, 0.35), typical_size=(1, 6),
-        market_band_at=(70, 180), market_band_de=(75, 190),
-        band_basis="total", note_keys=["e_befund", "altbau_leitungen"],
+        # elek-13: a socket from an existing box is not a renovation. With the
+        # default "Renovierung, leer" it carried 0.4-0.8 h of Schutzmaßnahmen
+        # and opened at 165 EUR against elektroklar.at 2026 Steckdose 89 +
+        # Anfahrt 69 gross = 132 net. The setup is the Anfahrt and the dust
+        # sheet: 0.5-0.8 h, as the review proposed for a small condition add.
+        messy=False, setup_hours=(0.5, 0.8), typical_size=(1, 6),
+        # Per piece (E5): elek-13 band AT 60-140, DE 55-130 per Stk, from
+        # elektroklar.at (89 / weitere 59 gross + Anfahrt), auftragsglueck.de
+        # (50-80 gross, 100-150 with Leitung) and clean-invoice (80-150).
+        market_band_at=(60, 140), market_band_de=(55, 130),
+        band_basis="per_unit", note_keys=["e_befund", "altbau_leitungen"],
+        sources=[_SRC["EK"], _SRC["AG"], _SRC["CI"]],
         guided_form=[
             Q("anzahl", "Anzahl Steckdosen", "number", unit="Stk", affects="qty",
               default=1),
@@ -176,6 +189,8 @@ ELEKTRIK = [
               # The answer carries a 45-90 % uplift for that feed, so the
               # note says it is priced rather than "nicht im Angebot enthalten".
               note_if={"neue_zuleitung": "neue_zuleitung_enthalten"}),
+            # Baujahr attaches the asbestos note (estimator.ASBEST_BY_JOB): a
+            # Hinweis, not a price.
             Q_ALTANLAGE, Q_BAUJAHR],
         operations=[
             # elek-13: one socket priced 165 EUR, six 611; elektroklar.at 2026
@@ -191,11 +206,20 @@ ELEKTRIK = [
         key="elektrik.leitung_verlegen", trade="elektrik",
         label_de="Leitung verlegen (Unterputz)", unit="lfm",
         setup_hours=(0.8, 1.4), typical_size=(10, 60),
+        # hausjournal.net (22.02.2022) UP 48.20 EUR/lfm incl. Anfahrt and Dose
+        # over 3.5 m, AP 27.38 EUR/lfm over 4 m; no 2025/26 per-lfm source
+        # (elek-08 review). Band unchanged.
         market_band_at=(15, 35), market_band_de=(16, 38),
-        note_keys=["e_befund", "staub"],
+        note_keys=["e_befund"], sources=[_SRC["HJS"], _SRC["EK"]],
         guided_form=[
             Q("laenge", "Leitungslänge", "number", unit="lfm", affects="qty",
               default=25),
+            # elek-08: on the surface or in a cavity nobody cuts a chase, so
+            # those answers drop the two chase positions (and their rubble)
+            # and add the Kabelkanal or Leerrohr the run is laid in. They used
+            # to cut 15-35 % off the hours and leave "Schlitz fräsen",
+            # "Schlitz verschließen" and the Bauschutt line on the quote. The
+            # dust note belongs to the chase, so it is printed with it.
             Q("verlegung", "Verlegung", "choice", affects="variant",
               options=[("unterputz", "Unterputz, Schlitz fräsen"),
                        ("hohlraum", "Im Hohlraum oder Kabelkanal"),
@@ -218,29 +242,51 @@ ELEKTRIK = [
                material_per_unit=(1.20, 2.50)),
             Op("kabel", "Kabel NYM", "lfm", (0.0, 0.0), kind="material",
                material_per_unit=(1.80, 3.50), waste_factor=0.08),
+            # Only with Aufputz or Hohlraum (pricing.py). elek-08 review:
+            # Kabelkanal or Rohr about 1.5-4 EUR/lfm.
+            Op("kanal", "Kabelkanal bzw. Leerrohr", "lfm", (0.0, 0.0), kind="material",
+               material_per_unit=(1.50, 4.00), optional=True),
         ],
     ),
     JobType(
         key="elektrik.verteiler", trade="elektrik",
         label_de="Verteiler erneuern (Wohnung)", unit="Stk",
         setup_hours=(1.0, 1.8), typical_size=(1, 1),
-        market_band_at=(900, 2200), market_band_de=(950, 2400),
+        # elek-07 / int-11. AT: elektroklar.at 2026 Sicherungskasten Wohnung
+        # komplett 1,290-2,490 gross = 1,075-2,075 net, inside the band kept
+        # here. DE: the review's 750-1,900 net (auftragsglueck.de 800-2,000
+        # gross, 2,500 with FI/ÜSS; clean-invoice 24 TE 1,000-1,800).
+        market_band_at=(900, 2200), market_band_de=(750, 1900),
         band_basis="total", note_keys=["e_befund", "abschaltung"],
+        sources=[_SRC["EK"], _SRC["AG"], _SRC["CI"], _SRC["WF"]],
         guided_form=[
+            # The circuits were a note and moved nothing: 6 and 36 circuits
+            # both cost 1,732 EUR (elek-07). Now they are the quantity of the
+            # per-circuit position. A new board always gets its FI, so the
+            # "FI vorhanden" question and its "wird gesondert angeboten" note
+            # are gone (they contradicted the FI in the material line), and so
+            # are the room-in-the-board question (it is a new board) and the
+            # build year (it attached nothing to this job).
             Q("stromkreise", "Anzahl Stromkreise", "number", unit="Stk",
-              affects="note", default=12),
-            Q("fi_vorhanden", "FI-Schutzschalter vorhanden", "bool", affects="note",
-              default=False, note_if={"False": "fi_nachruesten"}),
-            Q("platz", "Platz im Verteilerfeld ausreichend", "bool", affects="note",
-              default=True, note_if={"False": "verteiler_erweiterung"}),
-            Q_ALTANLAGE, Q_BAUJAHR],
+              affects="variant", default=12,
+              help_de="Je Stromkreis ein Leitungsschutzschalter, verdrahtet und beschriftet."),
+            # Optional ÜSS (elek-07 review: 0.5 h, 120-250 EUR).
+            Q("uess", "Überspannungsschutz einbauen?", "bool", affects="variant",
+              default=False),
+            Q_ALTANLAGE],
         operations=[
             Op("demontage", "Altverteiler demontieren", "Stk", (1.0, 1.8),
                debris_kg_per_unit=(8, 18)),
-            Op("montage", "Verteiler montieren und verdrahten", "Stk", (5.0, 9.0)),
+            # elek-07 review: base 2.5-4 h + 150-300 EUR (housing, FI, rails,
+            # terminals), plus 0.3-0.5 h and 15-30 EUR per circuit. Replaces
+            # one 5-9 h, 320-780 EUR position that ignored the circuit count.
+            Op("montage", "Verteiler setzen, FI-Schutzschalter und Klemmen", "Stk", (2.5, 4.0),
+               material_per_unit=(150, 300)),
+            Op("stromkreis", "Leitungsschutzschalter je Stromkreis, verdrahten", "Stk",
+               (0.3, 0.5), material_per_unit=(15, 30), qty_from="stromkreise"),
+            Op("uess", "Überspannungsschutz Typ 1+2", "Stk", (0.5, 0.5),
+               material_per_unit=(120, 250), optional=True),
             Op("pruefung", "Prüfung und Protokoll", "Stk", (1.0, 2.0)),
-            Op("material", "Verteiler, LS-Schalter, FI", "Stk", (0.0, 0.0),
-               kind="material", material_per_unit=(320, 780)),
         ],
     ),
 ]

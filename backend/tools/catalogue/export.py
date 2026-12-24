@@ -34,6 +34,9 @@ SITE_VISIT = {
     "maurer.durchbruch", "maurer.wand_mauern",                     # structural
     "sanitaer.rohrbruch",                                          # leak location
     "elektrik.leitung_verlegen", "elektrik.verteiler",             # concealed services
+    # Wave C: route and board capacity (elek-02), and a whole flat behind
+    # its plaster (elek-05) — both were fixed-price and blind.
+    "elektrik.wallbox", "elektrik.wohnung_neuinstallation",
     "maler.tapete_entfernen", "maler.fassade",                     # layers, substrate
     "maler.wdvs",                                                  # Sockel, Details, Bauphysik
     "maler.schimmelsanierung",                                     # extent and cause
@@ -334,6 +337,14 @@ NOTES = {
   # ── added when the last seven deep-trade jobs got guided forms ───────
   "vorwand_erforderlich": {"severity":"high","de":"Der Umbau von Stand-WC auf wandhängend erfordert eine Vorwandinstallation mit Spülkasten und tragendem Element. Fliesen-, Trockenbau- und Malerarbeiten sind nicht enthalten."},
   "fi_nachruesten": {"severity":"high","de":"Ohne FI-Schutzschalter entspricht die Anlage nicht dem Stand der Technik. Bei Eingriffen in den Verteiler ist die Nachrüstung erforderlich (ÖVE/ÖNORM E 8001, DIN VDE 0100-410) und wird gesondert angeboten."},
+  # ── Elektrik, Wave C ─────────────────────────────────────────────────
+  # The FI on `verteiler_klein` is a priced position now, kept unless the
+  # answer says one is there (elek-06); "wird gesondert angeboten" sat over
+  # a total that contained it. No norm is cited: none was read here.
+  "fi_nachruesten_enthalten": {"severity":"high","de":"Ein FI-Schutzschalter ist nicht vorhanden oder nicht bekannt. Die Nachrüstung ist im Preis enthalten und entfällt, wenn ein geeigneter FI vorhanden ist."},
+  # Lights and spots: the fitting is the customer's (elek-13 review: "note
+  # that the fitting itself is not included"). Only Kleinmaterial is priced.
+  "leuchte_bauseits": {"severity":"medium","de":"Leuchten, Spots und Leuchtmittel sind nicht enthalten und werden bauseits beigestellt."},
 
   # ── replacing notes that were true of a different job ────────────────
   #
@@ -558,7 +569,13 @@ for j in JOBS:
             "drops_disposal": {str(k): v for k, v in q.drops_disposal.items()},
             # Written only where set, so the other questions stay byte-stable.
             **({"uplift_void_if": q.uplift_void_if} if q.uplift_void_if else {}),
+            # Wave C (elektrik): the operations this answer adds, and the
+            # operations whose quantity this number sets — both written only
+            # where set. `scales` is derived here so the screen can tell a
+            # cable length that prices metres from one that is only noted.
             **({"adds": {str(k): v for k, v in q.adds.items()}} if q.adds else {}),
+            **({"scales": [o.key for o in j.operations if o.qty_from == q.key]}
+               if any(o.qty_from == q.key for o in j.operations) else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
         "labour_variance": round(spread, 2),
@@ -578,6 +595,9 @@ for j in JOBS:
             **({"uplift_exempt": True} if o.uplift_exempt else {}),
             **({"fee_net": o.fee_net} if o.fee_net else {}),
             **({"only_if": o.only_if} if o.only_if else {}),
+            # Wave C (elektrik), written only where set.
+            **({"per_job": True} if o.per_job else {}),
+            **({"qty_from": o.qty_from} if o.qty_from else {}),
             **({"disposal": {"type": o.debris_type, "container": o.container}}
                if o.container else {}),
         } for o in j.operations],

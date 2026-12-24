@@ -138,9 +138,11 @@ def test_the_eight_reported_templates_open_inside_or_under(job_key):
     form = estimator.survey(job_key)["form"]
     for c in ("AT", "DE"):
         r = estimator.estimate(job_key, _defaults(form), country=c)
-        if job_key == "elektrik.e_befund":
+        if job_key in ("elektrik.e_befund", "elektrik.verteiler_klein"):
             # Since the data fix (int-04) the Befund is one per installation,
-            # so there is no multi-piece default left to compare.
+            # so there is no multi-piece default left to compare. The same
+            # since catalogue Wave C (elek-06) for the Verteiler extension: one
+            # job, with the circuits as the quantity of their own position.
             assert r["qty"] == 1
             assert _band_value(r) <= r["market_band"][1]
             continue

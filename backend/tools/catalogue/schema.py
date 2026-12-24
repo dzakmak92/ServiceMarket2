@@ -61,6 +61,16 @@ class Operation:
     # The skip this operation's debris goes into, a key of CONTAINER_FEE; the
     # engine prices the container once per quote (contract §3).
     container: str = ""
+    # Wave C (elektrik). Done once per job however large the quantity: the
+    # gateway of a smart-home retrofit, the FI in front of three outdoor
+    # sockets. Priced at quantity 1 instead of the job's quantity.
+    per_job: bool = False
+    # Wave C (elektrik). The key of a number question whose answer is this
+    # operation's quantity per unit of the job: the metres of cable to a
+    # wallbox, the circuits of a new board. Unanswered, the question's
+    # default applies — the same answer the band was checked at. The job
+    # keeps one quantity axis; this is a second, for one operation.
+    qty_from: str = ""
 
 
 @dataclass
@@ -213,6 +223,12 @@ def validate_questions(jobs) -> None:
                 for k in keys:
                     if k not in table:
                         problems.append(f"{j.key}/{q.key}: uplift_void_if {axis} {k!r} unknown")
+            # An operation one answer adds and another drops would be priced
+            # by whichever question the form happens to list first.
+            for answer, keys in q.adds.items():
+                for k in keys:
+                    if any(k in v for qq in j.guided_form for v in qq.drops.values()):
+                        problems.append(f"{j.key}/{q.key}: adds {k!r}, which a question drops")
             # Removing a disposal cost that is not there reads as a saving on
             # the quote and is not one.
             for answer, keys in q.drops_disposal.items():
@@ -221,6 +237,21 @@ def validate_questions(jobs) -> None:
                     if op is not None and not any(op.debris_kg_per_unit):
                         problems.append(
                             f"{j.key}/{q.key}: drops_disposal names {k!r}, which produces no debris")
+        # A second quantity has to come from a number the form asks, with a
+        # default, or the operation is priced at nothing until somebody
+        # types a figure the band was never checked at.
+        by_key = {q.key: q for q in j.guided_form}
+        for o in j.operations:
+            if not o.qty_from:
+                continue
+            src = by_key.get(o.qty_from)
+            if src is None or src.type != "number":
+                problems.append(f"{j.key}/{o.key}: qty_from {o.qty_from!r} is not a number question")
+            elif not isinstance(src.default, (int, float)) or src.default <= 0:
+                problems.append(f"{j.key}/{o.key}: qty_from {o.qty_from!r} has no positive default")
+            elif src.affects == "qty":
+                problems.append(f"{j.key}/{o.key}: {o.qty_from!r} drives an operation, so it is "
+                                f"not the job's quantity (affects='variant')")
     assert not problems, "question guardrails:\n  " + "\n  ".join(problems)
 
 

@@ -44,6 +44,24 @@ def _variant(job, answers, shared=None):
     return up, mat, dropped, no_disposal, added
 
 
+def op_qty(job, op, qty, answers=None):
+    """The quantity an operation is priced at. Mirrors `estimator.op_qty`:
+    1 for a `per_job` operation, times the number answer named by
+    `qty_from` (its default when unanswered)."""
+    n = 1.0 if op.per_job else qty
+    if op.qty_from:
+        q = next(x for x in job.guided_form if x.key == op.qty_from)
+        v = (answers or {}).get(op.qty_from)
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            v = None
+        if v is None or v < 0:
+            v = float(q.default)
+        n *= v
+    return n
+
+
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
              access="eg_oder_lift", tier="standard", hourly=None, answers=None):
     order = {"basic": 0, "standard": 1, "premium": 2}
@@ -80,16 +98,17 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
         # Travel and offsite work take the same time whatever the site is like
         # (contract §4): no condition, access or answer uplift.
         ul, uh = (1.0, 1.0) if op.uplift_exempt else (up_lo, up_hi)
-        wl = qty * op.hours_per_unit[0] * ul
-        wh = qty * op.hours_per_unit[1] * uh
+        oq = op_qty(job, op, qty, answers)
+        wl = oq * op.hours_per_unit[0] * ul
+        wh = oq * op.hours_per_unit[1] * uh
         if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):
             containers.add(op.container)
-        ml = qty * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
-        mh = qty * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
+        ml = oq * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
+        mh = oq * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
         work_lo += wl; work_hi += wh; mat_lo += ml; mat_hi += mh
         d_lo, d_hi = ((0.0, 0.0) if op.key in no_disposal
-                      else (qty * op.debris_kg_per_unit[0],
-                            qty * op.debris_kg_per_unit[1]))
+                      else (oq * op.debris_kg_per_unit[0],
+                            oq * op.debris_kg_per_unit[1]))
         debris_lo += d_lo; debris_hi += d_hi
         rate = DISPOSAL_PER_T[country].get(op.debris_type,
                                            DISPOSAL_PER_T[country]["bauschutt"])

@@ -728,9 +728,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Platz im Verteiler?': {
         "en": 'Space in the board?', "tr": 'Panoda yer var mı?',
         "es": '¿Espacio en el cuadro?'},
-    'Platz im Verteilerfeld ausreichend': {
-        "en": 'Enough space in the board', "tr": 'Pano alanı yeterli',
-        "es": 'Espacio suficiente en el cuadro'},
     'Prüfmedium': {
         "en": 'Test medium', "tr": 'Test ortamı',
         "es": 'Medio de prueba'},
@@ -1357,9 +1354,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Entfernung Verteiler zur Wallbox': {
         "en": 'Distance from board to wallbox', "tr": "Panodan wallbox'a mesafe",
         "es": 'Distancia del cuadro al wallbox'},
-    'Entfernung zum Verteiler': {
-        "en": 'Distance to the board', "tr": 'Panoya mesafe',
-        "es": 'Distancia al cuadro'},
     'Entfernung zur nächsten Leitung': {
         "en": 'Distance to the nearest pipe', "tr": 'En yakın hatta mesafe',
         "es": 'Distancia a la tubería más cercana'},
@@ -1426,9 +1420,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Gefälle vorhanden': {
         "en": 'Fall present', "tr": 'Eğim mevcut',
         "es": 'Hay pendiente'},
-    'Gerät': {
-        "en": 'Appliance', "tr": 'Cihaz',
-        "es": 'Aparato'},
     'Gerätetyp': {
         "en": 'Appliance type', "tr": 'Cihaz tipi',
         "es": 'Tipo de aparato'},
@@ -2160,9 +2151,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Siphon öffnen und reinigen': {
         "en": 'Open and clean the trap', "tr": 'Sifonu açıp temizlemek',
         "es": 'Abrir y limpiar el sifón'},
-    'Smart Home': {
-        "en": 'Smart home', "tr": 'Akıllı ev',
-        "es": 'Domótica'},
     'Sondermaß, Zuschnitt nötig': {
         "en": 'Special size, cutting needed', "tr": 'Özel ölçü, kesim gerekli',
         "es": 'Medida especial, hay que cortar'},
@@ -2262,9 +2250,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Gastherme': {
         "en": 'Gas boiler', "tr": 'Kombi',
         "es": 'Caldera de gas'},
-    'Gehoben': {
-        "en": 'Upper spec', "tr": 'Üst seviye',
-        "es": 'Gama alta'},
     'Gehölze und Solitäre': {
         "en": 'Shrubs and specimens', "tr": 'Çalı ve soliter bitki',
         "es": 'Arbustos y ejemplares'},
@@ -2340,9 +2325,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Heißwasser oder Dampf': {
         "en": 'Hot water or steam', "tr": 'Sıcak su veya buhar',
         "es": 'Agua caliente o vapor'},
-    'Herd mit Kochfeld': {
-        "en": 'Cooker with hob', "tr": 'Ocaklı fırın',
-        "es": 'Cocina con placa'},
     'Hochdruck': {
         "en": 'High pressure', "tr": 'Yüksek basınç',
         "es": 'Alta presión'},
@@ -2391,9 +2373,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Indirekt über Heizung': {
         "en": 'Indirect from the heating', "tr": 'Isıtmadan dolaylı',
         "es": 'Indirecto por la calefacción'},
-    'Induktion, mehrphasig': {
-        "en": 'Induction, multi-phase', "tr": 'İndüksiyon, çok fazlı',
-        "es": 'Inducción, multifásica'},
     'Inkl. Kochfeld, Dunstabzug, Geschirrspüler': {
         "en": 'Incl. hob, extractor, dishwasher', "tr": 'Ocak, davlumbaz, bulaşık makinesi dahil',
         "es": 'Incl. placa, campana, lavavajillas'},
@@ -2664,9 +2643,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Aus der Fliese geschnitten': {
         "en": 'Cut from the tile', "tr": 'Fayanstan kesilmiş',
         "es": 'Cortado del azulejo'},
-    'Autarkes Kochfeld': {
-        "en": 'Standalone hob', "tr": 'Bağımsız ocak',
-        "es": 'Placa independiente'},
     'Außenbereich': {
         "en": 'Outdoors', "tr": 'Dış mekan',
         "es": 'Exterior'},
@@ -2781,9 +2757,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Brunnen': {
         "en": 'Well', "tr": 'Kuyu',
         "es": 'Pozo'},
-    'Bussystem, verdrahtet': {
-        "en": 'Wired bus system', "tr": 'Kablolu bus sistemi',
-        "es": 'Sistema de bus cableado'},
     'Böden, Bad, Küche, Staubflächen': {
         "en": 'Floors, bathroom, kitchen, dusting', "tr": 'Zeminler, banyo, mutfak, toz alma',
         "es": 'Suelos, baño, cocina, superficies'},
@@ -2862,9 +2835,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Ein Raum': {
         "en": 'One room', "tr": 'Bir oda',
         "es": 'Una estancia'},
-    'Einbauspots': {
-        "en": 'Recessed spots', "tr": 'Gömme spot',
-        "es": 'Focos empotrados'},
     'Eine Anlage': {
         "en": 'One facility', "tr": 'Bir tesis',
         "es": 'Una instalación'},
@@ -3385,15 +3355,9 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Verteiler anschließen und abdrücken': {
         "en": 'Connect and pressure-test the manifold', "tr": 'Kollektörü bağlayıp basınç testi',
         "es": 'Conectar y probar el colector'},
-    'Verteiler montieren und verdrahten': {
-        "en": 'Fit and wire the board', "tr": 'Panoyu monte edip kablolama',
-        "es": 'Montar y cablear el cuadro'},
     'Verteiler neu': {
         "en": 'New consumer unit', "tr": 'Yeni pano',
         "es": 'Cuadro nuevo'},
-    'Verteiler, LS-Schalter, FI': {
-        "en": 'Board, breakers, RCD', "tr": 'Pano, sigorta, kaçak akım rölesi',
-        "es": 'Cuadro, magnetotérmicos, diferencial'},
     'Vertikutieren': {
         "en": 'Scarifying', "tr": 'Havalandırma',
         "es": 'Escarificado'},
@@ -3706,9 +3670,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Montage und Funktionstest': {
         "en": 'Fitting and function test', "tr": 'Montaj ve işlev testi',
         "es": 'Montaje y prueba de funcionamiento'},
-    'Montage und Inbetriebnahme': {
-        "en": 'Fitting and commissioning', "tr": 'Montaj ve devreye alma',
-        "es": 'Montaje y puesta en marcha'},
     'Montage und Verankerung': {
         "en": 'Fitting and anchoring', "tr": 'Montaj ve ankraj',
         "es": 'Montaje y anclaje'},
@@ -3940,9 +3901,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Altwanne ausbauen': {
         "en": 'Remove the old bath', "tr": 'Eski küveti sökme',
         "es": 'Retirar la bañera antigua'},
-    'Anlage inkl. Außenstation': {
-        "en": 'System including door station', "tr": 'Dış ünite dahil sistem',
-        "es": 'Sistema incl. placa exterior'},
     'Anschließen und prüfen': {
         "en": 'Connect and test', "tr": 'Bağlama ve test',
         "es": 'Conectar y comprobar'},
@@ -4000,9 +3958,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Auswertung und Gutachten': {
         "en": 'Assessment and report', "tr": 'Değerlendirme ve rapor',
         "es": 'Evaluación e informe'},
-    'Automaten und FI ergänzen': {
-        "en": 'Add breakers and RCD', "tr": 'Sigorta ve kaçak akım rölesi ekleme',
-        "es": 'Añadir magnetotérmicos y diferencial'},
     'Becken inkl. Technik': {
         "en": 'Pool shell including plant', "tr": 'Teknik dahil havuz',
         "es": 'Vaso incl. equipamiento'},
@@ -4857,6 +4812,123 @@ NOTES: dict[str, dict[str, str]] = {
     'Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung). Fliesen bzw. Bodenbelag sind nicht enthalten und werden gesondert verrechnet.': {
         "en": 'The price covers laying and laying materials (adhesive, grout, underlay). Tiles or floor covering are not included and are charged separately.', "tr": 'Fiyat döşeme ve döşeme malzemesini (yapıştırıcı, derz, şilte) kapsar. Fayans veya zemin kaplaması dahil değildir, ayrıca faturalanır.',
         "es": 'El precio cubre la colocación y el material de colocación (adhesivo, junta, aislante). Los azulejos o el pavimento no están incluidos y se facturan aparte.'},
+    # ── Elektrik (catalogue Wave C) ─────────────────────────────────────
+    # Every new German string of the elektrik family in one block: job title,
+    # questions, options, quote lines and notes (translate() reads all tables).
+    'Einbauspots setzen (Decke)': {
+        "en": 'Fit recessed spotlights (ceiling)', "tr": 'Tavana gömme spot montajı',
+        "es": 'Colocar focos empotrados (techo)'},
+    'Altinstallation zurückbauen?': {
+        "en": 'Remove the old installation?', "tr": 'Eski tesisat sökülsün mü?',
+        "es": '¿Desmontar la instalación antigua?'},
+    'Anzahl Spots': {
+        "en": 'Number of spotlights', "tr": 'Spot sayısı',
+        "es": 'Número de focos'},
+    'Deckenausschnitte': {
+        "en": 'Ceiling cut-outs', "tr": 'Tavan delikleri',
+        "es": 'Huecos en el techo'},
+    'Dimmer setzen?': {
+        "en": 'Fit a dimmer?', "tr": 'Dimmer takılsın mı?',
+        "es": '¿Instalar un regulador?'},
+    'FI-Schutzschalter 30 mA vorhanden?': {
+        "en": '30 mA RCD present?', "tr": '30 mA kaçak akım rölesi var mı?',
+        "es": '¿Hay diferencial de 30 mA?'},
+    'Leitungslänge je Steckdose': {
+        "en": 'Cable length per socket', "tr": 'Priz başına kablo uzunluğu',
+        "es": 'Longitud de cable por toma'},
+    'Wallbox mitliefern?': {
+        "en": 'Supply the wallbox too?', "tr": 'Wallbox da temin edilsin mi?',
+        "es": '¿Suministrar también el wallbox?'},
+    'Überspannungsschutz einbauen?': {
+        "en": 'Fit surge protection?', "tr": 'Aşırı gerilim koruması takılsın mı?',
+        "es": '¿Instalar protección contra sobretensiones?'},
+    'Ein Anschluss (Herd mit Kochfeld)': {
+        "en": 'One connection (cooker with hob)', "tr": 'Tek bağlantı (ocaklı fırın)',
+        "es": 'Una conexión (cocina con placa)'},
+    'Einfach': {
+        "en": 'Basic', "tr": 'Basit',
+        "es": 'Básico'},
+    'Gehoben / Smart Home': {
+        "en": 'High-end / smart home', "tr": 'Üst seviye / akıllı ev',
+        "es": 'Alto / domótica'},
+    'Neu bohren (Gipskarton oder Holz)': {
+        "en": 'Drill new (plasterboard or wood)', "tr": 'Yeni delik (alçıpan veya ahşap)',
+        "es": 'Perforar nuevos (pladur o madera)'},
+    'Vorhanden, Spots werden getauscht': {
+        "en": 'Existing, the spotlights are replaced', "tr": 'Mevcut, spotlar değiştiriliyor',
+        "es": 'Existentes, se cambian los focos'},
+    'Zwei Anschlüsse (Kochfeld und Backrohr getrennt)': {
+        "en": 'Two connections (separate hob and oven)', "tr": 'İki bağlantı (ayrı ocak ve fırın)',
+        "es": 'Dos conexiones (placa y horno por separado)'},
+    'Altinstallation stilllegen und zurückbauen': {
+        "en": 'Decommission and remove the old installation', "tr": 'Eski tesisatı devre dışı bırakma ve sökme',
+        "es": 'Desconectar y desmontar la instalación antigua'},
+    'Außenstation setzen und anschließen': {
+        "en": 'Fit and connect the outdoor station', "tr": 'Dış ünite montajı ve bağlantısı',
+        "es": 'Colocar y conectar la placa exterior'},
+    'Deckenausschnitt bohren (Dosensäge)': {
+        "en": 'Cut the ceiling opening (hole saw)', "tr": 'Tavan deliği açma (delik testeresi)',
+        "es": 'Perforar el hueco en el techo (corona)'},
+    'Dimmer setzen': {
+        "en": 'Fit a dimmer', "tr": 'Dimmer montajı',
+        "es": 'Instalar un regulador'},
+    'FI-Schutzschalter 30 mA ergänzen': {
+        "en": 'Add a 30 mA RCD', "tr": '30 mA kaçak akım rölesi ekleme',
+        "es": 'Añadir un diferencial de 30 mA'},
+    'FI-Schutzschalter nachrüsten': {
+        "en": 'Retrofit an RCD', "tr": 'Kaçak akım rölesi sonradan takma',
+        "es": 'Instalar un diferencial a posteriori'},
+    'Inbetriebnahme und Funktionsprüfung': {
+        "en": 'Commissioning and function test', "tr": 'Devreye alma ve fonksiyon testi',
+        "es": 'Puesta en marcha y prueba de funcionamiento'},
+    'Innenstation je Partei': {
+        "en": 'Indoor station per household', "tr": 'Daire başına iç ünite',
+        "es": 'Monitor interior por vivienda'},
+    'Kabelkanal bzw. Leerrohr': {
+        "en": 'Cable trunking or conduit', "tr": 'Kablo kanalı veya boş boru',
+        "es": 'Canaleta o tubo corrugado'},
+    'Leitungsschutzschalter je Stromkreis, verdrahten': {
+        "en": 'Circuit breaker per circuit, wired', "tr": 'Devre başına sigorta, kablolama',
+        "es": 'Magnetotérmico por circuito, cableado'},
+    'Leitungsschutzschalter setzen und verdrahten': {
+        "en": 'Fit and wire circuit breakers', "tr": 'Sigorta montajı ve kablolaması',
+        "es": 'Colocar y cablear magnetotérmicos'},
+    'Neutralleiter zur Schalterdose ergänzen': {
+        "en": 'Add a neutral wire to the switch box', "tr": 'Anahtar kutusuna nötr hat ekleme',
+        "es": 'Añadir neutro a la caja del interruptor'},
+    'Schlitz fräsen und schließen': {
+        "en": 'Cut and close the chase', "tr": 'Kanal açma ve kapatma',
+        "es": 'Abrir y cerrar la roza'},
+    'Spot einsetzen, verdrahten und anschließen': {
+        "en": 'Insert, wire and connect the spotlight', "tr": 'Spotu takma, kablolama ve bağlama',
+        "es": 'Colocar, cablear y conectar el foco'},
+    'Verteiler erweitern (Unterverteiler)': {
+        "en": 'Extend the distribution board (sub-board)', "tr": 'Dağıtım panosunu genişletme (ara pano)',
+        "es": 'Ampliar el cuadro (subcuadro)'},
+    'Verteiler setzen, FI-Schutzschalter und Klemmen': {
+        "en": 'Fit the distribution board, RCDs and terminals', "tr": 'Dağıtım panosu, kaçak akım rölesi ve klemens montajı',
+        "es": 'Colocar el cuadro, diferenciales y bornes'},
+    'Wallbox (Gerät) 11 kW liefern': {
+        "en": 'Supply the wallbox (unit) 11 kW', "tr": 'Wallbox (cihaz) 11 kW temini',
+        "es": 'Suministro del wallbox (equipo) 11 kW'},
+    'Zentrale bzw. Gateway einrichten': {
+        "en": 'Set up the hub or gateway', "tr": 'Merkez ünite veya ağ geçidi kurulumu',
+        "es": 'Configurar la central o pasarela'},
+    'Zuleitung 5×2,5 mm² mit LS 3-polig vom Verteiler': {
+        "en": 'Supply cable 5×2.5 mm² with 3-pole breaker from the board', "tr": 'Panodan 3 kutuplu sigortalı 5×2,5 mm² besleme hattı',
+        "es": 'Línea de 5×2,5 mm² con magnetotérmico tripolar desde el cuadro'},
+    'Zuleitung 5×6 mm² verlegen': {
+        "en": 'Lay the 5×6 mm² supply cable', "tr": '5×6 mm² besleme hattı çekme',
+        "es": 'Tender la línea de 5×6 mm²'},
+    'Überspannungsschutz Typ 1+2': {
+        "en": 'Surge protection type 1+2', "tr": 'Tip 1+2 aşırı gerilim koruması',
+        "es": 'Protección contra sobretensiones tipo 1+2'},
+    'Ein FI-Schutzschalter ist nicht vorhanden oder nicht bekannt. Die Nachrüstung ist im Preis enthalten und entfällt, wenn ein geeigneter FI vorhanden ist.': {
+        "en": 'There is no RCD, or it is not known whether there is one. Fitting one is included in the price and drops out if a suitable RCD is present.', "tr": 'Kaçak akım rölesi yok veya bilinmiyor. Takılması fiyata dahildir; uygun bir röle varsa düşülür.',
+        "es": 'No hay diferencial o no se sabe si lo hay. Su instalación está incluida en el precio y se descuenta si ya existe uno adecuado.'},
+    'Leuchten, Spots und Leuchtmittel sind nicht enthalten und werden bauseits beigestellt.': {
+        "en": 'Light fittings, spotlights and bulbs are not included and are supplied by the customer.', "tr": 'Armatürler, spotlar ve ampuller dahil değildir; müşteri tarafından temin edilir.',
+        "es": 'Las luminarias, los focos y las bombillas no están incluidos y los aporta el cliente.'},
 }
 
 
