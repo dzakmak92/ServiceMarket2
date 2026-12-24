@@ -61,6 +61,22 @@ class Operation:
     # The skip this operation's debris goes into, a key of CONTAINER_FEE; the
     # engine prices the container once per quote (contract §3).
     container: str = ""
+    # Wave C (Sanitär). Three things one quantity axis and one rate could not
+    # say (san-05, san-07, san-10, san-11):
+    #  · `qty_from`: where this operation's quantity comes from. "" is the
+    #    job's quantity; "once" is one per quote (a pressure test on a riser
+    #    priced per lfm); any other value names a number question of the job
+    #    whose answer — or default — is the quantity (the run to the nearest
+    #    pipe in lfm on a socket priced per piece, the floors a riser crosses).
+    #  · `rate_trade`: priced at that `hourly_rates` row instead of the job's,
+    #    for another trade's work inside the job (the tiler and the
+    #    electrician in a full bathroom). The pro's own hourly does not reach
+    #    it; a learned rate for the line still does.
+    #  · `weekday_rate`: no Notdienst factor on this line. The repair after a
+    #    night's make-safe is done on the next working day.
+    qty_from: str = ""
+    rate_trade: str = ""
+    weekday_rate: bool = False
 
 
 @dataclass
@@ -160,6 +176,15 @@ def validate_questions(jobs) -> None:
     problems: list[str] = []
     for j in jobs:
         ops = {o.key for o in j.operations}
+        # Wave C: an operation's own quantity names a number question of
+        # this job, and its own rate a row that exists in both countries.
+        for o in j.operations:
+            if o.qty_from and o.qty_from != "once" and not any(
+                    x.key == o.qty_from and x.type == "number" for x in j.guided_form):
+                problems.append(f"{j.key}/{o.key}: qty_from {o.qty_from!r} is not a "
+                                f"number question of the job")
+            if o.rate_trade and not all(o.rate_trade in HOURLY[c] for c in HOURLY):
+                problems.append(f"{j.key}/{o.key}: no hourly rate {o.rate_trade!r}")
         for q in j.guided_form:
             offered = {v for v, _ in q.options} or {True, False}
             if q.type == "choice" and q.default not in offered:

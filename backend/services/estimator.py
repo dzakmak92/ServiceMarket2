@@ -761,6 +761,44 @@ def resolve_qty_detail(job: dict, answers: Optional[dict]) -> tuple[float, str]:
     return _mid(job["typical_size"]), "typical_size"
 
 
+def op_qty(job: dict, op: dict, answers: Optional[dict], qty: float) -> float:
+    """One operation's quantity (Wave C, `qty_from`).
+
+    "" (absent) is the job's quantity, "once" is one per quote — a pressure
+    test on a riser priced per lfm — and any other value names a number
+    question of the job: its answer, else its default, is the quantity (the
+    run to the nearest pipe on a connection priced per piece, the floors a
+    riser crosses). A blank or unusable answer falls back to the default the
+    band was validated at, never to the job's quantity.
+    """
+    src = op.get("qty_from") or ""
+    if not src:
+        return qty
+    if src == "once":
+        return 1.0
+    v = parse_number((answers or {}).get(src))
+    if v is None or v < 0:
+        q = next((x for x in job.get("guided_form") or [] if x["key"] == src), None)
+        v = parse_number((q or {}).get("default"))
+    return v if v is not None and v >= 0 else 0.0
+
+
+def qty_from_keys(job: dict) -> set:
+    """The questions an operation takes its quantity from (`qty_from`)."""
+    return {o["qty_from"] for o in job["operations"]
+            if o.get("qty_from") and o["qty_from"] != "once"}
+
+
+def _op_hourly(cat: dict, country: str, op: dict) -> Optional[float]:
+    """The catalogue mid rate of the trade an operation names (`rate_trade`),
+    or None for the job's own rate. Another trade's work inside a job — the
+    tiler in a full bathroom — is not priced at the plumber's rate, nor at
+    the pro's own hourly; a learned rate for the line still prices it."""
+    rt = op.get("rate_trade")
+    pair = (cat["hourly_rates"].get(country) or {}).get(rt) if rt else None
+    return _mid(pair) if pair else None
+
+
 def resolve_qty(job: dict, answers: Optional[dict] = None) -> float:
     """Quantity from the answers, or the middle of the job's typical size.
 
@@ -893,6 +931,11 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # workshop fabrication, report writing, scaffold rent. Kept apart so the
     # range applies the Notdienst factor to the rest only.
     work_exempt = [0.0, 0.0]
+    # Wave C: hours priced at a rate other than the job's own Notdienst-
+    # factored rate — another trade's (`rate_trade` on the operation) or the
+    # weekday rate on a night call-out (`weekday_rate`) — and their money.
+    work_alt = [0.0, 0.0]
+    alt_eur = [0.0, 0.0]
     material = [0.0, 0.0]
     debris_kg = [0.0, 0.0]
     disposal = [0.0, 0.0]
@@ -986,6 +1029,15 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         mpu = _rng(op["material_per_unit"])
         dpu = _rng(op["debris_kg_per_unit"])
         waste = float(op.get("waste_factor") or 0)
+        # Wave C: the operation's own quantity, where it is not the job's
+        # (`qty_from`: once per quote, or a number question's answer).
+        oq = op_qty(job, op, answers, qty)
+        if oq <= 0:
+            continue
+        # ... and its own rate: another trade's catalogue rate, and no
+        # Notdienst factor on work done the next working day.
+        op_rate = _op_hourly(cat, country, op)
+        op_nd = 1.0 if op.get("weekday_rate") else notdienst
         # E8: travel and off-site work (workshop, office, scaffold rent) is not
         # harder in an occupied Altbau up a narrow stair, and the drive is not
         # longer at night. `uplift_exempt` takes such an operation out of the
@@ -993,22 +1045,29 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         exempt = bool(op.get("uplift_exempt"))
         op_lo, op_hi = (1.0, 1.0) if exempt else (up_lo, up_hi)
 
-        w_lo, w_hi = qty * hpu[0] * op_lo, qty * hpu[1] * op_hi
+        w_lo, w_hi = oq * hpu[0] * op_lo, oq * hpu[1] * op_hi
         work[0] += w_lo
         work[1] += w_hi
-        if exempt:
+        if op_rate is not None or op.get("weekday_rate"):
+            f = 1.0 if exempt else op_nd
+            r = op_rate if op_rate is not None else h_mid
+            work_alt[0] += w_lo
+            work_alt[1] += w_hi
+            alt_eur[0] += w_lo * r * f
+            alt_eur[1] += w_hi * r * f
+        elif exempt:
             work_exempt[0] += w_lo
             work_exempt[1] += w_hi
         # Waste applies to material only. Nobody buys 8% more labour.
-        material[0] += qty * mpu[0] * (1 + waste) * mat_lo
-        material[1] += qty * mpu[1] * (1 + waste) * mat_hi
+        material[0] += oq * mpu[0] * (1 + waste) * mat_lo
+        material[1] += oq * mpu[1] * (1 + waste) * mat_hi
 
         # Green waste that stays on site, spoil that stays on the plot: the
         # work of gathering it still happens, the tip fee does not. The note
         # attached to these answers has always said "der Entsorgungsanteil
         # entfällt"; until now only the note said it.
         d_lo, d_hi = ((0.0, 0.0) if op["key"] in no_disposal
-                      else (qty * dpu[0], qty * dpu[1]))
+                      else (oq * dpu[0], oq * dpu[1]))
         debris_kg[0] += d_lo
         debris_kg[1] += d_hi
         # Not all debris costs the same to be rid of: excavated soil is a
@@ -1058,11 +1117,12 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             #
             # The Notdienst factor joins it for the same reason: it is a price
             # on top of the base, on the catalogue's rate and the pro's alike.
-            lab_up = 1.0 if exempt else (up_lo + up_hi) / 2 * notdienst
+            lab_up = 1.0 if exempt else (up_lo + up_hi) / 2 * op_nd
             _line(kind=kind if kind != "material" else "labor",
-                  description=op["label_de"], qty=qty, unit=op["unit"],
+                  description=op["label_de"], qty=oq, unit=op["unit"],
                   unit_price=(own * lab_up if own is not None
-                              else _mid(hpu) * lab_up * h_mid),
+                              else _mid(hpu) * lab_up
+                              * (op_rate if op_rate is not None else h_mid)),
                   uplift=lab_up, rate_key=rk,
                   rate_source="pro" if own is not None else "catalogue")
 
@@ -1073,7 +1133,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             _line(kind="material",
                   description=op["label_de"] if not has_labour
                   else f"{op['label_de']} — Material",
-                  qty=qty, unit=op["unit"],
+                  qty=oq, unit=op["unit"],
                   # Same rule as labour: the uplift rides in the unit price, so
                   # the positions the pro sends add up to the total the app
                   # showed them — on an own rate as on the catalogue's.
@@ -1099,6 +1159,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         setup = (setup[0] * cal, setup[1] * cal)
         work = [work[0] * cal, work[1] * cal]
         work_exempt = [work_exempt[0] * cal, work_exempt[1] * cal]
+        work_alt = [work_alt[0] * cal, work_alt[1] * cal]
+        alt_eur = [alt_eur[0] * cal, alt_eur[1] * cal]
         for ln in lines:
             if ln["kind"] not in ("labor", "travel"):
                 continue
@@ -1124,7 +1186,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # business has one rate; the rate band is regional uncertainty, reported
     # apart in `hourly_used`.
     h_eff = h_mid * notdienst
-    labour = tuple((work[i] - work_exempt[i]) * h_eff + work_exempt[i] * h_mid
+    labour = tuple((work[i] - work_exempt[i] - work_alt[i]) * h_eff
+                   + work_exempt[i] * h_mid + alt_eur[i]
                    + setup[i] * h_mid * setup_factor for i in (0, 1))
     total = (labour[0] + material[0] + disposal[0],
              labour[1] + material[1] + disposal[1])
@@ -1417,6 +1480,9 @@ def _answer_provenance(job: dict, answers: dict, emergency: bool,
             applied.append(q["key"])
         elif q["key"] == "zeit" and emergency:
             applied.append(q["key"])
+        elif q["key"] in qty_from_keys(job):
+            # Wave C: an operation takes its quantity from this answer.
+            applied.append(q["key"])
         else:
             recorded.append(q["key"])
 
@@ -1632,6 +1698,11 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
         for q in form:
             if q["key"] in ("zeit", "emergency"):
                 q["notdienst"] = True
+    # Wave C: a number question an operation takes its quantity from
+    # (`qty_from`) moves the money the way the quantity does.
+    for q in form:
+        if q["key"] in qty_from_keys(job):
+            q["prices_qty"] = True
 
     # Which tiers actually produce a different estimate for this job type.
     # The tier machinery is real — an operation carrying `tier_min` is dropped

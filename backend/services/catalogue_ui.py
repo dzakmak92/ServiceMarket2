@@ -1209,6 +1209,9 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
         effect = "scope"
     elif effect == "scope":
         effect = "note"
+    # Wave C: an operation takes its quantity from this answer (`qty_from`).
+    if q.get("prices_qty"):
+        effect = "amount"
     out["price_effect"] = effect
     return out
 

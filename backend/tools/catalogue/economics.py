@@ -155,8 +155,13 @@ def _disposal_eur(job, country):
     lo = hi = 0.0
     for o in job.operations:
         r = rates.get(o.debris_type, rates["bauschutt"])
-        lo += q * o.debris_kg_per_unit[0] / 1000 * r[0]
-        hi += q * o.debris_kg_per_unit[1] / 1000 * r[1]
+        # An operation with its own quantity (`qty_from`, Wave C) at the
+        # default the estimate opens with.
+        oq = (1.0 if o.qty_from == "once" else
+              float(next(x.default for x in job.guided_form if x.key == o.qty_from) or 0)
+              if o.qty_from else q)
+        lo += oq * o.debris_kg_per_unit[0] / 1000 * r[0]
+        hi += oq * o.debris_kg_per_unit[1] / 1000 * r[1]
     return lo, hi
 
 
