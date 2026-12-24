@@ -226,12 +226,24 @@ def test_the_unscoped_list_only_shrinks():
         "fenster.tausch/rahmen: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
 
 
-def test_the_shipped_catalogue_scopes_nothing_yet():
-    """Mechanism only in P03: the data packages set the scopes."""
+def test_the_shipped_catalogue_scopes_name_what_the_job_has():
+    """Mechanism in P03, set by the data packages (Wave E P12 first): every
+    scope names an operation of the job and an answer of the question, and a
+    band per answer names a question and an answer the form offers."""
     for j in SHIPPED["jobs"]:
+        ops = {o["key"] for o in j["operations"]}
+        form = {q["key"]: q for q in j["guided_form"]}
         for q in j["guided_form"]:
-            assert "material_uplift_ops" not in q and "uplift_ops" not in q, j["key"]
-        assert "band_by_answer" not in j
+            answers = ({str(v) for v, _ in q["options"]} if q["type"] == "choice"
+                       else {"True", "False"})
+            for field in ("material_uplift_ops", "uplift_ops"):
+                for ans, scoped in (q.get(field) or {}).items():
+                    assert str(ans) in answers, (j["key"], q["key"], field, ans)
+                    assert scoped and set(scoped) <= ops, (j["key"], q["key"], field, scoped)
+        for qk, rows in (j.get("band_by_answer") or {}).items():
+            assert qk in form, (j["key"], qk)
+            offered = {str(v) for v, _ in form[qk]["options"]}
+            assert set(rows) <= offered, (j["key"], qk, set(rows) - offered)
 
 
 # ── band_by_answer ───────────────────────────────────────────────────────

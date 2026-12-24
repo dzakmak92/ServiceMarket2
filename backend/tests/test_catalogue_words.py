@@ -143,7 +143,12 @@ LEAD_JOBS = [k for k, j in JOBS.items() if j.get("buyer_questions")]
 
 
 def test_thirty_jobs_have_a_lead_form():
-    assert len(LEAD_JOBS) == 30
+    # Wave E P12-data-dach-bau: plus the lead forms of its 31 new jobs.
+    import bau_gold
+    import dach_gold
+    p12 = {j.key for j in dach_gold.NEW_JOBS + bau_gold.NEW_JOBS}
+    assert len([k for k in LEAD_JOBS if k not in p12]) == 30
+    assert p12 <= set(LEAD_JOBS)
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 
 

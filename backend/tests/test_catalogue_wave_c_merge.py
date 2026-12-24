@@ -49,7 +49,12 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     assert set(BEFORE_AT) <= set(NO_COND)
     # Wave D added seven service templates without a condition axis
     # (Heizung und Klima, axes.FITTED_WITHOUT_HIDDEN_UPLIFT).
-    assert len(NO_COND) == 23 + 7 and len(NO_ACC) == 7
+    # Wave E P12: the three Grabmal jobs (axes.JOB_AXES) and the two
+    # Gutachter jobs (asbestos sampling, iSFP) have neither axis.
+    p12 = {"steinmetz.grabmal_neu", "steinmetz.nachbeschriftung", "steinmetz.grabmal_abbau",
+           "asbest.probe_analyse", "gutachter.energieberatung_isfp"}
+    assert p12 <= set(NO_COND) and p12 <= set(NO_ACC)
+    assert len(NO_COND) == 23 + 7 + len(p12) and len(NO_ACC) == 7 + len(p12)
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

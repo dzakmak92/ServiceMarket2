@@ -230,6 +230,25 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "foerderung_abgleich": Claim(forbids=r"Förder|Antrag"),
 }
 
+# Wave E P12-data-dach-bau: the scope notes of the new jobs, and the
+# Faserzement note, which now says the asbestos removal is priced.
+NOTE_CLAIMS.update({
+    "folgeschaeden_dach": Claim(forbids=r"Dämmung|Innenraum"),
+    "ueberdachung_genehmigung": Claim(forbids=r"Genehmigung|Antrag|Bewilligung"),
+    "fundament_bauseits": Claim(forbids=r"[Ff]undament"),
+    "gruendach_statik": Claim(forbids=r"[Ss]tati"),
+    "gaube_extras": Claim(forbids=r"Fenster|Innenausbau|Genehmigung"),
+    "feuchte_ursache": Claim(forbids=r"[Gg]utachten"),
+    "bodenplatte_baugrund": Claim(forbids=r"[Gg]utachten"),
+    "abbruch_anzeige": Claim(forbids=r"Anzeige|Genehmigung"),
+    "asbest_labor_nach_aufwand": Claim(forbids=r"Labor"),
+    "grabmal_genehmigung": Claim(forbids=r"Genehmigung|Gebühr"),
+    "isfp_foerderung": Claim(forbids=r"Antrag|Förder"),
+    "statik_enthalten": Claim(needs=r"Statiker"),
+    "faserzement_altdeckung": Claim(needs=r"[Aa]sbest", debris=True),
+})
+# end Wave E P12-data-dach-bau
+
 
 @dataclass(frozen=True)
 class _SetupLine:

@@ -131,6 +131,27 @@ NOTE_TARGETS = {
     "ausgleich_teilweise": "boden.ausgleich",
 }
 
+# Wave E P12-data-dach-bau: the asbestos notes point at the sampling job
+# (critic: a note needs a job the buyer can book), the new installations at
+# their follow-up work.
+NOTE_TARGETS.update({
+    "asbest_vor_1990": "asbest.probe_analyse",
+    "asbest_bauteile_vor_1990": "asbest.probe_analyse",
+})
+for _k, _rows in {
+    "dach.rinne": [_x("dach.rinne_reinigen", "Die neue Rinne jedes Jahr nach dem Laubfall reinigen lassen.")],
+    "maurer.kellerabdichtung_innen": [
+        _x("maurer.horizontalsperre", "Steigt die Feuchte aus dem Fundament auf, hilft zusätzlich eine Horizontalsperre.")],
+    "abriss.entkernung": [_x("putz.innenputz", "Nach dem Entkernen die Wände neu verputzen.")],
+    "daemmung.zwischensparren": [
+        _x("daemmung.oberste_geschossdecke", "Liegt über der Dachschräge ein Spitzboden, dessen Decke gleich mit dämmen.")],
+    "asbest.probe_analyse": [
+        _x("asbest.sanierung_boden", "Ist der Befund positiv, den Belag fachgerecht entfernen lassen.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+# end Wave E P12-data-dach-bau
+
 # ── Buyer wording ───────────────────────────────────────────────────────
 BUYER_KINDS = {"inkl", "exkl", "vorbereitung", "risiko"}
 BUYER_NOTES = {

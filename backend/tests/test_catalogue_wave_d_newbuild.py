@@ -23,6 +23,18 @@ UNHIDDEN = ["trockenbau", "maurer", "abriss", "tischler", "umzug"]
 UNHIDDEN_JOBS = [j["key"] for j in E.jobs(include_hidden=True)
                  if j["trade"] in UNHIDDEN and not j.get("hidden")]
 
+# Wave E P12-data-dach-bau: a job priced for one country only has no band in
+# the other and is not offered there (`estimator.jobs(country=...)`, as the
+# Wave D Zählerschrank); the two asbestos jobs have no band at all.
+import bau_gold as _p12_bau  # noqa: E402
+import dach_gold as _p12_dach  # noqa: E402
+P12_JOBS = {j.key for j in _p12_dach.NEW_JOBS + _p12_bau.NEW_JOBS}
+
+
+def _p12_unpriced(key, country):
+    job = E.get_job(key)
+    return key in P12_JOBS and not job["market_band_" + country.lower()]
+
 # Each job's band at the default answers, as the brief asks: AT and DE.
 BANDS = {
     "dachfenster.einbau": ((900, 1500), (800, 1500)),
@@ -52,6 +64,25 @@ DRIVERS = {
     "umzug.wohnung": ["einpacken", "stockwerk_auszug", "umzugstag", "halteverbot"],
     "umzug.entruempelung": ["ue_wert", "ue_besenrein"],
     "polster.sofa": ["stoff_bauseits", "ps_groesse"],
+    # Wave E P12-data-dach-bau. Where a job asks one priced question of its
+    # own, its quantity is the second driver.
+    "daemmung.oberste_geschossdecke": ["og_ausfuehrung", "og_bodentreppe"],
+    "daemmung.kellerdecke": ["kd_material", "kd_leitungen"],
+    "daemmung.kerndaemmung": ["kdm_fassade", "kdm_flaeche"],
+    "daemmung.zwischensparren": ["zs_verfahren", "zs_material", "zs_aufdopplung"],
+    "putz.innenputz": ["ip_putzart", "ip_altputz"],
+    "putz.fassade_verputzen": ["fp_umfang", "fp_sockel"],
+    "maurer.horizontalsperre": ["hs_dicke", "hs_laenge"],
+    "maurer.kellerabdichtung_innen": ["ki_altputz", "ki_flaeche"],
+    "maurer.kellerabdichtung_aussen": ["ka_daemmung", "ka_drainage"],
+    "beton.kernbohrung": ["kb_durchmesser", "kb_stahlbeton", "kb_ueberkopf"],
+    "beton.bodenplatte": ["bp_daemmung", "bp_flaeche"],
+    "abriss.entkernung": ["en_umfang", "en_flaeche"],
+    "abriss.gebaeude": ["ag_fundament", "ag_asbest"],
+    "asbest.sanierung_boden": ["ab_kleber", "ab_flaeche"],
+    "steinmetz.grabmal_neu": ["gm_art", "gm_buchstaben", "gm_einfassung"],
+    "steinmetz.nachbeschriftung": ["nb_aufarbeitung", "nb_buchstaben"],
+    "steinmetz.grabmal_abbau": ["ga_einfassung", "ga_entsorgen"],
 }
 
 
@@ -91,6 +122,8 @@ def test_default_answers_land_in_the_band(job_key, country):
     r = E.band_check(job_key, country)
     if job_key == "elektrik.zaehlerschrank" and country == "AT":
         assert r is None   # priced for Germany only, on purpose
+        return
+    if r is None and _p12_unpriced(job_key, country):
         return
     assert r and r["ok"], r
 
@@ -222,7 +255,10 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     at = {j["key"] for j in E.jobs(country="AT")}
     de = {j["key"] for j in E.jobs(country="DE")}
     assert "elektrik.zaehlerschrank" in de and "elektrik.zaehlerschrank" not in at
-    assert de - at == {"elektrik.zaehlerschrank"}
+    p12_de_only = {k for k in P12_JOBS if _p12_unpriced(k, "AT")
+                   and not _p12_unpriced(k, "DE")}
+    assert de - at == {"elektrik.zaehlerschrank"} | (p12_de_only & de)
+    assert not at - de - P12_JOBS
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
     assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + 1
     assert E.meta(country="AT")["job_count"] == len(at)

@@ -372,6 +372,28 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     "boiler.entkalken":            ("none", "gebaeude"),
 }
 
+# Wave E P12-data-dach-bau: outside work is slowed by what is round the
+# building and by how high it is, not by an occupied flat; a grave has
+# neither axis (the default uplift is folded into its hours, the price is
+# the same).
+JOB_AXES.update({
+    "dach.rinne_reinigen":          ("umfeld", "hoehe"),
+    "putz.fassade_verputzen":       ("umfeld", "hoehe"),
+    "daemmung.kerndaemmung":        ("umfeld", "hoehe"),
+    "vordach.montage":              ("umfeld", "hoehe"),
+    "ueberdachung.terrassendach":   ("umfeld", "grundstueck"),
+    "ueberdachung.carport":         ("umfeld", "grundstueck"),
+    "ueberdachung.lamellenpergola": ("umfeld", "grundstueck"),
+    "montage.ueberdachung_bausatz": ("umfeld", "grundstueck"),
+    "maurer.kellerabdichtung_aussen": ("umfeld", "grundstueck"),
+    "beton.bodenplatte":            ("umfeld", "grundstueck"),
+    "abriss.gebaeude":              ("umfeld", "grundstueck"),
+    "steinmetz.grabmal_neu":        ("none", "none"),
+    "steinmetz.nachbeschriftung":   ("none", "none"),
+    "steinmetz.grabmal_abbau":      ("none", "none"),
+})
+# end Wave E P12-data-dach-bau
+
 # Jobs added after the Wave C merge were fitted to their bands with no hidden
 # condition uplift in the price, so there is nothing to fold into their hours
 # (`fold_none_axis_uplift` below). Wave D, Heizung und Klima.

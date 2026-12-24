@@ -896,6 +896,34 @@ BAND_VAT_DECLARED = {
 }
 
 
+# Wave E P12-data-dach-bau: the new jobs carry their sources inline
+# (`dach_gold.py`, `bau_gold.py`), each opened by the package or by the
+# finding's verifier; the entries here say so. Bands read from gross pages are
+# converted to net on the job (`dach_gold.G`) and declared "net" here; the
+# Asbest-Bodensanierung has no band, and its one figured page is gross.
+JOB_SOURCES.update({k: [] for k in (
+    "dach.rinne_reinigen", "dach.reparatur", "dach.wartung", "dach.reinigung",
+    "dach.schneefang", "dach.begruenung", "ueberdachung.terrassendach",
+    "ueberdachung.carport", "ueberdachung.lamellenpergola",
+    "montage.ueberdachung_bausatz", "vordach.montage", "dach.gaube",
+    "daemmung.oberste_geschossdecke", "daemmung.kellerdecke", "daemmung.kerndaemmung",
+    "daemmung.zwischensparren", "maurer.horizontalsperre",
+    "maurer.kellerabdichtung_innen", "maurer.kellerabdichtung_aussen", "putz.innenputz",
+    "putz.fassade_verputzen", "beton.kernbohrung", "beton.bodenplatte",
+    "abriss.entkernung", "abriss.gebaeude", "asbest.probe_analyse",
+    "asbest.sanierung_boden", "steinmetz.grabmal_neu", "steinmetz.nachbeschriftung",
+    "steinmetz.grabmal_abbau", "gutachter.energieberatung_isfp")})
+BAND_VAT_DECLARED.update({
+    "ueberdachung.carport": {"DE": "net"},      # clean-invoice inkl. MwSt.
+    "daemmung.kerndaemmung": {"AT": "net", "DE": "net"},     # meister-job 28-30 brutto
+    "putz.innenputz": {"DE": "net"},            # clean-invoice 15-26 brutto
+    "putz.fassade_verputzen": {"DE": "net"},    # clean-invoice 35-60 brutto
+    "gutachter.energieberatung_isfp": {"AT": "net", "DE": "net"},  # 42watt inkl. MwSt.
+    "asbest.sanierung_boden": {"AT": "net", "DE": "net"},    # no band; rechner-portal brutto, converted
+})
+# end Wave E P12-data-dach-bau
+
+
 # ── Checks and derivations ───────────────────────────────────────────────
 def shape_errors(src):
     """What is wrong with one source dict (empty list = fine)."""

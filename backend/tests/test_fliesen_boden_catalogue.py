@@ -17,6 +17,18 @@ from services import estimator as E  # noqa: E402
 FAMILY = ("fliesen.", "boden.", "abriss.", "maurer.", "steinmetz.", "trockenbau.")
 JOBS = [j["key"] for j in E.catalogue()["jobs"] if j["key"].startswith(FAMILY)]
 
+# Wave E P12-data-dach-bau: a job priced for one country only has no band in
+# the other and is not offered there (`estimator.jobs(country=...)`, as the
+# Wave D Zählerschrank); the two asbestos jobs have no band at all.
+import bau_gold as _p12_bau  # noqa: E402
+import dach_gold as _p12_dach  # noqa: E402
+P12_JOBS = {j.key for j in _p12_dach.NEW_JOBS + _p12_bau.NEW_JOBS}
+
+
+def _p12_unpriced(key, country):
+    job = E.get_job(key)
+    return key in P12_JOBS and not job["market_band_" + country.lower()]
+
 
 def _lines(r):
     return {ln["description"]: ln for ln in r["lines"]}
@@ -30,6 +42,8 @@ def _notes(r):
 @pytest.mark.parametrize("job", JOBS)
 def test_default_lands_in_its_band(job, country):
     r = E.band_check(job, country)
+    if r is None and _p12_unpriced(job, country):
+        return
     assert r["ok"], r
 
 

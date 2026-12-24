@@ -707,6 +707,89 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "tr": "Asma alçıpan tavan", "es": "Falso techo de pladur"},
 }
 
+# ── Wave E P12-data-dach-bau ─────────────────────────────────────────
+# The new Dach, Überdachung, Dämmung, Keller, Beton, Putz and Grabmal
+# templates, each in a group of its own kind of work; the groups that exist
+# keep their place and their templates.
+def _p12_sections():
+    def _sec(trade, key):
+        return next(s for s in SECTIONS[trade] if s[0] == key)
+    _sec("dach", "flaeche")[2].extend(["dach.reparatur", "dach.begruenung"])
+    _sec("dach", "anschluesse")[2].append("dach.rinne_reinigen")
+    dach = SECTIONS["dach"]
+    dach.insert(1, ("pflege", "Wartung und Reinigung", ["dach.wartung", "dach.reinigung"]))
+    dach.insert(dach.index(_sec("dach", "anschluesse")) + 1,
+                ("aufbauten", "Gaube und Schneefang", ["dach.gaube", "dach.schneefang"]))
+    dach.append(("ueberdachung", "Überdachung und Carport", [
+        "ueberdachung.terrassendach", "ueberdachung.carport",
+        "ueberdachung.lamellenpergola"]))
+    SECTIONS["montage"].insert(len(SECTIONS["montage"]) - 1, (
+        "aussen", "Vordach und Überdachung", ["vordach.montage",
+                                              "montage.ueberdachung_bausatz"]))
+    maurer = SECTIONS["maurer"]
+    maurer.insert(1, ("keller", "Feuchte und Abdichtung", [
+        "maurer.horizontalsperre", "maurer.kellerabdichtung_innen",
+        "maurer.kellerabdichtung_aussen"]))
+    maurer.insert(2, ("beton", "Bohren, betonieren, verputzen", [
+        "beton.kernbohrung", "beton.bodenplatte", "putz.fassade_verputzen"]))
+    maurer.append(("grabmal", "Grabmal", [
+        "steinmetz.grabmal_neu", "steinmetz.nachbeschriftung", "steinmetz.grabmal_abbau"]))
+    SECTIONS["trockenbau"].extend([
+        ("daemmung", "Dämmen", [
+            "daemmung.oberste_geschossdecke", "daemmung.kellerdecke",
+            "daemmung.zwischensparren", "daemmung.kerndaemmung"]),
+        ("putz", "Verputzen", ["putz.innenputz"]),
+    ])
+
+
+_p12_sections()
+_P12_LABELS = {
+    "dach.pflege": {"en": "Servicing and cleaning", "tr": "Bakım ve temizlik",
+                    "es": "Mantenimiento y limpieza"},
+    "dach.aufbauten": {"en": "Dormer and snow guards", "tr": "Çatı penceresi ve kar tutucu",
+                       "es": "Buhardilla y paranieves"},
+    "dach.ueberdachung": {"en": "Patio roof and carport", "tr": "Teras çatısı ve carport",
+                          "es": "Techo de terraza y carport"},
+    "montage.aussen": {"en": "Door canopy and patio roof", "tr": "Saçak ve teras çatısı",
+                       "es": "Marquesina y techo de terraza"},
+    "maurer.keller": {"en": "Damp and waterproofing", "tr": "Nem ve su yalıtımı",
+                      "es": "Humedad e impermeabilización"},
+    "maurer.beton": {"en": "Drilling, concreting, rendering", "tr": "Delme, beton, sıva",
+                     "es": "Perforar, hormigonar, revocar"},
+    "maurer.grabmal": {"en": "Grave monuments", "tr": "Mezar anıtı", "es": "Monumentos funerarios"},
+    "trockenbau.daemmung": {"en": "Insulating", "tr": "Yalıtım", "es": "Aislar"},
+    "trockenbau.putz": {"en": "Plastering", "tr": "Sıva", "es": "Enlucir"},
+}
+_P12_SUBS = {
+    "dach.pflege": {"de": "Prüfen, reinigen, beschichten", "en": "Inspect, clean, coat",
+                    "tr": "Kontrol, temizlik, kaplama", "es": "Revisar, limpiar, recubrir"},
+    "dach.aufbauten": {"de": "Was auf das Dach dazukommt", "en": "What is added to the roof",
+                       "tr": "Çatıya eklenenler", "es": "Lo que se añade al tejado"},
+    "dach.ueberdachung": {"de": "Terrasse, Stellplatz, Pergola", "en": "Patio, parking space, pergola",
+                          "tr": "Teras, park yeri, pergola", "es": "Terraza, plaza de aparcamiento, pérgola"},
+    "montage.aussen": {"de": "Am Haus und im Garten", "en": "On the house and in the garden",
+                       "tr": "Evde ve bahçede", "es": "En la casa y en el jardín"},
+    "maurer.keller": {"de": "Ursache klären, dann abdichten", "en": "Find the cause, then seal",
+                      "tr": "Önce nedeni bul, sonra yalıt", "es": "Aclarar la causa y luego impermeabilizar"},
+    "maurer.beton": {"de": "Kernbohrung, Bodenplatte, Fassadenputz",
+                     "en": "Core drilling, base slab, facade render",
+                     "tr": "Karot, zemin plakası, cephe sıvası",
+                     "es": "Perforación, losa, revoco de fachada"},
+    "maurer.grabmal": {"de": "Aufstellen, beschriften, abbauen", "en": "Set, inscribe, remove",
+                       "tr": "Dikme, yazı, sökme", "es": "Colocar, inscribir, desmontar"},
+    "trockenbau.daemmung": {"de": "Decke, Dachschräge, Hohlwand",
+                            "en": "Ceiling, sloping roof, cavity wall",
+                            "tr": "Tavan, eğimli çatı, boşluklu duvar",
+                            "es": "Techo, buhardilla, muro de cámara"},
+    "trockenbau.putz": {"de": "Innenwände", "en": "Interior walls", "tr": "İç duvarlar",
+                        "es": "Paredes interiores"},
+}
+assert not set(_P12_LABELS) & set(SECTION_LABELS) and not set(_P12_SUBS) & set(SECTION_SUBS)
+SECTION_LABELS.update(_P12_LABELS)
+SECTION_SUBS.update(_P12_SUBS)
+# ── end Wave E P12-data-dach-bau ──
+
+
 # ── Zones ───────────────────────────────────────────────────────────────
 #
 # The band above the sections, one colour each. Listed in the order the zones

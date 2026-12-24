@@ -39,6 +39,17 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
             + newbuild.NEW_JOBS)
 
+# Wave E P12-data-dach-bau: new Dach, Überdachung, Dämmung, Keller, Putz,
+# Beton, Abbruch, Asbest, Steinmetz and iSFP jobs, and the options on the
+# roofing, Trockenbau and Maurer jobs that exist (`dach_gold.py`,
+# `bau_gold.py`). `apply_after_pricing` runs after `pricing.apply` below.
+import dach_gold  # noqa: E402
+import bau_gold  # noqa: E402
+ALL_JOBS = ALL_JOBS + dach_gold.NEW_JOBS + bau_gold.NEW_JOBS
+dach_gold.apply(ALL_JOBS)
+bau_gold.apply(ALL_JOBS)
+# end Wave E P12-data-dach-bau
+
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
 # `axes.py` for what an axis is and why the wording had to stop being the same
@@ -95,6 +106,8 @@ _unused = pricing.apply(ALL_JOBS)
 assert not _unused, (
     "pricing entries that matched no question — a renamed question stops being "
     f"priced silently: {_unused}")
+# Wave E P12-data-dach-bau: the Statiker on `maurer.durchbruch/wand`.
+bau_gold.apply_after_pricing(ALL_JOBS)
 
 # Rate classes, travel, disposal and the Notdienst call-out (Wave B). After
 # the answer prices, because a folded disposal must not leave a question

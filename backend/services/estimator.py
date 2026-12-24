@@ -111,6 +111,13 @@ ASBEST_BY_JOB: dict[str, str] = {
     "sanitaer.wc_tauschen": "asbest_bauteile_vor_1990",
     "sanitaer.waschtisch": "asbest_bauteile_vor_1990",
 }
+# Wave E P12-data-dach-bau: stripping out a flat or knocking down a garage
+# meets the same panels, lagging and roof sheets.
+ASBEST_BY_JOB.update({
+    "abriss.entkernung": "asbest_bauteile_vor_1990",
+    "abriss.gebaeude": "asbest_bauteile_vor_1990",
+})
+# end Wave E P12-data-dach-bau
 
 # Wave C (fl-08, inn-04): the jobs that take up an old tile bed or a glued
 # floor carried `asbest_vor_1990` on every estimate, so the year they ask
