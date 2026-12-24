@@ -967,6 +967,102 @@ JOB_SOURCES["klima.wartung"] = JOB_SOURCES["klima.wartung"] + [
     c("hk_daibau_klima", "Kältemittel nachfüllen (Split 3,5 kW) 100–200 €", "Stk")]
 # ── end Wave E P09b ──
 
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# Pages opened on 24.12.2026 by the package's finding verifier, or by this
+# package (elektroklar.at, Verbraucherzentrale Niedersachsen, trustlocal.de
+# re-opened); figures as the page gives them. Bands and lines built from
+# them are explained beside each job in elektrik_gold.py.
+PAGES.update({
+    "mj_blitzableiter": ("https://meister-job.de/blitzableiter-kosten/", "2026-09-02", "unknown", "DE"),
+    "infina_blitz": ("https://www.infina.at/ratgeber/blitzableiter-und-brandschutz-nachruesten/", "2026-08-18", "unknown", "AT"),
+    "vde_blitz": ("https://www.vde.com/de/blitzschutz/infos/gebaeude", "2021-01-28", "unknown", "DE"),
+    "trustlocal_sicherheit": ("https://trustlocal.de/kosten/sicherheitstechnik-kosten/", "2026-11-23", "unknown", "DE"),
+    "daibau_alarm": ("https://www.daibau.at/baukostenrechner/alarmanlagen", "2026", "unknown", "AT"),
+    "mj_sat": ("https://meister-job.de/was-kosten-sat-anlage-installieren/", "2026-09-02", "net", "DE"),
+    "mj_nachtspeicher": ("https://meister-job.de/was-kostet-nachtspeicherofen-entsorgen/", "2026-08", "net", "DE"),
+    "daibau_infrarot": ("https://www.daibau.at/baukostenrechner/infrarotheizung", "2026", "unknown", "AT"),
+    "adac_infrarot": ("https://www.adac.de/rund-ums-haus/energie/versorgung/infrarotheizung/", "2026-11-02", "unknown", "DE"),
+    "elektrikshop_uess": ("https://www.elektrikshop.de/installation/verteilereinbau/ueberspannungsschutz-kombiableiter/", "2026-12", "gross", "DE"),
+    "smartzone_rauchmelder": ("https://www.smartzone.de/rauchmelderpflicht-2026-wer-einbaut-wer-wartet-wer-zahlt/", "2026-10-19", "unknown", "DE"),
+    "vz_rauchmelder": ("https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/rauchmelder-austauschen-wann-es-noetig-ist-und-worauf-sie-achten-sollten-116728", "2026-03-30", "unknown", "DE"),
+    "vzn_balkonkraftwerk": ("https://www.verbraucherzentrale-niedersachsen.de/wissen/energie/erneuerbare-energien/lohnt-sich-ein-balkonkraftwerk-120164", "2026-08-24", "unknown", "DE"),
+    "solar_red_zs": ("https://solar.red/zaehlerschrank-waermepumpe/", "2026-07", "unknown", "DE"),
+})
+_P10_SOURCES = {
+    # No page prices the job as a whole, so it has no band; elektroklar
+    # prices its two ends (the lines are other jobs' coefficients).
+    "elektrik.geraete_zuleitung": [
+        c("elektroklar", "Steckdose neu setzen inkl. neuer Leitung (Unterputz) 140 bis 220; "
+                         "Herd anschließen 129; FI nachrüsten 189", "Stk")],
+    "elektrik.raum_neu_verkabeln": [
+        c("elektroklar", "Einzelner Raum neu verkabeln 690 bis 1.490", "psch")],
+    "elektrik.blitzschutz": [
+        c("mj_blitzableiter", "Neubau 2.000–3.000; Nachrüstung 4.200–5.700 (äußerer Blitzschutz "
+                              "2.000–2.500, Erdungsanlage 1.200–1.700, innerer 600–1.600; Typ 2 "
+                              "199–409, Typ 3 40–109 je Steckdose)", "psch"),
+        c("infina_blitz", "Nachrüstung meist zwischen 3.000 und 6.000", "psch")],
+    "elektrik.blitzschutz_pruefung": [
+        c("vde_blitz", "Prüfung EFH 100–250; Schutzklasse III detaillierte Prüfung alle 4 Jahre, "
+                       "Sichtprüfung alle 2 Jahre", "psch")],
+    "elektrik.videoueberwachung": [
+        c("trustlocal_sicherheit", "150–500 pro Kamera inklusive Installation (Innen 150–300, "
+                                   "Außen 250–500, IP 200–400)", "Stk"),
+        c("alboush", "Überwachungskamera Installation ab 609", "Stk"),
+        c("daibau_alarm", "Überwachungskamera 550–750 €/Stk; IP-Kamera 80–120", "Stk")],
+    "elektrik.alarmanlage": [
+        c("daibau_alarm", "verkabelt inkl. Planung, Dokumentation, Anfahrt, Montage 2.500–5.000 "
+                          "€/Stk; Set 1.500–5.000; Bewegungsmelder außen 15–80, Innensirene "
+                          "40–100, Tür-/Fensterkontakt 20–300", "Stk"),
+        c("trustlocal_sicherheit", "Alarmanlage mit 8 Meldern 600; Installation Funk 200–500, "
+                                   "Kabel 400–800", "psch"),
+        c("alboush", "Alarmanlage Installation ab 1.750", "psch")],
+    "elektrik.sat_anlage": [
+        c("mj_sat", "4 TV Dach: Material 250 (Schüssel mit Quad-LNB 80, Dachsparrenhalter 100, "
+                    "Koax 50 m 30, Erdung 40), Arbeit 4 h × 85, Anfahrt 40: 630 netto; "
+                    "Multischalter 39–112, Halter 47–129", "psch"),
+        c("alboush", "SAT-Anlage installieren 399", "psch")],
+    "elektrik.neubau_haus": [
+        c("enbw_elektrik", "Neubau 50–100", "m²"),
+        c("alboush", "Neubau ab 109 €/m², ab 10.800", "m²")],
+    "elektrik.nachtspeicher_demontage": [
+        c("mj_nachtspeicher", "schadstofffrei 100–300 je Gerät, asbesthaltig 300–500+; Abklemmen "
+                              "50–100; Beispiel 80 + 3 × 150 + 60 + 150 = 740 netto", "Stk")],
+    "elektrik.infrarotheizung": [
+        c("daibau_infrarot", "Infrarotheizkörper 350 W 140–1.000 €/Stk; Decke 350–600; Spiegel "
+                             "370–500; 36 m² Wohnung inkl. Thermostat 900–1.500", "Stk"),
+        c("adac_infrarot", "Paneele zwischen rund 65 und 650 (Gerät)", "Stk")],
+    "elektrik.ueberspannungsschutz": [
+        # Retail device prices, not an installed job: an upper check only.
+        c("elektrikshop_uess", "Kombiableiter Typ 1+2 TT/TN-S 194,00–359,99 (Endkundenpreis "
+                               "Onlinehandel)", "Stk"),
+        c("mj_blitzableiter", "Typ 2 im Zählerschrank 199–409 (Material)", "Stk")],
+    "elektrik.rauchmelder_wartung": [
+        c("vz_rauchmelder")],
+    "elektrik.balkonkraftwerk": [
+        # The requirement, no price; the band is `aussensteckdose`'s.
+        c("vzn_balkonkraftwerk"),
+        c("elektroklar", "Steckdose neu setzen inkl. neuer Leitung (Unterputz) 140 bis 220, "
+                         "Anfahrt 69", "Stk")],
+}
+assert not set(_P10_SOURCES) & set(JOB_SOURCES)
+JOB_SOURCES.update(_P10_SOURCES)
+JOB_SOURCES["elektrik.zaehlerschrank"] = JOB_SOURCES["elektrik.zaehlerschrank"] + [
+    c("solar_red_zs", "VZ RLP: 34 Angebote 09/2025–04/2026, Zählerschrank-Umbau 350–7.765 €, "
+                      "Median 2.966, Mittelwert 2.806", "psch")]
+JOB_SOURCES["elektrik.rauchmelder"] = JOB_SOURCES["elektrik.rauchmelder"] + [
+    c("smartzone_rauchmelder", "Rauchmelder ab etwa 10 €; Ei650 20, Hekatron 25 (Gerät)", "Stk")]
+JOB_SOURCES["elektrik.wallbox"] = JOB_SOURCES["elektrik.wallbox"] + [
+    c("adac_wallbox", "Standfüße oder Montagestelen 400–1.000 zusätzlich; MFH Tiefgarage "
+                      "1.045–5.200 (Stichprobe 2022)", "Stk"),
+    c("elektroklar", "Wallbox-Check vor Ort 69, bei Auftrag gutgeschrieben", "psch")]
+JOB_SOURCES["elektrik.gegensprechanlage"] = JOB_SOURCES["elektrik.gegensprechanlage"] + [
+    c("elektroklar", "Klingel oder Gegensprechanlage reparieren 89 bis 189, Anfahrt 69", "psch")]
+JOB_SOURCES["elektrik.herdanschluss"] = JOB_SOURCES["elektrik.herdanschluss"] + [
+    c("elektroklar", "Waschmaschine oder Geschirrspüler elektrisch anschließen 89", "Stk")]
+JOB_SOURCES["elektrik.leuchte_montieren"] = JOB_SOURCES["elektrik.leuchte_montieren"] + [
+    c("elektroklar", "Dimmer oder Bewegungsmelder einbauen 99", "Stk")]
+# ── end Wave E P10-data-elektrik ──
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.
@@ -1008,6 +1104,15 @@ BAND_VAT_DECLARED = {
         "elektrik.einbauspots", "elektrik.aussensteckdose", "elektrik.herdanschluss",
         "elektrik.wallbox", "elektrik.verteiler_klein", "elektrik.wohnung_neuinstallation",
         "fenster.markise", "glaser.scheibe")},
+    # Wave E P10-data-elektrik: elektroklar 690-1,490 gross / 1.2 = 575-1,242
+    # (DE takes the AT band); the Balkonkraftwerk takes aussensteckdose's.
+    "elektrik.raum_neu_verkabeln": _NET, "elektrik.balkonkraftwerk": _NET,
+    # No band: the gross elektroklar figures are cited, the lines are net.
+    "elektrik.geraete_zuleitung": _NET,
+    # The AT figure on the Gegensprechanlage is elektroklar's repair price,
+    # converted for the repair's band (elektrik_deep.py); the tausch band is
+    # the review's net figure.
+    "elektrik.gegensprechanlage": {"AT": "net"},
     # Net by the catalogue's convention ("EUR net", schema.py): the band was
     # not read off the gross page cited beside it, which only corroborates
     # it, and it is not that page's gross figure.

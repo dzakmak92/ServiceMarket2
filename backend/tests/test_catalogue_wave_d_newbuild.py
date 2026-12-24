@@ -245,10 +245,15 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     de_only |= {"heizung.pelletheizung", "heizung.fbh_fraesen", "heizung.heizungspruefung"}
     # P09b: the PV-Anlagencheck is priced for Germany only.
     de_only |= {"elektrik.pv_check"}
+    # P10: four more Elektrik jobs have a German price and no Austrian one
+    # (elektrik_gold.py), and are offered in Germany only.
+    de_only |= {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",
+                "elektrik.neubau_haus", "elektrik.nachtspeicher_demontage"}
     assert de - at == de_only
     assert at - de == at_only
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
-    assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + 2
+    assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + len(
+        {k for k in de_only if k.startswith("elektrik.")})
     assert E.meta(country="AT")["job_count"] == len(at)
     # An Austrian estimate of it still answers, with no band to compare.
     assert E.estimate("elektrik.zaehlerschrank", {}, country="AT")["market_band"] is None

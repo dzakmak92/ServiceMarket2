@@ -18,7 +18,7 @@ const MARKS = ['maler', 'fliesen', 'elektrik', 'sanitaer', 'garten', 'reinigung'
 export const PRO_TRADES = [
   { cat: 'painting', key: 'maler', n: 23 },
   { cat: 'tiling', key: 'fliesen', n: 14 },
-  { cat: 'electrical', key: 'elektrik', n: 18 },
+  { cat: 'electrical', key: 'elektrik', n: 25 },
   { cat: 'plumbing', key: 'sanitaer', n: 28 },
   { cat: 'gardening', key: 'garten', n: 20 },
   { cat: 'home_cleaning', key: 'reinigung', n: 10 },

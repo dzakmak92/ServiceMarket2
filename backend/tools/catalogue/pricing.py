@@ -915,6 +915,19 @@ PRICING: dict[str, dict] = {
     "wand_boden": _u(uplift={"wand": (0.15, 0.35), "beides": (0.10, 0.25)}),
 }
 
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# handwerker_klein-10: the battery detector's material is 10-25 now
+# (elektrik_deep.py); a Funk-vernetzt detector keeps the old 18-55, which
+# is 10-25 x (2.0-2.2). `vernetzt` is asked by `elektrik.rauchmelder` only.
+assert "vernetzt" in PRICING
+PRICING["vernetzt"] = _u(uplift={"True": (0.10, 0.25)}, material={"True": (1.00, 1.20)})
+# elektrik-21: elektroklar.at (2026, inkl. USt) "Waschmaschine oder
+# Geschirrspüler elektrisch anschließen 89 €" against "Herd oder Kochfeld
+# anschließen 129 €": the connection at 0.69 of the Herd's, -27..-35 %.
+PRICING["elektrik.herdanschluss/geraet"]["uplift"]["spueler"] = (-0.35, -0.27)
+PRICING["elektrik.herdanschluss/geraet"]["material_uplift"]["spueler"] = (-0.35, -0.27)
+# ── end Wave E P10-data-elektrik ──
+
 
 # Wave E P08-data-sanitaer (sanitaer-01): the Stand-WC to wall-hung
 # conversion adds its Vorwand lines (sanitaer_gold_a.WC_VORWAND_OPS, daibau.at

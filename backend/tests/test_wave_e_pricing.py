@@ -422,7 +422,10 @@ def test_one_visit_keeps_one_setup_and_one_floor():
 
 
 def test_one_visit_tops_up_to_the_highest_minimum_once():
-    specs = [("montage.regal", {"qty": 1}, []), ("elektrik.rauchmelder", {"qty": 1}, [])]
+    # Wave E P10: the Rauchmelder is on the Montage rate now; the
+    # single Einbauspot is the small Elektrik job (with the Regal still
+    # below the Elektrik floor).
+    specs = [("montage.regal", {"qty": 1}, []), ("elektrik.einbauspots", {"qty": 1}, [])]
     lines, rep = M.quote_lines(_parts(specs), one_visit=True)
     mins = [ln for ln in lines if ln.get("line_role") == E.ROLE_MIN_CALLOUT]
     assert len(mins) == 1 and mins[0]["rate_key"] == "elektrik.mindesteinsatz"

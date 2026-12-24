@@ -9934,6 +9934,981 @@ for _name, _rows in _WAVE_E_P09B.items():
 # ── end Wave E P09b ──
 
 
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# The new Elektrik jobs, their answers, quote lines, notes and lead forms
+# (tools/catalogue/elektrik_gold.py), and the labels P10 reworded. A reworded
+# label takes its old row with it, so no translation describes text the
+# catalogue no longer has.
+_ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Alarmanlage installieren': {
+            "en": 'Install an alarm system',
+            "tr": 'Alarm sistemi kurulumu',
+            "es": 'Instalar un sistema de alarma'},
+        'Balkonkraftwerk: Außensteckdose oder Einspeisesteckdose setzen': {
+            "en": 'Balcony solar: fit an outdoor socket or feed-in socket',
+            "tr": 'Balkon güneş sistemi: dış priz veya besleme prizi takma',
+            "es": 'Solar de balcón: colocar un enchufe exterior o una toma de inyección'},
+        'Blitzschutzanlage errichten (Einfamilienhaus)': {
+            "en": 'Install a lightning protection system (detached house)',
+            "tr": 'Yıldırımdan korunma sistemi kurulumu (müstakil ev)',
+            "es": 'Instalar un sistema de protección contra rayos (vivienda unifamiliar)'},
+        'Blitzschutzanlage prüfen (Wiederholungsprüfung)': {
+            "en": 'Inspect a lightning protection system (periodic inspection)',
+            "tr": 'Yıldırımdan korunma sistemi kontrolü (periyodik muayene)',
+            "es": 'Revisar el sistema de protección contra rayos (inspección periódica)'},
+        'Einzelnen Raum neu verkabeln': {
+            "en": 'Rewire a single room',
+            "tr": 'Tek bir odanın tesisatını yenileme',
+            "es": 'Recablear una habitación'},
+        'Elektroinstallation Neubau (Einfamilienhaus)': {
+            "en": 'Electrical installation, new build (detached house)',
+            "tr": 'Yeni yapı elektrik tesisatı (müstakil ev)',
+            "es": 'Instalación eléctrica en obra nueva (vivienda unifamiliar)'},
+        'Festanschluss mit eigener Zuleitung und Absicherung': {
+            "en": 'Hard-wired connection with its own supply cable and fuse',
+            "tr": 'Ayrı besleme hattı ve sigortayla sabit bağlantı',
+            "es": 'Conexión fija con línea y protección propias'},
+        'Herd, Kochfeld oder Geschirrspüler anschließen': {
+            "en": 'Connect a cooker, hob or dishwasher',
+            "tr": 'Ocak, set üstü ocak veya bulaşık makinesi bağlama',
+            "es": 'Conectar cocina, placa o lavavajillas'},
+        'Infrarotheizung montieren und anschließen': {
+            "en": 'Mount and connect infrared heating',
+            "tr": 'Kızılötesi ısıtıcı montajı ve bağlantısı',
+            "es": 'Montar y conectar calefacción por infrarrojos'},
+        'Nachtspeicheröfen abklemmen und ausbauen': {
+            "en": 'Disconnect and remove storage heaters',
+            "tr": 'Gece depolu sobaların bağlantısını kesme ve sökme',
+            "es": 'Desconectar y retirar acumuladores de calor'},
+        'Rauchwarnmelder warten (jährliche Prüfung)': {
+            "en": 'Service smoke alarms (annual check)',
+            "tr": 'Duman dedektörü bakımı (yıllık kontrol)',
+            "es": 'Mantenimiento de detectores de humo (revisión anual)'},
+        'SAT-Anlage montieren und ausrichten': {
+            "en": 'Mount and align a satellite dish',
+            "tr": 'Uydu çanağı montajı ve ayarı',
+            "es": 'Montar y orientar una antena parabólica'},
+        'Wallbox installieren (11 oder 22 kW)': {
+            "en": 'Install a wallbox (11 or 22 kW)',
+            "tr": 'Wallbox kurulumu (11 veya 22 kW)',
+            "es": 'Instalar un wallbox (11 o 22 kW)'},
+        'Überspannungsschutz im Verteiler nachrüsten': {
+            "en": 'Add surge protection to the distribution board',
+            "tr": 'Dağıtım panosuna aşırı gerilim koruması ekleme',
+            "es": 'Añadir protección contra sobretensiones en el cuadro'},
+        'Überwachungskameras montieren und einrichten': {
+            "en": 'Mount and set up security cameras',
+            "tr": 'Güvenlik kameralarının montajı ve kurulumu',
+            "es": 'Montar y configurar cámaras de vigilancia'},
+    },
+    "QUESTIONS": {
+        'Alte Leitungen zurückbauen?': {
+            "en": 'Remove the old wiring?',
+            "tr": 'Eski hatlar sökülsün mü?',
+            "es": '¿Retirar la instalación antigua?'},
+        'Anschluss an der Stelle vorhanden?': {
+            "en": 'Is there a connection point there?',
+            "tr": 'O noktada bağlantı var mı?',
+            "es": '¿Hay una toma en ese punto?'},
+        'Anschlüsse (Fernseher)': {
+            "en": 'Connections (TVs)',
+            "tr": 'Bağlantılar (televizyon)',
+            "es": 'Conexiones (televisores)'},
+        'Anzahl Heizpaneele': {
+            "en": 'Number of heating panels',
+            "tr": 'Isıtma paneli sayısı',
+            "es": 'Número de paneles calefactores'},
+        'Anzahl Kameras': {
+            "en": 'Number of cameras',
+            "tr": 'Kamera sayısı',
+            "es": 'Número de cámaras'},
+        'Anzahl Melder': {
+            "en": 'Number of alarms',
+            "tr": 'Dedektör sayısı',
+            "es": 'Número de detectores'},
+        'Arbeit': {
+            "en": 'Work',
+            "tr": 'İş',
+            "es": 'Trabajo'},
+        'Asbest im Gerät?': {
+            "en": 'Asbestos in the unit?',
+            "tr": 'Cihazda asbest var mı?',
+            "es": '¿Contiene amianto el aparato?'},
+        'Außensirene?': {
+            "en": 'Outdoor siren?',
+            "tr": 'Dış siren?',
+            "es": '¿Sirena exterior?'},
+        'Gebäude': {
+            "en": 'Building',
+            "tr": 'Bina',
+            "es": 'Edificio'},
+        'Heizpaneele mitliefern?': {
+            "en": 'Supply the heating panels?',
+            "tr": 'Isıtma panelleri de temin edilsin mi?',
+            "es": '¿Suministrar los paneles calefactores?'},
+        'Innerer Blitzschutz (Überspannungsschutz)': {
+            "en": 'Internal lightning protection (surge protection)',
+            "tr": 'İç yıldırım koruması (aşırı gerilim koruması)',
+            "es": 'Protección interna contra rayos (sobretensiones)'},
+        'Kamera per WLAN statt Leitung?': {
+            "en": 'Camera on Wi-Fi instead of a cable?',
+            "tr": 'Kablo yerine Wi-Fi kamera mı?',
+            "es": '¿Cámara por wifi en lugar de cable?'},
+        'Kameras mitliefern?': {
+            "en": 'Supply the cameras?',
+            "tr": 'Kameralar da temin edilsin mi?',
+            "es": '¿Suministrar las cámaras?'},
+        'Koaxleitung gesamt': {
+            "en": 'Total coaxial cable',
+            "tr": 'Toplam koaksiyel kablo',
+            "es": 'Cable coaxial en total'},
+        'Ladeleistung': {
+            "en": 'Charging power',
+            "tr": 'Şarj gücü',
+            "es": 'Potencia de carga'},
+        'Leerrohr und Zuleitung für eine Wallbox vorbereiten?': {
+            "en": 'Prepare conduit and supply cable for a wallbox?',
+            "tr": 'Wallbox için boru ve besleme hattı hazırlansın mı?',
+            "es": '¿Preparar tubo y línea de alimentación para un wallbox?'},
+        'Leitungslänge im Raum': {
+            "en": 'Cable length in the room',
+            "tr": 'Odadaki kablo uzunluğu',
+            "es": 'Longitud de cable en la habitación'},
+        'Leitungslänge je Kamera': {
+            "en": 'Cable length per camera',
+            "tr": 'Kamera başına kablo uzunluğu',
+            "es": 'Longitud de cable por cámara'},
+        'Leitungslänge je Leuchte, wenn kein Anschluss da ist': {
+            "en": 'Cable length per light if there is no connection',
+            "tr": 'Bağlantı yoksa armatür başına kablo uzunluğu',
+            "es": 'Longitud de cable por luminaria si no hay toma'},
+        'Leitungslänge vom Verteiler': {
+            "en": 'Cable length from the distribution board',
+            "tr": 'Dağıtım panosundan kablo uzunluğu',
+            "es": 'Longitud de cable desde el cuadro'},
+        'Melder und Kontakte': {
+            "en": 'Detectors and contacts',
+            "tr": 'Dedektörler ve kontaklar',
+            "es": 'Detectores y contactos'},
+        'Mit Bewegungsmelder?': {
+            "en": 'With a motion sensor?',
+            "tr": 'Hareket sensörlü mü?',
+            "es": '¿Con detector de movimiento?'},
+        'Module mitmontieren': {
+            "en": 'Also mount the modules',
+            "tr": 'Modüller de monte edilsin',
+            "es": 'Montar también los módulos'},
+        'Prüfung': {
+            "en": 'Inspection',
+            "tr": 'Muayene',
+            "es": 'Inspección'},
+        'Raumfläche': {
+            "en": 'Room area',
+            "tr": 'Oda alanı',
+            "es": 'Superficie de la habitación'},
+        'Steckdosen, Schalter und Auslässe': {
+            "en": 'Sockets, switches and outlets',
+            "tr": 'Prizler, anahtarlar ve çıkışlar',
+            "es": 'Enchufes, interruptores y puntos de luz'},
+        'Stromversorgung': {
+            "en": 'Power supply',
+            "tr": 'Güç kaynağı',
+            "es": 'Alimentación'},
+        'Wanddurchführung nach außen nötig?': {
+            "en": 'Need a hole through the outside wall?',
+            "tr": 'Dış duvardan geçiş gerekli mi?',
+            "es": '¿Hace falta atravesar el muro exterior?'},
+        'Zählerschrank älter als etwa 30 Jahre?': {
+            "en": 'Meter cabinet older than about 30 years?',
+            "tr": 'Sayaç panosu yaklaşık 30 yıldan eski mi?',
+            "es": '¿Armario de contadores de más de unos 30 años?'},
+        'An wie viele Fernseher soll sie angeschlossen werden?': {
+            "en": 'How many TVs should it serve?',
+            "tr": 'Kaç televizyona bağlanacak?',
+            "es": '¿A cuántos televisores se debe conectar?'},
+        'Dach oder Wand, an die die Schüssel soll': {
+            "en": 'The roof or wall where the dish should go',
+            "tr": 'Çanağın takılacağı çatı veya duvar',
+            "es": 'El tejado o la pared donde irá la antena'},
+        'Das ganze Haus mit Dach, von außen': {
+            "en": 'The whole house with its roof, from outside',
+            "tr": 'Evin tamamı çatısıyla, dışarıdan',
+            "es": 'La casa entera con el tejado, desde fuera'},
+        'Den Balkon bzw. die Wand, an die die Steckdose soll': {
+            "en": 'The balcony or wall where the socket should go',
+            "tr": 'Prizin takılacağı balkon veya duvar',
+            "es": 'El balcón o la pared donde irá el enchufe'},
+        'Den Grundriss bzw. Einreichplan': {
+            "en": 'The floor plan or planning drawings',
+            "tr": 'Kat planı veya ruhsat projesi',
+            "es": 'El plano de planta o el proyecto'},
+        'Den Grundriss, falls vorhanden': {
+            "en": 'The floor plan, if you have one',
+            "tr": 'Varsa kat planı',
+            "es": 'El plano de planta, si lo tiene'},
+        'Den Rohbau, falls er schon steht': {
+            "en": 'The shell, if it is already built',
+            "tr": 'Kaba inşaat, eğer zaten varsa',
+            "es": 'La obra en bruto, si ya está hecha'},
+        'Den Zählerschrank': {
+            "en": 'The meter cabinet',
+            "tr": 'Sayaç panosu',
+            "es": 'El armario de contadores'},
+        'Den letzten Prüfbericht, falls vorhanden': {
+            "en": 'The last inspection report, if you have one',
+            "tr": 'Varsa son muayene raporu',
+            "es": 'El último informe de inspección, si lo tiene'},
+        'Die Blitzschutzanlage am Dach': {
+            "en": 'The lightning protection on the roof',
+            "tr": 'Çatıdaki yıldırımdan korunma sistemi',
+            "es": 'La protección contra rayos del tejado'},
+        'Die Decken der Räume, in die Melder sollen': {
+            "en": 'The ceilings of the rooms that need alarms',
+            "tr": 'Dedektör takılacak odaların tavanları',
+            "es": 'Los techos de las habitaciones donde irán detectores'},
+        'Die Hausseiten bzw. Räume, die überwacht werden sollen': {
+            "en": 'The sides of the house or the rooms to be monitored',
+            "tr": 'İzlenecek ev cepheleri veya odalar',
+            "es": 'Los lados de la casa o las habitaciones a vigilar'},
+        'Die Stelle, an der Router oder Rekorder stehen': {
+            "en": 'Where the router or recorder is',
+            "tr": 'Modem veya kayıt cihazının bulunduğu yer',
+            "es": 'Donde están el router o el grabador'},
+        'Die Stelle, an der das Gerät angeschlossen wird': {
+            "en": 'Where the appliance will be connected',
+            "tr": 'Cihazın bağlanacağı yer',
+            "es": 'Donde se conectará el aparato'},
+        'Die Stelle, an der die Leitungen ins Haus gehen': {
+            "en": 'Where the cables enter the house',
+            "tr": 'Kabloların eve girdiği yer',
+            "es": 'Donde entran los cables en la casa'},
+        'Einen der Melder aus der Nähe, mit Typenschild': {
+            "en": 'One of the alarms close up, with its label',
+            "tr": 'Dedektörlerden birinin etiketiyle yakın çekimi',
+            "es": 'Uno de los detectores de cerca, con su placa'},
+        'Eingangstür und gut erreichbare Fenster': {
+            "en": 'The front door and easily reached windows',
+            "tr": 'Giriş kapısı ve kolay ulaşılan pencereler',
+            "es": 'La puerta de entrada y las ventanas de fácil acceso'},
+        'Gibt es dort Steckdosen, oder soll fest angeschlossen werden?': {
+            "en": 'Are there sockets there, or should it be hard-wired?',
+            "tr": 'Orada priz var mı, yoksa sabit bağlantı mı yapılsın?',
+            "es": '¿Hay enchufes allí o se debe conectar de forma fija?'},
+        'Gibt es im Sicherungskasten schon einen Überspannungsschutz?': {
+            "en": 'Is there already surge protection in the fuse box?',
+            "tr": 'Sigorta kutusunda zaten aşırı gerilim koruması var mı?',
+            "es": '¿Ya hay protección contra sobretensiones en el cuadro?'},
+        'In wie vielen Räumen sollen Melder hängen?': {
+            "en": 'How many rooms need alarms?',
+            "tr": 'Kaç odaya dedektör takılacak?',
+            "es": '¿En cuántas habitaciones irán detectores?'},
+        'Ist im Sicherungskasten noch Platz frei?': {
+            "en": 'Is there free space in the fuse box?',
+            "tr": 'Sigorta kutusunda boş yer var mı?',
+            "es": '¿Queda espacio libre en el cuadro?'},
+        'Mit Batterie oder fest angeschlossen?': {
+            "en": 'Battery or hard-wired?',
+            "tr": 'Pilli mi, sabit bağlantılı mı?',
+            "es": '¿Con pila o conectado de forma fija?'},
+        'Muss die Leitung durch eine Außenwand?': {
+            "en": 'Does the cable have to go through an outside wall?',
+            "tr": 'Kablo dış duvardan geçmek zorunda mı?',
+            "es": '¿Tiene que atravesar el cable un muro exterior?'},
+        'Soll außen eine Sirene hängen?': {
+            "en": 'Should there be a siren outside?',
+            "tr": 'Dışarıya siren takılsın mı?',
+            "es": '¿Quiere una sirena en el exterior?'},
+        'Soll die Anlage per Funk arbeiten oder verkabelt werden?': {
+            "en": 'Should the system be wireless or wired?',
+            "tr": 'Sistem kablosuz mu, kablolu mu olsun?',
+            "es": '¿El sistema debe ser inalámbrico o cableado?'},
+        'Soll eine Wallbox vorbereitet werden?': {
+            "en": 'Should a wallbox be prepared?',
+            "tr": 'Wallbox için hazırlık yapılsın mı?',
+            "es": '¿Se debe preparar un wallbox?'},
+        'Sollen die Melder per Funk vernetzt sein?': {
+            "en": 'Should the alarms be wirelessly linked?',
+            "tr": 'Dedektörler kablosuz olarak birbirine bağlansın mı?',
+            "es": '¿Deben estar interconectados por radio los detectores?'},
+        'Sollen die alten Leitungen entfernt werden?': {
+            "en": 'Should the old wiring be removed?',
+            "tr": 'Eski hatlar kaldırılsın mı?',
+            "es": '¿Se debe retirar la instalación antigua?'},
+        'Sollen wir die Kameras mitbringen?': {
+            "en": 'Should we bring the cameras?',
+            "tr": 'Kameraları biz mi getirelim?',
+            "es": '¿Llevamos nosotros las cámaras?'},
+        'Sollen wir die Paneele mitbringen?': {
+            "en": 'Should we bring the panels?',
+            "tr": 'Panelleri biz mi getirelim?',
+            "es": '¿Llevamos nosotros los paneles?'},
+        'Steht auf dem Typenschild, dass das Gerät asbestfrei ist?': {
+            "en": 'Does the rating plate say the unit is asbestos-free?',
+            "tr": 'Etikette cihazın asbestsiz olduğu yazıyor mu?',
+            "es": '¿Indica la placa que el aparato no contiene amianto?'},
+        'Steht das Haus schon, oder ist es ein Neubau?': {
+            "en": 'Is the house already built, or is it a new build?',
+            "tr": 'Ev zaten var mı, yoksa yeni yapı mı?',
+            "es": '¿La casa ya existe o es una obra nueva?'},
+        'Welche Ausstattung planen Sie?': {
+            "en": 'What level of fittings are you planning?',
+            "tr": 'Hangi donanım düzeyini planlıyorsunuz?',
+            "es": '¿Qué nivel de equipamiento tiene previsto?'},
+        'Welche Prüfung brauchen Sie?': {
+            "en": 'Which inspection do you need?',
+            "tr": 'Hangi muayeneye ihtiyacınız var?',
+            "es": '¿Qué inspección necesita?'},
+        'Wie groß ist der Raum (m²)?': {
+            "en": 'How big is the room (m²)?',
+            "tr": 'Oda kaç m²?',
+            "es": '¿Qué superficie tiene la habitación (m²)?'},
+        'Wie groß wird die Wohnfläche (m²)?': {
+            "en": 'How big will the living area be (m²)?',
+            "tr": 'Yaşam alanı kaç m² olacak?',
+            "es": '¿Qué superficie habitable tendrá (m²)?'},
+        'Wie viel Modulleistung hat Ihr Balkonkraftwerk?': {
+            "en": 'What is the module output of your balcony solar system?',
+            "tr": 'Balkon güneş sisteminizin modül gücü ne kadar?',
+            "es": '¿Qué potencia de módulos tiene su sistema solar de balcón?'},
+        'Wie viele Gebäude haben eine Blitzschutzanlage?': {
+            "en": 'How many buildings have lightning protection?',
+            "tr": 'Kaç binada yıldırımdan korunma sistemi var?',
+            "es": '¿Cuántos edificios tienen protección contra rayos?'},
+        'Wie viele Heizpaneele sollen montiert werden?': {
+            "en": 'How many heating panels should be mounted?',
+            "tr": 'Kaç ısıtma paneli monte edilecek?',
+            "es": '¿Cuántos paneles calefactores se deben montar?'},
+        'Wie viele Kameras sollen es sein?': {
+            "en": 'How many cameras do you want?',
+            "tr": 'Kaç kamera olsun?',
+            "es": '¿Cuántas cámaras quiere?'},
+        'Wie viele Meter sind es vom Sicherungskasten bis zum Balkon?': {
+            "en": 'How many metres is it from the fuse box to the balcony?',
+            "tr": 'Sigorta kutusundan balkona kaç metre var?',
+            "es": '¿Cuántos metros hay del cuadro al balcón?'},
+        'Wie viele Meter sind es vom Sicherungskasten bis zum Gerät?': {
+            "en": 'How many metres is it from the fuse box to the appliance?',
+            "tr": 'Sigorta kutusundan cihaza kaç metre var?',
+            "es": '¿Cuántos metros hay del cuadro al aparato?'},
+        'Wie viele Module sollen wir mitmontieren?': {
+            "en": 'How many modules should we mount as well?',
+            "tr": 'Kaç modülü de biz monte edelim?',
+            "es": '¿Cuántos módulos montamos también?'},
+        'Wie viele Nachtspeicheröfen sollen raus?': {
+            "en": 'How many storage heaters should come out?',
+            "tr": 'Kaç gece depolu soba sökülecek?',
+            "es": '¿Cuántos acumuladores hay que retirar?'},
+        'Wie viele Rauchmelder sind es?': {
+            "en": 'How many smoke alarms are there?',
+            "tr": 'Kaç duman dedektörü var?',
+            "es": '¿Cuántos detectores de humo hay?'},
+        'Wie viele Sicherungskästen sollen einen Überspannungsschutz bekommen?': {
+            "en": 'How many fuse boxes should get surge protection?',
+            "tr": 'Kaç sigorta kutusuna aşırı gerilim koruması takılacak?',
+            "es": '¿Cuántos cuadros deben llevar protección contra sobretensiones?'},
+        'Wie viele Steckdosen, Schalter und Lampenauslässe soll der Raum haben?': {
+            "en": 'How many sockets, switches and light points should the room have?',
+            "tr": 'Odada kaç priz, anahtar ve lamba çıkışı olsun?',
+            "es": '¿Cuántos enchufes, interruptores y puntos de luz debe tener la habitación?'},
+        'Wie viele Türen, Fenster und Räume sollen gesichert werden?': {
+            "en": 'How many doors, windows and rooms should be secured?',
+            "tr": 'Kaç kapı, pencere ve oda korunacak?',
+            "es": '¿Cuántas puertas, ventanas y habitaciones se deben proteger?'},
+        'Wo soll die Schüssel hin?': {
+            "en": 'Where should the dish go?',
+            "tr": 'Çanak nereye takılacak?',
+            "es": '¿Dónde irá la antena?'},
+        'Wo sollen die Kameras hängen?': {
+            "en": 'Where should the cameras go?',
+            "tr": 'Kameralar nereye takılacak?',
+            "es": '¿Dónde irán las cámaras?'},
+    },
+    "OPTIONS": {
+        '11 kW': {
+            "en": '11 kW',
+            "tr": '11 kW',
+            "es": '11 kW'},
+        '22 kW': {
+            "en": '22 kW',
+            "tr": '22 kW',
+            "es": '22 kW'},
+        '230 V, fest angeschlossen': {
+            "en": '230 V, hard-wired',
+            "tr": '230 V, sabit bağlantılı',
+            "es": '230 V, conexión fija'},
+        'Alte Anlage erneuern': {
+            "en": 'Replace the old system',
+            "tr": 'Eski sistemi yenileme',
+            "es": 'Renovar la instalación antigua'},
+        'An Wand oder Balkon': {
+            "en": 'On a wall or balcony',
+            "tr": 'Duvara veya balkona',
+            "es": 'En pared o balcón'},
+        'Anlage reparieren': {
+            "en": 'Repair the system',
+            "tr": 'Sistemi onarma',
+            "es": 'Reparar la instalación'},
+        'Anlage tauschen': {
+            "en": 'Replace the system',
+            "tr": 'Sistemi değiştirme',
+            "es": 'Sustituir la instalación'},
+        'Auf dem Dach': {
+            "en": 'On the roof',
+            "tr": 'Çatıda',
+            "es": 'En el tejado'},
+        'Auf einer Stele bzw. einem Standfuß': {
+            "en": 'On a post or stand',
+            "tr": 'Direk veya ayak üzerinde',
+            "es": 'En un poste o pie'},
+        'Aufputz im Kabelkanal': {
+            "en": 'Surface-mounted in trunking',
+            "tr": 'Kablo kanalında sıva üstü',
+            "es": 'En superficie, en canaleta'},
+        'Aufputz oder im Kabelkanal': {
+            "en": 'Surface-mounted or in trunking',
+            "tr": 'Sıva üstü veya kablo kanalında',
+            "es": 'En superficie o en canaleta'},
+        'Außen an der Fassade': {
+            "en": 'Outside on the façade',
+            "tr": 'Dışarıda, cephede',
+            "es": 'Fuera, en la fachada'},
+        'Batterie (10-Jahres-Batterie)': {
+            "en": 'Battery (10-year battery)',
+            "tr": 'Pil (10 yıllık pil)',
+            "es": 'Pila (pila de 10 años)'},
+        'Bestehenden Zählerschrank ertüchtigen': {
+            "en": 'Upgrade the existing meter cabinet',
+            "tr": 'Mevcut sayaç panosunu güçlendirme',
+            "es": 'Adecuar el armario de contadores existente'},
+        'Bis 4 (Quad-LNB)': {
+            "en": 'Up to 4 (quad LNB)',
+            "tr": "4'e kadar (quad LNB)",
+            "es": 'Hasta 4 (LNB quad)'},
+        'Detaillierte Prüfung mit Messung': {
+            "en": 'Full inspection with measurements',
+            "tr": 'Ölçümlü ayrıntılı muayene',
+            "es": 'Inspección detallada con mediciones'},
+        'Einfamilien- oder Reihenhaus': {
+            "en": 'Detached or terraced house',
+            "tr": 'Müstakil veya sıra ev',
+            "es": 'Vivienda unifamiliar o adosada'},
+        'Festanschluss an neuer Anschlussdose': {
+            "en": 'Hard-wired to a new connection box',
+            "tr": 'Yeni bağlantı kutusuna sabit bağlantı',
+            "es": 'Conexión fija a una caja de conexión nueva'},
+        'Funk': {
+            "en": 'Wireless',
+            "tr": 'Kablosuz',
+            "es": 'Inalámbrico'},
+        'Gehoben': {
+            "en": 'High-end',
+            "tr": 'Üst segment',
+            "es": 'Alto'},
+        'Geschirrspüler oder Waschmaschine (230 V)': {
+            "en": 'Dishwasher or washing machine (230 V)',
+            "tr": 'Bulaşık veya çamaşır makinesi (230 V)',
+            "es": 'Lavavajillas o lavadora (230 V)'},
+        'Innen': {
+            "en": 'Indoors',
+            "tr": 'İç mekân',
+            "es": 'Interior'},
+        'Ja, asbesthaltig': {
+            "en": 'Yes, contains asbestos',
+            "tr": 'Evet, asbest içeriyor',
+            "es": 'Sí, contiene amianto'},
+        'Ja, mit Überspannungsschutz im Verteiler': {
+            "en": 'Yes, with surge protection in the board',
+            "tr": 'Evet, panoda aşırı gerilim korumasıyla',
+            "es": 'Sí, con protección contra sobretensiones en el cuadro'},
+        'Mehr als 4 (mit Multischalter)': {
+            "en": 'More than 4 (with multiswitch)',
+            "tr": "4'ten fazla (multiswitch ile)",
+            "es": 'Más de 4 (con multiswitch)'},
+        'Mehrparteienhaus oder Tiefgarage': {
+            "en": 'Apartment building or underground car park',
+            "tr": 'Çok daireli bina veya kapalı otopark',
+            "es": 'Edificio plurifamiliar o garaje subterráneo'},
+        'Nachrüstung am bestehenden Haus': {
+            "en": 'Retrofit on an existing house',
+            "tr": 'Mevcut eve sonradan ekleme',
+            "es": 'Instalación en una casa existente'},
+        'Nein, laut Typenschild schadstofffrei': {
+            "en": 'No, free of pollutants per the rating plate',
+            "tr": 'Hayır, etikete göre zararlı madde içermiyor',
+            "es": 'No, sin sustancias nocivas según la placa'},
+        'Neubau, Fundamenterder vorhanden': {
+            "en": 'New build, foundation earth in place',
+            "tr": 'Yeni yapı, temel topraklaması mevcut',
+            "es": 'Obra nueva, con toma de tierra de cimentación'},
+        'Neue Stromkreise setzen': {
+            "en": 'Add new circuits',
+            "tr": 'Yeni devreler ekleme',
+            "es": 'Añadir circuitos nuevos'},
+        'Neuer Zählerschrank': {
+            "en": 'New meter cabinet',
+            "tr": 'Yeni sayaç panosu',
+            "es": 'Armario de contadores nuevo'},
+        'Nur FI-Schutzschalter nachrüsten': {
+            "en": 'Only add an RCD',
+            "tr": 'Sadece kaçak akım rölesi ekleme',
+            "es": 'Solo añadir un diferencial'},
+        'Nur Sichtprüfung': {
+            "en": 'Visual inspection only',
+            "tr": 'Sadece gözle kontrol',
+            "es": 'Solo inspección visual'},
+        'Photovoltaik oder Speicher': {
+            "en": 'Solar PV or battery storage',
+            "tr": 'Güneş enerjisi veya enerji depolama',
+            "es": 'Fotovoltaica o batería'},
+        'Schuko-Außensteckdose (bis 960 Wp)': {
+            "en": 'Schuko outdoor socket (up to 960 Wp)',
+            "tr": "Schuko dış priz (960 Wp'ye kadar)",
+            "es": 'Enchufe exterior Schuko (hasta 960 Wp)'},
+        'Stecker an vorhandener Steckdose': {
+            "en": 'Plug into an existing socket',
+            "tr": 'Mevcut prize fişle',
+            "es": 'Enchufado a una toma existente'},
+        'Verkabelt': {
+            "en": 'Wired',
+            "tr": 'Kablolu',
+            "es": 'Cableado'},
+        'Wallbox': {
+            "en": 'Wallbox',
+            "tr": 'Wallbox',
+            "es": 'Wallbox'},
+        'Wieland-Einspeisesteckdose (über 960 Wp)': {
+            "en": 'Wieland feed-in socket (over 960 Wp)',
+            "tr": 'Wieland besleme prizi (960 Wp üzeri)',
+            "es": 'Toma de inyección Wieland (más de 960 Wp)'},
+        'Wärmepumpe': {
+            "en": 'Heat pump',
+            "tr": 'Isı pompası',
+            "es": 'Bomba de calor'},
+        'Überspannungsschutz Typ 1 schon vorhanden': {
+            "en": 'Type 1 surge protection already fitted',
+            "tr": 'Tip 1 aşırı gerilim koruması zaten var',
+            "es": 'Ya hay protección contra sobretensiones tipo 1'},
+        'Am Abend oder am Samstag': {
+            "en": 'In the evening or on Saturday',
+            "tr": 'Akşam veya cumartesi',
+            "es": 'Por la tarde-noche o el sábado'},
+        'Außen am Haus': {
+            "en": 'Outside on the house',
+            "tr": 'Evin dışında',
+            "es": 'Fuera, en la casa'},
+        'Bis 960 Wp': {
+            "en": 'Up to 960 Wp',
+            "tr": "960 Wp'ye kadar",
+            "es": 'Hasta 960 Wp'},
+        'Bis zu 4': {
+            "en": 'Up to 4',
+            "tr": "4'e kadar",
+            "es": 'Hasta 4'},
+        'Das Haus steht schon': {
+            "en": 'The house is already built',
+            "tr": 'Ev zaten var',
+            "es": 'La casa ya existe'},
+        'Fest an 230 V': {
+            "en": 'Hard-wired to 230 V',
+            "tr": "230 V'a sabit bağlı",
+            "es": 'Fijo a 230 V'},
+        'Fest anschließen': {
+            "en": 'Hard-wire it',
+            "tr": 'Sabit bağlansın',
+            "es": 'Conectar de forma fija'},
+        'Ja, asbestfrei': {
+            "en": 'Yes, asbestos-free',
+            "tr": 'Evet, asbestsiz',
+            "es": 'Sí, sin amianto'},
+        'Mehr als 4': {
+            "en": 'More than 4',
+            "tr": "4'ten fazla",
+            "es": 'Más de 4'},
+        'Mehr als 960 Wp': {
+            "en": 'More than 960 Wp',
+            "tr": "960 Wp'den fazla",
+            "es": 'Más de 960 Wp'},
+        'Mit Batterie': {
+            "en": 'Battery',
+            "tr": 'Pilli',
+            "es": 'Con pila'},
+        'Nein oder weiß nicht': {
+            "en": "No, or I don't know",
+            "tr": 'Hayır veya bilmiyorum',
+            "es": 'No o no lo sé'},
+        'Nein, es ist asbesthaltig': {
+            "en": 'No, it contains asbestos',
+            "tr": 'Hayır, asbest içeriyor',
+            "es": 'No, contiene amianto'},
+        'Neubau': {
+            "en": 'New build',
+            "tr": 'Yeni yapı',
+            "es": 'Obra nueva'},
+        'Nur eine Sichtprüfung': {
+            "en": 'Just a visual inspection',
+            "tr": 'Yalnızca gözle kontrol',
+            "es": 'Solo una inspección visual'},
+        'Prüfung mit Messung': {
+            "en": 'Inspection with measurements',
+            "tr": 'Ölçümlü muayene',
+            "es": 'Inspección con mediciones'},
+        'Steckdose vorhanden': {
+            "en": 'There is a socket',
+            "tr": 'Priz var',
+            "es": 'Hay enchufe'},
+        'Weiß nicht': {
+            "en": "Don't know",
+            "tr": 'Bilmiyorum',
+            "es": 'No lo sé'},
+    },
+    "QUOTE_LINES": {
+        '230-V-Anschluss des Melders (Elektrofachkraft)': {
+            "en": '230 V connection of the alarm (electrician)',
+            "tr": 'Dedektörün 230 V bağlantısı (elektrik teknisyeni)',
+            "es": 'Conexión a 230 V del detector (electricista)'},
+        'Anschlussdose setzen und fest anschließen': {
+            "en": 'Fit a connection box and hard-wire',
+            "tr": 'Bağlantı kutusu takma ve sabit bağlama',
+            "es": 'Colocar caja de conexión y conectar de forma fija'},
+        'Außen- bzw. Einspeisesteckdose setzen und anschließen': {
+            "en": 'Fit and connect the outdoor or feed-in socket',
+            "tr": 'Dış priz veya besleme prizi takma ve bağlama',
+            "es": 'Colocar y conectar el enchufe exterior o la toma de inyección'},
+        'Außensirene mit Blitzleuchte setzen': {
+            "en": 'Fit an outdoor siren with strobe',
+            "tr": 'Flaşörlü dış siren takma',
+            "es": 'Colocar sirena exterior con luz destellante'},
+        'Bewegungsmelder setzen und einstellen': {
+            "en": 'Fit and adjust the motion sensor',
+            "tr": 'Hareket sensörü takma ve ayarlama',
+            "es": 'Colocar y ajustar el detector de movimiento'},
+        'Dachsparren- bzw. Wandhalter': {
+            "en": 'Rafter or wall bracket',
+            "tr": 'Çatı kirişi veya duvar tutucusu',
+            "es": 'Soporte de cabio o de pared'},
+        'Dosen setzen, verdrahten und anschließen': {
+            "en": 'Fit, wire and connect the boxes',
+            "tr": 'Kutuları takma, kablolama ve bağlama',
+            "es": 'Colocar, cablear y conectar las cajas'},
+        'Entsorgung der Geräte': {
+            "en": 'Disposal of the units',
+            "tr": 'Cihazların bertarafı',
+            "es": 'Eliminación de los aparatos'},
+        'Erdung und Potentialausgleich': {
+            "en": 'Earthing and equipotential bonding',
+            "tr": 'Topraklama ve eş potansiyel bağlantı',
+            "es": 'Puesta a tierra y equipotencialidad'},
+        'Erdungsanlage (Tiefen- oder Ringerder) herstellen': {
+            "en": 'Install the earthing system (rod or ring earth)',
+            "tr": 'Topraklama sistemi kurma (derin veya halka topraklama)',
+            "es": 'Ejecutar la puesta a tierra (pica o anillo)'},
+        'Fangeinrichtung und Ableitungen montieren': {
+            "en": 'Mount air terminals and down conductors',
+            "tr": 'Yakalama ucu ve iniş iletkenlerini monte etme',
+            "es": 'Montar captadores y bajantes'},
+        'Fehlersuche, Reparatur und Funktionsprüfung': {
+            "en": 'Fault finding, repair and function test',
+            "tr": 'Arıza tespiti, onarım ve fonksiyon testi',
+            "es": 'Localización de averías, reparación y prueba de funcionamiento'},
+        'Funktionstest und Einweisung': {
+            "en": 'Function test and handover',
+            "tr": 'Fonksiyon testi ve kullanım bilgilendirmesi',
+            "es": 'Prueba de funcionamiento e instrucciones'},
+        'Gerät anschließen und prüfen': {
+            "en": 'Connect and test the appliance',
+            "tr": 'Cihazı bağlama ve test etme',
+            "es": 'Conectar y comprobar el aparato'},
+        'Gerät ausbauen und abtransportieren': {
+            "en": 'Remove and take away the unit',
+            "tr": 'Cihazı sökme ve götürme',
+            "es": 'Desmontar y retirar el aparato'},
+        'Geräte abklemmen und Anschlüsse sichern': {
+            "en": 'Disconnect the units and make the connections safe',
+            "tr": 'Cihazların bağlantısını kesme ve uçları emniyete alma',
+            "es": 'Desconectar los aparatos y asegurar las conexiones'},
+        'Heizpaneel an Wand oder Decke montieren': {
+            "en": 'Mount the heating panel on the wall or ceiling',
+            "tr": 'Isıtma panelini duvara veya tavana monte etme',
+            "es": 'Montar el panel calefactor en pared o techo'},
+        'IP-Kamera liefern': {
+            "en": 'Supply IP camera',
+            "tr": 'IP kamera temini',
+            "es": 'Suministro de cámara IP'},
+        'Infrarot-Heizpaneel liefern': {
+            "en": 'Supply infrared heating panel',
+            "tr": 'Kızılötesi ısıtma paneli temini',
+            "es": 'Suministro de panel calefactor de infrarrojos'},
+        'Innensirene setzen': {
+            "en": 'Fit the indoor siren',
+            "tr": 'İç siren takma',
+            "es": 'Colocar la sirena interior'},
+        'Innerer Blitzschutz: Überspannungsschutz und Potentialausgleich': {
+            "en": 'Internal lightning protection: surge protection and equipotential bonding',
+            "tr": 'İç yıldırım koruması: aşırı gerilim koruması ve eş potansiyel bağlantı',
+            "es": 'Protección interna contra rayos: sobretensiones y equipotencialidad'},
+        'Kamera montieren und ausrichten': {
+            "en": 'Mount and align the camera',
+            "tr": 'Kamerayı monte etme ve ayarlama',
+            "es": 'Montar y orientar la cámara'},
+        'Koaxleitung': {
+            "en": 'Coaxial cable',
+            "tr": 'Koaksiyel kablo',
+            "es": 'Cable coaxial'},
+        'Leerrohre, Schlitze und Dosen im Rohbau': {
+            "en": 'Conduits, chases and boxes in the shell',
+            "tr": 'Kaba inşaatta borular, kanallar ve kutular',
+            "es": 'Tubos, rozas y cajas en obra bruta'},
+        'Melder bzw. Kontakt setzen und einlernen': {
+            "en": 'Fit and pair the detector or contact',
+            "tr": 'Dedektör veya kontak takma ve eşleştirme',
+            "es": 'Colocar y emparejar el detector o contacto'},
+        'Melder tauschen (nach 10 Jahren)': {
+            "en": 'Replace the alarm (after 10 years)',
+            "tr": 'Dedektör değişimi (10 yıl sonra)',
+            "es": 'Sustituir el detector (a los 10 años)'},
+        'Melderleitung verlegen und auflegen': {
+            "en": 'Lay and terminate the detector cable',
+            "tr": 'Dedektör kablosunu döşeme ve bağlama',
+            "es": 'Tender y conectar el cable de detectores'},
+        'Messung der Erdungs- und Übergangswiderstände': {
+            "en": 'Measure earth and contact resistances',
+            "tr": 'Topraklama ve geçiş dirençlerinin ölçümü',
+            "es": 'Medición de resistencias de tierra y de contacto'},
+        'Messung und Prüfprotokoll': {
+            "en": 'Measurements and test report',
+            "tr": 'Ölçüm ve test tutanağı',
+            "es": 'Mediciones y acta de prueba'},
+        'Messung, Prüfbericht und Übergabe': {
+            "en": 'Measurements, test report and handover',
+            "tr": 'Ölçüm, test raporu ve teslim',
+            "es": 'Mediciones, informe de prueba y entrega'},
+        'Modul am Balkon bzw. an der Wand befestigen': {
+            "en": 'Fix the module to the balcony or wall',
+            "tr": 'Modülü balkona veya duvara sabitleme',
+            "es": 'Fijar el módulo al balcón o a la pared'},
+        'Montagestele bzw. Standfuß': {
+            "en": 'Mounting post or stand',
+            "tr": 'Montaj direği veya ayak',
+            "es": 'Poste o pie de montaje'},
+        'Montieren, ausrichten und Leitungen anschließen': {
+            "en": 'Mount, align and connect the cables',
+            "tr": 'Monte etme, ayarlama ve kabloları bağlama',
+            "es": 'Montar, orientar y conectar los cables'},
+        'Multischalter setzen': {
+            "en": 'Fit a multiswitch',
+            "tr": 'Multiswitch takma',
+            "es": 'Colocar un multiswitch'},
+        'Netzwerkleitung verlegen': {
+            "en": 'Lay network cable',
+            "tr": 'Ağ kablosu döşeme',
+            "es": 'Tender cable de red'},
+        'Prüfbericht': {
+            "en": 'Inspection report',
+            "tr": 'Muayene raporu',
+            "es": 'Informe de inspección'},
+        'Rekorder bzw. App einrichten und einweisen': {
+            "en": 'Set up the recorder or app and explain it',
+            "tr": 'Kayıt cihazını veya uygulamayı kurma ve anlatma',
+            "es": 'Configurar el grabador o la app e instruir'},
+        'Schutzausrüstung und Verpackung': {
+            "en": 'Protective equipment and packaging',
+            "tr": 'Koruyucu ekipman ve ambalaj',
+            "es": 'Equipo de protección y embalaje'},
+        'Schüssel 80 cm mit Quad-LNB': {
+            "en": '80 cm dish with quad LNB',
+            "tr": "Quad LNB'li 80 cm çanak",
+            "es": 'Antena de 80 cm con LNB quad'},
+        'Sicht- und Funktionsprüfung je Melder': {
+            "en": 'Visual and function check per alarm',
+            "tr": 'Dedektör başına gözle ve fonksiyon kontrolü',
+            "es": 'Revisión visual y de funcionamiento por detector'},
+        'Sichtprüfung der Fang-, Ableit- und Erdungsanlage': {
+            "en": 'Visual inspection of air terminals, down conductors and earthing',
+            "tr": 'Yakalama, iniş ve topraklama sisteminin gözle kontrolü',
+            "es": 'Inspección visual de captadores, bajantes y puesta a tierra'},
+        'Wallbox-Check vor Ort (Machbarkeit und Angebot)': {
+            "en": 'On-site wallbox check (feasibility and quote)',
+            "tr": 'Yerinde wallbox kontrolü (uygulanabilirlik ve teklif)',
+            "es": 'Revisión del wallbox in situ (viabilidad y presupuesto)'},
+        'Zentrale mit Bedienteil montieren und programmieren': {
+            "en": 'Mount and program the control panel and keypad',
+            "tr": 'Kontrol paneli ve tuş takımını monte etme ve programlama',
+            "es": 'Montar y programar la central con teclado'},
+        'Zuleitung 5×6 mm² für eine Wallbox vorbereiten': {
+            "en": 'Prepare a 5×6 mm² supply cable for a wallbox',
+            "tr": 'Wallbox için 5×6 mm² besleme hattı hazırlama',
+            "es": 'Preparar una línea de 5×6 mm² para un wallbox'},
+        'Zählerplatz umbauen und Bestand ertüchtigen': {
+            "en": 'Rebuild the meter position and upgrade the existing cabinet',
+            "tr": 'Sayaç yerini yeniden düzenleme ve mevcut panoyu güçlendirme',
+            "es": 'Reformar el emplazamiento del contador y adecuar el existente'},
+        'Überspannungsschutz Typ 1+2 setzen und anschließen': {
+            "en": 'Fit and connect type 1+2 surge protection',
+            "tr": 'Tip 1+2 aşırı gerilim koruması takma ve bağlama',
+            "es": 'Colocar y conectar protección contra sobretensiones tipo 1+2'},
+    },
+    "NOTES": {
+        'Absicherung und Leitungsquerschnitt richten sich nach der Herstellerangabe des Geräts. Ein Gerät mit 400 V braucht einen dreipoligen Leitungsschutzschalter und eine fünfadrige Leitung; das wird vor Ort abgestimmt.': {
+            "en": "Fuse rating and cable size follow the appliance manufacturer's specification. A 400 V appliance needs a three-pole circuit breaker and a five-core cable; this is agreed on site.",
+            "tr": "Sigorta ve kablo kesiti cihaz üreticisinin verilerine göre belirlenir. 400 V'luk bir cihaz üç kutuplu bir hat koruma şalteri ve beş damarlı bir kablo gerektirir; bu yerinde netleştirilir.",
+            "es": 'La protección y la sección del cable dependen de los datos del fabricante del aparato. Un aparato de 400 V necesita un magnetotérmico tripolar y un cable de cinco hilos; se acuerda in situ.'},
+        'Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot. Eine Anmeldung beim Netzbetreiber ist nicht mehr nötig; die Registrierung im Marktstammdatenregister genügt (Verbraucherzentrale Niedersachsen, Stand 24.08.2026).': {
+            "en": 'The balcony solar system itself is not part of this quote. Notifying the grid operator is no longer required; registering in the Marktstammdatenregister is enough (Verbraucherzentrale Niedersachsen, as of 24.08.2026).',
+            "tr": 'Balkon güneş sisteminin kendisi bu teklife dahil değildir. Şebeke işletmecisine bildirim artık gerekli değildir; Marktstammdatenregister kaydı yeterlidir (Verbraucherzentrale Niedersachsen, 24.08.2026 itibarıyla).',
+            "es": 'El sistema solar de balcón en sí no forma parte de esta oferta. Ya no hace falta notificarlo a la distribuidora; basta con registrarlo en el Marktstammdatenregister (Verbraucherzentrale Niedersachsen, a 24.08.2026).'},
+        'Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot; die Meldung beim Netzbetreiber bitte vorab klären.': {
+            "en": 'The balcony solar system itself is not part of this quote; please check notification to the grid operator beforehand.',
+            "tr": 'Balkon güneş sisteminin kendisi bu teklife dahil değildir; şebeke işletmecisine bildirimi lütfen önceden netleştirin.',
+            "es": 'El sistema solar de balcón en sí no forma parte de esta oferta; aclare antes la notificación a la distribuidora.'},
+        'Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot; ob und wo es anzumelden ist, bitte vorab klären.': {
+            "en": 'The balcony solar system itself is not part of this quote; please check beforehand whether and where it must be registered.',
+            "tr": 'Balkon güneş sisteminin kendisi bu teklife dahil değildir; kaydının gerekip gerekmediğini ve nereye yapılacağını lütfen önceden netleştirin.',
+            "es": 'El sistema solar de balcón en sí no forma parte de esta oferta; aclare antes si debe registrarse y dónde.'},
+        'Das Gerät stellt der Auftraggeber; Montage und Anschluss erfolgen nach Herstellerangabe.': {
+            "en": "The client supplies the appliance; mounting and connection follow the manufacturer's instructions.",
+            "tr": 'Cihazı iş veren temin eder; montaj ve bağlantı üretici talimatlarına göre yapılır.',
+            "es": 'El cliente aporta el aparato; el montaje y la conexión se hacen según las indicaciones del fabricante.'},
+        'Den Bildbereich der Kameras vor der Montage festlegen: Ob Gehweg oder Nachbargrundstück im Bild sein dürfen, regelt das Datenschutzrecht.': {
+            "en": "Decide the cameras' field of view before mounting: data protection law governs whether the pavement or a neighbour's property may be in the picture.",
+            "tr": 'Kameraların görüş alanını montajdan önce belirleyin: Kaldırımın veya komşu arsanın görüntüde olup olamayacağını veri koruma hukuku düzenler.',
+            "es": 'Defina el campo de visión de las cámaras antes del montaje: la normativa de protección de datos regula si la acera o la parcela vecina pueden aparecer en la imagen.'},
+        'Ein fest angeschlossener 230-V-Melder wird von einer Elektrofachkraft angeschlossen; ein Anschluss an der Decke wird vorausgesetzt.': {
+            "en": 'A hard-wired 230 V alarm is connected by a qualified electrician; a supply point on the ceiling is assumed.',
+            "tr": "Sabit bağlantılı 230 V'luk bir dedektörü elektrik teknisyeni bağlar; tavanda bir bağlantı noktası olduğu varsayılır.",
+            "es": 'Un detector fijo de 230 V lo conecta un electricista cualificado; se presupone una toma en el techo.'},
+        'Für Wärmepumpe, Wallbox oder Speicher kann in Deutschland die Anmeldung als steuerbare Verbrauchseinrichtung (§ 14a EnWG) und Platz für eine Steuerbox im Zählerschrank nötig sein; bitte mit dem Netzbetreiber klären (Stand 12/2026, bitte prüfen).': {
+            "en": 'In Germany a heat pump, wallbox or battery may need registering as a controllable consumer (§ 14a EnWG) and space for a control box in the meter cabinet; please check with the grid operator (as of 12/2026, please verify).',
+            "tr": "Almanya'da ısı pompası, wallbox veya depolama için kontrol edilebilir tüketim cihazı olarak kayıt (§ 14a EnWG) ve sayaç panosunda kontrol kutusu için yer gerekebilir; lütfen şebeke işletmecisiyle netleştirin (12/2026 itibarıyla, lütfen kontrol edin).",
+            "es": 'En Alemania, una bomba de calor, un wallbox o una batería pueden requerir el registro como consumidor controlable (§ 14a EnWG) y espacio para una caja de control en el armario de contadores; consúltelo con la distribuidora (a 12/2026, verifíquelo).'},
+        'Für außen eine Leuchte mit passender Schutzart wählen, mindestens IP44.': {
+            "en": 'For outdoors choose a light with a suitable protection rating, at least IP44.',
+            "tr": 'Dış mekân için uygun koruma sınıfına sahip, en az IP44 bir armatür seçin.',
+            "es": 'Para exterior elija una luminaria con el grado de protección adecuado, como mínimo IP44.'},
+        'Für eine Wallbox mit 22 kW bitte vor der Bestellung die Zustimmung des Netzbetreibers einholen.': {
+            "en": "For a 22 kW wallbox please obtain the grid operator's approval before ordering.",
+            "tr": "22 kW'lık bir wallbox için lütfen sipariş vermeden önce şebeke işletmecisinin onayını alın.",
+            "es": 'Para un wallbox de 22 kW, obtenga la autorización de la distribuidora antes de pedirlo.'},
+        'Im Mehrparteienhaus vorab klären: Zustimmung von Eigentümergemeinschaft oder Vermieter, Leitungsweg in der Tiefgarage und Lastmanagement.': {
+            "en": "In an apartment building, check beforehand: consent of the owners' association or landlord, the cable route in the underground car park, and load management.",
+            "tr": 'Çok daireli binada önceden netleştirin: kat malikleri kurulu veya ev sahibinin onayı, kapalı otoparktaki kablo güzergâhı ve yük yönetimi.',
+            "es": 'En un edificio plurifamiliar, aclare antes: el consentimiento de la comunidad de propietarios o del arrendador, el recorrido del cable en el garaje y la gestión de carga.'},
+        'Im Neubau wird ein Fundamenterder vorausgesetzt, an den die Ableitungen angeschlossen werden.': {
+            "en": 'In a new build, a foundation earth electrode is assumed, to which the down conductors are connected.',
+            "tr": 'Yeni yapıda, iniş iletkenlerinin bağlanacağı bir temel topraklaması olduğu varsayılır.',
+            "es": 'En obra nueva se presupone una toma de tierra de cimentación a la que se conectan las bajantes.'},
+        'In Miet- und Eigentumswohnungen vor der Montage die Zustimmung von Vermieter bzw. Eigentümergemeinschaft einholen.': {
+            "en": "In rented or owner-occupied flats, obtain the consent of the landlord or owners' association before mounting.",
+            "tr": 'Kiralık veya mülk dairelerde montajdan önce ev sahibinin veya kat malikleri kurulunun onayını alın.',
+            "es": 'En pisos de alquiler o en propiedad horizontal, obtenga antes del montaje el consentimiento del arrendador o de la comunidad.'},
+        'Kabelkanal und Aufputzmaterial werden nach Aufmaß verrechnet.': {
+            "en": 'Trunking and surface-mounting material are charged by measurement.',
+            "tr": 'Kablo kanalı ve sıva üstü malzeme ölçüme göre faturalandırılır.',
+            "es": 'La canaleta y el material de superficie se facturan según medición.'},
+        'Klassische Nullung ohne getrennten Schutzleiter entspricht nicht dem Stand der Technik. Ein Weiterbetrieb nach Eingriff ist unzulässig; die betroffenen Stromkreise sind zu sanieren. Die Sanierung ist nicht Teil dieses Angebots und wird je Raum als eigene Position angeboten.': {
+            "en": 'Classic protective neutralling without a separate earth conductor does not meet current technical standards. Continued operation after any intervention is not permissible; the affected circuits have to be rewired. The rewiring is not part of this quote and is offered room by room as a separate item.',
+            "tr": 'Ayrı koruma iletkeni olmayan klasik sıfırlama, günümüz tekniğine uygun değildir. Müdahale sonrası kullanıma devam edilmesi caiz değildir; ilgili devreler yenilenmelidir. Yenileme bu teklifin parçası değildir ve oda bazında ayrı bir kalem olarak sunulur.',
+            "es": 'La puesta a neutro clásica sin conductor de protección independiente no se ajusta al estado de la técnica. No se admite seguir utilizándola tras una intervención; los circuitos afectados deben sanearse. El saneamiento no forma parte de esta oferta y se ofrece por habitación como partida aparte.'},
+        'Laufende Kosten für eine Aufschaltung auf eine Notrufzentrale oder einen Wachdienst kommen gesondert dazu.': {
+            "en": 'Running costs for connection to an alarm receiving centre or security service come on top.',
+            "tr": 'Bir alarm merkezine veya güvenlik hizmetine bağlantının sürekli maliyetleri ayrıca eklenir.',
+            "es": 'Los costes periódicos de conexión a una central receptora de alarmas o a un servicio de vigilancia se suman aparte.'},
+        'Mehrere Heizpaneele brauchen meist einen eigenen, passend abgesicherten Stromkreis. Ob der vorhandene reicht, wird vor Ort geprüft; ein neuer Stromkreis wird gesondert angeboten.': {
+            "en": 'Several heating panels usually need their own, suitably fused circuit. Whether the existing one is enough is checked on site; a new circuit is quoted separately.',
+            "tr": 'Birden fazla ısıtma paneli genellikle kendine ait, uygun sigortalı bir devre gerektirir. Mevcut devrenin yeterli olup olmadığı yerinde kontrol edilir; yeni bir devre ayrıca teklif edilir.',
+            "es": 'Varios paneles calefactores suelen necesitar un circuito propio con la protección adecuada. Se comprueba in situ si basta el existente; un circuito nuevo se presupuesta aparte.'},
+        'Ob für das Gebäude ein Blitzschutz vorgeschrieben ist, regeln Bauordnung und Normen des Landes; bitte vorab prüfen.': {
+            "en": 'Whether the building must have lightning protection is set by the building code and standards of the state or country; please check beforehand.',
+            "tr": 'Bina için yıldırımdan korunmanın zorunlu olup olmadığını eyaletin veya ülkenin yapı yönetmeliği ve normları belirler; lütfen önceden kontrol edin.',
+            "es": 'Si el edificio debe tener protección contra rayos lo determinan la normativa de construcción y las normas del país o región; compruébelo antes.'},
+        'Rauchwarnmelder sind spätestens nach zehn Jahren zu tauschen (Verbraucherzentrale, Stand 30.03.2026); der Tausch steht als Position auf Wunsch im Angebot.': {
+            "en": 'Smoke alarms must be replaced after ten years at the latest (Verbraucherzentrale, as of 30.03.2026); the replacement is listed in the quote as an optional item.',
+            "tr": 'Duman dedektörleri en geç on yıl sonra değiştirilmelidir (Verbraucherzentrale, 30.03.2026 itibarıyla); değişim teklifte isteğe bağlı kalem olarak yer alır.',
+            "es": 'Los detectores de humo deben sustituirse a más tardar a los diez años (Verbraucherzentrale, a 30.03.2026); la sustitución figura en la oferta como partida opcional.'},
+        'Reicht der alte Zählerschrank für die Wallbox nicht aus, wird seine Erneuerung gesondert angeboten.': {
+            "en": 'If the old meter cabinet is not adequate for the wallbox, replacing it is quoted separately.',
+            "tr": 'Eski sayaç panosu wallbox için yeterli değilse, yenilenmesi ayrıca teklif edilir.',
+            "es": 'Si el armario de contadores antiguo no basta para el wallbox, su renovación se presupuesta aparte.'},
+        'Zählerschrank, Hausanschluss und Fundamenterder sind eigene Positionen und werden gesondert angeboten.': {
+            "en": 'Meter cabinet, service connection and foundation earth are separate items and are quoted separately.',
+            "tr": 'Sayaç panosu, bina bağlantısı ve temel topraklaması ayrı kalemlerdir ve ayrıca teklif edilir.',
+            "es": 'El armario de contadores, la acometida y la toma de tierra de cimentación son partidas propias y se presupuestan aparte.'},
+        'Ältere Nachtspeicheröfen können asbesthaltig sein. Ob ein Gerät belastet ist, zeigt das Typenschild oder eine Prüfung vorab; belastete Geräte baut nur ein dafür zugelassener Fachbetrieb aus.': {
+            "en": 'Older storage heaters can contain asbestos. The rating plate or a prior test shows whether a unit is contaminated; contaminated units may only be removed by a specialist firm licensed for it.',
+            "tr": 'Eski gece depolu sobalar asbest içerebilir. Cihazın kirli olup olmadığını etiket veya önceden yapılan bir test gösterir; kirli cihazları yalnızca bu iş için yetkili bir uzman firma söker.',
+            "es": 'Los acumuladores antiguos pueden contener amianto. La placa de características o una prueba previa indican si un aparato está contaminado; los aparatos contaminados solo los retira una empresa autorizada para ello.'},
+        'Über 12 kVA Summen-Bemessungsleistung ist die vorherige Zustimmung des Netzbetreibers nötig (§ 19 Abs. 2 NAV); eine 22-kW-Wallbox daher vor der Bestellung beantragen.': {
+            "en": "Above 12 kVA total rated power the grid operator's prior approval is required (§ 19(2) NAV); so apply for a 22 kW wallbox before ordering it.",
+            "tr": "Toplam anma gücü 12 kVA'yı aşarsa şebeke işletmecisinin önceden onayı gerekir (§ 19 fıkra 2 NAV); bu nedenle 22 kW'lık wallbox için sipariş öncesinde başvurun.",
+            "es": 'Por encima de 12 kVA de potencia nominal total se necesita la autorización previa de la distribuidora (§ 19 apdo. 2 NAV); solicite por tanto un wallbox de 22 kW antes de pedirlo.'},
+        'Über 960 Wp Modulleistung ist eine Einspeisesteckdose (Wieland) nötig; bitte die Vorgaben des Landes prüfen.': {
+            "en": 'Above 960 Wp module output a feed-in socket (Wieland) is needed; please check the national rules.',
+            "tr": '960 Wp modül gücünün üzerinde bir besleme prizi (Wieland) gerekir; lütfen ülkenin kurallarını kontrol edin.',
+            "es": 'Por encima de 960 Wp de potencia de módulos se necesita una toma de inyección (Wieland); compruebe la normativa del país.'},
+        'Über 960 Wp bis höchstens 2.000 Wp Modulleistung und 800 VA Wechselrichterleistung ist ein Wieland-Stecker vorgeschrieben (Verbraucherzentrale Niedersachsen, Stand 24.08.2026).': {
+            "en": 'From over 960 Wp up to at most 2,000 Wp module output and 800 VA inverter output, a Wieland plug is required (Verbraucherzentrale Niedersachsen, as of 24.08.2026).',
+            "tr": '960 Wp üzeri en fazla 2.000 Wp modül gücü ve 800 VA inverter gücünde Wieland fişi zorunludur (Verbraucherzentrale Niedersachsen, 24.08.2026 itibarıyla).',
+            "es": 'Por encima de 960 Wp y hasta 2.000 Wp de potencia de módulos y 800 VA de inversor, es obligatorio un conector Wieland (Verbraucherzentrale Niedersachsen, a 24.08.2026).'},
+        'Blitz- und Überspannungsschutz für Haus und PV-Anlage.': {
+            "en": 'Lightning and surge protection for the house and the PV system.',
+            "tr": 'Ev ve güneş sistemi için yıldırım ve aşırı gerilim koruması.',
+            "es": 'Protección contra rayos y sobretensiones para la casa y la instalación fotovoltaica.'},
+        'Ein eigener Stromkreis für die Heizpaneele.': {
+            "en": 'A dedicated circuit for the heating panels.',
+            "tr": 'Isıtma panelleri için ayrı bir devre.',
+            "es": 'Un circuito propio para los paneles calefactores.'},
+        'Eine Alarmanlage zu den Kameras.': {
+            "en": 'An alarm system to go with the cameras.',
+            "tr": 'Kameralara ek bir alarm sistemi.',
+            "es": 'Un sistema de alarma junto a las cámaras.'},
+        'Kameras zur Alarmanlage.': {
+            "en": 'Cameras to go with the alarm system.',
+            "tr": 'Alarm sistemine ek kameralar.',
+            "es": 'Cámaras junto al sistema de alarma.'},
+        'Netzwerkdosen in den Wohnräumen.': {
+            "en": 'Network sockets in the living rooms.',
+            "tr": 'Yaşam alanlarında ağ prizleri.',
+            "es": 'Tomas de red en las estancias.'},
+        'Rauchwarnmelder für Schlafräume und Flure.': {
+            "en": 'Smoke alarms for bedrooms and hallways.',
+            "tr": 'Yatak odaları ve koridorlar için duman dedektörleri.',
+            "es": 'Detectores de humo para dormitorios y pasillos.'},
+        'Statt der Nachtspeicher: Infrarot-Heizpaneele.': {
+            "en": 'Instead of the storage heaters: infrared heating panels.',
+            "tr": 'Gece depolu sobalar yerine: kızılötesi ısıtma panelleri.',
+            "es": 'En lugar de los acumuladores: paneles calefactores de infrarrojos.'},
+        'Statt der Nachtspeicher: eine Wärmepumpe.': {
+            "en": 'Instead of the storage heaters: a heat pump.',
+            "tr": 'Gece depolu sobalar yerine: bir ısı pompası.',
+            "es": 'En lugar de los acumuladores: una bomba de calor.'},
+        'Wiederkehrende Prüfung der neuen Anlage.': {
+            "en": 'Periodic inspection of the new system.',
+            "tr": 'Yeni sistemin periyodik muayenesi.',
+            "es": 'Inspección periódica de la nueva instalación.'},
+        'Zählerschrank für den Neubau.': {
+            "en": 'A meter cabinet for the new build.',
+            "tr": 'Yeni yapı için sayaç panosu.',
+            "es": 'Un armario de contadores para la obra nueva.'},
+    },
+}
+_P10_REWORDED = (
+    'Herd- oder Kochfeldanschluss',
+    'Wallbox installieren (11 kW)',
+    'Werktag',
+    'Nacht/Sonntag',
+    'Klassische Nullung ohne getrennten Schutzleiter entspricht nicht dem Stand der Technik. Ein Weiterbetrieb nach Eingriff ist unzulässig; die betroffenen Stromkreise sind zu sanieren. Nicht im Angebot enthalten.',
+)
+for _old in _P10_REWORDED:
+    _owner = [t for t in (NOTES, QUOTE_LINES, OPTIONS, QUESTIONS, JOB_TITLES) if _old in t]
+    assert len(_owner) == 1, f"Wave E P10: {_old!r} is not in exactly one table"
+    del _owner[0][_old]
+for _name, _rows in _ELEKTRIK_WAVE_E_P10.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P10 row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave E P10-data-elektrik ──
+
+
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one
 # section at a time and so the coverage test can report which part is short.

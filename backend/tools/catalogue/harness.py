@@ -312,7 +312,7 @@ RULES = {
 # only shrink.
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
     "boden.ausgleich", "dachfenster.einbau", "elektrik.leitung_verlegen",
-    "elektrik.rauchmelder", "elektrik.smarthome", "elektrik.zaehlerschrank",
+    "elektrik.smarthome", "elektrik.zaehlerschrank",
     "fenster.markise", "fliesen.entfernen_dickbett", "garagentor.tausch",
     "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
     "garten.hecke_pflanzen", "garten.mauer_gabione", "garten.pool", "garten.rasen_neu",
@@ -329,7 +329,7 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "dach.flachdach", "dach.ziegel_umdecken", "dachfenster.einbau",
     "elektrik.aussensteckdose", "elektrik.datendose", "elektrik.einbauspots",
     "elektrik.gegensprechanlage", "elektrik.geraetepruefung", "elektrik.herdanschluss",
-    "elektrik.leitung_verlegen", "elektrik.leuchte_montieren", "elektrik.rauchmelder",
+    "elektrik.leitung_verlegen", "elektrik.leuchte_montieren",
     "elektrik.schalter_tauschen", "elektrik.smarthome", "elektrik.verteiler_klein",
     "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank", "fenster.markise",
     "fenster.rolladen", "fliesen.abdichtung", "fliesen.einzelne_ersetzen",
