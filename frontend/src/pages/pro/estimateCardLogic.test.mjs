@@ -13,7 +13,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
 const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
-        printedCents } = await import(
+        printedCents, priceKey, priceStatus, answersCurrent, stableKey,
+        retargetPerUnit, fmtField } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
@@ -178,6 +179,63 @@ ok(edits && !(setupLine.rate_key in edits), 'the setup line is not repriced');
 const after = wall.lines.reduce((n, ln) => n + lineNet({ ...ln, unit_price: edits[ln.rate_key] ?? ln.unit_price }), 0);
 ok(Math.abs(after - 8.5 * 40) < 0.5, `and the positions come to 8,50 €/m² (${(after / 40).toFixed(2)})`);
 ok(shareQty(1.75) === 0.438 && shareQty(1.5) === 0.375, 'a quarter of the hours, half up on thousandths');
+
+console.log('\n── a price belongs to the inputs it was computed for (ph-01, acc-01) ──');
+const posA = { answers: { flaeche_m2: '40', zustand: 'neubau' }, qtyOverrides: {}, rateEdits: {} };
+const posB = { answers: { zustand: 'neubau', flaeche_m2: '40' }, qtyOverrides: {}, rateEdits: {} };
+ok(priceKey(posA, null, 'de') === priceKey(posB, null, 'de'), 'the key does not depend on the order answers were given in');
+ok(priceKey(posA, null, 'de') !== priceKey({ ...posA, answers: { ...posA.answers, flaeche_m2: '4' } }, null, 'de'),
+   'a different quantity is a different key');
+ok(priceKey(posA, null, 'de') !== priceKey(posA, 55, 'de'), 'so is a different hourly rate');
+ok(priceKey(posA, null, 'de') !== priceKey(posA, null, 'en'), 'and a different language');
+ok(priceKey(posA, null, 'de') === priceKey({ ...posA, discount: '10', excluded: ['x'] }, null, 'de'),
+   'the Nachlass and unticked lines are applied on the card and need no new estimate');
+ok(stableKey({ b: 1, a: [2, { d: 3, c: undefined }] }) === stableKey({ a: [2, { d: 3 }], b: 1 }),
+   'stableKey ignores key order and undefined');
+const keyA = priceKey(posA, null, 'de');
+const form = [{ key: 'flaeche_m2', is_quantity: true }];
+ok(priceStatus({ ...posA, form, est: { lines: [] }, estKey: keyA }, keyA, true) === 'fresh',
+   'an estimate for these inputs is fresh');
+ok(priceStatus({ ...posA, form, est: { lines: [] }, estKey: 'other' }, keyA, true) === 'pending',
+   'an estimate for other inputs is pending, not the price (the race: 40 on screen, 4 priced)');
+ok(priceStatus({ ...posA, form, est: { lines: [] }, estKey: 'other', errKey: keyA }, keyA, true) === 'error',
+   'a failed request for these inputs is "nicht aktuell" (offline)');
+ok(priceStatus({ ...posA, form, est: { lines: [] }, estKey: keyA, errKey: keyA }, keyA, true) === 'fresh',
+   'a fresh figure wins over an old failure for the same inputs');
+ok(priceStatus({ ...posA, form, errKey: 'older' }, keyA, true) === 'pending',
+   'a failure for earlier inputs does not mark the new request failed');
+ok(priceStatus({ answers: {} }, keyA, true) === 'pending', 'a form still loading is pending');
+ok(priceStatus({ answers: {}, formError: true }, keyA, true) === 'error', 'a form that failed to load is an error');
+ok(priceStatus({ ...posA, form }, keyA, false) === 'noqty', 'no quantity, nothing to price');
+ok(answersCurrent(keyA, keyA) && !answersCurrent(priceKey({ ...posA, answers: { flaeche_m2: '4' } }, null, 'de'), keyA),
+   'an answer is applied only while its inputs are still the ones on screen');
+
+console.log('\n── a typed €/unit holds when the quantity changes (ph-02) ──');
+const pair = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E
+job = "maler.innenanstrich"
+qk = next(q["key"] for q in E.survey(job)["form"] if q.get("is_quantity"))
+print(json.dumps([E.estimate(job, {qk: n}, country="AT") for n in (40, 55)]))
+`]).toString());
+const [at40, at55] = pair;
+const target = 8.5;
+const typed = perUnitEdits(positionLines(at40, []).lines.filter((ln) => ln.line_role !== ROLE.minCallout), 40, target);
+// What the server answers for 55 m² with the 40 m² line prices (rate_overrides are applied as typed).
+const apply = (est, ed) => ({ ...est, lines: est.lines.map((ln) => (ln.rate_key in ed ? { ...ln, unit_price: ed[ln.rate_key] } : ln)) });
+const moved = apply(at55, typed);
+const drift = positionLines(moved, []).workNet / 55;
+ok(Math.abs(drift - target) > 0.01, `without retargeting 55 m² reads ${drift.toFixed(2)} €/m², not the 8,50 typed`);
+const again = retargetPerUnit(moved, [], target, typed);
+ok(again && Object.keys(again).length > 0, 'retargetPerUnit brings new line prices');
+const fixed = apply(at55, { ...typed, ...again });
+const per = positionLines(fixed, []).workNet / 55;
+ok(Math.abs(per - target) < 0.02, `and 55 m² comes back to ${per.toFixed(2)} €/m²`);
+ok(retargetPerUnit(fixed, [], target, { ...typed, ...again }) === null, 'a second pass has nothing to do, so the loop ends');
+ok(retargetPerUnit(at40, [], 0, {}) === null && retargetPerUnit(null, [], 8.5, {}) === null, 'no target, no edits');
+ok(fmtField(102.73) === '102,73' && fmtField(8.5) === '8,50' && fmtField('') === '',
+   'the field shows a German decimal comma (102,73 next to a quantity of 122,2)');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

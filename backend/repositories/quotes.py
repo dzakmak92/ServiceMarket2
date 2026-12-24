@@ -84,12 +84,33 @@ async def _tax_context(pro_id: str, customer_id: Optional[str]) -> tax_rules.Tax
     )
 
 
+def normalise_option(line: dict) -> dict:
+    """An optional line is outside the total until the customer chooses it.
+
+    Every write of quote lines comes from the business — creating, editing,
+    revising, re-addressing a draft — and all of them happen before the
+    customer has accepted anything; the customer's own choice is written by
+    `accept` alone. So an optional line is stored deselected, and any other
+    line selected.
+
+    The editor's "Optional" tick set `is_optional` and left `is_selected` at
+    its default of true (dsk-06), so the line stayed in the net and gross the
+    `recalc_quote_totals` trigger sums (`is_selected or not is_optional`),
+    printed in the PDF as an ordinary position rather than under "Optional –
+    nicht im Gesamtbetrag enthalten", and came pre-ticked on the portal.
+    """
+    line["is_optional"] = bool(line.get("is_optional") or False)
+    line["is_selected"] = not line["is_optional"]
+    return line
+
+
 async def _insert_lines(con, quote_id: str, lines: list[dict],
                         ctx: tax_rules.TaxContext) -> None:
     for i, raw in enumerate(lines, start=1):
         line = {k: v for k, v in raw.items() if k in LINE_FIELDS}
         line.setdefault("position", i)
         line.setdefault("kind", "labor")
+        normalise_option(line)
         treatment = tax_rules.resolve_treatment(ctx, requested=line.get("tax_treatment"))
         line["tax_treatment"] = treatment
         if treatment in tax_rules.ZERO_RATED or "vat_rate" not in line:

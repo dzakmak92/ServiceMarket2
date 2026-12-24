@@ -10,14 +10,15 @@ import TradeRow from '../../components/pro/TradeRow';
 import CustomerPicker from '../../components/pro/CustomerPicker';
 import FolierungPanel, { DIAL as FOL_DIAL } from '../../folierung/FolierungPanel';
 import SuccessCheck from '../../components/motion/SuccessCheck';
-import { getDraft, saveDraft, removeDraft, newDraftId } from '../../utils/calcDrafts';
+import { getDraft, saveDraft, removeDraft, newDraftId, currentDraftId, setCurrentDraft,
+         clearCurrentDraft } from '../../utils/calcDrafts';
 import { notifyDraftSaved } from '../../utils/draftToast';
 import { SURFACES as FOL_SURFACES } from '../../folierung/catalog';
 import { fmtEur0 as fmtEur, fmtEur as fmtEur2, fmtNum as fmtNumRaw } from '../../utils/money';
 
 import {
   Loader2, AlertTriangle, ArrowLeft, TrendingUp,
-  RefreshCw, Coins, Pencil, RotateCcw, Check,
+  RefreshCw, Coins, Pencil, RotateCcw, Check, X,
 } from 'lucide-react';
 
 /* The estimator writes hours and square metres with one decimal;
@@ -31,7 +32,7 @@ export default function EstimatePage() {
   // Entered from a job or from the quote form, the target is already known.
   // Making the pro pick it again from a list they just came from is the kind
   // of small friction that stops a tool being used on site.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [meta, setMeta] = useState(null);
   const folAllowed = !!meta?.enabled_trades?.includes(FOL_KEY);
   const [jobs, setJobs] = useState([]);
@@ -154,14 +155,48 @@ export default function EstimatePage() {
      Entwurf gesichert und liegt unter Angebote › Entwürfe. Beim Verlassen
      kommt nur ein Hinweis, kein Dialog mehr. `?draft={id}` öffnet einen. */
   const draftParam = params.get('draft');
+  /* Not only `?draft=`: coming back to /estimate/{trade} — reload, back, a
+     look at another screen — reopens the calculation that is open for that
+     trade (ph-08). Read once per trade (and per discard), not on every
+     render: the pointer is written as soon as the work is saved, and
+     following it live would remount the cards under the pro's thumb. */
+  const [discarded, setDiscarded] = useState(0);
   const restoredDraft = useMemo(() => {
-    const d = getDraft(draftParam);
+    const d = getDraft(draftParam) || getDraft(currentDraftId(trade));
     return d?.kind === 'estimate' && d.trade === trade ? d : null;
-  }, [draftParam, trade]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftParam, trade, discarded]);
   const estDraftId = useRef(null);
   const pickedRef = useRef({});
+  const metaRef = useRef({});
+  const reported = useRef(false);
   const selRef = useRef(selection);
-  useEffect(() => { estDraftId.current = restoredDraft?.id || null; }, [trade, restoredDraft]);
+  /* Set during render, not in an effect: the cards report their first
+     selection from their own effects, which run before this page's, and a
+     draft id set afterwards made every reopened draft save itself a second
+     time under a new id. */
+  const restoreToken = `${trade}|${restoredDraft?.id || ''}|${discarded}`;
+  const tokenRef = useRef(null);
+  if (tokenRef.current !== restoreToken) {
+    tokenRef.current = restoreToken;
+    estDraftId.current = restoredDraft?.id || null;
+    reported.current = false;
+  }
+  const [restoredShown, setRestoredShown] = useState(null);
+  useEffect(() => { setRestoredShown(restoredDraft?.id || null); }, [restoredDraft]);
+  /* A price that changed between the screen and the document (409 from the
+     server): said at the button, with both figures. */
+  const [priceNotice, setPriceNotice] = useState('');
+  const [reprice, setReprice] = useState(0);
+  const custRef = useRef(customer);
+  custRef.current = customer;
+  /* The customer comes back with the calculation, unless the address names
+     one (a hand-over from the contacts page or a job). */
+  useEffect(() => {
+    const c = restoredDraft?.payload?.customer;
+    if (c?.id && !params.get('customer') && !params.get('job')) setCustomer(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restoredDraft]);
   const [accuracy, setAccuracy] = useState(null);
   const [showAccuracy, setShowAccuracy] = useState(false);
   const [calibrating, setCalibrating] = useState(false);
@@ -385,28 +420,84 @@ export default function EstimatePage() {
    * lose the work, which is not always where the tap was pointing: back has
    * always dropped them home rather than at the trade list.
    */
-  const onSelectionChange = (positions, total, unpriced) => {
-    const sel = { positions, total, unpriced };
-    setSelection(sel);
-    selRef.current = sel;
-    if (!positions.length && !unpriced) return;
+  /* The draft, written after every change: what is ticked, with its answers,
+     Nachlass and €/unit, the KVA choice, the hourly rate and the customer
+     (ph-08). Nothing ticked any more means nothing to keep: the draft goes,
+     rather than coming back on the next visit with work the pro removed. */
+  const persist = () => {
+    if (!reported.current) return;            // the cards have not said what they hold yet
+    const picked = pickedRef.current || {};
+    const n = Object.keys(picked).length;
+    if (!n) {
+      if (estDraftId.current) {
+        removeDraft(estDraftId.current);
+        clearCurrentDraft(trade);
+        estDraftId.current = null;
+      }
+      return;
+    }
     if (!estDraftId.current) estDraftId.current = newDraftId();
+    const sel = selRef.current;
     const label = tradeList.find((x) => x.key === trade)?.label || trade;
-    const n = positions.length + unpriced;
+    const unpriced = sel.unpriced || 0;
+    const c = custRef.current;
     saveDraft({
       id: estDraftId.current, kind: 'estimate', trade, jobId: targetJob || null,
       title: `${label} · ${n} ${n === 1 ? 'Position' : 'Positionen'}`,
       sub: unpriced ? `${unpriced} noch ohne Menge` : 'bereit für ein Angebot',
-      step: unpriced ? 1 : 2, steps: 2, net: total,
-      payload: { picked: pickedRef.current, positions },
+      step: unpriced ? 1 : 2, steps: 2, net: sel.total,
+      payload: {
+        picked, positions: sel.positions, meta: metaRef.current,
+        customer: c && !c.fromJob ? { id: c.id, name: c.name, company_name: c.company_name,
+                                      postal_code: c.postal_code, city: c.city } : null,
+      },
     });
+    setCurrentDraft(trade, estDraftId.current);
   };
 
+  const onSelectionChange = (positions, total, unpriced) => {
+    const sel = { positions, total, unpriced };
+    setSelection(sel);
+    selRef.current = sel;
+    persist();
+  };
+
+  const onPickedChange = (picked, meta) => {
+    pickedRef.current = picked;
+    metaRef.current = meta || {};
+    reported.current = true;
+    persist();
+  };
+
+  /* "Verwerfen": the open calculation is dropped and the cards start empty. */
+  const discard = () => {
+    if (estDraftId.current) removeDraft(estDraftId.current);
+    clearCurrentDraft(trade);
+    estDraftId.current = null;
+    pickedRef.current = {};
+    selRef.current = { positions: [], total: 0, unpriced: 0 };
+    setSelection(selRef.current);
+    setPriceNotice('');
+    if (!urlCustomer) setCustomer(null);
+    if (params.get('draft')) {
+      const next = new URLSearchParams(params);
+      next.delete('draft');
+      setParams(next, { replace: true });
+    }
+    setDiscarded((n) => n + 1);
+  };
+
+  /* A customer chosen (or changed) is part of the calculation too. */
+  useEffect(() => {
+    persist();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customer?.id]);
+
+  /* The draft id is kept: back to this trade reopens its calculation (ph-08). */
   const leave = (to) => {
     if (trade === FOL_KEY) { folRef.current?.requestLeave(to); navigate(to); return; }
     const s0 = selRef.current;
     if ((s0.positions.length || s0.unpriced) && estDraftId.current) notifyDraftSaved(estDraftId.current, navigate);
-    estDraftId.current = null;
     navigate(to);
   };
 
@@ -424,7 +515,7 @@ export default function EstimatePage() {
       bathroom is tiling and plumbing and painting, and quoting it as three
       documents is something nobody does by hand. */
   const createMultiQuote = async (positions, { then = 'confirm', who, ask = true,
-                                              binding = false } = {}) => {
+                                              binding = false, expected = null } = {}) => {
     /* Ask who it is for before the quote exists. Without a customer the PDF
        opens "Guten Tag," with no address, and the invoice drawn from it
        later has no recipient. Going on without one stays possible — a quote
@@ -433,14 +524,18 @@ export default function EstimatePage() {
        the draft is being kept on the way somewhere else. */
     const forId = who === undefined ? customerId : (who?.id || '');
     if (!forId && ask && then !== 'home') {
-      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false, binding }) });
+      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false, binding, expected }) });
       return null;
     }
-    setCreating(true); setError(''); setNotice('');
+    setCreating(true); setError(''); setNotice(''); setPriceNotice('');
     try {
       const { data } = await api.post('/api/estimate/quote/multi', {
         positions, job_id: targetJob || null, customer_id: forId || null, lang,
         kva_binding: !!binding,
+        /* The net the bar showed (before Nachlass). The server prices the
+           positions again and refuses to write a different figure (ph-01,
+           acc-01); the quote is then exactly what the pro saw. */
+        expected_lines_net: expected,
       });
       /* Report the outcome where the button is.
 
@@ -458,7 +553,14 @@ export default function EstimatePage() {
          kept on the way to somewhere else and a second dialog would be one
          more thing to dismiss. */
       const q = data?.quotes?.[0];
-      if (q?.id && estDraftId.current) { removeDraft(estDraftId.current); estDraftId.current = null; selRef.current = { positions: [], total: 0, unpriced: 0 }; }
+      if (q?.id) {
+        /* The calculation became a quote: it is no longer open (ph-08). */
+        if (estDraftId.current) removeDraft(estDraftId.current);
+        clearCurrentDraft(trade);
+        estDraftId.current = null;
+        reported.current = false;               // nothing more is saved from this screen
+        selRef.current = { positions: [], total: 0, unpriced: 0 };
+      }
       if (q?.id && then === 'home') { navigate('/'); return data; }
       if (q?.id) {
         /* The gross too. `quotes` has always carried `vat_total` and
@@ -478,10 +580,20 @@ export default function EstimatePage() {
       api.get('/api/estimate/accuracy').then(({ data: a }) => setAccuracy(a)).catch(() => {});
       return data;
     } catch (e) {
+      const detail = e?.response?.data?.detail;
+      if (e?.response?.status === 409 && detail?.code === 'price_changed') {
+        /* The server's price for these positions is not the one on screen.
+           Nothing was created: the cards are priced again and the bar says
+           what changed, so the next tap creates what is then shown. */
+        setPriceNotice(t('est_price_changed', { new: fmtEur2(detail.actual),
+                                                old: fmtEur2(detail.expected) }));
+        setReprice((n) => n + 1);
+        return null;
+      }
       /* The failure has to be visible from where the button is. Without this
          the error message lands at the top of the page too, and a quote that
          failed looks exactly like a quote that succeeded: nothing happens. */
-      setError(e?.response?.data?.detail || t('est_err_multi'));
+      setError((typeof detail === 'string' && detail) || detail?.message || t('est_err_multi'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return null;
     } finally { setCreating(false); }
@@ -627,6 +739,25 @@ export default function EstimatePage() {
           <CustomerBar customer={customer} t={t}
                        onPick={() => setPicker({ run: null })} />
         )}
+        {trade && restoredShown && restoredShown === restoredDraft?.id && (
+          <div className="mb-3 flex items-center gap-2 rounded-[12px] border border-teal/30
+                          bg-teal/[.06] px-3 py-2" data-testid="estimate-restored" role="status">
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-bold text-ink">{t('est_restored')}</p>
+              <p className="text-[11px] text-ink-muted">{t('est_restored_hint')}</p>
+            </div>
+            <button type="button" onClick={discard} data-testid="estimate-discard"
+                    className="shrink-0 min-h-[36px] rounded-[10px] border border-sm-border
+                               bg-paper px-3 text-[12px] font-bold text-red-warn">
+              {t('est_discard')}
+            </button>
+            <button type="button" onClick={() => setRestoredShown(null)}
+                    aria-label={t('ui_close')} data-testid="estimate-restored-close"
+                    className="shrink-0 min-h-[36px] min-w-[36px] rounded-[10px] text-ink-muted">
+              <X size={15} aria-hidden="true" className="mx-auto" />
+            </button>
+          </div>
+        )}
         {picker && (
           <CustomerPicker t={t} lang={lang} current={customer}
                           title={picker.run ? t('cp_for_quote') : undefined}
@@ -712,9 +843,11 @@ export default function EstimatePage() {
                                         only={dial ? openGroup : null}
                                         lang={lang} quoting={creating}
                                         onQuote={createMultiQuote}
-                                        key={`${trade}|${restoredDraft?.id || ''}`}
+                                        key={restoreToken}
                                         initialPicked={restoredDraft?.payload?.picked || null}
-                                        onPickedChange={(p) => { pickedRef.current = p; }}
+                                        initialMeta={restoredDraft?.payload?.meta || null}
+                                        onPickedChange={onPickedChange}
+                                        priceNotice={priceNotice} reprice={reprice}
                                         onSelection={onSelectionChange} />
                        ) : null} />
             {/* The learned-rates card is off this screen. It is an expert

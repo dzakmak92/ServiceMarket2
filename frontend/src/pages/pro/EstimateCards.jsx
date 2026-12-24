@@ -5,7 +5,8 @@ import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
 import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
-         isLever, positionLines, mergeQuote, perUnitEdits, ROLE } from './estimateCardLogic';
+         isLever, positionLines, mergeQuote, perUnitEdits, ROLE,
+         priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -500,6 +501,45 @@ function PriceNotes({ est, topUp, t, tid }) {
   );
 }
 
+/**
+ * Whether the figures on this card are the price of what is on it (ph-01).
+ *
+ * "Wird berechnet" while a newer estimate is on its way; "nicht aktuell",
+ * with the reason and a way to try again, when the request for these inputs
+ * failed. The figures below stay on screen but faded, so the pro can still
+ * read them — they are just no longer presented as the price.
+ */
+function PriceState({ status, online, hasEst, shown, onRetry, t, tid, formMissing }) {
+  if (status !== 'pending' && status !== 'error') return null;
+  if (status === 'pending' && !hasEst) return null;   // nothing old to warn about
+  const err = status === 'error';
+  return (
+    <div data-testid={`estimate-price-state-${tid}`} data-status={status} role="status"
+         className={`mb-3 flex items-center gap-2 rounded-[10px] border px-2.5 py-2 text-[11.5px]
+                     font-bold leading-snug ${err ? 'border-red-warn/40 bg-red-warn/[.06] text-ink'
+                                                 : 'border-navy/15 bg-navy/[.04] text-ink-soft'}`}>
+      {!err && <Loader2 size={13} className="shrink-0 animate-spin text-teal" aria-hidden="true" />}
+      <span className="min-w-0 flex-1">
+        {err ? (formMissing ? t('est_form_failed')
+                            : (online ? t('est_price_stale') : t('est_price_offline')))
+             : t('est_price_pending')}
+        {err && !formMissing && shown && !online && (
+          <span className="block text-[10px] font-semibold text-ink-muted">
+            {t('est_price_stale_hint')}
+          </span>
+        )}
+      </span>
+      {err && (
+        <button type="button" onClick={onRetry} data-testid={`estimate-price-retry-${tid}`}
+                className="shrink-0 rounded-full border border-navy/30 bg-paper px-2.5 py-1
+                           text-[10.5px] font-extrabold text-navy">
+          {t('est_price_retry')}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /* Per-zone chrome.
 
    `rest` is the card at rest — not open, not ticked — and it is the only state
@@ -532,7 +572,13 @@ const ZONE = {
 
 /** One template: a checkbox, and everything it needs once it is checked. */
 function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
-                onInclude, onPerUnit, onDiscount, t, zone, alsoIn, section, vat }) {
+                onInclude, onPerUnit, onDiscount, t, zone, alsoIn, section, vat,
+                status = 'noqty', online = true, onRetry, onQtyDraft }) {
+  /* The €/unit while somebody is typing into it: the typed string, which may
+     be empty (ph-02). Null when the field is not being edited, and then it
+     shows what the positions come to, with a German decimal comma. */
+  const [puEdit, setPuEdit] = useState(null);
+  const puSelect = useRef(false);
   /* An estimate can carry its own VAT: a German PV installation is 0 %
      (§ 12 Abs. 3 UStG) whatever the business normally charges. */
   const vatRate = Number((state?.est?.vat || vat)?.rate) || 0;
@@ -572,9 +618,12 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
   /* What the included positions come to, divided by the quantity — so it
      moves when they do, and a position unticked below changes it. Held as the
      typed string while somebody is typing into it. */
-  const perUnitShown = state?.perUnit !== undefined && state.perUnit !== ''
-    ? state.perUnit
-    : (qtyNow > 0 && est ? round2(inc.workNet / qtyNow) : '');
+  const perUnitNow = qtyNow > 0 && est ? fmtField(inc.workNet / qtyNow) : '';
+  const perUnitShown = puEdit !== null ? puEdit : perUnitNow;
+  /* Not the price of what is on the card: still being worked out, or the
+     request for it failed. Figures stay, faded (see `PriceState`). */
+  const stale = !!est && (status === 'pending' || status === 'error');
+  const fade = stale ? 'opacity-50' : '';
   const amount = est ? inc.net : null;
   const { pct: disc, eur: discEur, net } = discountOf(state, amount);
   /* The band reads the work: the same Nachlass, without the Mindesteinsatz. */
@@ -664,18 +713,26 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
         </button>
 
         {checked && !open && (amount != null ? (
-          <span className="text-right whitespace-nowrap">
-            <span className="block font-extrabold text-[13px] text-ink">{fmtEur(net)}</span>
-            <span className="block text-[9px] text-ink-muted">
-              {est.qty} {unit(job.unit)}
+          <span className="text-right whitespace-nowrap" data-testid={`estimate-row-amount-${tid}`}
+                data-status={status}>
+            <span className={`block font-extrabold text-[13px] ${stale ? 'text-ink-faint' : 'text-ink'}`}>
+              {fmtEur(net)}
+            </span>
+            <span className={`block text-[9px] ${status === 'error' ? 'font-bold text-red-warn'
+                                                                     : 'text-ink-muted'}`}>
+              {status === 'error' ? t('est_price_stale')
+                : status === 'pending' ? t('est_price_pending')
+                  : `${est.qty} ${unit(job.unit)}`}
             </span>
           </span>
         ) : (
-          <span className="whitespace-nowrap text-[10px] font-bold text-amber-text">
-            {t('est_needs_qty')}
+          <span className={`whitespace-nowrap text-[10px] font-bold
+                            ${status === 'error' ? 'text-red-warn' : 'text-amber-text'}`}>
+            {status === 'noqty' ? t('est_needs_qty')
+              : status === 'error' ? t('est_price_stale') : t('est_price_pending')}
           </span>
         ))}
-        {state?.loading && <Loader2 size={14} className="animate-spin text-teal" />}
+        {status === 'pending' && <Loader2 size={14} className="animate-spin text-teal" />}
         {/* The chevron is what people aim at to expand a row, so it has to be
             the thing that expands it. It was decoration next to a title that
             carried the click, which left the one control that looks like a
@@ -700,8 +757,12 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               number it was a verdict on. It is a reading of the €/unit
               against the catalogue's own band, so it belongs beside the two
               fields that produce it. */}
-          <BandCheck est={est} job={job} net={bandNet} t={t} />
-          <PriceNotes est={est} topUp={inc.topUp} t={t} tid={tid} />
+          <PriceState status={status} online={online} hasEst={!!est || !state.form} shown={!!est}
+                      formMissing={!state.form} onRetry={() => onRetry(job.key)} t={t} tid={tid} />
+          <div className={fade}>
+            <BandCheck est={est} job={job} net={bandNet} t={t} />
+            <PriceNotes est={est} topUp={inc.topUp} t={t} tid={tid} />
+          </div>
 
           {/* Until there is a quantity the two fields sit inside a green
               block that says what is missing, directly under the title.
@@ -730,10 +791,17 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                                text-ink-muted mb-1">
                 {qq ? lbl(qq) : t('est_qty')}
               </span>
+              {/* Takes keystrokes from the first frame (acc-02). Until the
+                  form has arrived there is no question to answer, so what is
+                  typed is held and becomes the answer when it does. */}
               <input
                 type="text" inputMode="decimal" min="0"
-                value={qq ? (state.answers[qq.key] ?? '') : ''}
-                onChange={(e) => qq && onAnswer(job.key, qq.key, e.target.value)}
+                value={qq ? (state.answers[qq.key] ?? '')
+                  : (!state.form ? (state.qtyDraft ?? '') : '')}
+                onChange={(e) => {
+                  if (qq) onAnswer(job.key, qq.key, e.target.value);
+                  else if (!state.form) onQtyDraft(job.key, e.target.value);
+                }}
                 placeholder={unit(job.unit)}
                 data-testid={`estimate-qty-${tid}`}
                 /* Filled, like every other field on this card you can type
@@ -768,12 +836,29 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                   above it, and the scaled prices travel with this position —
                   without touching the rate card the whole business quotes
                   from. */}
+              {/* ph-02: the whole figure is selected on focus, so typing
+                  replaces it rather than appending to it; the field may be
+                  empty while it is edited (it snapped back to the computed
+                  figure on every keystroke); the figure is applied on blur or
+                  Enter, and the field then shows what the positions come to.
+                  The first mouseup after focus would otherwise drop the
+                  selection on a tap. */}
               <input
                 type="text" inputMode="decimal" min="0" step="any"
                 value={perUnitShown}
-                onChange={(e) => onPerUnit(job.key,
-                  inc.lines.filter((ln) => ln.line_role !== ROLE.minCallout),
-                  qtyNow, e.target.value)}
+                onFocus={(e) => { setPuEdit(perUnitNow); puSelect.current = true; e.target.select(); }}
+                onMouseUp={(e) => { if (puSelect.current) { e.preventDefault(); puSelect.current = false; } }}
+                onBlur={() => {
+                  /* Committed on blur or "Fertig", not per keystroke: typing
+                     45,50 priced the card at 4, then 45, on the way. */
+                  if (puEdit !== null && puEdit !== perUnitNow) {
+                    onPerUnit(job.key, inc.lines.filter((ln) => ln.line_role !== ROLE.minCallout),
+                              qtyNow, puEdit);
+                  }
+                  setPuEdit(null); puSelect.current = false;
+                }}
+                onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                onChange={(e) => { puSelect.current = false; setPuEdit(e.target.value); }}
                 placeholder="—"
                 data-testid={`estimate-per-unit-${tid}`}
                 className="w-full rounded-[9px] border border-navy/25 bg-navy/[.05] px-2.5 py-2
@@ -916,12 +1001,14 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               sits where the catalogue says this work sits. All three are drawn
               from the estimate that is already on screen — none of them costs
               a request. */}
-          <Breakdown est={est} overrides={state.qtyOverrides} rates={state.rateEdits}
-                     excluded={state.excluded} tid={tid} t={t}
-                     onQty={(rateKey, v) => onLineQty(job.key, rateKey, v)}
-                     onRate={(ln, v) => onLineRate(job.key, ln, v)}
-                     onInclude={(rateKey, on) => onInclude(job.key, rateKey, on)} />
-          <Waste est={est} t={t} />
+          <div className={fade}>
+            <Breakdown est={est} overrides={state.qtyOverrides} rates={state.rateEdits}
+                       excluded={state.excluded} tid={tid} t={t}
+                       onQty={(rateKey, v) => onLineQty(job.key, rateKey, v)}
+                       onRate={(ln, v) => onLineRate(job.key, ln, v)}
+                       onInclude={(rateKey, on) => onInclude(job.key, rateKey, on)} />
+            <Waste est={est} t={t} />
+          </div>
 
           {footer && <div className="mt-3"><Note note={footer} /></div>}
           {hidden > 0 && (
@@ -1020,8 +1107,8 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               intra-EU — the line says so instead of pretending the gross is
               settled. */}
           {amount != null && (
-            <div className="mt-3 rounded-xl border border-navy/20 bg-navy/[.07] px-3 py-2.5"
-                 data-testid={`estimate-foot-${tid}`}>
+            <div className={`mt-3 rounded-xl border border-navy/20 bg-navy/[.07] px-3 py-2.5 ${fade}`}
+                 data-testid={`estimate-foot-${tid}`} data-status={status}>
               <p className="flex items-baseline text-[12.5px] font-extrabold text-ink">
                 <span>{t('est_net_label')}</span>
                 <b className={`ml-auto tabular-nums ${disc > 0 || discEur > 0
@@ -1063,19 +1150,28 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
 
 export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                         onSelection, only = null, vat, hourly = null,
-                                        initialPicked = null, onPickedChange }) {
+                                        initialPicked = null, initialMeta = null,
+                                        onPickedChange, priceNotice = null, reprice = 0 }) {
   const { t } = useLang();
   /* "Mein Stundensatz" (E12, eng-07). Prefilled from Settings and sent with
      every estimate and every position of the quote, so the hourly rate the
      pro typed there finally prices the work. Held as the typed string; an
      empty field means the catalogue's regional rate. Per trade page, because
      the component is keyed by trade. */
-  const [ownRate, setOwnRate] = useState(() => (hourly > 0 ? String(hourly).replace('.', ',') : ''));
+  const [ownRate, setOwnRate] = useState(() => (initialMeta?.ownRate !== undefined
+    ? initialMeta.ownRate : (hourly > 0 ? String(hourly).replace('.', ',') : '')));
   const rateNum = parseDecimal(String(ownRate));
   const hourlyRate = rateNum != null && rateNum > 0 && rateNum <= 1000 ? rateNum : null;
   const settingsRate = hourly > 0 ? String(hourly).replace('.', ',') : '';
   /* Ein Entwurf aus Angebote › Entwürfe bringt seine Auswahl mit. */
   const [picked, setPicked] = useState(() => initialPicked || {});
+  /* What the inputs are *now*, for answers that arrive later. A response is
+     checked against these, not against the render it was sent from. */
+  const live = useRef({ hourlyRate, lang });
+  live.current = { hourlyRate, lang };
+  const keyOf = useCallback((p) => priceKey(p, live.current.hourlyRate, live.current.lang), []);
+  /* Online or not, for the words on a figure that could not be refreshed. */
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' || navigator.onLine !== false));
 
   /* Answers → estimate, one request per card that has a quantity — including
      one only opened to be read, because the price is what somebody opened it
@@ -1105,36 +1201,100 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      stated expressly (§ 5 Abs. 2 KSchG), and these prices come from a few
      answers given at a distance. The quote prints the clause for the pro's
      country (backend/services/kva_terms.py). */
-  const [binding, setBinding] = useState(false);
+  const [binding, setBinding] = useState(() => !!initialMeta?.binding);
 
+  /* Every answer is bound to the inputs it was asked for (ph-01, acc-01).
+
+     It was a Promise.all over every card, applied whenever it resolved and
+     with a failure swallowed: an older, slower answer could overwrite a newer
+     one, and a request that failed offline left the last figure standing as
+     if it were current. Now each request carries its inputs' key, a newer
+     round aborts the older one, an answer is applied only if those are still
+     the inputs on screen, and a failure is recorded against the key it failed
+     for, so the card and the bar can say "nicht aktuell" instead of showing an
+     old number as the price. Positions whose figure is already fresh are not
+     asked again. */
+  const ctrlRef = useRef(null);
   useEffect(() => {
     const keys = Object.keys(picked).filter((k) => picked[k]?.form && hasQty(picked[k]));
     if (!keys.length) return undefined;
-    const id = setTimeout(async () => {
-      const next = {};
-      await Promise.all(keys.map(async (key) => {
+    const id = setTimeout(() => {
+      const todo = keys.filter((k) => {
+        const p = picked[k];
+        return !(p.est && p.estKey === keyOf(p));
+      });
+      if (!todo.length) return;
+      ctrlRef.current?.abort();
+      const ctrl = new AbortController();
+      ctrlRef.current = ctrl;
+      todo.forEach(async (key) => {
         const p = picked[key];
+        const sent = keyOf(p);
+        const settle = (patch) => setPicked((cur) => {
+          const c = cur[key];
+          if (!c || !answersCurrent(keyOf(c), sent)) return cur;   // the inputs moved on
+          return { ...cur, [key]: { ...c, ...patch, loading: false } };
+        });
         try {
           const { data } = await api.post('/api/estimate',
             { job_key: key, answers: p.answers, tier: 'standard',
-              hourly_rate: hourlyRate,
+              hourly_rate: live.current.hourlyRate,
               qty_overrides: numeric(p.qtyOverrides),
               rate_overrides: numeric(p.rateEdits) },
-            { params: { lang } });
-          next[key] = data;
-        } catch { /* a position that will not price keeps its last figure */ }
-      }));
-      setPicked((cur) => {
-        const out = { ...cur };
-        Object.entries(next).forEach(([k, est]) => {
-          if (out[k]) out[k] = { ...out[k], est, loading: false };
-        });
-        return out;
+            { params: { lang: live.current.lang }, signal: ctrl.signal });
+          settle({ est: data, estKey: sent, errKey: null });
+        } catch {
+          if (ctrl.signal.aborted) return;          // superseded by a newer round
+          settle({ errKey: sent });
+        }
       });
     }, 320);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick, lang]);
+
+  /* The server priced the quote differently from the screen (409 on
+     create): every position is asked again, so what is shown is the
+     server's figure before the pro taps again. */
+  useEffect(() => {
+    if (!reprice) return;
+    setPicked((cur) => Object.fromEntries(Object.entries(cur).map(([k, v]) => [
+      k, v?.est ? { ...v, estKey: null } : v])));
+    bump();
+  }, [reprice, bump]);
+
+  /* Back online: price again whatever could not be priced. */
+  useEffect(() => {
+    const up = () => { setOnline(true); bump(); };
+    const down = () => setOnline(false);
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
+  }, [bump]);
+
+  /* A €/unit the pro typed stays what they typed when the quantity changes
+     (ph-02): the setup line and fixed fees do not scale, so the same
+     per-line prices come to a different €/unit at a new quantity. Once the
+     estimate for the new inputs is in, the line prices are brought back to
+     the target. `retargetPerUnit` returns null when there is nothing left to
+     do, which is what ends this. */
+  useEffect(() => {
+    const fixes = {};
+    Object.entries(picked).forEach(([k, p]) => {
+      if (!(p?.perUnitTarget > 0) || !p.est || p.estKey !== keyOf(p)) return;
+      const edits = retargetPerUnit(p.est, p.excluded, p.perUnitTarget, p.rateEdits);
+      if (edits) fixes[k] = edits;
+    });
+    if (!Object.keys(fixes).length) return;
+    setPicked((cur) => {
+      const out = { ...cur };
+      Object.entries(fixes).forEach(([k, e]) => {
+        if (out[k]) out[k] = { ...out[k], rateEdits: { ...(out[k].rateEdits || {}), ...e }, loading: true };
+      });
+      return out;
+    });
+    bump();
+  }, [picked, keyOf, bump]);
 
   /* An entry in `picked` is a card that is doing something — ticked, or open,
      or both. `checked` is what puts a position in the quote; `open` is only
@@ -1161,7 +1321,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   };
 
   const load = async (key, init) => {
-    setPicked((cur) => openOnly(cur, key, { answers: {}, loading: true, ...init }));
+    setPicked((cur) => openOnly(cur, key, { answers: {}, loading: true, formError: false, ...init }));
     try {
       const { data } = await api.get(`/api/estimate/jobs/${key}`, { params: { lang } });
       /* Seed the form's own defaults — except the quantity, which is left
@@ -1182,14 +1342,37 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
          that never resolves is worse than no spinner. */
       setPicked((cur) => {
         if (!cur[key]) return cur;
-        const next = { ...cur[key], form: data.form || [], answers: seed };
+        /* A quantity typed while the form was still on its way (acc-02). The
+           field takes keystrokes from the first frame; they wait here and
+           become the answer once there is a question to answer. */
+        const qq = qtyQuestion(data.form || []);
+        const typed = cur[key].qtyDraft;
+        const answers = qq && typed !== undefined && typed !== '' ? { ...seed, [qq.key]: typed } : seed;
+        const next = { ...cur[key], form: data.form || [], answers, qtyDraft: undefined };
         return { ...cur, [key]: { ...next, loading: hasQty(next) } };
       });
       bump();
     } catch {
-      drop(key);
+      /* Kept, with a way to try again. Dropping the row made a tick with no
+         signal look like a tap that did nothing (ph-01). */
+      setPicked((cur) => (cur[key]
+        ? { ...cur, [key]: { ...cur[key], loading: false, formError: true } } : cur));
     }
   };
+
+  /** Try again: the form if it never arrived, otherwise the price. */
+  const retry = (key) => {
+    const cur = picked[key];
+    if (cur && !cur.form) {
+      return load(key, { checked: cur.checked, open: cur.open, openIn: cur.openIn,
+                         qtyDraft: cur.qtyDraft });
+    }
+    return bump();
+  };
+
+  /** Keystrokes in Menge before the form is there. */
+  const qtyDraft = (key, value) => setPicked((cur) => (cur[key]
+    ? { ...cur, [key]: { ...cur[key], qtyDraft: value } } : cur));
 
   /** The checkbox: what goes in the quote. Ticking a fresh row opens it too. */
   const toggle = (key, section) => {
@@ -1279,7 +1462,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
       /* The typed €/unit is abandoned: it was a target for a different set of
          prices, and keeping it would leave the field disagreeing with the
          positions under it. */
-      return { ...cur, [key]: { ...cur[key], rateEdits: next, perUnit: '', loading: true } };
+      return { ...cur, [key]: { ...cur[key], rateEdits: next, perUnitTarget: null, loading: true } };
     });
     bump();
   };
@@ -1293,7 +1476,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
       const was = cur[key].excluded || [];
       const next = on ? was.filter((k) => k !== rateKey)
                       : (was.includes(rateKey) ? was : [...was, rateKey]);
-      return { ...cur, [key]: { ...cur[key], excluded: next, perUnit: '' } };
+      return { ...cur, [key]: { ...cur[key], excluded: next, perUnitTarget: null } };
     });
   };
 
@@ -1308,11 +1491,15 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
       if (!cur[key]) return cur;
       const target = parseDecimal(String(value)) ?? NaN;
       /* The work lines absorb the target; the Stundensatz, the Mindesteinsatz,
-         the container and fixed fees keep their price (eng-14). */
-      const edits = Number.isFinite(target) ? perUnitEdits(lines, qty, target) : null;
-      if (!edits) return { ...cur, [key]: { ...cur[key], perUnit: value } };
+         the container and fixed fees keep their price (eng-14). An empty or
+         half-typed field changes nothing: the card keeps its prices until
+         there is a figure to aim at, and shows them again on blur (ph-02). */
+      const edits = Number.isFinite(target) && target > 0 ? perUnitEdits(lines, qty, target) : null;
+      if (!edits) return cur;
       const next = { ...(cur[key].rateEdits || {}), ...edits };
-      return { ...cur, [key]: { ...cur[key], perUnit: value, rateEdits: next, loading: true } };
+      /* The target is kept, so a later change of quantity re-aims at it
+         rather than leaving the field at a figure nobody typed. */
+      return { ...cur, [key]: { ...cur[key], perUnitTarget: target, rateEdits: next, loading: true } };
     });
     bump();
   };
@@ -1372,6 +1559,18 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      they thought they had added. Count it, name it, and hold the button. */
   const pending = Object.entries(picked).filter(([, p]) => p.checked && p.form && !hasQty(p));
 
+  /* Where each card's price stands (see `priceStatus`). A ticked position
+     whose figure is not fresh — still being worked out, or not refreshed
+     because the request failed — holds the button: the quote is written from
+     these inputs by the server, so the figure above the button has to be the
+     one for these inputs, or there must be no button to press (ph-01,
+     acc-01). */
+  const statusOf = (p) => priceStatus(p, keyOf(p), p?.form ? hasQty(p) : true);
+  const ticked = Object.entries(picked).filter(([, p]) => p.checked);
+  const unsure = ticked.map(([, p]) => statusOf(p)).filter((s) => s === 'pending' || s === 'error');
+  const stale = unsure.length > 0;
+  const failed = unsure.includes('error');
+
   /* Tell the page above what is on the table, so leaving the screen can offer
      to keep it. The page owns the back button and this component owns the
      ticks, and without this the back button cannot know there is anything to
@@ -1391,23 +1590,41 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      version of this useless: a card ticked with no quantity yet has no
      estimate, so it is not in `chosen` — and that is precisely the state a pro
      is in halfway through, which is precisely when they hit back. */
-  const signature = JSON.stringify([positions, Math.round(total * 100), pending.length]);
+  const signature = JSON.stringify([positions, Math.round(total * 100), pending.length, ticked.length]);
   /* Vor onSelection, damit die Seite beim Sichern des Entwurfs schon die
-     aktuelle Auswahl hat (Effekte laufen in Reihenfolge). Nur Angehaktes. */
+     aktuelle Auswahl hat (Effekte laufen in Reihenfolge). Nur Angehaktes —
+     mit Nachlass und Ziel-€/Einheit, damit ein Neuladen die Arbeit so
+     zurückbringt, wie sie war (ph-08). `estKey` wird nicht gesichert: ein
+     wiederhergestellter Preis wird erst neu berechnet, bevor er als aktuell
+     gilt. */
   useEffect(() => {
     if (!onPickedChange) return;
     const keep = {};
     Object.entries(picked).forEach(([k, v]) => {
-      if (v?.checked) keep[k] = { checked: true, open: false, answers: v.answers, qtyOverrides: v.qtyOverrides, rateEdits: v.rateEdits, excluded: v.excluded, form: v.form, est: v.est };
+      if (v?.checked) {
+        keep[k] = { checked: true, open: false, answers: v.answers, qtyOverrides: v.qtyOverrides,
+                    rateEdits: v.rateEdits, excluded: v.excluded, form: v.form, est: v.est,
+                    discount: v.discount, discountEur: v.discountEur,
+                    perUnitTarget: v.perUnitTarget, qtyDraft: v.qtyDraft };
+      }
     });
-    onPickedChange(keep);
+    onPickedChange(keep, { binding, ownRate });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picked]);
+  }, [picked, binding, ownRate]);
   useEffect(() => {
-    const [pos, , unpriced] = JSON.parse(signature);
-    onSelection?.(pos, total, unpriced);
+    const [pos, , unpriced, nTicked] = JSON.parse(signature);
+    onSelection?.(pos, total, unpriced, nTicked);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
+
+  /* A restored position whose form never arrived before the page went away
+     fetches it now, keeping what was typed. */
+  useEffect(() => {
+    Object.entries(initialPicked || {}).forEach(([k, v]) => {
+      if (v && !v.form) load(k, { checked: !!v.checked, open: false, qtyDraft: v.qtyDraft });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /* Order comes from the section, not from the job array. `sections_for`
      lists "what most people came for" first — a painter opens this for an
@@ -1529,7 +1746,9 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                           onLineQty={lineQty}
                           onLineRate={lineRate}
                           onInclude={include} onPerUnit={perUnit}
-                          onDiscount={setDiscount} vat={vat} />
+                          onDiscount={setDiscount} vat={vat}
+                          status={picked[j.key] ? statusOf(picked[j.key]) : 'noqty'}
+                          online={online} onRetry={retry} onQtyDraft={qtyDraft} />
           ))}
         </div>
       ))}
@@ -1583,7 +1802,9 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                           onLineQty={lineQty}
                           onLineRate={lineRate}
                           onInclude={include} onPerUnit={perUnit}
-                          onDiscount={setDiscount} vat={vat} />
+                          onDiscount={setDiscount} vat={vat}
+                          status={picked[j.key] ? statusOf(picked[j.key]) : 'noqty'}
+                          online={online} onRetry={retry} onQtyDraft={qtyDraft} />
                   ))}
                 </div>
               </div>
@@ -1598,11 +1819,14 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           until the very end of the list, so the total and the button were
           hidden while you scrolled. The spacer keeps the last row clear.
           Folierung uses the same bar. */}
-      {(chosen.length > 0 || pending.length > 0) && (
+      {/* `stale` too: a position ticked with a quantity whose first figure is
+          still on its way (or failed offline) has no amount yet, and the bar
+          says so rather than vanishing until it arrives. */}
+      {(chosen.length > 0 || pending.length > 0 || stale) && (
         <div className={`${mergeNotes.length ? 'h-[120px]' : 'h-[104px]'} md:hidden`}
              aria-hidden="true" />
       )}
-      {(chosen.length > 0 || pending.length > 0) && (
+      {(chosen.length > 0 || pending.length > 0 || stale) && (
         <div data-testid="estimate-total-bar"
              className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30
                         md:sticky md:bottom-0 md:-mx-4 md:mt-4 md:z-20
@@ -1661,9 +1885,38 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                     {fmtEur(grossShown)}
                   </span>
                 )}
-                <span className="font-headings text-[17px] font-extrabold text-ink tabular-nums">
+                <span className={`font-headings text-[17px] font-extrabold tabular-nums
+                                  ${stale ? 'text-ink-faint' : 'text-ink'}`}
+                      data-testid="estimate-total" data-status={stale ? (failed ? 'error' : 'pending') : 'fresh'}>
                   {fmtEur(totalShown)}
                 </span>
+              </p>
+            )}
+            {/* The total is only the price while every ticked position's
+                figure is (ph-01, acc-01). */}
+            {stale && (
+              <p className={`flex items-center gap-1.5 text-[10px] font-bold
+                             ${failed ? 'text-red-warn' : 'text-ink-muted'}`}
+                 data-testid="estimate-bar-state" role="status">
+                {!failed && <Loader2 size={11} className="animate-spin" aria-hidden="true" />}
+                {failed ? (online ? t('est_price_stale') : t('est_price_offline'))
+                        : t('est_price_pending')}
+                {failed && (
+                  <button type="button" onClick={() => {
+                    ticked.forEach(([k, p]) => { if (!p.form) retry(k); });
+                    bump();
+                  }} data-testid="estimate-bar-retry"
+                          className="rounded-full border border-navy/30 bg-paper px-2 py-[2px]
+                                     text-[10px] font-extrabold text-navy">
+                    {t('est_price_retry')}
+                  </button>
+                )}
+              </p>
+            )}
+            {priceNotice && (
+              <p className="text-[10px] font-bold text-amber-text" data-testid="estimate-price-changed"
+                 role="alert">
+                {priceNotice}
               </p>
             )}
             {given > 0 && (
@@ -1699,7 +1952,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
             </button>
           )}
 
-          <button type="button" disabled={quoting || pending.length > 0 || !chosen.length}
+          <button type="button" disabled={quoting || pending.length > 0 || !chosen.length || stale}
+                  title={stale ? t('est_quote_wait') : undefined}
                   onClick={() => onQuote(chosen.map(([key, p]) => ({
                     job_key: key, answers: p.answers, tier: 'standard',
                     hourly_rate: hourlyRate,
@@ -1710,7 +1964,9 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                     rate_overrides: numeric(p.rateEdits),
                     excluded: p.excluded || [],
                     discount_pct: pctOf(p, key),
-                  })), { binding: bindingNow })}
+                    /* The figure on screen, so the server can refuse to write
+                       a different one (see estimate_routes, price_changed). */
+                  })), { binding: bindingNow, expected: Math.round(merged.total * 100) / 100 })}
                   data-testid="estimate-multi-quote"
                   className="btn-amber !px-4 !py-2.5 !text-[13px]
                              disabled:opacity-50 disabled:cursor-not-allowed">
