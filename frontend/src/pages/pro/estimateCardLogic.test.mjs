@@ -319,7 +319,8 @@ print(json.dumps(out))
 `], { maxBuffer: 64 * 1024 * 1024 }).toString());
 const top = (c, q) => searchJobs(rowsDump[c], q).map((j) => j.key);
 for (const [c, q, key] of [
-  ['AT', 'wasserhahn tropft', 'sanitaer.armatur'],
+  // Wave E P08-data-sanitaer: a dripping tap is repaired, not swapped.
+  ['AT', 'wasserhahn tropft', 'sanitaer.armatur_reparatur'],
   ['AT', 'Wasserhahn', 'sanitaer.armatur'],
   ['DE', 'E-Check', 'elektrik.e_befund'],
   ['AT', 'e-befund', 'elektrik.e_befund'],

@@ -254,7 +254,7 @@ UNSCOPED_MATERIAL_UPLIFT = {
     "sanitaer.steigleitung/verlegung", "sanitaer.therme_tausch/abgas",
     "sanitaer.wanne_zu_dusche/ablauf_art", "sanitaer.wanne_zu_dusche/aufbauhoehe",
     "sanitaer.waschmaschinenanschluss/abfluss", "sanitaer.waschtisch/anschluesse",
-    "sanitaer.waschtisch/typ", "sanitaer.wc_tauschen/montageart",
+    "sanitaer.waschtisch/typ",
     "sanitaer.wc_tauschen/spuelkasten", "solar.pv_dach/pv_zaehler",
     "tischler.innentuer/ti_ausfuehrung", "tischler.innentuer/ti_mass",
     "trockenbau.decke_abhaengen/tbd_hoehe", "trockenbau.staenderwand/beplankung",

@@ -243,6 +243,20 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "mikrozement_fliesen": Claim(forbids=r"[Ff]liese"),
 }
 
+# Wave E P08-data-sanitaer: the scope notes of sanitaer_gold_b.py.
+_P08_CLAIMS = {
+    "hebeanlage_wartung": Claim(forbids=r"[Ww]artung"),
+    "erdarbeiten_bauseits": Claim(forbids=r"Aushub|Erdarbeit|Verfüll"),
+    "rueckstau_wartung": Claim(forbids=r"[Ww]artung"),
+    "rueckstau_boden": Claim(forbids=r"Fliesen|Belag"),
+    "salz_betrieb": Claim(forbids=r"[Ss]alz"),
+    "leckortung_oeffnen": Claim(forbids=r"[Öö]ffnen|Reparatur|reparatur"),
+    "kueche_ausschnitt": Claim(forbids=r"Ausschnitt|Arbeitsplatte"),
+    "duschwanne_fliesen": Claim(forbids=r"Fliesen"),
+}
+assert not set(_P08_CLAIMS) & set(NOTE_CLAIMS)
+NOTE_CLAIMS.update(_P08_CLAIMS)
+
 
 @dataclass(frozen=True)
 class _SetupLine:

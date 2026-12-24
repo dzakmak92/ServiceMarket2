@@ -110,7 +110,8 @@ def test_silicone_note_cites_no_norm():
 # ── search ──────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("query,job", [
-    ("wasserhahn tropft", "sanitaer.armatur"),
+    # Wave E P08-data-sanitaer: a dripping tap is repaired, not swapped.
+    ("wasserhahn tropft", "sanitaer.armatur_reparatur"),
     ("E-Check", "elektrik.e_befund"),
     ("e befund", "elektrik.e_befund"),
     ("sicherungskasten", "elektrik.verteiler"),
@@ -145,7 +146,8 @@ LEAD_JOBS = [k for k, j in JOBS.items() if j.get("buyer_questions")]
 def test_thirty_jobs_have_a_lead_form():
     # Wave E P06: every Maler job (20 more) has its lead form now.
     # Wave E P07: plus the seven new floor jobs.
-    assert len(LEAD_JOBS) == 30 + 20 + 7
+    # Wave E P08-data-sanitaer: sixteen new Sanitär jobs with a lead form.
+    assert len(LEAD_JOBS) == 30 + 20 + 7 + 16
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 
 

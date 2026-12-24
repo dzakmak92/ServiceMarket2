@@ -232,6 +232,15 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     # P07: four floor jobs have German sources only (boden_gold.py).
     de_only |= {"boden.treppe_renovieren", "fliesen.balkon_sanierung",
                 "boden.linoleum", "boden.parkett_auffrischen"}
+    # P08-data-sanitaer: Sanitär jobs only a German page prices, and the
+    # small Austrian jobs only daibau.at prices.
+    de_only |= {"sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung",
+                "sanitaer.rueckstausicherung", "sanitaer.rueckstau_wartung",
+                "sanitaer.enthaertung", "sanitaer.enthaertung_wartung",
+                "sanitaer.legionellenpruefung", "sanitaer.durchlauferhitzer",
+                "sanitaer.gaeste_wc"}
+    at_only |= {"sanitaer.eckventil", "sanitaer.siphon", "sanitaer.armatur_reparatur",
+                "sanitaer.bidet", "sanitaer.kuechenanschluss"}
     assert de - at == de_only
     assert at - de == at_only
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}

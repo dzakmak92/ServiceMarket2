@@ -136,6 +136,27 @@ NOTE_TARGETS = {
     "ausgleich_teilweise": "boden.ausgleich",
 }
 
+# Wave E P08-data-sanitaer: an installation offers its Wartung, a found leak
+# its repair; the Wartung notes on the installations link to the Wartung job.
+_P08_CROSS_SELL = {
+    "sanitaer.hebeanlage": [
+        _x("sanitaer.hebeanlage_wartung", "Regelmäßige Wartung der neuen Hebeanlage.")],
+    "sanitaer.rueckstausicherung": [
+        _x("sanitaer.rueckstau_wartung", "Wartung der Rückstausicherung zweimal im Jahr.")],
+    "sanitaer.enthaertung": [
+        _x("sanitaer.enthaertung_wartung", "Regelmäßige Wartung der neuen Anlage.")],
+    "sanitaer.leckortung": [
+        _x("sanitaer.rohrbruch", "Nach der Ortung: Leitung öffnen und reparieren.")],
+}
+assert not set(_P08_CROSS_SELL) & set(CROSS_SELL)
+CROSS_SELL.update(_P08_CROSS_SELL)
+_P08_NOTE_TARGETS = {
+    "hebeanlage_wartung": "sanitaer.hebeanlage_wartung",
+    "rueckstau_wartung": "sanitaer.rueckstau_wartung",
+}
+assert not set(_P08_NOTE_TARGETS) & set(NOTE_TARGETS)
+NOTE_TARGETS.update(_P08_NOTE_TARGETS)
+
 # ── Buyer wording ───────────────────────────────────────────────────────
 BUYER_KINDS = {"inkl", "exkl", "vorbereitung", "risiko"}
 BUYER_NOTES = {

@@ -887,6 +887,15 @@ JOB_SOURCES["maler.wohnung_komplett"] = JOB_SOURCES["maler.wohnung_komplett"] + 
 JOB_SOURCES["maler.bodenbeschichtung"] = JOB_SOURCES["maler.bodenbeschichtung"] + [
     c("daibau_maler", "Betonflächen streichen, Dispersion 2 Anstriche 9-20", "m²")]
 
+# Wave E P08-data-sanitaer: the new Sanitär jobs carry their structured
+# sources on the job itself (sanitaer_gold_a.py, sanitaer_gold_b.py, pages
+# opened 24.12.2026); the entry here only says "nothing to add".
+import sanitaer_gold_a as _p08a  # noqa: E402
+import sanitaer_gold_b as _p08b  # noqa: E402
+for _j in _p08a.JOBS + _p08b.JOBS:
+    assert _j.key not in JOB_SOURCES, _j.key
+    JOB_SOURCES[_j.key] = []
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.

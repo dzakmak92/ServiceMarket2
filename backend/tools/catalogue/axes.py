@@ -388,6 +388,20 @@ FITTED_WITHOUT_HIDDEN_UPLIFT = {
     "montage.stunde",
 }
 
+# Wave E P08-data-sanitaer: the service and plant-room jobs of
+# sanitaer_gold_b.py are not slowed by an occupied flat (as the drains and
+# the Thermenwartung above), and their hours were fitted to their bands with
+# no hidden condition uplift, so there is nothing to fold.
+_P08_SERVICE = (
+    "sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung", "sanitaer.rueckstausicherung",
+    "sanitaer.rueckstau_wartung", "sanitaer.enthaertung", "sanitaer.enthaertung_wartung",
+    "sanitaer.legionellenpruefung", "sanitaer.leckortung", "sanitaer.durchlauferhitzer",
+    # sanitaer_gold_a.py: a valve, a trap or a tap seal, as the tap swap above.
+    "sanitaer.eckventil", "sanitaer.siphon", "sanitaer.armatur_reparatur",
+)
+JOB_AXES.update({k: ("none", "gebaeude") for k in _P08_SERVICE})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_P08_SERVICE)
+
 
 def axes_for(job) -> tuple[str, str]:
     """The (condition, access) axis pair for one job type."""
