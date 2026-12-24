@@ -100,8 +100,12 @@ def test_fenster_answers_move_the_price_the_right_way():
 def test_fensterbank_is_a_line_only_when_asked_for():
     off = E.estimate("fenster.tausch", {"qty": 2})
     on = E.estimate("fenster.tausch", {"qty": 2, "fensterbank": True})
-    assert "Fensterbank innen und außen" not in labels(off)
-    assert "Fensterbank innen und außen" in labels(on)
+    # Wave D words: an Austrian quote (the default country) says
+    # "Fensterbrett" for the inside sill; a German one keeps "Fensterbank".
+    assert "Fensterbrett innen und Fensterbank außen" not in labels(off)
+    assert "Fensterbrett innen und Fensterbank außen" in labels(on)
+    de = E.estimate("fenster.tausch", {"qty": 2, "fensterbank": True}, country="DE")
+    assert "Fensterbank innen und außen" in labels(de)
     assert "fensterbank" in on["answers_applied"]
 
 

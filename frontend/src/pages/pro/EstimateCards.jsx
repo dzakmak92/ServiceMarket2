@@ -1063,7 +1063,8 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
 
 export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                         onSelection, only = null, vat, hourly = null,
-                                        initialPicked = null, onPickedChange }) {
+                                        initialPicked = null, onPickedChange,
+                                        match = null }) {
   const { t } = useLang();
   /* "Mein Stundensatz" (E12, eng-07). Prefilled from Settings and sent with
      every estimate and every position of the quote, so the hourly rate the
@@ -1428,7 +1429,15 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      for this reason. */
   const secLabel = new Map((sections || []).map((s) => [s.key, say(s.label_de, s.labels)]));
 
-  const groups = sections && sections.length
+  /* `match` is the picker's search (Wave D words): the found keys, best
+     first, as one flat list — a template cross-listed under two groups is
+     found once, not twice. The full `jobs` stay in `byKey`, so a position
+     ticked before the search keeps its price and its site-visit flag while
+     it is off screen. */
+  const groups = match
+    ? [{ key: '_match', label: '', sub: '', zone: null, also: {},
+         rows: match.map((k) => byKey.get(k)).filter(Boolean) }]
+    : sections && sections.length
     ? sections
       .map((s) => ({ key: s.key, label: say(s.label_de, s.labels),
                      sub: say(s.sub_de, s.subs),
@@ -1561,7 +1570,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
               const H = z ? 'h3' : 'h2';
               return (
               <div key={sec.key}>
-                {sec.key !== '_all' && (
+                {sec.key !== '_all' && sec.key !== '_match' && (
                   <H className={`text-[9.5px] font-extrabold uppercase tracking-[.11em]
                                  ${z ? `${z.head} mt-4 first:mt-3` : 'text-ink-muted mt-4'} mb-2 px-0.5`}>
                     {sec.label}

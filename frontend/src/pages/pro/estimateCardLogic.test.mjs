@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
 const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
-        printedCents } = await import(
+        printedCents, foldText, searchJobs } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
@@ -178,6 +178,57 @@ ok(edits && !(setupLine.rate_key in edits), 'the setup line is not repriced');
 const after = wall.lines.reduce((n, ln) => n + lineNet({ ...ln, unit_price: edits[ln.rate_key] ?? ln.unit_price }), 0);
 ok(Math.abs(after - 8.5 * 40) < 0.5, `and the positions come to 8,50 €/m² (${(after / 40).toFixed(2)})`);
 ok(shareQty(1.75) === 0.438 && shareQty(1.5) === 0.375, 'a quarter of the hours, half up on thousandths');
+
+console.log('\n── the picker finds the customer\'s words (Wave D) ──');
+/* The rows /api/estimate/jobs sends, for both countries: label in the
+   country's word, aliases own-country first. Built by the same helpers. */
+const rowsDump = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E, catalogue_i18n as I, catalogue_ui as U
+out = {}
+for c in ("AT", "DE"):
+    out[c] = [{"key": j["key"], "trade": j["trade"],
+               "label_de": E.label_for(j, c),
+               "label": I.translate(E.label_for(j, c), "en"),
+               "aliases": U.job_aliases(j, c)} for j in E.jobs()]
+print(json.dumps(out))
+`], { maxBuffer: 64 * 1024 * 1024 }).toString());
+const top = (c, q) => searchJobs(rowsDump[c], q).map((j) => j.key);
+for (const [c, q, key] of [
+  ['AT', 'wasserhahn tropft', 'sanitaer.armatur'],
+  ['AT', 'Wasserhahn', 'sanitaer.armatur'],
+  ['DE', 'E-Check', 'elektrik.e_befund'],
+  ['AT', 'e-befund', 'elektrik.e_befund'],
+  ['AT', 'sicherungskasten', 'elektrik.verteiler'],
+  ['AT', 'boiler', 'sanitaer.boiler'],
+  ['DE', 'boiler', 'sanitaer.boiler'],
+  ['AT', 'abfluss verstopft', 'sanitaer.rohrreinigung_waschbecken'],
+  ['AT', 'rollbalken', 'fenster.rolladen'],
+  ['DE', 'rollbalken', 'fenster.rolladen'],
+]) {
+  const hits = top(c, q);
+  ok(hits.includes(key), `${c} "${q}" finds ${key} (${hits.slice(0, 4).join(', ')})`);
+}
+const ranked = searchJobs([
+  { key: 'x.alias', label: 'Armatur tauschen', aliases: ['Boiler tropft'] },
+  { key: 'x.inside', label: 'Altes Boiler-Rohr', aliases: [] },
+  { key: 'x.start', label: 'Boiler tauschen', aliases: [] },
+], 'boiler').map((j) => j.key);
+ok(ranked.join() === 'x.start,x.inside,x.alias',
+   `label start, then label, then alias only (${ranked.join()})`);
+ok(top('AT', 'Wasserhahn tropft').join() === top('AT', 'wasserhahn  TROPFT').join(),
+   'case and spaces do not matter');
+ok(foldText('Küche') === foldText('Kueche') && foldText('Kueche') === foldText('kuche'),
+   'Küche, Kueche and kuche fold to one word');
+ok(foldText('Fußbodenheizung') === foldText('fussbodenheizung'), 'ß folds to ss');
+const kueche = top('AT', 'kuche');
+ok(kueche.length > 0 && kueche.join() === top('AT', 'Küche').join(), `"kuche" finds what "Küche" finds (${kueche.length})`);
+ok(top('AT', 'fussbodenheizung').join() === top('AT', 'Fußbodenheizung').join(),
+   '"fussbodenheizung" finds what "Fußbodenheizung" finds');
+ok(top('AT', '').length === 0 && top('AT', '   ').length === 0, 'an empty query finds nothing');
+ok(top('AT', 'zzzqqq').length === 0, 'nonsense finds nothing');
+ok(searchJobs([{ key: 'a.b', label: 'Café', aliases: [] }], 'cafe').length === 1, 'accents fold away');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
