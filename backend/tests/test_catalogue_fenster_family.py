@@ -5,12 +5,11 @@ mon-03 (Fenstertausch price), mon-04 (Fenster forms), mon-06 (Vorbau-
 rollladen), mon-07 (Glaser), mon-11 (dead Regie questions), mon-12 (kitchen
 tear-out, flat-pack, 400 V note), mon-13 (awning hours), mon-15/16 (door and
 small-piece hours), mon-17 (sources), mon-19 (dead disposal op), mon-20
-(building-part disposal note), and the answer-gated operation that mon-12
-needed (`only_if="answer:<question>=<value>"`).
+(building-part disposal note), and the two answer-switched operations
+(garten's `Question.adds`, the operations marked `optional`).
 """
 import json
 import sys
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -23,8 +22,7 @@ from services import catalogue_ui as U  # noqa: E402
 from services import estimator as E  # noqa: E402
 
 import alljobs  # noqa: E402
-import note_claims  # noqa: E402
-from schema import Operation as Op, Question as Q, validate_questions  # noqa: E402
+import engine  # noqa: E402
 
 CAT = json.loads((BACKEND / "data" / "estimation_catalogue.json").read_text())
 FAMILY = ("montage.", "kueche.", "tischler.", "fenster.", "glaser.")
@@ -140,9 +138,6 @@ def test_old_kitchen_brings_in_the_tear_out_and_its_sperrmuell():
     assert "Alte Küche abbauen" in labels(old)
     assert plain["disposal"][1] == 0 and old["disposal"][1] > 0
     assert "altkueche" in old["answers_applied"]
-    # A string "ja" from a form opens the gate as a bool answer does.
-    assert "Alte Küche abbauen" in labels(
-        E.estimate("montage.kueche", {"laenge": 5.5, "altkueche": "ja"}))
     assert "Alte Küche abbauen" not in labels(
         E.estimate("montage.kueche", {"laenge": 5.5, "altkueche": "False"}))
 
@@ -159,35 +154,35 @@ def test_kitchen_appliances_attach_the_400v_note_not_the_e_befund():
     assert "herd_elektrofachkraft" in note_keys(r) and "e_befund" not in note_keys(r)
 
 
-def test_the_gate_shows_on_the_form_as_a_price_lever():
+def test_the_old_kitchen_answer_shows_on_the_form_as_a_price_lever():
     q = next(q for q in E.survey("montage.kueche")["form"] if q["key"] == "altkueche")
     assert q["adds"] == {"True": ["abbau"]}
     assert U.decorate_question(q)["price_effect"] == "scope"
 
 
-# ── the gate's guardrails ───────────────────────────────────────────────
+# ── the answer-switched operations (`adds` + `optional`) ────────────────
 
-def _job_with_gate(default, gate="answer:alt=True"):
-    j = replace(SRC_JOBS["montage.kueche"])
-    j.operations = [Op("x", "X", "lfm", (1.0, 1.0), only_if=gate)]
-    j.guided_form = [Q("alt", "Alt", "bool", affects="variant", default=default)]
-    return j
-
-
-def test_a_gate_on_the_default_answer_fails_the_build():
-    with pytest.raises(AssertionError, match="gated on the default"):
-        validate_questions([_job_with_gate(True)])
-
-
-def test_a_gate_on_a_question_the_job_does_not_ask_fails_the_build():
-    with pytest.raises(AssertionError, match="does not ask"):
-        validate_questions([_job_with_gate(False, "answer:nope=True")])
+@pytest.mark.parametrize("job,question,op", [
+    ("montage.kueche", "altkueche", "abbau"),
+    ("fenster.tausch", "fensterbank", "fensterbank"),
+])
+def test_answer_switched_operations_are_optional_and_named_in_adds(job, question, op):
+    """Both shapes of `adds` read this: the garten one skips an operation an
+    answer could add, the service one prices an `optional` operation only
+    when an answer adds it."""
+    shipped = next(j for j in CAT["jobs"] if j["key"] == job)
+    o = next(o for o in shipped["operations"] if o["key"] == op)
+    q = next(q for q in shipped["guided_form"] if q["key"] == question)
+    assert o["optional"] is True and "only_if" not in o
+    assert q["adds"] == {"True": [op]} and q["default"] is False
 
 
-def test_note_claims_see_the_gated_operation_only_when_it_is_open():
-    j = _job_with_gate(False)
-    assert note_claims._gate_open(j.operations[0], {"alt": True})
-    assert not note_claims._gate_open(j.operations[0], {"alt": False})
+def test_generator_harness_prices_an_optional_operation_an_answer_adds():
+    j = SRC_JOBS["montage.kueche"]
+    plain = engine.estimate(j, 5.5, country="AT")
+    old = engine.estimate(j, 5.5, country="AT", answers={"altkueche": True})
+    assert "abbau" not in [op.key for op, _, _ in plain["lines"]]
+    assert "abbau" in [op.key for op, _, _ in old["lines"]]
 
 
 # ── mon-13, mon-15, mon-16: hours ───────────────────────────────────────

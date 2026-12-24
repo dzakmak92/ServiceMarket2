@@ -181,11 +181,11 @@ MONTAGE_FORMS = {
                    ("holz", "Massivholz, vor Ort anpassen"),
                    ("stein", "Naturstein oder Keramik, bauseits aufgemessen")],
           default="laminat"),
-        # mon-12: "Ja" brings in the tear-out with its Sperrmüll (the `abbau`
-        # operation is gated on it) instead of +35-70 % on the fitting hours
+        # mon-12: "Ja" brings in the tear-out with its Sperrmüll (`adds`
+        # the `abbau` operation) instead of +35-70 % on the fitting hours
         # and no disposal.
         Q("altkueche", "Alte Küche muss zuerst raus", "bool", affects="variant",
-          default=False, note_if={True: "abtransport"}),
+          default=False, note_if={True: "abtransport"}, adds={True: ["abbau"]}),
         # IKEA AT prices the fit per METOD carcass because assembly time
         # follows the carcasses; a kitchen delivered assembled skips it.
         Q("lieferzustand", "Schränke kommen", "choice", affects="variant",
@@ -560,13 +560,13 @@ MONTAGE = [
       # mon-12: the carcasses arrive flat-packed by default (1.2-2.0 h/lfm,
       # the review's figure; IKEA charges the fit per carcass), and the old
       # kitchen's tear-out is kueche.demontage's 0.6-1.1 h/lfm with 55-110
-      # kg/lfm of Sperrmüll, priced only on "Alte Küche muss zuerst raus".
+      # kg/lfm of Sperrmüll, priced only on "Alte Küche muss zuerst raus" (`adds`).
       # Default about 193 EUR/lfm AT, 196 DE (126-210 net from clean-invoice;
       # IKEA AT about 210-250 net).
       operations=[
           Op("abbau", "Alte Küche abbauen", "lfm", (0.6, 1.1),
              debris_kg_per_unit=(55, 110), debris_type="sperrmuell",
-             only_if="answer:altkueche=True"),
+             optional=True),
           Op("aufbau", "Korpusse aus dem Bausatz aufbauen", "lfm", (1.2, 2.0)),
           Op("montage", "Korpusse setzen und ausrichten", "lfm", (0.9, 1.6)),
           Op("anschluss", "Arbeitsplatte und Anschlüsse", "lfm", (0.4, 0.9),

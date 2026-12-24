@@ -41,7 +41,7 @@ def _variant(job, answers, shared=None):
     # answer was given. Mirrors `_added_operations` in the estimator.
     gated = {k for q in job.guided_form for keys in q.adds.values() for k in keys}
     dropped |= gated - added
-    return up, mat, dropped, no_disposal
+    return up, mat, dropped, no_disposal, added
 
 
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
@@ -55,7 +55,7 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     cu_lo, cu_hi = COND_UPLIFT[condition]
     au_lo, au_hi = ACCESS_UPLIFT[access]
     su_lo, su_hi = COND_SETUP_ADD[condition] if getattr(job, "messy", True) else (0.0, 0.0)
-    vu, vm, dropped, no_disposal = _variant(
+    vu, vm, dropped, no_disposal, added = _variant(
         job, answers, {"condition": condition, "access": access})
     up_lo = min(1 + cu_lo + au_lo + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu_hi + au_hi + vu[1], MAX_UPLIFT)
@@ -68,7 +68,10 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     lines = []
     containers = set()
     for op in job.operations:
-        if order[op.tier_min] > want or op.optional or op.key in dropped:
+        if order[op.tier_min] > want or op.key in dropped:
+            continue
+        # `optional` is out unless an answer adds it (`adds`, Wave C).
+        if op.optional and op.key not in added:
             continue
         # A fee that only applies out of hours (the Notdienst-Anfahrt) is not
         # part of the weekday price the bands describe.

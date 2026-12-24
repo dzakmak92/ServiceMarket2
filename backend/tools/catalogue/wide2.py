@@ -149,11 +149,10 @@ FENSTER = [
              material_per_unit=(30, 60)),
           Op("laibung", "Laibungen nacharbeiten", "Stk", (0.5, 1.2),
              material_per_unit=(10, 30), tier_min="standard"),
-          # Priced only on "Ja": clean-invoice lists it beside the window
-          # price, not in it.
+          # Priced only on "Ja" (the question's `adds`): clean-invoice lists
+          # it beside the window price, not in it.
           Op("fensterbank", "Fensterbank innen und außen", "Stk", (0.0, 0.0),
-             kind="material", material_per_unit=(33, 84),
-             only_if="answer:fensterbank=True"),
+             kind="material", material_per_unit=(33, 84), optional=True),
       ],
       guided_form=[
           Q("anzahl", "Anzahl Fenster", "number", unit="Stk", affects="qty", default=1),
@@ -171,7 +170,7 @@ FENSTER = [
                      ("zweifach", "2-fach")],
             default="dreifach"),
           Q("fensterbank", "Neue Fensterbänke innen und außen", "bool",
-            affects="variant", default=False),
+            affects="variant", default=False, adds={True: ["fensterbank"]}),
           Q("kastenfenster", "Altes Kastenfenster (zwei Flügelebenen)", "bool",
             affects="variant", default=False),
       ]),

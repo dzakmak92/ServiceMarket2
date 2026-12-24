@@ -216,16 +216,6 @@ def _moves_price(q, answer) -> bool:
                 or _get(q.adds, answer))
 
 
-def _gate_open(op, answers) -> bool:
-    """An operation gated on an answer (`only_if="answer:q=v"`, Wave C) is
-    priced only in the states that give that answer."""
-    oi = op.only_if or ""
-    if not oi.startswith("answer:"):
-        return True
-    key, _, value = oi[len("answer:"):].partition("=")
-    return key in answers and str(answers[key]) == value
-
-
 def _states(job):
     """Defaults, then each single answer changed from the defaults."""
     base = {q.key: q.default for q in job.guided_form if q.default is not None}
@@ -279,10 +269,12 @@ def check(jobs, notes: dict) -> list[str]:
             # An operation only an answer adds (`adds`) is out otherwise.
             dropped |= {k for q in job.guided_form for v in q.adds.values()
                         for k in v} - added
+            # An `optional` operation an answer adds is priced like any
+            # other (the service variant of `adds`, Wave C).
             active = [op for op in job.operations
-                      if not op.optional and op.key not in dropped
-                      and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]
-                      and _gate_open(op, answers)]
+                      if (not op.optional or op.key in added)
+                      and op.key not in dropped
+                      and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]]
             for k, source in _printed(job, answers, active).items():
                 c = NOTE_CLAIMS.get(k)
                 if c is None or c.neutral:

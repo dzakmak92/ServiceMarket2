@@ -58,10 +58,6 @@ class Operation:
     # line, and an engine that does not read these prices nothing for it.
     fee_net: dict = field(default_factory=dict)
     only_if: str = ""
-    # Wave C (mon-12): `only_if="answer:<question>=<value>"` prices the
-    # operation only when that answer is given — the tear-out that "Alte
-    # Küche muss zuerst raus" brings in. Never on the question's default
-    # (`validate_questions`), so every band stays validated without it.
     # The skip this operation's debris goes into, a key of CONTAINER_FEE; the
     # engine prices the container once per quote (contract §3).
     container: str = ""
@@ -217,19 +213,6 @@ def validate_questions(jobs) -> None:
                 for k in keys:
                     if k not in table:
                         problems.append(f"{j.key}/{q.key}: uplift_void_if {axis} {k!r} unknown")
-            # An operation gated on an answer of this question (Wave C):
-            # the answer must be offered and must not be the default.
-            for o in j.operations:
-                oi = o.only_if or ""
-                if not oi.startswith("answer:"):
-                    continue
-                qk, _, val = oi[len("answer:"):].partition("=")
-                if qk != q.key:
-                    continue
-                if val not in {str(v) for v in offered}:
-                    problems.append(f"{j.key}/{o.key}: gated on unoffered {q.key}={val!r}")
-                if str(q.default) == val:
-                    problems.append(f"{j.key}/{o.key}: gated on the default answer of {q.key}")
             # Removing a disposal cost that is not there reads as a saving on
             # the quote and is not one.
             for answer, keys in q.drops_disposal.items():
@@ -238,11 +221,6 @@ def validate_questions(jobs) -> None:
                     if op is not None and not any(op.debris_kg_per_unit):
                         problems.append(
                             f"{j.key}/{q.key}: drops_disposal names {k!r}, which produces no debris")
-        asked = {q.key for q in j.guided_form}
-        for o in j.operations:
-            oi = o.only_if or ""
-            if oi.startswith("answer:") and oi[len("answer:"):].partition("=")[0] not in asked:
-                problems.append(f"{j.key}/{o.key}: gated on a question the job does not ask")
     assert not problems, "question guardrails:\n  " + "\n  ".join(problems)
 
 

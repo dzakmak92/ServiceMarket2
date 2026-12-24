@@ -26180,10 +26180,9 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
-          "note_keys": [],
-          "only_if": "answer:fensterbank=True"
+          "note_keys": []
         }
       ]
     },
@@ -30400,10 +30399,9 @@
             110
           ],
           "debris_type": "sperrmuell",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
-          "note_keys": [],
-          "only_if": "answer:altkueche=True"
+          "note_keys": []
         },
         {
           "key": "aufbau",
