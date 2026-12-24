@@ -383,6 +383,10 @@ class JobType:
     # a desk, or a heating system that is drained and refilled once per job
     # (geb-18, geb-09). Empty means the estimator's default label.
     setup_label_de: str = ""
+    # Wave D (E25 hook, data only): how often the job usually comes round
+    # again, in German words ("jährlich"), with its source beside the job.
+    # Nothing reads it yet; empty means no cadence is known.
+    recurrence_hint: str = ""
 
 
 # Condition and access are shared across trades: a painter and a tiler are

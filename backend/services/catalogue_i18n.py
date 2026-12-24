@@ -5716,6 +5716,267 @@ for _name, _rows in _GEBAEUDE_WAVE_C.items():
     _table.update(_rows)
 
 
+# ── Wave D Heizung/Klima ────────────────────────────────────────────────
+#
+# The rows for the seven new templates of catalogue Wave D (Split-Klimaanlage,
+# Klimawartung, Heizungsausfall, Entlüften, Thermostatventile, hydraulischer
+# Abgleich, Boiler entkalken; tools/catalogue/heizung_klima.py). A German
+# string that is a question label and a quote line at once is listed once.
+_HEIZUNG_KLIMA_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Split-Klimaanlage montieren': {
+            "en": 'Install a split air conditioner', "tr": 'Split klima montajı',
+            "es": 'Instalar un aire acondicionado split'},
+        'Klimaanlage warten': {
+            "en": 'Air conditioner service', "tr": 'Klima bakımı',
+            "es": 'Mantenimiento del aire acondicionado'},
+        'Heizungsausfall: Notdienst und Störungssuche': {
+            "en": 'Heating breakdown: emergency call-out and fault finding',
+            "tr": 'Kalorifer arızası: acil servis ve arıza tespiti',
+            "es": 'Avería de calefacción: urgencia y localización de la avería'},
+        'Heizung entlüften und Anlagencheck': {
+            "en": 'Bleed the heating and check the system',
+            "tr": 'Kaloriferin havasını alma ve tesisat kontrolü',
+            "es": 'Purgar la calefacción y revisar la instalación'},
+        'Thermostatventile tauschen': {
+            "en": 'Replace thermostatic valves', "tr": 'Termostatik vanaları değiştirme',
+            "es": 'Cambiar válvulas termostáticas'},
+        'Boiler entkalken': {
+            "en": 'Descale the hot-water cylinder', "tr": 'Termosifonun kirecini temizleme',
+            "es": 'Descalcificar el termo'},
+    },
+    "QUESTIONS": {
+        'Gerät mitliefern?': {
+            "en": 'Supply the unit?', "tr": 'Cihaz da temin edilsin mi?',
+            "es": '¿Suministrar el equipo?'},
+        'Leitungslänge über 5 m hinaus': {
+            "en": 'Pipe length beyond 5 m', "tr": '5 m üzerindeki hat uzunluğu',
+            "es": 'Longitud de línea por encima de 5 m'},
+        'Außengerät': {
+            "en": 'Outdoor unit', "tr": 'Dış ünite', "es": 'Unidad exterior'},
+        'Zweiter Wanddurchbruch nötig': {
+            "en": 'Second wall opening needed', "tr": 'İkinci duvar delme gerekli',
+            "es": 'Se necesita una segunda perforación del muro'},
+        'Kondensatpumpe nötig (kein natürliches Gefälle)': {
+            "en": 'Condensate pump needed (no natural fall)',
+            "tr": 'Yoğuşma suyu pompası gerekli (doğal eğim yok)',
+            "es": 'Se necesita bomba de condensados (sin pendiente natural)'},
+        'Tiefenreinigung des Innengeräts (Lüfterwalze ausgebaut)': {
+            "en": 'Deep clean of the indoor unit (fan drum removed)',
+            "tr": 'İç ünitenin derin temizliği (fan silindiri sökülür)',
+            "es": 'Limpieza a fondo de la unidad interior (turbina desmontada)'},
+        'Dichtheitsprüfung des Kältekreises mit Protokoll': {
+            "en": 'Leak test of the refrigerant circuit with report',
+            "tr": 'Soğutucu devresinin raporlu sızdırmazlık testi',
+            "es": 'Prueba de estanqueidad del circuito frigorífico con acta'},
+        'Reparatur vor Ort': {
+            "en": 'Repair on site', "tr": 'Yerinde onarım', "es": 'Reparación in situ'},
+        'Heizungswasser nachfüllen und Druck einstellen': {
+            "en": 'Top up the heating water and set the pressure',
+            "tr": 'Kalorifer suyunu tamamlama ve basıncı ayarlama',
+            "es": 'Rellenar el agua de calefacción y ajustar la presión'},
+        'Vordruck des Ausdehnungsgefäßes einstellen': {
+            "en": 'Set the expansion vessel pre-pressure',
+            "tr": 'Genleşme tankının ön basıncını ayarlama',
+            "es": 'Ajustar la presión previa del vaso de expansión'},
+        'Thermostatkopf': {
+            "en": 'Thermostat head', "tr": 'Termostat başlığı', "es": 'Cabezal termostático'},
+        'Rücklaufverschraubung mittauschen': {
+            "en": 'Also replace the return-pipe union',
+            "tr": 'Dönüş rakorunu da değiştirme',
+            "es": 'Cambiar también el racor de retorno'},
+        'Berechnungsverfahren': {
+            "en": 'Calculation method', "tr": 'Hesaplama yöntemi', "es": 'Método de cálculo'},
+        'Thermostatventile': {
+            "en": 'Thermostatic valves', "tr": 'Termostatik vanalar',
+            "es": 'Válvulas termostáticas'},
+        'Heizungspumpe': {
+            "en": 'Heating pump', "tr": 'Kalorifer pompası', "es": 'Bomba de calefacción'},
+        'Schutzanode tauschen': {
+            "en": 'Replace the sacrificial anode', "tr": 'Koruyucu anodu değiştirme',
+            "es": 'Cambiar el ánodo de sacrificio'},
+        'Sicherheitsgruppe erneuern': {
+            "en": 'Renew the safety valve group', "tr": 'Emniyet grubunu yenileme',
+            "es": 'Renovar el grupo de seguridad'},
+    },
+    "OPTIONS": {
+        'Am Boden auf Gummipuffern': {
+            "en": 'On the ground on rubber feet', "tr": 'Zeminde kauçuk takozlar üzerinde',
+            "es": 'En el suelo sobre tacos de goma'},
+        'An einer Wandkonsole': {
+            "en": 'On a wall bracket', "tr": 'Duvar konsolunda', "es": 'En una ménsula mural'},
+        'Störung finden, zurücksetzen, entlüften': {
+            "en": 'Find the fault, reset, bleed', "tr": 'Arızayı bul, sıfırla, havasını al',
+            "es": 'Localizar la avería, reiniciar, purgar'},
+        'Zünd- oder Ionisationselektrode tauschen': {
+            "en": 'Replace the ignition or ionisation electrode',
+            "tr": 'Ateşleme veya iyonizasyon elektrodunu değiştirme',
+            "es": 'Cambiar el electrodo de encendido o de ionización'},
+        'Umwälzpumpe tauschen': {
+            "en": 'Replace the circulation pump', "tr": 'Sirkülasyon pompasını değiştirme',
+            "es": 'Cambiar la bomba de circulación'},
+        'Ausdehnungsgefäß tauschen': {
+            "en": 'Replace the expansion vessel', "tr": 'Genleşme tankını değiştirme',
+            "es": 'Cambiar el vaso de expansión'},
+        'Ventilunterteil und Thermostatkopf': {
+            "en": 'Valve body and thermostat head', "tr": 'Vana gövdesi ve termostat başlığı',
+            "es": 'Cuerpo de válvula y cabezal termostático'},
+        'Nur Thermostatkopf': {
+            "en": 'Thermostat head only', "tr": 'Yalnızca termostat başlığı',
+            "es": 'Solo el cabezal termostático'},
+        'Programmierbar': {
+            "en": 'Programmable', "tr": 'Programlanabilir', "es": 'Programable'},
+        'Smart (App-gesteuert)': {
+            "en": 'Smart (app-controlled)', "tr": 'Akıllı (uygulama ile kontrol)',
+            "es": 'Inteligente (controlado por app)'},
+        'Verfahren A (vereinfacht)': {
+            "en": 'Method A (simplified)', "tr": 'A yöntemi (basitleştirilmiş)',
+            "es": 'Método A (simplificado)'},
+        'Verfahren B (raumweise Heizlast, für die Förderung)': {
+            "en": 'Method B (room-by-room heat load, for the subsidy)',
+            "tr": 'B yöntemi (oda bazında ısı yükü, teşvik için)',
+            "es": 'Método B (carga térmica por estancia, para la subvención)'},
+        'Voreinstellbare Ventile vorhanden': {
+            "en": 'Pre-settable valves already fitted', "tr": 'Ön ayarlı vanalar mevcut',
+            "es": 'Ya hay válvulas preajustables'},
+        'Ventile müssen getauscht werden': {
+            "en": 'Valves must be replaced', "tr": 'Vanaların değiştirilmesi gerekiyor',
+            "es": 'Hay que cambiar las válvulas'},
+        'Vorhandene Pumpe bleibt': {
+            "en": 'Existing pump stays', "tr": 'Mevcut pompa kalır',
+            "es": 'Se mantiene la bomba existente'},
+        'Neue Hocheffizienzpumpe': {
+            "en": 'New high-efficiency pump', "tr": 'Yeni yüksek verimli pompa',
+            "es": 'Nueva bomba de alta eficiencia'},
+        'Bis 100 Liter': {
+            "en": 'Up to 100 litres', "tr": '100 litreye kadar', "es": 'Hasta 100 litros'},
+        'Über 100 Liter': {
+            "en": 'Over 100 litres', "tr": '100 litre üzeri', "es": 'Más de 100 litros'},
+    },
+    "QUOTE_LINES": {
+        'Innengerät montieren': {
+            "en": 'Mount the indoor unit', "tr": 'İç üniteyi monte etme',
+            "es": 'Montar la unidad interior'},
+        'Außengerät aufstellen': {
+            "en": 'Set up the outdoor unit', "tr": 'Dış üniteyi yerleştirme',
+            "es": 'Colocar la unidad exterior'},
+        'Kältemittel-, Kondensat- und Steuerleitung bis 5 m mit Kabelkanal': {
+            "en": 'Refrigerant, condensate and control lines up to 5 m with trunking',
+            "tr": '5 m’ye kadar soğutucu, yoğuşma ve kumanda hattı, kablo kanalıyla',
+            "es": 'Líneas frigorífica, de condensados y de control hasta 5 m con canaleta'},
+        'Wanddurchbruch Ø 50 mm bis 40 cm': {
+            "en": 'Wall opening Ø 50 mm up to 40 cm', "tr": 'Duvar delme Ø 50 mm, 40 cm’ye kadar',
+            "es": 'Perforación del muro Ø 50 mm hasta 40 cm'},
+        'Vakuum, Dichtheitsprüfung und Inbetriebnahme': {
+            "en": 'Vacuum, leak test and commissioning',
+            "tr": 'Vakum, sızdırmazlık testi ve devreye alma',
+            "es": 'Vacío, prueba de estanqueidad y puesta en marcha'},
+        'Split-Klimagerät (Innen- und Außengerät)': {
+            "en": 'Split air-conditioning unit (indoor and outdoor unit)',
+            "tr": 'Split klima cihazı (iç ve dış ünite)',
+            "es": 'Equipo de aire acondicionado split (unidad interior y exterior)'},
+        'Leitungen über 5 m hinaus': {
+            "en": 'Lines beyond 5 m', "tr": '5 m üzerindeki hatlar',
+            "es": 'Líneas por encima de 5 m'},
+        'Wandkonsole für das Außengerät': {
+            "en": 'Wall bracket for the outdoor unit', "tr": 'Dış ünite için duvar konsolu',
+            "es": 'Ménsula mural para la unidad exterior'},
+        'Zweiter Wanddurchbruch': {
+            "en": 'Second wall opening', "tr": 'İkinci duvar delme',
+            "es": 'Segunda perforación del muro'},
+        'Kondensatpumpe einbauen': {
+            "en": 'Fit a condensate pump', "tr": 'Yoğuşma suyu pompası takma',
+            "es": 'Instalar una bomba de condensados'},
+        'Filter, Verdampfer und Kondensatablauf reinigen, Funktionsprüfung': {
+            "en": 'Clean filters, evaporator and condensate drain, function test',
+            "tr": 'Filtre, evaporatör ve yoğuşma tahliyesini temizleme, fonksiyon testi',
+            "es": 'Limpiar filtros, evaporador y desagüe de condensados, prueba de funcionamiento'},
+        'Störungssuche an Heizung oder Therme': {
+            "en": 'Fault finding on the heating or boiler',
+            "tr": 'Kalorifer veya kombide arıza tespiti',
+            "es": 'Localización de averías en la calefacción o caldera'},
+        'Anlagendruck, Ausdehnungsgefäß und Regelung prüfen': {
+            "en": 'Check system pressure, expansion vessel and controls',
+            "tr": 'Tesisat basıncını, genleşme tankını ve kontrolü denetleme',
+            "es": 'Comprobar la presión, el vaso de expansión y la regulación'},
+        'Heizkörper entlüften': {
+            "en": 'Bleed the radiators', "tr": 'Radyatörlerin havasını alma',
+            "es": 'Purgar los radiadores'},
+        'Anlage entleeren, wieder befüllen und entlüften': {
+            "en": 'Drain, refill and bleed the system',
+            "tr": 'Tesisatı boşaltma, yeniden doldurma ve havasını alma',
+            "es": 'Vaciar, rellenar y purgar la instalación'},
+        'Thermostatventil (Unterteil) tauschen': {
+            "en": 'Replace the thermostatic valve (body)',
+            "tr": 'Termostatik vanayı (gövde) değiştirme',
+            "es": 'Cambiar la válvula termostática (cuerpo)'},
+        'Thermostatkopf montieren und einstellen': {
+            "en": 'Fit and set the thermostat head', "tr": 'Termostat başlığını takma ve ayarlama',
+            "es": 'Montar y ajustar el cabezal termostático'},
+        'Rücklaufverschraubung tauschen': {
+            "en": 'Replace the return-pipe union', "tr": 'Dönüş rakorunu değiştirme',
+            "es": 'Cambiar el racor de retorno'},
+        'Bestandsaufnahme, Heizlast und Berechnung (Verfahren A)': {
+            "en": 'Survey, heat load and calculation (method A)',
+            "tr": 'Mevcut durum tespiti, ısı yükü ve hesaplama (A yöntemi)',
+            "es": 'Inventario, carga térmica y cálculo (método A)'},
+        'Ventile voreinstellen, Pumpe und Heizkurve einregulieren': {
+            "en": 'Pre-set valves, adjust pump and heating curve',
+            "tr": 'Vanaları ön ayarlama, pompa ve ısıtma eğrisini ayarlama',
+            "es": 'Preajustar válvulas, regular bomba y curva de calefacción'},
+        'Raumweise Heizlastberechnung (Verfahren B)': {
+            "en": 'Room-by-room heat load calculation (method B)',
+            "tr": 'Oda bazında ısı yükü hesabı (B yöntemi)',
+            "es": 'Cálculo de carga térmica por estancia (método B)'},
+        'Voreinstellbares Thermostatventil tauschen': {
+            "en": 'Replace with a pre-settable thermostatic valve',
+            "tr": 'Ön ayarlı termostatik vana ile değiştirme',
+            "es": 'Cambiar por una válvula termostática preajustable'},
+        'Hocheffizienzpumpe einbauen': {
+            "en": 'Fit a high-efficiency pump', "tr": 'Yüksek verimli pompa takma',
+            "es": 'Instalar una bomba de alta eficiencia'},
+        'Speicher entleeren, Flansch öffnen, entkalken und befüllen': {
+            "en": 'Drain the cylinder, open the flange, descale and refill',
+            "tr": 'Depoyu boşaltma, flanşı açma, kireç temizleme ve doldurma',
+            "es": 'Vaciar el depósito, abrir la brida, descalcificar y rellenar'},
+        'Flanschdichtung und Entkalkungsmittel': {
+            "en": 'Flange gasket and descaler', "tr": 'Flanş contası ve kireç çözücü',
+            "es": 'Junta de brida y descalcificador'},
+    },
+    "NOTES": {
+        'Kältemittel-, Kondensat- und Steuerleitung bis 5 m und ein Wanddurchbruch bis 40 cm Wandstärke sind enthalten; Mehrlängen werden je Meter verrechnet.': {
+            "en": 'Refrigerant, condensate and control lines up to 5 m and one wall opening up to 40 cm wall thickness are included; extra length is charged per metre.',
+            "tr": '5 m’ye kadar soğutucu, yoğuşma ve kumanda hattı ile 40 cm duvar kalınlığına kadar bir duvar delme dahildir; ek uzunluk metre başına ücretlendirilir.',
+            "es": 'Se incluyen las líneas frigorífica, de condensados y de control hasta 5 m y una perforación de muro de hasta 40 cm de espesor; la longitud adicional se cobra por metro.'},
+        'Die elektrische Zuleitung mit eigener Absicherung bis zum Außengerät ist bauseits herzustellen und nicht enthalten.': {
+            "en": 'The power supply cable with its own circuit protection up to the outdoor unit is to be provided by the client and is not included.',
+            "tr": 'Dış üniteye kadar ayrı sigortalı elektrik besleme hattı müşteri tarafından sağlanmalıdır ve dahil değildir.',
+            "es": 'La línea de alimentación eléctrica con protección propia hasta la unidad exterior corre a cargo del cliente y no está incluida.'},
+        'Das Klimagerät stellt der Auftraggeber bei; es ist nicht im Preis enthalten.': {
+            "en": 'The client supplies the air-conditioning unit; it is not included in the price.',
+            "tr": 'Klima cihazını müşteri temin eder; fiyata dahil değildir.',
+            "es": 'El cliente aporta el equipo de aire acondicionado; no está incluido en el precio.'},
+        'Größere Ersatzteile wie Steuerplatine oder Wärmetauscher sind nicht enthalten und werden nach Befund angeboten.': {
+            "en": 'Major spare parts such as a control board or heat exchanger are not included and are quoted after diagnosis.',
+            "tr": 'Kontrol kartı veya ısı eşanjörü gibi büyük yedek parçalar dahil değildir; tespitten sonra teklif edilir.',
+            "es": 'Las piezas de recambio mayores, como la placa de control o el intercambiador de calor, no están incluidas y se presupuestan tras el diagnóstico.'},
+        'Ob eine Förderung möglich ist, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären; die Antragstellung ist nicht enthalten.': {
+            "en": 'Whether a subsidy is available must be clarified with the responsible funding body before the order is placed; the application is not included.',
+            "tr": 'Teşvik alınıp alınamayacağı sipariş öncesinde yetkili teşvik kurumuyla netleştirilmelidir; başvuru dahil değildir.',
+            "es": 'Si procede una subvención debe aclararse con el organismo competente antes del encargo; la solicitud no está incluida.'},
+        'Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten.': {
+            "en": 'Subsidy under BEG EM (guideline of 17.07.2026, valid from 21.07.2026): hydraulic balancing by method B is funded as heating optimisation at 15 %, or 20 % with an individual renovation roadmap (iSFP), in buildings with at most five dwellings and from 300 € of eligible costs (gross). The heating must be more than two years old, and an oil or gas heating at most twenty years old. The application must be made before the project starts; the application itself is not included.',
+            "tr": 'BEG EM kapsamında teşvik (17.07.2026 tarihli yönerge, 21.07.2026’dan itibaren geçerli): B yöntemiyle hidrolik dengeleme, ısıtma optimizasyonu olarak %15, bireysel yenileme yol haritasıyla (iSFP) %20 oranında desteklenir; en fazla beş konutlu binalarda ve en az 300 € (brüt) uygun maliyetle. Isıtma sistemi iki yıldan eski, petrol veya gazlı sistem en fazla yirmi yaşında olmalıdır. Başvuru proje başlamadan önce yapılmalıdır; başvuru işlemi dahil değildir.',
+            "es": 'Subvención según BEG EM (directiva del 17.07.2026, vigente desde el 21.07.2026): el equilibrado hidráulico por el método B se subvenciona como optimización de la calefacción con un 15 %, o un 20 % con hoja de ruta de renovación individual (iSFP), en edificios de como máximo cinco viviendas y a partir de 300 € de costes subvencionables (brutos). La calefacción debe tener más de dos años y, si es de gasóleo o gas, como máximo veinte. La solicitud debe presentarse antes de iniciar el proyecto; la tramitación no está incluida.'},
+    },
+}
+for _name, _rows in _HEIZUNG_KLIMA_WAVE_D.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave D Heizung/Klima row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave D Heizung/Klima ──
+
+
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one
 # section at a time and so the coverage test can report which part is short.

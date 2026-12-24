@@ -179,6 +179,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
         ("waerme", "Wärme und Warmwasser", [
             "sanitaer.therme_tausch", "sanitaer.therme_wartung",
+            # Wave D: the Austrian word for the hot-water cylinder.
+            "boiler.entkalken",
         ]),
         ("bad", "Bad und Leitungen erneuern", [
             "sanitaer.wanne_zu_dusche", "sanitaer.bad_basis",
@@ -315,12 +317,25 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
     ],
 
+    # Wave D: the winter and autumn calls first (the heating is off, the
+    # radiators gurgle), then the source, then the room; the hydraulic
+    # balance and the valves together, because one is usually quoted with
+    # the other; Klima last, a second kind of work the same firm does.
     "heizung": [
+        ("stoerung", "Störung und Service", [
+            "heizung.notdienst_ausfall", "heizung.entlueften_check",
+        ]),
         ("erzeugen", "Wärme erzeugen", [
             "heizung.waermepumpe", "heizung.kaminofen",
         ]),
         ("abgeben", "Wärme abgeben", [
             "heizung.heizkoerper", "heizung.fussbodenheizung",
+        ]),
+        ("optimieren", "Anlage optimieren", [
+            "heizung.hydraulischer_abgleich", "heizung.thermostatventile",
+        ]),
+        ("klima", "Klimaanlage", [
+            "klima.split_montage", "klima.wartung",
         ]),
     ],
 
@@ -450,6 +465,12 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
                          "es": "Producir calor"},
     "heizung.abgeben": {"en": "Emitting heat", "tr": "Isı vermek",
                         "es": "Emitir calor"},
+    # Wave D, Heizung und Klima.
+    "heizung.stoerung": {"en": "Faults and servicing", "tr": "Arıza ve servis",
+                         "es": "Averías y mantenimiento"},
+    "heizung.optimieren": {"en": "Optimising the system", "tr": "Tesisatı iyileştirmek",
+                           "es": "Optimizar la instalación"},
+    "heizung.klima": {"en": "Air conditioning", "tr": "Klima", "es": "Aire acondicionado"},
 
     "maurer.wand": {"en": "Opening and closing walls", "tr": "Duvar açmak ve örmek",
                     "es": "Abrir y cerrar muros"},
@@ -622,6 +643,22 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
     "heizung.abgeben": {
         "de": "Was im Raum warm wird", "en": "What gets warm in the room",
         "tr": "Odada ısınan kısım", "es": "Lo que se calienta en la estancia"},
+    # Wave D, Heizung und Klima.
+    "heizung.stoerung": {
+        "de": "Heizung aus, Heizkörper bleiben kalt",
+        "en": "Heating off, radiators stay cold",
+        "tr": "Kalorifer kapalı, radyatörler soğuk",
+        "es": "Calefacción apagada, radiadores fríos"},
+    "heizung.optimieren": {
+        "de": "Gleichmäßig warm mit weniger Energie",
+        "en": "Even warmth with less energy",
+        "tr": "Daha az enerjiyle eşit ısınma",
+        "es": "Calor uniforme con menos energía"},
+    "heizung.klima": {
+        "de": "Split-Geräte einbauen und warten",
+        "en": "Fitting and servicing split units",
+        "tr": "Split klima montajı ve bakımı",
+        "es": "Instalar y mantener equipos split"},
 
     "maurer.wand": {
         "de": "Tragend oder nicht — immer Besichtigung",

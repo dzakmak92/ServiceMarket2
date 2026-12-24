@@ -15,6 +15,7 @@ from wide3 import (HEIZUNG, UMZUG, REINIGUNG, POLSTER, SOLAR, MONTAGE,
 from wide4 import FAHRZEUGE
 from sanitaer_deep import SANITAER_DEEP
 from elektrik_deep import ELEKTRIK_DEEP
+from heizung_klima import HEIZUNG_KLIMA, BOILER
 
 # Groups the core file predates the group/segment fields; tag them here so the
 # catalogue lines up with business_directory."group" for prospect matching.
@@ -32,7 +33,7 @@ for j in CORE:
 
 ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKTRIK_DEEP + BAUEN + TISCHLER + KUECHE + FENSTER +
             DACH + HEIZUNG + UMZUG + REINIGUNG + POLSTER + SOLAR + MONTAGE +
-            GUTACHTER + FAHRZEUGE)
+            GUTACHTER + FAHRZEUGE + HEIZUNG_KLIMA + BOILER)
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see

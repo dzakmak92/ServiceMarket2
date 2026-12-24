@@ -222,6 +222,12 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "wdvs_details": N("says the details are only covered as a lump; no line "
                       "claims them in detail."),
     "asbest_bauteile_vor_1990": N("a hazard warning; no job prices TRGS 519 work."),
+    # ── Wave D, Heizung und Klima ──
+    "klima_leitung_5m": Claim(needs=r"bis 5 m"),
+    "klima_elektro_bauseits": Claim(forbids=r"Zuleitung"),
+    "klima_geraet_bauseits": Claim(forbids=r"Klimagerät"),
+    "heizung_teile_nach_befund": Claim(forbids=r"Platine|Wärmetauscher"),
+    "foerderung_abgleich": Claim(forbids=r"Förder|Antrag"),
 }
 
 

@@ -39,7 +39,9 @@ def per_unit(key, qty, country="AT", **answers):
 
 
 def test_family_has_fifteen_jobs():
-    assert len(JOBS) == 15
+    # Plus the four Heizung templates of catalogue Wave D (heizung_klima.py,
+    # tested in test_catalogue_heizung_klima.py).
+    assert len(JOBS) == 15 + 4
 
 
 @pytest.mark.parametrize("country", ["AT", "DE"])
@@ -61,7 +63,10 @@ def test_every_family_job_asks_its_own_price_drivers(key):
     qty = E.app_open_qty(job)
     base = per_unit(key, qty)
     for q in own:
-        alts = ([o[0] for o in q["options"]] if q["type"] == "choice" else [True, False])
+        alts = ([o[0] for o in q["options"]] if q["type"] == "choice"
+                # A number that sets a line's quantity (Wave D: radiators
+                # bled) moves the price when it changes.
+                else [q["default"] + 2] if q["type"] == "number" else [True, False])
         moved = [a for a in alts if a != q["default"]
                  and abs(per_unit(key, qty, **{q["key"]: a}) - base) > 0.01]
         assert moved, (key, q["key"])
