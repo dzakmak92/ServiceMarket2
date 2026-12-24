@@ -1836,6 +1836,154 @@ BUYER_QUESTIONS.update(_P12_BUYER)
 PHOTO_REQUESTS.update(_P12_PHOTOS)
 # end Wave E P12-data-dach-bau
 
+# Wave E P13-data-garten: the customer's words, lead form and photos for the
+# new garden jobs (`garten_gold.py`), and the gate words on the fence.
+_P13_ALIASES = {
+    "garten.stubbenfraesen": {"both": ["Baumstumpf fräsen", "Wurzelstock fräsen",
+                                       "Wurzelstock entfernen", "Baumstumpf entfernen"],
+                              "DE": ["Stubben fräsen"]},
+    "garten.hecke_roden": {"both": ["Hecke entfernen", "Hecke roden",
+                                    "Hecke ausgraben", "Thujenhecke entfernen"]},
+    "garten.maehroboter_installation": {"both": ["Mähroboter installieren",
+                                                 "Mähroboter Begrenzungsdraht verlegen",
+                                                 "Rasenroboter installieren"]},
+    "garten.zisterne": {"both": ["Zisterne einbauen", "Regenwassertank einbauen",
+                                 "Regenwasserzisterne", "Erdtank einbauen"]},
+    "garten.stuetzmauer": {"both": ["Stützmauer bauen", "Hangmauer", "Mauer am Hang"]},
+    "garten.teich": {"both": ["Teich anlegen", "Gartenteich bauen", "Folienteich anlegen"],
+                     "AT": ["Biotop anlegen"]},
+    "garten.pflaster_reinigung": {"both": ["Pflaster reinigen", "Terrasse reinigen",
+                                           "Einfahrt reinigen", "Pflastersteine reinigen"]},
+    "garten.erdarbeiten_regie": {"both": ["Minibagger mit Fahrer", "Baggerarbeiten",
+                                          "Bagger mit Fahrer mieten", "Erdarbeiten Garten"]},
+    "garten.gruenschnitt_abholung": {"both": ["Grünschnitt abholen", "Grünschnitt entsorgen",
+                                              "Gartenabfälle abholen"]},
+    "garten.garten_roden": {"both": ["Garten roden", "Verwilderten Garten herrichten",
+                                     "Garten entrümpeln", "Garten freischneiden"]},
+    "garten.kiesweg": {"both": ["Kiesweg anlegen", "Gartenweg Kies", "Schotterweg anlegen"]},
+    "garten.gartenhaus": {"both": ["Gartenhaus aufbauen", "Gartenhaus montieren",
+                                   "Gartenhaus Fundament"],
+                          "AT": ["Gartenhütte aufbauen"]},
+    "garten.baum_pflanzen": {"both": ["Baum pflanzen", "Bäume pflanzen lassen",
+                                      "Obstbaum pflanzen"]},
+    "garten.strauchschnitt": {"both": ["Sträucher schneiden", "Strauchschnitt",
+                                       "Büsche schneiden"]},
+    "garten.kunstrasen": {"both": ["Kunstrasen verlegen", "Kunstrasen Garten"]},
+    "garten.beetpflege": {"both": ["Beetpflege", "Beete pflegen", "Unkraut jäten lassen"]},
+    "garten.zaun": {"both": ["Gartentor", "Gartentor setzen", "Schiebetor",
+                             "Gartentor mit Antrieb", "Holzzaun", "Maschendrahtzaun"]},
+}
+_P13_BUYER_QUESTIONS = {
+    "garten.stubbenfraesen": [
+        ("anzahl", "Wie viele Baumstümpfe sollen weg?", None),
+        ("sf_durchmesser", "Wie dick ist der Stamm ungefähr?",
+         [("bis_30", None), ("30_50", None), ("50_80", None), ("ueber_80", None)]),
+        ("access", "Kann eine kleine Maschine bis zum Baumstumpf fahren?", None),
+    ],
+    "garten.hecke_roden": [
+        ("laenge", "Wie lang ist die Hecke (Meter)?", None),
+        ("hr_wurzeln", "Sollen auch die Wurzeln heraus?",
+         [("fraesen", "Ja, mit Wurzeln"), ("bleiben", "Nein, nur oberirdisch")]),
+    ],
+    "garten.maehroboter_installation": [
+        ("mr_flaeche", "Wie groß ist der Rasen?", [("bis_400", None), ("bis_800", None)]),
+        ("mr_geraet", "Haben Sie den Mähroboter schon?",
+         [("vorhanden", "Ja"), ("liefern", "Nein, bitte mitbringen")]),
+    ],
+    "garten.zisterne": [
+        ("zi_volumen", "Wie groß soll der Tank sein?",
+         [("3000", None), ("5000", None), ("8000", None)]),
+        ("zi_pumpe", "Wofür soll das Regenwasser genutzt werden?",
+         [("garten", "Nur für den Garten"), ("hauswasserwerk", "Auch für WC oder Waschmaschine")]),
+        ("access", "Kann ein Minibagger bis zur Stelle fahren?", None),
+    ],
+    "garten.stuetzmauer": [
+        ("flaeche", "Wie lang und wie hoch soll die Mauer werden (m²)?", None),
+        ("sm_hoehe", "Wie hoch wird die Mauer?", [("bis_1m", None), ("ueber_1m", None)]),
+        ("access", "Kann ein Minibagger bis zur Stelle fahren?", None),
+    ],
+    "garten.teich": [
+        ("flaeche", "Wie groß soll der Teich werden (m²)?", None),
+        ("te_pumpe", "Soll eine Pumpe dazu?", [("mit", "Ja"), ("ohne", "Nein")]),
+    ],
+    "garten.pflaster_reinigung": [
+        ("flaeche", "Wie viele Quadratmeter sollen gereinigt werden?", None),
+        ("pr_versiegeln", "Soll die Fläche danach versiegelt werden?", None),
+        ("condition", "Wie stark ist die Fläche verschmutzt?", None),
+    ],
+    "garten.erdarbeiten_regie": [
+        ("stunden", "Wie viele Stunden brauchen Sie den Bagger ungefähr?", None),
+        ("leitungen", "Wissen Sie, ob dort Leitungen im Boden liegen?",
+         [("keine", None), ("bekannt", None), ("unbekannt", None)]),
+    ],
+    "garten.gruenschnitt_abholung": [
+        ("gs_menge", "Wie viel Grünschnitt ist es ungefähr (m³)?", None),
+        ("access", "Wie kommt man mit dem Fahrzeug zum Grünschnitt?", None),
+    ],
+    "garten.garten_roden": [
+        ("flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("condition", "Wie stark ist der Garten verwildert?", None),
+    ],
+    "garten.kiesweg": [
+        ("flaeche", "Wie viele Quadratmeter soll der Weg haben?", None),
+        ("kw_kante", "Wie viele Meter Randeinfassung braucht der Weg?", None),
+    ],
+    "garten.gartenhaus": [
+        ("gh_fundament", "Gibt es schon ein Fundament?",
+         [("neu", "Nein, bitte mit herstellen"), ("vorhanden", "Ja")]),
+        ("gh_strom", "Soll Strom ins Gartenhaus?", None),
+    ],
+    "garten.baum_pflanzen": [
+        ("anzahl", "Wie viele Bäume sollen gepflanzt werden?", None),
+        ("bp_groesse", "Wie groß sollen die Bäume sein?",
+         [("klein", None), ("mittel", None), ("gross", None)]),
+        ("bp_pflanzware", "Haben Sie die Bäume schon?",
+         [("bauseits", "Ja"), ("liefern", "Nein, bitte mitbringen")]),
+    ],
+    "garten.strauchschnitt": [
+        ("anzahl", "Wie viele Sträucher sollen geschnitten werden?", None),
+        ("st_hoehe", "Wie hoch sind die Sträucher?",
+         [("bis_200", None), ("bis_300", None), ("ueber_300", None)]),
+    ],
+    "garten.kunstrasen": [
+        ("flaeche", "Wie viele Quadratmeter Kunstrasen?", None),
+        ("kr_unterbau", "Was ist jetzt dort?",
+         [("neu", "Erde oder Wiese"), ("vorhanden", "Eine ebene, befestigte Fläche")]),
+    ],
+    "garten.beetpflege": [
+        ("flaeche", "Wie groß sind die Beete zusammen (m²)?", None),
+        ("condition", "Wie sehen die Beete jetzt aus?", None),
+    ],
+}
+_P13_PHOTOS = {
+    "garten.stubbenfraesen": ["Jeden Baumstumpf mit einem Zollstock daneben", P_GARDEN_WAY],
+    "garten.hecke_roden": ["Die ganze Hecke", P_GARDEN_WAY],
+    "garten.maehroboter_installation": ["Den Rasen im Ganzen"],
+    "garten.zisterne": ["Die Stelle, an der der Tank in den Boden soll", P_GARDEN_WAY],
+    "garten.stuetzmauer": ["Den Hang, an dem die Mauer stehen soll", P_GARDEN_WAY],
+    "garten.teich": ["Die Stelle, an der der Teich entstehen soll", P_GARDEN_WAY],
+    "garten.pflaster_reinigung": ["Die ganze Fläche", "Eine verschmutzte Stelle aus der Nähe"],
+    "garten.erdarbeiten_regie": ["Die Stelle, an der gegraben werden soll", P_GARDEN_WAY],
+    "garten.gruenschnitt_abholung": ["Den Grünschnitt-Haufen", P_GARDEN_WAY],
+    "garten.garten_roden": ["Den Garten im Ganzen", P_GARDEN_WAY],
+    "garten.kiesweg": ["Den Verlauf des Wegs"],
+    "garten.gartenhaus": ["Die Stelle, an der das Gartenhaus stehen soll",
+                          "Den Bausatz bzw. das Datenblatt des Gartenhauses"],
+    "garten.baum_pflanzen": ["Die Stelle, an der der Baum stehen soll"],
+    "garten.strauchschnitt": ["Die Sträucher im Ganzen"],
+    "garten.kunstrasen": ["Die ganze Fläche"],
+    "garten.beetpflege": ["Die Beete im Ganzen"],
+}
+for _k, _row in _P13_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+for _k in _P13_BUYER_QUESTIONS:
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update(_P13_BUYER_QUESTIONS)
+PHOTO_REQUESTS.update(_P13_PHOTOS)
+
 COUNTRIES = ("AT", "DE")
 
 

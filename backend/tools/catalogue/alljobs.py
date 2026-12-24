@@ -161,6 +161,21 @@ fenster_gold.apply_existing(ALL_JOBS)
 # Wave E P12-data-dach-bau: the Statiker on `maurer.durchbruch/wand`.
 bau_gold.apply_after_pricing(ALL_JOBS)
 
+# Wave E P13-data-garten: new garden jobs (`garten_gold.py`), added after
+# the answer prices: they carry their own, and no bare `pricing.PRICING`
+# entry may reach their question keys. They take their axes like every other
+# job, then the ones that are the growth, the dirt or the hour take theirs
+# (`garten_gold.AXES`). Then the new answers on the existing garden jobs.
+import garten_gold  # noqa: E402
+P13_JOBS = garten_gold.JOBS
+_p13_clash = sorted({q.key for j in P13_JOBS for q in j.guided_form} & set(pricing.PRICING))
+assert not _p13_clash, f"P13 question keys priced by pricing.PRICING: {_p13_clash}"
+ALL_JOBS = ALL_JOBS + P13_JOBS
+axes.validate(ALL_JOBS)
+for j in P13_JOBS:
+    j.condition_axis, j.access_axis = garten_gold.AXES.get(j.key) or axes.axes_for(j)
+garten_gold.apply_existing(ALL_JOBS)
+
 # Rate classes, travel, disposal and the Notdienst call-out (Wave B). After
 # the answer prices, because a folded disposal must not leave a question
 # dropping a tonnage that is no longer there.

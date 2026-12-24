@@ -420,6 +420,31 @@ INSTALL_SERVICE["garagentor.tausch"] = {"service_job": "garagentor.service",
                                         "first_after_months": 12}
 
 
+# Wave E P13-data-garten (garten-04): recurrence for the garden upkeep that
+# had none. No page states how often a hedge, the leaves or a bed are done
+# or in which months, so every cadence and month below is a suggestion for
+# the pro to change and says so ("Vorschlag"); clean-invoice Gartenpflege
+# (05.03.2026) gives "1-2x pro Jahr" for Vertikutieren and no months.
+_P13_RECURRENCE = {
+    "garten.hecke_schnitt": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr, bitte mit dem Kunden vereinbaren"},
+    "garten.laub": {
+        "cadence": "seasonal", "price_from_quote": True, "season_months": [10, 11],
+        "basis_de": "Vorschlag: Oktober und November, bitte mit dem Kunden vereinbaren"},
+    "garten.vertikutieren": {
+        "cadence": "yearly", "price_from_quote": True, "season_months": [3, 4],
+        "basis_de": "1- bis 2-mal im Jahr (clean-invoice 2026); Monate März und April "
+                    "als Vorschlag, bitte anpassen"},
+    "garten.beetpflege": {
+        "cadence": "monthly", "price_from_quote": True, "season_months": [4, 10],
+        "basis_de": "Vorschlag: monatlich von April bis Oktober, bitte mit dem Kunden vereinbaren"},
+}
+for _k, _v in _P13_RECURRENCE.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+
+
 def _p04_recurrence(by_key, problems) -> dict:
     """The Wave E P04 rows, merged into RECURRENCE by `apply`."""
     out = {k: dict(v) for k, v in INTERVAL_RECURRENCE.items()}

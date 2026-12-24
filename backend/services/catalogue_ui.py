@@ -1055,6 +1055,50 @@ _geplant[_geplant.index("geraet") + 1:_geplant.index("geraet") + 1] = ["anschlie
                                                                        "haustechnik"]
 
 
+# Wave E P13-data-garten: the new garden jobs (tools/catalogue/garten_gold.py)
+# placed into the garden sections, and two new project sections with their
+# headings, at the end of the "Anlegen und bauen" zone.
+def _p13_place(section: str, keys: list[str], title: str = "") -> None:
+    rows = SECTIONS["garten"]
+    for i, (k, t, have) in enumerate(rows):
+        if k == section:
+            rows[i] = (k, t, [*have, *keys])
+            return
+    assert title, f"garten.{section}: a new section needs its heading"
+    rows.append((section, title, list(keys)))
+    zone = next(z for z in ZONES["garten"] if z[0] == "projekt")
+    zone[2].append(section)
+
+
+_p13_place("pflege_flaechen", ["garten.beetpflege", "garten.pflaster_reinigung"])
+_p13_place("schneiden", ["garten.strauchschnitt"])
+_p13_place("baeume", ["garten.stubbenfraesen", "garten.baum_pflanzen"])
+_p13_place("anlegen", ["garten.kunstrasen", "garten.teich", "garten.maehroboter_installation"])
+_p13_place("wege", ["garten.kiesweg"])
+_p13_place("grenzen", ["garten.stuetzmauer"])
+_p13_place("wasser", ["garten.zisterne"])
+_p13_place("raeumen", ["garten.garten_roden", "garten.hecke_roden",
+                       "garten.gruenschnitt_abholung", "garten.erdarbeiten_regie"],
+           "Roden, Erdarbeiten, Abtransport")
+_p13_place("bauen", ["garten.gartenhaus"], "Gartenhaus")
+SECTION_LABELS.update({
+    "garten.raeumen": {"en": "Clearing, earthworks, removal", "tr": "Temizleme, hafriyat, nakliye",
+                       "es": "Desbroce, movimiento de tierras, retirada"},
+    "garten.bauen": {"en": "Garden shed", "tr": "Bahçe kulübesi", "es": "Caseta de jardín"},
+})
+SECTION_SUBS.update({
+    "garten.raeumen": {
+        "de": "Verwildertes weg, Boden bewegen",
+        "en": "Clearing overgrowth, moving soil",
+        "tr": "Yabani bitkileri temizlemek, toprak taşımak",
+        "es": "Quitar maleza, mover tierra"},
+    "garten.bauen": {
+        "de": "Fundament und Aufbau",
+        "en": "Base and assembly",
+        "tr": "Temel ve montaj",
+        "es": "Cimentación y montaje"},
+})
+
 def sections_for(trade: str, job_keys: list[str]) -> list[dict] | None:
     """The section layout for one trade, or None when a flat list is right.
 

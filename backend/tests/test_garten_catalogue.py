@@ -19,6 +19,12 @@ GARTEN = [j["key"] for j in E.catalogue()["jobs"] if j["key"].startswith("garten
 @pytest.mark.parametrize("country", ["AT", "DE"])
 @pytest.mark.parametrize("job", GARTEN)
 def test_default_lands_in_its_band(job, country):
+    # Wave E P13: a garden job priced for one country only (daibau for the
+    # Austrian ones, the German pages for the others) has no band to land in
+    # in the other country, and is not offered there.
+    if not E.get_job(job).get(f"market_band_{country.lower()}"):
+        assert job not in {j["key"] for j in E.jobs(country=country)}
+        return
     r = E.band_check(job, country)
     assert r["ok"], r
 

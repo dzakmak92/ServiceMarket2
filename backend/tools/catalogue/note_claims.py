@@ -243,6 +243,12 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "mikrozement_fliesen": Claim(forbids=r"[Ff]liese"),
     # Wave E P11-data-fenster-montage
     "foerderung_sicherheitstuer": Claim(forbids=r"Förder|Antrag"),
+    # Wave E P13-data-garten
+    "maehroboter_geraet": Claim(forbids=r"^geraet$|Mähroboter \(Gerät\)"),
+    "stuetzmauer_statik": Claim(forbids=r"Statik"),
+    "gartenhaus_bausatz": Claim(forbids=r"^bausatz$|Bausatz liefern"),
+    "gartenhaus_strom": Claim(forbids=r"Strom|Elektr"),
+    "tor_antrieb": Claim(priced=True, needs=r"[Aa]ntrieb", forbids=r"Stromanschluss"),
 }
 
 # Wave E P08-data-sanitaer: the scope notes of sanitaer_gold_b.py.

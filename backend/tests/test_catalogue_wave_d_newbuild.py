@@ -287,11 +287,20 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     # P12: its jobs priced from German pages only (no Austrian figure).
     de_only |= {k for k in P12_JOBS if _p12_unpriced(k, "AT")
                 and not _p12_unpriced(k, "DE")} & de
+    # P13-data-garten: garden jobs priced from one country's pages.
+    de_only |= {"garten.hecke_roden", "garten.maehroboter_installation",
+                "garten.pflaster_reinigung", "garten.erdarbeiten_regie", "garten.garten_roden",
+                "garten.kiesweg", "garten.gartenhaus", "garten.beetpflege"}
+    at_only |= {"garten.stuetzmauer", "garten.teich", "garten.baum_pflanzen",
+                "garten.strauchschnitt", "garten.kunstrasen"}
     assert de - at == de_only
     assert at - de - P12_JOBS == at_only
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
     assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + len(
         {k for k in de_only if k.startswith("elektrik.")})
+    assert count["DE"]["garten"] == count["AT"]["garten"] + len(
+        {k for k in de_only if k.startswith("garten.")}) - len(
+        {k for k in at_only if k.startswith("garten.")})
     assert E.meta(country="AT")["job_count"] == len(at)
     # An Austrian estimate of it still answers, with no band to compare.
     assert E.estimate("elektrik.zaehlerschrank", {}, country="AT")["market_band"] is None

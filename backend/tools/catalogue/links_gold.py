@@ -330,6 +330,38 @@ CROSS_SELL["solar.pv_dach"] = [*CROSS_SELL["solar.pv_dach"], *_P10_PV]
 # ── end Wave E P10-data-elektrik ──
 
 
+# Wave E P13-data-garten. § 35a: bed care and shrub cutting are
+# Gartenpflegearbeiten like mowing and hedge cutting (the BMF letter's
+# list above); the new building work in the garden stays "handwerker".
+# Cross-sell: the job a pro offers next, where both exist (follow-ups).
+for _k in ("garten.beetpflege", "garten.strauchschnitt"):
+    assert _k not in TAX_35A_CLASS, _k
+    TAX_35A_CLASS[_k] = "haushaltsnah"
+_P13_CROSS_SELL = {
+    "garten.baumfaellung": [
+        _x("garten.stubbenfraesen", "Den Baumstumpf gleich mit ausfräsen lassen."),
+        _x("garten.baum_pflanzen", "An der Stelle einen neuen Baum pflanzen lassen.")],
+    "garten.pflaster": [
+        _x("garten.pflaster_reinigung", "Die Fläche später regelmäßig reinigen lassen.")],
+    "garten.terrasse_holz": [
+        _x("maler.holzschutz", "Die Holzterrasse regelmäßig ölen bzw. lasieren lassen.")],
+    "garten.bewaesserung": [
+        _x("garten.zisterne", "Das Regenwasser aus einer Zisterne zum Gießen nutzen.")],
+    "garten.garten_roden": [
+        _x("garten.gruenschnitt_abholung", "Den Grünschnitt abholen und entsorgen lassen."),
+        _x("garten.rollrasen", "Auf der geräumten Fläche Rollrasen verlegen lassen.")],
+    "garten.hecke_roden": [
+        _x("garten.sichtschutz", "Statt der Hecke einen Sichtschutz setzen lassen.")],
+    "garten.maehroboter_installation": [
+        _x("garten.vertikutieren", "Den Rasen vor dem Start vertikutieren lassen.")],
+    "garten.beetpflege": [
+        _x("garten.hecke_schnitt", "Die Hecke im selben Pflegetermin schneiden lassen.")],
+}
+for _k, _rows in _P13_CROSS_SELL.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+
+
 def apply(jobs) -> None:
     """Write the job-level tables onto the jobs; fail on a name that is not a
     job, an answer the form does not offer, or a class that does not exist."""

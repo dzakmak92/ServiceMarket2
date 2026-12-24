@@ -55,10 +55,14 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     # Wave E P09b: + the battery retrofit and the PV-Anlagencheck.
     # Wave E P12: the three Grabmal jobs (axes.JOB_AXES) and the two
     # Gutachter jobs (asbestos sampling, iSFP) have neither axis.
+    # Wave E P13: the Minibagger hour (garten.erdarbeiten_regie), priced per
+    # hour ordered, has neither (fitted without the hidden uplift; its hour
+    # line is uplift-exempt).
     p12 = {"steinmetz.grabmal_neu", "steinmetz.nachbeschriftung", "steinmetz.grabmal_abbau",
            "asbest.probe_analyse", "gutachter.energieberatung_isfp"}
     assert p12 <= set(NO_COND) and p12 <= set(NO_ACC)
-    assert len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) and len(NO_ACC) == 7 + 2 + len(p12)
+    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1
+            and len(NO_ACC) == 7 + 2 + len(p12) + 1)
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

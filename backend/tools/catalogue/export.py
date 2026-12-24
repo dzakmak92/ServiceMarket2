@@ -80,6 +80,9 @@ SITE_VISIT = {
     "fenster.raffstore", "fenster.sicherheitstuer", "barrierefrei.treppenlift",
     "barrierefrei.tuerverbreiterung", "montage.arbeitsplatte_tauschen",
     "montage.kuechenfronten_tauschen",
+    # Wave E P13-data-garten (garten-07/-08/-09): a wall that holds a slope,
+    # a pond and a tank in ground nobody has dug.
+    "garten.stuetzmauer", "garten.teich", "garten.zisterne",
 }
 # Wave E P09a: a boiler room, a tank and a chimney nobody has seen.
 SITE_VISIT |= {"heizung.pelletheizung", "heizung.oeltank_entsorgen",
@@ -412,7 +415,8 @@ NOTES = {
                        "de_country":{"DE":"Anfahrt und Rüstzeit fallen je Einsatz unabhängig von der Flächengröße an; bei kleinen Flächen machen sie den Großteil des Preises aus."}},
   "rollrasen_sofort_verlegen": {"severity":"low","de":"Rollrasen muss innerhalb von 24 Stunden nach Lieferung verlegt und gewässert werden. Der Termin ist witterungs- und lieferabhängig."},
   # ── Garten, catalogue Wave C ──────────────────────────────────────────
-  "tor_standard": {"severity":"low","de":"Das Tor ist als handbetätigtes Standardtor kalkuliert; Antrieb, Sondermaße und Sonderanfertigung werden gesondert angeboten."},
+  # Wave E P13-data-garten (garten-10): the drive is an answer now.
+  "tor_standard": {"severity":"low","de":"Das Tor ist als handbetätigtes Standardtor kalkuliert. Ein Antrieb für das zweiflügelige Tor ist als eigene Antwort wählbar; Antriebe für Schiebetore, Sondermaße und Sonderanfertigungen werden gesondert angeboten."},
   "holz_verbleibt": {"severity":"low","de":"Stammholz und Häckselgut verbleiben vor Ort; der Entsorgungsanteil entfällt."},
   "faellgenehmigung_auflagen": {"severity":"medium","de":"Die Fällgenehmigung liegt laut Auftraggeber vor. Auflagen aus dem Bescheid, etwa eine Ersatzpflanzung, sind nicht im Angebot enthalten."},
   # BDEW/DVGW Landesgruppe Berlin-Brandenburg, Leitfaden Gartenwasser
@@ -620,6 +624,16 @@ NOTES = {
                                  "de_country":{"AT":"In Wien wurde der Einbau von Sicherheitstüren gefördert. Ob und in welcher Höhe diese Förderung derzeit gilt, ist vor Auftragserteilung bei der MA 50 zu prüfen (Stand: unbelegt, bitte prüfen). Antragstellung ist nicht enthalten."}},
   "rampe_steigung": {"severity":"medium","de":"Für Rollstuhlfahrer wird eine Steigung von höchstens 6 % empfohlen: eine Höhe von 36 cm braucht rund 6 m Rampe. Für größere Höhen wird eine feste Rampe nach Besichtigung angeboten."},
   "katzennetz_klemmstangen": {"severity":"low","de":"Ohne Bohren in die Fassade wird das Netz an Klemmstangen zwischen Boden und Decke des Balkons befestigt. Die Decke muss dafür tragfähig sein."},
+  # Wave E P13-data-garten. No height, area or Land is named for a permit
+  # or a static calculation: the Bauordnungen were not read (COMMON
+  # not_doing), so the notes say what to clarify, not what applies.
+  "maehroboter_geraet": {"severity":"low","de":"Der Mähroboter selbst ist nicht im Preis; er wird nach Modell gesondert angeboten."},
+  "stuetzmauer_statik": {"severity":"medium","de":"Ob für die Mauer eine statische Bemessung oder eine Bewilligung nötig ist, hängt von Höhe, Hang und Bauordnung ab und ist vor Auftragserteilung zu klären. Eine Statik ist nicht enthalten."},
+  "gartenhaus_bausatz": {"severity":"low","de":"Der Bausatz des Gartenhauses wird bauseits gestellt und ist nicht im Preis."},
+  "gartenhaus_genehmigung": {"severity":"medium","de":"Ob das Gartenhaus bewilligungs- oder anzeigepflichtig ist, regeln Bauordnung und Gemeinde; das ist bauseits zu klären."},
+  "gartenhaus_strom": {"severity":"low","de":"Der Stromanschluss des Gartenhauses ist nicht enthalten und wird von einem Elektrofachbetrieb gesondert angeboten."},
+  "tor_antrieb": {"severity":"low","de":"Der Torantrieb ist mit Gerät und Montage kalkuliert. Der Stromanschluss bis zum Tor ist nicht enthalten."},
+  "winterdienst_je_einsatz": {"severity":"medium","de":"Abgerechnet wird je Einsatz: Der Preis gilt für einen Einsatz auf der angegebenen Fläche. Eine vereinbarte Bereitschaftspauschale wird für die Saison verrechnet."},
 }
 
 # Wave E P06-data-maler-geruest: the scaffold in the façade price, paint
