@@ -915,6 +915,17 @@ PRICING: dict[str, dict] = {
     "wand_boden": _u(uplift={"wand": (0.15, 0.35), "beides": (0.10, 0.25)}),
 }
 
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Umzug (wide3.py UMZUG): "Über einen Möbellift" on either floor question
+# carries no carrying surcharge and orders that address's lift line; "Ich
+# packe selbst, Kartons von der Firma" orders the packing-material flat
+# rate. Added to the entries above, which keep every answer they priced.
+PRICING["stockwerk_auszug"]["adds"] = {"moebellift": ["moebellift_auszug"]}
+PRICING["stockwerk_einzug"]["adds"] = {"moebellift": ["moebellift_einzug"]}
+PRICING["einpacken"]["adds"] = {**PRICING["einpacken"]["adds"],
+                                "selbst_material": ["packmaterial"]}
+# ── end Wave E P14-data-service ──
+
 
 def apply(jobs) -> list:
     """Attach the tables above to the questions they name.

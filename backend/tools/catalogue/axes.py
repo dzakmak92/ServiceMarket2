@@ -385,6 +385,36 @@ FITTED_WITHOUT_HIDDEN_UPLIFT = {
     "montage.stunde",
 }
 
+# ── Wave E P14-data-service (service_gold.py) ───────────────────────────
+# A monthly flat rate, an hour of cleaning or carrying sold by the hour, a
+# piano, a rented storage area, a wasp nest and the hidden backlog jobs: the
+# building's condition does not slow any of them, and where the access
+# matters (the nest's place, the piano's floors) the job asks it itself. The
+# rug is washed off site: its dirt matters, the stairs do not.
+JOB_AXES.update({
+    "hausmeister.pauschale_we":        ("none", "none"),
+    "reinigung.haushalt_regelmaessig": ("none", "none"),
+    "schaedlinge.wespennest":          ("none", "none"),
+    "umzug.klavier":                   ("none", "none"),
+    "umzug.einlagerung":               ("none", "none"),
+    "umzug.helfer_kleintransport":     ("none", "none"),
+    "reinigung.teppichwaesche":        ("verschmutzung", "none"),
+    "reinigung.sonderreinigung":       ("none", "none"),
+    "schaedlinge.taubenabwehr":        ("none", "none"),
+    "gastro.fettabscheider_wartung":   ("none", "none"),
+    "brandschutz.feuerloescher_wartung": ("none", "none"),
+    "reinigung.hartboden_grund":       ("none", "none"),
+})
+# Fitted to their bands with no hidden uplift (service_gold.py).
+FITTED_WITHOUT_HIDDEN_UPLIFT |= {
+    k for k, v in JOB_AXES.items() if v == ("none", "none") and k in (
+        "hausmeister.pauschale_we", "reinigung.haushalt_regelmaessig",
+        "schaedlinge.wespennest", "umzug.klavier", "umzug.einlagerung",
+        "umzug.helfer_kleintransport", "reinigung.sonderreinigung",
+        "schaedlinge.taubenabwehr", "gastro.fettabscheider_wartung",
+        "brandschutz.feuerloescher_wartung", "reinigung.hartboden_grund")}
+# ── end Wave E P14-data-service ──
+
 
 def axes_for(job) -> tuple[str, str]:
     """The (condition, access) axis pair for one job type."""

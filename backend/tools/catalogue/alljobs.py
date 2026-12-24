@@ -38,6 +38,11 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             GUTACHTER + FAHRZEUGE + HEIZUNG_KLIMA + BOILER
             # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
             + newbuild.NEW_JOBS)
+# Wave E P14-data-service: Hausmeister, Haushaltsreinigung, Wespennest,
+# Klavier, Einlagerung, Umzugshelfer, Teppichwäsche and five hidden jobs
+# (service_gold.py); the existing Umzug and Reinigung jobs change in wide3.py.
+import service_gold  # noqa: E402
+ALL_JOBS = ALL_JOBS + service_gold.NEW_JOBS
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see

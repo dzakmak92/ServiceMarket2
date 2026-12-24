@@ -41,6 +41,19 @@ REINIGUNG_FORMS = {
           default=False),
         Q("bad_kalk", "Starke Kalk- oder Urinsteinablagerungen", "bool",
           affects="variant", default=False),
+        # Wave E P14-data-service. The Endreinigung for the hand-over is the
+        # same work (trustlocal.de: Endreinigung 280-690, Grundreinigung
+        # 280-450 EUR); what differs is the agreement with the landlord.
+        Q("gr_anlass", "Anlass", "choice", affects="variant",
+          options=[("grundreinigung", "Grundreinigung"),
+                   ("endreinigung", "Endreinigung zur Wohnungsübergabe")],
+          default="grundreinigung", note_if={"endreinigung": "endreinigung_uebergabe"},
+          help_de="Backofen, Kühlschrank innen oder Balkon nach Absprache."),
+        # trustlocal.de (11.12.2026): Grundreinigung 280-450, "inkl.
+        # Desinfektion" 350-750 EUR, i.e. +25 to +65 %.
+        Q("gr_desinfektion", "Mit Desinfektion", "bool", affects="variant",
+          default=False, uplift={True: (0.25, 0.65)},
+          material_uplift={True: (0.25, 0.65)}),
     ],
     "reinigung.fenster": [
         Q("anzahl", "Anzahl Fensterflügel", "number", unit="Stk", affects="qty",
@@ -55,6 +68,10 @@ REINIGUNG_FORMS = {
           default=True),
         Q("bauschluss", "Nach Bauarbeiten (Zement- und Farbreste)", "bool",
           affects="variant", default=False),
+        # Wave E P14-data-service: the `glasdach` line, per m² of glass.
+        Q("fe_glasdach_m2", "Wintergarten oder Glasdach", "number", unit="m2",
+          affects="variant", default=0,
+          help_de="Glasfläche in m², zusätzlich zu den Fensterflügeln."),
     ],
     "reinigung.hausbetreuung": [
         Q("geschosse", "Geschosse", "choice", affects="variant",
@@ -70,12 +87,22 @@ REINIGUNG_FORMS = {
         Q("schaedling", "Schädling", "choice", affects="variant",
           options=[("ameisen", "Ameisen"), ("schaben", "Schaben"),
                    ("nager", "Ratten oder Mäuse"), ("wespen", "Wespen oder Hornissen"),
-                   ("bettwanzen", "Bettwanzen")],
-          default="schaben", note_if={"bettwanzen": "raeumung_waehrend"}),
+                   ("bettwanzen", "Bettwanzen"),
+                   # Wave E P14-data-service: priced only after a visit.
+                   ("marder", "Marder")],
+          default="schaben", note_if={"bettwanzen": "raeumung_waehrend",
+                                      "marder": "marder_besichtigung"}),
         Q("befall", "Ausmaß", "choice", affects="variant",
           options=[("ein_raum", "Ein Raum"), ("wohnung", "Ganze Wohnung"),
                    ("gebaeude", "Mehrere Einheiten oder Gebäude")],
           default="wohnung"),
+        # Wave E P14-data-service
+        Q("sb_methode", "Verfahren", "choice", affects="variant",
+          options=[("standard", "Köder, Gel oder Spritzmittel"),
+                   ("waerme", "Wärmebehandlung")],
+          default="standard", note_if={"waerme": "schaedling_waerme"}),
+        Q("sb_nachbehandlung", "Zweite Behandlung gleich mitbeauftragen", "bool",
+          affects="variant", default=False, adds={True: ["nachbehandlung"]}),
     ],
     "reinigung.bauendreinigung": [
         Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=150),
@@ -120,6 +147,15 @@ REINIGUNG_FORMS = {
         Q("anzahl", "Anzahl Sitzplätze", "number", unit="Stk", affects="qty",
           default=4,
           help_de="Ein 3-Sitzer hat drei Sitzplätze; ein Ecksitz über 60 cm zählt als zwei."),
+        # Wave E P14-data-service. hausjournal.net Matratzenreinigung
+        # (14.3.2023): 70-120 EUR je Matratze against 50-80 je Sitzfläche
+        # (Polsterreinigung), i.e. +35 to +55 % a piece.
+        Q("pm_moebelart", "Was wird gereinigt?", "choice", affects="variant",
+          options=[("sitzmoebel", "Sofa, Sessel oder Stühle"),
+                   ("matratze", "Matratzen")],
+          default="sitzmoebel", uplift={"matratze": (0.35, 0.55)},
+          material_uplift={"matratze": (0.35, 0.55)},
+          help_de="Bei Matratzen zählt jede Matratze als ein Stück."),
         Q("flecken", "Flecken", "choice", affects="variant",
           options=[("keine", "Keine besonderen"), ("vereinzelt", "Vereinzelt"),
                    ("stark", "Stark, Tierhaare oder Urin")],
@@ -478,6 +514,41 @@ UMZUG = [
           Op("halteverbot_2", "Halteverbotszone (zweite Adresse)", "psch", (0.0, 0.0),
              kind="material", optional=True,
              fee_net={"AT": [52.08, 52.08], "DE": [60, 120]}),
+          # ── Wave E P14-data-service: lines the answers order ──────────
+          # Möbellift, per address, ordered by "Mit Möbellift" on the floor
+          # question (pricing.py: that answer carries no carrying surcharge).
+          # meister-job.de Umzugslift (2.9.2026), packages inkl. MwSt: 1 h
+          # ca. 150 (Anfahrt bis 25 km), 2 h ca. 170, 3 h ca. 295 EUR, i.e.
+          # 126-248 net (÷ 1.19). No AT price: no line in AT (note `moebellift`).
+          Op("moebellift_auszug", "Möbellift mit Bedienung (Auszug)", "psch", (0.0, 0.0),
+             kind="material", optional=True, fee_net={"DE": [126, 248]},
+             note_keys=["moebellift"]),
+          Op("moebellift_einzug", "Möbellift mit Bedienung (Einzug)", "psch", (0.0, 0.0),
+             kind="material", optional=True, fee_net={"DE": [126, 248]},
+             note_keys=["moebellift"]),
+          # trustlocal.de Umzugsunternehmen (11.12.2026): Möbelab- und
+          # -aufbau 50-150 EUR je Möbelstück. As hours at the umzug rate
+          # (DE 30-50, mid 40): 1.25-3.75 h a piece, entered ÷ 1.185 because
+          # this job's hours carry the folded condition share (axes.py).
+          Op("moebelmontage", "Möbel ab- und wieder aufbauen", "Stk", (1.05, 3.16),
+             qty_from="wm_moebel_stk"),
+          # meister-job.de: "Packmaterial-Pauschale von rund 150 Euro für
+          # Kartons, Klebeband und Luftpolsterfolie" (60 m²), VAT not
+          # stated: 126-150 net. Ordered when the customer packs but takes the
+          # boxes from the firm; packing by the firm already carries its
+          # material (`verpacken`).
+          Op("packmaterial", "Kartons und Packmaterial (Pauschale)", "psch", (0.0, 0.0),
+             kind="material", optional=True, fee_net={"DE": [126, 150]}),
+          # A piano carried with the move. trustlocal.de: Klaviertransport
+          # 200-500 EUR (VAT not stated: 168-500 net); herold.at (31.5.2022):
+          # Klavier 120 EUR Erdgeschoss zu Erdgeschoss (AT, 100-120 net).
+          Op("klavier", "Klavier oder Flügel (Schwerlasttransport)", "psch", (0.0, 0.0),
+             kind="material", optional=True,
+             fee_net={"AT": [100, 120], "DE": [168, 500]}),
+          # meister-job.de: "zusätzliche Transportversicherung … etwa 50
+          # Euro" bei einem durchschnittlichen Umzug (42-50 net). No AT price.
+          Op("versicherung", "Zusätzliche Transportversicherung", "psch", (0.0, 0.0),
+             kind="material", optional=True, fee_net={"DE": [42, 50]}),
       ]),
     J(key="umzug.entruempelung", trade="umzug", group="Umzug & Transport",
       segment="Transportunternehmen", label_de="Entrümpelung", unit="m3",
@@ -485,31 +556,73 @@ UMZUG = [
       market_band_at=(40, 95), market_band_de=(42, 100), confidence="low",
       # svc-15: the market is quoted per flat or per m² of floor, not per m³,
       # so the band is not yet tied to these figures (no m³ conversion found).
+      # Wave E P14-data-service: the conversion is the `ue_wohnflaeche`
+      # question below; the band and the m³ path are unchanged.
       note_keys=["abtransport", "wertgegenstaende"],
+      # Wave E P14-data-service: a clearance has no dust sheets to put down;
+      # the fixed time is the drive and the vehicle (the hours are unchanged).
+      setup_label_de="Anfahrt und Bereitstellung des Fahrzeugs",
       operations=[
           Op("raeumen", "Räumen und tragen", "m3", (0.45, 0.85),
              debris_kg_per_unit=(120, 220), debris_type="sperrmuell"),
           Op("entsorgung", "Entsorgung", "m3", (0.0, 0.0), kind="disposal"),
+          # Wave E P14-data-service: the same fee per location as the move
+          # (herold.at: Halteverbotszone Wien 52,08; meister-job.de: 60-120
+          # je Standort), ordered by `ue_halteverbot`.
+          Op("halteverbot", "Halteverbotszone", "psch", (0.0, 0.0),
+             kind="material", optional=True,
+             fee_net={"AT": [52.08, 52.08], "DE": [60, 120]}),
       ]),
 ]
 
 UMZUG_FORMS = {
+    # Wave E P14-data-service (svc-ent): what a customer clearing a flat can
+    # answer. The quantity stays the m³ the pro estimates; a lead form that
+    # only knows the Wohnfläche gets its m³ from the Füllgrad.
+    # rechner-portal.de Entrümpelung-Rechner (4.11.2026): "normal" 0,3 m³ je
+    # m² Wohnfläche, Messie 0,8, Spanne 0,2-0,8; the 0,2 (wenig Inhalt) and
+    # 0,5 (voll, dicht gestellt) on the levels in between are read off that
+    # span, not printed on the page. Checked against clean-invoice.com
+    # (11.2.2026): leicht gefüllt 20, vollgestellt 40-50, Messie 60-100 EUR
+    # je m² Wohnfläche (tests/test_wave_e_p14.py).
+    "umzug.entruempelung": [
+        Q("ue_wohnflaeche", "Wohnfläche", "number", unit="m2", affects="variant",
+          default=0,
+          derive={"qty_from_area": {"neubau": 0.2, "renovierung_leer": 0.3,
+                                    "renovierung_bewohnt": 0.5, "altbau_bewohnt": 0.8}},
+          help_de="Ohne Angabe in m³ wird die Menge aus Wohnfläche und Füllgrad geschätzt."),
+        # rechner-portal.de: "Keller +15 %" (Tragen über die Kellertreppe).
+        # The floors are the shared access axis, not a second uplift here.
+        Q("ue_objekt", "Was wird geräumt?", "choice", affects="variant",
+          options=[("wohnung", "Wohnung"), ("haus", "Haus"),
+                   ("keller", "Keller oder Dachboden")],
+          default="wohnung", uplift={"keller": (0.15, 0.15)}),
+        Q("ue_halteverbot", "Halteverbotszone durch die Firma", "bool",
+          affects="variant", default=False, adds={True: ["halteverbot"]},
+          help_de="Damit der Lkw direkt vor dem Haus parken darf."),
+    ],
     "umzug.wohnung": [
         Q("volumen", "Umzugsgut", "number", unit="m3", affects="qty", default=40,
           help_de="Faustregel: rund 0,4 m³ je m² Wohnfläche, eine 60-m²-Wohnung hat etwa 24 m³."),
         Q("einpacken", "Wer packt die Kartons?", "choice", affects="variant",
           options=[("selbst", "Ich packe selbst"),
-                   ("firma", "Die Umzugsfirma packt ein")],
+                   ("firma", "Die Umzugsfirma packt ein"),
+                   # Wave E P14-data-service
+                   ("selbst_material", "Ich packe selbst, Kartons von der Firma")],
           default="selbst",
           help_de="Einpacken durch die Firma kostet Arbeitszeit und Kartons zusätzlich."),
         Q("stockwerk_auszug", "Auszug: Stockwerk ohne Lift", "choice", affects="variant",
           options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1_2", "1. oder 2. Stock"),
-                   ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher")],
+                   ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher"),
+                   # Wave E P14-data-service: the lift instead of the stairs.
+                   ("moebellift", "Über einen Möbellift (Außenaufzug)")],
           default="eg_lift", note_if={"1_2": "kein_lift", "3_4": "kein_lift",
                                       "ab_5": "kein_lift"}),
         Q("stockwerk_einzug", "Einzug: Stockwerk ohne Lift", "choice", affects="variant",
           options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1_2", "1. oder 2. Stock"),
-                   ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher")],
+                   ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher"),
+                   # Wave E P14-data-service: the lift instead of the stairs.
+                   ("moebellift", "Über einen Möbellift (Außenaufzug)")],
           default="eg_lift", note_if={"1_2": "kein_lift", "3_4": "kein_lift",
                                       "ab_5": "kein_lift"}),
         Q("umzugstag", "Umzugstag", "choice", affects="variant",
@@ -524,6 +637,16 @@ UMZUG_FORMS = {
           note_if={"keine": "halteverbot", "eine": "halteverbot_enthalten",
                    "beide": "halteverbot_enthalten"},
           help_de="Damit der Lkw direkt vor dem Haus parken darf."),
+        # Wave E P14-data-service: lines ordered on the move (sources beside
+        # the operations above). Defaults order nothing.
+        Q("wm_moebel_stk", "Möbel ab- und aufbauen", "number", unit="Stk",
+          affects="variant", default=0,
+          help_de="Schränke, Betten und Regale, die die Firma zerlegt und wieder aufbaut."),
+        Q("wm_klavier", "Klavier oder Flügel mitnehmen", "bool", affects="variant",
+          default=False, adds={True: ["klavier"]}),
+        Q("wm_versicherung", "Zusätzliche Transportversicherung", "bool",
+          affects="variant", default=False, adds={True: ["versicherung"]},
+          help_de="Für wertvolle Möbel, Antiquitäten oder empfindliche Elektronik."),
     ],
 }
 
@@ -553,7 +676,15 @@ REINIGUNG = [
       market_band_at=(3, 8), market_band_de=(2.5, 6), confidence="medium",
       note_keys=["erreichbarkeit"],
       operations=[Op("fenster", "Fenster beidseitig reinigen", "Stk", (0.07, 0.14),
-                     material_per_unit=(0.20, 0.60))]),
+                     material_per_unit=(0.20, 0.60)),
+                  # Wave E P14-data-service. ganz-wien.at (Reinigungsfirma,
+                  # undated, ©2026, VAT not stated): Wintergarten- und
+                  # Glasdachreinigung 2-4 EUR je m² Glasfläche. At the AT
+                  # cleaning rate (25-42) and the default condition share
+                  # that is 0.05-0.10 h per m² (no material of its own, so
+                  # the answers' material shares stay on the window line).
+                  Op("glasdach", "Wintergarten oder Glasdach reinigen", "m2", (0.05, 0.10),
+                     qty_from="fe_glasdach_m2")]),
     J(key="reinigung.hausbetreuung", messy=False, trade="reinigung", group="Reinigung",
       # svc-16: "Stiegenhaus" and "Hausbetreuung" are Austrian; the German
       # market says Treppenhausreinigung. One label for both countries, with
@@ -583,6 +714,13 @@ REINIGUNG = [
           Op("befund", "Befund und Ortung", "Stk", (0.5, 1.2)),
           Op("behandlung", "Behandlung", "Stk", (1.0, 2.5),
              material_per_unit=(45, 140)),
+          # Wave E P14-data-service. hausjournal.net Kammerjäger (13.3.2023):
+          # Nachkontrolle 100-150 EUR; as a second visit at the cleaning
+          # rate (DE mid 35), entered ÷ 1.185 for this job's folded
+          # condition share. Hours only, so the pest and extent answers'
+          # material shares stay on the first treatment's line.
+          Op("nachbehandlung", "Zweite Behandlung (Folgetermin)", "Stk", (2.4, 3.6),
+             optional=True, qty_from="once"),
       ]),
     # svc-14: a cleaner does not take the trades' Bauschutt away and does
     # not mask a building site, so no debris and not `messy`. Hours per the
@@ -617,7 +755,10 @@ REINIGUNG = [
     # Band 3-8 EUR/m² (trustlocal, DE); AT has no price, so the same band,
     # provisional.
     J(key="reinigung.polster", messy=False, trade="reinigung", group="Reinigung",
-      segment="Reinigungsdienst", label_de="Teppichreinigung (Sprühextraktion)", unit="m2",
+      # Wave E P14-data-service: the fitted carpet, cleaned where it lies;
+      # a rug taken away to be washed is `reinigung.teppichwaesche`.
+      segment="Reinigungsdienst", label_de="Teppichbodenreinigung vor Ort (Sprühextraktion)",
+      unit="m2",
       setup_hours=(0.8, 1.4), typical_size=(8, 45),
       market_band_at=(3, 8), market_band_de=(3, 8),
       confidence="medium",

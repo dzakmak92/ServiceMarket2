@@ -839,6 +839,88 @@ JOB_SOURCES["montage.stunde"] = JOB_SOURCES["montage.stunde"] + [
     c("hilfy", "Allrounder erste Stunde 49 €, jede weitere angefangene 15 Min 12 €; "
                "Anfahrt 39 € innerhalb Wien", "h")]
 
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Pages opened by the package's finding verifiers (catalogue/cat-e search,
+# 24.12.2026); figures as the page prints them. The jobs are in
+# service_gold.py, the changes to existing jobs in wide3.py.
+PAGES.update({
+    "p14_ci_hausmeister": ("https://www.clean-invoice.com/hausmeisterservice/kosten-und-kalkulation-hausmeisterservice", "2026-02-11", "unknown", "DE"),
+    "p14_adac_wespen": ("https://www.adac.de/der-adac/ueber-uns-se/zuhause/wann-kammerjaeger-fuer-wespennest/", "2026-06", "unknown", "DE"),
+    "p14_rs_wespen": ("https://www.regionalsuche.at/wespennest-entfernen-in-wien-firmen-kosten/", "2025-04-01", "unknown", "AT"),
+    "p14_mj_lift": ("https://meister-job.de/was-kostet-umzugslift-mieten/", "2026-09-02", "gross", "DE"),
+    "p14_tl_umzug": ("https://trustlocal.de/kosten/umzugsunternehmen-kosten/", "2026-12-11", "unknown", "DE"),
+    "p14_mj_klavier": ("https://meister-job.de/was-kostet-klavier-transportieren/", "2026-09-02", "unknown", "DE"),
+    "p14_herold_klavier": ("https://www.herold.at/blog/?p=176747", "2022-05-31", "unknown", "AT"),
+    "p14_rp_entruempelung": ("https://rechner-portal.de/haushalt-wohnen/kosten-gebuehren/entruempelung-kosten-rechner", "2026-11-04", "unknown", "DE"),
+    "p14_hj_teppich": ("https://www.hausjournal.net/teppichreinigung-kosten", "2023-03-16", "unknown", "DE"),
+    "p14_hj_matratze": ("https://www.hausjournal.net/matratzenreinigung-kosten", "2023-03-14", "unknown", "DE"),
+    "p14_hj_einlagern": ("https://www.hausjournal.net/moebel-einlagern-kosten", "2023-03-22", "unknown", "DE"),
+    "p14_ganzwien_reinigung": ("https://www.ganz-wien.at/immobilien-wohnen/reinigungsfirma-gebaeudereinigung.html", "2026", "unknown", "AT"),
+    # Opened 24.12.2026; "Last Updated on: 12th Februar 2019", list "inkl. Mwst".
+    "p14_herold_teppich": ("https://www.herold.at/blog/teppichreinigung", "2019-02-12", "gross", "AT"),
+})
+JOB_SOURCES.update({
+    "hausmeister.pauschale_we": [
+        c("p14_ci_hausmeister", "6 WE 40–60, 20 WE 25–40, ab 50 WE 20–30 € je WE und Monat; "
+                                "Pauschalvertrag WEG 25–60; Stundensatz 30–50 € netto", "Stk")],
+    "reinigung.haushalt_regelmaessig": [
+        c("tl_reinigung", "Unterhaltsreinigung 22–40 € je Stunde netto; regelmäßige "
+                          "Wohnungsreinigung 60–190 € pro Einsatz", "h"),
+        c("p14_ganzwien_reinigung", "Haushaltsreinigung ab ca. 24 € je Stunde", "h")],
+    "schaedlinge.wespennest": [
+        c("p14_adac_wespen", "frei hängend 50–100, Rollladenkasten/Fassade 100–180, "
+                             "Dachziegel/Dachboden 150–250, mit Gerüst ab 250 €", "Stk"),
+        c("p14_rs_wespen", "Mo–Sa 119 € ohne MwSt, So/Feiertag/nach 20 Uhr 145 € ohne MwSt; "
+                           "kleines Nest 80–120, großes 150–250 €", "Stk")],
+    "umzug.klavier": [
+        c("p14_mj_klavier", "Pianino ebenerdig innerstädtisch 120–180, Stutzflügel 280–450, "
+                            "Konzertflügel 400–700 €; Etagenzuschlag 25–100 € je Etage; "
+                            "Stimmen 80–120; Höherversicherung 50–150", "Stk"),
+        c("p14_herold_klavier", "Klavier 120 € Erdgeschoss zu Erdgeschoss, +25 € je Stockwerk", "Stk")],
+    "umzug.einlagerung": [
+        c("p14_hj_einlagern", "20–50 € je m² Lagerfläche und Monat; Lagerfläche etwa 20 % "
+                              "der Wohnfläche", "m²"),
+        c("p14_tl_umzug", "Einlagerung 30–50 € je m³ und Monat", "m³")],
+    "umzug.helfer_kleintransport": [
+        c("mj_umzug", "Möbelpacker 25–45 € je Stunde und Person; 3 Personen mit 7,5-t-Lkw "
+                      "90–180 € je Stunde; Privathelfer 13–20 €", "h")],
+    "reinigung.teppichwaesche": [
+        c("p14_hj_teppich", "Maschinenwäsche 15–20, Handwäsche 20–35, Seide/Viskose 35–55 € je m²; "
+                            "Spannen/Latexieren +20–30", "m²"),
+        c("p14_herold_teppich", "Maschinenteppiche 8–13, Woll- und Hochflor 12–18, Orientteppich "
+                                "(handgeknüpft) 14–18, Seide 17–30 € je m² inkl. MwSt. (Wien)", "m²")],
+    "reinigung.hartboden_grund": [
+        c("wko_tirol_sonder", "PVC nass mit Einpflege 18 m²/h, Linoleum 12, Stein nass mit "
+                              "Einpflege 12, Fliesen nass 45, Parkett nachölen 35 m²/h "
+                              "(Selbstkosten, ohne Gewinn)", "m²")],
+    # No page with a price was opened for these: hidden, no band.
+    "reinigung.sonderreinigung": [],
+    "schaedlinge.taubenabwehr": [],
+    "gastro.fettabscheider_wartung": [],
+    "brandschutz.feuerloescher_wartung": [],
+})
+# The new lines on existing jobs (wide3.py). Each job's declared confidence
+# caps what these earn, so no confidence or band moves with them.
+JOB_SOURCES["umzug.wohnung"] = JOB_SOURCES["umzug.wohnung"] + [
+    c("p14_mj_lift", "Möbellift mit Bediener: 1 h ca. 150 (Anfahrt bis 25 km), 2 h ca. 170, "
+                     "3 h ca. 295 € inkl. MwSt", "psch"),
+    c("p14_tl_umzug", "Möbelab- und -aufbau 50–150 € je Möbelstück; Klaviertransport 200–500 €", "Stk"),
+    c("mj_umzug", "Packmaterial-Pauschale rund 150 € (60 m²); zusätzliche Transportversicherung "
+                  "etwa 50 €", "psch"),
+    c("p14_herold_klavier", "Klavier 120 € Erdgeschoss zu Erdgeschoss", "psch")]
+JOB_SOURCES["umzug.entruempelung"] = JOB_SOURCES["umzug.entruempelung"] + [
+    c("p14_rp_entruempelung", "normal 0,3 m³ je m² Wohnfläche, Messie 0,8, Spanne 0,2–0,8; "
+                              "Keller +15 %", "m³/m²")]
+JOB_SOURCES["reinigung.polstermoebel"] = JOB_SOURCES["reinigung.polstermoebel"] + [
+    c("p14_hj_matratze", "70–120 € je Matratze; ab 160 cm Breite 90–140", "Stk")]
+JOB_SOURCES["reinigung.grundreinigung"] = JOB_SOURCES["reinigung.grundreinigung"] + [
+    c("tl_reinigung", "Grundreinigung inkl. Desinfektion 350–750", "psch")]
+# ganz-wien.at prices the Wintergarten line (2–4 € je m² Glasfläche), not the
+# per-sash band, so it is cited without a figure and earns the band nothing.
+JOB_SOURCES["reinigung.fenster"] = JOB_SOURCES["reinigung.fenster"] + [
+    c("p14_ganzwien_reinigung")]
+# ── end Wave E P14-data-service ──
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.

@@ -958,6 +958,20 @@ def resolve_qty_detail(job: dict, answers: Optional[dict]) -> tuple[float, str]:
         v = parse_number(answers.get(key))
         if v is not None and v > 0:
             return v, key
+    # Wave E P14-data-service: a quantity read off another answer when none
+    # was given (`derive: {"qty_from_area": {condition answer: factor}}`).
+    # A customer clearing a flat knows its m² of floor, not the m³ inside;
+    # the factor per Füllgrad turns one into the other. Only when no quantity
+    # was posted, so a typed m³ prices exactly as before.
+    for q in job.get("guided_form") or []:
+        per = (q.get("derive") or {}).get("qty_from_area")
+        v = parse_number(answers.get(q["key"])) if per else None
+        if v is None or v <= 0:
+            continue
+        cond = answers.get("condition")
+        f = per.get(cond if cond in per else DEFAULT_ANSWER["condition"], per.get("*"))
+        if f:
+            return round(v * float(f), 2), q["key"]
     if job["band_basis"] == "total":
         return 1.0, "unit_job"
     return _mid(job["typical_size"]), "typical_size"
@@ -2196,7 +2210,10 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
     cat = catalogue()
     # A derived answer (`derive`) is not a question: the estimator sets it
     # from the quantity, so a field for it could only disagree.
-    form = [dict(q) for q in (job.get("guided_form") or []) if not q.get("derive")]
+    # Wave E P14-data-service: `qty_from_area` is the exception, a question
+    # that is asked and only stands in for a quantity nobody typed.
+    form = [dict(q) for q in (job.get("guided_form") or [])
+            if not q.get("derive") or "qty_from_area" in q["derive"]]
     # The question in the country's own word (Wave D words); the per-country
     # map itself is not sent on, the label is the answer.
     for q in form:

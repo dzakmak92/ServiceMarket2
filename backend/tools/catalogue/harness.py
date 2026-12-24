@@ -322,7 +322,6 @@ WORDS_ALLOW_NO_DE_ALIAS = frozenset({
     "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage", "sanitaer.bad_basis",
     "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
-    "umzug.entruempelung",
 })
 WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "abriss.estrich", "abriss.nichttragende_wand", "boden.ausgleich",
@@ -362,7 +361,6 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "sanitaer.waschmaschinenanschluss", "sanitaer.waschtisch", "schluessel.tueroeffnung",
     "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
-    "umzug.entruempelung", "umzug.wohnung",
 })
 
 

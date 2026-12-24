@@ -49,7 +49,10 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     assert set(BEFORE_AT) <= set(NO_COND)
     # Wave D added seven service templates without a condition axis
     # (Heizung und Klima, axes.FITTED_WITHOUT_HIDDEN_UPLIFT).
-    assert len(NO_COND) == 23 + 7 and len(NO_ACC) == 7
+    # Wave E P14-data-service added eleven service templates without one
+    # (tools/catalogue/service_gold.py; Teppichwäsche keeps the soiling axis)
+    # and twelve without an access axis.
+    assert len(NO_COND) == 23 + 7 + 11 and len(NO_ACC) == 7 + 12
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

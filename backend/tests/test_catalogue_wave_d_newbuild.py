@@ -53,6 +53,13 @@ DRIVERS = {
     "umzug.entruempelung": ["ue_wert", "ue_besenrein"],
     "polster.sofa": ["stoff_bauseits", "ps_groesse"],
 }
+# Wave E P14-data-service: the new Umzug answers and the piano job. Storage
+# and the helper hour are one sourced unit rate each (m² a month, helper
+# hour): the quantity is their driver, and DE is the only band they have.
+DRIVERS["umzug.wohnung"] += ["wm_moebel_stk", "wm_klavier", "wm_versicherung"]
+DRIVERS["umzug.entruempelung"] += ["ue_halteverbot"]
+DRIVERS["umzug.klavier"] = ["kl_art", "kl_etagen", "kl_stimmen", "kl_versicherung"]
+ONE_RATE_DE_ONLY = {"umzug.einlagerung", "umzug.helfer_kleintransport"}
 
 
 def _defaults(job):
@@ -89,7 +96,7 @@ def test_new_job_is_offered_with_its_bands(job_key):
 @pytest.mark.parametrize("country", ["AT", "DE"])
 def test_default_answers_land_in_the_band(job_key, country):
     r = E.band_check(job_key, country)
-    if job_key == "elektrik.zaehlerschrank" and country == "AT":
+    if job_key in {"elektrik.zaehlerschrank"} | ONE_RATE_DE_ONLY and country == "AT":
         assert r is None   # priced for Germany only, on purpose
         return
     assert r and r["ok"], r
@@ -121,7 +128,7 @@ def test_every_driver_moves_the_price(job_key):
 
 def test_every_offered_job_of_an_unhidden_trade_has_two_drivers_and_a_source():
     for key in UNHIDDEN_JOBS:
-        assert len(DRIVERS.get(key, [])) >= 2, key
+        assert len(DRIVERS.get(key, [])) >= 2 or key in ONE_RATE_DE_ONLY, key
         assert E.get_job(key)["sources"], key
 
 
@@ -222,7 +229,10 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     at = {j["key"] for j in E.jobs(country="AT")}
     de = {j["key"] for j in E.jobs(country="DE")}
     assert "elektrik.zaehlerschrank" in de and "elektrik.zaehlerschrank" not in at
-    assert de - at == {"elektrik.zaehlerschrank"}
+    # Wave E P14-data-service: four service templates with only a DE source.
+    assert de - at == {"elektrik.zaehlerschrank", "hausmeister.pauschale_we",
+                       "reinigung.haushalt_regelmaessig",
+                       "umzug.einlagerung", "umzug.helfer_kleintransport"}
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
     assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + 1
     assert E.meta(country="AT")["job_count"] == len(at)

@@ -21,7 +21,7 @@ export const PRO_TRADES = [
   { cat: 'electrical', key: 'elektrik', n: 18 },
   { cat: 'plumbing', key: 'sanitaer', n: 21 },
   { cat: 'gardening', key: 'garten', n: 20 },
-  { cat: 'home_cleaning', key: 'reinigung', n: 10 },
+  { cat: 'home_cleaning', key: 'reinigung', n: 12 },
   { cat: 'handyman', key: 'montage', n: 11 },
   { cat: 'flooring', key: 'boden', n: 7 },
   { cat: 'windows', key: 'fenster', n: 6 },
@@ -32,7 +32,7 @@ export const PRO_TRADES = [
   { cat: 'masonry', key: 'maurer', n: 3 },
   { cat: 'demolition', key: 'abriss', n: 2 },
   { cat: 'carpentry', key: 'tischler', n: 2 },
-  { cat: 'moving', key: 'umzug', n: 2 },
+  { cat: 'moving', key: 'umzug', n: 3 },
   { cat: 'other', key: 'sonstiges', n: 0 },
 ];
 

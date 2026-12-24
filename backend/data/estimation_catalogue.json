@@ -3122,6 +3122,76 @@
       "de_country": {
         "DE": "Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."
       }
+    },
+    "moebellift": {
+      "severity": "low",
+      "de": "Der Möbellift wird mit Bedienung für bis zu drei Stunden je Adresse angesetzt; längere Einsätze werden nach Aufwand verrechnet.",
+      "de_country": {
+        "AT": "Der Möbellift wird nach Angebot des Liftverleihs gesondert verrechnet."
+      }
+    },
+    "endreinigung_uebergabe": {
+      "severity": "low",
+      "de": "Für die Wohnungsübergabe kann eine Nachreinigung bei Beanstandung durch den Vermieter vereinbart werden (Abnahmegarantie)."
+    },
+    "marder_besichtigung": {
+      "severity": "high",
+      "de": "Bei Mardern werden Zugang und Maßnahmen bei einer Besichtigung festgelegt; der Preis steht erst danach fest."
+    },
+    "schaedling_waerme": {
+      "severity": "medium",
+      "de": "Eine Wärmebehandlung wird nach Besichtigung gesondert angeboten."
+    },
+    "hausmeister_umfang": {
+      "severity": "medium",
+      "de": "Die Pauschale gilt je Wohneinheit und Monat für Kontrollgänge und Betreuung; Reparaturen und Material werden nach Aufwand verrechnet."
+    },
+    "hausmeister_module": {
+      "severity": "low",
+      "de": "Gartenpflege und Winterdienst werden als eigene Leistungen angeboten."
+    },
+    "haushalt_reinigungsmittel": {
+      "severity": "low",
+      "de": "Reinigungsmittel und Geräte stellt der Haushalt, wenn nicht anders vereinbart."
+    },
+    "haushalt_termine": {
+      "severity": "low",
+      "de": "Die Termine folgen dem vereinbarten Rhythmus; ein ausgefallener Termin wird nach Absprache nachgeholt."
+    },
+    "wespen_abstand": {
+      "severity": "low",
+      "de": "Halten Sie bis zum Termin Abstand zum Nest und lassen Sie Fenster in der Nähe geschlossen."
+    },
+    "wespen_geruest": {
+      "severity": "medium",
+      "de": "Gerüst oder Hubsteiger werden nach Besichtigung gesondert angeboten."
+    },
+    "hornissen_genehmigung": {
+      "severity": "high",
+      "de": "Ein Hornissennest wird nur mit Genehmigung des zuständigen Umweltamts umgesiedelt; sie ist vorab einzuholen.",
+      "de_country": {
+        "AT": "Ob für ein Hornissennest eine behördliche Genehmigung nötig ist, ist vorab bei der zuständigen Behörde zu klären."
+      }
+    },
+    "klavier_fernstrecke": {
+      "severity": "low",
+      "de": "Fernstrecken werden als Beiladung gesondert angeboten."
+    },
+    "einlagerung_transport": {
+      "severity": "medium",
+      "de": "Ein- und Auslagerung sowie der Transport zum Lager werden gesondert angeboten."
+    },
+    "helfer_transporter": {
+      "severity": "low",
+      "de": "Der Kleintransporter wird gesondert angeboten."
+    },
+    "teppich_trocknung": {
+      "severity": "low",
+      "de": "Wäsche und Trocknung erfolgen in der Werkstatt; den Liefertermin nennt der Betrieb bei der Abholung."
+    },
+    "nach_besichtigung": {
+      "severity": "high",
+      "de": "Der Preis wird nach einer Besichtigung festgelegt."
     }
   },
   "jobs": [
@@ -40657,6 +40727,38 @@
           "as_of": "2025-10-20",
           "vat": "unknown",
           "country": "AT"
+        },
+        {
+          "url": "https://meister-job.de/was-kostet-umzugslift-mieten/",
+          "figure": "Möbellift mit Bediener: 1 h ca. 150 (Anfahrt bis 25 km), 2 h ca. 170, 3 h ca. 295 € inkl. MwSt",
+          "unit": "psch",
+          "as_of": "2026-09-02",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://trustlocal.de/kosten/umzugsunternehmen-kosten/",
+          "figure": "Möbelab- und -aufbau 50–150 € je Möbelstück; Klaviertransport 200–500 €",
+          "unit": "Stk",
+          "as_of": "2026-12-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kostet-umzugsunternehmen/",
+          "figure": "Packmaterial-Pauschale rund 150 € (60 m²); zusätzliche Transportversicherung etwa 50 €",
+          "unit": "psch",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.herold.at/blog/?p=176747",
+          "figure": "Klavier 120 € Erdgeschoss zu Erdgeschoss",
+          "unit": "psch",
+          "as_of": "2022-05-31",
+          "vat": "unknown",
+          "country": "AT"
         }
       ],
       "confidence": "low",
@@ -40674,7 +40776,7 @@
       },
       "band_as_of": {
         "AT": "2025-10-20",
-        "DE": "2026-09-02"
+        "DE": "2026-12-11"
       },
       "group": "Umzug & Transport",
       "segment": "Umzugsunternehmen",
@@ -40697,6 +40799,16 @@
         {
           "job_key": "montage.kueche",
           "reason_de": "Küche in der neuen Wohnung montieren.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "umzug.einlagerung",
+          "reason_de": "Möbel, die nicht gleich mit einziehen, einlagern.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "umzug.klavier",
+          "reason_de": "Ein Klavier transportiert ein Fachbetrieb.",
           "answers_preset": {}
         }
       ],
@@ -40729,6 +40841,10 @@
             [
               "firma",
               "Die Umzugsfirma packt ein"
+            ],
+            [
+              "selbst_material",
+              "Ich packe selbst, Kartons von der Firma"
             ]
           ],
           "affects": "variant",
@@ -40742,6 +40858,9 @@
           "adds": {
             "firma": [
               "verpacken"
+            ],
+            "selbst_material": [
+              "packmaterial"
             ]
           }
         },
@@ -40766,6 +40885,10 @@
             [
               "ab_5",
               "5. Stock oder höher"
+            ],
+            [
+              "moebellift",
+              "Über einen Möbellift (Außenaufzug)"
             ]
           ],
           "affects": "variant",
@@ -40792,7 +40915,12 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "moebellift": [
+              "moebellift_auszug"
+            ]
+          }
         },
         {
           "key": "stockwerk_einzug",
@@ -40815,6 +40943,10 @@
             [
               "ab_5",
               "5. Stock oder höher"
+            ],
+            [
+              "moebellift",
+              "Über einen Möbellift (Außenaufzug)"
             ]
           ],
           "affects": "variant",
@@ -40841,7 +40973,12 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "moebellift": [
+              "moebellift_einzug"
+            ]
+          }
         },
         {
           "key": "umzugstag",
@@ -40918,6 +41055,64 @@
             "beide": [
               "halteverbot_1",
               "halteverbot_2"
+            ]
+          }
+        },
+        {
+          "key": "wm_moebel_stk",
+          "label_de": "Möbel ab- und aufbauen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Schränke, Betten und Regale, die die Firma zerlegt und wieder aufbaut.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "moebelmontage"
+          ]
+        },
+        {
+          "key": "wm_klavier",
+          "label_de": "Klavier oder Flügel mitnehmen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "klavier"
+            ]
+          }
+        },
+        {
+          "key": "wm_versicherung",
+          "label_de": "Zusätzliche Transportversicherung",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "Für wertvolle Möbel, Antiquitäten oder empfindliche Elektronik.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "versicherung"
             ]
           }
         }
@@ -41062,18 +41257,290 @@
               120
             ]
           }
+        },
+        {
+          "key": "moebellift_auszug",
+          "label_de": "Möbellift mit Bedienung (Auszug)",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [
+            "moebellift"
+          ],
+          "fee_net": {
+            "DE": [
+              126,
+              248
+            ]
+          }
+        },
+        {
+          "key": "moebellift_einzug",
+          "label_de": "Möbellift mit Bedienung (Einzug)",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [
+            "moebellift"
+          ],
+          "fee_net": {
+            "DE": [
+              126,
+              248
+            ]
+          }
+        },
+        {
+          "key": "moebelmontage",
+          "label_de": "Möbel ab- und wieder aufbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.24425,
+            3.7446
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "wm_moebel_stk"
+        },
+        {
+          "key": "packmaterial",
+          "label_de": "Kartons und Packmaterial (Pauschale)",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "DE": [
+              126,
+              150
+            ]
+          }
+        },
+        {
+          "key": "klavier",
+          "label_de": "Klavier oder Flügel (Schwerlasttransport)",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              100,
+              120
+            ],
+            "DE": [
+              168,
+              500
+            ]
+          }
+        },
+        {
+          "key": "versicherung",
+          "label_de": "Zusätzliche Transportversicherung",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "DE": [
+              42,
+              50
+            ]
+          }
         }
       ],
       "aliases_de_at": [
         "Umzugsfirma",
         "Umzugsunternehmen",
         "Umzugshelfer",
+        "Möbellift",
         "Übersiedlung"
       ],
       "aliases_de_de": [
         "Umzugsfirma",
         "Umzugsunternehmen",
-        "Umzugshelfer"
+        "Umzugshelfer",
+        "Möbellift",
+        "Halteverbotszone"
+      ],
+      "buyer_questions": [
+        {
+          "key": "volumen",
+          "maps_to": "volumen",
+          "label_de": "Wie viel Umzugsgut ungefähr (m³)?",
+          "type": "number",
+          "unit": "m3"
+        },
+        {
+          "key": "stockwerk_auszug",
+          "maps_to": "stockwerk_auszug",
+          "label_de": "In welchem Stock liegt die alte Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "1_2",
+              "1. oder 2. Stock"
+            ],
+            [
+              "3_4",
+              "3. oder 4. Stock"
+            ],
+            [
+              "ab_5",
+              "5. Stock oder höher"
+            ],
+            [
+              "moebellift",
+              "Über einen Möbellift (Außenaufzug)"
+            ]
+          ]
+        },
+        {
+          "key": "stockwerk_einzug",
+          "maps_to": "stockwerk_einzug",
+          "label_de": "In welchem Stock liegt die neue Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "1_2",
+              "1. oder 2. Stock"
+            ],
+            [
+              "3_4",
+              "3. oder 4. Stock"
+            ],
+            [
+              "ab_5",
+              "5. Stock oder höher"
+            ],
+            [
+              "moebellift",
+              "Über einen Möbellift (Außenaufzug)"
+            ]
+          ]
+        },
+        {
+          "key": "halteverbot",
+          "maps_to": "halteverbot",
+          "label_de": "Soll die Firma die Halteverbotszone beantragen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keine",
+              "Nicht nötig oder selbst beantragt"
+            ],
+            [
+              "eine",
+              "Die Firma beantragt sie an einer Adresse"
+            ],
+            [
+              "beide",
+              "Die Firma beantragt sie an beiden Adressen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die vollsten Räume, je ein Foto",
+        "Treppenhaus und Hauseingang an der alten Adresse"
       ]
     },
     {
@@ -41122,6 +41589,14 @@
           "as_of": "2026-09-02",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://rechner-portal.de/haushalt-wohnen/kosten-gebuehren/entruempelung-kosten-rechner",
+          "figure": "normal 0,3 m³ je m² Wohnfläche, Messie 0,8, Spanne 0,2–0,8; Keller +15 %",
+          "unit": "m³/m²",
+          "as_of": "2026-11-04",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "low",
@@ -41139,7 +41614,7 @@
       },
       "band_as_of": {
         "AT": "2026-09-18",
-        "DE": "2026-09-02"
+        "DE": "2026-11-04"
       },
       "group": "Umzug & Transport",
       "segment": "Transportunternehmen",
@@ -41148,7 +41623,91 @@
       "condition_axis": "fuellgrad",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "setup_label_de": "Anfahrt und Bereitstellung des Fahrzeugs",
+      "cross_sell": [
+        {
+          "job_key": "reinigung.grundreinigung",
+          "reason_de": "Nach dem Räumen die Wohnung reinigen lassen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
+        {
+          "key": "ue_wohnflaeche",
+          "label_de": "Wohnfläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Ohne Angabe in m³ wird die Menge aus Wohnfläche und Füllgrad geschätzt.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "derive": {
+            "qty_from_area": {
+              "neubau": 0.2,
+              "renovierung_leer": 0.3,
+              "renovierung_bewohnt": 0.5,
+              "altbau_bewohnt": 0.8
+            }
+          }
+        },
+        {
+          "key": "ue_objekt",
+          "label_de": "Was wird geräumt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wohnung",
+              "Wohnung"
+            ],
+            [
+              "haus",
+              "Haus"
+            ],
+            [
+              "keller",
+              "Keller oder Dachboden"
+            ]
+          ],
+          "affects": "variant",
+          "default": "wohnung",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "keller": [
+              0.15,
+              0.15
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ue_halteverbot",
+          "label_de": "Halteverbotszone durch die Firma",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "Damit der Lkw direkt vor dem Haus parken darf.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "halteverbot"
+            ]
+          }
+        },
         {
           "key": "ue_wert",
           "label_de": "Verwertbare Möbel und Geräte",
@@ -41256,6 +41815,39 @@
           "note_keys": []
         },
         {
+          "key": "halteverbot",
+          "label_de": "Halteverbotszone",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              52.08,
+              52.08
+            ],
+            "DE": [
+              60,
+              120
+            ]
+          }
+        },
+        {
           "key": "besenrein",
           "label_de": "Besenreine Übergabe",
           "unit": "psch",
@@ -41279,6 +41871,102 @@
           "note_keys": [],
           "qty_from": "once"
         }
+      ],
+      "aliases_de_at": [
+        "Haushaltsauflösung",
+        "Wohnungsauflösung",
+        "Wohnungsräumung",
+        "Sperrmüll abholen",
+        "Kellerentrümpelung",
+        "Verlassenschaft räumen"
+      ],
+      "aliases_de_de": [
+        "Haushaltsauflösung",
+        "Wohnungsauflösung",
+        "Wohnungsräumung",
+        "Sperrmüll abholen",
+        "Kellerentrümpelung"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ue_wohnflaeche",
+          "maps_to": "ue_wohnflaeche",
+          "label_de": "Wie groß ist die Wohnfläche ungefähr (m²)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wie voll sind die Räume?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Wenig Inhalt, frei zugänglich"
+            ],
+            [
+              "renovierung_leer",
+              "Normal möbliert"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Voll, dicht gestellt"
+            ],
+            [
+              "altbau_bewohnt",
+              "Überfüllt, Messie-Haushalt"
+            ]
+          ]
+        },
+        {
+          "key": "ue_objekt",
+          "maps_to": "ue_objekt",
+          "label_de": "Was soll geräumt werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wohnung",
+              "Wohnung"
+            ],
+            [
+              "haus",
+              "Haus"
+            ],
+            [
+              "keller",
+              "Keller oder Dachboden"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "Wie kommt man zu den Räumen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jeder Raum mit seinem Inhalt",
+        "Keller oder Dachboden, falls dabei",
+        "Hauseingang und Treppenhaus"
       ]
     },
     {
@@ -41311,6 +41999,14 @@
           "as_of": "2026-12-11",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://trustlocal.de/kosten/reinigungsfirma-kosten/",
+          "figure": "Grundreinigung inkl. Desinfektion 350–750",
+          "unit": "psch",
+          "as_of": "2026-12-11",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "medium",
@@ -41338,6 +42034,13 @@
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "tax_35a_class": "haushaltsnah",
+      "cross_sell": [
+        {
+          "job_key": "reinigung.teppichwaesche",
+          "reason_de": "Teppiche gleich mitwaschen lassen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "flaeche",
@@ -41441,6 +42144,57 @@
             "True": [
               0.1,
               0.25
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "gr_anlass",
+          "label_de": "Anlass",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "grundreinigung",
+              "Grundreinigung"
+            ],
+            [
+              "endreinigung",
+              "Endreinigung zur Wohnungsübergabe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "grundreinigung",
+          "note_if": {
+            "endreinigung": "endreinigung_uebergabe"
+          },
+          "help_de": "Backofen, Kühlschrank innen oder Balkon nach Absprache.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "gr_desinfektion",
+          "label_de": "Mit Desinfektion",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.25,
+              0.65
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              0.25,
+              0.65
             ]
           },
           "drops": {},
@@ -41582,6 +42336,14 @@
           "as_of": "2026-12-11",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.ganz-wien.at/immobilien-wohnen/reinigungsfirma-gebaeudereinigung.html",
+          "figure": "",
+          "unit": "",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
         }
       ],
       "confidence": "medium",
@@ -41720,6 +42482,24 @@
           },
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "fe_glasdach_m2",
+          "label_de": "Wintergarten oder Glasdach",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Glasfläche in m², zusätzlich zu den Fensterflügeln.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "glasdach"
+          ]
         }
       ],
       "note_keys": [
@@ -41749,13 +42529,41 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "glasdach",
+          "label_de": "Wintergarten oder Glasdach reinigen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "fe_glasdach_m2"
         }
       ],
       "aliases_de_at": [
-        "Fenster putzen"
+        "Fenster putzen",
+        "Wintergarten reinigen",
+        "Glasdach reinigen"
       ],
       "aliases_de_de": [
-        "Fenster putzen"
+        "Fenster putzen",
+        "Wintergarten reinigen",
+        "Glasdach reinigen"
       ]
     },
     {
@@ -41837,9 +42645,17 @@
       "recurrence": {
         "cadence": "weekly",
         "price_from_quote": true,
-        "basis_de": "Wöchentliche Reinigung (Marktbeispiel trustlocal.de 2026)"
+        "basis_de": "Wöchentliche Reinigung (Marktbeispiel trustlocal.de 2026)",
+        "billing": "monthly"
       },
       "tax_35a_class": "haushaltsnah",
+      "cross_sell": [
+        {
+          "job_key": "hausmeister.pauschale_we",
+          "reason_de": "Kontrollgänge und Betreuung als Monatspauschale.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "geschosse",
@@ -42056,12 +42872,17 @@
             [
               "bettwanzen",
               "Bettwanzen"
+            ],
+            [
+              "marder",
+              "Marder"
             ]
           ],
           "affects": "variant",
           "default": "schaben",
           "note_if": {
-            "bettwanzen": "raeumung_waehrend"
+            "bettwanzen": "raeumung_waehrend",
+            "marder": "marder_besichtigung"
           },
           "help_de": "",
           "uplift": {
@@ -42144,6 +42965,52 @@
           },
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "sb_methode",
+          "label_de": "Verfahren",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Köder, Gel oder Spritzmittel"
+            ],
+            [
+              "waerme",
+              "Wärmebehandlung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {
+            "waerme": "schaedling_waerme"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "sb_nachbehandlung",
+          "label_de": "Zweite Behandlung gleich mitbeauftragen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "nachbehandlung"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -42200,6 +43067,30 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "nachbehandlung",
+          "label_de": "Zweite Behandlung (Folgetermin)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.844,
+            4.266
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
         }
       ],
       "aliases_de_at": [
@@ -42666,7 +43557,7 @@
     {
       "key": "reinigung.polster",
       "trade": "reinigung",
-      "label_de": "Teppichreinigung (Sprühextraktion)",
+      "label_de": "Teppichbodenreinigung vor Ort (Sprühextraktion)",
       "unit": "m2",
       "setup_hours": [
         0.8,
@@ -42852,10 +43743,13 @@
         }
       ],
       "aliases_de_at": [
-        "Teppich reinigen"
+        "Teppichbodenreinigung",
+        "Teppichboden shampoonieren"
       ],
       "aliases_de_de": [
-        "Teppich reinigen"
+        "Teppichbodenreinigung",
+        "Teppichboden shampoonieren",
+        "Auslegwarenreinigung"
       ]
     },
     {
@@ -42886,6 +43780,14 @@
           "figure": "50-80 je Sitzfläche, 3-Sitzer 150-240, Anfahrt 55 bzw. 62",
           "unit": "Stk",
           "as_of": "2023-03-16",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.hausjournal.net/matratzenreinigung-kosten",
+          "figure": "70–120 € je Matratze; ab 160 cm Breite 90–140",
+          "unit": "Stk",
+          "as_of": "2023-03-14",
           "vat": "unknown",
           "country": "DE"
         }
@@ -42928,6 +43830,40 @@
           "help_de": "Ein 3-Sitzer hat drei Sitzplätze; ein Ecksitz über 60 cm zählt als zwei.",
           "uplift": {},
           "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "pm_moebelart",
+          "label_de": "Was wird gereinigt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "sitzmoebel",
+              "Sofa, Sessel oder Stühle"
+            ],
+            [
+              "matratze",
+              "Matratzen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "sitzmoebel",
+          "note_if": {},
+          "help_de": "Bei Matratzen zählt jede Matratze als ein Stück.",
+          "uplift": {
+            "matratze": [
+              0.35,
+              0.55
+            ]
+          },
+          "material_uplift": {
+            "matratze": [
+              0.35,
+              0.55
+            ]
+          },
           "drops": {},
           "drops_disposal": {}
         },
@@ -43032,11 +43968,17 @@
       ],
       "aliases_de_at": [
         "Sofa reinigen",
-        "Couch reinigen"
+        "Couch reinigen",
+        "Polsterreinigung",
+        "Matratze reinigen",
+        "Matratzenreinigung"
       ],
       "aliases_de_de": [
         "Sofa reinigen",
-        "Couch reinigen"
+        "Couch reinigen",
+        "Polsterreinigung",
+        "Matratze reinigen",
+        "Matratzenreinigung"
       ]
     },
     {
@@ -50896,6 +51838,1912 @@
           ],
           "debris_type": "bauschutt",
           "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "hausmeister.pauschale_we",
+      "trade": "reinigung",
+      "label_de": "Hausmeisterservice (Pauschale je Wohneinheit und Monat)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        6,
+        30
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        21,
+        60
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/hausmeisterservice/kosten-und-kalkulation-hausmeisterservice",
+          "figure": "6 WE 40–60, 20 WE 25–40, ab 50 WE 20–30 € je WE und Monat; Pauschalvertrag WEG 25–60; Stundensatz 30–50 € netto",
+          "unit": "Stk",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-02-11",
+        "DE": "2026-02-11"
+      },
+      "group": "Reinigung",
+      "segment": "Hausmeisterservice",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "monthly",
+        "price_from_quote": true,
+        "billing": "monthly",
+        "basis_de": "Monatliche Pauschale je Wohneinheit (clean-invoice.com 2026)"
+      },
+      "tax_35a_class": "haushaltsnah",
+      "cross_sell": [
+        {
+          "job_key": "reinigung.hausbetreuung",
+          "reason_de": "Die Treppenhausreinigung im selben Vertrag.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "garten.winterdienst",
+          "reason_de": "Winterdienst für Gehwege und Zufahrt.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "garten.rasenmaehen",
+          "reason_de": "Rasenpflege der Außenanlagen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "hm_wohneinheiten",
+          "label_de": "Wohneinheiten",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 18,
+          "note_if": {},
+          "help_de": "Wohnungen und Gewerbeeinheiten im Haus.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hm_aussen",
+          "label_de": "Gartenpflege oder Winterdienst gewünscht",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "hausmeister_module"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "hausmeister_umfang"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "objekt",
+          "label_de": "Objektbegehungen und Kontrollgänge (je Monat)",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.5,
+            5.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "betreuung",
+          "label_de": "Betreuung je Wohneinheit (je Monat)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            0.85
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Hausmeister",
+        "Hausmeisterdienst"
+      ],
+      "aliases_de_de": [
+        "Hausmeister",
+        "Hausmeisterdienst",
+        "Hausmeisterservice"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hm_wohneinheiten",
+          "maps_to": "hm_wohneinheiten",
+          "label_de": "Wie viele Wohnungen hat das Haus?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "hm_aussen",
+          "maps_to": "hm_aussen",
+          "label_de": "Sollen auch Garten und Winterdienst übernommen werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Das Haus von außen",
+        "Treppenhaus und Eingangsbereich"
+      ]
+    },
+    {
+      "key": "reinigung.haushalt_regelmaessig",
+      "trade": "reinigung",
+      "label_de": "Haushaltsreinigung regelmäßig (je Stunde)",
+      "unit": "h",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        2,
+        5
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        22,
+        40
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://trustlocal.de/kosten/reinigungsfirma-kosten/",
+          "figure": "Unterhaltsreinigung 22–40 € je Stunde netto; regelmäßige Wohnungsreinigung 60–190 € pro Einsatz",
+          "unit": "h",
+          "as_of": "2026-12-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.ganz-wien.at/immobilien-wohnen/reinigungsfirma-gebaeudereinigung.html",
+          "figure": "Haushaltsreinigung ab ca. 24 € je Stunde",
+          "unit": "h",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026",
+        "DE": "2026-12-11"
+      },
+      "group": "Reinigung",
+      "segment": "Reinigungsdienst",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "weekly",
+        "price_from_quote": true,
+        "cadence_from": {
+          "hr_rhythmus": {
+            "woechentlich": "weekly",
+            "vierzehntaegig": "fortnightly"
+          }
+        },
+        "basis_de": "Rhythmus laut Auftrag, Preis je Termin (trustlocal.de 2026)"
+      },
+      "tax_35a_class": "haushaltsnah",
+      "guided_form": [
+        {
+          "key": "hr_stunden",
+          "label_de": "Stunden je Termin",
+          "type": "number",
+          "unit": "h",
+          "options": [],
+          "affects": "qty",
+          "default": 3.5,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hr_rhythmus",
+          "label_de": "Wie oft?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "woechentlich",
+              "Wöchentlich"
+            ],
+            [
+              "vierzehntaegig",
+              "Alle zwei Wochen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "woechentlich",
+          "note_if": {
+            "woechentlich": "haushalt_termine",
+            "vierzehntaegig": "haushalt_termine"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "haushalt_reinigungsmittel"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "reinigung",
+          "label_de": "Haushaltsreinigung",
+          "unit": "h",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Putzfrau",
+        "Putzhilfe",
+        "Haushaltshilfe",
+        "Reinigungskraft"
+      ],
+      "aliases_de_de": [
+        "Putzfrau",
+        "Putzhilfe",
+        "Haushaltshilfe",
+        "Reinigungskraft"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hr_stunden",
+          "maps_to": "hr_stunden",
+          "label_de": "Wie viele Stunden je Termin?",
+          "type": "number",
+          "unit": "h"
+        },
+        {
+          "key": "hr_rhythmus",
+          "maps_to": "hr_rhythmus",
+          "label_de": "Wie oft soll geputzt werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "woechentlich",
+              "Wöchentlich"
+            ],
+            [
+              "vierzehntaegig",
+              "Alle zwei Wochen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Wohnung, ein Foto je Raum"
+      ]
+    },
+    {
+      "key": "schaedlinge.wespennest",
+      "trade": "reinigung",
+      "label_de": "Wespennest entfernen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.45,
+        0.65
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        67,
+        120
+      ],
+      "market_band_de": [
+        42,
+        100
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.adac.de/der-adac/ueber-uns-se/zuhause/wann-kammerjaeger-fuer-wespennest/",
+          "figure": "frei hängend 50–100, Rollladenkasten/Fassade 100–180, Dachziegel/Dachboden 150–250, mit Gerüst ab 250 €",
+          "unit": "Stk",
+          "as_of": "2026-06",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.regionalsuche.at/wespennest-entfernen-in-wien-firmen-kosten/",
+          "figure": "Mo–Sa 119 € ohne MwSt, So/Feiertag/nach 20 Uhr 145 € ohne MwSt; kleines Nest 80–120, großes 150–250 €",
+          "unit": "Stk",
+          "as_of": "2025-04-01",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2025-04-01",
+        "DE": "2026-06"
+      },
+      "group": "Reinigung",
+      "segment": "Schädlingsbekämpfung",
+      "messy": false,
+      "emergency_capable": true,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "wn_lage",
+          "label_de": "Wo hängt das Nest?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "frei",
+              "Frei hängend, gut erreichbar"
+            ],
+            [
+              "rollladen",
+              "Im Rollladenkasten oder in der Fassade"
+            ],
+            [
+              "dach",
+              "Unter Dachziegeln oder im Dachboden"
+            ],
+            [
+              "geruest",
+              "Nur mit Gerüst oder Hubsteiger erreichbar"
+            ]
+          ],
+          "affects": "variant",
+          "default": "frei",
+          "note_if": {
+            "geruest": "wespen_geruest"
+          },
+          "help_de": "",
+          "uplift": {
+            "rollladen": [
+              0.6,
+              1.1
+            ],
+            "dach": [
+              1.3,
+              2.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "wn_art",
+          "label_de": "Wespen oder Hornissen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wespen",
+              "Wespen"
+            ],
+            [
+              "hornissen",
+              "Hornissen"
+            ],
+            [
+              "unbekannt",
+              "Weiß ich nicht"
+            ]
+          ],
+          "affects": "variant",
+          "default": "wespen",
+          "note_if": {
+            "hornissen": "hornissen_genehmigung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "wespen_abstand"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "entfernen",
+          "label_de": "Nest entfernen oder behandeln",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.8
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "notdienst_anfahrt",
+          "label_de": "Notdienst-Anfahrt",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "fee_net": {
+            "AT": [
+              70,
+              100
+            ]
+          },
+          "only_if": "notdienst"
+        }
+      ],
+      "aliases_de_at": [
+        "Wespen entfernen",
+        "Wespennest",
+        "Hornissennest"
+      ],
+      "aliases_de_de": [
+        "Wespen entfernen",
+        "Wespennest",
+        "Hornissennest"
+      ],
+      "buyer_questions": [
+        {
+          "key": "wn_lage",
+          "maps_to": "wn_lage",
+          "label_de": "Wo hängt das Nest?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "frei",
+              "Frei hängend, gut erreichbar"
+            ],
+            [
+              "rollladen",
+              "Im Rollladenkasten oder in der Fassade"
+            ],
+            [
+              "dach",
+              "Unter Dachziegeln oder im Dachboden"
+            ],
+            [
+              "geruest",
+              "Nur mit Gerüst oder Hubsteiger erreichbar"
+            ]
+          ]
+        },
+        {
+          "key": "wn_art",
+          "maps_to": "wn_art",
+          "label_de": "Sind es Wespen oder Hornissen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wespen",
+              "Wespen"
+            ],
+            [
+              "hornissen",
+              "Hornissen"
+            ],
+            [
+              "unbekannt",
+              "Weiß ich nicht"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das Nest aus sicherem Abstand",
+        "Die Stelle am Haus, ganz im Bild"
+      ]
+    },
+    {
+      "key": "umzug.klavier",
+      "trade": "umzug",
+      "label_de": "Klaviertransport",
+      "unit": "Stk",
+      "setup_hours": [
+        0.45,
+        0.7
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        100,
+        120
+      ],
+      "market_band_de": [
+        101,
+        180
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kostet-klavier-transportieren/",
+          "figure": "Pianino ebenerdig innerstädtisch 120–180, Stutzflügel 280–450, Konzertflügel 400–700 €; Etagenzuschlag 25–100 € je Etage; Stimmen 80–120; Höherversicherung 50–150",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.herold.at/blog/?p=176747",
+          "figure": "Klavier 120 € Erdgeschoss zu Erdgeschoss, +25 € je Stockwerk",
+          "unit": "Stk",
+          "as_of": "2022-05-31",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2022-05-31",
+        "DE": "2026-09-02"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "umzug.wohnung",
+          "reason_de": "Das Klavier zieht mit dem übrigen Hausrat um.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "kl_art",
+          "label_de": "Instrument",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pianino",
+              "Klavier (Pianino)"
+            ],
+            [
+              "stutzfluegel",
+              "Stutzflügel"
+            ],
+            [
+              "konzertfluegel",
+              "Konzertflügel"
+            ]
+          ],
+          "affects": "variant",
+          "default": "pianino",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "stutzfluegel": [
+              1.15,
+              1.85
+            ],
+            "konzertfluegel": [
+              2.2,
+              3.2
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kl_etagen",
+          "label_de": "Stockwerke ohne Lift (beide Adressen zusammen)",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "etage"
+          ]
+        },
+        {
+          "key": "kl_stimmen",
+          "label_de": "Nach dem Transport stimmen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "stimmen"
+            ]
+          }
+        },
+        {
+          "key": "kl_versicherung",
+          "label_de": "Höherversicherung (Instrument über etwa 2.000 €)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "versicherung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "klavier_fernstrecke"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "transport",
+          "label_de": "Klavier tragen, sichern und transportieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.85,
+            2.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "etage",
+          "label_de": "Tragen je Stockwerk ohne Lift",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "kl_etagen"
+        },
+        {
+          "key": "stimmen",
+          "label_de": "Klavier stimmen",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "DE": [
+              67,
+              120
+            ]
+          }
+        },
+        {
+          "key": "versicherung",
+          "label_de": "Höherversicherung",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "DE": [
+              42,
+              150
+            ]
+          }
+        }
+      ],
+      "aliases_de_at": [
+        "Klavier transportieren",
+        "Flügel transportieren"
+      ],
+      "aliases_de_de": [
+        "Klavier transportieren",
+        "Flügel transportieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "kl_art",
+          "maps_to": "kl_art",
+          "label_de": "Welches Instrument?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pianino",
+              "Klavier (Pianino)"
+            ],
+            [
+              "stutzfluegel",
+              "Stutzflügel"
+            ],
+            [
+              "konzertfluegel",
+              "Konzertflügel"
+            ]
+          ]
+        },
+        {
+          "key": "kl_etagen",
+          "maps_to": "kl_etagen",
+          "label_de": "Wie viele Stockwerke ohne Lift, beide Adressen zusammen?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "kl_stimmen",
+          "maps_to": "kl_stimmen",
+          "label_de": "Soll das Instrument danach gestimmt werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Das Instrument von vorne und von der Seite",
+        "Treppenhaus oder Zugang an beiden Adressen"
+      ]
+    },
+    {
+      "key": "umzug.einlagerung",
+      "trade": "umzug",
+      "label_de": "Möbeleinlagerung (je m² Lagerfläche und Monat)",
+      "unit": "m2",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        5,
+        20
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        16.8,
+        50
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/moebel-einlagern-kosten",
+          "figure": "20–50 € je m² Lagerfläche und Monat; Lagerfläche etwa 20 % der Wohnfläche",
+          "unit": "m²",
+          "as_of": "2023-03-22",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://trustlocal.de/kosten/umzugsunternehmen-kosten/",
+          "figure": "Einlagerung 30–50 € je m³ und Monat",
+          "unit": "m³",
+          "as_of": "2026-12-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12-11",
+        "DE": "2026-12-11"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "monthly",
+        "price_from_quote": true,
+        "billing": "monthly",
+        "basis_de": "Monatliche Lagermiete je m² Lagerfläche (hausjournal.net 2023)"
+      },
+      "guided_form": [
+        {
+          "key": "el_wohnflaeche",
+          "label_de": "Wohnfläche der Wohnung",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Ohne Angabe der Lagerfläche wird sie mit 20 % der Wohnfläche geschätzt.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "derive": {
+            "qty_from_area": {
+              "*": 0.2
+            }
+          }
+        }
+      ],
+      "note_keys": [
+        "einlagerung_transport"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "lagerung",
+          "label_de": "Lagerfläche (je Monat)",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            17,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Möbel einlagern",
+        "Einlagerung",
+        "Lagerraum"
+      ],
+      "aliases_de_de": [
+        "Möbel einlagern",
+        "Einlagerung",
+        "Lagerraum"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viel Lagerfläche brauchen Sie (m²), falls bekannt?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "el_wohnflaeche",
+          "maps_to": "el_wohnflaeche",
+          "label_de": "Wie groß ist die Wohnung, deren Möbel eingelagert werden (m²)?",
+          "type": "number",
+          "unit": "m2"
+        }
+      ],
+      "photo_requests": [
+        "Die Möbel, die eingelagert werden"
+      ]
+    },
+    {
+      "key": "umzug.helfer_kleintransport",
+      "trade": "umzug",
+      "label_de": "Umzugshelfer (je Helferstunde)",
+      "unit": "h",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        4,
+        16
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        21,
+        45
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kostet-umzugsunternehmen/",
+          "figure": "Möbelpacker 25–45 € je Stunde und Person; 3 Personen mit 7,5-t-Lkw 90–180 € je Stunde; Privathelfer 13–20 €",
+          "unit": "h",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "kh_stunden",
+          "label_de": "Helferstunden",
+          "type": "number",
+          "unit": "h",
+          "options": [],
+          "affects": "qty",
+          "default": 10,
+          "note_if": {},
+          "help_de": "Helfer mal Stunden: zwei Helfer für fünf Stunden sind zehn Helferstunden.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kh_fahrzeug",
+          "label_de": "Fahrzeug",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ohne",
+              "Kein Fahrzeug nötig"
+            ],
+            [
+              "transporter",
+              "Mit Kleintransporter"
+            ]
+          ],
+          "affects": "variant",
+          "default": "ohne",
+          "note_if": {
+            "transporter": "helfer_transporter"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "helfen",
+          "label_de": "Tragen, Laden und Packen",
+          "unit": "h",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Möbelpacker",
+        "Tragehilfe",
+        "Umzugshelfer stundenweise"
+      ],
+      "aliases_de_de": [
+        "Möbelpacker",
+        "Tragehilfe",
+        "Umzugshelfer stundenweise"
+      ],
+      "buyer_questions": [
+        {
+          "key": "kh_stunden",
+          "maps_to": "kh_stunden",
+          "label_de": "Wie viele Helferstunden ungefähr?",
+          "type": "number",
+          "unit": "h"
+        },
+        {
+          "key": "kh_fahrzeug",
+          "maps_to": "kh_fahrzeug",
+          "label_de": "Brauchen Sie auch ein Fahrzeug?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ohne",
+              "Kein Fahrzeug nötig"
+            ],
+            [
+              "transporter",
+              "Mit Kleintransporter"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Was getragen werden soll",
+        "Treppenhaus und Zugang"
+      ]
+    },
+    {
+      "key": "reinigung.teppichwaesche",
+      "trade": "reinigung",
+      "label_de": "Teppichwäsche (Abholung und Wäsche)",
+      "unit": "m2",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        3,
+        12
+      ],
+      "market_band_at": [
+        6.67,
+        15.0
+      ],
+      "market_band_de": [
+        12.6,
+        20
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/teppichreinigung-kosten",
+          "figure": "Maschinenwäsche 15–20, Handwäsche 20–35, Seide/Viskose 35–55 € je m²; Spannen/Latexieren +20–30",
+          "unit": "m²",
+          "as_of": "2023-03-16",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.herold.at/blog/teppichreinigung",
+          "figure": "Maschinenteppiche 8–13, Woll- und Hochflor 12–18, Orientteppich (handgeknüpft) 14–18, Seide 17–30 € je m² inkl. MwSt. (Wien)",
+          "unit": "m²",
+          "as_of": "2019-02-12",
+          "vat": "gross",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2019-02-12",
+        "DE": "2023-03-16"
+      },
+      "group": "Reinigung",
+      "segment": "Reinigungsdienst",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "verschmutzung",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "setup_label_de": "Abholung und Rücklieferung",
+      "guided_form": [
+        {
+          "key": "tw_flaeche",
+          "label_de": "Teppichfläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 7.5,
+          "note_if": {},
+          "help_de": "Länge mal Breite; mehrere Teppiche zusammenzählen.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tw_art",
+          "label_de": "Teppich",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "maschine",
+              "Maschinell waschbar (Kurzflor, Synthetik, Wolle)"
+            ],
+            [
+              "hand",
+              "Handwäsche (Orient- oder Knüpfteppich)"
+            ],
+            [
+              "seide",
+              "Seide oder Viskose"
+            ]
+          ],
+          "affects": "variant",
+          "default": "maschine",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "hand": [
+              0.4,
+              0.9
+            ],
+            "seide": [
+              1.4,
+              2.2
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "teppich_trocknung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "waesche",
+          "label_de": "Teppich waschen und trocknen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.24,
+            0.36
+          ],
+          "material_per_unit": [
+            0.5,
+            1.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Teppichreinigung",
+        "Teppich waschen",
+        "Teppich reinigen",
+        "Orientteppich reinigen"
+      ],
+      "aliases_de_de": [
+        "Teppichreinigung",
+        "Teppich waschen",
+        "Teppich reinigen",
+        "Orientteppich reinigen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "tw_flaeche",
+          "maps_to": "tw_flaeche",
+          "label_de": "Wie groß ist der Teppich (m²)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "tw_art",
+          "maps_to": "tw_art",
+          "label_de": "Was für ein Teppich ist es?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "maschine",
+              "Maschinell waschbar (Kurzflor, Synthetik, Wolle)"
+            ],
+            [
+              "hand",
+              "Handwäsche (Orient- oder Knüpfteppich)"
+            ],
+            [
+              "seide",
+              "Seide oder Viskose"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Der ganze Teppich von oben",
+        "Flecken oder Schäden aus der Nähe"
+      ]
+    },
+    {
+      "key": "reinigung.sonderreinigung",
+      "trade": "reinigung",
+      "label_de": "Sonderreinigung (Tatort, Leichenfund, Messie)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "none",
+        "DE": "none"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "",
+        "DE": ""
+      },
+      "group": "Reinigung",
+      "segment": "Reinigungsdienst",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "hidden": true,
+      "guided_form": [],
+      "note_keys": [
+        "nach_besichtigung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "besichtigung",
+          "label_de": "Besichtigung und Befund",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "schaedlinge.taubenabwehr",
+      "trade": "reinigung",
+      "label_de": "Taubenabwehr montieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "none",
+        "DE": "none"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "",
+        "DE": ""
+      },
+      "group": "Reinigung",
+      "segment": "Schädlingsbekämpfung",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "hidden": true,
+      "guided_form": [],
+      "note_keys": [
+        "nach_besichtigung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "besichtigung",
+          "label_de": "Besichtigung und Befund",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "gastro.fettabscheider_wartung",
+      "trade": "sanitaer",
+      "label_de": "Fettabscheider warten",
+      "unit": "Stk",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "none",
+        "DE": "none"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "",
+        "DE": ""
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "hidden": true,
+      "guided_form": [],
+      "note_keys": [
+        "nach_besichtigung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "besichtigung",
+          "label_de": "Besichtigung und Befund",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "brandschutz.feuerloescher_wartung",
+      "trade": "montage",
+      "label_de": "Feuerlöscher warten (Prüfung)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "none",
+        "DE": "none"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "",
+        "DE": ""
+      },
+      "group": "Montage",
+      "segment": "Montage",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "hidden": true,
+      "guided_form": [],
+      "note_keys": [
+        "nach_besichtigung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "besichtigung",
+          "label_de": "Besichtigung und Befund",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "reinigung.hartboden_grund",
+      "trade": "reinigung",
+      "label_de": "Grundreinigung Hartboden mit Einpflege",
+      "unit": "m2",
+      "setup_hours": [
+        0.4,
+        0.8
+      ],
+      "typical_size": [
+        20,
+        200
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.wko.at/tirol/gewerbe-handwerk/chemische-gewerbe/denkmal-fassade-gebaeude/sonderreinigungsarbeiten-quadratmeterleistung-kosten.pdf",
+          "figure": "PVC nass mit Einpflege 18 m²/h, Linoleum 12, Stein nass mit Einpflege 12, Fliesen nass 45, Parkett nachölen 35 m²/h (Selbstkosten, ohne Gewinn)",
+          "unit": "m²",
+          "as_of": "2026",
+          "vat": "net",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2026",
+        "DE": "2026"
+      },
+      "group": "Reinigung",
+      "segment": "Reinigungsdienst",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "hidden": true,
+      "guided_form": [
+        {
+          "key": "hb_belag",
+          "label_de": "Bodenbelag",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pvc",
+              "PVC oder Vinyl"
+            ],
+            [
+              "linoleum",
+              "Linoleum"
+            ],
+            [
+              "stein",
+              "Naturstein"
+            ],
+            [
+              "fliesen",
+              "Fliesen"
+            ],
+            [
+              "parkett",
+              "Parkett (nachölen)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "pvc",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "linoleum": [
+              0.5,
+              0.5
+            ],
+            "stein": [
+              0.5,
+              0.5
+            ],
+            "fliesen": [
+              -0.6,
+              -0.6
+            ],
+            "parkett": [
+              -0.49,
+              -0.49
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "grundreinigung",
+          "label_de": "Grundreinigen und einpflegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.056,
+            0.056
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
           "tier_min": "basic",
           "note_keys": []
         }

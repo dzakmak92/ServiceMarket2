@@ -191,6 +191,11 @@ class Question:
     # quantity — True when it is at least x (Wave C, mal-07: "mehr als 0,5 m²
     # befallen" was a separate tap that disagreed with the area typed above
     # it). The estimator sets it; the survey leaves it off the form.
+    # Wave E P14-data-service: {"qty_from_area": {condition answer: factor}}
+    # runs the other way: a number (the Wohnfläche) that sets the job's
+    # quantity, times the factor for the condition answer ("*" where the job
+    # has no condition axis), when no quantity was given. Asked on the lead
+    # form; the pro's card keeps the quantity field.
     derive: dict = field(default_factory=dict)
     # Wave D (gar-12): {answer: Range}, an ADDITIVE share on the debris of
     # every operation of the job, in its own pool (the labour `uplift` never
