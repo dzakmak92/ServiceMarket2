@@ -7090,1774 +7090,6 @@ for _name, _rows in _LINKS_WAVE_E_P04.items():
     _table.update(_rows)
 # ── end Wave E P04 ──
 
-# ── Wave E P12-data-dach-bau: the new Dach, Überdachung, Dämmung, Keller,
-# Putz, Beton, Abbruch, Asbest, Steinmetz and iSFP jobs (rows as (en, tr, es)).
-# The Faserzement note was reworded (the asbestos removal is now priced), so
-# its old row is retired here rather than left describing a text that is gone.
-NOTES.pop('Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen und Entsorgen der Altdeckung sind nicht enthalten; sie erfolgen durch einen dafür zugelassenen Fachbetrieb.')
-_P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
-    "JOB_TITLES": {
-        'Asbesthaltigen Bodenbelag entfernen': (
-            'Remove asbestos-containing floor covering',
-            'Asbest içeren zemin kaplamasını sökme',
-            'Retirar revestimiento de suelo con amianto'),
-        'Bodenplatte betonieren (Garage, Gartenhaus)': (
-            'Pour a concrete base slab (garage, garden shed)',
-            'Beton zemin plakası dökme (garaj, bahçe evi)',
-            'Hormigonar una losa de cimentación (garaje, caseta de jardín)'),
-        'Carport aufbauen (inkl. Bausatz)': (
-            'Build a carport (kit included)',
-            'Carport kurma (kit dahil)',
-            'Montar un carport (kit incluido)'),
-        'Dach reinigen (Moos entfernen)': (
-            'Clean the roof (remove moss)',
-            'Çatı temizliği (yosun temizleme)',
-            'Limpiar el tejado (quitar musgo)'),
-        'Dach reparieren (Ziegel, undichte Stelle, Sturmschaden)': (
-            'Repair the roof (tiles, leak, storm damage)',
-            'Çatı onarımı (kiremit, sızıntı, fırtına hasarı)',
-            'Reparar el tejado (tejas, gotera, daños por tormenta)'),
-        'Dachgaube einbauen (Schleppgaube)': (
-            'Build a dormer (shed dormer)',
-            'Çatı penceresi (asma çatı penceresi) yapma',
-            'Construir una buhardilla (buhardilla de faldón)'),
-        'Dachrinne reinigen': (
-            'Clean the gutter',
-            'Yağmur oluğu temizliği',
-            'Limpiar el canalón'),
-        'Dachschräge dämmen und verkleiden (Zwischensparren)': (
-            'Insulate and line a sloping ceiling (between rafters)',
-            'Eğimli çatıyı yalıtma ve kaplama (mertekler arası)',
-            'Aislar y revestir la buhardilla (entre cabios)'),
-        'Dachwartung mit Protokoll': (
-            'Roof maintenance with report',
-            'Tutanaklı çatı bakımı',
-            'Mantenimiento del tejado con informe'),
-        'Energieberatung mit Sanierungsfahrplan (iSFP)': (
-            'Energy consultation with renovation roadmap (iSFP)',
-            'Yenileme yol haritalı enerji danışmanlığı (iSFP)',
-            'Asesoría energética con hoja de ruta de rehabilitación (iSFP)'),
-        'Fassade neu verputzen (Unter- und Oberputz)': (
-            'Re-render the facade (base coat and finish coat)',
-            'Cepheyi yeniden sıvama (alt ve üst sıva)',
-            'Revocar de nuevo la fachada (capa base y de acabado)'),
-        'Flachdach begrünen (Gründach)': (
-            'Green a flat roof (green roof)',
-            'Düz çatıyı yeşillendirme (yeşil çatı)',
-            'Ajardinar una cubierta plana (cubierta verde)'),
-        'Garage oder Nebengebäude abreißen': (
-            'Demolish a garage or outbuilding',
-            'Garaj veya müştemilat yıkımı',
-            'Demoler un garaje o edificio auxiliar'),
-        'Grabmal abbauen und entsorgen': (
-            'Remove and dispose of a grave monument',
-            'Mezar anıtını sökme ve bertaraf etme',
-            'Desmontar y eliminar un monumento funerario'),
-        'Grabstein liefern und aufstellen': (
-            'Supply and set a headstone',
-            'Mezar taşı teslimi ve dikimi',
-            'Suministrar y colocar una lápida'),
-        'Grabstein nachbeschriften (vor Ort)': (
-            'Add an inscription to a headstone (on site)',
-            'Mezar taşına ek yazı (yerinde)',
-            'Añadir inscripción a una lápida (in situ)'),
-        'Horizontalsperre (Injektion) gegen aufsteigende Feuchte': (
-            'Damp-proof course (injection) against rising damp',
-            'Yükselen neme karşı yatay yalıtım (enjeksiyon)',
-            'Barrera horizontal (inyección) contra la humedad ascendente'),
-        'Kellerdecke dämmen': (
-            'Insulate the basement ceiling',
-            'Bodrum tavanı yalıtımı',
-            'Aislar el techo del sótano'),
-        'Kellerwand außen abdichten (aufgraben, Bitumendickbeschichtung)': (
-            'Waterproof a basement wall from outside (excavate, thick bitumen coating)',
-            'Bodrum duvarını dıştan yalıtma (kazı, kalın bitüm kaplama)',
-            'Impermeabilizar el muro del sótano por fuera (excavar, recubrimiento bituminoso grueso)'),
-        'Kellerwand innen abdichten (Dichtschlämme, Sanierputz)': (
-            'Waterproof a basement wall from inside (sealing slurry, renovation plaster)',
-            'Bodrum duvarını içten yalıtma (yalıtım harcı, sanasyon sıvası)',
-            'Impermeabilizar el muro del sótano por dentro (mortero impermeable, revoco de saneamiento)'),
-        'Kernbohrung (Beton, bis 20 cm)': (
-            'Core drilling (concrete, up to 20 cm)',
-            "Karot delme (beton, 20 cm'e kadar)",
-            'Perforación con corona (hormigón, hasta 20 cm)'),
-        'Kerndämmung einblasen (zweischaliges Mauerwerk)': (
-            'Blow-in cavity wall insulation (double-leaf masonry)',
-            'Boşluk yalıtımı üfleme (çift cidarlı duvar)',
-            'Insuflar aislamiento en cámara (muro de doble hoja)'),
-        'Lamellenpergola (bioklimatisch) montieren': (
-            'Install a louvred pergola (bioclimatic)',
-            'Lamelli pergola (biyoklimatik) montajı',
-            'Instalar una pérgola de lamas (bioclimática)'),
-        'Materialprobe auf Asbest (Probenahme)': (
-            'Asbestos material sample (sampling)',
-            'Asbest için malzeme numunesi (numune alma)',
-            'Muestra de material para amianto (toma de muestra)'),
-        'Oberste Geschossdecke dämmen': (
-            'Insulate the top-floor ceiling (loft floor)',
-            'En üst kat tavanını yalıtma',
-            'Aislar el forjado del último piso'),
-        'Schneefanggitter nachrüsten': (
-            'Retrofit snow guards',
-            'Kar tutucu ızgara ekleme',
-            'Instalar paranieves'),
-        'Terrassenüberdachung (Alu mit Glas)': (
-            'Patio roof (aluminium with glass)',
-            'Teras çatısı (alüminyum ve cam)',
-            'Techo de terraza (aluminio con vidrio)'),
-        'Vordach liefern und montieren (Glas)': (
-            'Supply and install a door canopy (glass)',
-            'Giriş saçağı teslimi ve montajı (cam)',
-            'Suministrar e instalar una marquesina (vidrio)'),
-        'Wohnung oder Haus entkernen': (
-            'Strip out a flat or house',
-            'Daire veya evin iç sökümü',
-            'Vaciar un piso o una casa'),
-        'Wände innen verputzen (Gipsputz)': (
-            'Plaster interior walls (gypsum plaster)',
-            'İç duvarları sıvama (alçı sıva)',
-            'Enlucir paredes interiores (yeso)'),
-        'Überdachung oder Carport aus Bausatz montieren': (
-            'Assemble a canopy or carport from a kit',
-            'Kitten çatı veya carport montajı',
-            'Montar un techo o carport a partir de un kit'),
-    },
-    "QUESTIONS": {
-        'Abdichtung': (
-            'Waterproofing',
-            'Su yalıtımı',
-            'Impermeabilización'),
-        'Alten Putz abschlagen': (
-            'Hack off old plaster',
-            'Eski sıvayı kazıma',
-            'Picar el revoco antiguo'),
-        'Asbesthaltiges Dach (Wellplatten)': (
-            'Asbestos-containing roof (corrugated sheets)',
-            'Asbestli çatı (oluklu levhalar)',
-            'Tejado con amianto (placas onduladas)'),
-        'Bausatz': (
-            'Kit',
-            'Kit',
-            'Kit'),
-        'Begrünung': (
-            'Planting',
-            'Yeşillendirme',
-            'Vegetación'),
-        'Bodenfläche': (
-            'Floor area',
-            'Zemin alanı',
-            'Superficie del suelo'),
-        'Bodentreppe gedämmt erneuern': (
-            'Replace loft ladder with an insulated one',
-            'Çatı merdivenini yalıtımlı olarak yenileme',
-            'Renovar la escalera del desván con aislamiento'),
-        'Buchstaben und Zeichen': (
-            'Letters and characters',
-            'Harf ve işaretler',
-            'Letras y caracteres'),
-        'Carport': (
-            'Carport',
-            'Carport',
-            'Carport'),
-        'Dachart': (
-            'Roof type',
-            'Çatı türü',
-            'Tipo de tejado'),
-        'Dachbegrünung': (
-            'Green roof',
-            'Çatı yeşillendirmesi',
-            'Cubierta verde'),
-        'Dachfläche': (
-            'Roof area',
-            'Çatı alanı',
-            'Superficie del tejado'),
-        'Dachrinne mit Fallrohr': (
-            'Gutter with downpipe',
-            'İnişli yağmur oluğu',
-            'Canalón con bajante'),
-        'Dachschrägenfläche': (
-            'Sloping ceiling area',
-            'Eğimli çatı alanı',
-            'Superficie de la buhardilla'),
-        'Deckenfläche': (
-            'Ceiling area',
-            'Tavan alanı',
-            'Superficie del techo'),
-        'Durchmesser': (
-            'Diameter',
-            'Çap',
-            'Diámetro'),
-        'Dämmung beim Umdecken': (
-            'Insulation when re-roofing',
-            'Çatı yenilemede yalıtım',
-            'Aislamiento al recubrir el tejado'),
-        'Dämmung in der Wand': (
-            'Insulation in the wall',
-            'Duvar içi yalıtım',
-            'Aislamiento en la pared'),
-        'Dämmung unter der Platte': (
-            'Insulation under the slab',
-            'Plaka altı yalıtım',
-            'Aislamiento bajo la losa'),
-        'Fallrohre mitreinigen': (
-            'Also clean downpipes',
-            'İniş borularını da temizleme',
-            'Limpiar también las bajantes'),
-        'Fassadenfläche': (
-            'Facade area',
-            'Cephe alanı',
-            'Superficie de fachada'),
-        'Fundament': (
-            'Foundation',
-            'Temel',
-            'Cimentación'),
-        'Fundament oder Bodenplatte entfernen': (
-            'Remove foundation or base slab',
-            'Temel veya zemin plakasını kaldırma',
-            'Retirar cimentación o losa'),
-        'Gaubenart': (
-            'Dormer type',
-            'Çatı penceresi türü',
-            'Tipo de buhardilla'),
-        'Gebäude': (
-            'Building',
-            'Bina',
-            'Edificio'),
-        'Gedämmte Fassade (WDVS)': (
-            'Insulated facade (ETICS)',
-            'Yalıtımlı cephe (mantolama)',
-            'Fachada aislada (SATE)'),
-        'Glasschiebewand': (
-            'Sliding glass wall',
-            'Sürgülü cam duvar',
-            'Pared corredera de vidrio'),
-        'Grab': (
-            'Grave',
-            'Mezar',
-            'Tumba'),
-        'Grabeinfassung': (
-            'Grave surround',
-            'Mezar çerçevesi',
-            'Bordillo de tumba'),
-        'Grabstein reinigen und aufarbeiten': (
-            'Clean and restore the headstone',
-            'Mezar taşını temizleme ve yenileme',
-            'Limpiar y restaurar la lápida'),
-        'Hubsteiger nötig': (
-            'Aerial work platform needed',
-            'Personel yükseltici gerekli',
-            'Se necesita plataforma elevadora'),
-        'Inschrift (Buchstaben)': (
-            'Inscription (letters)',
-            'Yazı (harf)',
-            'Inscripción (letras)'),
-        'Konstruktion und Eindeckung': (
-            'Frame and roofing',
-            'Konstrüksiyon ve kaplama',
-            'Estructura y cubierta'),
-        'LED-Beleuchtung': (
-            'LED lighting',
-            'LED aydınlatma',
-            'Iluminación LED'),
-        'Laubschutz': (
-            'Leaf guard',
-            'Yaprak koruma',
-            'Protección contra hojas'),
-        'Mauerwerk': (
-            'Masonry',
-            'Duvar örgüsü',
-            'Mampostería'),
-        'Mit Einfassung und Abdeckplatten': (
-            'With surround and cover slabs',
-            'Çerçeve ve kapak plakalarıyla',
-            'Con bordillo y losas de cubierta'),
-        'Motorisierte Lamellen': (
-            'Motorised louvres',
-            'Motorlu lameller',
-            'Lamas motorizadas'),
-        'Perimeterdämmung (XPS)': (
-            'Perimeter insulation (XPS)',
-            'Perimetre yalıtımı (XPS)',
-            'Aislamiento perimetral (XPS)'),
-        'Plattenart': (
-            'Board type',
-            'Levha türü',
-            'Tipo de placa'),
-        'Punktfundamente herstellen': (
-            'Make pad foundations',
-            'Tekil temel yapma',
-            'Hacer zapatas aisladas'),
-        'Putz': (
-            'Plaster',
-            'Sıva',
-            'Revoco'),
-        'Schaden': (
-            'Damage',
-            'Hasar',
-            'Daño'),
-        'Schneefanggitter': (
-            'Snow guards',
-            'Kar tutucu ızgara',
-            'Paranieves'),
-        'Schwarzer Kleber unter dem Belag': (
-            'Black adhesive under the covering',
-            'Kaplama altında siyah yapıştırıcı',
-            'Adhesivo negro bajo el revestimiento'),
-        'Seitenwand': (
-            'Side wall',
-            'Yan duvar',
-            'Pared lateral'),
-        'Sockelputz': (
-            'Plinth render',
-            'Subasman sıvası',
-            'Revoco de zócalo'),
-        'Sparren aufdoppeln (zu geringe Sparrenhöhe)': (
-            'Deepen rafters (rafters too shallow)',
-            'Mertekleri yükseltme (mertek yüksekliği yetersiz)',
-            'Recrecer cabios (altura insuficiente)'),
-        'Stahlbeton (bewehrt)': (
-            'Reinforced concrete',
-            'Betonarme',
-            'Hormigón armado'),
-        'Unterdachmarkise': (
-            'Under-roof awning',
-            'Çatı altı tente',
-            'Toldo bajo techo'),
-        'Verdachtsmaterial': (
-            'Suspect material',
-            'Şüpheli malzeme',
-            'Material sospechoso'),
-        'Wandfläche': (
-            'Wall area',
-            'Duvar alanı',
-            'Superficie de pared'),
-        'Wandlänge': (
-            'Wall length',
-            'Duvar uzunluğu',
-            'Longitud del muro'),
-        'ZIP-Screens (Seiten)': (
-            'ZIP screens (sides)',
-            'ZIP perdeler (yanlar)',
-            'Screens ZIP (laterales)'),
-        'Überkopf (in die Decke)': (
-            'Overhead (into the ceiling)',
-            'Baş üstü (tavana)',
-            'En techo (sobre la cabeza)'),
-        'Bad und Küche, je ein Foto': (
-            'Bathroom and kitchen, one photo each',
-            'Banyo ve mutfak, her birinden bir fotoğraf',
-            'Baño y cocina, una foto de cada uno'),
-        'Bitte einblasen (Holzbalkendecke)': (
-            'Please blow it in (timber joist ceiling)',
-            'Lütfen üfleyin (ahşap kirişli tavan)',
-            'Por favor, insuflado (forjado de vigas de madera)'),
-        'Das Dach aus der Nähe': (
-            'The roof up close',
-            'Çatı yakından',
-            'El tejado de cerca'),
-        'Das Flachdach von oben': (
-            'The flat roof from above',
-            'Düz çatı yukarıdan',
-            'La cubierta plana desde arriba'),
-        'Das Gebäude von allen Seiten': (
-            'The building from all sides',
-            'Bina her yönden',
-            'El edificio desde todos los lados'),
-        'Das Haus von außen, jede Seite': (
-            'The house from outside, every side',
-            'Ev dışarıdan, her yönü',
-            'La casa por fuera, cada lado'),
-        'Das Verdachtsmaterial aus der Nähe': (
-            'The suspect material up close',
-            'Şüpheli malzeme yakından',
-            'El material sospechoso de cerca'),
-        'Das ganze Dach von unten': (
-            'The whole roof from below',
-            'Tüm çatı aşağıdan',
-            'Todo el tejado desde abajo'),
-        'Das ganze Dach von unten, jede Seite': (
-            'The whole roof from below, every side',
-            'Tüm çatı aşağıdan, her yönü',
-            'Todo el tejado desde abajo, cada lado'),
-        'Das ganze Grab mit Stein und Einfassung': (
-            'The whole grave with stone and surround',
-            'Taşı ve çerçevesiyle tüm mezar',
-            'Toda la tumba con lápida y bordillo'),
-        'Den Aufstellort, ganz im Bild': (
-            'The installation spot, fully in the picture',
-            'Kurulum yeri, tamamı kadrajda',
-            'El lugar de montaje, entero en la imagen'),
-        'Den Bausatz bzw. das Datenblatt': (
-            'The kit or its data sheet',
-            'Kit veya teknik föyü',
-            'El kit o su ficha técnica'),
-        'Den Bewuchs aus der Nähe': (
-            'The growth up close',
-            'Bitki örtüsü yakından',
-            'La vegetación de cerca'),
-        'Den Boden am Aufstellort': (
-            'The ground at the installation spot',
-            'Kurulum yerindeki zemin',
-            'El suelo en el lugar de montaje'),
-        'Den Boden am Stellplatz aus der Nähe': (
-            'The ground at the parking space up close',
-            'Park yerindeki zemin yakından',
-            'El suelo de la plaza de aparcamiento de cerca'),
-        'Den Boden des Dachbodens aus der Nähe': (
-            'The loft floor up close',
-            'Çatı arasının zemini yakından',
-            'El suelo del desván de cerca'),
-        'Den Boden im ganzen Raum': (
-            'The floor of the whole room',
-            'Tüm odanın zemini',
-            'El suelo de toda la habitación'),
-        'Den Dachboden, ganz im Bild': (
-            'The loft, fully in the picture',
-            'Çatı arası, tamamı kadrajda',
-            'El desván, entero en la imagen'),
-        'Den Dachrand und den Abfluss': (
-            'The roof edge and the drain',
-            'Çatı kenarı ve gider',
-            'El borde del tejado y el desagüe'),
-        'Den Dachraum innen an dieser Stelle': (
-            'The roof space inside at this spot',
-            'Bu noktada çatı arası içeriden',
-            'El espacio bajo cubierta por dentro en ese punto'),
-        'Den Heizraum mit der Heizung': (
-            'The boiler room with the heating',
-            'Isıtma sistemiyle kazan dairesi',
-            'La sala de calderas con la calefacción'),
-        'Den Platz für die Bodenplatte, ganz im Bild': (
-            'The spot for the base slab, fully in the picture',
-            'Zemin plakasının yeri, tamamı kadrajda',
-            'El lugar de la losa, entero en la imagen'),
-        'Den Sockel außen an derselben Stelle': (
-            'The plinth outside at the same spot',
-            'Aynı noktada dıştaki subasman',
-            'El zócalo exterior en el mismo punto'),
-        'Den Stellplatz, ganz im Bild': (
-            'The parking space, fully in the picture',
-            'Park yeri, tamamı kadrajda',
-            'La plaza de aparcamiento, entera en la imagen'),
-        'Den Weg von der Straße zum Platz': (
-            'The route from the street to the spot',
-            'Sokaktan yere giden yol',
-            'El camino de la calle al lugar'),
-        'Den alten Putz aus der Nähe, mit Schäden': (
-            'The old render up close, with damage',
-            'Eski sıva yakından, hasarlarıyla',
-            'El revoco antiguo de cerca, con los daños'),
-        'Den ganzen Grabstein mit der Inschrift': (
-            'The whole headstone with the inscription',
-            'Yazısıyla tüm mezar taşı',
-            'Toda la lápida con la inscripción'),
-        'Den geplanten Platz, ganz im Bild': (
-            'The planned spot, fully in the picture',
-            'Planlanan yer, tamamı kadrajda',
-            'El lugar previsto, entero en la imagen'),
-        'Die Bäume in der Nähe des Daches': (
-            'The trees near the roof',
-            'Çatıya yakın ağaçlar',
-            'Los árboles cerca del tejado'),
-        'Die Dachschräge innen, ganz im Bild': (
-            'The sloping ceiling inside, fully in the picture',
-            'Eğimli çatı içeriden, tamamı kadrajda',
-            'La buhardilla por dentro, entera en la imagen'),
-        'Die Dachseite über dem Eingang oder Gehweg': (
-            'The roof side above the entrance or footpath',
-            'Giriş veya kaldırımın üstündeki çatı yüzü',
-            'El faldón sobre la entrada o la acera'),
-        'Die Dachseite, auf der die Gaube entstehen soll': (
-            'The roof side where the dormer will go',
-            'Çatı penceresinin yapılacağı çatı yüzü',
-            'El faldón donde irá la buhardilla'),
-        'Die Fassade aus der Nähe': (
-            'The facade up close',
-            'Cephe yakından',
-            'La fachada de cerca'),
-        'Die Fassade über der Tür aus der Nähe': (
-            'The facade above the door up close',
-            'Kapının üstündeki cephe yakından',
-            'La fachada sobre la puerta de cerca'),
-        'Die Grabstelle, ganz im Bild': (
-            'The grave plot, fully in the picture',
-            'Mezar yeri, tamamı kadrajda',
-            'La parcela de la tumba, entera en la imagen'),
-        'Die Hausseite mit dem feuchten Keller, außen': (
-            'The side of the house with the damp basement, outside',
-            'Nemli bodrumun olduğu ev cephesi, dışarıdan',
-            'El lado de la casa con el sótano húmedo, por fuera'),
-        'Die Haustür mit der Wand darüber': (
-            'The front door with the wall above it',
-            'Üstündeki duvarla birlikte giriş kapısı',
-            'La puerta de entrada con la pared encima'),
-        'Die Hauswand dort, wo das Dach befestigt wird': (
-            'The house wall where the roof will be fixed',
-            'Çatının sabitleneceği ev duvarı',
-            'La pared de la casa donde se fijará el techo'),
-        'Die Kellerdecke mit Leitungen und Lampen': (
-            'The basement ceiling with pipes and lights',
-            'Hatları ve lambalarıyla bodrum tavanı',
-            'El techo del sótano con tuberías y lámparas'),
-        'Die Rinne vom Boden aus, mit Fallrohr': (
-            'The gutter from the ground, with the downpipe',
-            'Oluk yerden, iniş borusuyla',
-            'El canalón desde el suelo, con la bajante'),
-        'Die Schadstelle, so nah wie möglich': (
-            'The damaged spot, as close as possible',
-            'Hasarlı yer, mümkün olduğunca yakından',
-            'La zona dañada, lo más cerca posible'),
-        'Die Schrift aus der Nähe': (
-            'The lettering up close',
-            'Yazı yakından',
-            'La inscripción de cerca'),
-        'Die Stelle, an der gebohrt wird': (
-            'The spot to be drilled',
-            'Delinecek yer',
-            'El punto donde se perforará'),
-        'Die Terrasse mit der Hauswand dahinter': (
-            'The patio with the house wall behind it',
-            'Arkasındaki ev duvarıyla teras',
-            'La terraza con la pared de la casa detrás'),
-        'Die Wand aus der Nähe': (
-            'The wall up close',
-            'Duvar yakından',
-            'La pared de cerca'),
-        'Die Wand oder Decke im Ganzen': (
-            'The whole wall or ceiling',
-            'Duvarın veya tavanın tamamı',
-            'La pared o el techo entero'),
-        'Die Zufahrt zum Gebäude': (
-            'The access road to the building',
-            'Binaya giriş yolu',
-            'El acceso al edificio'),
-        'Die feuchte Kellerwand, ganz im Bild': (
-            'The damp basement wall, fully in the picture',
-            'Nemli bodrum duvarı, tamamı kadrajda',
-            'El muro húmedo del sótano, entero en la imagen'),
-        'Die feuchte Wand mit dem Feuchterand': (
-            'The damp wall with the tide mark',
-            'Nem izi görünen nemli duvar',
-            'La pared húmeda con la marca de humedad'),
-        'Die feuchten Stellen aus der Nähe': (
-            'The damp spots up close',
-            'Nemli yerler yakından',
-            'Las zonas húmedas de cerca'),
-        'Eine Ecke, an der der Belag lose ist': (
-            'A corner where the covering is loose',
-            'Kaplamanın gevşek olduğu bir köşe',
-            'Una esquina donde el revestimiento está suelto'),
-        'Einen offenen Sparren, falls sichtbar': (
-            'An exposed rafter, if visible',
-            'Görünüyorsa açık bir mertek',
-            'Un cabio a la vista, si se ve'),
-        'Feuchte Stellen innen, falls vorhanden': (
-            'Damp spots inside, if any',
-            'Varsa içerideki nemli yerler',
-            'Zonas húmedas en el interior, si las hay'),
-        'Für welches Grab ist der Stein?': (
-            'Which grave is the stone for?',
-            'Taş hangi mezar için?',
-            '¿Para qué tumba es la lápida?'),
-        'Für wie viele Gebäude?': (
-            'For how many buildings?',
-            'Kaç bina için?',
-            '¿Para cuántos edificios?'),
-        'Gibt es eine Einfassung oder Abdeckplatten?': (
-            'Is there a surround or cover slabs?',
-            'Çerçeve veya kapak plakaları var mı?',
-            '¿Hay bordillo o losas de cubierta?'),
-        'Gibt es schon ein Fundament?': (
-            'Is there already a foundation?',
-            'Zaten bir temel var mı?',
-            '¿Ya hay cimientos?'),
-        'Haben Sie einen Wunsch beim Dämmstoff?': (
-            'Do you have a preference for the insulation material?',
-            'Yalıtım malzemesi konusunda bir tercihiniz var mı?',
-            '¿Tiene alguna preferencia de material aislante?'),
-        'Ist auf der Wand alter Putz, der abbröckelt?': (
-            'Is there old plaster on the wall that is crumbling?',
-            'Duvarda dökülen eski sıva var mı?',
-            '¿Hay revoco antiguo en la pared que se desmorona?'),
-        'Ist die Dachschräge innen schon verkleidet und soll das bleiben?': (
-            'Is the sloping ceiling already lined inside, and should that stay?',
-            'Eğimli çatı içeriden zaten kaplı mı ve öyle kalmalı mı?',
-            '¿La buhardilla ya está revestida por dentro y debe quedarse así?'),
-        'Ist die Fassade gedämmt (Vollwärmeschutz)?': (
-            'Is the facade insulated (external insulation)?',
-            'Cephe yalıtımlı mı (mantolama)?',
-            '¿Está aislada la fachada (aislamiento exterior)?'),
-        'Ist es ein Steildach oder ein Flachdach?': (
-            'Is it a pitched roof or a flat roof?',
-            'Eğimli çatı mı, düz çatı mı?',
-            '¿Es un tejado inclinado o una cubierta plana?'),
-        'Ist unter dem Belag schwarzer Kleber?': (
-            'Is there black adhesive under the covering?',
-            'Kaplamanın altında siyah yapıştırıcı var mı?',
-            '¿Hay adhesivo negro bajo el revestimiento?'),
-        'Ja, als Abstellfläche': (
-            'Yes, as storage space',
-            'Evet, depolama alanı olarak',
-            'Sí, como zona de almacenaje'),
-        'Ja, an der Hauswand': (
-            'Yes, on the house wall',
-            'Evet, ev duvarına',
-            'Sí, en la pared de la casa'),
-        'Ja, bis aufs Mauerwerk': (
-            'Yes, down to the masonry',
-            'Evet, duvar örgüsüne kadar',
-            'Sí, hasta la mampostería'),
-        'Ja, bitte einblasen': (
-            'Yes, please blow it in',
-            'Evet, lütfen üfleyin',
-            'Sí, por favor insuflado'),
-        'Ja, gleich mit reparieren': (
-            'Yes, repair at the same time',
-            'Evet, hemen onarın',
-            'Sí, repararlo a la vez'),
-        'Ja, oder ich lasse es selbst machen': (
-            'Yes, or I will have it made myself',
-            'Evet, ya da kendim yaptıracağım',
-            'Sí, o lo encargo yo mismo'),
-        'Kommt ein Bagger bis an die Hauswand?': (
-            'Can a digger get right up to the house wall?',
-            'Ekskavatör ev duvarına kadar gelebilir mi?',
-            '¿Puede llegar una excavadora hasta la pared de la casa?'),
-        'Kommt man an die Fassade vom Boden aus heran?': (
-            'Can the facade be reached from the ground?',
-            'Cepheye yerden ulaşılabiliyor mu?',
-            '¿Se llega a la fachada desde el suelo?'),
-        'Muss alter Putz vorher abgeschlagen werden?': (
-            'Does old plaster have to be hacked off first?',
-            'Önce eski sıvanın kazınması gerekiyor mu?',
-            '¿Hay que picar antes el revoco antiguo?'),
-        'Nein, bitte Punktfundamente': (
-            'No, pad foundations please',
-            'Hayır, lütfen tekil temel',
-            'No, zapatas aisladas por favor'),
-        'Nein, bitte eine Bodenplatte': (
-            'No, a base slab please',
-            'Hayır, lütfen zemin plakası',
-            'No, una losa por favor'),
-        'Nein, bitte neu verkleiden': (
-            'No, please line it new',
-            'Hayır, lütfen yeniden kaplayın',
-            'No, por favor revestir de nuevo'),
-        'Nein, freistehend': (
-            'No, freestanding',
-            'Hayır, bağımsız',
-            'No, independiente'),
-        'Nein, nur Einbauten und Beläge': (
-            'No, only fittings and coverings',
-            'Hayır, yalnızca gömme donanım ve kaplamalar',
-            'No, solo instalaciones y revestimientos'),
-        'Nein, nur prüfen': (
-            'No, just inspect',
-            'Hayır, yalnızca kontrol',
-            'No, solo revisar'),
-        'Soll auch der Putz runter?': (
-            'Should the plaster come off too?',
-            'Sıva da sökülsün mü?',
-            '¿Hay que quitar también el revoco?'),
-        'Soll der Dachboden danach begehbar sein?': (
-            'Should the loft be walkable afterwards?',
-            'Çatı arası sonrasında üzerinde yürünebilir olmalı mı?',
-            '¿Debe ser transitable el desván después?'),
-        'Soll der Stein dabei gereinigt und aufgearbeitet werden?': (
-            'Should the stone be cleaned and restored at the same time?',
-            'Taş bu sırada temizlenip yenilensin mi?',
-            '¿Se debe limpiar y restaurar la piedra a la vez?'),
-        'Soll die Platte gedämmt werden (z. B. für ein beheiztes Gartenhaus)?': (
-            'Should the slab be insulated (e.g. for a heated garden building)?',
-            'Plaka yalıtılsın mı (ör. ısıtılan bahçe evi için)?',
-            '¿Debe aislarse la losa (p. ej. para una caseta calefactada)?'),
-        'Soll in die Decke gebohrt werden?': (
-            'Is the hole going into the ceiling?',
-            'Tavana mı delinecek?',
-            '¿Se perforará en el techo?'),
-        'Sollen kleine Schäden gleich behoben werden?': (
-            'Should minor damage be fixed straight away?',
-            'Küçük hasarlar hemen giderilsin mi?',
-            '¿Se deben reparar ya los pequeños daños?'),
-        'Sollen sich die Lamellen per Motor drehen?': (
-            'Should the louvres turn by motor?',
-            'Lameller motorla mı dönsün?',
-            '¿Deben girar las lamas con motor?'),
-        'Um welches Gebäude geht es?': (
-            'Which building is it about?',
-            'Hangi bina söz konusu?',
-            '¿De qué edificio se trata?'),
-        'Was am Boden vor der Wand liegt (Pflaster, Beet)': (
-            'What is on the ground in front of the wall (paving, bed)',
-            'Duvarın önündeki zeminde ne var (kaldırım, tarh)',
-            'Qué hay en el suelo delante del muro (pavimento, parterre)'),
-        'Was ist am Dach kaputt?': (
-            'What is broken on the roof?',
-            'Çatıda ne bozuk?',
-            '¿Qué está roto en el tejado?'),
-        'Was soll auf Asbest geprüft werden?': (
-            'What should be tested for asbestos?',
-            'Neyin asbest açısından test edilmesi gerekiyor?',
-            '¿Qué se debe analizar por amianto?'),
-        'Was soll aufgebaut werden?': (
-            'What should be assembled?',
-            'Ne kurulacak?',
-            '¿Qué hay que montar?'),
-        'Was soll gemacht werden?': (
-            'What needs doing?',
-            'Ne yapılmalı?',
-            '¿Qué hay que hacer?'),
-        'Welche Ausführung wünschen Sie?': (
-            'Which version would you like?',
-            'Hangi uygulamayı istiyorsunuz?',
-            '¿Qué ejecución desea?'),
-        'Welche Begrünung wünschen Sie?': (
-            'Which kind of planting would you like?',
-            'Hangi yeşillendirmeyi istiyorsunuz?',
-            '¿Qué tipo de vegetación desea?'),
-        'Welche Gaube wünschen Sie?': (
-            'Which dormer would you like?',
-            'Hangi çatı penceresini istiyorsunuz?',
-            '¿Qué buhardilla desea?'),
-        'Welchen Carport wünschen Sie?': (
-            'Which carport would you like?',
-            'Hangi carportu istiyorsunuz?',
-            '¿Qué carport desea?'),
-        'Welchen Putz wünschen Sie?': (
-            'Which plaster would you like?',
-            'Hangi sıvayı istiyorsunuz?',
-            '¿Qué revoco desea?'),
-        'Welches Vordach wünschen Sie?': (
-            'Which door canopy would you like?',
-            'Hangi saçağı istiyorsunuz?',
-            '¿Qué marquesina desea?'),
-        'Wie groß ist der Dachboden (m²)?': (
-            'How large is the loft (m²)?',
-            'Çatı arası ne kadar büyük (m²)?',
-            '¿Qué tamaño tiene el desván (m²)?'),
-        'Wie groß ist die Außenwandfläche ungefähr (m²)?': (
-            'Roughly how large is the external wall area (m²)?',
-            'Dış duvar alanı yaklaşık ne kadar (m²)?',
-            '¿Qué superficie aproximada tienen los muros exteriores (m²)?'),
-        'Wie groß ist die Dachfläche (m²)?': (
-            'How large is the roof area (m²)?',
-            'Çatı alanı ne kadar (m²)?',
-            '¿Qué superficie tiene el tejado (m²)?'),
-        'Wie groß ist die Dachfläche ungefähr (m²)?': (
-            'Roughly how large is the roof area (m²)?',
-            'Çatı alanı yaklaşık ne kadar (m²)?',
-            '¿Qué superficie aproximada tiene el tejado (m²)?'),
-        'Wie groß ist die Fassadenfläche ungefähr (m²)?': (
-            'Roughly how large is the facade area (m²)?',
-            'Cephe alanı yaklaşık ne kadar (m²)?',
-            '¿Qué superficie aproximada tiene la fachada (m²)?'),
-        'Wie groß ist die Kellerdecke (m²)?': (
-            'How large is the basement ceiling (m²)?',
-            'Bodrum tavanı ne kadar büyük (m²)?',
-            '¿Qué superficie tiene el techo del sótano (m²)?'),
-        'Wie groß soll das Loch sein?': (
-            'How large should the hole be?',
-            'Delik ne büyüklükte olmalı?',
-            '¿De qué tamaño debe ser el agujero?'),
-        'Wie groß soll die Bodenplatte werden (m²)?': (
-            'How large should the base slab be (m²)?',
-            'Zemin plakası ne kadar büyük olmalı (m²)?',
-            '¿Qué tamaño debe tener la losa (m²)?'),
-        'Wie groß soll die Pergola werden?': (
-            'How large should the pergola be?',
-            'Pergola ne büyüklükte olmalı?',
-            '¿Qué tamaño debe tener la pérgola?'),
-        'Wie groß soll die Überdachung werden (m²)?': (
-            'How large should the patio roof be (m²)?',
-            'Çatı ne büyüklükte olmalı (m²)?',
-            '¿Qué tamaño debe tener el techo (m²)?'),
-        'Wie kommt man mit dem Material zum Aufstellort?': (
-            'How does the material get to the installation spot?',
-            'Malzeme kurulum yerine nasıl getirilir?',
-            '¿Cómo llega el material al lugar de montaje?'),
-        'Wie stark ist die Rinne verschmutzt?': (
-            'How dirty is the gutter?',
-            'Oluk ne kadar kirli?',
-            '¿Qué tan sucio está el canalón?'),
-        'Wie steil ist das Dach?': (
-            'How steep is the roof?',
-            'Çatı ne kadar dik?',
-            '¿Qué pendiente tiene el tejado?'),
-        'Wie viele Buchstaben soll die Inschrift ungefähr haben?': (
-            'Roughly how many letters should the inscription have?',
-            'Yazı yaklaşık kaç harften oluşmalı?',
-            '¿Cuántas letras aproximadamente debe tener la inscripción?'),
-        'Wie viele Buchstaben und Zahlen kommen dazu?': (
-            'How many letters and numbers are being added?',
-            'Kaç harf ve rakam eklenecek?',
-            '¿Cuántas letras y números se añaden?'),
-        'Wie viele Fallrohre sollen mitgereinigt werden?': (
-            'How many downpipes should be cleaned as well?',
-            'Kaç iniş borusu da temizlenmeli?',
-            '¿Cuántas bajantes hay que limpiar también?'),
-        'Wie viele Grabsteine sollen abgebaut werden?': (
-            'How many headstones should be removed?',
-            'Kaç mezar taşı sökülmeli?',
-            '¿Cuántas lápidas hay que desmontar?'),
-        'Wie viele Meter Kellerwand sollen außen abgedichtet werden?': (
-            'How many metres of basement wall should be waterproofed from outside?',
-            'Kaç metre bodrum duvarı dıştan yalıtılmalı?',
-            '¿Cuántos metros de muro del sótano hay que impermeabilizar por fuera?'),
-        'Wie viele Meter Schneefanggitter brauchen Sie?': (
-            'How many metres of snow guard do you need?',
-            'Kaç metre kar tutucu ızgaraya ihtiyacınız var?',
-            '¿Cuántos metros de paranieves necesita?'),
-        'Wie viele Meter Wand sind feucht?': (
-            'How many metres of wall are damp?',
-            'Kaç metre duvar nemli?',
-            '¿Cuántos metros de muro están húmedos?'),
-        'Wie viele Quadratmeter Boden sind es?': (
-            'How many square metres of floor are there?',
-            'Kaç metrekare zemin var?',
-            '¿Cuántos metros cuadrados de suelo son?'),
-        'Wie viele Quadratmeter Boden- oder Fundamentplatte sollen mit weg?': (
-            'How many square metres of floor or foundation slab should go too?',
-            'Kaç metrekare zemin veya temel plakası da kaldırılmalı?',
-            '¿Cuántos metros cuadrados de losa o cimentación hay que quitar también?'),
-        'Wie viele Quadratmeter Dachschräge sind es ungefähr?': (
-            'Roughly how many square metres of sloping ceiling are there?',
-            'Yaklaşık kaç metrekare eğimli çatı var?',
-            '¿Cuántos metros cuadrados de buhardilla hay aproximadamente?'),
-        'Wie viele Quadratmeter Kellerwand sind feucht?': (
-            'How many square metres of basement wall are damp?',
-            'Kaç metrekare bodrum duvarı nemli?',
-            '¿Cuántos metros cuadrados de muro del sótano están húmedos?'),
-        'Wie viele Quadratmeter des Dachs sind aus Wellplatten (vor 1990)?': (
-            'How many square metres of the roof are corrugated sheets (before 1990)?',
-            'Çatının kaç metrekaresi oluklu levha (1990 öncesi)?',
-            '¿Cuántos metros cuadrados del tejado son placas onduladas (anteriores a 1990)?'),
-        'Wie viele Stellen sollen geprüft werden?': (
-            'How many spots should be tested?',
-            'Kaç nokta test edilmeli?',
-            '¿Cuántos puntos hay que analizar?'),
-        'Wird die Überdachung an der Hauswand befestigt?': (
-            'Will the patio roof be fixed to the house wall?',
-            'Çatı ev duvarına sabitlenecek mi?',
-            '¿Se fijará el techo a la pared de la casa?'),
-        'Woraus ist die Mauer?': (
-            'What is the wall made of?',
-            'Duvar neyden yapılmış?',
-            '¿De qué es el muro?'),
-        'Wünschen Sie auch eine Grabeinfassung?': (
-            'Would you also like a grave surround?',
-            'Mezar çerçevesi de istiyor musunuz?',
-            '¿Desea también un bordillo para la tumba?'),
-    },
-    "OPTIONS": {
-        '125 bis 150 mm (z. B. Dunstabzug)': (
-            '125 to 150 mm (e.g. extractor hood)',
-            '125 ila 150 mm (ör. davlumbaz)',
-            '125 a 150 mm (p. ej. campana extractora)'),
-        '3 x 3 m': (
-            '3 x 3 m',
-            '3 x 3 m',
-            '3 x 3 m'),
-        '3 x 4 m': (
-            '3 x 4 m',
-            '3 x 4 m',
-            '3 x 4 m'),
-        'Altputz abschlagen, Unter- und Oberputz neu': (
-            'Hack off old render, new base and finish coat',
-            'Eski sıvayı kazıma, yeni alt ve üst sıva',
-            'Picar el revoco antiguo, capa base y de acabado nuevas'),
-        'Aluminium mit Glas (VSG)': (
-            'Aluminium with glass (laminated safety glass)',
-            'Alüminyum ve cam (lamine güvenlik camı)',
-            'Aluminio con vidrio (laminado de seguridad)'),
-        'Aluminium mit Stegplatten': (
-            'Aluminium with multiwall sheets',
-            'Alüminyum ve polikarbonat levha',
-            'Aluminio con placas alveolares'),
-        'Aluminium-Lamellendach': (
-            'Aluminium louvred roof',
-            'Alüminyum lamelli çatı',
-            'Techo de lamas de aluminio'),
-        'An der Hauswand befestigt': (
-            'Fixed to the house wall',
-            'Ev duvarına sabitlenmiş',
-            'Fijado a la pared de la casa'),
-        'Aufsparrendämmung': (
-            'Above-rafter insulation',
-            'Mertek üstü yalıtım',
-            'Aislamiento sobre cabios'),
-        'Bestehende Dämmung bleibt': (
-            'Existing insulation stays',
-            'Mevcut yalıtım kalıyor',
-            'Se mantiene el aislamiento existente'),
-        'Bis 100 mm': (
-            'Up to 100 mm',
-            "100 mm'ye kadar",
-            'Hasta 100 mm'),
-        'Bis 200 mm': (
-            'Up to 200 mm',
-            "200 mm'ye kadar",
-            'Hasta 200 mm'),
-        'Bitumenbahnen, zweilagig': (
-            'Bitumen membranes, two layers',
-            'Bitümlü membran, iki kat',
-            'Láminas bituminosas, dos capas'),
-        'Bodenbelag oder Kleber': (
-            'Floor covering or adhesive',
-            'Zemin kaplaması veya yapıştırıcı',
-            'Revestimiento de suelo o adhesivo'),
-        'Bodenplatte': (
-            'Base slab',
-            'Zemin plakası',
-            'Losa de cimentación'),
-        'Bruchstein oder Mischmauerwerk': (
-            'Rubble stone or mixed masonry',
-            'Moloz taş veya karışık duvar',
-            'Mampostería de piedra o mixta'),
-        'Böden, Verkleidungen, Sanitär und Türen': (
-            'Floors, linings, sanitary fittings and doors',
-            'Zeminler, kaplamalar, sıhhi tesisat ve kapılar',
-            'Suelos, revestimientos, sanitarios y puertas'),
-        'Carport mit Abstellraum': (
-            'Carport with storage room',
-            'Depolu carport',
-            'Carport con trastero'),
-        'Doppelcarport aus Aluminium': (
-            'Double carport, aluminium',
-            'Alüminyum çift carport',
-            'Carport doble de aluminio'),
-        'Doppelcarport aus Holz': (
-            'Double carport, timber',
-            'Ahşap çift carport',
-            'Carport doble de madera'),
-        'Doppelgrab': (
-            'Double grave',
-            'Çift mezar',
-            'Tumba doble'),
-        'Dämmmatten, Dampfbremse und neue Verkleidung': (
-            'Insulation batts, vapour retarder and new lining',
-            'Yalıtım şiltesi, buhar freni ve yeni kaplama',
-            'Mantas aislantes, freno de vapor y revestimiento nuevo'),
-        'Dämmmatten, nicht begehbar': (
-            'Insulation batts, not walkable',
-            'Yalıtım şiltesi, üzerinde yürünemez',
-            'Mantas aislantes, no transitable'),
-        'Dämmplatten mit begehbarem Belag': (
-            'Insulation boards with walkable decking',
-            'Üzerinde yürünebilir kaplamalı yalıtım levhası',
-            'Paneles aislantes con suelo transitable'),
-        'EPDM-Kautschukbahn': (
-            'EPDM rubber membrane',
-            'EPDM kauçuk membran',
-            'Lámina de caucho EPDM'),
-        'EPS (Styropor)': (
-            'EPS (polystyrene)',
-            'EPS (strafor)',
-            'EPS (poliestireno)'),
-        'Edelstahl mit Glas': (
-            'Stainless steel with glass',
-            'Paslanmaz çelik ve cam',
-            'Acero inoxidable con vidrio'),
-        'Ein- oder Zweifamilienhaus, Standard': (
-            'Detached or two-family house, standard',
-            'Tek veya iki aileli ev, standart',
-            'Vivienda unifamiliar o bifamiliar, estándar'),
-        'Ein- oder Zweifamilienhaus, einfach': (
-            'Detached or two-family house, simple',
-            'Tek veya iki aileli ev, basit',
-            'Vivienda unifamiliar o bifamiliar, sencilla'),
-        'Ein- oder Zweifamilienhaus, verwinkelt oder groß': (
-            'Detached or two-family house, complex or large',
-            'Tek veya iki aileli ev, girintili çıkıntılı veya büyük',
-            'Vivienda unifamiliar o bifamiliar, compleja o grande'),
-        'Einblasdämmung (Zellulose)': (
-            'Blown-in insulation (cellulose)',
-            'Üfleme yalıtım (selüloz)',
-            'Aislamiento insuflado (celulosa)'),
-        'Einblasen hinter die bestehende Verkleidung': (
-            'Blow in behind the existing lining',
-            'Mevcut kaplamanın arkasına üfleme',
-            'Insuflar detrás del revestimiento existente'),
-        'Einzelcarport aus Aluminium': (
-            'Single carport, aluminium',
-            'Alüminyum tekli carport',
-            'Carport individual de aluminio'),
-        'Einzelcarport aus Holz': (
-            'Single carport, timber',
-            'Ahşap tekli carport',
-            'Carport individual de madera'),
-        'Einzelgrab': (
-            'Single grave',
-            'Tekli mezar',
-            'Tumba individual'),
-        'Einzelne Ziegel kaputt oder verrutscht': (
-            'Individual tiles broken or slipped',
-            'Tek tük kiremit kırık veya kaymış',
-            'Tejas sueltas rotas o desplazadas'),
-        'Extensiv (Sedum, Kräuter)': (
-            'Extensive (sedum, herbs)',
-            'Ekstansif (sedum, otlar)',
-            'Extensiva (sedum, hierbas)'),
-        'Extensiv begrünen': (
-            'Extensive green roof',
-            'Ekstansif yeşillendirme',
-            'Ajardinamiento extensivo'),
-        'Fertiggaube': (
-            'Prefabricated dormer',
-            'Hazır çatı penceresi',
-            'Buhardilla prefabricada'),
-        'Flachdach': (
-            'Flat roof',
-            'Düz çatı',
-            'Cubierta plana'),
-        'Flüssigkunststoff': (
-            'Liquid plastic coating',
-            'Sıvı plastik kaplama',
-            'Impermeabilizante líquido'),
-        'Gipsfaser': (
-            'Gypsum fibreboard',
-            'Alçı elyaf levha',
-            'Placa de fibra de yeso'),
-        'Gipskarton imprägniert (Feuchtraum)': (
-            'Moisture-resistant plasterboard (wet room)',
-            'Neme dayanıklı alçıpan (ıslak hacim)',
-            'Placa de yeso hidrófuga (zona húmeda)'),
-        'Gipsputz': (
-            'Gypsum plaster',
-            'Alçı sıva',
-            'Enlucido de yeso'),
-        'Glas (VSG) mit Wandhaltern': (
-            'Glass (laminated safety glass) with wall brackets',
-            'Duvar tutuculu cam (lamine güvenlik camı)',
-            'Vidrio (laminado de seguridad) con soportes de pared'),
-        'Holz mit Glas': (
-            'Timber with glass',
-            'Ahşap ve cam',
-            'Madera con vidrio'),
-        'Holz mit Stegplatten': (
-            'Timber with multiwall sheets',
-            'Ahşap ve polikarbonat levha',
-            'Madera con placas alveolares'),
-        'Holzfaser oder Kork': (
-            'Wood fibre or cork',
-            'Ahşap elyaf veya mantar',
-            'Fibra de madera o corcho'),
-        'Intensiv (Stauden, Rasen, Gehölze)': (
-            'Intensive (perennials, lawn, shrubs)',
-            'Entansif (çok yıllık bitkiler, çim, çalılar)',
-            'Intensiva (vivaces, césped, arbustos)'),
-        'Intensiv begrünen': (
-            'Intensive green roof',
-            'Entansif yeşillendirme',
-            'Ajardinamiento intensivo'),
-        'Intensiv reinigen, starker Moosbewuchs': (
-            'Deep clean, heavy moss growth',
-            'Yoğun temizlik, yoğun yosun',
-            'Limpieza intensa, mucho musgo'),
-        'Kalkzementputz': (
-            'Lime-cement plaster',
-            'Kireç-çimento sıva',
-            'Revoco de cal y cemento'),
-        'Kein Laubschutz': (
-            'No leaf guard',
-            'Yaprak koruma yok',
-            'Sin protección contra hojas'),
-        'Kunststoffbahn (PVC oder FPO)': (
-            'Plastic membrane (PVC or FPO)',
-            'Plastik membran (PVC veya FPO)',
-            'Lámina sintética (PVC o FPO)'),
-        'Laubschutzgitter neu montieren': (
-            'Fit new leaf guards',
-            'Yeni yaprak koruma ızgarası takma',
-            'Instalar rejillas nuevas contra hojas'),
-        'Laubschutzgitter vorhanden, abnehmen und wieder einsetzen': (
-            'Leaf guards present, remove and refit',
-            'Yaprak koruma ızgarası var, sökme ve geri takma',
-            'Rejillas existentes, retirar y volver a colocar'),
-        'Lehmputz': (
-            'Clay plaster',
-            'Kil sıva',
-            'Revoco de arcilla'),
-        'Leicht, Laub obenauf': (
-            'Light, leaves on top',
-            'Hafif, üstte yapraklar',
-            'Ligero, hojas por encima'),
-        'Mehrfamilienhaus mit 3 bis 6 Wohnungen': (
-            'Apartment building with 3 to 6 flats',
-            '3 ila 6 daireli apartman',
-            'Edificio de 3 a 6 viviendas'),
-        'Mit Dämmung (XPS)': (
-            'With insulation (XPS)',
-            'Yalıtımlı (XPS)',
-            'Con aislamiento (XPS)'),
-        'Mittel, Laub und Schlamm': (
-            'Medium, leaves and sludge',
-            'Orta, yaprak ve çamur',
-            'Medio, hojas y lodo'),
-        'Noch offen, bitte beraten': (
-            'Not decided yet, please advise',
-            'Henüz belli değil, lütfen danışmanlık verin',
-            'Aún sin decidir, por favor asesóreme'),
-        'Nur neuer Oberputz auf den Bestand': (
-            'New finish coat on the existing render only',
-            'Yalnızca mevcut sıva üzerine yeni üst sıva',
-            'Solo capa de acabado nueva sobre lo existente'),
-        'Ohne Dämmung': (
-            'Without insulation',
-            'Yalıtımsız',
-            'Sin aislamiento'),
-        'PUR/PIR': (
-            'PUR/PIR',
-            'PUR/PIR',
-            'PUR/PIR'),
-        'Pergola oder Lamellendach': (
-            'Pergola or louvred roof',
-            'Pergola veya lamelli çatı',
-            'Pérgola o techo de lamas'),
-        'Prüfung mit kleinen Reparaturen': (
-            'Inspection with minor repairs',
-            'Küçük onarımlarla kontrol',
-            'Revisión con pequeñas reparaciones'),
-        'Reinigen': (
-            'Clean',
-            'Temizleme',
-            'Limpiar'),
-        'Reinigen und farbig beschichten': (
-            'Clean and apply a coloured coating',
-            'Temizleme ve renkli kaplama',
-            'Limpiar y aplicar un recubrimiento de color'),
-        'Reinigen und imprägnieren': (
-            'Clean and impregnate',
-            'Temizleme ve emprenye',
-            'Limpiar e impermeabilizar'),
-        'Satteldachgaube': (
-            'Gabled dormer',
-            'Beşik çatılı çatı penceresi',
-            'Buhardilla a dos aguas'),
-        'Schallschutzplatte': (
-            'Acoustic board',
-            'Ses yalıtım levhası',
-            'Placa acústica'),
-        'Schleppgaube': (
-            'Shed dormer',
-            'Asma çatı penceresi',
-            'Buhardilla de faldón'),
-        'Sichtprüfung mit Protokoll': (
-            'Visual inspection with report',
-            'Tutanaklı gözle kontrol',
-            'Inspección visual con informe'),
-        'Stark, verstopft oder bewachsen': (
-            'Heavy, blocked or overgrown',
-            'Yoğun, tıkalı veya bitki bürümüş',
-            'Fuerte, obstruido o con vegetación'),
-        'Steildach': (
-            'Pitched roof',
-            'Eğimli çatı',
-            'Tejado inclinado'),
-        'Streifenfundament': (
-            'Strip foundation',
-            'Şerit temel',
-            'Zapata corrida'),
-        'Sturmschaden an einem Teilbereich': (
-            'Storm damage to part of the roof',
-            'Bir bölümde fırtına hasarı',
-            'Daños por tormenta en una parte'),
-        'Terrassenüberdachung': (
-            'Patio roof',
-            'Teras çatısı',
-            'Techo de terraza'),
-        'Undichte Stelle suchen und abdichten': (
-            'Find and seal the leak',
-            'Sızıntıyı bulma ve kapatma',
-            'Localizar y sellar la gotera'),
-        'Unterputz mit Gewebe und Oberputz': (
-            'Base coat with mesh and finish coat',
-            'Fileli alt sıva ve üst sıva',
-            'Capa base con malla y capa de acabado'),
-        'Urnengrab': (
-            'Urn grave',
-            'Küllük mezarı',
-            'Tumba de urna'),
-        'Vorhanden oder bauseits': (
-            'Existing or provided by the client',
-            'Mevcut veya müşteri tarafından',
-            'Existente o a cargo del cliente'),
-        'Wand, Decke, Rohrisolierung oder Dachplatten': (
-            'Wall, ceiling, pipe lagging or roof sheets',
-            'Duvar, tavan, boru yalıtımı veya çatı levhaları',
-            'Pared, techo, aislamiento de tuberías o placas de cubierta'),
-        'XPS': (
-            'XPS',
-            'XPS',
-            'XPS'),
-        'Zusätzlich Putz und Fliesen bis auf das Mauerwerk': (
-            'Also plaster and tiles down to the masonry',
-            'Ayrıca sıva ve fayansları duvara kadar',
-            'Además revoco y azulejos hasta la mampostería'),
-        'Zwischensparrendämmung von außen': (
-            'Between-rafter insulation from outside',
-            'Dışarıdan mertekler arası yalıtım',
-            'Aislamiento entre cabios desde fuera'),
-    },
-    "QUOTE_LINES": {
-        'Altputz abschlagen und entsorgen': (
-            'Hack off and dispose of old plaster',
-            'Eski sıvayı kazıma ve bertaraf etme',
-            'Picar y eliminar el revoco antiguo'),
-        'Anfahrt zum Friedhof und Einrichten': (
-            'Travel to the cemetery and setup',
-            'Mezarlığa ulaşım ve hazırlık',
-            'Desplazamiento al cementerio y preparación'),
-        'Anfahrt, Leiter oder Dachzugang sichern': (
-            'Travel, secure ladder or roof access',
-            'Ulaşım, merdiven veya çatı erişimini emniyete alma',
-            'Desplazamiento, asegurar escalera o acceso al tejado'),
-        'Arbeitsraum verfüllen und verdichten': (
-            'Backfill and compact the working space',
-            'Çalışma boşluğunu doldurma ve sıkıştırma',
-            'Rellenar y compactar la zanja de trabajo'),
-        'Asbestzement-Altdeckung emissionsarm abnehmen und verpacken': (
-            'Remove and pack old asbestos-cement roofing with low emissions',
-            'Eski asbestli çimento kaplamayı düşük emisyonla sökme ve paketleme',
-            'Retirar y embalar la cubierta antigua de fibrocemento con amianto con baja emisión'),
-        'Aufgraben bis Fundament (Bagger und Handschachtung)': (
-            'Excavate down to the foundation (digger and hand digging)',
-            'Temele kadar kazı (ekskavatör ve el kazısı)',
-            'Excavar hasta la cimentación (excavadora y a mano)'),
-        'Aufsparrendämmung (PIR) mit Dampfbremse und Konterlattung': (
-            'Above-rafter insulation (PIR) with vapour retarder and counter-battens',
-            'Buhar freni ve karşı çıtalı mertek üstü yalıtım (PIR)',
-            'Aislamiento sobre cabios (PIR) con freno de vapor y contrarrastrel'),
-        'Bausatz aufbauen, ausrichten und befestigen (zwei Monteure)': (
-            'Assemble, align and fix the kit (two fitters)',
-            'Kiti kurma, hizalama ve sabitleme (iki montajcı)',
-            'Montar, alinear y fijar el kit (dos montadores)'),
-        'Befestigungs- und Kleinmaterial': (
-            'Fixings and sundries',
-            'Bağlantı ve küçük malzeme',
-            'Fijaciones y material menor'),
-        'Begehbaren Belag (Verlegeplatten) verlegen': (
-            'Lay walkable decking (flooring boards)',
-            'Üzerinde yürünebilir kaplama (döşeme levhası) serme',
-            'Colocar suelo transitable (tableros)'),
-        'Begehung, Materialprobe entnehmen und Befund': (
-            'Site visit, take material sample and findings',
-            'Yerinde inceleme, malzeme numunesi alma ve bulgu',
-            'Visita, toma de muestra de material y dictamen'),
-        'Belag emissionsarm entfernen, Untergrund reinigen': (
-            'Remove covering with low emissions, clean the substrate',
-            'Kaplamayı düşük emisyonla sökme, zemini temizleme',
-            'Retirar el revestimiento con baja emisión, limpiar el soporte'),
-        'Beton C25/30 einbringen und abziehen (ca. 20 cm)': (
-            'Place and screed C25/30 concrete (approx. 20 cm)',
-            'C25/30 beton dökme ve mastarlama (yakl. 20 cm)',
-            'Verter y reglear hormigón C25/30 (aprox. 20 cm)'),
-        'Bitumendickbeschichtung zweilagig': (
-            'Thick bitumen coating, two layers',
-            'Kalın bitüm kaplama, iki kat',
-            'Recubrimiento bituminoso grueso, dos capas'),
-        'Bohren, Wandhalter setzen, Vordach montieren und abdichten': (
-            'Drill, set wall brackets, mount and seal the canopy',
-            'Delme, duvar tutucularını takma, saçağı monte etme ve yalıtma',
-            'Taladrar, colocar soportes, montar y sellar la marquesina'),
-        'Bohrlöcher setzen und ausblasen': (
-            'Drill and blow out holes',
-            'Delik açma ve üfleyerek temizleme',
-            'Taladrar y soplar los agujeros'),
-        'Bohrlöcher setzen, Granulat einblasen, Löcher verschließen': (
-            'Drill holes, blow in granules, close holes',
-            'Delik açma, granül üfleme, delikleri kapatma',
-            'Taladrar, insuflar granulado, cerrar los agujeros'),
-        'Buchstabe einhauen bzw. setzen und ausmalen': (
-            'Carve or set and paint a letter',
-            'Harf oyma veya yerleştirme ve boyama',
-            'Grabar o colocar y pintar una letra'),
-        'Carport aufstellen und eindecken': (
-            'Erect and roof the carport',
-            'Carportu kurma ve örtme',
-            'Montar y cubrir el carport'),
-        'Carport-Bausatz mit Dacheindeckung liefern': (
-            'Supply carport kit with roofing',
-            'Çatı kaplamalı carport kiti teslimi',
-            'Suministrar kit de carport con cubierta'),
-        'Dach begehen, prüfen und Protokoll erstellen': (
-            'Walk and inspect the roof, write a report',
-            'Çatıyı gezme, kontrol etme ve tutanak hazırlama',
-            'Recorrer e inspeccionar el tejado, redactar informe'),
-        'Dach öffnen, Sparren auswechseln, Gaube abbinden und aufstellen': (
-            'Open the roof, trim rafters, frame and erect the dormer',
-            'Çatıyı açma, mertekleri değiştirme, çatı penceresini çatma ve kurma',
-            'Abrir el tejado, cambiar cabios, armar y levantar la buhardilla'),
-        'Dachbeschichtung in zwei Lagen': (
-            'Roof coating in two coats',
-            'İki kat çatı kaplaması',
-            'Recubrimiento del tejado en dos capas'),
-        'Dachfläche reinigen, Moos und Ablagerungen entfernen': (
-            'Clean the roof surface, remove moss and deposits',
-            'Çatı yüzeyini temizleme, yosun ve birikintileri giderme',
-            'Limpiar el tejado, quitar musgo y depósitos'),
-        'Dampfbremse verlegen und luftdicht verkleben': (
-            'Lay vapour retarder and tape airtight',
-            'Buhar frenini serme ve hava geçirmez yapıştırma',
-            'Colocar freno de vapor y sellar hermético'),
-        'Drainage mit Kiespackung': (
-            'Drainage with gravel pack',
-            'Çakıl dolgulu drenaj',
-            'Drenaje con relleno de grava'),
-        'Drainage, Filtervlies, Substrat und Bepflanzung': (
-            'Drainage, filter fleece, substrate and planting',
-            'Drenaj, filtre keçesi, substrat ve bitkilendirme',
-            'Drenaje, geotextil filtrante, sustrato y plantación'),
-        'Dämmmatten mit Dampfbremse verlegen': (
-            'Lay insulation batts with vapour retarder',
-            'Buhar frenli yalıtım şiltesi serme',
-            'Colocar mantas aislantes con freno de vapor'),
-        'Dämmmatten zwischen die Sparren klemmen': (
-            'Fit insulation batts between rafters',
-            'Yalıtım şiltelerini mertekler arasına sıkıştırma',
-            'Encajar mantas aislantes entre cabios'),
-        'Dämmplatten an die Kellerdecke kleben und dübeln': (
-            'Glue and dowel insulation boards to the basement ceiling',
-            'Yalıtım levhalarını bodrum tavanına yapıştırma ve dübelleme',
-            'Pegar y fijar paneles aislantes al techo del sótano'),
-        'Dämmstoff einblasen (Dämmsack-Verfahren)': (
-            'Blow in insulation (membrane bag method)',
-            'Yalıtım malzemesi üfleme (yalıtım torbası yöntemi)',
-            'Insuflar aislamiento (método de bolsa)'),
-        'Einbauten, Beläge und Verkleidungen ausbauen, sortieren': (
-            'Remove and sort fittings, coverings and linings',
-            'Gömme donanım, kaplama ve panelleri sökme, ayrıştırma',
-            'Desmontar y clasificar instalaciones, revestimientos y forros'),
-        'Einblasmaschine, Anfahrt und Einrichtung': (
-            'Blowing machine, travel and setup',
-            'Üfleme makinesi, ulaşım ve hazırlık',
-            'Máquina de insuflado, desplazamiento y preparación'),
-        'Entsorgung des Steins': (
-            'Disposal of the stone',
-            'Taşın bertarafı',
-            'Eliminación de la piedra'),
-        'Extensive Begrünung (Drainage, Substrat, Sedum)': (
-            'Extensive greening (drainage, substrate, sedum)',
-            'Ekstansif yeşillendirme (drenaj, substrat, sedum)',
-            'Ajardinamiento extensivo (drenaje, sustrato, sedum)'),
-        'Fallrohr reinigen und durchspülen': (
-            'Clean and flush the downpipe',
-            'İniş borusunu temizleme ve yıkama',
-            'Limpiar y enjuagar la bajante'),
-        'Faserzement-Wellplatten emissionsarm abnehmen und verpacken': (
-            'Remove and pack corrugated fibre-cement sheets with low emissions',
-            'Oluklu elyaf çimento levhaları düşük emisyonla sökme ve paketleme',
-            'Retirar y embalar placas onduladas de fibrocemento con baja emisión'),
-        'Fundament bzw. Bodenplatte abbrechen': (
-            'Break out foundation or base slab',
-            'Temel veya zemin plakasını kırma',
-            'Demoler cimentación o losa'),
-        'Fundament setzen, Grabstein aufstellen und verdübeln': (
-            'Set the foundation, erect and dowel the headstone',
-            'Temel atma, mezar taşını dikme ve dübelleme',
-            'Hacer el cimiento, colocar y anclar la lápida'),
-        'Gebäude maschinell abbrechen, Material trennen': (
-            'Demolish the building by machine, separate materials',
-            'Binayı makineyle yıkma, malzemeleri ayırma',
-            'Demoler el edificio con máquina, separar materiales'),
-        'Gedämmte Bodentreppe einbauen': (
-            'Install an insulated loft ladder',
-            'Yalıtımlı çatı merdiveni takma',
-            'Instalar escalera de desván aislada'),
-        'Grabeinfassung aus Naturstein': (
-            'Natural stone grave surround',
-            'Doğal taş mezar çerçevesi',
-            'Bordillo de tumba de piedra natural'),
-        'Grabmal und Fundament abbauen, abtransportieren': (
-            'Dismantle the monument and foundation, remove',
-            'Mezar anıtını ve temelini sökme, taşıma',
-            'Desmontar el monumento y el cimiento, retirar'),
-        'Grabstein aus Naturstein, bearbeitet': (
-            'Natural stone headstone, worked',
-            'İşlenmiş doğal taş mezar taşı',
-            'Lápida de piedra natural, labrada'),
-        'Grabstein reinigen, schleifen und Schrift nachziehen': (
-            'Clean and grind the headstone, renew the lettering',
-            'Mezar taşını temizleme, zımparalama ve yazıyı yenileme',
-            'Limpiar y pulir la lápida, repasar la inscripción'),
-        'Holz, Dämmung, Eindeckung und Verblechung': (
-            'Timber, insulation, roofing and metal flashing',
-            'Ahşap, yalıtım, kaplama ve sac işleri',
-            'Madera, aislamiento, cubierta y chapa'),
-        'Hubsteiger mit Bedienung': (
-            'Aerial work platform with operator',
-            'Operatörlü personel yükseltici',
-            'Plataforma elevadora con operador'),
-        'Imprägnierung auftragen': (
-            'Apply impregnation',
-            'Emprenye uygulama',
-            'Aplicar impregnación'),
-        'Injektionscreme einbringen, Bohrlöcher verschließen': (
-            'Inject cream, close the holes',
-            'Enjeksiyon kremi verme, delikleri kapatma',
-            'Inyectar crema, cerrar los agujeros'),
-        'Inschrift je Buchstabe': (
-            'Inscription per letter',
-            'Harf başına yazı',
-            'Inscripción por letra'),
-        'Intensive Begrünung (Drainage, Substrat, Bepflanzung)': (
-            'Intensive greening (drainage, substrate, planting)',
-            'Entansif yeşillendirme (drenaj, substrat, bitkilendirme)',
-            'Ajardinamiento intensivo (drenaje, sustrato, plantación)'),
-        'Kernbohrung nass, Bohrkern entfernen': (
-            'Wet core drilling, remove the core',
-            'Islak karot delme, karotu çıkarma',
-            'Perforación en húmedo, retirar el testigo'),
-        'Kleber und Dübel': (
-            'Adhesive and dowels',
-            'Yapıştırıcı ve dübel',
-            'Adhesivo y tacos'),
-        'Kleine Reparaturen (Ziegel, Anschlüsse, Rinnenhalter)': (
-            'Minor repairs (tiles, junctions, gutter brackets)',
-            'Küçük onarımlar (kiremit, bağlantılar, oluk tutucuları)',
-            'Pequeñas reparaciones (tejas, encuentros, soportes de canalón)'),
-        'Lamellenpergola aus Aluminium liefern': (
-            'Supply aluminium louvred pergola',
-            'Alüminyum lamelli pergola teslimi',
-            'Suministrar pérgola de lamas de aluminio'),
-        'Laubschutzgitter liefern und montieren': (
-            'Supply and fit leaf guards',
-            'Yaprak koruma ızgarası teslimi ve montajı',
-            'Suministrar e instalar rejillas contra hojas'),
-        'Leiter stellen, sichern und Einrichten': (
-            'Set up and secure ladder, setup',
-            'Merdiveni kurma, emniyete alma ve hazırlık',
-            'Colocar y asegurar la escalera, preparación'),
-        'Lieferung': (
-            'Delivery',
-            'Teslimat',
-            'Entrega'),
-        'Mineralische Dichtschlämme zweilagig': (
-            'Mineral sealing slurry, two coats',
-            'Mineral yalıtım harcı, iki kat',
-            'Mortero impermeable mineral, dos capas'),
-        'Montage der Überdachung (zwei Monteure)': (
-            'Installation of the canopy (two fitters)',
-            'Çatının montajı (iki montajcı)',
-            'Montaje del techo (dos montadores)'),
-        'Motor mit Steuerung, Montage und Einstellen': (
-            'Motor with control, fitting and adjustment',
-            'Kumandalı motor, montaj ve ayar',
-            'Motor con control, montaje y ajuste'),
-        'Mutterboden abtragen, Planum herstellen': (
-            'Strip topsoil, prepare the formation',
-            'Üst toprağı alma, tesviye yapma',
-            'Retirar tierra vegetal, nivelar la explanada'),
-        'Noppenbahn als Schutzschicht': (
-            'Dimpled membrane as protection layer',
-            'Koruma katmanı olarak kabarcıklı membran',
-            'Lámina de nódulos como capa protectora'),
-        'Oberputz (Silikatputz) auftragen und strukturieren': (
-            'Apply and texture finish coat (silicate render)',
-            'Üst sıvayı (silikat sıva) uygulama ve dokulandırma',
-            'Aplicar y texturizar la capa de acabado (revoco de silicato)'),
-        'Pergola aufstellen, ausrichten und verankern': (
-            'Erect, align and anchor the pergola',
-            'Pergolayı kurma, hizalama ve sabitleme',
-            'Montar, alinear y anclar la pérgola'),
-        'Perimeterdämmung XPS kleben': (
-            'Glue XPS perimeter insulation',
-            'XPS perimetre yalıtımı yapıştırma',
-            'Pegar aislamiento perimetral XPS'),
-        'Perimeterdämmung XPS unter der Platte': (
-            'XPS perimeter insulation under the slab',
-            'Plaka altı XPS perimetre yalıtımı',
-            'Aislamiento perimetral XPS bajo la losa'),
-        'Punktfundament je Pfosten': (
-            'Pad foundation per post',
-            'Dikme başına tekil temel',
-            'Zapata por poste'),
-        'Punktfundamente (6 Stück)': (
-            'Pad foundations (6)',
-            'Tekil temeller (6 adet)',
-            'Zapatas aisladas (6 unidades)'),
-        'Putz maschinell auftragen und glätten (ca. 10 mm)': (
-            'Machine-apply and smooth plaster (approx. 10 mm)',
-            'Sıvayı makineyle uygulama ve perdahlama (yakl. 10 mm)',
-            'Aplicar a máquina y alisar el enlucido (aprox. 10 mm)'),
-        'Rinne reinigen, Laub und Schlamm entsorgen': (
-            'Clean the gutter, dispose of leaves and sludge',
-            'Oluğu temizleme, yaprak ve çamuru bertaraf etme',
-            'Limpiar el canalón, eliminar hojas y lodo'),
-        'Sanierputz auftragen': (
-            'Apply renovation plaster',
-            'Sanasyon sıvası uygulama',
-            'Aplicar revoco de saneamiento'),
-        'Schadstelle reparieren, Ziegel tauschen': (
-            'Repair the damaged area, replace tiles',
-            'Hasarlı yeri onarma, kiremitleri değiştirme',
-            'Reparar la zona dañada, cambiar tejas'),
-        'Schalung und Bewehrung': (
-            'Formwork and reinforcement',
-            'Kalıp ve donatı',
-            'Encofrado y armadura'),
-        'Schneefanggitter mit Haltern montieren': (
-            'Fit snow guards with brackets',
-            'Tutuculu kar tutucu ızgara montajı',
-            'Instalar paranieves con soportes'),
-        'Schottertragschicht einbauen und verdichten': (
-            'Place and compact the gravel sub-base',
-            'Kırmataş taşıyıcı tabakayı serme ve sıkıştırma',
-            'Colocar y compactar la base de grava'),
-        'Schutzmaßnahmen, Baustelleneinrichtung und Transport Asbest': (
-            'Protective measures, site setup and asbestos transport',
-            'Koruma önlemleri, şantiye kurulumu ve asbest taşıma',
-            'Medidas de protección, instalación de obra y transporte del amianto'),
-        'Schwarzbereich, Unterdruckhaltung, Einrichtung und Transport': (
-            'Contaminated zone, negative pressure, setup and transport',
-            'Kirli bölge, negatif basınç, kurulum ve taşıma',
-            'Zona contaminada, depresión, instalación y transporte'),
-        'Seitenwand (Glas oder Stegplatte)': (
-            'Side wall (glass or multiwall sheet)',
-            'Yan duvar (cam veya polikarbonat levha)',
-            'Pared lateral (vidrio o placa alveolar)'),
-        'Sockelputz mit Sockelabdichtung': (
-            'Plinth render with plinth waterproofing',
-            'Subasman yalıtımlı subasman sıvası',
-            'Revoco de zócalo con impermeabilización'),
-        'Sparren aufdoppeln': (
-            'Deepen rafters',
-            'Mertekleri yükseltme',
-            'Recrecer cabios'),
-        'Statiker: Bemessung des Sturzes und Freigabe (Pauschale)': (
-            'Structural engineer: lintel design and approval (flat fee)',
-            'Statik mühendisi: lento hesabı ve onay (götürü)',
-            'Ingeniero de estructuras: cálculo del dintel y aprobación (tarifa fija)'),
-        'Teilfläche neu eindecken, Lattung und Unterspannbahn ergänzen': (
-            'Re-roof part of the area, add battens and underlay',
-            'Kısmi alanı yeniden kaplama, çıta ve altlık membranı tamamlama',
-            'Recubrir una zona, completar rastreles y lámina bajo teja'),
-        'Transport zum Friedhof': (
-            'Transport to the cemetery',
-            'Mezarlığa taşıma',
-            'Transporte al cementerio'),
-        'Untergrund reinigen, grundieren, Haftbrücke': (
-            'Clean and prime the substrate, bonding coat',
-            'Zemini temizleme, astarlama, aderans köprüsü',
-            'Limpiar e imprimar el soporte, puente de adherencia'),
-        'Untergrund vorbereiten, Eckschienen setzen': (
-            'Prepare the substrate, set corner beads',
-            'Zemini hazırlama, köşe profillerini takma',
-            'Preparar el soporte, colocar guardavivos'),
-        'Unterkonstruktion und Gipskarton, gespachtelt Q2': (
-            'Substructure and plasterboard, filled to Q2',
-            'Alt konstrüksiyon ve alçıpan, Q2 macunlu',
-            'Subestructura y placa de yeso, emplastecida Q2'),
-        'Unterputz mit Armierungsgewebe': (
-            'Base coat with reinforcing mesh',
-            'Donatı fileli alt sıva',
-            'Capa base con malla de refuerzo'),
-        'Vor-Ort-Termin, Bestandsaufnahme, Berechnung und Sanierungsfahrplan': (
-            'On-site visit, survey, calculation and renovation roadmap',
-            'Yerinde ziyaret, mevcut durum tespiti, hesaplama ve yenileme yol haritası',
-            'Visita in situ, levantamiento, cálculo y hoja de ruta de rehabilitación'),
-        'Vordach liefern': (
-            'Supply the canopy',
-            'Saçak teslimi',
-            'Suministrar la marquesina'),
-        'Wand reinigen, Fehlstellen schließen': (
-            'Clean the wall, fill defects',
-            'Duvarı temizleme, kusurlu yerleri kapatma',
-            'Limpiar el muro, rellenar defectos'),
-        'Wurzelschutzbahn und Schutzvlies': (
-            'Root barrier membrane and protection fleece',
-            'Kök koruma membranı ve koruma keçesi',
-            'Lámina antirraíces y geotextil protector'),
-        'ZIP-Screen je Seite': (
-            'ZIP screen per side',
-            'Yan başına ZIP perde',
-            'Screen ZIP por lado'),
-        'Zellulose einblasen': (
-            'Blow in cellulose',
-            'Selüloz üfleme',
-            'Insuflar celulosa'),
-        'Zwischensparrendämmung (Mineralwolle) mit Dampfbremse': (
-            'Between-rafter insulation (mineral wool) with vapour retarder',
-            'Buhar frenli mertekler arası yalıtım (mineral yün)',
-            'Aislamiento entre cabios (lana mineral) con freno de vapor'),
-        'Überdachung (Konstruktion, Eindeckung, Rinne) liefern': (
-            'Supply the canopy (frame, roofing, gutter)',
-            'Çatıyı teslim etme (konstrüksiyon, kaplama, oluk)',
-            'Suministrar el techo (estructura, cubierta, canalón)'),
-    },
-    "NOTES": {
-        'An einer gedämmten Fassade (Wärmedämmverbundsystem) sind besondere Abstandsmontagesysteme nötig; der Mehraufwand wird nach Befund angeboten.': (
-            'On an insulated facade (ETICS) special stand-off mounting systems are needed; the extra work is quoted after inspection.',
-            'Yalıtımlı bir cephede (mantolama) özel mesafeli montaj sistemleri gerekir; ek iş inceleme sonrası teklif edilir.',
-            'En una fachada aislada (SATE) se necesitan sistemas de montaje con separación especiales; el trabajo adicional se presupuesta tras la inspección.'),
-        'Angebot gilt für tragfähigen, ebenen Baugrund. Ein Bodengutachten ist nicht im Angebot enthalten.': (
-            'The quote assumes load-bearing, level ground. A soil survey is not included in the quote.',
-            'Teklif taşıyıcı ve düz zemin için geçerlidir. Zemin etüdü teklife dahil değildir.',
-            'La oferta vale para un terreno portante y nivelado. Un estudio geotécnico no está incluido en la oferta.'),
-        'Asbestarbeiten erfolgen durch einen dafür befugten Betrieb. Der Preis ist ein Richtwert; verbindlich wird er nach Begehung und Materialanalyse.': (
-            'Asbestos work is carried out by a company authorised for it. The price is a guide; it becomes binding after a site visit and material analysis.',
-            'Asbest işleri bu konuda yetkili bir firma tarafından yapılır. Fiyat tahminidir; yerinde inceleme ve malzeme analizinden sonra bağlayıcı olur.',
-            'Los trabajos con amianto los realiza una empresa autorizada. El precio es orientativo; será vinculante tras la visita y el análisis del material.'),
-        'Asbestarbeiten erfolgen nach TRGS 519 durch einen Betrieb mit sachkundiger Person. Der Preis ist ein Richtwert; verbindlich wird er nach Begehung und Materialanalyse.': (
-            'Asbestos work is carried out under TRGS 519 by a company with a qualified person. The price is a guide; it becomes binding after a site visit and material analysis.',
-            "Asbest işleri TRGS 519'a göre uzman kişisi olan bir firma tarafından yapılır. Fiyat tahminidir; yerinde inceleme ve malzeme analizinden sonra bağlayıcı olur.",
-            'Los trabajos con amianto se realizan según TRGS 519 por una empresa con persona competente. El precio es orientativo; será vinculante tras la visita y el análisis del material.'),
-        'Bei Bruchstein- oder Mischmauerwerk ist der Verbrauch an Injektionsmittel schwer vorherzusagen; Mehrverbrauch wird nach Aufwand verrechnet.': (
-            'With rubble stone or mixed masonry the amount of injection agent is hard to predict; extra consumption is charged as incurred.',
-            'Moloz taş veya karışık duvarda enjeksiyon malzemesi tüketimi önceden kestirilemez; fazla tüketim harcanan emeğe göre faturalanır.',
-            'En mampostería de piedra o mixta el consumo de producto de inyección es difícil de prever; el consumo adicional se factura según el esfuerzo.'),
-        'Bei einer Dacherneuerung können Mindestanforderungen an die Dämmung gelten; bitte prüfen. Die Dämmung wird als eigene Position angeboten.': (
-            'When a roof is renewed, minimum insulation requirements may apply; please check. Insulation is quoted as a separate item.',
-            'Çatı yenilemede yalıtım için asgari gereksinimler geçerli olabilir; lütfen kontrol edin. Yalıtım ayrı kalem olarak teklif edilir.',
-            'Al renovar un tejado pueden aplicarse requisitos mínimos de aislamiento; compruébelo. El aislamiento se presupuesta como partida aparte.'),
-        'Bei einer Dacherneuerung können nach der Bauordnung des Bundeslandes Mindestanforderungen an die Dämmung gelten; bitte prüfen. Die Dämmung wird als eigene Position angeboten.': (
-            'When a roof is renewed, the state building code may set minimum insulation requirements; please check. Insulation is quoted as a separate item.',
-            'Çatı yenilemede eyalet yapı yönetmeliğine göre yalıtım için asgari gereksinimler geçerli olabilir; lütfen kontrol edin. Yalıtım ayrı kalem olarak teklif edilir.',
-            'Al renovar un tejado, la normativa de edificación del estado federado puede fijar requisitos mínimos de aislamiento; compruébelo. El aislamiento se presupuesta como partida aparte.'),
-        'Bohrungen durch tragende Decken und Wände nur nach Freigabe; die Lage der Bewehrung und von Leitungen ist vorher zu klären.': (
-            'Drilling through load-bearing ceilings and walls only after approval; the position of reinforcement and services must be clarified first.',
-            'Taşıyıcı tavan ve duvarlardan delme yalnızca onaydan sonra; donatı ve hatların yeri önceden netleştirilmelidir.',
-            'Perforaciones en forjados y muros portantes solo tras aprobación; antes debe aclararse la posición de la armadura y de las instalaciones.'),
-        'Der individuelle Sanierungsfahrplan ist ein deutsches Förderinstrument. In Österreich bitte die Förderstellen von Bund und Land anfragen; die Antragstellung ist nicht im Angebot enthalten.': (
-            'The individual renovation roadmap is a German funding instrument. In Austria please ask the federal and state funding bodies; the application is not included in the quote.',
-            "Bireysel yenileme yol haritası bir Alman teşvik aracıdır. Avusturya'da lütfen federal ve eyalet teşvik kurumlarına danışın; başvuru teklife dahil değildir.",
-            'La hoja de ruta individual de rehabilitación es un instrumento de ayudas alemán. En Austria consulte a los organismos de ayudas federales y regionales; la solicitud no está incluida en la oferta.'),
-        'Die Energieberatung für Wohngebäude mit Sanierungsfahrplan wird vom Bund bezuschusst; Höhe und Bedingungen bitte vor Auftrag prüfen (Stand: 42watt.de, 22.12.2026). Die Antragstellung ist nicht im Angebot enthalten.': (
-            'Energy consultation for residential buildings with a renovation roadmap is subsidised by the federal government; please check the amount and conditions before ordering (as of: 42watt.de, 22.12.2026). The application is not included in the quote.',
-            'Yenileme yol haritalı konut enerji danışmanlığı federal hükümetçe desteklenir; tutar ve koşulları sipariş öncesi kontrol edin (Durum: 42watt.de, 22.12.2026). Başvuru teklife dahil değildir.',
-            'La asesoría energética para viviendas con hoja de ruta de rehabilitación está subvencionada por el Estado federal; compruebe importe y condiciones antes del encargo (a fecha: 42watt.de, 22.12.2026). La solicitud no está incluida en la oferta.'),
-        'Die Laboranalyse wird je Probe zum Laborpreis gesondert verrechnet; sie ist nicht im Angebot enthalten.': (
-            "The laboratory analysis is charged separately per sample at the laboratory's price; it is not included in the quote.",
-            'Laboratuvar analizi numune başına laboratuvar fiyatıyla ayrıca faturalanır; teklife dahil değildir.',
-            'El análisis de laboratorio se factura aparte por muestra al precio del laboratorio; no está incluido en la oferta.'),
-        'Die Tragfähigkeit des Dachs für die zusätzliche Last des Gründachs ist vorab bauseits bzw. durch einen Statiker zu bestätigen; die statische Prüfung ist nicht im Angebot enthalten.': (
-            "The roof's capacity for the extra load of the green roof must be confirmed beforehand by the client or a structural engineer; the structural check is not included in the quote.",
-            'Çatının yeşil çatının ek yükünü taşıyabileceği önceden müşteri veya bir statik mühendisi tarafından onaylanmalıdır; statik kontrol teklife dahil değildir.',
-            'La capacidad del tejado para la carga adicional de la cubierta verde debe confirmarla antes el cliente o un ingeniero de estructuras; la comprobación estructural no está incluida en la oferta.'),
-        'Die Ursache der Feuchte (aufsteigend, seitlich eindringend, Kondensat oder Leitungsschaden) ist vor Beginn zu klären; ein Feuchtegutachten ist nicht im Angebot enthalten.': (
-            'The cause of the damp (rising, penetrating from the side, condensation or a leaking pipe) must be clarified before work starts; a damp survey is not included in the quote.',
-            'Nemin nedeni (yükselen, yandan sızan, yoğuşma veya boru hasarı) işe başlamadan netleştirilmelidir; nem raporu teklife dahil değildir.',
-            'La causa de la humedad (ascendente, filtración lateral, condensación o fuga de tubería) debe aclararse antes de empezar; un informe de humedad no está incluido en la oferta.'),
-        'Eingriffe in tragende Bauteile erfordern eine statische Berechnung und Freigabe vor Arbeitsbeginn. Eine Pauschale für den Statiker ist kalkuliert; aufwendigere Nachweise werden nach Aufwand verrechnet.': (
-            'Work on load-bearing elements requires a structural calculation and approval before work starts. A flat fee for the structural engineer is included; more complex verifications are charged as incurred.',
-            'Taşıyıcı elemanlara müdahale, işe başlamadan önce statik hesap ve onay gerektirir. Statik mühendisi için götürü bedel hesaba katılmıştır; daha kapsamlı kanıtlar harcanan emeğe göre faturalanır.',
-            'Intervenir en elementos portantes requiere cálculo estructural y aprobación antes de empezar. Se ha calculado una tarifa fija para el ingeniero de estructuras; las justificaciones más complejas se facturan según el esfuerzo.'),
-        'Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung durch einen dafür befugten Betrieb sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie).': (
-            'Fibre-cement sheets from before 1990 may contain asbestos. Removal, packing and disposal of the old roofing by an authorised company are included in the quote (protective measures, site setup, landfill).',
-            '1990 öncesine ait elyaf çimento levhalar asbest içerebilir. Eski kaplamanın yetkili bir firma tarafından sökülmesi, paketlenmesi ve bertarafı teklife dahildir (koruma önlemleri, şantiye kurulumu, döküm alanı).',
-            'Las placas de fibrocemento anteriores a 1990 pueden contener amianto. La retirada, el embalaje y la eliminación de la cubierta antigua por una empresa autorizada están incluidos en la oferta (medidas de protección, instalación de obra, vertedero).'),
-        'Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung nach TRGS 519 durch eine sachkundige Person sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie).': (
-            'Fibre-cement sheets from before 1990 may contain asbestos. Removal, packing and disposal of the old roofing under TRGS 519 by a qualified person are included in the quote (protective measures, site setup, landfill).',
-            "1990 öncesine ait elyaf çimento levhalar asbest içerebilir. Eski kaplamanın TRGS 519'a göre uzman bir kişi tarafından sökülmesi, paketlenmesi ve bertarafı teklife dahildir (koruma önlemleri, şantiye kurulumu, döküm alanı).",
-            'Las placas de fibrocemento anteriores a 1990 pueden contener amianto. La retirada, el embalaje y la eliminación de la cubierta antigua según TRGS 519 por una persona competente están incluidos en la oferta (medidas de protección, instalación de obra, vertedero).'),
-        'Fenster, Innenausbau der Gaube und die Baugenehmigung sind nicht im Angebot enthalten und werden gesondert angeboten.': (
-            "Windows, the dormer's interior finishing and the building permit are not included in the quote and are quoted separately.",
-            'Pencereler, çatı penceresinin iç donanımı ve yapı ruhsatı teklife dahil değildir ve ayrıca teklif edilir.',
-            'Las ventanas, el acabado interior de la buhardilla y la licencia de obra no están incluidos en la oferta y se presupuestan aparte.'),
-        'Flachdächer sollten zweimal im Jahr kontrolliert werden, im Frühjahr und im Herbst.': (
-            'Flat roofs should be inspected twice a year, in spring and in autumn.',
-            'Düz çatılar yılda iki kez, ilkbaharda ve sonbaharda kontrol edilmelidir.',
-            'Las cubiertas planas deben revisarse dos veces al año, en primavera y en otoño.'),
-        'Folgeschäden durch eingedrungenes Wasser an Dämmung, Decken und Innenräumen sind nicht enthalten.': (
-            'Consequential damage from water ingress to insulation, ceilings and interiors is not included.',
-            'Sızan suyun yalıtım, tavan ve iç mekânlarda yol açtığı sonraki hasarlar dahil değildir.',
-            'Los daños derivados del agua infiltrada en aislamiento, techos e interiores no están incluidos.'),
-        'Fundamente sind vorhanden bzw. werden bauseits hergestellt; sie sind nicht im Angebot enthalten.': (
-            'Foundations exist or are made by the client; they are not included in the quote.',
-            'Temeller mevcuttur veya müşteri tarafından yapılır; teklife dahil değildir.',
-            'Los cimientos existen o los hace el cliente; no están incluidos en la oferta.'),
-        'Für das Aufstellen und Abbauen ist eine Genehmigung der Friedhofsverwaltung nötig; deren Gebühr ist nicht im Angebot enthalten.': (
-            'Setting and removing require a permit from the cemetery administration; its fee is not included in the quote.',
-            'Dikme ve sökme için mezarlık idaresinin izni gerekir; bu iznin harcı teklife dahil değildir.',
-            'Colocar y desmontar requiere un permiso de la administración del cementerio; su tasa no está incluida en la oferta.'),
-        'Laub und Schlamm aus der Rinne werden mitgenommen und entsorgt. Schäden an Rinne, Rinnenhaltern oder Fallrohren werden gemeldet und gesondert angeboten.': (
-            'Leaves and sludge from the gutter are taken away and disposed of. Damage to the gutter, brackets or downpipes is reported and quoted separately.',
-            'Oluktaki yaprak ve çamur alınıp bertaraf edilir. Oluk, oluk tutucuları veya iniş borularındaki hasarlar bildirilir ve ayrıca teklif edilir.',
-            'Las hojas y el lodo del canalón se retiran y eliminan. Los daños en canalón, soportes o bajantes se comunican y se presupuestan aparte.'),
-        'Leitungen im Erdreich (Wasser, Strom, Gas, Kanal) sind vor dem Aufgraben bauseits anzugeben. Pflaster, Beete und Wege an der Hauswand werden nicht wiederhergestellt.': (
-            'Underground services (water, power, gas, sewer) must be indicated by the client before excavation. Paving, beds and paths along the house wall are not reinstated.',
-            'Topraktaki hatlar (su, elektrik, gaz, kanalizasyon) kazıdan önce müşteri tarafından bildirilmelidir. Ev duvarı boyunca kaldırım, tarh ve yollar eski hâline getirilmez.',
-            'Las instalaciones enterradas (agua, electricidad, gas, alcantarillado) debe indicarlas el cliente antes de excavar. El pavimento, los parterres y los caminos junto a la casa no se reponen.'),
-        'Nach § 35 GModG ist die oberste Geschossdecke auf einen U-Wert von höchstens 0,24 W/(m²K) zu dämmen. Bei selbst bewohnten Ein- und Zweifamilienhäusern gilt die Pflicht für neue Eigentümer innerhalb von zwei Jahren nach dem Eigentümerwechsel (Stand: 42watt.de 12/2026 und co2online.de 04.09.2025, bitte prüfen).': (
-            'Under § 35 GModG the top-floor ceiling must be insulated to a U-value of at most 0.24 W/(m²K). For owner-occupied detached and two-family houses the duty applies to new owners within two years of the change of ownership (as of: 42watt.de 12/2026 and co2online.de 04.09.2025, please check).',
-            "§ 35 GModG'ye göre en üst kat tavanı en fazla 0,24 W/(m²K) U değerine kadar yalıtılmalıdır. Sahibinin oturduğu tek ve iki aileli evlerde yükümlülük, yeni sahipler için mülkiyet değişikliğinden sonraki iki yıl içinde geçerlidir (Durum: 42watt.de 12/2026 ve co2online.de 04.09.2025, lütfen kontrol edin).",
-            'Según el § 35 GModG el forjado del último piso debe aislarse hasta un valor U máximo de 0,24 W/(m²K). En viviendas unifamiliares y bifamiliares ocupadas por sus dueños la obligación rige para los nuevos propietarios en los dos años siguientes al cambio de titularidad (a fecha: 42watt.de 12/2026 y co2online.de 04.09.2025, compruébelo).'),
-        'Ob eine Baubewilligung oder Bauanzeige nötig ist, regelt die Bauordnung des Bundeslandes; bitte vor Auftrag bei der Gemeinde prüfen. Einreichung und Gebühren sind nicht im Angebot enthalten.': (
-            'Whether a building permit or building notice is needed is set by the state building code; please check with the municipality before ordering. Submission and fees are not included in the quote.',
-            'Yapı ruhsatı veya yapı bildirimi gerekip gerekmediğini eyalet yapı yönetmeliği belirler; lütfen sipariş öncesi belediyeye danışın. Başvuru ve harçlar teklife dahil değildir.',
-            'Si se necesita licencia o comunicación de obra lo regula la normativa de edificación del estado federado; consulte al ayuntamiento antes del encargo. La presentación y las tasas no están incluidas en la oferta.'),
-        'Ob eine Baugenehmigung nötig ist, regelt die Landesbauordnung; Größe, Abstand zur Grenze und Lage entscheiden. Bitte vor Auftrag beim Bauamt prüfen. Antrag und Gebühren sind nicht im Angebot enthalten.': (
-            'Whether a building permit is needed is set by the state building code; size, distance to the boundary and location decide. Please check with the building authority before ordering. Application and fees are not included in the quote.',
-            'Yapı ruhsatı gerekip gerekmediğini eyalet yapı yönetmeliği belirler; boyut, sınıra mesafe ve konum belirleyicidir. Lütfen sipariş öncesi yapı dairesine danışın. Başvuru ve harçlar teklife dahil değildir.',
-            'Si se necesita licencia de obra lo regula la normativa de edificación del estado federado; deciden el tamaño, la distancia al lindero y la ubicación. Consulte a la oficina de urbanismo antes del encargo. La solicitud y las tasas no están incluidas en la oferta.'),
-        'Ob eine Förderung möglich ist, bitte vor Auftrag bei der Förderstelle prüfen; die Antragstellung ist nicht im Angebot enthalten.': (
-            'Please check with the funding body before ordering whether funding is possible; the application is not included in the quote.',
-            'Teşvik mümkün olup olmadığını lütfen sipariş öncesi teşvik kurumuna danışın; başvuru teklife dahil değildir.',
-            'Compruebe con el organismo de ayudas antes del encargo si hay subvención posible; la solicitud no está incluida en la oferta.'),
-        'Ob eine Genehmigung nötig ist, regelt die Bauordnung; bitte vor Auftrag bei der Gemeinde prüfen. Antrag und Gebühren sind nicht im Angebot enthalten.': (
-            'Whether a permit is needed is set by the building code; please check with the municipality before ordering. Application and fees are not included in the quote.',
-            'İzin gerekip gerekmediğini yapı yönetmeliği belirler; lütfen sipariş öncesi belediyeye danışın. Başvuru ve harçlar teklife dahil değildir.',
-            'Si se necesita permiso lo regula la normativa de edificación; consulte al ayuntamiento antes del encargo. La solicitud y las tasas no están incluidas en la oferta.'),
-        'Ob eine Pflicht zur Dämmung der obersten Geschossdecke besteht, bitte vor Auftrag prüfen.': (
-            'Please check before ordering whether there is a duty to insulate the top-floor ceiling.',
-            'En üst kat tavanını yalıtma yükümlülüğü olup olmadığını lütfen sipariş öncesi kontrol edin.',
-            'Compruebe antes del encargo si existe obligación de aislar el forjado del último piso.'),
-        'Ob eine Pflicht zur Dämmung der obersten Geschossdecke besteht, richtet sich nach der Bauordnung des Bundeslandes; bitte prüfen.': (
-            'Whether there is a duty to insulate the top-floor ceiling depends on the state building code; please check.',
-            'En üst kat tavanını yalıtma yükümlülüğü olup olmadığı eyalet yapı yönetmeliğine bağlıdır; lütfen kontrol edin.',
-            'Si existe obligación de aislar el forjado del último piso depende de la normativa de edificación del estado federado; compruébelo.'),
-        'Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Bauordnung des Bundeslandes; die Abklärung ist nicht im Angebot enthalten.': (
-            'Whether the demolition needs a notice or permit is set by the state building code; clarifying this is not included in the quote.',
-            'Yıkım için bildirim veya izin gerekip gerekmediğini eyalet yapı yönetmeliği belirler; bunun açıklığa kavuşturulması teklife dahil değildir.',
-            'Si la demolición requiere comunicación o licencia lo regula la normativa de edificación del estado federado; la gestión no está incluida en la oferta.'),
-        'Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Bauordnung; die Abklärung ist nicht im Angebot enthalten.': (
-            'Whether the demolition needs a notice or permit is set by the building code; clarifying this is not included in the quote.',
-            'Yıkım için bildirim veya izin gerekip gerekmediğini yapı yönetmeliği belirler; bunun açıklığa kavuşturulması teklife dahil değildir.',
-            'Si la demolición requiere comunicación o licencia lo regula la normativa de edificación; la gestión no está incluida en la oferta.'),
-        'Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Landesbauordnung; die Abklärung ist nicht im Angebot enthalten.': (
-            'Whether the demolition needs a notice or permit is set by the state building regulations; clarifying this is not included in the quote.',
-            'Yıkım için bildirim veya izin gerekip gerekmediğini eyalet yapı mevzuatı belirler; bunun açıklığa kavuşturulması teklife dahil değildir.',
-            'Si la demolición requiere comunicación o licencia lo regula la ley de edificación del estado federado; la gestión no está incluida en la oferta.'),
-        'Voraussetzung ist eine durchgehende, trockene Luftschicht im zweischaligen Mauerwerk; sie wird vor Beginn geprüft. Ein Gerüst oder eine Hubarbeitsbühne wird bei Bedarf gesondert angeboten.': (
-            'A continuous, dry cavity in the double-leaf masonry is required; it is checked before work starts. Scaffolding or an aerial platform is quoted separately if needed.',
-            'Çift cidarlı duvarda kesintisiz ve kuru bir hava boşluğu gerekir; işe başlamadan kontrol edilir. Gerekirse iskele veya yükseltici platform ayrıca teklif edilir.',
-            'Se requiere una cámara de aire continua y seca en el muro de doble hoja; se comprueba antes de empezar. Si hace falta, el andamio o la plataforma elevadora se presupuestan aparte.'),
-        'Wird mehr als 10 % der Dachfläche erneuert, verlangt § 36 GModG eine Dämmung auf einen U-Wert von höchstens 0,24 W/(m²K) (Steildach; Stand: 42watt.de, 12/2026, bitte prüfen). Die Dämmung wird als eigene Position angeboten.': (
-            'If more than 10 % of the roof area is renewed, § 36 GModG requires insulation to a U-value of at most 0.24 W/(m²K) (pitched roof; as of: 42watt.de, 12/2026, please check). Insulation is quoted as a separate item.',
-            "Çatı alanının %10'undan fazlası yenilenirse § 36 GModG en fazla 0,24 W/(m²K) U değerine kadar yalıtım ister (eğimli çatı; Durum: 42watt.de, 12/2026, lütfen kontrol edin). Yalıtım ayrı kalem olarak teklif edilir.",
-            'Si se renueva más del 10 % de la superficie del tejado, el § 36 GModG exige aislar hasta un valor U máximo de 0,24 W/(m²K) (tejado inclinado; a fecha: 42watt.de, 12/2026, compruébelo). El aislamiento se presupuesta como partida aparte.'),
-    },
-}
-for _name, _rows in _P12_ROWS.items():
-    _table = globals()[_name]
-    assert not set(_rows) & set(_table), "Wave E P12 row duplicates an existing row"
-    _table.update({_de: dict(zip(LANGS, _row)) for _de, _row in _rows.items()})
-_P12_ROWS_2: dict[str, dict[str, tuple[str, str, str]]] = {
-    "QUESTIONS": {
-        'Außenschale': ('Outer leaf', 'Dış cidar', 'Hoja exterior'),
-        'Stein entsorgen': ('Dispose of the stone', 'Taşı bertaraf etme', 'Eliminar la piedra'),
-        'Viele Leitungen oder Lampen an der Decke': ('Many pipes or lights on the ceiling', 'Tavanda çok sayıda hat veya lamba', 'Muchas tuberías o lámparas en el techo'),
-        'Wandstärke': ('Wall thickness', 'Duvar kalınlığı', 'Grosor del muro'),
-    },
-    "OPTIONS": {
-        '39 bis 60 cm': ('39 to 60 cm', '39 ila 60 cm', '39 a 60 cm'),
-        'Bis 38 cm': ('Up to 38 cm', "38 cm'ye kadar", 'Hasta 38 cm'),
-        'Klinker oder Sichtmauerwerk': ('Clinker or fair-faced brickwork', 'Klinker veya brüt tuğla duvar', 'Ladrillo clinker o caravista'),
-        'Verputzt': ('Rendered', 'Sıvalı', 'Revocado'),
-    },
-    "ESTIMATE_STRINGS": {
-        'Die neue Rinne jedes Jahr nach dem Laubfall reinigen lassen.': ('Have the new gutter cleaned every year after the leaves fall.', 'Yeni oluğu her yıl yaprak dökümünden sonra temizletin.', 'Haga limpiar el canalón nuevo cada año tras la caída de las hojas.'),
-        'Ist der Befund positiv, den Belag fachgerecht entfernen lassen.': ('If the result is positive, have the covering removed properly.', 'Sonuç pozitifse kaplamayı usulüne uygun söktürün.', 'Si el resultado es positivo, haga retirar el revestimiento correctamente.'),
-        'Liegt über der Dachschräge ein Spitzboden, dessen Decke gleich mit dämmen.': ('If there is a loft space above the sloping ceiling, insulate its floor at the same time.', 'Eğimli çatının üstünde bir tavan arası varsa, onun tabanını da aynı anda yalıtın.', 'Si hay un desván sobre la buhardilla, aísle a la vez su forjado.'),
-        'Nach dem Entkernen die Wände neu verputzen.': ('Re-plaster the walls after stripping out.', 'İç sökümden sonra duvarları yeniden sıvatın.', 'Enlucir de nuevo las paredes tras el vaciado.'),
-        'Steigt die Feuchte aus dem Fundament auf, hilft zusätzlich eine Horizontalsperre.': ('If the damp rises from the foundation, a damp-proof course helps as well.', 'Nem temelden yükseliyorsa ek olarak yatay yalıtım yardımcı olur.', 'Si la humedad sube desde la cimentación, ayuda además una barrera horizontal.'),
-    },
-}
-for _name, _rows in _P12_ROWS_2.items():
-    _table = globals()[_name]
-    assert not set(_rows) & set(_table), "Wave E P12 row duplicates an existing row"
-    _table.update({_de: dict(zip(LANGS, _row)) for _de, _row in _rows.items()})
-# ── end Wave E P12-data-dach-bau ──
-
 
 # ── Wave E P06-data-maler-geruest: Maler & Gerüst (maler_gold.py, words.py) ──
 _MALER_WAVE_E_P06: dict[str, dict[str, dict[str, str]]] = {
@@ -12901,6 +11133,1763 @@ for _name, _rows in _P11_WAVE_E.items():
     assert not set(_rows) & set(_table), "Wave E P11 row duplicates an existing row"
     _table.update({de: dict(zip(LANGS, row)) for de, row in _rows.items()})
 # ── end Wave E P11 ──
+
+
+# ── Wave E P12-data-dach-bau: the new Dach, Überdachung, Dämmung, Keller,
+# Putz, Beton, Abbruch, Asbest, Steinmetz and iSFP jobs (rows as (en, tr, es)).
+# The Faserzement note was reworded (the asbestos removal is now priced), so
+# its old row is retired here rather than left describing a text that is gone.
+NOTES.pop('Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen und Entsorgen der Altdeckung sind nicht enthalten; sie erfolgen durch einen dafür zugelassenen Fachbetrieb.')
+_P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
+    "JOB_TITLES": {
+        'Asbesthaltigen Bodenbelag entfernen': (
+            'Remove asbestos-containing floor covering',
+            'Asbest içeren zemin kaplamasını sökme',
+            'Retirar revestimiento de suelo con amianto'),
+        'Bodenplatte betonieren (Garage, Gartenhaus)': (
+            'Pour a concrete base slab (garage, garden shed)',
+            'Beton zemin plakası dökme (garaj, bahçe evi)',
+            'Hormigonar una losa de cimentación (garaje, caseta de jardín)'),
+        'Carport aufbauen (inkl. Bausatz)': (
+            'Build a carport (kit included)',
+            'Carport kurma (kit dahil)',
+            'Montar un carport (kit incluido)'),
+        'Dach reinigen (Moos entfernen)': (
+            'Clean the roof (remove moss)',
+            'Çatı temizliği (yosun temizleme)',
+            'Limpiar el tejado (quitar musgo)'),
+        'Dach reparieren (Ziegel, undichte Stelle, Sturmschaden)': (
+            'Repair the roof (tiles, leak, storm damage)',
+            'Çatı onarımı (kiremit, sızıntı, fırtına hasarı)',
+            'Reparar el tejado (tejas, gotera, daños por tormenta)'),
+        'Dachgaube einbauen (Schleppgaube)': (
+            'Build a dormer (shed dormer)',
+            'Çatı penceresi (asma çatı penceresi) yapma',
+            'Construir una buhardilla (buhardilla de faldón)'),
+        'Dachrinne reinigen': (
+            'Clean the gutter',
+            'Yağmur oluğu temizliği',
+            'Limpiar el canalón'),
+        'Dachschräge dämmen und verkleiden (Zwischensparren)': (
+            'Insulate and line a sloping ceiling (between rafters)',
+            'Eğimli çatıyı yalıtma ve kaplama (mertekler arası)',
+            'Aislar y revestir la buhardilla (entre cabios)'),
+        'Dachwartung mit Protokoll': (
+            'Roof maintenance with report',
+            'Tutanaklı çatı bakımı',
+            'Mantenimiento del tejado con informe'),
+        'Energieberatung mit Sanierungsfahrplan (iSFP)': (
+            'Energy consultation with renovation roadmap (iSFP)',
+            'Yenileme yol haritalı enerji danışmanlığı (iSFP)',
+            'Asesoría energética con hoja de ruta de rehabilitación (iSFP)'),
+        'Fassade neu verputzen (Unter- und Oberputz)': (
+            'Re-render the facade (base coat and finish coat)',
+            'Cepheyi yeniden sıvama (alt ve üst sıva)',
+            'Revocar de nuevo la fachada (capa base y de acabado)'),
+        'Flachdach begrünen (Gründach)': (
+            'Green a flat roof (green roof)',
+            'Düz çatıyı yeşillendirme (yeşil çatı)',
+            'Ajardinar una cubierta plana (cubierta verde)'),
+        'Garage oder Nebengebäude abreißen': (
+            'Demolish a garage or outbuilding',
+            'Garaj veya müştemilat yıkımı',
+            'Demoler un garaje o edificio auxiliar'),
+        'Grabmal abbauen und entsorgen': (
+            'Remove and dispose of a grave monument',
+            'Mezar anıtını sökme ve bertaraf etme',
+            'Desmontar y eliminar un monumento funerario'),
+        'Grabstein liefern und aufstellen': (
+            'Supply and set a headstone',
+            'Mezar taşı teslimi ve dikimi',
+            'Suministrar y colocar una lápida'),
+        'Grabstein nachbeschriften (vor Ort)': (
+            'Add an inscription to a headstone (on site)',
+            'Mezar taşına ek yazı (yerinde)',
+            'Añadir inscripción a una lápida (in situ)'),
+        'Horizontalsperre (Injektion) gegen aufsteigende Feuchte': (
+            'Damp-proof course (injection) against rising damp',
+            'Yükselen neme karşı yatay yalıtım (enjeksiyon)',
+            'Barrera horizontal (inyección) contra la humedad ascendente'),
+        'Kellerdecke dämmen': (
+            'Insulate the basement ceiling',
+            'Bodrum tavanı yalıtımı',
+            'Aislar el techo del sótano'),
+        'Kellerwand außen abdichten (aufgraben, Bitumendickbeschichtung)': (
+            'Waterproof a basement wall from outside (excavate, thick bitumen coating)',
+            'Bodrum duvarını dıştan yalıtma (kazı, kalın bitüm kaplama)',
+            'Impermeabilizar el muro del sótano por fuera (excavar, recubrimiento bituminoso grueso)'),
+        'Kellerwand innen abdichten (Dichtschlämme, Sanierputz)': (
+            'Waterproof a basement wall from inside (sealing slurry, renovation plaster)',
+            'Bodrum duvarını içten yalıtma (yalıtım harcı, sanasyon sıvası)',
+            'Impermeabilizar el muro del sótano por dentro (mortero impermeable, revoco de saneamiento)'),
+        'Kernbohrung (Beton, bis 20 cm)': (
+            'Core drilling (concrete, up to 20 cm)',
+            "Karot delme (beton, 20 cm'e kadar)",
+            'Perforación con corona (hormigón, hasta 20 cm)'),
+        'Kerndämmung einblasen (zweischaliges Mauerwerk)': (
+            'Blow-in cavity wall insulation (double-leaf masonry)',
+            'Boşluk yalıtımı üfleme (çift cidarlı duvar)',
+            'Insuflar aislamiento en cámara (muro de doble hoja)'),
+        'Lamellenpergola (bioklimatisch) montieren': (
+            'Install a louvred pergola (bioclimatic)',
+            'Lamelli pergola (biyoklimatik) montajı',
+            'Instalar una pérgola de lamas (bioclimática)'),
+        'Materialprobe auf Asbest (Probenahme)': (
+            'Asbestos material sample (sampling)',
+            'Asbest için malzeme numunesi (numune alma)',
+            'Muestra de material para amianto (toma de muestra)'),
+        'Oberste Geschossdecke dämmen': (
+            'Insulate the top-floor ceiling (loft floor)',
+            'En üst kat tavanını yalıtma',
+            'Aislar el forjado del último piso'),
+        'Schneefanggitter nachrüsten': (
+            'Retrofit snow guards',
+            'Kar tutucu ızgara ekleme',
+            'Instalar paranieves'),
+        'Terrassenüberdachung (Alu mit Glas)': (
+            'Patio roof (aluminium with glass)',
+            'Teras çatısı (alüminyum ve cam)',
+            'Techo de terraza (aluminio con vidrio)'),
+        'Vordach liefern und montieren (Glas)': (
+            'Supply and install a door canopy (glass)',
+            'Giriş saçağı teslimi ve montajı (cam)',
+            'Suministrar e instalar una marquesina (vidrio)'),
+        'Wohnung oder Haus entkernen': (
+            'Strip out a flat or house',
+            'Daire veya evin iç sökümü',
+            'Vaciar un piso o una casa'),
+        'Wände innen verputzen (Gipsputz)': (
+            'Plaster interior walls (gypsum plaster)',
+            'İç duvarları sıvama (alçı sıva)',
+            'Enlucir paredes interiores (yeso)'),
+        'Überdachung oder Carport aus Bausatz montieren': (
+            'Assemble a canopy or carport from a kit',
+            'Kitten çatı veya carport montajı',
+            'Montar un techo o carport a partir de un kit'),
+    },
+    "QUESTIONS": {
+        'Alten Putz abschlagen': (
+            'Hack off old plaster',
+            'Eski sıvayı kazıma',
+            'Picar el revoco antiguo'),
+        'Asbesthaltiges Dach (Wellplatten)': (
+            'Asbestos-containing roof (corrugated sheets)',
+            'Asbestli çatı (oluklu levhalar)',
+            'Tejado con amianto (placas onduladas)'),
+        'Bausatz': (
+            'Kit',
+            'Kit',
+            'Kit'),
+        'Begrünung': (
+            'Planting',
+            'Yeşillendirme',
+            'Vegetación'),
+        'Bodenfläche': (
+            'Floor area',
+            'Zemin alanı',
+            'Superficie del suelo'),
+        'Bodentreppe gedämmt erneuern': (
+            'Replace loft ladder with an insulated one',
+            'Çatı merdivenini yalıtımlı olarak yenileme',
+            'Renovar la escalera del desván con aislamiento'),
+        'Buchstaben und Zeichen': (
+            'Letters and characters',
+            'Harf ve işaretler',
+            'Letras y caracteres'),
+        'Carport': (
+            'Carport',
+            'Carport',
+            'Carport'),
+        'Dachart': (
+            'Roof type',
+            'Çatı türü',
+            'Tipo de tejado'),
+        'Dachbegrünung': (
+            'Green roof',
+            'Çatı yeşillendirmesi',
+            'Cubierta verde'),
+        'Dachfläche': (
+            'Roof area',
+            'Çatı alanı',
+            'Superficie del tejado'),
+        'Dachrinne mit Fallrohr': (
+            'Gutter with downpipe',
+            'İnişli yağmur oluğu',
+            'Canalón con bajante'),
+        'Dachschrägenfläche': (
+            'Sloping ceiling area',
+            'Eğimli çatı alanı',
+            'Superficie de la buhardilla'),
+        'Deckenfläche': (
+            'Ceiling area',
+            'Tavan alanı',
+            'Superficie del techo'),
+        'Durchmesser': (
+            'Diameter',
+            'Çap',
+            'Diámetro'),
+        'Dämmung beim Umdecken': (
+            'Insulation when re-roofing',
+            'Çatı yenilemede yalıtım',
+            'Aislamiento al recubrir el tejado'),
+        'Dämmung in der Wand': (
+            'Insulation in the wall',
+            'Duvar içi yalıtım',
+            'Aislamiento en la pared'),
+        'Dämmung unter der Platte': (
+            'Insulation under the slab',
+            'Plaka altı yalıtım',
+            'Aislamiento bajo la losa'),
+        'Fallrohre mitreinigen': (
+            'Also clean downpipes',
+            'İniş borularını da temizleme',
+            'Limpiar también las bajantes'),
+        'Fassadenfläche': (
+            'Facade area',
+            'Cephe alanı',
+            'Superficie de fachada'),
+        'Fundament': (
+            'Foundation',
+            'Temel',
+            'Cimentación'),
+        'Fundament oder Bodenplatte entfernen': (
+            'Remove foundation or base slab',
+            'Temel veya zemin plakasını kaldırma',
+            'Retirar cimentación o losa'),
+        'Gaubenart': (
+            'Dormer type',
+            'Çatı penceresi türü',
+            'Tipo de buhardilla'),
+        'Gedämmte Fassade (WDVS)': (
+            'Insulated facade (ETICS)',
+            'Yalıtımlı cephe (mantolama)',
+            'Fachada aislada (SATE)'),
+        'Glasschiebewand': (
+            'Sliding glass wall',
+            'Sürgülü cam duvar',
+            'Pared corredera de vidrio'),
+        'Grab': (
+            'Grave',
+            'Mezar',
+            'Tumba'),
+        'Grabeinfassung': (
+            'Grave surround',
+            'Mezar çerçevesi',
+            'Bordillo de tumba'),
+        'Grabstein reinigen und aufarbeiten': (
+            'Clean and restore the headstone',
+            'Mezar taşını temizleme ve yenileme',
+            'Limpiar y restaurar la lápida'),
+        'Hubsteiger nötig': (
+            'Aerial work platform needed',
+            'Personel yükseltici gerekli',
+            'Se necesita plataforma elevadora'),
+        'Inschrift (Buchstaben)': (
+            'Inscription (letters)',
+            'Yazı (harf)',
+            'Inscripción (letras)'),
+        'Konstruktion und Eindeckung': (
+            'Frame and roofing',
+            'Konstrüksiyon ve kaplama',
+            'Estructura y cubierta'),
+        'LED-Beleuchtung': (
+            'LED lighting',
+            'LED aydınlatma',
+            'Iluminación LED'),
+        'Laubschutz': (
+            'Leaf guard',
+            'Yaprak koruma',
+            'Protección contra hojas'),
+        'Mauerwerk': (
+            'Masonry',
+            'Duvar örgüsü',
+            'Mampostería'),
+        'Mit Einfassung und Abdeckplatten': (
+            'With surround and cover slabs',
+            'Çerçeve ve kapak plakalarıyla',
+            'Con bordillo y losas de cubierta'),
+        'Motorisierte Lamellen': (
+            'Motorised louvres',
+            'Motorlu lameller',
+            'Lamas motorizadas'),
+        'Perimeterdämmung (XPS)': (
+            'Perimeter insulation (XPS)',
+            'Perimetre yalıtımı (XPS)',
+            'Aislamiento perimetral (XPS)'),
+        'Plattenart': (
+            'Board type',
+            'Levha türü',
+            'Tipo de placa'),
+        'Punktfundamente herstellen': (
+            'Make pad foundations',
+            'Tekil temel yapma',
+            'Hacer zapatas aisladas'),
+        'Putz': (
+            'Plaster',
+            'Sıva',
+            'Revoco'),
+        'Schaden': (
+            'Damage',
+            'Hasar',
+            'Daño'),
+        'Schneefanggitter': (
+            'Snow guards',
+            'Kar tutucu ızgara',
+            'Paranieves'),
+        'Schwarzer Kleber unter dem Belag': (
+            'Black adhesive under the covering',
+            'Kaplama altında siyah yapıştırıcı',
+            'Adhesivo negro bajo el revestimiento'),
+        'Seitenwand': (
+            'Side wall',
+            'Yan duvar',
+            'Pared lateral'),
+        'Sockelputz': (
+            'Plinth render',
+            'Subasman sıvası',
+            'Revoco de zócalo'),
+        'Sparren aufdoppeln (zu geringe Sparrenhöhe)': (
+            'Deepen rafters (rafters too shallow)',
+            'Mertekleri yükseltme (mertek yüksekliği yetersiz)',
+            'Recrecer cabios (altura insuficiente)'),
+        'Stahlbeton (bewehrt)': (
+            'Reinforced concrete',
+            'Betonarme',
+            'Hormigón armado'),
+        'Unterdachmarkise': (
+            'Under-roof awning',
+            'Çatı altı tente',
+            'Toldo bajo techo'),
+        'Verdachtsmaterial': (
+            'Suspect material',
+            'Şüpheli malzeme',
+            'Material sospechoso'),
+        'Wandfläche': (
+            'Wall area',
+            'Duvar alanı',
+            'Superficie de pared'),
+        'Wandlänge': (
+            'Wall length',
+            'Duvar uzunluğu',
+            'Longitud del muro'),
+        'ZIP-Screens (Seiten)': (
+            'ZIP screens (sides)',
+            'ZIP perdeler (yanlar)',
+            'Screens ZIP (laterales)'),
+        'Überkopf (in die Decke)': (
+            'Overhead (into the ceiling)',
+            'Baş üstü (tavana)',
+            'En techo (sobre la cabeza)'),
+        'Bad und Küche, je ein Foto': (
+            'Bathroom and kitchen, one photo each',
+            'Banyo ve mutfak, her birinden bir fotoğraf',
+            'Baño y cocina, una foto de cada uno'),
+        'Bitte einblasen (Holzbalkendecke)': (
+            'Please blow it in (timber joist ceiling)',
+            'Lütfen üfleyin (ahşap kirişli tavan)',
+            'Por favor, insuflado (forjado de vigas de madera)'),
+        'Das Dach aus der Nähe': (
+            'The roof up close',
+            'Çatı yakından',
+            'El tejado de cerca'),
+        'Das Flachdach von oben': (
+            'The flat roof from above',
+            'Düz çatı yukarıdan',
+            'La cubierta plana desde arriba'),
+        'Das Gebäude von allen Seiten': (
+            'The building from all sides',
+            'Bina her yönden',
+            'El edificio desde todos los lados'),
+        'Das Haus von außen, jede Seite': (
+            'The house from outside, every side',
+            'Ev dışarıdan, her yönü',
+            'La casa por fuera, cada lado'),
+        'Das Verdachtsmaterial aus der Nähe': (
+            'The suspect material up close',
+            'Şüpheli malzeme yakından',
+            'El material sospechoso de cerca'),
+        'Das ganze Dach von unten': (
+            'The whole roof from below',
+            'Tüm çatı aşağıdan',
+            'Todo el tejado desde abajo'),
+        'Das ganze Dach von unten, jede Seite': (
+            'The whole roof from below, every side',
+            'Tüm çatı aşağıdan, her yönü',
+            'Todo el tejado desde abajo, cada lado'),
+        'Das ganze Grab mit Stein und Einfassung': (
+            'The whole grave with stone and surround',
+            'Taşı ve çerçevesiyle tüm mezar',
+            'Toda la tumba con lápida y bordillo'),
+        'Den Aufstellort, ganz im Bild': (
+            'The installation spot, fully in the picture',
+            'Kurulum yeri, tamamı kadrajda',
+            'El lugar de montaje, entero en la imagen'),
+        'Den Bausatz bzw. das Datenblatt': (
+            'The kit or its data sheet',
+            'Kit veya teknik föyü',
+            'El kit o su ficha técnica'),
+        'Den Bewuchs aus der Nähe': (
+            'The growth up close',
+            'Bitki örtüsü yakından',
+            'La vegetación de cerca'),
+        'Den Boden am Aufstellort': (
+            'The ground at the installation spot',
+            'Kurulum yerindeki zemin',
+            'El suelo en el lugar de montaje'),
+        'Den Boden am Stellplatz aus der Nähe': (
+            'The ground at the parking space up close',
+            'Park yerindeki zemin yakından',
+            'El suelo de la plaza de aparcamiento de cerca'),
+        'Den Boden des Dachbodens aus der Nähe': (
+            'The loft floor up close',
+            'Çatı arasının zemini yakından',
+            'El suelo del desván de cerca'),
+        'Den Boden im ganzen Raum': (
+            'The floor of the whole room',
+            'Tüm odanın zemini',
+            'El suelo de toda la habitación'),
+        'Den Dachboden, ganz im Bild': (
+            'The loft, fully in the picture',
+            'Çatı arası, tamamı kadrajda',
+            'El desván, entero en la imagen'),
+        'Den Dachrand und den Abfluss': (
+            'The roof edge and the drain',
+            'Çatı kenarı ve gider',
+            'El borde del tejado y el desagüe'),
+        'Den Dachraum innen an dieser Stelle': (
+            'The roof space inside at this spot',
+            'Bu noktada çatı arası içeriden',
+            'El espacio bajo cubierta por dentro en ese punto'),
+        'Den Heizraum mit der Heizung': (
+            'The boiler room with the heating',
+            'Isıtma sistemiyle kazan dairesi',
+            'La sala de calderas con la calefacción'),
+        'Den Platz für die Bodenplatte, ganz im Bild': (
+            'The spot for the base slab, fully in the picture',
+            'Zemin plakasının yeri, tamamı kadrajda',
+            'El lugar de la losa, entero en la imagen'),
+        'Den Sockel außen an derselben Stelle': (
+            'The plinth outside at the same spot',
+            'Aynı noktada dıştaki subasman',
+            'El zócalo exterior en el mismo punto'),
+        'Den Stellplatz, ganz im Bild': (
+            'The parking space, fully in the picture',
+            'Park yeri, tamamı kadrajda',
+            'La plaza de aparcamiento, entera en la imagen'),
+        'Den Weg von der Straße zum Platz': (
+            'The route from the street to the spot',
+            'Sokaktan yere giden yol',
+            'El camino de la calle al lugar'),
+        'Den alten Putz aus der Nähe, mit Schäden': (
+            'The old render up close, with damage',
+            'Eski sıva yakından, hasarlarıyla',
+            'El revoco antiguo de cerca, con los daños'),
+        'Den ganzen Grabstein mit der Inschrift': (
+            'The whole headstone with the inscription',
+            'Yazısıyla tüm mezar taşı',
+            'Toda la lápida con la inscripción'),
+        'Den geplanten Platz, ganz im Bild': (
+            'The planned spot, fully in the picture',
+            'Planlanan yer, tamamı kadrajda',
+            'El lugar previsto, entero en la imagen'),
+        'Die Bäume in der Nähe des Daches': (
+            'The trees near the roof',
+            'Çatıya yakın ağaçlar',
+            'Los árboles cerca del tejado'),
+        'Die Dachschräge innen, ganz im Bild': (
+            'The sloping ceiling inside, fully in the picture',
+            'Eğimli çatı içeriden, tamamı kadrajda',
+            'La buhardilla por dentro, entera en la imagen'),
+        'Die Dachseite über dem Eingang oder Gehweg': (
+            'The roof side above the entrance or footpath',
+            'Giriş veya kaldırımın üstündeki çatı yüzü',
+            'El faldón sobre la entrada o la acera'),
+        'Die Dachseite, auf der die Gaube entstehen soll': (
+            'The roof side where the dormer will go',
+            'Çatı penceresinin yapılacağı çatı yüzü',
+            'El faldón donde irá la buhardilla'),
+        'Die Fassade aus der Nähe': (
+            'The facade up close',
+            'Cephe yakından',
+            'La fachada de cerca'),
+        'Die Fassade über der Tür aus der Nähe': (
+            'The facade above the door up close',
+            'Kapının üstündeki cephe yakından',
+            'La fachada sobre la puerta de cerca'),
+        'Die Grabstelle, ganz im Bild': (
+            'The grave plot, fully in the picture',
+            'Mezar yeri, tamamı kadrajda',
+            'La parcela de la tumba, entera en la imagen'),
+        'Die Hausseite mit dem feuchten Keller, außen': (
+            'The side of the house with the damp basement, outside',
+            'Nemli bodrumun olduğu ev cephesi, dışarıdan',
+            'El lado de la casa con el sótano húmedo, por fuera'),
+        'Die Haustür mit der Wand darüber': (
+            'The front door with the wall above it',
+            'Üstündeki duvarla birlikte giriş kapısı',
+            'La puerta de entrada con la pared encima'),
+        'Die Hauswand dort, wo das Dach befestigt wird': (
+            'The house wall where the roof will be fixed',
+            'Çatının sabitleneceği ev duvarı',
+            'La pared de la casa donde se fijará el techo'),
+        'Die Kellerdecke mit Leitungen und Lampen': (
+            'The basement ceiling with pipes and lights',
+            'Hatları ve lambalarıyla bodrum tavanı',
+            'El techo del sótano con tuberías y lámparas'),
+        'Die Rinne vom Boden aus, mit Fallrohr': (
+            'The gutter from the ground, with the downpipe',
+            'Oluk yerden, iniş borusuyla',
+            'El canalón desde el suelo, con la bajante'),
+        'Die Schadstelle, so nah wie möglich': (
+            'The damaged spot, as close as possible',
+            'Hasarlı yer, mümkün olduğunca yakından',
+            'La zona dañada, lo más cerca posible'),
+        'Die Schrift aus der Nähe': (
+            'The lettering up close',
+            'Yazı yakından',
+            'La inscripción de cerca'),
+        'Die Stelle, an der gebohrt wird': (
+            'The spot to be drilled',
+            'Delinecek yer',
+            'El punto donde se perforará'),
+        'Die Terrasse mit der Hauswand dahinter': (
+            'The patio with the house wall behind it',
+            'Arkasındaki ev duvarıyla teras',
+            'La terraza con la pared de la casa detrás'),
+        'Die Wand aus der Nähe': (
+            'The wall up close',
+            'Duvar yakından',
+            'La pared de cerca'),
+        'Die Wand oder Decke im Ganzen': (
+            'The whole wall or ceiling',
+            'Duvarın veya tavanın tamamı',
+            'La pared o el techo entero'),
+        'Die Zufahrt zum Gebäude': (
+            'The access road to the building',
+            'Binaya giriş yolu',
+            'El acceso al edificio'),
+        'Die feuchte Kellerwand, ganz im Bild': (
+            'The damp basement wall, fully in the picture',
+            'Nemli bodrum duvarı, tamamı kadrajda',
+            'El muro húmedo del sótano, entero en la imagen'),
+        'Die feuchte Wand mit dem Feuchterand': (
+            'The damp wall with the tide mark',
+            'Nem izi görünen nemli duvar',
+            'La pared húmeda con la marca de humedad'),
+        'Die feuchten Stellen aus der Nähe': (
+            'The damp spots up close',
+            'Nemli yerler yakından',
+            'Las zonas húmedas de cerca'),
+        'Eine Ecke, an der der Belag lose ist': (
+            'A corner where the covering is loose',
+            'Kaplamanın gevşek olduğu bir köşe',
+            'Una esquina donde el revestimiento está suelto'),
+        'Einen offenen Sparren, falls sichtbar': (
+            'An exposed rafter, if visible',
+            'Görünüyorsa açık bir mertek',
+            'Un cabio a la vista, si se ve'),
+        'Feuchte Stellen innen, falls vorhanden': (
+            'Damp spots inside, if any',
+            'Varsa içerideki nemli yerler',
+            'Zonas húmedas en el interior, si las hay'),
+        'Für welches Grab ist der Stein?': (
+            'Which grave is the stone for?',
+            'Taş hangi mezar için?',
+            '¿Para qué tumba es la lápida?'),
+        'Für wie viele Gebäude?': (
+            'For how many buildings?',
+            'Kaç bina için?',
+            '¿Para cuántos edificios?'),
+        'Gibt es eine Einfassung oder Abdeckplatten?': (
+            'Is there a surround or cover slabs?',
+            'Çerçeve veya kapak plakaları var mı?',
+            '¿Hay bordillo o losas de cubierta?'),
+        'Gibt es schon ein Fundament?': (
+            'Is there already a foundation?',
+            'Zaten bir temel var mı?',
+            '¿Ya hay cimientos?'),
+        'Haben Sie einen Wunsch beim Dämmstoff?': (
+            'Do you have a preference for the insulation material?',
+            'Yalıtım malzemesi konusunda bir tercihiniz var mı?',
+            '¿Tiene alguna preferencia de material aislante?'),
+        'Ist auf der Wand alter Putz, der abbröckelt?': (
+            'Is there old plaster on the wall that is crumbling?',
+            'Duvarda dökülen eski sıva var mı?',
+            '¿Hay revoco antiguo en la pared que se desmorona?'),
+        'Ist die Dachschräge innen schon verkleidet und soll das bleiben?': (
+            'Is the sloping ceiling already lined inside, and should that stay?',
+            'Eğimli çatı içeriden zaten kaplı mı ve öyle kalmalı mı?',
+            '¿La buhardilla ya está revestida por dentro y debe quedarse así?'),
+        'Ist die Fassade gedämmt (Vollwärmeschutz)?': (
+            'Is the facade insulated (external insulation)?',
+            'Cephe yalıtımlı mı (mantolama)?',
+            '¿Está aislada la fachada (aislamiento exterior)?'),
+        'Ist es ein Steildach oder ein Flachdach?': (
+            'Is it a pitched roof or a flat roof?',
+            'Eğimli çatı mı, düz çatı mı?',
+            '¿Es un tejado inclinado o una cubierta plana?'),
+        'Ist unter dem Belag schwarzer Kleber?': (
+            'Is there black adhesive under the covering?',
+            'Kaplamanın altında siyah yapıştırıcı var mı?',
+            '¿Hay adhesivo negro bajo el revestimiento?'),
+        'Ja, als Abstellfläche': (
+            'Yes, as storage space',
+            'Evet, depolama alanı olarak',
+            'Sí, como zona de almacenaje'),
+        'Ja, an der Hauswand': (
+            'Yes, on the house wall',
+            'Evet, ev duvarına',
+            'Sí, en la pared de la casa'),
+        'Ja, bis aufs Mauerwerk': (
+            'Yes, down to the masonry',
+            'Evet, duvar örgüsüne kadar',
+            'Sí, hasta la mampostería'),
+        'Ja, bitte einblasen': (
+            'Yes, please blow it in',
+            'Evet, lütfen üfleyin',
+            'Sí, por favor insuflado'),
+        'Ja, gleich mit reparieren': (
+            'Yes, repair at the same time',
+            'Evet, hemen onarın',
+            'Sí, repararlo a la vez'),
+        'Ja, oder ich lasse es selbst machen': (
+            'Yes, or I will have it made myself',
+            'Evet, ya da kendim yaptıracağım',
+            'Sí, o lo encargo yo mismo'),
+        'Kommt ein Bagger bis an die Hauswand?': (
+            'Can a digger get right up to the house wall?',
+            'Ekskavatör ev duvarına kadar gelebilir mi?',
+            '¿Puede llegar una excavadora hasta la pared de la casa?'),
+        'Kommt man an die Fassade vom Boden aus heran?': (
+            'Can the facade be reached from the ground?',
+            'Cepheye yerden ulaşılabiliyor mu?',
+            '¿Se llega a la fachada desde el suelo?'),
+        'Muss alter Putz vorher abgeschlagen werden?': (
+            'Does old plaster have to be hacked off first?',
+            'Önce eski sıvanın kazınması gerekiyor mu?',
+            '¿Hay que picar antes el revoco antiguo?'),
+        'Nein, bitte Punktfundamente': (
+            'No, pad foundations please',
+            'Hayır, lütfen tekil temel',
+            'No, zapatas aisladas por favor'),
+        'Nein, bitte eine Bodenplatte': (
+            'No, a base slab please',
+            'Hayır, lütfen zemin plakası',
+            'No, una losa por favor'),
+        'Nein, bitte neu verkleiden': (
+            'No, please line it new',
+            'Hayır, lütfen yeniden kaplayın',
+            'No, por favor revestir de nuevo'),
+        'Nein, freistehend': (
+            'No, freestanding',
+            'Hayır, bağımsız',
+            'No, independiente'),
+        'Nein, nur Einbauten und Beläge': (
+            'No, only fittings and coverings',
+            'Hayır, yalnızca gömme donanım ve kaplamalar',
+            'No, solo instalaciones y revestimientos'),
+        'Nein, nur prüfen': (
+            'No, just inspect',
+            'Hayır, yalnızca kontrol',
+            'No, solo revisar'),
+        'Soll auch der Putz runter?': (
+            'Should the plaster come off too?',
+            'Sıva da sökülsün mü?',
+            '¿Hay que quitar también el revoco?'),
+        'Soll der Dachboden danach begehbar sein?': (
+            'Should the loft be walkable afterwards?',
+            'Çatı arası sonrasında üzerinde yürünebilir olmalı mı?',
+            '¿Debe ser transitable el desván después?'),
+        'Soll der Stein dabei gereinigt und aufgearbeitet werden?': (
+            'Should the stone be cleaned and restored at the same time?',
+            'Taş bu sırada temizlenip yenilensin mi?',
+            '¿Se debe limpiar y restaurar la piedra a la vez?'),
+        'Soll die Platte gedämmt werden (z. B. für ein beheiztes Gartenhaus)?': (
+            'Should the slab be insulated (e.g. for a heated garden building)?',
+            'Plaka yalıtılsın mı (ör. ısıtılan bahçe evi için)?',
+            '¿Debe aislarse la losa (p. ej. para una caseta calefactada)?'),
+        'Soll in die Decke gebohrt werden?': (
+            'Is the hole going into the ceiling?',
+            'Tavana mı delinecek?',
+            '¿Se perforará en el techo?'),
+        'Sollen kleine Schäden gleich behoben werden?': (
+            'Should minor damage be fixed straight away?',
+            'Küçük hasarlar hemen giderilsin mi?',
+            '¿Se deben reparar ya los pequeños daños?'),
+        'Sollen sich die Lamellen per Motor drehen?': (
+            'Should the louvres turn by motor?',
+            'Lameller motorla mı dönsün?',
+            '¿Deben girar las lamas con motor?'),
+        'Um welches Gebäude geht es?': (
+            'Which building is it about?',
+            'Hangi bina söz konusu?',
+            '¿De qué edificio se trata?'),
+        'Was am Boden vor der Wand liegt (Pflaster, Beet)': (
+            'What is on the ground in front of the wall (paving, bed)',
+            'Duvarın önündeki zeminde ne var (kaldırım, tarh)',
+            'Qué hay en el suelo delante del muro (pavimento, parterre)'),
+        'Was ist am Dach kaputt?': (
+            'What is broken on the roof?',
+            'Çatıda ne bozuk?',
+            '¿Qué está roto en el tejado?'),
+        'Was soll auf Asbest geprüft werden?': (
+            'What should be tested for asbestos?',
+            'Neyin asbest açısından test edilmesi gerekiyor?',
+            '¿Qué se debe analizar por amianto?'),
+        'Was soll aufgebaut werden?': (
+            'What should be assembled?',
+            'Ne kurulacak?',
+            '¿Qué hay que montar?'),
+        'Was soll gemacht werden?': (
+            'What needs doing?',
+            'Ne yapılmalı?',
+            '¿Qué hay que hacer?'),
+        'Welche Ausführung wünschen Sie?': (
+            'Which version would you like?',
+            'Hangi uygulamayı istiyorsunuz?',
+            '¿Qué ejecución desea?'),
+        'Welche Begrünung wünschen Sie?': (
+            'Which kind of planting would you like?',
+            'Hangi yeşillendirmeyi istiyorsunuz?',
+            '¿Qué tipo de vegetación desea?'),
+        'Welche Gaube wünschen Sie?': (
+            'Which dormer would you like?',
+            'Hangi çatı penceresini istiyorsunuz?',
+            '¿Qué buhardilla desea?'),
+        'Welchen Carport wünschen Sie?': (
+            'Which carport would you like?',
+            'Hangi carportu istiyorsunuz?',
+            '¿Qué carport desea?'),
+        'Welchen Putz wünschen Sie?': (
+            'Which plaster would you like?',
+            'Hangi sıvayı istiyorsunuz?',
+            '¿Qué revoco desea?'),
+        'Welches Vordach wünschen Sie?': (
+            'Which door canopy would you like?',
+            'Hangi saçağı istiyorsunuz?',
+            '¿Qué marquesina desea?'),
+        'Wie groß ist der Dachboden (m²)?': (
+            'How large is the loft (m²)?',
+            'Çatı arası ne kadar büyük (m²)?',
+            '¿Qué tamaño tiene el desván (m²)?'),
+        'Wie groß ist die Außenwandfläche ungefähr (m²)?': (
+            'Roughly how large is the external wall area (m²)?',
+            'Dış duvar alanı yaklaşık ne kadar (m²)?',
+            '¿Qué superficie aproximada tienen los muros exteriores (m²)?'),
+        'Wie groß ist die Dachfläche (m²)?': (
+            'How large is the roof area (m²)?',
+            'Çatı alanı ne kadar (m²)?',
+            '¿Qué superficie tiene el tejado (m²)?'),
+        'Wie groß ist die Dachfläche ungefähr (m²)?': (
+            'Roughly how large is the roof area (m²)?',
+            'Çatı alanı yaklaşık ne kadar (m²)?',
+            '¿Qué superficie aproximada tiene el tejado (m²)?'),
+        'Wie groß ist die Fassadenfläche ungefähr (m²)?': (
+            'Roughly how large is the facade area (m²)?',
+            'Cephe alanı yaklaşık ne kadar (m²)?',
+            '¿Qué superficie aproximada tiene la fachada (m²)?'),
+        'Wie groß ist die Kellerdecke (m²)?': (
+            'How large is the basement ceiling (m²)?',
+            'Bodrum tavanı ne kadar büyük (m²)?',
+            '¿Qué superficie tiene el techo del sótano (m²)?'),
+        'Wie groß soll das Loch sein?': (
+            'How large should the hole be?',
+            'Delik ne büyüklükte olmalı?',
+            '¿De qué tamaño debe ser el agujero?'),
+        'Wie groß soll die Bodenplatte werden (m²)?': (
+            'How large should the base slab be (m²)?',
+            'Zemin plakası ne kadar büyük olmalı (m²)?',
+            '¿Qué tamaño debe tener la losa (m²)?'),
+        'Wie groß soll die Pergola werden?': (
+            'How large should the pergola be?',
+            'Pergola ne büyüklükte olmalı?',
+            '¿Qué tamaño debe tener la pérgola?'),
+        'Wie groß soll die Überdachung werden (m²)?': (
+            'How large should the patio roof be (m²)?',
+            'Çatı ne büyüklükte olmalı (m²)?',
+            '¿Qué tamaño debe tener el techo (m²)?'),
+        'Wie kommt man mit dem Material zum Aufstellort?': (
+            'How does the material get to the installation spot?',
+            'Malzeme kurulum yerine nasıl getirilir?',
+            '¿Cómo llega el material al lugar de montaje?'),
+        'Wie stark ist die Rinne verschmutzt?': (
+            'How dirty is the gutter?',
+            'Oluk ne kadar kirli?',
+            '¿Qué tan sucio está el canalón?'),
+        'Wie viele Buchstaben soll die Inschrift ungefähr haben?': (
+            'Roughly how many letters should the inscription have?',
+            'Yazı yaklaşık kaç harften oluşmalı?',
+            '¿Cuántas letras aproximadamente debe tener la inscripción?'),
+        'Wie viele Buchstaben und Zahlen kommen dazu?': (
+            'How many letters and numbers are being added?',
+            'Kaç harf ve rakam eklenecek?',
+            '¿Cuántas letras y números se añaden?'),
+        'Wie viele Fallrohre sollen mitgereinigt werden?': (
+            'How many downpipes should be cleaned as well?',
+            'Kaç iniş borusu da temizlenmeli?',
+            '¿Cuántas bajantes hay que limpiar también?'),
+        'Wie viele Grabsteine sollen abgebaut werden?': (
+            'How many headstones should be removed?',
+            'Kaç mezar taşı sökülmeli?',
+            '¿Cuántas lápidas hay que desmontar?'),
+        'Wie viele Meter Kellerwand sollen außen abgedichtet werden?': (
+            'How many metres of basement wall should be waterproofed from outside?',
+            'Kaç metre bodrum duvarı dıştan yalıtılmalı?',
+            '¿Cuántos metros de muro del sótano hay que impermeabilizar por fuera?'),
+        'Wie viele Meter Schneefanggitter brauchen Sie?': (
+            'How many metres of snow guard do you need?',
+            'Kaç metre kar tutucu ızgaraya ihtiyacınız var?',
+            '¿Cuántos metros de paranieves necesita?'),
+        'Wie viele Meter Wand sind feucht?': (
+            'How many metres of wall are damp?',
+            'Kaç metre duvar nemli?',
+            '¿Cuántos metros de muro están húmedos?'),
+        'Wie viele Quadratmeter Boden sind es?': (
+            'How many square metres of floor are there?',
+            'Kaç metrekare zemin var?',
+            '¿Cuántos metros cuadrados de suelo son?'),
+        'Wie viele Quadratmeter Boden- oder Fundamentplatte sollen mit weg?': (
+            'How many square metres of floor or foundation slab should go too?',
+            'Kaç metrekare zemin veya temel plakası da kaldırılmalı?',
+            '¿Cuántos metros cuadrados de losa o cimentación hay que quitar también?'),
+        'Wie viele Quadratmeter Dachschräge sind es ungefähr?': (
+            'Roughly how many square metres of sloping ceiling are there?',
+            'Yaklaşık kaç metrekare eğimli çatı var?',
+            '¿Cuántos metros cuadrados de buhardilla hay aproximadamente?'),
+        'Wie viele Quadratmeter Kellerwand sind feucht?': (
+            'How many square metres of basement wall are damp?',
+            'Kaç metrekare bodrum duvarı nemli?',
+            '¿Cuántos metros cuadrados de muro del sótano están húmedos?'),
+        'Wie viele Quadratmeter des Dachs sind aus Wellplatten (vor 1990)?': (
+            'How many square metres of the roof are corrugated sheets (before 1990)?',
+            'Çatının kaç metrekaresi oluklu levha (1990 öncesi)?',
+            '¿Cuántos metros cuadrados del tejado son placas onduladas (anteriores a 1990)?'),
+        'Wie viele Stellen sollen geprüft werden?': (
+            'How many spots should be tested?',
+            'Kaç nokta test edilmeli?',
+            '¿Cuántos puntos hay que analizar?'),
+        'Wird die Überdachung an der Hauswand befestigt?': (
+            'Will the patio roof be fixed to the house wall?',
+            'Çatı ev duvarına sabitlenecek mi?',
+            '¿Se fijará el techo a la pared de la casa?'),
+        'Woraus ist die Mauer?': (
+            'What is the wall made of?',
+            'Duvar neyden yapılmış?',
+            '¿De qué es el muro?'),
+        'Wünschen Sie auch eine Grabeinfassung?': (
+            'Would you also like a grave surround?',
+            'Mezar çerçevesi de istiyor musunuz?',
+            '¿Desea también un bordillo para la tumba?'),
+    },
+    "OPTIONS": {
+        '125 bis 150 mm (z. B. Dunstabzug)': (
+            '125 to 150 mm (e.g. extractor hood)',
+            '125 ila 150 mm (ör. davlumbaz)',
+            '125 a 150 mm (p. ej. campana extractora)'),
+        '3 x 3 m': (
+            '3 x 3 m',
+            '3 x 3 m',
+            '3 x 3 m'),
+        '3 x 4 m': (
+            '3 x 4 m',
+            '3 x 4 m',
+            '3 x 4 m'),
+        'Altputz abschlagen, Unter- und Oberputz neu': (
+            'Hack off old render, new base and finish coat',
+            'Eski sıvayı kazıma, yeni alt ve üst sıva',
+            'Picar el revoco antiguo, capa base y de acabado nuevas'),
+        'Aluminium mit Glas (VSG)': (
+            'Aluminium with glass (laminated safety glass)',
+            'Alüminyum ve cam (lamine güvenlik camı)',
+            'Aluminio con vidrio (laminado de seguridad)'),
+        'Aluminium mit Stegplatten': (
+            'Aluminium with multiwall sheets',
+            'Alüminyum ve polikarbonat levha',
+            'Aluminio con placas alveolares'),
+        'Aluminium-Lamellendach': (
+            'Aluminium louvred roof',
+            'Alüminyum lamelli çatı',
+            'Techo de lamas de aluminio'),
+        'An der Hauswand befestigt': (
+            'Fixed to the house wall',
+            'Ev duvarına sabitlenmiş',
+            'Fijado a la pared de la casa'),
+        'Aufsparrendämmung': (
+            'Above-rafter insulation',
+            'Mertek üstü yalıtım',
+            'Aislamiento sobre cabios'),
+        'Bestehende Dämmung bleibt': (
+            'Existing insulation stays',
+            'Mevcut yalıtım kalıyor',
+            'Se mantiene el aislamiento existente'),
+        'Bis 100 mm': (
+            'Up to 100 mm',
+            "100 mm'ye kadar",
+            'Hasta 100 mm'),
+        'Bis 200 mm': (
+            'Up to 200 mm',
+            "200 mm'ye kadar",
+            'Hasta 200 mm'),
+        'Bitumenbahnen, zweilagig': (
+            'Bitumen membranes, two layers',
+            'Bitümlü membran, iki kat',
+            'Láminas bituminosas, dos capas'),
+        'Bodenbelag oder Kleber': (
+            'Floor covering or adhesive',
+            'Zemin kaplaması veya yapıştırıcı',
+            'Revestimiento de suelo o adhesivo'),
+        'Bodenplatte': (
+            'Base slab',
+            'Zemin plakası',
+            'Losa de cimentación'),
+        'Bruchstein oder Mischmauerwerk': (
+            'Rubble stone or mixed masonry',
+            'Moloz taş veya karışık duvar',
+            'Mampostería de piedra o mixta'),
+        'Böden, Verkleidungen, Sanitär und Türen': (
+            'Floors, linings, sanitary fittings and doors',
+            'Zeminler, kaplamalar, sıhhi tesisat ve kapılar',
+            'Suelos, revestimientos, sanitarios y puertas'),
+        'Carport mit Abstellraum': (
+            'Carport with storage room',
+            'Depolu carport',
+            'Carport con trastero'),
+        'Doppelcarport aus Aluminium': (
+            'Double carport, aluminium',
+            'Alüminyum çift carport',
+            'Carport doble de aluminio'),
+        'Doppelcarport aus Holz': (
+            'Double carport, timber',
+            'Ahşap çift carport',
+            'Carport doble de madera'),
+        'Doppelgrab': (
+            'Double grave',
+            'Çift mezar',
+            'Tumba doble'),
+        'Dämmmatten, Dampfbremse und neue Verkleidung': (
+            'Insulation batts, vapour retarder and new lining',
+            'Yalıtım şiltesi, buhar freni ve yeni kaplama',
+            'Mantas aislantes, freno de vapor y revestimiento nuevo'),
+        'Dämmmatten, nicht begehbar': (
+            'Insulation batts, not walkable',
+            'Yalıtım şiltesi, üzerinde yürünemez',
+            'Mantas aislantes, no transitable'),
+        'Dämmplatten mit begehbarem Belag': (
+            'Insulation boards with walkable decking',
+            'Üzerinde yürünebilir kaplamalı yalıtım levhası',
+            'Paneles aislantes con suelo transitable'),
+        'EPDM-Kautschukbahn': (
+            'EPDM rubber membrane',
+            'EPDM kauçuk membran',
+            'Lámina de caucho EPDM'),
+        'EPS (Styropor)': (
+            'EPS (polystyrene)',
+            'EPS (strafor)',
+            'EPS (poliestireno)'),
+        'Edelstahl mit Glas': (
+            'Stainless steel with glass',
+            'Paslanmaz çelik ve cam',
+            'Acero inoxidable con vidrio'),
+        'Ein- oder Zweifamilienhaus, Standard': (
+            'Detached or two-family house, standard',
+            'Tek veya iki aileli ev, standart',
+            'Vivienda unifamiliar o bifamiliar, estándar'),
+        'Ein- oder Zweifamilienhaus, einfach': (
+            'Detached or two-family house, simple',
+            'Tek veya iki aileli ev, basit',
+            'Vivienda unifamiliar o bifamiliar, sencilla'),
+        'Ein- oder Zweifamilienhaus, verwinkelt oder groß': (
+            'Detached or two-family house, complex or large',
+            'Tek veya iki aileli ev, girintili çıkıntılı veya büyük',
+            'Vivienda unifamiliar o bifamiliar, compleja o grande'),
+        'Einblasdämmung (Zellulose)': (
+            'Blown-in insulation (cellulose)',
+            'Üfleme yalıtım (selüloz)',
+            'Aislamiento insuflado (celulosa)'),
+        'Einblasen hinter die bestehende Verkleidung': (
+            'Blow in behind the existing lining',
+            'Mevcut kaplamanın arkasına üfleme',
+            'Insuflar detrás del revestimiento existente'),
+        'Einzelcarport aus Aluminium': (
+            'Single carport, aluminium',
+            'Alüminyum tekli carport',
+            'Carport individual de aluminio'),
+        'Einzelcarport aus Holz': (
+            'Single carport, timber',
+            'Ahşap tekli carport',
+            'Carport individual de madera'),
+        'Einzelgrab': (
+            'Single grave',
+            'Tekli mezar',
+            'Tumba individual'),
+        'Einzelne Ziegel kaputt oder verrutscht': (
+            'Individual tiles broken or slipped',
+            'Tek tük kiremit kırık veya kaymış',
+            'Tejas sueltas rotas o desplazadas'),
+        'Extensiv (Sedum, Kräuter)': (
+            'Extensive (sedum, herbs)',
+            'Ekstansif (sedum, otlar)',
+            'Extensiva (sedum, hierbas)'),
+        'Extensiv begrünen': (
+            'Extensive green roof',
+            'Ekstansif yeşillendirme',
+            'Ajardinamiento extensivo'),
+        'Fertiggaube': (
+            'Prefabricated dormer',
+            'Hazır çatı penceresi',
+            'Buhardilla prefabricada'),
+        'Flachdach': (
+            'Flat roof',
+            'Düz çatı',
+            'Cubierta plana'),
+        'Flüssigkunststoff': (
+            'Liquid plastic coating',
+            'Sıvı plastik kaplama',
+            'Impermeabilizante líquido'),
+        'Gipsfaser': (
+            'Gypsum fibreboard',
+            'Alçı elyaf levha',
+            'Placa de fibra de yeso'),
+        'Gipskarton imprägniert (Feuchtraum)': (
+            'Moisture-resistant plasterboard (wet room)',
+            'Neme dayanıklı alçıpan (ıslak hacim)',
+            'Placa de yeso hidrófuga (zona húmeda)'),
+        'Gipsputz': (
+            'Gypsum plaster',
+            'Alçı sıva',
+            'Enlucido de yeso'),
+        'Glas (VSG) mit Wandhaltern': (
+            'Glass (laminated safety glass) with wall brackets',
+            'Duvar tutuculu cam (lamine güvenlik camı)',
+            'Vidrio (laminado de seguridad) con soportes de pared'),
+        'Holz mit Glas': (
+            'Timber with glass',
+            'Ahşap ve cam',
+            'Madera con vidrio'),
+        'Holz mit Stegplatten': (
+            'Timber with multiwall sheets',
+            'Ahşap ve polikarbonat levha',
+            'Madera con placas alveolares'),
+        'Holzfaser oder Kork': (
+            'Wood fibre or cork',
+            'Ahşap elyaf veya mantar',
+            'Fibra de madera o corcho'),
+        'Intensiv (Stauden, Rasen, Gehölze)': (
+            'Intensive (perennials, lawn, shrubs)',
+            'Entansif (çok yıllık bitkiler, çim, çalılar)',
+            'Intensiva (vivaces, césped, arbustos)'),
+        'Intensiv begrünen': (
+            'Intensive green roof',
+            'Entansif yeşillendirme',
+            'Ajardinamiento intensivo'),
+        'Intensiv reinigen, starker Moosbewuchs': (
+            'Deep clean, heavy moss growth',
+            'Yoğun temizlik, yoğun yosun',
+            'Limpieza intensa, mucho musgo'),
+        'Kalkzementputz': (
+            'Lime-cement plaster',
+            'Kireç-çimento sıva',
+            'Revoco de cal y cemento'),
+        'Kein Laubschutz': (
+            'No leaf guard',
+            'Yaprak koruma yok',
+            'Sin protección contra hojas'),
+        'Kunststoffbahn (PVC oder FPO)': (
+            'Plastic membrane (PVC or FPO)',
+            'Plastik membran (PVC veya FPO)',
+            'Lámina sintética (PVC o FPO)'),
+        'Laubschutzgitter neu montieren': (
+            'Fit new leaf guards',
+            'Yeni yaprak koruma ızgarası takma',
+            'Instalar rejillas nuevas contra hojas'),
+        'Laubschutzgitter vorhanden, abnehmen und wieder einsetzen': (
+            'Leaf guards present, remove and refit',
+            'Yaprak koruma ızgarası var, sökme ve geri takma',
+            'Rejillas existentes, retirar y volver a colocar'),
+        'Lehmputz': (
+            'Clay plaster',
+            'Kil sıva',
+            'Revoco de arcilla'),
+        'Leicht, Laub obenauf': (
+            'Light, leaves on top',
+            'Hafif, üstte yapraklar',
+            'Ligero, hojas por encima'),
+        'Mehrfamilienhaus mit 3 bis 6 Wohnungen': (
+            'Apartment building with 3 to 6 flats',
+            '3 ila 6 daireli apartman',
+            'Edificio de 3 a 6 viviendas'),
+        'Mit Dämmung (XPS)': (
+            'With insulation (XPS)',
+            'Yalıtımlı (XPS)',
+            'Con aislamiento (XPS)'),
+        'Mittel, Laub und Schlamm': (
+            'Medium, leaves and sludge',
+            'Orta, yaprak ve çamur',
+            'Medio, hojas y lodo'),
+        'Noch offen, bitte beraten': (
+            'Not decided yet, please advise',
+            'Henüz belli değil, lütfen danışmanlık verin',
+            'Aún sin decidir, por favor asesóreme'),
+        'Nur neuer Oberputz auf den Bestand': (
+            'New finish coat on the existing render only',
+            'Yalnızca mevcut sıva üzerine yeni üst sıva',
+            'Solo capa de acabado nueva sobre lo existente'),
+        'Ohne Dämmung': (
+            'Without insulation',
+            'Yalıtımsız',
+            'Sin aislamiento'),
+        'PUR/PIR': (
+            'PUR/PIR',
+            'PUR/PIR',
+            'PUR/PIR'),
+        'Pergola oder Lamellendach': (
+            'Pergola or louvred roof',
+            'Pergola veya lamelli çatı',
+            'Pérgola o techo de lamas'),
+        'Prüfung mit kleinen Reparaturen': (
+            'Inspection with minor repairs',
+            'Küçük onarımlarla kontrol',
+            'Revisión con pequeñas reparaciones'),
+        'Reinigen': (
+            'Clean',
+            'Temizleme',
+            'Limpiar'),
+        'Reinigen und farbig beschichten': (
+            'Clean and apply a coloured coating',
+            'Temizleme ve renkli kaplama',
+            'Limpiar y aplicar un recubrimiento de color'),
+        'Reinigen und imprägnieren': (
+            'Clean and impregnate',
+            'Temizleme ve emprenye',
+            'Limpiar e impermeabilizar'),
+        'Satteldachgaube': (
+            'Gabled dormer',
+            'Beşik çatılı çatı penceresi',
+            'Buhardilla a dos aguas'),
+        'Schallschutzplatte': (
+            'Acoustic board',
+            'Ses yalıtım levhası',
+            'Placa acústica'),
+        'Schleppgaube': (
+            'Shed dormer',
+            'Asma çatı penceresi',
+            'Buhardilla de faldón'),
+        'Sichtprüfung mit Protokoll': (
+            'Visual inspection with report',
+            'Tutanaklı gözle kontrol',
+            'Inspección visual con informe'),
+        'Stark, verstopft oder bewachsen': (
+            'Heavy, blocked or overgrown',
+            'Yoğun, tıkalı veya bitki bürümüş',
+            'Fuerte, obstruido o con vegetación'),
+        'Steildach': (
+            'Pitched roof',
+            'Eğimli çatı',
+            'Tejado inclinado'),
+        'Streifenfundament': (
+            'Strip foundation',
+            'Şerit temel',
+            'Zapata corrida'),
+        'Sturmschaden an einem Teilbereich': (
+            'Storm damage to part of the roof',
+            'Bir bölümde fırtına hasarı',
+            'Daños por tormenta en una parte'),
+        'Terrassenüberdachung': (
+            'Patio roof',
+            'Teras çatısı',
+            'Techo de terraza'),
+        'Undichte Stelle suchen und abdichten': (
+            'Find and seal the leak',
+            'Sızıntıyı bulma ve kapatma',
+            'Localizar y sellar la gotera'),
+        'Unterputz mit Gewebe und Oberputz': (
+            'Base coat with mesh and finish coat',
+            'Fileli alt sıva ve üst sıva',
+            'Capa base con malla y capa de acabado'),
+        'Urnengrab': (
+            'Urn grave',
+            'Küllük mezarı',
+            'Tumba de urna'),
+        'Vorhanden oder bauseits': (
+            'Existing or provided by the client',
+            'Mevcut veya müşteri tarafından',
+            'Existente o a cargo del cliente'),
+        'Wand, Decke, Rohrisolierung oder Dachplatten': (
+            'Wall, ceiling, pipe lagging or roof sheets',
+            'Duvar, tavan, boru yalıtımı veya çatı levhaları',
+            'Pared, techo, aislamiento de tuberías o placas de cubierta'),
+        'XPS': (
+            'XPS',
+            'XPS',
+            'XPS'),
+        'Zusätzlich Putz und Fliesen bis auf das Mauerwerk': (
+            'Also plaster and tiles down to the masonry',
+            'Ayrıca sıva ve fayansları duvara kadar',
+            'Además revoco y azulejos hasta la mampostería'),
+        'Zwischensparrendämmung von außen': (
+            'Between-rafter insulation from outside',
+            'Dışarıdan mertekler arası yalıtım',
+            'Aislamiento entre cabios desde fuera'),
+    },
+    "QUOTE_LINES": {
+        'Altputz abschlagen und entsorgen': (
+            'Hack off and dispose of old plaster',
+            'Eski sıvayı kazıma ve bertaraf etme',
+            'Picar y eliminar el revoco antiguo'),
+        'Anfahrt zum Friedhof und Einrichten': (
+            'Travel to the cemetery and setup',
+            'Mezarlığa ulaşım ve hazırlık',
+            'Desplazamiento al cementerio y preparación'),
+        'Anfahrt, Leiter oder Dachzugang sichern': (
+            'Travel, secure ladder or roof access',
+            'Ulaşım, merdiven veya çatı erişimini emniyete alma',
+            'Desplazamiento, asegurar escalera o acceso al tejado'),
+        'Arbeitsraum verfüllen und verdichten': (
+            'Backfill and compact the working space',
+            'Çalışma boşluğunu doldurma ve sıkıştırma',
+            'Rellenar y compactar la zanja de trabajo'),
+        'Asbestzement-Altdeckung emissionsarm abnehmen und verpacken': (
+            'Remove and pack old asbestos-cement roofing with low emissions',
+            'Eski asbestli çimento kaplamayı düşük emisyonla sökme ve paketleme',
+            'Retirar y embalar la cubierta antigua de fibrocemento con amianto con baja emisión'),
+        'Aufgraben bis Fundament (Bagger und Handschachtung)': (
+            'Excavate down to the foundation (digger and hand digging)',
+            'Temele kadar kazı (ekskavatör ve el kazısı)',
+            'Excavar hasta la cimentación (excavadora y a mano)'),
+        'Aufsparrendämmung (PIR) mit Dampfbremse und Konterlattung': (
+            'Above-rafter insulation (PIR) with vapour retarder and counter-battens',
+            'Buhar freni ve karşı çıtalı mertek üstü yalıtım (PIR)',
+            'Aislamiento sobre cabios (PIR) con freno de vapor y contrarrastrel'),
+        'Bausatz aufbauen, ausrichten und befestigen (zwei Monteure)': (
+            'Assemble, align and fix the kit (two fitters)',
+            'Kiti kurma, hizalama ve sabitleme (iki montajcı)',
+            'Montar, alinear y fijar el kit (dos montadores)'),
+        'Befestigungs- und Kleinmaterial': (
+            'Fixings and sundries',
+            'Bağlantı ve küçük malzeme',
+            'Fijaciones y material menor'),
+        'Begehbaren Belag (Verlegeplatten) verlegen': (
+            'Lay walkable decking (flooring boards)',
+            'Üzerinde yürünebilir kaplama (döşeme levhası) serme',
+            'Colocar suelo transitable (tableros)'),
+        'Begehung, Materialprobe entnehmen und Befund': (
+            'Site visit, take material sample and findings',
+            'Yerinde inceleme, malzeme numunesi alma ve bulgu',
+            'Visita, toma de muestra de material y dictamen'),
+        'Belag emissionsarm entfernen, Untergrund reinigen': (
+            'Remove covering with low emissions, clean the substrate',
+            'Kaplamayı düşük emisyonla sökme, zemini temizleme',
+            'Retirar el revestimiento con baja emisión, limpiar el soporte'),
+        'Beton C25/30 einbringen und abziehen (ca. 20 cm)': (
+            'Place and screed C25/30 concrete (approx. 20 cm)',
+            'C25/30 beton dökme ve mastarlama (yakl. 20 cm)',
+            'Verter y reglear hormigón C25/30 (aprox. 20 cm)'),
+        'Bitumendickbeschichtung zweilagig': (
+            'Thick bitumen coating, two layers',
+            'Kalın bitüm kaplama, iki kat',
+            'Recubrimiento bituminoso grueso, dos capas'),
+        'Bohren, Wandhalter setzen, Vordach montieren und abdichten': (
+            'Drill, set wall brackets, mount and seal the canopy',
+            'Delme, duvar tutucularını takma, saçağı monte etme ve yalıtma',
+            'Taladrar, colocar soportes, montar y sellar la marquesina'),
+        'Bohrlöcher setzen und ausblasen': (
+            'Drill and blow out holes',
+            'Delik açma ve üfleyerek temizleme',
+            'Taladrar y soplar los agujeros'),
+        'Bohrlöcher setzen, Granulat einblasen, Löcher verschließen': (
+            'Drill holes, blow in granules, close holes',
+            'Delik açma, granül üfleme, delikleri kapatma',
+            'Taladrar, insuflar granulado, cerrar los agujeros'),
+        'Buchstabe einhauen bzw. setzen und ausmalen': (
+            'Carve or set and paint a letter',
+            'Harf oyma veya yerleştirme ve boyama',
+            'Grabar o colocar y pintar una letra'),
+        'Carport aufstellen und eindecken': (
+            'Erect and roof the carport',
+            'Carportu kurma ve örtme',
+            'Montar y cubrir el carport'),
+        'Carport-Bausatz mit Dacheindeckung liefern': (
+            'Supply carport kit with roofing',
+            'Çatı kaplamalı carport kiti teslimi',
+            'Suministrar kit de carport con cubierta'),
+        'Dach begehen, prüfen und Protokoll erstellen': (
+            'Walk and inspect the roof, write a report',
+            'Çatıyı gezme, kontrol etme ve tutanak hazırlama',
+            'Recorrer e inspeccionar el tejado, redactar informe'),
+        'Dach öffnen, Sparren auswechseln, Gaube abbinden und aufstellen': (
+            'Open the roof, trim rafters, frame and erect the dormer',
+            'Çatıyı açma, mertekleri değiştirme, çatı penceresini çatma ve kurma',
+            'Abrir el tejado, cambiar cabios, armar y levantar la buhardilla'),
+        'Dachbeschichtung in zwei Lagen': (
+            'Roof coating in two coats',
+            'İki kat çatı kaplaması',
+            'Recubrimiento del tejado en dos capas'),
+        'Dachfläche reinigen, Moos und Ablagerungen entfernen': (
+            'Clean the roof surface, remove moss and deposits',
+            'Çatı yüzeyini temizleme, yosun ve birikintileri giderme',
+            'Limpiar el tejado, quitar musgo y depósitos'),
+        'Dampfbremse verlegen und luftdicht verkleben': (
+            'Lay vapour retarder and tape airtight',
+            'Buhar frenini serme ve hava geçirmez yapıştırma',
+            'Colocar freno de vapor y sellar hermético'),
+        'Drainage mit Kiespackung': (
+            'Drainage with gravel pack',
+            'Çakıl dolgulu drenaj',
+            'Drenaje con relleno de grava'),
+        'Drainage, Filtervlies, Substrat und Bepflanzung': (
+            'Drainage, filter fleece, substrate and planting',
+            'Drenaj, filtre keçesi, substrat ve bitkilendirme',
+            'Drenaje, geotextil filtrante, sustrato y plantación'),
+        'Dämmmatten mit Dampfbremse verlegen': (
+            'Lay insulation batts with vapour retarder',
+            'Buhar frenli yalıtım şiltesi serme',
+            'Colocar mantas aislantes con freno de vapor'),
+        'Dämmmatten zwischen die Sparren klemmen': (
+            'Fit insulation batts between rafters',
+            'Yalıtım şiltelerini mertekler arasına sıkıştırma',
+            'Encajar mantas aislantes entre cabios'),
+        'Dämmplatten an die Kellerdecke kleben und dübeln': (
+            'Glue and dowel insulation boards to the basement ceiling',
+            'Yalıtım levhalarını bodrum tavanına yapıştırma ve dübelleme',
+            'Pegar y fijar paneles aislantes al techo del sótano'),
+        'Dämmstoff einblasen (Dämmsack-Verfahren)': (
+            'Blow in insulation (membrane bag method)',
+            'Yalıtım malzemesi üfleme (yalıtım torbası yöntemi)',
+            'Insuflar aislamiento (método de bolsa)'),
+        'Einbauten, Beläge und Verkleidungen ausbauen, sortieren': (
+            'Remove and sort fittings, coverings and linings',
+            'Gömme donanım, kaplama ve panelleri sökme, ayrıştırma',
+            'Desmontar y clasificar instalaciones, revestimientos y forros'),
+        'Einblasmaschine, Anfahrt und Einrichtung': (
+            'Blowing machine, travel and setup',
+            'Üfleme makinesi, ulaşım ve hazırlık',
+            'Máquina de insuflado, desplazamiento y preparación'),
+        'Entsorgung des Steins': (
+            'Disposal of the stone',
+            'Taşın bertarafı',
+            'Eliminación de la piedra'),
+        'Extensive Begrünung (Drainage, Substrat, Sedum)': (
+            'Extensive greening (drainage, substrate, sedum)',
+            'Ekstansif yeşillendirme (drenaj, substrat, sedum)',
+            'Ajardinamiento extensivo (drenaje, sustrato, sedum)'),
+        'Fallrohr reinigen und durchspülen': (
+            'Clean and flush the downpipe',
+            'İniş borusunu temizleme ve yıkama',
+            'Limpiar y enjuagar la bajante'),
+        'Faserzement-Wellplatten emissionsarm abnehmen und verpacken': (
+            'Remove and pack corrugated fibre-cement sheets with low emissions',
+            'Oluklu elyaf çimento levhaları düşük emisyonla sökme ve paketleme',
+            'Retirar y embalar placas onduladas de fibrocemento con baja emisión'),
+        'Fundament bzw. Bodenplatte abbrechen': (
+            'Break out foundation or base slab',
+            'Temel veya zemin plakasını kırma',
+            'Demoler cimentación o losa'),
+        'Fundament setzen, Grabstein aufstellen und verdübeln': (
+            'Set the foundation, erect and dowel the headstone',
+            'Temel atma, mezar taşını dikme ve dübelleme',
+            'Hacer el cimiento, colocar y anclar la lápida'),
+        'Gebäude maschinell abbrechen, Material trennen': (
+            'Demolish the building by machine, separate materials',
+            'Binayı makineyle yıkma, malzemeleri ayırma',
+            'Demoler el edificio con máquina, separar materiales'),
+        'Gedämmte Bodentreppe einbauen': (
+            'Install an insulated loft ladder',
+            'Yalıtımlı çatı merdiveni takma',
+            'Instalar escalera de desván aislada'),
+        'Grabeinfassung aus Naturstein': (
+            'Natural stone grave surround',
+            'Doğal taş mezar çerçevesi',
+            'Bordillo de tumba de piedra natural'),
+        'Grabmal und Fundament abbauen, abtransportieren': (
+            'Dismantle the monument and foundation, remove',
+            'Mezar anıtını ve temelini sökme, taşıma',
+            'Desmontar el monumento y el cimiento, retirar'),
+        'Grabstein aus Naturstein, bearbeitet': (
+            'Natural stone headstone, worked',
+            'İşlenmiş doğal taş mezar taşı',
+            'Lápida de piedra natural, labrada'),
+        'Grabstein reinigen, schleifen und Schrift nachziehen': (
+            'Clean and grind the headstone, renew the lettering',
+            'Mezar taşını temizleme, zımparalama ve yazıyı yenileme',
+            'Limpiar y pulir la lápida, repasar la inscripción'),
+        'Holz, Dämmung, Eindeckung und Verblechung': (
+            'Timber, insulation, roofing and metal flashing',
+            'Ahşap, yalıtım, kaplama ve sac işleri',
+            'Madera, aislamiento, cubierta y chapa'),
+        'Hubsteiger mit Bedienung': (
+            'Aerial work platform with operator',
+            'Operatörlü personel yükseltici',
+            'Plataforma elevadora con operador'),
+        'Imprägnierung auftragen': (
+            'Apply impregnation',
+            'Emprenye uygulama',
+            'Aplicar impregnación'),
+        'Injektionscreme einbringen, Bohrlöcher verschließen': (
+            'Inject cream, close the holes',
+            'Enjeksiyon kremi verme, delikleri kapatma',
+            'Inyectar crema, cerrar los agujeros'),
+        'Inschrift je Buchstabe': (
+            'Inscription per letter',
+            'Harf başına yazı',
+            'Inscripción por letra'),
+        'Intensive Begrünung (Drainage, Substrat, Bepflanzung)': (
+            'Intensive greening (drainage, substrate, planting)',
+            'Entansif yeşillendirme (drenaj, substrat, bitkilendirme)',
+            'Ajardinamiento intensivo (drenaje, sustrato, plantación)'),
+        'Kernbohrung nass, Bohrkern entfernen': (
+            'Wet core drilling, remove the core',
+            'Islak karot delme, karotu çıkarma',
+            'Perforación en húmedo, retirar el testigo'),
+        'Kleber und Dübel': (
+            'Adhesive and dowels',
+            'Yapıştırıcı ve dübel',
+            'Adhesivo y tacos'),
+        'Kleine Reparaturen (Ziegel, Anschlüsse, Rinnenhalter)': (
+            'Minor repairs (tiles, junctions, gutter brackets)',
+            'Küçük onarımlar (kiremit, bağlantılar, oluk tutucuları)',
+            'Pequeñas reparaciones (tejas, encuentros, soportes de canalón)'),
+        'Lamellenpergola aus Aluminium liefern': (
+            'Supply aluminium louvred pergola',
+            'Alüminyum lamelli pergola teslimi',
+            'Suministrar pérgola de lamas de aluminio'),
+        'Laubschutzgitter liefern und montieren': (
+            'Supply and fit leaf guards',
+            'Yaprak koruma ızgarası teslimi ve montajı',
+            'Suministrar e instalar rejillas contra hojas'),
+        'Leiter stellen, sichern und Einrichten': (
+            'Set up and secure ladder, setup',
+            'Merdiveni kurma, emniyete alma ve hazırlık',
+            'Colocar y asegurar la escalera, preparación'),
+        'Lieferung': (
+            'Delivery',
+            'Teslimat',
+            'Entrega'),
+        'Mineralische Dichtschlämme zweilagig': (
+            'Mineral sealing slurry, two coats',
+            'Mineral yalıtım harcı, iki kat',
+            'Mortero impermeable mineral, dos capas'),
+        'Montage der Überdachung (zwei Monteure)': (
+            'Installation of the canopy (two fitters)',
+            'Çatının montajı (iki montajcı)',
+            'Montaje del techo (dos montadores)'),
+        'Motor mit Steuerung, Montage und Einstellen': (
+            'Motor with control, fitting and adjustment',
+            'Kumandalı motor, montaj ve ayar',
+            'Motor con control, montaje y ajuste'),
+        'Mutterboden abtragen, Planum herstellen': (
+            'Strip topsoil, prepare the formation',
+            'Üst toprağı alma, tesviye yapma',
+            'Retirar tierra vegetal, nivelar la explanada'),
+        'Noppenbahn als Schutzschicht': (
+            'Dimpled membrane as protection layer',
+            'Koruma katmanı olarak kabarcıklı membran',
+            'Lámina de nódulos como capa protectora'),
+        'Oberputz (Silikatputz) auftragen und strukturieren': (
+            'Apply and texture finish coat (silicate render)',
+            'Üst sıvayı (silikat sıva) uygulama ve dokulandırma',
+            'Aplicar y texturizar la capa de acabado (revoco de silicato)'),
+        'Pergola aufstellen, ausrichten und verankern': (
+            'Erect, align and anchor the pergola',
+            'Pergolayı kurma, hizalama ve sabitleme',
+            'Montar, alinear y anclar la pérgola'),
+        'Perimeterdämmung XPS kleben': (
+            'Glue XPS perimeter insulation',
+            'XPS perimetre yalıtımı yapıştırma',
+            'Pegar aislamiento perimetral XPS'),
+        'Perimeterdämmung XPS unter der Platte': (
+            'XPS perimeter insulation under the slab',
+            'Plaka altı XPS perimetre yalıtımı',
+            'Aislamiento perimetral XPS bajo la losa'),
+        'Punktfundament je Pfosten': (
+            'Pad foundation per post',
+            'Dikme başına tekil temel',
+            'Zapata por poste'),
+        'Punktfundamente (6 Stück)': (
+            'Pad foundations (6)',
+            'Tekil temeller (6 adet)',
+            'Zapatas aisladas (6 unidades)'),
+        'Putz maschinell auftragen und glätten (ca. 10 mm)': (
+            'Machine-apply and smooth plaster (approx. 10 mm)',
+            'Sıvayı makineyle uygulama ve perdahlama (yakl. 10 mm)',
+            'Aplicar a máquina y alisar el enlucido (aprox. 10 mm)'),
+        'Rinne reinigen, Laub und Schlamm entsorgen': (
+            'Clean the gutter, dispose of leaves and sludge',
+            'Oluğu temizleme, yaprak ve çamuru bertaraf etme',
+            'Limpiar el canalón, eliminar hojas y lodo'),
+        'Sanierputz auftragen': (
+            'Apply renovation plaster',
+            'Sanasyon sıvası uygulama',
+            'Aplicar revoco de saneamiento'),
+        'Schadstelle reparieren, Ziegel tauschen': (
+            'Repair the damaged area, replace tiles',
+            'Hasarlı yeri onarma, kiremitleri değiştirme',
+            'Reparar la zona dañada, cambiar tejas'),
+        'Schalung und Bewehrung': (
+            'Formwork and reinforcement',
+            'Kalıp ve donatı',
+            'Encofrado y armadura'),
+        'Schneefanggitter mit Haltern montieren': (
+            'Fit snow guards with brackets',
+            'Tutuculu kar tutucu ızgara montajı',
+            'Instalar paranieves con soportes'),
+        'Schottertragschicht einbauen und verdichten': (
+            'Place and compact the gravel sub-base',
+            'Kırmataş taşıyıcı tabakayı serme ve sıkıştırma',
+            'Colocar y compactar la base de grava'),
+        'Schutzmaßnahmen, Baustelleneinrichtung und Transport Asbest': (
+            'Protective measures, site setup and asbestos transport',
+            'Koruma önlemleri, şantiye kurulumu ve asbest taşıma',
+            'Medidas de protección, instalación de obra y transporte del amianto'),
+        'Schwarzbereich, Unterdruckhaltung, Einrichtung und Transport': (
+            'Contaminated zone, negative pressure, setup and transport',
+            'Kirli bölge, negatif basınç, kurulum ve taşıma',
+            'Zona contaminada, depresión, instalación y transporte'),
+        'Seitenwand (Glas oder Stegplatte)': (
+            'Side wall (glass or multiwall sheet)',
+            'Yan duvar (cam veya polikarbonat levha)',
+            'Pared lateral (vidrio o placa alveolar)'),
+        'Sockelputz mit Sockelabdichtung': (
+            'Plinth render with plinth waterproofing',
+            'Subasman yalıtımlı subasman sıvası',
+            'Revoco de zócalo con impermeabilización'),
+        'Sparren aufdoppeln': (
+            'Deepen rafters',
+            'Mertekleri yükseltme',
+            'Recrecer cabios'),
+        'Statiker: Bemessung des Sturzes und Freigabe (Pauschale)': (
+            'Structural engineer: lintel design and approval (flat fee)',
+            'Statik mühendisi: lento hesabı ve onay (götürü)',
+            'Ingeniero de estructuras: cálculo del dintel y aprobación (tarifa fija)'),
+        'Teilfläche neu eindecken, Lattung und Unterspannbahn ergänzen': (
+            'Re-roof part of the area, add battens and underlay',
+            'Kısmi alanı yeniden kaplama, çıta ve altlık membranı tamamlama',
+            'Recubrir una zona, completar rastreles y lámina bajo teja'),
+        'Transport zum Friedhof': (
+            'Transport to the cemetery',
+            'Mezarlığa taşıma',
+            'Transporte al cementerio'),
+        'Untergrund reinigen, grundieren, Haftbrücke': (
+            'Clean and prime the substrate, bonding coat',
+            'Zemini temizleme, astarlama, aderans köprüsü',
+            'Limpiar e imprimar el soporte, puente de adherencia'),
+        'Untergrund vorbereiten, Eckschienen setzen': (
+            'Prepare the substrate, set corner beads',
+            'Zemini hazırlama, köşe profillerini takma',
+            'Preparar el soporte, colocar guardavivos'),
+        'Unterkonstruktion und Gipskarton, gespachtelt Q2': (
+            'Substructure and plasterboard, filled to Q2',
+            'Alt konstrüksiyon ve alçıpan, Q2 macunlu',
+            'Subestructura y placa de yeso, emplastecida Q2'),
+        'Unterputz mit Armierungsgewebe': (
+            'Base coat with reinforcing mesh',
+            'Donatı fileli alt sıva',
+            'Capa base con malla de refuerzo'),
+        'Vor-Ort-Termin, Bestandsaufnahme, Berechnung und Sanierungsfahrplan': (
+            'On-site visit, survey, calculation and renovation roadmap',
+            'Yerinde ziyaret, mevcut durum tespiti, hesaplama ve yenileme yol haritası',
+            'Visita in situ, levantamiento, cálculo y hoja de ruta de rehabilitación'),
+        'Vordach liefern': (
+            'Supply the canopy',
+            'Saçak teslimi',
+            'Suministrar la marquesina'),
+        'Wand reinigen, Fehlstellen schließen': (
+            'Clean the wall, fill defects',
+            'Duvarı temizleme, kusurlu yerleri kapatma',
+            'Limpiar el muro, rellenar defectos'),
+        'Wurzelschutzbahn und Schutzvlies': (
+            'Root barrier membrane and protection fleece',
+            'Kök koruma membranı ve koruma keçesi',
+            'Lámina antirraíces y geotextil protector'),
+        'ZIP-Screen je Seite': (
+            'ZIP screen per side',
+            'Yan başına ZIP perde',
+            'Screen ZIP por lado'),
+        'Zellulose einblasen': (
+            'Blow in cellulose',
+            'Selüloz üfleme',
+            'Insuflar celulosa'),
+        'Zwischensparrendämmung (Mineralwolle) mit Dampfbremse': (
+            'Between-rafter insulation (mineral wool) with vapour retarder',
+            'Buhar frenli mertekler arası yalıtım (mineral yün)',
+            'Aislamiento entre cabios (lana mineral) con freno de vapor'),
+        'Überdachung (Konstruktion, Eindeckung, Rinne) liefern': (
+            'Supply the canopy (frame, roofing, gutter)',
+            'Çatıyı teslim etme (konstrüksiyon, kaplama, oluk)',
+            'Suministrar el techo (estructura, cubierta, canalón)'),
+    },
+    "NOTES": {
+        'An einer gedämmten Fassade (Wärmedämmverbundsystem) sind besondere Abstandsmontagesysteme nötig; der Mehraufwand wird nach Befund angeboten.': (
+            'On an insulated facade (ETICS) special stand-off mounting systems are needed; the extra work is quoted after inspection.',
+            'Yalıtımlı bir cephede (mantolama) özel mesafeli montaj sistemleri gerekir; ek iş inceleme sonrası teklif edilir.',
+            'En una fachada aislada (SATE) se necesitan sistemas de montaje con separación especiales; el trabajo adicional se presupuesta tras la inspección.'),
+        'Angebot gilt für tragfähigen, ebenen Baugrund. Ein Bodengutachten ist nicht im Angebot enthalten.': (
+            'The quote assumes load-bearing, level ground. A soil survey is not included in the quote.',
+            'Teklif taşıyıcı ve düz zemin için geçerlidir. Zemin etüdü teklife dahil değildir.',
+            'La oferta vale para un terreno portante y nivelado. Un estudio geotécnico no está incluido en la oferta.'),
+        'Asbestarbeiten erfolgen durch einen dafür befugten Betrieb. Der Preis ist ein Richtwert; verbindlich wird er nach Begehung und Materialanalyse.': (
+            'Asbestos work is carried out by a company authorised for it. The price is a guide; it becomes binding after a site visit and material analysis.',
+            'Asbest işleri bu konuda yetkili bir firma tarafından yapılır. Fiyat tahminidir; yerinde inceleme ve malzeme analizinden sonra bağlayıcı olur.',
+            'Los trabajos con amianto los realiza una empresa autorizada. El precio es orientativo; será vinculante tras la visita y el análisis del material.'),
+        'Asbestarbeiten erfolgen nach TRGS 519 durch einen Betrieb mit sachkundiger Person. Der Preis ist ein Richtwert; verbindlich wird er nach Begehung und Materialanalyse.': (
+            'Asbestos work is carried out under TRGS 519 by a company with a qualified person. The price is a guide; it becomes binding after a site visit and material analysis.',
+            "Asbest işleri TRGS 519'a göre uzman kişisi olan bir firma tarafından yapılır. Fiyat tahminidir; yerinde inceleme ve malzeme analizinden sonra bağlayıcı olur.",
+            'Los trabajos con amianto se realizan según TRGS 519 por una empresa con persona competente. El precio es orientativo; será vinculante tras la visita y el análisis del material.'),
+        'Bei Bruchstein- oder Mischmauerwerk ist der Verbrauch an Injektionsmittel schwer vorherzusagen; Mehrverbrauch wird nach Aufwand verrechnet.': (
+            'With rubble stone or mixed masonry the amount of injection agent is hard to predict; extra consumption is charged as incurred.',
+            'Moloz taş veya karışık duvarda enjeksiyon malzemesi tüketimi önceden kestirilemez; fazla tüketim harcanan emeğe göre faturalanır.',
+            'En mampostería de piedra o mixta el consumo de producto de inyección es difícil de prever; el consumo adicional se factura según el esfuerzo.'),
+        'Bei einer Dacherneuerung können Mindestanforderungen an die Dämmung gelten; bitte prüfen. Die Dämmung wird als eigene Position angeboten.': (
+            'When a roof is renewed, minimum insulation requirements may apply; please check. Insulation is quoted as a separate item.',
+            'Çatı yenilemede yalıtım için asgari gereksinimler geçerli olabilir; lütfen kontrol edin. Yalıtım ayrı kalem olarak teklif edilir.',
+            'Al renovar un tejado pueden aplicarse requisitos mínimos de aislamiento; compruébelo. El aislamiento se presupuesta como partida aparte.'),
+        'Bei einer Dacherneuerung können nach der Bauordnung des Bundeslandes Mindestanforderungen an die Dämmung gelten; bitte prüfen. Die Dämmung wird als eigene Position angeboten.': (
+            'When a roof is renewed, the state building code may set minimum insulation requirements; please check. Insulation is quoted as a separate item.',
+            'Çatı yenilemede eyalet yapı yönetmeliğine göre yalıtım için asgari gereksinimler geçerli olabilir; lütfen kontrol edin. Yalıtım ayrı kalem olarak teklif edilir.',
+            'Al renovar un tejado, la normativa de edificación del estado federado puede fijar requisitos mínimos de aislamiento; compruébelo. El aislamiento se presupuesta como partida aparte.'),
+        'Bohrungen durch tragende Decken und Wände nur nach Freigabe; die Lage der Bewehrung und von Leitungen ist vorher zu klären.': (
+            'Drilling through load-bearing ceilings and walls only after approval; the position of reinforcement and services must be clarified first.',
+            'Taşıyıcı tavan ve duvarlardan delme yalnızca onaydan sonra; donatı ve hatların yeri önceden netleştirilmelidir.',
+            'Perforaciones en forjados y muros portantes solo tras aprobación; antes debe aclararse la posición de la armadura y de las instalaciones.'),
+        'Der individuelle Sanierungsfahrplan ist ein deutsches Förderinstrument. In Österreich bitte die Förderstellen von Bund und Land anfragen; die Antragstellung ist nicht im Angebot enthalten.': (
+            'The individual renovation roadmap is a German funding instrument. In Austria please ask the federal and state funding bodies; the application is not included in the quote.',
+            "Bireysel yenileme yol haritası bir Alman teşvik aracıdır. Avusturya'da lütfen federal ve eyalet teşvik kurumlarına danışın; başvuru teklife dahil değildir.",
+            'La hoja de ruta individual de rehabilitación es un instrumento de ayudas alemán. En Austria consulte a los organismos de ayudas federales y regionales; la solicitud no está incluida en la oferta.'),
+        'Die Energieberatung für Wohngebäude mit Sanierungsfahrplan wird vom Bund bezuschusst; Höhe und Bedingungen bitte vor Auftrag prüfen (Stand: 42watt.de, 22.12.2026). Die Antragstellung ist nicht im Angebot enthalten.': (
+            'Energy consultation for residential buildings with a renovation roadmap is subsidised by the federal government; please check the amount and conditions before ordering (as of: 42watt.de, 22.12.2026). The application is not included in the quote.',
+            'Yenileme yol haritalı konut enerji danışmanlığı federal hükümetçe desteklenir; tutar ve koşulları sipariş öncesi kontrol edin (Durum: 42watt.de, 22.12.2026). Başvuru teklife dahil değildir.',
+            'La asesoría energética para viviendas con hoja de ruta de rehabilitación está subvencionada por el Estado federal; compruebe importe y condiciones antes del encargo (a fecha: 42watt.de, 22.12.2026). La solicitud no está incluida en la oferta.'),
+        'Die Laboranalyse wird je Probe zum Laborpreis gesondert verrechnet; sie ist nicht im Angebot enthalten.': (
+            "The laboratory analysis is charged separately per sample at the laboratory's price; it is not included in the quote.",
+            'Laboratuvar analizi numune başına laboratuvar fiyatıyla ayrıca faturalanır; teklife dahil değildir.',
+            'El análisis de laboratorio se factura aparte por muestra al precio del laboratorio; no está incluido en la oferta.'),
+        'Die Tragfähigkeit des Dachs für die zusätzliche Last des Gründachs ist vorab bauseits bzw. durch einen Statiker zu bestätigen; die statische Prüfung ist nicht im Angebot enthalten.': (
+            "The roof's capacity for the extra load of the green roof must be confirmed beforehand by the client or a structural engineer; the structural check is not included in the quote.",
+            'Çatının yeşil çatının ek yükünü taşıyabileceği önceden müşteri veya bir statik mühendisi tarafından onaylanmalıdır; statik kontrol teklife dahil değildir.',
+            'La capacidad del tejado para la carga adicional de la cubierta verde debe confirmarla antes el cliente o un ingeniero de estructuras; la comprobación estructural no está incluida en la oferta.'),
+        'Die Ursache der Feuchte (aufsteigend, seitlich eindringend, Kondensat oder Leitungsschaden) ist vor Beginn zu klären; ein Feuchtegutachten ist nicht im Angebot enthalten.': (
+            'The cause of the damp (rising, penetrating from the side, condensation or a leaking pipe) must be clarified before work starts; a damp survey is not included in the quote.',
+            'Nemin nedeni (yükselen, yandan sızan, yoğuşma veya boru hasarı) işe başlamadan netleştirilmelidir; nem raporu teklife dahil değildir.',
+            'La causa de la humedad (ascendente, filtración lateral, condensación o fuga de tubería) debe aclararse antes de empezar; un informe de humedad no está incluido en la oferta.'),
+        'Eingriffe in tragende Bauteile erfordern eine statische Berechnung und Freigabe vor Arbeitsbeginn. Eine Pauschale für den Statiker ist kalkuliert; aufwendigere Nachweise werden nach Aufwand verrechnet.': (
+            'Work on load-bearing elements requires a structural calculation and approval before work starts. A flat fee for the structural engineer is included; more complex verifications are charged as incurred.',
+            'Taşıyıcı elemanlara müdahale, işe başlamadan önce statik hesap ve onay gerektirir. Statik mühendisi için götürü bedel hesaba katılmıştır; daha kapsamlı kanıtlar harcanan emeğe göre faturalanır.',
+            'Intervenir en elementos portantes requiere cálculo estructural y aprobación antes de empezar. Se ha calculado una tarifa fija para el ingeniero de estructuras; las justificaciones más complejas se facturan según el esfuerzo.'),
+        'Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung durch einen dafür befugten Betrieb sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie).': (
+            'Fibre-cement sheets from before 1990 may contain asbestos. Removal, packing and disposal of the old roofing by an authorised company are included in the quote (protective measures, site setup, landfill).',
+            '1990 öncesine ait elyaf çimento levhalar asbest içerebilir. Eski kaplamanın yetkili bir firma tarafından sökülmesi, paketlenmesi ve bertarafı teklife dahildir (koruma önlemleri, şantiye kurulumu, döküm alanı).',
+            'Las placas de fibrocemento anteriores a 1990 pueden contener amianto. La retirada, el embalaje y la eliminación de la cubierta antigua por una empresa autorizada están incluidos en la oferta (medidas de protección, instalación de obra, vertedero).'),
+        'Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung nach TRGS 519 durch eine sachkundige Person sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie).': (
+            'Fibre-cement sheets from before 1990 may contain asbestos. Removal, packing and disposal of the old roofing under TRGS 519 by a qualified person are included in the quote (protective measures, site setup, landfill).',
+            "1990 öncesine ait elyaf çimento levhalar asbest içerebilir. Eski kaplamanın TRGS 519'a göre uzman bir kişi tarafından sökülmesi, paketlenmesi ve bertarafı teklife dahildir (koruma önlemleri, şantiye kurulumu, döküm alanı).",
+            'Las placas de fibrocemento anteriores a 1990 pueden contener amianto. La retirada, el embalaje y la eliminación de la cubierta antigua según TRGS 519 por una persona competente están incluidos en la oferta (medidas de protección, instalación de obra, vertedero).'),
+        'Fenster, Innenausbau der Gaube und die Baugenehmigung sind nicht im Angebot enthalten und werden gesondert angeboten.': (
+            "Windows, the dormer's interior finishing and the building permit are not included in the quote and are quoted separately.",
+            'Pencereler, çatı penceresinin iç donanımı ve yapı ruhsatı teklife dahil değildir ve ayrıca teklif edilir.',
+            'Las ventanas, el acabado interior de la buhardilla y la licencia de obra no están incluidos en la oferta y se presupuestan aparte.'),
+        'Flachdächer sollten zweimal im Jahr kontrolliert werden, im Frühjahr und im Herbst.': (
+            'Flat roofs should be inspected twice a year, in spring and in autumn.',
+            'Düz çatılar yılda iki kez, ilkbaharda ve sonbaharda kontrol edilmelidir.',
+            'Las cubiertas planas deben revisarse dos veces al año, en primavera y en otoño.'),
+        'Folgeschäden durch eingedrungenes Wasser an Dämmung, Decken und Innenräumen sind nicht enthalten.': (
+            'Consequential damage from water ingress to insulation, ceilings and interiors is not included.',
+            'Sızan suyun yalıtım, tavan ve iç mekânlarda yol açtığı sonraki hasarlar dahil değildir.',
+            'Los daños derivados del agua infiltrada en aislamiento, techos e interiores no están incluidos.'),
+        'Fundamente sind vorhanden bzw. werden bauseits hergestellt; sie sind nicht im Angebot enthalten.': (
+            'Foundations exist or are made by the client; they are not included in the quote.',
+            'Temeller mevcuttur veya müşteri tarafından yapılır; teklife dahil değildir.',
+            'Los cimientos existen o los hace el cliente; no están incluidos en la oferta.'),
+        'Für das Aufstellen und Abbauen ist eine Genehmigung der Friedhofsverwaltung nötig; deren Gebühr ist nicht im Angebot enthalten.': (
+            'Setting and removing require a permit from the cemetery administration; its fee is not included in the quote.',
+            'Dikme ve sökme için mezarlık idaresinin izni gerekir; bu iznin harcı teklife dahil değildir.',
+            'Colocar y desmontar requiere un permiso de la administración del cementerio; su tasa no está incluida en la oferta.'),
+        'Laub und Schlamm aus der Rinne werden mitgenommen und entsorgt. Schäden an Rinne, Rinnenhaltern oder Fallrohren werden gemeldet und gesondert angeboten.': (
+            'Leaves and sludge from the gutter are taken away and disposed of. Damage to the gutter, brackets or downpipes is reported and quoted separately.',
+            'Oluktaki yaprak ve çamur alınıp bertaraf edilir. Oluk, oluk tutucuları veya iniş borularındaki hasarlar bildirilir ve ayrıca teklif edilir.',
+            'Las hojas y el lodo del canalón se retiran y eliminan. Los daños en canalón, soportes o bajantes se comunican y se presupuestan aparte.'),
+        'Leitungen im Erdreich (Wasser, Strom, Gas, Kanal) sind vor dem Aufgraben bauseits anzugeben. Pflaster, Beete und Wege an der Hauswand werden nicht wiederhergestellt.': (
+            'Underground services (water, power, gas, sewer) must be indicated by the client before excavation. Paving, beds and paths along the house wall are not reinstated.',
+            'Topraktaki hatlar (su, elektrik, gaz, kanalizasyon) kazıdan önce müşteri tarafından bildirilmelidir. Ev duvarı boyunca kaldırım, tarh ve yollar eski hâline getirilmez.',
+            'Las instalaciones enterradas (agua, electricidad, gas, alcantarillado) debe indicarlas el cliente antes de excavar. El pavimento, los parterres y los caminos junto a la casa no se reponen.'),
+        'Nach § 35 GModG ist die oberste Geschossdecke auf einen U-Wert von höchstens 0,24 W/(m²K) zu dämmen. Bei selbst bewohnten Ein- und Zweifamilienhäusern gilt die Pflicht für neue Eigentümer innerhalb von zwei Jahren nach dem Eigentümerwechsel (Stand: 42watt.de 12/2026 und co2online.de 04.09.2025, bitte prüfen).': (
+            'Under § 35 GModG the top-floor ceiling must be insulated to a U-value of at most 0.24 W/(m²K). For owner-occupied detached and two-family houses the duty applies to new owners within two years of the change of ownership (as of: 42watt.de 12/2026 and co2online.de 04.09.2025, please check).',
+            "§ 35 GModG'ye göre en üst kat tavanı en fazla 0,24 W/(m²K) U değerine kadar yalıtılmalıdır. Sahibinin oturduğu tek ve iki aileli evlerde yükümlülük, yeni sahipler için mülkiyet değişikliğinden sonraki iki yıl içinde geçerlidir (Durum: 42watt.de 12/2026 ve co2online.de 04.09.2025, lütfen kontrol edin).",
+            'Según el § 35 GModG el forjado del último piso debe aislarse hasta un valor U máximo de 0,24 W/(m²K). En viviendas unifamiliares y bifamiliares ocupadas por sus dueños la obligación rige para los nuevos propietarios en los dos años siguientes al cambio de titularidad (a fecha: 42watt.de 12/2026 y co2online.de 04.09.2025, compruébelo).'),
+        'Ob eine Baubewilligung oder Bauanzeige nötig ist, regelt die Bauordnung des Bundeslandes; bitte vor Auftrag bei der Gemeinde prüfen. Einreichung und Gebühren sind nicht im Angebot enthalten.': (
+            'Whether a building permit or building notice is needed is set by the state building code; please check with the municipality before ordering. Submission and fees are not included in the quote.',
+            'Yapı ruhsatı veya yapı bildirimi gerekip gerekmediğini eyalet yapı yönetmeliği belirler; lütfen sipariş öncesi belediyeye danışın. Başvuru ve harçlar teklife dahil değildir.',
+            'Si se necesita licencia o comunicación de obra lo regula la normativa de edificación del estado federado; consulte al ayuntamiento antes del encargo. La presentación y las tasas no están incluidas en la oferta.'),
+        'Ob eine Baugenehmigung nötig ist, regelt die Landesbauordnung; Größe, Abstand zur Grenze und Lage entscheiden. Bitte vor Auftrag beim Bauamt prüfen. Antrag und Gebühren sind nicht im Angebot enthalten.': (
+            'Whether a building permit is needed is set by the state building code; size, distance to the boundary and location decide. Please check with the building authority before ordering. Application and fees are not included in the quote.',
+            'Yapı ruhsatı gerekip gerekmediğini eyalet yapı yönetmeliği belirler; boyut, sınıra mesafe ve konum belirleyicidir. Lütfen sipariş öncesi yapı dairesine danışın. Başvuru ve harçlar teklife dahil değildir.',
+            'Si se necesita licencia de obra lo regula la normativa de edificación del estado federado; deciden el tamaño, la distancia al lindero y la ubicación. Consulte a la oficina de urbanismo antes del encargo. La solicitud y las tasas no están incluidas en la oferta.'),
+        'Ob eine Förderung möglich ist, bitte vor Auftrag bei der Förderstelle prüfen; die Antragstellung ist nicht im Angebot enthalten.': (
+            'Please check with the funding body before ordering whether funding is possible; the application is not included in the quote.',
+            'Teşvik mümkün olup olmadığını lütfen sipariş öncesi teşvik kurumuna danışın; başvuru teklife dahil değildir.',
+            'Compruebe con el organismo de ayudas antes del encargo si hay subvención posible; la solicitud no está incluida en la oferta.'),
+        'Ob eine Genehmigung nötig ist, regelt die Bauordnung; bitte vor Auftrag bei der Gemeinde prüfen. Antrag und Gebühren sind nicht im Angebot enthalten.': (
+            'Whether a permit is needed is set by the building code; please check with the municipality before ordering. Application and fees are not included in the quote.',
+            'İzin gerekip gerekmediğini yapı yönetmeliği belirler; lütfen sipariş öncesi belediyeye danışın. Başvuru ve harçlar teklife dahil değildir.',
+            'Si se necesita permiso lo regula la normativa de edificación; consulte al ayuntamiento antes del encargo. La solicitud y las tasas no están incluidas en la oferta.'),
+        'Ob eine Pflicht zur Dämmung der obersten Geschossdecke besteht, bitte vor Auftrag prüfen.': (
+            'Please check before ordering whether there is a duty to insulate the top-floor ceiling.',
+            'En üst kat tavanını yalıtma yükümlülüğü olup olmadığını lütfen sipariş öncesi kontrol edin.',
+            'Compruebe antes del encargo si existe obligación de aislar el forjado del último piso.'),
+        'Ob eine Pflicht zur Dämmung der obersten Geschossdecke besteht, richtet sich nach der Bauordnung des Bundeslandes; bitte prüfen.': (
+            'Whether there is a duty to insulate the top-floor ceiling depends on the state building code; please check.',
+            'En üst kat tavanını yalıtma yükümlülüğü olup olmadığı eyalet yapı yönetmeliğine bağlıdır; lütfen kontrol edin.',
+            'Si existe obligación de aislar el forjado del último piso depende de la normativa de edificación del estado federado; compruébelo.'),
+        'Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Bauordnung des Bundeslandes; die Abklärung ist nicht im Angebot enthalten.': (
+            'Whether the demolition needs a notice or permit is set by the state building code; clarifying this is not included in the quote.',
+            'Yıkım için bildirim veya izin gerekip gerekmediğini eyalet yapı yönetmeliği belirler; bunun açıklığa kavuşturulması teklife dahil değildir.',
+            'Si la demolición requiere comunicación o licencia lo regula la normativa de edificación del estado federado; la gestión no está incluida en la oferta.'),
+        'Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Bauordnung; die Abklärung ist nicht im Angebot enthalten.': (
+            'Whether the demolition needs a notice or permit is set by the building code; clarifying this is not included in the quote.',
+            'Yıkım için bildirim veya izin gerekip gerekmediğini yapı yönetmeliği belirler; bunun açıklığa kavuşturulması teklife dahil değildir.',
+            'Si la demolición requiere comunicación o licencia lo regula la normativa de edificación; la gestión no está incluida en la oferta.'),
+        'Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Landesbauordnung; die Abklärung ist nicht im Angebot enthalten.': (
+            'Whether the demolition needs a notice or permit is set by the state building regulations; clarifying this is not included in the quote.',
+            'Yıkım için bildirim veya izin gerekip gerekmediğini eyalet yapı mevzuatı belirler; bunun açıklığa kavuşturulması teklife dahil değildir.',
+            'Si la demolición requiere comunicación o licencia lo regula la ley de edificación del estado federado; la gestión no está incluida en la oferta.'),
+        'Voraussetzung ist eine durchgehende, trockene Luftschicht im zweischaligen Mauerwerk; sie wird vor Beginn geprüft. Ein Gerüst oder eine Hubarbeitsbühne wird bei Bedarf gesondert angeboten.': (
+            'A continuous, dry cavity in the double-leaf masonry is required; it is checked before work starts. Scaffolding or an aerial platform is quoted separately if needed.',
+            'Çift cidarlı duvarda kesintisiz ve kuru bir hava boşluğu gerekir; işe başlamadan kontrol edilir. Gerekirse iskele veya yükseltici platform ayrıca teklif edilir.',
+            'Se requiere una cámara de aire continua y seca en el muro de doble hoja; se comprueba antes de empezar. Si hace falta, el andamio o la plataforma elevadora se presupuestan aparte.'),
+        'Wird mehr als 10 % der Dachfläche erneuert, verlangt § 36 GModG eine Dämmung auf einen U-Wert von höchstens 0,24 W/(m²K) (Steildach; Stand: 42watt.de, 12/2026, bitte prüfen). Die Dämmung wird als eigene Position angeboten.': (
+            'If more than 10 % of the roof area is renewed, § 36 GModG requires insulation to a U-value of at most 0.24 W/(m²K) (pitched roof; as of: 42watt.de, 12/2026, please check). Insulation is quoted as a separate item.',
+            "Çatı alanının %10'undan fazlası yenilenirse § 36 GModG en fazla 0,24 W/(m²K) U değerine kadar yalıtım ister (eğimli çatı; Durum: 42watt.de, 12/2026, lütfen kontrol edin). Yalıtım ayrı kalem olarak teklif edilir.",
+            'Si se renueva más del 10 % de la superficie del tejado, el § 36 GModG exige aislar hasta un valor U máximo de 0,24 W/(m²K) (tejado inclinado; a fecha: 42watt.de, 12/2026, compruébelo). El aislamiento se presupuesta como partida aparte.'),
+    },
+}
+for _name, _rows in _P12_ROWS.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P12 row duplicates an existing row"
+    _table.update({_de: dict(zip(LANGS, _row)) for _de, _row in _rows.items()})
+_P12_ROWS_2: dict[str, dict[str, tuple[str, str, str]]] = {
+    "QUESTIONS": {
+        'Außenschale': ('Outer leaf', 'Dış cidar', 'Hoja exterior'),
+        'Stein entsorgen': ('Dispose of the stone', 'Taşı bertaraf etme', 'Eliminar la piedra'),
+        'Viele Leitungen oder Lampen an der Decke': ('Many pipes or lights on the ceiling', 'Tavanda çok sayıda hat veya lamba', 'Muchas tuberías o lámparas en el techo'),
+        'Wandstärke': ('Wall thickness', 'Duvar kalınlığı', 'Grosor del muro'),
+    },
+    "OPTIONS": {
+        '39 bis 60 cm': ('39 to 60 cm', '39 ila 60 cm', '39 a 60 cm'),
+        'Bis 38 cm': ('Up to 38 cm', "38 cm'ye kadar", 'Hasta 38 cm'),
+        'Klinker oder Sichtmauerwerk': ('Clinker or fair-faced brickwork', 'Klinker veya brüt tuğla duvar', 'Ladrillo clinker o caravista'),
+        'Verputzt': ('Rendered', 'Sıvalı', 'Revocado'),
+    },
+    "ESTIMATE_STRINGS": {
+        'Die neue Rinne jedes Jahr nach dem Laubfall reinigen lassen.': ('Have the new gutter cleaned every year after the leaves fall.', 'Yeni oluğu her yıl yaprak dökümünden sonra temizletin.', 'Haga limpiar el canalón nuevo cada año tras la caída de las hojas.'),
+        'Ist der Befund positiv, den Belag fachgerecht entfernen lassen.': ('If the result is positive, have the covering removed properly.', 'Sonuç pozitifse kaplamayı usulüne uygun söktürün.', 'Si el resultado es positivo, haga retirar el revestimiento correctamente.'),
+        'Liegt über der Dachschräge ein Spitzboden, dessen Decke gleich mit dämmen.': ('If there is a loft space above the sloping ceiling, insulate its floor at the same time.', 'Eğimli çatının üstünde bir tavan arası varsa, onun tabanını da aynı anda yalıtın.', 'Si hay un desván sobre la buhardilla, aísle a la vez su forjado.'),
+        'Nach dem Entkernen die Wände neu verputzen.': ('Re-plaster the walls after stripping out.', 'İç sökümden sonra duvarları yeniden sıvatın.', 'Enlucir de nuevo las paredes tras el vaciado.'),
+        'Steigt die Feuchte aus dem Fundament auf, hilft zusätzlich eine Horizontalsperre.': ('If the damp rises from the foundation, a damp-proof course helps as well.', 'Nem temelden yükseliyorsa ek olarak yatay yalıtım yardımcı olur.', 'Si la humedad sube desde la cimentación, ayuda además una barrera horizontal.'),
+    },
+}
+for _name, _rows in _P12_ROWS_2.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P12 row duplicates an existing row"
+    _table.update({_de: dict(zip(LANGS, _row)) for _de, _row in _rows.items()})
+# ── end Wave E P12-data-dach-bau ──
 
 
 # Every table in this module, in the order a lookup should try them. Split by
