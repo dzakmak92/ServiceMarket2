@@ -146,7 +146,12 @@ NOTES = {
   "grenzabstand": {"severity":"medium","de":"Grenzabstände und Zustimmung des Nachbarn sind bauseits zu klären."},
   "vogelschutz_zeitraum": {"severity":"medium","de":"Radikalschnitt ist zwischen 1. März und 30. September gesetzlich eingeschränkt."},
   "halteverbot": {"severity":"medium","de":"Halteverbotszonen sind bauseits zu beantragen; Kosten nicht enthalten."},
-  "kein_lift": {"severity":"medium","de":"Tragen ohne Aufzug ist kalkuliert; ab dem 3. Obergeschoss entsteht Mehraufwand."},
+  # Wave C (svc-06): printed for the answer that orders the zone, which adds
+  # its fee as a line.
+  "halteverbot_enthalten": {"severity":"low","de":"Die Halteverbotszone an den angegebenen Adressen wird beantragt und aufgestellt; die Gebühr ist enthalten."},
+  # Printed only when a floor without lift is answered (svc-06); it used to
+  # be printed on every move, "Erdgeschoss oder Lift" included.
+  "kein_lift": {"severity":"medium","de":"Tragen ohne Aufzug ist für die angegebenen Stockwerke kalkuliert."},
   "versicherung": {"severity":"medium","de":"Transportversicherung deckt den gesetzlichen Rahmen; Höherwertversicherung auf Wunsch."},
   "wertgegenstaende": {"severity":"medium","de":"Wertgegenstände und persönliche Unterlagen sind vor Beginn zu entnehmen."},
   "raeumung_waehrend": {"severity":"medium","de":"Die Räume sind während der Behandlung und der Nachwirkzeit nicht zu betreten."},
@@ -443,6 +448,7 @@ NOTES = {
   # job carried "Abtransport und Deponiegebühren sind kalkuliert" (geb-06).
   "rueckbau_nicht_enthalten": {"severity":"high","de":"Das Angebot gilt für den Aufbau auf einem tragfähigen, trockenen Bestand. Rückbau und Entsorgung des alten Dachaufbaus sind nicht enthalten."},
   "stoff_bauseits": {"severity":"low","de":"Der Bezugsstoff wird vom Auftraggeber beigestellt; der Materialanteil entfällt. Für Menge und Eignung des beigestellten Stoffs wird nicht gehaftet."},
+  "treppenhaus_monatlich": {"severity":"low","de":"Preis je Besuch. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei 14-täglicher Reinigung rund das 2,2-Fache."},
   "unterhalt_monatlich": {"severity":"low","de":"Preis je Einsatz. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei dreimal pro Woche das 13-Fache und bei täglicher Reinigung (Montag bis Freitag) das 21,7-Fache."},
   # § 12 Abs. 3 Nr. 1 and Nr. 4 UStG (gesetze-im-internet.de/ustg_1980/__12.html,
   # read 23.12.2026), also restated in the BMF-Schreiben of 27.02.2023

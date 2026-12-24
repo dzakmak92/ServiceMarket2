@@ -193,11 +193,14 @@ NOTE_CLAIMS: dict[str, Claim] = {
                "(Anfahrt, Einrichten und Schutz) every job carries."),
     "koordination_gewerke": N("coordination is the pro's own time in setup; the "
                               "other trades are excluded in the same sentence."),
-    "kein_lift": N("carrying is in the labour hours and the access uplift."),
+    # Wave C (svc-06): printed by the floor answers, which surcharge it.
+    "kein_lift": Claim(priced=True),
     "genehmigung_bau": N("an authority's permit, never a priced line."),
-    "halteverbot": N("an authority's fee, never a priced line."),
     "belag_beigestellt": N("names who supplies the covering; the material lines "
                            "are consumables (Kleber, Fuge), never the covering."),
+    # Wave C (svc-06): "nicht enthalten" unless the answer orders the zone.
+    "halteverbot": Claim(forbids=r"Halteverbot"),
+    "halteverbot_enthalten": Claim(needs=r"Halteverbot"),
     "belag_nicht_enthalten": N("the material lines are consumables (Kleber, Fuge); "
                                "the covering itself is never a line."),
     "element_bauseits": N("the element is never a line on these jobs; the "

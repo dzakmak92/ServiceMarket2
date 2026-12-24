@@ -259,7 +259,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "altbauteil_entsorgung",
           # Printed by the heated-floor answer on tile removal, which carries
           # +15-30 % on the labour (Wave C, fl-08); note_claims checks it.
-          "fbh_rohre_schonend"}
+          "fbh_rohre_schonend",
+          # Wave C: printed only for the answer that adds the Halteverbot
+          # fee line (note_claims checks it in every answer state).
+          "halteverbot_enthalten"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by

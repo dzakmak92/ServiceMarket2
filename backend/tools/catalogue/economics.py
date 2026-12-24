@@ -45,6 +45,10 @@ RATE_TRADE = {
     "garten.pool": "galabau",
     # AK Wien 2026 Glaser 70.00-119.50 net, Ø 88.41.
     "glaser.scheibe": "glaser",
+    # svc-11: a locksmith is not the allrounder. Its own rate class, so its
+    # accepted prices learn into `schluessel.stundensatz`, not the Montage
+    # rate card. Same figures as montage (schema.py), so no price moves.
+    "schluessel.tueroeffnung": "schluessel",
 }
 
 # ── Uplift exemption (contract §4) ───────────────────────────────────────

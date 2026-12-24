@@ -264,7 +264,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("innen", "Wohnung, Büro, Innenräume", [
             "reinigung.grundreinigung", "reinigung.bauendreinigung",
             "reinigung.unterhalt_buero", "reinigung.polster",
-            "reinigung.schaedlinge",
+            "reinigung.polstermoebel", "reinigung.schaedlinge",
         ]),
         ("gebaeude", "Gebäude und Außenflächen", [
             "reinigung.fenster", "reinigung.hausbetreuung",
