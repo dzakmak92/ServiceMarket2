@@ -69,6 +69,22 @@ for j in cat["jobs"]:
         SURFACES["buyer questions"].add(q["label_de"])
         SURFACES["buyer questions"].update(lbl for _v, lbl in q.get("options") or [])
     SURFACES["buyer questions"].update(j.get("photo_requests") or [])
+# Wave E P04: "Passt dazu" reasons, Gut/Besser/Best, packages, subsidies,
+# the buyer wording of notes and the two customer questions every lead form
+# opens with.
+SURFACES["links and buyer words"] = set()
+_links = SURFACES["links and buyer words"]
+for j in cat["jobs"]:
+    _links.update(c["reason_de"] for c in j.get("cross_sell") or [])
+    for v in (j.get("version_axis") or {}).get("versions") or []:
+        _links.update((v["name_de"], v["spec_de"]))
+_links.update(s["label_de"] for s in (cat.get("subsidies") or {}).values())
+for b in (cat.get("bundles") or {}).values():
+    _links.add(b["label_de"])
+    _links.update(i["label_de"] for i in b["inputs"])
+_links.update(n["buyer_de"] for n in cat["notes"].values() if n.get("buyer_de"))
+_links.update((U.Q_AUFTRAGGEBER, U.Q_BAUJAHR_GEBAEUDE))
+_links.update(row[1] for row in U.AUFTRAGGEBER)
 
 # Strings the estimator composes rather than reads. Collected by running real
 # estimates, because that is the only way to see them: the setup position, the

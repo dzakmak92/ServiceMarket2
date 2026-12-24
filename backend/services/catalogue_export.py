@@ -91,11 +91,76 @@ def gross(net: float, rate: float) -> float:
     return round(net * (1 + rate / 100.0), 2)
 
 
-def gross_bands(*, include_hidden: bool = True) -> dict:
+# Wave E P04 (buyer_vu-07, buyer_vu-15) ────────────────────────────────────
+#
+# What VortexUnit needs beside a band to sell the job without a pro on the
+# phone: the lead form, what the job typically costs as a whole inkl. USt
+# (the estimate at the size the app opens on, default answers, Mindesteinsatz
+# included), the labour share of it (what § 35a counts), the region factors,
+# the recurrence, the subsidies and what is in and out of the price in the
+# buyer's words (notes with `buyer_de`). The figures are the estimator's own;
+# nothing is re-derived.
+
+_LABOUR_KINDS = {"labor", "travel"}
+
+
+def _line_net(ln: dict) -> float:
+    from services.estimate_merge import line_net
+    return line_net(ln)
+
+
+def typical(job: dict, country: str, application_date=None) -> Optional[dict]:
+    """The job at default answers in `country`: total net and inkl. USt,
+    labour share, scope notes in buyer words and subsidies. None where the
+    job is not priced in that country."""
+    from services import catalogue_ui, estimate_links
+    try:
+        r = estimator.estimate(job["key"], {}, country=country)
+    except (LookupError, ValueError):
+        return None
+    vat = _vat(job, country)
+    net = float(r["lines_net"])
+    work = [ln for ln in r["lines"] if not ln.get("is_optional")]
+    lab = sum(_line_net(ln) for ln in work if ln.get("kind") in _LABOUR_KINDS)
+    base = sum(_line_net(ln) for ln in work)
+    table = estimator.catalogue().get("notes") or {}
+    keys = [*(job.get("note_keys") or []), *(n.get("key") for n in r.get("notes") or [])]
+    scope, seen = [], set()
+    for k in keys:
+        n = table.get(k) or {}
+        if k in seen or not n.get("buyer_de"):
+            continue
+        seen.add(k)
+        scope.append({"note": k, "kind": n["buyer_kind"], "text_de": n["buyer_de"],
+                      **({"target_job_key": n["target_job_key"]}
+                         if n.get("target_job_key") else {})})
+    return {
+        "qty": r["qty"], "total_net": round(net, 2),
+        "total_gross": gross(net, vat["rate"]),
+        "labour_share": round(lab / base, 3) if base else None,
+        "includes": [x for x in scope if x["kind"] == "inkl"],
+        "excludes": [x for x in scope if x["kind"] != "inkl"],
+        "subsidies": [{k: v for k, v in s.items() if k not in ("flow_de", "requirements_de")}
+                      for s in estimator.subsidy(job["key"], estimate_links.gross_of(r),
+                                                 country=country,
+                                                 application_date=application_date)],
+        "lead_form": catalogue_ui.lead_form(job, "de", country)
+        if job.get("buyer_questions") else None,
+    }
+
+
+def gross_bands(*, include_hidden: bool = True, with_buyer: bool = True,
+                application_date=None) -> dict:
     """Per job and country: the market band net and inkl. USt, the VAT rate,
     as_of and confidence. Hidden trades are included and flagged (`offered`),
-    so an export never shrinks because a trade left the picker."""
+    so an export never shrinks because a trade left the picker.
+
+    Wave E P04 (buyer_vu-07): with `with_buyer`, each country also carries
+    `typical` (see `typical`: total inkl. USt, labour share, includes /
+    excludes, subsidies for `application_date`, the lead form) and
+    `region_factors`, and the job its `recurrence`."""
     cat = estimator.catalogue()
+    regions = (cat.get("region_factors") or {}).get("factors") or {}
     out = []
     for job in estimator.jobs(include_hidden=include_hidden):
         countries = {}
@@ -125,6 +190,10 @@ def gross_bands(*, include_hidden: bool = True) -> dict:
                 "country_sourced": ev["sourced"],
                 "confidence": conf,
             }
+            if with_buyer:
+                countries[c]["typical"] = typical(job, c, application_date)
+                countries[c]["region_factors"] = {
+                    k: v["factor"] for k, v in (regions.get(c) or {}).items()}
         out.append({
             "key": job["key"], "trade": job["trade"], "label_de": job["label_de"],
             "unit": job["unit"],
@@ -134,6 +203,7 @@ def gross_bands(*, include_hidden: bool = True) -> dict:
             "site_visit_required": job["site_visit_required"],
             "offered": job["trade"] in estimator.OFFERED_TRADES,
             "countries": countries,
+            **({"recurrence": job.get("recurrence") or None} if with_buyer else {}),
         })
     return {"catalogue_version": cat["version"], "vat_included": True,
             "jobs": out}

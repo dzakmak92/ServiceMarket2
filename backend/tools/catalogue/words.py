@@ -257,6 +257,29 @@ ALIASES = {
                                 "Opferanode tauschen"]},
 }
 
+# Wave E P04 (innenausbau-11, dach_fassade-19): words customers search for
+# that found nothing, or found the wrong job ("Wand entfernen" found the mould
+# job). Only words that failed `search_match` before; AT/DE wording from the
+# measured search demand (DEMAND.md: "Rauchfangkehrer" AT, "Schornsteinfeger"
+# DE). Merged onto rows that already exist, never replacing them.
+_P04_ALIASES = {
+    "abriss.nichttragende_wand": {"both": ["Wand entfernen", "Zwischenwand entfernen",
+                                           "Wand abreißen"]},
+    "maurer.durchbruch": {"both": ["Wand durchbrechen", "Türdurchbruch"]},
+    "solar.pv_dach": {"both": ["Photovoltaik", "Solaranlage Strom"]},
+    "dach.kaminkehren": {"both": ["Kaminkehrer"], "AT": ["Rauchfangkehrer"],
+                         "DE": ["Schornsteinfeger"]},
+    "maler.wdvs": {"both": ["Vollwärmeschutz", "Fassadendämmung", "Fassade dämmen"]},
+    "garten.sichtschutz": {"both": ["Sichtschutzzaun"]},
+    "umzug.wohnung": {"both": ["Umzugsfirma", "Umzugsunternehmen", "Umzugshelfer"],
+                      "AT": ["Übersiedlung"]},
+}
+for _k, _row in _P04_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
 # ── What a customer is asked ─────────────────────────────────────────────
 #
 # Shared wording, so a sentence asked on eight jobs is translated once.

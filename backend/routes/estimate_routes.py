@@ -45,6 +45,7 @@ from services import catalogue_i18n
 from services import estimate_breakdown
 from services import estimate_merge
 from services import estimator
+from services import estimate_links, estimate_package  # Wave E P04
 from services import price_index
 from services import region as region_mod
 from services import tax_rules
@@ -122,6 +123,15 @@ class EstimateIn(BaseModel):
     # Einkaufspreis of a material line, by rate key (`estimator.estimate`).
     crew: dict[str, CrewClass] = Field(default_factory=dict, max_length=60)
     ek_prices: dict[str, EkPrice] = Field(default_factory=dict, max_length=60)
+    # Wave E P04 (heizung-06): when the customer expects to apply for a
+    # subsidy. KfW steps its rates down every half-year, so the range is
+    # computed for this date; absent, today.
+    application_date: Optional[date] = None
+    # Wave E P04: what the customer told the lead form (`auftraggeber`,
+    # `baujahr_gebaeude`) and, where known, the KfW facts (selbstnutzer, zve,
+    # kind, tauscht_fossil, isfp, wohneinheiten). Narrows the subsidy range;
+    # never changes the price.
+    applicant: dict[str, Any] = Field(default_factory=dict)
 
 
 class SaveEstimateIn(EstimateIn):
@@ -566,8 +576,11 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
         # And against the customer's words (Wave D, cov-12): "Wasserhahn
         # tropft", "E-Check", "Sicherungskasten" — umlauts and accents folded,
         # every word of the query somewhere in the job's words.
-        found = [j for j in found
-                 if catalogue_ui.search_match(q, catalogue_ui.search_words(j, lang))]
+        # Wave E P04 (innenausbau-11): best match first, a whole phrase in
+        # an alias ahead of the words scattered over another job.
+        ranked = [(r, i, j) for i, j in enumerate(found)
+                  if (r := catalogue_ui.search_rank(q, j, lang)) is not None]
+        found = [j for _r, _i, j in sorted(ranked, key=lambda t: (t[0], t[1]))]
     rows = [{
         "key": j["key"], "trade": j["trade"],
         # In the country's own word (Wave D): "Rollbalken" in Austria,
@@ -668,7 +681,73 @@ async def compute(body: EstimateIn, lang: str = LANG_QUERY,
         raise HTTPException(404, str(exc)) from exc
     out = dict(out)
     out["market"] = await _market_for(pro_id, body.country, out.get("lines") or [])
-    return out
+    # Wave E P04: § 35a class, "Passt dazu", note targets and subsidies —
+    # beside the price, never in it (services/estimate_links.py).
+    applicant = {**body.applicant, **catalogue_ui.customer_from_answers(body.applicant)}
+    return estimate_links.decorate(out, lang=lang, application_date=body.application_date,
+                                   applicant=applicant)
+
+
+class PackageIn(BaseModel):
+    key: str
+    inputs: dict[str, Any] = Field(default_factory=dict)
+    country: Optional[str] = Field(default=None, pattern=COUNTRY_PATTERN)
+    include_optional: list[str] = Field(default_factory=list)
+
+
+@router.get("/packages")
+async def list_packages(lang: str = Query(default="de", pattern="^(de|en|tr|es)$"),
+                        user: dict = Depends(get_current_user)):
+    """Wave E P04 (bundles_upsell-03): the packages of existing jobs, with
+    their inputs and positions, for a picker or a lead form."""
+    await require_pro_id(user)
+    t = catalogue_i18n.translate
+    return {"packages": [{
+        "key": k, "label_de": b["label_de"], "label": t(b["label_de"], lang),
+        "aliases_de": b.get("aliases_de") or [], "unit": b.get("unit"),
+        "inputs": [{**i, "label": t(i["label_de"], lang)} for i in b.get("inputs") or []],
+        "positions": [{"job_key": p["job_key"], "optional": p["optional"]}
+                      for p in b["positions"]],
+    } for k, b in estimate_package.bundles().items()]}
+
+
+@router.post("/package")
+async def price_package(body: PackageIn, user: dict = Depends(get_current_user)):
+    """One package priced as a multi-position quote would price it: each
+    position estimated, then merged (setup per trade, one container, one
+    Mindesteinsatz per trade). Creates nothing."""
+    pro_id = await require_pro_id(user)
+    b = estimate_package.bundles().get(body.key)
+    if not b:
+        raise HTTPException(404, "Unknown package")
+    for pos in b["positions"]:
+        await trades.require_job(pro_id, pos["job_key"])
+    country = body.country or await _country_for(pro_id)
+    return estimate_package.estimate_package(
+        body.key, body.inputs, country=country, include_optional=body.include_optional,
+        region=await _region_for(pro_id, country, None))
+
+
+@router.post("/versions")
+async def compare_versions(body: EstimateIn, lang: str = LANG_QUERY,
+                           user: dict = Depends(get_current_user)):
+    """Wave E P04 (bundles_upsell-08): Gut / Besser / Best from the job's
+    `version_axis` — the same answers three times, with only the version
+    answer changed. 404 for a job without one."""
+    pro_id = await require_pro_id(user)
+    job = estimator.get_job(body.job_key)
+    axis = (job or {}).get("version_axis")
+    if not axis:
+        raise HTTPException(404, "This job has no versions")
+    out = []
+    for v in axis["versions"]:
+        one = body.model_copy(update={"answers": {**body.answers, axis["question"]: v["value"]}})
+        est = catalogue_ui.localise_estimate(await _estimate(pro_id, one), lang)
+        out.append({**v, "name": catalogue_i18n.translate(v["name_de"], lang),
+                    "spec": catalogue_i18n.translate(v["spec_de"], lang),
+                    "lines_net": est["lines_net"], "total_net": est["total_net"],
+                    "estimate": est})
+    return {"job_key": body.job_key, "question": axis["question"], "versions": out}
 
 
 async def _market_for(pro_id: str, country: Optional[str], lines: list[dict]) -> dict:

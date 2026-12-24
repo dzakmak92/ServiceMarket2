@@ -569,8 +569,14 @@ export function searchJobs(jobs, query) {
     const hay = [...labels, ...(j.aliases || []).map(foldText), foldText(j.key)].join(' | ');
     if (!words.every((w) => hay.includes(w))) return;
     const lab = labels.join(' | ');
+    /* Wave E P04 (innenausbau-11): a query of two or more words that stands
+       as one phrase in a label or alias ranks next ("Wand entfernen" finds
+       the Wand-abbrechen job before the mould job holding both words).
+       backend catalogue_ui.search_rank ranks the same way. */
+    const phrase = words.length > 1
+      && [...labels, ...(j.aliases || []).map(foldText)].some((w) => w.includes(whole));
     const rank = labels.some((l) => l.startsWith(whole)) ? 0
-      : words.every((w) => lab.includes(w)) ? 1 : 2;
+      : phrase ? 1 : words.every((w) => lab.includes(w)) ? 2 : 3;
     scored.push({ j, rank, i });
   });
   return scored.sort((a, b) => a.rank - b.rank || a.i - b.i).map((s) => s.j);
@@ -593,24 +599,43 @@ export function optionalOffers(est, on) {
 
 /* § 35a EStG (E26): 20 % of the labour and travel cost incl. USt, at most
    1.200 € a year (Abs. 3, Handwerkerleistungen; gesetze-im-internet.de, read
-   24.12.2026) — the same lines and cap as backend tax_rules.quote_credit_35a. */
+   24.12.2026) — the same lines and cap as backend tax_rules.quote_credit_35a.
+   Wave E P04 (buyer_vu-04): a job whose catalogue class is "haushaltsnah"
+   (Gartenpflege, Reinigung, Winterdienst; BMF-Schreiben 9.11.2016 Anlage 1)
+   counts under Abs. 2, at most 4.000 €; "none" does not count. The two caps
+   are separate amounts, so a mixed quote gets both. */
 export const CAP_35A = 1200;
+export const CAP_35A_HAUSHALTSNAH = 4000;
+const CAPS_35A = { handwerker: CAP_35A, haushaltsnah: CAP_35A_HAUSHALTSNAH };
 const KINDS_35A = new Set(['labor', 'travel']);
 
 /**
  * The household's § 35a figure for the positions on the bar.
- * `parts` is `[{ lines, pct, rate }]`: each position's lines as merged, its
- * Nachlass in per cent and its VAT rate in per cent.
+ * `parts` is `[{ lines, pct, rate, cls }]`: each position's lines as merged,
+ * its Nachlass in per cent, its VAT rate in per cent and its job's § 35a
+ * class (missing = "handwerker"). `cap` is the sum of the caps reached for.
  */
 export function credit35a(parts) {
-  let labour = 0;
+  const byClass = {};
   (parts || []).forEach((p) => {
+    const cls = p.cls || 'handwerker';
+    if (!(cls in CAPS_35A)) return;
     const keep = 1 - (Number(p.pct) || 0) / 100;
     const gross = 1 + (Number(p.rate) || 0) / 100;
     (p.lines || []).forEach((ln) => {
-      if (KINDS_35A.has(ln.kind)) labour += (printedCents(ln) / 100) * keep * gross;
+      if (KINDS_35A.has(ln.kind)) {
+        byClass[cls] = (byClass[cls] || 0) + (printedCents(ln) / 100) * keep * gross;
+      }
     });
   });
-  labour = r2(labour);
-  return { labour, credit: Math.min(r2(labour * 0.2), CAP_35A) };
+  let labour = 0;
+  let credit = 0;
+  let cap = 0;
+  Object.entries(byClass).forEach(([cls, l]) => {
+    const lab = r2(l);
+    labour += lab;
+    credit += Math.min(r2(lab * 0.2), CAPS_35A[cls]);
+    cap += CAPS_35A[cls];
+  });
+  return { labour: r2(labour), credit: r2(credit), cap: cap || CAP_35A };
 }

@@ -484,6 +484,16 @@ class JobType:
     # job's own band. Checked by the harness at the app-open size with that
     # one answer given. Empty: the job's own band only, as before.
     band_by_answer: dict = field(default_factory=dict)
+    # Wave E P04 — assigned in `links_gold.py`, written only where set.
+    # tax_35a_class: "haushaltsnah" (§ 35a Abs. 2, cap 4,000 EUR),
+    # "handwerker" (Abs. 3, cap 1,200 EUR; also the meaning of empty) or
+    # "none" (not a household service). cross_sell: [{job_key, reason_de,
+    # answers_preset}], "Passt dazu" at estimate time. version_axis:
+    # {question, versions: [{value, name_de, spec_de}]}, Gut/Besser/Best
+    # from one real answer instead of the inert tier switch.
+    tax_35a_class: str = ""
+    cross_sell: list = field(default_factory=list)
+    version_axis: dict = field(default_factory=dict)
 
 
 # Condition and access are shared across trades: a painter and a tiler are
