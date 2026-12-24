@@ -10039,10 +10039,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Outdoor siren?',
             "tr": 'Dış siren?',
             "es": '¿Sirena exterior?'},
-        'Gebäude': {
-            "en": 'Building',
-            "tr": 'Bina',
-            "es": 'Edificio'},
         'Heizpaneele mitliefern?': {
             "en": 'Supply the heating panels?',
             "tr": 'Isıtma panelleri de temin edilsin mi?',
@@ -10481,10 +10477,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Wieland feed-in socket (over 960 Wp)',
             "tr": 'Wieland besleme prizi (960 Wp üzeri)',
             "es": 'Toma de inyección Wieland (más de 960 Wp)'},
-        'Wärmepumpe': {
-            "en": 'Heat pump',
-            "tr": 'Isı pompası',
-            "es": 'Bomba de calor'},
         'Überspannungsschutz Typ 1 schon vorhanden': {
             "en": 'Type 1 surge protection already fitted',
             "tr": 'Tip 1 aşırı gerilim koruması zaten var',

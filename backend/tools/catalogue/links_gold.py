@@ -300,8 +300,12 @@ _P10_CROSS_SELL = {
     "elektrik.videoueberwachung": [
         _x("elektrik.alarmanlage", "Eine Alarmanlage zu den Kameras.")],
 }
+# Merge of Wave E P09b and P10: both cross-sell from the PV roof, so P10's
+# follow-up joins P09b's list instead of replacing it.
+_P10_PV = _P10_CROSS_SELL.pop("solar.pv_dach")
 assert not set(_P10_CROSS_SELL) & set(CROSS_SELL)
 CROSS_SELL.update(_P10_CROSS_SELL)
+CROSS_SELL["solar.pv_dach"] = [*CROSS_SELL["solar.pv_dach"], *_P10_PV]
 # ── end Wave E P10-data-elektrik ──
 
 
