@@ -88,10 +88,13 @@ def test_a_band_without_its_own_country_source_is_low_there():
     for j in only_at:
         assert j["confidence_by_country"]["DE"] == "low", j["key"]
         assert E.confidence_for(j, "DE") == "low"
-    j = JOBS["garten.bewaesserung"]
+    # garten.bewaesserung was the example here until Wave D rates gave its DE
+    # band a German page (de_bands.py); fliesen.terrasse still has none.
+    j = JOBS["fliesen.terrasse"]
     assert j["band_source_country"] == {"AT": "AT", "DE": "AT"}
-    assert E.survey("garten.bewaesserung", "DE")["job"]["confidence"] == "low"
-    assert E.estimate("garten.bewaesserung", {}, country="DE")["job"]["confidence"] == "low"
+    assert E.survey("fliesen.terrasse", "DE")["job"]["confidence"] == "low"
+    assert E.estimate("fliesen.terrasse", {}, country="DE")["job"]["confidence"] == "low"
+    assert JOBS["garten.bewaesserung"]["band_source_country"] == {"AT": "AT", "DE": "DE"}
 
 
 def test_band_meta_is_written_per_country():

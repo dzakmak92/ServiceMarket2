@@ -100,6 +100,10 @@ NONE_AXIS_FOLDED = axes.fold_none_axis_uplift(ALL_JOBS)
 # VAT, kept in one table so the whole catalogue's evidence can be read and
 # checked in one place (see `sources.py`; export.py derives confidence from it).
 sources.apply(ALL_JOBS)
+# Wave D (int-08): German bands re-derived from German sources, where found.
+# Bands and sources only; see `de_bands.py`.
+import de_bands  # noqa: E402
+de_bands.apply(ALL_JOBS)
 
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every

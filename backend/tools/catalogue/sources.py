@@ -833,6 +833,16 @@ def max_derived(job):
     return max((derived_confidence(job.sources, c_) for c_ in ("AT", "DE")), key=RANK.get)
 
 
+# Bands built to be net whatever the VAT reading of their sources, per
+# country: `de_bands.py` turns a figure of unstated VAT into a band that holds
+# under both readings (low end /1.19, high end as is), so its DE bands are net
+# by construction even where no source says "netto". Filled by
+# `de_bands.apply`; a declaration here, unlike BAND_VAT_DECLARED, also settles
+# sources of unknown or mixed VAT, because the conversion rule is written
+# down beside each band.
+NET_BY_CONSTRUCTION = {}
+
+
 def band_meta(job):
     """Per country: which country's figured sources back the band (its own,
     else the other one's, else "none" — int-08), what VAT they quote (all net
@@ -854,6 +864,8 @@ def band_meta(job):
         declared = (job.band_vat or {}).get(ctry)
         out["band_vat"][ctry] = (declared if declared == "gross"
                                  or (declared and derived == "gross") else derived)
+        if ctry in NET_BY_CONSTRUCTION.get(job.key, ()):
+            out["band_vat"][ctry] = "net"
         dates = sorted(s["as_of"] for s in backing if s["as_of"])
         out["band_as_of"][ctry] = dates[-1] if dates else ""
     return out

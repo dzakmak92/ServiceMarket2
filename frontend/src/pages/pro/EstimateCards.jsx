@@ -7,7 +7,8 @@ import { parseDecimal } from '../../utils/number';
 import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
          isLever, positionLines, mergeQuote, perUnitEdits, ROLE,
          priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField,
-         needsCheck, sourceRows } from './estimateCardLogic';
+         needsCheck, sourceRows,
+         marketRows, asOfLabel, regionNote } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -533,6 +534,13 @@ function PriceNotes({ est, topUp, t, tid }) {
                                { f: fmtNum(factor) })]);
   }
   if (topUp > 0) items.push(['min', t('est_min_callout_added', { v: fmtEur(topUp) })]);
+  /* The region factor on the catalogue rate (rates-06), only when it is not
+     1 — a pro's own Stundensatz is never scaled, so then it reads 1. */
+  const reg = regionNote(est);
+  if (reg) {
+    items.push(['region', t('est_region_factor', { f: fmtNum(reg.factor),
+                                                   region: t(`est_region_${reg.region}`) })]);
+  }
   if (est.uplift_clamped) items.push(['clamped', t('est_uplift_clamped')]);
   if (!items.length) return null;
   return (
@@ -1208,6 +1216,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
 
 export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                         onSelection, only = null, vat, hourly = null,
+                                        market = null,
                                         initialPicked = null, initialMeta = null,
                                         onPickedChange, priceNotice = null, reprice = 0 }) {
   const { t } = useLang();
@@ -1221,6 +1230,12 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   const rateNum = parseDecimal(String(ownRate));
   const hourlyRate = rateNum != null && rateNum > 0 && rateNum <= 1000 ? rateNum : null;
   const settingsRate = hourly > 0 ? String(hourly).replace('.', ',') : '';
+  /* "Ihr Satz vs. Markt" (rates-15): the market band of the rate classes this
+     page's templates are priced at, for the business's region, with date and
+     source. */
+  const marketLines = useMemo(() => marketRows(market, jobs), [market, jobs]);
+  const marketWhere = market?.region ? t(`est_region_${market.region}`)
+    : t(`est_market_${market?.country || 'AT'}`);
   /* Ein Entwurf aus Angebote › Entwürfe bringt seine Auswahl mit. */
   const [picked, setPicked] = useState(() => initialPicked || {});
   /* What the inputs are *now*, for answers that arrive later. A response is
@@ -1768,6 +1783,17 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                                     : t('est_own_hourly_this'))
               : t('est_own_hourly_catalogue')}
           </span>
+          {marketLines.map((m) => (
+            <span key={m.cls} data-testid={`estimate-market-rate-${m.cls}`}
+                  title={m.sourceUrl || undefined}
+                  className="block text-[10px] leading-snug text-ink-muted">
+              {marketLines.length > 1 && `${t(`est_rate_class_${m.cls}`)} · `}
+              {t('est_market_rate', { region: marketWhere, lo: m.lo, hi: m.hi })}
+              {m.asOf && `, ${t('est_market_asof', { asof: asOfLabel(m.asOf) })}`}
+              {' · '}
+              {m.sourced ? t('est_market_source', { src: m.source }) : t('est_market_unsourced')}
+            </span>
+          ))}
         </label>
         <span className="inline-flex shrink-0 items-center rounded-[9px] border border-navy/25
                          bg-paper pl-2 pr-1.5">

@@ -8,6 +8,8 @@ from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     HOURLY_NOTDIENST, DISPOSAL_PER_T, NOTDIENST_FACTORS,
                     MIN_CALLOUT_NET, CONTAINER_FEE)
 
+import rate_meta  # noqa: E402 — dated constants and region factors (Wave D)
+
 JOBS = ALL_JOBS
 
 # Site-visit necessity is DECLARED, not derived.
@@ -599,6 +601,10 @@ out = {"version": 1, "countries": ["AT","DE"],
        "min_callout_net": MIN_CALLOUT_NET,
        "container_fee": CONTAINER_FEE,
        "disposal_per_tonne": DISPOSAL_PER_T,
+       # Wave D (E27, rates-06/15): each constant above with its date and
+       # source, and the regional factor on the catalogue hourly rate.
+       "rate_meta": rate_meta.dated_constants(),
+       "region_factors": rate_meta.region_block(),
        "site_visit_required": sorted(SITE_VISIT),
        "labour_variance_note": LABOUR_VARIANCE_NOTE,
        "notes": NOTES, "jobs": []}

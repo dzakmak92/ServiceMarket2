@@ -840,6 +840,7 @@ export default function EstimatePage() {
                                         sections={sections}
                                         vat={meta?.vat}
                                         hourly={meta?.hourly_rate || null}
+                                        market={meta?.market_rates || null}
                                         only={dial ? openGroup : null}
                                         lang={lang} quoting={creating}
                                         onQuote={createMultiQuote}

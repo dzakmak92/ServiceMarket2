@@ -626,6 +626,1242 @@
       ]
     }
   },
+  "rate_meta": {
+    "hourly_rates": {
+      "AT": {
+        "maler": {
+          "value": [
+            52,
+            72
+          ],
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "fliesen": {
+          "value": [
+            42,
+            62
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "boden": {
+          "value": [
+            38,
+            58
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "sanitaer": {
+          "value": [
+            77,
+            125
+          ],
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026; WKO Musterstundensatz 2026 (OÖ, Kärnten)",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "elektrik": {
+          "value": [
+            68,
+            115
+          ],
+          "as_of": "2026",
+          "source": "werkflow.at Elektriker Kosten Österreich 2026",
+          "source_url": "https://werkflow.at/elektriker-kosten",
+          "vat": "net",
+          "region": "AT",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "trockenbau": {
+          "value": [
+            40,
+            60
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "abriss": {
+          "value": [
+            35,
+            55
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "maurer": {
+          "value": [
+            42,
+            65
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "tischler": {
+          "value": [
+            45,
+            70
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "garten": {
+          "value": [
+            35,
+            55
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "fenster": {
+          "value": [
+            45,
+            70
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "dach": {
+          "value": [
+            45,
+            70
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "heizung": {
+          "value": [
+            77,
+            125
+          ],
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026; WKO Musterstundensatz 2026 (OÖ, Kärnten)",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "umzug": {
+          "value": [
+            30,
+            48
+          ],
+          "as_of": "2025-10-20",
+          "source": "regionalsuche.at Umzugsfirma Österreich; herold.at Umzug Wien",
+          "source_url": "https://regionalsuche.at/wie-viel-kostet-eine-umzugsfirma-in-oesterreich",
+          "vat": "net",
+          "region": "AT",
+          "source_vat": "unknown",
+          "sourced": true
+        },
+        "kueche": {
+          "value": [
+            45,
+            70
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "montage": {
+          "value": [
+            35,
+            58
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "reinigung": {
+          "value": [
+            25,
+            42
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "polster": {
+          "value": [
+            40,
+            62
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "solar": {
+          "value": [
+            55,
+            85
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "metallbau": {
+          "value": [
+            55,
+            85
+          ],
+          "as_of": "2026-02-11",
+          "source": "clean-invoice.com Kosten und Kalkulation Metallbau",
+          "source_url": "https://www.clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "geruest": {
+          "value": [
+            38,
+            58
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "kfz": {
+          "value": [
+            95,
+            170
+          ],
+          "as_of": "2026-09-23",
+          "source": "AK OÖ Werkstätten-Preise 2026 (Mechaniker Ø 139 €/h)",
+          "source_url": "https://ooe.arbeiterkammer.at",
+          "vat": "net",
+          "region": "AT-4",
+          "source_vat": "unknown",
+          "sourced": true
+        },
+        "fahrrad": {
+          "value": [
+            35,
+            58
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "gutachter": {
+          "value": [
+            90,
+            150
+          ],
+          "as_of": "2026-09-02",
+          "source": "meister-job.de Bausachverständiger 90-180 €/h",
+          "source_url": "https://meister-job.de/was-kosten-bausachverstaendigen-beauftragen",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "glaser": {
+          "value": [
+            60,
+            90
+          ],
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "garten_pflege": {
+          "value": [
+            30,
+            45
+          ],
+          "as_of": "2026-12-07",
+          "source": "lokali.at Gartenpflege Kosten Österreich",
+          "source_url": "https://lokali.at/at/ratgeber/gartenpflege-kosten-oesterreich",
+          "vat": "net",
+          "region": "AT",
+          "source_vat": "unknown",
+          "sourced": true
+        },
+        "galabau": {
+          "value": [
+            45,
+            62
+          ],
+          "as_of": "2026-12-21",
+          "source": "angebots-meister.de GaLaBau-Preise 2026 (Geselle 45-62 net)",
+          "source_url": "https://angebots-meister.de/blog/galabau-preise-2026",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "schluessel": {
+          "value": [
+            35,
+            58
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "rauchfangkehrer": {
+          "value": [
+            43.03,
+            54.97
+          ],
+          "as_of": "2026-01-01",
+          "source": "Kehrtarif Wien 2026, LGBl. für Wien Nr. 66/2025 (Höchsttarif)",
+          "source_url": "https://ris.bka.gv.at",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        }
+      },
+      "DE": {
+        "maler": {
+          "value": [
+            45,
+            68
+          ],
+          "as_of": "2026-11-09",
+          "source": "aroundhome Tapezieren (Geselle 45-70 net); Berlin Maler Ecklohn 2026",
+          "source_url": "https://www.aroundhome.de",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "fliesen": {
+          "value": [
+            40,
+            65
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "boden": {
+          "value": [
+            36,
+            60
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "sanitaer": {
+          "value": [
+            68,
+            115
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "elektrik": {
+          "value": [
+            62,
+            112
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "trockenbau": {
+          "value": [
+            38,
+            62
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "abriss": {
+          "value": [
+            35,
+            58
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "maurer": {
+          "value": [
+            40,
+            68
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "tischler": {
+          "value": [
+            45,
+            75
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "garten": {
+          "value": [
+            35,
+            58
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "fenster": {
+          "value": [
+            45,
+            72
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "dach": {
+          "value": [
+            45,
+            75
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "heizung": {
+          "value": [
+            68,
+            112
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "umzug": {
+          "value": [
+            30,
+            50
+          ],
+          "as_of": "2026-09-02",
+          "source": "meister-job.de Was kostet ein Umzugsunternehmen",
+          "source_url": "https://meister-job.de/was-kostet-umzugsunternehmen",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "unknown",
+          "sourced": true
+        },
+        "kueche": {
+          "value": [
+            45,
+            72
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "montage": {
+          "value": [
+            35,
+            60
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "reinigung": {
+          "value": [
+            25,
+            45
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "polster": {
+          "value": [
+            40,
+            65
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "solar": {
+          "value": [
+            55,
+            90
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "metallbau": {
+          "value": [
+            55,
+            85
+          ],
+          "as_of": "2026-02-11",
+          "source": "clean-invoice.com Kosten und Kalkulation Metallbau",
+          "source_url": "https://www.clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "geruest": {
+          "value": [
+            38,
+            60
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "kfz": {
+          "value": [
+            100,
+            185
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "fahrrad": {
+          "value": [
+            71.43,
+            71.43
+          ],
+          "as_of": "2025-10-31",
+          "source": "bike-magazin.de Leitfaden zur Fahrrad-Reparatur (Ø 85 €/h)",
+          "source_url": "https://bike-magazin.de",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "gutachter": {
+          "value": [
+            114,
+            170
+          ],
+          "as_of": "2025-06-01",
+          "source": "JVEG Anlage 1 Nr. 4.3 (Honorargruppe Bau)",
+          "source_url": "https://www.gesetze-im-internet.de/jveg/anlage_1.html",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "glaser": {
+          "value": [
+            45,
+            72
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "garten_pflege": {
+          "value": [
+            30,
+            45
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "galabau": {
+          "value": [
+            48,
+            68
+          ],
+          "as_of": "2026-12-21",
+          "source": "angebots-meister.de GaLaBau-Preise 2026 (Geselle 45-62 net)",
+          "source_url": "https://angebots-meister.de/blog/galabau-preise-2026",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "schluessel": {
+          "value": [
+            35,
+            60
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "rauchfangkehrer": {
+          "value": [
+            45,
+            75
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        }
+      }
+    },
+    "hourly_notdienst": {
+      "AT": {
+        "value": [
+          150,
+          230
+        ],
+        "as_of": "2026-11",
+        "source": "AK Wien Handwerkerkosten 2026",
+        "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+        "vat": "net",
+        "region": "AT-9",
+        "source_vat": "gross",
+        "sourced": true
+      },
+      "DE": {
+        "value": [
+          120,
+          170
+        ],
+        "as_of": null,
+        "source": null,
+        "source_url": null,
+        "vat": "net",
+        "region": null,
+        "sourced": false
+      }
+    },
+    "notdienst_factors": {
+      "AT": {
+        "abend": {
+          "value": [
+            1.5,
+            1.9
+          ],
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "nacht_sonntag": {
+          "value": [
+            1.9,
+            2.3
+          ],
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        }
+      },
+      "DE": {
+        "abend": {
+          "value": [
+            1.25,
+            1.5
+          ],
+          "as_of": "2026-12-23",
+          "source": "clean-invoice.com Handwerker Stundenlohn 2026",
+          "source_url": "https://www.clean-invoice.com/wissen/allgemein/handwerker-stundenlohn-kosten-2026",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "nacht_sonntag": {
+          "value": [
+            1.5,
+            2.0
+          ],
+          "as_of": "2026-12-23",
+          "source": "clean-invoice.com Handwerker Stundenlohn 2026",
+          "source_url": "https://www.clean-invoice.com/wissen/allgemein/handwerker-stundenlohn-kosten-2026",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "gross",
+          "sourced": true
+        }
+      }
+    },
+    "min_callout_net": {
+      "AT": {
+        "elektrik": {
+          "value": [
+            150,
+            170
+          ],
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "sanitaer": {
+          "value": [
+            138,
+            140
+          ],
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "garten_pflege": {
+          "value": [
+            50,
+            50
+          ],
+          "as_of": "2026-12-07",
+          "source": "lokali.at Gartenpflege Kosten Österreich",
+          "source_url": "https://lokali.at/at/ratgeber/gartenpflege-kosten-oesterreich",
+          "vat": "net",
+          "region": "AT",
+          "source_vat": "unknown",
+          "sourced": true
+        },
+        "rauchfangkehrer": {
+          "value": [
+            66.48,
+            66.48
+          ],
+          "as_of": "2026-01-01",
+          "source": "Kehrtarif Wien 2026, LGBl. für Wien Nr. 66/2025 (Höchsttarif)",
+          "source_url": "https://ris.bka.gv.at",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        }
+      },
+      "DE": {
+        "elektrik": {
+          "value": [
+            67.23,
+            100.84
+          ],
+          "as_of": "2026-12-23",
+          "source": "clean-invoice.com Handwerker Stundenlohn 2026",
+          "source_url": "https://www.clean-invoice.com/wissen/allgemein/handwerker-stundenlohn-kosten-2026",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "sanitaer": {
+          "value": [
+            58.82,
+            84.03
+          ],
+          "as_of": "2026-12-23",
+          "source": "clean-invoice.com Handwerker Stundenlohn 2026",
+          "source_url": "https://www.clean-invoice.com/wissen/allgemein/handwerker-stundenlohn-kosten-2026",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "maler": {
+          "value": [
+            126.05,
+            168.07
+          ],
+          "as_of": "2026-12-23",
+          "source": "clean-invoice.com Handwerker Stundenlohn 2026",
+          "source_url": "https://www.clean-invoice.com/wissen/allgemein/handwerker-stundenlohn-kosten-2026",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "geruest": {
+          "value": [
+            1200,
+            1200
+          ],
+          "as_of": "2026-09-02",
+          "source": "meister-job.de Was kostet ein Baugerüst (Mindestpreis ca. 1.200 €)",
+          "source_url": "https://meister-job.de/was-kosten-baugeruest-mieten",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        }
+      }
+    },
+    "container_fee": {
+      "DE": {
+        "skip_7_10m3": {
+          "value": {
+            "per_container": 148.36,
+            "per_day": 2.21,
+            "capacity_m3": 10
+          },
+          "as_of": "2026",
+          "source": "KAEV Entgeltordnung 2026",
+          "source_url": "https://www.kaev.de/Media/public/Website/Downloads/Satzungen/Erste-Aenderung-Entgeltordnung_2026-inkl-Anlagen-1-3.pdf",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        }
+      }
+    },
+    "disposal_per_tonne": {
+      "AT": {
+        "bauschutt": {
+          "value": [
+            40,
+            130
+          ],
+          "as_of": "2025",
+          "source": "Wopfinger Baurestmassen Preise 2025 (Großwilfersdorf, Kendl)",
+          "source_url": "https://wopfinger.com/files/cto_layout/media/preislisten/2025/Kendl_Preise_Baurestmassen-2025.pdf",
+          "vat": "net",
+          "region": "AT",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "aushub": {
+          "value": [
+            8,
+            26
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "gruenschnitt": {
+          "value": [
+            30,
+            70
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "sperrmuell": {
+          "value": [
+            200,
+            400
+          ],
+          "as_of": "2026",
+          "source": "IKB Innsbruck Recyclinghof Preisliste 2026",
+          "source_url": "https://www.ikb.at/fileadmin/user_upload/Dokumente/Abfall/Preisliste_Recyclinghof.pdf",
+          "vat": "net",
+          "region": "AT-7",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "altholz": {
+          "value": [
+            60,
+            120
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "metall": {
+          "value": [
+            0,
+            0
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "baumischabfall": {
+          "value": [
+            200,
+            400
+          ],
+          "as_of": "2026",
+          "source": "IKB Innsbruck Recyclinghof Preisliste 2026",
+          "source_url": "https://www.ikb.at/fileadmin/user_upload/Dokumente/Abfall/Preisliste_Recyclinghof.pdf",
+          "vat": "net",
+          "region": "AT-7",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "altholz_a4": {
+          "value": [
+            154.5,
+            154.5
+          ],
+          "as_of": "2026",
+          "source": "IKB Innsbruck Recyclinghof Preisliste 2026",
+          "source_url": "https://www.ikb.at/fileadmin/user_upload/Dokumente/Abfall/Preisliste_Recyclinghof.pdf",
+          "vat": "net",
+          "region": "AT-7",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "altholz_a2_a3": {
+          "value": [
+            154.5,
+            154.5
+          ],
+          "as_of": "2026",
+          "source": "IKB Innsbruck Recyclinghof Preisliste 2026",
+          "source_url": "https://www.ikb.at/fileadmin/user_upload/Dokumente/Abfall/Preisliste_Recyclinghof.pdf",
+          "vat": "net",
+          "region": "AT-7",
+          "source_vat": "gross",
+          "sourced": true
+        }
+      },
+      "DE": {
+        "bauschutt": {
+          "value": [
+            70,
+            140
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "aushub": {
+          "value": [
+            8,
+            30
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "gruenschnitt": {
+          "value": [
+            39,
+            75
+          ],
+          "as_of": "2025-01-24",
+          "source": "LK Wolfenbüttel Entgeltordnung 2025; KAEV Entgeltordnung 2026",
+          "source_url": "https://portal.lkwf.de/documents/d/guest/2025-01-24_entgeltordnung_2025_unterzeichnet",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "sperrmuell": {
+          "value": [
+            140,
+            280
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "altholz": {
+          "value": [
+            60,
+            130
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "metall": {
+          "value": [
+            0,
+            0
+          ],
+          "as_of": null,
+          "source": null,
+          "source_url": null,
+          "vat": "net",
+          "region": null,
+          "sourced": false
+        },
+        "baumischabfall": {
+          "value": [
+            268,
+            268
+          ],
+          "as_of": "2026",
+          "source": "KAEV Entgeltordnung 2026",
+          "source_url": "https://www.kaev.de/Media/public/Website/Downloads/Satzungen/Erste-Aenderung-Entgeltordnung_2026-inkl-Anlagen-1-3.pdf",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "altholz_a4": {
+          "value": [
+            100,
+            204
+          ],
+          "as_of": "2025-01-24",
+          "source": "LK Wolfenbüttel Entgeltordnung 2025; KAEV Entgeltordnung 2026",
+          "source_url": "https://portal.lkwf.de/documents/d/guest/2025-01-24_entgeltordnung_2025_unterzeichnet",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "altholz_a2_a3": {
+          "value": [
+            75,
+            102
+          ],
+          "as_of": "2025-01-24",
+          "source": "LK Wolfenbüttel Entgeltordnung 2025; KAEV Entgeltordnung 2026",
+          "source_url": "https://portal.lkwf.de/documents/d/guest/2025-01-24_entgeltordnung_2025_unterzeichnet",
+          "vat": "net",
+          "region": "DE",
+          "source_vat": "net",
+          "sourced": true
+        }
+      }
+    },
+    "notdienst_anfahrt_net": {
+      "AT": {
+        "value": [
+          70,
+          100
+        ],
+        "as_of": "2026-11",
+        "source": "AK Wien Handwerkerkosten 2026",
+        "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+        "vat": "net",
+        "region": "AT-9",
+        "source_vat": "gross",
+        "sourced": true
+      }
+    }
+  },
+  "region_factors": {
+    "factors": {
+      "AT": {
+        "AT-9": {
+          "factor": 1.12,
+          "label_de": "Wien"
+        },
+        "AT-8": {
+          "factor": 1.09,
+          "label_de": "Vorarlberg"
+        },
+        "AT-5": {
+          "factor": 1.04,
+          "label_de": "Salzburg"
+        },
+        "AT-4": {
+          "factor": 1.0,
+          "label_de": "Oberösterreich"
+        },
+        "AT-6": {
+          "factor": 1.0,
+          "label_de": "Steiermark"
+        },
+        "AT-2": {
+          "factor": 0.98,
+          "label_de": "Kärnten"
+        },
+        "AT-7": {
+          "factor": 0.98,
+          "label_de": "Tirol"
+        },
+        "AT-3": {
+          "factor": 0.95,
+          "label_de": "Niederösterreich"
+        },
+        "AT-1": {
+          "factor": 0.95,
+          "label_de": "Burgenland"
+        }
+      },
+      "DE": {}
+    },
+    "source": {
+      "AT": {
+        "label": "werkflow.at Elektriker Kosten nach Bundesland, Preisindex 2026",
+        "url": "https://werkflow.at/elektriker-kosten",
+        "as_of": "2026"
+      },
+      "DE": null
+    },
+    "exempt_rates": [
+      "rauchfangkehrer"
+    ],
+    "applies_to": "catalogue hourly rate only"
+  },
   "site_visit_required": [
     "abriss.estrich",
     "abriss.nichttragende_wand",
@@ -1602,7 +2838,7 @@
       ],
       "market_band_de": [
         7,
-        20
+        15
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -1653,6 +2889,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/maler/preise-kosten/",
+          "as_of": "2026-07-30",
+          "vat": "unknown",
+          "country": "DE",
+          "figure": "Wände und Decken streichen ca. 8–15 €/m²",
+          "unit": "m²"
         }
       ],
       "confidence": "high",
@@ -1666,7 +2910,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-06-08",
@@ -2002,8 +3246,8 @@
         18
       ],
       "market_band_de": [
-        9,
-        22
+        7,
+        15
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -2030,6 +3274,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/maler/preise-kosten/",
+          "as_of": "2026-07-30",
+          "vat": "unknown",
+          "country": "DE",
+          "figure": "Wände und Decken streichen ca. 8–15 €/m²",
+          "unit": "m²"
         }
       ],
       "confidence": "medium",
@@ -2043,7 +3295,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-06-08",
@@ -2769,8 +4021,8 @@
         25
       ],
       "market_band_de": [
-        12,
-        28
+        10,
+        25
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -2813,6 +4065,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/maler/preise-kosten/",
+          "as_of": "2026-07-30",
+          "vat": "unknown",
+          "country": "DE",
+          "figure": "Wände verspachteln, Qualitätsstufe Q2 bis Q3 ca. 12–25 €/m²",
+          "unit": "m²"
         }
       ],
       "confidence": "high",
@@ -2826,7 +4086,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-06-08",
@@ -3540,8 +4800,8 @@
         12
       ],
       "market_band_de": [
-        5,
-        14
+        4,
+        20
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -3568,6 +4828,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/maler/preise-kosten/",
+          "as_of": "2026-07-30",
+          "vat": "unknown",
+          "country": "DE",
+          "figure": "Alte Tapeten entfernen ca. 5–20 €/m²",
+          "unit": "m²"
         }
       ],
       "confidence": "medium",
@@ -3581,7 +4849,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-06-08",
@@ -3805,8 +5073,8 @@
         22
       ],
       "market_band_de": [
-        11,
-        25
+        13,
+        20
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -3849,6 +5117,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/maler/preise-kosten/",
+          "as_of": "2026-07-30",
+          "vat": "unknown",
+          "country": "DE",
+          "figure": "Raufaser tapezieren und anschließend streichen ca. 15–20 €/m²",
+          "unit": "m²"
         }
       ],
       "confidence": "medium",
@@ -3862,7 +5138,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-11-09",
@@ -4105,8 +5381,8 @@
         55
       ],
       "market_band_de": [
-        22,
-        60
+        18,
+        50
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -4141,6 +5417,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/maler/preise-kosten/",
+          "as_of": "2026-07-30",
+          "vat": "unknown",
+          "country": "DE",
+          "figure": "Vlies- oder Mustertapete tapezieren ca. 22–50 €/m²",
+          "unit": "m²"
         }
       ],
       "confidence": "medium",
@@ -4154,7 +5438,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-11-09",
@@ -4451,8 +5735,8 @@
         260
       ],
       "market_band_de": [
-        125,
-        290
+        143,
+        250
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -4495,6 +5779,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/maler/preise-kosten/",
+          "as_of": "2026-07-30",
+          "vat": "unknown",
+          "country": "DE",
+          "figure": "Innentür inklusive Zarge lackieren ca. 170–250 € pro Tür",
+          "unit": "Stk"
         }
       ],
       "confidence": "medium",
@@ -4508,7 +5800,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-06-08",
@@ -6723,7 +8015,7 @@
       ],
       "market_band_de": [
         13,
-        38
+        50
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -6758,6 +8050,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "AT"
+        },
+        {
+          "url": "https://trustlocal.de/kosten/maler-kosten/fassade-streichen-kosten/",
+          "figure": "Fassade streichen 15–50 €/m² (einfach 15–25, Standard 25–35, Premium 35–50); Gerüst als Zusatzleistung 6–12 €/m²",
+          "unit": "m²",
+          "as_of": "2026-12-11",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "medium",
@@ -6771,11 +8071,11 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-06-08",
-        "DE": "2026-08-04"
+        "DE": "2026-12-11"
       },
       "group": "Maler & Tapezierer",
       "segment": "Maler & Lackierer",
@@ -7398,6 +8698,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "AT"
+        },
+        {
+          "url": "https://42watt.de/magazin/wdvs",
+          "figure": "WDVS Standardausführung rund 160–190 €/m² inkl. Material, Arbeitslohn und Gerüst (Verbraucherzentrale, Stand 22.10.2025)",
+          "unit": "m²",
+          "as_of": "2026-12-23",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "low",
@@ -7411,11 +8719,11 @@
       },
       "band_vat": {
         "AT": "net",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-05",
-        "DE": "2026-09-28"
+        "DE": "2026-12-23"
       },
       "group": "Maler & Tapezierer",
       "segment": "Maler & Lackierer",
@@ -17311,8 +18619,8 @@
         22.5
       ],
       "market_band_de": [
-        8,
-        24
+        7,
+        15
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -17323,6 +18631,14 @@
           "as_of": "2026",
           "vat": "unknown",
           "country": "AT"
+        },
+        {
+          "url": "https://www.aroundhome.de/gartenbau-landschaftsbau/gartenplanung/bewaesserung/",
+          "figure": "automatisches Bewässerungssystem durchschnittlich 8–15 €/m²; unterirdisch inkl. Einbau 1.500–4.000 € bei 100–300 m²",
+          "unit": "m²",
+          "as_of": "2025-07-25",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "low",
@@ -17332,15 +18648,15 @@
       },
       "band_source_country": {
         "AT": "AT",
-        "DE": "AT"
+        "DE": "DE"
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026",
-        "DE": "2026"
+        "DE": "2025-07-25"
       },
       "group": "Garten & Außenbereich",
       "segment": "Garten- & Landschaftsbau",
@@ -26598,16 +27914,24 @@
           "as_of": "2026",
           "vat": "net",
           "country": "AT"
+        },
+        {
+          "url": "https://www.schwaebisch-hall.de/ratgeber/sanieren-und-modernisieren/bad/badsanierung-kosten.html",
+          "figure": "BKI Stand 3. Quartal 2026, netto: WC wandhängend ca. 1.195, Waschtisch ca. 1.135, Duschwanne ca. 1.495 €/Stück; Abbruch WC 60, Waschtisch 65, Duschwanne 125 €/Stück; Abwasser DN75 ca. 90 €/m",
+          "unit": "Stk",
+          "as_of": "2026",
+          "vat": "net",
+          "country": "DE"
         }
       ],
       "confidence": "medium",
       "confidence_by_country": {
         "AT": "medium",
-        "DE": "low"
+        "DE": "medium"
       },
       "band_source_country": {
         "AT": "AT",
-        "DE": "AT"
+        "DE": "DE"
       },
       "band_vat": {
         "AT": "net",
@@ -39228,8 +40552,8 @@
         80
       ],
       "market_band_de": [
-        45,
-        85
+        35,
+        63
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -39261,7 +40585,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-09",
@@ -39359,8 +40683,8 @@
         320
       ],
       "market_band_de": [
-        140,
-        340
+        126,
+        294
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -40190,8 +41514,8 @@
         700
       ],
       "market_band_de": [
-        265,
-        750
+        252,
+        672
       ],
       "band_basis": "total",
       "sources": [
@@ -40208,6 +41532,14 @@
           "figure": "ab 349 bis 300x200, ohne Anfahrt und Motor",
           "unit": "psch",
           "as_of": "2026",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-markise-anbringen/",
+          "figure": "Montage durch einen Fachbetrieb üblicherweise 300–800 € pauschal",
+          "unit": "Stk",
+          "as_of": "2026-09",
           "vat": "gross",
           "country": "DE"
         }
@@ -41035,14 +42367,22 @@
         210
       ],
       "market_band_de": [
-        80,
-        220
+        50,
+        210
       ],
       "band_basis": "total",
       "sources": [
         {
           "url": "https://www.adac.de/der-adac/ueber-uns-se/zuhause/tuerschloss-haustuer-wechseln-kosten/",
           "figure": "einfacher Profilzylinder inkl. Einbau 60-120, höhere Sicherheit 130-250, Arbeit 30-80",
+          "unit": "Stk",
+          "as_of": "2026-10-28",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.adac.de/der-adac/ueber-uns-se/zuhause/tuerschloss-haustuer-wechseln-kosten/",
+          "figure": "einfacher Profilzylinder inkl. Einbau 60–120 €, höhere Sicherheit 130–250 €",
           "unit": "Stk",
           "as_of": "2026-10-28",
           "vat": "gross",

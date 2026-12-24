@@ -45,6 +45,7 @@ from services import catalogue_i18n
 from services import estimate_breakdown
 from services import estimate_merge
 from services import estimator
+from services import region as region_mod
 from services import tax_rules
 
 logger = logging.getLogger(__name__)
@@ -77,6 +78,10 @@ class EstimateIn(BaseModel):
     # five-figure quote — and rejected as a range error rather than clamped
     # silently.
     hourly_rate: Optional[float] = Field(default=None, gt=0, le=1000)
+    # The region the work is in (rates-06): AT-1 … AT-9 (Bundesland, ISO
+    # 3166-2) or DE-0 … DE-9 (first postcode digit). Absent: the business's
+    # own postcode decides. Scales the catalogue hourly rate only.
+    region: Optional[str] = Field(default=None, pattern=region_mod.REGION_PATTERN)
     # Per-position quantity corrections, keyed by rate key. See
     # `estimator.estimate`.
     qty_overrides: dict[str, float] = Field(default_factory=dict)
@@ -168,6 +173,7 @@ class MultiQuoteIn(BaseModel):
     """
     positions: list[PositionIn] = Field(min_length=1, max_length=40)
     country: Optional[str] = Field(default=None, pattern=COUNTRY_PATTERN)
+    region: Optional[str] = Field(default=None, pattern=region_mod.REGION_PATTERN)
     use_own_rates: bool = True
     use_calibration: bool = True
     job_id: Optional[str] = None
@@ -222,6 +228,19 @@ async def _country_for(pro_id: str) -> str:
     """
     c = await pg.fetchval("select invoice_country from pro_profiles where id = $1", pro_id)
     return c if c in ("AT", "DE") else "AT"
+
+
+async def _region_for(pro_id: str, country: str, asked: Optional[str] = None) -> Optional[str]:
+    """The region an estimate is priced in (rates-06).
+
+    The one the request names, if it belongs to the estimate's country; else
+    the business's own postcode from the profile, read for that country; else
+    none (factor 1.0, the national catalogue rate)."""
+    if region_mod.valid(asked, country):
+        return asked
+    plz = await pg.fetchval(
+        "select business_postal_code from pro_profiles where id = $1", pro_id)
+    return region_mod.region_for(country, plz)
 
 
 async def _own_vat(pro_id: str) -> dict[str, Any]:
@@ -297,7 +316,8 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
     rates = await _rates_for(pro_id) if body.use_own_rates else {}
     cal = await _calibration_for(pro_id, body.job_key, body.use_calibration)
     kw = {"country": country, "tier": tier or body.tier, "rates": rates,
-          "calibration": cal}
+          "calibration": cal,
+          "region": await _region_for(pro_id, country, body.region)}
     if body.hourly_rate:
         kw["hourly"] = (body.hourly_rate, body.hourly_rate)
     # In `kw`, not passed separately, so the breakdown below runs with the same
@@ -416,6 +436,10 @@ async def get_catalogue(lang: str = Query(default="de", pattern="^(de|en|tr|es)$
     # the hourly rate the pro typed there never reached an estimate before.
     hourly = await pg.fetchval("select hourly_rate from pro_profiles where id = $1", pro_id)
     out["hourly_rate"] = float(hourly) if hourly and float(hourly) > 0 else None
+    # "Ihr Satz vs. Markt" (rates-15): the catalogue's hourly band per rate
+    # class for this business's country and region, with source and date.
+    country = out["vat"]["country"]
+    out["market_rates"] = estimator.market_rates(country, await _region_for(pro_id, country))
     return out
 
 
@@ -460,6 +484,9 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
         # a size where a pro scanning for work worth doing expects a price.
         "market_band": estimator.net_band(j, country),
         "band_basis": j["band_basis"],
+        # Whose hourly rate prices it, so the card can show that rate's
+        # market band beside "Mein Stundensatz" (rates-15).
+        "rate_trade": estimator.rate_trade(j),
     } for j in found]
 
     # How to chunk the list, when there is enough of it to be worth chunking.
@@ -721,12 +748,14 @@ async def multi_position_quote(body: MultiQuoteIn,
 
     country = body.country or await _country_for(pro_id)
     rates = await _rates_for(pro_id) if body.use_own_rates else {}
+    region = await _region_for(pro_id, country, body.region)
 
     results = []
     for pos in body.positions:
         await trades.require_job(pro_id, pos.job_key)
         cal = await _calibration_for(pro_id, pos.job_key, body.use_calibration)
-        kw = {"country": country, "tier": pos.tier, "rates": rates, "calibration": cal}
+        kw = {"country": country, "tier": pos.tier, "rates": rates, "calibration": cal,
+              "region": region}
         if pos.hourly_rate:
             kw["hourly"] = (pos.hourly_rate, pos.hourly_rate)
         if pos.qty_overrides:

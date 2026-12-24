@@ -14,7 +14,8 @@ const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
 const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
         printedCents, priceKey, priceStatus, answersCurrent, stableKey,
-        retargetPerUnit, fmtField, needsCheck, sourceRows, fmtAsOf } = await import(
+        retargetPerUnit, fmtField, needsCheck, sourceRows, fmtAsOf,
+        marketRows, asOfLabel, regionNote } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
@@ -266,6 +267,34 @@ ok(retargetPerUnit(fixed, [], target, { ...typed, ...again }) === null, 'a secon
 ok(retargetPerUnit(at40, [], 0, {}) === null && retargetPerUnit(null, [], 8.5, {}) === null, 'no target, no edits');
 ok(fmtField(102.73) === '102,73' && fmtField(8.5) === '8,50' && fmtField('') === '',
    'the field shows a German decimal comma (102,73 next to a quantity of 122,2)');
+
+console.log('\n── Ihr Satz vs. Markt, region factor (rates-06/15) ──');
+const mkt = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E
+print(json.dumps({"wien": E.market_rates("AT", "AT-9"), "none": E.market_rates("AT"),
+                  "de": E.market_rates("DE", "DE-8"),
+                  "garten": [{"trade": j["trade"], "rate_trade": E.rate_trade(j)} for j in E.jobs(trade="garten")],
+                  "est9": E.estimate("elektrik.steckdose", {"qty": 3}, country="AT", region="AT-9"),
+                  "est0": E.estimate("elektrik.steckdose", {"qty": 3}, country="AT")}))
+`], { encoding: 'utf8' }));
+const wienEl = marketRows(mkt.wien, [{ trade: 'elektrik' }])[0];
+ok(wienEl.lo === 76 && wienEl.hi === 129 && wienEl.factor === 1.12 && wienEl.sourced
+   && /werkflow/.test(wienEl.source), `Wien Elektrik 76–129 €/h from werkflow (${wienEl.lo}–${wienEl.hi})`);
+const natEl = marketRows(mkt.none, [{ trade: 'elektrik' }])[0];
+ok(natEl.lo === 68 && natEl.hi === 115 && natEl.factor === 1, 'without a region the national band');
+const fl = marketRows(mkt.none, [{ trade: 'fliesen' }])[0];
+ok(!fl.sourced && fl.source === null && fl.asOf === null, 'an unsourced rate names no source');
+const g = marketRows(mkt.none, mkt.garten).map((r) => r.cls);
+ok(g.includes('garten_pflege') && g.includes('galabau') && new Set(g).size === g.length,
+   `Garten shows its rate classes once each (${g.join(', ')})`);
+ok(marketRows(mkt.de, [{ trade: 'maler' }])[0].factor === 1, 'DE regions carry no factor');
+ok(asOfLabel('2026-11') === '11/2026' && asOfLabel('2026') === '2026' && asOfLabel(null) === null,
+   'Stand reads month/year or year');
+ok(regionNote(mkt.est9)?.factor === 1.12 && regionNote(mkt.est0) === null,
+   'the region note shows only a factor other than 1');
+ok(mkt.est9.lines_net > mkt.est0.lines_net, 'Wien prices above the national rate');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
