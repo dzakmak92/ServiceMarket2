@@ -69,7 +69,7 @@ select q.id as quote_id, q.pro_id, coalesce(q.decided_at, q.updated_at) as accep
    and l.rate_key is not null
    and l.unit_price > 0
    and l.uplift > 0
-   and (l.is_selected or not l.is_optional)
+   and quote_line_counts(l.is_optional, l.is_selected, l.alt_group, l.contingent)
 """
 
 

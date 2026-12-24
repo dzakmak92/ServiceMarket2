@@ -67,6 +67,13 @@ class QuoteLineIn(BaseModel):
     # carried through edits so a multi-trade quote keeps its Titel.
     job_key: Optional[str] = Field(default=None, max_length=120)
     trade: Optional[str] = Field(default=None, max_length=40)
+    # Wave E P02 (migration 088). Lines sharing an alt_group are alternatives
+    # ("statt"); the first is the Grundposition and the server selects it and
+    # writes alt_of. A Bedarfsposition (contingent) is never in the total.
+    # `estimated` marks a Regie quantity as geschätzt.
+    alt_group: Optional[str] = Field(default=None, max_length=40)
+    contingent: bool = False
+    estimated: bool = False
 
 
 class QuoteIn(BaseModel):
@@ -101,11 +108,37 @@ class RejectIn(BaseModel):
     reason: str = ""
 
 
+class PlanItemIn(BaseModel):
+    label: str = Field(default="", max_length=80)
+    pct: float = Field(gt=0, le=100)
+    due: str = Field(default="progress", pattern="^(order|start|progress|acceptance)$")
+
+
 class QuoteHeaderPatch(BaseModel):
     valid_until: Optional[date] = None
     subject_to_site_visit: Optional[bool] = None
     # Migration 080: verbindlicher / unverbindlicher Kostenvoranschlag.
     kva_binding: Optional[bool] = None
+    # Wave E P02 (calc_tool-11/-12/-14/-15, buyer_vu-01; migration 088).
+    title: Optional[str] = Field(default=None, max_length=200)
+    intro: Optional[str] = Field(default=None, max_length=4000)
+    assumptions: Optional[str] = Field(default=None, max_length=4000)
+    exclusions: Optional[str] = Field(default=None, max_length=4000)
+    execution_period: Optional[str] = Field(default=None, max_length=200)
+    discount_pct: Optional[float] = Field(default=None, ge=0, le=100)
+    pricing_mode: Optional[str] = Field(default=None, pattern="^(einheitspreis|pauschal|regie)$")
+    skonto_pct: Optional[float] = Field(default=None, gt=0, lt=100)
+    skonto_days: Optional[int] = Field(default=None, ge=1, le=180)
+    payment_plan: Optional[list[PlanItemIn]] = Field(default=None, max_length=8)
+    consumer_building_contract: Optional[bool] = None
+    subject_to_funding: Optional[bool] = None
+    funding_condition: Optional[str] = Field(default=None, pattern="^(aufschiebend|aufloesend)$")
+
+
+class DuplicateIn(BaseModel):
+    """Angebot kopieren (calc_tool-17): a new draft from an existing quote,
+    on the same job or on another of the business's jobs."""
+    job_id: Optional[str] = None
 
 
 class SiteIn(BaseModel):
@@ -198,8 +231,9 @@ async def replace_lines(quote_id: str, body: LinesIn, user: dict = Depends(get_c
 @router.patch("/{quote_id}")
 async def patch_quote(quote_id: str, body: QuoteHeaderPatch,
                       user: dict = Depends(get_current_user)):
-    """A draft's validity date and its "unverbindlich" flag. `valid_until:
-    null` clears the date; omitting a field leaves it alone."""
+    """A draft's header: validity date, "unverbindlich" flag, and the Wave E
+    document fields. `valid_until: null` clears the date; omitting a field
+    leaves it alone."""
     pro_id = await require_pro_id(user)
     try:
         return await repo.update_draft(pro_id, quote_id, body.model_dump(exclude_unset=True))
@@ -207,6 +241,21 @@ async def patch_quote(quote_id: str, body: QuoteHeaderPatch,
         raise HTTPException(404, str(e))
     except PermissionError as e:
         raise HTTPException(409, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.post("/{quote_id}/duplicate", status_code=201)
+async def duplicate(quote_id: str, body: DuplicateIn = DuplicateIn(),
+                    user: dict = Depends(get_current_user)):
+    """Copy a quote into a new draft (version 1, no number, no customer
+    decision) on the same job or on another one. The lines are re-taxed for
+    the target job's customer."""
+    pro_id = await require_pro_id(user)
+    try:
+        return await repo.duplicate(pro_id, quote_id, job_id=body.job_id)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -480,6 +529,19 @@ class AbschlagIn(BaseModel):
     # usually words it; a round amount is how the pro says it on the phone.
     percent: Optional[float] = Field(default=None, gt=0, le=100)
     amount_gross: Optional[float] = Field(default=None, gt=0, le=10_000_000)
+    # Wave E P02 (calc_tool-12): or an instalment of the accepted quote's
+    # Zahlungsplan, by its number (1-based), at its share and under its name.
+    plan_step: Optional[int] = Field(default=None, ge=1, le=8)
+
+
+@invoice_router.get("/{job_id}/payment-plan")
+async def job_payment_plan(job_id: str, user: dict = Depends(get_current_user)):
+    """The accepted quote's Zahlungsplan with amounts and what is billed."""
+    pro_id = await require_pro_id(user)
+    try:
+        return await repo.payment_plan_for_job(pro_id, job_id)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
 
 
 @invoice_router.post("/{job_id}/abschlag-invoice", status_code=201)
@@ -495,7 +557,8 @@ async def draft_abschlag(job_id: str, body: AbschlagIn,
     pro_id = await require_pro_id(user)
     try:
         return await repo.draft_abschlag_from_job(
-            pro_id, job_id, percent=body.percent, amount_gross=body.amount_gross)
+            pro_id, job_id, percent=body.percent, amount_gross=body.amount_gross,
+            plan_step=body.plan_step)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
@@ -649,6 +712,9 @@ class PortalAcceptIn(BaseModel):
     # business's own preselection as it is; a list is the customer's choice,
     # and the accepted total is recomputed from it on the server.
     options: Optional[list[str]] = Field(default=None, max_length=200)
+    # The Alternativposition the customer chose per group (alt_group -> line
+    # id). A group not named keeps the business's Grundposition.
+    alternatives: Optional[dict[str, str]] = Field(default=None, max_length=100)
 
 
 class PortalRejectIn(BaseModel):
@@ -687,7 +753,7 @@ async def portal_accept(share_token: str, quote_id: str, body: PortalAcceptIn,
         row = await repo.accept(
             quote_id, portal=True,
             expected=body.model_dump(include={"version", "gross_total"}, exclude_none=True),
-            options=body.options,
+            options=body.options, alternatives=body.alternatives,
             make_evidence=_quote_evidence(request, "accepted", body.name))
     except repo.QuoteExpired as e:
         # Recorded as expired, so the page and the pro's list agree with the

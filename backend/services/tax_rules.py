@@ -467,9 +467,13 @@ def quote_credit_35a(lines: list, discount_pct=0) -> dict:
     count the same lines.
     """
     from decimal import ROUND_HALF_UP
+
+    from services.quote_model import counts
     picked = []
     for l in lines or []:
-        if l.get("is_optional") and not l.get("is_selected"):
+        # Not chosen, not part of the price: an optional add-on, an
+        # alternative that was not picked, a Bedarfsposition (Wave E P02).
+        if not counts(l):
             continue
         net = Decimal(str(l.get("net_amount") or 0))
         vat = (net * Decimal(str(l.get("vat_rate") or 0)) / Decimal(100)).quantize(

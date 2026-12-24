@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
+import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
 import NumberField from '../../components/NumberField';
 import EstimateCards from './EstimateCards';
@@ -107,6 +108,13 @@ export default function EstimatePage() {
 
 
   const [targetJob] = useState(params.get('job') || '');
+  /* Wave E P02. `?into={quoteId}`: "Aus Kalkulation hinzufügen", the
+     positions go onto that draft (calc_tool-17). `?nachtrag=1` with `?job=`:
+     a priced Nachtrag on that job (calc_tool-13); "auf derselben Baustelle"
+     leaves out the setup, the Mindesteinsatz and the Notdienst-Anfahrt. */
+  const [intoQuote] = useState(params.get('into') || '');
+  const [nachtrag] = useState(params.get('nachtrag') === '1' && !!params.get('job'));
+  const [sameSite, setSameSite] = useState(true);
   /* Arrived from the contacts page with somebody chosen. It is what the quote
      is for, and it is also what settles the tax: `quotes_repo.create` resolves
      the treatment from the customer, which is why the card feet say the rate
@@ -541,6 +549,41 @@ export default function EstimatePage() {
     if ((s0.positions.length || s0.unpriced) && estDraftId.current) notifyDraftSaved(estDraftId.current, navigate);
   }, [navigate]);
 
+  /** Wave E P02: the positions onto an existing draft, or as a Nachtrag.
+      The same price check as a new quote (price_changed). */
+  const createTargeted = async (positions, expected) => {
+    setCreating(true); setError(''); setNotice(''); setPriceNotice('');
+    try {
+      if (intoQuote) {
+        await api.post(`/api/estimate/quote/${intoQuote}/append`, {
+          positions, lang, expected_lines_net: expected });
+      } else {
+        await api.post('/api/estimate/change-order', {
+          positions, lang, job_id: targetJob, same_site: sameSite,
+          expected_lines_net: expected });
+      }
+      if (estDraftId.current) removeDraft(estDraftId.current);
+      clearCurrentDraft(trade);
+      estDraftId.current = null;
+      reported.current = false;
+      selRef.current = { positions: [], total: 0, unpriced: 0 };
+      toast.success(t(intoQuote ? 'est_into_done' : 'est_nachtrag_done'));
+      navigate(intoQuote ? `/quotes/${intoQuote}` : `/projects/${targetJob}?tab=billing`);
+      return true;
+    } catch (e) {
+      const detail = e?.response?.data?.detail;
+      if (e?.response?.status === 409 && detail?.code === 'price_changed') {
+        setPriceNotice(t('est_price_changed', { new: fmtEur2(detail.actual),
+                                                old: fmtEur2(detail.expected) }));
+        setReprice((n) => n + 1);
+        return null;
+      }
+      setError((typeof detail === 'string' && detail) || detail?.message || t('est_err_multi'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return null;
+    } finally { setCreating(false); }
+  };
+
   /** Several ticked templates, one quote.
 
       The only quote path on this screen. The single-job screen it used to sit
@@ -550,6 +593,7 @@ export default function EstimatePage() {
       documents is something nobody does by hand. */
   const createMultiQuote = async (positions, { then = 'confirm', who, ask = true,
                                               binding = false, expected = null } = {}) => {
+    if ((intoQuote || nachtrag) && then !== 'home') return createTargeted(positions, expected);
     /* Ask who it is for before the quote exists. Without a customer the PDF
        opens "Guten Tag," with no address, and the invoice drawn from it
        later has no recipient. Going on without one stays possible — a quote
@@ -850,6 +894,22 @@ export default function EstimatePage() {
             <AlertTriangle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
           </div>
         )}
+        {(intoQuote || nachtrag) && (
+          <div className="card mb-3 text-sm text-ink" data-testid="estimate-target">
+            <p className="font-semibold">{t(intoQuote ? 'est_into_banner' : 'est_nachtrag_banner')}</p>
+            {nachtrag && (
+              <label className="mt-2 flex items-start gap-2 text-[13px] cursor-pointer">
+                <input type="checkbox" className="h-4 w-4 accent-teal mt-0.5" checked={sameSite}
+                       onChange={(e) => setSameSite(e.target.checked)}
+                       data-testid="estimate-same-site" />
+                <span>
+                  <span className="text-ink">{t('est_same_site')}</span>
+                  <span className="block text-[11.5px] text-ink-muted">{t('est_same_site_hint')}</span>
+                </span>
+              </label>
+            )}
+          </div>
+        )}
         {notice && (
           <div className="card mb-3 text-sm text-ink flex items-center justify-between gap-3"
                data-testid="estimate-notice">
@@ -926,6 +986,8 @@ export default function EstimatePage() {
                                         match={foundHere}
                                         lang={lang} quoting={creating}
                                         onQuote={createMultiQuote}
+                                        quoteLabel={intoQuote ? t('est_into_cta')
+                                          : nachtrag ? t('est_nachtrag_cta') : null}
                                         key={restoreToken}
                                         initialPicked={restoredDraft?.payload?.picked || null}
                                         initialMeta={restoredDraft?.payload?.meta || null}

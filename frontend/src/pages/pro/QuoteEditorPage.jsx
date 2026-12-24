@@ -6,10 +6,11 @@ import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtEur0, fmtNum, fmtDate } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
+import QuoteDocumentPanel from '../../components/pro/QuoteDocumentPanel';
 import { groupTitles, oz } from '../../utils/quoteTitles';
 import {
   ArrowLeft, Loader2, Plus, Trash2, Save, FileDown, Check, Ban,
-  AlertCircle, CalendarPlus, Pencil, Repeat,
+  AlertCircle, CalendarPlus, Pencil, Repeat, Copy, GitBranch, Calculator,
 } from 'lucide-react';
 
 
@@ -36,11 +37,15 @@ const CHIP = 'min-h-[38px] px-3 rounded-[10px] border text-[13px] font-semibold 
   + 'inline-flex items-center gap-1.5 disabled:opacity-50';
 const CHIP_PLAIN = 'border-sm-border bg-paper text-ink';
 
-/** What one line contributes. Deselected optional extras contribute nothing —
- *  they are on the document as an offer, not as part of the price. */
-const lineNet = (l) => (l.is_optional && !l.is_selected ? 0
-  : Number(l.qty || 0) * (1 + Number(l.waste_factor || 0)) * Number(l.unit_price || 0)
-    * (1 - Number(l.discount_pct || 0) / 100));
+/** Whether a line is in the price: the rule of the recalc_quote_totals
+ *  trigger (migration 088). Deselected optional extras, Bedarfspositionen and
+ *  alternatives not chosen are on the document as an offer, not in the sum. */
+const counts = (l) => (l.contingent ? false
+  : l.alt_group ? !!l.is_selected : !(l.is_optional && !l.is_selected));
+const rawNet = (l) => Number(l.qty || 0) * (1 + Number(l.waste_factor || 0))
+  * Number(l.unit_price || 0) * (1 - Number(l.discount_pct || 0) / 100);
+/** What one line contributes. */
+const lineNet = (l) => (counts(l) ? rawNet(l) : 0);
 
 /**
  * One quote, editable.
@@ -122,8 +127,37 @@ export default function QuoteEditorPage() {
        pre-ticked on the portal. An optional line is an offer the customer
        chooses on acceptance, so it starts deselected; unticking puts it back
        into the price. The server applies the same rule on save. */
-    const patch = k === 'is_optional' ? { is_optional: !!v, is_selected: !v } : { [k]: v };
+    let patch = k === 'is_optional' ? { is_optional: !!v, is_selected: !v } : { [k]: v };
+    /* A Bedarfsposition is outside the total by its own flag, never also an
+       add-on or one of a set of alternatives (the server applies the same). */
+    if (k === 'contingent' && v) patch = { contingent: true, is_optional: false, is_selected: true };
+    if (k === 'is_optional' && v) patch = { ...patch, contingent: false };
     setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
+    setDirty(true);
+  };
+
+  /* "Als Alternative anbieten" (calc_tool-05): a copy of the line right
+     below it, in the same group, not in the total until the customer picks
+     it. The copy carries no rate key — it is a different product, and its
+     price must not be learned as the original's. */
+  const addAlternative = (i) => {
+    setLines((ls) => {
+      const base = ls[i];
+      const group = base.alt_group || `alt-${Date.now().toString(36)}`;
+      const copy = {
+        ...base, id: undefined, alt_group: group, alt_of: undefined,
+        is_optional: false, contingent: false, is_selected: false,
+        rate_key: undefined, uplift: undefined,
+        description: `${base.description || ''} ${t('quote_alt_suffix')}`.trim(),
+      };
+      const next = ls.map((l, idx) => (idx === i
+        ? { ...l, alt_group: group, is_optional: false, contingent: false,
+            is_selected: base.alt_group ? l.is_selected : true }
+        : l));
+      next.splice(i + 1, 0, copy);
+      setEditing(i + 1);
+      return next;
+    });
     setDirty(true);
   };
 
@@ -195,7 +229,13 @@ export default function QuoteEditorPage() {
       discount_pct: Number(l.discount_pct) || 0,
       is_optional: !!l.is_optional,
       // Never pre-selected by the business: the customer chooses (dsk-06).
+      // Of a group of alternatives the server selects the first.
       is_selected: !l.is_optional,
+      // Wave E P02 (migration 088): Alternativ- and Bedarfspositionen and
+      // the "geschätzt" mark of a Regie quantity.
+      alt_group: l.alt_group || undefined,
+      contingent: !!l.contingent,
+      estimated: !!l.estimated,
       // Carried through untouched. It is the join back to the business's own
       // rates, so dropping it on an edit would mean accepting the quote taught
       // the estimator nothing — silently, and only for quotes that were edited.
@@ -312,6 +352,8 @@ export default function QuoteEditorPage() {
 
           <QuoteTerms quote={quote} t={t} onSaved={setQuote}
                       onError={(e) => setError(e?.response?.data?.detail || t('generic_error'))} />
+          <QuoteDocumentPanel quote={quote} t={t} onSaved={setQuote}
+                              onError={(e) => setError(e?.response?.data?.detail || t('generic_error'))} />
 
           {editable && quote.status !== 'draft' && (
             <p className="text-xs text-ink-muted mt-3 flex items-start gap-1.5"
@@ -397,6 +439,21 @@ export default function QuoteEditorPage() {
                             {Number(l.discount_pct) > 0
                               && ` · −${fmtNum(l.discount_pct, 0)} %`}
                           </div>
+                          {l.alt_group && (
+                            <div className="text-[11px] font-bold text-teal mt-0.5"
+                                 data-testid={`quote-editor-alt-${i}`}>
+                              {l.is_selected ? t('quote_line_alt_base') : t('quote_line_alt')}
+                            </div>
+                          )}
+                          {l.contingent && (
+                            <div className="text-[11px] font-bold text-amber-text mt-0.5"
+                                 data-testid={`quote-editor-contingent-${i}`}>
+                              {t('quote_line_contingent')}
+                              <span className="block font-semibold text-ink-muted">
+                                {t('quote_line_contingent_hint')}
+                              </span>
+                            </div>
+                          )}
                           {l.is_optional && (
                             <div className="text-[11px] font-bold text-amber-text mt-0.5"
                                  data-testid={`quote-editor-optional-${i}`}>
@@ -411,11 +468,8 @@ export default function QuoteEditorPage() {
                             "+ 120,00" in grey rather than 0,00, which read as
                             a line that costs nothing. */}
                         <div className={`text-[14px] font-bold tabular-nums shrink-0 pt-0.5
-                                         ${l.is_optional && !l.is_selected ? 'text-ink-muted' : 'text-ink'}`}>
-                          {l.is_optional && !l.is_selected
-                            ? `+ ${fmtEur(Number(l.qty || 0) * (1 + Number(l.waste_factor || 0))
-                                * Number(l.unit_price || 0) * (1 - Number(l.discount_pct || 0) / 100))}`
-                            : fmtEur(lineNet(l))}
+                                         ${!counts(l) ? 'text-ink-muted' : 'text-ink'}`}>
+                          {!counts(l) ? `+ ${fmtEur(rawNet(l))}` : fmtEur(lineNet(l))}
                         </div>
                         {editable && (
                           <button type="button"
@@ -509,13 +563,37 @@ export default function QuoteEditorPage() {
                                          value={l.waste_factor}
                                          onChange={(v) => setLine(i, 'waste_factor', v ?? '')} />
                           </label>
-                          <div className="flex items-center justify-between gap-3 pt-0.5">
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
                             <label className="flex items-center gap-2 text-xs text-ink-muted">
                               <input type="checkbox" checked={!!l.is_optional}
+                                     disabled={!!l.alt_group}
                                      data-testid={`quote-editor-optional-toggle-${i}`}
                                      onChange={(e) => setLine(i, 'is_optional', e.target.checked)} />
                               {t('quote_line_optional')}
                             </label>
+                            <label className="flex items-center gap-2 text-xs text-ink-muted">
+                              <input type="checkbox" checked={!!l.contingent}
+                                     disabled={!!l.alt_group}
+                                     data-testid={`quote-editor-contingent-toggle-${i}`}
+                                     onChange={(e) => setLine(i, 'contingent', e.target.checked)} />
+                              {t('quote_line_contingent')}
+                            </label>
+                            {quote.pricing_mode === 'regie' && (
+                              <label className="flex items-center gap-2 text-xs text-ink-muted">
+                                <input type="checkbox" checked={!!l.estimated}
+                                       data-testid={`quote-editor-estimated-toggle-${i}`}
+                                       onChange={(e) => setLine(i, 'estimated', e.target.checked)} />
+                                {t('quote_line_estimated')}
+                              </label>
+                            )}
+                            {!l.is_optional && !l.contingent && (
+                              <button type="button"
+                                      className="text-xs font-semibold text-teal flex items-center gap-1"
+                                      data-testid={`quote-editor-alt-add-${i}`}
+                                      onClick={() => addAlternative(i)}>
+                                <GitBranch size={13} />{t('quote_line_alt_add')}
+                              </button>
+                            )}
                             {lines.length > 1 && (
                               <button type="button"
                                       className="text-xs font-semibold text-ink-muted
@@ -604,6 +682,27 @@ export default function QuoteEditorPage() {
               <Repeat size={14} />{t('quote_make_contract')}
             </button>
           )}
+          {/* Aus Kalkulation hinzufügen (calc_tool-17): priced positions
+              from the estimate screen onto this draft, the setup merged. */}
+          {quote.status === 'draft' && (
+            <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
+                    disabled={!!busy || dirty} data-testid="quote-editor-append"
+                    title={dirty ? t('quote_append_save_first') : undefined}
+                    onClick={() => navigate(`/estimate?into=${quoteId}&job=${quote.job_id}`)}>
+              <Calculator size={14} />{t('quote_append')}
+            </button>
+          )}
+          {/* Angebot kopieren (calc_tool-17): a new draft with the same
+              lines and terms, on the same job. */}
+          <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
+                  disabled={!!busy} data-testid="quote-editor-duplicate"
+                  onClick={() => run('duplicate', async () => {
+                    const { data } = await api.post(`/api/quotes/${quoteId}/duplicate`, {});
+                    toast.success(t('quote_duplicated'));
+                    navigate(`/quotes/${data.id}`);
+                  })}>
+            <Copy size={14} />{t('quote_duplicate')}
+          </button>
           {['draft', 'sent', 'viewed', 'negotiating'].includes(quote.status) && (
             <>
               <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
