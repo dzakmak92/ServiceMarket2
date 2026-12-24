@@ -95,6 +95,11 @@ economics.apply(ALL_JOBS)
 # hours once, here, after every operation is in place (see `axes.py`).
 NONE_AXIS_FOLDED = axes.fold_none_axis_uplift(ALL_JOBS)
 
+# Wave D (int-08): German bands re-derived from German sources, where found.
+# Bands and sources only; see `de_bands.py`.
+import de_bands  # noqa: E402
+de_bands.apply(ALL_JOBS)
+
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every
 # market band in the catalogue was validated with no answers given.

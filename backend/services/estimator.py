@@ -63,6 +63,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from services import answer_match, catalogue_i18n, op_quantity
+from services import region as region_mod
 
 logger = logging.getLogger(__name__)
 
@@ -822,7 +823,8 @@ def resolve_qty_detail(job: dict, answers: Optional[dict]) -> tuple[float, str]:
     return _mid(job["typical_size"]), "typical_size"
 
 
-def _op_trade_rate(cat: dict, country: str, op: dict) -> Optional[float]:
+def _op_trade_rate(cat: dict, country: str, op: dict,
+                   region: Optional[str] = None) -> Optional[float]:
     """The catalogue mid rate of the trade an OPERATION names (its own
     `rate_trade`, Wave C), or None for the job's rate.
 
@@ -834,7 +836,9 @@ def _op_trade_rate(cat: dict, country: str, op: dict) -> Optional[float]:
     own hourly; a learned rate for the line still prices it."""
     rt = op.get("rate_trade")
     pair = (cat["hourly_rates"].get(country) or {}).get(rt) if rt else None
-    return _mid(pair) if pair else None
+    # The region factor (rates-06) applies to every catalogue rate, the other
+    # trade's included; 1.0 without a region.
+    return _mid(pair) * region_mod.factor(cat, country, region, rt) if pair else None
 def derive_answers(job: dict, answers: dict, qty: float) -> dict:
     """The answers the catalogue derives from the quantity (`derive`).
 
@@ -874,7 +878,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
              rates: Optional[dict] = None,
              rate_overrides: Optional[dict] = None,
              calibration: Optional[dict] = None,
-             qty_overrides: Optional[dict] = None) -> dict:
+             qty_overrides: Optional[dict] = None,
+             region: Optional[str] = None) -> dict:
     """Estimate one job.
 
     `answers` are the guided-form values. `rates` maps a rate key (see
@@ -909,6 +914,12 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     Keyed by rate key rather than by position index: checked across all 149
     job types, no estimate contains the same rate key twice, and an index
     shifts the moment an answer adds or drops an operation.
+
+    `region` (rates-06, catalogue Wave D) is a key from `services/region.py`
+    (AT-1 … AT-9, DE-0 … DE-9). It scales the catalogue hourly rate by the
+    catalogue's `region_factors` and nothing else: the pro's own `hourly`
+    and learned rates are their region already, and fees, material and
+    disposal are not hourly. None (the default) is factor 1.0.
     """
     cat = catalogue()
     job = get_job(job_key)
@@ -987,7 +998,11 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     mat_hi = max(1 + variant_mat[1], 0.0)
 
     # The weekday base rate first, whoever sets it; Notdienst goes on top.
-    trade_rate = _hourly_band(cat, country, job)
+    # The catalogue's rate is the national one; the region factor (rates-06)
+    # moves it to the region the work is in, before anything else uses it.
+    region = region_mod.valid(region, country)
+    region_factor = region_mod.factor(cat, country, region, rate_trade(job))
+    trade_rate = tuple(r * region_factor for r in _hourly_band(cat, country, job))
     safe_hourly = _clamp_hourly(hourly)
     if safe_hourly:
         h_lo, h_hi = safe_hourly
@@ -1130,7 +1145,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # Wave C (Sanitär): the operation's own rate — another trade's
         # catalogue rate (the operation's `rate_trade`, not the job's) — and
         # no Notdienst factor on work done the next working day.
-        op_rate = _op_trade_rate(cat, country, op)
+        op_rate = _op_trade_rate(cat, country, op, region)
         op_nd = 1.0 if op.get("weekday_rate") else notdienst
         # E8: travel and off-site work (workshop, office, scaffold rent) is not
         # harder in an occupied Altbau up a narrow stair, and the drive is not
@@ -1476,6 +1491,11 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
                                    if emergency and notdienst_band else None),
         # The one rate the range is computed at (E10), Notdienst included.
         "hourly_mid": round(h_eff, 2),
+        # rates-06: the region priced in and the factor it put on the
+        # catalogue rate. 1.0 when the pro's own Stundensatz priced the job
+        # (it is never scaled) or the region has no factor.
+        "region": region,
+        "region_factor": round(region_factor if rate_basis != "pro" else 1.0, 4),
         # E6: the trade's minimum per call-out, net, or None. Sent so the
         # card and the multi-position quote can apply it once per trade.
         "min_callout_net": round(floor, 2) if floor is not None else None,
@@ -1524,6 +1544,34 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # 0 % in this country whatever the business's standard rate is.
         "vat_treatment": vat_treatment,
     }
+
+
+def market_rates(country: str, region: Optional[str] = None) -> dict:
+    """The catalogue's hourly market band per rate class, for "Ihr Satz vs.
+    Markt" on the card (rates-15, catalogue Wave D).
+
+    Each band is the national catalogue rate times the region factor (the
+    same arithmetic `estimate` prices with), with the constant's date and
+    source from `rate_meta`. `sourced` False means a model value nobody has
+    sourced: the card then says so rather than naming a source.
+    """
+    cat = catalogue()
+    country = country if country in ("AT", "DE") else "AT"
+    region = region_mod.valid(region, country)
+    meta = ((cat.get("rate_meta") or {}).get("hourly_rates") or {}).get(country) or {}
+    rates = {}
+    for cls, pair in (cat["hourly_rates"].get(country) or {}).items():
+        f = region_mod.factor(cat, country, region, cls)
+        m = meta.get(cls) or {}
+        rates[cls] = {"band": [round(pair[0] * f, 2), round(pair[1] * f, 2)],
+                      "national": list(pair), "factor": f,
+                      "as_of": m.get("as_of"), "source": m.get("source"),
+                      "source_url": m.get("source_url"),
+                      "sourced": bool(m.get("sourced")), "vat": "net"}
+    src = ((cat.get("region_factors") or {}).get("source") or {}).get(country)
+    return {"country": country, "region": region,
+            "region_label": region_mod.label(cat, country, region),
+            "region_source": src, "rates": rates}
 
 
 def app_open_qty(job: dict) -> float:

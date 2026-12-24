@@ -283,3 +283,43 @@ export function perUnitEdits(lines, qty, target) {
   scale.forEach((ln) => { out[ln.rate_key] = r2(ln.unit_price * factor); });
   return out;
 }
+
+/* "Ihr Satz vs. Markt" (rates-15). The catalogue's hourly market band for the
+   rate classes the trade page's templates are priced at (Garten has two: the
+   Pflege and the GaLaBau rate), from `/api/estimate/catalogue` →
+   `market_rates`. One row per class, in the order the templates name them;
+   a class the catalogue has no rate for is left out rather than shown empty.
+   Each row carries the band already scaled to the business's region, and the
+   constant's date and source, or `sourced: false` for a model value. */
+export function marketRows(market, jobs) {
+  const rates = market?.rates;
+  if (!rates) return [];
+  const seen = [];
+  (jobs || []).forEach((j) => {
+    const cls = j?.rate_trade || j?.trade;
+    if (cls && rates[cls] && !seen.includes(cls)) seen.push(cls);
+  });
+  return seen.map((cls) => {
+    const r = rates[cls];
+    return { cls, lo: Math.round(r.band[0]), hi: Math.round(r.band[1]),
+             factor: Number(r.factor) || 1, asOf: r.as_of || null,
+             source: r.sourced ? (r.source || null) : null,
+             sourceUrl: r.sourced ? (r.source_url || null) : null,
+             sourced: !!r.sourced };
+  });
+}
+
+/* "2026-11" → "11/2026", "2026-11-09" → "11/2026", "2026" → "2026". */
+export function asOfLabel(asOf) {
+  const m = /^(\d{4})(?:-(\d{2}))?/.exec(String(asOf || ''));
+  if (!m) return null;
+  return m[2] ? `${m[2]}/${m[1]}` : m[1];
+}
+
+/* The region factor on the catalogue rate, for the price notes: only when it
+   is not 1 (rates-06), so an estimate without a region reads as before. */
+export function regionNote(est) {
+  const f = Number(est?.region_factor);
+  if (!est?.region || !(f > 0) || Math.abs(f - 1) < 1e-6) return null;
+  return { region: est.region, factor: f };
+}
