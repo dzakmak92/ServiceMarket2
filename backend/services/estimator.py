@@ -205,6 +205,7 @@ def _variant_effects(job: dict, answers: dict,
     mat = [0.0, 0.0]
     dropped: set[str] = set()
     no_disposal: set[str] = set()
+    added: set[str] = set()
     priced: list[str] = []
 
     for q in job.get("guided_form") or []:
@@ -225,7 +226,8 @@ def _variant_effects(job: dict, answers: dict,
                 sink[0] += float(rng[0])
                 sink[1] += float(rng[1])
                 moved = True
-        for field, sink in (("drops", dropped), ("drops_disposal", no_disposal)):
+        for field, sink in (("drops", dropped), ("drops_disposal", no_disposal),
+                            ("adds", added)):
             table = q.get(field) or {}
             keys = table.get(given)
             if keys is None:
@@ -236,7 +238,34 @@ def _variant_effects(job: dict, answers: dict,
         if moved:
             priced.append(q["key"])
 
-    return tuple(up), tuple(mat), dropped, no_disposal, priced
+    return tuple(up), tuple(mat), dropped, no_disposal, priced, added
+
+
+def conditional_ops(job: dict) -> set:
+    """Operations priced only when an answer adds them (`adds`, Wave C)."""
+    return {k for q in job.get("guided_form") or []
+            for keys in (q.get("adds") or {}).values() for k in keys}
+
+
+def op_qty(job: dict, op: dict, qty: float, answers: Optional[dict]) -> float:
+    """The quantity one operation is priced at (Wave C, elektrik).
+
+    The job's quantity, except where the catalogue says otherwise: an
+    operation done once per job (`per_job`) is priced once however many
+    sockets or smart-home points there are, and one whose quantity is a
+    second number on the form (`qty_from`: the metres to the wallbox, the
+    circuits on the board) is priced at that number — at the question's
+    default while it is unanswered, which is what the band was checked at.
+    """
+    n = 1.0 if op.get("per_job") else qty
+    src = op.get("qty_from")
+    if src:
+        v = parse_number((answers or {}).get(src))
+        if v is None or v < 0:
+            q = next((x for x in job.get("guided_form") or [] if x["key"] == src), {})
+            v = parse_number(q.get("default"))
+        n *= max(v or 0.0, 0.0)
+    return n
 
 
 @lru_cache(maxsize=1)
@@ -850,8 +879,15 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # price for an intact one. The catalogue now says what each answer costs
     # and this reads it. `variant_up` is the sum of what was answered.
     (variant_up, variant_mat, dropped, no_disposal,
-     priced_answers) = _variant_effects(job, answers,
-                                        {"condition": condition, "access": access})
+     priced_answers, added) = _variant_effects(job, answers,
+                                               {"condition": condition, "access": access})
+    conditional = conditional_ops(job)
+    # A number that sets an operation's quantity moved the money when it was
+    # answered, so it is reported as applied rather than recorded.
+    priced_answers += sorted({op["qty_from"] for op in job["operations"]
+                              if op.get("qty_from") and op["qty_from"] in answers
+                              and op["key"] not in dropped
+                              and (op["key"] not in conditional or op["key"] in added)})
 
     # Additive, never multiplicative. Stacking multipliers produced a 5.7x
     # worst case in v0 that no customer would have signed. The variant uplifts
@@ -964,6 +1000,12 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # they said was not there.
         if op["key"] in dropped:
             continue
+        # The inverse: an operation that only an answer brings in (`adds`).
+        if op["key"] in conditional and op["key"] not in added:
+            continue
+        oq = op_qty(job, op, qty, answers)
+        if oq <= 0 and op.get("fee_net") is None:
+            continue
 
         # A fixed fee per quote (`fee_net`, e.g. the Notdienst-Anfahrt): one
         # line at qty 1, never x the job's quantity, and only when its
@@ -993,22 +1035,22 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         exempt = bool(op.get("uplift_exempt"))
         op_lo, op_hi = (1.0, 1.0) if exempt else (up_lo, up_hi)
 
-        w_lo, w_hi = qty * hpu[0] * op_lo, qty * hpu[1] * op_hi
+        w_lo, w_hi = oq * hpu[0] * op_lo, oq * hpu[1] * op_hi
         work[0] += w_lo
         work[1] += w_hi
         if exempt:
             work_exempt[0] += w_lo
             work_exempt[1] += w_hi
         # Waste applies to material only. Nobody buys 8% more labour.
-        material[0] += qty * mpu[0] * (1 + waste) * mat_lo
-        material[1] += qty * mpu[1] * (1 + waste) * mat_hi
+        material[0] += oq * mpu[0] * (1 + waste) * mat_lo
+        material[1] += oq * mpu[1] * (1 + waste) * mat_hi
 
         # Green waste that stays on site, spoil that stays on the plot: the
         # work of gathering it still happens, the tip fee does not. The note
         # attached to these answers has always said "der Entsorgungsanteil
         # entfällt"; until now only the note said it.
         d_lo, d_hi = ((0.0, 0.0) if op["key"] in no_disposal
-                      else (qty * dpu[0], qty * dpu[1]))
+                      else (oq * dpu[0], oq * dpu[1]))
         debris_kg[0] += d_lo
         debris_kg[1] += d_hi
         # Not all debris costs the same to be rid of: excavated soil is a
@@ -1060,7 +1102,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             # on top of the base, on the catalogue's rate and the pro's alike.
             lab_up = 1.0 if exempt else (up_lo + up_hi) / 2 * notdienst
             _line(kind=kind if kind != "material" else "labor",
-                  description=op["label_de"], qty=qty, unit=op["unit"],
+                  description=op["label_de"], qty=oq, unit=op["unit"],
                   unit_price=(own * lab_up if own is not None
                               else _mid(hpu) * lab_up * h_mid),
                   uplift=lab_up, rate_key=rk,
@@ -1073,7 +1115,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             _line(kind="material",
                   description=op["label_de"] if not has_labour
                   else f"{op['label_de']} — Material",
-                  qty=qty, unit=op["unit"],
+                  qty=oq, unit=op["unit"],
                   # Same rule as labour: the uplift rides in the unit price, so
                   # the positions the pro sends add up to the total the app
                   # showed them — on an own rate as on the catalogue's.

@@ -15,7 +15,7 @@ def _variant(job, answers, shared=None):
     """
     up = [0.0, 0.0]
     mat = [0.0, 0.0]
-    dropped, no_disposal = set(), set()
+    dropped, no_disposal, added = set(), set(), set()
     for q in job.guided_form:
         if q.key not in (answers or {}):
             continue
@@ -36,7 +36,26 @@ def _variant(job, answers, shared=None):
                 sink[1] += rng[1]
         dropped.update(_get(q.drops) or ())
         no_disposal.update(_get(q.drops_disposal) or ())
-    return up, mat, dropped, no_disposal
+        added.update(_get(q.adds) or ())
+    return up, mat, dropped, no_disposal, added
+
+
+def op_qty(job, op, qty, answers=None):
+    """The quantity an operation is priced at. Mirrors `estimator.op_qty`:
+    1 for a `per_job` operation, times the number answer named by
+    `qty_from` (its default when unanswered)."""
+    n = 1.0 if op.per_job else qty
+    if op.qty_from:
+        q = next(x for x in job.guided_form if x.key == op.qty_from)
+        v = (answers or {}).get(op.qty_from)
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            v = None
+        if v is None or v < 0:
+            v = float(q.default)
+        n *= v
+    return n
 
 
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
@@ -50,8 +69,10 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     cu_lo, cu_hi = COND_UPLIFT[condition]
     au_lo, au_hi = ACCESS_UPLIFT[access]
     su_lo, su_hi = COND_SETUP_ADD[condition] if getattr(job, "messy", True) else (0.0, 0.0)
-    vu, vm, dropped, no_disposal = _variant(
+    vu, vm, dropped, no_disposal, added = _variant(
         job, answers, {"condition": condition, "access": access})
+    # Operations an answer adds are priced only when it does (Wave C).
+    conditional = {k for q in job.guided_form for v in q.adds.values() for k in v}
     up_lo = min(1 + cu_lo + au_lo + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu_hi + au_hi + vu[1], MAX_UPLIFT)
     mf_lo, mf_hi = max(1 + vm[0], 0.0), max(1 + vm[1], 0.0)
@@ -65,6 +86,8 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     for op in job.operations:
         if order[op.tier_min] > want or op.optional or op.key in dropped:
             continue
+        if op.key in conditional and op.key not in added:
+            continue
         # A fee that only applies out of hours (the Notdienst-Anfahrt) is not
         # part of the weekday price the bands describe.
         if op.only_if:
@@ -72,16 +95,17 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
         # Travel and offsite work take the same time whatever the site is like
         # (contract §4): no condition, access or answer uplift.
         ul, uh = (1.0, 1.0) if op.uplift_exempt else (up_lo, up_hi)
-        wl = qty * op.hours_per_unit[0] * ul
-        wh = qty * op.hours_per_unit[1] * uh
+        oq = op_qty(job, op, qty, answers)
+        wl = oq * op.hours_per_unit[0] * ul
+        wh = oq * op.hours_per_unit[1] * uh
         if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):
             containers.add(op.container)
-        ml = qty * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
-        mh = qty * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
+        ml = oq * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
+        mh = oq * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
         work_lo += wl; work_hi += wh; mat_lo += ml; mat_hi += mh
         d_lo, d_hi = ((0.0, 0.0) if op.key in no_disposal
-                      else (qty * op.debris_kg_per_unit[0],
-                            qty * op.debris_kg_per_unit[1]))
+                      else (oq * op.debris_kg_per_unit[0],
+                            oq * op.debris_kg_per_unit[1]))
         debris_lo += d_lo; debris_hi += d_hi
         rate = DISPOSAL_PER_T[country].get(op.debris_type,
                                            DISPOSAL_PER_T[country]["bauschutt"])

@@ -197,8 +197,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
             "elektrik.aussensteckdose", "elektrik.datendose",
         ]),
         ("licht", "Licht und Geräteanschlüsse", [
-            "elektrik.leuchte_montieren", "elektrik.rauchmelder",
-            "elektrik.herdanschluss", "elektrik.smarthome",
+            "elektrik.leuchte_montieren", "elektrik.einbauspots",
+            "elektrik.rauchmelder", "elektrik.herdanschluss", "elektrik.smarthome",
         ]),
         ("leitungen", "Leitungen und Verteiler", [
             "elektrik.leitung_verlegen", "elektrik.verteiler_klein",
@@ -894,9 +894,11 @@ FIELD_HELP: dict[str, str] = {
     "tueren_kuerzen": "Erzeugt einen Hinweis im Angebot — der Preis ändert sich nicht.",
     "absperrventil": "Ohne funktionierendes Ventil kommt das Abstellen des Strangs dazu.",
     "feuchte": "Aufsteigende Feuchte verlangt eine Sperrgrundierung — Arbeit und Material sind enthalten.",
-    "fi_vorhanden": "Ohne FI entspricht die Anlage nicht dem Stand der Technik. Kommt als Hinweis ins Angebot.",
+    # Elektrik, Wave C: the FI and the extra board are priced positions now.
+    "fi_vorhanden": "Ohne FI entspricht die Anlage nicht dem Stand der Technik. Fehlt er, ist die Nachrüstung im Preis.",
     "platz": "Ohne Platz im Verteiler wird ein größerer nötig — das wird gesondert angeboten.",
-    "verteiler_platz": "Ohne Platz im Verteiler wird ein größerer nötig — das wird gesondert angeboten.",
+    "verteiler_platz": "Ohne Platz im Verteiler kommt ein Unterverteiler dazu. Eingerechnet.",
+    "deckenhoehe": "Über 3 m braucht es ein Gerüst oder eine Arbeitsbühne. Kommt als Hinweis ins Angebot.",
 }
 
 # The same lines in the other three languages. Keyed identically.
@@ -997,15 +999,18 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
     "feuchte": {"en": "Rising damp calls for a barrier primer — labour and material are included.",
                "tr": "Yükselen nem bariyer astarı ister — işçilik ve malzeme dahil.",
                "es": "La humedad por capilaridad exige una imprimación barrera: mano de obra y material incluidos."},
-    "fi_vorhanden": {"en": "Without an RCD the installation is not to current standard. Noted on the quote.",
-                     "tr": "Kaçak akım rölesi yoksa tesisat güncel standarda uygun değildir. Teklife not edilir.",
-                     "es": "Sin diferencial la instalación no cumple la norma actual. Se anota."},
+    "fi_vorhanden": {"en": "Without an RCD the installation is not to current standard. If there is none, fitting one is in the price.",
+                     "tr": "Kaçak akım rölesi yoksa tesisat güncel standarda uygun değildir. Yoksa, takılması fiyata dahildir.",
+                     "es": "Sin diferencial la instalación no cumple la norma actual. Si falta, su instalación está incluida en el precio."},
     "platz": {"en": "Without room in the board a larger one is needed — quoted separately.",
               "tr": "Panoda yer yoksa daha büyüğü gerekir — ayrıca teklif edilir.",
               "es": "Sin espacio en el cuadro hace falta uno mayor: se presupuesta aparte."},
-    "verteiler_platz": {"en": "Without room in the board a larger one is needed — quoted separately.",
-                        "tr": "Panoda yer yoksa daha büyüğü gerekir — ayrıca teklif edilir.",
-                        "es": "Sin espacio en el cuadro hace falta uno mayor: se presupuesta aparte."},
+    "verteiler_platz": {"en": "Without room in the board a sub-distribution board is added. Priced.",
+                        "tr": "Panoda yer yoksa bir ara dağıtım panosu eklenir. Fiyata dahil.",
+                        "es": "Sin espacio en el cuadro se añade un subcuadro. Incluido en el precio."},
+    "deckenhoehe": {"en": "Above 3 m a scaffold or work platform is needed. Noted on the quote.",
+                    "tr": "3 m üzerinde iskele veya çalışma platformu gerekir. Teklife not edilir.",
+                    "es": "Por encima de 3 m hace falta un andamio o una plataforma. Se anota en el presupuesto."},
 }
 
 # What `affects` means, in words. The estimator already classifies every
@@ -1205,7 +1210,10 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
     effect = PRICE_EFFECT.get(q.get("affects"), "note")
     if effect in ("note", "scope") and (q.get("uplift") or q.get("material_uplift")
                                         or q.get("drops") or q.get("drops_disposal")
-                                        or q.get("notdienst")):
+                                        or q.get("notdienst")
+                                        # Wave C: an answer that adds a line, or a
+                                        # number that sets a line's quantity.
+                                        or q.get("adds") or q.get("scales")):
         effect = "scope"
     elif effect == "scope":
         effect = "note"

@@ -297,7 +297,11 @@ def test_mindesteinsatz_tops_up_a_small_job_and_stays_out_of_the_band():
         # per_unit and the band check measure the work, not the floor
         assert r["per_unit"] == plain["per_unit"]
         bc = E.band_check("elektrik.rauchmelder", "AT")
-        assert bc["value"] == plain["lines_net"]
+        # Rauchmelder is priced per piece since catalogue Wave C (E5), so the
+        # check opens at the typical count and reads the work per piece.
+        with using(PLAIN):
+            at_open = E.estimate("elektrik.rauchmelder", {"qty": bc["qty"]}, country="AT")
+        assert bc["value"] == round(at_open["lines_net"] / bc["qty"], 2)
         # large enough: no line
         assert E.ROLE_MIN_CALLOUT not in roles(E.estimate("elektrik.rauchmelder", {"qty": 6}))
         got = learned(r["lines"])

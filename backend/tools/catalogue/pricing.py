@@ -48,7 +48,9 @@ def _u(**kw):
             "material_uplift": kw.get("material", {}),
             "drops": kw.get("drops", {}),
             "drops_disposal": kw.get("no_disposal", {}),
-            "uplift_void_if": kw.get("void_if", {})}
+            "uplift_void_if": kw.get("void_if", {}),
+            # Wave C: operations an answer adds (schema.Question.adds).
+            "adds": kw.get("adds", {})}
 
 
 PRICING: dict[str, dict] = {
@@ -323,18 +325,28 @@ PRICING: dict[str, dict] = {
                                      material={"neue_zuleitung": (0.30, 0.70)}),
     "elektrik.gegensprechanlage/leitung": _u(
         uplift={"nein": (0.35, 0.70)}, material={"nein": (0.25, 0.55)}),
+    # elek-08: no chase on the surface or in a cavity, so the two chase
+    # positions go (with their rubble) and the Kanal or Leerrohr comes in.
+    # The old -20..-35 % on the hours stood in for the chase and kept it on
+    # the quote; with the chase removed it would have taken it off twice.
     "elektrik.leitung_verlegen/verlegung": _u(
-        uplift={"hohlraum": (-0.30, -0.20), "aufputz": (-0.35, -0.25)}),
+        drops={"hohlraum": ["schlitz", "verschliessen"],
+               "aufputz": ["schlitz", "verschliessen"]},
+        adds={"hohlraum": ["kanal"], "aufputz": ["kanal"]}),
     "elektrik.leitung_verlegen/untergrund": _u(
         uplift={"gipskarton": (-0.25, -0.15), "beton": (0.35, 0.70)}),
     "elektrik.wallbox/verlegung": _u(
         uplift={"unterputz": (0.20, 0.40), "erdverlegt": (0.55, 1.10)},
         material={"erdverlegt": (0.25, 0.55)}),
+    # Spots are their own job (`elektrik.einbauspots`, elek-13).
     "elektrik.leuchte_montieren/art": _u(
-        uplift={"haengeleuchte": (0.10, 0.20), "spots": (0.35, 0.70)}),
-    "elektrik.e_befund/objekt": _u(uplift={"haus": (0.25, 0.50),
+        uplift={"haengeleuchte": (0.10, 0.20)}),
+    # REPORT 4.2 / review: a house +90-150 % on the inspection hours.
+    # elektroklar.at EFH 590-890 gross (492-742 net) against 329 for a flat.
+    "elektrik.e_befund/objekt": _u(uplift={"haus": (0.90, 1.50),
                                            "gewerbe": (0.55, 1.10)}),
-    # Labelled Standard / Gehoben / Smart Home; the keys are the tier names.
+    # Labelled Einfach / Standard / Gehoben (elek-05); the keys are the tier
+    # names, and the labels used to be one step off.
     "ausstattung": _u(uplift={"basic": (-0.15, -0.08), "premium": (0.35, 0.70)},
                       material={"basic": (-0.20, -0.12), "premium": (0.60, 1.20)}),
     "symptom": _u(uplift={"teilausfall": (0.15, 0.30), "flackern": (0.20, 0.40)}),
@@ -345,6 +357,18 @@ PRICING: dict[str, dict] = {
     # than "yes" adding a surcharge on top of it.
     "elektrik.aussensteckdose/durchbruch": _u(drops={"False": ["durchfuehrung"]}),
     "elektrik.wallbox/fi_vorhanden": _u(drops={"True": ["fi"]}),
+    # Wave C (elektrik): answers that bring in the position the job depends
+    # on, instead of a note saying it is not in the quote (elek-02, elek-07,
+    # elek-16, elek-05; values beside the operations in elektrik_deep.py).
+    "elektrik.wallbox/verteiler_platz": _u(adds={"False": ["verteiler_erweitern"]}),
+    "elektrik.wallbox/liefern": _u(adds={"True": ["geraet"]}),
+    "elektrik.aussensteckdose/fi_vorhanden": _u(adds={"False": ["fi"]}),
+    "elektrik.herdanschluss/vorhanden": _u(adds={"False": ["zuleitung"]}),
+    "elektrik.smarthome/neutral": _u(adds={"nein": ["neutralleiter"]}),
+    "elektrik.wohnung_neuinstallation/rueckbau": _u(adds={"True": ["rueckbau"]}),
+    "elektrik.verteiler/uess": _u(adds={"True": ["uess"]}),
+    "elektrik.einbauspots/ausschnitt": _u(drops={"vorhanden": ["bohrung"]}),
+    "elektrik.einbauspots/dimmer": _u(adds={"True": ["dimmer"]}),
     # svc-09: fabric supplied by the customer removes the fabric line.
     "polster.sofa/stoff_bauseits": _u(drops={"True": ["stoff"]}),
     # Measuring time grows with the circuits; the visit, the Sichtprüfung and
@@ -529,8 +553,11 @@ PRICING: dict[str, dict] = {
     # Elektrik
     "geraeteart": _u(uplift={"werkstatt": (0.25, 0.50), "baustelle": (0.35, 0.70)}),
     "protokoll": _u(uplift={"datenbank": (0.15, 0.35)}),
-    "geraet": _u(uplift={"autark": (0.10, 0.25), "induktion_stark": (0.35, 0.70)},
-                 material={"induktion_stark": (0.25, 0.60)}),
+    # elek-16 review: what changes the work is how many connections, not the
+    # hob type (a Herd is 400 V either way). A separate hob and oven are the
+    # "Anschließen" position twice — and, with no box there, two feeds.
+    "elektrik.herdanschluss/geraet": _u(uplift={"getrennt": (1.00, 1.00)},
+                                        material={"getrennt": (1.00, 1.00)}),
     "typ_schalter": _u(uplift={"dimmer": (0.10, 0.25), "jalousie": (0.20, 0.45),
                                "bewegungsmelder": (0.15, 0.35)},
                        material={"dimmer": (0.40, 0.90), "jalousie": (0.35, 0.80),
@@ -538,15 +565,20 @@ PRICING: dict[str, dict] = {
     "decke": _u(uplift={"beton": (0.20, 0.45)}),
     "montageort": _u(uplift={"standsaeule": (0.60, 1.20)},
                      material={"standsaeule": (0.70, 1.50)}),
+    # elek-08: as on `leitung_verlegen`, the Kanal answers drop the chase and
+    # add the Kanal, instead of a discount that kept "Schlitz" on the quote.
     "elektrik.datendose/verlegung": _u(
-        uplift={"kanal": (-0.25, -0.15), "aufputz": (-0.30, -0.20)}),
+        drops={"kanal": ["schlitz"], "aufputz": ["schlitz"]},
+        adds={"kanal": ["kanal"], "aufputz": ["kanal"]}),
     "patchfeld": _u(uplift={"False": (0.35, 0.70)},
                     material={"False": (0.60, 1.30)}),
     # Retrofitting an RCD is the difference between two hours and half a day.
-    "fi": _u(uplift={"vorhanden": (-0.25, -0.15), "nachruesten": (0.35, 0.70)},
-             material={"vorhanden": (-0.30, -0.18), "nachruesten": (0.45, 0.95)}),
-    "system": _u(uplift={"wlan": (-0.10, -0.05), "bus": (0.55, 1.10)},
-                 material={"bus": (0.35, 0.80)}),
+    # It is its own position now, once per job (elek-06): "Unbekannt" prices
+    # it, an existing FI removes it. As a percentage of the whole job it grew
+    # with every circuit.
+    "elektrik.verteiler_klein/fi": _u(drops={"vorhanden": ["fi"]}),
+    # A wired bus is no longer offered on the retrofit (elek-16 review).
+    "system": _u(uplift={"wlan": (-0.10, -0.05)}),
     "video": _u(uplift={"video": (0.15, 0.35)}, material={"video": (0.45, 1.00)}),
 
     # Maler und Fliesen
@@ -609,4 +641,6 @@ def apply(jobs) -> list:
             q.drops_disposal = {a: [k for k in v if k in ops]
                                 for a, v in entry["drops_disposal"].items()}
             q.drops_disposal = {a: v for a, v in q.drops_disposal.items() if v}
+            q.adds = {a: [k for k in v if k in ops] for a, v in entry["adds"].items()}
+            q.adds = {a: v for a, v in q.adds.items() if v}
     return sorted(set(PRICING) - used)

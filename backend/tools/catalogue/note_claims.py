@@ -93,6 +93,7 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "transport_werkstatt": Claim(needs=r"Abholung|Transport|Rücklieferung"),
     "altoel_entsorgung": Claim(needs=r"Öl"),
     "fi_typ_b": Claim(needs=r"\bFI\b|^fi$"),
+    "fi_nachruesten_enthalten": Claim(needs=r"\bFI\b|^fi$"),
     "messprotokoll_netzwerk": Claim(needs=r"[Mm]ess|[Pp]rotokoll"),
     "grossformat_zweiter_mann": Claim(needs=r"Kombi|[Nn]ivellier"),
     "ausgleich_teilweise": Claim(needs=r"[Ss]pachtel|[Nn]ivellier|[Aa]usgleich"),
@@ -151,6 +152,7 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "foerderung_barrierefrei": Claim(forbids=r"Förder|Antrag"),
     "klassische_nullung": Claim(forbids=r"Nullung|Schutzleiter"),
     "wallbox_bauseits": Claim(forbids=r"Wallbox \(Gerät\)|Ladestation liefern"),
+    "leuchte_bauseits": Claim(forbids=r"Leuchtmittel|Leuchte liefern|Spots liefern"),
     "neue_zuleitung_noetig": Claim(unpriced=True),
     "befund_maengel_extra": Claim(forbids=r"Mängel|Behebung"),
     "erdarbeiten_extra": Claim(forbids=r"Erdarbeit|Graben|Künette"),
@@ -201,7 +203,8 @@ def _moves_price(q, answer) -> bool:
     return bool((_get(q.uplift, answer) or (0, 0)) != (0, 0)
                 or (_get(q.material_uplift, answer) or (0, 0)) != (0, 0)
                 or _get(q.drops, answer)
-                or _get(q.drops_disposal, answer))
+                or _get(q.drops_disposal, answer)
+                or _get(q.adds, answer))
 
 
 def _states(job):
@@ -247,14 +250,18 @@ def check(jobs, notes: dict) -> list[str]:
     seen = set()
     for job in jobs:
         offers_drop = any(any(t for t in q.drops.values()) for q in job.guided_form)
+        # Operations only an answer brings in (Wave C `adds`).
+        conditional = {k for q in job.guided_form for v in q.adds.values() for k in v}
         for answers in _states(job):
-            dropped, no_disposal = set(), set()
+            dropped, no_disposal, added = set(), set(), set()
             for q in job.guided_form:
                 if q.key in answers:
                     dropped.update(_get(q.drops, answers[q.key]) or ())
                     no_disposal.update(_get(q.drops_disposal, answers[q.key]) or ())
+                    added.update(_get(q.adds, answers[q.key]) or ())
             active = [op for op in job.operations
                       if not op.optional and op.key not in dropped
+                      and (op.key not in conditional or op.key in added)
                       and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]]
             for k, source in _printed(job, answers, active).items():
                 c = NOTE_CLAIMS.get(k)

@@ -271,8 +271,11 @@ for j in JOBS:
     for q in E.survey(j["key"])["form"]:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
+        # `adds` / `scales` (catalogue Wave C, elektrik): an answer that adds
+        # a priced position, or a number that sets a position's quantity.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      or q.get("adds") or q.get("scales"))
         if not priced:
             continue
         for lang in ("de", "en", "tr", "es"):
@@ -288,8 +291,11 @@ for j in JOBS:
     for q in E.survey(j["key"])["form"]:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
+        # `adds` / `scales` (catalogue Wave C, elektrik): an answer that adds
+        # a priced position, or a number that sets a position's quantity.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      or q.get("adds") or q.get("scales"))
         effect = U.decorate_question(q)["price_effect"]
         if priced and effect == "note":
             mislabelled.append(f"{j['key']}/{q['key']}: priced but labelled a note")
@@ -531,7 +537,9 @@ check(E.resolve_qty_detail(_job, {"qty": 0})[1] == "typical_size",
       "and so does zero")
 check(E.resolve_qty_detail(_job, {"qty": "abc"})[1] == "typical_size",
       "and so does a word")
-check(E.estimate("elektrik.schalter_tauschen", {})["qty_source"] == "unit_job",
+# Herdanschluss, not schalter_tauschen: the switch swap is priced per piece
+# since catalogue Wave C (E5), so an unanswered count is its typical size.
+check(E.estimate("elektrik.herdanschluss", {})["qty_source"] == "unit_job",
       "a per-job price is not attributed to an answer nobody gave")
 check(E.resolve_qty(_job, None) == _typ,
       "resolve_qty(job, None) falls back instead of raising")
