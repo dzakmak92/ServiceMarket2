@@ -260,6 +260,10 @@ class MultiQuoteIn(BaseModel):
     # Wave E P03 (calc_tool-10, maler-20): planned work outside normal hours,
     # a surcharge on the labour the pro sets (estimate_merge, rule 4).
     work_time: Optional[WorkTimeIn] = None
+    # Wave E P02 (calc_tool-11): a document discount (Rabatt auf das ganze
+    # Angebot), as QuoteIn has always had. Not part of expected_lines_net,
+    # which is the net before any Nachlass.
+    discount_pct: float = Field(default=0, ge=0, le=100)
 
 
 # Whole cents on both sides (each line to the cent, as the document prints
@@ -285,8 +289,8 @@ def price_mismatch(expected: Optional[float], lines: list[dict]) -> Optional[dic
     # beauftragbar") are outside the total the screen shows and the quote
     # sums (`is_selected or not is_optional`), so outside this check too —
     # else every quote with a ticked Wurzelstock was refused as changed.
-    actual = round(estimator.printed_net(
-        [ln for ln in lines if not ln.get("is_optional") or ln.get("is_selected")]), 2)
+    from services.quote_model import counts
+    actual = round(estimator.printed_net([ln for ln in lines if counts(ln)]), 2)
     if abs(actual - float(expected)) <= PRICE_TOLERANCE:
         return None
     return {
@@ -948,32 +952,12 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
             "job_id": job_id, "job_created": created_job is not None}
 
 
-@router.post("/quote/multi", status_code=201)
-async def multi_position_quote(body: MultiQuoteIn,
-                               user: dict = Depends(get_current_user)):
-    """Several priced positions, one quote.
-
-    Each position is estimated on its own — same arithmetic, same catalogue,
-    same guardrails as the single-position endpoint, because it is literally
-    the same `estimator.estimate` call. Nothing here reprices anything: this
-    concatenates lines and joins assumptions.
-
-    Two decisions worth stating, because both could reasonably have gone the
-    other way:
-
-    **The assumptions are merged and deduplicated.** Six positions on one
-    bathroom carry the same "Möbel werden bauseits ausgeräumt" six times, and
-    a quote that says it six times reads as a document nobody proofread. First
-    occurrence wins so the order still follows the positions.
-
-    **Confidence is the lowest of the positions, not the average.** A quote
-    that is 90 % solid and 10 % guesswork is a quote with guesswork in it, and
-    averaging would hide exactly the position that needs the site visit.
-    """
-    pro_id = await require_pro_id(user)
-    if not body.positions:
-        raise HTTPException(400, "at least one position is required")
-
+async def _price_positions(pro_id: str, body) -> tuple[list, list, list]:
+    """Each position of `body` (MultiQuoteIn or a subclass) estimated on its
+    own, localised, with the pro's unticked lines and position discounts
+    applied: (results, localised, parts). `parts` is what estimate_merge
+    takes. Shared by the multi quote, "Aus Kalkulation hinzufügen" and the
+    priced Nachtrag (Wave E P02), so all three price exactly alike."""
     country = body.country or await _country_for(pro_id)
     rates = await _rates_for(pro_id) if body.use_own_rates else {}
     region = await _region_for(pro_id, country, body.region)
@@ -1014,6 +998,36 @@ async def multi_position_quote(body: MultiQuoteIn,
         # prediction for this position on its own.
         parts.append({"result": r, "lines": [dict(ln) for ln in r["lines"]],
                       "excluded": pos.excluded})
+    return results, localised, parts
+
+
+@router.post("/quote/multi", status_code=201)
+async def multi_position_quote(body: MultiQuoteIn,
+                               user: dict = Depends(get_current_user)):
+    """Several priced positions, one quote.
+
+    Each position is estimated on its own — same arithmetic, same catalogue,
+    same guardrails as the single-position endpoint, because it is literally
+    the same `estimator.estimate` call. Nothing here reprices anything: this
+    concatenates lines and joins assumptions.
+
+    Two decisions worth stating, because both could reasonably have gone the
+    other way:
+
+    **The assumptions are merged and deduplicated.** Six positions on one
+    bathroom carry the same "Möbel werden bauseits ausgeräumt" six times, and
+    a quote that says it six times reads as a document nobody proofread. First
+    occurrence wins so the order still follows the positions.
+
+    **Confidence is the lowest of the positions, not the average.** A quote
+    that is 90 % solid and 10 % guesswork is a quote with guesswork in it, and
+    averaging would hide exactly the position that needs the site visit.
+    """
+    pro_id = await require_pro_id(user)
+    if not body.positions:
+        raise HTTPException(400, "at least one position is required")
+
+    results, localised, parts = await _price_positions(pro_id, body)
     # One visit, charged once: the setup merged per trade (E7), one
     # Mindesteinsatz per trade (E6), one container and one Notdienst-Anfahrt
     # per quote (E11, E2). See services/estimate_merge.py; the card applies
@@ -1073,7 +1087,7 @@ async def multi_position_quote(body: MultiQuoteIn,
     try:
         created = [await quotes_repo.create(
             pro_id, job_id, lines=lines, tier=body.positions[0].tier,
-            title=title,
+            title=title, discount_pct=body.discount_pct,
             assumptions="\n".join(assumptions) or None,
             **_validity(any(r["job"].get("site_visit_required") for r in localised),
                         body.kva_binding),
@@ -1109,3 +1123,144 @@ async def multi_position_quote(body: MultiQuoteIn,
                                               "work_time")},
             "estimate_ids": estimate_ids, "job_id": job_id,
             "job_created": created_job is not None}
+
+
+# ── Wave E P02: append to a draft, price a Nachtrag ──────────────────────
+
+class AppendIn(BaseModel):
+    """"Aus Kalkulation hinzufügen" (calc_tool-17): positions priced on the
+    estimate screen, appended to a draft quote. Pricing as MultiQuoteIn."""
+    positions: list[PositionIn] = Field(min_length=1, max_length=40)
+    country: Optional[str] = Field(default=None, pattern=COUNTRY_PATTERN)
+    region: Optional[str] = Field(default=None, pattern=region_mod.REGION_PATTERN)
+    use_own_rates: bool = True
+    use_calibration: bool = True
+    lang: str = Field(default="de", pattern="^(de|en|tr|es)$")
+    # The net the calculator showed for the new positions (before Nachlass,
+    # before the merge with the draft's lines), as on MultiQuoteIn.
+    expected_lines_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
+
+
+def _merge_kw(lang: str) -> dict:
+    return {"suffix": catalogue_i18n.translate(estimator.SETUP_MERGE_SUFFIX, lang),
+            "min_label": catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, lang)}
+
+
+def _new_assumptions(localised: list[dict], have: Optional[str]) -> Optional[str]:
+    """The draft's assumptions with the new positions' ones added, each once."""
+    out = [a for a in (have or "").split("\n") if a]
+    seen = set(out)
+    for r in localised:
+        for note in (r["assumptions"] or "").split("\n"):
+            if note and note not in seen:
+                seen.add(note)
+                out.append(note)
+    return "\n".join(out) or None
+
+
+@router.post("/quote/{quote_id}/append")
+async def append_to_quote(quote_id: str, body: AppendIn,
+                          user: dict = Depends(get_current_user)):
+    """Price positions and append them to a draft (calc_tool-17).
+
+    The draft's own lines and the new ones go through the same three merge
+    rules as a multi quote (services/estimate_merge.append_lines): one
+    container and one Notdienst-Anfahrt per quote, the setup charged once per
+    trade (the dearest whole, every further one at 25 %), one Mindesteinsatz
+    per trade. A draft only; a sent quote is changed by a new version."""
+    from services import quote_model
+    pro_id = await require_pro_id(user)
+    q = await quotes_repo.get(pro_id, quote_id)
+    if not q:
+        raise HTTPException(404, "Quote not found")
+    if q["status"] != "draft":
+        raise HTTPException(409, "Nur ein Entwurf kann ergänzt werden. Änderungen an einem "
+                                 "versendeten Angebot bitte als neue Version speichern.")
+    results, localised, parts = await _price_positions(pro_id, body)
+    # What the card showed: the new positions merged among themselves.
+    probe, _ = estimate_merge.quote_lines(
+        [{**p, "lines": [dict(ln) for ln in p["lines"]]} for p in parts], **_merge_kw(body.lang))
+    refused = price_mismatch(body.expected_lines_net, probe)
+    if refused:
+        raise HTTPException(409, refused)
+
+    existing = [tax_rules.carried_line(dict(ln)) for ln in q["lines"]]
+    before = estimator.printed_net([ln for ln in existing if quote_model.counts(ln)])
+    lines, merged = estimate_merge.append_lines(
+        existing, parts, counts=quote_model.counts, **_merge_kw(body.lang))
+    for pos, r in zip(body.positions, localised):
+        lines += _picked_optional(r, pos.optional_on, pos.discount_pct)
+    for i, ln in enumerate(lines, start=1):
+        ln["position"] = i
+    try:
+        await quotes_repo.replace_lines(pro_id, quote_id, lines)
+        out = await quotes_repo.update_draft(pro_id, quote_id, {
+            "assumptions": _new_assumptions(localised, q.get("assumptions"))})
+    except PermissionError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    for r in results:
+        try:
+            await estimates_repo.save(
+                pro_id, r, job_id=str(q["job_id"]), quote_id=quote_id,
+                calibration_applied=(r.get("calibration") or {}).get("hours_factor"))
+        except Exception as exc:  # noqa: BLE001 — the quote is the deliverable
+            logger.error("estimate snapshot not stored for quote %s (%s): %s",
+                         quote_id, r["job"]["key"], exc)
+    after = estimator.printed_net([ln for ln in lines if quote_model.counts(ln)])
+    return {"quote": out, "added_net": round(after - before, 2),
+            "lines_net": estimator.printed_net(probe),
+            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")}}
+
+
+class ChangeOrderEstimateIn(AppendIn):
+    """"Nachtrag kalkulieren" (calc_tool-13): positions priced like a multi
+    quote, written as a Nachtrag on a job with its positions (migration
+    089). `same_site`: the crew is already on this Baustelle, so the setup,
+    the Mindesteinsatz and the Notdienst-Anfahrt are not charged again."""
+    job_id: str
+    title: Optional[str] = Field(default=None, max_length=200)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    same_site: bool = True
+
+
+@router.post("/change-order", status_code=201)
+async def change_order_from_estimate(body: ChangeOrderEstimateIn,
+                                     user: dict = Depends(get_current_user)):
+    from repositories import pm as pm_repo
+    pro_id = await require_pro_id(user)
+    results, localised, parts = await _price_positions(pro_id, body)
+    lines, merged = estimate_merge.quote_lines(parts, **_merge_kw(body.lang))
+    refused = price_mismatch(body.expected_lines_net, lines)
+    if refused:
+        raise HTTPException(409, refused)
+    cut = 0.0
+    if body.same_site:
+        lines, cut = estimate_merge.drop_same_site(lines)
+    if not lines or estimator.printed_net(lines) <= 0:
+        raise HTTPException(422, "Ein Nachtrag braucht einen Betrag über 0 €.")
+    ref = localised[0]
+    title = body.title or (ref["job"].get("label") or ref["job"]["label_de"])
+    if len(localised) > 1 and not body.title:
+        title = f"{title} + {len(localised) - 1}"
+    by_kind: dict[str, float] = {}
+    for ln in lines:
+        by_kind[ln["kind"]] = by_kind.get(ln["kind"], 0.0) + estimate_merge.line_net(ln)
+    # The portal shows the description, and the decision hash covers it: the
+    # customer approves the positions, not only a total.
+    breakdown = "\n".join(
+        f"{float(ln['qty']):g} {ln['unit']} {ln['description']} à {float(ln['unit_price']):.2f} EUR"
+        for ln in lines)
+    try:
+        co = await pm_repo.create_priced_change_order(pro_id, body.job_id, {
+            "title": title,
+            "description": "\n".join(filter(None, [body.description, breakdown])),
+            "kind": max(by_kind, key=by_kind.get),
+        }, lines)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return {"change_order": co, "same_site_cut": cut,
+            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")}}

@@ -1480,7 +1480,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                         market = null,
                                         initialPicked = null, initialMeta = null,
                                         onPickedChange, priceNotice = null, reprice = 0,
-                                        match = null }) {
+                                        match = null, quoteLabel = null }) {
   const { t } = useLang();
   /* "Mein Stundensatz" (E12, eng-07). Prefilled from Settings and sent with
      every estimate and every position of the quote, so the hourly rate the
@@ -2474,7 +2474,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                   data-testid="estimate-multi-quote"
                   className="btn-amber !px-4 !py-2.5 !text-[13px]
                              disabled:opacity-50 disabled:cursor-not-allowed">
-            {quoting ? <Loader2 size={14} className="animate-spin" /> : t('est_create_quote')}
+            {quoting ? <Loader2 size={14} className="animate-spin" /> : (quoteLabel || t('est_create_quote'))}
           </button>
           </div>
         </div>

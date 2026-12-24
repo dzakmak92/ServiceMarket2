@@ -5,6 +5,7 @@ import api, { formatError, errorText } from '../../../api/client';
 import { fmtEur } from '../../../utils/money';
 import {
   Loader2, Plus, Trash2, Send, FileSignature, Receipt, Check, AlertCircle, ArrowRight, Clock,
+  Calculator,
 } from 'lucide-react';
 
 
@@ -110,7 +111,12 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
     <div className="card-lg" data-testid="pm-changeorders">
       <div className="flex items-center justify-between gap-2 mb-1">
         <h3 className="font-headings font-bold text-ink text-base flex items-center gap-2"><FileSignature size={16} className="text-teal" /> {t('pm_co_title')}</h3>
-        <button onClick={() => setOpen((o) => !o)} className="btn-primary text-xs" data-testid="pm-co-new-toggle"><Plus size={12} /> {t('pm_co_new')}</button>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {/* Wave E P02 (calc_tool-13): priced from the catalogue, like a quote. */}
+          <Link to={`/estimate?job=${projectId}&nachtrag=1`} className="btn-secondary text-xs"
+                data-testid="pm-co-estimate"><Calculator size={12} /> {t('pm_co_estimate')}</Link>
+          <button onClick={() => setOpen((o) => !o)} className="btn-primary text-xs" data-testid="pm-co-new-toggle"><Plus size={12} /> {t('pm_co_new')}</button>
+        </div>
       </div>
       <p className="text-sm text-ink-muted mb-4">{t('pm_co_help')}</p>
 

@@ -475,6 +475,8 @@ def quote_credit_35a(lines: list, discount_pct=0, classes: Optional[dict] = None
     (of the classes present) and `parts` per class.
     """
     from decimal import ROUND_HALF_UP
+
+    from services.quote_model import counts
     if classes is None:
         from services import estimator  # lazy: estimator imports this module
         classes = {}
@@ -484,7 +486,9 @@ def quote_credit_35a(lines: list, discount_pct=0, classes: Optional[dict] = None
                 classes[k] = (estimator.get_job(k) or {}).get("tax_35a_class") or "handwerker"
     picked: dict[str, list] = {"haushaltsnah": [], "handwerker": []}
     for l in lines or []:
-        if l.get("is_optional") and not l.get("is_selected"):
+        # Not chosen, not part of the price: an optional add-on, an
+        # alternative that was not picked, a Bedarfsposition (Wave E P02).
+        if not counts(l):
             continue
         cls = classes.get(l.get("job_key")) or "handwerker"
         if cls not in picked:
