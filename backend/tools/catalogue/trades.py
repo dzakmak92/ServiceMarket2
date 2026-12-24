@@ -33,9 +33,7 @@ Q_ALTANLAGE = Q("altanlage", "Zustand der Bestandsanlage", "choice", affects="no
 # liefert?", priced in pricing.py) removes it when the customer supplies it.
 # The product ranges are the review's (finding san-02), inside the cited
 # market figures; they are estimates, not a price list.
-from sanitaer_deep import (SRC_AROUNDHOME, SRC_INFINA, SRC_DAIBAU,  # noqa: E402
-                           SRC_REDUCO, SRC_BOSCH, SRC_CI_GAESTE_WC, SRC_MJ_WC,
-                           SRC_CI_LECK, Q_LIEFERT)
+from sanitaer_deep import Q_LIEFERT  # noqa: E402
 
 SANITAER = [
     JobType(
@@ -59,8 +57,7 @@ SANITAER = [
         # 1,800 gross = 1,513 net: the same scope without the Vorwand.
         market_band_at=(600, 1513), market_band_de=(176, 840),
         band_basis="total", note_keys=["absperrventil", "altgeraet_entsorgung"],
-        confidence="medium", sources=[SRC_INFINA, SRC_MJ_WC, SRC_AROUNDHOME,
-                                             SRC_CI_GAESTE_WC],
+        confidence="medium",
         guided_form=[
             Q("anzahl", "Anzahl WCs", "number", unit="Stk", affects="qty", default=1),
             Q("montageart", "Montageart", "choice", affects="variant",
@@ -98,7 +95,7 @@ SANITAER = [
         # stated).
         market_band_at=(150, 1050), market_band_de=(400, 800),
         band_basis="total", note_keys=["altgeraet_entsorgung"],
-        confidence="medium", sources=[SRC_DAIBAU, SRC_CI_GAESTE_WC, SRC_AROUNDHOME],
+        confidence="medium",
         guided_form=[
             Q("anzahl", "Anzahl Waschtische", "number", unit="Stk", affects="qty",
               default=1),
@@ -138,7 +135,7 @@ SANITAER = [
         # 3,500-6,000 device, above this job's device line — so the AT band is
         # the old, unsourced one (confidence low).
         market_band_at=(2600, 4800), market_band_de=(3500, 5000),
-        band_basis="total", confidence="low", sources=[SRC_REDUCO, SRC_BOSCH],
+        band_basis="total", confidence="low",
         # san-18: the hydraulic balancing is not part of a 1:1 swap here;
         # say so rather than price an unverified figure.
         note_keys=["rauchfangkehrer", "gasleitung_normgerecht", "foerderung",
@@ -183,7 +180,7 @@ SANITAER = [
         market_band_at=(250, 2150), market_band_de=(700, 2600),
         # `oeffnung_wand` rides on the opening line: a visible leak drops it.
         band_basis="total", note_keys=["folgeschaeden"],
-        confidence="medium", sources=[SRC_DAIBAU, SRC_CI_LECK],
+        confidence="medium",
         # The one job in this file that is sold at night. Notdienst is a
         # different service at a different rate, not a surcharge on this one.
         emergency_capable=True,
@@ -226,9 +223,8 @@ SANITAER = [
 ]
 
 # ── Elektrik ──────────────────────────────────────────────────────────
-# Sources and the Wave C values: see `elektrik_deep.py` (SOURCES) and the
-# comment above each job.
-from elektrik_deep import SOURCES as _SRC  # noqa: E402
+# Sources: `sources.py` (the figures of elektrik_deep's old SOURCES table);
+# the Wave C values: the comment above each job.
 
 ELEKTRIK = [
     JobType(
@@ -245,7 +241,6 @@ ELEKTRIK = [
         # (50-80 gross, 100-150 with Leitung) and clean-invoice (80-150).
         market_band_at=(60, 140), market_band_de=(55, 130),
         band_basis="per_unit", note_keys=["e_befund", "altbau_leitungen"],
-        sources=[_SRC["EK"], _SRC["AG"], _SRC["CI"]],
         guided_form=[
             Q("anzahl", "Anzahl Steckdosen", "number", unit="Stk", affects="qty",
               default=1),
@@ -281,7 +276,7 @@ ELEKTRIK = [
         # over 3.5 m, AP 27.38 EUR/lfm over 4 m; no 2025/26 per-lfm source
         # (elek-08 review). Band unchanged.
         market_band_at=(15, 35), market_band_de=(16, 38),
-        note_keys=["e_befund"], sources=[_SRC["HJS"], _SRC["EK"]],
+        note_keys=["e_befund"],
         guided_form=[
             Q("laenge", "Leitungslänge", "number", unit="lfm", affects="qty",
               default=25),
@@ -329,7 +324,6 @@ ELEKTRIK = [
         # gross, 2,500 with FI/ÜSS; clean-invoice 24 TE 1,000-1,800).
         market_band_at=(900, 2200), market_band_de=(750, 1900),
         band_basis="total", note_keys=["e_befund", "abschaltung"],
-        sources=[_SRC["EK"], _SRC["AG"], _SRC["CI"], _SRC["WF"]],
         guided_form=[
             # The circuits were a note and moved nothing: 6 and 36 circuits
             # both cost 1,732 EUR (elek-07). Now they are the quantity of the
@@ -366,25 +360,13 @@ ELEKTRIK = [
 # Wave C (inn-09..13, inn-18). These trades are not offered in the app yet
 # (estimator.OFFERED_TRADES); the forms are here so that they are not empty
 # when they are. Sources as the review opened them (catalogue/innenausbau).
-SRC_TB = ["daibau.at/baukostenrechner/trockenbau (18.06.2026, AT, USt nicht angegeben): "
-          "Ständerwand 12,5 cm gedämmt 49-75, Doppelständer 63-104 EUR/m2, Abbruch "
-          "Trennwand 10-20 EUR/m2",
-          "clean-invoice.com/wissen/allgemein/trockenbau-kosten-pro-qm (22.03.2026, DE, "
-          "brutto): Wand mit Dämmung 65-95, doppelt +20-30 %, Q3 +8-12, Q4 +15-25 EUR/m2, "
-          "Türausschnitt +80-150 EUR"]
-SRC_ABBRUCH_WAND = ["schwaebisch-hall.de, BKI-Tabelle (02/2026, DE, USt nicht angegeben): "
-                    "nichttragende Innenwand Mauerwerk abbrechen und entsorgen 58, "
-                    "Metallständerwand 40 EUR/m2", SRC_TB[0]]
-SRC_ESTRICH = ["sanier.de/bodenbelag/estrich/estrich-entfernen-und-entsorgen (21.07.2025, DE): "
-               "40 bis 80 EUR/m2 inkl. Entsorgung",
-               "clean-invoice.com/gewerke/estrichleger (2025, DE): Estrichdemontage 15-30 EUR/m2"]
 TROCKENBAU = [
     JobType(
         key="trockenbau.staenderwand", trade="trockenbau",
         label_de="Ständerwand (doppelt beplankt)", unit="m2",
         setup_hours=(1.0, 1.8), typical_size=(8, 30),
         market_band_at=(45, 85), market_band_de=(45, 90),
-        confidence="low", sources=SRC_TB,
+        confidence="low",
         note_keys=["statik_nicht_tragend"],
         guided_form=[
             # inn-13: single boarding is the cheaper wall; the default stays
@@ -426,7 +408,7 @@ ABRISS = [
         label_de="Estrich entfernen", unit="m2",
         setup_hours=(1.5, 2.5), typical_size=(15, 60),
         market_band_at=(20, 45), market_band_de=(20, 48),
-        confidence="low", sources=SRC_ESTRICH,
+        confidence="low",
         note_keys=["asbest_vor_1990", "staub", "abtransport"],
         guided_form=[
             # inn-11: a bonded screed has to be chiselled off the slab, a
@@ -449,7 +431,7 @@ ABRISS = [
         label_de="Nichttragende Wand abbrechen", unit="m2",
         setup_hours=(1.2, 2.2), typical_size=(6, 25),
         market_band_at=(30, 70), market_band_de=(30, 75),
-        confidence="low", sources=SRC_ABBRUCH_WAND,
+        confidence="low",
         note_keys=["statik_nicht_tragend", "asbest_vor_1990", "staub"],
         guided_form=[
             # inn-10: a plasterboard wall weighs 25-35 kg/m², not 140-175, and

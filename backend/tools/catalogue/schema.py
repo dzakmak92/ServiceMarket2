@@ -33,6 +33,12 @@ _BACKEND = str(pathlib.Path(__file__).resolve().parents[2])
 if _BACKEND not in sys.path:
     sys.path.append(_BACKEND)
 from services import op_quantity as _opq  # noqa: E402
+from services import tax_rules as _tax  # noqa: E402
+
+# The standard VAT factor per country, from the app's own tax table (AT 20 %,
+# DE 19 %), for the one place the catalogue needs it: turning a band recorded
+# gross into the net figure every estimate is compared with (E18).
+VAT_STANDARD = {c: 1 + _tax.RATES[c]["standard"] / 100 for c in ("AT", "DE")}
 
 Range = tuple[float, float]
 
@@ -341,13 +347,17 @@ class JobType:
     market_band_at: Optional[Range] = None   # EUR per unit, all-in
     market_band_de: Optional[Range] = None
     band_basis: str = "per_unit"    # per_unit | total
-    sources: list[str] = field(default_factory=list)
+    # Structured since catalogue Wave D (E17): each source is a dict with
+    # exactly {url, figure, unit, as_of, vat, country} — see `sources.py`,
+    # which also derives what confidence they earn.
+    sources: list[dict] = field(default_factory=list)
     note_keys: list[str] = field(default_factory=list)
-    # How much to trust the band. "high" = corroborated against a published
-    # DE/AT price radar; "medium" = trade knowledge, plausible but unsourced;
-    # "low" = placeholder, must be checked with a practising pro before it
-    # prices anything real. Recorded so the gaps are visible instead of the
-    # catalogue looking uniformly authoritative.
+    # How much to trust the band. Since Wave D (E17) it is earned per country
+    # by the sources: "high" = two or more pages with a figure for this work,
+    # "medium" = one, "low" = none — a placeholder to check with a practising
+    # pro before it prices anything real. A job may declare less than its
+    # sources earn, never more (export.py fails); the app shows the declared
+    # value capped per country (`confidence_by_country`).
     confidence: str = "medium"
     group: str = ""          # matches business_directory."group"
     segment: str = ""        # matches business_directory.segment
@@ -383,6 +393,11 @@ class JobType:
     # a desk, or a heating system that is drained and refilled once per job
     # (geb-18, geb-09). Empty means the estimator's default label.
     setup_label_de: str = ""
+    # E18: what the band numbers are, per country — "net", "gross" or
+    # "unknown". Empty means: read it off the sources that back the band
+    # (`sources.band_meta`). Declared where the band was converted from gross
+    # figures to net when it was set, which the sources alone cannot show.
+    band_vat: dict = field(default_factory=dict)
 
 
 # Condition and access are shared across trades: a painter and a tiler are

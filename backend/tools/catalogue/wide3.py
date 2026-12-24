@@ -344,9 +344,6 @@ HEIZUNG = [
       # no source of its own; the old AT band is kept.
       market_band_at=(320, 750), market_band_de=(294, 546), band_basis="per_unit",
       confidence="medium",
-      sources=["clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten (04/2026): "
-               "Typ 22 inkl. Montage 350-650 EUR gross; Montage allein 150-310 EUR "
-               "(1.5-2.5 h), DE"],
       note_keys=["anlage_entleeren", "hydraulischer_abgleich", "altgeraet_entsorgung"],
       guided_form=GF["heizung.heizkoerper"],
       # The review's proposal (jobs.md §5): 0.3-0.5 h off, 0.8-1.4 h on, and
@@ -365,8 +362,6 @@ HEIZUNG = [
       # DE: co2online Nasssystem Neubau 45-100 EUR/m² (VAT not stated). AT has
       # no source; the old AT band is kept.
       market_band_at=(55, 110), market_band_de=(45, 100), confidence="medium",
-      sources=["co2online.de/…/fussbodenheizung-kosten (17.06.2026): Nasssystem Neubau "
-               "45-100 EUR/m², Altbau 65-130 EUR/m² incl. Estrich-Rückbau 20-30, DE"],
       note_keys=["estrich_folgt", "aufbauhoehe"],
       guided_form=GF["heizung.fussbodenheizung"],
       operations=[
@@ -390,10 +385,6 @@ HEIZUNG = [
       # answer is radiators, i.e. Hochtemperatur (cov-03).
       market_band_at=(10000, 26700), market_band_de=(20000, 38000),
       band_basis="total", confidence="medium",
-      sources=["test.de Einbau von Wärmepumpen (25.06.2025, VZ RLP, 160 Angebote): "
-               "20,228-63,061 EUR, Ø 36,279, Lohn Ø ≈7,000, gross, DE",
-               "daibau.at/baukostenrechner/waermepumpen (19.12.2025): Luft-Wasser-WP 6-12 kW "
-               "NT 10-20k, HT 12-32k EUR, read as gross, AT"],
       note_keys=["foerderung", "schallschutz", "stromanschluss_bauseits",
                  "heizlastberechnung"],
       guided_form=GF["heizung.waermepumpe"],
@@ -421,8 +412,6 @@ HEIZUNG = [
       # carrying. AT has no source; the old AT band is kept.
       market_band_at=(450, 1400), market_band_de=(600, 1400), band_basis="total",
       confidence="low",
-      sources=["biallo.de Kaminofen Kosten (07.10.2024): Anschluss durch Fachbetrieb "
-               "200-500 EUR, Abnahme 200-500 EUR, DE (old)"],
       note_keys=["rauchfangkehrer", "brandschutz_abstand"],
       guided_form=GF["heizung.kaminofen"],
       operations=[
@@ -472,14 +461,6 @@ UMZUG = [
       segment="Umzugsunternehmen", label_de="Wohnungsumzug", unit="m3",
       setup_hours=(1.0, 2.0), typical_size=(20, 60),
       market_band_at=(25, 50), market_band_de=(40, 80), confidence="low",
-      sources=["meister-job.de/was-kostet-umzugsunternehmen (Stand 2.9.2026, DE, "
-               "MwSt. nicht angegeben): Ø 55 €/m³, 40-80 €/m³ ohne Verpacken; "
-               "Halteverbot 60-120 € je Standort",
-               "regionalsuche.at/wie-viel-kostet-eine-umzugsfirma-in-oesterreich "
-               "(22.07.2025, MwSt. nicht angegeben): Wien 2-Zi 600-900, 3-Zi 800-1.100, "
-               "4+ Zi 1.200-1.800 €; Stockwerk +50 €; Sa +25-50 %, So bis +100 %",
-               "herold.at/blog/umzug-wien-gute-umzugsfirma (20.10.2025): "
-               "Halteverbotszone Wien 52,08 €"],
       note_keys=["versicherung"],
       operations=[
           # Ordered by the `einpacken` answer only. Hours are the old model
@@ -504,10 +485,6 @@ UMZUG = [
       market_band_at=(40, 95), market_band_de=(42, 100), confidence="low",
       # svc-15: the market is quoted per flat or per m² of floor, not per m³,
       # so the band is not yet tied to these figures (no m³ conversion found).
-      sources=["herold.at/blog/entruempelung-wien-kosten-anbieter (18.09.2026): Keller "
-               "100-500, kleine Wohnung 300-2.000, große Wohnung 800-3.000 €",
-               "meister-job.de/was-kostet-wohnung-entruempeln (Stand 2.9.2026): 20-50 €/m² "
-               "Wohnfläche (Messie 38-55); 80 m² ≈ 2.000 €"],
       note_keys=["abtransport", "wertgegenstaende"],
       operations=[
           Op("raeumen", "Räumen und tragen", "m3", (0.45, 0.85),
@@ -558,8 +535,6 @@ REINIGUNG = [
       # svc-15. DE band from trustlocal: 50-100 m² for 280-450 EUR, i.e.
       # 2.80-9.00 EUR/m². No AT price found; the AT band is the old one.
       market_band_at=(4, 12), market_band_de=(2.8, 9), confidence="medium",
-      sources=["trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Grundreinigung 50-100 m² 280-450 €, Endreinigung 280-690 €",
-               "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"],
       note_keys=["schluessel_uebergabe"],
       operations=[
           Op("reinigung", "Grundreinigung aller Flächen", "m2", (0.06, 0.13),
@@ -576,11 +551,6 @@ REINIGUNG = [
       # is the review's provisional 3-8 EUR. The Mindestauftrag (40-80 EUR)
       # needs a per-job minimum the engine does not have; not modelled.
       market_band_at=(3, 8), market_band_de=(2.5, 6), confidence="medium",
-      sources=["meister-job.de/was-kosten-fensterreinigung (Stand 2.9.2026, DE): "
-               "1-flügelig 2,50-6 €, 2-flügelig 4-10 €, Dachfenster 6-15 €; 4-6 Fenster/h; "
-               "Sprossen ca. +30 %; Mindestauftrag 40-80 €",
-               "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Fenster 5-25 € je Fenster, typisch 9 €",
-               "AT: kein Marktpreis gefunden; Band vorläufig"],
       note_keys=["erreichbarkeit"],
       operations=[Op("fenster", "Fenster beidseitig reinigen", "Stk", (0.07, 0.14),
                      material_per_unit=(0.20, 0.60))]),
@@ -598,12 +568,6 @@ REINIGUNG = [
       unit="Stk", setup_hours=(0.2, 0.4), typical_size=(1, 1),
       market_band_at=(45, 130), market_band_de=(44, 89), band_basis="total",
       confidence="medium",
-      sources=["ÖNORM D 2050:2017 Tab. 1 (Anhang zu parlament.gv.at 1970/AB XXVII. GP): "
-               "Stiegenhäuser in Wohnhäusern inkl. Gänge, Vollreinigung 65 m²/h",
-               "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Treppenhaus 3 Stockwerke wöchentlich 60-89 € je Einsatz",
-               "hausjournal.net/treppenhausreinigung-kosten (16.03.2023): 8 Parteien, "
-               "14-täglich 88,50 €/Monat",
-               "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"],
       note_keys=["schluessel_uebergabe", "treppenhaus_monatlich"],
       operations=[Op("reinigung", "Treppenhaus reinigen", "Stk", (0.8, 1.5),
                      material_per_unit=(3, 8))]),
@@ -614,11 +578,6 @@ REINIGUNG = [
       # hausjournal (single visit 150-250). AT: no price; old band.
       market_band_at=(180, 480), market_band_de=(150, 540), band_basis="total",
       confidence="low",
-      sources=["adac.de wann-kammerjaeger-rufen (14.07.2026): Ameisen 170-530, Bettwanzen "
-               "250-700, Mäuse/Ratten 140-600, Kakerlaken 160-540 €",
-               "hausjournal.net/kammerjaeger-kosten (13.03.2023): Einzeleinsatz 150-250 €, "
-               "Nachkontrolle 100-150 €",
-               "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"],
       note_keys=["nachkontrolle", "raeumung_waehrend"],
       operations=[
           Op("befund", "Befund und Ortung", "Stk", (0.5, 1.2)),
@@ -634,10 +593,6 @@ REINIGUNG = [
       setup_hours=(0.4, 0.8), typical_size=(50, 250),
       market_band_at=(3.5, 9), market_band_de=(3.5, 9),
       confidence="medium",
-      sources=["trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Bauendreinigung 3,50-6,50 €/m²",
-               "meister-job.de/was-kostet-baureinigung (Stand 2.9.2026, netto): "
-               "Baufein-/Bauendreinigung 4-9 €/m²",
-               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
       note_keys=[],
       operations=[
           Op("grob", "Grobreinigung (Baustaub, Mörtel- und Farbreste)", "m2", (0.03, 0.06)),
@@ -650,9 +605,6 @@ REINIGUNG = [
       # svc-15: clean-invoice gives 15-40 EUR/m²; the old top was 2x that.
       market_band_at=(15, 40), market_band_de=(15, 40),
       confidence="low",
-      sources=["clean-invoice.com/lexikon/fassadenreinigung (28.01.2026, DE): "
-               "Graffiti-Entfernung 15-40 €/m²",
-               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
       note_keys=[],
       operations=[
           Op("entfernung", "Lösemittel und Hochdruck", "m2", (0.25, 0.7),
@@ -669,11 +621,6 @@ REINIGUNG = [
       setup_hours=(0.8, 1.4), typical_size=(8, 45),
       market_band_at=(3, 8), market_band_de=(3, 8),
       confidence="medium",
-      sources=["ÖNORM D 2050:2017 Tab. 2: Teppich Sprühextrahieren 25 m²/h",
-               "WKO Tirol Sonderreinigungsarbeiten Quadratmeterleistung Kosten (2026): "
-               "Teppich Sprühextrahieren Material 0,46 €/m², Selbstkosten 1,48 €/m²",
-               "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Teppichreinigung 3-8 €/m²",
-               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
       note_keys=[],
       operations=[
           Op("spruehex", "Teppich sprühextrahieren", "m2", (0.035, 0.05),
@@ -691,10 +638,6 @@ REINIGUNG = [
       unit="Stk", setup_hours=(0.8, 1.4), typical_size=(2, 6),
       market_band_at=(30, 80), market_band_de=(30, 80),
       confidence="low",
-      sources=["hausjournal.net/polsterreinigung-sofa-kosten (16.03.2023): 50-80 € je "
-               "Sitzfläche, 3-Sitzer 150-240 €, Anfahrt 55 bzw. 62 €",
-               "haus-garten-test.de Polsterreinigung (11.01.2024): 30-40 € je Sitzplatz",
-               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
       note_keys=[],
       operations=[
           Op("spruehex", "Polster sprühextrahieren, je Sitzplatz", "Stk", (0.4, 0.7),
@@ -710,8 +653,6 @@ REINIGUNG = [
       # ÖNORM speed would land far below the market. Kept until one does.
       market_band_at=(0.8, 2.5), market_band_de=(0.8, 2.5),
       confidence="low",
-      sources=["trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Tiefgarage 0,80-2,50 €/m²",
-               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
       note_keys=[],
       operations=[
           Op("kehren", "Maschinell kehren und waschen", "m2", (0.022, 0.05),
@@ -732,10 +673,6 @@ REINIGUNG = [
       unit="m2", setup_hours=(0.15, 0.3), typical_size=(80, 400),
       market_band_at=(0.12, 0.30), market_band_de=(0.12, 0.32),
       confidence="medium",
-      sources=["meister-job.de/was-kosten-bueroreinigung (Stand 2.9.2026, netto): "
-               "Unterhaltsreinigung 1,50-3,50 € je m² und Monat",
-               "ÖNORM D 2050:2017 Tab. 1: Büros 180 (Voll) bzw. 250 (Teil) m²/h, "
-               "Nassräume 60 m²/h"],
       note_keys=["unterhalt_monatlich"],
       operations=[
           Op("reinigung", "Böden, Sanitär, Papierkorb", "m2", (0.004, 0.0065),
@@ -750,11 +687,6 @@ POLSTER = [
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
       market_band_at=(900, 2400), market_band_de=(950, 2500), band_basis="total",
       confidence="low",
-      sources=["hausjournal.net/sofa-neu-beziehen-lassen-kosten (14.01.2022): 3-Sitzer "
-               "950 Stoff + 1.200 Arbeit + 120 Transport = 2.270 €",
-               "meister-job.de/was-kosten-sitzmoebel-polstern (Stand 2.9.2026): Sofa neu "
-               "beziehen 600-2.500 €; 50-70 €/h",
-               "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"],
       note_keys=["transport_werkstatt"],
       # "Beistellung des Bezugsstoffs … möglich; Materialanteil entfällt dann"
       # was printed with no way to say so; the question now removes the
@@ -793,12 +725,6 @@ SOLAR = [
       # plus the `system` fee below; the variable part is the per-kWp lines.
       setup_hours=(6.0, 12.0), typical_size=(5, 15),
       market_band_at=(1000, 1800), market_band_de=(1000, 2100), confidence="medium",
-      sources=["42watt.de/magazin/photovoltaik-kosten (VZ NRW 03.11.2026): 4-6 kWp 2,090, "
-               "9-10 kWp 1,410, 10-12 kWp 1,290, >16 kWp 1,010 EUR/kWp, 0 % USt, DE",
-               "infina.at/ratgeber/photovoltaik-kosten-foerderung (19.02.2026): schlüsselfertig "
-               "ohne Speicher 1,000-1,800 EUR/kWp, VAT not stated, AT",
-               "pvXchange via solarserver.de (07/2026): Mainstream-Module 0.135 EUR/Wp, "
-               "wholesale net"],
       note_keys=["netzanmeldung", "statik_dach", "geruest_erforderlich", "foerderung"],
       guided_form=GF["solar.pv_dach"],
       operations=[
@@ -836,10 +762,6 @@ MONTAGE = [
       setup_hours=(0.4, 0.8), typical_size=(2, 8),
       # "high" claimed with no source (mon-17); one DE source opened, none AT.
       market_band_at=(45, 80), market_band_de=(45, 85), confidence="medium",
-      sources=["clean-invoice.com Möbelmontage (11.02.2026, DE, netto): Monteur "
-               "35-55 EUR/h",
-               "meister-job Möbelmontage (09/2026, brutto): Monteur 45-75 EUR/h, "
-               "Anfahrt 18-90"],
       note_keys=["regie_abrechnung"],
       operations=[Op("arbeit", "Handwerkerleistung nach Aufwand", "h", (1.0, 1.0))]),
     J(key="montage.kueche", messy=False, trade="montage", group="Montage & Allround",
@@ -848,10 +770,6 @@ MONTAGE = [
       unit="lfm", setup_hours=(0.5, 1), typical_size=(3, 8),
       market_band_at=(130, 320), market_band_de=(140, 340),
       confidence="medium",
-      sources=["clean-invoice.com Küche montieren (02-03/2026, brutto): freier "
-               "Monteur 150-250 EUR/lfm, Küchenstudio 200-350, Abbau und "
-               "Entsorgung 120-150 EUR/lfm",
-               "IKEA AT Küchenmontage (2026, brutto): 99 EUR je METOD-Korpus"],
       note_keys=["element_bauseits"],
       # mon-12: the carcasses arrive flat-packed by default (1.2-2.0 h/lfm,
       # the review's figure; IKEA charges the fit per carcass), and the old
@@ -876,10 +794,6 @@ MONTAGE = [
       # the job says how far to trust it.
       market_band_at=(55, 170), market_band_de=(60, 180), band_basis="total",
       confidence="low",
-      sources=["hausjournal.net Fliegengitter (16.02.2022, veraltet): 250-700 "
-               "montiert je Fenster, Spannrahmen 120-250, Drehrahmen Tür 400-700",
-               "energiesparhaus.at Forum (06/2021, veraltet): Warema Spannrahmen "
-               "280 + 15 Montage"],
       note_keys=[],
       operations=[
           Op("montage", "Rahmen anpassen und einsetzen", "Stk", (0.4, 1),
@@ -890,14 +804,12 @@ MONTAGE = [
       label_de="Innentür montieren (Tür wird beigestellt)", unit="Stk",
       setup_hours=(0.3, 0.5), typical_size=(1, 3), messy=False,
       # mon-15: Einbau 1.0-1.8, Demontage 0.3-0.6, no protection setup;
-      # band AT 120-300, DE 125-280 from clean-invoice 02/2026 (brutto):
-      # Montage only 120-200 per door, with Demontage and Entsorgung 150-280.
-      market_band_at=(120, 300), market_band_de=(125, 280), band_basis="total",
+      # band from clean-invoice 02/2026 (brutto): Montage only 120-200 per
+      # door, with Demontage and Entsorgung 150-280. Wave D (E18): the band
+      # was those gross figures (AT 120-300, DE 125-280) compared with a net
+      # estimate; now net, at 20 % / 19 %: AT 100-250, DE 105-235.
+      market_band_at=(100, 250), market_band_de=(105, 235), band_basis="total",
       confidence="medium",
-      sources=["clean-invoice.com Tür einbauen (02/2026, brutto): nur Montage "
-               "120-200 je Tür, mit Demontage und Entsorgung 150-280",
-               "toom Innentür einbauen (2026, brutto): ab 139 je Tür, ab 4 Türen, "
-               "ohne Anfahrt und Demontage"],
       note_keys=["element_bauseits", "altbauteil_entsorgung"],
       operations=[
           Op("demontage", "Alte Tür ausbauen", "Stk", (0.3, 0.6),
@@ -911,10 +823,6 @@ MONTAGE = [
       unit="Stk", setup_hours=(0.4, 0.7), typical_size=(1, 1),
       market_band_at=(250, 700), market_band_de=(265, 750), band_basis="total",
       confidence="medium",
-      sources=["meister-job Markise anbringen (09/2026, brutto): Montage 300-800 "
-               "pauschal (252-672 netto); Elektriker-Anschluss ca. 125",
-               "toom Gelenkarm-Markise montieren (2026, brutto): ab 349 bis "
-               "300x200, ohne Anfahrt und ohne Motor"],
       note_keys=["element_bauseits"],
       # mon-13: an awning is a two-person lift, so at least 2 x 2 h.
       operations=[
@@ -927,11 +835,6 @@ MONTAGE = [
       setup_hours=(0.2, 0.4), typical_size=(1, 3),
       market_band_at=(70, 220), market_band_de=(75, 240), band_basis="total",
       confidence="medium",
-      sources=["clean-invoice.com Möbelmontage (11.02.2026, DE): PAX 2 m 80-150, "
-               "Kommode 30-70, Regal 25-60, Wandmontage 30-80; Monteur 35-55 "
-               "EUR/h netto",
-               "meister-job Möbelmontage (09/2026, brutto): PAX 80-200, Kommode "
-               "30-60"],
       note_keys=[],
       # mon-16: hours by size, klein 0.4-0.8, mittel 1.2-2.5, gross 3-5 h
       # (the size answers in pricing.py move the mittel base to the others).
@@ -944,8 +847,6 @@ MONTAGE = [
       # Wandmontage 30-80 (gross), 21-67 net.
       market_band_at=(21, 67), market_band_de=(21, 67), band_basis="total",
       confidence="medium",
-      sources=["clean-invoice.com Möbelmontage (11.02.2026, DE): Regal 25-60, "
-               "Wandmontage (Hängeschrank, TV) 30-80"],
       note_keys=["leitungsortung"],
       operations=[
           Op("montage", "Ausrichten, bohren, befestigen", "Stk", (0.3, 0.8),
@@ -960,10 +861,6 @@ MONTAGE = [
       # gross, 57-175 net. The fault answers carry the rest (pricing.py).
       market_band_at=(57, 175), market_band_de=(57, 175), band_basis="total",
       confidence="medium",
-      sources=["meister-job Rollladen reparieren (09/2026, MyHammer-Daten, "
-               "brutto): Gurt Arbeit 40-80 + Gurt 8-20, Anfahrt 20-30; "
-               "Standardreparatur 150-210; Motor 100-160 (bis 200); Panzer PVC "
-               "20-50 EUR/m²"],
       note_keys=[],
       operations=[
           Op("reparatur", "Fehler suchen und beheben", "Stk", (0.5, 1.2),
@@ -974,9 +871,6 @@ MONTAGE = [
       unit="Stk", setup_hours=(0.15, 0.3), typical_size=(1, 3),
       market_band_at=(75, 210), market_band_de=(80, 220), band_basis="total",
       confidence="medium",
-      sources=["ADAC Türschloss wechseln (28.10.2026, brutto): einfacher "
-               "Profilzylinder inkl. Einbau 60-120, höhere Sicherheit 130-250, "
-               "Arbeit 30-80"],
       note_keys=[],
       operations=[
           Op("tausch", "Zylinder ausmessen und tauschen", "Stk", (0.3, 0.8),
@@ -988,10 +882,6 @@ MONTAGE = [
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(90, 240), market_band_de=(95, 250), band_basis="total",
       confidence="medium",
-      sources=["MediaMarkt AT Lieferung & Montage (2026, brutto): TV Deluxe mit "
-               "Wandmontage 179 = 59 Lieferung + 120 Service, ohne Halterung",
-               "clean-invoice.com Möbelmontage (11.02.2026, DE): Wandmontage "
-               "(Hängeschrank, TV) 30-80"],
       note_keys=["untergrund_tragfaehig", "leitungsortung"],
       operations=[
           Op("montage", "Halterung dübeln und ausrichten", "Stk", (1.0, 2.0),
@@ -1013,9 +903,6 @@ GUTACHTER = [
       # bands contain it; AT has no source.
       market_band_at=(900, 2500), market_band_de=(950, 2600), band_basis="total",
       confidence="low",
-      sources=["meister-job.de/was-kosten-bausachverstaendigen-beauftragen (02.09.2026): "
-               "90-180 EUR/h; Bauschadengutachten einfacher Fall 800-2,500 EUR gross, DE",
-               "JVEG Anlage 1 Nr. 4.3 (ab 01.06.2025): 114 EUR/h, DE"],
       note_keys=["unabhaengigkeit", "laborkosten_extra"],
       guided_form=GF["gutachter.bauschaden"],
       operations=[

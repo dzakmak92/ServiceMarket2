@@ -231,7 +231,9 @@ def test_sources_are_opened_ones_and_confidence_is_earned():
     for key in ELEKTRIK:
         j = E.get_job(key)
         assert j["sources"], key
-        assert not any("fixbuddy" in s or "daibau" in s for s in j["sources"]), key
+        # Structured since Wave D (E17): the check reads the URL.
+        assert not any("fixbuddy" in s["url"] or "daibau" in s["url"]
+                       for s in j["sources"]), key
     assert E.get_job("elektrik.e_befund")["confidence"] != "high"
     assert E.get_job("elektrik.wallbox")["confidence"] != "high"
 

@@ -11,48 +11,12 @@ from schema import JobType as J, Operation as Op, Question as Q
 G, S = "Sanitär", "Sanitär- / Klempner"
 # Wave C (san-17): the three pages above were cited by every job, and two of
 # them hold none of the figures for a WC, a boiler, a bath, a shower screen or
-# a camera survey. Each job now names the pages that carry its own figure —
+# a camera survey. Each job now names (in `sources.py`) the pages that carry
+# its own figure —
 # url, date, the figure, net or gross — and a job without one says so through
 # a lower `confidence`. The pages were opened by the catalogue review
 # (catalogue/sanitaer/jobs.md, sources S1-S25); "USt n. a." means the page
 # does not say whether its figure is net or gross.
-SRC_WERKFLOW = ("werkflow.at/installateur-kosten (2026, netto, AT): Wasserhahn tauschen 90-220, "
-                "Gastherme-Wartung 170-280, Notdienst-Einsatz inkl. Anfahrt 190-320, "
-                "Sanitärerneuerung 3.500-7.000, Komplettumbau 9.000-16.000")
-SRC_DAIBAU = ("daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, "
-              "Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, "
-              "Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m")
-SRC_GECHECKT = ("gecheckt.at/preise/wasserinstallateure (2026, USt n. a., AT): Armatur wechseln "
-                "50-100, Abflussverstopfung 50-100")
-SRC_AROUNDHOME = ("aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): "
-                  "Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur "
-                  "250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, "
-                  "Komplettbad 5 m² 6.000-17.500")
-SRC_INFINA = ("infina.at/ratgeber/badsanierung (27.04.2026, USt n. a., AT): WC 600-2.700, "
-              "Badewanne 900-3.300 inkl. Montage; Komplettbad 800-3.000 €/m²")
-SRC_TRUSTLOCAL = ("trustlocal.de/rohrreinigung-kosten (11.12.2026, USt n. a., DE): Waschbecken/Dusche "
-                  "80-200, WC 80-250, Kamera 150-300")
-SRC_VZ_NRW = ("verbraucherzentrale.nrw Abwasserleitung prüfen (16.03.2026, USt n. a., DE): "
-              "optische Inspektion EFH 300-600")
-SRC_CI_WASSER = ("clean-invoice.com/wasserleitung-verlegen-kosten (02/2026, USt n. a., DE): "
-                 "Unterputz 70-120 €/m, Stemmen 20-50 €/m, Dämmung 5-15 €/m, "
-                 "Waschbecken-Anschluss 250-500")
-SRC_MJ_DUSCHE = ("meister-job.de/was-kosten-duschkabine-einbauen (09/2026, Beispiel brutto, DE): "
-                 "Montage 289-405, mit Ausbau der alten Kabine 458-590, Standardkabine 219-600")
-SRC_MJ_BOILER = ("meister-job.de/was-kosten-boiler-installieren (02.09.2026, brutto, DE): 80-l-Tausch "
-                 "2,5 h zu 122,46, Gerät 600, Sicherheitsgruppe und Kleinteile 100, gesamt ≈ 1.056")
-SRC_CI_GAESTE_WC = ("clean-invoice.com/gaeste-wc-renovieren-kosten (04/2026, USt n. a., DE): "
-                    "WC austauschen 200-400, Waschbecken und Armatur 400-800")
-SRC_MJ_WC = ("meister-job.de/was-kosten-toilette-einbauen (09/2026, Beispiel brutto, DE): "
-             "Montage 70-150, Demontage und Entsorgung 40-50, Wand-WC 100-800")
-SRC_CI_LECK = ("clean-invoice.com Leckortung (03/2026, USt n. a., DE): Leckortung 200-600, "
-               "Reparatur in Wand oder Boden 500-2.000")
-SRC_REDUCO = ("reduco.ai gastherme-austauschen-kosten-2026 (16.12.2026, USt n. a., DE): "
-              "Gasetagenheizung 1:1 3.500-5.000, Abgasanlage 600-2.500")
-SRC_BOSCH = ("bosch-homecomfort.com/at gastherme-kosten (2026, USt n. a., AT): Kombitherme "
-             "3.500-6.000, Einbau 500-2.500, Abgas 800-2.500")
-SRC_BROETJE = ("Brötje Preisübersicht Wartung (04/2026, brutto, DE): Gas-Heiztherme 310 im Vertrag, "
-               "365 einmalig")
 
 # Questions reused across jobs. Every one changes a number; none are asked for
 # decoration.
@@ -85,7 +49,7 @@ SANITAER_DEEP = [
       # its old band (125-280, unsourced) was the night band too, so it takes
       # the same weekday band.
       market_band_at=(90, 180), market_band_de=(90, 180), band_basis="total",
-      confidence="high", emergency_capable=True, sources=[SRC_WERKFLOW],
+      confidence="medium", emergency_capable=True,
       note_keys=["notdienst_pauschale"],
       guided_form=[
           Q("zeit", "Einsatzzeit", "choice", affects="variant",
@@ -103,7 +67,6 @@ SANITAER_DEEP = [
       # AT: daibau Rohrreinigung 80-240 weekday; DE: trustlocal 80-200.
       market_band_at=(80, 240), market_band_de=(80, 200), band_basis="total",
       confidence="high", emergency_capable=True,
-      sources=[SRC_DAIBAU, SRC_TRUSTLOCAL, SRC_GECHECKT],
       note_keys=["folgeschaeden"],
       guided_form=[
           Q("art", "Was ist verstopft?", "choice", affects="variant",
@@ -122,7 +85,7 @@ SANITAER_DEEP = [
       # DE: trustlocal WC 80-250. AT keeps its old band: daibau's 80-240 is
       # for any blockage, not a WC or a stack.
       market_band_at=(150, 300), market_band_de=(80, 250), band_basis="total",
-      confidence="high", emergency_capable=True, sources=[SRC_TRUSTLOCAL, SRC_DAIBAU],
+      confidence="medium", emergency_capable=True,
       note_keys=["folgeschaeden", "fremdkoerper"],
       guided_form=[
           Q("umfang", "Betroffen ist", "choice", affects="variant",
@@ -138,7 +101,7 @@ SANITAER_DEEP = [
       # gives Kanal-TV 120-250 per hour, not per job (confidence medium).
       market_band_at=(120, 250), market_band_de=(150, 300),
       band_basis="total", confidence="medium",
-      sources=[SRC_TRUSTLOCAL, SRC_DAIBAU, SRC_VZ_NRW], note_keys=["protokoll_versicherung"],
+      note_keys=["protokoll_versicherung"],
       # san-11: the length was recorded and priced nothing — 15 m and 80 m
       # both cost the same. The survey is now per metre run (`qty_from`),
       # the old 0.6-1.1 h spread over the default 15 m, so the default
@@ -159,7 +122,6 @@ SANITAER_DEEP = [
       # 90-220 netto"); the tap itself is now a line (san-02).
       typical_size=(1, 3), market_band_at=(100, 500), market_band_de=(210, 504),
       band_basis="total", confidence="medium",
-      sources=[SRC_WERKFLOW, SRC_DAIBAU, SRC_AROUNDHOME, SRC_GECHECKT],
       note_keys=["absperrventil"], guided_form=[Q_ABSPERR, Q_BAUJAHR, Q_LIEFERT],
       operations=[Op("demontage", "Altarmatur demontieren", "Stk", (0.3, 0.6)),
                   Op("montage", "Neue Armatur montieren", "Stk", (0.5, 1.0)),
@@ -172,7 +134,7 @@ SANITAER_DEEP = [
       label_de="Spülkasten reparieren (UP)", unit="Stk", setup_hours=(0.3, 0.6),
       # AT: daibau Spülkasten-Reparatur 80-240. DE: no source; old band.
       typical_size=(1, 1), market_band_at=(80, 240), market_band_de=(160, 400),
-      band_basis="total", confidence="medium", sources=[SRC_DAIBAU],
+      band_basis="total", confidence="medium",
       note_keys=["ersatzteil_verfuegbarkeit"],
       guided_form=[Q("typ", "Bauart", "choice", affects="variant",
                      options=[("up", "Unterputz (Vorwand)"), ("ap", "Aufputz")],
@@ -193,7 +155,7 @@ SANITAER_DEEP = [
       # stated). DE: aroundhome Wannentausch 2,000-4,500 gross = 1,681-3,782
       # net.
       typical_size=(1, 1), market_band_at=(900, 3300), market_band_de=(1681, 3782),
-      band_basis="total", confidence="medium", sources=[SRC_INFINA, SRC_AROUNDHOME],
+      band_basis="total", confidence="medium",
       note_keys=["altgeraet_entsorgung"],
       # san-13: "Fliesen im Anschlussbereich erhalten?" opened on "nein" and
       # priced nothing either way, so the quote silently left out the tiles
@@ -221,7 +183,7 @@ SANITAER_DEEP = [
       # Walk-in 4,500-8,500 gross incl. Gefälleestrich, Ablauf, Abdichtung
       # and Glaswand. AT: the review's 3,500-7,000 net (no AT source).
       market_band_at=(3500, 7000), market_band_de=(3361, 5882), band_basis="total",
-      confidence="medium", sources=[SRC_AROUNDHOME, SRC_INFINA],
+      confidence="medium",
       note_keys=["abdichtung_nassbereich", "gefaelle_ablauf",
                  "foerderung_barrierefrei"],
       guided_form=[Q_BAUJAHR,
@@ -270,7 +232,7 @@ SANITAER_DEEP = [
       # plus a standard cabin 219-600 = 677-1,190 gross = 569-1,000 net (DE).
       # No AT source: the DE figure is used for both.
       typical_size=(1, 1), market_band_at=(569, 1000), market_band_de=(569, 1000),
-      band_basis="total", confidence="medium", sources=[SRC_MJ_DUSCHE],
+      band_basis="total", confidence="medium",
       note_keys=["wand_lot", "silikon_wartungsfuge"],
       guided_form=[Q("wand", "Wände lot- und fluchtgerecht?", "bool",
                      affects="note", default=True, note_if={False: "wand_lot"}),
@@ -294,7 +256,7 @@ SANITAER_DEEP = [
       # Boiler-Montage 80-120 l 210-400 labour); DE 600-1,300 net (meister-
       # job: 80-l swap ≈ 1,056 gross = 887 net).
       typical_size=(1, 1), market_band_at=(650, 1400), market_band_de=(600, 1300),
-      band_basis="total", confidence="medium", sources=[SRC_MJ_BOILER, SRC_DAIBAU],
+      band_basis="total", confidence="medium",
       note_keys=["altgeraet_entsorgung", "elektro_anschluss"],
       # san-11: the size was a number nobody priced — 30 l and 300 l cost the
       # same. It is a device class now, priced on the device line
@@ -329,7 +291,6 @@ SANITAER_DEEP = [
       # 60-120 EUR/m is not reached at the sourced Sanitär rate with these
       # hours (confidence low).
       market_band_at=(85, 190), market_band_de=(95, 185), confidence="low",
-      sources=[SRC_CI_WASSER, SRC_DAIBAU],
       note_keys=["staub", "oeffnung_wand", "bleirohre_vor_1970",
                  "abstimmung_hausgemeinschaft"],
       guided_form=[Q_BAUJAHR, Q("verlegung", "Verlegeart", "choice", affects="variant",
@@ -371,7 +332,7 @@ SANITAER_DEEP = [
       market_band_at=(280, 700), market_band_de=(300, 750), band_basis="total",
       # `oeffnung_wand` comes from the "Unterputz" answer (extra_forms.py);
       # fixed here, it was printed for a surface-mounted connection too.
-      confidence="low", sources=[SRC_CI_WASSER], note_keys=[],
+      confidence="low", note_keys=[],
       # san-11: the distance was recorded and priced nothing — 3 m and 15 m
       # cost the same. The supply and drain run is now per metre
       # (`qty_from`), the old 1.4-2.8 h spread over the default 3 m: about
@@ -389,7 +350,7 @@ SANITAER_DEEP = [
     J(key="sanitaer.therme_wartung", messy=False, trade="sanitaer", group=G, segment=S,
       label_de="Thermenwartung (jährlich)", unit="Stk", setup_hours=(0.2, 0.4),
       typical_size=(1, 1), market_band_at=(170, 280), market_band_de=(175, 300),
-      band_basis="total", confidence="high", sources=[SRC_WERKFLOW, SRC_BROETJE],
+      band_basis="total", confidence="medium",
       note_keys=["rauchfangkehrer", "wartungsvertrag"],
       guided_form=[Q("typ", "Gerätetyp", "choice", affects="variant",
                      options=[("gas", "Gastherme"), ("brennwert", "Brennwertgerät")],
@@ -413,7 +374,7 @@ SANITAER_DEEP = [
       label_de="Druckprobe Trinkwasserleitung mit Protokoll", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(180, 420), market_band_de=(190, 450), band_basis="total",
-      confidence="low", sources=[], note_keys=["protokoll_versicherung"],
+      confidence="low", note_keys=["protokoll_versicherung"],
       guided_form=[Q("umfang", "Umfang", "choice", affects="variant",
                      options=[("wohnung", "Wohnung"), ("haus", "Ganzes Haus")],
                      default="wohnung")],
@@ -427,7 +388,7 @@ SANITAER_DEEP = [
       # AT: werkflow Sanitärerneuerung 3,500-7,000 net. DE: no source of its
       # own; the old band.
       market_band_at=(3500, 7000), market_band_de=(3700, 7500), band_basis="total",
-      confidence="medium", sources=[SRC_WERKFLOW],
+      confidence="medium",
       # This job prices no Abdichtung; "ist enthalten" was wrong here too.
       note_keys=["fliesen_nicht_enthalten", "abdichtung_nicht_enthalten"],
       # san-11: the bathroom's size does not change how many objects are
@@ -468,7 +429,7 @@ SANITAER_DEEP = [
       # and 8 m² 9,600-28,000 = 1,200-3,500 EUR/m² gross = 1,008-2,941 net.
       # Both provisional (REPORT 4.2).
       market_band_at=(800, 3000), market_band_de=(1008, 2941),
-      confidence="medium", sources=[SRC_INFINA, SRC_WERKFLOW, SRC_AROUNDHOME],
+      confidence="medium",
       note_keys=["abdichtung_nassbereich", "asbest_vor_1990", "koordination_gewerke",
                  "bad_nicht_nutzbar"],
       guided_form=[Q_BAUJAHR,

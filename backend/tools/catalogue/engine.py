@@ -1,7 +1,9 @@
 """Estimator + band validation harness."""
+import math
+
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE,
-                    op_qty)
+                    VAT_STANDARD, op_qty)
 from services.answer_match import by_answer
 
 MAX_UPLIFT = 3.0   # keep in step with services/estimator.py
@@ -136,27 +138,150 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
             "debris_kg": (debris_lo, debris_hi), "disposal": disposal,
             "total": total, "per_unit": (total[0]/qty, total[1]/qty), "lines": lines}
 
-def validate(job, *, country="AT", condition="renovierung_leer"):
-    """Does this job land inside its published market band at typical size?"""
+def _mid(pair):
+    return (float(pair[0]) + float(pair[1])) / 2
+
+
+def _r2(x):
+    return round(float(x), 2)
+
+
+def lines_net(job, qty, *, country="AT", answers=None):
+    """What the positions `services.estimator.estimate` writes come to, net,
+    before the Mindesteinsatz top-up — its `lines_net_before_minimum`, on the
+    generator's dataclasses, at the weekday rate and the default condition
+    and access.
+
+    `estimate` above is the generator's *range* model: cheapest rate times
+    fastest hours to dearest rate times slowest, a skip priced for one day of
+    hire, fixed fees ignored. That is what `labour_variance` and
+    `small_job_premium` describe, and it is not what the app quotes. The app
+    prices one line per operation at the MIDDLE of the hours and of the
+    regional rate, rounded to the cent, and the market bands are checked on
+    the sum of those lines (E10, int-09). This mirrors that arithmetic line by
+    line; `tests/test_catalogue_sources.py` holds the two to 0.5 % on every
+    job and country (E20).
+    """
+    answers = dict(answers or {})
+    # `derive` (Wave C, mal-07): an answer read off the quantity.
+    for q in job.guided_form:
+        if "qty_at_least" in (q.derive or {}):
+            answers[q.key] = qty >= float(q.derive["qty_at_least"])
+    no_cond = getattr(job, "condition_axis", "gebaeude") == "none"
+    no_acc = getattr(job, "access_axis", "gebaeude") == "none"
+    condition = None if no_cond else "renovierung_leer"
+    access = None if no_acc else "eg_oder_lift"
+    cu = (0.0, 0.0) if no_cond else COND_UPLIFT[condition]
+    au = (0.0, 0.0) if no_acc else ACCESS_UPLIFT[access]
+    su = (COND_SETUP_ADD[condition] if getattr(job, "messy", True) and not no_cond
+          else (0.0, 0.0))
+    vu, vm, dropped, no_disposal, added = _variant(
+        job, answers, {"condition": condition, "access": access})
+    up_lo = min(1 + cu[0] + au[0] + vu[0], MAX_UPLIFT)
+    up_hi = min(1 + cu[1] + au[1] + vu[1], MAX_UPLIFT)
+    lab_up = (up_lo + up_hi) / 2
+    mat_up = (max(1 + vm[0], 0.0) + max(1 + vm[1], 0.0)) / 2
+    rates = HOURLY[country]
+    rt = getattr(job, "rate_trade", "") or ""
+    h_mid = _mid(rates.get(rt) or rates[job.trade])
+
+    setup = (job.setup_hours[0] + su[0], job.setup_hours[1] + su[1])
+    total = _r2(_mid(setup)) * _r2(h_mid)
+    disp = [0.0, 0.0]
+    containers = {}
+    fees = []
+    order = {"basic": 0, "standard": 1, "premium": 2}
+    for op in job.operations:
+        if order[op.tier_min] > order["standard"]:
+            continue
+        if op.optional and op.key not in added:
+            continue
+        if op.key in dropped:
+            continue
+        oq = op_qty(job, op, qty, answers)
+        if op.fee_net:
+            if op.only_if == "notdienst":
+                continue
+            fee = op.fee_net.get(country)
+            if fee and float(fee[1]) > 0:
+                fees.append(_mid(fee))
+            if not any(op.hours_per_unit) and not any(op.material_per_unit):
+                continue
+        elif oq <= 0 or op.only_if == "notdienst":
+            continue
+        if oq <= 0:
+            continue
+        own = rates.get(op.rate_trade) if op.rate_trade else None
+        rate = _mid(own) if own else h_mid
+        up = 1.0 if op.uplift_exempt else lab_up
+        if any(op.hours_per_unit):
+            total += _r2(oq) * _r2(_mid(op.hours_per_unit) * up * rate)
+        if any(op.material_per_unit):
+            total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(op.material_per_unit) * mat_up)
+        d = ((0.0, 0.0) if op.key in no_disposal
+             else (oq * op.debris_kg_per_unit[0], oq * op.debris_kg_per_unit[1]))
+        tpt = DISPOSAL_PER_T[country].get(op.debris_type, DISPOSAL_PER_T[country]["bauschutt"])
+        disp[0] += d[0] / 1000 * tpt[0]
+        disp[1] += d[1] / 1000 * tpt[1]
+        fee = CONTAINER_FEE.get(country, {}).get(op.container) if op.container else None
+        if fee and d[1] > 0:
+            # The estimator's `container_price`: per container plus the hire
+            # days the entry states (none, so 0); one skip per `capacity_m3`
+            # of goods measured in m³ (svc-13).
+            price = float(fee["per_container"]) + float(fee.get("days", 0)) * float(fee["per_day"])
+            cap = fee.get("capacity_m3")
+            n = (max(1, math.ceil(qty / cap - 1e-9))
+                 if cap and op.unit in ("m3", "m³") and qty > 0 else 1)
+            if op.container not in containers or price * n > containers[op.container][0] * containers[op.container][1]:
+                containers[op.container] = (price, n)
+    if disp[1] > 0:
+        total += _r2(_mid(disp))
+    if containers:
+        price, n = max(containers.values(), key=lambda v: v[0] * v[1])
+        total += n * _r2(price)
+    total += sum(_r2(f) for f in fees)
+    return total
+
+
+def app_open_qty(job):
+    """The quantity the app opens a job with (`estimator.app_open_qty`)."""
+    return 1.0 if job.band_basis == "total" else _mid(job.typical_size)
+
+
+def band_net(job, country):
+    """The job's market band in `country`, net (E18): a band recorded as gross
+    (`JobType.band_vat`) is divided by the country's standard rate from the
+    app's tax table (`services.tax_rules.RATES`, AT 20 %, DE 19 %), because
+    every figure it is compared with is net."""
     band = job.market_band_at if country == "AT" else job.market_band_de
     if not band:
         return None
-    lo_q, hi_q = job.typical_size
-    # A "total" band is quoted per piece — one window, one WC — so it must be
-    # checked at qty 1. Checking at mid-size would compare a four-window job
-    # against a one-window band and fail every time.
-    mid_q = 1.0 if job.band_basis == "total" else (lo_q + hi_q) / 2
-    if job.band_basis == "per_unit":
-        # Published per-unit rates are averages over typical, larger jobs where
-        # the contractor's setup is already amortised. Check there.
-        mid_q = hi_q
-    r = estimate(job, mid_q, country=country, condition=condition)
-    pu = r["per_unit"]
-    # Overlap is too weak a test: a range of 5..18 "overlaps" a band of 7..12
-    # while being wrong at both ends. The MIDPOINT must sit inside the band —
-    # that is the number a pro would actually quote.
-    mid = (pu[0] + pu[1]) / 2
-    overlap = band[0] <= mid <= band[1]
-    return {"job": job.key, "country": country, "qty": mid_q, "mid": mid,
-            "estimate": pu, "band": band, "ok": overlap,
-            "hours": r["hours"], "total": r["total"]}
+    if (getattr(job, "band_vat", None) or {}).get(country) == "gross":
+        f = VAT_STANDARD[country]
+        return (round(band[0] / f, 2), round(band[1] / f, 2))
+    return tuple(band)
+
+
+def band_check(job, country="AT"):
+    """`services.estimator.band_check` on the generator's dataclasses: the
+    positions at the size the app opens with, per unit of the quantity axis,
+    against the net band. None when the job has no band in `country`."""
+    band = band_net(job, country)
+    if not band:
+        return None
+    qty = app_open_qty(job)
+    value = lines_net(job, qty, country=country) / qty
+    return {"job": job.key, "country": country, "qty": qty, "value": round(value, 2),
+            "band": list(band), "ok": band[0] <= value <= band[1]}
+
+
+def validate(job, *, country="AT"):
+    """Does this job land inside its market band, measured the way the app
+    measures it? (E20)
+
+    This used to check the midpoint of the range model at the TOP of the
+    typical size, with the rate band's ends and no fixed fees, while the app
+    checked the lines it writes at the size it opens with. The two agreed on
+    every band only by coincidence; now this is `band_check`.
+    """
+    return band_check(job, country)

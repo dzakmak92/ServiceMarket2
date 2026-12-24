@@ -6,7 +6,8 @@ import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
 import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
          isLever, positionLines, mergeQuote, perUnitEdits, ROLE,
-         priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField } from './estimateCardLogic';
+         priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField,
+         needsCheck, sourceRows } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -465,6 +466,53 @@ function BandCheck({ est, job, net, t }) {
 }
 
 /**
+ * Where the band comes from (catalogue Wave D, eng-16): each page, the figure
+ * it gives for this work and its date, behind a "Quellen" disclosure so the
+ * card stays short. A figure is quoted as the page writes it — German, and
+ * net, gross or unstated as the page has it; the band above is net.
+ */
+function Sources({ job, t, tid }) {
+  const rows = sourceRows(job);
+  if (!rows.length) return null;
+  return (
+    <details className="group mb-3 rounded-[11px] border border-rule px-2.5 py-1.5"
+             data-testid={`estimate-sources-${tid}`}>
+      <summary className="flex cursor-pointer list-none items-center gap-1 text-[10px]
+                          font-extrabold uppercase tracking-[.06em] text-ink-muted
+                          focus-visible:outline-none focus-visible:ring-4
+                          focus-visible:ring-teal/30 rounded">
+        {t('est_sources', { n: rows.length })}
+        <ChevronDown size={12} aria-hidden="true"
+                     className="ml-auto transition-transform group-open:rotate-180" />
+      </summary>
+      <ul className="mt-1.5 space-y-1.5">
+        {rows.map((r) => (
+          <li key={`${r.url}|${r.figure}`} className="text-[11px] leading-snug text-ink">
+            <a href={r.url} target="_blank" rel="noopener noreferrer"
+               className="font-bold text-navy underline decoration-navy/30
+                          underline-offset-2 break-all">
+              {r.host}
+            </a>
+            {/* Which country's market the figure is from: an Austrian band
+                read off German pages is the case int-08 is about. */}
+            {r.country && <span className="text-ink-muted"> · {r.country}</span>}
+            {r.asOf && <span className="text-ink-muted"> · {t('est_source_as_of', { d: r.asOf })}</span>}
+            <span className="block text-ink-soft">
+              {r.figure || t('est_source_no_figure')}
+              {r.figure && r.unit && (
+                <span className="text-ink-muted">
+                  {' · '}{r.unit === 'psch' ? t('est_source_flat') : `€/${unit(r.unit)}`}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/**
  * What the price already contains that the positions do not say by
  * themselves (Wave B).
  *
@@ -702,6 +750,15 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               pro's next question is which of the two to quote. There is only
               one: same key, same price, one position, and ticking it here
               ticks it there. */}
+          {/* eng-16: no page with a figure backs this band in the pro's
+              country, so the band is a guide to check, not a reference. */}
+          {needsCheck(job) && (
+            <span data-testid={`estimate-richtwert-${tid}`}
+                  className="mt-1 mr-1 inline-flex items-center rounded-full bg-amber/20
+                             px-1.5 py-[1px] text-[9px] font-extrabold text-amber-text">
+              {t('est_richtwert')}
+            </span>
+          )}
           {alsoIn && (
             <span className="mt-1 inline-flex items-center gap-1 rounded-full
                              bg-ink/[.05] px-1.5 py-[1px] text-[9px] font-semibold
@@ -761,6 +818,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                       formMissing={!state.form} onRetry={() => onRetry(job.key)} t={t} tid={tid} />
           <div className={fade}>
             <BandCheck est={est} job={job} net={bandNet} t={t} />
+            <Sources job={job} t={t} tid={tid} />
             <PriceNotes est={est} topUp={inc.topUp} t={t} tid={tid} />
           </div>
 

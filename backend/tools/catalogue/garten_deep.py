@@ -58,26 +58,8 @@ S_GALA, S_PFL, S_POOL = "Garten- & Landschaftsbau", "Pflaster- & Straßenbau", "
 S_BAUM = "Baumpflege"
 # Per job since Wave C (gar-20). The three generic sources every job used to
 # cite included daibau.at/baukostenrechner/gartengestaltung, which returns 404.
-S1 = "daibau.at/baukostenrechner/gartnerei (29.05.2026)"
-S2 = "daibau.at/baukostenrechner/pflasterung (29.06.2026)"
-S3 = "daibau.at/baukostenrechner/winterdienst (2026)"
-S4 = "daibau.at/baukostenrechner/hochbau, Baumfällung (2026)"
-S5 = "daibau.at/baukostenrechner/schwimmbecken (2026)"
-S6 = "daibau.at/baukostenrechner/holzterrassen (2026)"
-S7 = "daibau.at/baukostenrechner/panel_zaune (2026)"
-S8 = "daibau.at/baukostenrechner/bewasserungssysteme (2026)"
-S9 = "daibau.at/baukostenrechner/gabionen (2026)"
-S10 = "daibau.at/baukostenrechner/landschaftsbau (2026)"
-S11 = "lokali.at/at/ratgeber/gartenpflege-kosten-oesterreich (07.12.2026)"
-S12 = "clean-invoice.com/wissen/gewerke/gartenpflege-kosten (2026)"
-S13 = "angebots-meister.de/blog/galabau-preise-2026 (21.12.2026, netto)"
-S14 = "garten-kalb.de/unsere-preise (ab 2027, netto)"
-S15 = "aroundhome.de/gartenbau-landschaftsbau/pool-bauen-lassen-kosten (20.02.2026)"
-S16 = "aroundhome.de/zaun/preise-kosten (12.01.2026)"
-S17 = "aroundhome.de/gartenbau-landschaftsbau/kosten-preise (10.10.2025)"
-S18 = "bauprofessor.de/blockstufe (12/2026, netto)"
-S19 = "meister-job.de/was-kosten-drainage-verlegen (02.09.2026)"
-S20 = "hausjournal.net/winterdienst-kosten (16.03.2023)"
+# S1-S20 in the comments below are the review's ids (catalogue/garten/jobs.md);
+# the pages and their figures are in `sources.py`.
 
 # Fixed prices per quote (`fee_net`, EUR net, priced once at the middle of
 # the range). Only the answers in pricing.py that `adds` them bring them in.
@@ -130,7 +112,7 @@ GARTEN_DEEP = [
       # about 45-50 EUR net per visit. DE 0.08-0.25: S12 0.10-0.25, 300 m2
       # 30-55, 500 m2 50-90 EUR (gar-19).
       market_band_at=(0.12, 0.40), market_band_de=(0.08, 0.25),
-      confidence="medium", sources=[S1, S11, S12],
+      confidence="medium",
       note_keys=["mindestpauschale"],
       guided_form=[
           Q("flaeche", "Rasenfläche", "number", unit="m2", affects="qty", default=400),
@@ -154,7 +136,7 @@ GARTEN_DEEP = [
       # AT 0.9-2.2: S1 1-3 EUR/m2. DE 0.3-1.0: S12 0.30-0.80 (gar-19). One
       # template prices both, so it lands where they overlap.
       market_band_at=(0.90, 2.20), market_band_de=(0.30, 1.00),
-      confidence="medium", sources=[S1, S12],
+      confidence="medium",
       note_keys=["bewaesserung_bauseits", "witterung"],
       guided_form=[
           Q("flaeche", "Rasenfläche", "number", unit="m2", affects="qty", default=300),
@@ -176,7 +158,7 @@ GARTEN_DEEP = [
       setup_hours=(0.4, 0.8), typical_size=(150, 800),
       # DE 0.15-0.40: S12. AT: no source found; the old band is kept.
       market_band_at=(0.20, 0.65), market_band_de=(0.15, 0.40),
-      confidence="low", sources=[S12],
+      confidence="low",
       note_keys=["mindestpauschale"],
       guided_form=[
           Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=400),
@@ -195,7 +177,7 @@ GARTEN_DEEP = [
       # AT 5-15: S1 5-15 EUR/m. DE 5-12: S12 1-2 m 5-8, 2-3 m 8-12 EUR/lfm
       # (the default is 1.5-2.5 m).
       market_band_at=(5, 15), market_band_de=(5, 12),
-      confidence="medium", sources=[S1, S12],
+      confidence="medium",
       note_keys=["vogelschutz_zeitraum"],
       guided_form=[
           Q("laenge", "Heckenlänge", "number", unit="lfm", affects="qty", default=40),
@@ -221,7 +203,7 @@ GARTEN_DEEP = [
       # 250-800 (Obstbaum 80-250). Priced at the GaLaBau rate since Wave C:
       # crown work from a ladder or a lift; S4 puts Höhenarbeit at 40-60 EUR/h.
       market_band_at=(250, 700), market_band_de=(250, 800),
-      confidence="medium", sources=[S1, S4, S12, S14],
+      confidence="medium",
       note_keys=["vogelschutz_zeitraum", "baumschutz_satzung"],
       guided_form=[
           Q("anzahl", "Anzahl Bäume", "number", unit="Stk", affects="qty", default=1),
@@ -246,7 +228,7 @@ GARTEN_DEEP = [
       # 270-450), which this job includes; no all-in AT figure, so the old
       # AT band is kept.
       market_band_at=(350, 1500), market_band_de=(400, 1100),
-      confidence="low", sources=[S4, S13, S14],
+      confidence="low",
       # The permission question comes before the price question. Felling a
       # protected tree without a Bescheid is an administrative offence in both
       # markets and the fine lands on whoever cut it. The warning is printed
@@ -290,7 +272,7 @@ GARTEN_DEEP = [
       # the setup stays a route stop (gar-04). DE: S20 is per call-out
       # (2-6 EUR/m2, 2023), not per season; the old DE band is kept.
       market_band_at=(4.50, 7.50), market_band_de=(2.50, 9.00),
-      confidence="medium", sources=[S3, S20],
+      confidence="medium",
       # Räum- und Streupflicht sits with the owner and is delegable by
       # contract, which is the reason this sells at all — and the reason the
       # contract, not the price, is what the customer is buying.
@@ -324,7 +306,7 @@ GARTEN_DEEP = [
       # AT 5-12: S1 Rasen säen 4-8 EUR/m2, widened by the review for soil
       # preparation. DE 8-20: S13 Rasenansaat 8-20 (net) (gar-19).
       market_band_at=(5, 12), market_band_de=(8, 20),
-      confidence="medium", sources=[S1, S13],
+      confidence="medium",
       note_keys=["bewaesserung_bauseits", "witterung"],
       guided_form=[
           Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=250),
@@ -347,7 +329,7 @@ GARTEN_DEEP = [
       # AT 16-24: S1 100-300 m2 16-24 EUR/m2 (<=100 18-30, >300 14-18); the
       # app opens at 180 m2. DE 15-47: S13 Rollrasen 15-47 (net).
       market_band_at=(16, 24), market_band_de=(15, 47),
-      confidence="medium", sources=[S1, S13],
+      confidence="medium",
       note_keys=["bewaesserung_bauseits", "rollrasen_sofort_verlegen"],
       guided_form=[
           Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=180),
@@ -369,7 +351,7 @@ GARTEN_DEEP = [
       # AT 40-80: S1 Beete anlegen. DE 60-95: S17 Beet bepflanzen inkl.
       # Pflanzen. AT was 90 EUR/m2, above S1; hours and plant material cut.
       market_band_at=(40, 80), market_band_de=(60, 95),
-      confidence="medium", sources=[S1, S17],
+      confidence="medium",
       note_keys=["anwachsgarantie", "bewaesserung_bauseits"],
       guided_form=[
           Q("flaeche", "Beetfläche", "number", unit="m2", affects="qty", default=15),
@@ -396,7 +378,7 @@ GARTEN_DEEP = [
       # 25-75, Zypresse 40-100, Kirschlorbeer 45-125, Eibe 50-140 (gar-14).
       # DE: S17 gives plants only (10-40 EUR/lfm); the old DE band is kept.
       market_band_at=(40, 100), market_band_de=(30, 100),
-      confidence="medium", sources=[S1, S17],
+      confidence="medium",
       note_keys=["grenzabstand", "anwachsgarantie", "bewaesserung_bauseits"],
       guided_form=[
           Q("laenge", "Länge", "number", unit="lfm", affects="qty", default=25),
@@ -428,7 +410,7 @@ GARTEN_DEEP = [
       # Böheimkirchen 500 m2 4.5-7.5). DE: no usable source (S13's 40-80 EUR
       # /m2 contradicts its own 100 m2 example); the old DE band is kept.
       market_band_at=(7.7, 22.5), market_band_de=(8, 24),
-      confidence="low", sources=[S8],
+      confidence="low",
       note_keys=["leitungen_im_boden", "wasseranschluss_bauseits",
                  "winterfest_machen"],
       guided_form=[
@@ -468,7 +450,7 @@ GARTEN_DEEP = [
       # Kindberg 100 m2 90-150, Graz 180 m2 108-180 (Gesamt 123-265 incl.
       # Randsteine). DE 70-160: S13 Betonpflaster inkl. Unterbau (net).
       market_band_at=(90, 195), market_band_de=(70, 160),
-      confidence="medium", sources=[S2, S13, S14],
+      confidence="medium",
       note_keys=["unterbau_tragfaehig", "entwaesserung", "abtransport"],
       guided_form=[
           Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=60),
@@ -523,7 +505,7 @@ GARTEN_DEEP = [
       # WPC/Holzterrasse (net). Was 204-212, above both; hours and decking
       # material cut.
       market_band_at=(90, 190), market_band_de=(90, 180),
-      confidence="medium", sources=[S6, S13],
+      confidence="medium",
       note_keys=["unterbau_tragfaehig", "holzschutz_intervall", "gefaelle"],
       guided_form=[
           Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=25),
@@ -556,7 +538,7 @@ GARTEN_DEEP = [
       # No band re-set: S7 DSM projects run 36-60 EUR/lfm (100 m) to 126-309
       # (17-25 m), S16 25-85, S13 75-150 (net); none matches the default.
       market_band_at=(45, 100), market_band_de=(48, 105),
-      confidence="medium", sources=[S7, S13, S16],
+      confidence="medium",
       note_keys=["grenzabstand", "leitungen_im_boden"],
       guided_form=[
           Q("laenge", "Zaunlänge", "number", unit="lfm", affects="qty", default=50),
@@ -591,7 +573,7 @@ GARTEN_DEEP = [
       setup_hours=(1.2, 2.2), typical_size=(6, 30),
       # DE 115-255: S16 WPC-Sichtschutz. AT: no source; old band kept.
       market_band_at=(90, 230), market_band_de=(115, 255),
-      confidence="low", sources=[S16],
+      confidence="low",
       note_keys=["grenzabstand", "windlast_fest", "holzschutz_intervall"],
       guided_form=[
           Q("laenge", "Länge", "number", unit="lfm", affects="qty", default=12),
@@ -618,7 +600,7 @@ GARTEN_DEEP = [
       # 1.8 m incl. Montage 2,340-3,900 (200-333). DE: S16 prices per lfm
       # (120-340), not per m2 of face; old DE band kept.
       market_band_at=(200, 513), market_band_de=(190, 440),
-      confidence="medium", sources=[S9, S16],
+      confidence="medium",
       note_keys=["unterbau_tragfaehig", "abtransport"],
       guided_form=[
           Q("flaeche", "Ansichtsfläche", "number", unit="m2", affects="qty", default=15),
@@ -641,7 +623,7 @@ GARTEN_DEEP = [
       setup_hours=(1.5, 3.0), typical_size=(10, 60),
       # DE 50-150: S19 Drainage Fachbetrieb per lfm. AT: no source; old band.
       market_band_at=(45, 130), market_band_de=(50, 150),
-      confidence="low", sources=[S19],
+      confidence="low",
       note_keys=["leitungen_im_boden", "entwaesserung", "abtransport",
                  "draenung_gebaeude"],
       guided_form=[
@@ -678,7 +660,7 @@ GARTEN_DEEP = [
       # step; widened up for wider steps and dearer regions (gar-07). AT
       # 180-450: S10 Hörgas 5-6 steps 1,350-2,250.
       market_band_at=(180, 450), market_band_de=(170, 350),
-      confidence="medium", sources=[S10, S18],
+      confidence="medium",
       note_keys=["unterbau_tragfaehig", "absturzsicherung_norm", "gefaelle"],
       guided_form=[
           Q("stufen", "Anzahl Stufen", "number", unit="Stufe", affects="qty", default=5),
@@ -714,7 +696,7 @@ GARTEN_DEEP = [
       # figure and below S13's DE 300-500 net; the old AT band is kept and
       # the conflict reported.
       market_band_at=(18000, 45000), market_band_de=(15000, 50000),
-      confidence="low", sources=[S5, S13, S15],
+      confidence="low",
       note_keys=["pool_untergrund", "genehmigung_bau", "leitungen_im_boden"],
       guided_form=[
           Q("groesse", "Beckengröße", "choice", affects="variant",

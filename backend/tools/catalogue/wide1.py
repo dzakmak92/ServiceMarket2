@@ -10,9 +10,7 @@ BAUEN = [
       segment="Maurer & Betonbau", label_de="Wanddurchbruch mit Sturz", unit="Stk",
       setup_hours=(1.5, 2.5), typical_size=(1, 1),
       market_band_at=(900, 2600), market_band_de=(950, 2800), band_basis="total",
-      confidence="low", sources=["sanier.de/ratgeber/wanddurchbruch-kosten (27.10.2025, "
-                                 "DE, netto): Statiker ab 350 EUR, Stahlsturz ca. 200 EUR, "
-                                 "Arbeit nichttragend ab 80, tragend ab 400 EUR/m2"],
+      confidence="low",
       note_keys=["staub", "abtransport"],
       guided_form=[
           Q("wand", "Wand", "choice", affects="variant",
@@ -32,7 +30,7 @@ BAUEN = [
     J(key="maurer.wand_mauern", trade="maurer", group="Bauen & Renovieren",
       segment="Maurer & Betonbau", label_de="Wand mauern (nichttragend)", unit="m2",
       setup_hours=(1.0, 2.0), typical_size=(6, 25),
-      market_band_at=(55, 110), market_band_de=(55, 115), confidence="medium",
+      market_band_at=(55, 110), market_band_de=(55, 115), confidence="low",
       note_keys=["statik_nicht_tragend"],
       operations=[
           Op("mauern", "Mauerwerk herstellen", "m2", (0.40, 0.68),
@@ -52,9 +50,6 @@ BAUEN = [
       # 350-600 and Glas +100-200 are reached through `mb_ausfuehrung`. AT has
       # no source; the DE band is used for both and the job stays "low".
       market_band_at=(200, 350), market_band_de=(200, 350), confidence="low",
-      sources=["clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau (11.02.2026): "
-               "Geländer verzinkt 200-350, Edelstahl 350-600 EUR/lfm, Glasfüllung "
-               "+100-200 EUR/lfm; Metallbauer 55-85 EUR/h net, DE"],
       note_keys=["aufmass_vor_fertigung", "absturzsicherung_norm"],
       guided_form=GF["metallbau.gelaender"],
       operations=[
@@ -74,11 +69,6 @@ BAUEN = [
       # review's DE band 6-11. expert-zoom AT 2026 (search extract): 150 m²
       # ≈ 13-16 EUR/m²; the review's AT band 8-15.
       market_band_at=(8, 15), market_band_de=(6, 11), confidence="medium",
-      sources=["meister-job.de/was-kosten-baugeruest-mieten (02.09.2026): 5-9 EUR/m² inkl. "
-               "4 Wochen, mit Netz 8-12, Verlängerung 0.40-1.40 EUR/m²/Woche, Mindestpreis "
-               "ca. 1,200 EUR, net example, DE",
-               "expert-zoom.com/at (2026, search extract): 150 m² Miete 900-1,350 + "
-               "Auf-/Abbau 1,050-1,125 EUR, AT"],
       note_keys=["standzeit", "genehmigung_strasse"],
       guided_form=GF["geruest.standard"],
       operations=[
@@ -101,11 +91,6 @@ BAUEN = [
       setup_hours=(0.8, 1.4), typical_size=(1, 1),
       market_band_at=(90, 250), market_band_de=(95, 280), band_basis="total",
       confidence="medium",
-      sources=["AK Wien Handwerkerkosten inkl. Notdienste in Wien 2026 (brutto, Jul-Nov 2026): "
-               "Aufsperrdienst Werktag zugefallen 60-200, Ø 133,22 €; verschlossen Ø 209,35 €; "
-               "Werktag 22 Uhr zugefallen Ø 173,66 €; Sonn-/Feiertag 22 Uhr zugefallen "
-               "Ø 192,06 €, verschlossen Ø 255,18 €",
-               "DE: keine Erhebung geöffnet; Band unverändert, vorläufig"],
       note_keys=["identitaetsnachweis"],
       operations=[
           Op("oeffnung", "Tür zerstörungsfrei öffnen", "Stk", (0.7, 1.7)),
@@ -125,9 +110,7 @@ BAUEN = [
       segment="Steinmetz", label_de="Fensterbank Naturstein tauschen", unit="lfm",
       setup_hours=(0.5, 0.8), typical_size=(1.5, 6),
       market_band_at=(60, 140), market_band_de=(60, 140),
-      confidence="low", sources=["meister-job.de/was-kosten-fensterbank-austauschen "
-                                 "(02.09.2026, DE): Naturstein 17-50 EUR/lfm Material, "
-                                 "Montage 21-45, Demontage und Entsorgung 20-25 EUR/lfm"],
+      confidence="low",
       note_keys=["aufmass_vor_fertigung"],
       operations=[
           Op("demontage", "Alte Bank entfernen", "lfm", (0.28, 0.35),
@@ -146,10 +129,6 @@ TISCHLER = [
       unit="Stk", setup_hours=(0.6, 1.2), typical_size=(1, 5),
       market_band_at=(380, 850), market_band_de=(400, 900), band_basis="total",
       confidence="medium",
-      sources=["clean-invoice.com Tür einbauen (02/2026, brutto): CPL komplett "
-               "250-450, furniert 400-700, gesamt 350-760; Tischler 50-70 EUR/h",
-               "energiesparhaus.at Forum (10/2023, AT): Tür und Zarge ca. "
-               "400-1.000, Einbau ca. 150 je Tür"],
       # mon-10/mon-15: 1-2 h of fitting per door, not 4-8. Demontage 0.4-0.8,
       # Montage 1.2-2.0, Anschluss 0.2-0.4 (the review's figures); default
       # about 531 EUR net AT (clean-invoice complete 294-639 net).
@@ -170,8 +149,6 @@ TISCHLER = [
       # in the setup (1.5-3.0 + 2-4 h) rather than at 0.4-0.9 h per lfm.
       setup_hours=(3.5, 7.0), typical_size=(2, 6),
       market_band_at=(650, 1600), market_band_de=(700, 1700), confidence="low",
-      sources=["clean-invoice.com Einbauschrank (Lexikon, 02/2026, brutto): Basic "
-               "500-1.000 EUR/lfm, Standard 1.000-1.800, Premium 1.800-3.000"],
       note_keys=["aufmass_vor_fertigung", "untergrund_eben"],
       operations=[
           Op("korpus", "Korpus und Fronten", "lfm", (0.0, 0.0), kind="material",
@@ -183,10 +160,6 @@ TISCHLER = [
       segment="Tischler & Schreiner", label_de="Möbelmontage (Kaufmöbel)", unit="h",
       setup_hours=(0.5, 1.0), typical_size=(2, 8),
       market_band_at=(50, 85), market_band_de=(50, 90), confidence="medium",
-      sources=["clean-invoice.com Möbelmontage (11.02.2026, DE, netto): Monteur "
-               "35-55 EUR/h",
-               "clean-invoice.com Handwerker-Stundenlohn 2026 (23.12.2026, "
-               "brutto): Tischler 55-85 EUR/h"],
       note_keys=["montageanleitung_bauseits"],
       operations=[Op("montage", "Möbel montieren", "h", (1.0, 1.0))]),
 ]
@@ -197,11 +170,6 @@ KUECHE = [
       label_de="Küche montieren inkl. Arbeitsplatte (Möbel bauseits)", unit="lfm",
       setup_hours=(1.5, 3.0), typical_size=(3, 8),
       market_band_at=(190, 420), market_band_de=(200, 450), confidence="medium",
-      sources=["clean-invoice.com Küche montieren (02-03/2026, brutto): freier "
-               "Monteur 150-250 EUR/lfm, Küchenstudio 200-350; Wasseranschluss "
-               "80-200, Strom 60-150",
-               "IKEA AT Küchenmontage (2026, brutto): 99 EUR je METOD-Korpus inkl. "
-               "Arbeitsplatte und IKEA-Geräte"],
       note_keys=["anschluesse_vorhanden", "wand_lot", "element_bauseits"],
       # mon-10: labour 1.6-3.0 h/lfm in all (was 2.25-4.2), each operation
       # scaled by the same 0.71; default about 274 EUR/lfm AT (Küchenstudio
@@ -217,8 +185,6 @@ KUECHE = [
       label_de="Alte Küche demontieren und entsorgen", unit="lfm",
       setup_hours=(0.8, 1.5), typical_size=(3, 8),
       market_band_at=(55, 130), market_band_de=(58, 140), confidence="medium",
-      sources=["clean-invoice.com Küche montieren (02-03/2026, brutto): Abbau "
-               "und Entsorgung 120-150 EUR/lfm (100-126 netto)"],
       note_keys=["abtransport", "altgeraet_entsorgung"],
       # mon-19: the "Entsorgung" operation (kind disposal, all zero) never
       # produced a position; the Sperrmüll is priced on `demontage`.

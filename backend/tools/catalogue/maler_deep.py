@@ -30,10 +30,6 @@ from dataclasses import replace
 from schema import JobType as J, Operation as Op, Question as Q
 
 G, S = "Maler & Tapezierer", "Maler & Lackierer"
-SRC = ["fixbuddy.at/was-kostet-maler", "daibau.at/baukostenrechner/maler",
-       "profirechner.de/malerarbeiten-kosten-rechner"]
-SRC_FAS = ["hausbau-magazin.at/malerkosten-oesterreich",
-           "daibau.at/baukostenrechner/fassade"]
 
 # The question that moves the number most on every surface job.
 Q_UNTERGRUND = Q("untergrund", "Untergrund", "choice", affects="variant",
@@ -104,8 +100,6 @@ AUFMASS_HELP = ("Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie "
                 "Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. "
                 "ÖNORM B 2230-1 (AT) oder Ihr Vertrag.")
 
-SRC_SCHIMMEL = ["aroundhome.de/maler/was-kostet-eine-schimmelsanierung",
-                "regionalsuche.at/schimmelbeseitigung-schimmelentfernung-at"]
 Q_SCHIMMEL_FLAECHE = Q("flaeche", "Befallene Fläche", "number", unit="m2",
                        affects="qty", default=4,
                        help_de="Unter etwa 0,5 m² oberflächlichem Befall entfallen "
@@ -130,7 +124,7 @@ MALER_DEEP = [
       label_de="Innenanstrich Wände, 2 Anstriche", unit="m2",
       setup_hours=(0.8, 1.5), typical_size=(25, 90),
       market_band_at=(7, 15), market_band_de=(7, 20),
-      confidence="high", sources=SRC,
+      confidence="high",
       note_keys=["moebel_bauseits", "trocknung_nutzung"],
       guided_form=[
           Q("wandflaeche", "Wandfläche (nicht Bodenfläche)", "number", unit="m2",
@@ -146,7 +140,7 @@ MALER_DEEP = [
       label_de="Deckenanstrich, 2 Anstriche", unit="m2",
       setup_hours=(0.6, 1.2), typical_size=(12, 40),
       market_band_at=(9, 18), market_band_de=(9, 22),
-      confidence="high", sources=SRC,
+      confidence="medium",
       note_keys=["trocknung_nutzung"],
       guided_form=[Q_UNTERGRUND, Q_NIKOTIN, Q_MOEBEL, Q_RAUMHOEHE],
       operations=[
@@ -164,7 +158,7 @@ MALER_DEEP = [
       # and asking a customer to measure their walls is how a lead is lost.
       setup_hours=(2.5, 4.5), typical_size=(45, 110),
       market_band_at=(20, 42), market_band_de=(20, 46),
-      confidence="medium", sources=SRC,
+      confidence="medium",
       note_keys=["moebel_bauseits", "trocknung_nutzung", "musteranstrich"],
       guided_form=[
           Q("wohnflaeche", "Wohnfläche", "number", unit="m2", affects="qty",
@@ -182,7 +176,7 @@ MALER_DEEP = [
       label_de="Spachteln Q3 (glatt, streiffrei)", unit="m2",
       setup_hours=(0.8, 1.5), typical_size=(25, 90),
       market_band_at=(12, 25), market_band_de=(12, 28),
-      confidence="high", sources=SRC,
+      confidence="high",
       note_keys=["untergrund_tragfaehig", "staub"],
       guided_form=[Q_UNTERGRUND, Q_MOEBEL, Q_RAUMHOEHE],
       operations=[
@@ -199,7 +193,7 @@ MALER_DEEP = [
       label_de="Spachteln Q4 (streiflichttauglich)", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(20, 70),
       market_band_at=(20, 42), market_band_de=(20, 46),
-      confidence="medium", sources=SRC,
+      confidence="medium",
       # Q4 is the level customers ask for by name after seeing one bad wall in
       # raking light, and the level most often quoted at Q3 prices.
       note_keys=["untergrund_tragfaehig", "staub", "trocknung_nutzung"],
@@ -223,7 +217,7 @@ MALER_DEEP = [
       label_de="Tapete entfernen", unit="m2",
       setup_hours=(0.6, 1.2), typical_size=(20, 70),
       market_band_at=(5, 12), market_band_de=(5, 14),
-      confidence="high", sources=SRC,
+      confidence="medium",
       # Wave C (mal-09): the wall always needs filling after the paper comes
       # off, and nothing said whether that was in the price. It is not.
       # No Abdecken operation either: at the sourced AT rate the job already
@@ -263,7 +257,7 @@ MALER_DEEP = [
       label_de="Raufaser tapezieren und streichen", unit="m2",
       setup_hours=(0.8, 1.5), typical_size=(25, 90),
       market_band_at=(11, 22), market_band_de=(11, 25),
-      confidence="medium", sources=SRC,
+      confidence="medium",
       note_keys=["untergrund_eben", "trocknung_nutzung"],
       guided_form=[Q_UNTERGRUND_TAPEZIEREN, Q_MOEBEL],
       operations=[
@@ -279,7 +273,7 @@ MALER_DEEP = [
       label_de="Vlies- oder Designtapete verlegen", unit="m2",
       setup_hours=(1.0, 2.0), typical_size=(10, 35),
       market_band_at=(22, 55), market_band_de=(22, 60),
-      confidence="medium", sources=SRC,
+      confidence="medium",
       # Patterned wallpaper is the one Maler job where material dominates and
       # where Verschnitt is a real number rather than a rounding allowance.
       note_keys=["untergrund_eben", "tapete_bauseits_moeglich"],
@@ -305,7 +299,7 @@ MALER_DEEP = [
       # compared against the price of one. Was band_basis="total".
       setup_hours=(0.5, 1.0), typical_size=(1, 6),
       market_band_at=(120, 260), market_band_de=(125, 290),
-      confidence="medium", sources=SRC,
+      confidence="medium",
       note_keys=["lack_demontage", "trocknung_nutzung"],
       guided_form=[
           Q("anzahl", "Anzahl Türen", "number", unit="Stk", affects="qty", default=1),
@@ -345,7 +339,7 @@ MALER_DEEP = [
       # (30.07.2026) Flachheizkörper 40-85 EUR (VAT not stated in either).
       setup_hours=(0.4, 0.8), typical_size=(1, 5),
       market_band_at=(54, 105), market_band_de=(40, 85),
-      confidence="medium", sources=SRC,
+      confidence="medium",
       note_keys=["heizkoerper_kalt", "trocknung_nutzung"],
       guided_form=[
           Q("anzahl", "Anzahl Heizkörper", "number", unit="Stk", affects="qty", default=1),
@@ -380,7 +374,7 @@ MALER_DEEP = [
       # window); hausjournal 14.07.2024 60-150; VAT not stated.
       setup_hours=(0.6, 1.2), typical_size=(1, 8),
       market_band_at=(70, 180), market_band_de=(70, 190),
-      confidence="medium", sources=SRC,
+      confidence="medium",
       note_keys=["witterung", "holzschutz_intervall", "lack_demontage"],
       guided_form=[
           # Wave C: opens on 4, the middle of the typical size where the band
@@ -443,7 +437,7 @@ MALER_DEEP = [
       label_de="Schimmelsanierung oberflächlich", unit="m2",
       setup_hours=(1.2, 2.5), typical_size=(2, 15),
       market_band_at=(30, 70), market_band_de=(30, 70),
-      confidence="medium", sources=SRC_SCHIMMEL,
+      confidence="medium",
       # The note that matters more than the price: treating the surface
       # without fixing the cause guarantees a callback, and the callback will
       # be blamed on the paint.
@@ -465,7 +459,7 @@ MALER_DEEP = [
       label_de="Schimmelsanierung mit Putzerneuerung", unit="m2",
       setup_hours=(1.2, 2.5), typical_size=(2, 15),
       market_band_at=(110, 170), market_band_de=(110, 170),
-      confidence="medium", sources=SRC_SCHIMMEL,
+      confidence="medium",
       note_keys=["schimmel_ursache_extra", "raumklima", "staub", "trocknung_nutzung"],
       guided_form=[Q_SCHIMMEL_FLAECHE, Q_SCHIMMEL_URSACHE, Q_SCHIMMEL_GROSS, Q_MOEBEL],
       operations=[
@@ -492,7 +486,7 @@ MALER_DEEP = [
       # DE band: trustlocal.de Reibeputz 10-25 EUR/m² (the default answer).
       # AT: no AT source found; the old band is kept.
       market_band_at=(22, 48), market_band_de=(10, 25),
-      confidence="low", sources=SRC + ["trustlocal.de/kosten/stuckateur-kosten/innenputz-kosten"],
+      confidence="low",
       note_keys=["untergrund_eben", "musteranstrich", "trocknung_nutzung"],
       guided_form=[
           Q("art", "Art", "choice", affects="variant",
@@ -519,7 +513,7 @@ MALER_DEEP = [
       label_de="Risse sanieren", unit="lfm",
       setup_hours=(0.6, 1.2), typical_size=(3, 25),
       market_band_at=(9, 28), market_band_de=(9, 30),
-      confidence="low", sources=SRC,
+      confidence="low",
       # Not `untergrund_tragfaehig`: "Risse … sind nicht enthalten" on the
       # job whose operations are opening and filling the cracks.
       # Wave C (mal-09): a filled crack stays a visible stripe until the wall
@@ -555,7 +549,7 @@ MALER_DEEP = [
       # measures a different scope was the catalogue's one standing validation
       # failure, and it was the band that was wrong, not the coefficients.
       market_band_at=(12, 34), market_band_de=(13, 38),
-      confidence="medium", sources=SRC_FAS,
+      confidence="medium",
       note_keys=["witterung", "fassade_haftung", "fassade_ausbessern"],
       guided_form=[
           Q("untergrund_aussen", "Untergrund", "choice", affects="variant",
@@ -591,7 +585,7 @@ MALER_DEEP = [
       # kosten (04.08.2026, VAT not stated): cleaning as a stand-alone job
       # 8-25 EUR/m², impregnation 5-20 extra. AT: no source; kept.
       market_band_at=(7, 18), market_band_de=(10, 25),
-      confidence="low", sources=SRC_FAS + ["aroundhome.de/fassadenanstrich/preise-kosten"],
+      confidence="low",
       note_keys=["witterung"],
       guided_form=[
           Q("verschmutzung", "Verschmutzung", "choice", affects="variant",
@@ -624,7 +618,7 @@ MALER_DEEP = [
       # 100-110 net without it; verbraucherzentrale.de (28.09.2026) 150-200
       # incl. Gerüst, about 110-160 net of VAT and Gerüst.
       market_band_at=(105, 160), market_band_de=(110, 170),
-      confidence="low", sources=SRC_FAS,
+      confidence="low",
       note_keys=["witterung", "wdvs_details",
                  "foerderung"],
       guided_form=[
@@ -649,7 +643,7 @@ MALER_DEEP = [
       label_de="Holzfassade oder Zaun lasieren", unit="m2",
       setup_hours=(1.0, 2.0), typical_size=(20, 120),
       market_band_at=(13, 32), market_band_de=(13, 34),
-      confidence="low", sources=SRC_FAS,
+      confidence="low",
       note_keys=["witterung", "holzschutz_intervall"],
       guided_form=[
           Q("zustand_holz", "Zustand", "choice", affects="variant",
@@ -668,7 +662,7 @@ MALER_DEEP = [
       label_de="Bodenbeschichtung Garage oder Keller", unit="m2",
       setup_hours=(1.5, 3.0), typical_size=(15, 60),
       market_band_at=(30, 70), market_band_de=(30, 75),
-      confidence="low", sources=SRC,
+      confidence="low",
       note_keys=["untergrund_tragfaehig", "trocknung_nutzung", "raumklima"],
       guided_form=[
           Q("untergrund_boden", "Untergrund", "choice", affects="variant",
