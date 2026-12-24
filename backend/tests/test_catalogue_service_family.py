@@ -87,8 +87,9 @@ def test_locksmith_has_its_own_rate_class():
     job = E.get_job("schluessel.tueroeffnung")
     assert E.rate_trade(job) == "schluessel"
     assert E.setup_rate_key(job) == "schluessel.stundensatz"
-    # The figures are montage's, so no price moved.
-    assert E.estimate("schluessel.tueroeffnung", {}, country="AT")["lines_net"] == 117.27
+    # The figures are montage's, so no price moved then (117.27). Wave E P05
+    # (service-14) fitted the AT hours to AK Wien Ø 133.22 / 1.2 = 111.
+    assert E.estimate("schluessel.tueroeffnung", {}, country="AT")["lines_net"] == 111.18
 
 
 def test_upholstery_is_priced_per_seat():

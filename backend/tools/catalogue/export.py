@@ -908,6 +908,13 @@ assert not _harness, "catalogue harness:\n" + "\n".join(
 # Wave E P04: allow-listed jobs that have their words now (reported only).
 for _p in harness.stale_job_words(ALL_JOBS):
     print(f"harness (report): {_p}")
+# Wave E P05-data-de-fit: dated sources (warning only, see harness.stale_sources).
+_stale = harness.stale_sources(ALL_JOBS)
+for _p in _stale:
+    print(f"harness (warning): {_p}")
+if _stale:
+    print(f"harness (warning): {len(_stale)} sources older than "
+          f"{harness.STALE_MONTHS} months or undated")
 
 out = {"version": 1, "countries": ["AT","DE"],
        "modifiers": {"condition_uplift": COND_UPLIFT, "condition_setup_add": COND_SETUP_ADD,

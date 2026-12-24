@@ -392,3 +392,39 @@ RULES["offered job: German alias and lead form"] = job_words
 def run(jobs):
     """{rule: [problems]} for every rule that found something."""
     return {name: p for name, fn in RULES.items() if (p := fn(jobs))}
+
+
+# Wave E P05-data-de-fit (critic addition): a source older than 24 months or
+# with no `as_of` at all is a WARNING, not a failure — the export prints it
+# (`harness (warning): ...`) and goes on. An old figure is not wrong, but it
+# is a price of its day: `price_index.factor` says what it is worth now (and
+# `de_fit.py` fits its bands to the indexed figure), or that it cannot be
+# indexed because it predates the official series.
+import price_index as _PI  # noqa: E402
+
+STALE_MONTHS = 24
+
+
+def stale_sources(jobs, today=None):
+    """[warning] for every cited source with no date or older than
+    STALE_MONTHS on `today` ("YYYY-MM-DD", default the date of the run)."""
+    if today is None:
+        import datetime
+        today = datetime.date.today().isoformat()
+    out = []
+    for j in jobs:
+        for s in j.sources:
+            if not isinstance(s, dict):
+                continue
+            if not s.get("as_of"):
+                out.append(f"{j.key}: {s.get('url')} has no as_of")
+                continue
+            age = _PI.age_months(s["as_of"], today)
+            if age is not None and age > STALE_MONTHS:
+                f = _PI.factor(s.get("country", ""), s["as_of"])
+                idx = (f"x{f:.3f} by the {s['country']} building price index" if f
+                       else "older than the official price index series, not indexable")
+                out.append(f"{j.key}: {s.get('url')} is {age} months old "
+                           f"(as_of {s['as_of']}; {idx})")
+    return out
+# end Wave E P05-data-de-fit

@@ -42,7 +42,8 @@ BANDS = {
     "garagentor.tausch": ((1450, 2700), (1450, 2700)),
     "trockenbau.decke_abhaengen": ((42, 76), (50, 90)),
     "trockenbau.vorsatzschale": ((49.5, 71.5), (40, 70)),
-    "elektrik.zaehlerschrank": (None, (1500, 2500)),
+    # Wave E P05: the DE top follows the VZ RLP median (solar.red, 2,966).
+    "elektrik.zaehlerschrank": (None, (1500, 2966)),
 }
 
 # The price drivers each job asks (beyond condition and access), by key.

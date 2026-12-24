@@ -1711,6 +1711,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # (it is never scaled) or the region has no factor.
         "region": region,
         "region_factor": round(region_factor if rate_basis != "pro" else 1.0, 4),
+        # Wave E P05 (buyer_vu-16): "regional nicht berücksichtigt" where the
+        # country has no factors at all (DE); None elsewhere.
+        "region_note": region_mod.note(cat, country),
         # E6: the trade's minimum per call-out, net, or None. Sent so the
         # card and the multi-position quote can apply it once per trade.
         "min_callout_net": round(floor, 2) if floor is not None else None,
@@ -1948,7 +1951,9 @@ def market_rates(country: str, region: Optional[str] = None) -> dict:
     src = ((cat.get("region_factors") or {}).get("source") or {}).get(country)
     return {"country": country, "region": region,
             "region_label": region_mod.label(cat, country, region),
-            "region_source": src, "rates": rates}
+            "region_source": src, "rates": rates,
+            # Wave E P05 (buyer_vu-16).
+            "region_note": region_mod.note(cat, country)}
 
 
 def app_open_qty(job: dict) -> float:
