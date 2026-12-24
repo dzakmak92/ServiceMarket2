@@ -117,7 +117,9 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
             t["refused"] = True
         p["lines"] = [ln for ln in p["lines"]
                       if ln.get("line_role") != E.ROLE_MIN_CALLOUT]
-        t["net"] += sum(line_net(ln) for ln in p["lines"])
+        # As printed, to the cent: the top-up then makes the document come
+        # to the minimum exactly.
+        t["net"] += E.printed_net(p["lines"])
         floor = r.get("min_callout_net")
         if floor is not None:
             t["floor"] = max(t["floor"] or 0.0, float(floor))

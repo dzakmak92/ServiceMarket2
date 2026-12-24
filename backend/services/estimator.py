@@ -397,6 +397,28 @@ def never_learned(key: Optional[str]) -> bool:
     return False
 
 
+def printed_cents(ln: dict) -> int:
+    """A line's total in whole cents as the document prints it:
+    qty x (1 + waste) x unit price, rounded half up — what the `quote_lines`
+    trigger stores (numeric `round(..., 2)`).
+
+    Integer arithmetic (qty in thousandths, price in cents, waste in
+    ten-thousandths) so the card (estimateCardLogic.printedCents) gets the
+    same cent on every input; float rounding put the two a cent apart.
+    """
+    q = int(round(float(ln["qty"]) * 1000))
+    w = int(round((1 + float(ln.get("waste_factor") or 0)) * 10000))
+    c = int(round(float(ln["unit_price"]) * 100))
+    p = q * w * c                      # in units of 1e-7 cents
+    sign = -1 if p < 0 else 1
+    return sign * ((abs(p) + 5_000_000) // 10_000_000)
+
+
+def printed_net(lines) -> float:
+    """What these lines come to on the document, to the cent."""
+    return sum(printed_cents(ln) for ln in lines) / 100
+
+
 def norm_unit(unit) -> str:
     """A unit in one spelling, so `m²` and `m2`, `Stk` and `pcs` compare equal."""
     u = str(unit or "").strip().lower().replace("²", "2").replace("³", "3")
@@ -1194,12 +1216,16 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     lines_net_work = lines_net
     total_work = total
     floor = min_callout(cat, country, job)
-    if floor is not None and lines_net < floor - 0.005:
+    printed = printed_net(lines)
+    if floor is not None and printed < floor - 0.005:
         # Computed, not typed: the top-up is the gap to the minimum, so a
         # price override on it would be a second, disagreeing minimum. To do
         # without it the pro unticks it.
         _line(kind="other", description=MIN_CALLOUT_LABEL, qty=1, unit="psch",
-              unit_price=floor - lines_net, rate_key=min_callout_rate_key(job),
+              # To the cent from the positions as printed, so the document
+              # adds up to the minimum exactly rather than a cent either way.
+              unit_price=round(floor - printed, 2),
+              rate_key=min_callout_rate_key(job),
               rate_source="catalogue", line_role=ROLE_MIN_CALLOUT)
         lines_net += lines[-1]["unit_price"]
         total = (max(total[0], lines_net), max(total[1], lines_net))
@@ -1598,6 +1624,14 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
             "note_if": {"True": "nacht_zuschlag"},
             "help_de": "Einsatz außerhalb der regulären Arbeitszeit",
         })
+    # The time asked for reaches the price through the Notdienst factor
+    # (`notdienst_slot`), not through an uplift on the question, so the
+    # question itself carries none. Said here, or the card labels the one
+    # answer that moves a night call-out most as "nur Hinweis".
+    if job.get("emergency_capable"):
+        for q in form:
+            if q["key"] in ("zeit", "emergency"):
+                q["notdienst"] = True
 
     # Which tiers actually produce a different estimate for this job type.
     # The tier machinery is real — an operation carrying `tier_min` is dropped

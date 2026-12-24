@@ -534,3 +534,32 @@ def test_a_new_axis_is_asked_and_none_hides_it():
         assert "condition" not in form and "access" not in form
         assert (E.estimate("elektrik.leuchte_montieren", {"condition": worst})["lines_net"]
                 == E.estimate("elektrik.leuchte_montieren", {})["lines_net"])
+
+
+def test_a_topped_up_document_comes_to_the_minimum_to_the_cent():
+    """The quote's net is the sum of each line rounded to the cent (the
+    `quote_lines` trigger). The top-up is worked out from that, not from the
+    unrounded sum, or the document reads a cent over or under the minimum."""
+    with using(wave_b()):
+        n = 0
+        for job in E.jobs():
+            if job["trade"] not in ("elektrik", "sanitaer", "maler"):
+                continue
+            r = E.estimate(job["key"], {"qty": 1})
+            if E.ROLE_MIN_CALLOUT in roles(r):
+                n += 1
+                assert E.printed_net(r["lines"]) == r["min_callout_net"], job["key"]
+        assert n >= 5
+    assert E.printed_cents({"qty": 1, "unit_price": 0.5, "waste_factor": 0.1}) == 55
+    assert E.printed_cents({"qty": 2.5, "unit_price": 10.01}) == 2503   # 25.025, half up
+
+
+def test_the_time_question_is_labelled_as_priced_on_a_notdienst_job():
+    from services import catalogue_ui
+    seen = 0
+    for key in ("sanitaer.rohrreinigung_wc", "sanitaer.rohrbruch", "elektrik.stoerungssuche"):
+        for q in E.survey(key)["form"]:
+            if q["key"] in ("zeit", "emergency"):
+                seen += 1
+                assert catalogue_ui.decorate_question(dict(q), "de")["price_effect"] == "scope"
+    assert seen >= 3

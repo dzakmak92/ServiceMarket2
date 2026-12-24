@@ -257,7 +257,11 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                                   ${ln.kind === 'material' ? 'bg-teal/15 text-teal'
                                     : ln.kind === 'other' ? 'bg-amber/20 text-amber-text'
                                                           : 'bg-navy/10 text-navy'}`}>
-                  {t(ln.kind === 'material' ? 'est_kind_material'
+                  {/* "other" reads Entsorgung, which the Mindesteinsatz and
+                      the fixed fees are not. */}
+                  {t(fixed || ln.line_role === ROLE.notdienstFee || ln.line_role === ROLE.fee
+                    ? 'est_kind_flat'
+                    : ln.kind === 'material' ? 'est_kind_material'
                     : ln.kind === 'other' ? 'est_kind_other' : 'est_kind_labour')}
                 </span>
               </p>

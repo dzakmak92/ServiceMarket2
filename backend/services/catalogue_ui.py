@@ -1189,7 +1189,8 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
     # which just added 40 % to the quote was only for the record.
     effect = PRICE_EFFECT.get(q.get("affects"), "note")
     if effect in ("note", "scope") and (q.get("uplift") or q.get("material_uplift")
-                                        or q.get("drops") or q.get("drops_disposal")):
+                                        or q.get("drops") or q.get("drops_disposal")
+                                        or q.get("notdienst")):
         effect = "scope"
     elif effect == "scope":
         effect = "note"

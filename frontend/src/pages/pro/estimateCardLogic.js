@@ -103,6 +103,19 @@ export const lineNet = (ln) => ln.qty * (1 + (ln.waste_factor || 0)) * ln.unit_p
 const r2 = (n) => Math.round(n * 100) / 100;
 const sum = (lines) => lines.reduce((n, ln) => n + lineNet(ln), 0);
 
+/** A line's total in whole cents as the document prints it (half up), in
+ *  integer arithmetic — the same as `estimator.printed_cents`, so the card's
+ *  Mindesteinsatz top-up is the server's to the cent. */
+export function printedCents(ln) {
+  const q = Math.round(Number(ln.qty) * 1000);
+  const w = Math.round((1 + (Number(ln.waste_factor) || 0)) * 10000);
+  const c = Math.round(Number(ln.unit_price) * 100);
+  const p = q * w * c;
+  const sign = p < 0 ? -1 : 1;
+  return sign * Math.floor((Math.abs(p) + 5e6) / 1e7);
+}
+const printed = (lines) => lines.reduce((n, ln) => n + printedCents(ln), 0) / 100;
+
 /** The trade a position's setup and Mindesteinsatz are counted per. */
 export const tradeOf = (est) => est?.job?.rate_trade || est?.job?.trade || '';
 
@@ -141,7 +154,10 @@ export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
   const key = minKey(est);
   const had = all.find((ln) => ln.line_role === ROLE.minCallout);
   const refused = out.has(key);
-  const top = floor > 0 && !refused && workNet < floor - 0.005 ? r2(floor - workNet) : 0;
+  // From the work as printed, to the cent, as the server does: the position
+  // then comes to the minimum exactly, not a cent either way.
+  const shown = printed(work);
+  const top = floor > 0 && !refused && shown < floor - 0.005 ? r2(floor - shown) : 0;
   const base = had || { kind: 'other', description: minLabel, unit: 'psch', waste_factor: 0,
                         rate_key: key, line_role: ROLE.minCallout, uplift: 1 };
   const minLine = top > 0 ? { ...base, qty: 1, unit_price: top } : null;
@@ -150,7 +166,7 @@ export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
   return {
     display: shownMin ? [...plain, shownMin] : plain,
     lines: minLine ? [...work, minLine] : work,
-    net: r2(workNet + top),
+    net: top > 0 ? r2(shown + top) : r2(workNet),
     workNet: r2(workNet),
     topUp: top,
   };
@@ -223,7 +239,7 @@ export function mergeQuote(parts) {
     s.last = i;
     if (p.excluded.includes(minKey(p.est))) s.refused = true;
     p.lines = p.lines.filter((ln) => ln.line_role !== ROLE.minCallout);
-    s.net += sum(p.lines);
+    s.net += printed(p.lines);
     const floor = p.est?.min_callout_net;
     if (floor !== null && floor !== undefined) s.floor = Math.max(s.floor || 0, Number(floor));
   });
@@ -233,7 +249,7 @@ export function mergeQuote(parts) {
     extras.push({ trade, after: s.last, amount: r2(s.floor - s.net), floor: s.floor });
   });
 
-  const positions = pos.map((p) => ({ lines: p.lines, net: sum(p.lines) }));
+  const positions = pos.map((p) => ({ lines: p.lines, net: printed(p.lines) }));
   return {
     positions,
     extras,

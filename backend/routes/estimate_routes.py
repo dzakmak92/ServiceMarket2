@@ -791,7 +791,8 @@ async def multi_position_quote(body: MultiQuoteIn,
     total = [round(sum(r["total_net"][0] for r in localised), 2),
              round(sum(r["total_net"][1] for r in localised), 2)]
     return {"quotes": created, "positions": localised, "total_net": total,
-            "lines_net": round(sum(estimate_merge.line_net(ln) for ln in lines), 2),
+            # As the document totals it (each line to the cent), before Nachlass.
+            "lines_net": estimator.printed_net(lines),
             "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")},
             "estimate_ids": estimate_ids, "job_id": job_id,
             "job_created": created_job is not None}

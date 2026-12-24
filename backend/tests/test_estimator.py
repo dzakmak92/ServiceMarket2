@@ -269,8 +269,10 @@ DENIES = ("noch nicht", "ändert sich nicht", "not yet", "does not change",
 stale = []
 for j in JOBS:
     for q in E.survey(j["key"])["form"]:
+        # `notdienst`: the time asked for is priced through the Notdienst
+        # factor (Wave B, E2), not an uplift on the question.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst"))
         if not priced:
             continue
         for lang in ("de", "en", "tr", "es"):
@@ -284,8 +286,10 @@ check(not stale,
 mislabelled = []
 for j in JOBS:
     for q in E.survey(j["key"])["form"]:
+        # `notdienst`: the time asked for is priced through the Notdienst
+        # factor (Wave B, E2), not an uplift on the question.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst"))
         effect = U.decorate_question(q)["price_effect"]
         if priced and effect == "note":
             mislabelled.append(f"{j['key']}/{q['key']}: priced but labelled a note")

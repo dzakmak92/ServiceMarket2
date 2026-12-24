@@ -146,8 +146,16 @@ async def main() -> int:
                         "values ($1, 'wall_paint_m2', 'x', 'm²', 12)", pro)
         before = {r["key"]: float(r["amount"]) for r in await c.fetch(
             "select key, amount from pro_rates where pro_id = $1", pro)}
-        check(before["montage.stundensatz"] == round((142.5 + 46.5) / 2, 2),
-              "before: the night Türöffnung pulled the Montage hourly rate to 94.50")
+        # The catalogue's figures, not constants: Wave B moved the rates, and
+        # made the Türöffnung's night a `zeit` uplift on the whole job rather
+        # than a Notdienst rate (it is no longer emergency_capable), so a night
+        # door no longer pulls the Montage hourly rate even before 083.
+        mon = sum(E.catalogue()["hourly_rates"]["AT"]["montage"]) / 2
+        door_f = E.estimate("schluessel.tueroeffnung", {"zeit": "nacht_sonntag"},
+                            country="AT")["notdienst_factor"]
+        pulled = round((mon * door_f + mon) / 2, 2)
+        check(before["montage.stundensatz"] == pulled,
+              f"before: the night Türöffnung left the Montage hourly rate at {pulled:.2f}")
         check("sanitaer.demontage" in before and "sanitaer.wc_tauschen.demontage" not in before,
               "before: one Demontage rate for the WC, the bathroom and the basin")
 
@@ -205,10 +213,11 @@ async def main() -> int:
               "a job key whose prefix is not its trade is filed under its trade")
 
         # E2: the night quotes no longer vote.
-        check(float(after["montage.stundensatz"]["amount"]) == 46.5,
-              "the Montage hourly rate is the weekday 46.50; the night call-out no longer votes")
-        check(float(after["sanitaer.stundensatz"]["amount"]) == 90.0,
-              "the Sanitär hourly rate is the weekday 90.00, not the night 142.50")
+        san = sum(E.catalogue()["hourly_rates"]["AT"]["sanitaer"]) / 2
+        check(float(after["montage.stundensatz"]["amount"]) == mon,
+              f"the Montage hourly rate is the weekday {mon:.2f}; the night call-out no longer votes")
+        check(float(after["sanitaer.stundensatz"]["amount"]) == san,
+              f"the Sanitär hourly rate is the weekday {san:.2f}, not the night rate")
         nvotes = await c.fetch(
             "select key, uplift from pro_rate_samples where quote_id = $1", night)
         check(all(r["uplift"] is None for r in nvotes

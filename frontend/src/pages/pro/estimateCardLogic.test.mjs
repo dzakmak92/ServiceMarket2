@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
 const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
-        positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE } = await import(
+        positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
+        printedCents } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
@@ -131,7 +132,8 @@ for country, specs in CASES:
         parts.append({"result": r, "lines": [dict(ln) for ln in r["lines"] if ln["rate_key"] not in set(excluded)],
                       "excluded": excluded})
     lines, report = M.quote_lines(parts)
-    out.append({"parts": ests, "net": sum(M.line_net(ln) for ln in lines), "report": report,
+    out.append({"parts": ests, "net": E.printed_net(lines), "report": report,
+                "cents": [E.printed_cents(ln) for p in ests for ln in p["est"]["lines"]],
                 "specs": [s[0] for s in specs]})
 print(json.dumps(out))
 `], { maxBuffer: 64 * 1024 * 1024 }).toString());
@@ -139,7 +141,9 @@ print(json.dumps(out))
 console.log('\n── the card total is the quote total (estimate_merge.py) ──');
 for (const m of merged) {
   const js = mergeQuote(m.parts);
-  ok(Math.abs(js.total - m.net) < 0.01,
+  ok(m.parts.flatMap((p) => p.est.lines).every((ln, i) => printedCents(ln) === m.cents[i]),
+     `${m.specs.join(' + ')}: every line prints to the same cent`);
+  ok(Math.abs(js.total - m.net) < 0.001,
      `${m.specs.join(' + ')}: card ${js.total.toFixed(2)} = quote ${m.net.toFixed(2)}`);
   ok(Math.abs(js.setupCut - m.report.setup_cut) < 0.01, `${m.specs.join(' + ')}: same setup cut`);
   ok(js.extras.length === m.report.min_callout.length, `${m.specs.join(' + ')}: same Mindesteinsatz count`);
