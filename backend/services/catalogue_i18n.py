@@ -7261,6 +7261,9 @@ _P11_WAVE_E: dict[str, dict[str, tuple[str, str, str]]] = {
         "Winkelgriff": ("Angled grab bar", "Açılı tutunma barı", "Asidero en ángulo"),
         "Zeitschaltuhr": ("Timer", "Zaman saati", "Temporizador"),
         "Zusatzschloss an der Tür": ("Additional lock on the door", "Kapıya ek kilit", "Cerradura adicional en la puerta"),
+        "Ganzglastür (ESG)": ("All-glass door (toughened glass)", "Tam cam kapı (temperli cam)", "Puerta de vidrio templado"),
+        "Schallschutztür": ("Soundproof door", "Ses yalıtımlı kapı", "Puerta acústica"),
+        "Isolierglas mit Verbundsicherheitsglas (VSG)": ("Insulating glass with laminated safety glass (VSG)", "Lamine güvenlik camlı (VSG) yalıtım camı", "Vidrio aislante con vidrio laminado de seguridad (VSG)"),
     },
     "QUOTE_LINES": {
         "Alte Front abnehmen, neue Front montieren und einstellen": ("Remove old front, fit and adjust new front", "Eski kapağı sökmek, yeni kapağı takmak ve ayarlamak", "Quitar el frente antiguo, montar y ajustar el nuevo"),

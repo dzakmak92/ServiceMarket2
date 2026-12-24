@@ -59,12 +59,31 @@ WINDOW = {"qty": 1, "groesse": "gross", "rahmen": "alu", "fensterbank": True}
 
 # ── material_uplift_ops (fenster_tueren-01) ──────────────────────────────
 
-def test_unscoped_the_window_answer_reaches_every_material_line():
-    """Today's behaviour, measured by the finding: gross + alu puts 2.23 on
-    the Entsorgung, the fixing material and the Fensterbank too."""
+def _unscope(job):
+    for q in job["guided_form"]:
+        q.pop("material_uplift_ops", None)
+        q.pop("uplift_ops", None)
+
+
+def test_unscoped_the_window_answer_reaches_every_material_line(cat):
+    """The behaviour before the scopes, measured by the finding: gross + alu
+    puts 2.23 on the Entsorgung, the fixing material and the Fensterbank too."""
+    _unscope(_job(cat, "fenster.tausch"))
     r = E.estimate("fenster.tausch", WINDOW, country="DE")
     assert _line(r, "fenster.tausch.entsorgung")["uplift"] == 2.23
     assert _line(r, "fenster.tausch.entsorgung")["unit_price"] == 61.33
+
+
+def test_the_shipped_window_answer_reaches_only_its_lines():
+    """Wave E P11 (fenster_tueren-01): size and frame scale the element; size
+    also the Fensterbank; nothing scales the Entsorgung or the fixing."""
+    r = E.estimate("fenster.tausch", WINDOW, country="DE")
+    ent = _line(r, "fenster.tausch.entsorgung")
+    assert ent["unit_price"] == 27.5 and ent["uplift"] == 1.0
+    assert _line(r, "fenster.tausch.einbau.material")["uplift"] == 1.0
+    assert _line(r, "fenster.tausch.fensterbank")["uplift"] == round(1 + (0.27 + 0.39) / 2, 4)
+    el = _line(r, "fenster.tausch.element")
+    assert el["uplift"] == 2.23 and el["unit_price"] == 892.0
 
 
 def test_scoped_to_the_element_only_the_element_is_dearer(cat):
@@ -92,6 +111,7 @@ def test_scoped_to_the_element_only_the_element_is_dearer(cat):
 def test_a_scope_naming_every_material_line_prices_as_the_pool(cat):
     j = _job(cat, "fenster.tausch")
     mats = [o["key"] for o in j["operations"] if any(o["material_per_unit"])]
+    _unscope(j)
     before = E.estimate("fenster.tausch", WINDOW, country="DE")
     for qk in ("groesse", "rahmen"):
         q = _q(j, qk)
@@ -219,11 +239,13 @@ def test_the_unscoped_list_only_shrinks():
     import harness
     assert harness.material_uplift_scoped(alljobs.ALL_JOBS) == []
     jobs = copy.deepcopy(alljobs.ALL_JOBS)
-    j = next(x for x in jobs if x.key == "fenster.tausch")
-    q = next(x for x in j.guided_form if x.key == "rahmen")
-    q.material_uplift_ops = {a: ["element"] for a in q.material_uplift}
+    # fenster.tausch/rahmen was the example until Wave E P11 scoped it.
+    j = next(x for x in jobs if x.key == "dach.rinne")
+    q = next(x for x in j.guided_form if x.key == "ri_material")
+    mat = next(o.key for o in j.operations if any(o.material_per_unit))
+    q.material_uplift_ops = {a: [mat] for a in q.material_uplift}
     assert harness.material_uplift_scoped(jobs) == [
-        "fenster.tausch/rahmen: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
+        "dach.rinne/ri_material: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
 
 
 # Wave E P11-data-fenster-montage: the first data package to set scopes, on
@@ -233,6 +255,9 @@ P11_SCOPED = {
     "fenster.sicherheitstuer", "fenster.markise_bespannen", "barrierefrei.treppenlift",
     "barrierefrei.haltegriffe", "barrierefrei.rampe", "montage.einbruchschutz",
     "montage.arbeitsplatte_tauschen", "montage.kuechenfronten_tauschen", "montage.katzennetz",
+    # and the existing Fenster and door jobs (fenster_gold.SCOPES)
+    "fenster.tausch", "glaser.scheibe", "haustuer.tausch", "garagentor.tausch",
+    "dachfenster.einbau", "tischler.innentuer", "montage.innentuer",
 }
 
 

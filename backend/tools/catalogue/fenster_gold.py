@@ -364,3 +364,68 @@ MARKISE_BESPANNEN = J(
 
 JOBS = [RAFFSTORE, HEBESCHIEBETUER, WARTUNG, ROLLLADEN_MOTOR, GARAGENTOR_SERVICE,
         SICHERHEITSTUER, MARKISE_BESPANNEN]
+
+
+# ── The existing Fenster and door jobs (fenster_tueren-01/-12/-16) ───────
+#
+# P03 gave answers a scope (`material_uplift_ops`); these are the Fenster
+# family's. An answer about the window, the pane, the door or the gate is
+# about that product line: "Aluminium" no longer makes the Entsorgung or the
+# fixing material 1.7x dearer. Only the answer ranges already set move; the
+# default answer carries none, so no default price moves.
+SCOPES = {
+    "fenster.tausch": {"groesse": ["element", "fensterbank"], "rahmen": ["element"],
+                       "verglasung": ["element"], "kastenfenster": ["element"]},
+    "glaser.scheibe": {"glasart": ["scheibe"], "groesse": ["scheibe"]},
+    "haustuer.tausch": {"ht_material": ["tuer"]},
+    "garagentor.tausch": {"gt_bauart": ["tor"]},
+    "dachfenster.einbau": {"df_groesse": ["fenster"]},
+    "tischler.innentuer": {"ti_ausfuehrung": ["tuerblatt"], "ti_mass": ["tuerblatt"]},
+    "montage.innentuer": {"zarge": ["einbau"], "mass": ["einbau"], "beschlag": ["einbau"]},
+}
+
+# New answers on existing questions, from pages the verifiers opened.
+#  · tischler.innentuer (fenster_tueren-12), clean-invoice "Tür einbauen"
+#    (2026-12, inkl. MwSt.), Material: CPL 120–250, Massiv 350–800, Glas ESG
+#    300–700, Schallschutz 350–900 €. The difference of the mids over the
+#    CPL mid (185) put on the Türblatt-und-Zarge mid (300): Massiv +1.30,
+#    Glas +1.05, Schallschutz +1.47, each ±0.1. VAT cancels in a ratio.
+#  · glaser.scheibe (fenster_tueren-16), trustlocal Glaser (2026-09-02):
+#    VSG 55–320 €/m² against 2-fach Isolierglas 95–140 €/m² (mids 187.5 and
+#    117.5): +0.60, ±0.2 for the page's wide range.
+CI_TUER = S("https://www.clean-invoice.com/wissen/allgemein/tuer-einbauen-kosten",
+            "Innentür Material: CPL 120–250, Massivholz 350–800, Glas (ESG) 300–700, "
+            "Schallschutz 350–900 € (inkl. MwSt.)", "Stk", "2026-12", "gross", "DE")
+TL_VSG = S("https://trustlocal.de/kosten/glaser-kosten/",
+           "Verbundsicherheitsglas (VSG) 55–320 €/m²; 2-fach Isolierglas 95–140 €/m²",
+           "m²", "2026-09-02", "net", "DE")
+EXTRA_OPTIONS = {
+    ("tischler.innentuer", "ti_ausfuehrung"): (
+        [("massiv", "Massivholz"), ("glas", "Ganzglastür (ESG)"),
+         ("schall", "Schallschutztür")],
+        {"massiv": (1.20, 1.40), "glas": (0.95, 1.15), "schall": (1.35, 1.60)},
+        CI_TUER),
+    ("glaser.scheibe", "glasart"): (
+        [("vsg_isolier", "Isolierglas mit Verbundsicherheitsglas (VSG)")],
+        {"vsg_isolier": (0.40, 0.80)},
+        TL_VSG),
+}
+
+
+def apply_existing(jobs) -> None:
+    """Scopes and new answers on the existing jobs above. After
+    `pricing.apply`, which writes the answer ranges these scope."""
+    by = {j.key: j for j in jobs}
+    for (key, qkey), (options, mat, src) in EXTRA_OPTIONS.items():
+        q = next(x for x in by[key].guided_form if x.key == qkey)
+        have = {v for v, _ in q.options}
+        assert not have & {v for v, _ in options}, (key, qkey)
+        q.options = list(q.options) + list(options)
+        q.material_uplift = {**q.material_uplift, **mat}
+        by[key].sources = list(by[key].sources) + [src]
+    for key, table in SCOPES.items():
+        ops = {o.key for o in by[key].operations}
+        for qkey, scope in table.items():
+            q = next(x for x in by[key].guided_form if x.key == qkey)
+            assert q.material_uplift and set(scope) <= ops, (key, qkey)
+            q.material_uplift_ops = {a: list(scope) for a in q.material_uplift}

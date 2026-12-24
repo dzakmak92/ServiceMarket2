@@ -36136,6 +36136,14 @@
       "sources": [
         {
           "url": "https://www.clean-invoice.com/wissen/allgemein/tuer-einbauen-kosten",
+          "figure": "Innentür Material: CPL 120–250, Massivholz 350–800, Glas (ESG) 300–700, Schallschutz 350–900 € (inkl. MwSt.)",
+          "unit": "Stk",
+          "as_of": "2026-12",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/tuer-einbauen-kosten",
           "figure": "CPL komplett 250-450, furniert 400-700, gesamt 350-760; Tischler 50-70/h",
           "unit": "Stk",
           "as_of": "2026-02",
@@ -36157,8 +36165,8 @@
         "DE": "net"
       },
       "band_as_of": {
-        "AT": "2026-02",
-        "DE": "2026-02"
+        "AT": "2026-12",
+        "DE": "2026-12"
       },
       "group": "Möbel & Einrichtung",
       "segment": "Tischler & Schreiner",
@@ -36185,6 +36193,18 @@
             [
               "lack",
               "Weißlack"
+            ],
+            [
+              "massiv",
+              "Massivholz"
+            ],
+            [
+              "glas",
+              "Ganzglastür (ESG)"
+            ],
+            [
+              "schall",
+              "Schallschutztür"
             ]
           ],
           "affects": "variant",
@@ -36200,10 +36220,39 @@
             "lack": [
               0.2,
               0.4
+            ],
+            "massiv": [
+              1.2,
+              1.4
+            ],
+            "glas": [
+              0.95,
+              1.15
+            ],
+            "schall": [
+              1.35,
+              1.6
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "furniert": [
+              "tuerblatt"
+            ],
+            "lack": [
+              "tuerblatt"
+            ],
+            "massiv": [
+              "tuerblatt"
+            ],
+            "glas": [
+              "tuerblatt"
+            ],
+            "schall": [
+              "tuerblatt"
+            ]
+          }
         },
         {
           "key": "ti_mass",
@@ -36237,7 +36286,12 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "sondermass": [
+              "tuerblatt"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -37088,7 +37142,17 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "klein": [
+              "element",
+              "fensterbank"
+            ],
+            "gross": [
+              "element",
+              "fensterbank"
+            ]
+          }
         },
         {
           "key": "rahmen",
@@ -37133,7 +37197,18 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "holz": [
+              "element"
+            ],
+            "alu": [
+              "element"
+            ],
+            "holz_alu": [
+              "element"
+            ]
+          }
         },
         {
           "key": "verglasung",
@@ -37162,7 +37237,12 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "zweifach": [
+              "element"
+            ]
+          }
         },
         {
           "key": "fensterbank",
@@ -37210,7 +37290,12 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "element"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -38072,6 +38157,14 @@
       "sources": [
         {
           "url": "https://trustlocal.de/kosten/glaser-kosten/",
+          "figure": "Verbundsicherheitsglas (VSG) 55–320 €/m²; 2-fach Isolierglas 95–140 €/m²",
+          "unit": "m²",
+          "as_of": "2026-09-02",
+          "vat": "net",
+          "country": "DE"
+        },
+        {
+          "url": "https://trustlocal.de/kosten/glaser-kosten/",
           "figure": "2-fach Isolierglas 95-140 je m², Standardfenster 80x120 175-360; Beispiel 1,2 m² 314",
           "unit": "Stk",
           "as_of": "2026-09-02",
@@ -38163,7 +38256,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "klein": [
+              "scheibe"
+            ],
+            "gross": [
+              "scheibe"
+            ]
+          }
         },
         {
           "key": "glasart",
@@ -38178,6 +38279,10 @@
             [
               "dreifach",
               "3-fach Isolierglas"
+            ],
+            [
+              "vsg_isolier",
+              "Isolierglas mit Verbundsicherheitsglas (VSG)"
             ]
           ],
           "affects": "variant",
@@ -38189,10 +38294,22 @@
             "dreifach": [
               0.35,
               0.42
+            ],
+            "vsg_isolier": [
+              0.4,
+              0.8
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "dreifach": [
+              "scheibe"
+            ],
+            "vsg_isolier": [
+              "scheibe"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -44854,7 +44971,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "bestand": [
+              "einbau"
+            ],
+            "neu_stahl": [
+              "einbau"
+            ]
+          }
         },
         {
           "key": "mass",
@@ -44890,7 +45015,12 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "sondermass": [
+              "einbau"
+            ]
+          }
         },
         {
           "key": "beschlag",
@@ -44915,7 +45045,12 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "False": [
+              "einbau"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -49246,7 +49381,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "klein": [
+              "fenster"
+            ],
+            "gross": [
+              "fenster"
+            ]
+          }
         },
         {
           "key": "df_innen",
@@ -49560,7 +49703,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "aluminium": [
+              "tuer"
+            ],
+            "holz": [
+              "tuer"
+            ]
+          }
         },
         {
           "key": "ht_seitenteil",
@@ -49903,7 +50054,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "schwing": [
+              "tor"
+            ],
+            "roll": [
+              "tor"
+            ]
+          }
         },
         {
           "key": "gt_antrieb",

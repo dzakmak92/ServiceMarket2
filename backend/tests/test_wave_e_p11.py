@@ -115,3 +115,28 @@ def test_einbruchschutz_panzerriegel_in_clean_invoice_range():
     """clean-invoice: Panzerriegel 300–700 € inkl. Einbau."""
     per = net("montage.einbruchschutz", {"eb_massnahme": "panzerriegel"}, "DE") / 5
     assert 300 <= per <= 700
+
+
+# ── scopes and new answers on the existing Fenster and door jobs ─────────
+
+def test_an_aluminium_haustuer_makes_only_the_door_dearer():
+    base = lines("haustuer.tausch")
+    alu = lines("haustuer.tausch", {"ht_material": "aluminium"})
+    for desc, ln in base.items():
+        if ln.get("kind") == "disposal" or desc.startswith("Entsorgung"):
+            assert alu[desc]["unit_price"] == ln["unit_price"], desc
+
+
+def test_innentuer_takes_massivholz_glass_and_soundproof_from_the_material_column():
+    """clean-invoice: CPL 120–250, Massiv 350–800, Glas 300–700, Schall
+    350–900 € Material; the door price follows that order."""
+    cpl = net("tischler.innentuer", country="DE")
+    glas = net("tischler.innentuer", {"ti_ausfuehrung": "glas"}, "DE")
+    massiv = net("tischler.innentuer", {"ti_ausfuehrung": "massiv"}, "DE")
+    schall = net("tischler.innentuer", {"ti_ausfuehrung": "schall"}, "DE")
+    assert cpl < glas < massiv < schall
+
+
+def test_glaser_offers_vsg_dearer_than_plain_insulating_glass():
+    assert net("glaser.scheibe", {"glasart": "vsg_isolier"}, "DE") > net("glaser.scheibe",
+                                                                         country="DE")
