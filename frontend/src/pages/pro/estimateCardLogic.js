@@ -259,6 +259,57 @@ export function mergeQuote(parts) {
   };
 }
 
+/* ── A price belongs to the inputs it was computed for (ph-01, acc-01) ────
+
+   The card used to show whatever `/api/estimate` answered last. A request
+   that failed (no signal) left the previous figure standing, and an older,
+   slower answer could land after a newer one — the field said 40 m², the bar
+   said the price of 4 m², and "Angebot erstellen" then wrote the server's
+   figure for 40. Now every estimate is stored with the key of the inputs it
+   was asked for, and a figure is only "fresh" while those inputs are still
+   the ones on screen. */
+
+/** JSON with sorted keys, so two objects with the same content give one key. */
+export function stableKey(v) {
+  if (Array.isArray(v)) return `[${v.map(stableKey).join(',')}]`;
+  if (v && typeof v === 'object') {
+    return `{${Object.keys(v).sort().filter((k) => v[k] !== undefined)
+      .map((k) => `${JSON.stringify(k)}:${stableKey(v[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(v === undefined ? null : v);
+}
+
+/** Everything the server prices a position from, as one comparable key.
+ *  The Nachlass and the unticked lines are not in it: the card applies those
+ *  itself, so changing them needs no new estimate. */
+export function priceKey(p, hourly, lang) {
+  return stableKey([p?.answers || {}, p?.qtyOverrides || {}, p?.rateEdits || {},
+                    hourly ?? null, lang || 'de']);
+}
+
+/**
+ * Where a position's price stands.
+ *
+ *   fresh    the estimate on screen was computed for exactly these inputs
+ *   pending  a newer estimate is on its way (or the form is still loading)
+ *   error    the last request for these inputs failed — offline, a 5xx
+ *   noqty    nothing to price yet
+ *
+ * `hasQty` is passed in because reading a quantity needs the number parser,
+ * which this file does not import (the node test loads it on its own).
+ */
+export function priceStatus(p, key, hasQty) {
+  if (!p) return 'noqty';
+  if (!p.form) return p.formError ? 'error' : 'pending';
+  if (!hasQty) return 'noqty';
+  if (p.est && p.estKey === key) return 'fresh';
+  if (p.errKey === key) return 'error';
+  return 'pending';
+}
+
+/** Should an answer for `sentKey` be shown, given the inputs now on screen? */
+export const answersCurrent = (currentKey, sentKey) => currentKey === sentKey;
+
 /**
  * The unit prices that make the in-price positions come to `target` per unit.
  *
@@ -282,4 +333,39 @@ export function perUnitEdits(lines, qty, target) {
   const out = {};
   scale.forEach((ln) => { out[ln.rate_key] = r2(ln.unit_price * factor); });
   return out;
+}
+
+/**
+ * The €/unit a pro typed, held after the quantity changes (ph-02).
+ *
+ * The typed figure is turned into per-line prices once (`perUnitEdits`). The
+ * setup line and fixed fees do not scale, so at a new quantity the same
+ * per-line prices come to a different €/unit — 45,50 at 6 Steckdosen read
+ * 43,90 at 8, and the field the pro had set quietly stopped saying what they
+ * set. Given the fresh estimate at the new quantity, this returns the
+ * rate edits that bring it back to the target, or null when it already is
+ * there (to the cent) or cannot be reached. Null also when the new edits are
+ * the ones already applied, which is what ends the loop when rounding to the
+ * cent leaves a cent over.
+ */
+export function retargetPerUnit(est, excluded, target, current) {
+  const qty = Number(est?.qty) || 0;
+  if (!(target > 0) || !(qty > 0)) return null;
+  const pos = positionLines(est, excluded);
+  if (Math.abs(r2(pos.workNet / qty) - r2(target)) < 0.005) return null;
+  const lines = pos.lines.filter((ln) => ln.line_role !== ROLE.minCallout);
+  const edits = perUnitEdits(lines, qty, target);
+  if (!edits) return null;
+  const same = Object.entries(edits).every(([k, v]) => {
+    const was = Number(String(current?.[k] ?? '').replace(',', '.'));
+    return Number.isFinite(was) && Math.abs(was - v) < 0.005;
+  });
+  return same ? null : edits;
+}
+
+/** A figure for an input field in the interface's notation: "102,73", not
+ *  "102.73" beside a quantity written "122,2". */
+export function fmtField(n) {
+  if (n === '' || n === null || n === undefined || !Number.isFinite(Number(n))) return '';
+  return (Math.round(Number(n) * 100) / 100).toFixed(2).replace('.', ',');
 }

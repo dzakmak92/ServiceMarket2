@@ -60,6 +60,46 @@ export function saveDraft(entry) {
   write(list);
 }
 
-export function removeDraft(id) { write(read().filter((d) => d.id !== id)); }
+export function removeDraft(id) {
+  write(read().filter((d) => d.id !== id));
+  // A pointer to a draft that is gone points at nothing.
+  const cur = readCurrent();
+  const left = Object.fromEntries(Object.entries(cur).filter(([, v]) => v !== id));
+  if (Object.keys(left).length !== Object.keys(cur).length) writeCurrent(left);
+}
+
+/* Die laufende Kalkulation je Gewerk (ph-08). Neuladen, Zurück oder ein
+   Abstecher woandershin ließen den Rechner leer, obwohl der Entwurf hier
+   lag — er kam nur über Angebote › Entwürfe zurück. Jetzt merkt sich jedes
+   Gewerk, welcher Entwurf gerade offen ist, und /estimate/{trade} öffnet ihn
+   wieder, bis daraus ein Angebot wird oder er verworfen wird. Je Konto, wie
+   die Entwürfe selbst. */
+const CURRENT_KEY = 'sm_est_current_v1';
+function readCurrent() {
+  const key = scopedKey(CURRENT_KEY);
+  if (!key) return {};
+  try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch { return {}; }
+}
+function writeCurrent(map) {
+  const key = scopedKey(CURRENT_KEY);
+  if (!key) return;
+  try { localStorage.setItem(key, JSON.stringify(map)); } catch { /* privat oder voll */ }
+}
+/** The draft id currently open for this trade, if it still exists. */
+export function currentDraftId(trade) {
+  const id = readCurrent()[trade];
+  return id && getDraft(id) ? id : null;
+}
+export function setCurrentDraft(trade, id) {
+  const cur = readCurrent();
+  if (cur[trade] !== id) writeCurrent({ ...cur, [trade]: id });
+}
+export function clearCurrentDraft(trade) {
+  const cur = readCurrent();
+  if (trade in cur) {
+    const { [trade]: _gone, ...rest } = cur;
+    writeCurrent(rest);
+  }
+}
 
 export function restoreDraft(entry) { if (entry) write([...read().filter((d) => d.id !== entry.id), entry]); }

@@ -101,7 +101,14 @@ export default function QuoteEditorPage() {
   useEffect(() => { load(); }, [load]);
 
   const setLine = (i, k, v) => {
-    setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, [k]: v } : l)));
+    /* "Optional" takes the line out of the total (dsk-06). It only set
+       `is_optional`, and every line already carries `is_selected: true`, so
+       the ticked line stayed in the sum, printed as a normal position and was
+       pre-ticked on the portal. An optional line is an offer the customer
+       chooses on acceptance, so it starts deselected; unticking puts it back
+       into the price. The server applies the same rule on save. */
+    const patch = k === 'is_optional' ? { is_optional: !!v, is_selected: !v } : { [k]: v };
+    setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
     setDirty(true);
   };
 
@@ -154,7 +161,8 @@ export default function QuoteEditorPage() {
       waste_factor: Number(l.waste_factor) || 0,
       discount_pct: Number(l.discount_pct) || 0,
       is_optional: !!l.is_optional,
-      is_selected: l.is_optional ? !!l.is_selected : true,
+      // Never pre-selected by the business: the customer chooses (dsk-06).
+      is_selected: !l.is_optional,
       // Carried through untouched. It is the join back to the business's own
       // rates, so dropping it on an edit would mean accepting the quote taught
       // the estimator nothing — silently, and only for quotes that were edited.
@@ -345,14 +353,24 @@ export default function QuoteEditorPage() {
                               && ` · −${fmtNum(l.discount_pct, 0)} %`}
                           </div>
                           {l.is_optional && (
-                            <div className="text-[11px] font-bold text-amber-text mt-0.5">
+                            <div className="text-[11px] font-bold text-amber-text mt-0.5"
+                                 data-testid={`quote-editor-optional-${i}`}>
                               {t('quote_line_optional')}
+                              <span className="block font-semibold text-ink-muted">
+                                {t('quote_line_optional_hint')}
+                              </span>
                             </div>
                           )}
                         </div>
-                        <div className="text-[14px] font-bold text-ink tabular-nums shrink-0
-                                        pt-0.5">
-                          {fmtEur(lineNet(l))}
+                        {/* An optional line's own price, outside the total:
+                            "+ 120,00" in grey rather than 0,00, which read as
+                            a line that costs nothing. */}
+                        <div className={`text-[14px] font-bold tabular-nums shrink-0 pt-0.5
+                                         ${l.is_optional && !l.is_selected ? 'text-ink-muted' : 'text-ink'}`}>
+                          {l.is_optional && !l.is_selected
+                            ? `+ ${fmtEur(Number(l.qty || 0) * (1 + Number(l.waste_factor || 0))
+                                * Number(l.unit_price || 0) * (1 - Number(l.discount_pct || 0) / 100))}`
+                            : fmtEur(lineNet(l))}
                         </div>
                         {editable && (
                           <button type="button"
@@ -449,6 +467,7 @@ export default function QuoteEditorPage() {
                           <div className="flex items-center justify-between gap-3 pt-0.5">
                             <label className="flex items-center gap-2 text-xs text-ink-muted">
                               <input type="checkbox" checked={!!l.is_optional}
+                                     data-testid={`quote-editor-optional-toggle-${i}`}
                                      onChange={(e) => setLine(i, 'is_optional', e.target.checked)} />
                               {t('quote_line_optional')}
                             </label>

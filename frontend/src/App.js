@@ -7,6 +7,7 @@ import api from "./api/client";
 import { startAutoFlush } from "./offline/queue";
 import { LangProvider, useLang } from "./contexts/LangContext";
 import ErrorBoundary from "./components/ErrorBoundary";
+import ScrollToTop from "./components/ScrollToTop";
 import { CookieConsentProvider, useCookieConsent } from "./contexts/CookieConsentContext";
 
 import Header from "./components/Header";
@@ -182,6 +183,7 @@ function AppShell() {
 
   return (
     <div className="App min-h-screen bg-cream">
+      <ScrollToTop />
       {showChrome && <Header />}
 
       {/* One boundary around the whole route tree. React unmounts the entire
