@@ -226,9 +226,21 @@ def test_the_unscoped_list_only_shrinks():
         "fenster.tausch/rahmen: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
 
 
+# Jobs whose scopes and answer bands a data package has set (Wave E P07:
+# boden_gold.py). Every other job still carries none.
+SCOPED_BY_PACKAGES = {
+    "boden.laminat", "boden.vinyl", "boden.parkett", "fliesen.verlegen_boden",
+    "fliesen.verlegen_wand", "fliesen.grossformat", "fliesen.mosaik",
+    "boden.treppe_renovieren", "fliesen.balkon_sanierung", "fliesen.naturstein",
+    "boden.linoleum", "estrich.verlegen",
+}
+
+
 def test_the_shipped_catalogue_scopes_nothing_yet():
     """Mechanism only in P03: the data packages set the scopes."""
     for j in SHIPPED["jobs"]:
+        if j["key"] in SCOPED_BY_PACKAGES:
+            continue
         for q in j["guided_form"]:
             assert "material_uplift_ops" not in q and "uplift_ops" not in q, j["key"]
         assert "band_by_answer" not in j
