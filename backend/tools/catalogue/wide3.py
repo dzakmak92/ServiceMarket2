@@ -385,6 +385,13 @@ HEIZUNG = [
       # answer is radiators, i.e. Hochtemperatur (cov-03).
       market_band_at=(10000, 26700), market_band_de=(20000, 38000),
       band_basis="total", confidence="medium",
+      # Wave E P09a (heizung-04): the bands of the other heat sources (see
+      # wp_quelle in gebaeude_forms.py), net: AT daibau gross / 1.2, DE
+      # enpal lower end / 1.19.
+      band_by_answer={"wp_quelle": {
+          "sole_bohrung": {"AT": (15000, 40800), "DE": (29400, 57000)},
+          "sole_kollektor": {"AT": (15000, 40800), "DE": (29400, 57000)},
+          "wasser": {"AT": (15000, 37500), "DE": (35300, 68000)}}},
       note_keys=["foerderung", "schallschutz", "stromanschluss_bauseits",
                  "heizlastberechnung"],
       guided_form=GF["heizung.waermepumpe"],
@@ -397,12 +404,38 @@ HEIZUNG = [
              debris_kg_per_unit=(150, 350)),
           Op("fundament", "Fundament, Kondensatablauf und Wanddurchführung", "Stk",
              (4.0, 8.0), material_per_unit=(300, 800)),
-          Op("geraet", "Wärmepumpe inkl. Speicher", "Stk", (0.0, 0.0),
-             kind="material", material_per_unit=(11000, 19000)),
-          Op("montage", "Aufstellung, Hydraulik und Elektroanschluss", "Stk", (40, 70),
-             material_per_unit=(800, 1800)),
+          # Wave E P09a: the Warmwasserspeicher and the electrical connection
+          # are lines of their own (gebaeude_forms.py, wp_warmwasser and
+          # wp_elektro), at the same total for the default answers.
+          Op("geraet", "Wärmepumpe", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(9500, 16500)),
+          Op("speicher", "Warmwasserspeicher", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(1500, 2500)),
+          Op("montage", "Aufstellung und hydraulische Einbindung", "Stk", (36, 66),
+             material_per_unit=(600, 1450)),
+          Op("elektro_wp", "Elektroanschluss der Wärmepumpe", "Stk", (3.0, 5.0),
+             material_per_unit=(200, 500), rate_trade="elektrik"),
           Op("abgleich", "Hydraulischer Abgleich", "Stk", (4.0, 8.0)),
           Op("inbetriebnahme", "Inbetriebnahme und Einregulierung", "Stk", (3.0, 6.0)),
+          # Wave E P09a: positions an answer adds (gebaeude_forms.py).
+          Op("zaehlerplatz", "Zählerschrank bzw. Zählerplatz für die Wärmepumpe ertüchtigen",
+             "Stk", (4.0, 8.0), material_per_unit=(300, 1100), rate_trade="elektrik"),
+          Op("bohrung", "Erdsonden-Tiefenbohrung inkl. Sonden und Verfüllung", "m",
+             (0.0, 0.0), kind="material", material_per_unit=(45, 100),
+             qty_from="wp_bohrtiefe"),
+          Op("kollektor", "Flächenkollektor verlegen inkl. Erdarbeiten", "m2", (0.0, 0.0),
+             kind="material", material_per_unit=(28, 60), qty_from="wp_kollektor"),
+          Op("sole_anbindung", "Soleleitungen, Soleverteiler und Hauseinführung", "Stk",
+             (8.0, 14.0), material_per_unit=(800, 1800)),
+          Op("brunnen", "Saug- und Schluckbrunnen bohren und ausbauen", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(5000, 14000)),
+          Op("brunnen_anbindung", "Brunnenpumpe, Brunnenleitungen und Hauseinführung", "Stk",
+             (6.0, 10.0), material_per_unit=(600, 1400)),
+          Op("heizlast", "Raumweise Heizlastberechnung", "Stk", (4.5, 6.5)),
+          Op("heizkoerper", "Heizkörper gegen einen größeren tauschen", "Stk", (1.2, 2.0),
+             material_per_unit=(120, 260), qty_from="wp_heizkoerper"),
+          Op("puffer", "Pufferspeicher einbinden", "Stk", (4.0, 6.0),
+             material_per_unit=(700, 1800)),
       ]),
     J(key="heizung.kaminofen", trade="heizung", group="Heizung", segment="Kaminbau",
       label_de="Kaminofen anschließen", unit="Stk",

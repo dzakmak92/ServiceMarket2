@@ -7091,6 +7091,507 @@ for _name, _rows in _LINKS_WAVE_E_P04.items():
 # ── end Wave E P04 ──
 
 
+# ── Wave E P09a: heat jobs (heizung_gold.py) and the heat pump's new lines ──
+_HEIZUNG_WAVE_E_P09A: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Fußbodenheizung einfräsen': {
+            "en": 'Mill underfloor heating into the screed',
+            "tr": 'Şapaya frezeyle yerden ısıtma',
+            "es": 'Calefacción por suelo fresada en la solera'},
+        'Heizungsprüfung und Heizungsoptimierung': {
+            "en": 'Heating system check and optimisation',
+            "tr": 'Isıtma sistemi kontrolü ve optimizasyonu',
+            "es": 'Revisión y optimización de la calefacción'},
+        'Heizungswartung: Wärmepumpe, Öl- oder Pelletkessel': {
+            "en": 'Heating service: heat pump, oil or pellet boiler',
+            "tr": 'Isıtma bakımı: ısı pompası, yağ veya pelet kazanı',
+            "es": 'Mantenimiento de calefacción: bomba de calor, caldera de gasóleo o de pellets'},
+        'Kamin sanieren: Abgasrohr einziehen': {
+            "en": 'Reline a chimney: pull in a flue liner',
+            "tr": 'Baca yenileme: baca borusu çekme',
+            "es": 'Rehabilitar chimenea: entubar conducto de humos'},
+        'Pelletsheizung einbauen': {
+            "en": 'Install a pellet heating system',
+            "tr": 'Pelet ısıtma sistemi kurulumu',
+            "es": 'Instalar calefacción de pellets'},
+        'Öltank entsorgen': {
+            "en": 'Dispose of an oil tank',
+            "tr": 'Yakıt tankı bertarafı',
+            "es": 'Retirar y eliminar el depósito de gasóleo'},
+    },
+    "QUESTIONS": {
+        'Abgasrohr': {
+            "en": 'Flue liner',
+            "tr": 'Baca borusu',
+            "es": 'Conducto de humos'},
+        'Abgasweg': {
+            "en": 'Flue route',
+            "tr": 'Baca yolu',
+            "es": 'Salida de humos'},
+        'Alter Bodenbelag muss vorher entfernt werden': {
+            "en": 'Old floor covering must be removed first',
+            "tr": 'Eski zemin kaplaması önce sökülmeli',
+            "es": 'Hay que retirar antes el revestimiento antiguo'},
+        'Art des Tanks': {
+            "en": 'Type of tank',
+            "tr": 'Tank türü',
+            "es": 'Tipo de depósito'},
+        'Beheizte Fläche': {
+            "en": 'Heated area',
+            "tr": 'Isıtılan alan',
+            "es": 'Superficie calefactada'},
+        'Bohrmeter gesamt (bei Tiefenbohrung)': {
+            "en": 'Total drilling depth in metres (borehole)',
+            "tr": 'Toplam sondaj metresi (derin sondajda)',
+            "es": 'Metros de perforación en total (sondeo profundo)'},
+        'Einstellungen gleich beim Termin optimieren': {
+            "en": 'Optimise the settings during the same visit',
+            "tr": 'Ayarları aynı ziyarette optimize etme',
+            "es": 'Optimizar los ajustes en la misma visita'},
+        'Elektroanschluss der Wärmepumpe': {
+            "en": 'Electrical connection of the heat pump',
+            "tr": 'Isı pompasının elektrik bağlantısı',
+            "es": 'Conexión eléctrica de la bomba de calor'},
+        'Größe der Anlage': {
+            "en": 'Size of the system',
+            "tr": 'Sistemin büyüklüğü',
+            "es": 'Tamaño de la instalación'},
+        'Heizkörper, die gegen größere getauscht werden': {
+            "en": 'Radiators to be replaced with larger ones',
+            "tr": 'Daha büyükleriyle değiştirilecek radyatörler',
+            "es": 'Radiadores que se cambian por otros más grandes'},
+        'Kollektorfläche (bei Flächenkollektor)': {
+            "en": 'Collector area (horizontal ground collector)',
+            "tr": 'Kolektör alanı (yatay toprak kolektörü)',
+            "es": 'Superficie del colector (colector horizontal)'},
+        'Länge des Kamins (vom Anschluss bis über Dach)': {
+            "en": 'Chimney length (from connection to above the roof)',
+            "tr": 'Baca uzunluğu (bağlantıdan çatının üstüne kadar)',
+            "es": 'Longitud de la chimenea (desde la conexión hasta sobre el tejado)'},
+        'Pufferspeicher einbauen': {
+            "en": 'Install a buffer tank',
+            "tr": 'Tampon tank kurulumu',
+            "es": 'Instalar depósito de inercia'},
+        'Raumweise Heizlastberechnung mitbeauftragen': {
+            "en": 'Also order a room-by-room heat load calculation',
+            "tr": 'Oda bazında ısı yükü hesabını da sipariş etme',
+            "es": 'Encargar también el cálculo de carga térmica por estancias'},
+        'Restöl im Tank, in angefangenen 1.000 Litern': {
+            "en": 'Oil left in the tank, per started 1,000 litres',
+            "tr": 'Tankta kalan yakıt, başlanan her 1.000 litre',
+            "es": 'Gasóleo restante en el depósito, por cada 1.000 litros empezados'},
+        'Wärmeerzeuger': {
+            "en": 'Heat generator',
+            "tr": 'Isı üreteci',
+            "es": 'Generador de calor'},
+        'Wärmequelle': {
+            "en": 'Heat source',
+            "tr": 'Isı kaynağı',
+            "es": 'Fuente de calor'},
+        'Den Boden vor dem Ofenplatz': {
+            "en": 'The floor in front of the stove position',
+            "tr": 'Soba yerinin önündeki zemin',
+            "es": 'El suelo delante del lugar de la estufa'},
+        'Den Heizkreisverteiler oder die Heizung': {
+            "en": 'The heating manifold or the boiler',
+            "tr": 'Isıtma dağıtıcısı veya ısıtma cihazı',
+            "es": 'El colector de calefacción o la caldera'},
+        'Den Heizraum mit Kessel und Pumpe': {
+            "en": 'The boiler room with boiler and pump',
+            "tr": 'Kazan ve pompa ile kazan dairesi',
+            "es": 'La sala de calderas con caldera y bomba'},
+        'Den Kamin über dem Dach': {
+            "en": 'The chimney above the roof',
+            "tr": 'Çatının üstündeki baca',
+            "es": 'La chimenea por encima del tejado'},
+        'Den Kaminanschluss im Heizraum': {
+            "en": 'The chimney connection in the boiler room',
+            "tr": 'Kazan dairesindeki baca bağlantısı',
+            "es": 'La conexión a la chimenea en la sala de calderas'},
+        'Den Platz für den Ofen mit dem Kamin': {
+            "en": 'The stove position with the chimney',
+            "tr": 'Soba yeri ve baca',
+            "es": 'El lugar de la estufa con la chimenea'},
+        'Den Raum, in dem die Pellets lagern sollen': {
+            "en": 'The room where the pellets will be stored',
+            "tr": 'Peletlerin depolanacağı oda',
+            "es": 'El cuarto donde se almacenarán los pellets'},
+        'Den Tank und den Raum, in dem er steht': {
+            "en": 'The tank and the room it stands in',
+            "tr": 'Tank ve bulunduğu oda',
+            "es": 'El depósito y el cuarto donde está'},
+        'Den Weg vom Tank nach draußen': {
+            "en": 'The way from the tank to the outside',
+            "tr": 'Tanktan dışarıya giden yol',
+            "es": 'El recorrido desde el depósito hasta el exterior'},
+        'Gas- oder Öl-Brennwertgerät': {
+            "en": 'Gas or oil condensing boiler',
+            "tr": 'Gaz veya yağ yoğuşmalı cihaz',
+            "es": 'Caldera de condensación de gas o gasóleo'},
+        'Gibt es am Kamin schon eine Anschlussöffnung?': {
+            "en": 'Does the chimney already have a connection opening?',
+            "tr": 'Bacada zaten bir bağlantı açıklığı var mı?',
+            "es": '¿La chimenea ya tiene una abertura de conexión?'},
+        'Großes Haus oder Zweifamilienhaus': {
+            "en": 'Large house or two-family house',
+            "tr": 'Büyük ev veya iki aileli ev',
+            "es": 'Casa grande o vivienda bifamiliar'},
+        'Holz-, Pellet- oder Ölheizung': {
+            "en": 'Wood, pellet or oil heating',
+            "tr": 'Odun, pelet veya yağ ısıtması',
+            "es": 'Calefacción de leña, pellets o gasóleo'},
+        'Muss der Zählerschrank erweitert werden (kein Platz für einen weiteren Zähler)?': {
+            "en": 'Does the meter cabinet need extending (no room for another meter)?',
+            "tr": 'Sayaç panosunun genişletilmesi gerekiyor mu (başka bir sayaç için yer yok)?',
+            "es": '¿Hay que ampliar el cuadro de contadores (no hay sitio para otro contador)?'},
+        'Muss der jetzige Bodenbelag vorher entfernt werden?': {
+            "en": 'Does the current floor covering need removing first?',
+            "tr": 'Mevcut zemin kaplamasının önce sökülmesi gerekiyor mu?',
+            "es": '¿Hay que retirar antes el revestimiento actual?'},
+        'Nein, der Kamin muss angebohrt werden': {
+            "en": 'No, the chimney has to be drilled',
+            "tr": 'Hayır, bacanın delinmesi gerekiyor',
+            "es": 'No, hay que perforar la chimenea'},
+        'Nein, er muss hingetragen werden': {
+            "en": 'No, it has to be carried there',
+            "tr": 'Hayır, oraya taşınması gerekiyor',
+            "es": 'No, hay que llevarla hasta allí'},
+        'Sollen die Einstellungen gleich beim Termin optimiert werden?': {
+            "en": 'Should the settings be optimised during the same visit?',
+            "tr": 'Ayarlar aynı ziyarette optimize edilsin mi?',
+            "es": '¿Se deben optimizar los ajustes en la misma visita?'},
+        'Steht der Ofen schon an seinem Platz?': {
+            "en": 'Is the stove already in its place?',
+            "tr": 'Soba zaten yerinde mi?',
+            "es": '¿La estufa ya está en su sitio?'},
+        'Was für ein Boden ist vor dem Ofen?': {
+            "en": 'What kind of floor is in front of the stove?',
+            "tr": 'Sobanın önünde nasıl bir zemin var?',
+            "es": '¿Qué tipo de suelo hay delante de la estufa?'},
+        'Was für ein Tank ist es?': {
+            "en": 'What kind of tank is it?',
+            "tr": 'Nasıl bir tank?',
+            "es": '¿Qué tipo de depósito es?'},
+        'Was für eine Heizung haben Sie?': {
+            "en": 'What kind of heating do you have?',
+            "tr": 'Nasıl bir ısıtmanız var?',
+            "es": '¿Qué tipo de calefacción tiene?'},
+        'Was soll an den Kamin angeschlossen werden?': {
+            "en": 'What will be connected to the chimney?',
+            "tr": 'Bacaya ne bağlanacak?',
+            "es": '¿Qué se va a conectar a la chimenea?'},
+        'Welche Wärmequelle ist geplant?': {
+            "en": 'Which heat source is planned?',
+            "tr": 'Hangi ısı kaynağı planlanıyor?',
+            "es": '¿Qué fuente de calor se prevé?'},
+        'Wie groß ist das Haus?': {
+            "en": 'How big is the house?',
+            "tr": 'Ev ne kadar büyük?',
+            "es": '¿Qué tamaño tiene la casa?'},
+        'Wie groß ist die Heizungsanlage?': {
+            "en": 'How big is the heating system?',
+            "tr": 'Isıtma sistemi ne kadar büyük?',
+            "es": '¿Qué tamaño tiene la instalación de calefacción?'},
+        'Wie hoch ist der Kamin ungefähr (Meter vom Heizraum bis über das Dach)?': {
+            "en": 'Roughly how tall is the chimney (metres from the boiler room to above the roof)?',
+            "tr": 'Baca yaklaşık ne kadar yüksek (kazan dairesinden çatının üstüne kadar metre)?',
+            "es": '¿Qué altura tiene aproximadamente la chimenea (metros desde la sala de calderas hasta sobre el tejado)?'},
+        'Wie viel Heizöl ist noch im Tank (in 1.000 Litern, aufgerundet)?': {
+            "en": 'How much heating oil is still in the tank (in 1,000 litres, rounded up)?',
+            "tr": 'Tankta hâlâ ne kadar yakıt var (1.000 litre olarak, yukarı yuvarlanmış)?',
+            "es": '¿Cuánto gasóleo queda en el depósito (en miles de litros, redondeando hacia arriba)?'},
+        'Wie viele Quadratmeter sollen beheizt werden?': {
+            "en": 'How many square metres are to be heated?',
+            "tr": 'Kaç metrekare ısıtılacak?',
+            "es": '¿Cuántos metros cuadrados se van a calefactar?'},
+    },
+    "OPTIONS": {
+        '16 bis 25 kW (großes Haus)': {
+            "en": '16 to 25 kW (large house)',
+            "tr": '16 ile 25 kW arası (büyük ev)',
+            "es": 'De 16 a 25 kW (casa grande)'},
+        'Bis 15 kW (Einfamilienhaus)': {
+            "en": 'Up to 15 kW (detached house)',
+            "tr": "15 kW'a kadar (müstakil ev)",
+            "es": 'Hasta 15 kW (vivienda unifamiliar)'},
+        'Bis etwa 50 kW (bis mittleres Mehrfamilienhaus)': {
+            "en": 'Up to about 50 kW (up to a mid-sized apartment block)',
+            "tr": "Yaklaşık 50 kW'a kadar (orta büyüklükte apartmana kadar)",
+            "es": 'Hasta unos 50 kW (hasta un edificio de viviendas mediano)'},
+        'Durch den eigenen Elektriker des Auftraggebers': {
+            "en": "By the client's own electrician",
+            "tr": 'İşverenin kendi elektrikçisi tarafından',
+            "es": 'Por el electricista propio del cliente'},
+        'Durch uns, inklusive Elektriker': {
+            "en": 'By us, electrician included',
+            "tr": 'Bizim tarafımızdan, elektrikçi dahil',
+            "es": 'Por nosotros, electricista incluido'},
+        'Edelstahl (Holz, Pellets, Öl)': {
+            "en": 'Stainless steel (wood, pellets, oil)',
+            "tr": 'Paslanmaz çelik (odun, pelet, yağ)',
+            "es": 'Acero inoxidable (leña, pellets, gasóleo)'},
+        'Erdtank im Garten': {
+            "en": 'Underground tank in the garden',
+            "tr": 'Bahçede yeraltı tankı',
+            "es": 'Depósito enterrado en el jardín'},
+        'Erdwärme mit Flächenkollektor': {
+            "en": 'Ground source with horizontal collector',
+            "tr": 'Yatay kolektörlü toprak kaynaklı',
+            "es": 'Geotermia con colector horizontal'},
+        'Erdwärme mit Tiefenbohrung': {
+            "en": 'Ground source with borehole',
+            "tr": 'Derin sondajlı toprak kaynaklı',
+            "es": 'Geotermia con sondeo profundo'},
+        'Grundwasser (Brunnen)': {
+            "en": 'Groundwater (wells)',
+            "tr": 'Yeraltı suyu (kuyular)',
+            "es": 'Agua subterránea (pozos)'},
+        'Größer, mehrere Kessel oder Heizkreise': {
+            "en": 'Larger, several boilers or heating circuits',
+            "tr": 'Daha büyük, birden çok kazan veya ısıtma devresi',
+            "es": 'Mayor, varias calderas o circuitos de calefacción'},
+        'Kamin ist für Pellets geeignet, nur Anschluss': {
+            "en": 'Chimney is suitable for pellets, connection only',
+            "tr": 'Baca pelete uygun, sadece bağlantı',
+            "es": 'La chimenea es apta para pellets, solo conexión'},
+        'Kunststoff (für Brennwertgeräte)': {
+            "en": 'Plastic (for condensing boilers)',
+            "tr": 'Plastik (yoğuşmalı cihazlar için)',
+            "es": 'Plástico (para calderas de condensación)'},
+        'Kunststofftank im Keller': {
+            "en": 'Plastic tank in the basement',
+            "tr": 'Bodrumda plastik tank',
+            "es": 'Depósito de plástico en el sótano'},
+        'Luft (Außengerät)': {
+            "en": 'Air (outdoor unit)',
+            "tr": 'Hava (dış ünite)',
+            "es": 'Aire (unidad exterior)'},
+        'Neuer Warmwasserspeicher': {
+            "en": 'New hot water cylinder',
+            "tr": 'Yeni sıcak su deposu',
+            "es": 'Acumulador de agua caliente nuevo'},
+        'Neues Abgasrohr in den Kamin einziehen': {
+            "en": 'Pull a new flue liner into the chimney',
+            "tr": 'Bacaya yeni baca borusu çekme',
+            "es": 'Entubar la chimenea con un conducto nuevo'},
+        'Pelletkessel': {
+            "en": 'Pellet boiler',
+            "tr": 'Pelet kazanı',
+            "es": 'Caldera de pellets'},
+        'Stahltank im Keller (wird vor Ort zerlegt)': {
+            "en": 'Steel tank in the basement (cut up on site)',
+            "tr": 'Bodrumda çelik tank (yerinde parçalanır)',
+            "es": 'Depósito de acero en el sótano (se despieza in situ)'},
+        'Vorhandener Speicher bleibt oder eigene Lösung': {
+            "en": 'Existing cylinder stays or own solution',
+            "tr": 'Mevcut depo kalır veya kendi çözümü',
+            "es": 'Se mantiene el acumulador existente o solución propia'},
+        'Wärmepumpe': {
+            "en": 'Heat pump',
+            "tr": 'Isı pompası',
+            "es": 'Bomba de calor'},
+        'Ölkessel': {
+            "en": 'Oil boiler',
+            "tr": 'Yağ kazanı',
+            "es": 'Caldera de gasóleo'},
+    },
+    "QUOTE_LINES": {
+        'Abgasrohr aus Edelstahl in den Kamin einziehen und anschließen': {
+            "en": 'Pull a stainless steel flue liner into the chimney and connect it',
+            "tr": 'Bacaya paslanmaz çelik baca borusu çekme ve bağlama',
+            "es": 'Entubar la chimenea con conducto de acero inoxidable y conectarlo'},
+        'Abgasrohr mit Abstandshaltern in den Kamin einziehen': {
+            "en": 'Pull the flue liner with spacers into the chimney',
+            "tr": 'Baca borusunu mesafe tutucularla bacaya çekme',
+            "es": 'Entubar el conducto con separadores en la chimenea'},
+        'Anfahrt und Einrichten': {
+            "en": 'Travel and setting up',
+            "tr": 'Yol ve hazırlık',
+            "es": 'Desplazamiento y preparación'},
+        'Aufstellung und hydraulische Einbindung': {
+            "en": 'Installation and hydraulic integration',
+            "tr": 'Kurulum ve hidrolik entegrasyon',
+            "es": 'Instalación e integración hidráulica'},
+        'Aufstellung, hydraulische Einbindung und Elektroanschluss': {
+            "en": 'Installation, hydraulic integration and electrical connection',
+            "tr": 'Kurulum, hidrolik entegrasyon ve elektrik bağlantısı',
+            "es": 'Instalación, integración hidráulica y conexión eléctrica'},
+        'Brennraum, Heizflächen und Austragung reinigen, Asche entsorgen, Abgaswerte messen': {
+            "en": 'Clean the combustion chamber, heating surfaces and feed, dispose of the ash, measure flue gas values',
+            "tr": 'Yanma odası, ısıtma yüzeyleri ve besleme sistemini temizleme, külü atma, baca gazı değerlerini ölçme',
+            "es": 'Limpiar cámara de combustión, superficies de intercambio y alimentación, retirar cenizas, medir gases de combustión'},
+        'Brunnenpumpe, Brunnenleitungen und Hauseinführung': {
+            "en": 'Well pump, well pipes and house entry',
+            "tr": 'Kuyu pompası, kuyu boruları ve bina girişi',
+            "es": 'Bomba de pozo, tuberías del pozo y entrada a la casa'},
+        'Entsorgung ölverschmutzter Reststoffe': {
+            "en": 'Disposal of oil-contaminated residues',
+            "tr": 'Yağla kirlenmiş artıkların bertarafı',
+            "es": 'Eliminación de residuos contaminados con gasóleo'},
+        'Erdsonden-Tiefenbohrung inkl. Sonden und Verfüllung': {
+            "en": 'Borehole for ground probes incl. probes and backfill',
+            "tr": 'Sondalar ve dolgu dahil toprak sondası derin sondajı',
+            "es": 'Perforación para sondas geotérmicas incl. sondas y relleno'},
+        'Erdtank freilegen und ausbauen oder stilllegen und verfüllen': {
+            "en": 'Uncover and remove the underground tank, or decommission and fill it',
+            "tr": 'Yeraltı tankını açığa çıkarıp sökme veya devre dışı bırakıp doldurma',
+            "es": 'Descubrir y retirar el depósito enterrado, o inutilizarlo y rellenarlo'},
+        'Flächenkollektor verlegen inkl. Erdarbeiten': {
+            "en": 'Lay a horizontal ground collector incl. earthworks',
+            "tr": 'Toprak işleri dahil yatay kolektör döşeme',
+            "es": 'Instalar colector horizontal incl. movimiento de tierras'},
+        'Heizkreisverteiler setzen, an die Heizung anschließen, Druckprobe': {
+            "en": 'Fit the heating manifold, connect to the heating, pressure test',
+            "tr": 'Isıtma dağıtıcısını takma, ısıtmaya bağlama, basınç testi',
+            "es": 'Colocar el colector de calefacción, conectarlo a la calefacción, prueba de presión'},
+        'Heizkurve, Pumpe und Absenkzeiten einstellen': {
+            "en": 'Set the heating curve, pump and setback times',
+            "tr": 'Isıtma eğrisi, pompa ve düşürme sürelerini ayarlama',
+            "es": 'Ajustar curva de calefacción, bomba y horarios de reducción'},
+        'Heizkörper gegen einen größeren tauschen': {
+            "en": 'Replace a radiator with a larger one',
+            "tr": 'Radyatörü daha büyüğüyle değiştirme',
+            "es": 'Cambiar un radiador por uno más grande'},
+        'Heizrohr einlegen und befestigen': {
+            "en": 'Lay and fix the heating pipe',
+            "tr": 'Isıtma borusunu yerleştirme ve sabitleme',
+            "es": 'Colocar y fijar el tubo de calefacción'},
+        'Inbetriebnahme, Einregulierung und Einweisung': {
+            "en": 'Commissioning, adjustment and handover',
+            "tr": 'Devreye alma, ayar ve kullanım eğitimi',
+            "es": 'Puesta en marcha, regulación e instrucción'},
+        'Kanäle verfüllen und glätten': {
+            "en": 'Fill and smooth the channels',
+            "tr": 'Kanalları doldurma ve düzeltme',
+            "es": 'Rellenar y alisar las rozas'},
+        'Kleinmaterial und Dichtungen': {
+            "en": 'Small parts and seals',
+            "tr": 'Küçük malzeme ve contalar',
+            "es": 'Material menudo y juntas'},
+        'Mündungsabschluss, Reinigungsöffnung und Anschluss am Wärmeerzeuger': {
+            "en": 'Chimney cap, cleaning opening and connection to the heat generator',
+            "tr": 'Baca başlığı, temizleme kapağı ve ısı üretecine bağlantı',
+            "es": 'Remate de chimenea, registro de limpieza y conexión al generador de calor'},
+        'Pelletkessel bis 15 kW inkl. Regelung': {
+            "en": 'Pellet boiler up to 15 kW incl. controls',
+            "tr": "Kontrol ünitesi dahil 15 kW'a kadar pelet kazanı",
+            "es": 'Caldera de pellets hasta 15 kW incl. regulación'},
+        'Pelletlager (Gewebesilo oder Lagerraum-Ausbau)': {
+            "en": 'Pellet store (fabric silo or storeroom fit-out)',
+            "tr": 'Pelet deposu (kumaş silo veya depo odası düzenlemesi)',
+            "es": 'Almacén de pellets (silo textil o adecuación de un cuarto)'},
+        'Pelletzuführung (Saug- oder Schneckenaustragung)': {
+            "en": 'Pellet feed (suction or auger system)',
+            "tr": 'Pelet besleme (vakumlu veya helezonlu)',
+            "es": 'Alimentación de pellets (por aspiración o sinfín)'},
+        'Prüfergebnis schriftlich dokumentieren': {
+            "en": 'Document the result in writing',
+            "tr": 'Kontrol sonucunu yazılı belgeleme',
+            "es": 'Documentar el resultado por escrito'},
+        'Prüfung von Wärmeerzeuger, Umwälzpumpe, Dämmung und Vorlauftemperatur': {
+            "en": 'Check of heat generator, circulation pump, insulation and flow temperature',
+            "tr": 'Isı üreteci, sirkülasyon pompası, yalıtım ve gidiş suyu sıcaklığı kontrolü',
+            "es": 'Revisión de generador de calor, bomba de circulación, aislamiento y temperatura de impulsión'},
+        'Pufferspeicher': {
+            "en": 'Buffer tank',
+            "tr": 'Tampon tank',
+            "es": 'Depósito de inercia'},
+        'Pufferspeicher einbinden': {
+            "en": 'Connect a buffer tank',
+            "tr": 'Tampon tankı bağlama',
+            "es": 'Integrar depósito de inercia'},
+        'Rauchrohr zum vorhandenen Kamin anschließen': {
+            "en": 'Connect the flue pipe to the existing chimney',
+            "tr": 'Duman borusunu mevcut bacaya bağlama',
+            "es": 'Conectar el tubo de humos a la chimenea existente'},
+        'Raumweise Heizlastberechnung': {
+            "en": 'Room-by-room heat load calculation',
+            "tr": 'Oda bazında ısı yükü hesabı',
+            "es": 'Cálculo de carga térmica por estancias'},
+        'Reinigungs- und Entsorgungsnachweis ausstellen': {
+            "en": 'Issue the cleaning and disposal certificate',
+            "tr": 'Temizlik ve bertaraf belgesi düzenleme',
+            "es": 'Emitir el certificado de limpieza y eliminación'},
+        'Restöl abpumpen und entsorgen, je angefangene 1.000 l': {
+            "en": 'Pump out and dispose of remaining oil, per started 1,000 l',
+            "tr": 'Kalan yakıtı pompalayıp bertaraf etme, başlanan her 1.000 l',
+            "es": 'Bombear y eliminar el gasóleo restante, por cada 1.000 l empezados'},
+        'Rohrkanäle in den Estrich fräsen und absaugen': {
+            "en": 'Mill pipe channels into the screed and vacuum',
+            "tr": 'Şapaya boru kanalları frezeleme ve süpürme',
+            "es": 'Fresar rozas en la solera y aspirar'},
+        'Saug- und Schluckbrunnen bohren und ausbauen': {
+            "en": 'Drill and complete the supply and return wells',
+            "tr": 'Emme ve dönüş kuyularını açma ve donatma',
+            "es": 'Perforar y equipar los pozos de captación y retorno'},
+        'Soleleitungen, Soleverteiler und Hauseinführung': {
+            "en": 'Brine pipes, brine manifold and house entry',
+            "tr": 'Salamura boruları, salamura dağıtıcısı ve bina girişi',
+            "es": 'Tuberías de salmuera, colector de salmuera y entrada a la casa'},
+        'Stahltank vor Ort zerlegen (Kaltschnitt)': {
+            "en": 'Cut up the steel tank on site (cold cutting)',
+            "tr": 'Çelik tankı yerinde parçalama (soğuk kesim)',
+            "es": 'Despiezar el depósito de acero in situ (corte en frío)'},
+        'Tank absaugen, Ölschlamm entfernen und Tank reinigen': {
+            "en": 'Pump out the tank, remove oil sludge and clean the tank',
+            "tr": 'Tankı boşaltma, yağ çamurunu alma ve tankı temizleme',
+            "es": 'Vaciar el depósito, retirar los lodos y limpiarlo'},
+        'Tank, Leitungen und Armaturen demontieren und abtransportieren': {
+            "en": 'Dismantle and remove tank, pipes and fittings',
+            "tr": 'Tank, borular ve armatürleri sökme ve taşıma',
+            "es": 'Desmontar y retirar depósito, tuberías y valvulería'},
+        'Wartung nach Herstellervorgabe: Sichtprüfung, Reinigung, Funktions- und Dichtheitsprüfung, Wartungsprotokoll': {
+            "en": "Service to manufacturer's instructions: visual check, cleaning, function and leak test, service report",
+            "tr": 'Üretici talimatına göre bakım: gözle kontrol, temizlik, fonksiyon ve sızdırmazlık testi, bakım raporu',
+            "es": 'Mantenimiento según el fabricante: inspección visual, limpieza, prueba de funcionamiento y estanqueidad, informe de mantenimiento'},
+        'Zählerschrank bzw. Zählerplatz für die Wärmepumpe ertüchtigen': {
+            "en": 'Upgrade the meter cabinet or meter position for the heat pump',
+            "tr": 'Isı pompası için sayaç panosunu veya sayaç yerini güçlendirme',
+            "es": 'Adecuar el cuadro o el emplazamiento del contador para la bomba de calor'},
+        'Ölbrenner reinigen, Düse und Ölfilter tauschen, Verbrennung einstellen und Abgaswerte messen': {
+            "en": 'Clean the oil burner, replace nozzle and oil filter, adjust combustion and measure flue gas values',
+            "tr": 'Yağ brülörünü temizleme, meme ve yağ filtresini değiştirme, yanmayı ayarlama ve baca gazı değerlerini ölçme',
+            "es": 'Limpiar el quemador de gasóleo, cambiar boquilla y filtro, ajustar la combustión y medir gases'},
+    },
+    "NOTES": {
+        'Der vorhandene Estrich muss tragfähig und dick genug für die Rohrkanäle sein. Estrichstärke und Lage vorhandener Leitungen werden vor dem Fräsen geprüft.': {
+            "en": 'The existing screed must be sound and thick enough for the pipe channels. Screed thickness and the position of existing pipes and cables are checked before milling.',
+            "tr": 'Mevcut şap taşıyıcı olmalı ve boru kanalları için yeterince kalın olmalıdır. Şap kalınlığı ve mevcut hatların konumu frezelemeden önce kontrol edilir.',
+            "es": 'La solera existente debe ser resistente y lo bastante gruesa para las rozas. El espesor y la posición de las instalaciones existentes se comprueban antes de fresar.'},
+        'Geprüft werden die Einstellung des Wärmeerzeugers, die Umwälzpumpe, die Dämmung von Rohrleitungen und Armaturen und die mögliche Absenkung der Vorlauftemperatur. Das Ergebnis wird schriftlich dokumentiert.': {
+            "en": "The check covers the heat generator's settings, the circulation pump, the insulation of pipes and fittings and a possible lowering of the flow temperature. The result is documented in writing.",
+            "tr": 'Isı üretecinin ayarları, sirkülasyon pompası, boru ve armatürlerin yalıtımı ve gidiş suyu sıcaklığının olası düşürülmesi kontrol edilir. Sonuç yazılı olarak belgelenir.',
+            "es": 'Se revisan los ajustes del generador de calor, la bomba de circulación, el aislamiento de tuberías y valvulería y la posible reducción de la temperatura de impulsión. El resultado se documenta por escrito.'},
+        'Heizungsprüfung nach § 60b Gebäudemodernisierungsgesetz (bis Juli 2026 GEG; Stand 12/2026, bitte prüfen): vorgeschrieben für wasserführende Heizungen, die keine Wärmepumpe sind, in Gebäuden mit mindestens sechs Wohnungen oder Nutzungseinheiten; bei Einbau vor dem 1. Oktober 2009 bis zum 30. September 2027, sonst binnen eines Jahres nach Ablauf von 15 Jahren. Geprüft werden die Einstellung des Wärmeerzeugers, die Umwälzpumpe, die Dämmung von Rohrleitungen und Armaturen und die mögliche Absenkung der Vorlauftemperatur. Das Ergebnis wird schriftlich dokumentiert.': {
+            "en": "Heating check under § 60b of the German Building Modernisation Act (GEG until July 2026; as of 12/2026, please verify): required for water-based heating systems other than heat pumps in buildings with at least six dwellings or units; if installed before 1 October 2009 by 30 September 2027, otherwise within one year after 15 years. The check covers the heat generator's settings, the circulation pump, the insulation of pipes and fittings and a possible lowering of the flow temperature. The result is documented in writing.",
+            "tr": "Alman Bina Modernizasyon Kanunu § 60b uyarınca ısıtma kontrolü (Temmuz 2026'ya kadar GEG; durum 12/2026, lütfen kontrol edin): en az altı daire veya kullanım birimi bulunan binalarda ısı pompası olmayan sulu ısıtma sistemleri için zorunludur; 1 Ekim 2009'dan önce kurulduysa 30 Eylül 2027'ye kadar, aksi halde 15 yıl dolduktan sonraki bir yıl içinde. Isı üretecinin ayarları, sirkülasyon pompası, boru ve armatürlerin yalıtımı ve gidiş suyu sıcaklığının olası düşürülmesi kontrol edilir. Sonuç yazılı olarak belgelenir.",
+            "es": 'Revisión de la calefacción según el § 60b de la Ley alemana de modernización de edificios (GEG hasta julio de 2026; estado 12/2026, compruébelo): obligatoria para calefacciones por agua que no sean bombas de calor en edificios con al menos seis viviendas o unidades; si se instaló antes del 1 de octubre de 2009, hasta el 30 de septiembre de 2027, y si no, en el plazo de un año tras cumplir 15 años. Se revisan los ajustes del generador de calor, la bomba de circulación, el aislamiento de tuberías y valvulería y la posible reducción de la temperatura de impulsión. El resultado se documenta por escrito.'},
+        'Den alten Öltank gleich mit entsorgen lassen.': {
+            "en": 'Have the old oil tank disposed of at the same time.',
+            "tr": 'Eski yakıt tankını da aynı anda bertaraf ettirin.',
+            "es": 'Retirar a la vez el depósito de gasóleo antiguo.'},
+        'Jährliche Wartung der neuen Wärmepumpe.': {
+            "en": 'Yearly service of the new heat pump.',
+            "tr": 'Yeni ısı pompasının yıllık bakımı.',
+            "es": 'Mantenimiento anual de la nueva bomba de calor.'},
+        'Jährliche Wartung des neuen Pelletkessels.': {
+            "en": 'Yearly service of the new pellet boiler.',
+            "tr": 'Yeni pelet kazanının yıllık bakımı.',
+            "es": 'Mantenimiento anual de la nueva caldera de pellets.'},
+    },
+}
+for _name, _rows in _HEIZUNG_WAVE_E_P09A.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P09a row duplicates an existing row"
+    _table.update(_rows)
+# The heat pump's unit and installation lines were split (wide3.py); their old
+# wording is printed nowhere any more.
+for _old in ('Wärmepumpe inkl. Speicher', 'Aufstellung, Hydraulik und Elektroanschluss'):
+    for _table in (ESTIMATE_STRINGS, NOTES, QUOTE_LINES, OPTIONS, QUESTIONS, AXES, JOB_TITLES):
+        _table.pop(_old, None)
+# ── end Wave E P09a ──
+
+
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one
 # section at a time and so the coverage test can report which part is short.

@@ -895,6 +895,65 @@ BAND_VAT_DECLARED = {
     "boiler.entkalken": {"AT": "net"},           # 138 to (2 x 123.56 + 42.15) / 1.2 + ≤ 30
 }
 
+# Wave E P09a (heizung_gold.py, heizung.waermepumpe options): pages opened
+# 24.12.2026, figures as the page states them. The energie-noe guide is
+# undated on the page; its date is the PDF's creation date (25.08.2020).
+PAGES.update({
+    "p09a_co2online_wartung": ("https://www.co2online.de/energie-sparen/heizenergie-sparen/heizkosten-sparen/heizungswartung/", "2026-05-05", "unknown", "DE"),
+    "p09a_daikin_wp": ("https://www.daikin.de/content/dam/Internet-DAG/local_content/formulare/2026/wartungsauftrag/03_Wartungsauftrag%20WP_mit%20Preisen_2026_v1.pdf", "2026-04", "gross", "DE"),
+    "p09a_daibau_heizungsrep": ("https://www.daibau.at/baukostenrechner/heizungsreparatur", "2026", "unknown", "AT"),
+    "p09a_mitterhuemer_wp": ("https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag-Abo_Waermepumpe_2026-latest.pdf", "2026-03-10", "gross", "AT"),
+    "p09a_energie_noe_oeltank": ("https://www.energie-noe.at/download/Ratgeber-Oeltankentsorgung.pdf", "2020-08", "unknown", "AT"),
+    "p09a_42watt_oeltank": ("https://42watt.de/magazin/oeltank-entsorgen", "2026-10-16", "unknown", "DE"),
+    "p09a_ah_pellet": ("https://www.aroundhome.de/heizung/pelletheizung/", "2026-08-12", "unknown", "DE"),
+    "p09a_sh_heizung": ("https://www.schwaebisch-hall.de/wohnen-und-leben/energie-sparen/heizung/neue-heizung-kosten.html", "2026-11-06", "net", "DE"),
+    "p09a_daibau_kamin": ("https://www.daibau.at/baukostenrechner/kaminsanierung", "2026", "unknown", "AT"),
+    "p09a_ci_schornstein": ("https://www.clean-invoice.com/wissen/allgemein/schornstein-sanieren-kosten", "2026-02", "unknown", "DE"),
+    "p09a_co2online_fraesen": ("https://www.co2online.de/modernisieren-und-bauen/heizung/fussbodenheizung/fussbodenheizung-fraesen/", "2026-05-08", "unknown", "DE"),
+    "p09a_enbw_check": ("https://www.enbw.com/blog/wohnen/modernisieren-und-bauen/heizungscheck-so-funktioniert-das-pruefverfahren-fuer-heizungen/", "2026-01-22", "unknown", "DE"),
+    "p09a_enpal_wp": ("https://www.enpal.de/waermepumpe/kosten", "2026-12-14", "unknown", "DE"),
+})
+JOB_SOURCES.update({
+    "heizung.wartung": [
+        c("p09a_co2online_wartung", "EFH 130 m²: Gas 80-220, Öl 120-260, Pellet 110-370, "
+                                    "Wärmepumpe 110-220 € je Wartung", "psch"),
+        c("p09a_daikin_wp", "Wartung WP bis 8 kW 215,39 €, bis 20 kW 242,76 €, "
+                            "Auftragspauschale 172,55 € (inkl. 19 % MwSt.)", "psch"),
+        c("p09a_daibau_heizungsrep", "Wärmepumpe Wartung 144-240 €; Technikerstunde 70-90 €",
+          "psch"),
+        c("p09a_mitterhuemer_wp", "Einzelwartung ab 320 €, im Wartungsvertrag "
+                                  "(Sammelwartung) ab 285 € (inkl. MWSt.)", "psch")],
+    "heizung.oeltank_entsorgen": [
+        c("p09a_energie_noe_oeltank", "Kunststofftank 300-1.700, Stahltank 400-2.000, "
+                                      "Erdtank 600-4.000 €", "Stk"),
+        c("p09a_42watt_oeltank", "Kunststoff 1.000 l 350-700, 5.000-6.000 l 450-950; Stahl "
+                                 "1.000 l 700-1.000; Erdtank 950-2.500, Stilllegung 1.800-4.000; "
+                                 "Restöl 150-500 je angefangene 1.000 l", "Stk")],
+    "heizung.pelletheizung": [
+        c("p09a_ah_pellet", "18.000-32.000 € mit Einbau (Kessel 9.000-15.000, Lager "
+                            "1.000-3.000, Fördersystem 1.000-2.000, Puffer 1.500-3.000, "
+                            "Montage 4.000-6.000, Schornstein 1.500-3.000)", "psch"),
+        c("p09a_sh_heizung", "BKI Q3/2026 netto: Pellet bis 15 kW Neubau 27.500, Altbau "
+                             "29.000; bis 25 kW 31.000 / 33.000", "psch")],
+    "heizung.kamin_sanieren": [
+        c("p09a_daibau_kamin", "Edelstahlspule Ø 180 mm 100-140 €/lm; Rauchfangsanierung "
+                               "ca. 5-10 m 1.080-1.800 €", "lfm"),
+        c("p09a_ci_schornstein", "Edelstahlrohr einziehen 100-240 €/m, Kunststoff (PPs) "
+                                 "60-120 €/m; 8 m gesamt 1.310-2.830 €", "lfm")],
+    "heizung.fbh_fraesen": [
+        c("p09a_co2online_fraesen", "fräsen und Rohre verlegen 20-60 €/m², verfüllen 5-10, "
+                                    "Belag entfernen 5-20; insgesamt 30-90 €/m² + "
+                                    "Heizungsanschluss 300-1.500 €", "m²")],
+    "heizung.heizungspruefung": [
+        c("p09a_enbw_check", "Heizungscheck nach § 60b GEG, reine Prüfung 100-180 €", "psch")],
+})
+JOB_SOURCES["heizung.waermepumpe"] = JOB_SOURCES["heizung.waermepumpe"] + [
+    c("p09a_enpal_wp", "Zählerschrank/Zählerplatz 500-2.500, Elektrische Anpassungen "
+                       "300-1.200, Anpassung Heizkreis (Puffer) 1.000-3.000, Erdbohrung "
+                       "50-80 €/m; Erdwärme 35.000-57.000, Wasser-Wasser 42.000-68.000", "psch"),
+    c("daibau_wp", "Sole-Wasser 18.000-49.000, Tiefenbohrung 50-120 €/m, Flächenkollektor "
+                   "200 m² 6.700-12.000, zwei Brunnen 6.000-14.000", "psch")]
+
 
 # ── Checks and derivations ───────────────────────────────────────────────
 def shape_errors(src):

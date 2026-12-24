@@ -131,6 +131,21 @@ NOTE_TARGETS = {
     "ausgleich_teilweise": "boden.ausgleich",
 }
 
+# Wave E P09a (heizung_gold.py, heizung-05): the jobs a new heating system
+# leads to, and the tank the heat pump and pellet notes point at.
+CROSS_SELL["heizung.waermepumpe"] = CROSS_SELL["heizung.waermepumpe"] + [
+    _x("heizung.oeltank_entsorgen", "Den alten Öltank gleich mit entsorgen lassen."),
+    _x("heizung.wartung", "Jährliche Wartung der neuen Wärmepumpe.")]
+CROSS_SELL.update({
+    "heizung.pelletheizung": [
+        _x("heizung.oeltank_entsorgen", "Den alten Öltank gleich mit entsorgen lassen."),
+        _x("heizung.wartung", "Jährliche Wartung des neuen Pelletkessels.", hw_typ="pellet"),
+        _x("heizung.hydraulischer_abgleich", "Hydraulischer Abgleich für einen effizienten Betrieb.")],
+    "heizung.fbh_fraesen": [
+        _x("heizung.hydraulischer_abgleich", "Hydraulischer Abgleich für einen effizienten Betrieb.")],
+})
+NOTE_TARGETS["oeltank_nicht_enthalten"] = "heizung.oeltank_entsorgen"
+
 # ── Buyer wording ───────────────────────────────────────────────────────
 BUYER_KINDS = {"inkl", "exkl", "vorbereitung", "risiko"}
 BUYER_NOTES = {

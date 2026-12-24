@@ -240,6 +240,34 @@ INTERVAL_RECURRENCE = {
 }
 
 
+# Wave E P09a (heizung_gold.py, heizung-10) ───────────────────────────────
+# The heat pump, oil and pellet service recurs yearly: co2online
+# "Heizungswartung" (05.05.2026) "Eine Heizung sollte einmal im Jahr gewartet
+# werden"; Mitterhuemer prices the heat pump service per year. A new heat
+# pump starts it (priced at the service job's default, Wärmepumpe); a pellet
+# boiler starts the chimney sweep, like the stove (its own service is offered
+# beside it, links_gold.CROSS_SELL). Contract: Mitterhuemer
+# "Wartungsvereinbarung Wärmepumpe 2026" (V6 vom 10.03.26, opened
+# 24.12.2026, inkl. MWSt.): "Einzelwartung ab € 320,00", im Vertrag
+# "Sammelwartung ab € 285,00" -> 1 - 285/320 = 10.9 %, taken as 10 %. AT.
+RECURRENCE["heizung.wartung"] = {
+    "cadence": "yearly", "price_from_quote": True,
+    "basis_de": "Heizungswartung einmal im Jahr (co2online 05/2026; "
+                "Herstellerpreisliste Wärmepumpe 2026)"}
+INSTALL_SERVICE.update({
+    "heizung.waermepumpe": {"service_job": "heizung.wartung", "first_after_months": 12},
+    "heizung.pelletheizung": {"service_job": "dach.kaminkehren", "first_after_months": 12},
+})
+SRC_MITTERHUEMER_WP_VERTRAG = {
+    "url": "https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag-Abo_Waermepumpe_2026-latest.pdf",
+    "figure": "Wärmepumpe ab 285 € im Wartungsvertrag (Sammelwartung), ab 320 € Einzelwartung",
+    "unit": "psch", "as_of": "2026-03-10", "vat": "gross", "country": "AT"}
+CONTRACT_DISCOUNT["heizung.wartung"] = {
+    "pct": 10, "source": SRC_MITTERHUEMER_WP_VERTRAG,
+    "basis_de": "Im Wartungsvertrag rund 10 % unter der Einzelwartung "
+                "(Mitterhuemer Wärmepumpe 2026: ab 285 € statt ab 320 €)"}
+
+
 def _p04_recurrence(by_key, problems) -> dict:
     """The Wave E P04 rows, merged into RECURRENCE by `apply`."""
     out = {k: dict(v) for k, v in INTERVAL_RECURRENCE.items()}

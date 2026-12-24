@@ -222,7 +222,9 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     at = {j["key"] for j in E.jobs(country="AT")}
     de = {j["key"] for j in E.jobs(country="DE")}
     assert "elektrik.zaehlerschrank" in de and "elektrik.zaehlerschrank" not in at
-    assert de - at == {"elektrik.zaehlerschrank"}
+    # Wave E P09a: three heat jobs with a German page only.
+    assert de - at == {"elektrik.zaehlerschrank", "heizung.pelletheizung",
+                       "heizung.fbh_fraesen", "heizung.heizungspruefung"}
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
     assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + 1
     assert E.meta(country="AT")["job_count"] == len(at)

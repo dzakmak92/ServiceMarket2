@@ -227,8 +227,11 @@ def test_the_unscoped_list_only_shrinks():
 
 
 def test_the_shipped_catalogue_scopes_nothing_yet():
-    """Mechanism only in P03: the data packages set the scopes."""
+    """Mechanism only in P03: the data packages set the scopes. Wave E P09a
+    scopes the heat jobs it owns (tests/test_wave_e_p09a.py)."""
     for j in SHIPPED["jobs"]:
+        if j["key"].startswith("heizung."):
+            continue
         for q in j["guided_form"]:
             assert "material_uplift_ops" not in q and "uplift_ops" not in q, j["key"]
         assert "band_by_answer" not in j

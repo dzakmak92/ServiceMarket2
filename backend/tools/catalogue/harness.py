@@ -264,6 +264,13 @@ UNSCOPED_MATERIAL_UPLIFT = {
     "trockenbau.decke_abhaengen/tbd_hoehe", "trockenbau.staenderwand/beplankung",
     "trockenbau.vorsatzschale/tbv_feuchtraum",
 }
+# Wave E P09a: the heat pump's unit size and emitter answers name the unit
+# line, the Zählerschrank is a line of its own, and the stove's connection
+# answers name the connection line.
+UNSCOPED_MATERIAL_UPLIFT = UNSCOPED_MATERIAL_UPLIFT - {
+    "heizung.waermepumpe/wp_abgabe", "heizung.waermepumpe/wp_leistung",
+    "heizung.waermepumpe/wp_zaehler", "heizung.kaminofen/ko_anschluss",
+    "heizung.kaminofen/ko_rohr"}
 
 
 def material_uplift_scoped(jobs):
@@ -364,6 +371,8 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
     "umzug.entruempelung", "umzug.wohnung",
 })
+# Wave E P09a: the stove has its lead form now (words.py).
+WORDS_ALLOW_FEW_BUYER_QUESTIONS = WORDS_ALLOW_FEW_BUYER_QUESTIONS - {"heizung.kaminofen"}
 
 
 def _offered_jobs(jobs):
