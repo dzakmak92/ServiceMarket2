@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, timedelta
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -62,6 +62,34 @@ COUNTRY_PATTERN = "^(AT|DE)$"
 CONFIDENCE_SCORE = {"high": 0.850, "medium": 0.600, "low": 0.350}
 
 
+# ── Wave E P03: rate class, Einkaufspreis, Ausführungszeit ──────────────
+CrewClass = Literal["facharbeiter", "helfer"]
+
+
+class EkPrice(BaseModel):
+    """The business's net Einkaufspreis per unit and its Aufschlag in %.
+    No Aufschlag: the country's suggestion (`estimator.markup_pct`), else 0."""
+    ek: float = Field(ge=0, le=1_000_000)
+    markup_pct: Optional[float] = Field(default=None, ge=0, le=500)
+
+
+class WorkTimeIn(BaseModel):
+    """When planned work happens, and the surcharge on its labour in %
+    (estimate_merge, rule 4). The pro sets the %; the card suggests one."""
+    slot: Literal["samstag", "abend", "sonntag", "eil"]
+    pct: float = Field(gt=0, le=200)
+
+
+def _crew_ek_kw(body) -> dict:
+    """The estimator keywords for a position's rate classes and EKs."""
+    kw: dict = {}
+    if body.crew:
+        kw["crew"] = dict(body.crew)
+    if body.ek_prices:
+        kw["ek_prices"] = {k: v.model_dump() for k, v in body.ek_prices.items()}
+    return kw
+
+
 class EstimateIn(BaseModel):
     job_key: str
     answers: dict[str, Any] = Field(default_factory=dict)
@@ -90,6 +118,10 @@ class EstimateIn(BaseModel):
     # on purpose: this is what a position costs on this job, not what the
     # business charges from now on.
     rate_overrides: dict[str, float] = Field(default_factory=dict)
+    # Wave E P03 (calc_tool-08, -04): the rate class of a labour line and the
+    # Einkaufspreis of a material line, by rate key (`estimator.estimate`).
+    crew: dict[str, CrewClass] = Field(default_factory=dict, max_length=60)
+    ek_prices: dict[str, EkPrice] = Field(default_factory=dict, max_length=60)
 
 
 class SaveEstimateIn(EstimateIn):
@@ -151,6 +183,9 @@ class PositionIn(BaseModel):
     hourly_rate: Optional[float] = Field(default=None, gt=0, le=1000)
     qty_overrides: dict[str, float] = Field(default_factory=dict)
     rate_overrides: dict[str, float] = Field(default_factory=dict)
+    # Wave E P03: as on EstimateIn.
+    crew: dict[str, CrewClass] = Field(default_factory=dict, max_length=60)
+    ek_prices: dict[str, EkPrice] = Field(default_factory=dict, max_length=60)
     # Positions the pro unticked. They are dropped from the quote rather than
     # written as unselected lines: "leave the paste washing out" means the
     # customer should not be reading about paste washing, and a line stored
@@ -212,6 +247,9 @@ class MultiQuoteIn(BaseModel):
     # and one Mindesteinsatz for the whole quote, across trades. Opt-in, off
     # by default (services/estimate_merge.py says why).
     one_visit: bool = False
+    # Wave E P03 (calc_tool-10, maler-20): planned work outside normal hours,
+    # a surcharge on the labour the pro sets (estimate_merge, rule 4).
+    work_time: Optional[WorkTimeIn] = None
 
 
 # Whole cents on both sides (each line to the cent, as the document prints
@@ -360,6 +398,7 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
         kw["qty_overrides"] = body.qty_overrides
     if body.rate_overrides:
         kw["rate_overrides"] = body.rate_overrides
+    kw.update(_crew_ek_kw(body))
     result = estimator.estimate(body.job_key, body.answers, **kw)
     if cal:
         result["calibration_note"] = calib.explain(cal)
@@ -872,6 +911,7 @@ async def multi_position_quote(body: MultiQuoteIn,
             kw["qty_overrides"] = pos.qty_overrides
         if pos.rate_overrides:
             kw["rate_overrides"] = pos.rate_overrides
+        kw.update(_crew_ek_kw(pos))
         try:
             results.append(estimator.estimate(pos.job_key, pos.answers, **kw))
         except LookupError as exc:
@@ -903,7 +943,9 @@ async def multi_position_quote(body: MultiQuoteIn,
         parts,
         suffix=catalogue_i18n.translate(estimator.SETUP_MERGE_SUFFIX, body.lang),
         min_label=catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, body.lang),
-        one_visit=body.one_visit)
+        one_visit=body.one_visit,
+        work_time=(body.work_time.model_dump() if body.work_time else None),
+        lang=body.lang)
     # Wave D (E24): the optional positions the pro ticked, after everything
     # priced — after the merge, which must not count them (they are not in
     # the price until the customer picks one).
@@ -984,6 +1026,7 @@ async def multi_position_quote(body: MultiQuoteIn,
     return {"quotes": created, "positions": localised, "total_net": total,
             # As the document totals it (each line to the cent), before Nachlass.
             "lines_net": estimator.printed_net(lines),
-            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")},
+            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout",
+                                              "work_time")},
             "estimate_ids": estimate_ids, "job_id": job_id,
             "job_created": created_job is not None}

@@ -8,6 +8,9 @@
   handwerker_klein-01/-20  Mindesteinsatz montage AT/DE, sourced montage rates
   handwerker_klein-02      montage.stunde bills 1.0 h per hour ordered
   handwerker_klein-03      "Ein Termin, ein Betrieb" (estimate_merge one_visit)
+  calc_tool-08       crew: a labour line given to a Helfer (AT, sourced ratio)
+  calc_tool-04       ek_prices: material from Einkaufspreis + Aufschlag, ek_net
+  calc_tool-10       work_time: the Ausführungszeit surcharge (merge rule 4)
 
 The mechanisms are set on no job here (the data packages do that), so each is
 tested on a copy of the shipped catalogue (or of the generator's job) with the
@@ -347,9 +350,25 @@ def test_a_regiestunde_bills_one_hour_per_hour_ordered():
 
 def test_only_the_regiestunde_and_montage_floors_moved():
     """The acceptance list: every band check at default answers is the
-    pre-P03 figure except montage.stunde (-15.6 % on the hour line)."""
+    pre-P03 figure except montage.stunde (-15.6 % on the hour line), and
+    the only default prices that moved are these (measured against the
+    branch point 29520c0 over all 165 jobs x AT/DE: 322 of 330 identical)."""
     assert E.band_check("montage.stunde", "AT")["value"] == 52.08
     assert E.band_check("montage.stunde", "DE")["value"] == 53.2
+    moved = {   # job, country: (lines_net before P03, after)
+        ("montage.stunde", "AT"): (303.4, 260.4), ("montage.stunde", "DE"): (309.95, 266.0),
+        ("montage.regal", "AT"): (53.04, 90.0), ("montage.regal", "DE"): (53.91, 87.5),
+        ("montage.fliegengitter", "AT"): (85.3, 90.0),
+        ("montage.fliegengitter", "DE"): (86.35, 87.5),
+        ("montage.rollladen", "AT"): (74.79, 90.0), ("montage.rollladen", "DE"): (76.09, 87.5),
+    }
+    for (key, country), (before, after) in moved.items():
+        job = E.get_job(key)
+        r = E.estimate(key, {"qty": E.app_open_qty(job)}, country=country)
+        assert r["lines_net"] == after, (key, country)
+        # The floor tops up; the positions under it are what they were.
+        if key != "montage.stunde":
+            assert r["lines_net_before_minimum"] == before, (key, country)
 
 
 # ── Ein Termin, ein Betrieb (handwerker_klein-03) ────────────────────────
@@ -409,3 +428,210 @@ def test_the_multi_quote_route_takes_the_switch():
     body = MultiQuoteIn(positions=[{"job_key": "montage.regal"}])
     assert body.one_visit is False
     assert MultiQuoteIn(positions=[{"job_key": "montage.regal"}], one_visit=True).one_visit
+
+
+# ── Helfer (calc_tool-08) ────────────────────────────────────────────────
+
+JOB = "maler.innenanstrich"
+
+
+def _labour(r):
+    return next(ln for ln in r["lines"] if ln["kind"] == "labor"
+                and ln.get("line_role") is None)
+
+
+def test_the_helfer_ratio_is_the_ak_wien_difference():
+    """AK Wien 2026 Maler: Facharbeiter 81.70, Facharbeiter und Helfer 143.62
+    gross; the Helfer is the difference, both / 1.2."""
+    row = SHIPPED["crew_rates"]["AT"]["maler"]
+    assert row == {"facharbeiter": round(81.70 / 1.2, 2),
+                   "helfer": round((143.62 - 81.70) / 1.2, 2)}
+    el = SHIPPED["crew_rates"]["AT"]["elektrik"]
+    assert el == {"facharbeiter": round(121.76 / 1.2, 2),
+                  "helfer": round((185.11 - 121.76) / 1.2, 2)}
+    assert SHIPPED["crew_rates"]["DE"] == {}
+    meta = SHIPPED["rate_meta"]["crew_rates"]["AT"]
+    assert meta["maler"]["sourced"] and "Handwerkerkosten_2026" in meta["maler"]["source_url"]
+    assert meta["heizung"]["sourced"] and "wko.at/ooe" in meta["heizung"]["source_url"]
+
+
+def test_a_helfer_line_is_priced_at_the_ratio_and_still_teaches_the_base():
+    plain = E.estimate(JOB, {"qty": 40}, country="AT")
+    ln0 = _labour(plain)
+    r = E.estimate(JOB, {"qty": 40}, country="AT", crew={ln0["rate_key"]: "helfer"})
+    ln = next(x for x in r["lines"] if x["rate_key"] == ln0["rate_key"])
+    ratio = plain["crew_ratio"]
+    assert ratio == round(51.60 / 68.08, 4)
+    assert ln["crew_class"] == "helfer"
+    assert ln["unit_price"] == round(ln0["unit_price"] * ratio, 2)
+    # Learning divides the uplift out: the base it reads is the Facharbeiter's.
+    assert abs(ln["unit_price"] / ln["uplift"] - ln0["unit_price"] / ln0["uplift"]) < 0.02
+    moved = ln["qty"] * (1 + ln["waste_factor"]) * (ln["unit_price"] - ln0["unit_price"])
+    assert abs(r["lines_net"] - (plain["lines_net"] + moved)) < 0.01
+    # Every other line is untouched.
+    others = [(x["rate_key"], x["unit_price"]) for x in r["lines"] if x["rate_key"] != ln0["rate_key"]]
+    assert others == [(x["rate_key"], x["unit_price"]) for x in plain["lines"]
+                      if x["rate_key"] != ln0["rate_key"]]
+
+
+def test_facharbeiter_only_records_the_class_and_flat_lines_take_none():
+    plain = E.estimate("montage.regal", {"qty": 1}, country="AT")
+    keys = {ln["rate_key"]: "facharbeiter" for ln in plain["lines"]}
+    r = E.estimate("montage.regal", {"qty": 1}, country="AT", crew=keys)
+    assert r["lines_net"] == plain["lines_net"]
+    for ln in r["lines"]:
+        if ln.get("line_role") == E.ROLE_MIN_CALLOUT or ln["kind"] == "material":
+            assert "crew_class" not in ln
+    # No sourced ratio for montage: "helfer" is ignored, nothing moves.
+    r = E.estimate("montage.regal", {"qty": 1}, country="AT",
+                   crew={ln["rate_key"]: "helfer" for ln in plain["lines"]})
+    assert r["crew_ratio"] is None and r["lines_net"] == plain["lines_net"]
+
+
+def test_germany_has_no_helfer_option():
+    plain = E.estimate(JOB, {"qty": 40}, country="DE")
+    ln0 = _labour(plain)
+    r = E.estimate(JOB, {"qty": 40}, country="DE", crew={ln0["rate_key"]: "helfer"})
+    assert plain["crew_ratio"] is None and r["lines_net"] == plain["lines_net"]
+
+
+# ── Einkaufspreis + Aufschlag (calc_tool-04) ─────────────────────────────
+
+def _material(r):
+    return next(ln for ln in r["lines"] if ln["kind"] == "material")
+
+
+def test_an_ek_prices_the_material_line_with_the_wko_aufschlag():
+    plain = E.estimate(JOB, {"qty": 40}, country="AT")
+    m0 = _material(plain)
+    assert plain["markup_pct"] == {"material": 25, "fremdleistung": 15}
+    r = E.estimate(JOB, {"qty": 40}, country="AT", ek_prices={m0["rate_key"]: {"ek": 2.0}})
+    m = _material(r)
+    assert m["unit_price"] == 2.5 and m["ek_net"] == 2.0 and m["markup_pct"] == 25
+    assert m["rate_source"] == "pro" and m0["rate_key"] in r["repriced"]
+    r = E.estimate(JOB, {"qty": 40}, country="AT",
+                   ek_prices={m0["rate_key"]: {"ek": 2.0, "markup_pct": 15}})
+    assert _material(r)["unit_price"] == 2.3
+    moved = m0["qty"] * (1 + m0["waste_factor"]) * (2.3 - m0["unit_price"])
+    assert abs(r["lines_net"] - (plain["lines_net"] + moved)) < 0.01
+
+
+def test_without_a_source_germany_suggests_no_aufschlag():
+    plain = E.estimate(JOB, {"qty": 40}, country="DE")
+    m0 = _material(plain)
+    r = E.estimate(JOB, {"qty": 40}, country="DE", ek_prices={m0["rate_key"]: {"ek": 2.0}})
+    assert plain["markup_pct"] == {} and _material(r)["unit_price"] == 2.0
+
+
+def test_a_typed_unit_price_wins_over_the_ek_and_labour_takes_no_ek():
+    plain = E.estimate(JOB, {"qty": 40}, country="AT")
+    m0, l0 = _material(plain), _labour(plain)
+    r = E.estimate(JOB, {"qty": 40}, country="AT",
+                   ek_prices={m0["rate_key"]: {"ek": 2.0}, l0["rate_key"]: {"ek": 1.0}},
+                   rate_overrides={m0["rate_key"]: 3.1})
+    assert _material(r)["unit_price"] == 3.1 and _material(r)["ek_net"] == 2.0
+    lab = next(x for x in r["lines"] if x["rate_key"] == l0["rate_key"])
+    assert lab["unit_price"] == l0["unit_price"] and "ek_net" not in lab
+
+
+def test_the_routes_take_crew_and_ek():
+    from routes.estimate_routes import EstimateIn, PositionIn, _crew_ek_kw
+    body = EstimateIn(job_key=JOB, crew={"a": "helfer"}, ek_prices={"b": {"ek": 2}})
+    assert _crew_ek_kw(body) == {"crew": {"a": "helfer"},
+                                 "ek_prices": {"b": {"ek": 2.0, "markup_pct": None}}}
+    assert _crew_ek_kw(PositionIn(job_key=JOB)) == {}
+    with pytest.raises(Exception):
+        EstimateIn(job_key=JOB, crew={"a": "meister"})
+    with pytest.raises(Exception):
+        EstimateIn(job_key=JOB, ek_prices={"b": {"ek": -1}})
+
+
+def test_the_ek_never_reaches_the_customer():
+    from routes import quote_routes
+    q = {"id": "q", "lines": [{"description": "x", "ek_net": 2.0, "crew_class": "helfer",
+                               "unit_price": 2.5}]}
+    out = quote_routes._public_quote(q)
+    assert "ek_net" not in out["lines"][0] and "crew_class" not in out["lines"][0]
+    from repositories import quotes as repo
+    assert {"ek_net", "crew_class"} <= repo.LINE_FIELDS
+
+
+# ── Ausführungszeit (calc_tool-10, maler-20) ─────────────────────────────
+
+TWO = [("maler.innenanstrich", {"qty": 40}, []), ("fliesen.silikonfugen", {"qty": 4}, [])]
+
+
+def _labour_cents(lines):
+    return sum(E.printed_cents(ln) for ln in lines if ln["kind"] == "labor"
+               and ln.get("line_role") not in (E.ROLE_MIN_CALLOUT, E.ROLE_FEE,
+                                               E.ROLE_NOTDIENST_FEE, E.ROLE_CONTAINER))
+
+
+def test_no_work_time_is_the_quote_as_before():
+    a, ra = M.quote_lines(_parts(TWO))
+    b, rb = M.quote_lines(_parts(TWO), work_time=None)
+    c, _ = M.quote_lines(_parts(TWO), work_time={"slot": "samstag", "pct": 0})
+    assert [ln["unit_price"] for ln in a] == [ln["unit_price"] for ln in b] == \
+        [ln["unit_price"] for ln in c]
+    assert rb["work_time"] == []
+
+
+def test_saturday_adds_one_line_per_trade_on_the_labour_only():
+    parts = _parts(TWO)
+    plain, _ = M.quote_lines(_parts(TWO))
+    lines, rep = M.quote_lines(parts, work_time={"slot": "samstag", "pct": 50})
+    sur = [ln for ln in lines if ln.get("line_role") == M.ROLE_WORK_TIME]
+    assert [ln["trade"] for ln in sur] == ["maler", "fliesen"]
+    for ln, part in zip(sur, _parts(TWO)):   # one trade per position here
+        assert ln["unit_price"] == M.work_time_cents(_labour_cents(part["lines"]), 50) / 100
+        assert ln["kind"] == "labor" and ln["rate_key"] is None
+        assert ln["description"] == "Zuschlag Samstagsarbeit (50 % auf die Arbeitsleistung)"
+    # Each after its trade's last line, under its Titel.
+    assert lines.index(sur[0]) < lines.index(sur[1])
+    assert abs(E.printed_net(lines) - E.printed_net(plain)
+               - sum(ln["unit_price"] for ln in sur)) < 0.001
+    assert [r["amount"] for r in rep["work_time"]] == [ln["unit_price"] for ln in sur]
+
+
+def test_one_visit_takes_one_surcharge_and_notdienst_takes_none():
+    lines, rep = M.quote_lines(_parts(TWO), one_visit=True,
+                               work_time={"slot": "eil", "pct": 12.5})
+    assert len(rep["work_time"]) == 1
+    nd = [("elektrik.stoerungssuche", {"qty": 1, "zeit": "nacht_sonntag"}, [])]
+    parts = _parts(nd)
+    assert parts[0]["result"]["notdienst_factor"] > 1
+    lines, rep = M.quote_lines(parts, work_time={"slot": "sonntag", "pct": 100})
+    assert rep["work_time"] == []
+
+
+def test_the_mindesteinsatz_is_not_surcharged():
+    lines, rep = M.quote_lines(_parts([("montage.regal", {"qty": 1}, [])]),
+                               work_time={"slot": "abend", "pct": 50})
+    mins = [ln for ln in lines if ln.get("line_role") == E.ROLE_MIN_CALLOUT]
+    sur = [ln for ln in lines if ln.get("line_role") == M.ROLE_WORK_TIME]
+    assert mins and len(sur) == 1
+    assert sur[0]["unit_price"] == M.work_time_cents(
+        _labour_cents([ln for ln in lines if ln not in sur]), 50) / 100
+
+
+def test_the_label_is_translated_and_the_suggestion_is_the_trade_factor():
+    lines, _ = M.quote_lines(_parts(TWO), work_time={"slot": "sonntag", "pct": 37.5},
+                             lang="en")
+    sur = [ln for ln in lines if ln.get("line_role") == M.ROLE_WORK_TIME]
+    assert sur[0]["description"] == "Sunday and public holiday work surcharge (37.5 % on the labour)"
+    assert sur[0]["description_de"].startswith("Zuschlag Sonn- und Feiertagsarbeit (37,5 %")
+    el = E.estimate("elektrik.leuchte_montieren", {"qty": 1}, country="AT")
+    assert el["work_time_factors"] == {"abend": [1.22, 1.34], "sonntag": [1.44, 1.87]}
+    ma = E.estimate(JOB, {"qty": 10}, country="DE")
+    assert ma["work_time_factors"] == {"abend": [1.25, 1.5], "sonntag": [1.5, 2.0]}
+
+
+def test_the_multi_quote_route_takes_the_work_time():
+    from routes.estimate_routes import MultiQuoteIn
+    body = MultiQuoteIn(positions=[{"job_key": JOB}], work_time={"slot": "samstag", "pct": 50})
+    assert body.work_time.slot == "samstag" and body.work_time.pct == 50
+    assert MultiQuoteIn(positions=[{"job_key": JOB}]).work_time is None
+    with pytest.raises(Exception):
+        MultiQuoteIn(positions=[{"job_key": JOB}], work_time={"slot": "nacht", "pct": 50})
+    with pytest.raises(Exception):
+        MultiQuoteIn(positions=[{"job_key": JOB}], work_time={"slot": "eil", "pct": 0})

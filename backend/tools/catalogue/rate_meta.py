@@ -23,6 +23,7 @@ see the block below for the key and the evidence.
 from schema import (HOURLY, HOURLY_NOTDIENST, NOTDIENST_FACTORS, MIN_CALLOUT_NET,
                     DISPOSAL_PER_T, CONTAINER_FEE, NOTDIENST_ANFAHRT_NET)
 from schema import NOTDIENST_FACTORS_BY_TRADE  # Wave E P03
+from schema import CREW_RATES, MARKUP_PCT  # Wave E P03
 
 # ── Sources ──────────────────────────────────────────────────────────────
 #
@@ -138,6 +139,14 @@ SOURCES = {
         "label": "elektroklar.at Kosten (Notdienst nach Zeitfenster, Wien, eine Firma)",
         "url": "https://elektroklar.at/kosten",
         "as_of": "2026", "region": "AT-9", "source_vat": "gross"},
+    # Wave E P03 (calc_tool-08, calc_tool-04): opened 24.12.2026.
+    "wko_ooe_hkls_2026": {
+        "label": "WKO OÖ Musterstundensatzkalkulation 2026 Sanitär-, Heizungs- und "
+                 "Lüftungstechniker (Monteur 87,56, Helfer 76,55 netto; "
+                 "Materialaufschlag 25 %, Fremdleistungen 15 %)",
+        "url": "https://www.wko.at/ooe/wirinstallateure/"
+               "stundensatzkalkulation-vier-personen-100-prozent-material.pdf",
+        "as_of": "2026-03", "region": "AT-4", "source_vat": "net"},
 }
 
 # ── Which source backs which constant ────────────────────────────────────
@@ -197,6 +206,12 @@ SOURCED = {
     ("min_callout_net", "AT", "montage"): "hilfy_2026",
     ("min_callout_net", "DE", "montage"): "clean_invoice_fensterbau_2026",
     ("notdienst_factors_by_trade", "AT", "elektrik"): "elektroklar_2026",
+    ("crew_rates", "AT", "elektrik"): "ak_wien_2026",
+    ("crew_rates", "AT", "sanitaer"): "ak_wien_2026",
+    ("crew_rates", "AT", "maler"): "ak_wien_2026",
+    ("crew_rates", "AT", "heizung"): "wko_ooe_hkls_2026",
+    ("markup_pct", "AT", "material"): "wko_ooe_hkls_2026",
+    ("markup_pct", "AT", "fremdleistung"): "wko_ooe_hkls_2026",
 }
 
 TABLES = {
@@ -210,6 +225,9 @@ TABLES = {
     "notdienst_anfahrt_net": NOTDIENST_ANFAHRT_NET,
     # Wave E P03: per-trade Notdienst factors ({slot: range} per trade).
     "notdienst_factors_by_trade": NOTDIENST_FACTORS_BY_TRADE,
+    # Wave E P03: Facharbeiter/Helfer per trade, Aufschlag by kind.
+    "crew_rates": CREW_RATES,
+    "markup_pct": MARKUP_PCT,
 }
 
 

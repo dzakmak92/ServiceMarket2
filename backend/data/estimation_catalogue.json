@@ -516,6 +516,34 @@
     },
     "DE": {}
   },
+  "crew_rates": {
+    "AT": {
+      "elektrik": {
+        "facharbeiter": 101.47,
+        "helfer": 52.79
+      },
+      "sanitaer": {
+        "facharbeiter": 102.97,
+        "helfer": 47.99
+      },
+      "maler": {
+        "facharbeiter": 68.08,
+        "helfer": 51.6
+      },
+      "heizung": {
+        "facharbeiter": 87.56,
+        "helfer": 76.55
+      }
+    },
+    "DE": {}
+  },
+  "markup_pct": {
+    "AT": {
+      "material": 25,
+      "fremdleistung": 15
+    },
+    "DE": {}
+  },
   "min_callout_net": {
     "AT": {
       "elektrik": [
@@ -1876,6 +1904,88 @@
           "vat": "net",
           "region": "AT-9",
           "source_vat": "gross",
+          "sourced": true
+        }
+      },
+      "DE": {}
+    },
+    "crew_rates": {
+      "AT": {
+        "elektrik": {
+          "value": {
+            "facharbeiter": 101.47,
+            "helfer": 52.79
+          },
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "sanitaer": {
+          "value": {
+            "facharbeiter": 102.97,
+            "helfer": 47.99
+          },
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "maler": {
+          "value": {
+            "facharbeiter": 68.08,
+            "helfer": 51.6
+          },
+          "as_of": "2026-11",
+          "source": "AK Wien Handwerkerkosten 2026",
+          "source_url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "vat": "net",
+          "region": "AT-9",
+          "source_vat": "gross",
+          "sourced": true
+        },
+        "heizung": {
+          "value": {
+            "facharbeiter": 87.56,
+            "helfer": 76.55
+          },
+          "as_of": "2026-03",
+          "source": "WKO OÖ Musterstundensatzkalkulation 2026 Sanitär-, Heizungs- und Lüftungstechniker (Monteur 87,56, Helfer 76,55 netto; Materialaufschlag 25 %, Fremdleistungen 15 %)",
+          "source_url": "https://www.wko.at/ooe/wirinstallateure/stundensatzkalkulation-vier-personen-100-prozent-material.pdf",
+          "vat": "net",
+          "region": "AT-4",
+          "source_vat": "net",
+          "sourced": true
+        }
+      },
+      "DE": {}
+    },
+    "markup_pct": {
+      "AT": {
+        "material": {
+          "value": 25,
+          "as_of": "2026-03",
+          "source": "WKO OÖ Musterstundensatzkalkulation 2026 Sanitär-, Heizungs- und Lüftungstechniker (Monteur 87,56, Helfer 76,55 netto; Materialaufschlag 25 %, Fremdleistungen 15 %)",
+          "source_url": "https://www.wko.at/ooe/wirinstallateure/stundensatzkalkulation-vier-personen-100-prozent-material.pdf",
+          "vat": "net",
+          "region": "AT-4",
+          "source_vat": "net",
+          "sourced": true
+        },
+        "fremdleistung": {
+          "value": 15,
+          "as_of": "2026-03",
+          "source": "WKO OÖ Musterstundensatzkalkulation 2026 Sanitär-, Heizungs- und Lüftungstechniker (Monteur 87,56, Helfer 76,55 netto; Materialaufschlag 25 %, Fremdleistungen 15 %)",
+          "source_url": "https://www.wko.at/ooe/wirinstallateure/stundensatzkalkulation-vier-personen-100-prozent-material.pdf",
+          "vat": "net",
+          "region": "AT-4",
+          "source_vat": "net",
           "sourced": true
         }
       },

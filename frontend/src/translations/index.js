@@ -598,6 +598,8 @@ const t = {
     est_source_no_figure: 'no figure for this work', est_source_flat: 'flat rate',
     est_effect_note: 'no price effect',
     est_one_visit: 'One visit, one business', est_one_visit_hint: 'Travel and minimum charge once for all trades — only if you carry out every position yourself', est_merge_one_visit: 'Travel charged once: − {v}',
+    // Wave E P03: Helfer rate, Einkaufspreis, Ausführungszeit.
+    est_crew_helfer: 'Helper', est_crew_hint: 'Carried out by a helper: {pct} % of the skilled-worker rate', est_ek: 'Cost price', est_ek_label: 'Your net cost price per unit', est_ek_markup: 'Markup', est_ek_fremd: 'Subcontracted', est_ek_sell: 'Sells at {v}', est_ek_private: 'Only for you, never printed.', est_work_time: 'Timing', est_wt_normal: 'Normal', est_wt_samstag: 'Saturday', est_wt_abend: 'Evening', est_wt_sonntag: 'Sunday', est_wt_eil: 'Rush job', est_wt_pct: 'Surcharge in %', est_wt_hint: 'Added to the labour as a line of its own', est_merge_work_time: 'Surcharge on the labour: + {v}',
     est_kva_label: 'Cost estimate', est_kva_nonbinding: 'Non-binding', est_kva_binding: 'Binding', est_kva_visit: 'site visit first',
     est_net_total: 'Total',
     est_vat: 'VAT {pct} %',
@@ -3019,6 +3021,8 @@ const t = {
     est_source_no_figure: 'ohne Zahl für diese Leistung', est_source_flat: 'pauschal',
     est_effect_note: 'ohne Preiswirkung',
     est_one_visit: 'Ein Termin, ein Betrieb', est_one_visit_hint: 'Anfahrt und Mindesteinsatz einmal für alle Gewerke – nur wenn Sie alle Positionen selbst ausführen', est_merge_one_visit: 'Anfahrt einmal verrechnet: − {v}',
+    // Wave E P03: Helfer-Satz, Einkaufspreis, Ausführungszeit.
+    est_crew_helfer: 'Helfer', est_crew_hint: 'Von einem Helfer ausgeführt: {pct} % des Facharbeiter-Satzes', est_ek: 'EK', est_ek_label: 'Ihr Einkaufspreis netto je Einheit', est_ek_markup: 'Aufschlag', est_ek_fremd: 'Fremdleistung', est_ek_sell: 'Verkauf {v}', est_ek_private: 'Nur für Sie, wird nicht gedruckt.', est_work_time: 'Ausführung', est_wt_normal: 'Normal', est_wt_samstag: 'Samstag', est_wt_abend: 'Abend', est_wt_sonntag: 'Sonntag', est_wt_eil: 'Eilauftrag', est_wt_pct: 'Zuschlag in %', est_wt_hint: 'Wird als eigene Position auf die Arbeitsleistung gerechnet', est_merge_work_time: 'Zuschlag auf die Arbeitsleistung: + {v}',
     est_kva_label: 'Kostenvoranschlag', est_kva_nonbinding: 'Unverbindlich', est_kva_binding: 'Verbindlich', est_kva_visit: 'erst nach Besichtigung',
     est_net_total: 'Summe',
     est_vat: 'USt. {pct} %',
@@ -5337,6 +5341,8 @@ const t = {
     est_source_no_figure: 'bu iş için rakam yok', est_source_flat: 'götürü',
     est_effect_note: 'fiyatı etkilemez',
     est_one_visit: 'Tek ziyaret, tek işletme', est_one_visit_hint: 'Yol ve asgari ücret tüm iş kolları için bir kez — yalnızca tüm kalemleri kendiniz yapıyorsanız', est_merge_one_visit: 'Yol masrafı bir kez hesaplandı: − {v}',
+    // Wave E P03: yardımcı ücreti, alış fiyatı, uygulama zamanı.
+    est_crew_helfer: 'Yardımcı', est_crew_hint: 'Yardımcı tarafından yapılır: usta ücretinin %{pct} kadarı', est_ek: 'Alış', est_ek_label: 'Birim başına net alış fiyatınız', est_ek_markup: 'Kâr payı', est_ek_fremd: 'Taşeron işi', est_ek_sell: 'Satış {v}', est_ek_private: 'Yalnızca sizin için, yazdırılmaz.', est_work_time: 'Uygulama', est_wt_normal: 'Normal', est_wt_samstag: 'Cumartesi', est_wt_abend: 'Akşam', est_wt_sonntag: 'Pazar', est_wt_eil: 'Acil iş', est_wt_pct: 'Zam (%)', est_wt_hint: 'İşçiliğe ayrı bir kalem olarak eklenir', est_merge_work_time: 'İşçilik zammı: + {v}',
     est_kva_label: 'Maliyet tahmini', est_kva_nonbinding: 'Bağlayıcı değil', est_kva_binding: 'Bağlayıcı', est_kva_visit: 'önce yerinde inceleme',
     est_net_total: 'Toplam',
     est_vat: 'KDV %{pct}',
@@ -7587,6 +7593,8 @@ const t = {
     est_source_no_figure: 'sin cifra para este trabajo', est_source_flat: 'a tanto alzado',
     est_effect_note: 'sin efecto en el precio',
     est_one_visit: 'Una visita, una empresa', est_one_visit_hint: 'Desplazamiento y cargo mínimo una sola vez para todos los oficios — solo si realiza usted todas las partidas', est_merge_one_visit: 'Desplazamiento cobrado una vez: − {v}',
+    // Wave E P03: tarifa de ayudante, precio de compra, horario.
+    est_crew_helfer: 'Ayudante', est_crew_hint: 'Lo hace un ayudante: {pct} % de la tarifa de oficial', est_ek: 'Coste', est_ek_label: 'Su precio de compra neto por unidad', est_ek_markup: 'Margen', est_ek_fremd: 'Subcontrata', est_ek_sell: 'Venta {v}', est_ek_private: 'Solo para usted, no se imprime.', est_work_time: 'Horario', est_wt_normal: 'Normal', est_wt_samstag: 'Sábado', est_wt_abend: 'Tarde', est_wt_sonntag: 'Domingo', est_wt_eil: 'Urgente', est_wt_pct: 'Recargo en %', est_wt_hint: 'Se añade a la mano de obra como partida propia', est_merge_work_time: 'Recargo sobre la mano de obra: + {v}',
     est_kva_label: 'Presupuesto', est_kva_nonbinding: 'Sin compromiso', est_kva_binding: 'Vinculante', est_kva_visit: 'primero la visita',
     est_net_total: 'Total',
     est_vat: 'IVA {pct} %',

@@ -32,6 +32,18 @@ not switched on for anyone: Elektro and Sanitär connection work needs its own
 licensed Fachbetrieb (AT GewO/ETG, DE Installateurverzeichnis), and only the
 pro knows whether they are that business.
 
+  4. **Ausführungszeit** (Wave E P03, calc_tool-10, maler-20), only when the
+     pro picks one: planned work on a Saturday, in the evening, on a Sunday
+     or as a rush job. One "Zuschlag" line per trade (one for the quote with
+     Ein Termin, ein Betrieb) of `pct` % of that trade's labour lines as
+     printed, before any Nachlass, after its last position. Fees, the
+     container, the Notdienst-Anfahrt and the Mindesteinsatz are not labour
+     and carry none; a Notdienst position is priced out of hours already and
+     carries none either. The minimum of rule 3 is the weekday minimum and is
+     reached without the surcharge. The % is the pro's: the card suggests the
+     catalogue's out-of-hours factor for evening and Sunday and nothing for
+     Saturday and rush work, which no source prices as planned work.
+
 `frontend/src/pages/pro/estimateCardLogic.js` (`mergeQuote`) applies the same
 rules to the card total, and its test compares the two on real estimates, so
 the figure above the button is the figure on the document.
@@ -64,13 +76,39 @@ def _trade(result: dict) -> str:
     return job.get("rate_trade") or job.get("trade") or ""
 
 
+# Wave E P03 (rule 4): the surcharge line's label per Ausführungszeit slot,
+# and the words after its %. German; catalogue_i18n translates them.
+WORK_TIME_LABELS = {
+    "samstag": "Zuschlag Samstagsarbeit",
+    "abend": "Zuschlag Abendarbeit",
+    "sonntag": "Zuschlag Sonn- und Feiertagsarbeit",
+    "eil": "Eilzuschlag",
+}
+WORK_TIME_ON = "auf die Arbeitsleistung"
+ROLE_WORK_TIME = "work_time"
+# Not labour by the hour, so never surcharged (rule 4).
+_NOT_LABOUR = (E.ROLE_MIN_CALLOUT, E.ROLE_CONTAINER, E.ROLE_NOTDIENST_FEE, E.ROLE_FEE)
+
+
+def work_time_cents(base_cents: int, pct: float) -> int:
+    """`pct` % of `base_cents`, in whole cents, half up. Integer arithmetic
+    on hundredths of a per cent, so the card (`workTimeCents`) agrees."""
+    return (int(base_cents) * int(round(float(pct) * 100)) + 5000) // 10000
+
+
+def _pct_text(pct: float, lang: str) -> str:
+    txt = f"{float(pct):g}"
+    return txt if lang == "en" else txt.replace(".", ",")
+
+
 # The trade key every position shares when the quote is one visit by one
 # business (`one_visit`). Not a trade: nothing is priced or learned under it.
 ONE_VISIT = "*"
 
 
 def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
-          min_label: str = E.MIN_CALLOUT_LABEL, one_visit: bool = False) -> dict[str, Any]:
+          min_label: str = E.MIN_CALLOUT_LABEL, one_visit: bool = False,
+          work_time: Optional[dict] = None, lang: str = "de") -> dict[str, Any]:
     """Apply the three rules to `positions` and return what changed.
 
     `positions` is a list of `{"result": estimate, "lines": [...],
@@ -87,6 +125,9 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
     quote as one trade. The top-up keeps the rate key and Titel of the trade
     whose minimum is the highest, so it still reads as that trade's floor and
     is never learned (`estimator.never_learned`).
+
+    `work_time` (`{"slot", "pct"}`, rule 4) adds the Ausführungszeit
+    surcharge; the report's `work_time` lists it per trade.
     """
     group_of = (lambda r: ONE_VISIT) if one_visit else _trade
     # 1. once per quote
@@ -172,8 +213,43 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
         tops.append({"trade": trade if not one_visit else t["key"].rpartition(".")[0],
                      "amount": round(amount, 2), "floor": round(t["floor"], 2)})
 
+    # 4. Ausführungszeit (Wave E P03): pct % of each trade's labour.
+    surcharges = []
+    slot = (work_time or {}).get("slot")
+    pct = float((work_time or {}).get("pct") or 0)
+    if slot in WORK_TIME_LABELS and pct > 0:
+        from services import catalogue_i18n  # the merge itself stays import-light
+        label = (f"{catalogue_i18n.translate(WORK_TIME_LABELS[slot], lang)} "
+                 f"({_pct_text(pct, lang)} % {catalogue_i18n.translate(WORK_TIME_ON, lang)})")
+        groups: dict[str, dict] = {}
+        for i, p in enumerate(positions):
+            g = groups.setdefault(group_of(p["result"]), {"base": 0, "last": i})
+            g["last"] = i
+            if float(p["result"].get("notdienst_factor") or 1.0) > 1.0:
+                continue
+            g["base"] += sum(E.printed_cents(ln) for ln in p["lines"]
+                             if ln.get("kind") == "labor"
+                             and ln.get("line_role") not in _NOT_LABOUR)
+        for g in groups.values():
+            cents = work_time_cents(g["base"], pct)
+            if cents <= 0:
+                continue
+            trade = (positions[g["last"]]["result"].get("job") or {}).get("trade")
+            extra.setdefault(g["last"], []).append({
+                "kind": "labor", "description": label,
+                "description_de": f"{WORK_TIME_LABELS[slot]} ({_pct_text(pct, 'de')} % "
+                                  f"{WORK_TIME_ON})",
+                "qty": 1, "unit": "psch", "unit_price": cents / 100,
+                "waste_factor": 0.0, "is_optional": False, "is_selected": True,
+                "uplift": 1.0, "rate_key": None, "rate_source": "catalogue",
+                "line_role": ROLE_WORK_TIME, "trade": trade,
+            })
+            surcharges.append({"trade": trade, "slot": slot, "pct": pct,
+                               "base": g["base"] / 100, "amount": cents / 100})
+
     return {"extra": extra, "setup_cut": round(setup_cut, 2),
-            "dropped": round(dropped, 2), "min_callout": tops, "one_visit": bool(one_visit)}
+            "dropped": round(dropped, 2), "min_callout": tops, "one_visit": bool(one_visit),
+            "work_time": surcharges}
 
 
 def quote_lines(positions: list[dict], **kw) -> tuple[list[dict], dict]:

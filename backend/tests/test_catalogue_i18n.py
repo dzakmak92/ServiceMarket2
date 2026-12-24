@@ -88,6 +88,9 @@ SURFACES["estimator lines"].update(CONTAINERS)
 SURFACES["estimator lines"].update({
     E.MIN_CALLOUT_LABEL, E.CONTAINER_LABEL, E.DISPOSAL_WEIGHT_LABEL,
     E.NOTDIENST_FEE_LABEL, E.SETUP_MERGE_SUFFIX})
+# Wave E P03: the Ausführungszeit surcharge line the merge writes (rule 4).
+from services import estimate_merge as _M  # noqa: E402
+SURFACES["estimator lines"].update({*_M.WORK_TIME_LABELS.values(), _M.WORK_TIME_ON})
 SURFACES["notes"].update(n["de"] for n in E.ENGINE_NOTES.values())
 
 ALL = set().union(*SURFACES.values())

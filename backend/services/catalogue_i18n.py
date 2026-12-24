@@ -5310,6 +5310,22 @@ ESTIMATE_STRINGS: dict[str, dict[str, str]] = {
     ' (weitere Position, 25 %)': {
         "en": ' (further item, 25 %)', "tr": ' (ek kalem, %25)',
         "es": ' (partida adicional, 25 %)'},
+    # Wave E P03 (calc_tool-10): the Ausführungszeit surcharge line
+    # (estimate_merge, rule 4).
+    'Zuschlag Samstagsarbeit': {
+        "en": 'Saturday work surcharge', "tr": 'Cumartesi çalışma zammı',
+        "es": 'Recargo por trabajo en sábado'},
+    'Zuschlag Abendarbeit': {
+        "en": 'Evening work surcharge', "tr": 'Akşam çalışma zammı',
+        "es": 'Recargo por trabajo por la tarde'},
+    'Zuschlag Sonn- und Feiertagsarbeit': {
+        "en": 'Sunday and public holiday work surcharge',
+        "tr": 'Pazar ve resmî tatil çalışma zammı',
+        "es": 'Recargo por trabajo en domingo y festivo'},
+    'Eilzuschlag': {
+        "en": 'Rush surcharge', "tr": 'Acil iş zammı', "es": 'Recargo por urgencia'},
+    'auf die Arbeitsleistung': {
+        "en": 'on the labour', "tr": 'işçilik üzerinden', "es": 'sobre la mano de obra'},
     'Abend- und Samstagszuschlag ist in den Positionen enthalten.': {
         "en": 'The evening and Saturday surcharge is included in the items.',
         "tr": 'Akşam ve cumartesi zammı kalemlere dahildir.',

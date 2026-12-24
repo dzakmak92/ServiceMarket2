@@ -8,6 +8,7 @@ from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     HOURLY_NOTDIENST, DISPOSAL_PER_T, NOTDIENST_FACTORS,
                     MIN_CALLOUT_NET, CONTAINER_FEE)
 from schema import NOTDIENST_FACTORS_BY_TRADE  # Wave E P03
+from schema import CREW_RATES, MARKUP_PCT  # Wave E P03
 
 import rate_meta  # noqa: E402 — dated constants and region factors (Wave D)
 
@@ -663,6 +664,9 @@ out = {"version": 1, "countries": ["AT","DE"],
        "notdienst_factors": NOTDIENST_FACTORS,
        # Wave E P03 (elektrik-05): per rate trade, read before the row above.
        "notdienst_factors_by_trade": NOTDIENST_FACTORS_BY_TRADE,
+       # Wave E P03 (calc_tool-08, -04): Helfer ratio and EK Aufschlag.
+       "crew_rates": CREW_RATES,
+       "markup_pct": MARKUP_PCT,
        "min_callout_net": MIN_CALLOUT_NET,
        "container_fee": CONTAINER_FEE,
        "disposal_per_tonne": DISPOSAL_PER_T,

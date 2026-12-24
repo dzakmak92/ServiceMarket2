@@ -628,6 +628,43 @@ NOTDIENST_FACTORS_BY_TRADE = {
     "DE": {},
 }
 
+# Wave E P03 (calc_tool-08): the hourly price of a Facharbeiter and of a
+# Helfer in one trade, EUR net, read only as their RATIO: a labour line the
+# pro gives to a Helfer is priced at its own rate x helfer / facharbeiter, so
+# the pro's own Stundensatz and the region factor carry through. No line is a
+# Helfer line unless the pro says so; the catalogue prices exactly as before.
+#  · AT elektrik, sanitaer, maler: AK Wien Handwerkerkosten 2026 (pdf opened
+#    24.12.2026; "Alle Preise sind Bruttopreise (inklusive Mehrwertsteuer)",
+#    here / 1.2). Weekday Ø "Stundensatz Facharbeiter" and "Facharbeiter und
+#    Helfer" (Installateure: "Monteur", "Monteur und Helfer"); the Helfer is
+#    the difference of the two. Elektriker 121.76 / 185.11 (Stand 10/2026):
+#    101.47 / 52.79. Installateure Gas-Wasser 123.56 / 181.15 (8/2026):
+#    102.97 / 47.99. Maler 81.70 / 143.62 (11/2026): 68.08 / 51.60.
+#  · AT heizung: WKO OÖ Musterstundensatzkalkulation 2026 Sanitär-, Heizungs-
+#    und Lüftungstechniker (März 2026, pdf opened 24.12.2026), "Verkaufspreis
+#    netto" Monteur 87.56, Helfer 76.55 (Partie 164.11). A full-cost model,
+#    not a market survey, so its Helfer is dearer relative to the Monteur
+#    than AK Wien's; heizung has no AK row of its own.
+#  · DE: no chamber or Innung figure for a Helfer opened. None.
+CREW_RATES = {
+    "AT": {"elektrik": {"facharbeiter": 101.47, "helfer": 52.79},
+           "sanitaer": {"facharbeiter": 102.97, "helfer": 47.99},
+           "maler": {"facharbeiter": 68.08, "helfer": 51.60},
+           "heizung": {"facharbeiter": 87.56, "helfer": 76.55}},
+    "DE": {},
+}
+
+# Wave E P03 (calc_tool-04): the Aufschlag a business puts on its own
+# Einkaufspreis, in %, as the card's suggestion when the pro types an EK.
+# Never printed; the pro changes it per line.
+#  · AT: WKO OÖ Musterstundensatzkalkulation 2026 (above): "Es gibt einen
+#    Materialaufschlag (25 %) und einen Aufschlag bei Fremdleistungen (15 %)."
+#  · DE: no source opened. No suggestion; the pro types the Aufschlag.
+MARKUP_PCT = {
+    "AT": {"material": 25, "fremdleistung": 15},
+    "DE": {},
+}
+
 # Mindesteinsatz per visit, EUR net, by trade (rates-12, eng-09). Only where a
 # source gives a figure; a trade that is not listed has no minimum.
 #  · AT elektrik 150-170: AK Wien 2026 Elektriker Anfahrt Ø 65.31 net + 1 h

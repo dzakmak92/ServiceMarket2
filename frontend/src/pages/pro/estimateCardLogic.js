@@ -245,7 +245,40 @@ export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
  */
 export const ONE_VISIT = '*';
 
-export function mergeQuote(parts, { oneVisit = false } = {}) {
+/* ── Wave E P03: Ausführungszeit (calc_tool-10, maler-20) ────────────────
+   Rule 4 of `estimate_merge.merge`: `workTime = { slot, pct }` adds, per
+   trade (one for the quote with oneVisit), pct % of that trade's labour lines
+   as printed, before Nachlass; not on fees, the container, the
+   Notdienst-Anfahrt or the Mindesteinsatz, and not on a Notdienst position. */
+export const WORK_TIME_SLOTS = ['samstag', 'abend', 'sonntag', 'eil'];
+const NOT_LABOUR = [ROLE.minCallout, ROLE.container, ROLE.notdienstFee, ROLE.fee];
+
+/** pct % of `baseCents`, whole cents, half up — `estimate_merge.work_time_cents`. */
+export function workTimeCents(baseCents, pct) {
+  const p = Math.round(Number(pct) * 100);
+  return Math.floor((Math.round(baseCents) * p + 5000) / 10000);
+}
+
+/** The card's suggested % for a slot: the catalogue's out-of-hours factor for
+ *  evening and Sunday (the position's `notdienst_factors`, mid, as a %), and
+ *  nothing for Saturday and rush work, which the pro sets. */
+export function workTimeSuggestion(est, slot) {
+  const f = est?.work_time_factors?.[slot];
+  if (!Array.isArray(f) || f.length < 2) return null;
+  const mid = (Number(f[0]) + Number(f[1])) / 2;
+  return mid > 1 ? Math.round((mid - 1) * 100) : null;
+}
+
+/** A material line's sell price from the business's Einkaufspreis and
+ *  Aufschlag %, to the cent — `estimator._apply_ek`. */
+export function sellFromEk(ek, pct) {
+  const e = Number(ek);
+  const p = Math.min(Math.max(Number(pct) || 0, 0), 500);
+  if (!Number.isFinite(e) || e < 0) return null;
+  return r2(e * (1 + p / 100));
+}
+
+export function mergeQuote(parts, { oneVisit = false, workTime = null } = {}) {
   const groupOf = (est) => (oneVisit ? ONE_VISIT : tradeOf(est));
   const pos = (parts || []).map((p) => {
     const out = new Set(p.excluded || []);
@@ -317,6 +350,31 @@ export function mergeQuote(parts, { oneVisit = false } = {}) {
                   amount: r2(s.floor - s.net), floor: s.floor });
   });
 
+  // 4. Ausführungszeit (Wave E P03).
+  const slot = workTime?.slot;
+  const pct = Number(workTime?.pct) || 0;
+  if (WORK_TIME_SLOTS.includes(slot) && pct > 0) {
+    const groups = new Map();
+    pos.forEach((p, i) => {
+      const g0 = groupOf(p.est);
+      if (!groups.has(g0)) groups.set(g0, { base: 0, last: i, trade: tradeOf(p.est) });
+      const g = groups.get(g0);
+      g.last = i;
+      g.trade = p.est?.job?.trade || tradeOf(p.est);
+      if (Number(p.est?.notdienst_factor || 1) > 1) return;
+      p.lines.forEach((ln) => {
+        if (ln.kind === 'labor' && !NOT_LABOUR.includes(ln.line_role)) g.base += printedCents(ln);
+      });
+    });
+    groups.forEach((g) => {
+      const cents = workTimeCents(g.base, pct);
+      if (cents > 0) {
+        extras.push({ trade: g.trade, after: g.last, amount: cents / 100, workTime: slot,
+                      pct, base: g.base / 100 });
+      }
+    });
+  }
+
   const positions = pos.map((p) => ({ lines: p.lines, net: printed(p.lines) }));
   return {
     positions,
@@ -352,7 +410,9 @@ export function stableKey(v) {
  *  itself, so changing them needs no new estimate. */
 export function priceKey(p, hourly, lang) {
   return stableKey([p?.answers || {}, p?.qtyOverrides || {}, p?.rateEdits || {},
-                    hourly ?? null, lang || 'de']);
+                    hourly ?? null, lang || 'de',
+                    // Wave E P03: the rate classes and Einkaufspreise.
+                    p?.crew || {}, p?.ekEdits || {}]);
 }
 
 /**

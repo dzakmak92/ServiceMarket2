@@ -1019,7 +1019,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
              rate_overrides: Optional[dict] = None,
              calibration: Optional[dict] = None,
              qty_overrides: Optional[dict] = None,
-             region: Optional[str] = None) -> dict:
+             region: Optional[str] = None,
+             crew: Optional[dict] = None,
+             ek_prices: Optional[dict] = None) -> dict:
     """Estimate one job.
 
     `answers` are the guided-form values. `rates` maps a rate key (see
@@ -1060,6 +1062,12 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     catalogue's `region_factors` and nothing else: the pro's own `hourly`
     and learned rates are their region already, and fees, material and
     disposal are not hourly. None (the default) is factor 1.0.
+
+    `crew` (Wave E P03, calc_tool-08) maps a labour line's rate key to the
+    rate class the pro gives it, "facharbeiter" or "helfer"; see
+    `_apply_crew`. `ek_prices` (calc_tool-04) maps a material line's rate key
+    to the business's Einkaufspreis, `{"ek": net per unit, "markup_pct": %}`;
+    see `_apply_ek`. Both empty, the estimate is exactly what it was.
     """
     cat = catalogue()
     job = get_job(job_key)
@@ -1504,6 +1512,10 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # line including the disposal one, which is priced from the tonne rate and
     # never consulted the rate card at all.
     repriced: list[str] = []
+    # Wave E P03: the rate class and the Einkaufspreis first, so a unit price
+    # the pro typed over either still wins below.
+    total = _apply_crew(lines, crew, crew_ratio(cat, country, job), total)
+    total = _apply_ek(lines, ek_prices, markup_pct(cat, country), total, repriced)
     for ln in lines:
         own = parse_number((rate_overrides or {}).get(ln["rate_key"]))
         if own is None or own < 0 or abs(own - ln["unit_price"]) < 1e-9:
@@ -1693,6 +1705,15 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # Which positions carry a price typed for this calculation rather than
         # one the catalogue or the rate card produced.
         "repriced": repriced,
+        # Wave E P03: what the card offers for this trade — the Helfer price as
+        # a share of the Facharbeiter's (None: no source, no Helfer option),
+        # and the suggested Aufschlag on an Einkaufspreis, in %.
+        "crew_ratio": crew_ratio(cat, country, job),
+        "markup_pct": markup_pct(cat, country),
+        # The card's suggestion for a planned evening or Sunday job
+        # (Ausführungszeit, estimate_merge rule 4): the trade's out-of-hours
+        # factors. Saturday and rush work have none; the pro sets those.
+        "work_time_factors": work_time_factors(cat, country, job),
         # How many positions were priced by this business rather than by the
         # catalogue. Zero means lines_net should sit inside total_net; above
         # zero means the two are measuring different things on purpose.
@@ -1718,6 +1739,105 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # 0 % in this country whatever the business's standard rate is.
         "vat_treatment": vat_treatment,
     }
+
+
+# ── Wave E P03: rate classes and Einkaufspreis (calc_tool-08, -04) ───────
+
+CREW_CLASSES = ("facharbeiter", "helfer")
+# Lines that are not work by the hour: the class of whoever does them means
+# nothing, so a crew entry for one is ignored.
+_FLAT_ROLES = (ROLE_MIN_CALLOUT, ROLE_CONTAINER, ROLE_NOTDIENST_FEE, ROLE_FEE)
+
+
+def crew_ratio(cat: dict, country: str, job: dict) -> Optional[float]:
+    """The Helfer's hourly price as a share of the Facharbeiter's in the
+    job's rate trade (`crew_rates`, sourced in schema.CREW_RATES), or None
+    where the catalogue has no figure — then there is no Helfer option."""
+    row = ((cat.get("crew_rates") or {}).get(country) or {}).get(rate_trade(job))
+    try:
+        fa, h = float(row["facharbeiter"]), float(row["helfer"])
+    except (TypeError, KeyError, ValueError):
+        return None
+    if fa <= 0 or h <= 0:
+        return None
+    return round(h / fa, 4)
+
+
+def work_time_factors(cat: dict, country: str, job: dict) -> dict:
+    """{"abend": [lo, hi], "sonntag": [lo, hi]}: the Notdienst factors of the
+    job's rate trade (per-trade row first, as `notdienst_factor` reads them),
+    offered as the suggested surcharge for planned work at those times."""
+    shared = (cat.get("notdienst_factors") or {}).get(country) or {}
+    own = (((cat.get("notdienst_factors_by_trade") or {}).get(country) or {})
+           .get(rate_trade(job)) or {})
+    out = {}
+    for slot, src in (("abend", "abend"), ("sonntag", "nacht_sonntag")):
+        pair = own.get(src) or shared.get(src)
+        if pair:
+            out[slot] = [float(pair[0]), float(pair[1])]
+    return out
+
+
+def markup_pct(cat: dict, country: str) -> dict:
+    """The suggested Aufschlag on an Einkaufspreis by kind ("material",
+    "fremdleistung"), in %; empty where no source gives one (DE)."""
+    return dict((cat.get("markup_pct") or {}).get(country) or {})
+
+
+def _apply_crew(lines: list, crew: Optional[dict], ratio: Optional[float],
+                total: tuple) -> tuple:
+    """Give labour lines to a rate class. "helfer" prices the line at its
+    unit price x `ratio` and multiplies the line's `uplift` by the same
+    factor, so learning and the price index — which divide the uplift out —
+    still read a Facharbeiter base rate from it. "facharbeiter" only records
+    the class. Without a ratio (no source for the trade) "helfer" is
+    ignored, as is any class on a line that is not hourly work."""
+    if not crew:
+        return total
+    for ln in lines:
+        cls = crew.get(ln["rate_key"])
+        if cls not in CREW_CLASSES or ln["kind"] not in ("labor", "travel"):
+            continue
+        if ln.get("line_role") in _FLAT_ROLES:
+            continue
+        if cls == "helfer":
+            if ratio is None:
+                continue
+            new = round(ln["unit_price"] * ratio, 2)
+            moved = ln["qty"] * (1 + ln["waste_factor"]) * (new - ln["unit_price"])
+            ln["unit_price"] = new
+            ln["uplift"] = round(ln["uplift"] * ratio, 4)
+            total = (total[0] + moved, total[1] + moved)
+        ln["crew_class"] = cls
+    return total
+
+
+def _apply_ek(lines: list, ek_prices: Optional[dict], defaults: dict,
+              total: tuple, repriced: list) -> tuple:
+    """Price material lines from the business's Einkaufspreis: unit price =
+    EK x (1 + Aufschlag), to the cent; `ek_net` rides on the line for the
+    margin view and is never printed (migration 090). The Aufschlag is the
+    entry's `markup_pct`, else the country's material suggestion, else 0."""
+    for ln in lines:
+        entry = (ek_prices or {}).get(ln["rate_key"])
+        if not isinstance(entry, dict) or ln["kind"] != "material":
+            continue
+        ek = parse_number(entry.get("ek"))
+        if ek is None or ek < 0:
+            continue
+        pct = parse_number(entry.get("markup_pct"))
+        if pct is None:
+            pct = parse_number(defaults.get("material")) or 0.0
+        pct = min(max(pct, 0.0), 500.0)
+        new = round(ek * (1 + pct / 100), 2)
+        moved = ln["qty"] * (1 + ln["waste_factor"]) * (new - ln["unit_price"])
+        ln["unit_price"] = new
+        ln["ek_net"] = round(ek, 2)
+        ln["markup_pct"] = round(pct, 2)
+        ln["rate_source"] = "pro"
+        total = (total[0] + moved, total[1] + moved)
+        repriced.append(ln["rate_key"])
+    return total
 
 
 def confidence_for(job: dict, country: Optional[str] = None) -> str:
