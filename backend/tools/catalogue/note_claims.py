@@ -182,6 +182,11 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "restfeuchte_messung": Claim(forbids=r"CM-Messung|Restfeuchte"),
     "fbh_aufheizprotokoll": Claim(forbids=r"Aufheiz"),
     "tuerblatt_kuerzen": Claim(forbids=r"Türblatt|[Tt]üren kürzen", unpriced=True),
+    # Wave E P07-data-boden-fliesen (boden_gold.py).
+    "tuerblatt_kuerzen_enthalten": Claim(needs=r"Türblatt"),
+    "belag_enthalten": Claim(needs=r"^belag$", material=True, waste=True),
+    "moebel_boden": Claim(forbids=r"Möbel", unpriced=True),
+    "naturstein_impraegnierung": Claim(forbids=r"Imprägn"),
     "wasseranschluss_bauseits": Claim(forbids=r"Druckerhöh"),
     "bodenaustausch_moeglich": Claim(forbids=r"Bodenaustausch"),
     "stubben_extra": Claim(forbids=r"Wurzel|Stubben|Stock"),

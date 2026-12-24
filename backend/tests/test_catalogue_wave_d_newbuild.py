@@ -222,10 +222,18 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     at = {j["key"] for j in E.jobs(country="AT")}
     de = {j["key"] for j in E.jobs(country="DE")}
     assert "elektrik.zaehlerschrank" in de and "elektrik.zaehlerschrank" not in at
-    # Wave E P06: Mikrozement has a German source and band only, and
-    # Metall lackieren and the Dachuntersicht an Austrian one only.
-    assert de - at == {"elektrik.zaehlerschrank", "maler.mikrozement"}
-    assert at - de == {"maler.metall_lackieren", "maler.dachuntersicht"}
+    # Wave E: jobs with a band in one country only, one line per package.
+    de_only = {"elektrik.zaehlerschrank"}
+    at_only = set()
+    # P06: Mikrozement has a German source and band only, and Metall
+    # lackieren and the Dachuntersicht an Austrian one only.
+    de_only |= {"maler.mikrozement"}
+    at_only |= {"maler.metall_lackieren", "maler.dachuntersicht"}
+    # P07: four floor jobs have German sources only (boden_gold.py).
+    de_only |= {"boden.treppe_renovieren", "fliesen.balkon_sanierung",
+                "boden.linoleum", "boden.parkett_auffrischen"}
+    assert de - at == de_only
+    assert at - de == at_only
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
     assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + 1
     assert E.meta(country="AT")["job_count"] == len(at)

@@ -179,6 +179,25 @@ BUYER_NOTES = {
                                    "Anpassungen werden nach Aufwand verrechnet."),
 }
 
+# Wave E P07-data-boden-fliesen: the screed the FBH and the screed removal
+# point to, the refresh after sanding, buyer words for the new notes.
+for _k, _rows in {
+    "abriss.estrich": [_x("estrich.verlegen", "Nach dem Abbruch neuen Estrich einbringen.")],
+    "boden.parkett_schleifen": [
+        _x("boden.parkett_auffrischen", "Den geschliffenen Boden später ohne Schleifen auffrischen.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+assert "estrich_folgt" not in NOTE_TARGETS
+NOTE_TARGETS["estrich_folgt"] = "estrich.verlegen"
+for _k, _row in {
+    "belag_enthalten": ("inkl", "Der Bodenbelag ist im Preis, samt Verlegen und Verlegematerial."),
+    "moebel_boden": ("vorbereitung", "Bitte räumen Sie den Raum vorher leer; Möbelrücken ist "
+                                     "nicht im Preis."),
+}.items():
+    assert _k not in BUYER_NOTES, _k
+    BUYER_NOTES[_k] = _row
+
 # ── Version axis: Gut / Besser / Best ───────────────────────────────────
 def _v(value, name_de, spec_de):
     return {"value": value, "name_de": name_de, "spec_de": spec_de}

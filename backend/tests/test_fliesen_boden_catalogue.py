@@ -15,7 +15,11 @@ sys.path.insert(0, str(ROOT / "tools" / "catalogue"))
 from services import estimator as E  # noqa: E402
 
 FAMILY = ("fliesen.", "boden.", "abriss.", "maurer.", "steinmetz.", "trockenbau.")
+FAMILY = FAMILY + ("estrich.",)
 JOBS = [j["key"] for j in E.catalogue()["jobs"] if j["key"].startswith(FAMILY)]
+# Wave E P07: priced from German pages only, so not offered in Austria.
+DE_ONLY = {"boden.treppe_renovieren", "fliesen.balkon_sanierung", "boden.linoleum",
+           "boden.parkett_auffrischen"}
 
 
 def _lines(r):
@@ -30,6 +34,8 @@ def _notes(r):
 @pytest.mark.parametrize("job", JOBS)
 def test_default_lands_in_its_band(job, country):
     r = E.band_check(job, country)
+    if r is None and country == "AT" and job in DE_ONLY:
+        return
     assert r["ok"], r
 
 
@@ -150,8 +156,10 @@ def test_parquet_type_decides_the_sanding():
 def test_supplied_covering_answer_changes_the_note():
     yes = _notes(E.estimate("boden.laminat", {"qty": 30}))
     no = _notes(E.estimate("boden.laminat", {"qty": 30, "belag_bauseits": False}))
-    assert "belag_beigestellt" in yes and "belag_nicht_enthalten" not in yes
-    assert "belag_nicht_enthalten" in no and "belag_beigestellt" not in no
+    assert "belag_beigestellt" in yes and "belag_enthalten" not in yes
+    # Wave E P07 (calc_tool-04): "Nein" prices the laminate now, and says so.
+    assert "belag_enthalten" in no and "belag_beigestellt" not in no
+    assert "belag_nicht_enthalten" not in no
 
 
 def test_generator_harness_mirrors_qty_from():

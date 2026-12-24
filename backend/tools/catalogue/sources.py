@@ -943,6 +943,14 @@ BAND_VAT_DECLARED = {
     "boiler.entkalken": {"AT": "net"},           # 138 to (2 x 123.56 + 42.15) / 1.2 + ≤ 30
 }
 
+# Wave E P07-data-boden-fliesen: the new floor jobs carry their pages
+# (boden_gold.py, opened 24.12.2026); the Balkon band is clean-invoice's
+# gross 150-350 divided by 1.19 = 126-294 net; it has no Austrian band.
+from boden_gold import P07_JOB_SOURCES as _P07_SOURCES  # noqa: E402
+assert not set(_P07_SOURCES) & set(JOB_SOURCES), "P07 job already has sources"
+JOB_SOURCES.update(_P07_SOURCES)
+BAND_VAT_DECLARED["fliesen.balkon_sanierung"] = _NET
+
 
 # ── Checks and derivations ───────────────────────────────────────────────
 def shape_errors(src):

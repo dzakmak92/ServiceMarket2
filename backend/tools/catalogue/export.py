@@ -592,6 +592,16 @@ NOTES.update({
   "mikrozement_fliesen": {"severity":"medium","de":"Alte Fliesen müssen fest sitzen. Das Befestigen oder Entfernen loser Fliesen ist nicht enthalten."},
 })
 
+# Wave E P07-data-boden-fliesen: the covering priced, doors priced, who
+# clears the room, nailed parquet, the stone not impregnated (boden_gold.py).
+NOTES.update({
+  "belag_enthalten": {"severity":"medium","de":"Fliesen bzw. Bodenbelag sind in der gewählten Qualität samt Verschnitt im Preis enthalten, ebenso Verlegung und Verlegematerial (Kleber, Fuge, Dämmung)."},
+  "tuerblatt_kuerzen_enthalten": {"severity":"medium","de":"Das Kürzen der angegebenen Türblätter ist im Preis enthalten. Weitere Tischlerarbeiten (Zargen, Beschläge) sind nicht enthalten."},
+  "moebel_boden": {"severity":"medium","de":"Der Raum ist vor Arbeitsbeginn bauseits zu räumen. Möbelrücken ist nicht enthalten und wird bei Bedarf nach Aufwand verrechnet."},
+  "parkett_genagelt": {"severity":"low","de":"Genagelte oder geschraubte Verlegung setzt einen tragfähigen Holzuntergrund (Blindboden oder Lagerhölzer) voraus."},
+  "naturstein_impraegnierung": {"severity":"medium","de":"Eine Imprägnierung des Natursteins ist nicht enthalten und wird bei Bedarf gesondert angeboten."},
+})
+
 # ── Notes belong to the job they describe ────────────────────────────────
 #
 # A note is a term the customer is held to, and the pro who sends the quote

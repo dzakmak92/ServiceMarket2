@@ -804,9 +804,9 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Vinyl oder Designbelag verlegen': {
         "en": 'Lay vinyl or LVT', "tr": 'Vinil veya LVT döşeme',
         "es": 'Colocar vinilo o LVT'},
-    'Parkett verlegen (verklebt)': {
-        "en": 'Lay parquet (bonded)', "tr": 'Parke döşeme (yapıştırma)',
-        "es": 'Colocar parqué (encolado)'},
+    'Parkett verlegen': {
+        "en": 'Lay parquet', "tr": 'Parke döşeme',
+        "es": 'Colocar parqué'},
     'Parkett oder Dielen abschleifen und versiegeln': {
         "en": 'Sand and seal parquet or boards', "tr": 'Parke veya döşeme zımpara ve verniği',
         "es": 'Acuchillar y barnizar parqué o tarima'},
@@ -7713,6 +7713,614 @@ for _name, _rows in _MALER_WAVE_E_P06.items():
     assert not set(_rows) & set(_table), "Wave E P06 row duplicates an existing row"
     _table.update(_rows)
 # ── end Wave E P06 ──
+
+
+# ── Wave E P07-data-boden-fliesen: new floor jobs, the covering, doors, patterns ──
+_WAVE_E_P07: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Balkon sanieren (Abdichtung und Belag)': {
+            "en": 'Balcony renovation (waterproofing and surface)',
+            "tr": 'Balkon yenileme (yalıtım ve kaplama)',
+            "es": 'Renovar balcón (impermeabilización y pavimento)'},
+        'Estrich verlegen (Zementestrich)': {
+            "en": 'Lay screed (cement screed)',
+            "tr": 'Şap dökme (çimento şap)',
+            "es": 'Colocar solera (solera de cemento)'},
+        'Holztreppe renovieren': {
+            "en": 'Renovate a wooden staircase',
+            "tr": 'Ahşap merdiven yenileme',
+            "es": 'Renovar escalera de madera'},
+        'Linoleum verlegen': {
+            "en": 'Lay linoleum',
+            "tr": 'Linolyum döşeme',
+            "es": 'Colocar linóleo'},
+        'Natursteinboden verlegen': {
+            "en": 'Lay a natural stone floor',
+            "tr": 'Doğal taş zemin döşeme',
+            "es": 'Colocar suelo de piedra natural'},
+        'Parkett auffrischen (ohne Schleifen)': {
+            "en": 'Refresh parquet (without sanding)',
+            "tr": 'Parke tazeleme (zımparasız)',
+            "es": 'Renovar parqué (sin lijar)'},
+        'Sesselleisten montieren (Holz oder MDF)': {
+            "en": 'Fit skirting boards (wood or MDF)',
+            "tr": 'Süpürgelik montajı (ahşap veya MDF)',
+            "es": 'Montar rodapiés (madera o MDF)'},
+        'Sockelleisten montieren (Holz oder MDF)': {
+            "en": 'Fit skirting boards (wood or MDF)',
+            "tr": 'Süpürgelik montajı (ahşap veya MDF)',
+            "es": 'Montar rodapiés (madera o MDF)'},
+    },
+    "QUESTIONS": {
+        'Abdichtung': {
+            "en": 'Waterproofing',
+            "tr": 'Su yalıtımı',
+            "es": 'Impermeabilización'},
+        'Alte Leisten entfernen': {
+            "en": 'Remove old skirting',
+            "tr": 'Eski süpürgelikleri sökme',
+            "es": 'Retirar rodapiés antiguos'},
+        'Alten Belag (Teppich, PVC) entfernen': {
+            "en": 'Remove old covering (carpet, PVC)',
+            "tr": 'Eski kaplamayı (halı, PVC) sökme',
+            "es": 'Retirar revestimiento antiguo (moqueta, PVC)'},
+        'Alten Belag entfernen': {
+            "en": 'Remove old surface',
+            "tr": 'Eski kaplamayı sökme',
+            "es": 'Retirar pavimento antiguo'},
+        'Anzahl Türblätter zum Kürzen': {
+            "en": 'Number of door leaves to shorten',
+            "tr": 'Kısaltılacak kapı kanadı sayısı',
+            "es": 'Número de hojas de puerta a recortar'},
+        'Auf Fußbodenheizung (Fließmittel)': {
+            "en": 'On underfloor heating (plasticiser)',
+            "tr": 'Yerden ısıtma üzerine (akışkanlaştırıcı)',
+            "es": 'Sobre suelo radiante (plastificante)'},
+        'Ausschnitte für Heizungsrohre': {
+            "en": 'Cut-outs for heating pipes',
+            "tr": 'Kalorifer boruları için kesimler',
+            "es": 'Recortes para tubos de calefacción'},
+        'Belagqualität, wenn der Betrieb liefert': {
+            "en": 'Covering quality, if the business supplies it',
+            "tr": 'Kaplama kalitesi (firma tedarik ederse)',
+            "es": 'Calidad del revestimiento, si lo suministra la empresa'},
+        'Betonuntergrund ausbessern': {
+            "en": 'Repair the concrete base',
+            "tr": 'Beton zemini onarma',
+            "es": 'Reparar la base de hormigón'},
+        'Bewehrung einlegen': {
+            "en": 'Lay reinforcement',
+            "tr": 'Donatı yerleştirme',
+            "es": 'Colocar armadura'},
+        'Dämmung darunter': {
+            "en": 'Insulation underneath',
+            "tr": 'Altına yalıtım',
+            "es": 'Aislamiento debajo'},
+        'Estrichart': {
+            "en": 'Type of screed',
+            "tr": 'Şap türü',
+            "es": 'Tipo de solera'},
+        'Im Bad oder in der Dusche (Abdichtung)': {
+            "en": 'In the bathroom or shower (waterproofing)',
+            "tr": 'Banyoda veya duşta (su yalıtımı)',
+            "es": 'En el baño o la ducha (impermeabilización)'},
+        'Kantenprofile setzen': {
+            "en": 'Fit nosing profiles',
+            "tr": 'Kenar profilleri takma',
+            "es": 'Colocar perfiles de canto'},
+        'Leisten werden beigestellt': {
+            "en": 'Skirting is supplied by the customer',
+            "tr": 'Süpürgelikler müşteri tarafından sağlanır',
+            "es": 'El cliente aporta los rodapiés'},
+        'Neuer Belag': {
+            "en": 'New surface',
+            "tr": 'Yeni kaplama',
+            "es": 'Nuevo pavimento'},
+        'Oberfläche': {
+            "en": 'Surface',
+            "tr": 'Yüzey',
+            "es": 'Superficie'},
+        'Schnellestrich': {
+            "en": 'Fast-drying screed',
+            "tr": 'Hızlı kuruyan şap',
+            "es": 'Solera de secado rápido'},
+        'Was wird gemacht?': {
+            "en": 'What is to be done?',
+            "tr": 'Ne yapılacak?',
+            "es": '¿Qué se va a hacer?'},
+        'Übergangsprofile': {
+            "en": 'Transition profiles',
+            "tr": 'Geçiş profilleri',
+            "es": 'Perfiles de transición'},
+        'Bahnenware oder Klick-Linoleum?': {
+            "en": 'Sheet linoleum or click linoleum?',
+            "tr": 'Rulo linolyum mu, klik linolyum mu?',
+            "es": '¿Linóleo en rollo o linóleo clic?'},
+        'Besorgen Sie die Leisten selbst?': {
+            "en": 'Will you get the skirting yourself?',
+            "tr": 'Süpürgelikleri kendiniz mi alıyorsunuz?',
+            "es": '¿Compra usted mismo los rodapiés?'},
+        'Den Rohboden mit Leitungen oder Fußbodenheizung': {
+            "en": 'The bare floor with pipes or underfloor heating',
+            "tr": 'Borular veya yerden ısıtma ile ham zemin',
+            "es": 'El suelo en bruto con tuberías o suelo radiante'},
+        'Den ganzen Balkon': {
+            "en": 'The whole balcony',
+            "tr": 'Balkonun tamamı',
+            "es": 'Todo el balcón'},
+        'Die ganze Treppe von unten': {
+            "en": 'The whole staircase from below',
+            "tr": 'Merdivenin tamamı, aşağıdan',
+            "es": 'Toda la escalera desde abajo'},
+        'Eine Ecke mit den alten Leisten': {
+            "en": 'A corner with the old skirting',
+            "tr": 'Eski süpürgeliklerin olduğu bir köşe',
+            "es": 'Una esquina con los rodapiés antiguos'},
+        'Eine Stufe aus der Nähe': {
+            "en": 'One step close up',
+            "tr": 'Bir basamak yakından',
+            "es": 'Un peldaño de cerca'},
+        'Ist das Parkett geölt oder lackiert?': {
+            "en": 'Is the parquet oiled or lacquered?',
+            "tr": 'Parke yağlı mı, vernikli mi?',
+            "es": '¿El parqué está aceitado o barnizado?'},
+        'Ist der Beton unter dem Belag beschädigt?': {
+            "en": 'Is the concrete under the surface damaged?',
+            "tr": 'Kaplamanın altındaki beton hasarlı mı?',
+            "es": '¿Está dañado el hormigón bajo el pavimento?'},
+        'Ist die Treppe gerade oder gewendelt?': {
+            "en": 'Is the staircase straight or winding?',
+            "tr": 'Merdiven düz mü, döner mi?',
+            "es": '¿La escalera es recta o de caracol?'},
+        'Ist es im Bad oder in der Dusche?': {
+            "en": 'Is it in the bathroom or the shower?',
+            "tr": 'Banyoda mı, duşta mı?',
+            "es": '¿Es en el baño o en la ducha?'},
+        'Kommt der Estrich auf eine Fußbodenheizung?': {
+            "en": 'Does the screed go over underfloor heating?',
+            "tr": 'Şap yerden ısıtmanın üzerine mi dökülecek?',
+            "es": '¿La solera va sobre suelo radiante?'},
+        'Müssen alte Leisten entfernt werden?': {
+            "en": 'Does old skirting have to be removed?',
+            "tr": 'Eski süpürgelikler sökülmeli mi?',
+            "es": '¿Hay que retirar rodapiés antiguos?'},
+        'Schäden am Belag oder an der Unterseite': {
+            "en": 'Damage to the surface or the underside',
+            "tr": 'Kaplamada veya alt yüzde hasarlar',
+            "es": 'Daños en el pavimento o en la parte inferior'},
+        'Soll darunter gedämmt werden?': {
+            "en": 'Should insulation go underneath?',
+            "tr": 'Altına yalıtım yapılsın mı?',
+            "es": '¿Se debe aislar por debajo?'},
+        'Was soll mit der Treppe passieren?': {
+            "en": 'What should be done with the staircase?',
+            "tr": 'Merdivene ne yapılsın?',
+            "es": '¿Qué se debe hacer con la escalera?'},
+        'Welcher Belag soll auf den Balkon?': {
+            "en": 'Which surface should go on the balcony?',
+            "tr": 'Balkona hangi kaplama yapılsın?',
+            "es": '¿Qué pavimento debe ir en el balcón?'},
+        'Wie groß ist der Balkon (m²)?': {
+            "en": 'How large is the balcony (m²)?',
+            "tr": 'Balkon ne kadar büyük (m²)?',
+            "es": '¿Qué tamaño tiene el balcón (m²)?'},
+        'Wie viele Meter Sockelleiste sind es ungefähr?': {
+            "en": 'Roughly how many metres of skirting?',
+            "tr": 'Yaklaşık kaç metre süpürgelik?',
+            "es": '¿Cuántos metros de rodapié hay aproximadamente?'},
+        'Wie viele Quadratmeter Estrich sind es ungefähr?': {
+            "en": 'Roughly how many square metres of screed?',
+            "tr": 'Yaklaşık kaç metrekare şap?',
+            "es": '¿Cuántos metros cuadrados de solera hay aproximadamente?'},
+        'Wie viele Stufen hat die Treppe?': {
+            "en": 'How many steps does the staircase have?',
+            "tr": 'Merdivenin kaç basamağı var?',
+            "es": '¿Cuántos peldaños tiene la escalera?'},
+    },
+    "OPTIONS": {
+        '6 bis 7 cm': {
+            "en": '6 to 7 cm',
+            "tr": '6 ila 7 cm',
+            "es": 'De 6 a 7 cm'},
+        '8 bis 10 cm': {
+            "en": '8 to 10 cm',
+            "tr": '8 ila 10 cm',
+            "es": 'De 8 a 10 cm'},
+        'Abschleifen und neu lackieren oder ölen': {
+            "en": 'Sand and re-lacquer or oil',
+            "tr": 'Zımparalayıp yeniden verniklemek veya yağlamak',
+            "es": 'Lijar y volver a barnizar o aceitar'},
+        'Bahnenware, verklebt': {
+            "en": 'Sheet material, bonded',
+            "tr": 'Rulo malzeme, yapıştırmalı',
+            "es": 'En rollo, encolado'},
+        'Bitumenbahn': {
+            "en": 'Bitumen membrane',
+            "tr": 'Bitümlü membran',
+            "es": 'Lámina bituminosa'},
+        'Bordüre oder anderes Muster': {
+            "en": 'Border or other pattern',
+            "tr": 'Bordür veya başka desen',
+            "es": 'Cenefa u otro diseño'},
+        'Dichtschlämme': {
+            "en": 'Sealing slurry',
+            "tr": 'Yalıtım harcı',
+            "es": 'Mortero impermeabilizante'},
+        'Eiche': {
+            "en": 'Oak',
+            "tr": 'Meşe',
+            "es": 'Roble'},
+        'Feinsteinzeug': {
+            "en": 'Porcelain stoneware',
+            "tr": 'Porselen karo',
+            "es": 'Gres porcelánico'},
+        'Feinsteinzeug bis 60x60': {
+            "en": 'Porcelain stoneware up to 60x60',
+            "tr": "60x60'a kadar porselen karo",
+            "es": 'Gres porcelánico hasta 60x60'},
+        'Fichte oder Kiefer': {
+            "en": 'Spruce or pine',
+            "tr": 'Ladin veya çam',
+            "es": 'Abeto o pino'},
+        'Fischgrät': {
+            "en": 'Herringbone',
+            "tr": 'Balık sırtı',
+            "es": 'Espiga'},
+        'Fließestrich (CAF)': {
+            "en": 'Flowing screed (CAF)',
+            "tr": 'Akışkan şap (CAF)',
+            "es": 'Solera autonivelante (CAF)'},
+        'Flüssigbeschichtung': {
+            "en": 'Liquid coating',
+            "tr": 'Sıvı kaplama',
+            "es": 'Revestimiento líquido'},
+        'Flüssigkunststoff (PU/PMMA)': {
+            "en": 'Liquid plastic (PU/PMMA)',
+            "tr": 'Sıvı plastik (PU/PMMA)',
+            "es": 'Plástico líquido (PU/PMMA)'},
+        'Genagelt oder geschraubt': {
+            "en": 'Nailed or screwed',
+            "tr": 'Çivili veya vidalı',
+            "es": 'Clavado o atornillado'},
+        'Gewendelt': {
+            "en": 'Winding',
+            "tr": 'Döner',
+            "es": 'De caracol'},
+        'Geölt oder gewachst': {
+            "en": 'Oiled or waxed',
+            "tr": 'Yağlı veya cilalı',
+            "es": 'Aceitado o encerado'},
+        'Granit, Travertin oder Kalkstein': {
+            "en": 'Granite, travertine or limestone',
+            "tr": 'Granit, traverten veya kireçtaşı',
+            "es": 'Granito, travertino o piedra caliza'},
+        'Halbverband oder Läuferverband': {
+            "en": 'Half bond or running bond',
+            "tr": 'Yarım şaşırtma veya koşu şaşırtması',
+            "es": 'Trabado a medias o a soga'},
+        'Keramik, Standardformat': {
+            "en": 'Ceramic, standard size',
+            "tr": 'Seramik, standart ebat',
+            "es": 'Cerámica, formato estándar'},
+        'Klick-Linoleum': {
+            "en": 'Click linoleum',
+            "tr": 'Klik linolyum',
+            "es": 'Linóleo clic'},
+        'LVT, Designvinyl': {
+            "en": 'LVT, design vinyl',
+            "tr": 'LVT, dekoratif vinil',
+            "es": 'LVT, vinilo de diseño'},
+        'Lackiert': {
+            "en": 'Lacquered',
+            "tr": 'Vernikli',
+            "es": 'Barnizado'},
+        'Marmor': {
+            "en": 'Marble',
+            "tr": 'Mermer',
+            "es": 'Mármol'},
+        'Massivholz-Aufsatzstufen': {
+            "en": 'Solid wood overlay steps',
+            "tr": 'Masif ahşap kaplama basamaklar',
+            "es": 'Peldaños superpuestos de madera maciza'},
+        'Massivholzdielen, werden geschliffen': {
+            "en": 'Solid wood planks, sanded',
+            "tr": 'Masif ahşap tahtalar, zımparalanır',
+            "es": 'Tablas de madera maciza, se lijan'},
+        'NK 21/22, Wohnen leicht': {
+            "en": 'Class 21/22, light domestic',
+            "tr": 'Sınıf 21/22, hafif konut',
+            "es": 'Clase 21/22, uso doméstico ligero'},
+        'NK 23, Wohnen stark': {
+            "en": 'Class 23, heavy domestic',
+            "tr": 'Sınıf 23, yoğun konut',
+            "es": 'Clase 23, uso doméstico intenso'},
+        'NK 31, Gewerbe leicht': {
+            "en": 'Class 31, light commercial',
+            "tr": 'Sınıf 31, hafif ticari',
+            "es": 'Clase 31, uso comercial ligero'},
+        'NK 32, Gewerbe normal': {
+            "en": 'Class 32, general commercial',
+            "tr": 'Sınıf 32, normal ticari',
+            "es": 'Clase 32, uso comercial normal'},
+        'NK 33, Gewerbe stark': {
+            "en": 'Class 33, heavy commercial',
+            "tr": 'Sınıf 33, yoğun ticari',
+            "es": 'Clase 33, uso comercial intenso'},
+        'Renovierungsstufen (Laminat oder Vinyl) aufsetzen': {
+            "en": 'Fit renovation steps (laminate or vinyl)',
+            "tr": 'Yenileme basamakları takma (laminat veya vinil)',
+            "es": 'Colocar peldaños de renovación (laminado o vinilo)'},
+        'Rollenware': {
+            "en": 'Sheet vinyl',
+            "tr": 'Rulo vinil',
+            "es": 'Vinilo en rollo'},
+        'Römischer Verband': {
+            "en": 'Roman (multi-format) pattern',
+            "tr": 'Roma deseni (çok ebatlı)',
+            "es": 'Aparejo romano (varios formatos)'},
+        'SPC, Rigid-Klick': {
+            "en": 'SPC, rigid click',
+            "tr": 'SPC, sert klik',
+            "es": 'SPC, clic rígido'},
+        'Teilweise möbliert': {
+            "en": 'Partly furnished',
+            "tr": 'Kısmen eşyalı',
+            "es": 'Parcialmente amueblado'},
+        'Trittschalldämmung': {
+            "en": 'Impact sound insulation',
+            "tr": 'Darbe sesi yalıtımı',
+            "es": 'Aislamiento acústico contra impactos'},
+        'WPC-Dielen': {
+            "en": 'WPC decking',
+            "tr": 'WPC deck tahtası',
+            "es": 'Tarima de WPC'},
+        'Wärmedämmung': {
+            "en": 'Thermal insulation',
+            "tr": 'Isı yalıtımı',
+            "es": 'Aislamiento térmico'},
+        'Zementestrich (CT)': {
+            "en": 'Cement screed (CT)',
+            "tr": 'Çimento şap (CT)',
+            "es": 'Solera de cemento (CT)'},
+    },
+    "QUOTE_LINES": {
+        'Abdichtung mit Anschlüssen': {
+            "en": 'Waterproofing with junctions',
+            "tr": 'Bağlantılarla birlikte su yalıtımı',
+            "es": 'Impermeabilización con encuentros'},
+        'Alte Sesselleisten demontieren': {
+            "en": 'Remove old skirting boards',
+            "tr": 'Eski süpürgelikleri sökme',
+            "es": 'Desmontar rodapiés antiguos'},
+        'Alte Sockelleisten demontieren': {
+            "en": 'Remove old skirting boards',
+            "tr": 'Eski süpürgelikleri sökme',
+            "es": 'Desmontar rodapiés antiguos'},
+        'Alten Belag entfernen und entsorgen': {
+            "en": 'Remove and dispose of old surface',
+            "tr": 'Eski kaplamayı söküp bertaraf etme',
+            "es": 'Retirar y desechar el pavimento antiguo'},
+        'Alten Belag von den Stufen entfernen': {
+            "en": 'Remove old covering from the steps',
+            "tr": 'Basamaklardan eski kaplamayı sökme',
+            "es": 'Retirar el revestimiento antiguo de los peldaños'},
+        'Ausschnitt für Heizungsrohr': {
+            "en": 'Cut-out for heating pipe',
+            "tr": 'Kalorifer borusu için kesim',
+            "es": 'Recorte para tubo de calefacción'},
+        'Bewehrungsmatten einlegen': {
+            "en": 'Lay reinforcement mesh',
+            "tr": 'Donatı hasırı yerleştirme',
+            "es": 'Colocar mallazo de armadura'},
+        'Entwässerung, Rinne oder Tropfkante': {
+            "en": 'Drainage, gutter or drip edge',
+            "tr": 'Drenaj, oluk veya damlalık',
+            "es": 'Desagüe, canalón o goterón'},
+        'Estrich einbringen, verdichten und abziehen': {
+            "en": 'Place, compact and screed off',
+            "tr": 'Şabı dökme, sıkıştırma ve mastarlama',
+            "es": 'Verter, compactar y reglear la solera'},
+        'Estrichzusatz für Fußbodenheizung': {
+            "en": 'Screed additive for underfloor heating',
+            "tr": 'Yerden ısıtma için şap katkısı',
+            "es": 'Aditivo de solera para suelo radiante'},
+        'Feinsteinzeug frostsicher verlegen inkl. Material': {
+            "en": 'Lay frost-proof porcelain stoneware incl. material',
+            "tr": 'Dona dayanıklı porselen karo döşeme, malzeme dahil',
+            "es": 'Colocar gres porcelánico resistente a heladas, material incluido'},
+        'Fliesen liefern': {
+            "en": 'Supply tiles',
+            "tr": 'Fayans tedariki',
+            "es": 'Suministro de baldosas'},
+        'Flüssigbeschichtung als Nutzschicht': {
+            "en": 'Liquid coating as wearing layer',
+            "tr": 'Kullanım katmanı olarak sıvı kaplama',
+            "es": 'Revestimiento líquido como capa de uso'},
+        'Großformatfliesen liefern': {
+            "en": 'Supply large-format tiles',
+            "tr": 'Büyük ebat fayans tedariki',
+            "es": 'Suministro de baldosas de gran formato'},
+        'Grundieren': {
+            "en": 'Prime',
+            "tr": 'Astar',
+            "es": 'Imprimar'},
+        'Grundreinigung': {
+            "en": 'Deep cleaning',
+            "tr": 'Temel temizlik',
+            "es": 'Limpieza a fondo'},
+        'Laminat liefern': {
+            "en": 'Supply laminate',
+            "tr": 'Laminat tedariki',
+            "es": 'Suministro de laminado'},
+        'Linoleum liefern': {
+            "en": 'Supply linoleum',
+            "tr": 'Linolyum tedariki',
+            "es": 'Suministro de linóleo'},
+        'Linoleum zuschneiden und verlegen': {
+            "en": 'Cut and lay linoleum',
+            "tr": 'Linolyum kesme ve döşeme',
+            "es": 'Cortar y colocar linóleo'},
+        'Linoleumkleber': {
+            "en": 'Linoleum adhesive',
+            "tr": 'Linolyum yapıştırıcısı',
+            "es": 'Adhesivo para linóleo'},
+        'Massivholz-Aufsatzstufe zuschneiden und aufsetzen': {
+            "en": 'Cut and fit solid wood overlay step',
+            "tr": 'Masif ahşap kaplama basamağı kesme ve takma',
+            "es": 'Cortar y colocar peldaño superpuesto de madera maciza'},
+        'Mehraufwand Epoxidharzfuge': {
+            "en": 'Extra for epoxy grout',
+            "tr": 'Epoksi derz için ek iş',
+            "es": 'Suplemento por junta epoxi'},
+        'Mosaik liefern': {
+            "en": 'Supply mosaic',
+            "tr": 'Mozaik tedariki',
+            "es": 'Suministro de mosaico'},
+        'Naturstein liefern': {
+            "en": 'Supply natural stone',
+            "tr": 'Doğal taş tedariki',
+            "es": 'Suministro de piedra natural'},
+        'Naturstein verlegen (Kombiverfahren)': {
+            "en": 'Lay natural stone (buttering-floating)',
+            "tr": 'Doğal taş döşeme (kombine yöntem)',
+            "es": 'Colocar piedra natural (doble encolado)'},
+        'Natursteinkleber und Fugenmasse': {
+            "en": 'Natural stone adhesive and grout',
+            "tr": 'Doğal taş yapıştırıcısı ve derz dolgusu',
+            "es": 'Adhesivo para piedra natural y lechada'},
+        'Nähte fräsen und verschweißen': {
+            "en": 'Groove and weld seams',
+            "tr": 'Ek yerlerini frezeleme ve kaynatma',
+            "es": 'Fresar y soldar juntas'},
+        'PE-Folie auslegen': {
+            "en": 'Lay PE sheet',
+            "tr": 'PE folyo serme',
+            "es": 'Extender lámina de PE'},
+        'Pad-Zwischenschliff': {
+            "en": 'Intermediate pad sanding',
+            "tr": 'Ped ile ara zımpara',
+            "es": 'Lijado intermedio con disco'},
+        'Parkett liefern': {
+            "en": 'Supply parquet',
+            "tr": 'Parke tedariki',
+            "es": 'Suministro de parqué'},
+        'Parkett schwimmend verlegen (Klick) mit Trittschall': {
+            "en": 'Lay floating click parquet with underlay',
+            "tr": 'Yüzer klik parke döşeme, ses yalıtımıyla',
+            "es": 'Colocar parqué flotante (clic) con base acústica'},
+        'Pflegemittel für Lack auftragen': {
+            "en": 'Apply care product for lacquer',
+            "tr": 'Vernik bakım ürünü sürme',
+            "es": 'Aplicar producto de mantenimiento para barniz'},
+        'Pflegeöl auftragen und einpolieren': {
+            "en": 'Apply and buff care oil',
+            "tr": 'Bakım yağı sürme ve parlatma',
+            "es": 'Aplicar y pulir aceite de mantenimiento'},
+        'Randdämmstreifen setzen': {
+            "en": 'Fit edge insulation strips',
+            "tr": 'Kenar yalıtım şeridi yerleştirme',
+            "es": 'Colocar bandas perimetrales'},
+        'Renovierungsstufe zuschneiden und aufsetzen': {
+            "en": 'Cut and fit renovation step',
+            "tr": 'Yenileme basamağı kesme ve takma',
+            "es": 'Cortar y colocar peldaño de renovación'},
+        'Schnellzement-Zuschlag': {
+            "en": 'Fast-setting cement surcharge',
+            "tr": 'Hızlı çimento farkı',
+            "es": 'Suplemento por cemento rápido'},
+        'Sesselleiste mit Ecken und Befestigung': {
+            "en": 'Skirting board with corners and fixings',
+            "tr": 'Köşe ve bağlantı elemanlarıyla süpürgelik',
+            "es": 'Rodapié con esquinas y fijaciones'},
+        'Sesselleisten zuschneiden und montieren': {
+            "en": 'Cut and fit skirting boards',
+            "tr": 'Süpürgelikleri kesme ve monte etme',
+            "es": 'Cortar y montar rodapiés'},
+        'Sockelleiste mit Ecken und Befestigung': {
+            "en": 'Skirting board with corners and fixings',
+            "tr": 'Köşe ve bağlantı elemanlarıyla süpürgelik',
+            "es": 'Rodapié con esquinas y fijaciones'},
+        'Sockelleisten zuschneiden und montieren': {
+            "en": 'Cut and fit skirting boards',
+            "tr": 'Süpürgelikleri kesme ve monte etme',
+            "es": 'Cortar y montar rodapiés'},
+        'Stufe abschleifen (3 Durchgänge)': {
+            "en": 'Sand step (3 passes)',
+            "tr": 'Basamak zımparalama (3 geçiş)',
+            "es": 'Lijar peldaño (3 pasadas)'},
+        'Türblatt kürzen': {
+            "en": 'Shorten door leaf',
+            "tr": 'Kapı kanadını kısaltma',
+            "es": 'Recortar hoja de puerta'},
+        'Vinyl liefern': {
+            "en": 'Supply vinyl',
+            "tr": 'Vinil tedariki',
+            "es": 'Suministro de vinilo'},
+        'WPC-Dielen auf Unterkonstruktion': {
+            "en": 'WPC decking on substructure',
+            "tr": 'Alt konstrüksiyon üzerine WPC deck',
+            "es": 'Tarima de WPC sobre rastreles'},
+        'Wandanschluss abdichten': {
+            "en": 'Seal the wall junction',
+            "tr": 'Duvar birleşimini yalıtma',
+            "es": 'Impermeabilizar el encuentro con el muro'},
+        'Wärmedämmung verlegen': {
+            "en": 'Lay thermal insulation',
+            "tr": 'Isı yalıtımı serme',
+            "es": 'Colocar aislamiento térmico'},
+        'Zweimal lackieren oder ölen': {
+            "en": 'Lacquer or oil twice',
+            "tr": 'İki kat vernik veya yağ',
+            "es": 'Barnizar o aceitar dos veces'},
+        'Übergangsprofil setzen': {
+            "en": 'Fit transition profile',
+            "tr": 'Geçiş profili takma',
+            "es": 'Colocar perfil de transición'},
+    },
+    "NOTES": {
+        'Das Kürzen der angegebenen Türblätter ist im Preis enthalten. Weitere Tischlerarbeiten (Zargen, Beschläge) sind nicht enthalten.': {
+            "en": 'Shortening the stated door leaves is included in the price. Other joinery (frames, fittings) is not included.',
+            "tr": 'Belirtilen kapı kanatlarının kısaltılması fiyata dahildir. Diğer marangozluk işleri (kasa, donanım) dahil değildir.',
+            "es": 'El recorte de las hojas de puerta indicadas está incluido en el precio. Otros trabajos de carpintería (marcos, herrajes) no están incluidos.'},
+        'Der Raum ist vor Arbeitsbeginn bauseits zu räumen. Möbelrücken ist nicht enthalten und wird bei Bedarf nach Aufwand verrechnet.': {
+            "en": 'The customer is to clear the room before work starts. Moving furniture is not included and is charged as incurred if needed.',
+            "tr": 'Oda, işe başlamadan önce müşteri tarafından boşaltılmalıdır. Mobilya taşıma dahil değildir; gerekirse harcanan emeğe göre faturalanır.',
+            "es": 'El cliente debe vaciar la habitación antes de empezar. Mover muebles no está incluido y, si es necesario, se factura según el esfuerzo.'},
+        'Eine Imprägnierung des Natursteins ist nicht enthalten und wird bei Bedarf gesondert angeboten.': {
+            "en": 'Impregnating the natural stone is not included and is quoted separately if needed.',
+            "tr": 'Doğal taşın emprenye edilmesi dahil değildir; gerekirse ayrıca teklif edilir.',
+            "es": 'La impregnación de la piedra natural no está incluida y, si es necesaria, se presupuesta aparte.'},
+        'Fliesen bzw. Bodenbelag sind in der gewählten Qualität samt Verschnitt im Preis enthalten, ebenso Verlegung und Verlegematerial (Kleber, Fuge, Dämmung).': {
+            "en": 'Tiles or floor covering in the chosen quality, including offcuts, are included in the price, as are laying and laying materials (adhesive, grout, insulation).',
+            "tr": 'Seçilen kalitede fayans veya zemin kaplaması fire dahil fiyata dahildir; döşeme ve döşeme malzemesi (yapıştırıcı, derz, yalıtım) de dahildir.',
+            "es": 'Las baldosas o el revestimiento en la calidad elegida, con recortes, están incluidos en el precio, al igual que la colocación y el material de colocación (adhesivo, junta, aislamiento).'},
+        'Genagelte oder geschraubte Verlegung setzt einen tragfähigen Holzuntergrund (Blindboden oder Lagerhölzer) voraus.': {
+            "en": 'Nailed or screwed laying requires a load-bearing timber base (subfloor or battens).',
+            "tr": 'Çivili veya vidalı döşeme, taşıyıcı bir ahşap zemin (kör döşeme veya kadronlar) gerektirir.',
+            "es": 'La colocación clavada o atornillada requiere una base de madera resistente (contrapiso o rastreles).'},
+        'Bitte räumen Sie den Raum vorher leer; Möbelrücken ist nicht im Preis.': {
+            "en": 'Please clear the room beforehand; moving furniture is not in the price.',
+            "tr": 'Lütfen odayı önceden boşaltın; mobilya taşıma fiyata dahil değildir.',
+            "es": 'Por favor, vacíe la habitación antes; mover muebles no está en el precio.'},
+        'Der Bodenbelag ist im Preis, samt Verlegen und Verlegematerial.': {
+            "en": 'The floor covering is in the price, with laying and laying materials.',
+            "tr": 'Zemin kaplaması, döşeme ve döşeme malzemesiyle birlikte fiyata dahildir.',
+            "es": 'El revestimiento está en el precio, con la colocación y el material de colocación.'},
+        'Den geschliffenen Boden später ohne Schleifen auffrischen.': {
+            "en": 'Refresh the sanded floor later without sanding.',
+            "tr": 'Zımparalanan zemini daha sonra zımparasız tazeleyin.',
+            "es": 'Renovar más adelante el suelo lijado sin lijar.'},
+        'Nach dem Abbruch neuen Estrich einbringen.': {
+            "en": 'Lay new screed after the removal.',
+            "tr": 'Söküm sonrası yeni şap dökün.',
+            "es": 'Colocar solera nueva tras la demolición.'},
+    },
+}
+for _name, _rows in _WAVE_E_P07.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P07 row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave E P07 ──
 
 
 # Every table in this module, in the order a lookup should try them. Split by

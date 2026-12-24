@@ -2309,7 +2309,8 @@
     },
     "estrich_folgt": {
       "severity": "medium",
-      "de": "Estricharbeiten sind nicht enthalten und erfolgen durch das Folgegewerk."
+      "de": "Estricharbeiten sind nicht enthalten und erfolgen durch das Folgegewerk.",
+      "target_job_key": "estrich.verlegen"
     },
     "aufbauhoehe": {
       "severity": "medium",
@@ -3158,6 +3159,30 @@
     "mikrozement_fliesen": {
       "severity": "medium",
       "de": "Alte Fliesen müssen fest sitzen. Das Befestigen oder Entfernen loser Fliesen ist nicht enthalten."
+    },
+    "belag_enthalten": {
+      "severity": "medium",
+      "de": "Fliesen bzw. Bodenbelag sind in der gewählten Qualität samt Verschnitt im Preis enthalten, ebenso Verlegung und Verlegematerial (Kleber, Fuge, Dämmung).",
+      "buyer_de": "Der Bodenbelag ist im Preis, samt Verlegen und Verlegematerial.",
+      "buyer_kind": "inkl"
+    },
+    "tuerblatt_kuerzen_enthalten": {
+      "severity": "medium",
+      "de": "Das Kürzen der angegebenen Türblätter ist im Preis enthalten. Weitere Tischlerarbeiten (Zargen, Beschläge) sind nicht enthalten."
+    },
+    "moebel_boden": {
+      "severity": "medium",
+      "de": "Der Raum ist vor Arbeitsbeginn bauseits zu räumen. Möbelrücken ist nicht enthalten und wird bei Bedarf nach Aufwand verrechnet.",
+      "buyer_de": "Bitte räumen Sie den Raum vorher leer; Möbelrücken ist nicht im Preis.",
+      "buyer_kind": "vorbereitung"
+    },
+    "parkett_genagelt": {
+      "severity": "low",
+      "de": "Genagelte oder geschraubte Verlegung setzt einen tragfähigen Holzuntergrund (Blindboden oder Lagerhölzer) voraus."
+    },
+    "naturstein_impraegnierung": {
+      "severity": "medium",
+      "de": "Eine Imprägnierung des Natursteins ist nicht enthalten und wird bei Bedarf gesondert angeboten."
     }
   },
   "jobs": [
@@ -13326,6 +13351,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fliesen entfernen",
+        "Fliesen abschlagen"
+      ],
+      "aliases_de_de": [
+        "Fliesen entfernen",
+        "Fliesen abschlagen"
       ]
     },
     {
@@ -13585,6 +13618,30 @@
       "band_basis": "per_unit",
       "sources": [
         {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten",
+          "figure": "Material/Gesamt je m²: Keramik 30x30 8–20/43–70, Feinsteinzeug 60x60 10–25/50–85, XXL 20–50/75–130, Naturstein 30–100/80–180, Mosaik 25–80/85–180; Aufpreis Halbverband +5–10, Diagonal +10–20, Fischgrät +15–30, Römischer Verband +20–40 €/m²; Mehrverschnitt gerade 5–10 %, Halbverband 8–12 %, Diagonal 15–20 %, Fischgrät 20–25 %, Römisch 10–15 %",
+          "unit": "m²",
+          "as_of": "2026-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/bodenverlegung/laminat-verlegen-kosten/",
+          "figure": "Laminat verlegen lassen durchschnittlich 30–70 €/m² (Material und Verlegung); Material NK 21 ca. 5–7, NK 22 5–9, NK 23 7–13, NK 31 12–15, NK 32 15–20, NK 33 20–30 €/m²; Tür kürzen ca. 30–80 € pro Tür; Profile ca. 5–30 € pro Stück; Ausschnitte für Heizungsrohre ab 10 € pro Stück; Sockelleisten 8–15 €/lfm, Montage 5–7 €/lfm",
+          "unit": "m²",
+          "as_of": "2026-12-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://skylinebau.com/fliesen-verlegen-wien",
+          "figure": "Richtwerte netto für die Arbeitsleistung: Naturstein (Marmor, Granit, Kalkstein) 110–180 €/m²; Epoxidharzfuge statt Zementfuge +22–45 €; Material Naturstein 60–180 €",
+          "unit": "m²",
+          "as_of": "2026-10",
+          "vat": "net",
+          "country": "AT"
+        },
+        {
           "url": "https://www.fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen",
           "figure": "Boden 35-60 (Ø 45)",
           "unit": "m²",
@@ -13632,7 +13689,7 @@
       },
       "band_as_of": {
         "AT": "2026-10",
-        "DE": "2026-11"
+        "DE": "2026-12-04"
       },
       "group": "Boden & Fliesen",
       "segment": "Fliesenleger",
@@ -13641,6 +13698,16 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "belag_bauseits": {
+          "False": {
+            "DE": [
+              50,
+              85
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "untergrund",
@@ -13704,6 +13771,14 @@
             "holzdielen": [
               "entkopplung"
             ]
+          },
+          "material_uplift_ops": {
+            "fliesen_bestand": [
+              "silikon",
+              "kleber",
+              "abdichtung",
+              "entkopplung"
+            ]
           }
         },
         {
@@ -13717,25 +13792,52 @@
               "Gerade / im Verband"
             ],
             [
+              "halbverband",
+              "Halbverband oder Läuferverband"
+            ],
+            [
               "diagonal",
               "Diagonal"
             ],
             [
+              "fischgraet",
+              "Fischgrät"
+            ],
+            [
+              "roemisch",
+              "Römischer Verband"
+            ],
+            [
               "muster",
-              "Muster, Fischgrät oder Bordüre"
+              "Bordüre oder anderes Muster"
             ]
           ],
           "affects": "variant",
           "default": "gerade",
           "note_if": {
+            "halbverband": "verschnitt_muster",
             "diagonal": "verschnitt_muster",
+            "fischgraet": "verschnitt_muster",
+            "roemisch": "verschnitt_muster",
             "muster": "verschnitt_muster"
           },
           "help_de": "",
           "uplift": {
+            "halbverband": [
+              0.214,
+              0.427
+            ],
             "diagonal": [
-              0.1,
-              0.18
+              0.427,
+              0.855
+            ],
+            "fischgraet": [
+              0.641,
+              1.282
+            ],
+            "roemisch": [
+              0.855,
+              1.709
             ],
             "muster": [
               0.2,
@@ -13743,9 +13845,21 @@
             ]
           },
           "material_uplift": {
+            "halbverband": [
+              0.005,
+              0.042
+            ],
             "diagonal": [
-              0.06,
-              0.12
+              0.07,
+              0.116
+            ],
+            "fischgraet": [
+              0.116,
+              0.163
+            ],
+            "roemisch": [
+              0.023,
+              0.07
             ],
             "muster": [
               0.1,
@@ -13753,7 +13867,38 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "halbverband": [
+              "belag"
+            ],
+            "diagonal": [
+              "belag"
+            ],
+            "fischgraet": [
+              "belag"
+            ],
+            "roemisch": [
+              "belag"
+            ],
+            "muster": [
+              "belag"
+            ]
+          },
+          "uplift_ops": {
+            "halbverband": [
+              "verlegen"
+            ],
+            "diagonal": [
+              "verlegen"
+            ],
+            "fischgraet": [
+              "verlegen"
+            ],
+            "roemisch": [
+              "verlegen"
+            ]
+          }
         },
         {
           "key": "raum",
@@ -13833,13 +13978,83 @@
           "affects": "note",
           "default": false,
           "note_if": {
-            "True": "tuerblatt_kuerzen"
+            "True": "tuerblatt_kuerzen_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "tuerblatt"
+            ]
+          }
+        },
+        {
+          "key": "tueren_anzahl",
+          "label_de": "Anzahl Türblätter zum Kürzen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "tuerblatt"
+          ]
+        },
+        {
+          "key": "uebergangsprofile",
+          "label_de": "Übergangsprofile",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "profil"
+          ]
+        },
+        {
+          "key": "fuge",
+          "label_de": "Fugenmaterial",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zement",
+              "Zementfuge"
+            ],
+            [
+              "epoxid",
+              "Epoxidharzfuge"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zement",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "epoxid": [
+              "epoxid"
+            ]
+          }
         },
         {
           "key": "belag_bauseits",
@@ -13851,7 +14066,77 @@
           "default": true,
           "note_if": {
             "True": "belag_beigestellt",
-            "False": "belag_nicht_enthalten"
+            "False": "belag_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "belag_qualitaet",
+          "label_de": "Belagqualität, wenn der Betrieb liefert",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keramik",
+              "Keramik, Standardformat"
+            ],
+            [
+              "feinsteinzeug",
+              "Feinsteinzeug bis 60x60"
+            ]
+          ],
+          "affects": "variant",
+          "default": "feinsteinzeug",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "keramik": [
+              -0.543,
+              0.143
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "keramik": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "bo_moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise möbliert"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "teilweise": "moebel_boden",
+            "voll": "moebel_boden"
           },
           "help_de": "",
           "uplift": {},
@@ -14028,17 +14313,113 @@
           "optional": true,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "belag",
+          "label_de": "Fliesen liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            10,
+            25
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tuerblatt",
+          "label_de": "Türblatt kürzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "tueren_anzahl"
+        },
+        {
+          "key": "profil",
+          "label_de": "Übergangsprofil setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            5.0,
+            30.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "uebergangsprofile"
+        },
+        {
+          "key": "epoxid",
+          "label_de": "Mehraufwand Epoxidharzfuge",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            10.0,
+            17.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ],
       "aliases_de_at": [
         "Fliesen legen",
         "Boden fliesen",
-        "Fliesenleger"
+        "Fliesenleger",
+        "Fliesen auf Fliesen"
       ],
       "aliases_de_de": [
         "Fliesen legen",
         "Boden fliesen",
-        "Fliesenleger"
+        "Fliesenleger",
+        "Fliesen auf Fliesen"
       ],
       "buyer_questions": [
         {
@@ -14134,6 +14515,22 @@
       ],
       "band_basis": "per_unit",
       "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten",
+          "figure": "Material/Gesamt je m²: Keramik 30x30 8–20/43–70, Feinsteinzeug 60x60 10–25/50–85, XXL 20–50/75–130, Naturstein 30–100/80–180, Mosaik 25–80/85–180; Aufpreis Halbverband +5–10, Diagonal +10–20, Fischgrät +15–30, Römischer Verband +20–40 €/m²; Mehrverschnitt gerade 5–10 %, Halbverband 8–12 %, Diagonal 15–20 %, Fischgrät 20–25 %, Römisch 10–15 %",
+          "unit": "m²",
+          "as_of": "2026-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://skylinebau.com/fliesen-verlegen-wien",
+          "figure": "Richtwerte netto für die Arbeitsleistung: Naturstein (Marmor, Granit, Kalkstein) 110–180 €/m²; Epoxidharzfuge statt Zementfuge +22–45 €; Material Naturstein 60–180 €",
+          "unit": "m²",
+          "as_of": "2026-10",
+          "vat": "net",
+          "country": "AT"
+        },
         {
           "url": "https://www.fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen",
           "figure": "Wand 40-65",
@@ -14252,7 +14649,19 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "gipskarton": [
+              "silikon",
+              "kleber",
+              "abdichtung"
+            ],
+            "fliesen_bestand": [
+              "silikon",
+              "kleber",
+              "abdichtung"
+            ]
+          }
         },
         {
           "key": "verlegeart",
@@ -14265,25 +14674,52 @@
               "Gerade / im Verband"
             ],
             [
+              "halbverband",
+              "Halbverband oder Läuferverband"
+            ],
+            [
               "diagonal",
               "Diagonal"
             ],
             [
+              "fischgraet",
+              "Fischgrät"
+            ],
+            [
+              "roemisch",
+              "Römischer Verband"
+            ],
+            [
               "muster",
-              "Muster, Fischgrät oder Bordüre"
+              "Bordüre oder anderes Muster"
             ]
           ],
           "affects": "variant",
           "default": "gerade",
           "note_if": {
+            "halbverband": "verschnitt_muster",
             "diagonal": "verschnitt_muster",
+            "fischgraet": "verschnitt_muster",
+            "roemisch": "verschnitt_muster",
             "muster": "verschnitt_muster"
           },
           "help_de": "",
           "uplift": {
+            "halbverband": [
+              0.189,
+              0.377
+            ],
             "diagonal": [
-              0.1,
-              0.18
+              0.377,
+              0.754
+            ],
+            "fischgraet": [
+              0.566,
+              1.131
+            ],
+            "roemisch": [
+              0.754,
+              1.508
             ],
             "muster": [
               0.2,
@@ -14291,9 +14727,21 @@
             ]
           },
           "material_uplift": {
+            "halbverband": [
+              0.005,
+              0.042
+            ],
             "diagonal": [
-              0.06,
-              0.12
+              0.07,
+              0.116
+            ],
+            "fischgraet": [
+              0.116,
+              0.163
+            ],
+            "roemisch": [
+              0.023,
+              0.07
             ],
             "muster": [
               0.1,
@@ -14301,7 +14749,38 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "halbverband": [
+              "belag"
+            ],
+            "diagonal": [
+              "belag"
+            ],
+            "fischgraet": [
+              "belag"
+            ],
+            "roemisch": [
+              "belag"
+            ],
+            "muster": [
+              "belag"
+            ]
+          },
+          "uplift_ops": {
+            "halbverband": [
+              "verlegen"
+            ],
+            "diagonal": [
+              "verlegen"
+            ],
+            "fischgraet": [
+              "verlegen"
+            ],
+            "roemisch": [
+              "verlegen"
+            ]
+          }
         },
         {
           "key": "raum",
@@ -14395,6 +14874,35 @@
           ]
         },
         {
+          "key": "fuge",
+          "label_de": "Fugenmaterial",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zement",
+              "Zementfuge"
+            ],
+            [
+              "epoxid",
+              "Epoxidharzfuge"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zement",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "epoxid": [
+              "epoxid"
+            ]
+          }
+        },
+        {
           "key": "belag_bauseits",
           "label_de": "Belag wird beigestellt",
           "type": "bool",
@@ -14404,13 +14912,52 @@
           "default": true,
           "note_if": {
             "True": "belag_beigestellt",
-            "False": "belag_nicht_enthalten"
+            "False": "belag_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "belag_qualitaet",
+          "label_de": "Belagqualität, wenn der Betrieb liefert",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keramik",
+              "Keramik, Standardformat"
+            ],
+            [
+              "feinsteinzeug",
+              "Feinsteinzeug"
+            ]
+          ],
+          "affects": "variant",
+          "default": "keramik",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "feinsteinzeug": [
+              -0.286,
+              0.786
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "feinsteinzeug": [
+              "belag"
+            ]
+          }
         }
       ],
       "note_keys": [],
@@ -14582,15 +15129,65 @@
           "tier_min": "basic",
           "note_keys": [],
           "qty_from": "bohrungen"
+        },
+        {
+          "key": "belag",
+          "label_de": "Fliesen liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            8,
+            20
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "epoxid",
+          "label_de": "Mehraufwand Epoxidharzfuge",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            10.0,
+            17.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ],
       "aliases_de_at": [
         "Wand fliesen",
-        "Bad fliesen"
+        "Bad fliesen",
+        "Küchenrückwand fliesen",
+        "Fliesenspiegel"
       ],
       "aliases_de_de": [
         "Wand fliesen",
-        "Bad fliesen"
+        "Bad fliesen",
+        "Küchenrückwand fliesen",
+        "Fliesenspiegel"
       ],
       "buyer_questions": [
         {
@@ -14658,6 +15255,22 @@
       "band_basis": "per_unit",
       "sources": [
         {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten",
+          "figure": "Material/Gesamt je m²: Keramik 30x30 8–20/43–70, Feinsteinzeug 60x60 10–25/50–85, XXL 20–50/75–130, Naturstein 30–100/80–180, Mosaik 25–80/85–180; Aufpreis Halbverband +5–10, Diagonal +10–20, Fischgrät +15–30, Römischer Verband +20–40 €/m²; Mehrverschnitt gerade 5–10 %, Halbverband 8–12 %, Diagonal 15–20 %, Fischgrät 20–25 %, Römisch 10–15 %",
+          "unit": "m²",
+          "as_of": "2026-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://skylinebau.com/fliesen-verlegen-wien",
+          "figure": "Richtwerte netto für die Arbeitsleistung: Naturstein (Marmor, Granit, Kalkstein) 110–180 €/m²; Epoxidharzfuge statt Zementfuge +22–45 €; Material Naturstein 60–180 €",
+          "unit": "m²",
+          "as_of": "2026-10",
+          "vat": "net",
+          "country": "AT"
+        },
+        {
           "url": "https://skylinebau.com/fliesen-verlegen-wien",
           "figure": "Großformat ab 60x120 85-150",
           "unit": "m²",
@@ -14717,6 +15330,16 @@
       "hours_factor": {
         "DE": 0.82
       },
+      "band_by_answer": {
+        "belag_bauseits": {
+          "False": {
+            "DE": [
+              75,
+              130
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "format",
@@ -14760,7 +15383,16 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "120x240": [
+              "nivellieren",
+              "silikon",
+              "kleber",
+              "abdichtung",
+              "entkopplung"
+            ]
+          }
         },
         {
           "key": "wand_boden",
@@ -14853,6 +15485,15 @@
             "holzdielen": [
               "entkopplung"
             ]
+          },
+          "material_uplift_ops": {
+            "fliesen_bestand": [
+              "nivellieren",
+              "silikon",
+              "kleber",
+              "abdichtung",
+              "entkopplung"
+            ]
           }
         },
         {
@@ -14925,6 +15566,35 @@
           "drops_disposal": {}
         },
         {
+          "key": "fuge",
+          "label_de": "Fugenmaterial",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zement",
+              "Zementfuge"
+            ],
+            [
+              "epoxid",
+              "Epoxidharzfuge"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zement",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "epoxid": [
+              "epoxid"
+            ]
+          }
+        },
+        {
           "key": "belag_bauseits",
           "label_de": "Belag wird beigestellt",
           "type": "bool",
@@ -14934,13 +15604,18 @@
           "default": true,
           "note_if": {
             "True": "belag_beigestellt",
-            "False": "belag_nicht_enthalten"
+            "False": "belag_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -15135,7 +15810,61 @@
           "optional": true,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "belag",
+          "label_de": "Großformatfliesen liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "epoxid",
+          "label_de": "Mehraufwand Epoxidharzfuge",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            10.0,
+            17.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Großformatfliesen",
+        "XXL-Fliesen"
+      ],
+      "aliases_de_de": [
+        "Großformatfliesen",
+        "XXL-Fliesen"
       ]
     },
     {
@@ -15161,6 +15890,14 @@
       ],
       "band_basis": "per_unit",
       "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten",
+          "figure": "Material/Gesamt je m²: Keramik 30x30 8–20/43–70, Feinsteinzeug 60x60 10–25/50–85, XXL 20–50/75–130, Naturstein 30–100/80–180, Mosaik 25–80/85–180; Aufpreis Halbverband +5–10, Diagonal +10–20, Fischgrät +15–30, Römischer Verband +20–40 €/m²; Mehrverschnitt gerade 5–10 %, Halbverband 8–12 %, Diagonal 15–20 %, Fischgrät 20–25 %, Römisch 10–15 %",
+          "unit": "m²",
+          "as_of": "2026-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
         {
           "url": "https://www.fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen",
           "figure": "Mosaik 60-100",
@@ -15220,6 +15957,16 @@
       "vat_treatment_de": null,
       "hours_factor": {
         "DE": 0.78
+      },
+      "band_by_answer": {
+        "belag_bauseits": {
+          "False": {
+            "DE": [
+              85,
+              180
+            ]
+          }
+        }
       },
       "guided_form": [
         {
@@ -15282,7 +16029,17 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "gipskarton": [
+              "kleber",
+              "abdichtung"
+            ],
+            "fliesen_bestand": [
+              "kleber",
+              "abdichtung"
+            ]
+          }
         },
         {
           "key": "raum",
@@ -15368,7 +16125,13 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "epoxid": [
+              "kleber",
+              "abdichtung"
+            ]
+          }
         },
         {
           "key": "belag_bauseits",
@@ -15380,13 +16143,18 @@
           "default": true,
           "note_if": {
             "True": "belag_beigestellt",
-            "False": "belag_nicht_enthalten"
+            "False": "belag_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
         }
       ],
       "note_keys": [],
@@ -15508,7 +16276,36 @@
           "note_keys": [
             "abdichtung_nassbereich"
           ]
+        },
+        {
+          "key": "belag",
+          "label_de": "Mosaik liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            25,
+            80
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Mosaikfliesen"
+      ],
+      "aliases_de_de": [
+        "Mosaikfliesen"
       ]
     },
     {
@@ -15830,6 +16627,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Treppenstufen fliesen"
+      ],
+      "aliases_de_de": [
+        "Treppenstufen fliesen"
       ]
     },
     {
@@ -16157,6 +16960,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Terrassenfliesen verlegen",
+        "Terrassenplatten verlegen"
+      ],
+      "aliases_de_de": [
+        "Terrassenfliesen verlegen",
+        "Terrassenplatten verlegen"
       ]
     },
     {
@@ -16444,6 +17255,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Dusche abdichten",
+        "Bad abdichten"
+      ],
+      "aliases_de_de": [
+        "Dusche abdichten",
+        "Bad abdichten"
       ]
     },
     {
@@ -16469,6 +17288,14 @@
       ],
       "band_basis": "per_unit",
       "sources": [
+        {
+          "url": "https://skylinebau.com/fliesen-verlegen-wien",
+          "figure": "Richtwerte netto für die Arbeitsleistung: Naturstein (Marmor, Granit, Kalkstein) 110–180 €/m²; Epoxidharzfuge statt Zementfuge +22–45 €; Material Naturstein 60–180 €",
+          "unit": "m²",
+          "as_of": "2026-10",
+          "vat": "net",
+          "country": "AT"
+        },
         {
           "url": "https://skylinebau.com/fliesen-verlegen-wien",
           "figure": "Fugensanierung 25-55",
@@ -16650,6 +17477,35 @@
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "fuge",
+          "label_de": "Fugenmaterial",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zement",
+              "Zementfuge"
+            ],
+            [
+              "epoxid",
+              "Epoxidharzfuge"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zement",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "epoxid": [
+              "epoxid"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -16749,7 +17605,38 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "epoxid",
+          "label_de": "Mehraufwand Epoxidharzfuge",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            10.0,
+            17.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fugen erneuern",
+        "Fliesenfugen sanieren"
+      ],
+      "aliases_de_de": [
+        "Fugen erneuern",
+        "Fliesenfugen sanieren"
       ]
     },
     {
@@ -16824,6 +17711,11 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "on_demand",
+        "price_from_quote": true,
+        "basis_de": "Silikonfugen sind Wartungsfugen. Ein fester Turnus ist nicht belegt; Intervall nach Sichtprüfung bitte selbst festlegen."
+      },
       "guided_form": [
         {
           "key": "laenge",
@@ -17355,11 +18247,13 @@
       ],
       "aliases_de_at": [
         "Fliese kaputt",
-        "Fliese gesprungen"
+        "Fliese gesprungen",
+        "Fliesen austauschen"
       ],
       "aliases_de_de": [
         "Fliese kaputt",
-        "Fliese gesprungen"
+        "Fliese gesprungen",
+        "Fliesen austauschen"
       ]
     },
     {
@@ -18126,6 +19020,22 @@
       "band_basis": "per_unit",
       "sources": [
         {
+          "url": "https://www.aroundhome.de/bodenverlegung/laminat-verlegen-kosten/",
+          "figure": "Laminat verlegen lassen durchschnittlich 30–70 €/m² (Material und Verlegung); Material NK 21 ca. 5–7, NK 22 5–9, NK 23 7–13, NK 31 12–15, NK 32 15–20, NK 33 20–30 €/m²; Tür kürzen ca. 30–80 € pro Tür; Profile ca. 5–30 € pro Stück; Ausschnitte für Heizungsrohre ab 10 € pro Stück; Sockelleisten 8–15 €/lfm, Montage 5–7 €/lfm",
+          "unit": "m²",
+          "as_of": "2026-12-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/laminatboden",
+          "figure": "Lieferung und Installation von Laminatfußböden, zusammen mit dem Material, 20–45 €/m²; Sockelleisten montieren 8–16 €/lm",
+          "unit": "m²",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
           "url": "https://www.daibau.at/baukostenrechner/laminatboden",
           "figure": "Laminat verlegen 20-40",
           "unit": "m²",
@@ -18166,6 +19076,20 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "belag_bauseits": {
+          "False": {
+            "AT": [
+              20,
+              45
+            ],
+            "DE": [
+              30,
+              70
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "untergrund",
@@ -18268,7 +19192,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "diagonal": [
+              "belag"
+            ],
+            "muster": [
+              "belag"
+            ]
+          }
         },
         {
           "key": "fussbodenheizung",
@@ -18296,13 +19228,72 @@
           "affects": "note",
           "default": false,
           "note_if": {
-            "True": "tuerblatt_kuerzen"
+            "True": "tuerblatt_kuerzen_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "tuerblatt"
+            ]
+          }
+        },
+        {
+          "key": "tueren_anzahl",
+          "label_de": "Anzahl Türblätter zum Kürzen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "tuerblatt"
+          ]
+        },
+        {
+          "key": "uebergangsprofile",
+          "label_de": "Übergangsprofile",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "profil"
+          ]
+        },
+        {
+          "key": "rohrausschnitte",
+          "label_de": "Ausschnitte für Heizungsrohre",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "rohr"
+          ]
         },
         {
           "key": "belag_bauseits",
@@ -18314,7 +19305,110 @@
           "default": true,
           "note_if": {
             "True": "belag_beigestellt",
-            "False": "belag_nicht_enthalten"
+            "False": "belag_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "belag_qualitaet",
+          "label_de": "Belagqualität, wenn der Betrieb liefert",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "nk21_22",
+              "NK 21/22, Wohnen leicht"
+            ],
+            [
+              "nk23",
+              "NK 23, Wohnen stark"
+            ],
+            [
+              "nk31",
+              "NK 31, Gewerbe leicht"
+            ],
+            [
+              "nk32",
+              "NK 32, Gewerbe normal"
+            ],
+            [
+              "nk33",
+              "NK 33, Gewerbe stark"
+            ]
+          ],
+          "affects": "variant",
+          "default": "nk23",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "nk21_22": [
+              -0.5,
+              -0.1
+            ],
+            "nk31": [
+              0.2,
+              0.5
+            ],
+            "nk32": [
+              0.5,
+              1.0
+            ],
+            "nk33": [
+              1.0,
+              2.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "nk21_22": [
+              "belag"
+            ],
+            "nk31": [
+              "belag"
+            ],
+            "nk32": [
+              "belag"
+            ],
+            "nk33": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "bo_moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise möbliert"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "teilweise": "moebel_boden",
+            "voll": "moebel_boden"
           },
           "help_de": "",
           "uplift": {},
@@ -18401,6 +19495,101 @@
           "tier_min": "basic",
           "note_keys": [],
           "qty_from": "sqrt:4"
+        },
+        {
+          "key": "belag",
+          "label_de": "Laminat liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            7,
+            13
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tuerblatt",
+          "label_de": "Türblatt kürzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "tueren_anzahl"
+        },
+        {
+          "key": "profil",
+          "label_de": "Übergangsprofil setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            5.0,
+            30.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "uebergangsprofile"
+        },
+        {
+          "key": "rohr",
+          "label_de": "Ausschnitt für Heizungsrohr",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "rohrausschnitte"
         }
       ],
       "aliases_de_at": [
@@ -18489,6 +19678,22 @@
       "sources": [
         {
           "url": "https://www.daibau.at/baukostenrechner/vinylbodenbelaege",
+          "figure": "Vinylboden inklusive Verlegung 35–95 €/m²; Rollenware 6–32, LVT 14–54, SPC 18–58 €/m²",
+          "unit": "m²",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.aroundhome.de/bodenverlegung/laminat-verlegen-kosten/",
+          "figure": "Laminat verlegen lassen durchschnittlich 30–70 €/m² (Material und Verlegung); Material NK 21 ca. 5–7, NK 22 5–9, NK 23 7–13, NK 31 12–15, NK 32 15–20, NK 33 20–30 €/m²; Tür kürzen ca. 30–80 € pro Tür; Profile ca. 5–30 € pro Stück; Ausschnitte für Heizungsrohre ab 10 € pro Stück; Sockelleisten 8–15 €/lfm, Montage 5–7 €/lfm",
+          "unit": "m²",
+          "as_of": "2026-12-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/vinylbodenbelaege",
           "figure": "Verlegung 10-30, Wien 10,80-18",
           "unit": "m²",
           "as_of": "2026",
@@ -18519,7 +19724,7 @@
       },
       "band_as_of": {
         "AT": "2026",
-        "DE": "2026-09-29"
+        "DE": "2026-12-04"
       },
       "group": "Boden & Fliesen",
       "segment": "Bodenleger",
@@ -18528,6 +19733,16 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "belag_bauseits": {
+          "False": {
+            "AT": [
+              35,
+              95
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "verlegung",
@@ -18563,7 +19778,13 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "vollflaechig": [
+              "spachteln",
+              "leisten"
+            ]
+          }
         },
         {
           "key": "untergrund",
@@ -18657,13 +19878,72 @@
           "affects": "note",
           "default": false,
           "note_if": {
-            "True": "tuerblatt_kuerzen"
+            "True": "tuerblatt_kuerzen_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "tuerblatt"
+            ]
+          }
+        },
+        {
+          "key": "tueren_anzahl",
+          "label_de": "Anzahl Türblätter zum Kürzen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "tuerblatt"
+          ]
+        },
+        {
+          "key": "uebergangsprofile",
+          "label_de": "Übergangsprofile",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "profil"
+          ]
+        },
+        {
+          "key": "rohrausschnitte",
+          "label_de": "Ausschnitte für Heizungsrohre",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "rohr"
+          ]
         },
         {
           "key": "belag_bauseits",
@@ -18675,7 +19955,88 @@
           "default": true,
           "note_if": {
             "True": "belag_beigestellt",
-            "False": "belag_nicht_enthalten"
+            "False": "belag_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "belag_qualitaet",
+          "label_de": "Belagqualität, wenn der Betrieb liefert",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "rolle",
+              "Rollenware"
+            ],
+            [
+              "lvt",
+              "LVT, Designvinyl"
+            ],
+            [
+              "spc",
+              "SPC, Rigid-Klick"
+            ]
+          ],
+          "affects": "variant",
+          "default": "lvt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "rolle": [
+              -0.824,
+              -0.059
+            ],
+            "spc": [
+              -0.471,
+              0.706
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "rolle": [
+              "belag"
+            ],
+            "spc": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "bo_moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise möbliert"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "teilweise": "moebel_boden",
+            "voll": "moebel_boden"
           },
           "help_de": "",
           "uplift": {},
@@ -18761,6 +20122,101 @@
           "tier_min": "basic",
           "note_keys": [],
           "qty_from": "sqrt:4"
+        },
+        {
+          "key": "belag",
+          "label_de": "Vinyl liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            14,
+            54
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tuerblatt",
+          "label_de": "Türblatt kürzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "tueren_anzahl"
+        },
+        {
+          "key": "profil",
+          "label_de": "Übergangsprofil setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            5.0,
+            30.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "uebergangsprofile"
+        },
+        {
+          "key": "rohr",
+          "label_de": "Ausschnitt für Heizungsrohr",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "rohrausschnitte"
         }
       ],
       "aliases_de_at": [
@@ -18827,7 +20283,7 @@
     {
       "key": "boden.parkett",
       "trade": "boden",
-      "label_de": "Parkett verlegen (verklebt)",
+      "label_de": "Parkett verlegen",
       "unit": "m2",
       "setup_hours": [
         1.0,
@@ -18847,6 +20303,22 @@
       ],
       "band_basis": "per_unit",
       "sources": [
+        {
+          "url": "https://www.aroundhome.de/bodenverlegung/parkett-verlegen-kosten/",
+          "figure": "Parkett inkl. Material und Verlegung 55–220 €/m²; Verlegung Mehrschicht 18–40, Massiv 30–60, Fischgrät 50–80 (verklebt 50–80); Parkettdielen Fichte/Kiefer 20–50, Eiche 40–120 €/m²; vollflächig verklebt 35–60, verschraubt 30–60 €/m²; 50 m² inkl. Material: Klick 2.750–5.500, verklebt 3.500–7.000, genagelt 4.500–8.750 €; Sockelleisten 7–20 €/lfm; Reinigen und Ölen ohne Schleifen 15–30, lackierte Oberfläche pflegen 5–15 €/m²",
+          "unit": "m²",
+          "as_of": "2026-12-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/bodenverlegung/laminat-verlegen-kosten/",
+          "figure": "Laminat verlegen lassen durchschnittlich 30–70 €/m² (Material und Verlegung); Material NK 21 ca. 5–7, NK 22 5–9, NK 23 7–13, NK 31 12–15, NK 32 15–20, NK 33 20–30 €/m²; Tür kürzen ca. 30–80 € pro Tür; Profile ca. 5–30 € pro Stück; Ausschnitte für Heizungsrohre ab 10 € pro Stück; Sockelleisten 8–15 €/lfm, Montage 5–7 €/lfm",
+          "unit": "m²",
+          "as_of": "2026-12-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
         {
           "url": "https://www.daibau.at/baukostenrechner/parkettverlegung",
           "figure": "30-45 inkl. Sockelleisten",
@@ -18887,7 +20359,7 @@
       },
       "band_as_of": {
         "AT": "2026",
-        "DE": "2026-09-29"
+        "DE": "2026-12-04"
       },
       "group": "Boden & Fliesen",
       "segment": "Bodenleger",
@@ -18896,7 +20368,64 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "belag_bauseits": {
+          "False": {
+            "DE": [
+              55,
+              220
+            ]
+          }
+        },
+        "verlegeart": {
+          "fischgraet": {
+            "DE": [
+              50,
+              80
+            ]
+          }
+        }
+      },
       "guided_form": [
+        {
+          "key": "pk_verlegung",
+          "label_de": "Verlegung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "verklebt",
+              "Vollflächig verklebt"
+            ],
+            [
+              "klick",
+              "Klick, schwimmend"
+            ],
+            [
+              "genagelt",
+              "Genagelt oder geschraubt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "verklebt",
+          "note_if": {
+            "genagelt": "parkett_genagelt"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "klick": [
+              "verkleben"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "klick": [
+              "klick"
+            ]
+          }
+        },
         {
           "key": "parkettart",
           "label_de": "Parkettart",
@@ -18910,6 +20439,10 @@
             [
               "massiv",
               "Massiv- oder Stabparkett, wird geschliffen"
+            ],
+            [
+              "dielen",
+              "Massivholzdielen, werden geschliffen"
             ]
           ],
           "affects": "variant",
@@ -18922,6 +20455,9 @@
           "drops_disposal": {},
           "adds": {
             "massiv": [
+              "schleifen"
+            ],
+            "dielen": [
               "schleifen"
             ]
           }
@@ -18995,14 +20531,19 @@
               "Diagonal"
             ],
             [
+              "fischgraet",
+              "Fischgrät"
+            ],
+            [
               "muster",
-              "Muster, Fischgrät oder Bordüre"
+              "Bordüre oder anderes Muster"
             ]
           ],
           "affects": "variant",
           "default": "gerade",
           "note_if": {
             "diagonal": "verschnitt_muster",
+            "fischgraet": "verschnitt_muster",
             "muster": "verschnitt_muster"
           },
           "help_de": "",
@@ -19010,6 +20551,10 @@
             "diagonal": [
               0.1,
               0.18
+            ],
+            "fischgraet": [
+              0.9,
+              1.6
             ],
             "muster": [
               0.2,
@@ -19021,13 +20566,33 @@
               0.06,
               0.12
             ],
+            "fischgraet": [
+              0.116,
+              0.163
+            ],
             "muster": [
               0.1,
               0.2
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "diagonal": [
+              "belag"
+            ],
+            "fischgraet": [
+              "belag"
+            ],
+            "muster": [
+              "belag"
+            ]
+          },
+          "uplift_ops": {
+            "fischgraet": [
+              "verkleben"
+            ]
+          }
         },
         {
           "key": "fussbodenheizung",
@@ -19055,13 +20620,72 @@
           "affects": "note",
           "default": false,
           "note_if": {
-            "True": "tuerblatt_kuerzen"
+            "True": "tuerblatt_kuerzen_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "tuerblatt"
+            ]
+          }
+        },
+        {
+          "key": "tueren_anzahl",
+          "label_de": "Anzahl Türblätter zum Kürzen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "tuerblatt"
+          ]
+        },
+        {
+          "key": "uebergangsprofile",
+          "label_de": "Übergangsprofile",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "profil"
+          ]
+        },
+        {
+          "key": "rohrausschnitte",
+          "label_de": "Ausschnitte für Heizungsrohre",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "rohr"
+          ]
         },
         {
           "key": "belag_bauseits",
@@ -19073,7 +20697,77 @@
           "default": true,
           "note_if": {
             "True": "belag_beigestellt",
-            "False": "belag_nicht_enthalten"
+            "False": "belag_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "belag_qualitaet",
+          "label_de": "Belagqualität, wenn der Betrieb liefert",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "nadelholz",
+              "Fichte oder Kiefer"
+            ],
+            [
+              "eiche",
+              "Eiche"
+            ]
+          ],
+          "affects": "variant",
+          "default": "eiche",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "nadelholz": [
+              -0.75,
+              -0.375
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "nadelholz": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "bo_moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise möbliert"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "teilweise": "moebel_boden",
+            "voll": "moebel_boden"
           },
           "help_de": "",
           "uplift": {},
@@ -19183,15 +20877,139 @@
           "tier_min": "basic",
           "note_keys": [],
           "qty_from": "sqrt:4"
+        },
+        {
+          "key": "belag",
+          "label_de": "Parkett liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            40,
+            120
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "klick",
+          "label_de": "Parkett schwimmend verlegen (Klick) mit Trittschall",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.2
+          ],
+          "material_per_unit": [
+            2.0,
+            5.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tuerblatt",
+          "label_de": "Türblatt kürzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "tueren_anzahl"
+        },
+        {
+          "key": "profil",
+          "label_de": "Übergangsprofil setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            5.0,
+            30.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "uebergangsprofile"
+        },
+        {
+          "key": "rohr",
+          "label_de": "Ausschnitt für Heizungsrohr",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "rohrausschnitte"
         }
       ],
       "aliases_de_at": [
         "Parkett legen",
-        "Holzboden"
+        "Holzboden",
+        "Klickparkett",
+        "Fischgrätparkett",
+        "Massivholzdielen"
       ],
       "aliases_de_de": [
         "Parkett legen",
-        "Holzboden"
+        "Holzboden",
+        "Klickparkett",
+        "Fischgrätparkett",
+        "Massivholzdielen"
       ]
     },
     {
@@ -19258,6 +21076,13 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "boden.parkett_auffrischen",
+          "reason_de": "Den geschliffenen Boden später ohne Schleifen auffrischen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "zustand_belag",
@@ -19365,6 +21190,37 @@
           "default": null,
           "note_if": {},
           "help_de": "Vor 1960 kann alter Lack Blei enthalten — dann kommt ein Hinweis ins Angebot.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "bo_moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise möbliert"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "teilweise": "moebel_boden",
+            "voll": "moebel_boden"
+          },
+          "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
@@ -19592,6 +21448,14 @@
       "band_basis": "per_unit",
       "sources": [
         {
+          "url": "https://www.aroundhome.de/bodenverlegung/laminat-verlegen-kosten/",
+          "figure": "Laminat verlegen lassen durchschnittlich 30–70 €/m² (Material und Verlegung); Material NK 21 ca. 5–7, NK 22 5–9, NK 23 7–13, NK 31 12–15, NK 32 15–20, NK 33 20–30 €/m²; Tür kürzen ca. 30–80 € pro Tür; Profile ca. 5–30 € pro Stück; Ausschnitte für Heizungsrohre ab 10 € pro Stück; Sockelleisten 8–15 €/lfm, Montage 5–7 €/lfm",
+          "unit": "m²",
+          "as_of": "2026-12-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
           "url": "https://www.daibau.at/baukostenrechner/teppichboden",
           "figure": "Teppich verlegen 20-35",
           "unit": "m²",
@@ -19623,7 +21487,7 @@
       },
       "band_as_of": {
         "AT": "2026",
-        "DE": "2026-09-29"
+        "DE": "2026-12-04"
       },
       "group": "Boden & Fliesen",
       "segment": "Bodenleger",
@@ -19730,13 +21594,54 @@
           "affects": "note",
           "default": false,
           "note_if": {
-            "True": "tuerblatt_kuerzen"
+            "True": "tuerblatt_kuerzen_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "tuerblatt"
+            ]
+          }
+        },
+        {
+          "key": "tueren_anzahl",
+          "label_de": "Anzahl Türblätter zum Kürzen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "tuerblatt"
+          ]
+        },
+        {
+          "key": "uebergangsprofile",
+          "label_de": "Übergangsprofile",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "profil"
+          ]
         },
         {
           "key": "belag_bauseits",
@@ -19749,6 +21654,37 @@
           "note_if": {
             "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "bo_moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise möbliert"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "teilweise": "moebel_boden",
+            "voll": "moebel_boden"
           },
           "help_de": "",
           "uplift": {},
@@ -19834,6 +21770,54 @@
           "tier_min": "basic",
           "note_keys": [],
           "qty_from": "sqrt:4"
+        },
+        {
+          "key": "tuerblatt",
+          "label_de": "Türblatt kürzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "tueren_anzahl"
+        },
+        {
+          "key": "profil",
+          "label_de": "Übergangsprofil setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            5.0,
+            30.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "uebergangsprofile"
         }
       ],
       "aliases_de_at": [
@@ -28566,6 +30550,13 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "estrich.verlegen",
+          "reason_de": "Nach dem Abbruch neuen Estrich einbringen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "estrichart",
@@ -28698,6 +30689,16 @@
             "container": "skip_7_10m3"
           }
         }
+      ],
+      "aliases_de_at": [
+        "Estrich raus",
+        "Estrich entfernen",
+        "Estrich herausreißen"
+      ],
+      "aliases_de_de": [
+        "Estrich raus",
+        "Estrich entfernen",
+        "Estrich herausreißen"
       ]
     },
     {
@@ -55534,6 +57535,2582 @@
       "photo_requests": [
         "Die ganze Fläche",
         "Die Oberfläche aus der Nähe"
+      ]
+    },
+    {
+      "key": "estrich.verlegen",
+      "trade": "boden",
+      "label_de": "Estrich verlegen (Zementestrich)",
+      "unit": "m2",
+      "setup_hours": [
+        0.8,
+        1.2
+      ],
+      "typical_size": [
+        20,
+        80
+      ],
+      "market_band_at": [
+        18,
+        43
+      ],
+      "market_band_de": [
+        15,
+        25
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/estrich",
+          "figure": "Zementestrich maschinell 5 cm 18–43 €/m² (4 cm 17–41, 6 cm 19–45, 7 cm 20–48, 8 cm 21–50, 10 cm 23–55); Fließestrich 35–50 mm 25–55; Fließmittel für Fußbodenheizung 3–8; Bewehrungsnetze 6–18 €/m²",
+          "unit": "m²",
+          "as_of": "2026-04-03",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/estrich-verlegen-kosten",
+          "figure": "Zementestrich (CT) Material 9–15, gesamt 15–25 €/m²; Calciumsulfat (CAF) 12–22/20–35; Schnellzement +3–5 €/m²; Trittschalldämmung 3–8, Wärmedämmung 8–15 €/m²; PE-Folie 0,50–1 €/m²; Randdämmstreifen 1–2 €/lfm",
+          "unit": "m²",
+          "as_of": "2026-03-18",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-04-03",
+        "DE": "2026-03-18"
+      },
+      "group": "Boden & Fliesen",
+      "segment": "Estrichleger",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "es_art",
+          "label_de": "Estrichart",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zement",
+              "Zementestrich (CT)"
+            ],
+            [
+              "fliess",
+              "Fließestrich (CAF)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zement",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "fliess": [
+              0.0,
+              0.833
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "fliess": [
+              "estrich"
+            ]
+          }
+        },
+        {
+          "key": "es_dicke",
+          "label_de": "Estrichdicke",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis5",
+              "Bis 5 cm"
+            ],
+            [
+              "d6_7",
+              "6 bis 7 cm"
+            ],
+            [
+              "d8_10",
+              "8 bis 10 cm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis5",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "d6_7": [
+              0.1,
+              0.3
+            ],
+            "d8_10": [
+              0.4,
+              0.7
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "d6_7": [
+              "estrich"
+            ],
+            "d8_10": [
+              "estrich"
+            ]
+          }
+        },
+        {
+          "key": "es_daemmung",
+          "label_de": "Dämmung darunter",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keine",
+              "Keine"
+            ],
+            [
+              "trittschall",
+              "Trittschalldämmung"
+            ],
+            [
+              "waerme",
+              "Wärmedämmung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "keine",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "trittschall": [
+              "trittschall"
+            ],
+            "waerme": [
+              "waerme"
+            ]
+          }
+        },
+        {
+          "key": "es_fbh",
+          "label_de": "Auf Fußbodenheizung (Fließmittel)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "fliessmittel"
+            ]
+          }
+        },
+        {
+          "key": "es_schnell",
+          "label_de": "Schnellestrich",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "schnell"
+            ]
+          }
+        },
+        {
+          "key": "es_bewehrung",
+          "label_de": "Bewehrung einlegen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "bewehrung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "restfeuchte_messung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "rand",
+          "label_de": "Randdämmstreifen setzen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.04
+          ],
+          "material_per_unit": [
+            1.0,
+            2.0
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "sqrt:4"
+        },
+        {
+          "key": "folie",
+          "label_de": "PE-Folie auslegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.01,
+            0.02
+          ],
+          "material_per_unit": [
+            0.5,
+            1.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "trittschall",
+          "label_de": "Trittschalldämmung verlegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.08
+          ],
+          "material_per_unit": [
+            3.0,
+            8.0
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "waerme",
+          "label_de": "Wärmedämmung verlegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            8.0,
+            15.0
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "estrich",
+          "label_de": "Estrich einbringen, verdichten und abziehen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.08,
+            0.13
+          ],
+          "material_per_unit": [
+            9.0,
+            15.0
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fliessmittel",
+          "label_de": "Estrichzusatz für Fußbodenheizung",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            3.0,
+            8.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schnell",
+          "label_de": "Schnellzement-Zuschlag",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            3.0,
+            5.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "bewehrung",
+          "label_de": "Bewehrungsmatten einlegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            3.0,
+            9.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Estrich legen",
+        "Estrichleger",
+        "Fließestrich"
+      ],
+      "aliases_de_de": [
+        "Estrich legen",
+        "Estrichleger",
+        "Fließestrich"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Estrich sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "es_fbh",
+          "maps_to": "es_fbh",
+          "label_de": "Kommt der Estrich auf eine Fußbodenheizung?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "es_daemmung",
+          "maps_to": "es_daemmung",
+          "label_de": "Soll darunter gedämmt werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keine",
+              "Keine"
+            ],
+            [
+              "trittschall",
+              "Trittschalldämmung"
+            ],
+            [
+              "waerme",
+              "Wärmedämmung"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Den Rohboden mit Leitungen oder Fußbodenheizung"
+      ]
+    },
+    {
+      "key": "boden.treppe_renovieren",
+      "trade": "boden",
+      "label_de": "Holztreppe renovieren",
+      "unit": "Stufe",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        10,
+        18
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        25,
+        130
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-treppe-renovieren/",
+          "figure": "Schleifen und Lackieren 30–60 € brutto pro Stufe; Renovierungsstufen Laminat/Vinyl mit einfacher Montage 110–170 €, Massivholz 170–260 € pro Stufe; Kantenprofile 9–18 €; Beispiel 15 Stufen: Material 90 € und Montage 70 € je Stufe, netto",
+          "unit": "Stufe",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/treppe-renovieren-kosten",
+          "figure": "Abschleifen 40–70, Grundierung 10–20, Lackieren oder Ölen 20–40 €/Stufe; Laminat-Stufen 80–150, Vinyl 100–180, Echtholz 200–400 € pro Stufe; gewendelte Treppen +20–40 %; Demontage Altbelag +200–600 € pauschal",
+          "unit": "Stufe",
+          "as_of": "2026-03-03",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Boden & Fliesen",
+      "segment": "Bodenleger",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "tr_methode": {
+          "renovierungsstufen": {
+            "DE": [
+              80,
+              180
+            ]
+          },
+          "massivholz": {
+            "DE": [
+              170,
+              400
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "tr_stufen",
+          "label_de": "Anzahl Stufen",
+          "type": "number",
+          "unit": "Stufe",
+          "options": [],
+          "affects": "qty",
+          "default": 14,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tr_methode",
+          "label_de": "Was wird gemacht?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schleifen",
+              "Abschleifen und neu lackieren oder ölen"
+            ],
+            [
+              "renovierungsstufen",
+              "Renovierungsstufen (Laminat oder Vinyl) aufsetzen"
+            ],
+            [
+              "massivholz",
+              "Massivholz-Aufsatzstufen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "schleifen",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "renovierungsstufen": [
+              "schleifen",
+              "grundieren",
+              "lackieren"
+            ],
+            "massivholz": [
+              "schleifen",
+              "grundieren",
+              "lackieren"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "renovierungsstufen": [
+              "aufsatz"
+            ],
+            "massivholz": [
+              "massiv"
+            ]
+          }
+        },
+        {
+          "key": "tr_form",
+          "label_de": "Treppenform",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerade"
+            ],
+            [
+              "gewendelt",
+              "Gewendelt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "gerade",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "gewendelt": [
+              0.2,
+              0.4
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tr_kantenprofil",
+          "label_de": "Kantenprofile setzen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "kantenprofil"
+            ]
+          }
+        },
+        {
+          "key": "tr_altbelag",
+          "label_de": "Alten Belag (Teppich, PVC) entfernen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "altbelag"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "treppe_aufmass",
+        "gelaender_separat"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "schleifen",
+          "label_de": "Stufe abschleifen (3 Durchgänge)",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "grundieren",
+          "label_de": "Grundieren",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.2
+          ],
+          "material_per_unit": [
+            1.0,
+            2.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "lackieren",
+          "label_de": "Zweimal lackieren oder ölen",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            3.0,
+            6.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "aufsatz",
+          "label_de": "Renovierungsstufe zuschneiden und aufsetzen",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.5
+          ],
+          "material_per_unit": [
+            80.0,
+            100.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "massiv",
+          "label_de": "Massivholz-Aufsatzstufe zuschneiden und aufsetzen",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.3,
+            1.9
+          ],
+          "material_per_unit": [
+            110.0,
+            160.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kantenprofil",
+          "label_de": "Kantenprofil setzen",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.2
+          ],
+          "material_per_unit": [
+            9.0,
+            18.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "altbelag",
+          "label_de": "Alten Belag von den Stufen entfernen",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            9.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Treppe renovieren",
+        "Holztreppe abschleifen",
+        "Treppe abschleifen",
+        "Treppenstufen erneuern"
+      ],
+      "aliases_de_de": [
+        "Treppe renovieren",
+        "Holztreppe abschleifen",
+        "Treppe abschleifen",
+        "Treppenstufen erneuern"
+      ],
+      "buyer_questions": [
+        {
+          "key": "tr_stufen",
+          "maps_to": "tr_stufen",
+          "label_de": "Wie viele Stufen hat die Treppe?",
+          "type": "number",
+          "unit": "Stufe"
+        },
+        {
+          "key": "tr_methode",
+          "maps_to": "tr_methode",
+          "label_de": "Was soll mit der Treppe passieren?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schleifen",
+              "Abschleifen und neu lackieren oder ölen"
+            ],
+            [
+              "renovierungsstufen",
+              "Renovierungsstufen (Laminat oder Vinyl) aufsetzen"
+            ],
+            [
+              "massivholz",
+              "Massivholz-Aufsatzstufen"
+            ]
+          ]
+        },
+        {
+          "key": "tr_form",
+          "maps_to": "tr_form",
+          "label_de": "Ist die Treppe gerade oder gewendelt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerade"
+            ],
+            [
+              "gewendelt",
+              "Gewendelt"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Treppe von unten",
+        "Eine Stufe aus der Nähe"
+      ]
+    },
+    {
+      "key": "fliesen.balkon_sanierung",
+      "trade": "fliesen",
+      "label_de": "Balkon sanieren (Abdichtung und Belag)",
+      "unit": "m2",
+      "setup_hours": [
+        1.5,
+        2.5
+      ],
+      "typical_size": [
+        6,
+        15
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        126,
+        294
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/balkon-sanieren-kosten",
+          "figure": "inkl. Material, Arbeit und MwSt.: Abdichtung + Belag 150–350 €/m²; Abdichtung Flüssigkunststoff 125–200, Bitumen 80–130, Dichtschlämme 50–100; Belag Feinsteinzeug 70–150, WPC 25–50, Beschichtung 80–140 €/m²; Beispiel 8 m²: Altbelag 300–500, Beton 250–500, Entwässerung 150–350, Wandanschluss 100–200 €",
+          "unit": "m²",
+          "as_of": "2026-03-18",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2026-03-18",
+        "DE": "2026-03-18"
+      },
+      "group": "Boden & Fliesen",
+      "segment": "Fliesenleger",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "bs_altbelag",
+          "label_de": "Alten Belag entfernen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "altbelag"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "bs_abdichtung",
+          "label_de": "Abdichtung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "dichtschlaemme",
+              "Dichtschlämme"
+            ],
+            [
+              "bitumen",
+              "Bitumenbahn"
+            ],
+            [
+              "fluessig",
+              "Flüssigkunststoff (PU/PMMA)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "dichtschlaemme",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "bitumen": [
+              0.25,
+              0.55
+            ],
+            "fluessig": [
+              0.9,
+              1.4
+            ]
+          },
+          "material_uplift": {
+            "bitumen": [
+              0.25,
+              0.55
+            ],
+            "fluessig": [
+              0.9,
+              1.4
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "bitumen": [
+              "abdichtung"
+            ],
+            "fluessig": [
+              "abdichtung"
+            ]
+          },
+          "uplift_ops": {
+            "bitumen": [
+              "abdichtung"
+            ],
+            "fluessig": [
+              "abdichtung"
+            ]
+          }
+        },
+        {
+          "key": "bs_belag",
+          "label_de": "Neuer Belag",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fliesen",
+              "Feinsteinzeug"
+            ],
+            [
+              "wpc",
+              "WPC-Dielen"
+            ],
+            [
+              "beschichtung",
+              "Flüssigbeschichtung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "fliesen",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "wpc": [
+              "fliesen"
+            ],
+            "beschichtung": [
+              "fliesen"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "wpc": [
+              "wpc"
+            ],
+            "beschichtung": [
+              "beschichtung"
+            ]
+          }
+        },
+        {
+          "key": "bs_beton",
+          "label_de": "Betonuntergrund ausbessern",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "beton"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "gefaelle",
+        "gelaender_separat",
+        "witterung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "altbelag",
+          "label_de": "Alten Belag entfernen und entsorgen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.45,
+            0.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            30,
+            50
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abdichtung",
+          "label_de": "Abdichtung mit Anschlüssen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.8
+          ],
+          "material_per_unit": [
+            15.0,
+            30.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fliesen",
+          "label_de": "Feinsteinzeug frostsicher verlegen inkl. Material",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.7,
+            1.1
+          ],
+          "material_per_unit": [
+            30.0,
+            45.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "wpc",
+          "label_de": "WPC-Dielen auf Unterkonstruktion",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            10.0,
+            22.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "beschichtung",
+          "label_de": "Flüssigbeschichtung als Nutzschicht",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.0
+          ],
+          "material_per_unit": [
+            25.0,
+            45.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "beton",
+          "label_de": "Betonuntergrund ausbessern",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.8
+          ],
+          "material_per_unit": [
+            8.0,
+            15.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "wandanschluss",
+          "label_de": "Wandanschluss abdichten",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            2.4
+          ],
+          "material_per_unit": [
+            20.0,
+            40.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "entwaesserung",
+          "label_de": "Entwässerung, Rinne oder Tropfkante",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.5
+          ],
+          "material_per_unit": [
+            50.0,
+            120.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Balkonsanierung",
+        "Balkonabdichtung",
+        "Balkon abdichten"
+      ],
+      "aliases_de_de": [
+        "Balkonsanierung",
+        "Balkonabdichtung",
+        "Balkon abdichten"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie groß ist der Balkon (m²)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "bs_belag",
+          "maps_to": "bs_belag",
+          "label_de": "Welcher Belag soll auf den Balkon?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fliesen",
+              "Feinsteinzeug"
+            ],
+            [
+              "wpc",
+              "WPC-Dielen"
+            ],
+            [
+              "beschichtung",
+              "Flüssigbeschichtung"
+            ]
+          ]
+        },
+        {
+          "key": "bs_beton",
+          "maps_to": "bs_beton",
+          "label_de": "Ist der Beton unter dem Belag beschädigt?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Balkon",
+        "Schäden am Belag oder an der Unterseite"
+      ]
+    },
+    {
+      "key": "fliesen.naturstein",
+      "trade": "fliesen",
+      "label_de": "Natursteinboden verlegen",
+      "unit": "m2",
+      "setup_hours": [
+        1.5,
+        2.5
+      ],
+      "typical_size": [
+        8,
+        30
+      ],
+      "market_band_at": [
+        110,
+        180
+      ],
+      "market_band_de": [
+        40,
+        120
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://skylinebau.com/fliesen-verlegen-wien",
+          "figure": "Richtwerte netto für die Arbeitsleistung: Naturstein (Marmor, Granit, Kalkstein) 110–180 €/m²; Epoxidharzfuge statt Zementfuge +22–45 €; Material Naturstein 60–180 €",
+          "unit": "m²",
+          "as_of": "2026-10",
+          "vat": "net",
+          "country": "AT"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-natursteinfliesen-verlegen/",
+          "figure": "Naturstein verlegen gesamt 103–265 €/m²; Verlegung 40–120 €/m²; Material Granit ab 40, Marmor 80–150 €/m²; Kleber und Fuge 8–15 €/m²",
+          "unit": "m²",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten",
+          "figure": "Material/Gesamt je m²: Keramik 30x30 8–20/43–70, Feinsteinzeug 60x60 10–25/50–85, XXL 20–50/75–130, Naturstein 30–100/80–180, Mosaik 25–80/85–180; Aufpreis Halbverband +5–10, Diagonal +10–20, Fischgrät +15–30, Römischer Verband +20–40 €/m²; Mehrverschnitt gerade 5–10 %, Halbverband 8–12 %, Diagonal 15–20 %, Fischgrät 20–25 %, Römisch 10–15 %",
+          "unit": "m²",
+          "as_of": "2026-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "high",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "high"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-10",
+        "DE": "2026-09-02"
+      },
+      "group": "Boden & Fliesen",
+      "segment": "Fliesenleger",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "belag_bauseits": {
+          "False": {
+            "DE": [
+              103,
+              265
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "ns_abdichtung",
+          "label_de": "Im Bad oder in der Dusche (Abdichtung)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "abdichtung"
+            ]
+          }
+        },
+        {
+          "key": "belag_bauseits",
+          "label_de": "Belag wird beigestellt",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": true,
+          "note_if": {
+            "True": "belag_beigestellt",
+            "False": "belag_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "belag_qualitaet",
+          "label_de": "Belagqualität, wenn der Betrieb liefert",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Granit, Travertin oder Kalkstein"
+            ],
+            [
+              "marmor",
+              "Marmor"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "marmor": [
+              0.231,
+              1.308
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "marmor": [
+              "belag"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "naturstein_impraegnierung",
+        "untergrund_eben"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "grundierung",
+          "label_de": "Grundierung",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.06
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "verlegen",
+          "label_de": "Naturstein verlegen (Kombiverfahren)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.95,
+            1.45
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "verfugen",
+          "label_de": "Verfugen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "silikon",
+          "label_de": "Silikonfugen an Wand und Einbauten",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.8,
+            1.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "sqrt:4"
+        },
+        {
+          "key": "kleber",
+          "label_de": "Natursteinkleber und Fugenmasse",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            8.0,
+            15.0
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abdichtung",
+          "label_de": "Verbundabdichtung Nassbereich",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            8.0,
+            14.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [
+            "abdichtung_nassbereich"
+          ]
+        },
+        {
+          "key": "belag",
+          "label_de": "Naturstein liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30.0,
+            100.0
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Natursteinfliesen",
+        "Marmorboden verlegen",
+        "Granitfliesen"
+      ],
+      "aliases_de_de": [
+        "Natursteinfliesen",
+        "Marmorboden verlegen",
+        "Granitfliesen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Boden sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "ns_abdichtung",
+          "maps_to": "ns_abdichtung",
+          "label_de": "Ist es im Bad oder in der Dusche?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "belag_bauseits",
+          "maps_to": "belag_bauseits",
+          "label_de": "Besorgen Sie das Material (Fliesen oder Bodenbelag) selbst?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Türschwellen und Übergänge zu anderen Räumen"
+      ]
+    },
+    {
+      "key": "boden.linoleum",
+      "trade": "boden",
+      "label_de": "Linoleum verlegen",
+      "unit": "m2",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        15,
+        50
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        10,
+        25
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-linoleum-verlegen/",
+          "figure": "Linoleum Bahnen Material 16,50–55, Klick 40–80 €/m²; Verlegen Bahnen 10–25, Klick 11–25 €/m²; Kleber 1,50–2,50 €/m²; Nähte fräsen und verschweißen 1,50–6 €/m²; Sockelleisten Material 6 €/lfm, Montage 5 €/lfm",
+          "unit": "m²",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Boden & Fliesen",
+      "segment": "Bodenleger",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "ln_art",
+          "label_de": "Ausführung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bahnen",
+              "Bahnenware, verklebt"
+            ],
+            [
+              "klick",
+              "Klick-Linoleum"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bahnen",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "klick": [
+              0.119,
+              1.238
+            ]
+          },
+          "drops": {
+            "klick": [
+              "kleber",
+              "naehte"
+            ]
+          },
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "klick": [
+              "belag"
+            ]
+          }
+        },
+        {
+          "key": "ln_leisten",
+          "label_de": "Sockelleisten montieren",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "leisten"
+            ]
+          }
+        },
+        {
+          "key": "belag_bauseits",
+          "label_de": "Belag wird beigestellt",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": true,
+          "note_if": {
+            "True": "belag_beigestellt",
+            "False": "belag_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "belag"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "raumklima",
+        "untergrund_eben"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "verlegen",
+          "label_de": "Linoleum zuschneiden und verlegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.18,
+            0.28
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kleber",
+          "label_de": "Linoleumkleber",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            1.5,
+            2.5
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "naehte",
+          "label_de": "Nähte fräsen und verschweißen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.06
+          ],
+          "material_per_unit": [
+            0.5,
+            1.5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "leisten",
+          "label_de": "Sockelleisten montieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "label_de_country": {
+            "AT": "Sesselleisten montieren"
+          },
+          "hours_per_unit": [
+            0.08,
+            0.1
+          ],
+          "material_per_unit": [
+            5.0,
+            7.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "sqrt:4"
+        },
+        {
+          "key": "belag",
+          "label_de": "Linoleum liefern",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            16.5,
+            55.0
+          ],
+          "waste_factor": 0.075,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Linoleumboden",
+        "Linoleum legen"
+      ],
+      "aliases_de_de": [
+        "Linoleumboden",
+        "Linoleum legen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Boden sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "ln_art",
+          "maps_to": "ln_art",
+          "label_de": "Bahnenware oder Klick-Linoleum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bahnen",
+              "Bahnenware, verklebt"
+            ],
+            [
+              "klick",
+              "Klick-Linoleum"
+            ]
+          ]
+        },
+        {
+          "key": "belag_bauseits",
+          "maps_to": "belag_bauseits",
+          "label_de": "Besorgen Sie das Material (Fliesen oder Bodenbelag) selbst?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Türschwellen und Übergänge zu anderen Räumen"
+      ]
+    },
+    {
+      "key": "boden.parkett_auffrischen",
+      "trade": "boden",
+      "label_de": "Parkett auffrischen (ohne Schleifen)",
+      "unit": "m2",
+      "setup_hours": [
+        0.6,
+        1.0
+      ],
+      "typical_size": [
+        20,
+        60
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        7.5,
+        30
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-parkett-oelen/",
+          "figure": "Auffrischung ohne Schliff 7,50–13 €/m²; Öl Material 2,50–3 €/m²; Ölauftrag 5–10 €/m²",
+          "unit": "m²",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/bodenverlegung/parkett-verlegen-kosten/",
+          "figure": "Parkett inkl. Material und Verlegung 55–220 €/m²; Verlegung Mehrschicht 18–40, Massiv 30–60, Fischgrät 50–80 (verklebt 50–80); Parkettdielen Fichte/Kiefer 20–50, Eiche 40–120 €/m²; vollflächig verklebt 35–60, verschraubt 30–60 €/m²; 50 m² inkl. Material: Klick 2.750–5.500, verklebt 3.500–7.000, genagelt 4.500–8.750 €; Sockelleisten 7–20 €/lfm; Reinigen und Ölen ohne Schleifen 15–30, lackierte Oberfläche pflegen 5–15 €/m²",
+          "unit": "m²",
+          "as_of": "2026-12-04",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "high",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "high"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12-04",
+        "DE": "2026-12-04"
+      },
+      "group": "Boden & Fliesen",
+      "segment": "Bodenleger",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "on_demand",
+        "price_from_quote": true,
+        "basis_de": "Geölte Böden brauchen regelmäßig Nachpflege. Ein fester Turnus ist nicht belegt; Intervall bitte selbst festlegen."
+      },
+      "guided_form": [
+        {
+          "key": "pa_oberflaeche",
+          "label_de": "Oberfläche",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "geoelt",
+              "Geölt oder gewachst"
+            ],
+            [
+              "lackiert",
+              "Lackiert"
+            ]
+          ],
+          "affects": "variant",
+          "default": "geoelt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "lackiert": [
+              "oelen"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "lackiert": [
+              "pflege"
+            ]
+          }
+        },
+        {
+          "key": "bo_moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise möbliert"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "teilweise": "moebel_boden",
+            "voll": "moebel_boden"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "trocknung_nutzung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "reinigen",
+          "label_de": "Grundreinigung",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.07
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anschleifen",
+          "label_de": "Pad-Zwischenschliff",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.06
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "oelen",
+          "label_de": "Pflegeöl auftragen und einpolieren",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.1
+          ],
+          "material_per_unit": [
+            2.5,
+            3.0
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "pflege",
+          "label_de": "Pflegemittel für Lack auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.07
+          ],
+          "material_per_unit": [
+            1.0,
+            2.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Parkett ölen",
+        "Parkett nachölen",
+        "Parkettpflege"
+      ],
+      "aliases_de_de": [
+        "Parkett ölen",
+        "Parkett nachölen",
+        "Parkettpflege"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Boden sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "pa_oberflaeche",
+          "maps_to": "pa_oberflaeche",
+          "label_de": "Ist das Parkett geölt oder lackiert?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "geoelt",
+              "Geölt oder gewachst"
+            ],
+            [
+              "lackiert",
+              "Lackiert"
+            ]
+          ]
+        },
+        {
+          "key": "bo_moebel",
+          "maps_to": "bo_moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Abgenutzte Stellen aus der Nähe"
+      ]
+    },
+    {
+      "key": "boden.sockelleisten",
+      "trade": "boden",
+      "label_de": "Sockelleisten montieren (Holz oder MDF)",
+      "unit": "lfm",
+      "label_de_country": {
+        "AT": "Sesselleisten montieren (Holz oder MDF)"
+      },
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        20,
+        60
+      ],
+      "market_band_at": [
+        8,
+        16
+      ],
+      "market_band_de": [
+        13,
+        22
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/parkettverlegung",
+          "figure": "Sesselleisten verlegen, 50 Laufmeter ca. 450–750 €",
+          "unit": "lfm",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/laminatboden",
+          "figure": "Lieferung und Installation von Laminatfußböden, zusammen mit dem Material, 20–45 €/m²; Sockelleisten montieren 8–16 €/lm",
+          "unit": "m²",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.aroundhome.de/bodenverlegung/laminat-verlegen-kosten/",
+          "figure": "Laminat verlegen lassen durchschnittlich 30–70 €/m² (Material und Verlegung); Material NK 21 ca. 5–7, NK 22 5–9, NK 23 7–13, NK 31 12–15, NK 32 15–20, NK 33 20–30 €/m²; Tür kürzen ca. 30–80 € pro Tür; Profile ca. 5–30 € pro Stück; Ausschnitte für Heizungsrohre ab 10 € pro Stück; Sockelleisten 8–15 €/lfm, Montage 5–7 €/lfm",
+          "unit": "m²",
+          "as_of": "2026-12-04",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "high",
+      "confidence_by_country": {
+        "AT": "high",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026",
+        "DE": "2026-12-04"
+      },
+      "group": "Boden & Fliesen",
+      "segment": "Bodenleger",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "sl_bauseits",
+          "label_de": "Leisten werden beigestellt",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "True": [
+              "leiste"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "sl_alt",
+          "label_de": "Alte Leisten entfernen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "demontage"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Alte Sockelleisten demontieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "label_de_country": {
+            "AT": "Alte Sesselleisten demontieren"
+          },
+          "hours_per_unit": [
+            0.03,
+            0.06
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Sockelleisten zuschneiden und montieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "label_de_country": {
+            "AT": "Sesselleisten zuschneiden und montieren"
+          },
+          "hours_per_unit": [
+            0.08,
+            0.12
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "leiste",
+          "label_de": "Sockelleiste mit Ecken und Befestigung",
+          "unit": "lfm",
+          "kind": "material",
+          "label_de_country": {
+            "AT": "Sesselleiste mit Ecken und Befestigung"
+          },
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            6.0,
+            10.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Fußleisten montieren",
+        "Sesselleisten"
+      ],
+      "aliases_de_de": [
+        "Fußleisten montieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Meter Sockelleiste sind es ungefähr?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "sl_alt",
+          "maps_to": "sl_alt",
+          "label_de": "Müssen alte Leisten entfernt werden?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "sl_bauseits",
+          "maps_to": "sl_bauseits",
+          "label_de": "Besorgen Sie die Leisten selbst?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Eine Ecke mit den alten Leisten"
       ]
     }
   ],
