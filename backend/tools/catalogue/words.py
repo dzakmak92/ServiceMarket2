@@ -1984,6 +1984,120 @@ for _k in _P13_BUYER_QUESTIONS:
 BUYER_QUESTIONS.update(_P13_BUYER_QUESTIONS)
 PHOTO_REQUESTS.update(_P13_PHOTOS)
 
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Critic: the rug washed off site (`reinigung.teppichwaesche`) takes the words
+# for "Teppich reinigen"; the fitted carpet cleaned where it lies
+# (`reinigung.polster`) keeps only words with "Teppichboden", so one search
+# no longer returns both. Customer words from DEMAND.md and
+# search/service/volumes_note.txt (AT "Verlassenschaft", "Hausbetreuung";
+# DE "Hausmeisterservice", "Halteverbotszone").
+ALIASES["reinigung.polster"] = {"both": ["Teppichbodenreinigung",
+                                         "Teppichboden shampoonieren"],
+                                "DE": ["Auslegwarenreinigung"]}
+ALIASES.update({
+    "hausmeister.pauschale_we": {"both": ["Hausmeister", "Hausmeisterdienst"],
+                                 "DE": ["Hausmeisterservice"]},
+    "reinigung.haushalt_regelmaessig": {"both": ["Putzfrau", "Putzhilfe", "Haushaltshilfe",
+                                                 "Reinigungskraft"]},
+    "schaedlinge.wespennest": {"both": ["Wespen entfernen", "Wespennest", "Hornissennest"]},
+    "umzug.klavier": {"both": ["Klavier transportieren", "Flügel transportieren"]},
+    "umzug.einlagerung": {"both": ["Möbel einlagern", "Einlagerung", "Lagerraum"]},
+    "umzug.helfer_kleintransport": {"both": ["Möbelpacker", "Tragehilfe",
+                                             "Umzugshelfer stundenweise"]},
+    "reinigung.teppichwaesche": {"both": ["Teppichreinigung", "Teppich waschen",
+                                          "Teppich reinigen", "Orientteppich reinigen"]},
+})
+for _k, _row in {
+    "umzug.entruempelung": {"both": ["Haushaltsauflösung", "Wohnungsauflösung",
+                                     "Wohnungsräumung", "Sperrmüll abholen",
+                                     "Kellerentrümpelung"],
+                            "AT": ["Verlassenschaft räumen"]},
+    "umzug.wohnung": {"both": ["Möbellift"], "DE": ["Halteverbotszone"]},
+    "reinigung.polstermoebel": {"both": ["Polsterreinigung", "Matratze reinigen",
+                                         "Matratzenreinigung"]},
+    "reinigung.fenster": {"both": ["Wintergarten reinigen", "Glasdach reinigen"]},
+}.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
+_FLOORS_ALT = [("eg_lift", None), ("1_2", None), ("3_4", None), ("ab_5", None),
+               ("moebellift", None)]
+BUYER_QUESTIONS.update({
+    "umzug.entruempelung": [
+        ("ue_wohnflaeche", "Wie groß ist die Wohnfläche ungefähr (m²)?", None),
+        ("condition", "Wie voll sind die Räume?",
+         [("neubau", None), ("renovierung_leer", None), ("renovierung_bewohnt", None),
+          ("altbau_bewohnt", None)]),
+        ("ue_objekt", "Was soll geräumt werden?",
+         [("wohnung", None), ("haus", None), ("keller", None)]),
+        ("access", "Wie kommt man zu den Räumen?",
+         [("eg_oder_lift", None), ("og_ohne_lift", None), ("enge_treppe", None)]),
+    ],
+    "umzug.wohnung": [
+        ("volumen", "Wie viel Umzugsgut ungefähr (m³)?", None),
+        ("stockwerk_auszug", "In welchem Stock liegt die alte Wohnung?", _FLOORS_ALT),
+        ("stockwerk_einzug", "In welchem Stock liegt die neue Wohnung?", _FLOORS_ALT),
+        ("halteverbot", "Soll die Firma die Halteverbotszone beantragen?",
+         [("keine", None), ("eine", None), ("beide", None)]),
+    ],
+    "hausmeister.pauschale_we": [
+        ("hm_wohneinheiten", "Wie viele Wohnungen hat das Haus?", None),
+        ("hm_aussen", "Sollen auch Garten und Winterdienst übernommen werden?", None),
+    ],
+    "reinigung.haushalt_regelmaessig": [
+        ("hr_stunden", "Wie viele Stunden je Termin?", None),
+        ("hr_rhythmus", "Wie oft soll geputzt werden?",
+         [("woechentlich", None), ("vierzehntaegig", None)]),
+    ],
+    "schaedlinge.wespennest": [
+        ("wn_lage", "Wo hängt das Nest?",
+         [("frei", None), ("rollladen", None), ("dach", None), ("geruest", None)]),
+        ("wn_art", "Sind es Wespen oder Hornissen?",
+         [("wespen", None), ("hornissen", None), ("unbekannt", None)]),
+    ],
+    "umzug.klavier": [
+        ("kl_art", "Welches Instrument?",
+         [("pianino", None), ("stutzfluegel", None), ("konzertfluegel", None)]),
+        ("kl_etagen", "Wie viele Stockwerke ohne Lift, beide Adressen zusammen?", None),
+        ("kl_stimmen", "Soll das Instrument danach gestimmt werden?", None),
+    ],
+    "umzug.einlagerung": [
+        ("qty", "Wie viel Lagerfläche brauchen Sie (m²), falls bekannt?", None),
+        ("el_wohnflaeche", "Wie groß ist die Wohnung, deren Möbel eingelagert werden (m²)?",
+         None),
+    ],
+    "umzug.helfer_kleintransport": [
+        ("kh_stunden", "Wie viele Helferstunden ungefähr?", None),
+        ("kh_fahrzeug", "Brauchen Sie auch ein Fahrzeug?",
+         [("ohne", None), ("transporter", None)]),
+    ],
+    "reinigung.teppichwaesche": [
+        ("tw_flaeche", "Wie groß ist der Teppich (m²)?", None),
+        ("tw_art", "Was für ein Teppich ist es?",
+         [("maschine", None), ("hand", None), ("seide", None)]),
+    ],
+})
+PHOTO_REQUESTS.update({
+    "umzug.entruempelung": ["Jeder Raum mit seinem Inhalt",
+                            "Keller oder Dachboden, falls dabei",
+                            "Hauseingang und Treppenhaus"],
+    "umzug.wohnung": ["Die vollsten Räume, je ein Foto",
+                      "Treppenhaus und Hauseingang an der alten Adresse"],
+    "hausmeister.pauschale_we": ["Das Haus von außen", "Treppenhaus und Eingangsbereich"],
+    "reinigung.haushalt_regelmaessig": ["Die Wohnung, ein Foto je Raum"],
+    "schaedlinge.wespennest": ["Das Nest aus sicherem Abstand",
+                               "Die Stelle am Haus, ganz im Bild"],
+    "umzug.klavier": ["Das Instrument von vorne und von der Seite",
+                      "Treppenhaus oder Zugang an beiden Adressen"],
+    "umzug.einlagerung": ["Die Möbel, die eingelagert werden"],
+    "umzug.helfer_kleintransport": ["Was getragen werden soll", "Treppenhaus und Zugang"],
+    "reinigung.teppichwaesche": ["Der ganze Teppich von oben",
+                                 "Flecken oder Schäden aus der Nähe"],
+})
+# ── end Wave E P14-data-service ──
+
 COUNTRIES = ("AT", "DE")
 
 

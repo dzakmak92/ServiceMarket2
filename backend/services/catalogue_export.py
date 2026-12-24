@@ -201,7 +201,9 @@ def gross_bands(*, include_hidden: bool = True, with_buyer: bool = True,
             "band_basis": job["band_basis"],
             "typical_size": job["typical_size"],
             "site_visit_required": job["site_visit_required"],
-            "offered": job["trade"] in estimator.OFFERED_TRADES,
+            # Wave E P14-data-service: a hidden job is not sold either, so it
+            # is listed (the export never shrinks) but not offered.
+            "offered": job["trade"] in estimator.OFFERED_TRADES and not job.get("hidden"),
             "countries": countries,
             **({"recurrence": job.get("recurrence") or None} if with_buyer else {}),
         })

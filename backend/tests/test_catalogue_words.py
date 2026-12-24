@@ -156,7 +156,10 @@ def test_thirty_jobs_have_a_lead_form():
     import dach_gold
     p12 = {j.key for j in dach_gold.NEW_JOBS + bau_gold.NEW_JOBS}
     # Wave E P13-data-garten: sixteen new garden jobs with their lead form.
-    assert len([k for k in LEAD_JOBS if k not in p12]) == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16 + 16
+    # Wave E P14-data-service: Entrümpelung, Umzug and the seven offered
+    # service templates of tools/catalogue/service_gold.py.
+    assert (len([k for k in LEAD_JOBS if k not in p12])
+            == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16 + 16 + 2 + 7)
     assert p12 <= set(LEAD_JOBS)
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 

@@ -1099,6 +1099,49 @@ SECTION_SUBS.update({
         "es": "Cimentación y montaje"},
 })
 
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Four new Reinigung templates would put nine in "Innen". The textiles and
+# the pests get their own groups inside the same zone; the Hausmeister
+# contract sits with the staircase it usually comes with.
+SECTIONS["reinigung"] = [
+    ("innen", "Wohnung, Büro, Innenräume", [
+        "reinigung.grundreinigung", "reinigung.haushalt_regelmaessig",
+        "reinigung.bauendreinigung", "reinigung.unterhalt_buero",
+    ]),
+    ("textil", "Teppiche und Polster", [
+        "reinigung.polster", "reinigung.teppichwaesche", "reinigung.polstermoebel",
+    ]),
+    ("schaedlinge", "Schädlinge", [
+        "reinigung.schaedlinge", "schaedlinge.wespennest",
+    ]),
+    ("gebaeude", "Gebäude und Außenflächen", [
+        "reinigung.fenster", "reinigung.hausbetreuung", "hausmeister.pauschale_we",
+        "reinigung.graffiti", "reinigung.tiefgarage",
+    ]),
+]
+SECTION_LABELS.update({
+    "reinigung.textil": {"en": "Rugs and upholstery", "tr": "Halı ve döşeme",
+                         "es": "Alfombras y tapicería"},
+    "reinigung.schaedlinge": {"en": "Pests", "tr": "Haşereler", "es": "Plagas"},
+})
+SECTION_SUBS.update({
+    "reinigung.textil": {
+        "de": "Teppichboden vor Ort, Teppich in die Wäsche, Sofa und Matratze",
+        "en": "Fitted carpet on site, rugs to the wash, sofas and mattresses",
+        "tr": "Yerinde halıfleks, yıkamaya halı, kanepe ve yatak",
+        "es": "Moqueta in situ, alfombras al lavado, sofás y colchones"},
+    "reinigung.schaedlinge": {
+        "de": "Befall in der Wohnung, Wespen am Haus",
+        "en": "Infestations indoors, wasps on the building",
+        "tr": "Evde haşere, binada eşek arısı",
+        "es": "Plagas en la vivienda, avispas en el edificio"},
+})
+ZONES["reinigung"] = [
+    (ZONES["reinigung"][0][0], ZONES["reinigung"][0][1], ["innen", "textil", "schaedlinge"]),
+    *ZONES["reinigung"][1:],
+]
+# ── end Wave E P14-data-service ──
+
 def sections_for(trade: str, job_keys: list[str]) -> list[dict] | None:
     """The section layout for one trade, or None when a flat list is right.
 

@@ -26,13 +26,21 @@ def _lines(r, text):
 @pytest.mark.parametrize("country", ["AT", "DE"])
 def test_family_job_lands_in_its_band(job_key, country):
     b = E.band_check(job_key, country)
+    # Wave E P14-data-service: a job with no source for a country has no band
+    # there and is not offered there (service_gold.py).
+    if b is None:
+        pytest.skip(f"{job_key} has no {country} band")
     assert b["ok"], b
 
 
 @pytest.mark.parametrize("job_key", FAMILY)
 def test_family_job_names_its_sources(job_key):
     # svc-15: no band in this family carried a source.
-    assert E.get_job(job_key)["sources"], job_key
+    job = E.get_job(job_key)
+    # Wave E P14-data-service: the hidden backlog jobs have no band to back.
+    if job.get("hidden") and not (job["market_band_at"] or job["market_band_de"]):
+        pytest.skip(f"{job_key} is hidden and has no band")
+    assert job["sources"], job_key
 
 
 def test_move_does_not_pack_unless_asked():

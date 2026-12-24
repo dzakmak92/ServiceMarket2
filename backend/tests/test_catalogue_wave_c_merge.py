@@ -61,8 +61,11 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     p12 = {"steinmetz.grabmal_neu", "steinmetz.nachbeschriftung", "steinmetz.grabmal_abbau",
            "asbest.probe_analyse", "gutachter.energieberatung_isfp"}
     assert p12 <= set(NO_COND) and p12 <= set(NO_ACC)
-    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1
-            and len(NO_ACC) == 7 + 2 + len(p12) + 1)
+    # Wave E P14-data-service added eleven service templates without one
+    # (tools/catalogue/service_gold.py; Teppichwäsche keeps the soiling axis)
+    # and twelve without an access axis.
+    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11
+            and len(NO_ACC) == 7 + 2 + len(p12) + 1 + 12)
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

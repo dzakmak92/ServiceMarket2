@@ -938,6 +938,17 @@ import sanitaer_gold_a as _p08a  # noqa: E402
 PRICING["montageart"] = _u(uplift={"stand": (-0.15, -0.08)},
                            adds={"umbau_wandhaengend": list(_p08a.WC_VORWAND_ADDS)})
 
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Umzug (wide3.py UMZUG): "Über einen Möbellift" on either floor question
+# carries no carrying surcharge and orders that address's lift line; "Ich
+# packe selbst, Kartons von der Firma" orders the packing-material flat
+# rate. Added to the entries above, which keep every answer they priced.
+PRICING["stockwerk_auszug"]["adds"] = {"moebellift": ["moebellift_auszug"]}
+PRICING["stockwerk_einzug"]["adds"] = {"moebellift": ["moebellift_einzug"]}
+PRICING["einpacken"]["adds"] = {**PRICING["einpacken"]["adds"],
+                                "selbst_material": ["packmaterial"]}
+# ── end Wave E P14-data-service ──
+
 
 def apply(jobs) -> list:
     """Attach the tables above to the questions they name.

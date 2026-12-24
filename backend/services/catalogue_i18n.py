@@ -13780,6 +13780,647 @@ for _name, _rows in _GARTEN_WAVE_E_P13.items():
 # ── end Wave E P13 ──
 
 
+# ── Wave E P14-data-service: Hausmeister, Haushaltsreinigung, Schädlinge,
+# Klavier, Einlagerung, Umzugshelfer, Teppichwäsche and the new Umzug and
+# Reinigung answers (tools/catalogue/service_gold.py, wide3.py). The fitted
+# carpet's title was reworded (critic: in-place cleaning, not the rug wash),
+# so its old translation goes. ──
+QUESTIONS.pop('Teppichreinigung (Sprühextraktion)')
+_SERVICE_WAVE_E_P14: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Fettabscheider warten': {
+            "en": 'Grease trap servicing',
+            "tr": 'Yağ ayırıcı bakımı',
+            "es": 'Mantenimiento del separador de grasas'},
+        'Feuerlöscher warten (Prüfung)': {
+            "en": 'Fire extinguisher servicing (inspection)',
+            "tr": 'Yangın söndürücü bakımı (kontrol)',
+            "es": 'Mantenimiento de extintores (revisión)'},
+        'Grundreinigung Hartboden mit Einpflege': {
+            "en": 'Deep clean of hard floors with protective care',
+            "tr": 'Sert zemin derin temizliği ve bakım uygulaması',
+            "es": 'Limpieza a fondo de suelo duro con tratamiento protector'},
+        'Haushaltsreinigung regelmäßig (je Stunde)': {
+            "en": 'Regular household cleaning (per hour)',
+            "tr": 'Düzenli ev temizliği (saat başı)',
+            "es": 'Limpieza doméstica periódica (por hora)'},
+        'Hausmeisterservice (Pauschale je Wohneinheit und Monat)': {
+            "en": 'Caretaker service (flat rate per unit and month)',
+            "tr": 'Kapıcı hizmeti (daire ve ay başına sabit ücret)',
+            "es": 'Servicio de conserjería (tarifa fija por vivienda y mes)'},
+        'Klaviertransport': {
+            "en": 'Piano removal',
+            "tr": 'Piyano taşıma',
+            "es": 'Transporte de piano'},
+        'Möbeleinlagerung (je m² Lagerfläche und Monat)': {
+            "en": 'Furniture storage (per m² of storage space and month)',
+            "tr": 'Mobilya depolama (depo alanı m² ve ay başına)',
+            "es": 'Guardamuebles (por m² de superficie y mes)'},
+        'Sonderreinigung (Tatort, Leichenfund, Messie)': {
+            "en": 'Specialist cleaning (crime scene, unattended death, hoarding)',
+            "tr": 'Özel temizlik (olay yeri, ceset bulunan yer, istifçi evi)',
+            "es": 'Limpieza especial (escena del crimen, hallazgo de cadáver, síndrome de acumulación)'},
+        'Taubenabwehr montieren': {
+            "en": 'Install pigeon deterrents',
+            "tr": 'Güvercin önleyici montajı',
+            "es": 'Instalar sistemas antipalomas'},
+        'Teppichbodenreinigung vor Ort (Sprühextraktion)': {
+            "en": 'Fitted carpet cleaning on site (spray extraction)',
+            "tr": 'Yerinde halıfleks temizliği (püskürtmeli emme)',
+            "es": 'Limpieza de moqueta in situ (inyección-extracción)'},
+        'Teppichwäsche (Abholung und Wäsche)': {
+            "en": 'Rug washing (collection and wash)',
+            "tr": 'Halı yıkama (alma ve yıkama)',
+            "es": 'Lavado de alfombras (recogida y lavado)'},
+        'Umzugshelfer (je Helferstunde)': {
+            "en": 'Removal helpers (per helper hour)',
+            "tr": 'Taşıma yardımcısı (yardımcı saati başına)',
+            "es": 'Ayudantes de mudanza (por hora de ayudante)'},
+        'Wespennest entfernen': {
+            "en": 'Wasp nest removal',
+            "tr": 'Eşek arısı yuvası temizleme',
+            "es": 'Retirar un nido de avispas'},
+    },
+    "QUESTIONS": {
+        'Bodenbelag': {
+            "en": 'Floor covering',
+            "tr": 'Zemin kaplaması',
+            "es": 'Revestimiento del suelo'},
+        'Fahrzeug': {
+            "en": 'Vehicle',
+            "tr": 'Araç',
+            "es": 'Vehículo'},
+        'Gartenpflege oder Winterdienst gewünscht': {
+            "en": 'Garden care or winter service wanted',
+            "tr": 'Bahçe bakımı veya kış hizmeti isteniyor',
+            "es": 'Se desea jardinería o servicio invernal'},
+        'Halteverbotszone durch die Firma': {
+            "en": 'No-parking zone arranged by the firm',
+            "tr": 'Park yasağı bölgesini firma ayarlıyor',
+            "es": 'Zona de prohibido aparcar gestionada por la empresa'},
+        'Helferstunden': {
+            "en": 'Helper hours',
+            "tr": 'Yardımcı saatleri',
+            "es": 'Horas de ayudante'},
+        'Höherversicherung (Instrument über etwa 2.000 €)': {
+            "en": 'Additional insurance (instrument worth over about €2,000)',
+            "tr": 'Ek sigorta (yaklaşık 2.000 € üzeri enstrüman)',
+            "es": 'Seguro adicional (instrumento de más de unos 2.000 €)'},
+        'Instrument': {
+            "en": 'Instrument',
+            "tr": 'Enstrüman',
+            "es": 'Instrumento'},
+        'Klavier oder Flügel mitnehmen': {
+            "en": 'Take a piano or grand piano along',
+            "tr": 'Piyano veya kuyruklu piyano da taşınacak',
+            "es": 'Llevar también un piano o piano de cola'},
+        'Mit Desinfektion': {
+            "en": 'With disinfection',
+            "tr": 'Dezenfeksiyonlu',
+            "es": 'Con desinfección'},
+        'Möbel ab- und aufbauen': {
+            "en": 'Dismantle and reassemble furniture',
+            "tr": 'Mobilya sökme ve kurma',
+            "es": 'Desmontar y montar muebles'},
+        'Nach dem Transport stimmen': {
+            "en": 'Tune after the move',
+            "tr": 'Taşımadan sonra akort',
+            "es": 'Afinar después del transporte'},
+        'Stockwerke ohne Lift (beide Adressen zusammen)': {
+            "en": 'Floors without a lift (both addresses together)',
+            "tr": 'Asansörsüz katlar (iki adres toplam)',
+            "es": 'Plantas sin ascensor (ambas direcciones juntas)'},
+        'Stunden je Termin': {
+            "en": 'Hours per visit',
+            "tr": 'Randevu başına saat',
+            "es": 'Horas por visita'},
+        'Teppich': {
+            "en": 'Rug',
+            "tr": 'Halı',
+            "es": 'Alfombra'},
+        'Was wird gereinigt?': {
+            "en": 'What is being cleaned?',
+            "tr": 'Ne temizlenecek?',
+            "es": '¿Qué se limpia?'},
+        'Was wird geräumt?': {
+            "en": 'What is being cleared?',
+            "tr": 'Neresi boşaltılacak?',
+            "es": '¿Qué se vacía?'},
+        'Wespen oder Hornissen?': {
+            "en": 'Wasps or hornets?',
+            "tr": 'Eşek arısı mı, büyük eşek arısı mı?',
+            "es": '¿Avispas o avispones?'},
+        'Wie oft?': {
+            "en": 'How often?',
+            "tr": 'Ne sıklıkla?',
+            "es": '¿Con qué frecuencia?'},
+        'Wintergarten oder Glasdach': {
+            "en": 'Conservatory or glass roof',
+            "tr": 'Kış bahçesi veya cam çatı',
+            "es": 'Invernadero o techo de cristal'},
+        'Wo hängt das Nest?': {
+            "en": 'Where is the nest?',
+            "tr": 'Yuva nerede?',
+            "es": '¿Dónde está el nido?'},
+        'Wohneinheiten': {
+            "en": 'Residential units',
+            "tr": 'Konut birimleri',
+            "es": 'Viviendas'},
+        'Wohnfläche der Wohnung': {
+            "en": 'Living area of the flat',
+            "tr": 'Dairenin yaşam alanı',
+            "es": 'Superficie de la vivienda'},
+        'Zusätzliche Transportversicherung': {
+            "en": 'Additional transit insurance',
+            "tr": 'Ek taşıma sigortası',
+            "es": 'Seguro de transporte adicional'},
+        'Zweite Behandlung gleich mitbeauftragen': {
+            "en": 'Book the second treatment now',
+            "tr": 'İkinci uygulamayı da şimdiden sipariş et',
+            "es": 'Encargar ya el segundo tratamiento'},
+        'Brauchen Sie auch ein Fahrzeug?': {
+            "en": 'Do you also need a vehicle?',
+            "tr": 'Araç da gerekiyor mu?',
+            "es": '¿Necesita también un vehículo?'},
+        'Das Haus von außen': {
+            "en": 'The building from outside',
+            "tr": 'Binanın dışarıdan görünümü',
+            "es": 'El edificio desde fuera'},
+        'Das Instrument von vorne und von der Seite': {
+            "en": 'The instrument from the front and from the side',
+            "tr": 'Enstrümanın önden ve yandan görünümü',
+            "es": 'El instrumento de frente y de lado'},
+        'Das Nest aus sicherem Abstand': {
+            "en": 'The nest from a safe distance',
+            "tr": 'Yuva, güvenli bir mesafeden',
+            "es": 'El nido desde una distancia segura'},
+        'Der ganze Teppich von oben': {
+            "en": 'The whole rug from above',
+            "tr": 'Halının tamamı yukarıdan',
+            "es": 'La alfombra entera desde arriba'},
+        'Die Möbel, die eingelagert werden': {
+            "en": 'The furniture to be stored',
+            "tr": 'Depolanacak mobilyalar',
+            "es": 'Los muebles que se van a guardar'},
+        'Die Stelle am Haus, ganz im Bild': {
+            "en": 'The spot on the building, fully in frame',
+            "tr": 'Binadaki yer, tamamı kadrajda',
+            "es": 'El lugar del edificio, entero en la imagen'},
+        'Die Wohnung, ein Foto je Raum': {
+            "en": 'The flat, one photo per room',
+            "tr": 'Daire, her oda için bir fotoğraf',
+            "es": 'La vivienda, una foto por habitación'},
+        'Die vollsten Räume, je ein Foto': {
+            "en": 'The fullest rooms, one photo each',
+            "tr": 'En dolu odalar, her biri için bir fotoğraf',
+            "es": 'Las habitaciones más llenas, una foto de cada una'},
+        'Flecken oder Schäden aus der Nähe': {
+            "en": 'Stains or damage close up',
+            "tr": 'Lekeler veya hasarlar yakından',
+            "es": 'Manchas o daños de cerca'},
+        'Hauseingang und Treppenhaus': {
+            "en": 'Building entrance and staircase',
+            "tr": 'Bina girişi ve merdiven boşluğu',
+            "es": 'Entrada del edificio y escalera'},
+        'In welchem Stock liegt die alte Wohnung?': {
+            "en": 'Which floor is the old flat on?',
+            "tr": 'Eski daire kaçıncı katta?',
+            "es": '¿En qué planta está la vivienda antigua?'},
+        'In welchem Stock liegt die neue Wohnung?': {
+            "en": 'Which floor is the new flat on?',
+            "tr": 'Yeni daire kaçıncı katta?',
+            "es": '¿En qué planta está la vivienda nueva?'},
+        'Jeder Raum mit seinem Inhalt': {
+            "en": 'Every room with its contents',
+            "tr": 'Her oda içindekilerle birlikte',
+            "es": 'Cada habitación con su contenido'},
+        'Keller oder Dachboden, falls dabei': {
+            "en": 'Cellar or loft, if included',
+            "tr": 'Dahilse bodrum veya çatı arası',
+            "es": 'Sótano o desván, si se incluye'},
+        'Sind es Wespen oder Hornissen?': {
+            "en": 'Are they wasps or hornets?',
+            "tr": 'Eşek arısı mı, büyük eşek arısı mı?',
+            "es": '¿Son avispas o avispones?'},
+        'Soll das Instrument danach gestimmt werden?': {
+            "en": 'Should the instrument be tuned afterwards?',
+            "tr": 'Enstrüman sonrasında akort edilsin mi?',
+            "es": '¿Hay que afinar el instrumento después?'},
+        'Soll die Firma die Halteverbotszone beantragen?': {
+            "en": 'Should the firm apply for the no-parking zone?',
+            "tr": 'Park yasağı bölgesi için başvuruyu firma mı yapsın?',
+            "es": '¿Debe la empresa solicitar la zona de prohibido aparcar?'},
+        'Sollen auch Garten und Winterdienst übernommen werden?': {
+            "en": 'Should garden care and winter service be included too?',
+            "tr": 'Bahçe bakımı ve kış hizmeti de üstlenilsin mi?',
+            "es": '¿Debe asumirse también el jardín y el servicio invernal?'},
+        'Treppenhaus oder Zugang an beiden Adressen': {
+            "en": 'Staircase or access at both addresses',
+            "tr": 'Her iki adreste merdiven boşluğu veya giriş',
+            "es": 'Escalera o acceso en ambas direcciones'},
+        'Treppenhaus und Eingangsbereich': {
+            "en": 'Staircase and entrance area',
+            "tr": 'Merdiven boşluğu ve giriş alanı',
+            "es": 'Escalera y zona de entrada'},
+        'Treppenhaus und Hauseingang an der alten Adresse': {
+            "en": 'Staircase and building entrance at the old address',
+            "tr": 'Eski adreste merdiven boşluğu ve bina girişi',
+            "es": 'Escalera y entrada del edificio en la dirección antigua'},
+        'Treppenhaus und Zugang': {
+            "en": 'Staircase and access',
+            "tr": 'Merdiven boşluğu ve giriş',
+            "es": 'Escalera y acceso'},
+        'Was für ein Teppich ist es?': {
+            "en": 'What kind of rug is it?',
+            "tr": 'Nasıl bir halı?',
+            "es": '¿Qué tipo de alfombra es?'},
+        'Was getragen werden soll': {
+            "en": 'What is to be carried',
+            "tr": 'Taşınacak eşyalar',
+            "es": 'Lo que hay que cargar'},
+        'Was soll geräumt werden?': {
+            "en": 'What should be cleared?',
+            "tr": 'Neresi boşaltılmalı?',
+            "es": '¿Qué hay que vaciar?'},
+        'Welches Instrument?': {
+            "en": 'Which instrument?',
+            "tr": 'Hangi enstrüman?',
+            "es": '¿Qué instrumento?'},
+        'Wie groß ist der Teppich (m²)?': {
+            "en": 'How big is the rug (m²)?',
+            "tr": 'Halı ne büyüklükte (m²)?',
+            "es": '¿Qué tamaño tiene la alfombra (m²)?'},
+        'Wie groß ist die Wohnfläche ungefähr (m²)?': {
+            "en": 'Roughly how big is the living area (m²)?',
+            "tr": 'Yaşam alanı yaklaşık ne kadar (m²)?',
+            "es": '¿Qué superficie tiene la vivienda aproximadamente (m²)?'},
+        'Wie groß ist die Wohnung, deren Möbel eingelagert werden (m²)?': {
+            "en": 'How big is the flat whose furniture is being stored (m²)?',
+            "tr": 'Mobilyaları depolanacak daire ne büyüklükte (m²)?',
+            "es": '¿Qué superficie tiene la vivienda cuyos muebles se guardan (m²)?'},
+        'Wie kommt man zu den Räumen?': {
+            "en": 'How do you get to the rooms?',
+            "tr": 'Odalara nasıl ulaşılıyor?',
+            "es": '¿Cómo se llega a las habitaciones?'},
+        'Wie oft soll geputzt werden?': {
+            "en": 'How often should cleaning be done?',
+            "tr": 'Ne sıklıkla temizlik yapılsın?',
+            "es": '¿Con qué frecuencia hay que limpiar?'},
+        'Wie viel Lagerfläche brauchen Sie (m²), falls bekannt?': {
+            "en": 'How much storage space do you need (m²), if known?',
+            "tr": 'Biliyorsanız ne kadar depo alanına ihtiyacınız var (m²)?',
+            "es": '¿Cuánta superficie de almacenaje necesita (m²), si lo sabe?'},
+        'Wie viel Umzugsgut ungefähr (m³)?': {
+            "en": 'Roughly how much is being moved (m³)?',
+            "tr": 'Yaklaşık ne kadar eşya taşınacak (m³)?',
+            "es": '¿Aproximadamente cuánto hay que mudar (m³)?'},
+        'Wie viele Helferstunden ungefähr?': {
+            "en": 'Roughly how many helper hours?',
+            "tr": 'Yaklaşık kaç yardımcı saati?',
+            "es": '¿Aproximadamente cuántas horas de ayudante?'},
+        'Wie viele Stockwerke ohne Lift, beide Adressen zusammen?': {
+            "en": 'How many floors without a lift, both addresses together?',
+            "tr": 'İki adres toplam, asansörsüz kaç kat?',
+            "es": '¿Cuántas plantas sin ascensor, ambas direcciones juntas?'},
+        'Wie viele Stunden je Termin?': {
+            "en": 'How many hours per visit?',
+            "tr": 'Randevu başına kaç saat?',
+            "es": '¿Cuántas horas por visita?'},
+        'Wie viele Wohnungen hat das Haus?': {
+            "en": 'How many flats does the building have?',
+            "tr": 'Binada kaç daire var?',
+            "es": '¿Cuántas viviendas tiene el edificio?'},
+        'Wie voll sind die Räume?': {
+            "en": 'How full are the rooms?',
+            "tr": 'Odalar ne kadar dolu?',
+            "es": '¿Cómo de llenas están las habitaciones?'},
+    },
+    "OPTIONS": {
+        'Alle zwei Wochen': {
+            "en": 'Every two weeks',
+            "tr": 'İki haftada bir',
+            "es": 'Cada dos semanas'},
+        'Endreinigung zur Wohnungsübergabe': {
+            "en": 'Final clean for handing over the flat',
+            "tr": 'Daire teslimi için son temizlik',
+            "es": 'Limpieza final para la entrega de la vivienda'},
+        'Frei hängend, gut erreichbar': {
+            "en": 'Hanging free, easy to reach',
+            "tr": 'Serbest asılı, kolay ulaşılır',
+            "es": 'Colgando libre, fácil de alcanzar'},
+        'Grundreinigung': {
+            "en": 'Deep clean',
+            "tr": 'Derin temizlik',
+            "es": 'Limpieza a fondo'},
+        'Handwäsche (Orient- oder Knüpfteppich)': {
+            "en": 'Hand wash (oriental or hand-knotted rug)',
+            "tr": 'Elde yıkama (şark veya el dokuma halı)',
+            "es": 'Lavado a mano (alfombra oriental o anudada)'},
+        'Haus': {
+            "en": 'House',
+            "tr": 'Ev',
+            "es": 'Casa'},
+        'Hornissen': {
+            "en": 'Hornets',
+            "tr": 'Büyük eşek arıları',
+            "es": 'Avispones'},
+        'Ich packe selbst, Kartons von der Firma': {
+            "en": 'I pack myself, boxes from the firm',
+            "tr": 'Kendim paketliyorum, kutular firmadan',
+            "es": 'Embalo yo, las cajas las pone la empresa'},
+        'Im Rollladenkasten oder in der Fassade': {
+            "en": 'In the shutter box or in the facade',
+            "tr": 'Panjur kutusunda veya cephede',
+            "es": 'En la caja de la persiana o en la fachada'},
+        'Kein Fahrzeug nötig': {
+            "en": 'No vehicle needed',
+            "tr": 'Araç gerekmiyor',
+            "es": 'No hace falta vehículo'},
+        'Keller oder Dachboden': {
+            "en": 'Cellar or loft',
+            "tr": 'Bodrum veya çatı arası',
+            "es": 'Sótano o desván'},
+        'Klavier (Pianino)': {
+            "en": 'Upright piano',
+            "tr": 'Duvar piyanosu',
+            "es": 'Piano vertical'},
+        'Konzertflügel': {
+            "en": 'Concert grand',
+            "tr": 'Konser kuyruklu piyanosu',
+            "es": 'Piano de cola de concierto'},
+        'Köder, Gel oder Spritzmittel': {
+            "en": 'Bait, gel or spray',
+            "tr": 'Yem, jel veya sprey',
+            "es": 'Cebo, gel o pulverizado'},
+        'Linoleum': {
+            "en": 'Linoleum',
+            "tr": 'Linolyum',
+            "es": 'Linóleo'},
+        'Marder': {
+            "en": 'Martens',
+            "tr": 'Sansarlar',
+            "es": 'Garduñas'},
+        'Maschinell waschbar (Kurzflor, Synthetik, Wolle)': {
+            "en": 'Machine washable (short pile, synthetic, wool)',
+            "tr": 'Makinede yıkanabilir (kısa tüylü, sentetik, yün)',
+            "es": 'Lavable a máquina (pelo corto, sintética, lana)'},
+        'Matratzen': {
+            "en": 'Mattresses',
+            "tr": 'Yataklar',
+            "es": 'Colchones'},
+        'Mit Kleintransporter': {
+            "en": 'With a small van',
+            "tr": 'Küçük kamyonetle',
+            "es": 'Con furgoneta'},
+        'Nur mit Gerüst oder Hubsteiger erreichbar': {
+            "en": 'Only reachable with scaffolding or a lift platform',
+            "tr": 'Yalnızca iskele veya platformla ulaşılır',
+            "es": 'Solo accesible con andamio o plataforma elevadora'},
+        'PVC oder Vinyl': {
+            "en": 'PVC or vinyl',
+            "tr": 'PVC veya vinil',
+            "es": 'PVC o vinilo'},
+        'Parkett (nachölen)': {
+            "en": 'Parquet (re-oiling)',
+            "tr": 'Parke (yeniden yağlama)',
+            "es": 'Parqué (reaceitado)'},
+        'Seide oder Viskose': {
+            "en": 'Silk or viscose',
+            "tr": 'İpek veya viskon',
+            "es": 'Seda o viscosa'},
+        'Sofa, Sessel oder Stühle': {
+            "en": 'Sofa, armchairs or chairs',
+            "tr": 'Kanepe, koltuk veya sandalye',
+            "es": 'Sofá, sillones o sillas'},
+        'Stutzflügel': {
+            "en": 'Baby grand',
+            "tr": 'Kısa kuyruklu piyano',
+            "es": 'Piano de media cola'},
+        'Unter Dachziegeln oder im Dachboden': {
+            "en": 'Under roof tiles or in the loft',
+            "tr": 'Kiremit altında veya çatı arasında',
+            "es": 'Bajo las tejas o en el desván'},
+        'Wespen': {
+            "en": 'Wasps',
+            "tr": 'Eşek arıları',
+            "es": 'Avispas'},
+        'Wärmebehandlung': {
+            "en": 'Heat treatment',
+            "tr": 'Isıl işlem',
+            "es": 'Tratamiento térmico'},
+        'Über einen Möbellift (Außenaufzug)': {
+            "en": 'Via a furniture lift (external hoist)',
+            "tr": 'Mobilya asansörüyle (dış asansör)',
+            "es": 'Con elevador de muebles (montacargas exterior)'},
+    },
+    "QUOTE_LINES": {
+        'Abholung und Rücklieferung': {
+            "en": 'Collection and return delivery',
+            "tr": 'Alma ve geri teslim',
+            "es": 'Recogida y devolución'},
+        'Anfahrt und Bereitstellung des Fahrzeugs': {
+            "en": 'Travel and providing the vehicle',
+            "tr": 'Yolculuk ve aracın hazırlanması',
+            "es": 'Desplazamiento y puesta a disposición del vehículo'},
+        'Besichtigung und Befund': {
+            "en": 'Site visit and assessment',
+            "tr": 'Yerinde inceleme ve tespit',
+            "es": 'Visita y diagnóstico'},
+        'Betreuung je Wohneinheit (je Monat)': {
+            "en": 'Care per residential unit (per month)',
+            "tr": 'Konut birimi başına bakım (aylık)',
+            "es": 'Atención por vivienda (al mes)'},
+        'Grundreinigen und einpflegen': {
+            "en": 'Deep clean and apply protective care',
+            "tr": 'Derin temizlik ve bakım uygulaması',
+            "es": 'Limpiar a fondo y aplicar tratamiento'},
+        'Haushaltsreinigung': {
+            "en": 'Household cleaning',
+            "tr": 'Ev temizliği',
+            "es": 'Limpieza doméstica'},
+        'Höherversicherung': {
+            "en": 'Additional insurance',
+            "tr": 'Ek sigorta',
+            "es": 'Seguro adicional'},
+        'Kartons und Packmaterial (Pauschale)': {
+            "en": 'Boxes and packing material (flat rate)',
+            "tr": 'Kutular ve ambalaj malzemesi (sabit ücret)',
+            "es": 'Cajas y material de embalaje (tarifa fija)'},
+        'Klavier oder Flügel (Schwerlasttransport)': {
+            "en": 'Piano or grand piano (heavy-load transport)',
+            "tr": 'Piyano veya kuyruklu piyano (ağır yük taşıma)',
+            "es": 'Piano o piano de cola (transporte de carga pesada)'},
+        'Klavier stimmen': {
+            "en": 'Tune the piano',
+            "tr": 'Piyano akordu',
+            "es": 'Afinar el piano'},
+        'Klavier tragen, sichern und transportieren': {
+            "en": 'Carry, secure and transport the piano',
+            "tr": 'Piyanoyu taşıma, sabitleme ve nakletme',
+            "es": 'Cargar, asegurar y transportar el piano'},
+        'Lagerfläche (je Monat)': {
+            "en": 'Storage space (per month)',
+            "tr": 'Depo alanı (aylık)',
+            "es": 'Superficie de almacenaje (al mes)'},
+        'Möbel ab- und wieder aufbauen': {
+            "en": 'Dismantle and reassemble furniture',
+            "tr": 'Mobilyayı sökme ve yeniden kurma',
+            "es": 'Desmontar y volver a montar muebles'},
+        'Möbellift mit Bedienung (Auszug)': {
+            "en": 'Furniture lift with operator (moving out)',
+            "tr": 'Operatörlü mobilya asansörü (çıkış)',
+            "es": 'Elevador de muebles con operario (salida)'},
+        'Möbellift mit Bedienung (Einzug)': {
+            "en": 'Furniture lift with operator (moving in)',
+            "tr": 'Operatörlü mobilya asansörü (giriş)',
+            "es": 'Elevador de muebles con operario (entrada)'},
+        'Nest entfernen oder behandeln': {
+            "en": 'Remove or treat the nest',
+            "tr": 'Yuvayı kaldırma veya ilaçlama',
+            "es": 'Retirar o tratar el nido'},
+        'Objektbegehungen und Kontrollgänge (je Monat)': {
+            "en": 'Property walk-throughs and inspection rounds (per month)',
+            "tr": 'Bina gezileri ve kontrol turları (aylık)',
+            "es": 'Recorridos e inspecciones del inmueble (al mes)'},
+        'Teppich waschen und trocknen': {
+            "en": 'Wash and dry the rug',
+            "tr": 'Halıyı yıkama ve kurutma',
+            "es": 'Lavar y secar la alfombra'},
+        'Tragen je Stockwerk ohne Lift': {
+            "en": 'Carrying per floor without a lift',
+            "tr": 'Asansörsüz kat başına taşıma',
+            "es": 'Carga por planta sin ascensor'},
+        'Tragen, Laden und Packen': {
+            "en": 'Carrying, loading and packing',
+            "tr": 'Taşıma, yükleme ve paketleme',
+            "es": 'Cargar, subir al vehículo y embalar'},
+        'Wintergarten oder Glasdach reinigen': {
+            "en": 'Clean the conservatory or glass roof',
+            "tr": 'Kış bahçesi veya cam çatı temizliği',
+            "es": 'Limpiar el invernadero o el techo de cristal'},
+        'Zweite Behandlung (Folgetermin)': {
+            "en": 'Second treatment (follow-up visit)',
+            "tr": 'İkinci uygulama (takip randevusu)',
+            "es": 'Segundo tratamiento (visita de seguimiento)'},
+    },
+    "NOTES": {
+        'Bei Mardern werden Zugang und Maßnahmen bei einer Besichtigung festgelegt; der Preis steht erst danach fest.': {
+            "en": 'For martens, the way in and the measures are decided at a site visit; the price is only fixed after that.',
+            "tr": 'Sansarlarda giriş yolu ve önlemler yerinde incelemede belirlenir; fiyat ancak bundan sonra kesinleşir.',
+            "es": 'Con garduñas, el acceso y las medidas se determinan en una visita; el precio solo se fija después.'},
+        'Der Kleintransporter wird gesondert angeboten.': {
+            "en": 'The small van is quoted separately.',
+            "tr": 'Küçük kamyonet ayrıca teklif edilir.',
+            "es": 'La furgoneta se presupuesta aparte.'},
+        'Der Möbellift wird mit Bedienung für bis zu drei Stunden je Adresse angesetzt; längere Einsätze werden nach Aufwand verrechnet.': {
+            "en": 'The furniture lift is allowed for with an operator for up to three hours per address; longer use is charged as incurred.',
+            "tr": 'Mobilya asansörü adres başına en fazla üç saat operatörlü olarak öngörülür; daha uzun kullanım harcanan emeğe göre faturalanır.',
+            "es": 'El elevador de muebles se prevé con operario hasta tres horas por dirección; un uso más largo se factura según el esfuerzo.'},
+        'Der Möbellift wird nach Angebot des Liftverleihs gesondert verrechnet.': {
+            "en": 'The furniture lift is charged separately as quoted by the lift hire firm.',
+            "tr": 'Mobilya asansörü, kiralama firmasının teklifine göre ayrıca faturalanır.',
+            "es": 'El elevador de muebles se factura aparte según el presupuesto de la empresa de alquiler.'},
+        'Der Preis wird nach einer Besichtigung festgelegt.': {
+            "en": 'The price is set after a site visit.',
+            "tr": 'Fiyat yerinde incelemeden sonra belirlenir.',
+            "es": 'El precio se fija tras una visita.'},
+        'Die Pauschale gilt je Wohneinheit und Monat für Kontrollgänge und Betreuung; Reparaturen und Material werden nach Aufwand verrechnet.': {
+            "en": 'The flat rate applies per residential unit and month for inspection rounds and care; repairs and materials are charged as incurred.',
+            "tr": 'Sabit ücret, kontrol turları ve bakım için konut birimi ve ay başına geçerlidir; onarımlar ve malzeme harcanan emeğe göre faturalanır.',
+            "es": 'La tarifa fija rige por vivienda y mes para inspecciones y atención; reparaciones y materiales se facturan según el esfuerzo.'},
+        'Die Termine folgen dem vereinbarten Rhythmus; ein ausgefallener Termin wird nach Absprache nachgeholt.': {
+            "en": 'Visits follow the agreed rhythm; a missed visit is made up by arrangement.',
+            "tr": 'Randevular kararlaştırılan düzene göre yapılır; kaçırılan bir randevu anlaşmaya göre telafi edilir.',
+            "es": 'Las visitas siguen el ritmo acordado; una visita perdida se recupera según lo acordado.'},
+        'Ein Hornissennest wird nur mit Genehmigung des zuständigen Umweltamts umgesiedelt; sie ist vorab einzuholen.': {
+            "en": 'A hornet nest is only relocated with permission from the responsible environmental authority; it has to be obtained beforehand.',
+            "tr": 'Bir büyük eşek arısı yuvası yalnızca yetkili çevre dairesinin izniyle taşınır; izin önceden alınmalıdır.',
+            "es": 'Un nido de avispones solo se traslada con autorización de la autoridad medioambiental competente; debe obtenerse antes.'},
+        'Ein- und Auslagerung sowie der Transport zum Lager werden gesondert angeboten.': {
+            "en": 'Moving the items into and out of storage, and transport to the store, are quoted separately.',
+            "tr": 'Depoya yerleştirme ve depodan çıkarma ile depoya taşıma ayrıca teklif edilir.',
+            "es": 'La entrada y salida del almacén y el transporte hasta él se presupuestan aparte.'},
+        'Eine Wärmebehandlung wird nach Besichtigung gesondert angeboten.': {
+            "en": 'A heat treatment is quoted separately after a site visit.',
+            "tr": 'Isıl işlem yerinde incelemeden sonra ayrıca teklif edilir.',
+            "es": 'Un tratamiento térmico se presupuesta aparte tras una visita.'},
+        'Fernstrecken werden als Beiladung gesondert angeboten.': {
+            "en": 'Long distances are quoted separately as a shared load.',
+            "tr": 'Uzun mesafeler ortak yük olarak ayrıca teklif edilir.',
+            "es": 'Las largas distancias se presupuestan aparte como carga compartida.'},
+        'Für die Wohnungsübergabe kann eine Nachreinigung bei Beanstandung durch den Vermieter vereinbart werden (Abnahmegarantie).': {
+            "en": 'For the handover, a re-clean can be agreed in case the landlord objects (acceptance guarantee).',
+            "tr": 'Daire teslimi için ev sahibi itiraz ederse yeniden temizlik kararlaştırılabilir (kabul garantisi).',
+            "es": 'Para la entrega se puede acordar una nueva limpieza si el arrendador pone objeciones (garantía de aceptación).'},
+        'Gartenpflege und Winterdienst werden als eigene Leistungen angeboten.': {
+            "en": 'Garden care and winter service are quoted as services of their own.',
+            "tr": 'Bahçe bakımı ve kış hizmeti ayrı hizmetler olarak teklif edilir.',
+            "es": 'La jardinería y el servicio invernal se presupuestan como servicios propios.'},
+        'Gerüst oder Hubsteiger werden nach Besichtigung gesondert angeboten.': {
+            "en": 'Scaffolding or a lift platform is quoted separately after a site visit.',
+            "tr": 'İskele veya platform yerinde incelemeden sonra ayrıca teklif edilir.',
+            "es": 'El andamio o la plataforma elevadora se presupuestan aparte tras una visita.'},
+        'Halten Sie bis zum Termin Abstand zum Nest und lassen Sie Fenster in der Nähe geschlossen.': {
+            "en": 'Until the appointment, keep away from the nest and keep nearby windows closed.',
+            "tr": 'Randevuya kadar yuvadan uzak durun ve yakındaki pencereleri kapalı tutun.',
+            "es": 'Hasta la cita, manténgase lejos del nido y deje cerradas las ventanas cercanas.'},
+        'Ob für ein Hornissennest eine behördliche Genehmigung nötig ist, ist vorab bei der zuständigen Behörde zu klären.': {
+            "en": 'Whether a hornet nest needs official permission has to be checked with the responsible authority beforehand.',
+            "tr": 'Bir büyük eşek arısı yuvası için resmi izin gerekip gerekmediği önceden yetkili makamla netleştirilmelidir.',
+            "es": 'Si un nido de avispones requiere autorización oficial debe aclararse antes con la autoridad competente.'},
+        'Reinigungsmittel und Geräte stellt der Haushalt, wenn nicht anders vereinbart.': {
+            "en": 'Cleaning products and equipment are provided by the household unless agreed otherwise.',
+            "tr": 'Aksi kararlaştırılmadıkça temizlik malzemeleri ve aletleri ev sahibi sağlar.',
+            "es": 'Los productos y útiles de limpieza los pone el hogar, salvo acuerdo distinto.'},
+        'Wäsche und Trocknung erfolgen in der Werkstatt; den Liefertermin nennt der Betrieb bei der Abholung.': {
+            "en": 'Washing and drying are done in the workshop; the firm gives the delivery date at collection.',
+            "tr": 'Yıkama ve kurutma atölyede yapılır; teslim tarihini firma alım sırasında bildirir.',
+            "es": 'El lavado y el secado se hacen en el taller; la empresa indica la fecha de entrega al recoger.'},
+        'Das Klavier zieht mit dem übrigen Hausrat um.': {
+            "en": 'The piano moves with the rest of the household goods.',
+            "tr": 'Piyano diğer ev eşyalarıyla birlikte taşınır.',
+            "es": 'El piano se muda con el resto del mobiliario.'},
+        'Die Treppenhausreinigung im selben Vertrag.': {
+            "en": 'Staircase cleaning in the same contract.',
+            "tr": 'Merdiven boşluğu temizliği aynı sözleşmede.',
+            "es": 'La limpieza de la escalera en el mismo contrato.'},
+        'Ein Klavier transportiert ein Fachbetrieb.': {
+            "en": 'A piano is moved by a specialist firm.',
+            "tr": 'Piyanoyu uzman bir firma taşır.',
+            "es": 'Un piano lo transporta una empresa especializada.'},
+        'Kontrollgänge und Betreuung als Monatspauschale.': {
+            "en": 'Inspection rounds and care as a monthly flat rate.',
+            "tr": 'Aylık sabit ücretle kontrol turları ve bakım.',
+            "es": 'Inspecciones y atención como tarifa fija mensual.'},
+        'Möbel, die nicht gleich mit einziehen, einlagern.': {
+            "en": 'Store furniture that is not moving in straight away.',
+            "tr": 'Hemen taşınmayacak mobilyaları depolayın.',
+            "es": 'Guardar los muebles que no entran enseguida en la vivienda nueva.'},
+        'Nach dem Räumen die Wohnung reinigen lassen.': {
+            "en": 'Have the flat cleaned after clearing.',
+            "tr": 'Boşaltmadan sonra daireyi temizletin.',
+            "es": 'Encargar la limpieza de la vivienda tras vaciarla.'},
+        'Rasenpflege der Außenanlagen.': {
+            "en": 'Lawn care for the grounds.',
+            "tr": 'Dış alanların çim bakımı.',
+            "es": 'Cuidado del césped de las zonas exteriores.'},
+        'Teppiche gleich mitwaschen lassen.': {
+            "en": 'Have the rugs washed at the same time.',
+            "tr": 'Halıları da aynı anda yıkatın.',
+            "es": 'Encargar a la vez el lavado de las alfombras.'},
+        'Winterdienst für Gehwege und Zufahrt.': {
+            "en": 'Winter service for footpaths and driveway.',
+            "tr": 'Yaya yolları ve giriş yolu için kış hizmeti.',
+            "es": 'Servicio invernal para aceras y acceso.'},
+    },
+}
+for _name, _rows in _SERVICE_WAVE_E_P14.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P14 row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave E P14-data-service ──
+
+
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one
 # section at a time and so the coverage test can report which part is short.

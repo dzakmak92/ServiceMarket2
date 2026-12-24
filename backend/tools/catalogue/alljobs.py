@@ -76,6 +76,11 @@ ALL_JOBS = ALL_JOBS + dach_gold.NEW_JOBS + bau_gold.NEW_JOBS
 dach_gold.apply(ALL_JOBS)
 bau_gold.apply(ALL_JOBS)
 # end Wave E P12-data-dach-bau
+# Wave E P14-data-service: Hausmeister, Haushaltsreinigung, Wespennest,
+# Klavier, Einlagerung, Umzugshelfer, Teppichwäsche and five hidden jobs
+# (service_gold.py); the existing Umzug and Reinigung jobs change in wide3.py.
+import service_gold  # noqa: E402
+ALL_JOBS = ALL_JOBS + service_gold.NEW_JOBS
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see

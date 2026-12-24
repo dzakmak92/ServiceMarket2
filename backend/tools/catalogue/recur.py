@@ -199,6 +199,31 @@ RECURRENCE.update({
 })
 # ── end Wave E P09b ──
 
+# ── Wave E P14-data-service (service_gold.py) ───────────────────────────
+RECURRENCE.update({
+    "hausmeister.pauschale_we": {
+        # clean-invoice.com (11.2.2026) prices it "je Wohneinheit und Monat".
+        "cadence": "monthly", "price_from_quote": True, "billing": "monthly",
+        "basis_de": "Monatliche Pauschale je Wohneinheit (clean-invoice.com 2026)"},
+    "reinigung.haushalt_regelmaessig": {
+        # trustlocal.de (11.12.2026): "regelmäßige Wohnungsreinigung … pro
+        # Einsatz"; how often is the customer's answer.
+        "cadence": "weekly", "price_from_quote": True,
+        "cadence_from": {"hr_rhythmus": {"woechentlich": "weekly",
+                                         "vierzehntaegig": "fortnightly"}},
+        "basis_de": "Rhythmus laut Auftrag, Preis je Termin (trustlocal.de 2026)"},
+    "umzug.einlagerung": {
+        # hausjournal.net (22.3.2023) prices storage "je m² und Monat".
+        "cadence": "monthly", "price_from_quote": True, "billing": "monthly",
+        "basis_de": "Monatliche Lagermiete je m² Lagerfläche (hausjournal.net 2023)"},
+})
+# The staircase is cleaned per visit and sold by the month (its note
+# `treppenhaus_monatlich`; hausjournal.net: "8 Parteien, 14-täglich 88,50 je
+# Monat"): billed monthly like the office cleaning, the price per visit kept.
+RECURRENCE["reinigung.hausbetreuung"] = {**RECURRENCE["reinigung.hausbetreuung"],
+                                         "billing": "monthly"}
+# ── end Wave E P14-data-service ──
+
 CADENCES = {"weekly", "fortnightly", "monthly", "quarterly", "seasonal", "on_demand",
             "yearly", "every_n_months"}
 

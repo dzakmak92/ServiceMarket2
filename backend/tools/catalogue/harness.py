@@ -317,7 +317,6 @@ WORDS_ALLOW_NO_DE_ALIAS = frozenset({
     "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage", "sanitaer.bad_basis",
     "steinmetz.fensterbank", "tischler.einbauschrank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
-    "umzug.entruempelung",
 })
 WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "abriss.estrich", "abriss.nichttragende_wand", "boden.ausgleich",
@@ -352,7 +351,6 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "sanitaer.waschmaschinenanschluss", "sanitaer.waschtisch", "schluessel.tueroeffnung",
     "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
-    "umzug.entruempelung", "umzug.wohnung",
 })
 # Wave E P09a: the stove has its lead form now (words.py).
 WORDS_ALLOW_FEW_BUYER_QUESTIONS = WORDS_ALLOW_FEW_BUYER_QUESTIONS - {"heizung.kaminofen"}

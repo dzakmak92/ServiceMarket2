@@ -797,6 +797,34 @@ NOTES["faserzement_altdeckung"] = {
   "de_country":{"AT":"Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung durch einen dafür befugten Betrieb sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie)."}}
 # end Wave E P12-data-dach-bau
 
+# ── Wave E P14-data-service (wide3.py Umzug/Reinigung, service_gold.py) ──
+# Worded without the scope words of note_claims.py: none of these says what
+# a line contains, only what is offered apart, agreed or assumed.
+NOTES.update({
+  # meister-job.de Umzugslift (2.9.2026): packages of 1 to 3 hours. No AT price.
+  "moebellift": {"severity":"low","de":"Der Möbellift wird mit Bedienung für bis zu drei Stunden je Adresse angesetzt; längere Einsätze werden nach Aufwand verrechnet.",
+                 "de_country":{"AT":"Der Möbellift wird nach Angebot des Liftverleihs gesondert verrechnet."}},
+  "endreinigung_uebergabe": {"severity":"low","de":"Für die Wohnungsübergabe kann eine Nachreinigung bei Beanstandung durch den Vermieter vereinbart werden (Abnahmegarantie)."},
+  "marder_besichtigung": {"severity":"high","de":"Bei Mardern werden Zugang und Maßnahmen bei einer Besichtigung festgelegt; der Preis steht erst danach fest."},
+  "schaedling_waerme": {"severity":"medium","de":"Eine Wärmebehandlung wird nach Besichtigung gesondert angeboten."},
+  "hausmeister_umfang": {"severity":"medium","de":"Die Pauschale gilt je Wohneinheit und Monat für Kontrollgänge und Betreuung; Reparaturen und Material werden nach Aufwand verrechnet."},
+  "hausmeister_module": {"severity":"low","de":"Gartenpflege und Winterdienst werden als eigene Leistungen angeboten."},
+  "haushalt_reinigungsmittel": {"severity":"low","de":"Reinigungsmittel und Geräte stellt der Haushalt, wenn nicht anders vereinbart."},
+  "haushalt_termine": {"severity":"low","de":"Die Termine folgen dem vereinbarten Rhythmus; ein ausgefallener Termin wird nach Absprache nachgeholt."},
+  "wespen_abstand": {"severity":"low","de":"Halten Sie bis zum Termin Abstand zum Nest und lassen Sie Fenster in der Nähe geschlossen."},
+  "wespen_geruest": {"severity":"medium","de":"Gerüst oder Hubsteiger werden nach Besichtigung gesondert angeboten."},
+  # ADAC (06.2026, DE): umsiedeln nur "mit Genehmigung des zuständigen
+  # Umweltamts". For AT no page was read: the AT text only says to ask.
+  "hornissen_genehmigung": {"severity":"high","de":"Ein Hornissennest wird nur mit Genehmigung des zuständigen Umweltamts umgesiedelt; sie ist vorab einzuholen.",
+                            "de_country":{"AT":"Ob für ein Hornissennest eine behördliche Genehmigung nötig ist, ist vorab bei der zuständigen Behörde zu klären."}},
+  "klavier_fernstrecke": {"severity":"low","de":"Fernstrecken werden als Beiladung gesondert angeboten."},
+  "einlagerung_transport": {"severity":"medium","de":"Ein- und Auslagerung sowie der Transport zum Lager werden gesondert angeboten."},
+  "helfer_transporter": {"severity":"low","de":"Der Kleintransporter wird gesondert angeboten."},
+  "teppich_trocknung": {"severity":"low","de":"Wäsche und Trocknung erfolgen in der Werkstatt; den Liefertermin nennt der Betrieb bei der Abholung."},
+  "nach_besichtigung": {"severity":"high","de":"Der Preis wird nach einer Besichtigung festgelegt."},
+})
+# ── end Wave E P14-data-service ──
+
 # ── Notes belong to the job they describe ────────────────────────────────
 #
 # A note is a term the customer is held to, and the pro who sends the quote

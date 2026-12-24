@@ -125,6 +125,35 @@ CROSS_SELL = {
 CROSS_SELL["garten.terrasse_holz"] = [
     _x("maler.holzschutz", "Die Holzterrasse regelmäßig schleifen und ölen lassen.")]
 
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# § 35a: "Hausmeister, Hauswart" and "Hausarbeiten, wie Reinigen" are named
+# in the BMF letter's Anlage 1 (read by Wave E P04, above). The rug washed off
+# site, the storage, the piano and the wasp nest stay at the default: work
+# outside the household, or "Abgrenzung im Einzelfall".
+TAX_35A_CLASS.update({
+    "hausmeister.pauschale_we": "haushaltsnah",
+    "reinigung.haushalt_regelmaessig": "haushaltsnah",
+})
+CROSS_SELL.update({
+    # The modules of a Hausmeister contract that are their own jobs.
+    "hausmeister.pauschale_we": [
+        _x("reinigung.hausbetreuung", "Die Treppenhausreinigung im selben Vertrag."),
+        _x("garten.winterdienst", "Winterdienst für Gehwege und Zufahrt."),
+        _x("garten.rasenmaehen", "Rasenpflege der Außenanlagen.")],
+    "reinigung.hausbetreuung": [
+        _x("hausmeister.pauschale_we", "Kontrollgänge und Betreuung als Monatspauschale.")],
+    "umzug.entruempelung": [
+        _x("reinigung.grundreinigung", "Nach dem Räumen die Wohnung reinigen lassen.")],
+    "umzug.klavier": [
+        _x("umzug.wohnung", "Das Klavier zieht mit dem übrigen Hausrat um.")],
+    "reinigung.grundreinigung": [
+        _x("reinigung.teppichwaesche", "Teppiche gleich mitwaschen lassen.")],
+})
+CROSS_SELL["umzug.wohnung"] = CROSS_SELL["umzug.wohnung"] + [
+    _x("umzug.einlagerung", "Möbel, die nicht gleich mit einziehen, einlagern."),
+    _x("umzug.klavier", "Ein Klavier transportiert ein Fachbetrieb.")]
+# ── end Wave E P14-data-service ──
+
 # ── Note targets ────────────────────────────────────────────────────────
 NOTE_TARGETS = {
     "hydraulischer_abgleich": "heizung.hydraulischer_abgleich",
