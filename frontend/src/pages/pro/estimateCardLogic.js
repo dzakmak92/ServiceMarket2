@@ -237,8 +237,16 @@ export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
  * `parts` is `[{ est, excluded }]` in quote order. Returns each position's
  * net after the merge (before its Nachlass), the trade top-ups, and what the
  * merge took off, so the bar can show it.
+ *
+ * `oneVisit` ("Ein Termin, ein Betrieb", Wave E P03, opt-in): rules 2 and 3
+ * count the whole quote as one trade — one setup whole, the others at 25 %,
+ * and one top-up to the highest minimum of the trades present, under that
+ * trade's key. `estimate_merge.merge(one_visit=True)` on the server.
  */
-export function mergeQuote(parts) {
+export const ONE_VISIT = '*';
+
+export function mergeQuote(parts, { oneVisit = false } = {}) {
+  const groupOf = (est) => (oneVisit ? ONE_VISIT : tradeOf(est));
   const pos = (parts || []).map((p) => {
     const out = new Set(p.excluded || []);
     return { est: p.est, excluded: p.excluded || [],
@@ -266,7 +274,7 @@ export function mergeQuote(parts) {
   const byTrade = new Map();
   pos.forEach((p) => p.lines.forEach((ln) => {
     if (ln.line_role !== ROLE.setup) return;
-    const t = tradeOf(p.est);
+    const t = groupOf(p.est);
     if (!byTrade.has(t)) byTrade.set(t, []);
     byTrade.get(t).push(ln);
   }));
@@ -286,20 +294,27 @@ export function mergeQuote(parts) {
 
   const trades = new Map();
   pos.forEach((p, i) => {
-    const t = tradeOf(p.est);
-    if (!trades.has(t)) trades.set(t, { floor: null, refused: false, last: i, net: 0 });
+    const t = groupOf(p.est);
+    if (!trades.has(t)) {
+      trades.set(t, { floor: null, refused: false, last: i, net: 0, trade: tradeOf(p.est) });
+    }
     const s = trades.get(t);
     s.last = i;
     if (p.excluded.includes(minKey(p.est))) s.refused = true;
     p.lines = p.lines.filter((ln) => ln.line_role !== ROLE.minCallout);
     s.net += printed(p.lines);
     const floor = p.est?.min_callout_net;
-    if (floor !== null && floor !== undefined) s.floor = Math.max(s.floor || 0, Number(floor));
+    if (floor !== null && floor !== undefined) {
+      // One visit: the trade with the highest minimum names the top-up.
+      if (s.floor === null || Number(floor) > s.floor) s.trade = tradeOf(p.est);
+      s.floor = Math.max(s.floor || 0, Number(floor));
+    }
   });
   const extras = [];
   trades.forEach((s, trade) => {
     if (s.refused || s.floor === null || s.net >= s.floor - 0.005) return;
-    extras.push({ trade, after: s.last, amount: r2(s.floor - s.net), floor: s.floor });
+    extras.push({ trade: oneVisit ? s.trade : trade, after: s.last,
+                  amount: r2(s.floor - s.net), floor: s.floor });
   });
 
   const positions = pos.map((p) => ({ lines: p.lines, net: printed(p.lines) }));

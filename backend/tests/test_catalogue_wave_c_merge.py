@@ -40,6 +40,9 @@ BEFORE_AT = {
     "reinigung.schaedlinge": 215.81, "montage.stunde": 60.68,
     "montage.moebel": 115.89, "gutachter.bauschaden": 1236.6,
 }
+# Wave E P03 (handwerker_klein-02): the Regiestunde is no longer folded
+# (axes.FITTED_WITHOUT_HIDDEN_UPLIFT), so it bills 1.0 h per hour ordered.
+BEFORE_AT["montage.stunde"] = 52.08
 
 
 def test_the_axis_none_jobs_are_the_ones_measured():

@@ -22,6 +22,16 @@ The rules, applied in this order to the positions as the pro left them
      fall below its minimum. A pro who unticked the Mindesteinsatz on any
      position of the trade has said no to it for the trade.
 
+**Ein Termin, ein Betrieb** (Wave E P03, handwerker_klein-03), opt-in per
+quote and never the default: when one business does every position in one
+visit — a handyman's shelf, TV bracket, silicone joint and lamp — rule 2
+merges setup across trades (dearest whole, every further one at 25 %) and
+rule 3 keeps one top-up for the whole quote, to the highest minimum of the
+trades present. Off, the rules above apply per trade exactly as before. It is
+not switched on for anyone: Elektro and Sanitär connection work needs its own
+licensed Fachbetrieb (AT GewO/ETG, DE Installateurverzeichnis), and only the
+pro knows whether they are that business.
+
 `frontend/src/pages/pro/estimateCardLogic.js` (`mergeQuote`) applies the same
 rules to the card total, and its test compares the two on real estimates, so
 the figure above the button is the figure on the document.
@@ -54,8 +64,13 @@ def _trade(result: dict) -> str:
     return job.get("rate_trade") or job.get("trade") or ""
 
 
+# The trade key every position shares when the quote is one visit by one
+# business (`one_visit`). Not a trade: nothing is priced or learned under it.
+ONE_VISIT = "*"
+
+
 def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
-          min_label: str = E.MIN_CALLOUT_LABEL) -> dict[str, Any]:
+          min_label: str = E.MIN_CALLOUT_LABEL, one_visit: bool = False) -> dict[str, Any]:
     """Apply the three rules to `positions` and return what changed.
 
     `positions` is a list of `{"result": estimate, "lines": [...],
@@ -67,7 +82,13 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
     Returns `{"extra": {position_index: [lines]}, "setup_cut": eur,
     "dropped": eur, "min_callout": [{trade, amount, floor}]}`. The extra
     lines belong after the last position of their trade.
+
+    `one_visit` ("Ein Termin, ein Betrieb", opt-in): rules 2 and 3 treat the
+    quote as one trade. The top-up keeps the rate key and Titel of the trade
+    whose minimum is the highest, so it still reads as that trade's floor and
+    is never learned (`estimator.never_learned`).
     """
+    group_of = (lambda r: ONE_VISIT) if one_visit else _trade
     # 1. once per quote
     dropped = 0.0
     for role in ONCE_PER_QUOTE:
@@ -88,7 +109,7 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
     for p in positions:
         for ln in p["lines"]:
             if ln.get("line_role") == E.ROLE_SETUP:
-                by_trade.setdefault(_trade(p["result"]), []).append(ln)
+                by_trade.setdefault(group_of(p["result"]), []).append(ln)
     for group in by_trade.values():
         if len(group) < 2:
             continue
@@ -108,11 +129,13 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
     trades: dict[str, dict] = {}
     for i, p in enumerate(positions):
         r = p["result"]
-        t = trades.setdefault(_trade(r), {"floor": None, "refused": False,
-                                          "last": i, "key": None, "net": 0.0})
+        t = trades.setdefault(group_of(r), {"floor": None, "refused": False,
+                                            "last": i, "key": None, "net": 0.0,
+                                            "at": i})
         t["last"] = i
         key = f"{_trade(r)}.mindesteinsatz"
-        t["key"] = key
+        if t["key"] is None:
+            t["key"] = key
         if key in set(p.get("excluded") or ()):
             t["refused"] = True
         p["lines"] = [ln for ln in p["lines"]
@@ -122,6 +145,10 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
         t["net"] += E.printed_net(p["lines"])
         floor = r.get("min_callout_net")
         if floor is not None:
+            if t["floor"] is None or float(floor) > t["floor"]:
+                # The trade whose minimum this is names the top-up (one
+                # visit); per trade it is the same trade either way.
+                t["key"], t["at"] = key, i
             t["floor"] = max(t["floor"] or 0.0, float(floor))
 
     extra: dict[int, list[dict]] = {}
@@ -139,13 +166,14 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
             "uplift": 1.0, "rate_key": t["key"], "rate_source": "catalogue",
             "line_role": E.ROLE_MIN_CALLOUT,
             # Under the Titel of the trade it tops up (E23, migration 085).
-            "trade": (positions[t["last"]]["result"].get("job") or {}).get("trade"),
+            "trade": (positions[t["at"] if one_visit else t["last"]]["result"]
+                      .get("job") or {}).get("trade"),
         })
-        tops.append({"trade": trade, "amount": round(amount, 2),
-                     "floor": round(t["floor"], 2)})
+        tops.append({"trade": trade if not one_visit else t["key"].rpartition(".")[0],
+                     "amount": round(amount, 2), "floor": round(t["floor"], 2)})
 
     return {"extra": extra, "setup_cut": round(setup_cut, 2),
-            "dropped": round(dropped, 2), "min_callout": tops}
+            "dropped": round(dropped, 2), "min_callout": tops, "one_visit": bool(one_visit)}
 
 
 def quote_lines(positions: list[dict], **kw) -> tuple[list[dict], dict]:

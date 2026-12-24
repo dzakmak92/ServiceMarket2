@@ -22,6 +22,7 @@ see the block below for the key and the evidence.
 """
 from schema import (HOURLY, HOURLY_NOTDIENST, NOTDIENST_FACTORS, MIN_CALLOUT_NET,
                     DISPOSAL_PER_T, CONTAINER_FEE, NOTDIENST_ANFAHRT_NET)
+from schema import NOTDIENST_FACTORS_BY_TRADE  # Wave E P03
 
 # ── Sources ──────────────────────────────────────────────────────────────
 #
@@ -115,6 +116,28 @@ SOURCES = {
         "label": "LK Wolfenbüttel Entgeltordnung 2025; KAEV Entgeltordnung 2026",
         "url": "https://portal.lkwf.de/documents/d/guest/2025-01-24_entgeltordnung_2025_unterzeichnet",
         "as_of": "2025-01-24", "region": "DE", "source_vat": "net"},
+    # Wave E P03 (handwerker_klein-01/-20, elektrik-05): pages the findings'
+    # verifiers opened, with the figure each states (see schema.py).
+    "hilfy_2026": {
+        "label": "hilfy.at Preise Wien (Allrounder erste Stunde 49 €, je weitere "
+                 "angefangene 15 Min 12 €, Anfahrt 39 €, netto)",
+        "url": "https://hilfy.at/",
+        "as_of": "2026-12", "region": "AT-9", "source_vat": "net"},
+    "clean_invoice_fensterbau_2026": {
+        "label": "clean-invoice.com Kosten und Kalkulation Fensterbau "
+                 "(Anfahrtspauschale 30–60 € netto) plus 1 h Montage",
+        "url": "https://www.clean-invoice.com/fensterbau/kosten-und-kalkulation-fensterbau",
+        "as_of": "2026-07-14", "region": "DE", "source_vat": "net"},
+    "clean_invoice_hausmeister_2026": {
+        "label": "clean-invoice.com Hausmeisterservice (30–50 € netto); meister-job.de "
+                 "Montageservice 50–97,50 €/h (MwSt. nicht angegeben)",
+        "url": "https://www.clean-invoice.com/hausmeisterservice/"
+               "kosten-und-kalkulation-hausmeisterservice",
+        "as_of": "2026-02-11", "region": "DE", "source_vat": "net"},
+    "elektroklar_2026": {
+        "label": "elektroklar.at Kosten (Notdienst nach Zeitfenster, Wien, eine Firma)",
+        "url": "https://elektroklar.at/kosten",
+        "as_of": "2026", "region": "AT-9", "source_vat": "gross"},
 }
 
 # ── Which source backs which constant ────────────────────────────────────
@@ -167,6 +190,13 @@ SOURCED = {
     ("disposal_per_tonne", "DE", "gruenschnitt"): "kaev_lkwf",
     ("container_fee", "DE", "skip_7_10m3"): "kaev_2026",
     ("notdienst_anfahrt_net", "AT", None): "ak_wien_2026",
+    # Wave E P03: values unchanged (Hilfy 48-49 €/h net lies in AT 35-58,
+    # clean-invoice 30-50 net and meister-job 50-97.50 overlap DE 35-60).
+    (_H, "AT", "montage"): "hilfy_2026",
+    (_H, "DE", "montage"): "clean_invoice_hausmeister_2026",
+    ("min_callout_net", "AT", "montage"): "hilfy_2026",
+    ("min_callout_net", "DE", "montage"): "clean_invoice_fensterbau_2026",
+    ("notdienst_factors_by_trade", "AT", "elektrik"): "elektroklar_2026",
 }
 
 TABLES = {
@@ -178,6 +208,8 @@ TABLES = {
     "disposal_per_tonne": DISPOSAL_PER_T,
     # The travel constant: the Notdienst-Anfahrt fee (economics.py).
     "notdienst_anfahrt_net": NOTDIENST_ANFAHRT_NET,
+    # Wave E P03: per-trade Notdienst factors ({slot: range} per trade).
+    "notdienst_factors_by_trade": NOTDIENST_FACTORS_BY_TRADE,
 }
 
 

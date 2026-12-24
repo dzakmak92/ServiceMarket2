@@ -208,6 +208,10 @@ class MultiQuoteIn(BaseModel):
     # (what `lines_net` below reports). When given, the quote is written only
     # if the positions still come to it — see `price_mismatch`.
     expected_lines_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
+    # Wave E P03 (handwerker_klein-03): "Ein Termin, ein Betrieb" — one setup
+    # and one Mindesteinsatz for the whole quote, across trades. Opt-in, off
+    # by default (services/estimate_merge.py says why).
+    one_visit: bool = False
 
 
 # Whole cents on both sides (each line to the cent, as the document prints
@@ -898,7 +902,8 @@ async def multi_position_quote(body: MultiQuoteIn,
     lines, merged = estimate_merge.quote_lines(
         parts,
         suffix=catalogue_i18n.translate(estimator.SETUP_MERGE_SUFFIX, body.lang),
-        min_label=catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, body.lang))
+        min_label=catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, body.lang),
+        one_visit=body.one_visit)
     # Wave D (E24): the optional positions the pro ticked, after everything
     # priced — after the merge, which must not count them (they are not in
     # the price until the customer picks one).

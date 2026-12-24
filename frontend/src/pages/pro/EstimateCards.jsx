@@ -5,7 +5,7 @@ import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
 import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
-         isLever, positionLines, mergeQuote, perUnitEdits, ROLE,
+         isLever, positionLines, mergeQuote, perUnitEdits, ROLE, tradeOf,
          priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField,
          needsCheck, sourceRows,
          marketRows, asOfLabel, regionNote,
@@ -1335,6 +1335,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      answers given at a distance. The quote prints the clause for the pro's
      country (backend/services/kva_terms.py). */
   const [binding, setBinding] = useState(() => !!initialMeta?.binding);
+  /* "Ein Termin, ein Betrieb" (Wave E P03): one setup and one Mindesteinsatz
+     across trades. Off unless the pro switches it on — only they know whether
+     they carry out every position themselves (Elektro and Sanitär need their
+     own licensed business). */
+  const [oneVisit, setOneVisit] = useState(false);
 
   /* Every answer is bound to the inputs it was asked for (ph-01, acc-01).
 
@@ -1664,7 +1669,12 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      quote — the same rules the quote applies (estimate_merge.py), so this bar
      is the document's total. Each position's Nachlass applies to what the
      merge left of it; the trade top-ups carry none. */
-  const merged = mergeQuote(chosen.map(([, p]) => ({ est: p.est, excluded: p.excluded })));
+  /* Only offered when the positions span two trades or more; one trade
+     already shares its setup and minimum. */
+  const multiTrade = new Set(chosen.map(([, p]) => tradeOf(p.est))).size > 1;
+  const oneVisitOn = oneVisit && multiTrade;
+  const merged = mergeQuote(chosen.map(([, p]) => ({ est: p.est, excluded: p.excluded })),
+                            { oneVisit: oneVisitOn });
   const adjusted = new Map(chosen.map(([k], i) => [k, merged.positions[i]?.net || 0]));
   const pctOf = (p, k) => discountOf(p, adjusted.get(k)).pct_effective;
   const netOf = (p, k) => discountOf(p, adjusted.get(k)).net;
@@ -1701,7 +1711,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   /* What the merge did, said under the total so the figure is not a mystery
      beside the sum of the cards. */
   const mergeNotes = [
-    merged.setupCut > 0.005 && t('est_merge_setup', { v: fmtEur(merged.setupCut) }),
+    merged.setupCut > 0.005 && t(oneVisitOn ? 'est_merge_one_visit' : 'est_merge_setup',
+                                 { v: fmtEur(merged.setupCut) }),
     merged.dropped > 0.005 && t('est_merge_once', { v: fmtEur(merged.dropped) }),
     ...merged.extras.map((e) => t('est_merge_min', { v: fmtEur(e.amount) })),
   ].filter(Boolean);
@@ -2030,6 +2041,19 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                 {t('est_kva_visit')}
               </span>
             )}
+            {multiTrade && (
+              <button type="button" aria-pressed={oneVisitOn}
+                      onClick={() => setOneVisit((v) => !v)}
+                      title={t('est_one_visit_hint')}
+                      data-testid="estimate-one-visit"
+                      className={`ml-auto shrink-0 rounded-full border px-2.5 py-1 font-bold
+                                  focus-visible:outline-none focus-visible:ring-4
+                                  focus-visible:ring-teal/30
+                                  ${oneVisitOn ? 'border-teal bg-teal/[.10] text-ink'
+                                               : 'border-sm-border bg-paper text-ink-muted'}`}>
+                {t('est_one_visit')}
+              </button>
+            )}
           </div>
           <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -2147,7 +2171,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                     discount_pct: pctOf(p, key),
                     /* The figure on screen, so the server can refuse to write
                        a different one (see estimate_routes, price_changed). */
-                  })), { binding: bindingNow, expected: Math.round(merged.total * 100) / 100 })}
+                  })), { binding: bindingNow, oneVisit: oneVisitOn,
+                         expected: Math.round(merged.total * 100) / 100 })}
                   data-testid="estimate-multi-quote"
                   className="btn-amber !px-4 !py-2.5 !text-[13px]
                              disabled:opacity-50 disabled:cursor-not-allowed">

@@ -379,6 +379,10 @@ FITTED_WITHOUT_HIDDEN_UPLIFT = {
     "klima.split_montage", "klima.wartung", "heizung.notdienst_ausfall",
     "heizung.entlueften_check", "heizung.thermostatventile",
     "heizung.hydraulischer_abgleich", "boiler.entkalken",
+    # Wave E P03 (handwerker_klein-02): a Regiestunde is priced per hour
+    # ordered, so its quantity is the time itself; folding the old default
+    # uplift in billed 1.185 h for every hour (55.10 against a 46.50 rate).
+    "montage.stunde",
 }
 
 

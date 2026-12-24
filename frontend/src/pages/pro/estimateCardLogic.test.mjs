@@ -383,5 +383,75 @@ ok(marketBand({ unit: 'm2' }, { ...cell, n: 4 }) === null, 'fewer than five quot
 ok(marketBand({ unit: 'Stk' }, cell) === null, 'another unit: nothing shown');
 ok(marketBand({ unit: 'm2' }, undefined) === null, 'no cell: nothing shown');
 
+/* ── Wave E P03: "Ein Termin, ein Betrieb" (handwerker_klein-03) ──
+   Opt-in: one setup whole and one Mindesteinsatz to the highest minimum
+   across trades. The same handyman visit through estimate_merge.merge with
+   and without one_visit and through mergeQuote with and without oneVisit, on
+   the shipped catalogue (montage AT 85-95, elektrik 150-170). */
+const visits = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E, estimate_merge as M
+CASES = [
+    ("AT", [("montage.regal", {"qty": 1}, []), ("montage.tv_wandhalterung", {"qty": 1}, []),
+            ("fliesen.silikonfugen", {"qty": 4}, []), ("elektrik.leuchte_montieren", {"qty": 1}, []),
+            ("montage.stunde", {"stunden": 1}, [])]),
+    ("DE", [("montage.regal", {"qty": 1}, []), ("fliesen.silikonfugen", {"qty": 3}, [])]),
+    ("AT", [("montage.regal", {"qty": 1}, ["montage.mindesteinsatz"]),
+            ("elektrik.leuchte_montieren", {"qty": 1}, [])]),
+    ("AT", [("montage.regal", {"qty": 1}, []), ("montage.fliegengitter", {"qty": 1}, [])]),
+    ("AT", [("montage.regal", {"qty": 1}, []), ("elektrik.leuchte_montieren", {"qty": 1}, [])]),
+    ("AT", [("montage.regal", {"qty": 1}, []), ("elektrik.rauchmelder", {"qty": 1}, [])]),
+]
+out = []
+for country, specs in CASES:
+    row = {"specs": [s[0] for s in specs]}
+    for one in (False, True):
+        ests, parts = [], []
+        for key, answers, excluded in specs:
+            r = E.estimate(key, answers, country=country)
+            ests.append({"est": r, "excluded": excluded})
+            parts.append({"result": r, "excluded": excluded,
+                          "lines": [dict(ln) for ln in r["lines"] if ln["rate_key"] not in set(excluded)]})
+        lines, report = M.quote_lines(parts, one_visit=one)
+        row["parts"] = ests
+        row["one" if one else "per_trade"] = {"net": E.printed_net(lines), "report": report,
+            "setups": sum(1 for ln in lines if ln.get("line_role") == "setup" and not ln.get("setup_merged")),
+            "mins": [ln["rate_key"] for ln in lines if ln.get("line_role") == "min_callout"]}
+    out.append(row)
+print(json.dumps(out))
+`], { maxBuffer: 64 * 1024 * 1024 }).toString());
+
+console.log('\n── Ein Termin, ein Betrieb (estimate_merge one_visit) ──');
+for (const v of visits) {
+  const name = v.specs.join(' + ');
+  const per = mergeQuote(v.parts);
+  const one = mergeQuote(v.parts, { oneVisit: true });
+  ok(Math.abs(per.total - v.per_trade.net) < 0.001,
+     `${name}: per trade, card ${per.total.toFixed(2)} = quote ${v.per_trade.net.toFixed(2)}`);
+  ok(Math.abs(one.total - v.one.net) < 0.001,
+     `${name}: one visit, card ${one.total.toFixed(2)} = quote ${v.one.net.toFixed(2)}`);
+  ok(Math.abs(one.setupCut - v.one.report.setup_cut) < 0.01, `${name}: same setup cut`);
+  ok(one.extras.length === v.one.report.min_callout.length
+     && one.extras.every((e, i) => e.trade === v.one.report.min_callout[i].trade),
+     `${name}: same top-up, same trade`);
+  ok(v.one.setups === 1, `${name}: one setup line stays whole`);
+  ok(v.one.mins.length <= 1, `${name}: at most one Mindesteinsatz`);
+  ok(one.total <= per.total + 0.001, `${name}: one visit is never dearer`);
+}
+const hand = visits[0];
+ok(hand.per_trade.mins.length === 1 && hand.one.net < hand.per_trade.net - 50,
+   `the handyman visit: one setup and no top-up (${hand.per_trade.net} → ${hand.one.net})`);
+const lamp = visits[4];
+ok(lamp.per_trade.mins.length === 2 && lamp.one.mins.length === 0
+   && lamp.one.net >= 160 - 0.001 && lamp.one.net < lamp.per_trade.net,
+   `shelf + lamp: two minimums per trade, none once together (${lamp.per_trade.net} → ${lamp.one.net})`);
+const smoke = visits[5];
+ok(smoke.one.mins.length === 1 && smoke.one.mins[0] === 'elektrik.mindesteinsatz'
+   && Math.abs(smoke.one.net - smoke.one.report.min_callout[0].floor) < 0.001,
+   `shelf + smoke detector: one top-up, to the Elektrik minimum (${smoke.one.net})`);
+ok(visits[2].one.mins.length === 0,
+   'a Mindesteinsatz unticked on any position is off for the whole visit');
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -202,11 +202,84 @@ def bands_hold(jobs):
     out = []
     for j in jobs:
         for c in ("AT", "DE"):
-            r = engine.band_check(j, c)
-            # None: no band in this country (Wave D newbuild: the German
-            # Zählerschrank is not offered in Austria).
-            if r is not None and not r["ok"]:
-                out.append(f"{j.key} {c}: {r['value']} per {j.unit} at {r['qty']} outside {r['band']}")
+            # Wave E P03: and every band an answer selects (`band_by_answer`),
+            # at that answer. No band in this country: no check (Wave D
+            # newbuild: the German Zählerschrank is not offered in Austria).
+            for r in engine.band_checks(j, c):
+                if not r["ok"]:
+                    at = "".join(f" {k}={v}" for k, v in (r.get("answers") or {}).items())
+                    out.append(f"{j.key} {c}{at}: {r['value']} per {j.unit} at {r['qty']} "
+                               f"outside {r['band']}")
+    return out
+
+
+# Wave E P03 (fenster_tueren-01): a question whose answers carry a
+# material_uplift on a job with two or more material operations, without
+# saying which of them it scales (Question.material_uplift_ops). Unscoped,
+# "Aluminium" or "groß" multiplies the Entsorgung, the fixing material and the
+# Fensterbank along with the window. These are the questions that did so when
+# the scope arrived; the data packages scope them (an answer that really does
+# scale every material line lists them all) and take them off this list.
+UNSCOPED_MATERIAL_UPLIFT = {
+    "boden.ausgleich/hoehe", "boden.laminat/verlegeart", "boden.parkett/verlegeart",
+    "boden.teppich/verlegung", "boden.vinyl/verlegung", "dach.flachdach/fd_attika",
+    "dach.flachdach/fd_gully", "dach.rinne/ri_material", "dach.rinne/ri_standrohr",
+    "dach.ziegel_umdecken/dz_deckung", "dachfenster.einbau/df_groesse",
+    "elektrik.aussensteckdose/montageort", "elektrik.datendose/patchfeld",
+    "elektrik.gegensprechanlage/leitung", "elektrik.gegensprechanlage/video",
+    "elektrik.herdanschluss/geraet", "elektrik.wallbox/verlegung",
+    "elektrik.wohnung_neuinstallation/ausstattung", "fenster.tausch/groesse",
+    "fenster.tausch/kastenfenster", "fenster.tausch/rahmen",
+    "fenster.tausch/verglasung", "fliesen.abdichtung/beanspruchung",
+    "fliesen.abdichtung/untergrund", "fliesen.grossformat/format",
+    "fliesen.grossformat/untergrund", "fliesen.mosaik/fuge",
+    "fliesen.mosaik/untergrund", "fliesen.sockelleisten/art", "fliesen.terrasse/aufbau",
+    "fliesen.verlegen_boden/untergrund", "fliesen.verlegen_boden/verlegeart",
+    "fliesen.verlegen_wand/untergrund", "fliesen.verlegen_wand/verlegeart",
+    "garagentor.tausch/gt_bauart", "garten.beet_anlegen/bepflanzung",
+    "garten.hecke_pflanzen/art", "garten.hecke_pflanzen/hoehe",
+    "garten.mauer_gabione/funktion", "garten.pflaster/belastung", "garten.pool/groesse",
+    "garten.pool/technik", "garten.sichtschutz/hoehe", "garten.sichtschutz/material",
+    "garten.terrasse_holz/material", "garten.terrasse_holz/unterkonstruktion",
+    "garten.treppe_aussen/breite", "garten.treppe_aussen/material", "garten.zaun/hoehe",
+    "glaser.scheibe/glasart", "glaser.scheibe/groesse", "haustuer.tausch/ht_material",
+    "heizung.fussbodenheizung/fbh_abstand", "heizung.fussbodenheizung/fbh_system",
+    "heizung.kaminofen/ko_anschluss", "heizung.kaminofen/ko_rohr",
+    "heizung.thermostatventile/tv_kopf", "heizung.waermepumpe/wp_abgabe",
+    "heizung.waermepumpe/wp_leistung", "heizung.waermepumpe/wp_zaehler",
+    "maler.fassade/untergrund_aussen", "maler.fassade_reinigen/impraegnierung",
+    "maler.fassade_reinigen/verschmutzung", "maler.schimmel_putz/umfang_gross",
+    "maurer.durchbruch/md_breite", "maurer.wand_mauern/mw_dicke",
+    "montage.innentuer/beschlag", "montage.innentuer/mass", "montage.innentuer/zarge",
+    "sanitaer.armatur/art", "sanitaer.bad_basis/leitungen",
+    "sanitaer.badewanne_tausch/verkleidung", "sanitaer.badewanne_tausch/wanne_typ",
+    "sanitaer.boiler/energie", "sanitaer.boiler/liter", "sanitaer.boiler/montage",
+    "sanitaer.duschkabine/bauart", "sanitaer.duschkabine/glas",
+    "sanitaer.steigleitung/verlegung", "sanitaer.therme_tausch/abgas",
+    "sanitaer.wanne_zu_dusche/ablauf_art", "sanitaer.wanne_zu_dusche/aufbauhoehe",
+    "sanitaer.waschmaschinenanschluss/abfluss", "sanitaer.waschtisch/anschluesse",
+    "sanitaer.waschtisch/typ", "sanitaer.wc_tauschen/montageart",
+    "sanitaer.wc_tauschen/spuelkasten", "solar.pv_dach/pv_zaehler",
+    "tischler.innentuer/ti_ausfuehrung", "tischler.innentuer/ti_mass",
+    "trockenbau.decke_abhaengen/tbd_hoehe", "trockenbau.staenderwand/beplankung",
+    "trockenbau.vorsatzschale/tbv_feuchtraum",
+}
+
+
+def material_uplift_scoped(jobs):
+    """A material uplift on a job with several material lines names the
+    operations it applies to (`Question.material_uplift_ops`)."""
+    found = set()
+    for j in jobs:
+        if sum(1 for o in j.operations if any(o.material_per_unit)) < 2:
+            continue
+        for q in j.guided_form:
+            if q.material_uplift and not q.material_uplift_ops:
+                found.add(f"{j.key}/{q.key}")
+    out = [f"{k}: material_uplift without material_uplift_ops (scope it to the "
+           "product operation)" for k in sorted(found - UNSCOPED_MATERIAL_UPLIFT)]
+    out += [f"{k}: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"
+            for k in sorted(UNSCOPED_MATERIAL_UPLIFT - found)]
     return out
 
 
@@ -220,6 +293,7 @@ RULES = {
     "derived confidence": confidence_earned,
     "band VAT declared": band_vat_declared,
     "band at app-open size": bands_hold,
+    "material uplift scoped": material_uplift_scoped,
 }
 
 

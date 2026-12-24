@@ -198,6 +198,16 @@ class Question:
     # a pool over 8 x 4 m nearly twice the spoil. Floor at -1.0 (no debris);
     # the default answer carries none, like every other answer table.
     debris_uplift: dict = field(default_factory=dict)
+    # Wave E P03 (fenster_tueren-01, elektrik-16): {answer: [op key]}, the
+    # operations an answer's `material_uplift` / `uplift` applies to. Unset,
+    # the answer's range goes into the job-wide pool as before and reaches
+    # every material (or labour) line: "Aluminium" made the Entsorgung and
+    # the Fensterbank of a window 2.23x dearer, "Beton" would make the
+    # Verteiler dearer as well as the chase. Set, the range is added to the
+    # named operations only, on top of the shared pool, and is clamped at
+    # MAX_UPLIFT per operation. Mechanism only: the data packages set it.
+    material_uplift_ops: dict = field(default_factory=dict)
+    uplift_ops: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -276,6 +286,27 @@ def validate_questions(jobs) -> None:
                                 f"{j.key}/{q.key}: {name} names {k!r}, which the job has not got")
                 if q.default is not None and _get(table, q.default):
                     problems.append(f"{j.key}/{q.key}: the default answer {name}")
+            # Wave E P03: an ops scope names an answer that carries the range
+            # it scopes, and operations of this job that have what it scales
+            # (material for `material_uplift_ops`, hours for `uplift_ops`).
+            for name, table, ranges, attr in (
+                    ("material_uplift_ops", q.material_uplift_ops, q.material_uplift,
+                     "material_per_unit"),
+                    ("uplift_ops", q.uplift_ops, q.uplift, "hours_per_unit")):
+                for answer, keys in table.items():
+                    if _get(ranges, answer) is None:
+                        problems.append(f"{j.key}/{q.key}: {name}[{answer!r}] scopes an answer "
+                                        f"with no {name[:-4]}")
+                    if not keys:
+                        problems.append(f"{j.key}/{q.key}: {name}[{answer!r}] names no operation")
+                    for k in keys:
+                        op = next((o for o in j.operations if o.key == k), None)
+                        if op is None:
+                            problems.append(f"{j.key}/{q.key}: {name} names {k!r}, "
+                                            "which the job has not got")
+                        elif not any(getattr(op, attr)):
+                            problems.append(f"{j.key}/{q.key}: {name} names {k!r}, "
+                                            f"which has no {attr}")
             # `adds` (one rule for every family, see Question.adds): the
             # loop above checks the answer is offered, the operation exists
             # and the default adds nothing. An added operation need not be
@@ -306,6 +337,26 @@ def validate_questions(jobs) -> None:
                     if op is not None and not any(op.debris_kg_per_unit):
                         problems.append(
                             f"{j.key}/{q.key}: drops_disposal names {k!r}, which produces no debris")
+        # Wave E P03: a band per answer names a question this job asks, an
+        # answer it offers other than the default (the default's band is the
+        # job's own), and countries with a low-to-high range or None.
+        for qk, table in (j.band_by_answer or {}).items():
+            q = next((x for x in j.guided_form if x.key == qk), None)
+            if q is None:
+                problems.append(f"{j.key}: band_by_answer names {qk!r}, which it does not ask")
+                continue
+            offered = {str(v) for v, _ in q.options} or {"True", "False"}
+            for answer, bands in table.items():
+                if str(answer) not in offered:
+                    problems.append(f"{j.key}/{qk}: band_by_answer for unoffered {answer!r}")
+                if str(answer) == str(q.default):
+                    problems.append(f"{j.key}/{qk}: band_by_answer for the default {answer!r}")
+                for c, rng in (bands or {}).items():
+                    if c not in ("AT", "DE"):
+                        problems.append(f"{j.key}/{qk}: band_by_answer country {c!r}")
+                    elif rng is not None and not (len(rng) == 2 and 0 <= rng[0] <= rng[1]):
+                        problems.append(f"{j.key}/{qk}: band_by_answer[{answer!r}][{c}] "
+                                        f"is not a low-to-high range")
         # A second quantity (`Operation.qty_from`) has to come from a number
         # question the job asks, with a default of 0 or more — one rule for
         # every family, see `services/op_quantity.rule_problem`.
@@ -424,6 +475,15 @@ class JobType:
     # (a `recurring_contracts.cadence`), interval_months (every_n_months
     # only), price_from_quote, follow_ups, basis_de, season (gar-21).
     recurrence: dict = field(default_factory=dict)
+    # Wave E P03 (maler-18, sanitaer-19 use it): {question key: {answer:
+    # {"AT": Range | None, "DE": Range | None}}}, the market band that holds
+    # when that answer is given, in the same basis and VAT as the job's own
+    # band. A Strukturputz in Kratzputz and a Bad of 10 m² are other prices
+    # than the default, and one band cannot check both. The first question
+    # (in this order) whose answer is given picks the band; otherwise the
+    # job's own band. Checked by the harness at the app-open size with that
+    # one answer given. Empty: the job's own band only, as before.
+    band_by_answer: dict = field(default_factory=dict)
 
 
 # Condition and access are shared across trades: a painter and a tiler are
@@ -550,6 +610,24 @@ NOTDIENST_FACTORS = {
     "DE": {"abend": (1.25, 1.5), "nacht_sonntag": (1.5, 2.0)},
 }
 
+# Wave E P03 (elektrik-05): the same factors for one trade, where a source
+# prices that trade's out-of-hours work apart from the SHK survey above. The
+# estimator reads [country][rate trade][slot] first, then the table above.
+#  · AT elektrik: elektroklar.at/kosten (2026, gross incl. 20 % USt; the
+#    ratio is VAT-neutral; opened by the elektrik-05 verifier). Grundpreis
+#    inkl. Anfahrt, Fehlersuche, erste 30 Min Mo-Fr 7-17 149, Mo-Fr 17-22 and
+#    Sa 199, So/Feiertag 239, Nacht 22-7 279; je weitere halbe Stunde 45 /
+#    55 / 55 / 65 / 75. abend 1.22-1.34 = 55/45 and 199/149; nacht_sonntag
+#    1.44-1.87 = 65/45 (Sunday half hour) to 279/149 (night base). One Wien
+#    firm: the AK Wien Handwerkerkosten 2026 survey prices Elektriker only
+#    "an Werktagen (zu Betriebszeiten)" (Stand 10/2026), so it cannot be
+#    cross-checked there — bitte prüfen when a second source is found.
+#  · DE: no Elektriker out-of-hours tariff opened; the shared row applies.
+NOTDIENST_FACTORS_BY_TRADE = {
+    "AT": {"elektrik": {"abend": (1.22, 1.34), "nacht_sonntag": (1.44, 1.87)}},
+    "DE": {},
+}
+
 # Mindesteinsatz per visit, EUR net, by trade (rates-12, eng-09). Only where a
 # source gives a figure; a trade that is not listed has no minimum.
 #  · AT elektrik 150-170: AK Wien 2026 Elektriker Anfahrt Ø 65.31 net + 1 h
@@ -567,11 +645,26 @@ NOTDIENST_FACTORS = {
 #      = 66.48 net. Wien only; the other Länder set their own tariffs.
 #    - DE geruest 1,200: meister-job.de "Was kostet ein Baugerüst" (02.09.2026)
 #      "Mindestpreis ca. 1.200 €" (worked example net) (geb-14).
+#  · Wave E P03 (handwerker_klein-01), rate trade montage only (not
+#    schluessel: AK Wien anchors the Türöffnung; not tischler):
+#    - AT montage 85-95: hilfy.at (Wien, page undated, opened 24.12.2026 by
+#      the finding's verifier) "Allrounder erste Stunde 49 €", "Anfahrt 39 €
+#      innerhalb Wien", "Alle Preise sind Nettopreise plus 20% USt." = 88 net
+#      per visit, Wien.
+#    - DE montage 80-95: clean-invoice.com Fensterbau (Stand 14.07.2026,
+#      "Alle Preise netto") "Bei Service-Einsätzen meist Anfahrtspauschale
+#      30-60 €" plus one hour at the DE montage rate 35-60 = 65-120 net; the
+#      mid of that span, as the verifier corrected it (not the MyHammer
+#      profile, whose VAT is not stated).
 MIN_CALLOUT_NET = {
     "AT": {"elektrik": (150, 170), "sanitaer": (138, 140), "garten_pflege": (50, 50),
-           "rauchfangkehrer": (66.48, 66.48)},
+           "rauchfangkehrer": (66.48, 66.48),
+           # Wave E P03
+           "montage": (85, 95)},
     "DE": {"elektrik": (67.23, 100.84), "sanitaer": (58.82, 84.03),
-           "maler": (126.05, 168.07), "geruest": (1200, 1200)},
+           "maler": (126.05, 168.07), "geruest": (1200, 1200),
+           # Wave E P03
+           "montage": (80, 95)},
 }
 
 # EUR per tonne, by material. Bauschutt is the reference; the others differ by
