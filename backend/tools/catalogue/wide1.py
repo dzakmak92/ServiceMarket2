@@ -62,9 +62,20 @@ BAUEN = [
       segment="Schlüsseldienst", label_de="Türöffnung (zugefallen)", unit="Stk",
       setup_hours=(0.8, 1.4), typical_size=(1, 1),
       market_band_at=(90, 250), market_band_de=(95, 280), band_basis="total",
-      confidence="medium", note_keys=["identitaetsnachweis"],
+      confidence="medium",
+      sources=["AK Wien Handwerkerkosten inkl. Notdienste in Wien 2026 (brutto, Jul-Nov 2026): "
+               "Aufsperrdienst Werktag zugefallen 60-200, Ø 133,22 €; verschlossen Ø 209,35 €; "
+               "Werktag 22 Uhr zugefallen Ø 173,66 €; Sonn-/Feiertag 22 Uhr zugefallen "
+               "Ø 192,06 €, verschlossen Ø 255,18 €",
+               "DE: keine Erhebung geöffnet; Band unverändert, vorläufig"],
+      note_keys=["identitaetsnachweis"],
       operations=[
           Op("oeffnung", "Tür zerstörungsfrei öffnen", "Stk", (0.7, 1.7)),
+          # svc-10: only when the cylinder may be drilled out (`beschaedigung`
+          # = Nein). The review's figure: 0.2 h and the 25-80 EUR cylinder
+          # material `montage.schliesszylinder` prices.
+          Op("zylinder", "Neuer Schließzylinder nach Aufbohren", "Stk", (0.15, 0.25),
+             material_per_unit=(25, 80), optional=True),
       ]),
     J(key="steinmetz.fensterbank", trade="maurer", group="Bauen & Renovieren",
       segment="Steinmetz", label_de="Fensterbank Naturstein tauschen", unit="Stk",

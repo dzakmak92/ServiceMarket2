@@ -205,6 +205,7 @@ def _variant_effects(job: dict, answers: dict,
     mat = [0.0, 0.0]
     dropped: set[str] = set()
     no_disposal: set[str] = set()
+    added: set[str] = set()
     priced: list[str] = []
 
     for q in job.get("guided_form") or []:
@@ -225,7 +226,8 @@ def _variant_effects(job: dict, answers: dict,
                 sink[0] += float(rng[0])
                 sink[1] += float(rng[1])
                 moved = True
-        for field, sink in (("drops", dropped), ("drops_disposal", no_disposal)):
+        for field, sink in (("drops", dropped), ("drops_disposal", no_disposal),
+                            ("adds", added)):
             table = q.get(field) or {}
             keys = table.get(given)
             if keys is None:
@@ -236,7 +238,7 @@ def _variant_effects(job: dict, answers: dict,
         if moved:
             priced.append(q["key"])
 
-    return tuple(up), tuple(mat), dropped, no_disposal, priced
+    return tuple(up), tuple(mat), dropped, no_disposal, priced, added
 
 
 @lru_cache(maxsize=1)
@@ -850,7 +852,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # price for an intact one. The catalogue now says what each answer costs
     # and this reads it. `variant_up` is the sum of what was answered.
     (variant_up, variant_mat, dropped, no_disposal,
-     priced_answers) = _variant_effects(job, answers,
+     priced_answers, added) = _variant_effects(job, answers,
                                         {"condition": condition, "access": access})
 
     # Additive, never multiplicative. Stacking multipliers produced a 5.7x
@@ -902,6 +904,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # neither is hours, so a slow business's speed factor must not touch them.
     fee_ops: list[tuple[dict, tuple[float, float]]] = []
     containers: dict[str, Any] = {}
+    # Loaded volume of goods measured in m³ that leave the site (svc-13).
+    volume_m3 = 0.0
 
     def _line(**kw) -> None:
         kw.setdefault("waste_factor", 0.0)
@@ -955,7 +959,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # have gone on passing while the app quoted something else. The
         # shipped catalogue has no optional operations today, which is exactly
         # why the drift was invisible.
-        if op.get("optional"):
+        # Unless an answer orders it (`adds`, Wave C): packing on a move, a
+        # Halteverbotszone. Then it is priced like any other operation.
+        if op.get("optional") and op["key"] not in added:
             continue
         # An answer can remove an operation outright. "Belag wird beigestellt"
         # means the customer is buying the tiles, "Grünschnitt verbleibt vor
@@ -1026,8 +1032,16 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         if disp_spec.get("container") and d_hi > 0:
             size = str(disp_spec["container"])
             priced = container_price(cat, country, size, disp_spec.get("days"))
-            if priced and (size not in containers or priced[0] > containers[size][0]):
-                containers[size] = priced
+            if priced:
+                # svc-13: goods measured in m³ (a clearance) fill skips by
+                # volume, not weight — 30 m³ of Sperrmüll is three 10 m³
+                # skips, not one. Only where the fee states a capacity.
+                n = _skips_by_volume(cat, country, size, op, qty)
+                priced = (*priced, n)
+                if size not in containers or priced[0] * n > containers[size][0] * containers[size][3]:
+                    containers[size] = priced
+        if d_hi > 0 and norm_unit(op["unit"]) == "m3":
+            volume_m3 += qty
 
         op_notes += op.get("note_keys") or []
 
@@ -1140,12 +1154,14 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # dearest if the job names several sizes: one skip goes to the site.
     container_line = None
     if containers:
-        size, (price, days, label) = max(containers.items(), key=lambda kv: kv[1][0])
-        _line(kind="other", description=label, qty=1, unit="psch",
+        size, (price, days, label, n) = max(containers.items(),
+                                            key=lambda kv: kv[1][0] * kv[1][3])
+        _line(kind="other", description=label, qty=n, unit="psch" if n == 1 else "Stk",
               unit_price=price, rate_key=container_rate_key(size),
               rate_source="catalogue", line_role=ROLE_CONTAINER)
-        container_line = {"size": size, "days": days, "price": round(price, 2)}
-        total = (total[0] + price, total[1] + price)
+        container_line = {"size": size, "days": days, "price": round(price, 2),
+                          **({"count": n} if n > 1 else {})}
+        total = (total[0] + price * n, total[1] + price * n)
 
     # Fixed fees, once each, at the middle of their range (one dimension:
     # the range's spread is the hours, not the fee).
@@ -1318,7 +1334,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         "labour": [round(labour[0], 2), round(labour[1], 2)],
         "material": [round(material[0], 2), round(material[1], 2)],
         "debris_kg": [round(debris_kg[0]), round(debris_kg[1])],
-        "container": _container(debris_kg[1]),
+        "container": _container(debris_kg[1], volume_m3),
         "disposal": [round(disposal[0], 2), round(disposal[1], 2)],
         "total_net": [round(total[0], 2), round(total[1], 2)],
         "lines_net": round(lines_net, 2),
@@ -1429,14 +1445,34 @@ def _answer_provenance(job: dict, answers: dict, emergency: bool,
     return {"answers_applied": applied, "answers_recorded": recorded}
 
 
-def _container(kg_high: float) -> Optional[str]:
-    """Chosen by weight, not volume.
+def _skips_by_volume(cat: dict, country: str, size: str, op: dict, qty: float) -> int:
+    """How many skips of `size` the operation's goods fill, by volume.
+
+    One, unless the operation is measured in m³ (the loaded volume of a
+    clearance) and the fee entry states the skip's `capacity_m3` (svc-13).
+    """
+    entry = ((cat.get("container_fee") or {}).get(country) or {}).get(size) or {}
+    cap = parse_number(entry.get("capacity_m3")) if isinstance(entry, dict) else None
+    if not cap or norm_unit(op.get("unit")) != "m3" or qty <= 0:
+        return 1
+    return max(1, math.ceil(qty / cap - 1e-9))
+
+
+def _container(kg_high: float, volume_m3: float = 0.0) -> Optional[str]:
+    """Chosen by weight, not volume — unless the goods are measured in m³.
 
     Bauschutt runs 1,100-1,500 kg/m³, so a 7 m³ skip hits its weight limit at
     roughly a third full. Sizing by volume systematically under-orders.
+    Sperrmüll is the other way round: 30 m³ of furniture weighs 3.6-6.6 t and
+    was named a "7 m³ Mulde" by its weight (svc-13). Where the job's quantity
+    is the loaded volume, that volume decides when it is the larger need.
     """
+    if volume_m3 > 7:
+        return "Mehrere Mulden oder Abrollcontainer"
     if kg_high < 50:
         return None
+    if volume_m3 > 3 and kg_high <= 3500:
+        return "7 m³ Mulde"
     if kg_high <= 1000:
         return "Big Bag (bis 1 t)"
     if kg_high <= 3500:

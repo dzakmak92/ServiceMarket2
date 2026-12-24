@@ -124,6 +124,12 @@ class Question:
     # is the same furniture the occupancy uplift already pays to cover and
     # move, and counting it twice put up to +28 % on top of +75 %.
     uplift_void_if: dict = field(default_factory=dict)
+    # {answer: [op key]}: the answer brings in an operation the job declares
+    # `optional=True`, which is otherwise not priced. The inverse of `drops`,
+    # for work most customers do not order (the removal firm packing the
+    # boxes, a Halteverbotszone): the default answer leaves the band price
+    # alone, the answer that orders the work adds its own line (Wave C, svc-06).
+    adds: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -195,6 +201,18 @@ def validate_questions(jobs) -> None:
                                 f"{j.key}/{q.key}: {name} names {k!r}, which the job has not got")
                 if q.default is not None and _get(table, q.default):
                     problems.append(f"{j.key}/{q.key}: the default answer {name}")
+            # An added operation is one the job declares optional, or it would
+            # be priced twice; and the default answer adds nothing.
+            for answer, keys in q.adds.items():
+                if answer not in offered and str(answer) not in {str(o) for o in offered}:
+                    problems.append(f"{j.key}/{q.key}: adds for unoffered {answer!r}")
+                for k in keys:
+                    op = next((o for o in j.operations if o.key == k), None)
+                    if op is None or not op.optional:
+                        problems.append(
+                            f"{j.key}/{q.key}: adds {k!r}, which is not an optional operation")
+            if q.default is not None and _get(q.adds, q.default):
+                problems.append(f"{j.key}/{q.key}: the default answer adds an operation")
             # A void rule must name a shared axis and keys that axis prices,
             # or it silently never fires.
             for axis, keys in q.uplift_void_if.items():
@@ -336,6 +354,11 @@ ACCESS_UPLIFT = {
 #    rate class, read through the job field `rate_trade` (glaser.scheibe);
 #    `fenster` stays the fallback. DE glaser has no source and is set equal
 #    to DE fenster, so no DE price moves.
+#  · umzug AT 30-48 / DE 30-50 unchanged (Wave C, svc-06): within the sourced
+#    per-person rates — meister-job.de (2.9.2026, DE) 25-45 EUR/h per person,
+#    3 men + 7.5 t 90-180 EUR/h; regionalsuche.at (22.07.2025, AT) 2-Mann-Team
+#    80-120 EUR/h; herold.at (20.10.2025) Monteur about 40 EUR/h. VAT not
+#    stated by any of them.
 #  · gutachter DE 114-170: JVEG Anlage 1 Nr. 4.3 = 114 EUR/h (court floor);
 #    AT 90-150: meister-job Bausachverständiger 90-180 (gross, 02.09.2026).
 #  · kfz AT 95-170, DE 100-185: AK OÖ 23.09.2026 Mechaniker Ø 139 (50-225.90),
@@ -359,7 +382,10 @@ HOURLY = {
            # together meant a trade could never be repriced on its own.
            "kfz": (95, 170), "fahrrad": (35, 58), "gutachter": (90, 150),
            # Rate classes, not trades: read through a job's `rate_trade`.
-           "glaser": (60, 90), "garten_pflege": (30, 45), "galabau": (45, 62)},
+           "glaser": (60, 90), "garten_pflege": (30, 45), "galabau": (45, 62),
+           # svc-11: the montage figures, unsourced; a rate class of its own
+           # so the Schlüsseldienst learns apart from the allrounder.
+           "schluessel": (35, 58)},
     "DE": {"maler": (45, 68), "fliesen": (40, 65), "boden": (36, 60), "sanitaer": (68, 115),
            "elektrik": (62, 112), "trockenbau": (38, 62), "abriss": (35, 58),
            "maurer": (40, 68), "tischler": (45, 75), "garten": (35, 58),
@@ -368,7 +394,8 @@ HOURLY = {
            "reinigung": (25, 45), "polster": (40, 65), "solar": (55, 90),
            "metallbau": (55, 85), "geruest": (38, 60),
            "kfz": (100, 185), "fahrrad": (35, 60), "gutachter": (114, 170),
-           "glaser": (45, 72), "garten_pflege": (30, 45), "galabau": (48, 68)},
+           "glaser": (45, 72), "garten_pflege": (30, 45), "galabau": (48, 68),
+           "schluessel": (35, 60)},
 }
 
 # The flat Notdienst rate. Since Wave B it is only the fallback for an engine
@@ -436,8 +463,10 @@ DISPOSAL_PER_T = {
 # Entgeltordnung 2026, Absetzcontainer 7-10 m³ 148.36 EUR per container (net,
 # express 163.20) plus 2.21 EUR per day of rent. AT: no source verified (the
 # ganz-wien.at "Mulde ab 200/250 EUR" figure was not re-opened), so none.
+# `capacity_m3` (svc-13): goods measured in m³ fill one skip per 10 m³, the
+# top of the KAEV size class, so a 30 m³ clearance is priced three skips.
 CONTAINER_FEE = {
-    "DE": {"skip_7_10m3": {"per_container": 148.36, "per_day": 2.21}},
+    "DE": {"skip_7_10m3": {"per_container": 148.36, "per_day": 2.21, "capacity_m3": 10}},
 }
 
 # Notdienst-Anfahrt, EUR net, one per call-out (rates-04): AK Wien 2026

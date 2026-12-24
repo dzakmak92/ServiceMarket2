@@ -318,8 +318,10 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     "reinigung.schaedlinge":       ("none", "gebaeude"),
     # `geschosse` already asks about the floors.
     "reinigung.hausbetreuung":     ("verschmutzung", "none"),
-    # A move: the flat's renovation state is not the question; carrying is.
-    "umzug.wohnung":               ("none", "gebaeude"),
+    # A move: the flat's renovation state is not the question. Carrying is,
+    # at two addresses, so the form asks the floor of each (svc-06) and the
+    # one shared access question would ask it a third time.
+    "umzug.wohnung":               ("none", "none"),
     "umzug.entruempelung":         ("fuellgrad", "gebaeude"),
 
     # ── Reinigung: three of the nine are not a dwelling ──

@@ -104,14 +104,21 @@ REINIGUNG_FORMS = {
           options=[("frisch", "Wenige Tage"), ("alt", "Älter als ein Monat")],
           default="alt"),
     ],
+    # svc-07: carpet by the m², upholstery by the seat. The single m² job
+    # priced a three-seater sofa (3 m²) at 43 EUR against 150-240.
     "reinigung.polster": [
-        Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=27),
-        Q("objekt", "Objekt", "choice", affects="variant",
-          options=[("teppich", "Teppich oder Teppichboden"),
-                   ("polstermoebel", "Polstermöbel"),
-                   ("matratze", "Matratze"),
-                   ("fahrzeug", "Fahrzeugpolster")],
-          default="teppich"),
+        Q("flaeche", "Teppichfläche", "number", unit="m2", affects="qty", default=27),
+        Q("flecken", "Flecken", "choice", affects="variant",
+          options=[("keine", "Keine besonderen"), ("vereinzelt", "Vereinzelt"),
+                   ("stark", "Stark, Tierhaare oder Urin")],
+          default="vereinzelt"),
+        Q("impraegnierung", "Imprägnierung gewünscht", "bool", affects="variant",
+          default=False),
+    ],
+    "reinigung.polstermoebel": [
+        Q("anzahl", "Anzahl Sitzplätze", "number", unit="Stk", affects="qty",
+          default=4,
+          help_de="Ein 3-Sitzer hat drei Sitzplätze; ein Ecksitz über 60 cm zählt als zwei."),
         Q("flecken", "Flecken", "choice", affects="variant",
           options=[("keine", "Keine besonderen"), ("vereinzelt", "Vereinzelt"),
                    ("stark", "Stark, Tierhaare oder Urin")],
@@ -292,8 +299,11 @@ MONTAGE_FORMS = {
                    ("abend", "Abend oder Samstag"),
                    ("nacht_sonntag", "Nacht oder Sonn-/Feiertag")],
           default="regulaer"),
+        # svc-10: "Nein" used to make the opening cheaper. A drilled-out
+        # cylinder has to be replaced, so the answer adds the new cylinder.
         Q("beschaedigung", "Öffnung ohne Beschädigung erforderlich", "bool",
-          affects="variant", default=True),
+          affects="variant", default=True,
+          help_de="Darf der Zylinder aufgebohrt werden, kommt ein neuer Zylinder dazu."),
     ],
 }
 
@@ -355,23 +365,76 @@ HEIZUNG = [
 ]
 
 # ══ Umzug & Transport (154) ═══════════════════════════════════════════
+#
+# Wave C (svc-06). Packing used to be in every move (0.25-0.50 h/m³ plus
+# boxes, about 860 of 2,162 EUR at 40 m³ AT) and nothing else could be said:
+# floors, weekend and Halteverbot were missing.
+#
+# Market, as opened by the review and re-read for this change:
+#  · meister-job.de "Was kostet ein Umzugsunternehmen" (Stand 2.9.2026, VAT not
+#    stated, DE): Ø 55 EUR/m³, 40-80 EUR/m³ for "reine Transport- und
+#    Arbeitsleistung" (no packing); 60 m² flat ≈ 24 m³ → 1,320 EUR transport
+#    and labour; 25-45 EUR/h per person, 3 men + 7.5 t 90-180 EUR/h;
+#    Halteverbot 60-120 EUR per location; weekend/holiday +50-100 %;
+#    packing material ≈150 EUR flat, Karton ≈2.25 EUR.
+#  · regionalsuche.at "Wie viel kostet eine Umzugsfirma in Österreich"
+#    (22.07.2025, VAT not stated): Wien Werktag 2-Zi 600-900, 3-Zi 800-1,100,
+#    4+ Zi 1,200-1,800 EUR; 2-Mann-Team 80-120 EUR/h; Stockwerk +50 EUR (Wien
+#    50-100); Samstag +25-50 %, Sonntag bis +100 %; Halteverbot Wien 50-150.
+#  · herold.at "Umzug Wien" (20.10.2025, VAT not stated): Halteverbotszone Wien
+#    52.08 EUR; Etagenzuschlag 5-15 EUR per floor (hourly billing).
+#
+# AT band 25-50 EUR/m³: the regionalsuche Wien prices over the volume at
+# meister-job's own ratio (60 m² ≈ 24 m³, i.e. 0.4 m³/m²), for flats of
+# 50-60 m² (2-Zi), 70-80 m² (3-Zi) and 90-120 m² (4-Zi) — the flat sizes are
+# an assumption, the prices are not: 600/24 = 25 … 1,800/36 = 50.
+# DE band 40-80 EUR/m³: meister-job's range.
+# The review's AT target was 20-32 and DE 45-60; with one set of hours both
+# cannot be met, because the sourced AT team rate (40-60 EUR per man-hour)
+# is not below the DE one (25-45). The hours below put DE at the low end of
+# meister-job (≈0.85 man-hours per m³ against its implied 1.2-1.6) and AT inside
+# the band derived above. The hourly rates are unchanged (umzug in schema.py).
 UMZUG = [
     J(key="umzug.wohnung", trade="umzug", group="Umzug & Transport",
       segment="Umzugsunternehmen", label_de="Wohnungsumzug", unit="m3",
       setup_hours=(1.0, 2.0), typical_size=(20, 60),
-      market_band_at=(28, 60), market_band_de=(30, 65), confidence="medium",
-      note_keys=["halteverbot", "kein_lift", "versicherung"],
+      market_band_at=(25, 50), market_band_de=(40, 80), confidence="low",
+      sources=["meister-job.de/was-kostet-umzugsunternehmen (Stand 2.9.2026, DE, "
+               "MwSt. nicht angegeben): Ø 55 €/m³, 40-80 €/m³ ohne Verpacken; "
+               "Halteverbot 60-120 € je Standort",
+               "regionalsuche.at/wie-viel-kostet-eine-umzugsfirma-in-oesterreich "
+               "(22.07.2025, MwSt. nicht angegeben): Wien 2-Zi 600-900, 3-Zi 800-1.100, "
+               "4+ Zi 1.200-1.800 €; Stockwerk +50 €; Sa +25-50 %, So bis +100 %",
+               "herold.at/blog/umzug-wien-gute-umzugsfirma (20.10.2025): "
+               "Halteverbotszone Wien 52,08 €"],
+      note_keys=["versicherung"],
       operations=[
-          Op("verpacken", "Verpacken und sichern", "m3", (0.25, 0.50),
-             material_per_unit=(2.50, 6.00)),
-          Op("tragen", "Aus- und Einladen", "m3", (0.28, 0.52)),
+          # Ordered by the `einpacken` answer only. Hours are the old model
+          # value (no source); material from meister-job (packing material
+          # ≈150 EUR for 24 m³ ≈ 6.25 EUR/m³, Karton 2.25 EUR).
+          Op("verpacken", "Einpacken und Kartons durch die Firma", "m3", (0.25, 0.50),
+             material_per_unit=(2.50, 6.25), optional=True),
+          Op("tragen", "Aus- und Einladen", "m3", (0.55, 0.85)),
           Op("transport", "Transport", "m3", (0.10, 0.20),
              material_per_unit=(3.00, 7.00)),
+          # A fixed fee per location, ordered by the `halteverbot` answer.
+          Op("halteverbot_1", "Halteverbotszone (erste Adresse)", "psch", (0.0, 0.0),
+             kind="material", optional=True,
+             fee_net={"AT": [52.08, 52.08], "DE": [60, 120]}),
+          Op("halteverbot_2", "Halteverbotszone (zweite Adresse)", "psch", (0.0, 0.0),
+             kind="material", optional=True,
+             fee_net={"AT": [52.08, 52.08], "DE": [60, 120]}),
       ]),
     J(key="umzug.entruempelung", trade="umzug", group="Umzug & Transport",
       segment="Transportunternehmen", label_de="Entrümpelung", unit="m3",
       setup_hours=(1.0, 2.0), typical_size=(10, 50),
-      market_band_at=(40, 95), market_band_de=(42, 100), confidence="medium",
+      market_band_at=(40, 95), market_band_de=(42, 100), confidence="low",
+      # svc-15: the market is quoted per flat or per m² of floor, not per m³,
+      # so the band is not yet tied to these figures (no m³ conversion found).
+      sources=["herold.at/blog/entruempelung-wien-kosten-anbieter (18.09.2026): Keller "
+               "100-500, kleine Wohnung 300-2.000, große Wohnung 800-3.000 €",
+               "meister-job.de/was-kostet-wohnung-entruempeln (Stand 2.9.2026): 20-50 €/m² "
+               "Wohnfläche (Messie 38-55); 80 m² ≈ 2.000 €"],
       note_keys=["abtransport", "wertgegenstaende"],
       operations=[
           Op("raeumen", "Räumen und tragen", "m3", (0.45, 0.85),
@@ -380,12 +443,50 @@ UMZUG = [
       ]),
 ]
 
+UMZUG_FORMS = {
+    "umzug.wohnung": [
+        Q("volumen", "Umzugsgut", "number", unit="m3", affects="qty", default=40,
+          help_de="Faustregel: rund 0,4 m³ je m² Wohnfläche, eine 60-m²-Wohnung hat etwa 24 m³."),
+        Q("einpacken", "Wer packt die Kartons?", "choice", affects="variant",
+          options=[("selbst", "Ich packe selbst"),
+                   ("firma", "Die Umzugsfirma packt ein")],
+          default="selbst",
+          help_de="Einpacken durch die Firma kostet Arbeitszeit und Kartons zusätzlich."),
+        Q("stockwerk_auszug", "Auszug: Stockwerk ohne Lift", "choice", affects="variant",
+          options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1_2", "1. oder 2. Stock"),
+                   ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher")],
+          default="eg_lift", note_if={"1_2": "kein_lift", "3_4": "kein_lift",
+                                      "ab_5": "kein_lift"}),
+        Q("stockwerk_einzug", "Einzug: Stockwerk ohne Lift", "choice", affects="variant",
+          options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1_2", "1. oder 2. Stock"),
+                   ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher")],
+          default="eg_lift", note_if={"1_2": "kein_lift", "3_4": "kein_lift",
+                                      "ab_5": "kein_lift"}),
+        Q("umzugstag", "Umzugstag", "choice", affects="variant",
+          options=[("werktag", "Montag bis Freitag"), ("samstag", "Samstag"),
+                   ("sonntag", "Sonn- oder Feiertag")],
+          default="werktag"),
+        Q("halteverbot", "Halteverbotszone", "choice", affects="variant",
+          options=[("keine", "Nicht nötig oder selbst beantragt"),
+                   ("eine", "Die Firma beantragt sie an einer Adresse"),
+                   ("beide", "Die Firma beantragt sie an beiden Adressen")],
+          default="keine",
+          note_if={"keine": "halteverbot", "eine": "halteverbot_enthalten",
+                   "beide": "halteverbot_enthalten"},
+          help_de="Damit der Lkw direkt vor dem Haus parken darf."),
+    ],
+}
+
 # ══ Reinigung (45) ════════════════════════════════════════════════════
 REINIGUNG = [
     J(key="reinigung.grundreinigung", messy=False, trade="reinigung", group="Reinigung",
       segment="Gebäudereiniger", label_de="Grundreinigung Wohnung", unit="m2",
       setup_hours=(0.5, 1.0), typical_size=(50, 140),
-      market_band_at=(4, 12), market_band_de=(4, 13), confidence="medium",
+      # svc-15. DE band from trustlocal: 50-100 m² for 280-450 EUR, i.e.
+      # 2.80-9.00 EUR/m². No AT price found; the AT band is the old one.
+      market_band_at=(4, 12), market_band_de=(2.8, 9), confidence="medium",
+      sources=["trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Grundreinigung 50-100 m² 280-450 €, Endreinigung 280-690 €",
+               "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"],
       note_keys=["schluessel_uebergabe"],
       operations=[
           Op("reinigung", "Grundreinigung aller Flächen", "m2", (0.06, 0.13),
@@ -394,61 +495,151 @@ REINIGUNG = [
     J(key="reinigung.fenster", messy=False, trade="reinigung", group="Reinigung",
       segment="Gebäudereiniger", label_de="Fensterreinigung", unit="Stk",
       setup_hours=(0.3, 0.7), typical_size=(8, 30),
-      market_band_at=(6, 18), market_band_de=(6, 20), confidence="medium",
+      # svc-08: 7.9-9.4 EUR per Flügel was 1.5-2x the market. meister-job.de
+      # Fensterreinigung (Stand 2.9.2026, DE, hourly 25-50 net): 1-flügelig
+      # 2.50-6, 2-flügelig 4-10, Dachfenster 6-15 EUR per window both sides
+      # incl. Rahmen; 4-6 Standardfenster/h, i.e. 0.07-0.14 h per Flügel at
+      # 1.5 Flügel a window. Sprossen about +30 %. No AT source: the AT band
+      # is the review's provisional 3-8 EUR. The Mindestauftrag (40-80 EUR)
+      # needs a per-job minimum the engine does not have; not modelled.
+      market_band_at=(3, 8), market_band_de=(2.5, 6), confidence="medium",
+      sources=["meister-job.de/was-kosten-fensterreinigung (Stand 2.9.2026, DE): "
+               "1-flügelig 2,50-6 €, 2-flügelig 4-10 €, Dachfenster 6-15 €; 4-6 Fenster/h; "
+               "Sprossen ca. +30 %; Mindestauftrag 40-80 €",
+               "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Fenster 5-25 € je Fenster, typisch 9 €",
+               "AT: kein Marktpreis gefunden; Band vorläufig"],
       note_keys=["erreichbarkeit"],
-      operations=[Op("fenster", "Fenster beidseitig reinigen", "Stk", (0.10, 0.25),
+      operations=[Op("fenster", "Fenster beidseitig reinigen", "Stk", (0.07, 0.14),
                      material_per_unit=(0.20, 0.60))]),
     J(key="reinigung.hausbetreuung", messy=False, trade="reinigung", group="Reinigung",
-      segment="Hausmeisterservice", label_de="Hausbetreuung (Stiegenhaus, pro Besuch)",
+      # svc-16: "Stiegenhaus" and "Hausbetreuung" are Austrian; the German
+      # market says Treppenhausreinigung. One label for both countries, with
+      # both words. The service is sold monthly; the note gives the factor.
+      # Hours: ÖNORM D 2050:2017 Tab. 1 Stiegenhäuser in Wohnhäusern inkl.
+      # Gänge, Vollreinigung 65 m²/h; up to three floors are 60-90 m², i.e.
+      # 0.9-1.4 h (review: 0.8-1.5). DE band: hausjournal.net 88.50 EUR a
+      # month for 8 Parteien, fortnightly (≈44 per visit, 2023) to trustlocal
+      # 60-89 per visit (3 floors weekly). AT: no price; old band, provisional.
+      segment="Hausmeisterservice",
+      label_de="Treppenhausreinigung (Stiegenhaus, pro Besuch)",
       unit="Stk", setup_hours=(0.2, 0.4), typical_size=(1, 1),
-      market_band_at=(45, 130), market_band_de=(48, 140), band_basis="total",
-      confidence="medium", note_keys=["schluessel_uebergabe"],
-      operations=[Op("reinigung", "Stiegenhaus reinigen", "Stk", (1.0, 2.5),
+      market_band_at=(45, 130), market_band_de=(44, 89), band_basis="total",
+      confidence="medium",
+      sources=["ÖNORM D 2050:2017 Tab. 1 (Anhang zu parlament.gv.at 1970/AB XXVII. GP): "
+               "Stiegenhäuser in Wohnhäusern inkl. Gänge, Vollreinigung 65 m²/h",
+               "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Treppenhaus 3 Stockwerke wöchentlich 60-89 € je Einsatz",
+               "hausjournal.net/treppenhausreinigung-kosten (16.03.2023): 8 Parteien, "
+               "14-täglich 88,50 €/Monat",
+               "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"],
+      note_keys=["schluessel_uebergabe", "treppenhaus_monatlich"],
+      operations=[Op("reinigung", "Treppenhaus reinigen", "Stk", (0.8, 1.5),
                      material_per_unit=(3, 8))]),
     J(key="reinigung.schaedlinge", messy=False, trade="reinigung", group="Reinigung",
       segment="Schädlingsbekämpfung", label_de="Schädlingsbekämpfung (Erstbehandlung)",
       unit="Stk", setup_hours=(0.4, 0.8), typical_size=(1, 1),
-      market_band_at=(180, 480), market_band_de=(190, 500), band_basis="total",
-      confidence="low", note_keys=["nachkontrolle", "raeumung_waehrend"],
+      # svc-15: DE band from ADAC (Kakerlaken 160-540, the default pest) and
+      # hausjournal (single visit 150-250). AT: no price; old band.
+      market_band_at=(180, 480), market_band_de=(150, 540), band_basis="total",
+      confidence="low",
+      sources=["adac.de wann-kammerjaeger-rufen (14.07.2026): Ameisen 170-530, Bettwanzen "
+               "250-700, Mäuse/Ratten 140-600, Kakerlaken 160-540 €",
+               "hausjournal.net/kammerjaeger-kosten (13.03.2023): Einzeleinsatz 150-250 €, "
+               "Nachkontrolle 100-150 €",
+               "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"],
+      note_keys=["nachkontrolle", "raeumung_waehrend"],
       operations=[
           Op("befund", "Befund und Ortung", "Stk", (0.5, 1.2)),
           Op("behandlung", "Behandlung", "Stk", (1.0, 2.5),
              material_per_unit=(45, 140)),
       ]),
-    J(key="reinigung.bauendreinigung", trade="reinigung", group="Reinigung",
+    # svc-14: a cleaner does not take the trades' Bauschutt away and does
+    # not mask a building site, so no debris and not `messy`. Hours per the
+    # review (grob 0.03-0.06, fein 0.05-0.10 h/m²); band 3.5-9 EUR/m²
+    # (trustlocal 3.50-6.50; meister-job Baufeinreinigung 4-9 net).
+    J(key="reinigung.bauendreinigung", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Bauendreinigung nach Umbau", unit="m2",
       setup_hours=(0.4, 0.8), typical_size=(50, 250),
-      market_band_at=(5, 13), market_band_de=(5, 14),
-      confidence="medium", note_keys=[],
+      market_band_at=(3.5, 9), market_band_de=(3.5, 9),
+      confidence="medium",
+      sources=["trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Bauendreinigung 3,50-6,50 €/m²",
+               "meister-job.de/was-kostet-baureinigung (Stand 2.9.2026, netto): "
+               "Baufein-/Bauendreinigung 4-9 €/m²",
+               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
+      note_keys=[],
       operations=[
-          Op("grob", "Grobreinigung und Bauschutt aufnehmen", "m2", (0.05, 0.1),
-             debris_kg_per_unit=(0.8, 2.5), debris_type="bauschutt"),
-          Op("fein", "Feinreinigung Flächen und Glas", "m2", (0.06, 0.12),
+          Op("grob", "Grobreinigung (Baustaub, Mörtel- und Farbreste)", "m2", (0.03, 0.06)),
+          Op("fein", "Feinreinigung Flächen und Glas", "m2", (0.05, 0.10),
              material_per_unit=(0.3, 0.7)),
       ]),
     J(key="reinigung.graffiti", trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Graffiti entfernen", unit="m2",
       setup_hours=(0.4, 0.8), typical_size=(2, 20),
-      market_band_at=(28, 80), market_band_de=(30, 85),
-      confidence="low", note_keys=[],
+      # svc-15: clean-invoice gives 15-40 EUR/m²; the old top was 2x that.
+      market_band_at=(15, 40), market_band_de=(15, 40),
+      confidence="low",
+      sources=["clean-invoice.com/lexikon/fassadenreinigung (28.01.2026, DE): "
+               "Graffiti-Entfernung 15-40 €/m²",
+               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
+      note_keys=[],
       operations=[
           Op("entfernung", "Lösemittel und Hochdruck", "m2", (0.25, 0.7),
              material_per_unit=(4, 12)),
       ]),
+    # svc-07: carpet only. ÖNORM D 2050:2017 Tab. 2 Teppich Sprühextrahieren
+    # 25 m²/h (0.04 h/m²; review 0.035-0.05); WKO Tirol 2026 material
+    # 0.46 EUR/m². Setup carries the drive: hausjournal.net's invoices show
+    # Anfahrt 55 and 62 EUR (DE, 2023), about 1-1.5 h at the cleaning rate.
+    # Band 3-8 EUR/m² (trustlocal, DE); AT has no price, so the same band,
+    # provisional.
     J(key="reinigung.polster", messy=False, trade="reinigung", group="Reinigung",
-      segment="Reinigungsdienst", label_de="Teppich- und Polsterreinigung", unit="m2",
-      setup_hours=(0.3, 0.5), typical_size=(8, 45),
-      market_band_at=(7, 18), market_band_de=(8, 19),
-      confidence="medium", note_keys=[],
+      segment="Reinigungsdienst", label_de="Teppichreinigung (Sprühextraktion)", unit="m2",
+      setup_hours=(0.8, 1.4), typical_size=(8, 45),
+      market_band_at=(3, 8), market_band_de=(3, 8),
+      confidence="medium",
+      sources=["ÖNORM D 2050:2017 Tab. 2: Teppich Sprühextrahieren 25 m²/h",
+               "WKO Tirol Sonderreinigungsarbeiten Quadratmeterleistung Kosten (2026): "
+               "Teppich Sprühextrahieren Material 0,46 €/m², Selbstkosten 1,48 €/m²",
+               "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Teppichreinigung 3-8 €/m²",
+               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
+      note_keys=[],
       operations=[
-          Op("spruehex", "Sprühextraktion", "m2", (0.1, 0.22),
-             material_per_unit=(0.6, 1.5)),
+          Op("spruehex", "Teppich sprühextrahieren", "m2", (0.035, 0.05),
+             material_per_unit=(0.40, 0.60)),
+      ]),
+    # svc-07: upholstery is sold per seat. hausjournal.net Polsterreinigung
+    # Sofa (16.03.2023, VAT not stated): 50-80 EUR per Sitzfläche, 3-Sitzer
+    # 150-240, Anfahrt 55/62 EUR in the examples; haus-garten-test.de
+    # (11.01.2024): 30-40 EUR per Sitzplatz plus travel. Band 30-80 per seat.
+    # Hours 0.4-0.7 h per seat are the review's (no time source found);
+    # material ≈ WKO 0.46 EUR/m² over the 1.5-3 m² of fabric a seat has
+    # (seat, back, arms — an assumption). No AT price: same band, provisional.
+    J(key="reinigung.polstermoebel", messy=False, trade="reinigung", group="Reinigung",
+      segment="Reinigungsdienst", label_de="Polstermöbelreinigung (je Sitzplatz)",
+      unit="Stk", setup_hours=(0.8, 1.4), typical_size=(2, 6),
+      market_band_at=(30, 80), market_band_de=(30, 80),
+      confidence="low",
+      sources=["hausjournal.net/polsterreinigung-sofa-kosten (16.03.2023): 50-80 € je "
+               "Sitzfläche, 3-Sitzer 150-240 €, Anfahrt 55 bzw. 62 €",
+               "haus-garten-test.de Polsterreinigung (11.01.2024): 30-40 € je Sitzplatz",
+               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
+      note_keys=[],
+      operations=[
+          Op("spruehex", "Polster sprühextrahieren, je Sitzplatz", "Stk", (0.4, 0.7),
+             material_per_unit=(0.70, 1.40)),
       ]),
     J(key="reinigung.tiefgarage", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Tiefgaragen- und Parkflächenreinigung",
       unit="m2", setup_hours=(0.5, 1), typical_size=(200, 1500),
-      market_band_at=(1.4, 4), market_band_de=(1.5, 4.2),
-      confidence="low", note_keys=[],
+      # svc-12: band to trustlocal's 0.80-2.50 EUR/m² (the old top was above
+      # the market's). The model is unchanged: ÖNORM D 2050 Tab. 3/4 gives a
+      # Scheuersaugautomat 641-3,548 m²/h, so the hours here stand in for the
+      # machine, but no source prices the machine, and labour alone at
+      # ÖNORM speed would land far below the market. Kept until one does.
+      market_band_at=(0.8, 2.5), market_band_de=(0.8, 2.5),
+      confidence="low",
+      sources=["trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Tiefgarage 0,80-2,50 €/m²",
+               "AT: kein Marktpreis gefunden; Band = DE, vorläufig"],
+      note_keys=[],
       operations=[
           Op("kehren", "Maschinell kehren und waschen", "m2", (0.022, 0.05),
              material_per_unit=(0.05, 0.14)),
@@ -467,7 +658,12 @@ REINIGUNG = [
       # Setup is the cleaner's arrival and cart, not a craftsman's site setup.
       unit="m2", setup_hours=(0.15, 0.3), typical_size=(80, 400),
       market_band_at=(0.12, 0.30), market_band_de=(0.12, 0.32),
-      confidence="medium", note_keys=["unterhalt_monatlich"],
+      confidence="medium",
+      sources=["meister-job.de/was-kosten-bueroreinigung (Stand 2.9.2026, netto): "
+               "Unterhaltsreinigung 1,50-3,50 € je m² und Monat",
+               "ÖNORM D 2050:2017 Tab. 1: Büros 180 (Voll) bzw. 250 (Teil) m²/h, "
+               "Nassräume 60 m²/h"],
+      note_keys=["unterhalt_monatlich"],
       operations=[
           Op("reinigung", "Böden, Sanitär, Papierkorb", "m2", (0.004, 0.0065),
              material_per_unit=(0.01, 0.03)),
@@ -480,7 +676,13 @@ POLSTER = [
       segment="Polsterei", label_de="Sofa neu beziehen (3-Sitzer)", unit="Stk",
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
       market_band_at=(900, 2400), market_band_de=(950, 2500), band_basis="total",
-      confidence="low", note_keys=["transport_werkstatt"],
+      confidence="low",
+      sources=["hausjournal.net/sofa-neu-beziehen-lassen-kosten (14.01.2022): 3-Sitzer "
+               "950 Stoff + 1.200 Arbeit + 120 Transport = 2.270 €",
+               "meister-job.de/was-kosten-sitzmoebel-polstern (Stand 2.9.2026): Sofa neu "
+               "beziehen 600-2.500 €; 50-70 €/h",
+               "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"],
+      note_keys=["transport_werkstatt"],
       # "Beistellung des Bezugsstoffs … möglich; Materialanteil entfällt dann"
       # was printed with no way to say so; the question now removes the
       # fabric line (svc-09).

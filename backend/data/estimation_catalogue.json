@@ -340,6 +340,10 @@
       "galabau": [
         45,
         62
+      ],
+      "schluessel": [
+        35,
+        58
       ]
     },
     "DE": {
@@ -450,6 +454,10 @@
       "galabau": [
         48,
         68
+      ],
+      "schluessel": [
+        35,
+        60
       ]
     }
   },
@@ -515,7 +523,8 @@
     "DE": {
       "skip_7_10m3": {
         "per_container": 148.36,
-        "per_day": 2.21
+        "per_day": 2.21,
+        "capacity_m3": 10
       }
     }
   },
@@ -864,9 +873,13 @@
       "severity": "medium",
       "de": "Halteverbotszonen sind bauseits zu beantragen; Kosten nicht enthalten."
     },
+    "halteverbot_enthalten": {
+      "severity": "low",
+      "de": "Die Halteverbotszone an den angegebenen Adressen wird beantragt und aufgestellt; die Gebühr ist enthalten."
+    },
     "kein_lift": {
       "severity": "medium",
-      "de": "Tragen ohne Aufzug ist kalkuliert; ab dem 3. Obergeschoss entsteht Mehraufwand."
+      "de": "Tragen ohne Aufzug ist für die angegebenen Stockwerke kalkuliert."
     },
     "versicherung": {
       "severity": "medium",
@@ -1409,6 +1422,10 @@
     "stoff_bauseits": {
       "severity": "low",
       "de": "Der Bezugsstoff wird vom Auftraggeber beigestellt; der Materialanteil entfällt. Für Menge und Eignung des beigestellten Stoffs wird nicht gehaftet."
+    },
+    "treppenhaus_monatlich": {
+      "severity": "low",
+      "de": "Preis je Besuch. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei 14-täglicher Reinigung rund das 2,2-Fache."
     },
     "unterhalt_monatlich": {
       "severity": "low",
@@ -24520,7 +24537,10 @@
         280
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "AK Wien Handwerkerkosten inkl. Notdienste in Wien 2026 (brutto, Jul-Nov 2026): Aufsperrdienst Werktag zugefallen 60-200, Ø 133,22 €; verschlossen Ø 209,35 €; Werktag 22 Uhr zugefallen Ø 173,66 €; Sonn-/Feiertag 22 Uhr zugefallen Ø 192,06 €, verschlossen Ø 255,18 €",
+        "DE: keine Erhebung geöffnet; Band unverändert, vorläufig"
+      ],
       "confidence": "medium",
       "group": "Bauen & Renovieren",
       "segment": "Schlüsseldienst",
@@ -24529,6 +24549,7 @@
       "condition_axis": "none",
       "access_axis": "none",
       "vat_treatment_de": null,
+      "rate_trade": "schluessel",
       "guided_form": [
         {
           "key": "schloss",
@@ -24613,16 +24634,16 @@
           "affects": "variant",
           "default": true,
           "note_if": {},
-          "help_de": "",
-          "uplift": {
-            "False": [
-              -0.2,
-              -0.12
-            ]
-          },
+          "help_de": "Darf der Zylinder aufgebohrt werden, kommt ein neuer Zylinder dazu.",
+          "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "zylinder"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -24653,6 +24674,29 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "zylinder",
+          "label_de": "Neuer Schließzylinder nach Aufbohren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            25,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         }
@@ -26791,37 +26835,260 @@
         60
       ],
       "market_band_at": [
-        28,
-        60
+        25,
+        50
       ],
       "market_band_de": [
-        30,
-        65
+        40,
+        80
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "meister-job.de/was-kostet-umzugsunternehmen (Stand 2.9.2026, DE, MwSt. nicht angegeben): Ø 55 €/m³, 40-80 €/m³ ohne Verpacken; Halteverbot 60-120 € je Standort",
+        "regionalsuche.at/wie-viel-kostet-eine-umzugsfirma-in-oesterreich (22.07.2025, MwSt. nicht angegeben): Wien 2-Zi 600-900, 3-Zi 800-1.100, 4+ Zi 1.200-1.800 €; Stockwerk +50 €; Sa +25-50 %, So bis +100 %",
+        "herold.at/blog/umzug-wien-gute-umzugsfirma (20.10.2025): Halteverbotszone Wien 52,08 €"
+      ],
+      "confidence": "low",
       "group": "Umzug & Transport",
       "segment": "Umzugsunternehmen",
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "none",
-      "access_axis": "gebaeude",
+      "access_axis": "none",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "volumen",
+          "label_de": "Umzugsgut",
+          "type": "number",
+          "unit": "m3",
+          "options": [],
+          "affects": "qty",
+          "default": 40,
+          "note_if": {},
+          "help_de": "Faustregel: rund 0,4 m³ je m² Wohnfläche, eine 60-m²-Wohnung hat etwa 24 m³.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "einpacken",
+          "label_de": "Wer packt die Kartons?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "selbst",
+              "Ich packe selbst"
+            ],
+            [
+              "firma",
+              "Die Umzugsfirma packt ein"
+            ]
+          ],
+          "affects": "variant",
+          "default": "selbst",
+          "note_if": {},
+          "help_de": "Einpacken durch die Firma kostet Arbeitszeit und Kartons zusätzlich.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "firma": [
+              "verpacken"
+            ]
+          }
+        },
+        {
+          "key": "stockwerk_auszug",
+          "label_de": "Auszug: Stockwerk ohne Lift",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "1_2",
+              "1. oder 2. Stock"
+            ],
+            [
+              "3_4",
+              "3. oder 4. Stock"
+            ],
+            [
+              "ab_5",
+              "5. Stock oder höher"
+            ]
+          ],
+          "affects": "variant",
+          "default": "eg_lift",
+          "note_if": {
+            "1_2": "kein_lift",
+            "3_4": "kein_lift",
+            "ab_5": "kein_lift"
+          },
+          "help_de": "",
+          "uplift": {
+            "1_2": [
+              0.06,
+              0.12
+            ],
+            "3_4": [
+              0.14,
+              0.27
+            ],
+            "ab_5": [
+              0.21,
+              0.43
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "stockwerk_einzug",
+          "label_de": "Einzug: Stockwerk ohne Lift",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "1_2",
+              "1. oder 2. Stock"
+            ],
+            [
+              "3_4",
+              "3. oder 4. Stock"
+            ],
+            [
+              "ab_5",
+              "5. Stock oder höher"
+            ]
+          ],
+          "affects": "variant",
+          "default": "eg_lift",
+          "note_if": {
+            "1_2": "kein_lift",
+            "3_4": "kein_lift",
+            "ab_5": "kein_lift"
+          },
+          "help_de": "",
+          "uplift": {
+            "1_2": [
+              0.06,
+              0.12
+            ],
+            "3_4": [
+              0.14,
+              0.27
+            ],
+            "ab_5": [
+              0.21,
+              0.43
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "umzugstag",
+          "label_de": "Umzugstag",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "werktag",
+              "Montag bis Freitag"
+            ],
+            [
+              "samstag",
+              "Samstag"
+            ],
+            [
+              "sonntag",
+              "Sonn- oder Feiertag"
+            ]
+          ],
+          "affects": "variant",
+          "default": "werktag",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "samstag": [
+              0.25,
+              0.5
+            ],
+            "sonntag": [
+              0.5,
+              1.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "halteverbot",
+          "label_de": "Halteverbotszone",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keine",
+              "Nicht nötig oder selbst beantragt"
+            ],
+            [
+              "eine",
+              "Die Firma beantragt sie an einer Adresse"
+            ],
+            [
+              "beide",
+              "Die Firma beantragt sie an beiden Adressen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "keine",
+          "note_if": {
+            "keine": "halteverbot",
+            "eine": "halteverbot_enthalten",
+            "beide": "halteverbot_enthalten"
+          },
+          "help_de": "Damit der Lkw direkt vor dem Haus parken darf.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "eine": [
+              "halteverbot_1"
+            ],
+            "beide": [
+              "halteverbot_1",
+              "halteverbot_2"
+            ]
+          }
+        }
+      ],
       "note_keys": [
-        "halteverbot",
-        "kein_lift",
         "versicherung"
       ],
-      "labour_variance": 3.19,
+      "labour_variance": 2.78,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.07,
+      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "verpacken",
-          "label_de": "Verpacken und sichern",
+          "label_de": "Einpacken und Kartons durch die Firma",
           "unit": "m3",
           "kind": "labor",
           "hours_per_unit": [
@@ -26830,7 +27097,7 @@
           ],
           "material_per_unit": [
             2.5,
-            6.0
+            6.25
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -26838,7 +27105,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -26848,8 +27115,8 @@
           "unit": "m3",
           "kind": "labor",
           "hours_per_unit": [
-            0.28,
-            0.52
+            0.55,
+            0.85
           ],
           "material_per_unit": [
             0.0,
@@ -26888,6 +27155,72 @@
           "tier_min": "basic",
           "note_keys": [],
           "uplift_exempt": true
+        },
+        {
+          "key": "halteverbot_1",
+          "label_de": "Halteverbotszone (erste Adresse)",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              52.08,
+              52.08
+            ],
+            "DE": [
+              60,
+              120
+            ]
+          }
+        },
+        {
+          "key": "halteverbot_2",
+          "label_de": "Halteverbotszone (zweite Adresse)",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              52.08,
+              52.08
+            ],
+            "DE": [
+              60,
+              120
+            ]
+          }
         }
       ]
     },
@@ -26913,8 +27246,11 @@
         100
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "herold.at/blog/entruempelung-wien-kosten-anbieter (18.09.2026): Keller 100-500, kleine Wohnung 300-2.000, große Wohnung 800-3.000 €",
+        "meister-job.de/was-kostet-wohnung-entruempeln (Stand 2.9.2026): 20-50 €/m² Wohnfläche (Messie 38-55); 80 m² ≈ 2.000 €"
+      ],
+      "confidence": "low",
       "group": "Umzug & Transport",
       "segment": "Transportunternehmen",
       "messy": true,
@@ -27002,11 +27338,14 @@
         12
       ],
       "market_band_de": [
-        4,
-        13
+        2.8,
+        9
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Grundreinigung 50-100 m² 280-450 €, Endreinigung 280-690 €",
+        "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"
+      ],
       "confidence": "medium",
       "group": "Reinigung",
       "segment": "Gebäudereiniger",
@@ -27171,15 +27510,19 @@
         30
       ],
       "market_band_at": [
-        6,
-        18
+        3,
+        8
       ],
       "market_band_de": [
-        6,
-        20
+        2.5,
+        6
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "meister-job.de/was-kosten-fensterreinigung (Stand 2.9.2026, DE): 1-flügelig 2,50-6 €, 2-flügelig 4-10 €, Dachfenster 6-15 €; 4-6 Fenster/h; Sprossen ca. +30 %; Mindestauftrag 40-80 €",
+        "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Fenster 5-25 € je Fenster, typisch 9 €",
+        "AT: kein Marktpreis gefunden; Band vorläufig"
+      ],
       "confidence": "medium",
       "group": "Reinigung",
       "segment": "Gebäudereiniger",
@@ -27233,12 +27576,12 @@
           "help_de": "",
           "uplift": {
             "sprossen": [
-              0.45,
-              0.9
+              0.25,
+              0.35
             ],
             "dachfenster": [
-              0.2,
-              0.4
+              0.8,
+              1.5
             ],
             "grossflaeche": [
               0.15,
@@ -27298,10 +27641,10 @@
       "note_keys": [
         "erreichbarkeit"
       ],
-      "labour_variance": 4.5,
+      "labour_variance": 3.72,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.23,
+      "small_job_premium": 1.37,
       "operations": [
         {
           "key": "fenster",
@@ -27309,8 +27652,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.1,
-            0.25
+            0.07,
+            0.14
           ],
           "material_per_unit": [
             0.2,
@@ -27331,7 +27674,7 @@
     {
       "key": "reinigung.hausbetreuung",
       "trade": "reinigung",
-      "label_de": "Hausbetreuung (Stiegenhaus, pro Besuch)",
+      "label_de": "Treppenhausreinigung (Stiegenhaus, pro Besuch)",
       "unit": "Stk",
       "setup_hours": [
         0.2,
@@ -27346,11 +27689,16 @@
         130
       ],
       "market_band_de": [
-        48,
-        140
+        44,
+        89
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "ÖNORM D 2050:2017 Tab. 1 (Anhang zu parlament.gv.at 1970/AB XXVII. GP): Stiegenhäuser in Wohnhäusern inkl. Gänge, Vollreinigung 65 m²/h",
+        "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Treppenhaus 3 Stockwerke wöchentlich 60-89 € je Einsatz",
+        "hausjournal.net/treppenhausreinigung-kosten (16.03.2023): 8 Parteien, 14-täglich 88,50 €/Monat",
+        "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"
+      ],
       "confidence": "medium",
       "group": "Reinigung",
       "segment": "Hausmeisterservice",
@@ -27445,21 +27793,22 @@
         }
       ],
       "note_keys": [
-        "schluessel_uebergabe"
+        "schluessel_uebergabe",
+        "treppenhaus_monatlich"
       ],
-      "labour_variance": 4.33,
+      "labour_variance": 3.41,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.06,
+      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "reinigung",
-          "label_de": "Stiegenhaus reinigen",
+          "label_de": "Treppenhaus reinigen",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            2.5
+            0.8,
+            1.5
           ],
           "material_per_unit": [
             3,
@@ -27495,11 +27844,15 @@
         480
       ],
       "market_band_de": [
-        190,
-        500
+        150,
+        540
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "adac.de wann-kammerjaeger-rufen (14.07.2026): Ameisen 170-530, Bettwanzen 250-700, Mäuse/Ratten 140-600, Kakerlaken 160-540 €",
+        "hausjournal.net/kammerjaeger-kosten (13.03.2023): Einzeleinsatz 150-250 €, Nachkontrolle 100-150 €",
+        "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"
+      ],
       "confidence": "low",
       "group": "Reinigung",
       "segment": "Schädlingsbekämpfung",
@@ -27695,19 +28048,23 @@
         250
       ],
       "market_band_at": [
-        5,
-        13
+        3.5,
+        9
       ],
       "market_band_de": [
-        5,
-        14
+        3.5,
+        9
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Bauendreinigung 3,50-6,50 €/m²",
+        "meister-job.de/was-kostet-baureinigung (Stand 2.9.2026, netto): Baufein-/Bauendreinigung 4-9 €/m²",
+        "AT: kein Marktpreis gefunden; Band = DE, vorläufig"
+      ],
       "confidence": "medium",
       "group": "Reinigung",
       "segment": "Reinigungsdienst",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
@@ -27812,19 +28169,19 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.67,
+      "labour_variance": 3.58,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.1,
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "grob",
-          "label_de": "Grobreinigung und Bauschutt aufnehmen",
+          "label_de": "Grobreinigung (Baustaub, Mörtel- und Farbreste)",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.05,
-            0.1
+            0.03,
+            0.06
           ],
           "material_per_unit": [
             0.0,
@@ -27832,8 +28189,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.8,
-            2.5
+            0.0,
+            0.0
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -27846,8 +28203,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.06,
-            0.12
+            0.05,
+            0.1
           ],
           "material_per_unit": [
             0.3,
@@ -27879,15 +28236,18 @@
         20
       ],
       "market_band_at": [
-        28,
-        80
+        15,
+        40
       ],
       "market_band_de": [
-        30,
-        85
+        15,
+        40
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com/lexikon/fassadenreinigung (28.01.2026, DE): Graffiti-Entfernung 15-40 €/m²",
+        "AT: kein Marktpreis gefunden; Band = DE, vorläufig"
+      ],
       "confidence": "low",
       "group": "Reinigung",
       "segment": "Reinigungsdienst",
@@ -28076,26 +28436,31 @@
     {
       "key": "reinigung.polster",
       "trade": "reinigung",
-      "label_de": "Teppich- und Polsterreinigung",
+      "label_de": "Teppichreinigung (Sprühextraktion)",
       "unit": "m2",
       "setup_hours": [
-        0.3,
-        0.5
+        0.8,
+        1.4
       ],
       "typical_size": [
         8,
         45
       ],
       "market_band_at": [
-        7,
-        18
+        3,
+        8
       ],
       "market_band_de": [
-        8,
-        19
+        3,
+        8
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "ÖNORM D 2050:2017 Tab. 2: Teppich Sprühextrahieren 25 m²/h",
+        "WKO Tirol Sonderreinigungsarbeiten Quadratmeterleistung Kosten (2026): Teppich Sprühextrahieren Material 0,46 €/m², Selbstkosten 1,48 €/m²",
+        "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Teppichreinigung 3-8 €/m²",
+        "AT: kein Marktpreis gefunden; Band = DE, vorläufig"
+      ],
       "confidence": "medium",
       "group": "Reinigung",
       "segment": "Reinigungsdienst",
@@ -28107,7 +28472,7 @@
       "guided_form": [
         {
           "key": "flaeche",
-          "label_de": "Fläche",
+          "label_de": "Teppichfläche",
           "type": "number",
           "unit": "m2",
           "options": [],
@@ -28116,51 +28481,6 @@
           "note_if": {},
           "help_de": "",
           "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
-        },
-        {
-          "key": "objekt",
-          "label_de": "Objekt",
-          "type": "choice",
-          "unit": "",
-          "options": [
-            [
-              "teppich",
-              "Teppich oder Teppichboden"
-            ],
-            [
-              "polstermoebel",
-              "Polstermöbel"
-            ],
-            [
-              "matratze",
-              "Matratze"
-            ],
-            [
-              "fahrzeug",
-              "Fahrzeugpolster"
-            ]
-          ],
-          "affects": "variant",
-          "default": "teppich",
-          "note_if": {},
-          "help_de": "",
-          "uplift": {
-            "polstermoebel": [
-              0.25,
-              0.5
-            ],
-            "matratze": [
-              0.15,
-              0.35
-            ],
-            "fahrzeug": [
-              0.35,
-              0.7
-            ]
-          },
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
@@ -28238,23 +28558,177 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.76,
+      "labour_variance": 2.55,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.19,
+      "small_job_premium": 2.64,
       "operations": [
         {
           "key": "spruehex",
-          "label_de": "Sprühextraktion",
+          "label_de": "Teppich sprühextrahieren",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.1,
-            0.22
+            0.035,
+            0.05
           ],
           "material_per_unit": [
-            0.6,
-            1.5
+            0.4,
+            0.6
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "reinigung.polstermoebel",
+      "trade": "reinigung",
+      "label_de": "Polstermöbelreinigung (je Sitzplatz)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.4
+      ],
+      "typical_size": [
+        2,
+        6
+      ],
+      "market_band_at": [
+        30,
+        80
+      ],
+      "market_band_de": [
+        30,
+        80
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        "hausjournal.net/polsterreinigung-sofa-kosten (16.03.2023): 50-80 € je Sitzfläche, 3-Sitzer 150-240 €, Anfahrt 55 bzw. 62 €",
+        "haus-garten-test.de Polsterreinigung (11.01.2024): 30-40 € je Sitzplatz",
+        "AT: kein Marktpreis gefunden; Band = DE, vorläufig"
+      ],
+      "confidence": "low",
+      "group": "Reinigung",
+      "segment": "Reinigungsdienst",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "verschmutzung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Sitzplätze",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 4,
+          "note_if": {},
+          "help_de": "Ein 3-Sitzer hat drei Sitzplätze; ein Ecksitz über 60 cm zählt als zwei.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "flecken",
+          "label_de": "Flecken",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keine",
+              "Keine besonderen"
+            ],
+            [
+              "vereinzelt",
+              "Vereinzelt"
+            ],
+            [
+              "stark",
+              "Stark, Tierhaare oder Urin"
+            ]
+          ],
+          "affects": "variant",
+          "default": "vereinzelt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "keine": [
+              -0.2,
+              -0.12
+            ],
+            "stark": [
+              0.35,
+              0.7
+            ]
+          },
+          "material_uplift": {
+            "keine": [
+              -0.2,
+              -0.12
+            ],
+            "stark": [
+              0.3,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "impraegnierung",
+          "label_de": "Imprägnierung gewünscht",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.15,
+              0.3
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              0.35,
+              0.7
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [],
+      "labour_variance": 3.13,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 1.58,
+      "operations": [
+        {
+          "key": "spruehex",
+          "label_de": "Polster sprühextrahieren, je Sitzplatz",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            0.7,
+            1.4
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -28282,15 +28756,18 @@
         1500
       ],
       "market_band_at": [
-        1.4,
-        4
+        0.8,
+        2.5
       ],
       "market_band_de": [
-        1.5,
-        4.2
+        0.8,
+        2.5
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "trustlocal.de/kosten/reinigungsfirma-kosten (11.12.2026, DE, Stundensätze netto, Rest ohne Angabe): Tiefgarage 0,80-2,50 €/m²",
+        "AT: kein Marktpreis gefunden; Band = DE, vorläufig"
+      ],
       "confidence": "low",
       "group": "Reinigung",
       "segment": "Reinigungsdienst",
@@ -28477,7 +28954,10 @@
         0.32
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "meister-job.de/was-kosten-bueroreinigung (Stand 2.9.2026, netto): Unterhaltsreinigung 1,50-3,50 € je m² und Monat",
+        "ÖNORM D 2050:2017 Tab. 1: Büros 180 (Voll) bzw. 250 (Teil) m²/h, Nassräume 60 m²/h"
+      ],
       "confidence": "medium",
       "group": "Reinigung",
       "segment": "Reinigungsdienst",
@@ -28678,7 +29158,11 @@
         2500
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "hausjournal.net/sofa-neu-beziehen-lassen-kosten (14.01.2022): 3-Sitzer 950 Stoff + 1.200 Arbeit + 120 Transport = 2.270 €",
+        "meister-job.de/was-kosten-sitzmoebel-polstern (Stand 2.9.2026): Sofa neu beziehen 600-2.500 €; 50-70 €/h",
+        "AT: kein Marktpreis gefunden; Band unverändert, vorläufig"
+      ],
       "confidence": "low",
       "group": "Polsterarbeiten",
       "segment": "Polsterei",

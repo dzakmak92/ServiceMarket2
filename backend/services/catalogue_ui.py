@@ -264,7 +264,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("innen", "Wohnung, Büro, Innenräume", [
             "reinigung.grundreinigung", "reinigung.bauendreinigung",
             "reinigung.unterhalt_buero", "reinigung.polster",
-            "reinigung.schaedlinge",
+            "reinigung.polstermoebel", "reinigung.schaedlinge",
         ]),
         ("gebaeude", "Gebäude und Außenflächen", [
             "reinigung.fenster", "reinigung.hausbetreuung",
@@ -1205,6 +1205,7 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
     effect = PRICE_EFFECT.get(q.get("affects"), "note")
     if effect in ("note", "scope") and (q.get("uplift") or q.get("material_uplift")
                                         or q.get("drops") or q.get("drops_disposal")
+                                        or q.get("adds")
                                         or q.get("notdienst")):
         effect = "scope"
     elif effect == "scope":

@@ -15,7 +15,7 @@ def _variant(job, answers, shared=None):
     """
     up = [0.0, 0.0]
     mat = [0.0, 0.0]
-    dropped, no_disposal = set(), set()
+    dropped, no_disposal, added = set(), set(), set()
     for q in job.guided_form:
         if q.key not in (answers or {}):
             continue
@@ -36,7 +36,8 @@ def _variant(job, answers, shared=None):
                 sink[1] += rng[1]
         dropped.update(_get(q.drops) or ())
         no_disposal.update(_get(q.drops_disposal) or ())
-    return up, mat, dropped, no_disposal
+        added.update(_get(q.adds) or ())
+    return up, mat, dropped, no_disposal, added
 
 
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
@@ -50,7 +51,7 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     cu_lo, cu_hi = COND_UPLIFT[condition]
     au_lo, au_hi = ACCESS_UPLIFT[access]
     su_lo, su_hi = COND_SETUP_ADD[condition] if getattr(job, "messy", True) else (0.0, 0.0)
-    vu, vm, dropped, no_disposal = _variant(
+    vu, vm, dropped, no_disposal, added = _variant(
         job, answers, {"condition": condition, "access": access})
     up_lo = min(1 + cu_lo + au_lo + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu_hi + au_hi + vu[1], MAX_UPLIFT)
@@ -63,7 +64,8 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     lines = []
     containers = set()
     for op in job.operations:
-        if order[op.tier_min] > want or op.optional or op.key in dropped:
+        if (order[op.tier_min] > want or (op.optional and op.key not in added)
+                or op.key in dropped):
             continue
         # A fee that only applies out of hours (the Notdienst-Anfahrt) is not
         # part of the weekday price the bands describe.

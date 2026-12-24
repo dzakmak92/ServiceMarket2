@@ -175,9 +175,12 @@ NOTE_CLAIMS: dict[str, Claim] = {
                "(Anfahrt, Einrichten und Schutz) every job carries."),
     "koordination_gewerke": N("coordination is the pro's own time in setup; the "
                               "other trades are excluded in the same sentence."),
-    "kein_lift": N("carrying is in the labour hours and the access uplift."),
+    # Wave C (svc-06): printed by the floor answers, which surcharge it.
+    "kein_lift": Claim(priced=True),
     "genehmigung_bau": N("an authority's permit, never a priced line."),
-    "halteverbot": N("an authority's fee, never a priced line."),
+    # Wave C (svc-06): "nicht enthalten" unless the answer orders the zone.
+    "halteverbot": Claim(forbids=r"Halteverbot"),
+    "halteverbot_enthalten": Claim(needs=r"Halteverbot"),
     "belag_nicht_enthalten": N("the material lines are consumables (Kleber, Fuge); "
                                "the covering itself is never a line."),
     "element_bauseits": N("the element is never a line on these jobs; the "
@@ -201,7 +204,8 @@ def _moves_price(q, answer) -> bool:
     return bool((_get(q.uplift, answer) or (0, 0)) != (0, 0)
                 or (_get(q.material_uplift, answer) or (0, 0)) != (0, 0)
                 or _get(q.drops, answer)
-                or _get(q.drops_disposal, answer))
+                or _get(q.drops_disposal, answer)
+                or _get(q.adds, answer))
 
 
 def _states(job):
@@ -248,13 +252,14 @@ def check(jobs, notes: dict) -> list[str]:
     for job in jobs:
         offers_drop = any(any(t for t in q.drops.values()) for q in job.guided_form)
         for answers in _states(job):
-            dropped, no_disposal = set(), set()
+            dropped, no_disposal, added = set(), set(), set()
             for q in job.guided_form:
                 if q.key in answers:
                     dropped.update(_get(q.drops, answers[q.key]) or ())
                     no_disposal.update(_get(q.drops_disposal, answers[q.key]) or ())
+                    added.update(_get(q.adds, answers[q.key]) or ())
             active = [op for op in job.operations
-                      if not op.optional and op.key not in dropped
+                      if (not op.optional or op.key in added) and op.key not in dropped
                       and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]]
             for k, source in _printed(job, answers, active).items():
                 c = NOTE_CLAIMS.get(k)

@@ -48,7 +48,8 @@ def _u(**kw):
             "material_uplift": kw.get("material", {}),
             "drops": kw.get("drops", {}),
             "drops_disposal": kw.get("no_disposal", {}),
-            "uplift_void_if": kw.get("void_if", {})}
+            "uplift_void_if": kw.get("void_if", {}),
+            "adds": kw.get("adds", {})}
 
 
 PRICING: dict[str, dict] = {
@@ -365,10 +366,11 @@ PRICING: dict[str, dict] = {
         material={"komplett": (0.10, 0.25)}),
     "kueche_fett": _u(uplift={"True": (0.12, 0.25)}, material={"True": (0.10, 0.25)}),
     "bad_kalk": _u(uplift={"True": (0.10, 0.20)}, material={"True": (0.10, 0.25)}),
-    # Muntins are the whole cost of window cleaning: a Sprossenfenster is a
-    # dozen small panes and every one has four edges.
+    # svc-08, meister-job.de Fensterreinigung (Stand 2.9.2026): Sprossen
+    # about +30 %; Dachfenster 6-15 EUR per window against 2.50-6 for a
+    # standard one-sash window (+80-150 %).
     "reinigung.fenster/art": _u(
-        uplift={"sprossen": (0.45, 0.90), "dachfenster": (0.20, 0.40),
+        uplift={"sprossen": (0.25, 0.35), "dachfenster": (0.80, 1.50),
                 "grossflaeche": (0.15, 0.35)}),
     "rahmen": _u(uplift={"False": (-0.25, -0.15)}),
     "bauschluss": _u(uplift={"True": (0.40, 0.80)}, material={"True": (0.30, 0.70)}),
@@ -393,8 +395,6 @@ PRICING: dict[str, dict] = {
     "schutz": _u(uplift={"ja": (-0.45, -0.30), "unbekannt": (0.00, 0.10)},
                  material={"ja": (-0.40, -0.25)}),
     "alter": _u(uplift={"frisch": (-0.25, -0.15)}),
-    "objekt": _u(uplift={"polstermoebel": (0.25, 0.50), "matratze": (0.15, 0.35),
-                         "fahrzeug": (0.35, 0.70)}),
     "flecken": _u(uplift={"keine": (-0.20, -0.12), "stark": (0.35, 0.70)},
                   material={"keine": (-0.20, -0.12), "stark": (0.30, 0.60)}),
     "impraegnierung": _u(uplift={"True": (0.15, 0.30)},
@@ -480,7 +480,27 @@ PRICING: dict[str, dict] = {
                           "sicherheitsschloss": (0.90, 1.80)}),
     "schluessel.tueroeffnung/zeit": _u(uplift={"abend": (0.53, 0.74),
                                                "nacht_sonntag": (0.84, 1.05)}),
-    "beschaedigung": _u(uplift={"False": (-0.20, -0.12)}),
+    # svc-10: a drilled-out cylinder is replaced (the `zylinder` line).
+    "beschaedigung": _u(adds={"False": ["zylinder"]}),
+
+    # ══ Umzug (Wave C, svc-06; sources in wide3.py UMZUG) ════════════════
+    #
+    # Packing and the Halteverbotszone are lines the answer orders, not
+    # surcharges.
+    "einpacken": _u(adds={"firma": ["verpacken"]}),
+    "halteverbot": _u(adds={"eine": ["halteverbot_1"],
+                            "beide": ["halteverbot_1", "halteverbot_2"]}),
+    # regionalsuche.at (22.07.2025): +50 EUR per floor, Wien 50-100. At the
+    # default 40 m³ the carrying line is about 1,280 EUR AT, so a floor is
+    # 4-8 % of it; per answer the mean floors (1.5 / 3.5 / 5.5). Each
+    # address is asked on its own, as each is carried on its own.
+    "stockwerk_auszug": _u(uplift={"1_2": (0.06, 0.12), "3_4": (0.14, 0.27),
+                                   "ab_5": (0.21, 0.43)}),
+    "stockwerk_einzug": _u(uplift={"1_2": (0.06, 0.12), "3_4": (0.14, 0.27),
+                                   "ab_5": (0.21, 0.43)}),
+    # regionalsuche.at: Samstag +25-50 %, Sonntag bis +100 %; meister-job.de
+    # (2.9.2026): weekend and holidays +50-100 % on the hourly rate.
+    "umzugstag": _u(uplift={"samstag": (0.25, 0.50), "sonntag": (0.50, 1.00)}),
 
     # ══ The questions the thin templates were missing ═══════════════════
     #
@@ -609,4 +629,6 @@ def apply(jobs) -> list:
             q.drops_disposal = {a: [k for k in v if k in ops]
                                 for a, v in entry["drops_disposal"].items()}
             q.drops_disposal = {a: v for a, v in q.drops_disposal.items() if v}
+            q.adds = {a: [k for k in v if k in ops] for a, v in entry["adds"].items()}
+            q.adds = {a: v for a, v in q.adds.items() if v}
     return sorted(set(PRICING) - used)

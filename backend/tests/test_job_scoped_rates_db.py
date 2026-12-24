@@ -150,12 +150,16 @@ async def main() -> int:
         # made the Türöffnung's night a `zeit` uplift on the whole job rather
         # than a Notdienst rate (it is no longer emergency_capable), so a night
         # door no longer pulls the Montage hourly rate even before 083.
-        mon = sum(E.catalogue()["hourly_rates"]["AT"]["montage"]) / 2
+        # Wave C (svc-11): the Türöffnung has its own rate class, so its setup
+        # line learns into `schluessel.stundensatz`, not the Montage card.
+        door_job = E.get_job("schluessel.tueroeffnung")
+        door_key = E.setup_rate_key(door_job)
+        mon = sum(E.catalogue()["hourly_rates"]["AT"][E.rate_trade(door_job)]) / 2
         door_f = E.estimate("schluessel.tueroeffnung", {"zeit": "nacht_sonntag"},
                             country="AT")["notdienst_factor"]
         pulled = round((mon * door_f + mon) / 2, 2)
-        check(before["montage.stundensatz"] == pulled,
-              f"before: the night Türöffnung left the Montage hourly rate at {pulled:.2f}")
+        check(before[door_key] == pulled,
+              f"before: the night Türöffnung left {door_key} at {pulled:.2f}")
         check("sanitaer.demontage" in before and "sanitaer.wc_tauschen.demontage" not in before,
               "before: one Demontage rate for the WC, the bathroom and the basin")
 
@@ -214,8 +218,10 @@ async def main() -> int:
 
         # E2: the night quotes no longer vote.
         san = sum(E.catalogue()["hourly_rates"]["AT"]["sanitaer"]) / 2
-        check(float(after["montage.stundensatz"]["amount"]) == mon,
-              f"the Montage hourly rate is the weekday {mon:.2f}; the night call-out no longer votes")
+        check(float(after[door_key]["amount"]) == mon,
+              f"{door_key} is the weekday {mon:.2f}; the night call-out no longer votes")
+        check("montage.stundensatz" not in after,
+              "the Türöffnung no longer learns into the Montage hourly rate (svc-11)")
         check(float(after["sanitaer.stundensatz"]["amount"]) == san,
               f"the Sanitär hourly rate is the weekday {san:.2f}, not the night rate")
         nvotes = await c.fetch(

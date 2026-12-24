@@ -531,9 +531,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Fensterreinigung': {
         "en": 'Window cleaning', "tr": 'Cam temizliği',
         "es": 'Limpieza de cristales'},
-    'Hausbetreuung (Stiegenhaus, pro Besuch)': {
-        "en": 'Building caretaking (stairwell, per visit)', "tr": 'Bina bakımı (merdiven, ziyaret başına)',
-        "es": 'Conserjería (escalera, por visita)'},
     'Schädlingsbekämpfung (Erstbehandlung)': {
         "en": 'Pest control (first treatment)', "tr": 'Haşere mücadelesi (ilk uygulama)',
         "es": 'Control de plagas (primer tratamiento)'},
@@ -543,9 +540,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Graffiti entfernen': {
         "en": 'Remove graffiti', "tr": 'Grafiti temizliği',
         "es": 'Eliminar grafitis'},
-    'Teppich- und Polsterreinigung': {
-        "en": 'Carpet and upholstery cleaning', "tr": 'Halı ve döşeme temizliği',
-        "es": 'Limpieza de moquetas y tapicerías'},
     'Tiefgaragen- und Parkflächenreinigung': {
         "en": 'Underground car park and parking area cleaning', "tr": 'Kapalı otopark ve park alanı temizliği',
         "es": 'Limpieza de garaje y aparcamiento'},
@@ -1433,6 +1427,111 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Pflanzhöhe': {
         "en": 'Planting height', "tr": 'Dikim boyu',
         "es": 'Altura de plantación'},
+    # ── Wave C, family Reinigung, Umzug, Polster, Schlüssel (svc-06..svc-16) ──
+    # Questions, answers, lines and notes of this family, kept in one block.
+    '1. oder 2. Stock': {
+        "en": '1st or 2nd floor', "tr": '1. veya 2. kat',
+        "es": '1.ª o 2.ª planta'},
+    '3. oder 4. Stock': {
+        "en": '3rd or 4th floor', "tr": '3. veya 4. kat',
+        "es": '3.ª o 4.ª planta'},
+    '5. Stock oder höher': {
+        "en": '5th floor or higher', "tr": '5. kat veya üstü',
+        "es": '5.ª planta o superior'},
+    'Erdgeschoss oder mit Lift': {
+        "en": 'Ground floor or with a lift', "tr": 'Zemin kat veya asansörlü',
+        "es": 'Planta baja o con ascensor'},
+    'Auszug: Stockwerk ohne Lift': {
+        "en": 'Moving out: floor without a lift', "tr": 'Taşınılan yer: asansörsüz kat',
+        "es": 'Mudanza de salida: planta sin ascensor'},
+    'Einzug: Stockwerk ohne Lift': {
+        "en": 'Moving in: floor without a lift', "tr": 'Taşınılacak yer: asansörsüz kat',
+        "es": 'Mudanza de entrada: planta sin ascensor'},
+    'Umzugsgut': {
+        "en": 'Volume to move', "tr": 'Taşınacak eşya hacmi',
+        "es": 'Volumen de la mudanza'},
+    'Wer packt die Kartons?': {
+        "en": 'Who packs the boxes?', "tr": 'Kolileri kim paketliyor?',
+        "es": '¿Quién embala las cajas?'},
+    'Ich packe selbst': {
+        "en": 'I pack myself', "tr": 'Kendim paketliyorum',
+        "es": 'Embalo yo mismo'},
+    'Die Umzugsfirma packt ein': {
+        "en": 'The removal company packs', "tr": 'Nakliye firması paketliyor',
+        "es": 'Embala la empresa de mudanzas'},
+    'Einpacken und Kartons durch die Firma': {
+        "en": 'Packing and boxes by the company', "tr": 'Firma tarafından paketleme ve koliler',
+        "es": 'Embalaje y cajas a cargo de la empresa'},
+    'Umzugstag': {
+        "en": 'Moving day', "tr": 'Taşınma günü',
+        "es": 'Día de la mudanza'},
+    'Montag bis Freitag': {
+        "en": 'Monday to Friday', "tr": 'Pazartesiden cumaya',
+        "es": 'De lunes a viernes'},
+    'Samstag': {
+        "en": 'Saturday', "tr": 'Cumartesi',
+        "es": 'Sábado'},
+    'Sonn- oder Feiertag': {
+        "en": 'Sunday or public holiday', "tr": 'Pazar veya resmî tatil',
+        "es": 'Domingo o festivo'},
+    'Halteverbotszone': {
+        "en": 'No-parking zone', "tr": 'Park yasağı bölgesi',
+        "es": 'Zona de prohibición de aparcar'},
+    'Nicht nötig oder selbst beantragt': {
+        "en": 'Not needed, or applied for by me', "tr": 'Gerekmiyor veya kendim başvurdum',
+        "es": 'No hace falta o la solicito yo'},
+    'Die Firma beantragt sie an einer Adresse': {
+        "en": 'The company applies for it at one address', "tr": 'Firma bir adres için başvuruyor',
+        "es": 'La empresa la solicita en una dirección'},
+    'Die Firma beantragt sie an beiden Adressen': {
+        "en": 'The company applies for it at both addresses', "tr": 'Firma her iki adres için başvuruyor',
+        "es": 'La empresa la solicita en ambas direcciones'},
+    'Halteverbotszone (erste Adresse)': {
+        "en": 'No-parking zone (first address)', "tr": 'Park yasağı bölgesi (birinci adres)',
+        "es": 'Zona de prohibición de aparcar (primera dirección)'},
+    'Halteverbotszone (zweite Adresse)': {
+        "en": 'No-parking zone (second address)', "tr": 'Park yasağı bölgesi (ikinci adres)',
+        "es": 'Zona de prohibición de aparcar (segunda dirección)'},
+    'Die Halteverbotszone an den angegebenen Adressen wird beantragt und aufgestellt; die Gebühr ist enthalten.': {
+        "en": 'The no-parking zone at the addresses given is applied for and set up; the fee is included.', "tr": 'Belirtilen adreslerdeki park yasağı bölgesi için başvurulur ve tabelalar kurulur; harç dahildir.',
+        "es": 'Se solicita y se señaliza la zona de prohibición de aparcar en las direcciones indicadas; la tasa está incluida.'},
+    'Tragen ohne Aufzug ist für die angegebenen Stockwerke kalkuliert.': {
+        "en": 'Carrying without a lift is priced for the floors given.', "tr": 'Asansörsüz taşıma belirtilen katlar için hesaplanmıştır.',
+        "es": 'El acarreo sin ascensor está calculado para las plantas indicadas.'},
+    'Teppichreinigung (Sprühextraktion)': {
+        "en": 'Carpet cleaning (hot water extraction)', "tr": 'Halı temizliği (püskürtmeli ekstraksiyon)',
+        "es": 'Limpieza de moquetas (inyección-extracción)'},
+    'Teppichfläche': {
+        "en": 'Carpet area', "tr": 'Halı alanı',
+        "es": 'Superficie de moqueta'},
+    'Teppich sprühextrahieren': {
+        "en": 'Clean carpet by hot water extraction', "tr": 'Halıyı püskürtmeli ekstraksiyonla temizleme',
+        "es": 'Limpiar la moqueta por inyección-extracción'},
+    'Polstermöbelreinigung (je Sitzplatz)': {
+        "en": 'Upholstery cleaning (per seat)', "tr": 'Döşemeli mobilya temizliği (oturma yeri başına)',
+        "es": 'Limpieza de tapicerías (por plaza)'},
+    'Anzahl Sitzplätze': {
+        "en": 'Number of seats', "tr": 'Oturma yeri sayısı',
+        "es": 'Número de plazas'},
+    'Polster sprühextrahieren, je Sitzplatz': {
+        "en": 'Clean upholstery by hot water extraction, per seat', "tr": 'Döşemeyi püskürtmeli ekstraksiyonla temizleme, oturma yeri başına',
+        "es": 'Limpiar la tapicería por inyección-extracción, por plaza'},
+    'Grobreinigung (Baustaub, Mörtel- und Farbreste)': {
+        "en": 'Rough clean (building dust, mortar and paint residue)', "tr": 'Kaba temizlik (inşaat tozu, harç ve boya kalıntıları)',
+        "es": 'Limpieza gruesa (polvo de obra, restos de mortero y pintura)'},
+    'Treppenhausreinigung (Stiegenhaus, pro Besuch)': {
+        "en": 'Stairwell cleaning (per visit)', "tr": 'Merdiven boşluğu temizliği (ziyaret başına)',
+        "es": 'Limpieza de escaleras (por visita)'},
+    'Treppenhaus reinigen': {
+        "en": 'Clean the stairwell', "tr": 'Merdiven boşluğunu temizleme',
+        "es": 'Limpiar la escalera'},
+    'Preis je Besuch. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei 14-täglicher Reinigung rund das 2,2-Fache.': {
+        "en": 'Price per visit. Per month, weekly cleaning comes to about 4.3 times this, fortnightly cleaning to about 2.2 times.', "tr": 'Ziyaret başına fiyat. Aylık olarak haftalık temizlikte yaklaşık 4,3 katı, iki haftada bir temizlikte yaklaşık 2,2 katı eder.',
+        "es": 'Precio por visita. Al mes, la limpieza semanal supone unas 4,3 veces esta cifra y la quincenal unas 2,2 veces.'},
+    'Neuer Schließzylinder nach Aufbohren': {
+        "en": 'New lock cylinder after drilling out', "tr": 'Delindikten sonra yeni kilit silindiri',
+        "es": 'Bombín nuevo tras taladrar'},
+    # ── end of Wave C block: Reinigung, Umzug, Polster, Schlüssel ──
 }
 
 
@@ -1468,9 +1567,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Teilweise geräumt': {
         "en": 'Partly cleared', "tr": 'Kısmen boşaltılmış',
         "es": 'Parcialmente despejado'},
-    'Teppich oder Teppichboden': {
-        "en": 'Rug or fitted carpet', "tr": 'Halı veya halıfleks',
-        "es": 'Alfombra o moqueta'},
     'Teppich, geklebt': {
         "en": 'Carpet, bonded', "tr": 'Halı, yapıştırılmış',
         "es": 'Moqueta, encolada'},
@@ -1756,9 +1852,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Massivwand': {
         "en": 'Solid wall', "tr": 'Masif duvar',
         "es": 'Muro macizo'},
-    'Matratze': {
-        "en": 'Mattress', "tr": 'Yatak',
-        "es": 'Colchón'},
     'Mehr als 4 Geschosse': {
         "en": 'More than 4 storeys', "tr": '4 kattan fazla',
         "es": 'Más de 4 plantas'},
@@ -1930,9 +2023,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Plissee oder Rollo': {
         "en": 'Pleated or roller screen', "tr": 'Plise veya stor',
         "es": 'Plisada o enrollable'},
-    'Polstermöbel': {
-        "en": 'Upholstered furniture', "tr": 'Döşemeli mobilya',
-        "es": 'Mueble tapizado'},
     'Porenbeton oder Altbauputz': {
         "en": 'Aerated block or old render', "tr": 'Gazbeton veya eski sıva',
         "es": 'Hormigón celular o revoco antiguo'},
@@ -2797,9 +2887,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'FI fällt': {
         "en": 'RCD trips', "tr": 'Kaçak akım rölesi atıyor',
         "es": 'Salta el diferencial'},
-    'Fahrzeugpolster': {
-        "en": 'Vehicle upholstery', "tr": 'Araç döşemesi',
-        "es": 'Tapicería de vehículo'},
     'Feinreinigung, bezugsfertig': {
         "en": 'Fine clean, ready to occupy', "tr": 'İnce temizlik, taşınmaya hazır',
         "es": 'Limpieza fina, listo para entrar'},
@@ -2989,18 +3076,12 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Splittbettung': {
         "en": 'Grit bedding', "tr": 'Mıcır yataklama',
         "es": 'Cama de gravilla'},
-    'Sprühextraktion': {
-        "en": 'Hot water extraction', "tr": 'Püskürtmeli ekstraksiyon',
-        "es": 'Inyección-extracción'},
     'Spülventil/Füllventil tauschen': {
         "en": 'Replace flush or fill valve', "tr": 'Boşaltma/dolum valfi değişimi',
         "es": 'Sustituir válvula de descarga o llenado'},
     'Steinplatte nach Maß': {
         "en": 'Made-to-measure stone slab', "tr": 'Ölçüye göre taş plaka',
         "es": 'Losa de piedra a medida'},
-    'Stiegenhaus reinigen': {
-        "en": 'Clean the stairwell', "tr": 'Merdiven boşluğunu temizleme',
-        "es": 'Limpiar la escalera'},
     'Streuen über die Saison': {
         "en": 'Gritting through the season', "tr": 'Sezon boyunca serpme',
         "es": 'Esparcido durante la temporada'},
@@ -3118,9 +3199,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Verlegeplan und Einmessen': {
         "en": 'Setting-out plan and measuring', "tr": 'Döşeme planı ve ölçüm',
         "es": 'Plano de replanteo y mediciones'},
-    'Verpacken und sichern': {
-        "en": 'Pack and secure', "tr": 'Paketleme ve sabitleme',
-        "es": 'Embalar y asegurar'},
     'Verputzen beidseitig': {
         "en": 'Render both sides', "tr": 'İki yüzü sıvama',
         "es": 'Revocar por ambas caras'},
@@ -3250,9 +3328,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Graben schließen und verdichten': {
         "en": 'Backfill and compact the trench', "tr": 'Hendeği kapatıp sıkıştırma',
         "es": 'Rellenar y compactar la zanja'},
-    'Grobreinigung und Bauschutt aufnehmen': {
-        "en": 'Rough clean and remove rubble', "tr": 'Kaba temizlik ve moloz toplama',
-        "es": 'Limpieza gruesa y retirada de escombros'},
     'Grobschliff': {
         "en": 'Coarse sanding', "tr": 'Kaba zımpara',
         "es": 'Lijado grueso'},
@@ -4230,9 +4305,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Tore und Türen sind nicht im Laufmeterpreis enthalten und werden gesondert angeboten.': {
         "en": 'Gates and doors are not covered by the price per linear metre and are quoted separately.', "tr": 'Kapılar ve bahçe kapıları metretül fiyatına dahil değildir, ayrıca teklif edilir.',
         "es": 'Las puertas y portones no están incluidos en el precio por metro lineal y se ofertan por separado.'},
-    'Tragen ohne Aufzug ist kalkuliert; ab dem 3. Obergeschoss entsteht Mehraufwand.': {
-        "en": 'Carrying without a lift is allowed for; from the third floor upwards additional effort arises.', "tr": 'Asansörsüz taşıma hesaba katılmıştır; 3. kattan itibaren ek iş yükü doğar.',
-        "es": 'El acarreo sin ascensor está contemplado; a partir de la tercera planta se genera un sobrecoste.'},
     'Transportversicherung deckt den gesetzlichen Rahmen; Höherwertversicherung auf Wunsch.': {
         "en": 'Transport insurance covers the statutory limits; higher-value cover is available on request.', "tr": 'Nakliye sigortası yasal çerçeveyi kapsar; talep hâlinde yüksek değer sigortası yapılabilir.',
         "es": 'El seguro de transporte cubre los límites legales; a petición, se puede contratar cobertura de mayor valor.'},

@@ -249,7 +249,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "anlage_entleeren", "kein_lift", "transport_werkstatt",
           "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk",
           # Prices "Abdichtung und Drainage" as its own position.
-          "terrasse_abdichtung"}
+          "terrasse_abdichtung",
+          # Wave C: printed only for the answer that adds the Halteverbot
+          # fee line (note_claims checks it in every answer state).
+          "halteverbot_enthalten"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by
@@ -272,7 +275,9 @@ for j in JOBS:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      # Wave C: an answer that orders an optional line.
+                      or q.get("adds"))
         if not priced:
             continue
         for lang in ("de", "en", "tr", "es"):
@@ -289,7 +294,9 @@ for j in JOBS:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      # Wave C: an answer that orders an optional line.
+                      or q.get("adds"))
         effect = U.decorate_question(q)["price_effect"]
         if priced and effect == "note":
             mislabelled.append(f"{j['key']}/{q['key']}: priced but labelled a note")
