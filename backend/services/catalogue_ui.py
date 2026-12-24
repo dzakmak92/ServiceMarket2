@@ -385,6 +385,16 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
     ],
 }
 
+# Wave E P09a (tools/catalogue/heizung_gold.py): the new heat jobs, in the
+# sections that already exist.
+for _sid, _keys in (
+        ("stoerung", ["heizung.wartung"]),
+        ("erzeugen", ["heizung.pelletheizung", "heizung.oeltank_entsorgen",
+                      "heizung.kamin_sanieren"]),
+        ("abgeben", ["heizung.fbh_fraesen"]),
+        ("optimieren", ["heizung.heizungspruefung"])):
+    next(sec for sec in SECTIONS["heizung"] if sec[0] == _sid)[2].extend(_keys)
+
 # The heading each section gets in the other three languages. German is in
 # SECTIONS above because that is the catalogue's own language; these are the
 # translations the interface needs. Keyed by section key, which is unique

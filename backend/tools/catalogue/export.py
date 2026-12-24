@@ -71,6 +71,9 @@ SITE_VISIT = {
     # decides whether the paint comes off at all.
     "montage.kueche", "montage.markise", "reinigung.graffiti",
 }
+# Wave E P09a: a boiler room, a tank and a chimney nobody has seen.
+SITE_VISIT |= {"heizung.pelletheizung", "heizung.oeltank_entsorgen",
+           "heizung.kamin_sanieren", "heizung.fbh_fraesen"}
 
 # geb-24, svc-17 (catalogue Wave D): `labour_variance` (with its
 # `labour_variance_note`), `quote_mode` and `small_job_premium` were written
@@ -631,6 +634,16 @@ NOTES.update(_P08_NOTES)
 # opened (gesetze-im-internet.de 503), hence "bitte prüfen".
 assert "de_country" not in NOTES["bleirohre_vor_1970"]
 NOTES["bleirohre_vor_1970"]["de_country"] = {"DE": "Bleileitungen sind gesundheitsschädlich. Seit dem 12. Januar 2026 sind Bleirohre und bleihaltige Bauteile in der Trinkwasser-Installation verboten (Verbraucherzentrale, Stand 02.02.2026, bitte prüfen). Wird Blei vorgefunden, ist der gesamte Strang zu tauschen; dies ist im Angebot nicht enthalten."}
+
+# Wave E P09a (heizung_gold.py). § 60b GModG (formerly GEG), read
+# 24.12.2026 on lxgesetze.de/gmodg/60b, last amended 23.07.2026: Abs. 1
+# (scope, deadlines, the four checks) and Abs. 5 (written result). The law
+# was renamed and amended in July 2026, hence "bitte prüfen".
+NOTES.update({
+  "fbh_fraesen_pruefung": {"severity":"medium","de":"Der vorhandene Estrich muss tragfähig und dick genug für die Rohrkanäle sein. Estrichstärke und Lage vorhandener Leitungen werden vor dem Fräsen geprüft."},
+  "heizungspruefung_60b": {"severity":"medium","de":"Geprüft werden die Einstellung des Wärmeerzeugers, die Umwälzpumpe, die Dämmung von Rohrleitungen und Armaturen und die mögliche Absenkung der Vorlauftemperatur. Das Ergebnis wird schriftlich dokumentiert.",
+                           "de_country":{"DE":"Heizungsprüfung nach § 60b Gebäudemodernisierungsgesetz (bis Juli 2026 GEG; Stand 12/2026, bitte prüfen): vorgeschrieben für wasserführende Heizungen, die keine Wärmepumpe sind, in Gebäuden mit mindestens sechs Wohnungen oder Nutzungseinheiten; bei Einbau vor dem 1. Oktober 2009 bis zum 30. September 2027, sonst binnen eines Jahres nach Ablauf von 15 Jahren. Geprüft werden die Einstellung des Wärmeerzeugers, die Umwälzpumpe, die Dämmung von Rohrleitungen und Armaturen und die mögliche Absenkung der Vorlauftemperatur. Das Ergebnis wird schriftlich dokumentiert."}},
+})
 
 # ── Notes belong to the job they describe ────────────────────────────────
 #

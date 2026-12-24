@@ -2080,8 +2080,12 @@
     "garten.zaun",
     "glaser.scheibe",
     "gutachter.bauschaden",
+    "heizung.fbh_fraesen",
     "heizung.fussbodenheizung",
+    "heizung.kamin_sanieren",
     "heizung.kaminofen",
+    "heizung.oeltank_entsorgen",
+    "heizung.pelletheizung",
     "heizung.waermepumpe",
     "kueche.demontage",
     "kueche.montage",
@@ -3041,6 +3045,7 @@
     "oeltank_nicht_enthalten": {
       "severity": "medium",
       "de": "Entleeren, Reinigen und Entsorgen des Öltanks sind nicht enthalten und werden gesondert angeboten.",
+      "target_job_key": "heizung.oeltank_entsorgen",
       "buyer_de": "Das Entleeren und Entsorgen des alten Öltanks ist nicht im Preis.",
       "buyer_kind": "exkl"
     },
@@ -3244,6 +3249,17 @@
     "gaeste_wc_umfang": {
       "severity": "medium",
       "de": "Sanitärobjekte und Armatur sind in der Mittelklasse angesetzt; höherwertige Produkte werden nach Auswahl verrechnet."
+    },
+    "fbh_fraesen_pruefung": {
+      "severity": "medium",
+      "de": "Der vorhandene Estrich muss tragfähig und dick genug für die Rohrkanäle sein. Estrichstärke und Lage vorhandener Leitungen werden vor dem Fräsen geprüft."
+    },
+    "heizungspruefung_60b": {
+      "severity": "medium",
+      "de": "Geprüft werden die Einstellung des Wärmeerzeugers, die Umwälzpumpe, die Dämmung von Rohrleitungen und Armaturen und die mögliche Absenkung der Vorlauftemperatur. Das Ergebnis wird schriftlich dokumentiert.",
+      "de_country": {
+        "DE": "Heizungsprüfung nach § 60b Gebäudemodernisierungsgesetz (bis Juli 2026 GEG; Stand 12/2026, bitte prüfen): vorgeschrieben für wasserführende Heizungen, die keine Wärmepumpe sind, in Gebäuden mit mindestens sechs Wohnungen oder Nutzungseinheiten; bei Einbau vor dem 1. Oktober 2009 bis zum 30. September 2027, sonst binnen eines Jahres nach Ablauf von 15 Jahren. Geprüft werden die Einstellung des Wärmeerzeugers, die Umwälzpumpe, die Dämmung von Rohrleitungen und Armaturen und die mögliche Absenkung der Vorlauftemperatur. Das Ergebnis wird schriftlich dokumentiert."
+      }
     }
   },
   "jobs": [
@@ -45148,6 +45164,22 @@
           "as_of": "2025-12-19",
           "vat": "gross",
           "country": "AT"
+        },
+        {
+          "url": "https://www.enpal.de/waermepumpe/kosten",
+          "figure": "Zählerschrank/Zählerplatz 500-2.500, Elektrische Anpassungen 300-1.200, Anpassung Heizkreis (Puffer) 1.000-3.000, Erdbohrung 50-80 €/m; Erdwärme 35.000-57.000, Wasser-Wasser 42.000-68.000",
+          "unit": "psch",
+          "as_of": "2026-12-14",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/waermepumpen",
+          "figure": "Sole-Wasser 18.000-49.000, Tiefenbohrung 50-120 €/m, Flächenkollektor 200 m² 6.700-12.000, zwei Brunnen 6.000-14.000",
+          "unit": "psch",
+          "as_of": "2025-12-19",
+          "vat": "gross",
+          "country": "AT"
         }
       ],
       "confidence": "medium",
@@ -45161,11 +45193,11 @@
       },
       "band_vat": {
         "AT": "net",
-        "DE": "net"
+        "DE": "unknown"
       },
       "band_as_of": {
         "AT": "2025-12-19",
-        "DE": "2025-06-25"
+        "DE": "2026-12-14"
       },
       "group": "Heizung",
       "segment": "Heizungsinstallateur",
@@ -45174,6 +45206,47 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "service_job": "heizung.wartung",
+        "first_after_months": 12,
+        "basis_de": "Erste Wartung 12 Monate nach dem Einbau; danach: Heizungswartung einmal im Jahr (co2online 05/2026; Herstellerpreisliste Wärmepumpe 2026)"
+      },
+      "band_by_answer": {
+        "wp_quelle": {
+          "sole_bohrung": {
+            "AT": [
+              15000,
+              40800
+            ],
+            "DE": [
+              29400,
+              57000
+            ]
+          },
+          "sole_kollektor": {
+            "AT": [
+              15000,
+              40800
+            ],
+            "DE": [
+              29400,
+              57000
+            ]
+          },
+          "wasser": {
+            "AT": [
+              15000,
+              37500
+            ],
+            "DE": [
+              35300,
+              68000
+            ]
+          }
+        }
+      },
       "cross_sell": [
         {
           "job_key": "heizung.hydraulischer_abgleich",
@@ -45183,6 +45256,16 @@
         {
           "job_key": "heizung.heizkoerper",
           "reason_de": "Zu kleine Heizkörper gegen größere tauschen.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "heizung.oeltank_entsorgen",
+          "reason_de": "Den alten Öltank gleich mit entsorgen lassen.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "heizung.wartung",
+          "reason_de": "Jährliche Wartung der neuen Wärmepumpe.",
           "answers_preset": {}
         }
       ],
@@ -45214,7 +45297,12 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "fbh": [
+              "geraet"
+            ]
+          }
         },
         {
           "key": "wp_leistung",
@@ -45251,7 +45339,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "klein": [
+              "geraet"
+            ],
+            "gross": [
+              "geraet"
+            ]
+          }
         },
         {
           "key": "wp_altanlage",
@@ -45298,13 +45394,219 @@
           "note_if": {},
           "help_de": "",
           "uplift": {},
-          "material_uplift": {
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
             "True": [
-              0.09,
-              0.3
+              "zaehlerplatz"
+            ]
+          }
+        },
+        {
+          "key": "wp_elektro",
+          "label_de": "Elektroanschluss der Wärmepumpe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wir",
+              "Durch uns, inklusive Elektriker"
+            ],
+            [
+              "kunde",
+              "Durch den eigenen Elektriker des Auftraggebers"
+            ]
+          ],
+          "affects": "variant",
+          "default": "wir",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "elektro_wp"
             ]
           },
+          "drops_disposal": {}
+        },
+        {
+          "key": "wp_quelle",
+          "label_de": "Wärmequelle",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "luft",
+              "Luft (Außengerät)"
+            ],
+            [
+              "sole_bohrung",
+              "Erdwärme mit Tiefenbohrung"
+            ],
+            [
+              "sole_kollektor",
+              "Erdwärme mit Flächenkollektor"
+            ],
+            [
+              "wasser",
+              "Grundwasser (Brunnen)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "luft",
+          "note_if": {},
+          "help_de": "Bohrung und Brunnen brauchen in der Regel eine behördliche Genehmigung.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "sole_bohrung": [
+              "fundament"
+            ],
+            "sole_kollektor": [
+              "fundament"
+            ],
+            "wasser": [
+              "fundament"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "sole_bohrung": [
+              "bohrung",
+              "sole_anbindung"
+            ],
+            "sole_kollektor": [
+              "kollektor",
+              "sole_anbindung"
+            ],
+            "wasser": [
+              "brunnen",
+              "brunnen_anbindung"
+            ]
+          }
+        },
+        {
+          "key": "wp_bohrtiefe",
+          "label_de": "Bohrmeter gesamt (bei Tiefenbohrung)",
+          "type": "number",
+          "unit": "m",
+          "options": [],
+          "affects": "variant",
+          "default": 100,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
           "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "bohrung"
+          ]
+        },
+        {
+          "key": "wp_kollektor",
+          "label_de": "Kollektorfläche (bei Flächenkollektor)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 200,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "kollektor"
+          ]
+        },
+        {
+          "key": "wp_heizlast",
+          "label_de": "Raumweise Heizlastberechnung mitbeauftragen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "heizlast"
+            ]
+          }
+        },
+        {
+          "key": "wp_heizkoerper",
+          "label_de": "Heizkörper, die gegen größere getauscht werden",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "heizkoerper"
+          ]
+        },
+        {
+          "key": "wp_puffer",
+          "label_de": "Pufferspeicher einbauen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "puffer"
+            ]
+          }
+        },
+        {
+          "key": "wp_warmwasser",
+          "label_de": "Warmwasserspeicher",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neu",
+              "Neuer Warmwasserspeicher"
+            ],
+            [
+              "bestand",
+              "Vorhandener Speicher bleibt oder eigene Lösung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "neu",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "bestand": [
+              "speicher"
+            ]
+          },
           "drops_disposal": {}
         }
       ],
@@ -45364,7 +45666,7 @@
         },
         {
           "key": "geraet",
-          "label_de": "Wärmepumpe inkl. Speicher",
+          "label_de": "Wärmepumpe",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -45372,8 +45674,31 @@
             0.0
           ],
           "material_per_unit": [
-            11000,
-            19000
+            9500,
+            16500
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "speicher",
+          "label_de": "Warmwasserspeicher",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1500,
+            2500
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -45387,16 +45712,16 @@
         },
         {
           "key": "montage",
-          "label_de": "Aufstellung, Hydraulik und Elektroanschluss",
+          "label_de": "Aufstellung und hydraulische Einbindung",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            40,
-            70
+            36,
+            66
           ],
           "material_per_unit": [
-            800,
-            1800
+            600,
+            1450
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -45407,6 +45732,30 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "elektro_wp",
+          "label_de": "Elektroanschluss der Wärmepumpe",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            5.0
+          ],
+          "material_per_unit": [
+            200,
+            500
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "elektrik"
         },
         {
           "key": "abgleich",
@@ -45453,15 +45802,232 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "zaehlerplatz",
+          "label_de": "Zählerschrank bzw. Zählerplatz für die Wärmepumpe ertüchtigen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            8.0
+          ],
+          "material_per_unit": [
+            300,
+            1100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "elektrik"
+        },
+        {
+          "key": "bohrung",
+          "label_de": "Erdsonden-Tiefenbohrung inkl. Sonden und Verfüllung",
+          "unit": "m",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            45,
+            100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "wp_bohrtiefe"
+        },
+        {
+          "key": "kollektor",
+          "label_de": "Flächenkollektor verlegen inkl. Erdarbeiten",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            28,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "wp_kollektor"
+        },
+        {
+          "key": "sole_anbindung",
+          "label_de": "Soleleitungen, Soleverteiler und Hauseinführung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            8.0,
+            14.0
+          ],
+          "material_per_unit": [
+            800,
+            1800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "brunnen",
+          "label_de": "Saug- und Schluckbrunnen bohren und ausbauen",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            5000,
+            14000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "brunnen_anbindung",
+          "label_de": "Brunnenpumpe, Brunnenleitungen und Hauseinführung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            6.0,
+            10.0
+          ],
+          "material_per_unit": [
+            600,
+            1400
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "heizlast",
+          "label_de": "Raumweise Heizlastberechnung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.5,
+            6.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "heizkoerper",
+          "label_de": "Heizkörper gegen einen größeren tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            2.0
+          ],
+          "material_per_unit": [
+            120,
+            260
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "wp_heizkoerper"
+        },
+        {
+          "key": "puffer",
+          "label_de": "Pufferspeicher einbinden",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            6.0
+          ],
+          "material_per_unit": [
+            700,
+            1800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ],
       "aliases_de_at": [
         "Wärmepumpe",
-        "Luftwärmepumpe"
+        "Luftwärmepumpe",
+        "Erdwärmepumpe",
+        "Sole-Wasser-Wärmepumpe",
+        "Grundwasserwärmepumpe"
       ],
       "aliases_de_de": [
         "Wärmepumpe",
-        "Luftwärmepumpe"
+        "Luftwärmepumpe",
+        "Erdwärmepumpe",
+        "Sole-Wasser-Wärmepumpe",
+        "Grundwasserwärmepumpe"
       ],
       "buyer_questions": [
         {
@@ -45501,6 +46067,38 @@
               "Keine Altanlage (Neubau)"
             ]
           ]
+        },
+        {
+          "key": "wp_quelle",
+          "maps_to": "wp_quelle",
+          "label_de": "Welche Wärmequelle ist geplant?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "luft",
+              "Luft (Außengerät)"
+            ],
+            [
+              "sole_bohrung",
+              "Erdwärme mit Tiefenbohrung"
+            ],
+            [
+              "sole_kollektor",
+              "Erdwärme mit Flächenkollektor"
+            ],
+            [
+              "wasser",
+              "Grundwasser (Brunnen)"
+            ]
+          ]
+        },
+        {
+          "key": "wp_zaehler",
+          "maps_to": "wp_zaehler",
+          "label_de": "Muss der Zählerschrank erweitert werden (kein Platz für einen weiteren Zähler)?",
+          "type": "bool",
+          "unit": ""
         }
       ],
       "photo_requests": [
@@ -45660,7 +46258,12 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "neu": [
+              "anschluss"
+            ]
+          }
         },
         {
           "key": "ko_rohr",
@@ -45694,7 +46297,12 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "lang": [
+              "anschluss"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -45780,6 +46388,63 @@
       "aliases_de_de": [
         "Schwedenofen anschließen",
         "Ofen anschließen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ko_boden",
+          "maps_to": "ko_boden",
+          "label_de": "Was für ein Boden ist vor dem Ofen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "brennbar",
+              "Brennbar (Holz, Laminat, Teppich)"
+            ],
+            [
+              "fest",
+              "Nicht brennbar (Fliesen, Stein)"
+            ]
+          ]
+        },
+        {
+          "key": "ko_anschluss",
+          "maps_to": "ko_anschluss",
+          "label_de": "Gibt es am Kamin schon eine Anschlussöffnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "vorhanden",
+              "Ja"
+            ],
+            [
+              "neu",
+              "Nein, der Kamin muss angebohrt werden"
+            ]
+          ]
+        },
+        {
+          "key": "ko_aufstellort",
+          "maps_to": "ko_aufstellort",
+          "label_de": "Steht der Ofen schon an seinem Platz?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "tragen",
+              "Nein, er muss hingetragen werden"
+            ],
+            [
+              "vorort",
+              "Ja"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Platz für den Ofen mit dem Kamin",
+        "Den Boden vor dem Ofenplatz"
       ]
     },
     {
@@ -64314,6 +64979,1877 @@
       ],
       "photo_requests": [
         "Das ganze Gerät mit den Anschlüssen",
+        "Das Typenschild des Geräts"
+      ]
+    },
+    {
+      "key": "heizung.wartung",
+      "trade": "heizung",
+      "label_de": "Heizungswartung: Wärmepumpe, Öl- oder Pelletkessel",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.6
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        120,
+        270
+      ],
+      "market_band_de": [
+        92,
+        330
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.co2online.de/energie-sparen/heizenergie-sparen/heizkosten-sparen/heizungswartung/",
+          "figure": "EFH 130 m²: Gas 80-220, Öl 120-260, Pellet 110-370, Wärmepumpe 110-220 € je Wartung",
+          "unit": "psch",
+          "as_of": "2026-05-05",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daikin.de/content/dam/Internet-DAG/local_content/formulare/2026/wartungsauftrag/03_Wartungsauftrag%20WP_mit%20Preisen_2026_v1.pdf",
+          "figure": "Wartung WP bis 8 kW 215,39 €, bis 20 kW 242,76 €, Auftragspauschale 172,55 € (inkl. 19 % MwSt.)",
+          "unit": "psch",
+          "as_of": "2026-04",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/heizungsreparatur",
+          "figure": "Wärmepumpe Wartung 144-240 €; Technikerstunde 70-90 €",
+          "unit": "psch",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag-Abo_Waermepumpe_2026-latest.pdf",
+          "figure": "Einzelwartung ab 320 €, im Wartungsvertrag (Sammelwartung) ab 285 € (inkl. MWSt.)",
+          "unit": "psch",
+          "as_of": "2026-03-10",
+          "vat": "gross",
+          "country": "AT"
+        }
+      ],
+      "confidence": "high",
+      "confidence_by_country": {
+        "AT": "high",
+        "DE": "high"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-10",
+        "DE": "2026-05-05"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "setup_label_de": "Anfahrt",
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": true,
+        "basis_de": "Heizungswartung einmal im Jahr (co2online 05/2026; Herstellerpreisliste Wärmepumpe 2026)",
+        "contract_discount": {
+          "pct": 10,
+          "source": {
+            "url": "https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag-Abo_Waermepumpe_2026-latest.pdf",
+            "figure": "Wärmepumpe ab 285 € im Wartungsvertrag (Sammelwartung), ab 320 € Einzelwartung",
+            "unit": "psch",
+            "as_of": "2026-03-10",
+            "vat": "gross",
+            "country": "AT"
+          },
+          "basis_de": "Im Wartungsvertrag rund 10 % unter der Einzelwartung (Mitterhuemer Wärmepumpe 2026: ab 285 € statt ab 320 €)"
+        }
+      },
+      "band_by_answer": {
+        "hw_typ": {
+          "oel": {
+            "AT": null,
+            "DE": [
+              101,
+              260
+            ]
+          },
+          "pellet": {
+            "AT": null,
+            "DE": [
+              92,
+              370
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "hw_typ",
+          "label_de": "Wärmeerzeuger",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "waermepumpe",
+              "Wärmepumpe"
+            ],
+            [
+              "oel",
+              "Ölkessel"
+            ],
+            [
+              "pellet",
+              "Pelletkessel"
+            ]
+          ],
+          "affects": "variant",
+          "default": "waermepumpe",
+          "note_if": {},
+          "help_de": "Für eine Gastherme gibt es die eigene Leistung „Thermenwartung“.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "oel": [
+              "brenner"
+            ],
+            "pellet": [
+              "brennraum"
+            ]
+          }
+        },
+        {
+          "key": "hw_letzte",
+          "label_de": "Letzte Wartung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "unter_2j",
+          "note_if": {
+            "ueber_2j": "wartungsstau"
+          },
+          "help_de": "",
+          "uplift": {
+            "ueber_2j": [
+              0.15,
+              0.3
+            ]
+          },
+          "material_uplift": {
+            "ueber_2j": [
+              0.15,
+              0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "ueber_2j": [
+              "kleinmaterial"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "heizung_teile_nach_befund",
+        "wartungsvertrag"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "wartung",
+          "label_de": "Wartung nach Herstellervorgabe: Sichtprüfung, Reinigung, Funktions- und Dichtheitsprüfung, Wartungsprotokoll",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.4
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kleinmaterial",
+          "label_de": "Kleinmaterial und Dichtungen",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            10,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "brenner",
+          "label_de": "Ölbrenner reinigen, Düse und Ölfilter tauschen, Verbrennung einstellen und Abgaswerte messen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.4
+          ],
+          "material_per_unit": [
+            15,
+            35
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "brennraum",
+          "label_de": "Brennraum, Heizflächen und Austragung reinigen, Asche entsorgen, Abgaswerte messen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.9
+          ],
+          "material_per_unit": [
+            10,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Wärmepumpe Wartung",
+        "Wartung Wärmepumpe",
+        "Ölheizung Wartung",
+        "Pelletheizung Wartung",
+        "Wärmepumpe Service",
+        "Pelletskessel Service",
+        "Ölkessel Service"
+      ],
+      "aliases_de_de": [
+        "Wärmepumpe Wartung",
+        "Wartung Wärmepumpe",
+        "Ölheizung Wartung",
+        "Pelletheizung Wartung",
+        "Heizungswartung Öl",
+        "Pelletkessel Wartung"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hw_typ",
+          "maps_to": "hw_typ",
+          "label_de": "Was für eine Heizung haben Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "waermepumpe",
+              "Wärmepumpe"
+            ],
+            [
+              "oel",
+              "Ölkessel"
+            ],
+            [
+              "pellet",
+              "Pelletkessel"
+            ]
+          ]
+        },
+        {
+          "key": "hw_letzte",
+          "maps_to": "hw_letzte",
+          "label_de": "Wann war die letzte Wartung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das Typenschild des Geräts",
+        "Das ganze Gerät mit den Anschlüssen"
+      ]
+    },
+    {
+      "key": "heizung.oeltank_entsorgen",
+      "trade": "heizung",
+      "label_de": "Öltank entsorgen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.2
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        250,
+        1700
+      ],
+      "market_band_de": [
+        294,
+        950
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.energie-noe.at/download/Ratgeber-Oeltankentsorgung.pdf",
+          "figure": "Kunststofftank 300-1.700, Stahltank 400-2.000, Erdtank 600-4.000 €",
+          "unit": "Stk",
+          "as_of": "2020-08",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://42watt.de/magazin/oeltank-entsorgen",
+          "figure": "Kunststoff 1.000 l 350-700, 5.000-6.000 l 450-950; Stahl 1.000 l 700-1.000; Erdtank 950-2.500, Stilllegung 1.800-4.000; Restöl 150-500 je angefangene 1.000 l",
+          "unit": "Stk",
+          "as_of": "2026-10-16",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2020-08",
+        "DE": "2026-10-16"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "setup_label_de": "Anfahrt und Einrichten",
+      "band_by_answer": {
+        "ot_typ": {
+          "stahl": {
+            "AT": [
+              333,
+              2000
+            ],
+            "DE": [
+              588,
+              1500
+            ]
+          },
+          "erdtank": {
+            "AT": [
+              500,
+              4000
+            ],
+            "DE": [
+              798,
+              4000
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "ot_typ",
+          "label_de": "Art des Tanks",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunststoff",
+              "Kunststofftank im Keller"
+            ],
+            [
+              "stahl",
+              "Stahltank im Keller (wird vor Ort zerlegt)"
+            ],
+            [
+              "erdtank",
+              "Erdtank im Garten"
+            ]
+          ],
+          "affects": "variant",
+          "default": "kunststoff",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "stahl": [
+              "zerlegen"
+            ],
+            "erdtank": [
+              "erdtank"
+            ]
+          }
+        },
+        {
+          "key": "ot_restoel",
+          "label_de": "Restöl im Tank, in angefangenen 1.000 Litern",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "0, wenn der Tank leer ist oder das Restöl weiterverwendet wird.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "restoel"
+          ]
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "absaugen",
+          "label_de": "Tank absaugen, Ölschlamm entfernen und Tank reinigen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "demontage",
+          "label_de": "Tank, Leitungen und Armaturen demontieren und abtransportieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            60,
+            150
+          ],
+          "debris_type": "metall",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung ölverschmutzter Reststoffe",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            60,
+            120
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "nachweis",
+          "label_de": "Reinigungs- und Entsorgungsnachweis ausstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "zerlegen",
+          "label_de": "Stahltank vor Ort zerlegen (Kaltschnitt)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.5,
+            4.0
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "erdtank",
+          "label_de": "Erdtank freilegen und ausbauen oder stilllegen und verfüllen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            6.0,
+            10.0
+          ],
+          "material_per_unit": [
+            300,
+            600
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "restoel",
+          "label_de": "Restöl abpumpen und entsorgen, je angefangene 1.000 l",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.3
+          ],
+          "material_per_unit": [
+            130,
+            400
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "ot_restoel"
+        }
+      ],
+      "aliases_de_at": [
+        "Öltank entsorgen",
+        "Öltank ausbauen",
+        "Heizöltank entfernen",
+        "Öltank reinigen"
+      ],
+      "aliases_de_de": [
+        "Öltank entsorgen",
+        "Öltank ausbauen",
+        "Heizöltank entfernen",
+        "Öltank reinigen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ot_typ",
+          "maps_to": "ot_typ",
+          "label_de": "Was für ein Tank ist es?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunststoff",
+              "Kunststofftank im Keller"
+            ],
+            [
+              "stahl",
+              "Stahltank im Keller (wird vor Ort zerlegt)"
+            ],
+            [
+              "erdtank",
+              "Erdtank im Garten"
+            ]
+          ]
+        },
+        {
+          "key": "ot_restoel",
+          "maps_to": "ot_restoel",
+          "label_de": "Wie viel Heizöl ist noch im Tank (in 1.000 Litern, aufgerundet)?",
+          "type": "number",
+          "unit": "Stk"
+        }
+      ],
+      "photo_requests": [
+        "Den Tank und den Raum, in dem er steht",
+        "Den Weg vom Tank nach draußen"
+      ]
+    },
+    {
+      "key": "heizung.pelletheizung",
+      "trade": "heizung",
+      "label_de": "Pelletsheizung einbauen",
+      "unit": "Stk",
+      "setup_hours": [
+        2.0,
+        4.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        15100,
+        33000
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.aroundhome.de/heizung/pelletheizung/",
+          "figure": "18.000-32.000 € mit Einbau (Kessel 9.000-15.000, Lager 1.000-3.000, Fördersystem 1.000-2.000, Puffer 1.500-3.000, Montage 4.000-6.000, Schornstein 1.500-3.000)",
+          "unit": "psch",
+          "as_of": "2026-08-12",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.schwaebisch-hall.de/wohnen-und-leben/energie-sparen/heizung/neue-heizung-kosten.html",
+          "figure": "BKI Q3/2026 netto: Pellet bis 15 kW Neubau 27.500, Altbau 29.000; bis 25 kW 31.000 / 33.000",
+          "unit": "psch",
+          "as_of": "2026-11-06",
+          "vat": "net",
+          "country": "DE"
+        }
+      ],
+      "confidence": "high",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "high"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-11-06",
+        "DE": "2026-11-06"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "wohnung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "service_job": "dach.kaminkehren",
+        "first_after_months": 12,
+        "basis_de": "Erste Wartung 12 Monate nach dem Einbau; danach: Jahrestarif (Kehrtarif Wien 2026; DE: Kosten je Jahr)"
+      },
+      "band_by_answer": {
+        "pe_leistung": {
+          "bis_25": {
+            "AT": null,
+            "DE": [
+              24000,
+              38000
+            ]
+          }
+        }
+      },
+      "cross_sell": [
+        {
+          "job_key": "heizung.oeltank_entsorgen",
+          "reason_de": "Den alten Öltank gleich mit entsorgen lassen.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "heizung.wartung",
+          "reason_de": "Jährliche Wartung des neuen Pelletkessels.",
+          "answers_preset": {
+            "hw_typ": "pellet"
+          }
+        },
+        {
+          "job_key": "heizung.hydraulischer_abgleich",
+          "reason_de": "Hydraulischer Abgleich für einen effizienten Betrieb.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "pe_altanlage",
+          "label_de": "Altanlage",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kessel",
+              "Gas- oder Ölkessel ohne Tank"
+            ],
+            [
+              "oeltank",
+              "Ölkessel mit Tank"
+            ],
+            [
+              "keine",
+              "Keine Altanlage (Neubau)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "kessel",
+          "note_if": {
+            "oeltank": "oeltank_nicht_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "keine": [
+              "demontage"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "pe_leistung",
+          "label_de": "Heizleistung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_15",
+              "Bis 15 kW (Einfamilienhaus)"
+            ],
+            [
+              "bis_25",
+              "16 bis 25 kW (großes Haus)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_15",
+          "note_if": {},
+          "help_de": "Richtwert bis zur Heizlastberechnung.",
+          "uplift": {},
+          "material_uplift": {
+            "bis_25": [
+              0.2,
+              0.45
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "bis_25": [
+              "kessel"
+            ]
+          }
+        },
+        {
+          "key": "pe_abgas",
+          "label_de": "Abgasweg",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einziehen",
+              "Neues Abgasrohr in den Kamin einziehen"
+            ],
+            [
+              "geeignet",
+              "Kamin ist für Pellets geeignet, nur Anschluss"
+            ]
+          ],
+          "affects": "variant",
+          "default": "einziehen",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "geeignet": [
+              "abgas"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "geeignet": [
+              "abgas_anschluss"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "foerderung",
+        "rauchfangkehrer",
+        "stromanschluss_bauseits",
+        "heizlastberechnung"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Altanlage demontieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            6.0,
+            10.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            150,
+            350
+          ],
+          "debris_type": "metall",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kessel",
+          "label_de": "Pelletkessel bis 15 kW inkl. Regelung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            9000,
+            15000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "lager",
+          "label_de": "Pelletlager (Gewebesilo oder Lagerraum-Ausbau)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1000,
+            3000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "zufuehrung",
+          "label_de": "Pelletzuführung (Saug- oder Schneckenaustragung)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1000,
+            2000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "puffer",
+          "label_de": "Pufferspeicher",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1500,
+            3000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Aufstellung, hydraulische Einbindung und Elektroanschluss",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            40,
+            60
+          ],
+          "material_per_unit": [
+            500,
+            1200
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abgas",
+          "label_de": "Abgasrohr aus Edelstahl in den Kamin einziehen und anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            6.0,
+            10.0
+          ],
+          "material_per_unit": [
+            900,
+            2000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abgas_anschluss",
+          "label_de": "Rauchrohr zum vorhandenen Kamin anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            100,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "inbetriebnahme",
+          "label_de": "Inbetriebnahme, Einregulierung und Einweisung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            6.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Pelletsheizung",
+        "Pelletheizung",
+        "Pelletkessel einbauen",
+        "Pelletskessel"
+      ],
+      "aliases_de_de": [
+        "Pelletsheizung",
+        "Pelletheizung",
+        "Pelletkessel einbauen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "pe_altanlage",
+          "maps_to": "pe_altanlage",
+          "label_de": "Was für eine Heizung haben Sie jetzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kessel",
+              "Gas- oder Ölkessel ohne Tank"
+            ],
+            [
+              "oeltank",
+              "Ölkessel mit Tank"
+            ],
+            [
+              "keine",
+              "Keine Altanlage (Neubau)"
+            ]
+          ]
+        },
+        {
+          "key": "pe_leistung",
+          "maps_to": "pe_leistung",
+          "label_de": "Wie groß ist das Haus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_15",
+              "Einfamilienhaus"
+            ],
+            [
+              "bis_25",
+              "Großes Haus oder Zweifamilienhaus"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Heizraum mit der alten Heizung",
+        "Den Raum, in dem die Pellets lagern sollen"
+      ]
+    },
+    {
+      "key": "heizung.kamin_sanieren",
+      "trade": "heizung",
+      "label_de": "Kamin sanieren: Abgasrohr einziehen",
+      "unit": "lfm",
+      "setup_hours": [
+        1.0,
+        2.0
+      ],
+      "typical_size": [
+        6,
+        12
+      ],
+      "market_band_at": [
+        83,
+        240
+      ],
+      "market_band_de": [
+        84,
+        354
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/kaminsanierung",
+          "figure": "Edelstahlspule Ø 180 mm 100-140 €/lm; Rauchfangsanierung ca. 5-10 m 1.080-1.800 €",
+          "unit": "lfm",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/schornstein-sanieren-kosten",
+          "figure": "Edelstahlrohr einziehen 100-240 €/m, Kunststoff (PPs) 60-120 €/m; 8 m gesamt 1.310-2.830 €",
+          "unit": "lfm",
+          "as_of": "2026-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026",
+        "DE": "2026-02"
+      },
+      "group": "Heizung",
+      "segment": "Kaminbau",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "wohnung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "ks_laenge",
+          "label_de": "Länge des Kamins (vom Anschluss bis über Dach)",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "qty",
+          "default": 9,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ks_material",
+          "label_de": "Abgasrohr",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "edelstahl",
+              "Edelstahl (Holz, Pellets, Öl)"
+            ],
+            [
+              "kunststoff",
+              "Kunststoff (für Brennwertgeräte)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "edelstahl",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "kunststoff": [
+              -0.5,
+              -0.3
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "kunststoff": [
+              "rohr"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "rauchfangkehrer"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "rohr",
+          "label_de": "Abgasrohr mit Abstandshaltern in den Kamin einziehen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.35,
+            0.6
+          ],
+          "material_per_unit": [
+            35,
+            70
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anschluss",
+          "label_de": "Mündungsabschluss, Reinigungsöffnung und Anschluss am Wärmeerzeuger",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            4.0
+          ],
+          "material_per_unit": [
+            150,
+            350
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Kamin sanieren",
+        "Schornstein sanieren",
+        "Edelstahlrohr in Kamin einziehen",
+        "Rauchfang sanieren"
+      ],
+      "aliases_de_de": [
+        "Kamin sanieren",
+        "Schornstein sanieren",
+        "Edelstahlrohr in Kamin einziehen",
+        "Abgasleitung einziehen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ks_laenge",
+          "maps_to": "ks_laenge",
+          "label_de": "Wie hoch ist der Kamin ungefähr (Meter vom Heizraum bis über das Dach)?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "ks_material",
+          "maps_to": "ks_material",
+          "label_de": "Was soll an den Kamin angeschlossen werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "edelstahl",
+              "Holz-, Pellet- oder Ölheizung"
+            ],
+            [
+              "kunststoff",
+              "Gas- oder Öl-Brennwertgerät"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Kaminanschluss im Heizraum",
+        "Den Kamin über dem Dach"
+      ]
+    },
+    {
+      "key": "heizung.fbh_fraesen",
+      "trade": "heizung",
+      "label_de": "Fußbodenheizung einfräsen",
+      "unit": "m2",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        15,
+        50
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        25,
+        136
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.co2online.de/modernisieren-und-bauen/heizung/fussbodenheizung/fussbodenheizung-fraesen/",
+          "figure": "fräsen und Rohre verlegen 20-60 €/m², verfüllen 5-10, Belag entfernen 5-20; insgesamt 30-90 €/m² + Heizungsanschluss 300-1.500 €",
+          "unit": "m²",
+          "as_of": "2026-05-08",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-05-08",
+        "DE": "2026-05-08"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "wohnung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "heizung.hydraulischer_abgleich",
+          "reason_de": "Hydraulischer Abgleich für einen effizienten Betrieb.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "ff_flaeche",
+          "label_de": "Beheizte Fläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 32.5,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ff_belag",
+          "label_de": "Alter Bodenbelag muss vorher entfernt werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "belag"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "fbh_fraesen_pruefung"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "belag",
+          "label_de": "Alten Bodenbelag entfernen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.15
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            5,
+            15
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fraesen",
+          "label_de": "Rohrkanäle in den Estrich fräsen und absaugen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.18,
+            0.28
+          ],
+          "material_per_unit": [
+            3,
+            6
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            5,
+            10
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "rohr",
+          "label_de": "Heizrohr einlegen und befestigen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.08
+          ],
+          "material_per_unit": [
+            5,
+            9
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "verfuellen",
+          "label_de": "Kanäle verfüllen und glätten",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.07
+          ],
+          "material_per_unit": [
+            2,
+            4
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anschluss",
+          "label_de": "Heizkreisverteiler setzen, an die Heizung anschließen, Druckprobe",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            6.0
+          ],
+          "material_per_unit": [
+            250,
+            700
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Fußbodenheizung fräsen",
+        "Fußbodenheizung einfräsen",
+        "Fußbodenheizung ohne neuen Estrich"
+      ],
+      "aliases_de_de": [
+        "Fußbodenheizung fräsen",
+        "Fußbodenheizung einfräsen",
+        "Fußbodenheizung ohne neuen Estrich"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ff_flaeche",
+          "maps_to": "ff_flaeche",
+          "label_de": "Wie viele Quadratmeter sollen beheizt werden?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "ff_belag",
+          "maps_to": "ff_belag",
+          "label_de": "Muss der jetzige Bodenbelag vorher entfernt werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Den Heizkreisverteiler oder die Heizung"
+      ]
+    },
+    {
+      "key": "heizung.heizungspruefung",
+      "trade": "heizung",
+      "label_de": "Heizungsprüfung und Heizungsoptimierung",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.6
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        84,
+        180
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.enbw.com/blog/wohnen/modernisieren-und-bauen/heizungscheck-so-funktioniert-das-pruefverfahren-fuer-heizungen/",
+          "figure": "Heizungscheck nach § 60b GEG, reine Prüfung 100-180 €",
+          "unit": "psch",
+          "as_of": "2026-01-22",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-01-22",
+        "DE": "2026-01-22"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "setup_label_de": "Anfahrt",
+      "guided_form": [
+        {
+          "key": "hp_anlage",
+          "label_de": "Größe der Anlage",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Bis etwa 50 kW (bis mittleres Mehrfamilienhaus)"
+            ],
+            [
+              "gross",
+              "Größer, mehrere Kessel oder Heizkreise"
+            ]
+          ],
+          "affects": "variant",
+          "default": "klein",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "gross": [
+              0.3,
+              0.6
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hp_optimierung",
+          "label_de": "Einstellungen gleich beim Termin optimieren",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "optimierung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "heizungspruefung_60b"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "pruefung",
+          "label_de": "Prüfung von Wärmeerzeuger, Umwälzpumpe, Dämmung und Vorlauftemperatur",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.1
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "bericht",
+          "label_de": "Prüfergebnis schriftlich dokumentieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.3
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true
+        },
+        {
+          "key": "optimierung",
+          "label_de": "Heizkurve, Pumpe und Absenkzeiten einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Heizungscheck",
+        "Heizungsprüfung",
+        "Heizungsoptimierung"
+      ],
+      "aliases_de_de": [
+        "Heizungscheck",
+        "Heizungsprüfung",
+        "Heizungsoptimierung",
+        "Heizungsprüfung 60b"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hp_anlage",
+          "maps_to": "hp_anlage",
+          "label_de": "Wie groß ist die Heizungsanlage?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Bis etwa 50 kW (bis mittleres Mehrfamilienhaus)"
+            ],
+            [
+              "gross",
+              "Größer, mehrere Kessel oder Heizkreise"
+            ]
+          ]
+        },
+        {
+          "key": "hp_optimierung",
+          "maps_to": "hp_optimierung",
+          "label_de": "Sollen die Einstellungen gleich beim Termin optimiert werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Heizraum mit Kessel und Pumpe",
         "Das Typenschild des Geräts"
       ]
     }

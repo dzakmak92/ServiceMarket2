@@ -1033,6 +1033,104 @@ BUYER_QUESTIONS.update(_P08_BUYER)
 PHOTO_REQUESTS.update(_P08_PHOTOS)
 
 
+# Wave E P09a (heizung_gold.py, heizung-18): the new heat jobs, the heat
+# pump's source and meter, and the stove's lead form. Words from the
+# measured demand (DEMAND.md: "Pelletsheizung", "Öltank entsorgen",
+# "Wärmepumpe Wartung", "Schornstein sanieren"; AT "Rauchfang", DE
+# "Schornstein").
+_P09A_ALIASES = {
+    "heizung.wartung": {"both": ["Wärmepumpe Wartung", "Wartung Wärmepumpe",
+                                 "Ölheizung Wartung", "Pelletheizung Wartung"],
+                        "AT": ["Wärmepumpe Service", "Pelletskessel Service",
+                               "Ölkessel Service"],
+                        "DE": ["Heizungswartung Öl", "Pelletkessel Wartung"]},
+    "heizung.oeltank_entsorgen": {"both": ["Öltank entsorgen", "Öltank ausbauen",
+                                           "Heizöltank entfernen", "Öltank reinigen"]},
+    "heizung.pelletheizung": {"both": ["Pelletsheizung", "Pelletheizung",
+                                       "Pelletkessel einbauen"],
+                              "AT": ["Pelletskessel"]},
+    "heizung.kamin_sanieren": {"both": ["Kamin sanieren", "Schornstein sanieren",
+                                        "Edelstahlrohr in Kamin einziehen"],
+                               "AT": ["Rauchfang sanieren"],
+                               "DE": ["Abgasleitung einziehen"]},
+    "heizung.fbh_fraesen": {"both": ["Fußbodenheizung fräsen", "Fußbodenheizung einfräsen",
+                                     "Fußbodenheizung ohne neuen Estrich"]},
+    "heizung.heizungspruefung": {"both": ["Heizungscheck", "Heizungsprüfung",
+                                          "Heizungsoptimierung"],
+                                 "DE": ["Heizungsprüfung 60b"]},
+    "heizung.waermepumpe": {"both": ["Erdwärmepumpe", "Sole-Wasser-Wärmepumpe",
+                                     "Grundwasserwärmepumpe"]},
+}
+for _k, _row in _P09A_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+BUYER_QUESTIONS.update({
+    "heizung.wartung": [
+        ("hw_typ", "Was für eine Heizung haben Sie?",
+         [("waermepumpe", None), ("oel", None), ("pellet", None)]),
+        ("hw_letzte", "Wann war die letzte Wartung?",
+         [("unter_2j", None), ("ueber_2j", None)]),
+    ],
+    "heizung.oeltank_entsorgen": [
+        ("ot_typ", "Was für ein Tank ist es?",
+         [("kunststoff", None), ("stahl", None), ("erdtank", None)]),
+        ("ot_restoel", "Wie viel Heizöl ist noch im Tank (in 1.000 Litern, aufgerundet)?",
+         None),
+    ],
+    "heizung.pelletheizung": [
+        ("pe_altanlage", "Was für eine Heizung haben Sie jetzt?",
+         [("kessel", None), ("oeltank", None), ("keine", None)]),
+        ("pe_leistung", "Wie groß ist das Haus?",
+         [("bis_15", "Einfamilienhaus"), ("bis_25", "Großes Haus oder Zweifamilienhaus")]),
+    ],
+    "heizung.kamin_sanieren": [
+        ("ks_laenge", "Wie hoch ist der Kamin ungefähr (Meter vom Heizraum bis über das Dach)?",
+         None),
+        ("ks_material", "Was soll an den Kamin angeschlossen werden?",
+         [("edelstahl", "Holz-, Pellet- oder Ölheizung"),
+          ("kunststoff", "Gas- oder Öl-Brennwertgerät")]),
+    ],
+    "heizung.fbh_fraesen": [
+        ("ff_flaeche", "Wie viele Quadratmeter sollen beheizt werden?", None),
+        ("ff_belag", "Muss der jetzige Bodenbelag vorher entfernt werden?", None),
+    ],
+    "heizung.heizungspruefung": [
+        ("hp_anlage", "Wie groß ist die Heizungsanlage?",
+         [("klein", None), ("gross", None)]),
+        ("hp_optimierung", "Sollen die Einstellungen gleich beim Termin optimiert werden?",
+         None),
+    ],
+    "heizung.kaminofen": [
+        ("ko_boden", "Was für ein Boden ist vor dem Ofen?",
+         [("brennbar", None), ("fest", None)]),
+        ("ko_anschluss", "Gibt es am Kamin schon eine Anschlussöffnung?",
+         [("vorhanden", "Ja"), ("neu", "Nein, der Kamin muss angebohrt werden")]),
+        ("ko_aufstellort", "Steht der Ofen schon an seinem Platz?",
+         [("tragen", "Nein, er muss hingetragen werden"), ("vorort", "Ja")]),
+    ],
+})
+BUYER_QUESTIONS["heizung.waermepumpe"] = BUYER_QUESTIONS["heizung.waermepumpe"] + [
+    ("wp_quelle", "Welche Wärmequelle ist geplant?",
+     [("luft", None), ("sole_bohrung", None), ("sole_kollektor", None), ("wasser", None)]),
+    ("wp_zaehler", "Muss der Zählerschrank erweitert werden (kein Platz für einen weiteren "
+                   "Zähler)?", None),
+]
+PHOTO_REQUESTS.update({
+    "heizung.wartung": [P_PLATE, P_DEVICE],
+    "heizung.oeltank_entsorgen": ["Den Tank und den Raum, in dem er steht",
+                                  "Den Weg vom Tank nach draußen"],
+    "heizung.pelletheizung": ["Den Heizraum mit der alten Heizung",
+                              "Den Raum, in dem die Pellets lagern sollen"],
+    "heizung.kamin_sanieren": ["Den Kaminanschluss im Heizraum",
+                               "Den Kamin über dem Dach"],
+    "heizung.fbh_fraesen": [P_FLOOR, "Den Heizkreisverteiler oder die Heizung"],
+    "heizung.heizungspruefung": ["Den Heizraum mit Kessel und Pumpe", P_PLATE],
+    "heizung.kaminofen": ["Den Platz für den Ofen mit dem Kamin",
+                          "Den Boden vor dem Ofenplatz"],
+})
+
 COUNTRIES = ("AT", "DE")
 
 

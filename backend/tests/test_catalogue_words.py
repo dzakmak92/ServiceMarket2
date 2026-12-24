@@ -147,7 +147,8 @@ def test_thirty_jobs_have_a_lead_form():
     # Wave E P06: every Maler job (20 more) has its lead form now.
     # Wave E P07: plus the seven new floor jobs.
     # Wave E P08-data-sanitaer: sixteen new Sanitär jobs with a lead form.
-    assert len(LEAD_JOBS) == 30 + 20 + 7 + 16
+    # Wave E P09a: six new heat jobs and the stove.
+    assert len(LEAD_JOBS) == 30 + 20 + 7 + 16 + 7
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 
 

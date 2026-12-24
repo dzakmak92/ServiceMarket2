@@ -53,6 +53,10 @@ sanitaer_gold_b.check_keys(sanitaer_gold_a.JOBS + sanitaer_gold_b.JOBS)
 ALL_JOBS = ALL_JOBS + sanitaer_gold_a.JOBS + sanitaer_gold_b.JOBS
 # The Vorwand lines on the WC swap (sanitaer-01), before `pricing.apply`.
 sanitaer_gold_a.apply(ALL_JOBS)
+# Wave E P09a: the heat jobs of `heizung_gold.py` (Wartung, Öltank, Pellets,
+# Kamin, Fräsen, Heizungsprüfung).
+from heizung_gold import HEIZUNG_GOLD  # noqa: E402
+ALL_JOBS = ALL_JOBS + HEIZUNG_GOLD
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see

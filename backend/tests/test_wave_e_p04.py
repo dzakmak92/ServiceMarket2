@@ -164,9 +164,9 @@ def test_note_targets_are_offered_jobs_and_missing_ones_stay_untargeted():
         t = note.get("target_job_key")
         if t:
             assert t in JOBS and not JOBS[t].get("hidden"), (key, t)
-    # The Öltank job does not exist yet: the note stays untargeted.
+    # Wave E P09a: the Öltank job exists now, and the note points at it.
     assert "oeltank_nicht_enthalten" in CAT["notes"]
-    assert not CAT["notes"]["oeltank_nicht_enthalten"].get("target_job_key")
+    assert CAT["notes"]["oeltank_nicht_enthalten"]["target_job_key"] == "heizung.oeltank_entsorgen"
 
 
 def test_a_note_pointing_at_no_job_fails_the_build():

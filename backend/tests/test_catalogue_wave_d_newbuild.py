@@ -241,6 +241,8 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
                 "sanitaer.gaeste_wc"}
     at_only |= {"sanitaer.eckventil", "sanitaer.siphon", "sanitaer.armatur_reparatur",
                 "sanitaer.bidet", "sanitaer.kuechenanschluss"}
+    # P09a: three heat jobs with a German page only.
+    de_only |= {"heizung.pelletheizung", "heizung.fbh_fraesen", "heizung.heizungspruefung"}
     assert de - at == de_only
     assert at - de == at_only
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}

@@ -387,6 +387,15 @@ FITTED_WITHOUT_HIDDEN_UPLIFT = {
     # uplift in billed 1.185 h for every hour (55.10 against a 46.50 rate).
     "montage.stunde",
 }
+# Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
+# flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
+JOB_AXES.update({
+    "heizung.wartung":            ("none", "gebaeude"),
+    "heizung.oeltank_entsorgen":  ("none", "gebaeude"),
+    "heizung.heizungspruefung":   ("none", "gebaeude"),
+})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= {
+    "heizung.wartung", "heizung.oeltank_entsorgen", "heizung.heizungspruefung"}
 
 # Wave E P08-data-sanitaer: the service and plant-room jobs of
 # sanitaer_gold_b.py are not slowed by an occupied flat (as the drains and
