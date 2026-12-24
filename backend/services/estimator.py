@@ -239,6 +239,36 @@ def _variant_effects(job: dict, answers: dict,
     return tuple(up), tuple(mat), dropped, no_disposal, priced
 
 
+def _added_operations(job: dict, answers: dict) -> tuple[set, set, list]:
+    """Operations that exist only for an answer (`adds`), and which are in.
+
+    The reverse of `drops`: a gate on a fence, an old surface to break out
+    under new paving, a 24-hour standby on a winter service. Such an
+    operation is skipped unless the answer that adds it was given — the
+    default answer may not add anything (`schema.validate_questions`), so a
+    form left at its defaults prices exactly what the market band was
+    checked at. Returns the gated keys, the added keys and the questions
+    that added something (for `answers_applied`).
+    """
+    gated: set[str] = set()
+    added: set[str] = set()
+    priced: list[str] = []
+    for q in job.get("guided_form") or []:
+        table = q.get("adds") or {}
+        for keys in table.values():
+            gated.update(keys)
+        if not table or q["key"] not in answers:
+            continue
+        given = answers[q["key"]]
+        keys = table.get(given)
+        if keys is None:
+            keys = table.get(str(given))
+        if keys:
+            added.update(keys)
+            priced.append(q["key"])
+    return gated, added, priced
+
+
 @lru_cache(maxsize=1)
 def catalogue() -> dict:
     """Loaded once per process. It is a static asset, not per-request data."""
@@ -852,6 +882,11 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     (variant_up, variant_mat, dropped, no_disposal,
      priced_answers) = _variant_effects(job, answers,
                                         {"condition": condition, "access": access})
+    gated, added, adds_priced = _added_operations(job, answers)
+    # Not priced: what an answer removed, and what only another answer adds.
+    # `dropped` stays the answers' removals, which is what the result reports.
+    inactive = dropped | (gated - added)
+    priced_answers = priced_answers + [k for k in adds_priced if k not in priced_answers]
 
     # Additive, never multiplicative. Stacking multipliers produced a 5.7x
     # worst case in v0 that no customer would have signed. The variant uplifts
@@ -938,7 +973,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # the fee the setup stays at the weekday rate and the factor applies to
     # the labour lines only. Without one (DE) the setup carries the factor.
     setup_factor = (1.0 if emergency and _notdienst_fee_priced(
-        job, country, want_tier, dropped) else notdienst)
+        job, country, want_tier, inactive) else notdienst)
     _line(kind="labor", description=SETUP_LABEL, qty=_mid(setup), unit="h",
           unit_price=(setup_rate if setup_rate is not None else h_mid) * setup_factor,
           uplift=setup_factor, rate_key=setup_rate_key(job),
@@ -962,7 +997,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # Ort" means nobody is paying a tip fee. Both were already printed on
         # the quote as assumptions while the total went on containing the cost
         # they said was not there.
-        if op["key"] in dropped:
+        if op["key"] in inactive:
             continue
 
         # A fixed fee per quote (`fee_net`, e.g. the Notdienst-Anfahrt): one

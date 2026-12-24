@@ -15,7 +15,7 @@ def _variant(job, answers, shared=None):
     """
     up = [0.0, 0.0]
     mat = [0.0, 0.0]
-    dropped, no_disposal = set(), set()
+    dropped, no_disposal, added = set(), set(), set()
     for q in job.guided_form:
         if q.key not in (answers or {}):
             continue
@@ -36,6 +36,11 @@ def _variant(job, answers, shared=None):
                 sink[1] += rng[1]
         dropped.update(_get(q.drops) or ())
         no_disposal.update(_get(q.drops_disposal) or ())
+        added.update(_get(q.adds) or ())
+    # An operation that only an answer adds (`adds`) is out unless that
+    # answer was given. Mirrors `_added_operations` in the estimator.
+    gated = {k for q in job.guided_form for keys in q.adds.values() for k in keys}
+    dropped |= gated - added
     return up, mat, dropped, no_disposal
 
 

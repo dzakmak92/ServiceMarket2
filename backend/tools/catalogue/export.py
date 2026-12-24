@@ -294,7 +294,8 @@ NOTES = {
   "fugenfarbe_abweichung": {"severity":"low","de":"Neue Fugenmasse trocknet farblich anders auf als die gealterte Bestandsfuge. Teilerneuerungen bleiben sichtbar."},
   # ── Garten & Außenbereich ────────────────────────────────────────────
   "baumschutz_satzung": {"severity":"critical","de":"Fällungen und starke Rückschnitte sind vielerorts genehmigungspflichtig (AT: Baumschutzgesetze der Länder und Gemeinden, DE: kommunale Baumschutzsatzungen). Die Genehmigung ist bauseits einzuholen und muss vor Arbeitsbeginn vorliegen."},
-  "skt_erforderlich": {"severity":"high","de":"Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Bühnenmiete und Stellplatzgenehmigung sind gesondert zu bewerten."},
+  # Since Wave C the answer that prints this also prices one day of lift.
+  "skt_erforderlich": {"severity":"high","de":"Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Ein Miettag Hubarbeitsbühne ist kalkuliert; die Stellplatzgenehmigung ist bauseits einzuholen."},
   "stueckfaellung": {"severity":"high","de":"Bei beengtem Fallraum wird der Baum in Stücken abgetragen und abgeseilt. Der Mehraufwand gegenüber einer Fällung im Ganzen wird nach tatsächlichem Aufwand verrechnet."},
   "raeumpflicht_uebertragung": {"severity":"high","de":"Die Räum- und Streupflicht bleibt beim Eigentümer und wird durch diesen Vertrag vertraglich übertragen. Umfang, Zeitfenster und Dokumentation sind im Vertrag festzuhalten."},
   "wasseranschluss_bauseits": {"severity":"medium","de":"Wasseranschluss mit ausreichendem Druck und Durchfluss ist bauseits bereitzustellen. Druckerhöhung ist nicht enthalten."},
@@ -304,14 +305,31 @@ NOTES = {
   "stubben_extra": {"severity":"medium","de":"Wurzelstock fräsen oder roden ist nicht enthalten und wird gesondert angeboten."},
   "winterfest_machen": {"severity":"medium","de":"Entleeren und Winterfestmachen der Anlage ist eine jährlich wiederkehrende Leistung und nicht im Einbaupreis enthalten."},
   "kanalanschluss_genehmigung": {"severity":"medium","de":"Die Einleitung von Drainagewasser in den Kanal ist genehmigungspflichtig und vielerorts unzulässig. Die Klärung erfolgt bauseits."},
-  "wasseranalyse": {"severity":"low","de":"Bei Brunnen- oder Zisternenwasser ist eine Wasseranalyse zu empfehlen; eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu."},
   "anwachsgarantie": {"severity":"low","de":"Eine Anwachsgarantie setzt die vereinbarte Bewässerung und Pflege voraus und ist nur mit Pflegevertrag möglich."},
   "gruenschnitt_entsorgung": {"severity":"low","de":"Abtransport und Entsorgung des Grünschnitts sind kalkuliert."},
   "gruenschnitt_verbleibt": {"severity":"low","de":"Der Grünschnitt verbleibt vor Ort; der Entsorgungsanteil entfällt."},
   "aushub_verbleibt": {"severity":"low","de":"Der Aushub verbleibt am Grundstück; Abtransport und Deponiegebühren entfallen. Zwischenlagerung ist bauseits zu ermöglichen."},
-  "mindestpauschale": {"severity":"low","de":"Für kleine Flächen gilt eine Mindestpauschale je Einsatz — Anfahrt und Rüstzeit fallen unabhängig von der Größe an."},
+  # AT carries a Mindesteinsatz for garden care (schema.MIN_CALLOUT_NET,
+  # lokali.at); DE has no sourced minimum, so its quote does not claim one.
+  "mindestpauschale": {"severity":"low","de":"Für kleine Flächen gilt eine Mindestpauschale je Einsatz — Anfahrt und Rüstzeit fallen unabhängig von der Größe an.",
+                       "de_country":{"DE":"Anfahrt und Rüstzeit fallen je Einsatz unabhängig von der Flächengröße an; bei kleinen Flächen machen sie den Großteil des Preises aus."}},
   "rollrasen_sofort_verlegen": {"severity":"low","de":"Rollrasen muss innerhalb von 24 Stunden nach Lieferung verlegt und gewässert werden. Der Termin ist witterungs- und lieferabhängig."},
-  "tor_separat": {"severity":"low","de":"Tore und Türen sind nicht im Laufmeterpreis enthalten und werden gesondert angeboten."},
+  # ── Garten, catalogue Wave C ──────────────────────────────────────────
+  "tor_standard": {"severity":"low","de":"Das Tor ist als handbetätigtes Standardtor kalkuliert; Antrieb, Sondermaße und Sonderanfertigung werden gesondert angeboten."},
+  "holz_verbleibt": {"severity":"low","de":"Stammholz und Häckselgut verbleiben vor Ort; der Entsorgungsanteil entfällt."},
+  "faellgenehmigung_auflagen": {"severity":"medium","de":"Die Fällgenehmigung liegt laut Auftraggeber vor. Auflagen aus dem Bescheid, etwa eine Ersatzpflanzung, sind nicht im Angebot enthalten."},
+  # BDEW/DVGW Landesgruppe Berlin-Brandenburg, Leitfaden Gartenwasser
+  # (03.06.2021): drip lines and underground sprinklers are fluid category 5
+  # under DIN EN 1717 (gar-18).
+  "rueckfluss_en1717": {"severity":"high","de":"Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 bzw. DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten."},
+  "eigenwasser_pumpe": {"severity":"medium","de":"Für Brunnen- oder Zisternenwasser ist eine Pumpe bzw. ein Hauswasserwerk erforderlich; sie ist nicht im Angebot enthalten. Eine Wasseranalyse wird empfohlen: eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu."},
+  "sickerschacht_separat": {"severity":"medium","de":"Ein Sickerschacht ist nicht im Angebot enthalten und wird gesondert angeboten. Die Versickerung ist bauseits zu klären."},
+  # DIN 4095 (1990-06, "Baugrund; Dränung zum Schutz baulicher Anlagen;
+  # Planung, Bemessung und Ausführung", partly replaced by DIN 4095-1:2026-06,
+  # dinmedia.de). No AT norm is named: ÖNORM B 2501's scope over Dränung
+  # could not be confirmed.
+  "draenung_gebaeude": {"severity":"medium","de":"Das Angebot gilt für eine Drainage im Garten. Eine Dränung zum Schutz von Gebäuden erfordert eine eigene Planung und Bemessung.",
+                        "de_country":{"DE":"Das Angebot gilt für eine Drainage im Garten. Eine Dränung zum Schutz von Gebäuden ist nach DIN 4095 zu planen und zu bemessen."}},
   "gelaender_separat": {"severity":"low","de":"Geländer und Handlauf sind nicht enthalten und werden gesondert angeboten."},
   # ── added when the last seven deep-trade jobs got guided forms ───────
   "vorwand_erforderlich": {"severity":"high","de":"Der Umbau von Stand-WC auf wandhängend erfordert eine Vorwandinstallation mit Spülkasten und tragendem Element. Fliesen-, Trockenbau- und Malerarbeiten sind nicht enthalten."},
@@ -528,6 +546,7 @@ for j in JOBS:
             "drops_disposal": {str(k): v for k, v in q.drops_disposal.items()},
             # Written only where set, so the other questions stay byte-stable.
             **({"uplift_void_if": q.uplift_void_if} if q.uplift_void_if else {}),
+            **({"adds": {str(k): v for k, v in q.adds.items()}} if q.adds else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
         "labour_variance": round(spread, 2),

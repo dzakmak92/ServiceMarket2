@@ -387,12 +387,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Rasen mähen (pro Einsatz)': {
         "en": 'Mow the lawn (per visit)', "tr": 'Çim biçme (ziyaret başına)',
         "es": 'Cortar el césped (por visita)'},
-    'Vertikutieren mit Nachsaat': {
-        "en": 'Scarify and overseed', "tr": 'Havalandırma ve tohum takviyesi',
-        "es": 'Escarificar y resembrar'},
-    'Laub beseitigen': {
-        "en": 'Clear leaves', "tr": 'Yaprak temizliği',
-        "es": 'Retirar hojas'},
     'Hecke schneiden': {
         "en": 'Trim a hedge', "tr": 'Çit budama',
         "es": 'Recortar seto'},
@@ -432,9 +426,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Sichtschutzwand montieren': {
         "en": 'Fit a privacy screen', "tr": 'Paravan montajı',
         "es": 'Montar panel de privacidad'},
-    'Gabionen- oder Trockenmauer': {
-        "en": 'Gabion or dry-stone wall', "tr": 'Gabion veya kuru taş duvar',
-        "es": 'Muro de gaviones o piedra seca'},
     'Drainage verlegen': {
         "en": 'Lay drainage', "tr": 'Drenaj döşeme',
         "es": 'Instalar drenaje'},
@@ -755,6 +746,167 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Rasenfläche': {
         "en": 'Lawn area', "tr": 'Çim alanı',
         "es": 'Superficie de césped'},
+    # ── Garten, catalogue Wave C (questions, options, lines and notes) ──
+    'Rasen vertikutieren': {
+        "en": 'Scarify the lawn', "tr": 'Çimi havalandırma',
+        "es": 'Escarificar el césped'},
+    'Laub beseitigen (pro Einsatz)': {
+        "en": 'Clear leaves (per visit)', "tr": 'Yaprak temizliği (ziyaret başına)',
+        "es": 'Retirar hojas (por visita)'},
+    'Hecke schneiden (pro Schnitt)': {
+        "en": 'Trim a hedge (per cut)', "tr": 'Çit budama (kesim başına)',
+        "es": 'Recortar seto (por corte)'},
+    'Gabionenmauer': {
+        "en": 'Gabion wall', "tr": 'Gabion duvar',
+        "es": 'Muro de gaviones'},
+    'Mit Nachsaat und Startdünger': {
+        "en": 'With overseeding and starter fertiliser', "tr": 'Tohum takviyesi ve başlangıç gübresiyle',
+        "es": 'Con resiembra y abono inicial'},
+    'Über 10 m, Hubarbeitsbühne oder Seilklettertechnik': {
+        "en": 'Over 10 m, access platform or rope access', "tr": '10 m üzeri, platform veya halatla tırmanma',
+        "es": 'Más de 10 m, plataforma elevadora o trepa con cuerda'},
+    'Hubarbeitsbühne, ein Miettag': {
+        "en": 'Access platform, one day hire', "tr": 'Platform, bir günlük kira',
+        "es": 'Plataforma elevadora, un día de alquiler'},
+    'Bleibt als Brennholz vor Ort': {
+        "en": 'Stays on site as firewood', "tr": 'Yakacak odun olarak yerinde kalır',
+        "es": 'Se queda en la finca como leña'},
+    'Bereitschaftspauschale 24 h, November bis März': {
+        "en": '24-hour standby fee, November to March', "tr": '24 saat hazır bekleme ücreti, Kasım–Mart',
+        "es": 'Tarifa de guardia 24 h, de noviembre a marzo'},
+    'Heckenpflanze': {
+        "en": 'Hedge plant', "tr": 'Çit bitkisi',
+        "es": 'Planta de seto'},
+    'Hainbuche': {
+        "en": 'Hornbeam', "tr": 'Gürgen',
+        "es": 'Carpe'},
+    'Zypresse': {
+        "en": 'Cypress', "tr": 'Selvi',
+        "es": 'Ciprés'},
+    'Kirschlorbeer': {
+        "en": 'Cherry laurel', "tr": 'Karayemiş',
+        "es": 'Laurel cerezo'},
+    'Eibe': {
+        "en": 'Yew', "tr": 'Porsuk',
+        "es": 'Tejo'},
+    'Steuergerät und Ventilbox, montiert': {
+        "en": 'Controller and valve box, installed', "tr": 'Kontrol ünitesi ve vana kutusu, monte edilmiş',
+        "es": 'Programador y arqueta de válvulas, instalados'},
+    'Alter Belag': {
+        "en": 'Existing surface', "tr": 'Eski kaplama',
+        "es": 'Pavimento existente'},
+    'Keiner, unbefestigter Boden': {
+        "en": 'None, unpaved ground', "tr": 'Yok, kaplamasız zemin',
+        "es": 'Ninguno, terreno sin pavimentar'},
+    'Altes Pflaster oder Platten': {
+        "en": 'Old paving or slabs', "tr": 'Eski parke taşı veya plaka',
+        "es": 'Adoquín o losas antiguas'},
+    'Asphalt oder Beton': {
+        "en": 'Asphalt or concrete', "tr": 'Asfalt veya beton',
+        "es": 'Asfalto u hormigón'},
+    'Randeinfassung': {
+        "en": 'Edging', "tr": 'Kenar bordürü',
+        "es": 'Bordillo'},
+    'Neue Randsteine setzen': {
+        "en": 'Set new kerb stones', "tr": 'Yeni bordür taşları döşensin',
+        "es": 'Colocar bordillos nuevos'},
+    'Vorhanden, bleibt': {
+        "en": 'Existing, stays', "tr": 'Mevcut, kalıyor',
+        "es": 'Existente, se mantiene'},
+    'Aushub mit Minibagger': {
+        "en": 'Excavation with mini digger', "tr": 'Mini ekskavatörle kazı',
+        "es": 'Excavación con miniexcavadora'},
+    'Minibagger und Rüttelplatte': {
+        "en": 'Mini digger and plate compactor', "tr": 'Mini ekskavatör ve titreşimli plaka',
+        "es": 'Miniexcavadora y placa vibrante'},
+    'Randeinfassung setzen (ca. 0,5 lfm je m² Fläche)': {
+        "en": 'Set edging (approx. 0.5 linear m per m² of area)', "tr": 'Kenar bordürü döşeme (alanın m² başına yakl. 0,5 mtül)',
+        "es": 'Colocar bordillo (aprox. 0,5 m lineales por m² de superficie)'},
+    'Altpflaster aufnehmen und entsorgen': {
+        "en": 'Lift and dispose of old paving', "tr": 'Eski parke taşını sökme ve bertaraf',
+        "es": 'Levantar y retirar el adoquín antiguo'},
+    'Asphalt oder Beton aufbrechen und entsorgen': {
+        "en": 'Break out and dispose of asphalt or concrete', "tr": 'Asfalt veya betonu kırma ve bertaraf',
+        "es": 'Romper y retirar asfalto u hormigón'},
+    'Erdreich, wird hergestellt': {
+        "en": 'Soil, base to be built', "tr": 'Toprak, zemin hazırlanacak',
+        "es": 'Tierra, se prepara la base'},
+    'Bestehende Betonplatte': {
+        "en": 'Existing concrete slab', "tr": 'Mevcut beton plaka',
+        "es": 'Losa de hormigón existente'},
+    'Tor oder Gartentür': {
+        "en": 'Gate or garden door', "tr": 'Kapı veya bahçe kapısı',
+        "es": 'Portón o puerta de jardín'},
+    'Kein Tor': {
+        "en": 'No gate', "tr": 'Kapı yok',
+        "es": 'Sin portón'},
+    'Gartentür, einflügelig': {
+        "en": 'Garden door, single leaf', "tr": 'Bahçe kapısı, tek kanatlı',
+        "es": 'Puerta de jardín, una hoja'},
+    'Tor, zweiflügelig': {
+        "en": 'Gate, double leaf', "tr": 'Kapı, çift kanatlı',
+        "es": 'Portón, dos hojas'},
+    'Schiebetor': {
+        "en": 'Sliding gate', "tr": 'Sürgülü kapı',
+        "es": 'Portón corredero'},
+    'Gartentür einflügelig, handbetätigt': {
+        "en": 'Garden door, single leaf, manual', "tr": 'Bahçe kapısı tek kanatlı, elle',
+        "es": 'Puerta de jardín de una hoja, manual'},
+    'Tor zweiflügelig, handbetätigt': {
+        "en": 'Gate, double leaf, manual', "tr": 'Çift kanatlı kapı, elle',
+        "es": 'Portón de dos hojas, manual'},
+    'Schiebetor, handbetätigt': {
+        "en": 'Sliding gate, manual', "tr": 'Sürgülü kapı, elle',
+        "es": 'Portón corredero, manual'},
+    'Kontroll- und Spülschacht': {
+        "en": 'Inspection and flushing chamber', "tr": 'Kontrol ve yıkama bacası',
+        "es": 'Arqueta de inspección y limpieza'},
+    'Legestufen aus Betonstein': {
+        "en": 'Concrete paver steps', "tr": 'Beton taş basamaklar',
+        "es": 'Peldaños de piezas de hormigón'},
+    'Blockstufen aus Beton': {
+        "en": 'Solid concrete block steps', "tr": 'Beton blok basamaklar',
+        "es": 'Peldaños macizos de hormigón'},
+    'Stufenbreite': {
+        "en": 'Step width', "tr": 'Basamak genişliği',
+        "es": 'Ancho del peldaño'},
+    '100 bis 150 cm': {
+        "en": '100 to 150 cm', "tr": '100 ile 150 cm arası',
+        "es": 'De 100 a 150 cm'},
+    'Über 150 cm': {
+        "en": 'Over 150 cm', "tr": '150 cm üzeri',
+        "es": 'Más de 150 cm'},
+    'Anfahrt und Rüstzeit fallen je Einsatz unabhängig von der Flächengröße an; bei kleinen Flächen machen sie den Großteil des Preises aus.': {
+        "en": 'Travel and set-up time arise on every visit whatever the size of the area; on small areas they make up most of the price.', "tr": 'Yol ve hazırlık süresi alan büyüklüğünden bağımsız olarak her ziyarette oluşur; küçük alanlarda fiyatın büyük kısmını oluşturur.',
+        "es": 'El desplazamiento y la preparación se producen en cada visita, sea cual sea la superficie; en superficies pequeñas son la mayor parte del precio.'},
+    'Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Ein Miettag Hubarbeitsbühne ist kalkuliert; die Stellplatzgenehmigung ist bauseits einzuholen.': {
+        "en": 'Crown work is carried out by qualified staff using rope access or an access platform. One day of platform hire is included; the client obtains any parking permit.', "tr": 'Taçtaki işler nitelikli personel tarafından halatla tırmanma veya platformla yapılır. Bir günlük platform kirası hesaba katılmıştır; park izni müşteri tarafından alınır.',
+        "es": 'Los trabajos en copa los realiza personal cualificado con trepa o plataforma elevadora. Se incluye un día de alquiler de plataforma; el permiso de ocupación lo gestiona el cliente.'},
+    'Das Tor ist als handbetätigtes Standardtor kalkuliert; Antrieb, Sondermaße und Sonderanfertigung werden gesondert angeboten.': {
+        "en": 'The gate is priced as a standard manual gate; a motor, non-standard sizes and custom builds are quoted separately.', "tr": 'Kapı, elle çalışan standart kapı olarak hesaplanmıştır; motor, özel ölçüler ve özel imalat ayrıca teklif edilir.',
+        "es": 'El portón se calcula como portón estándar manual; motor, medidas especiales y fabricación a medida se ofertan aparte.'},
+    'Stammholz und Häckselgut verbleiben vor Ort; der Entsorgungsanteil entfällt.': {
+        "en": 'Trunk wood and chippings stay on site; the disposal share does not apply.', "tr": 'Gövde odunu ve talaş yerinde kalır; bertaraf payı düşer.',
+        "es": 'La madera del tronco y la astilla se quedan en la finca; se suprime la parte de eliminación.'},
+    'Die Fällgenehmigung liegt laut Auftraggeber vor. Auflagen aus dem Bescheid, etwa eine Ersatzpflanzung, sind nicht im Angebot enthalten.': {
+        "en": 'According to the client the felling permit has been granted. Conditions in the permit, such as replacement planting, are not included in the quote.', "tr": 'Müşteriye göre kesim izni mevcuttur. İzindeki şartlar, örneğin yerine dikim, teklife dahil değildir.',
+        "es": 'Según el cliente, el permiso de tala está concedido. Las condiciones de la resolución, como una plantación de reposición, no están incluidas en la oferta.'},
+    'Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 bzw. DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.': {
+        "en": 'An irrigation system on the drinking-water supply must be protected against backflow under ÖNORM EN 1717 / DIN EN 1717 (fluid category 5). The protection device is not included in the quote.', "tr": 'İçme suyu şebekesine bağlı sulama sistemi ÖNORM EN 1717 / DIN EN 1717 uyarınca geri akışa karşı korunmalıdır (sıvı kategorisi 5). Koruma düzeneği teklife dahil değildir.',
+        "es": 'Un sistema de riego conectado a la red de agua potable debe protegerse contra el retorno según ÖNORM EN 1717 / DIN EN 1717 (categoría de fluido 5). El dispositivo de protección no está incluido en la oferta.'},
+    'Für Brunnen- oder Zisternenwasser ist eine Pumpe bzw. ein Hauswasserwerk erforderlich; sie ist nicht im Angebot enthalten. Eine Wasseranalyse wird empfohlen: eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu.': {
+        "en": 'Well or tank water needs a pump or a domestic water unit, which is not included in the quote. A water analysis is advisable: iron-rich water stains surfaces and blocks nozzles.', "tr": 'Kuyu veya sarnıç suyu için pompa ya da hidrofor gerekir; teklife dahil değildir. Su analizi önerilir: demirli su yüzeyleri boyar ve memeleri tıkar.',
+        "es": 'El agua de pozo o aljibe requiere una bomba o un grupo de presión, que no está incluido en la oferta. Se recomienda un análisis: el agua ferruginosa mancha los pavimentos y obtura los difusores.'},
+    'Ein Sickerschacht ist nicht im Angebot enthalten und wird gesondert angeboten. Die Versickerung ist bauseits zu klären.': {
+        "en": 'A soakaway is not included in the quote and is quoted separately. The client clarifies how the water may soak away.', "tr": 'Sızdırma kuyusu teklife dahil değildir, ayrıca teklif edilir. Sızdırma imkânını müşteri netleştirir.',
+        "es": 'El pozo de infiltración no está incluido en la oferta y se oferta aparte. La infiltración la aclara el cliente.'},
+    'Das Angebot gilt für eine Drainage im Garten. Eine Dränung zum Schutz von Gebäuden erfordert eine eigene Planung und Bemessung.': {
+        "en": 'The quote covers a garden drain. Drainage protecting a building needs its own design and sizing.', "tr": 'Teklif bahçe drenajı içindir. Binaları korumaya yönelik drenaj ayrı planlama ve boyutlandırma gerektirir.',
+        "es": 'La oferta es para un drenaje de jardín. Un drenaje para proteger edificios requiere su propio proyecto y dimensionado.'},
+    'Das Angebot gilt für eine Drainage im Garten. Eine Dränung zum Schutz von Gebäuden ist nach DIN 4095 zu planen und zu bemessen.': {
+        "en": 'The quote covers a garden drain. Drainage protecting a building is designed and sized to DIN 4095.', "tr": 'Teklif bahçe drenajı içindir. Binaları korumaya yönelik drenaj DIN 4095 uyarınca planlanır ve boyutlandırılır.',
+        "es": 'La oferta es para un drenaje de jardín. Un drenaje para proteger edificios se proyecta y dimensiona según DIN 4095.'},
+    # ── end Garten, catalogue Wave C ──
     'Raum': {
         "en": 'Room', "tr": 'Mekan',
         "es": 'Estancia'},
@@ -1385,9 +1537,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Mit Setzstufe': {
         "en": 'With risers', "tr": 'Rıht dahil',
         "es": 'Con contrahuella'},
-    'Mit Tor oder Türe': {
-        "en": 'With a gate or door', "tr": 'Kapı veya bahçe kapısı dahil',
-        "es": 'Con portón o puerta'},
     'Mit Unkrautvlies und Mulch': {
         "en": 'With weed fabric and mulch', "tr": 'Yabani ot örtüsü ve malç ile',
         "es": 'Con malla antihierba y mantillo'},
@@ -1723,9 +1872,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Öl oder Hartwachs': {
         "en": 'Oil or hard wax', "tr": 'Yağ veya sert mum',
         "es": 'Aceite o cera dura'},
-    'Über 10 m, Seilklettertechnik': {
-        "en": 'Over 10 m, rope access', "tr": '10 m üzeri, halatla tırmanma',
-        "es": 'Más de 10 m, trepa con cuerda'},
     'Über 100 cm': {
         "en": 'Over 100 cm', "tr": '100 cm üzeri',
         "es": 'Más de 100 cm'},
@@ -2605,9 +2751,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Beton, neu': {
         "en": 'Concrete, new', "tr": 'Beton, yeni',
         "es": 'Hormigón, nuevo'},
-    'Betonstein': {
-        "en": 'Concrete block', "tr": 'Beton taş',
-        "es": 'Piedra de hormigón'},
     'Betontreppe, roh': {
         "en": 'Concrete stairs, bare', "tr": 'Ham beton merdiven',
         "es": 'Escalera de hormigón, en bruto'},
@@ -2656,9 +2799,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Blei': {
         "en": 'Lead', "tr": 'Kurşun',
         "es": 'Plomo'},
-    'Blockstufen': {
-        "en": 'Solid block steps', "tr": 'Blok basamak',
-        "es": 'Peldaños macizos'},
     'Boden': {
         "en": 'Floor', "tr": 'Zemin',
         "es": 'Suelo'},
@@ -3088,9 +3228,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Unterspannbahn': {
         "en": 'Roofing underlay', "tr": 'Çatı altı membran',
         "es": 'Lámina bajo cubierta'},
-    'Ventilbox und Steuerung': {
-        "en": 'Valve box and controller', "tr": 'Vana kutusu ve kontrol',
-        "es": 'Arqueta de válvulas y programador'},
     'Verbundabdichtung': {
         "en": 'Tanking membrane', "tr": 'Kompozit su yalıtımı',
         "es": 'Impermeabilización bajo alicatado'},
@@ -3751,9 +3888,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Aushub und Abtransport': {
         "en": 'Excavate and cart away', "tr": 'Kazı ve nakliye',
         "es": 'Excavar y retirar'},
-    'Aushub und Abtransport (Minibagger)': {
-        "en": 'Excavate and cart away (mini digger)', "tr": 'Kazı ve nakliye (mini ekskavatör)',
-        "es": 'Excavar y retirar (miniexcavadora)'},
     'Aushub und Planum': {
         "en": 'Excavation and formation level', "tr": 'Kazı ve zemin kotu',
         "es": 'Excavación y explanada'},
@@ -4227,9 +4361,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Staubschutz und tägliche Grobreinigung sind enthalten. Feinreinigung nicht enthalten.': {
         "en": 'Dust protection and daily rough cleaning are included. Final detailed cleaning is not.', "tr": 'Toz koruması ve günlük kaba temizlik dahildir. İnce temizlik dahil değildir.',
         "es": 'La protección contra el polvo y la limpieza basta diaria están incluidas. La limpieza fina no.'},
-    'Tore und Türen sind nicht im Laufmeterpreis enthalten und werden gesondert angeboten.': {
-        "en": 'Gates and doors are not covered by the price per linear metre and are quoted separately.', "tr": 'Kapılar ve bahçe kapıları metretül fiyatına dahil değildir, ayrıca teklif edilir.',
-        "es": 'Las puertas y portones no están incluidos en el precio por metro lineal y se ofertan por separado.'},
     'Tragen ohne Aufzug ist kalkuliert; ab dem 3. Obergeschoss entsteht Mehraufwand.': {
         "en": 'Carrying without a lift is allowed for; from the third floor upwards additional effort arises.', "tr": 'Asansörsüz taşıma hesaba katılmıştır; 3. kattan itibaren ek iş yükü doğar.',
         "es": 'El acarreo sin ascensor está contemplado; a partir de la tercera planta se genera un sobrecoste.'},
@@ -4533,9 +4664,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Arbeiten am Steigstrang erfordern Abstimmung mit Hausverwaltung und Miteigentümern sowie eine Wasserabschaltung.': {
         "en": 'Work on the riser requires agreement with the managing agent and co-owners, and a water shut-off.', "tr": 'Kolon üzerindeki işler yönetim ve kat maliklerinin onayını ve su kesintisini gerektirir.',
         "es": 'Trabajar en el montante exige acuerdo con la administración y los copropietarios, y corte de agua.'},
-    'Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Bühnenmiete und Stellplatzgenehmigung sind gesondert zu bewerten.': {
-        "en": 'Crown work is carried out by qualified staff using rope access or an access platform. Platform hire and parking permits are assessed separately.', "tr": 'Taçtaki işler nitelikli personel tarafından halatla tırmanma veya platformla yapılır. Platform kirası ve park izni ayrıca değerlendirilir.',
-        "es": 'Los trabajos en copa los realiza personal cualificado con trepa o plataforma. El alquiler de la plataforma y el permiso de ocupación se valoran aparte.'},
     'Aufbau nicht einsehbar. Bei Dickbett-Verlegung entsteht Mehraufwand, der nach tatsächlichem Aufwand verrechnet wird.': {
         "en": 'The build-up cannot be seen. A thick-bed installation causes extra work, charged on time and material.', "tr": 'Katman görünmüyor. Kalın yataklı döşemede oluşan ek iş harcamaya göre faturalanır.',
         "es": 'No se ve el sistema constructivo. Una colocación en capa gruesa genera trabajo adicional, facturado por administración.'},
@@ -4569,9 +4697,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten.': {
         "en": 'In elements from before 1990 the adhesive or covering may contain asbestos. A material analysis is required before removal; work to TRGS 519 is not included.', "tr": '1990 öncesi yapı elemanlarında yapıştırıcı veya kaplama asbest içerebilir. Sökümden önce malzeme analizi gerekir; TRGS 519 kapsamındaki işler dahil değildir.',
         "es": 'En elementos anteriores a 1990 el adhesivo o el revestimiento pueden contener amianto. Antes del desmontaje se requiere un análisis; los trabajos según TRGS 519 no están incluidos.'},
-    'Bei Brunnen- oder Zisternenwasser ist eine Wasseranalyse zu empfehlen; eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu.': {
-        "en": 'With well or tank water a water analysis is advisable; iron-rich water stains surfaces and blocks nozzles.', "tr": 'Kuyu veya sarnıç suyunda su analizi önerilir; demirli su yüzeyleri boyar ve memeleri tıkar.',
-        "es": 'Con agua de pozo o aljibe conviene un análisis; el agua ferruginosa mancha los pavimentos y obtura los difusores.'},
     'Bei Fußbodenheizung ist ein Aufheiz- bzw. Funktionsheizprotokoll erforderlich und vor Verlegebeginn vorzulegen. Erstellung ist nicht enthalten.': {
         "en": 'With underfloor heating a commissioning heat-up record is required and must be produced before laying starts. Producing it is not included.', "tr": 'Yerden ısıtmada ısıtma/işletme protokolü gerekir ve döşemeden önce sunulmalıdır. Hazırlanması dahil değildir.',
         "es": 'Con suelo radiante se exige un protocolo de puesta en marcha, a presentar antes de iniciar la colocación. Su emisión no está incluida.'},
