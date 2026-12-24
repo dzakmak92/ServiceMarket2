@@ -2147,3 +2147,149 @@ def meta(lang: str = "de", country: Optional[str] = None) -> dict:
         "conditions": list(cat["modifiers"]["condition_uplift"]),
         "access": list(cat["modifiers"]["access_uplift"]),
     }
+
+
+# Wave E P04 (heizung-06) ─────────────────────────────────────────────────
+#
+# "Eigenanteil nach Förderung": an indicative subsidy range beside a price,
+# never inside it. The programmes and their sources are in
+# tools/catalogue/subsidies.py (catalogue key `subsidies`). Nothing here
+# touches `estimate`.
+
+def _half_years_passed(start: "date", on: "date") -> int:
+    """How many 01.02./01.08. step dates from `start` (inclusive) lie on or
+    before `on`; 0 before the first."""
+    if on < start:
+        return 0
+    months = (on.year - start.year) * 12 + (on.month - start.month)
+    return months // 6 + 1
+
+
+def _next_step(start: "date", on: "date") -> "date":
+    """The first step date after `on` (01.02. or 01.08.), from `start` on."""
+    from datetime import date as _d
+    n = _half_years_passed(start, on)
+    months = start.month - 1 + 6 * n
+    return _d(start.year + months // 12, months % 12 + 1, 1)
+
+
+def _kfw_458(sub: dict, cost: float, on: "date", applicant: dict) -> dict:
+    from datetime import date as _d, timedelta
+    first = _d.fromisoformat(sub["kgb"]["first_step"])
+    n = _half_years_passed(first, on)
+    none_from = _d.fromisoformat(sub["kgb"]["none_from"])
+    kgb = 0 if on >= none_from else max(0, sub["kgb"]["pct"] - sub["kgb"]["step_pct"] * n)
+    cap1 = sub["cap_first_we"] - sub["cap_step"] * _half_years_passed(
+        _d.fromisoformat(sub["cap_first_step"]), on)
+    we = max(1, int(applicant.get("wohneinheiten") or 1))
+    cap = (cap1 + sub["cap_we_2_6"] * min(max(we - 1, 0), 5)
+           + sub["cap_we_7"] * max(we - 6, 0))
+    eligible = min(cost, cap)
+    eligible_own = min(eligible, cap1)
+    base = sub["base_pct"]
+
+    def bonus_pct(zve, child, owner, replaces_fossil):
+        if not owner:
+            return base, sub["max_pct"]
+        extra = sub["child_extra_zve"] if child else 0
+        inc = next((p for lim, p in sub["income_bonus"] if zve is not None and zve <= lim + extra), 0)
+        cap_pct = (sub["max_pct_low_income"]
+                   if zve is not None and zve <= sub["low_income_zve"] + extra else sub["max_pct"])
+        return min(cap_pct, base + (kgb if replaces_fossil else 0) + inc), cap_pct
+
+    known = all(k in applicant for k in ("selbstnutzer", "zve"))
+    if applicant.get("selbstnutzer") is False:
+        # A landlord or a tenant: the Grundförderung only (KfW: the boni
+        # are for the owner's own home).
+        lo = hi = base / 100 * eligible
+        pct_range = [base, base]
+    elif known:
+        pct, _ = bonus_pct(applicant.get("zve"), bool(applicant.get("kind")),
+                           bool(applicant.get("selbstnutzer")),
+                           bool(applicant.get("tauscht_fossil")))
+        lo = hi = base / 100 * eligible + (pct - base) / 100 * eligible_own
+        pct_range = [pct, pct]
+    else:
+        best = min(sub["max_pct_low_income"], base + kgb + sub["income_bonus"][0][1])
+        lo = base / 100 * eligible
+        hi = lo + (best - base) / 100 * eligible_own
+        pct_range = [base, best]
+    until = _next_step(first, on) - timedelta(days=1)
+    return {"range_eur": [round(lo, 2), round(hi, 2)], "pct_range": pct_range,
+            "eligible_eur": round(eligible, 2), "cap_eur": cap,
+            "kgb_pct": kgb, "valid_until": until.isoformat(),
+            "valid_text_de": f"gültig für Antrag bis {until.strftime('%d.%m.%Y')}"}
+
+
+def _beg_em_huelle(sub: dict, cost: float, on: "date", applicant: dict) -> dict:
+    we = max(1, int(applicant.get("wohneinheiten") or 1))
+
+    def cap_of(caps):
+        return caps[0] + caps[1] * min(max(we - 1, 0), 5) + caps[2] * max(we - 6, 0)
+
+    if cost < sub["min_gross"]:
+        return {"range_eur": [0.0, 0.0], "pct_range": [0, 0], "eligible_eur": 0.0,
+                "cap_eur": cap_of(sub["caps"]), "below_minimum": True}
+    plain_cap, isfp_cap = cap_of(sub["caps"]), cap_of(sub["caps_isfp"])
+    lo = sub["base_pct"] / 100 * min(cost, plain_cap)
+    # The iSFP bonus only on what lies above the plain cap (BAFA: from
+    # 30,000 EUR for one unit, on the amount above it), up to the iSFP cap.
+    with_isfp = (sub["base_pct"] / 100 * min(cost, isfp_cap)
+                 + sub["isfp_pct"] / 100 * max(0.0, min(cost, isfp_cap) - plain_cap))
+    isfp = applicant.get("isfp")
+    hi = lo if isfp is False else with_isfp
+    lo = with_isfp if isfp is True else lo
+    return {"range_eur": [round(lo, 2), round(hi, 2)],
+            "pct_range": [sub["base_pct"], sub["base_pct"] + sub["isfp_pct"]],
+            "eligible_eur": round(min(cost, plain_cap if isfp is False else isfp_cap), 2),
+            "cap_eur": plain_cap if isfp is False else isfp_cap}
+
+
+def _estg_35c(sub: dict, cost: float, on: "date", applicant: dict) -> dict:
+    years = [min(p / 100 * cost, c) for p, c in zip(sub["pct_years"], sub["year_caps"])]
+    total = min(sum(years), sub["cap_total"])
+    return {"range_eur": [round(total, 2), round(total, 2)],
+            "pct_range": [sum(sub["pct_years"])] * 2, "eligible_eur": round(cost, 2),
+            "per_year_eur": [round(y, 2) for y in years], "cap_eur": sub["cap_total"]}
+
+
+_SUBSIDY_MODELS = {"kfw_458": _kfw_458, "beg_em_huelle": _beg_em_huelle,
+                   "estg_35c": _estg_35c}
+
+
+def subsidy(job_key: str, cost_gross: float, *, country: str = "AT",
+            application_date: Optional["date"] = None,
+            applicant: Optional[dict] = None) -> list[dict]:
+    """The subsidy programmes for `job_key` in `country`, each with an
+    indicative range in EUR for a job costing `cost_gross` (inkl. USt, what
+    the programmes count), for an application on `application_date` (the
+    expected date, not today: KfW steps down every half-year). Without the
+    `applicant`'s facts (selbstnutzer, zve, kind, tauscht_fossil, isfp,
+    wohneinheiten) the range runs from what everyone gets to the most anyone
+    can. A programme whose amounts are not confirmed (AT Kesseltausch)
+    comes back with `range_eur` None and its flow only. Never part of a
+    total."""
+    from datetime import date as _d
+    on = application_date or _d.today()
+    applicant = applicant or {}
+    out = []
+    for key, sub in (catalogue().get("subsidies") or {}).items():
+        if sub["country"] != country or job_key not in sub["jobs"]:
+            continue
+        model = _SUBSIDY_MODELS.get(sub["model"])
+        calc = (model(sub, float(cost_gross or 0), on, applicant) if model
+                else {"range_eur": None})
+        if (sub.get("next_round_from") and on < _d.fromisoformat(sub["next_round_from"])):
+            calc["opens_on"] = sub["next_round_from"]
+        out.append({
+            "key": key, "label_de": sub["label_de"], "kind": sub["kind"],
+            **calc,
+            "apply_before_start": sub.get("apply_before_start"),
+            "register_first": bool(sub.get("register_first")),
+            "flow_de": sub["flow_de"], "requirements_de": sub["requirements_de"],
+            "amount_note_de": sub.get("amount_note_de"),
+            "alternative_to": sub.get("alternative_to") or [],
+            "application_date": on.isoformat(),
+            "source": sub["source"],
+        })
+    return out

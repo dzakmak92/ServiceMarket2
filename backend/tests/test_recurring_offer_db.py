@@ -147,8 +147,11 @@ def accept_to_contract(c: TestClient) -> None:
     s = sug[0]
     check(s["cadence"] == "yearly" and s["customer_id"] == cust,
           f"yearly, for the quote's customer ({s['cadence']})")
-    check(abs(s["price_per_visit"] - float(q["net_total"])) < 0.01,
-          f"priced at the accepted net ({s['price_per_visit']} vs {q['net_total']})")
+    check(abs(s["price_single"] - float(q["net_total"])) < 0.01,
+          f"one visit at the accepted net ({s['price_single']} vs {q['net_total']})")
+    # Wave E P04 (bundles_upsell-07): in the contract 15 % below (Brötje 04/2026).
+    check(abs(s["price_per_visit"] - round(float(q["net_total"]) * 0.85, 2)) < 0.01,
+          f"the contract price is 15 % below ({s['price_per_visit']})")
     check(date.fromisoformat(s["starts_on"]) > date.today(), f"starts next year ({s['starts_on']})")
     check([f["job_key"] for f in s["follow_ups"]] == ["dach.kaminkehren"],
           "Kaminkehrung offered alongside")

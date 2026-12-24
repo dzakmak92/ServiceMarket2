@@ -6203,10 +6203,11 @@ _WORDS_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
             "en": 'The test report documents the condition as found. Remedying any defects is not included.',
             "tr": 'Muayene raporu mevcut durumu belgeler. Tespit edilen eksiklerin giderilmesi dahil değildir.',
             "es": 'El informe de inspección documenta el estado actual. La subsanación de los defectos detectados no está incluida.'},
-        'Prüfintervalle richten sich nach der Nutzung (Wohnung meist 10 Jahre, Gewerbe kürzer).': {
-            "en": 'Inspection intervals depend on use (usually ten years for dwellings, shorter for commercial premises).',
-            "tr": 'Muayene aralıkları kullanıma göre belirlenir (konutlarda genellikle 10 yıl, ticari yerlerde daha kısa).',
-            "es": 'Los intervalos de revisión dependen del uso (en viviendas, por lo general diez años; en locales comerciales, menos).'},
+        # Wave E P04 (bundles_upsell-12): reworded DE text, DGUV V3 intervals.
+        'Prüfintervalle richten sich nach der Nutzung: in Betrieben nach DGUV Vorschrift 3 für ortsfeste Anlagen alle 4 Jahre, für ortsveränderliche Geräte alle 6 Monate (Baustelle alle 3 Monate).': {
+            "en": 'Inspection intervals depend on use: in businesses under DGUV Regulation 3, every 4 years for fixed installations and every 6 months for portable equipment (every 3 months on construction sites).',
+            "tr": 'Muayene aralıkları kullanıma göre belirlenir: işletmelerde DGUV Yönetmeliği 3 uyarınca sabit tesisatlar için 4 yılda bir, taşınabilir cihazlar için 6 ayda bir (şantiyede 3 ayda bir).',
+            "es": 'Los intervalos de revisión dependen del uso: en empresas, según la norma DGUV 3, cada 4 años para instalaciones fijas y cada 6 meses para equipos portátiles (cada 3 meses en obras).'},
         'Für Verkauf oder Vermietung wird das Prüfprotokoll auf den Übergabestichtag ausgestellt.': {
             "en": 'For a sale or letting, the test report is issued as of the handover date.',
             "tr": 'Satış veya kiralama için muayene raporu, devir tarihi esas alınarak düzenlenir.',
@@ -6782,6 +6783,296 @@ for _name, _rows in _RECUR_WAVE_D.items():
     assert not set(_rows) & set(_table), "Wave D (recur) row duplicates an existing row"
     _table.update(_rows)
 # ── end Wave D, upsell & recurring ──
+
+
+# ── Wave E P04: links, packages, subsidies and buyer wording ──
+_LINKS_WAVE_E_P04: dict[str, dict[str, dict[str, str]]] = {
+    "QUESTIONS": {
+        'Für wen ist der Auftrag?': {
+            "en": 'Who is the job for?',
+            "tr": 'İş kimin için?',
+            "es": '¿Para quién es el encargo?'},
+        'Wann wurde das Gebäude ungefähr gebaut?': {
+            "en": 'Roughly when was the building built?',
+            "tr": 'Bina yaklaşık ne zaman yapıldı?',
+            "es": '¿Aproximadamente cuándo se construyó el edificio?'},
+        'Badfläche': {
+            "en": 'Bathroom area',
+            "tr": 'Banyo alanı',
+            "es": 'Superficie del baño'},
+        'Innentüren': {
+            "en": 'Interior doors',
+            "tr": 'İç kapılar',
+            "es": 'Puertas interiores'},
+    },
+    "OPTIONS": {
+        'Ich bin Eigentümer und wohne selbst dort': {
+            "en": 'I own it and live there myself',
+            "tr": 'Mülk sahibiyim ve orada kendim oturuyorum',
+            "es": 'Soy propietario y vivo allí'},
+        'Ich wohne dort zur Miete': {
+            "en": 'I rent it and live there',
+            "tr": 'Orada kiracıyım',
+            "es": 'Vivo allí de alquiler'},
+        'Ich vermiete die Wohnung oder das Haus': {
+            "en": 'I let the flat or house',
+            "tr": 'Daireyi veya evi kiraya veriyorum',
+            "es": 'Alquilo el piso o la casa'},
+        'Hausverwaltung oder Eigentümergemeinschaft': {
+            "en": 'Property management or owners’ association',
+            "tr": 'Bina yönetimi veya kat malikleri topluluğu',
+            "es": 'Administración de fincas o comunidad de propietarios'},
+        'Firma, Büro oder Geschäft': {
+            "en": 'Company, office or shop',
+            "tr": 'Şirket, ofis veya dükkân',
+            "es": 'Empresa, oficina o tienda'},
+        'Gastronomie oder Hotel': {
+            "en": 'Restaurant or hotel',
+            "tr": 'Restoran veya otel',
+            "es": 'Hostelería u hotel'},
+        'Gut': {
+            "en": 'Good',
+            "tr": 'İyi',
+            "es": 'Bueno'},
+        'Besser': {
+            "en": 'Better',
+            "tr": 'Daha iyi',
+            "es": 'Mejor'},
+        'Best': {
+            "en": 'Best',
+            "tr": 'En iyi',
+            "es": 'Óptimo'},
+        'Kunststoffrahmen': {
+            "en": 'uPVC frame',
+            "tr": 'PVC çerçeve',
+            "es": 'Marco de PVC'},
+        'Holzrahmen': {
+            "en": 'Timber frame',
+            "tr": 'Ahşap çerçeve',
+            "es": 'Marco de madera'},
+        'Holz-Alu-Rahmen': {
+            "en": 'Timber-aluminium frame',
+            "tr": 'Ahşap-alüminyum çerçeve',
+            "es": 'Marco de madera y aluminio'},
+        'Kunststoffrinne': {
+            "en": 'Plastic gutter',
+            "tr": 'Plastik oluk',
+            "es": 'Canalón de plástico'},
+        'Titanzinkrinne': {
+            "en": 'Titanium-zinc gutter',
+            "tr": 'Titanyum-çinko oluk',
+            "es": 'Canalón de titanio-zinc'},
+        'Kupferrinne': {
+            "en": 'Copper gutter',
+            "tr": 'Bakır oluk',
+            "es": 'Canalón de cobre'},
+        'EPS-Dämmung': {
+            "en": 'EPS insulation',
+            "tr": 'EPS yalıtım',
+            "es": 'Aislamiento de EPS'},
+        'Mineralwolle-Dämmung': {
+            "en": 'Mineral wool insulation',
+            "tr": 'Mineral yün yalıtım',
+            "es": 'Aislamiento de lana mineral'},
+        'Holzfaser-Dämmung': {
+            "en": 'Wood fibre insulation',
+            "tr": 'Ahşap lif yalıtım',
+            "es": 'Aislamiento de fibra de madera'},
+    },
+    "JOB_TITLES": {
+        'Mieterwechsel: Wohnung übergabefertig machen': {
+            "en": 'Change of tenant: get the flat ready for handover',
+            "tr": 'Kiracı değişimi: daireyi teslime hazırlama',
+            "es": 'Cambio de inquilino: dejar el piso listo para la entrega'},
+        'Bad-Teilsanierung (ohne Fliesen abschlagen)': {
+            "en": 'Partial bathroom renovation (tiles stay)',
+            "tr": 'Kısmi banyo yenileme (fayanslar kırılmadan)',
+            "es": 'Reforma parcial del baño (sin picar azulejos)'},
+        'Wohnung sanieren (Innenausbau)': {
+            "en": 'Renovate a flat (interior)',
+            "tr": 'Daire yenileme (iç mekân)',
+            "es": 'Reformar un piso (interior)'},
+        'KfW-Heizungsförderung (Zuschuss 458)': {
+            "en": 'KfW heating grant (programme 458)',
+            "tr": 'KfW ısıtma desteği (hibe 458)',
+            "es": 'Ayuda KfW para calefacción (subvención 458)'},
+        'BAFA-Förderung Gebäudehülle (BEG EM)': {
+            "en": 'BAFA grant for the building envelope (BEG EM)',
+            "tr": 'BAFA bina kabuğu desteği (BEG EM)',
+            "es": 'Ayuda BAFA para la envolvente del edificio (BEG EM)'},
+        'Steuerermäßigung für energetische Sanierung (§ 35c EStG)': {
+            "en": 'Tax reduction for energy-efficient renovation (§ 35c EStG)',
+            "tr": 'Enerji verimli yenileme için vergi indirimi (§ 35c EStG)',
+            "es": 'Deducción fiscal por rehabilitación energética (§ 35c EStG)'},
+        'Kesseltausch (Bundesförderung, Ein-/Zweifamilienhaus und Reihenhaus)': {
+            "en": 'Boiler replacement (federal grant, one- or two-family and terraced houses)',
+            "tr": 'Kazan değişimi (federal destek, tek/iki aileli ev ve sıra ev)',
+            "es": 'Cambio de caldera (ayuda federal, vivienda unifamiliar, bifamiliar y adosada)'},
+    },
+    "NOTES": {
+        'Beim Fenstertausch lässt sich ein Rollladen gleich mit einbauen.': {
+            "en": 'A roller shutter can be fitted at the same time as the new windows.',
+            "tr": 'Pencere değişimiyle birlikte panjur da takılabilir.',
+            "es": 'Al cambiar las ventanas se puede instalar también una persiana.'},
+        'Insektenschutz passend zu den neuen Fenstern.': {
+            "en": 'Insect screens to fit the new windows.',
+            "tr": 'Yeni pencerelere uygun sineklik.',
+            "es": 'Mosquiteras a medida de las ventanas nuevas.'},
+        'Was nicht mit umzieht, vorher entrümpeln.': {
+            "en": 'Clear out what is not moving first.',
+            "tr": 'Taşınmayacak eşyaları önceden boşaltın.',
+            "es": 'Vaciar antes lo que no se lleva.'},
+        'Endreinigung der alten Wohnung zur Übergabe.': {
+            "en": 'Final clean of the old flat for handover.',
+            "tr": 'Eski dairenin teslim için son temizliği.',
+            "es": 'Limpieza final del piso antiguo para la entrega.'},
+        'Küche in der neuen Wohnung montieren.': {
+            "en": 'Fit the kitchen in the new flat.',
+            "tr": 'Yeni dairede mutfağın montajı.',
+            "es": 'Montar la cocina en el piso nuevo.'},
+        'Grundreinigung nach dem Ausmalen.': {
+            "en": 'A thorough clean after painting.',
+            "tr": 'Boyadan sonra genel temizlik.',
+            "es": 'Limpieza a fondo después de pintar.'},
+        'Alte Thermostatventile gleich mit erneuern.': {
+            "en": 'Replace the old thermostatic valves at the same time.',
+            "tr": 'Eski termostatik vanaları da birlikte yenileyin.',
+            "es": 'Cambiar a la vez las válvulas termostáticas antiguas.'},
+        'Jährliche Wartung der neuen Therme.': {
+            "en": 'Yearly service of the new boiler.',
+            "tr": 'Yeni kombinin yıllık bakımı.',
+            "es": 'Mantenimiento anual de la caldera nueva.'},
+        'Jährliche Wartung der neuen Klimaanlage.': {
+            "en": 'Yearly service of the new air conditioner.',
+            "tr": 'Yeni klimanın yıllık bakımı.',
+            "es": 'Mantenimiento anual del aire acondicionado nuevo.'},
+        'Hydraulischer Abgleich für einen effizienten Betrieb.': {
+            "en": 'Hydraulic balancing for efficient operation.',
+            "tr": 'Verimli çalışma için hidrolik dengeleme.',
+            "es": 'Equilibrado hidráulico para un funcionamiento eficiente.'},
+        'Zu kleine Heizkörper gegen größere tauschen.': {
+            "en": 'Replace radiators that are too small with larger ones.',
+            "tr": 'Küçük kalan radyatörleri daha büyükleriyle değiştirin.',
+            "es": 'Cambiar radiadores demasiado pequeños por otros más grandes.'},
+        'Wenn der Zählerschrank für die Wallbox nicht ausreicht.': {
+            "en": 'If the meter cabinet is not enough for the wallbox.',
+            "tr": 'Sayaç panosu wallbox için yetmiyorsa.',
+            "es": 'Si el armario de contadores no basta para el wallbox.'},
+        'Den neuen Rasen regelmäßig mähen lassen.': {
+            "en": 'Have the new lawn mown regularly.',
+            "tr": 'Yeni çimi düzenli olarak biçtirin.',
+            "es": 'Cortar el césped nuevo con regularidad.'},
+        'Die neue Hecke regelmäßig schneiden lassen.': {
+            "en": 'Have the new hedge trimmed regularly.',
+            "tr": 'Yeni çiti düzenli olarak budatın.',
+            "es": 'Recortar el seto nuevo con regularidad.'},
+        'Nach dem Entfernen neue Fliesen verlegen.': {
+            "en": 'Lay new tiles after the removal.',
+            "tr": 'Söküm sonrası yeni fayans döşeyin.',
+            "es": 'Colocar azulejos nuevos después de retirarlos.'},
+        'Nach dem Entfernen einen neuen Belag verlegen.': {
+            "en": 'Lay a new floor covering after the removal.',
+            "tr": 'Söküm sonrası yeni zemin kaplaması döşeyin.',
+            "es": 'Colocar un revestimiento nuevo después de retirarlo.'},
+        'Abtransport und Deponiegebühren sind im Preis. Für eine Mulde brauchen Sie einen Stellplatz vor dem Haus.': {
+            "en": 'Removal and landfill fees are in the price. A skip needs a parking space in front of the house.',
+            "tr": 'Taşıma ve döküm ücretleri fiyata dahildir. Konteyner için evin önünde bir park yeri gerekir.',
+            "es": 'El transporte y las tasas de vertedero están incluidos. Para un contenedor necesita una plaza delante de la casa.'},
+        'Der neue Boden wird höher. Türen müssen eventuell gekürzt werden; das ist nicht im Preis.': {
+            "en": 'The new floor will be higher. Doors may need shortening; that is not in the price.',
+            "tr": 'Yeni zemin daha yüksek olur. Kapıların kısaltılması gerekebilir; bu fiyata dahil değildir.',
+            "es": 'El suelo nuevo quedará más alto. Puede que haya que recortar las puertas; eso no está incluido.'},
+        'Während der Arbeiten ist das Bad nicht benutzbar. Ohne zweites WC brauchen Sie eine Ersatzlösung.': {
+            "en": 'The bathroom cannot be used during the work. Without a second WC you need a temporary solution.',
+            "tr": 'Çalışma sırasında banyo kullanılamaz. İkinci bir tuvalet yoksa geçici bir çözüm gerekir.',
+            "es": 'Durante la obra el baño no se puede usar. Sin un segundo WC necesitará una solución provisional.'},
+        'Ein Gerüst ist nicht im Preis; es wird extra beauftragt.': {
+            "en": 'Scaffolding is not in the price; it is ordered separately.',
+            "tr": 'İskele fiyata dahil değildir; ayrıca sipariş edilir.',
+            "es": 'El andamio no está incluido; se encarga aparte.'},
+        'Für diese Arbeit ist ein Gerüst nötig; es ist nicht im Preis.': {
+            "en": 'This work needs scaffolding; it is not in the price.',
+            "tr": 'Bu iş için iskele gerekir; fiyata dahil değildir.',
+            "es": 'Este trabajo necesita andamio; no está incluido.'},
+        'Ohne funktionierendes Absperrventil muss das Wasser im ganzen Strang abgedreht werden. Bitte stimmen Sie das mit der Hausverwaltung ab.': {
+            "en": 'Without a working stop valve the water must be shut off for the whole riser. Please agree this with the property management.',
+            "tr": 'Çalışan bir kesme vanası yoksa suyun tüm kolonda kapatılması gerekir. Lütfen bunu bina yönetimiyle görüşün.',
+            "es": 'Sin una llave de paso que funcione hay que cortar el agua de toda la columna. Acuérdelo con la administración de la finca.'},
+        'Bitte räumen Sie die Möbel vorher aus oder stellen Sie sie in die Raummitte.': {
+            "en": 'Please clear the furniture out beforehand or move it to the middle of the room.',
+            "tr": 'Lütfen mobilyaları önceden boşaltın veya odanın ortasına toplayın.',
+            "es": 'Por favor, saque los muebles antes o colóquelos en el centro de la habitación.'},
+        'Die Räume müssen 18–24 °C warm sein, bei 45–65 % Luftfeuchte.': {
+            "en": 'The rooms must be at 18–24 °C with 45–65 % humidity.',
+            "tr": 'Odalar 18–24 °C sıcaklıkta ve %45–65 nemde olmalıdır.',
+            "es": 'Las estancias deben estar a 18–24 °C con un 45–65 % de humedad.'},
+        'Die Wallbox selbst ist nicht im Preis. Sie kaufen sie selbst oder lassen sie extra anbieten.': {
+            "en": 'The wallbox itself is not in the price. You buy it yourself or have it quoted separately.',
+            "tr": 'Wallbox’un kendisi fiyata dahil değildir. Kendiniz alırsınız ya da ayrıca teklif istersiniz.',
+            "es": 'El wallbox no está incluido. Lo compra usted o pide un presupuesto aparte.'},
+        'Ein Stromanschluss in der Nähe muss vorhanden sein.': {
+            "en": 'There must be a power connection nearby.',
+            "tr": 'Yakında bir elektrik bağlantısı olmalıdır.',
+            "es": 'Debe haber una toma de corriente cerca.'},
+        'Sie kaufen das Produkt selbst; der Preis umfasst Montage und Anschlussmaterial. Für selbst gekaufte Ware haftet der Betrieb nicht.': {
+            "en": 'You buy the product yourself; the price covers fitting and connection material. The business is not liable for goods you supplied.',
+            "tr": 'Ürünü kendiniz alırsınız; fiyat montaj ve bağlantı malzemesini kapsar. Kendi aldığınız ürünlerden firma sorumlu değildir.',
+            "es": 'Usted compra el producto; el precio incluye el montaje y el material de conexión. La empresa no responde de la mercancía aportada por usted.'},
+        'Fliesen bzw. Bodenbelag sind nicht im Preis, nur das Verlegen und das Verlegematerial.': {
+            "en": 'Tiles or floor covering are not in the price, only the laying and the laying materials.',
+            "tr": 'Fayans veya zemin kaplaması fiyata dahil değildir; yalnızca döşeme ve döşeme malzemesi dahildir.',
+            "es": 'Los azulejos o el revestimiento no están incluidos, solo la colocación y su material.'},
+        'Fliesen- und Malerarbeiten danach sind nicht im Preis.': {
+            "en": 'Tiling and painting afterwards are not in the price.',
+            "tr": 'Sonrasındaki fayans ve boya işleri fiyata dahil değildir.',
+            "es": 'Los trabajos posteriores de alicatado y pintura no están incluidos.'},
+        'Trocknung und Folgeschäden an Wand oder Boden sind nicht im Preis.': {
+            "en": 'Drying and consequential damage to walls or floors are not in the price.',
+            "tr": 'Kurutma ve duvar ya da zemindeki sonraki hasarlar fiyata dahil değildir.',
+            "es": 'El secado y los daños derivados en paredes o suelos no están incluidos.'},
+        'Eine Prüfung der ganzen Elektroanlage ist nicht im Preis.': {
+            "en": 'An inspection of the whole electrical installation is not in the price.',
+            "tr": 'Tüm elektrik tesisatının muayenesi fiyata dahil değildir.',
+            "es": 'La revisión de toda la instalación eléctrica no está incluida.'},
+        'Die Abwicklung einer Förderung ist nicht im Preis.': {
+            "en": 'Handling a subsidy application is not in the price.',
+            "tr": 'Teşvik başvurusunun yürütülmesi fiyata dahil değildir.',
+            "es": 'La tramitación de una subvención no está incluida.'},
+        'Das Entleeren und Entsorgen des alten Öltanks ist nicht im Preis.': {
+            "en": 'Emptying and disposing of the old oil tank is not in the price.',
+            "tr": 'Eski yakıt tankının boşaltılması ve bertarafı fiyata dahil değildir.',
+            "es": 'Vaciar y retirar el depósito de gasóleo antiguo no está incluido.'},
+        'Malerarbeiten an den Fensterlaibungen sind nicht im Preis.': {
+            "en": 'Painting the window reveals is not in the price.',
+            "tr": 'Pencere söveleri boyası fiyata dahil değildir.',
+            "es": 'La pintura de los derrames de las ventanas no está incluida.'},
+        'Ausbau und Entsorgung der alten Teile sind im Preis.': {
+            "en": 'Removing and disposing of the old parts is in the price.',
+            "tr": 'Eski parçaların sökülmesi ve bertarafı fiyata dahildir.',
+            "es": 'El desmontaje y la retirada de las piezas antiguas están incluidos.'},
+        'Die Entsorgung des alten Geräts ist im Preis.': {
+            "en": 'Disposal of the old appliance is in the price.',
+            "tr": 'Eski cihazın bertarafı fiyata dahildir.',
+            "es": 'La retirada del aparato antiguo está incluida.'},
+        'In Böden und Klebern vor 1990 kann Asbest sein. Dann ist vorher eine Probe nötig; eine Sanierung ist nicht im Preis.': {
+            "en": 'Floors and adhesives from before 1990 can contain asbestos. A sample is then needed first; removal is not in the price.',
+            "tr": '1990 öncesi zemin ve yapıştırıcılarda asbest olabilir. Bu durumda önce numune gerekir; arındırma fiyata dahil değildir.',
+            "es": 'Los suelos y adhesivos anteriores a 1990 pueden contener amianto. Entonces hace falta antes una muestra; la retirada no está incluida.'},
+        'Was unter dem alten Belag liegt, sieht man erst beim Abbruch. Mehraufwand wird nach Aufwand verrechnet.': {
+            "en": 'What lies under the old covering only shows during removal. Extra work is charged as incurred.',
+            "tr": 'Eski kaplamanın altında ne olduğu ancak söküm sırasında görülür. Ek iş harcanan emeğe göre faturalanır.',
+            "es": 'Lo que hay bajo el revestimiento antiguo solo se ve al retirarlo. El trabajo adicional se factura según el esfuerzo.'},
+        'In Altbauten liegen Leitungen oft nicht nach Norm. Nötige Anpassungen werden nach Aufwand verrechnet.': {
+            "en": 'In older buildings the wiring is often not to standard. Necessary adjustments are charged as incurred.',
+            "tr": 'Eski binalarda hatlar çoğu zaman standarda uygun değildir. Gerekli uyarlamalar harcanan emeğe göre faturalanır.',
+            "es": 'En edificios antiguos las líneas a menudo no cumplen la norma. Los ajustes necesarios se facturan según el esfuerzo.'},
+    },
+}
+for _name, _rows in _LINKS_WAVE_E_P04.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P04 row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave E P04 ──
 
 
 # Every table in this module, in the order a lookup should try them. Split by

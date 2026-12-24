@@ -275,8 +275,10 @@ NOTES = {
   # "Landesrecht" and keeps the rest of the sentence unchanged.
   "befund_maengel_extra": {"severity":"medium","de":"Der Befund dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten.",
                            "de_country":{"DE":"Das Prüfprotokoll dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten."}},
+  # Wave E P04 (bundles_upsell-12): the DE text named a 10-year interval no
+  # German source gives; DGUV V3 per FORUM VERLAG (14.04.2023), see recur.py.
   "befund_intervall": {"severity":"medium","de":"Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer).",
-                       "de_country":{"DE":"Prüfintervalle richten sich nach der Nutzung (Wohnung meist 10 Jahre, Gewerbe kürzer)."}},
+                       "de_country":{"DE":"Prüfintervalle richten sich nach der Nutzung: in Betrieben nach DGUV Vorschrift 3 für ortsfeste Anlagen alle 4 Jahre, für ortsveränderliche Geräte alle 6 Monate (Baustelle alle 3 Monate)."}},
   "befund_uebergabe": {"severity":"medium","de":"Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt.",
                        "de_country":{"DE":"Für Verkauf oder Vermietung wird das Prüfprotokoll auf den Übergabestichtag ausgestellt."}},
   # elek-12. The old text claimed a duty "in allen österreichischen
@@ -644,11 +646,19 @@ assert not _qty_out, "quantity defaults outside the typical size:\n  " + "\n  ".
 # every source, confidence no higher than the sources earn, and every band
 # holding at the size the app opens on with gross bands taken net. See
 # harness.py; its allow-lists may only shrink.
+# Wave E P04: note targets and buyer wording onto NOTES, before the harness
+# (a note whose target is not a job fails here), and the bundles and
+# subsidies tables (bundles.py, subsidies.py).
+import links_gold  # noqa: E402
+links_gold.apply_notes(NOTES, ALL_JOBS)
 import harness  # noqa: E402
 import sources as _sources  # noqa: E402
 _harness = harness.run(ALL_JOBS)
 assert not _harness, "catalogue harness:\n" + "\n".join(
     f"  [{rule}] {p}" for rule, ps in _harness.items() for p in ps)
+# Wave E P04: allow-listed jobs that have their words now (reported only).
+for _p in harness.stale_job_words(ALL_JOBS):
+    print(f"harness (report): {_p}")
 
 out = {"version": 1, "countries": ["AT","DE"],
        "modifiers": {"condition_uplift": COND_UPLIFT, "condition_setup_add": COND_SETUP_ADD,
@@ -669,6 +679,11 @@ out = {"version": 1, "countries": ["AT","DE"],
        "region_factors": rate_meta.region_block(),
        "site_visit_required": sorted(SITE_VISIT),
        "notes": NOTES, "jobs": []}
+# Wave E P04: packages of existing jobs and dated subsidy programmes.
+import bundles as _bundles  # noqa: E402
+import subsidies as _subsidies  # noqa: E402
+out["bundles"] = _bundles.table(ALL_JOBS)
+out["subsidies"] = _subsidies.table(ALL_JOBS)
 
 words.validate(ALL_JOBS)
 
@@ -725,6 +740,10 @@ for j in JOBS:
         **({"recurrence": j.recurrence} if j.recurrence else {}),
         # Written only where set (see JobType.hours_factor).
         **({"hours_factor": j.hours_factor} if j.hours_factor else {}),
+        # Wave E P04 (links_gold.py): written only where set.
+        **({"tax_35a_class": j.tax_35a_class} if j.tax_35a_class else {}),
+        **({"cross_sell": j.cross_sell} if j.cross_sell else {}),
+        **({"version_axis": j.version_axis} if j.version_axis else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             **_country_labels(j, f"q:{q.key}"),

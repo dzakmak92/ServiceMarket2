@@ -1928,7 +1928,9 @@
       "de": "Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten.",
       "de_country": {
         "AT": "Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; eine Asbestsanierung ist nicht im Angebot enthalten."
-      }
+      },
+      "buyer_de": "In Böden und Klebern vor 1990 kann Asbest sein. Dann ist vorher eine Probe nötig; eine Sanierung ist nicht im Preis.",
+      "buyer_kind": "risiko"
     },
     "statik_nicht_tragend": {
       "severity": "critical",
@@ -1939,7 +1941,10 @@
       "de": "Elektrobefund bzw. Anlagenprüfung nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen.",
       "de_country": {
         "DE": "Eine Prüfung der Elektroanlage (E-Check) ist nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen."
-      }
+      },
+      "target_job_key": "elektrik.e_befund",
+      "buyer_de": "Eine Prüfung der ganzen Elektroanlage ist nicht im Preis.",
+      "buyer_kind": "exkl"
     },
     "rauchfangkehrer": {
       "severity": "high",
@@ -1954,7 +1959,9 @@
     },
     "dickbett_mehraufwand": {
       "severity": "high",
-      "de": "Aufbau nicht einsehbar. Bei Dickbett-Verlegung entsteht Mehraufwand, der nach tatsächlichem Aufwand verrechnet wird."
+      "de": "Aufbau nicht einsehbar. Bei Dickbett-Verlegung entsteht Mehraufwand, der nach tatsächlichem Aufwand verrechnet wird.",
+      "buyer_de": "Was unter dem alten Belag liegt, sieht man erst beim Abbruch. Mehraufwand wird nach Aufwand verrechnet.",
+      "buyer_kind": "risiko"
     },
     "abdichtung_nassbereich": {
       "severity": "high",
@@ -1970,7 +1977,8 @@
     },
     "untergrund_eben": {
       "severity": "medium",
-      "de": "Untergrund wird als eben und tragfähig angenommen. Ausgleichsarbeiten sind nicht enthalten."
+      "de": "Untergrund wird als eben und tragfähig angenommen. Ausgleichsarbeiten sind nicht enthalten.",
+      "target_job_key": "boden.ausgleich"
     },
     "altbau_untergrund": {
       "severity": "medium",
@@ -1978,19 +1986,27 @@
     },
     "geruest_nicht_enthalten": {
       "severity": "medium",
-      "de": "Das Gerüst wird bauseits gestellt; Auf- und Abbau sowie Standzeit sind nicht im Angebot enthalten."
+      "de": "Das Gerüst wird bauseits gestellt; Auf- und Abbau sowie Standzeit sind nicht im Angebot enthalten.",
+      "target_job_key": "geruest.standard",
+      "buyer_de": "Ein Gerüst ist nicht im Preis; es wird extra beauftragt.",
+      "buyer_kind": "exkl"
     },
     "moebel_bauseits": {
       "severity": "low",
-      "de": "Möbel werden bauseits ausgeräumt bzw. mittig gestellt und abgedeckt."
+      "de": "Möbel werden bauseits ausgeräumt bzw. mittig gestellt und abgedeckt.",
+      "buyer_de": "Bitte räumen Sie die Möbel vorher aus oder stellen Sie sie in die Raummitte.",
+      "buyer_kind": "vorbereitung"
     },
     "staub": {
       "severity": "low",
-      "de": "Staubschutz und tägliche Grobreinigung sind enthalten. Feinreinigung nicht enthalten."
+      "de": "Staubschutz und tägliche Grobreinigung sind enthalten. Feinreinigung nicht enthalten.",
+      "target_job_key": "reinigung.bauendreinigung"
     },
     "altgeraet_entsorgung": {
       "severity": "low",
-      "de": "Entsorgung des Altgeräts ist enthalten."
+      "de": "Entsorgung des Altgeräts ist enthalten.",
+      "buyer_de": "Die Entsorgung des alten Geräts ist im Preis.",
+      "buyer_kind": "inkl"
     },
     "witterung": {
       "severity": "low",
@@ -2006,7 +2022,9 @@
     },
     "raumklima": {
       "severity": "low",
-      "de": "Raumklima 18-24 °C und 45-65 % rel. Luftfeuchte sind bauseits sicherzustellen."
+      "de": "Raumklima 18-24 °C und 45-65 % rel. Luftfeuchte sind bauseits sicherzustellen.",
+      "buyer_de": "Die Räume müssen 18–24 °C warm sein, bei 45–65 % Luftfeuchte.",
+      "buyer_kind": "vorbereitung"
     },
     "absperrventil": {
       "severity": "low",
@@ -2014,7 +2032,9 @@
     },
     "folgeschaeden": {
       "severity": "medium",
-      "de": "Trocknung und Folgeschäden (Maler, Boden) sind nicht enthalten."
+      "de": "Trocknung und Folgeschäden (Maler, Boden) sind nicht enthalten.",
+      "buyer_de": "Trocknung und Folgeschäden an Wand oder Boden sind nicht im Preis.",
+      "buyer_kind": "exkl"
     },
     "wasserschaden_trocknung": {
       "severity": "medium",
@@ -2026,7 +2046,9 @@
     },
     "abtransport": {
       "severity": "low",
-      "de": "Abtransport und Deponiegebühren sind kalkuliert; Mulde bauseits stellplatzpflichtig."
+      "de": "Abtransport und Deponiegebühren sind kalkuliert; Mulde bauseits stellplatzpflichtig.",
+      "buyer_de": "Abtransport und Deponiegebühren sind im Preis. Für eine Mulde brauchen Sie einen Stellplatz vor dem Haus.",
+      "buyer_kind": "inkl"
     },
     "statik_pflicht": {
       "severity": "critical",
@@ -2070,7 +2092,10 @@
     },
     "geruest_erforderlich": {
       "severity": "high",
-      "de": "Für diese Arbeiten ist ein Gerüst erforderlich; es ist nicht im Angebot enthalten."
+      "de": "Für diese Arbeiten ist ein Gerüst erforderlich; es ist nicht im Angebot enthalten.",
+      "target_job_key": "geruest.standard",
+      "buyer_de": "Für diese Arbeit ist ein Gerüst nötig; es ist nicht im Preis.",
+      "buyer_kind": "exkl"
     },
     "aufmass_vor_fertigung": {
       "severity": "high",
@@ -2090,7 +2115,8 @@
     },
     "hydraulischer_abgleich": {
       "severity": "medium",
-      "de": "Hydraulischer Abgleich ist nicht enthalten und wird gesondert angeboten."
+      "de": "Hydraulischer Abgleich ist nicht enthalten und wird gesondert angeboten.",
+      "target_job_key": "heizung.hydraulischer_abgleich"
     },
     "anlage_entleeren": {
       "severity": "medium",
@@ -2102,7 +2128,9 @@
     },
     "aufbauhoehe": {
       "severity": "medium",
-      "de": "Die erforderliche Aufbauhöhe ist bauseits sicherzustellen; Türen sind ggf. zu kürzen."
+      "de": "Die erforderliche Aufbauhöhe ist bauseits sicherzustellen; Türen sind ggf. zu kürzen.",
+      "buyer_de": "Der neue Boden wird höher. Türen müssen eventuell gekürzt werden; das ist nicht im Preis.",
+      "buyer_kind": "vorbereitung"
     },
     "gefaelle": {
       "severity": "medium",
@@ -2118,7 +2146,9 @@
     },
     "laibung_nacharbeit": {
       "severity": "medium",
-      "de": "Innen- und Außenlaibungen sind nachzuarbeiten; Malerarbeiten nicht enthalten."
+      "de": "Innen- und Außenlaibungen sind nachzuarbeiten; Malerarbeiten nicht enthalten.",
+      "buyer_de": "Malerarbeiten an den Fensterlaibungen sind nicht im Preis.",
+      "buyer_kind": "exkl"
     },
     "wand_lot": {
       "severity": "medium",
@@ -2130,7 +2160,9 @@
     },
     "stromanschluss_bauseits": {
       "severity": "medium",
-      "de": "Bauseitiger Stromanschluss an geeigneter Stelle wird vorausgesetzt."
+      "de": "Bauseitiger Stromanschluss an geeigneter Stelle wird vorausgesetzt.",
+      "buyer_de": "Ein Stromanschluss in der Nähe muss vorhanden sein.",
+      "buyer_kind": "vorbereitung"
     },
     "schallschutz": {
       "severity": "medium",
@@ -2245,7 +2277,9 @@
     },
     "altbau_leitungen": {
       "severity": "high",
-      "de": "In Altbauten sind Leitungen häufig nicht normgerecht verlegt. Notwendige Anpassungen werden nach Aufwand verrechnet."
+      "de": "In Altbauten sind Leitungen häufig nicht normgerecht verlegt. Notwendige Anpassungen werden nach Aufwand verrechnet.",
+      "buyer_de": "In Altbauten liegen Leitungen oft nicht nach Norm. Nötige Anpassungen werden nach Aufwand verrechnet.",
+      "buyer_kind": "risiko"
     },
     "bleirohre_vor_1970": {
       "severity": "critical",
@@ -2253,11 +2287,14 @@
     },
     "kein_absperrventil": {
       "severity": "high",
-      "de": "Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Die Abstimmung mit der Hausverwaltung erfolgt bauseits."
+      "de": "Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Die Abstimmung mit der Hausverwaltung erfolgt bauseits.",
+      "buyer_de": "Ohne funktionierendes Absperrventil muss das Wasser im ganzen Strang abgedreht werden. Bitte stimmen Sie das mit der Hausverwaltung ab.",
+      "buyer_kind": "vorbereitung"
     },
     "fallstrang_verdacht": {
       "severity": "high",
-      "de": "Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Fallstrangreinigung und ggf. Kamerabefahrung werden gesondert verrechnet."
+      "de": "Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Fallstrangreinigung und ggf. Kamerabefahrung werden gesondert verrechnet.",
+      "target_job_key": "sanitaer.kamerabefahrung"
     },
     "aufbauhoehe_kritisch": {
       "severity": "high",
@@ -2285,7 +2322,10 @@
     },
     "fliesen_folgt": {
       "severity": "medium",
-      "de": "Fliesen- und Malerarbeiten erfolgen durch das Folgegewerk und sind nicht enthalten."
+      "de": "Fliesen- und Malerarbeiten erfolgen durch das Folgegewerk und sind nicht enthalten.",
+      "target_job_key": "fliesen.verlegen_wand",
+      "buyer_de": "Fliesen- und Malerarbeiten danach sind nicht im Preis.",
+      "buyer_kind": "exkl"
     },
     "fliesen_nicht_enthalten": {
       "severity": "medium",
@@ -2297,7 +2337,9 @@
     },
     "bad_nicht_nutzbar": {
       "severity": "medium",
-      "de": "Das Bad ist während der Arbeiten nicht nutzbar. Ohne zweites WC ist eine Ersatzlösung bauseits zu organisieren."
+      "de": "Das Bad ist während der Arbeiten nicht nutzbar. Ohne zweites WC ist eine Ersatzlösung bauseits zu organisieren.",
+      "buyer_de": "Während der Arbeiten ist das Bad nicht benutzbar. Ohne zweites WC brauchen Sie eine Ersatzlösung.",
+      "buyer_kind": "vorbereitung"
     },
     "ersatzteil_verfuegbarkeit": {
       "severity": "medium",
@@ -2305,7 +2347,8 @@
     },
     "kamera_empfohlen": {
       "severity": "medium",
-      "de": "Bei wiederkehrenden Verstopfungen wird eine Kamerabefahrung empfohlen, um die Ursache zu finden."
+      "de": "Bei wiederkehrenden Verstopfungen wird eine Kamerabefahrung empfohlen, um die Ursache zu finden.",
+      "target_job_key": "sanitaer.kamerabefahrung"
     },
     "fremdkoerper": {
       "severity": "medium",
@@ -2359,7 +2402,9 @@
     },
     "wallbox_bauseits": {
       "severity": "medium",
-      "de": "Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten."
+      "de": "Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten.",
+      "buyer_de": "Die Wallbox selbst ist nicht im Preis. Sie kaufen sie selbst oder lassen sie extra anbieten.",
+      "buyer_kind": "exkl"
     },
     "neutralleiter_noetig": {
       "severity": "high",
@@ -2375,7 +2420,8 @@
     },
     "verteiler_erweiterung": {
       "severity": "medium",
-      "de": "Im Verteiler ist kein Platz frei. Erweiterung oder Tausch wird gesondert angeboten."
+      "de": "Im Verteiler ist kein Platz frei. Erweiterung oder Tausch wird gesondert angeboten.",
+      "target_job_key": "elektrik.verteiler"
     },
     "befund_maengel_extra": {
       "severity": "medium",
@@ -2388,7 +2434,7 @@
       "severity": "medium",
       "de": "Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer).",
       "de_country": {
-        "DE": "Prüfintervalle richten sich nach der Nutzung (Wohnung meist 10 Jahre, Gewerbe kürzer)."
+        "DE": "Prüfintervalle richten sich nach der Nutzung: in Betrieben nach DGUV Vorschrift 3 für ortsfeste Anlagen alle 4 Jahre, für ortsveränderliche Geräte alle 6 Monate (Baustelle alle 3 Monate)."
       }
     },
     "befund_uebergabe": {
@@ -2432,7 +2478,8 @@
     },
     "arbeitsbuehne": {
       "severity": "medium",
-      "de": "Ab 3 m Raumhöhe ist eine Arbeitsbühne oder ein Gerüst erforderlich; nicht enthalten."
+      "de": "Ab 3 m Raumhöhe ist eine Arbeitsbühne oder ein Gerüst erforderlich; nicht enthalten.",
+      "target_job_key": "geruest.standard"
     },
     "system_bindung": {
       "severity": "low",
@@ -2452,7 +2499,9 @@
     },
     "foerderung": {
       "severity": "low",
-      "de": "Förderungsabwicklung ist nicht enthalten."
+      "de": "Förderungsabwicklung ist nicht enthalten.",
+      "buyer_de": "Die Abwicklung einer Förderung ist nicht im Preis.",
+      "buyer_kind": "exkl"
     },
     "schimmel_grossflaechig": {
       "severity": "critical",
@@ -2467,11 +2516,13 @@
     },
     "nachspachteln_nicht_enthalten": {
       "severity": "medium",
-      "de": "Das Nachspachteln von Löchern und Fehlstellen im Untergrund nach dem Entfernen ist nicht enthalten und wird gesondert angeboten."
+      "de": "Das Nachspachteln von Löchern und Fehlstellen im Untergrund nach dem Entfernen ist nicht enthalten und wird gesondert angeboten.",
+      "target_job_key": "maler.spachteln_q3"
     },
     "anstrich_nach_rissen": {
       "severity": "medium",
-      "de": "Die sanierten Risse bleiben sichtbar, bis die Wandfläche gestrichen ist. Der Anstrich ist nicht enthalten und wird gesondert angeboten."
+      "de": "Die sanierten Risse bleiben sichtbar, bis die Wandfläche gestrichen ist. Der Anstrich ist nicht enthalten und wird gesondert angeboten.",
+      "target_job_key": "maler.innenanstrich"
     },
     "fassade_ausbessern": {
       "severity": "medium",
@@ -2554,7 +2605,8 @@
     },
     "ausgleich_teilweise": {
       "severity": "medium",
-      "de": "Das Spachteln bzw. Nivellieren kleinerer Unebenheiten ist im Preis enthalten. Ein vollflächiger Ausgleich größerer Höhenunterschiede ist nicht enthalten und wird nach Aufwand verrechnet."
+      "de": "Das Spachteln bzw. Nivellieren kleinerer Unebenheiten ist im Preis enthalten. Ein vollflächiger Ausgleich größerer Höhenunterschiede ist nicht enthalten und wird nach Aufwand verrechnet.",
+      "target_job_key": "boden.ausgleich"
     },
     "abdichtung_nicht_enthalten": {
       "severity": "high",
@@ -2562,7 +2614,8 @@
       "de_country": {
         "AT": "Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist nicht enthalten und wird bei Bedarf gesondert angeboten.",
         "DE": "Eine Verbundabdichtung im Nassbereich nach DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten."
-      }
+      },
+      "target_job_key": "fliesen.abdichtung"
     },
     "terrasse_abdichtung": {
       "severity": "high",
@@ -2578,7 +2631,9 @@
     },
     "belag_nicht_enthalten": {
       "severity": "medium",
-      "de": "Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung). Fliesen bzw. Bodenbelag sind nicht enthalten und werden gesondert verrechnet."
+      "de": "Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung). Fliesen bzw. Bodenbelag sind nicht enthalten und werden gesondert verrechnet.",
+      "buyer_de": "Fliesen bzw. Bodenbelag sind nicht im Preis, nur das Verlegen und das Verlegematerial.",
+      "buyer_kind": "exkl"
     },
     "tuerblatt_kuerzen": {
       "severity": "medium",
@@ -2796,7 +2851,9 @@
     },
     "oeltank_nicht_enthalten": {
       "severity": "medium",
-      "de": "Entleeren, Reinigen und Entsorgen des Öltanks sind nicht enthalten und werden gesondert angeboten."
+      "de": "Entleeren, Reinigen und Entsorgen des Öltanks sind nicht enthalten und werden gesondert angeboten.",
+      "buyer_de": "Das Entleeren und Entsorgen des alten Öltanks ist nicht im Preis.",
+      "buyer_kind": "exkl"
     },
     "fbh_rueckbau": {
       "severity": "medium",
@@ -2824,7 +2881,9 @@
     },
     "produkt_bauseits": {
       "severity": "medium",
-      "de": "Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Für Eignung und Mängel beigestellter Ware wird nicht gehaftet."
+      "de": "Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Für Eignung und Mängel beigestellter Ware wird nicht gehaftet.",
+      "buyer_de": "Sie kaufen das Produkt selbst; der Preis umfasst Montage und Anschlussmaterial. Für selbst gekaufte Ware haftet der Betrieb nicht.",
+      "buyer_kind": "exkl"
     },
     "wasser_nicht_abgestellt": {
       "severity": "high",
@@ -2843,7 +2902,9 @@
     },
     "altbauteil_entsorgung": {
       "severity": "low",
-      "de": "Ausbau und Entsorgung der alten Bauteile sind enthalten."
+      "de": "Ausbau und Entsorgung der alten Bauteile sind enthalten.",
+      "buyer_de": "Ausbau und Entsorgung der alten Teile sind im Preis.",
+      "buyer_kind": "inkl"
     },
     "elektro_festanschluss": {
       "severity": "medium",
@@ -2851,7 +2912,8 @@
     },
     "herd_elektrofachkraft": {
       "severity": "medium",
-      "de": "Der Anschluss von Elektroherd oder Kochfeld an den Drehstromanschluss (400 V) ist Arbeit einer Elektrofachkraft und nicht enthalten."
+      "de": "Der Anschluss von Elektroherd oder Kochfeld an den Drehstromanschluss (400 V) ist Arbeit einer Elektrofachkraft und nicht enthalten.",
+      "target_job_key": "elektrik.herdanschluss"
     },
     "klima_leitung_5m": {
       "severity": "medium",
@@ -3798,6 +3860,13 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "reinigung.grundreinigung",
+          "reason_de": "Grundreinigung nach dem Ausmalen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "wohnflaeche",
@@ -9068,6 +9137,26 @@
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
       "vat_treatment_de": null,
+      "version_axis": {
+        "question": "daemmstoff",
+        "versions": [
+          {
+            "value": "eps",
+            "name_de": "Gut",
+            "spec_de": "EPS-Dämmung"
+          },
+          {
+            "value": "mineralwolle",
+            "name_de": "Besser",
+            "spec_de": "Mineralwolle-Dämmung"
+          },
+          {
+            "value": "holzfaser",
+            "name_de": "Best",
+            "spec_de": "Holzfaser-Dämmung"
+          }
+        ]
+      },
       "guided_form": [
         {
           "key": "daemmstoff",
@@ -9329,6 +9418,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Vollwärmeschutz",
+        "Fassadendämmung",
+        "Fassade dämmen"
+      ],
+      "aliases_de_de": [
+        "Vollwärmeschutz",
+        "Fassadendämmung",
+        "Fassade dämmen"
       ]
     },
     {
@@ -9934,6 +10033,13 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "fliesen.verlegen_boden",
+          "reason_de": "Nach dem Entfernen neue Fliesen verlegen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "baujahr",
@@ -10135,6 +10241,13 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "fliesen.verlegen_boden",
+          "reason_de": "Nach dem Entfernen neue Fliesen verlegen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "bett",
@@ -14419,6 +14532,18 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "boden.vinyl",
+          "reason_de": "Nach dem Entfernen einen neuen Belag verlegen.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "boden.laminat",
+          "reason_de": "Nach dem Entfernen einen neuen Belag verlegen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "belagsart",
@@ -16661,6 +16786,7 @@
           }
         }
       },
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "flaeche",
@@ -17199,6 +17325,7 @@
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
       "rate_trade": "garten_pflege",
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "flaeche",
@@ -17402,6 +17529,7 @@
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
       "rate_trade": "garten_pflege",
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "laenge",
@@ -18372,6 +18500,7 @@
         ],
         "basis_de": "Saison November bis März, monatlich verrechnet (daibau.at 2026)"
       },
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "flaeche",
@@ -18621,6 +18750,13 @@
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
       "rate_trade": "galabau",
+      "cross_sell": [
+        {
+          "job_key": "garten.rasenmaehen",
+          "reason_de": "Den neuen Rasen regelmäßig mähen lassen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "flaeche",
@@ -18850,6 +18986,13 @@
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
       "rate_trade": "galabau",
+      "cross_sell": [
+        {
+          "job_key": "garten.rasenmaehen",
+          "reason_de": "Den neuen Rasen regelmäßig mähen lassen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "flaeche",
@@ -19309,6 +19452,13 @@
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
       "rate_trade": "galabau",
+      "cross_sell": [
+        {
+          "job_key": "garten.hecke_schnitt",
+          "reason_de": "Die neue Hecke regelmäßig schneiden lassen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "laenge",
@@ -21184,6 +21334,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Sichtschutzzaun"
+      ],
+      "aliases_de_de": [
+        "Sichtschutzzaun"
       ]
     },
     {
@@ -23142,6 +23298,25 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "service_job": "sanitaer.therme_wartung",
+        "first_after_months": 12,
+        "basis_de": "Erste Wartung 12 Monate nach dem Einbau; danach: Thermenwartung jährlich (Wartungsvertrag laut Herstellerpreisliste)"
+      },
+      "cross_sell": [
+        {
+          "job_key": "heizung.thermostatventile",
+          "reason_de": "Alte Thermostatventile gleich mit erneuern.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "sanitaer.therme_wartung",
+          "reason_de": "Jährliche Wartung der neuen Therme.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "abgas",
@@ -25546,6 +25721,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Wand entfernen",
+        "Zwischenwand entfernen",
+        "Wand abreißen"
+      ],
+      "aliases_de_de": [
+        "Wand entfernen",
+        "Zwischenwand entfernen",
+        "Wand abreißen"
       ]
     },
     {
@@ -28319,6 +28504,14 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 24,
+        "price_from_quote": false,
+        "service_job": "boiler.entkalken",
+        "first_after_months": 24,
+        "basis_de": "Erste Wartung 24 Monate nach dem Einbau; danach: Alle 2 bis 4 Jahre, je nach Wasserhärte (megabad.com, 09.11.2026); Vorschlag 24 Monate, bitte anpassen"
+      },
       "guided_form": [
         {
           "key": "liter",
@@ -29252,7 +29445,19 @@
         "follow_ups": [
           "dach.kaminkehren"
         ],
-        "basis_de": "Thermenwartung jährlich (Wartungsvertrag laut Herstellerpreisliste)"
+        "basis_de": "Thermenwartung jährlich (Wartungsvertrag laut Herstellerpreisliste)",
+        "contract_discount": {
+          "pct": 15,
+          "source": {
+            "url": "https://edge.sitecorecloud.io/bdrthermea1-platform-production-864a/media/Project/Broetje/Broetje/PDF/Service/Wartung/Preisuebersicht-Wartung-04-26.pdf",
+            "figure": "Gas-Heizwerttherme 310 € im Wartungsvertrag, 365 € einmalige Wartung",
+            "unit": "psch",
+            "as_of": "2026-04",
+            "vat": "gross",
+            "country": "DE"
+          },
+          "basis_de": "Im Wartungsvertrag rund 15 % unter der Einzelwartung (Brötje Preisübersicht 04/2026: 310 € statt 365 €)"
+        }
       },
       "guided_form": [
         {
@@ -30660,6 +30865,30 @@
       "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 48,
+        "price_from_quote": true,
+        "cadence_from": {
+          "objekt": {
+            "gewerbe": {
+              "cadence": "every_n_months",
+              "interval_months": 48
+            },
+            "wohnung": null,
+            "haus": null
+          }
+        },
+        "basis_de": "Ortsfeste Anlagen in Betrieben nach DGUV Vorschrift 3 (DE) alle 4 Jahre; für Wohnungen kein fester Vertrag. In Österreich bitte anpassen.",
+        "source": {
+          "url": "https://forum-verlag.com/fachwissen/elektrosicherheit-und-elektrotechnik/prueffristen-nach-dguv-v3/",
+          "figure": "ortsveränderlich 6 Monate (Baustelle 3), bis 1 bzw. 2 Jahre bei Fehlerquote < 2 %; ortsfest 4 Jahre",
+          "unit": "Monate",
+          "as_of": "2023-04-14",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      },
       "hours_factor": {
         "DE": 0.65
       },
@@ -30996,6 +31225,36 @@
       "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 6,
+        "price_from_quote": true,
+        "cadence_from": {
+          "geraeteart": {
+            "buero": {
+              "cadence": "every_n_months",
+              "interval_months": 6
+            },
+            "werkstatt": {
+              "cadence": "every_n_months",
+              "interval_months": 6
+            },
+            "baustelle": {
+              "cadence": "every_n_months",
+              "interval_months": 3
+            }
+          }
+        },
+        "basis_de": "DGUV Vorschrift 3 (DE): alle 6 Monate, Baustellengeräte alle 3 Monate; bei einer Fehlerquote unter 2 % bis 1 Jahr (Werkstatt) bzw. 2 Jahre (Büro). In Österreich bitte nach eigener Vorgabe anpassen.",
+        "source": {
+          "url": "https://forum-verlag.com/fachwissen/elektrosicherheit-und-elektrotechnik/prueffristen-nach-dguv-v3/",
+          "figure": "ortsveränderlich 6 Monate (Baustelle 3), bis 1 bzw. 2 Jahre bei Fehlerquote < 2 %; ortsfest 4 Jahre",
+          "unit": "Monate",
+          "as_of": "2023-04-14",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      },
       "guided_form": [
         {
           "key": "anzahl",
@@ -32838,6 +33097,13 @@
       "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "elektrik.zaehlerschrank",
+          "reason_de": "Wenn der Zählerschrank für die Wallbox nicht ausreicht.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "entfernung",
@@ -34612,6 +34878,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Wand durchbrechen",
+        "Türdurchbruch"
+      ],
+      "aliases_de_de": [
+        "Wand durchbrechen",
+        "Türdurchbruch"
       ]
     },
     {
@@ -36515,6 +36789,38 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "fenster.rolladen",
+          "reason_de": "Beim Fenstertausch lässt sich ein Rollladen gleich mit einbauen.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "montage.fliegengitter",
+          "reason_de": "Insektenschutz passend zu den neuen Fenstern.",
+          "answers_preset": {}
+        }
+      ],
+      "version_axis": {
+        "question": "rahmen",
+        "versions": [
+          {
+            "value": "kunststoff",
+            "name_de": "Gut",
+            "spec_de": "Kunststoffrahmen"
+          },
+          {
+            "value": "holz",
+            "name_de": "Besser",
+            "spec_de": "Holzrahmen"
+          },
+          {
+            "value": "holz_alu",
+            "name_de": "Best",
+            "spec_de": "Holz-Alu-Rahmen"
+          }
+        ]
+      },
       "guided_form": [
         {
           "key": "anzahl",
@@ -38190,6 +38496,26 @@
       "condition_axis": "umfeld",
       "access_axis": "dach",
       "vat_treatment_de": null,
+      "version_axis": {
+        "question": "ri_material",
+        "versions": [
+          {
+            "value": "kunststoff",
+            "name_de": "Gut",
+            "spec_de": "Kunststoffrinne"
+          },
+          {
+            "value": "zink",
+            "name_de": "Besser",
+            "spec_de": "Titanzinkrinne"
+          },
+          {
+            "value": "kupfer",
+            "name_de": "Best",
+            "spec_de": "Kupferrinne"
+          }
+        ]
+      },
       "guided_form": [
         {
           "key": "ri_fallrohr",
@@ -38840,6 +39166,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Kaminkehrer",
+        "Rauchfangkehrer"
+      ],
+      "aliases_de_de": [
+        "Kaminkehrer",
+        "Schornsteinfeger"
       ]
     },
     {
@@ -39484,6 +39818,18 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "heizung.hydraulischer_abgleich",
+          "reason_de": "Hydraulischer Abgleich für einen effizienten Betrieb.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "heizung.heizkoerper",
+          "reason_de": "Zu kleine Heizkörper gegen größere tauschen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "wp_abgabe",
@@ -39862,6 +40208,13 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "service_job": "dach.kaminkehren",
+        "first_after_months": 12,
+        "basis_de": "Erste Wartung 12 Monate nach dem Einbau; danach: Jahrestarif (Kehrtarif Wien 2026; DE: Kosten je Jahr)"
+      },
       "guided_form": [
         {
           "key": "ko_boden",
@@ -40145,6 +40498,23 @@
       "condition_axis": "none",
       "access_axis": "none",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "umzug.entruempelung",
+          "reason_de": "Was nicht mit umzieht, vorher entrümpeln.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "reinigung.grundreinigung",
+          "reason_de": "Endreinigung der alten Wohnung zur Übergabe.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "montage.kueche",
+          "reason_de": "Küche in der neuen Wohnung montieren.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "volumen",
@@ -40508,6 +40878,17 @@
             ]
           }
         }
+      ],
+      "aliases_de_at": [
+        "Umzugsfirma",
+        "Umzugsunternehmen",
+        "Umzugshelfer",
+        "Übersiedlung"
+      ],
+      "aliases_de_de": [
+        "Umzugsfirma",
+        "Umzugsunternehmen",
+        "Umzugshelfer"
       ]
     },
     {
@@ -40771,6 +41152,7 @@
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "flaeche",
@@ -41047,6 +41429,7 @@
         "price_from_quote": true,
         "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren"
       },
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "anzahl",
@@ -41271,6 +41654,7 @@
         "price_from_quote": true,
         "basis_de": "Wöchentliche Reinigung (Marktbeispiel trustlocal.de 2026)"
       },
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "geschosse",
@@ -42166,6 +42550,7 @@
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "flaeche",
@@ -42344,6 +42729,7 @@
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "anzahl",
@@ -42747,6 +43133,7 @@
         "billing": "monthly",
         "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren; Marktpreise je m² und Monat (meister-job.de 2026)"
       },
+      "tax_35a_class": "none",
       "guided_form": [
         {
           "key": "flaeche",
@@ -43395,6 +43782,14 @@
             ]
           }
         }
+      ],
+      "aliases_de_at": [
+        "Photovoltaik",
+        "Solaranlage Strom"
+      ],
+      "aliases_de_de": [
+        "Photovoltaik",
+        "Solaranlage Strom"
       ]
     },
     {
@@ -45911,6 +46306,7 @@
       "access_axis": "werkstatt",
       "vat_treatment_de": null,
       "setup_label_de": "Fahrzeugannahme und Dokumentation",
+      "tax_35a_class": "none",
       "guided_form": [
         {
           "key": "kfz_klasse",
@@ -46061,6 +46457,7 @@
       "access_axis": "werkstatt",
       "vat_treatment_de": null,
       "setup_label_de": "Fahrzeugannahme und Dokumentation",
+      "tax_35a_class": "none",
       "guided_form": [
         {
           "key": "kfz_leistung",
@@ -46207,6 +46604,7 @@
       "access_axis": "werkstatt",
       "vat_treatment_de": null,
       "setup_label_de": "Fahrradannahme und Probefahrt",
+      "tax_35a_class": "none",
       "guided_form": [
         {
           "key": "fr_umfang",
@@ -46399,6 +46797,20 @@
       "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "service_job": "klima.wartung",
+        "first_after_months": 12,
+        "basis_de": "Erste Wartung 12 Monate nach dem Einbau; danach: Wartung einmal im Jahr (ADAC, 30.06.2026)"
+      },
+      "cross_sell": [
+        {
+          "job_key": "klima.wartung",
+          "reason_de": "Jährliche Wartung der neuen Klimaanlage.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "kl_geraet",
@@ -46846,7 +47258,19 @@
       "recurrence": {
         "cadence": "yearly",
         "price_from_quote": true,
-        "basis_de": "Wartung einmal im Jahr (ADAC, 30.06.2026)"
+        "basis_de": "Wartung einmal im Jahr (ADAC, 30.06.2026)",
+        "contract_discount": {
+          "pct": 10,
+          "source": {
+            "url": "https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag_Klimaanlage_2026-latest.pdf",
+            "figure": "Klimaanlage ab 185 € im Wartungsvertrag (Sammelwartung), ab 205 € Einzelwartung",
+            "unit": "psch",
+            "as_of": "2026-03",
+            "vat": "gross",
+            "country": "AT"
+          },
+          "basis_de": "Im Wartungsvertrag rund 10 % unter der Einzelwartung (Mitterhuemer 2026: ab 185 € statt ab 205 €)"
+        }
       },
       "guided_form": [
         {
@@ -50284,5 +50708,431 @@
         }
       ]
     }
-  ]
+  ],
+  "bundles": {
+    "mieterwechsel": {
+      "label_de": "Mieterwechsel: Wohnung übergabefertig machen",
+      "aliases_de": [
+        "Mieterwechsel",
+        "Wohnungsübergabe",
+        "Wohnung übergabefertig",
+        "Wohnung renovieren Auszug",
+        "Auszugsrenovierung"
+      ],
+      "unit": "m2",
+      "inputs": [
+        {
+          "key": "wohnflaeche",
+          "label_de": "Wohnfläche",
+          "unit": "m2",
+          "default": 60
+        }
+      ],
+      "positions": [
+        {
+          "job_key": "maler.wohnung_komplett",
+          "qty": null,
+          "qty_from": "wohnflaeche",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "fliesen.silikonfugen",
+          "qty": 8,
+          "qty_from": "",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "reinigung.grundreinigung",
+          "qty": null,
+          "qty_from": "wohnflaeche",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "boden.parkett_schleifen",
+          "qty": null,
+          "qty_from": "wohnflaeche",
+          "factor": 0.6,
+          "optional": true,
+          "answers": {}
+        }
+      ],
+      "band": null,
+      "reference": null,
+      "sources": []
+    },
+    "bad_teilsanierung": {
+      "label_de": "Bad-Teilsanierung (ohne Fliesen abschlagen)",
+      "aliases_de": [
+        "Bad renovieren ohne Fliesen abschlagen",
+        "Bad Teilsanierung",
+        "Badrenovierung",
+        "Bad modernisieren",
+        "Badewanne raus Dusche rein"
+      ],
+      "unit": "psch",
+      "inputs": [],
+      "positions": [
+        {
+          "job_key": "sanitaer.wc_tauschen",
+          "qty": 1,
+          "qty_from": "",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "sanitaer.waschtisch",
+          "qty": 1,
+          "qty_from": "",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "sanitaer.wanne_zu_dusche",
+          "qty": 1,
+          "qty_from": "",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "fliesen.silikonfugen",
+          "qty": 8,
+          "qty_from": "",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "elektrik.leuchte_montieren",
+          "qty": 1,
+          "qty_from": "",
+          "factor": 1.0,
+          "optional": true,
+          "answers": {}
+        }
+      ],
+      "band": null,
+      "reference": null,
+      "sources": []
+    },
+    "wohnung_sanieren": {
+      "label_de": "Wohnung sanieren (Innenausbau)",
+      "aliases_de": [
+        "Wohnung sanieren",
+        "Wohnung komplett sanieren",
+        "Wohnungssanierung",
+        "Komplettsanierung Wohnung",
+        "Kernsanierung Wohnung",
+        "Wohnung renovieren Kosten"
+      ],
+      "unit": "m2",
+      "inputs": [
+        {
+          "key": "wohnflaeche",
+          "label_de": "Wohnfläche",
+          "unit": "m2",
+          "default": 75
+        },
+        {
+          "key": "badflaeche",
+          "label_de": "Badfläche",
+          "unit": "m2",
+          "default": 7
+        },
+        {
+          "key": "tueren",
+          "label_de": "Innentüren",
+          "unit": "Stk",
+          "default": 4
+        }
+      ],
+      "positions": [
+        {
+          "job_key": "boden.belag_entfernen",
+          "qty": null,
+          "qty_from": "wohnflaeche-badflaeche",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "elektrik.wohnung_neuinstallation",
+          "qty": null,
+          "qty_from": "wohnflaeche",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "sanitaer.bad_komplett",
+          "qty": null,
+          "qty_from": "badflaeche",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "maler.wohnung_komplett",
+          "qty": null,
+          "qty_from": "wohnflaeche",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "boden.vinyl",
+          "qty": null,
+          "qty_from": "wohnflaeche-badflaeche",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "tischler.innentuer",
+          "qty": null,
+          "qty_from": "tueren",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "reinigung.bauendreinigung",
+          "qty": null,
+          "qty_from": "wohnflaeche",
+          "factor": 1.0,
+          "optional": false,
+          "answers": {}
+        },
+        {
+          "job_key": "heizung.heizkoerper",
+          "qty": 4,
+          "qty_from": "",
+          "factor": 1.0,
+          "optional": true,
+          "answers": {}
+        },
+        {
+          "job_key": "fenster.tausch",
+          "qty": 4,
+          "qty_from": "",
+          "factor": 1.0,
+          "optional": true,
+          "answers": {}
+        }
+      ],
+      "band": null,
+      "reference": {
+        "AT": {
+          "per_m2": [
+            1000,
+            2000
+          ],
+          "source": {
+            "url": "https://www.infina.at/ratgeber/kernsanierung/",
+            "figure": "Kernsanierung 1.000-2.000 €/m² (inkl. Fassade, Dach, Fenster, Haustechnik)",
+            "unit": "m2",
+            "as_of": "2026-11-19",
+            "vat": "unknown",
+            "country": "AT"
+          }
+        },
+        "DE": {
+          "per_m2": [
+            1500,
+            2500
+          ],
+          "source": {
+            "url": "https://www.clean-invoice.com/wissen/allgemein/kernsanierung-kosten",
+            "figure": "Kernsanierung Haus 1.500-2.500 €/m² (inkl. Gebäudehülle, Heizung)",
+            "unit": "m2",
+            "as_of": "2026-03-16",
+            "vat": "unknown",
+            "country": "DE"
+          }
+        },
+        "scope_de": "Kernsanierung inkl. Fassade, Dach, Fenster und Heizung"
+      },
+      "sources": [
+        {
+          "url": "https://www.infina.at/ratgeber/kernsanierung/",
+          "figure": "Kernsanierung 1.000-2.000 €/m² (inkl. Fassade, Dach, Fenster, Haustechnik)",
+          "unit": "m2",
+          "as_of": "2026-11-19",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/kernsanierung-kosten",
+          "figure": "Kernsanierung Haus 1.500-2.500 €/m² (inkl. Gebäudehülle, Heizung)",
+          "unit": "m2",
+          "as_of": "2026-03-16",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ]
+    }
+  },
+  "subsidies": {
+    "kfw_458": {
+      "country": "DE",
+      "kind": "grant",
+      "model": "kfw_458",
+      "label_de": "KfW-Heizungsförderung (Zuschuss 458)",
+      "jobs": [
+        "heizung.waermepumpe"
+      ],
+      "base_pct": 30,
+      "kgb": {
+        "pct": 16,
+        "step_pct": 4,
+        "first_step": "2027-02-01",
+        "none_from": "2028-08-01"
+      },
+      "income_bonus": [
+        [
+          30000,
+          40
+        ],
+        [
+          40000,
+          30
+        ],
+        [
+          50000,
+          10
+        ]
+      ],
+      "child_extra_zve": 10000,
+      "max_pct": 70,
+      "max_pct_low_income": 80,
+      "low_income_zve": 30000,
+      "cap_first_we": 28000,
+      "cap_step": 750,
+      "cap_first_step": "2027-02-01",
+      "cap_we_2_6": 15000,
+      "cap_we_7": 8000,
+      "steps": [
+        "02-01",
+        "08-01"
+      ],
+      "apply_before_start": true,
+      "flow_de": "Antrag bei der KfW vor Beginn des Vorhabens; der Liefer- und Leistungsvertrag braucht eine Bedingung, die an die Förderzusage geknüpft ist.",
+      "requirements_de": "Boni nur für die selbst bewohnte Wohnung; Vermieter erhalten die Grundförderung. Die Anlage muss auf der BAFA-Liste förderfähiger Wärmeerzeuger stehen.",
+      "source": {
+        "url": "https://www.kfw.de/inlandsfoerderung/Privatpersonen/Bestehende-Immobilie/F%C3%B6rderprodukte/Heizungsf%C3%B6rderung-f%C3%BCr-Privatpersonen-Wohngeb%C3%A4ude-(458)/",
+        "figure": "30 % Grundförderung, KGB 16 % (−4 Punkte je Halbjahr ab 01.02.2027), Einkommensbonus 40/30/10 %, max. 70 % (80 %), 28.000 € erste WE (−750 € je Halbjahr)",
+        "unit": "% der förderfähigen Kosten",
+        "as_of": "2026-12-24",
+        "vat": "gross",
+        "country": "DE"
+      }
+    },
+    "beg_em_huelle": {
+      "country": "DE",
+      "kind": "grant",
+      "model": "beg_em_huelle",
+      "label_de": "BAFA-Förderung Gebäudehülle (BEG EM)",
+      "jobs": [
+        "fenster.tausch",
+        "haustuer.tausch",
+        "dachfenster.einbau",
+        "maler.wdvs"
+      ],
+      "base_pct": 15,
+      "isfp_pct": 5,
+      "caps": [
+        30000,
+        15000,
+        8000
+      ],
+      "caps_isfp": [
+        60000,
+        30000,
+        15000
+      ],
+      "min_gross": 300,
+      "apply_before_start": null,
+      "flow_de": "Antrag beim BAFA mit einem Energieeffizienz-Experten (EEE); der iSFP-Bonus setzt einen individuellen Sanierungsfahrplan voraus.",
+      "requirements_de": "Die technischen Mindestanforderungen der BEG müssen erfüllt sein; der iSFP-Bonus gilt bei einer Wohneinheit erst für Kosten über 30.000 €.",
+      "source": {
+        "url": "https://www.bafa.de/DE/Energie/Effiziente_Gebaeude/Sanierung_Wohngebaeude/Gebaeudehuelle/gebaeudehuelle_node.html",
+        "figure": "15 %, iSFP +5 % über 30.000 €, max. 30.000 € (60.000 € mit iSFP) erste WE, min. 300 € brutto",
+        "unit": "% der förderfähigen Ausgaben",
+        "as_of": "2026-10",
+        "vat": "gross",
+        "country": "DE"
+      }
+    },
+    "estg_35c": {
+      "country": "DE",
+      "kind": "tax",
+      "model": "estg_35c",
+      "label_de": "Steuerermäßigung für energetische Sanierung (§ 35c EStG)",
+      "jobs": [
+        "fenster.tausch",
+        "haustuer.tausch",
+        "dachfenster.einbau",
+        "maler.wdvs",
+        "heizung.waermepumpe",
+        "heizung.hydraulischer_abgleich"
+      ],
+      "pct_years": [
+        7,
+        7,
+        6
+      ],
+      "year_caps": [
+        14000,
+        14000,
+        12000
+      ],
+      "cap_total": 40000,
+      "apply_before_start": false,
+      "flow_de": "Über die Einkommensteuererklärung, verteilt auf drei Jahre; Bescheinigung des Fachunternehmens nach amtlichem Muster.",
+      "requirements_de": "Gebäude älter als zehn Jahre und selbst bewohnt. Nicht zusammen mit § 35a oder einem Zuschuss bzw. zinsverbilligten Kredit für dieselbe Maßnahme. Zeitlicher Anwendungsbereich (§ 52 EStG): bitte prüfen.",
+      "alternative_to": [
+        "kfw_458",
+        "beg_em_huelle"
+      ],
+      "source": {
+        "url": "https://www.gesetze-im-internet.de/estg/__35c.html",
+        "figure": "7 % + 7 % + 6 % der Aufwendungen, max. 40.000 € je Objekt",
+        "unit": "% der Aufwendungen",
+        "as_of": "2026-12-24",
+        "vat": "gross",
+        "country": "DE"
+      }
+    },
+    "at_kesseltausch": {
+      "country": "AT",
+      "kind": "grant",
+      "model": "flow_only",
+      "label_de": "Kesseltausch (Bundesförderung, Ein-/Zweifamilienhaus und Reihenhaus)",
+      "jobs": [
+        "heizung.waermepumpe"
+      ],
+      "apply_before_start": false,
+      "register_first": true,
+      "next_round_from": "2027-01-04",
+      "flow_de": "Zuerst registrieren, dann den Heizungstausch umsetzen; der Antrag folgt nach Abschluss und Abrechnung, spätestens neun Monate nach der Registrierung. Anträge für 2027 ab 04.01.2027.",
+      "requirements_de": "Für Privatpersonen beim Umstieg von einer fossilen Heizung. Die Förderhöhe bitte auf umweltfoerderung.at prüfen.",
+      "amount_note_de": "Förderhöhe bitte auf umweltfoerderung.at prüfen.",
+      "source": {
+        "url": "https://www.bmluk.gv.at/service/presse/klima-umwelt/2026/kesseltausch-startet-neu-foerderung.html",
+        "figure": "Registrierung vor Umsetzung, Antrag nach Abschluss und Abrechnung, max. 9 Monate; 2027 ab 04.01.2027 (Beträge auf umweltfoerderung.at nicht bestätigt)",
+        "unit": "Ablauf",
+        "as_of": "2026-10-29",
+        "vat": "unknown",
+        "country": "AT"
+      }
+    }
+  }
 }

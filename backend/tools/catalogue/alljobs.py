@@ -110,6 +110,9 @@ NONE_AXIS_FOLDED = axes.fold_none_axis_uplift(ALL_JOBS)
 # so their sourced hours are not folded again. See `recur.py`.
 import recur  # noqa: E402
 recur.apply(ALL_JOBS)
+# Wave E P04: § 35a class, cross-sell and version axis per job (no prices).
+import links_gold  # noqa: E402
+links_gold.apply(ALL_JOBS)
 # The structured sources (Wave D, E17): every job's pages, figures, dates and
 # VAT, kept in one table so the whole catalogue's evidence can be read and
 # checked in one place (see `sources.py`; export.py derives confidence from it).

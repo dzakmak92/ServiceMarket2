@@ -141,7 +141,10 @@ def test_suggestion_after_an_accepted_therme_wartung():
     assert len(s) == 1
     s = s[0]
     assert s["cadence"] == "yearly" and s["starts_on"] == "2027-12-20"
-    assert s["price_per_visit"] == 250.0 and s["customer_id"] == "c-1"
+    # Wave E P04 (bundles_upsell-07): the contract is the sourced 15 % below
+    # the single visit (Brötje 04/2026); the form opens on the contract price.
+    assert s["price_single"] == 250.0 and s["price_contract"] == 212.5
+    assert s["price_per_visit"] == 212.5 and s["customer_id"] == "c-1"
     assert [f["job_key"] for f in s["follow_ups"]] == ["dach.kaminkehren"]
 
 

@@ -223,6 +223,108 @@ RULES = {
 }
 
 
+# Wave E P04 (maler-02, dach_fassade-19) ───────────────────────────────────
+#
+# Every offered job (trade in OFFERED_TRADES, not hidden) is found by at
+# least one German customer word (`aliases_de_de`, words.py) and has a lead
+# form of at least two buyer questions (VortexUnit). Most offered jobs have
+# neither yet; the data packages add them. So this rule reports: a job that
+# is NOT on the lists below and still offends fails the build (a new job
+# must bring its words), and a listed job that no longer offends is printed
+# by `stale_job_words` for its package to take off the list. The lists may
+# only shrink.
+WORDS_ALLOW_NO_DE_ALIAS = frozenset({
+    "abriss.estrich", "boden.ausgleich", "dachfenster.einbau", "elektrik.leitung_verlegen",
+    "elektrik.rauchmelder", "elektrik.smarthome", "elektrik.zaehlerschrank",
+    "fenster.markise", "fliesen.abdichtung", "fliesen.entfernen_dickbett",
+    "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren", "fliesen.grossformat",
+    "fliesen.mosaik", "fliesen.terrasse", "fliesen.treppe", "garagentor.tausch",
+    "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
+    "garten.hecke_pflanzen", "garten.mauer_gabione", "garten.pool", "garten.rasen_neu",
+    "garten.treppe_aussen", "garten.vertikutieren", "haustuer.tausch",
+    "maler.bodenbeschichtung", "maler.designtapete", "maler.fassade_reinigen",
+    "maler.holzschutz", "maler.schimmel_putz", "maler.spachteln_q3", "maler.spachteln_q4",
+    "maler.strukturputz", "maurer.wand_mauern", "montage.innentuer",
+    "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage", "sanitaer.bad_basis",
+    "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
+    "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
+    "umzug.entruempelung",
+})
+WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
+    "abriss.estrich", "abriss.nichttragende_wand", "boden.ausgleich",
+    "boden.belag_entfernen", "boden.parkett", "boden.teppich", "boiler.entkalken",
+    "dach.flachdach", "dach.ziegel_umdecken", "dachfenster.einbau",
+    "elektrik.aussensteckdose", "elektrik.datendose", "elektrik.einbauspots",
+    "elektrik.gegensprechanlage", "elektrik.geraetepruefung", "elektrik.herdanschluss",
+    "elektrik.leitung_verlegen", "elektrik.leuchte_montieren", "elektrik.rauchmelder",
+    "elektrik.schalter_tauschen", "elektrik.smarthome", "elektrik.verteiler_klein",
+    "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank", "fenster.markise",
+    "fenster.rolladen", "fliesen.abdichtung", "fliesen.einzelne_ersetzen",
+    "fliesen.entfernen_dickbett", "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren",
+    "fliesen.grossformat", "fliesen.mosaik", "fliesen.sockelleisten", "fliesen.terrasse",
+    "fliesen.treppe", "garagentor.tausch", "garten.baumfaellung", "garten.baumschnitt",
+    "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
+    "garten.hecke_pflanzen", "garten.laub", "garten.mauer_gabione", "garten.pool",
+    "garten.rasen_neu", "garten.rollrasen", "garten.sichtschutz", "garten.terrasse_holz",
+    "garten.treppe_aussen", "garten.vertikutieren", "garten.winterdienst", "garten.zaun",
+    "glaser.scheibe", "haustuer.tausch", "heizung.entlueften_check",
+    "heizung.fussbodenheizung", "heizung.heizkoerper", "heizung.hydraulischer_abgleich",
+    "heizung.kaminofen", "heizung.notdienst_ausfall", "heizung.thermostatventile",
+    "klima.split_montage", "klima.wartung", "maler.bodenbeschichtung", "maler.decke",
+    "maler.designtapete", "maler.fassade_reinigen", "maler.heizkoerper_lackieren",
+    "maler.holzfenster_streichen", "maler.holzschutz", "maler.risse_sanieren",
+    "maler.schimmel_putz", "maler.spachteln_q3", "maler.spachteln_q4",
+    "maler.strukturputz", "maler.tapete_entfernen", "maler.tapezieren",
+    "maler.tuer_lackieren", "maler.wdvs", "maurer.durchbruch", "maurer.wand_mauern",
+    "montage.fliegengitter", "montage.innentuer", "montage.kueche", "montage.markise",
+    "montage.moebel", "montage.regal", "montage.rollladen", "montage.schliesszylinder",
+    "montage.stunde", "montage.tv_wandhalterung", "reinigung.bauendreinigung",
+    "reinigung.fenster", "reinigung.graffiti", "reinigung.hausbetreuung",
+    "reinigung.polster", "reinigung.polstermoebel", "reinigung.schaedlinge",
+    "reinigung.tiefgarage", "reinigung.unterhalt_buero", "sanitaer.bad_basis",
+    "sanitaer.badewanne_tausch", "sanitaer.dichtheitspruefung", "sanitaer.duschkabine",
+    "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt", "sanitaer.rohrbruch",
+    "sanitaer.spuelkasten", "sanitaer.steigleitung", "sanitaer.therme_tausch",
+    "sanitaer.waschmaschinenanschluss", "sanitaer.waschtisch", "schluessel.tueroeffnung",
+    "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
+    "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
+    "umzug.entruempelung", "umzug.wohnung",
+})
+
+
+def _offered_jobs(jobs):
+    return [j for j in jobs if j.trade in _E.OFFERED_TRADES and not j.hidden]
+
+
+def job_words(jobs):
+    """New offered jobs without a German alias or a two-question lead form."""
+    import words
+    out = []
+    for j in _offered_jobs(jobs):
+        if not words.aliases(j.key)[1] and j.key not in WORDS_ALLOW_NO_DE_ALIAS:
+            out.append(f"{j.key}: no German customer word (words.ALIASES)")
+        if (len(words.BUYER_QUESTIONS.get(j.key) or []) < 2
+                and j.key not in WORDS_ALLOW_FEW_BUYER_QUESTIONS):
+            out.append(f"{j.key}: fewer than 2 buyer questions (words.BUYER_QUESTIONS)")
+    return out
+
+
+def stale_job_words(jobs):
+    """Listed jobs that no longer offend (reported, not failed)."""
+    import words
+    by_key = {j.key: j for j in _offered_jobs(jobs)}
+    out = [f"{k}: has a German alias now, take it off WORDS_ALLOW_NO_DE_ALIAS"
+           for k in sorted(WORDS_ALLOW_NO_DE_ALIAS)
+           if k not in by_key or words.aliases(k)[1]]
+    out += [f"{k}: has a lead form now, take it off WORDS_ALLOW_FEW_BUYER_QUESTIONS"
+            for k in sorted(WORDS_ALLOW_FEW_BUYER_QUESTIONS)
+            if k not in by_key or len(words.BUYER_QUESTIONS.get(k) or []) >= 2]
+    return out
+
+
+RULES["offered job: German alias and lead form"] = job_words
+
+
 def run(jobs):
     """{rule: [problems]} for every rule that found something."""
     return {name: p for name, fn in RULES.items() if (p := fn(jobs))}

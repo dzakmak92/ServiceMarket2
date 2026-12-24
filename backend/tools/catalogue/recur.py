@@ -165,6 +165,103 @@ RECURRENCE = {
 CADENCES = {"weekly", "fortnightly", "monthly", "quarterly", "seasonal", "on_demand",
             "yearly", "every_n_months"}
 
+# Wave E P04 ─────────────────────────────────────────────────────────────
+#
+# bundles_upsell-04: an installation starts its maintenance. The install job
+# names the job that prices each later visit (`service_job`) and when the
+# first one is due (`first_after_months`); `/recurring/suggest` prices that
+# visit with `estimate(service_job)` instead of copying the installation's
+# price. Cadence, discount and basis come from the service job's own entry.
+# Only pairs whose two jobs exist today; the data packages add the rest
+# (Wärmepumpe, PV, ...) when their service jobs land.
+INSTALL_SERVICE = {
+    "sanitaer.therme_tausch": {"service_job": "sanitaer.therme_wartung", "first_after_months": 12},
+    "klima.split_montage": {"service_job": "klima.wartung", "first_after_months": 12},
+    "sanitaer.boiler": {"service_job": "boiler.entkalken", "first_after_months": 24},
+    "heizung.kaminofen": {"service_job": "dach.kaminkehren", "first_after_months": 12},
+}
+
+# bundles_upsell-07: what a maintenance contract costs against a single
+# visit, from a price list that states both. `pct` off the single price, the
+# pro edits it in the form.
+#  · Brötje "Preisübersicht Wartungspauschalen (Stand 04/2026)", opened
+#    24.12.2026, all prices inkl. MwSt.: Gas-Heizwerttherme 310,00 €
+#    "Pauschale Wartungsvertrag", 365,00 € "Pauschale einmalige Wartung"
+#    -> 1 - 310/365 = 15.1 %, taken as 15 %. DE.
+#  · Mitterhuemer "Wartungsvertrag Klimaanlage 2026", opened 24.12.2026:
+#    "ab € 205,00 Pauschalbetrag für Einzelwartung, inkl. MWSt.", "ab
+#    € 185,00 Pauschalbetrag für Sammelwartung" im Wartungsvertrag
+#    -> 1 - 185/205 = 9.8 %, taken as 10 %. AT.
+SRC_BROETJE_VERTRAG = {
+    "url": "https://edge.sitecorecloud.io/bdrthermea1-platform-production-864a/media/Project/Broetje/Broetje/PDF/Service/Wartung/Preisuebersicht-Wartung-04-26.pdf",
+    "figure": "Gas-Heizwerttherme 310 € im Wartungsvertrag, 365 € einmalige Wartung",
+    "unit": "psch", "as_of": "2026-04", "vat": "gross", "country": "DE"}
+SRC_MITTERHUEMER_VERTRAG = {
+    "url": "https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag_Klimaanlage_2026-latest.pdf",
+    "figure": "Klimaanlage ab 185 € im Wartungsvertrag (Sammelwartung), ab 205 € Einzelwartung",
+    "unit": "psch", "as_of": "2026-03", "vat": "gross", "country": "AT"}
+CONTRACT_DISCOUNT = {
+    "sanitaer.therme_wartung": {"pct": 15, "source": SRC_BROETJE_VERTRAG,
+                                "basis_de": "Im Wartungsvertrag rund 15 % unter der Einzelwartung "
+                                            "(Brötje Preisübersicht 04/2026: 310 € statt 365 €)"},
+    "klima.wartung": {"pct": 10, "source": SRC_MITTERHUEMER_VERTRAG,
+                      "basis_de": "Im Wartungsvertrag rund 10 % unter der Einzelwartung "
+                                  "(Mitterhuemer 2026: ab 185 € statt ab 205 €)"},
+}
+
+# bundles_upsell-12: a cadence that depends on the answer may carry its own
+# interval. A table value is then {"cadence": "every_n_months",
+# "interval_months": n} instead of a bare cadence. FORUM VERLAG "Prüffristen
+# nach DGUV V3" (14.04.2023, opened 24.12.2026): ortsveränderliche
+# Betriebsmittel "sollten alle 6 Monate, auf Baustellen alle 3 Monate" geprüft
+# werden; at a Fehlerquote under 2 % the interval may grow to one year
+# (Baustellen, Werkstätten) or two years (Büros). Ortsfeste Anlagen: 4 Jahre.
+# German rules; in Austria the pro sets the interval (basis_de says so).
+SRC_DGUV_FRISTEN = {
+    "url": "https://forum-verlag.com/fachwissen/elektrosicherheit-und-elektrotechnik/prueffristen-nach-dguv-v3/",
+    "figure": "ortsveränderlich 6 Monate (Baustelle 3), bis 1 bzw. 2 Jahre bei Fehlerquote < 2 %; ortsfest 4 Jahre",
+    "unit": "Monate", "as_of": "2023-04-14", "vat": "unknown", "country": "DE"}
+_EVERY = lambda n: {"cadence": "every_n_months", "interval_months": n}  # noqa: E731
+INTERVAL_RECURRENCE = {
+    "elektrik.geraetepruefung": {
+        "cadence": "every_n_months", "interval_months": 6, "price_from_quote": True,
+        "cadence_from": {"geraeteart": {"buero": _EVERY(6), "werkstatt": _EVERY(6),
+                                        "baustelle": _EVERY(3)}},
+        "basis_de": "DGUV Vorschrift 3 (DE): alle 6 Monate, Baustellengeräte alle 3 Monate; "
+                    "bei einer Fehlerquote unter 2 % bis 1 Jahr (Werkstatt) bzw. 2 Jahre (Büro). "
+                    "In Österreich bitte nach eigener Vorgabe anpassen.",
+        "source": SRC_DGUV_FRISTEN},
+    "elektrik.e_befund": {
+        "cadence": "every_n_months", "interval_months": 48, "price_from_quote": True,
+        "cadence_from": {"objekt": {"gewerbe": _EVERY(48), "wohnung": None, "haus": None}},
+        "basis_de": "Ortsfeste Anlagen in Betrieben nach DGUV Vorschrift 3 (DE) alle 4 Jahre; "
+                    "für Wohnungen kein fester Vertrag. In Österreich bitte anpassen.",
+        "source": SRC_DGUV_FRISTEN},
+}
+
+
+def _p04_recurrence(by_key, problems) -> dict:
+    """The Wave E P04 rows, merged into RECURRENCE by `apply`."""
+    out = {k: dict(v) for k, v in INTERVAL_RECURRENCE.items()}
+    for key, disc in CONTRACT_DISCOUNT.items():
+        if not 0 < disc["pct"] < 50:
+            problems.append(f"{key}: contract discount {disc['pct']} %")
+        out[key] = {**RECURRENCE.get(key, {}), **out.get(key, {}), "contract_discount": dict(disc)}
+    for key, link in INSTALL_SERVICE.items():
+        svc = {**RECURRENCE.get(link["service_job"], {}), **out.get(link["service_job"], {})}
+        if not svc:
+            problems.append(f"{key}: service job {link['service_job']!r} does not recur")
+            continue
+        if key in RECURRENCE:
+            problems.append(f"{key}: an installation already recurs on its own")
+        out[key] = {"cadence": svc["cadence"], "interval_months": svc.get("interval_months"),
+                    "price_from_quote": False, **link,
+                    "basis_de": f"Erste Wartung {link['first_after_months']} Monate nach dem "
+                                f"Einbau; danach: {svc.get('basis_de', '')}"}
+        if out[key]["interval_months"] is None:
+            del out[key]["interval_months"]
+    return out
+
 
 def apply(jobs) -> None:
     """Add the optional operations and the recurrence. Run after the hours
@@ -191,7 +288,10 @@ def apply(jobs) -> None:
         src = OPTIONAL_SOURCES.get(key)
         if src and src not in job.sources:
             job.sources.append(src)
-    for key, rec in RECURRENCE.items():
+    unknown = sorted((set(INSTALL_SERVICE) | set(CONTRACT_DISCOUNT) | set(INTERVAL_RECURRENCE)
+                      | {v["service_job"] for v in INSTALL_SERVICE.values()}) - set(by_key))
+    assert not unknown, f"recur.py (Wave E P04) names jobs that do not exist: {unknown}"
+    for key, rec in {**RECURRENCE, **_p04_recurrence(by_key, problems)}.items():
         if rec["cadence"] not in CADENCES:
             problems.append(f"{key}: cadence {rec['cadence']!r}")
         if rec["cadence"] == "every_n_months" and not rec.get("interval_months"):
@@ -201,8 +301,13 @@ def apply(jobs) -> None:
             offered = {v for v, _ in question.options} if question else set()
             if not question or set(table) - offered:
                 problems.append(f"{key}: cadence_from {q!r} does not match the form")
-            if any(c is not None and c not in CADENCES for c in table.values()):
+            if any(c is not None and (c if isinstance(c, str) else c.get("cadence"))
+                   not in CADENCES for c in table.values()):
                 problems.append(f"{key}: cadence_from names an unknown cadence")
+            # Wave E P04 (bundles_upsell-12): {"cadence", "interval_months"}.
+            if any(isinstance(c, dict) and c.get("cadence") == "every_n_months"
+                   and not c.get("interval_months") for c in table.values()):
+                problems.append(f"{key}: cadence_from every_n_months needs interval_months")
         for f in rec.get("follow_ups") or []:
             if f not in by_key:
                 problems.append(f"{key}: follow-up {f!r} is not a job")

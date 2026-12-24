@@ -57,6 +57,8 @@ labels it explains, so the sentence and the options cannot drift apart.
 """
 from __future__ import annotations
 
+from typing import Optional
+
 from services import catalogue_i18n
 
 # ── Sections, zones and cross-listings ──────────────────────────────────
@@ -1423,6 +1425,30 @@ def search_match(query: str, words: list[str]) -> bool:
     return bool(needles) and all(n in hay for n in needles)
 
 
+def search_rank(query: str, job: dict, lang: str = "de") -> Optional[int]:
+    """Where `job` ranks for `query`, or None when it does not match (Wave E
+    P04, innenausbau-11): 0 a label starts with the query; 1 a query of two
+    or more words stands as one phrase in a label or an alias ("Wand
+    entfernen" -> the Wand-abbrechen job, not the mould job that happens to
+    hold both words); 2 every word in a label; 3 the rest. `searchJobs` in
+    estimateCardLogic.js ranks the same way."""
+    if not search_match(query, search_words(job, lang)):
+        return None
+    needles = [w for w in fold(query).replace(",", " ").split() if w]
+    whole = " ".join(needles)
+    raw = [job["label_de"], *(job.get("label_de_country") or {}).values()]
+    labels = [fold(x) for x in [*raw, *(catalogue_i18n.translate(x, lang) for x in raw)] if x]
+    aliases = [fold(x) for x in [*(job.get("aliases_de_at") or []),
+                                 *(job.get("aliases_de_de") or [])] if x]
+    if any(lbl.startswith(whole) for lbl in labels):
+        return 0
+    if len(needles) > 1 and any(whole in w for w in [*labels, *aliases]):
+        return 1
+    if all(any(n in lbl for lbl in labels) for n in needles):
+        return 2
+    return 3
+
+
 def job_aliases(job: dict, country: str) -> list[str]:
     """What else a job is called: the customer's words for `country` first,
     then the other country's words and its labels."""
@@ -1445,22 +1471,83 @@ def search_words(job: dict, lang: str = "de") -> list[str]:
             *(job.get("aliases_de_at") or []), *(job.get("aliases_de_de") or [])]
 
 
+# Wave E P04 (buyer_vu-05): two questions every lead form asks first, about
+# the customer rather than the job. Who orders decides gross or net, § 35a
+# and § 35c, the KfW bonuses (only for the owner who lives there) and the
+# Austrian Kesseltausch (private households); the building's age decides
+# asbestos and lead notes. The answers go to the customer record, not to
+# the estimate: `maps_to` "customer.type" (the `customer_type` enum,
+# private / business) and "customer.baujahr"; on a job that asks the
+# year itself the second goes straight to its "baujahr" answer.
+Q_AUFTRAGGEBER = "Für wen ist der Auftrag?"
+Q_BAUJAHR_GEBAEUDE = "Wann wurde das Gebäude ungefähr gebaut?"
+AUFTRAGGEBER = [
+    # value, label, customer.type, lives there itself (KfW bonuses, § 35c)
+    ("eigentuemer_selbst", "Ich bin Eigentümer und wohne selbst dort", "private", True),
+    ("mieter", "Ich wohne dort zur Miete", "private", False),
+    ("vermieter", "Ich vermiete die Wohnung oder das Haus", "private", False),
+    ("hausverwaltung", "Hausverwaltung oder Eigentümergemeinschaft", "business", False),
+    ("gewerbe", "Firma, Büro oder Geschäft", "business", False),
+    ("gastro", "Gastronomie oder Hotel", "business", False),
+]
+
+
+def global_questions(job: dict, lang: str = "de") -> list[dict]:
+    """The customer questions that open every lead form, in `lang`. The
+    year is left out where the job's own form already asks it."""
+    t = catalogue_i18n.translate
+    out = [{
+        "key": "auftraggeber", "maps_to": "customer.type", "scope": "customer",
+        "label_de": Q_AUFTRAGGEBER, "label": t(Q_AUFTRAGGEBER, lang),
+        "type": "choice", "unit": "",
+        "options": [{"value": v, "label_de": lbl, "label": t(lbl, lang),
+                     "customer_type": ctype, "selbstnutzer": own}
+                    for v, lbl, ctype, own in AUFTRAGGEBER],
+    }]
+    if not any(q.get("maps_to") == "baujahr" for q in job.get("buyer_questions") or []):
+        has_own = any(q["key"] == "baujahr" for q in job.get("guided_form") or [])
+        out.append({
+            "key": "baujahr_gebaeude", "scope": "customer",
+            "maps_to": "baujahr" if has_own else "customer.baujahr",
+            "label_de": Q_BAUJAHR_GEBAEUDE, "label": t(Q_BAUJAHR_GEBAEUDE, lang),
+            "type": "number", "unit": "Jahr"})
+    return out
+
+
+def customer_from_answers(answers: dict) -> dict:
+    """What the two global answers say about the customer: `type` for the
+    customer record (private / business), `auftraggeber`, `selbstnutzer`
+    and `baujahr` where given. Unknown answers are left out."""
+    out: dict = {}
+    row = next((r for r in AUFTRAGGEBER if r[0] == (answers or {}).get("auftraggeber")), None)
+    if row:
+        out.update({"auftraggeber": row[0], "type": row[2], "selbstnutzer": row[3]})
+    try:
+        year = int(float((answers or {}).get("baujahr_gebaeude")))
+    except (TypeError, ValueError):
+        year = None
+    if year and 1000 <= year <= 2100:
+        out["baujahr"] = year
+    return out
+
+
 def lead_form(job: dict, lang: str = "de", country: str = "AT") -> dict:
     """The buyer questions and photo requests of one job, in `lang`.
 
     German stays beside every translation (`label_de`), as on the estimate:
-    the answers are what a quote is later written from."""
+    the answers are what a quote is later written from. Wave E P04: the
+    customer questions (`global_questions`) come first."""
     t = catalogue_i18n.translate
     label = (job.get("label_de_country") or {}).get(country) or job["label_de"]
     return {
         "label_de": label,
         "label": t(label, lang),
-        "buyer_questions": [{
+        "buyer_questions": [*global_questions(job, lang), *[{
             **q,
             "label": t(q["label_de"], lang),
             **({"options": [{"value": v, "label_de": lbl, "label": t(lbl, lang)}
                             for v, lbl in q["options"]]} if q.get("options") else {}),
-        } for q in job.get("buyer_questions") or []],
+        } for q in job.get("buyer_questions") or []]],
         "photo_requests": [{"label_de": p, "label": t(p, lang)}
                            for p in job.get("photo_requests") or []],
     }
