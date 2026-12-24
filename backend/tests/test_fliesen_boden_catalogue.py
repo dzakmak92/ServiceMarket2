@@ -73,7 +73,8 @@ def test_silicone_and_skirting_are_priced_per_lfm_of_the_room_edge():
     r = _lines(E.estimate("fliesen.verlegen_boden", {"qty": 25}))
     sil = r["Silikonfugen an Wand und Einbauten"]
     assert sil["unit"] == "lfm" and sil["qty"] == 20.0      # 4 x sqrt(25)
-    lam = _lines(E.estimate("boden.laminat", {"qty": 36}))
+    # German quote: an Austrian one says "Sesselleisten" (Wave D words).
+    lam = _lines(E.estimate("boden.laminat", {"qty": 36}, country="DE"))
     assert lam["Sockelleisten montieren"]["qty"] == 24.0     # 4 x sqrt(36)
 
 

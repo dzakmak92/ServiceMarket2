@@ -347,7 +347,8 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
     # a breakdown that models the pricing separately drifts from it. Eight
     # extra runs at 0.044 ms each.
     try:
-        survey = estimator.survey(body.job_key)
+        # In the country's words, like the estimate it explains (Wave D).
+        survey = estimator.survey(body.job_key, country)
         result["breakdown"] = estimate_breakdown.build(
             body.job_key, body.answers, result.get("answers_applied") or [],
             survey.get("form") or [], **kw)
@@ -440,6 +441,15 @@ async def get_catalogue(lang: str = Query(default="de", pattern="^(de|en|tr|es)$
     # class for this business's country and region, with source and date.
     country = out["vat"]["country"]
     out["market_rates"] = estimator.market_rates(country, await _region_for(pro_id, country))
+    # Wave D (cov-17): what a lead form can ask a customer and what to have
+    # them photograph, per job, for the jobs this pro can price. Each
+    # question names the form key its answer goes to (`maps_to`), so the
+    # answers post straight to /api/estimate as `answers`.
+    out["lead_forms"] = {
+        j["key"]: catalogue_ui.lead_form(j, lang, country)
+        for j in estimator.jobs()
+        if j.get("buyer_questions")
+        and (j["trade"] not in trades.ALL_TRADES or j["trade"] in enabled)}
     return out
 
 
@@ -461,13 +471,21 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
     if q:
         # Searched against both languages: a Turkish-speaking pro types what
         # the screen showed them, and the screen showed them the translation.
-        needle = q.strip().lower()
+        # And against the customer's words (Wave D, cov-12): "Wasserhahn
+        # tropft", "E-Check", "Sicherungskasten" — umlauts and accents folded,
+        # every word of the query somewhere in the job's words.
         found = [j for j in found
-                 if needle in j["label_de"].lower() or needle in j["key"].lower()
-                 or needle in catalogue_i18n.translate(j["label_de"], lang).lower()]
+                 if catalogue_ui.search_match(q, catalogue_ui.search_words(j, lang))]
     rows = [{
-        "key": j["key"], "trade": j["trade"], "label_de": j["label_de"],
-        "label": catalogue_i18n.translate(j["label_de"], lang),
+        "key": j["key"], "trade": j["trade"],
+        # In the country's own word (Wave D): "Rollbalken" in Austria,
+        # "Rollladen" in Germany.
+        "label_de": estimator.label_for(j, country),
+        "label": catalogue_i18n.translate(estimator.label_for(j, country), lang),
+        # What else the job is called, for the picker's search: the
+        # customer's words for this country first, then the other country's
+        # words and label. Search words only, never printed.
+        "aliases": catalogue_ui.job_aliases(j, country),
         "unit": j["unit"], "group": j["group"], "segment": j["segment"],
         "typical_size": j["typical_size"],
         # In the pro's country: a DE band without a German source is "low"
@@ -488,6 +506,10 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
         # market band beside "Mein Stundensatz" (rates-15).
         "rate_trade": estimator.rate_trade(j),
     } for j in found]
+    # A country's own word can move a row ("Boiler tauschen" in Austria sits
+    # under B, not under W): re-sorted the way `estimator.jobs` sorts, on the
+    # label the pro reads.
+    rows.sort(key=lambda r: r["label_de"].translate(estimator._FOLD).lower())
 
     # How to chunk the list, when there is enough of it to be worth chunking.
     # `group` cannot do this — every Maler template carries the same group,

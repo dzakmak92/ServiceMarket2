@@ -18,8 +18,9 @@ import { fmtEur0 as fmtEur, fmtEur as fmtEur2, fmtNum as fmtNumRaw } from '../..
 
 import {
   Loader2, AlertTriangle, ArrowLeft, TrendingUp,
-  RefreshCw, Coins, Pencil, RotateCcw, Check, X,
+  RefreshCw, Coins, Pencil, RotateCcw, Check, Search, X,
 } from 'lucide-react';
+import { searchJobs } from './estimateCardLogic';
 
 /* The estimator writes hours and square metres with one decimal;
    money.js defaults to none. */
@@ -316,6 +317,25 @@ export default function EstimatePage() {
     if (!trade) return [];
     return jobs.filter((j) => j.trade === trade);
   }, [jobs, trade]);
+
+  /* The picker's search (Wave D words, cov-12). The customer's words find the
+     template — "Wasserhahn tropft", "E-Check", "Sicherungskasten" — through
+     the aliases /api/estimate/jobs sends with every row, umlauts and accents
+     folded. It searches every trade at once: a match here is listed on the
+     cards, a match in another trade is a row that goes there, and the query
+     stays so the template is waiting when you arrive. `null` is no search. */
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const found = useMemo(() => (query.trim() ? searchJobs(jobs, query) : null), [jobs, query]);
+  const foundHere = useMemo(
+    () => (found ? found.filter((j) => j.trade === trade).map((j) => j.key) : null),
+    [found, trade],
+  );
+  const foundElsewhere = useMemo(
+    () => (found ? found.filter((j) => j.trade !== trade).slice(0, 8) : []),
+    [found, trade],
+  );
+  const closeSearch = () => { setQuery(''); setSearchOpen(false); };
 
   /* The dial's wedges, and which one is open.
    *
@@ -710,14 +730,53 @@ export default function EstimatePage() {
                 stopped being true at once: every trade is on the screen right
                 below it, and `/estimate` now forwards back to here, so the
                 link was a loop as well as a lie. It goes home instead — the
-                estimator still needs one way out that is not the tab bar. */}
-            <button type="button" onClick={() => leave('/')}
-                    className="flex items-center gap-1.5 -ml-2 px-2 min-h-[44px]
-                               text-ink-muted hover:text-ink font-bold text-[13px]"
-                    data-testid="estimate-back">
-              <ArrowLeft size={16} />
-              {t('back')}
-            </button>
+                estimator still needs one way out that is not the tab bar.
+
+                The search sits in this bar as an icon (Wave D words), where
+                the note that removed the old 50 px field said it belonged:
+                closed, it costs the screen nothing; open, it takes the row
+                the back link shares with it. */}
+            <div className="flex items-center gap-2 min-h-[44px]">
+              {!searchOpen && (
+                <button type="button" onClick={() => leave('/')}
+                        className="flex items-center gap-1.5 -ml-2 px-2 min-h-[44px]
+                                   text-ink-muted hover:text-ink font-bold text-[13px]"
+                        data-testid="estimate-back">
+                  <ArrowLeft size={16} />
+                  {t('back')}
+                </button>
+              )}
+              {searchOpen ? (
+                <div className="flex-1 min-w-0 flex items-center gap-2 h-11 pl-3 mb-2 rounded-xl
+                                border border-ink/15 bg-white focus-within:border-ink/40">
+                  <Search size={16} className="shrink-0 text-ink-muted" aria-hidden="true" />
+                  <input type="search" value={query} autoFocus
+                         onChange={(e) => setQuery(e.target.value)}
+                         onKeyDown={(e) => { if (e.key === 'Escape') closeSearch(); }}
+                         placeholder={t('est_search_placeholder')}
+                         aria-label={t('est_search_ph')}
+                         enterKeyHint="search" autoComplete="off" spellCheck={false}
+                         className="flex-1 min-w-0 bg-transparent outline-none text-[16px] text-ink
+                                    placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
+                         data-testid="estimate-search-input" />
+                  <button type="button" onClick={closeSearch}
+                          aria-label={t('est_search_clear')}
+                          className="shrink-0 w-11 h-11 flex items-center justify-center
+                                     text-ink-muted hover:text-ink"
+                          data-testid="estimate-search-clear">
+                    <X size={18} />
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setSearchOpen(true)}
+                        aria-label={t('est_search_ph')} title={t('est_search_ph')}
+                        className="ml-auto -mr-2 w-11 h-11 flex items-center justify-center
+                                   text-ink-muted hover:text-ink"
+                        data-testid="estimate-search">
+                  <Search size={18} />
+                </button>
+              )}
+            </div>
             <TradeRow trades={tradeList} value={trade}
                       onChange={(k) => leave(`/estimate/${k}`)}
                       label={t('est_pick_trade')} unit={t('est_templates')} />
@@ -791,7 +850,13 @@ export default function EstimatePage() {
             <JobPicker jobs={visible}
                        sections={sections}
                        t={t} lang={lang}
-                       dial={dials[trade] || dial ? (
+                       found={found} foundHere={foundHere}
+                       elsewhere={foundElsewhere.map((j) => ({
+                         ...j,
+                         tradeLabel: tradeList.find((tr) => tr.key === j.trade)?.label || j.trade,
+                         go: () => leave(`/estimate/${j.trade}`),
+                       }))}
+                       dial={found ? null : dials[trade] || dial ? (
                          /* No card. It had one to lift the ring off the
                             cream; the page is white now, so a white card on it
                             would be a border drawn round nothing. */
@@ -841,7 +906,8 @@ export default function EstimatePage() {
                                         vat={meta?.vat}
                                         hourly={meta?.hourly_rate || null}
                                         market={meta?.market_rates || null}
-                                        only={dial ? openGroup : null}
+                                        only={found ? null : dial ? openGroup : null}
+                                        match={foundHere}
                                         lang={lang} quoting={creating}
                                         onQuote={createMultiQuote}
                                         key={restoreToken}
@@ -907,7 +973,8 @@ export default function EstimatePage() {
   );
 }
 
-function JobPicker({ jobs, sections, t, lang, cards, dial }) {
+function JobPicker({ jobs, sections, t, lang, cards, dial, found = null, foundHere = null,
+                    elsewhere = [] }) {
   /* The seven-card grid that used to stand here is gone. It was a whole screen
      whose only job was to get you to the next one: you read "Kalkulation ·
      Wofür rechnen Sie?", tapped a card, and only then saw anything you could
@@ -934,11 +1001,10 @@ function JobPicker({ jobs, sections, t, lang, cards, dial }) {
 
   return (
     <div data-testid="estimate-job-list">
-      {/* The search box is gone. It was the only way to reach a template
-          without knowing which group it is filed under, and the two
-          cross-listed Maler templates are filed under two — so this is a real
-          capability removed, not a tidy-up. If it comes back it belongs in the
-          bar as an icon rather than as a 50 px field above the ring.
+      {/* The search is back as an icon in the bar above (Wave D words). It is
+          the way to a template without knowing which group it is filed under,
+          and it knows the customer's words. While it holds a query the dial
+          steps aside and the cards below are the matches, best first.
 
           The dial takes its place: nineteen templates under six headings is a
           page you scroll past, and the same nineteen behind six wedges is a
@@ -954,7 +1020,39 @@ function JobPicker({ jobs, sections, t, lang, cards, dial }) {
           needs: a bathroom is tiling and plumbing and painting. */}
       {cards}
 
-      {jobs.length === 0 && (
+      {/* Under the cards, not over them: the rate field at the top of the
+          cards stays where it always is, and the sentence sits where the
+          rows would have been. */}
+      {found && foundHere && foundHere.length === 0 && (
+        <p className="text-sm text-ink-muted text-center py-4" data-testid="estimate-search-none">
+          {elsewhere.length ? t('est_search_here_none') : t('est_search_none')}
+        </p>
+      )}
+
+      {elsewhere.length > 0 && (
+        <div className="mt-5" data-testid="estimate-search-elsewhere">
+          <h2 className="text-[9.5px] font-extrabold uppercase tracking-[.11em] text-ink-muted mb-2 px-0.5">
+            {t('est_search_other')}
+          </h2>
+          <ul className="space-y-1.5">
+            {elsewhere.map((j) => (
+              <li key={j.key}>
+                <button type="button" onClick={j.go}
+                        className="w-full min-h-[48px] flex items-center gap-3 px-3 py-2 rounded-xl
+                                   border border-ink/10 bg-white text-left hover:border-ink/30">
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[14px] font-bold text-ink truncate">{j.label}</span>
+                    <span className="block text-[12px] text-ink-muted truncate">{j.tradeLabel}</span>
+                  </span>
+                  <ArrowLeft size={16} className="shrink-0 rotate-180 text-ink-muted" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {jobs.length === 0 && !found && (
         <p className="text-sm text-ink-muted text-center py-8" data-testid="estimate-empty">
           {t('est_no_templates')}
         </p>

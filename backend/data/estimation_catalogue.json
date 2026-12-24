@@ -1937,7 +1937,10 @@
     },
     "e_befund": {
       "severity": "high",
-      "de": "Elektrobefund bzw. Anlagenprüfung nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen."
+      "de": "Elektrobefund bzw. Anlagenprüfung nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen.",
+      "de_country": {
+        "DE": "Eine Prüfung der Elektroanlage (E-Check) ist nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen."
+      }
     },
     "rauchfangkehrer": {
       "severity": "high",
@@ -2060,7 +2063,11 @@
     },
     "heizlastberechnung": {
       "severity": "high",
-      "de": "Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 / DIN EN 12831 wird empfohlen."
+      "de": "Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 / DIN EN 12831 wird empfohlen.",
+      "de_country": {
+        "AT": "Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 wird empfohlen.",
+        "DE": "Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach DIN EN 12831 wird empfohlen."
+      }
     },
     "geruest_erforderlich": {
       "severity": "high",
@@ -2072,7 +2079,11 @@
     },
     "absturzsicherung_norm": {
       "severity": "high",
-      "de": "Ausführung nach ÖNORM B 5371 / DIN 18065 (Geländerhöhe, Öffnungsweiten)."
+      "de": "Ausführung nach ÖNORM B 5371 / DIN 18065 (Geländerhöhe, Öffnungsweiten).",
+      "de_country": {
+        "AT": "Ausführung nach ÖNORM B 5371 (Geländerhöhe, Öffnungsweiten).",
+        "DE": "Ausführung nach DIN 18065 (Geländerhöhe, Öffnungsweiten)."
+      }
     },
     "windklasse": {
       "severity": "medium",
@@ -2208,7 +2219,10 @@
     },
     "behoerdlich_vorgeschrieben": {
       "severity": "low",
-      "de": "Leistung ist behördlich vorgeschrieben; Intervalle richten sich nach der Landesverordnung."
+      "de": "Leistung ist behördlich vorgeschrieben; Intervalle richten sich nach der Landesverordnung.",
+      "de_country": {
+        "DE": "Leistung ist gesetzlich vorgeschrieben; die Intervalle richten sich nach der Kehr- und Überprüfungsordnung (KÜO) und dem Feuerstättenbescheid."
+      }
     },
     "rdks_sensoren": {
       "severity": "low",
@@ -2323,7 +2337,7 @@
     },
     "silikon_wartungsfuge": {
       "severity": "low",
-      "de": "Silikonfugen sind Wartungsfugen und von der Gewährleistung ausgenommen (ÖNORM B 2207 / IVD)."
+      "de": "Silikonfugen sind Wartungsfugen und unterliegen nicht der Gewährleistung üblicher Verfugungsarbeiten."
     },
     "klassische_nullung": {
       "severity": "critical",
@@ -2341,7 +2355,7 @@
       "severity": "high",
       "de": "Die Anmeldung der Ladeeinrichtung beim Netzbetreiber nach dessen technischen Anschlussbedingungen ist enthalten, eine allfällige Netzverstärkung nicht.",
       "de_country": {
-        "DE": "Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht."
+        "DE": "Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine etwaige Netzverstärkung nicht."
       }
     },
     "wallbox_bauseits": {
@@ -2366,15 +2380,24 @@
     },
     "befund_maengel_extra": {
       "severity": "medium",
-      "de": "Der Befund dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten."
+      "de": "Der Befund dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten.",
+      "de_country": {
+        "DE": "Das Prüfprotokoll dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten."
+      }
     },
     "befund_intervall": {
       "severity": "medium",
-      "de": "Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer)."
+      "de": "Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer).",
+      "de_country": {
+        "DE": "Prüfintervalle richten sich nach der Nutzung (Wohnung meist 10 Jahre, Gewerbe kürzer)."
+      }
     },
     "befund_uebergabe": {
       "severity": "medium",
-      "de": "Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt."
+      "de": "Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt.",
+      "de_country": {
+        "DE": "Für Verkauf oder Vermietung wird das Prüfprotokoll auf den Übergabestichtag ausgestellt."
+      }
     },
     "rauchmelder_pflicht": {
       "severity": "medium",
@@ -2473,7 +2496,10 @@
     },
     "wdvs_details": {
       "severity": "high",
-      "de": "Sockelausbildung, Laibungen, Rollladenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt."
+      "de": "Sockelausbildung, Laibungen, Rollladenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt.",
+      "de_country": {
+        "AT": "Sockelausbildung, Laibungen, Rollbalkenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt."
+      }
     },
     "deckkraft_farbwechsel": {
       "severity": "medium",
@@ -2533,7 +2559,11 @@
     },
     "abdichtung_nicht_enthalten": {
       "severity": "high",
-      "de": "Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten."
+      "de": "Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten.",
+      "de_country": {
+        "AT": "Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist nicht enthalten und wird bei Bedarf gesondert angeboten.",
+        "DE": "Eine Verbundabdichtung im Nassbereich nach DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten."
+      }
     },
     "terrasse_abdichtung": {
       "severity": "high",
@@ -2668,7 +2698,11 @@
     },
     "rueckfluss_en1717": {
       "severity": "high",
-      "de": "Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 bzw. DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten."
+      "de": "Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 bzw. DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.",
+      "de_country": {
+        "AT": "Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.",
+        "DE": "Eine Bewässerungsanlage am Trinkwassernetz ist nach DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten."
+      }
     },
     "eigenwasser_pumpe": {
       "severity": "medium",
@@ -2803,7 +2837,10 @@
     },
     "asbest_bauteile_vor_1990": {
       "severity": "critical",
-      "de": "In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."
+      "de": "In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten.",
+      "de_country": {
+        "AT": "In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Asbestsanierung sind nicht im Angebot enthalten."
+      }
     },
     "altbauteil_entsorgung": {
       "severity": "low",
@@ -3226,6 +3263,103 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Wände streichen",
+        "Zimmer ausmalen",
+        "ausmalen"
+      ],
+      "aliases_de_de": [
+        "Wände streichen",
+        "Zimmer streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "wandflaeche",
+          "maps_to": "wandflaeche",
+          "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund",
+          "maps_to": "untergrund",
+          "label_de": "Wie sehen die Wände jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "putz_gestrichen",
+              "Gestrichen und intakt"
+            ],
+            [
+              "raufaser",
+              "Raufasertapete"
+            ],
+            [
+              "schadhaft",
+              "Risse oder abblätternde Farbe"
+            ],
+            [
+              "altbau_leimfarbe",
+              "Alte Farbe, die beim Darüberwischen abfärbt"
+            ],
+            [
+              "gipskarton_neu",
+              "Neue Gipskartonwand"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wohnt während der Arbeiten jemand in der Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Neubau, noch nicht bezogen"
+            ],
+            [
+              "renovierung_leer",
+              "Nein, die Wohnung ist leer"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Ja, sie ist bewohnt"
+            ],
+            [
+              "altbau_bewohnt",
+              "Ja, ein bewohnter Altbau"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)"
       ]
     },
     {
@@ -3568,6 +3702,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Decke streichen"
+      ],
+      "aliases_de_de": [
+        "Decke streichen"
       ]
     },
     {
@@ -4001,6 +4141,75 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Wohnung ausmalen"
+      ],
+      "aliases_de_de": [
+        "Wohnung streichen",
+        "Wohnung renovieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "wohnflaeche",
+          "maps_to": "wohnflaeche",
+          "label_de": "Wie groß ist die Wohnung (m² Wohnfläche)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "raumhoehe",
+          "maps_to": "raumhoehe",
+          "label_de": "Wie hoch sind die Räume?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        },
+        {
+          "key": "farbwechsel",
+          "maps_to": "farbwechsel",
+          "label_de": "Soll eine deutlich andere Farbe als bisher an die Wände?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Jeden Raum einmal, von der Tür aus fotografiert",
+        "Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)"
       ]
     },
     {
@@ -5053,6 +5262,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Tapete abreißen"
+      ],
+      "aliases_de_de": [
+        "Tapete abreißen"
       ]
     },
     {
@@ -5361,6 +5576,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Tapezieren"
+      ],
+      "aliases_de_de": [
+        "Tapezieren"
       ]
     },
     {
@@ -6058,6 +6279,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Tür streichen"
+      ],
+      "aliases_de_de": [
+        "Tür streichen"
       ]
     },
     {
@@ -6343,6 +6570,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Heizkörper streichen"
+      ],
+      "aliases_de_de": [
+        "Heizkörper streichen"
       ]
     },
     {
@@ -6738,6 +6971,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fenster streichen"
+      ],
+      "aliases_de_de": [
+        "Fenster streichen"
       ]
     },
     {
@@ -7057,6 +7296,65 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Schimmel entfernen",
+        "Schimmel an der Wand"
+      ],
+      "aliases_de_de": [
+        "Schimmel entfernen",
+        "Schimmel an der Wand"
+      ],
+      "buyer_questions": [
+        {
+          "key": "flaeche",
+          "maps_to": "flaeche",
+          "label_de": "Wie groß ist die befallene Fläche ungefähr (m²)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "ursache",
+          "maps_to": "ursache",
+          "label_de": "Gab es einen Wasserschaden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wasserschaden",
+              "Ja, einen Wasserschaden"
+            ],
+            [
+              "unbekannt",
+              "Nein oder weiß ich nicht"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Schimmel aus der Nähe",
+        "Die ganze Wand mit dem Befall, mit Fenster oder Ecke"
       ]
     },
     {
@@ -7994,6 +8292,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Risse in der Wand"
+      ],
+      "aliases_de_de": [
+        "Risse in der Wand"
       ]
     },
     {
@@ -8337,6 +8641,67 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Haus streichen",
+        "Fassade streichen",
+        "Außenanstrich"
+      ],
+      "aliases_de_de": [
+        "Haus streichen",
+        "Fassade streichen",
+        "Außenanstrich"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Fassade sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "hoehe",
+          "maps_to": "hoehe",
+          "label_de": "Wie viele Geschosse hat das Haus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2",
+              "Bis 2 Geschosse"
+            ],
+            [
+              "bis_4",
+              "3 bis 4 Geschosse"
+            ],
+            [
+              "ueber_4",
+              "Mehr als 4 Geschosse"
+            ]
+          ]
+        },
+        {
+          "key": "untergrund_aussen",
+          "maps_to": "untergrund_aussen",
+          "label_de": "Färbt die Fassade ab, wenn Sie mit der Hand darüberstreichen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "putz_kreidend",
+              "Ja, sie färbt ab"
+            ],
+            [
+              "putz_intakt",
+              "Nein"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jede Hausseite ganz, aus etwas Abstand",
+        "Die Oberfläche aus der Nähe, mit Schäden"
       ]
     },
     {
@@ -10439,6 +10804,86 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fliesen legen",
+        "Boden fliesen",
+        "Fliesenleger"
+      ],
+      "aliases_de_de": [
+        "Fliesen legen",
+        "Boden fliesen",
+        "Fliesenleger"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Boden sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund",
+          "maps_to": "untergrund",
+          "label_de": "Was liegt jetzt am Boden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "estrich_alt",
+              "Estrich oder Beton, eben"
+            ],
+            [
+              "fliesen_bestand",
+              "Alte Fliesen"
+            ],
+            [
+              "holzdielen",
+              "Holzdielen"
+            ],
+            [
+              "unbekannt",
+              "Weiß ich nicht"
+            ]
+          ]
+        },
+        {
+          "key": "raum",
+          "maps_to": "raum",
+          "label_de": "In welchem Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wohnraum",
+              "Wohnraum"
+            ],
+            [
+              "kueche",
+              "Küche"
+            ],
+            [
+              "bad",
+              "Bad oder Dusche"
+            ],
+            [
+              "aussen",
+              "Außenbereich"
+            ]
+          ]
+        },
+        {
+          "key": "belag_bauseits",
+          "maps_to": "belag_bauseits",
+          "label_de": "Besorgen Sie das Material (Fliesen oder Bodenbelag) selbst?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Türschwellen und Übergänge zu anderen Räumen"
       ]
     },
     {
@@ -10916,6 +11361,55 @@
           "note_keys": [],
           "qty_from": "bohrungen"
         }
+      ],
+      "aliases_de_at": [
+        "Wand fliesen",
+        "Bad fliesen"
+      ],
+      "aliases_de_de": [
+        "Wand fliesen",
+        "Bad fliesen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Wand sollen gefliest werden?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "raum",
+          "maps_to": "raum",
+          "label_de": "In welchem Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wohnraum",
+              "Wohnraum"
+            ],
+            [
+              "kueche",
+              "Küche"
+            ],
+            [
+              "bad",
+              "Bad oder Dusche"
+            ]
+          ]
+        },
+        {
+          "key": "belag_bauseits",
+          "maps_to": "belag_bauseits",
+          "label_de": "Besorgen Sie das Material (Fliesen oder Bodenbelag) selbst?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die Wände, die gefliest werden sollen",
+        "Armaturen und Anschlüsse an diesen Wänden"
       ]
     },
     {
@@ -13309,6 +13803,59 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Silikon erneuern",
+        "Silikonfuge schimmelt"
+      ],
+      "aliases_de_de": [
+        "Silikon erneuern",
+        "Silikonfuge schimmelt"
+      ],
+      "buyer_questions": [
+        {
+          "key": "laenge",
+          "maps_to": "laenge",
+          "label_de": "Wie viele Meter Silikonfuge sind es ungefähr?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "schimmel",
+          "maps_to": "schimmel",
+          "label_de": "Ist die Fuge schwarz oder schimmelig?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "raum",
+          "maps_to": "raum",
+          "label_de": "In welchem Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bad",
+              "Bad oder Dusche"
+            ],
+            [
+              "kueche",
+              "Küche"
+            ],
+            [
+              "wohnraum",
+              "Wohnraum"
+            ],
+            [
+              "aussen",
+              "Außenbereich"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Fugen aus der Nähe",
+        "Den ganzen Bereich (Dusche, Wanne oder Küche)"
       ]
     },
     {
@@ -13601,6 +14148,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fliese kaputt",
+        "Fliese gesprungen"
+      ],
+      "aliases_de_de": [
+        "Fliese kaputt",
+        "Fliese gesprungen"
       ]
     },
     {
@@ -13863,6 +14418,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Sockelfliesen"
+      ],
+      "aliases_de_de": [
+        "Sockelfliesen"
       ]
     },
     {
@@ -14061,6 +14622,9 @@
           "label_de": "Sockelleisten demontieren",
           "unit": "lfm",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Sesselleisten demontieren"
+          },
           "hours_per_unit": [
             0.03,
             0.07
@@ -14080,6 +14644,16 @@
           "note_keys": [],
           "qty_from": "sqrt:4"
         }
+      ],
+      "aliases_de_at": [
+        "Boden rausreißen",
+        "Teppich entfernen",
+        "Laminat entfernen"
+      ],
+      "aliases_de_de": [
+        "Boden rausreißen",
+        "Teppich entfernen",
+        "Laminat entfernen"
       ]
     },
     {
@@ -14602,6 +15176,9 @@
           "label_de": "Sockelleisten montieren",
           "unit": "lfm",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Sesselleisten montieren"
+          },
           "hours_per_unit": [
             0.06,
             0.1
@@ -14621,6 +15198,66 @@
           "note_keys": [],
           "qty_from": "sqrt:4"
         }
+      ],
+      "aliases_de_at": [
+        "Laminat legen",
+        "Laminatboden"
+      ],
+      "aliases_de_de": [
+        "Laminat legen",
+        "Laminatboden"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Boden sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund",
+          "maps_to": "untergrund",
+          "label_de": "Was liegt jetzt am Boden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "estrich_alt",
+              "Estrich oder Beton, eben"
+            ],
+            [
+              "fliesen_bestand",
+              "Alte Fliesen"
+            ],
+            [
+              "holzdielen",
+              "Holzdielen"
+            ],
+            [
+              "unbekannt",
+              "Weiß ich nicht"
+            ]
+          ]
+        },
+        {
+          "key": "fussbodenheizung",
+          "maps_to": "fussbodenheizung",
+          "label_de": "Gibt es eine Fußbodenheizung?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "belag_bauseits",
+          "maps_to": "belag_bauseits",
+          "label_de": "Besorgen Sie das Material (Fliesen oder Bodenbelag) selbst?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Türschwellen und Übergänge zu anderen Räumen"
       ]
     },
     {
@@ -14902,6 +15539,9 @@
           "label_de": "Sockelleisten montieren",
           "unit": "lfm",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Sesselleisten montieren"
+          },
           "hours_per_unit": [
             0.06,
             0.1
@@ -14921,6 +15561,66 @@
           "note_keys": [],
           "qty_from": "sqrt:4"
         }
+      ],
+      "aliases_de_at": [
+        "Vinylboden",
+        "Klickvinyl"
+      ],
+      "aliases_de_de": [
+        "Vinylboden",
+        "Klickvinyl"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Boden sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund",
+          "maps_to": "untergrund",
+          "label_de": "Was liegt jetzt am Boden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "estrich_alt",
+              "Estrich oder Beton, eben"
+            ],
+            [
+              "fliesen_bestand",
+              "Alte Fliesen"
+            ],
+            [
+              "holzdielen",
+              "Holzdielen"
+            ],
+            [
+              "unbekannt",
+              "Weiß ich nicht"
+            ]
+          ]
+        },
+        {
+          "key": "fussbodenheizung",
+          "maps_to": "fussbodenheizung",
+          "label_de": "Gibt es eine Fußbodenheizung?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "belag_bauseits",
+          "maps_to": "belag_bauseits",
+          "label_de": "Besorgen Sie das Material (Fliesen oder Bodenbelag) selbst?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Türschwellen und Übergänge zu anderen Räumen"
       ]
     },
     {
@@ -15264,6 +15964,9 @@
           "label_de": "Sockelleisten montieren",
           "unit": "lfm",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Sesselleisten montieren"
+          },
           "hours_per_unit": [
             0.06,
             0.1
@@ -15283,6 +15986,14 @@
           "note_keys": [],
           "qty_from": "sqrt:4"
         }
+      ],
+      "aliases_de_at": [
+        "Parkett legen",
+        "Holzboden"
+      ],
+      "aliases_de_de": [
+        "Parkett legen",
+        "Holzboden"
       ]
     },
     {
@@ -15428,6 +16139,9 @@
           "label_de": "Sockelleisten ab- und wieder anbauen",
           "type": "bool",
           "unit": "",
+          "label_de_country": {
+            "AT": "Sesselleisten ab- und wieder anbauen"
+          },
           "options": [],
           "affects": "variant",
           "default": false,
@@ -15566,6 +16280,9 @@
           "label_de": "Sockelleisten ab- und wieder anbauen",
           "unit": "lfm",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Sesselleisten ab- und wieder anbauen"
+          },
           "hours_per_unit": [
             0.09,
             0.17
@@ -15585,6 +16302,75 @@
           "note_keys": [],
           "qty_from": "sqrt:4"
         }
+      ],
+      "aliases_de_at": [
+        "Parkett schleifen",
+        "Boden abschleifen",
+        "Dielen schleifen"
+      ],
+      "aliases_de_de": [
+        "Parkett schleifen",
+        "Boden abschleifen",
+        "Dielen schleifen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Boden sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "zustand_belag",
+          "maps_to": "zustand_belag",
+          "label_de": "Wie stark ist der Boden abgenutzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leicht",
+              "Leichte Gebrauchsspuren"
+            ],
+            [
+              "stark",
+              "Stark abgenutzt, tiefe Kratzer"
+            ],
+            [
+              "lack_alt",
+              "Alter Lack, mehrlagig"
+            ]
+          ]
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wohnt während der Arbeiten jemand in der Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Neubau, noch nicht bezogen"
+            ],
+            [
+              "renovierung_leer",
+              "Nein, die Wohnung ist leer"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Ja, sie ist bewohnt"
+            ],
+            [
+              "altbau_bewohnt",
+              "Ja, ein bewohnter Altbau"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Abgenutzte Stellen aus der Nähe"
       ]
     },
     {
@@ -15835,6 +16621,9 @@
           "label_de": "Sockelleisten montieren",
           "unit": "lfm",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Sesselleisten montieren"
+          },
           "hours_per_unit": [
             0.06,
             0.1
@@ -15854,6 +16643,12 @@
           "note_keys": [],
           "qty_from": "sqrt:4"
         }
+      ],
+      "aliases_de_at": [
+        "Teppich verlegen"
+      ],
+      "aliases_de_de": [
+        "Teppich verlegen"
       ]
     },
     {
@@ -16094,6 +16889,71 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Rasenmähen"
+      ],
+      "aliases_de_de": [
+        "Rasenmähen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "flaeche",
+          "maps_to": "flaeche",
+          "label_de": "Wie groß ist die Rasenfläche ungefähr (m²)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "haeufigkeit",
+          "maps_to": "haeufigkeit",
+          "label_de": "Wie oft soll gemäht werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einmalig",
+              "Einmalig"
+            ],
+            [
+              "14_taegig",
+              "14-tägig in der Saison"
+            ],
+            [
+              "woechentlich",
+              "Wöchentlich"
+            ]
+          ]
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wie hoch ist das Gras jetzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Kurz, regelmäßig gepflegt"
+            ],
+            [
+              "renovierung_leer",
+              "Normal aufgewachsen"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Hoch, länger nicht gemacht"
+            ],
+            [
+              "altbau_bewohnt",
+              "Verwildert, verholzt"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Rasen im Ganzen",
+        "Den Weg von der Straße oder vom Tor zum Garten"
       ]
     },
     {
@@ -16539,6 +17399,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Laub entfernen",
+        "Laub rechen"
+      ],
+      "aliases_de_de": [
+        "Laub entfernen",
+        "Laub rechen"
       ]
     },
     {
@@ -16776,6 +17644,63 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Heckenschnitt"
+      ],
+      "aliases_de_de": [
+        "Heckenschnitt"
+      ],
+      "buyer_questions": [
+        {
+          "key": "laenge",
+          "maps_to": "laenge",
+          "label_de": "Wie lang ist die Hecke (Meter)?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "hoehe",
+          "maps_to": "hoehe",
+          "label_de": "Wie hoch ist die Hecke?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_150",
+              "Bis 1,5 m"
+            ],
+            [
+              "bis_250",
+              "1,5 bis 2,5 m"
+            ],
+            [
+              "ueber_250",
+              "Über 2,5 m"
+            ]
+          ]
+        },
+        {
+          "key": "gruenschnitt",
+          "maps_to": "gruenschnitt",
+          "label_de": "Sollen wir den Schnitt mitnehmen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "abtransport",
+              "Ja, bitte mitnehmen"
+            ],
+            [
+              "verbleibt",
+              "Nein, er bleibt bei mir"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Hecke von beiden Seiten",
+        "Den Weg von der Straße oder vom Tor zum Garten"
       ]
     },
     {
@@ -17039,6 +17964,14 @@
             ]
           }
         }
+      ],
+      "aliases_de_at": [
+        "Baum schneiden",
+        "Baumpflege"
+      ],
+      "aliases_de_de": [
+        "Baum schneiden",
+        "Baumpflege"
       ]
     },
     {
@@ -17379,6 +18312,12 @@
             ]
           }
         }
+      ],
+      "aliases_de_at": [
+        "Baumfällung"
+      ],
+      "aliases_de_de": [
+        "Baumfällung"
       ]
     },
     {
@@ -17623,6 +18562,14 @@
             ]
           }
         }
+      ],
+      "aliases_de_at": [
+        "Schneeräumung",
+        "Schnee räumen"
+      ],
+      "aliases_de_de": [
+        "Schneeräumung",
+        "Schnee räumen"
       ]
     },
     {
@@ -18064,6 +19011,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fertigrasen"
+      ],
+      "aliases_de_de": [
+        "Fertigrasen"
       ]
     },
     {
@@ -19319,6 +20272,71 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Pflastern",
+        "Einfahrt pflastern",
+        "Hof pflastern"
+      ],
+      "aliases_de_de": [
+        "Pflastern",
+        "Einfahrt pflastern",
+        "Hof pflastern"
+      ],
+      "buyer_questions": [
+        {
+          "key": "flaeche",
+          "maps_to": "flaeche",
+          "label_de": "Wie viele Quadratmeter sollen gepflastert werden?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "belastung",
+          "maps_to": "belastung",
+          "label_de": "Wofür wird die Fläche genutzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fussweg",
+              "Fußweg oder Terrasse"
+            ],
+            [
+              "pkw",
+              "PKW-Stellplatz oder Einfahrt"
+            ],
+            [
+              "lkw",
+              "Schwerlast"
+            ]
+          ]
+        },
+        {
+          "key": "altbelag",
+          "maps_to": "altbelag",
+          "label_de": "Was ist jetzt dort?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keiner",
+              "Keiner, unbefestigter Boden"
+            ],
+            [
+              "pflaster",
+              "Altes Pflaster oder Platten"
+            ],
+            [
+              "asphalt_beton",
+              "Asphalt oder Beton"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Fläche",
+        "Den Weg von der Straße oder vom Tor zum Garten"
       ]
     },
     {
@@ -19589,6 +20607,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Holzterrasse",
+        "WPC-Terrasse"
+      ],
+      "aliases_de_de": [
+        "Holzterrasse",
+        "WPC-Terrasse"
       ]
     },
     {
@@ -19928,6 +20954,16 @@
             ]
           }
         }
+      ],
+      "aliases_de_at": [
+        "Zaun bauen",
+        "Gartenzaun",
+        "Doppelstabmattenzaun"
+      ],
+      "aliases_de_de": [
+        "Zaun bauen",
+        "Gartenzaun",
+        "Doppelstabmattenzaun"
       ]
     },
     {
@@ -21622,6 +22658,77 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Klo tauschen",
+        "Toilette tauschen",
+        "Hänge-WC"
+      ],
+      "aliases_de_de": [
+        "Klo tauschen",
+        "Toilette tauschen",
+        "Hänge-WC"
+      ],
+      "buyer_questions": [
+        {
+          "key": "montageart",
+          "maps_to": "montageart",
+          "label_de": "Was für ein WC haben Sie jetzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wandhaengend_bestand",
+              "Es hängt an der Wand"
+            ],
+            [
+              "stand",
+              "Es steht am Boden"
+            ],
+            [
+              "umbau_wandhaengend",
+              "Es steht am Boden und soll an die Wand"
+            ]
+          ]
+        },
+        {
+          "key": "spuelkasten",
+          "maps_to": "spuelkasten",
+          "label_de": "Wo ist der Spülkasten?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unterputz_bleibt",
+              "In der Wand"
+            ],
+            [
+              "aufputz",
+              "Sichtbar über dem WC"
+            ]
+          ]
+        },
+        {
+          "key": "liefert",
+          "maps_to": "liefert",
+          "label_de": "Besorgen Sie das neue Produkt selbst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunde",
+              "Ja, ich besorge es selbst"
+            ],
+            [
+              "installateur",
+              "Nein, bitte mitbringen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das WC und den Raum",
+        "Den Spülkasten oder die Drückerplatte"
       ]
     },
     {
@@ -21999,6 +23106,13 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Waschbecken tauschen",
+        "Lavoir tauschen"
+      ],
+      "aliases_de_de": [
+        "Waschbecken tauschen"
       ]
     },
     {
@@ -22303,6 +23417,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Therme tauschen",
+        "Gastherme kaputt"
+      ],
+      "aliases_de_de": [
+        "Therme tauschen",
+        "Gastherme kaputt",
+        "Gasheizung erneuern",
+        "Heizung tauschen"
       ]
     },
     {
@@ -22653,6 +23777,16 @@
           },
           "only_if": "notdienst"
         }
+      ],
+      "aliases_de_at": [
+        "Wasserrohrbruch",
+        "Wasserschaden",
+        "Leitung undicht"
+      ],
+      "aliases_de_de": [
+        "Wasserrohrbruch",
+        "Wasserschaden",
+        "Leitung undicht"
       ]
     },
     {
@@ -22960,6 +24094,55 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Steckdose nachrüsten",
+        "neue Steckdose"
+      ],
+      "aliases_de_de": [
+        "Steckdose nachrüsten",
+        "neue Steckdose"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Steckdosen sollen dazukommen?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "wand",
+          "maps_to": "wand",
+          "label_de": "Woraus ist die Wand?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "hohlwand",
+              "Gipskarton, klingt hohl"
+            ],
+            [
+              "ziegel",
+              "Ziegel oder Putz"
+            ],
+            [
+              "beton",
+              "Beton"
+            ]
+          ]
+        },
+        {
+          "key": "baujahr",
+          "maps_to": "baujahr",
+          "label_de": "In welchem Jahr wurde das Haus ungefähr gebaut?",
+          "type": "number",
+          "unit": "Jahr"
+        }
+      ],
+      "photo_requests": [
+        "Die Stelle, an die die Steckdose kommen soll",
+        "Den geöffneten Sicherungskasten"
       ]
     },
     {
@@ -23617,6 +24800,52 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Sicherungskasten erneuern",
+        "Verteilerkasten tauschen"
+      ],
+      "aliases_de_de": [
+        "Sicherungskasten erneuern",
+        "Unterverteilung erneuern"
+      ],
+      "buyer_questions": [
+        {
+          "key": "stromkreise",
+          "maps_to": "stromkreise",
+          "label_de": "Wie viele Sicherungen hat der Sicherungskasten ungefähr?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "altanlage",
+          "maps_to": "altanlage",
+          "label_de": "Wie alt ist die Elektrik?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "modern",
+              "Neuer, mit FI-Schalter"
+            ],
+            [
+              "mit_pe",
+              "Älter, Steckdosen mit Schutzkontakt"
+            ],
+            [
+              "klassisch_null",
+              "Sehr alt, Steckdosen ohne Schutzkontakt"
+            ],
+            [
+              "unbekannt",
+              "Weiß ich nicht"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den geöffneten Sicherungskasten",
+        "Die Wand rund um den Sicherungskasten"
       ]
     },
     {
@@ -24430,6 +25659,14 @@
           },
           "only_if": "notdienst"
         }
+      ],
+      "aliases_de_at": [
+        "Sanitär Notdienst",
+        "Installateur Notdienst"
+      ],
+      "aliases_de_de": [
+        "Sanitär Notdienst",
+        "Klempner Notdienst"
       ]
     },
     {
@@ -24692,6 +25929,61 @@
           },
           "only_if": "notdienst"
         }
+      ],
+      "aliases_de_at": [
+        "Abfluss verstopft",
+        "Waschbecken verstopft",
+        "Dusche läuft nicht ab",
+        "Rohrreinigung"
+      ],
+      "aliases_de_de": [
+        "Abfluss verstopft",
+        "Waschbecken verstopft",
+        "Dusche läuft nicht ab",
+        "Rohrreinigung"
+      ],
+      "buyer_questions": [
+        {
+          "key": "art",
+          "maps_to": "art",
+          "label_de": "Was ist verstopft?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "waschbecken",
+              "Waschbecken"
+            ],
+            [
+              "dusche",
+              "Dusche/Wanne"
+            ],
+            [
+              "kueche",
+              "Küchenspüle"
+            ]
+          ]
+        },
+        {
+          "key": "dauer",
+          "maps_to": "dauer",
+          "label_de": "Seit wann?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "akut",
+              "Seit heute"
+            ],
+            [
+              "wiederkehrend",
+              "Wiederkehrend"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Abfluss und den Siphon darunter"
       ]
     },
     {
@@ -24939,6 +26231,59 @@
           },
           "only_if": "notdienst"
         }
+      ],
+      "aliases_de_at": [
+        "Klo verstopft",
+        "WC verstopft",
+        "Toilette verstopft"
+      ],
+      "aliases_de_de": [
+        "Klo verstopft",
+        "WC verstopft",
+        "Toilette verstopft"
+      ],
+      "buyer_questions": [
+        {
+          "key": "umfang",
+          "maps_to": "umfang",
+          "label_de": "Laufen auch andere Abflüsse schlecht ab?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einzeln",
+              "Nein, nur das WC"
+            ],
+            [
+              "mehrere",
+              "Ja, auch andere Abflüsse"
+            ]
+          ]
+        },
+        {
+          "key": "zeit",
+          "maps_to": "zeit",
+          "label_de": "Wann soll jemand kommen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "regulaer",
+              "Werktag 7-17 Uhr"
+            ],
+            [
+              "abend",
+              "Abend oder Samstag"
+            ],
+            [
+              "nacht_sonntag",
+              "Nacht oder Sonn-/Feiertag"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das WC und den Raum"
       ]
     },
     {
@@ -25146,6 +26491,14 @@
           "note_keys": [],
           "uplift_exempt": true
         }
+      ],
+      "aliases_de_at": [
+        "Kanal-TV",
+        "Rohrkamera"
+      ],
+      "aliases_de_de": [
+        "Kanal-TV",
+        "Rohrkamera"
       ]
     },
     {
@@ -25459,6 +26812,70 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Wasserhahn tauschen",
+        "Wasserhahn tropft",
+        "Mischbatterie tauschen"
+      ],
+      "aliases_de_de": [
+        "Wasserhahn tauschen",
+        "Wasserhahn tropft",
+        "Mischbatterie tauschen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Armaturen sollen getauscht werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "art",
+          "maps_to": "art",
+          "label_de": "Welche Armatur?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "waschtisch",
+              "Am Waschbecken"
+            ],
+            [
+              "kueche",
+              "In der Küche"
+            ],
+            [
+              "dusche_ap",
+              "Dusche oder Wanne, sichtbar an der Wand"
+            ],
+            [
+              "dusche_up",
+              "Dusche oder Wanne, in die Wand eingebaut"
+            ]
+          ]
+        },
+        {
+          "key": "liefert",
+          "maps_to": "liefert",
+          "label_de": "Besorgen Sie das neue Produkt selbst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunde",
+              "Ja, ich besorge es selbst"
+            ],
+            [
+              "installateur",
+              "Nein, bitte mitbringen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Armatur und die Anschlüsse darunter"
       ]
     },
     {
@@ -25692,6 +27109,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Klospülung kaputt",
+        "Spülung läuft",
+        "WC-Spülung reparieren"
+      ],
+      "aliases_de_de": [
+        "Klospülung kaputt",
+        "Spülung läuft",
+        "WC-Spülung reparieren"
       ]
     },
     {
@@ -25974,6 +27401,12 @@
           "note_keys": [],
           "rate_trade": "fliesen"
         }
+      ],
+      "aliases_de_at": [
+        "Wanne tauschen"
+      ],
+      "aliases_de_de": [
+        "Wanne tauschen"
       ]
     },
     {
@@ -26097,6 +27530,9 @@
           "label_de": "Barrierefrei nach ÖNORM B 1600?",
           "type": "bool",
           "unit": "",
+          "label_de_country": {
+            "DE": "Barrierefrei nach DIN 18040-2?"
+          },
           "options": [],
           "affects": "note",
           "default": false,
@@ -26353,6 +27789,82 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Dusche statt Wanne",
+        "ebenerdige Dusche",
+        "barrierefreie Dusche"
+      ],
+      "aliases_de_de": [
+        "Dusche statt Wanne",
+        "ebenerdige Dusche",
+        "barrierefreie Dusche"
+      ],
+      "buyer_questions": [
+        {
+          "key": "baujahr",
+          "maps_to": "baujahr",
+          "label_de": "In welchem Jahr wurde das Haus ungefähr gebaut?",
+          "type": "number",
+          "unit": "Jahr"
+        },
+        {
+          "key": "barrierefrei",
+          "maps_to": "barrierefrei",
+          "label_de": "Soll die Dusche barrierefrei sein?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wohnt während der Arbeiten jemand in der Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Neubau, noch nicht bezogen"
+            ],
+            [
+              "renovierung_leer",
+              "Nein, die Wohnung ist leer"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Ja, sie ist bewohnt"
+            ],
+            [
+              "altbau_bewohnt",
+              "Ja, ein bewohnter Altbau"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Bad, von der Tür aus fotografiert",
+        "Die Wanne mit der Wand dahinter"
       ]
     },
     {
@@ -26675,6 +28187,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Duschwand",
+        "Duschtrennwand"
+      ],
+      "aliases_de_de": [
+        "Duschwand",
+        "Duschtrennwand"
       ]
     },
     {
@@ -26682,6 +28202,9 @@
       "trade": "sanitaer",
       "label_de": "Warmwasserspeicher tauschen",
       "unit": "Stk",
+      "label_de_country": {
+        "AT": "Boiler tauschen (Warmwasserspeicher)"
+      },
       "setup_hours": [
         0.5,
         0.9
@@ -26914,6 +28437,9 @@
           "label_de": "Warmwasserspeicher",
           "unit": "Stk",
           "kind": "material",
+          "label_de_country": {
+            "AT": "Boiler (Warmwasserspeicher)"
+          },
           "hours_per_unit": [
             0.0,
             0.0
@@ -26978,6 +28504,83 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Boiler tauschen",
+        "kein Warmwasser",
+        "Boiler tropft",
+        "Boiler kaputt"
+      ],
+      "aliases_de_de": [
+        "Boiler tauschen",
+        "kein Warmwasser",
+        "Warmwasserspeicher tauschen",
+        "kein warmes Wasser"
+      ],
+      "buyer_questions": [
+        {
+          "key": "liter",
+          "maps_to": "liter",
+          "label_de": "Wie viele Liter fasst der Speicher? (steht am Typenschild)",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_30",
+              "Bis 30 l (Kleinspeicher)"
+            ],
+            [
+              "80_120",
+              "50 bis 120 l"
+            ],
+            [
+              "150_200",
+              "150 bis 200 l"
+            ]
+          ]
+        },
+        {
+          "key": "energie",
+          "maps_to": "energie",
+          "label_de": "Wie wird das Wasser erwärmt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "elektro",
+              "Elektrisch"
+            ],
+            [
+              "indirekt",
+              "Indirekt über Heizung"
+            ],
+            [
+              "waermepumpe",
+              "Warmwasser-Wärmepumpe"
+            ]
+          ]
+        },
+        {
+          "key": "montage",
+          "maps_to": "montage",
+          "label_de": "Hängt der Speicher an der Wand oder steht er am Boden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wand",
+              "An der Wand"
+            ],
+            [
+              "stand",
+              "Am Boden"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das Typenschild des Geräts",
+        "Das ganze Gerät mit den Anschlüssen"
       ]
     },
     {
@@ -27213,6 +28816,9 @@
           "label_de": "Dämmung nach ÖNORM",
           "unit": "lfm",
           "kind": "labor",
+          "label_de_country": {
+            "DE": "Rohrdämmung"
+          },
           "hours_per_unit": [
             0.08,
             0.15
@@ -27302,6 +28908,15 @@
           "note_keys": [],
           "qty_from": "once"
         }
+      ],
+      "aliases_de_at": [
+        "Steigleitung erneuern",
+        "Wasserleitung tauschen"
+      ],
+      "aliases_de_de": [
+        "Steigleitung erneuern",
+        "Wasserleitung tauschen",
+        "Strangsanierung"
       ]
     },
     {
@@ -27510,6 +29125,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Waschmaschine anschließen"
+      ],
+      "aliases_de_de": [
+        "Waschmaschine anschließen"
       ]
     },
     {
@@ -27517,6 +29138,9 @@
       "trade": "sanitaer",
       "label_de": "Thermenwartung (jährlich)",
       "unit": "Stk",
+      "label_de_country": {
+        "DE": "Wartung Gastherme (jährlich)"
+      },
       "setup_hours": [
         0.2,
         0.4
@@ -27718,6 +29342,55 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Thermenwartung",
+        "Thermenservice"
+      ],
+      "aliases_de_de": [
+        "Thermenwartung",
+        "Heizungswartung",
+        "Gastherme warten"
+      ],
+      "buyer_questions": [
+        {
+          "key": "typ",
+          "maps_to": "typ",
+          "label_de": "Was für ein Gerät haben Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gas",
+              "Gastherme"
+            ],
+            [
+              "brennwert",
+              "Brennwertgerät"
+            ]
+          ]
+        },
+        {
+          "key": "letzte",
+          "maps_to": "letzte",
+          "label_de": "Wann war die letzte Wartung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das Typenschild des Geräts",
+        "Das ganze Gerät mit den Anschlüssen"
       ]
     },
     {
@@ -27882,6 +29555,12 @@
           "note_keys": [],
           "uplift_exempt": true
         }
+      ],
+      "aliases_de_at": [
+        "Druckprobe"
+      ],
+      "aliases_de_de": [
+        "Druckprobe"
       ]
     },
     {
@@ -28447,6 +30126,64 @@
           "note_keys": [],
           "qty_from": "once"
         }
+      ],
+      "aliases_de_at": [
+        "Bad renovieren",
+        "Badsanierung",
+        "Badezimmer sanieren"
+      ],
+      "aliases_de_de": [
+        "Bad renovieren",
+        "Badsanierung",
+        "Badezimmer sanieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "groesse",
+          "maps_to": "groesse",
+          "label_de": "Wie groß ist das Bad (m²)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "baujahr",
+          "maps_to": "baujahr",
+          "label_de": "In welchem Jahr wurde das Haus ungefähr gebaut?",
+          "type": "number",
+          "unit": "Jahr"
+        },
+        {
+          "key": "zweitbad",
+          "maps_to": "zweitbad",
+          "label_de": "Gibt es ein zweites Bad oder WC?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Bad, von der Tür aus fotografiert",
+        "Jede Wand des Bads einzeln"
       ]
     },
     {
@@ -28724,6 +30461,65 @@
           },
           "only_if": "notdienst"
         }
+      ],
+      "aliases_de_at": [
+        "Strom weg",
+        "Sicherung fliegt raus",
+        "FI löst aus",
+        "Kurzschluss"
+      ],
+      "aliases_de_de": [
+        "Strom weg",
+        "Sicherung fliegt raus",
+        "FI löst aus",
+        "Kurzschluss"
+      ],
+      "buyer_questions": [
+        {
+          "key": "symptom",
+          "maps_to": "symptom",
+          "label_de": "Was ist passiert?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fi_faellt",
+              "Der FI-Schalter springt heraus"
+            ],
+            [
+              "kein_strom",
+              "Ein Raum hat keinen Strom"
+            ],
+            [
+              "teilausfall",
+              "Mehrere Steckdosen oder Lampen gehen nicht"
+            ],
+            [
+              "flackern",
+              "Das Licht flackert"
+            ]
+          ]
+        },
+        {
+          "key": "zeit",
+          "maps_to": "zeit",
+          "label_de": "Wann soll jemand kommen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "regulaer",
+              "An einem Werktag"
+            ],
+            [
+              "nacht_sonntag",
+              "Sofort, auch nachts oder am Sonntag"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den geöffneten Sicherungskasten"
       ]
     },
     {
@@ -28731,6 +30527,9 @@
       "trade": "elektrik",
       "label_de": "E-Befund / Anlagenüberprüfung",
       "unit": "Stk",
+      "label_de_country": {
+        "DE": "E-Check / Wiederholungsprüfung"
+      },
       "setup_hours": [
         0.3,
         0.6
@@ -28949,6 +30748,10 @@
           "label_de": "Messungen nach ÖVE/ÖNORM E 8001 bzw. DIN VDE 0100-600",
           "unit": "Stk",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Messungen nach OVE E 8101",
+            "DE": "Messungen nach DIN VDE 0105-100"
+          },
           "hours_per_unit": [
             0.948,
             1.659
@@ -28972,6 +30775,9 @@
           "label_de": "Befund und Protokoll",
           "unit": "Stk",
           "kind": "labor",
+          "label_de_country": {
+            "DE": "Prüfprotokoll"
+          },
           "hours_per_unit": [
             0.3,
             0.6
@@ -28991,6 +30797,84 @@
           "note_keys": [],
           "uplift_exempt": true
         }
+      ],
+      "aliases_de_at": [
+        "Elektroprüfung",
+        "Elektrobefund",
+        "E-Befund"
+      ],
+      "aliases_de_de": [
+        "Elektroprüfung",
+        "E-Check",
+        "Elektro-Check"
+      ],
+      "buyer_questions": [
+        {
+          "key": "objekt",
+          "maps_to": "objekt",
+          "label_de": "Um welches Objekt geht es?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wohnung",
+              "Wohnung"
+            ],
+            [
+              "haus",
+              "Einfamilienhaus"
+            ],
+            [
+              "gewerbe",
+              "Gewerbeobjekt"
+            ]
+          ]
+        },
+        {
+          "key": "anlass",
+          "maps_to": "anlass",
+          "label_de": "Wofür brauchen Sie die Prüfung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "verkauf",
+              "Verkauf/Vermietung"
+            ],
+            [
+              "periodisch",
+              "Periodisch"
+            ],
+            [
+              "schaden",
+              "Nach Schaden"
+            ]
+          ]
+        },
+        {
+          "key": "stromkreise",
+          "maps_to": "stromkreise",
+          "label_de": "Wie viele Sicherungen hat der Sicherungskasten ungefähr?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_12",
+              "Bis 12"
+            ],
+            [
+              "13_24",
+              "13 bis 24"
+            ],
+            [
+              "ueber_24",
+              "Mehr als 24"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den geöffneten Sicherungskasten"
       ]
     },
     {
@@ -29197,6 +31081,9 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_de": [
+        "DGUV V3 Prüfung"
       ]
     },
     {
@@ -29440,6 +31327,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Lichtschalter tauschen",
+        "Steckdose kaputt"
+      ],
+      "aliases_de_de": [
+        "Lichtschalter tauschen",
+        "Steckdose kaputt"
       ]
     },
     {
@@ -29624,6 +31519,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Lampe aufhängen",
+        "Lampe montieren",
+        "Deckenlampe anschließen"
+      ],
+      "aliases_de_de": [
+        "Lampe aufhängen",
+        "Lampe montieren",
+        "Deckenlampe anschließen"
       ]
     },
     {
@@ -29851,6 +31756,14 @@
           "note_keys": [],
           "qty_from": "once"
         }
+      ],
+      "aliases_de_at": [
+        "LED-Spots",
+        "Deckenspots"
+      ],
+      "aliases_de_de": [
+        "LED-Spots",
+        "Deckenspots"
       ]
     },
     {
@@ -30305,6 +32218,14 @@
           "note_keys": [],
           "qty_from": "once"
         }
+      ],
+      "aliases_de_at": [
+        "Steckdose außen",
+        "Steckdose Terrasse"
+      ],
+      "aliases_de_de": [
+        "Steckdose außen",
+        "Steckdose Terrasse"
       ]
     },
     {
@@ -30492,6 +32413,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Herd anschließen",
+        "Ceranfeld anschließen",
+        "Induktionsfeld anschließen"
+      ],
+      "aliases_de_de": [
+        "Herd anschließen",
+        "Ceranfeld anschließen",
+        "Induktionsfeld anschließen"
       ]
     },
     {
@@ -30789,6 +32720,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "LAN-Dose",
+        "Netzwerkanschluss"
+      ],
+      "aliases_de_de": [
+        "LAN-Dose",
+        "Netzwerkanschluss"
       ]
     },
     {
@@ -31162,6 +33101,55 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Ladestation E-Auto",
+        "Ladestation"
+      ],
+      "aliases_de_de": [
+        "Ladestation E-Auto",
+        "Ladestation"
+      ],
+      "buyer_questions": [
+        {
+          "key": "entfernung",
+          "maps_to": "entfernung",
+          "label_de": "Wie viele Meter sind es vom Sicherungskasten bis zum Stellplatz?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "verlegung",
+          "maps_to": "verlegung",
+          "label_de": "Wo soll das Kabel laufen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "aufputz",
+              "Sichtbar an der Wand"
+            ],
+            [
+              "unterputz",
+              "In der Wand"
+            ],
+            [
+              "erdverlegt",
+              "Unter der Erde, zu einer getrennten Garage"
+            ]
+          ]
+        },
+        {
+          "key": "liefern",
+          "maps_to": "liefern",
+          "label_de": "Sollen wir die Wallbox mitbringen?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den geöffneten Sicherungskasten",
+        "Den Stellplatz und die Wand, an die die Wallbox soll"
       ]
     },
     {
@@ -31379,6 +33367,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Sicherungskasten erweitern",
+        "Stromkreis nachrüsten"
+      ],
+      "aliases_de_de": [
+        "Sicherungskasten erweitern",
+        "Stromkreis nachrüsten"
       ]
     },
     {
@@ -31784,6 +33780,9 @@
           "label_de": "Messung, Befund, Übergabe",
           "unit": "m2",
           "kind": "labor",
+          "label_de_country": {
+            "DE": "Messung, Prüfprotokoll, Übergabe"
+          },
           "hours_per_unit": [
             0.04,
             0.075
@@ -31802,6 +33801,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Elektrik erneuern",
+        "Leitungen erneuern",
+        "Wohnung neu verkabeln"
+      ],
+      "aliases_de_de": [
+        "Elektrik erneuern",
+        "Leitungen erneuern",
+        "Wohnung neu verkabeln"
       ]
     },
     {
@@ -32335,6 +34344,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Klingel tauschen",
+        "Türsprechanlage",
+        "Videosprechanlage"
+      ],
+      "aliases_de_de": [
+        "Klingel tauschen",
+        "Türsprechanlage",
+        "Videosprechanlage"
       ]
     },
     {
@@ -32445,6 +34464,9 @@
           "label_de": "Abstützung stellen",
           "unit": "Stk",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Pölzung stellen"
+          },
           "hours_per_unit": [
             1.5,
             3.0
@@ -33263,6 +35285,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Schlüsseldienst",
+        "Tür zugefallen",
+        "ausgesperrt"
+      ],
+      "aliases_de_de": [
+        "Schlüsseldienst",
+        "Tür zugefallen",
+        "ausgesperrt"
       ]
     },
     {
@@ -33270,6 +35302,9 @@
       "trade": "maurer",
       "label_de": "Fensterbank Naturstein tauschen",
       "unit": "lfm",
+      "label_de_country": {
+        "AT": "Fensterbrett Naturstein tauschen"
+      },
       "setup_hours": [
         0.5,
         0.8
@@ -33335,6 +35370,9 @@
           "label_de": "Alte Bank entfernen",
           "unit": "lfm",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Altes Fensterbrett entfernen"
+          },
           "hours_per_unit": [
             0.28,
             0.35
@@ -34285,6 +36323,9 @@
           "label_de": "Neue Fensterbänke innen und außen",
           "type": "bool",
           "unit": "",
+          "label_de_country": {
+            "AT": "Neues Fensterbrett innen und Fensterbank außen"
+          },
           "options": [],
           "affects": "variant",
           "default": false,
@@ -34457,6 +36498,9 @@
           "label_de": "Fensterbank innen und außen",
           "unit": "Stk",
           "kind": "material",
+          "label_de_country": {
+            "AT": "Fensterbrett innen und Fensterbank außen"
+          },
           "hours_per_unit": [
             0.0,
             0.0
@@ -34475,6 +36519,96 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fenster erneuern",
+        "neue Fenster",
+        "Kunststofffenster"
+      ],
+      "aliases_de_de": [
+        "Fenster erneuern",
+        "neue Fenster",
+        "Kunststofffenster"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Fenster sollen getauscht werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "groesse",
+          "maps_to": "groesse",
+          "label_de": "Wie groß sind die Fenster?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Klein, bis ca. 1 m² (z. B. Keller- oder Badfenster)"
+            ],
+            [
+              "standard",
+              "Standard, ca. 1,2 × 1,3 m"
+            ],
+            [
+              "gross",
+              "Groß oder Balkontür, über 2 m²"
+            ]
+          ]
+        },
+        {
+          "key": "rahmen",
+          "maps_to": "rahmen",
+          "label_de": "Welches Material soll der neue Rahmen haben?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunststoff",
+              "Kunststoff"
+            ],
+            [
+              "holz",
+              "Holz"
+            ],
+            [
+              "holz_alu",
+              "Holz-Alu"
+            ],
+            [
+              "alu",
+              "Aluminium"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jedes Fenster von innen, ganz im Bild",
+        "Ein Fenster von außen"
       ]
     },
     {
@@ -34482,6 +36616,10 @@
       "trade": "fenster",
       "label_de": "Vorbaurollladen (Rollbalken) nachrüsten, elektrisch",
       "unit": "Stk",
+      "label_de_country": {
+        "AT": "Vorbau-Rollbalken nachrüsten, elektrisch",
+        "DE": "Vorbaurollladen nachrüsten, elektrisch"
+      },
       "setup_hours": [
         0.8,
         1.5
@@ -34673,6 +36811,9 @@
           "label_de": "Vorbaurollladen (Kasten, Panzer, Antrieb)",
           "unit": "Stk",
           "kind": "material",
+          "label_de_country": {
+            "AT": "Vorbau-Rollbalken (Kasten, Panzer, Antrieb)"
+          },
           "hours_per_unit": [
             0.0,
             0.0
@@ -34737,6 +36878,13 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Rollbalken nachrüsten"
+      ],
+      "aliases_de_de": [
+        "Rollladen nachrüsten",
+        "Rolladen"
       ]
     },
     {
@@ -35341,6 +37489,16 @@
           },
           "only_if": "notdienst"
         }
+      ],
+      "aliases_de_at": [
+        "Glas tauschen",
+        "Scheibe kaputt",
+        "Fensterscheibe tauschen"
+      ],
+      "aliases_de_de": [
+        "Glas tauschen",
+        "Scheibe kaputt",
+        "Fensterscheibe tauschen"
       ]
     },
     {
@@ -35651,6 +37809,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Dach neu decken"
+      ],
+      "aliases_de_de": [
+        "Dach neu decken"
       ]
     },
     {
@@ -35915,6 +38079,67 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Regenrinne erneuern",
+        "Dachrinne undicht",
+        "Spengler Dachrinne"
+      ],
+      "aliases_de_de": [
+        "Regenrinne erneuern",
+        "Dachrinne undicht",
+        "Klempner Dachrinne"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Meter Dachrinne sind es ungefähr?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "ri_material",
+          "maps_to": "ri_material",
+          "label_de": "Aus welchem Material soll die neue Rinne sein?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zink",
+              "Titanzink"
+            ],
+            [
+              "kupfer",
+              "Kupfer"
+            ],
+            [
+              "kunststoff",
+              "Kunststoff"
+            ]
+          ]
+        },
+        {
+          "key": "ri_fallrohr",
+          "maps_to": "ri_fallrohr",
+          "label_de": "Sollen auch die Fallrohre erneuert werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mit",
+              "Ja"
+            ],
+            [
+              "ohne",
+              "Nein, nur die Rinne"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Rinne und die Fallrohre von unten",
+        "Die Hausseite mit der Rinne, ganz im Bild"
       ]
     },
     {
@@ -36200,6 +38425,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Flachdach undicht",
+        "Flachdach abdichten"
+      ],
+      "aliases_de_de": [
+        "Flachdach undicht",
+        "Flachdach abdichten"
       ]
     },
     {
@@ -36207,6 +38440,9 @@
       "trade": "rauchfangkehrer",
       "label_de": "Kaminkehrung und Messung",
       "unit": "Stk",
+      "label_de_country": {
+        "DE": "Schornstein kehren und messen"
+      },
       "setup_hours": [
         0.2,
         0.4
@@ -36593,6 +38829,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Radiator tauschen"
+      ],
+      "aliases_de_de": [
+        "Radiator tauschen"
       ]
     },
     {
@@ -36838,6 +39080,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fußbodenheizung nachrüsten"
+      ],
+      "aliases_de_de": [
+        "Fußbodenheizung nachrüsten"
       ]
     },
     {
@@ -37175,6 +39423,58 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Wärmepumpe",
+        "Luftwärmepumpe"
+      ],
+      "aliases_de_de": [
+        "Wärmepumpe",
+        "Luftwärmepumpe"
+      ],
+      "buyer_questions": [
+        {
+          "key": "wp_abgabe",
+          "maps_to": "wp_abgabe",
+          "label_de": "Heizen Sie jetzt mit Heizkörpern oder mit Fußbodenheizung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "heizkoerper",
+              "Heizkörper (höhere Vorlauftemperatur)"
+            ],
+            [
+              "fbh",
+              "Fußbodenheizung (Niedertemperatur)"
+            ]
+          ]
+        },
+        {
+          "key": "wp_altanlage",
+          "maps_to": "wp_altanlage",
+          "label_de": "Was für eine Heizung haben Sie jetzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kessel",
+              "Gas- oder Ölkessel ohne Tank"
+            ],
+            [
+              "oeltank",
+              "Ölkessel mit Tank"
+            ],
+            [
+              "keine",
+              "Keine Altanlage (Neubau)"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Heizraum mit der alten Heizung",
+        "Die Außenwand, an der das Außengerät stehen könnte"
       ]
     },
     {
@@ -37437,6 +39737,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Schwedenofen anschließen",
+        "Ofen anschließen"
+      ],
+      "aliases_de_de": [
+        "Schwedenofen anschließen",
+        "Ofen anschließen"
       ]
     },
     {
@@ -38201,6 +40509,73 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Wohnungsreinigung",
+        "Endreinigung Wohnung"
+      ],
+      "aliases_de_de": [
+        "Wohnungsreinigung",
+        "Endreinigung Wohnung"
+      ],
+      "buyer_questions": [
+        {
+          "key": "flaeche",
+          "maps_to": "flaeche",
+          "label_de": "Wie groß ist die Wohnung (m² Wohnfläche)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "umfang",
+          "maps_to": "umfang",
+          "label_de": "Was soll gereinigt werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Böden, Bad, Küche, Staubflächen"
+            ],
+            [
+              "mit_fenster",
+              "Zusätzlich Fenster innen"
+            ],
+            [
+              "komplett",
+              "Zusätzlich Schränke innen und Fenster"
+            ]
+          ]
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wie stark ist die Wohnung verschmutzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Leicht, regelmäßig gepflegt"
+            ],
+            [
+              "renovierung_leer",
+              "Normal, üblicher Gebrauch"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Stark verschmutzt"
+            ],
+            [
+              "altbau_bewohnt",
+              "Extrem, Verkrustung, Ruß oder Fett"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jeden Raum einmal, von der Tür aus fotografiert",
+        "Küche und Bad, je ein Foto"
       ]
     },
     {
@@ -38405,6 +40780,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fenster putzen"
+      ],
+      "aliases_de_de": [
+        "Fenster putzen"
       ]
     },
     {
@@ -38412,6 +40793,10 @@
       "trade": "reinigung",
       "label_de": "Treppenhausreinigung (Stiegenhaus, pro Besuch)",
       "unit": "Stk",
+      "label_de_country": {
+        "AT": "Stiegenhausreinigung (pro Besuch)",
+        "DE": "Treppenhausreinigung (pro Besuch)"
+      },
       "setup_hours": [
         0.2,
         0.4
@@ -38578,6 +40963,9 @@
           "label_de": "Treppenhaus reinigen",
           "unit": "Stk",
           "kind": "labor",
+          "label_de_country": {
+            "AT": "Stiegenhaus reinigen"
+          },
           "hours_per_unit": [
             0.8,
             1.5
@@ -38596,6 +40984,13 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Hausbetreuung",
+        "Stiegenhaus putzen"
+      ],
+      "aliases_de_de": [
+        "Treppenhaus putzen"
       ]
     },
     {
@@ -38792,6 +41187,9 @@
           "label_de": "Befund und Ortung",
           "unit": "Stk",
           "kind": "labor",
+          "label_de_country": {
+            "DE": "Befallsermittlung und Ortung"
+          },
           "hours_per_unit": [
             0.5925,
             1.422
@@ -38833,6 +41231,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Kammerjäger",
+        "Ungeziefer"
+      ],
+      "aliases_de_de": [
+        "Kammerjäger",
+        "Ungeziefer"
       ]
     },
     {
@@ -39050,6 +41456,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Baureinigung",
+        "Reinigung nach Renovierung"
+      ],
+      "aliases_de_de": [
+        "Baureinigung",
+        "Reinigung nach Renovierung"
       ]
     },
     {
@@ -39474,6 +41888,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Teppich reinigen"
+      ],
+      "aliases_de_de": [
+        "Teppich reinigen"
       ]
     },
     {
@@ -39649,6 +42069,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Sofa reinigen",
+        "Couch reinigen"
+      ],
+      "aliases_de_de": [
+        "Sofa reinigen",
+        "Couch reinigen"
       ]
     },
     {
@@ -40095,6 +42523,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Büroreinigung"
+      ],
+      "aliases_de_de": [
+        "Büroreinigung"
       ]
     },
     {
@@ -40663,6 +43097,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Kleinreparaturen",
+        "Handwerker Stunde"
+      ],
+      "aliases_de_de": [
+        "Kleinreparaturen",
+        "Handwerker Stunde"
       ]
     },
     {
@@ -41032,6 +43474,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Küche aufbauen"
+      ],
+      "aliases_de_de": [
+        "Küche aufbauen"
       ]
     },
     {
@@ -41226,6 +43674,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Insektenschutz",
+        "Insektengitter"
+      ],
+      "aliases_de_de": [
+        "Insektenschutz",
+        "Insektengitter"
       ]
     },
     {
@@ -41933,6 +44389,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Schrank aufbauen",
+        "Möbel aufbauen"
+      ],
+      "aliases_de_de": [
+        "Schrank aufbauen",
+        "Möbel aufbauen"
       ]
     },
     {
@@ -42134,6 +44598,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Regal aufhängen",
+        "Hängeschrank aufhängen"
+      ],
+      "aliases_de_de": [
+        "Regal aufhängen",
+        "Hängeschrank aufhängen"
       ]
     },
     {
@@ -42141,6 +44613,10 @@
       "trade": "montage",
       "label_de": "Rollladen (Rollbalken) reparieren oder Gurt tauschen",
       "unit": "Stk",
+      "label_de_country": {
+        "AT": "Rollbalken reparieren oder Gurt tauschen",
+        "DE": "Rollladen reparieren oder Gurt tauschen"
+      },
       "setup_hours": [
         0.2,
         0.4
@@ -42283,6 +44759,9 @@
           "label_de": "Rollladenkasten",
           "type": "choice",
           "unit": "",
+          "label_de_country": {
+            "AT": "Rollbalkenkasten"
+          },
           "options": [
             [
               "innen",
@@ -42347,6 +44826,15 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Rollbalken kaputt",
+        "Rollbalkengurt"
+      ],
+      "aliases_de_de": [
+        "Rollladen kaputt",
+        "Rollladengurt gerissen",
+        "Rolladen"
       ]
     },
     {
@@ -42537,6 +45025,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Schloss tauschen",
+        "Zylinder tauschen"
+      ],
+      "aliases_de_de": [
+        "Schloss tauschen",
+        "Zylinder tauschen"
       ]
     },
     {
@@ -42795,6 +45291,14 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Fernseher aufhängen",
+        "TV an die Wand"
+      ],
+      "aliases_de_de": [
+        "Fernseher aufhängen",
+        "TV an die Wand"
       ]
     },
     {
@@ -42956,6 +45460,9 @@
       "trade": "kfz",
       "label_de": "Kleines Service (Öl und Filter)",
       "unit": "Stk",
+      "label_de_country": {
+        "DE": "Kleine Inspektion (Öl und Filter)"
+      },
       "setup_hours": [
         0.2,
         0.4

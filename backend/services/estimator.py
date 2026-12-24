@@ -1236,7 +1236,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             # on top of the base, on the catalogue's rate and the pro's alike.
             lab_up = 1.0 if exempt else (up_lo + up_hi) / 2 * op_nd
             _line(kind=kind if kind != "material" else "labor",
-                  description=op["label_de"], qty=oq, unit=op["unit"],
+                  description=label_for(op, country), qty=oq, unit=op["unit"],
                   unit_price=(own * lab_up if own is not None
                               else _mid(hpu) * lab_up
                               * (op_rate if op_rate is not None else h_mid)),
@@ -1248,8 +1248,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             own = _own_rate(rates, mat_rk, op["unit"], refused)
             mat_up = (mat_lo + mat_hi) / 2
             _line(kind="material",
-                  description=op["label_de"] if not has_labour
-                  else f"{op['label_de']} — Material",
+                  description=label_for(op, country) if not has_labour
+                  else f"{label_for(op, country)} — Material",
                   qty=oq, unit=op["unit"],
                   # Same rule as labour: the uplift rides in the unit price, so
                   # the positions the pro sends add up to the total the app
@@ -1333,7 +1333,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # the range's spread is the hours, not the fee).
     for op, fee in fee_ops:
         price = (fee[0] + fee[1]) / 2
-        _line(kind="other", description=op.get("label_de") or NOTDIENST_FEE_LABEL,
+        _line(kind="other", description=(label_for(op, country) if op.get("label_de")
+                                         else NOTDIENST_FEE_LABEL),
               qty=1, unit=op.get("unit") or "psch", unit_price=price,
               rate_key=rate_key(job, op), rate_source="catalogue",
               line_role=(ROLE_NOTDIENST_FEE if op["key"] == "notdienst_anfahrt"
@@ -1444,7 +1445,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
 
     return {
         "job": {
-            "key": job["key"], "label_de": job["label_de"], "unit": job["unit"],
+            "key": job["key"], "label_de": label_for(job, country), "unit": job["unit"],
             "trade": job["trade"], "group": job["group"], "segment": job["segment"],
             "confidence": confidence_for(job, country),
             "site_visit_required": job["site_visit_required"],
@@ -1792,6 +1793,19 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
     return out
 
 
+def label_for(item: dict, country: Optional[str] = None) -> str:
+    """A job's, operation's or question's German label for the country the
+    quote is written in (Wave D words, E16).
+
+    The same rule as `note_text`: most labels say the same in both markets;
+    where the word differs — "Sesselleisten" on an Austrian floor and
+    "Sockelleisten" on a German one, "Rollbalken" and "Rollladen", "E-Befund"
+    and "E-Check" — the catalogue carries `label_de_country`, and `label_de`
+    stays the text for a caller that did not say which country.
+    """
+    return (item.get("label_de_country") or {}).get(country or "") or item["label_de"]
+
+
 def note_text(note: dict, country: Optional[str] = None) -> str:
     """A note's German text for the country the quote is written in.
 
@@ -1841,6 +1855,12 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
     # A derived answer (`derive`) is not a question: the estimator sets it
     # from the quantity, so a field for it could only disagree.
     form = [dict(q) for q in (job.get("guided_form") or []) if not q.get("derive")]
+    # The question in the country's own word (Wave D words); the per-country
+    # map itself is not sent on, the label is the answer.
+    for q in form:
+        if q.get("label_de_country"):
+            q["label_de"] = label_for(q, country)
+            q.pop("label_de_country")
     asked = {q["key"] for q in form}
 
     own_qty = qty_question(job)
@@ -1920,14 +1940,15 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
             "key", "trade", "label_de", "unit", "group", "segment", "confidence",
             "typical_size", "band_basis", "site_visit_required", "quote_mode",
             "messy", "emergency_capable")},
-            "confidence": confidence_for(job, country)},
+            "confidence": confidence_for(job, country),
+            "label_de": label_for(job, country)},
         "tiers_differ": len(tiers_present) > 1,
         "tiers_present": tiers_present,
         "form": form,
         "always_notes": [{"key": k, **cat["notes"][k],
                           "de": note_text(cat["notes"][k], country)}
                          for k in (job.get("note_keys") or []) if k in cat["notes"]],
-        "operations": [{"key": o["key"], "label_de": o["label_de"], "unit": o["unit"],
+        "operations": [{"key": o["key"], "label_de": label_for(o, country), "unit": o["unit"],
                         "kind": o["kind"], "tier_min": o["tier_min"],
                         "rate_key": rate_key(job, o)} for o in job["operations"]],
     }

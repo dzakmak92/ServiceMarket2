@@ -4,6 +4,7 @@ from alljobs import ALL_JOBS
 from axes import CONDITION_AXES, ACCESS_AXES
 from engine import estimate
 from services.op_quantity import source_question
+import words  # Wave D words: per-country labels, aliases, buyer questions
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     HOURLY_NOTDIENST, DISPOSAL_PER_T, NOTDIENST_FACTORS,
                     MIN_CALLOUT_NET, CONTAINER_FEE)
@@ -82,7 +83,9 @@ NOTES = {
   "asbest_vor_1990": {"severity":"critical","de":"Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten.",
                       "de_country":{"AT":"Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; eine Asbestsanierung ist nicht im Angebot enthalten."}},
   "statik_nicht_tragend": {"severity":"critical","de":"Angebot gilt für nichttragende Bauteile. Die Tragfähigkeit ist bauseits bzw. durch einen Statiker zu bestätigen."},
-  "e_befund": {"severity":"high","de":"Elektrobefund bzw. Anlagenprüfung nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen."},
+  # Wave D words (elek-17): in Germany the periodic test is sold as "E-Check".
+  "e_befund": {"severity":"high","de":"Elektrobefund bzw. Anlagenprüfung nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen.",
+               "de_country":{"DE":"Eine Prüfung der Elektroanlage (E-Check) ist nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen."}},
   # calc-08, geb-20: "Rauchfangkehrer" is the Austrian word; a German quote
   # names the Schornsteinfeger.
   "rauchfangkehrer": {"severity":"high","de":"Behördliche Abnahme und Rauchfangkehrer-Befund sind nicht enthalten.",
@@ -130,10 +133,16 @@ NOTES = {
   # The PV job prices "Inbetriebnahme und Anmeldung" as its own position; the
   # note said the Anmeldung was not included.
   "netzanmeldung": {"severity":"high","de":"Die Anmeldung der Anlage beim Netzbetreiber ist enthalten; Zählertausch und Entgelte des Netzbetreibers sind es nicht."},
-  "heizlastberechnung": {"severity":"high","de":"Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 / DIN EN 12831 wird empfohlen."},
+  # Wave D words (eng-15): each country's quote names its own standard;
+  # `de` keeps both for a quote without a country.
+  "heizlastberechnung": {"severity":"high","de":"Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 / DIN EN 12831 wird empfohlen.",
+                         "de_country":{"AT":"Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 wird empfohlen.",
+                                       "DE":"Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach DIN EN 12831 wird empfohlen."}},
   "geruest_erforderlich": {"severity":"high","de":"Für diese Arbeiten ist ein Gerüst erforderlich; es ist nicht im Angebot enthalten."},
   "aufmass_vor_fertigung": {"severity":"high","de":"Fertigung erst nach Aufmaß vor Ort. Maßabweichungen zum Plan können den Preis ändern."},
-  "absturzsicherung_norm": {"severity":"high","de":"Ausführung nach ÖNORM B 5371 / DIN 18065 (Geländerhöhe, Öffnungsweiten)."},
+  "absturzsicherung_norm": {"severity":"high","de":"Ausführung nach ÖNORM B 5371 / DIN 18065 (Geländerhöhe, Öffnungsweiten).",
+                            "de_country":{"AT":"Ausführung nach ÖNORM B 5371 (Geländerhöhe, Öffnungsweiten).",
+                                          "DE":"Ausführung nach DIN 18065 (Geländerhöhe, Öffnungsweiten)."}},
   "windklasse": {"severity":"medium","de":"Markise ist für die angegebene Windklasse ausgelegt; bei Sturm einzufahren."},
   "hydraulischer_abgleich": {"severity":"medium","de":"Hydraulischer Abgleich ist nicht enthalten und wird gesondert angeboten."},
   "anlage_entleeren": {"severity":"medium","de":"Die Heizungsanlage muss für die Arbeiten entleert werden; Wiederbefüllung ist enthalten."},
@@ -172,7 +181,13 @@ NOTES = {
   "identitaetsnachweis": {"severity":"low","de":"Ein Identitäts- und Wohnsitznachweis ist vor der Öffnung vorzulegen."},
   "nacht_zuschlag": {"severity":"low","de":"Notdienst-Stundensatz (Nacht, Sonn- und Feiertag) ist in den Positionen enthalten."},
   "regie_abrechnung": {"severity":"low","de":"Abrechnung nach tatsächlichem Aufwand; angefangene Viertelstunden werden gerundet."},
-  "behoerdlich_vorgeschrieben": {"severity":"low","de":"Leistung ist behördlich vorgeschrieben; Intervalle richten sich nach der Landesverordnung."},
+  # Wave D words (eng-15): in Germany the intervals are federal, the Kehr-
+  # und Überprüfungsordnung (KÜO, 16.06.2009, last amended BGBl. 2025 I
+  # Nr. 12 as cited by a Bundestag Lobbyregister statement found 24.12.2026;
+  # gesetze-im-internet.de/k_o answered 503 that day), set per house in the
+  # Feuerstättenbescheid. "Landesverordnung" is the Austrian situation.
+  "behoerdlich_vorgeschrieben": {"severity":"low","de":"Leistung ist behördlich vorgeschrieben; Intervalle richten sich nach der Landesverordnung.",
+                                 "de_country":{"DE":"Leistung ist gesetzlich vorgeschrieben; die Intervalle richten sich nach der Kehr- und Überprüfungsordnung (KÜO) und dem Feuerstättenbescheid."}},
   "rdks_sensoren": {"severity":"low","de":"RDKS-Sensoren werden geprüft; Ersatz bei Defekt nach Aufwand."},
   "verschleissteile_extra": {"severity":"low","de":"Verschleißteile (Kette, Bremsbeläge, Züge) sind nicht enthalten."},
   "altoel_entsorgung": {"severity":"low","de":"Altölentsorgung ist im Preis enthalten."},
@@ -218,7 +233,13 @@ NOTES = {
   # The KfW status changes with the federal budget, hence "Stand … bitte prüfen".
   "foerderung_barrierefrei": {"severity":"low","de":"Ob für den barrierefreien Umbau eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.",
                               "de_country":{"DE":"Förderung (Stand 12/2026, bitte prüfen): Der KfW-Zuschuss 455-B kann derzeit nicht beantragt werden; die KfW kündigt den Neustart für den Verlauf des Jahres 2027 an. Ein Antrag ist nur vor Abschluss des Auftrags möglich. Die Pflegekasse kann bis zu 4.180 € je Maßnahme bezuschussen (§ 40 Abs. 4 SGB XI). Antragstellung ist nicht enthalten."}},
-  "silikon_wartungsfuge": {"severity":"low","de":"Silikonfugen sind Wartungsfugen und von der Gewährleistung ausgenommen (ÖNORM B 2207 / IVD)."},
+  # Wave D words (int-18): "(ÖNORM B 2207 / IVD)" printed an Austrian norm
+  # on German quotes, and neither citation could be confirmed to say this.
+  # WKO Landesinnung der Installateure, "Wartungsfuge" (20.10.2026, opened
+  # 24.12.2026): "Wartungsfugen unterliegen nicht der Gewährleistung
+  # üblicher Verfugungsarbeiten." The sentence holds in both countries and
+  # cites nothing.
+  "silikon_wartungsfuge": {"severity":"low","de":"Silikonfugen sind Wartungsfugen und unterliegen nicht der Gewährleistung üblicher Verfugungsarbeiten."},
 
   # ── Elektrik depth ───────────────────────────────────────────────────
   "klassische_nullung": {"severity":"critical","de":"Klassische Nullung ohne getrennten Schutzleiter entspricht nicht dem Stand der Technik. Ein Weiterbetrieb nach Eingriff ist unzulässig; die betroffenen Stromkreise sind zu sanieren. Nicht im Angebot enthalten."},
@@ -237,15 +258,21 @@ NOTES = {
   # conditions rather than in a statute on RIS, so the AT text states only
   # what the quote does and cites no threshold.
   "netzbetreiber_meldung": {"severity":"high","de":"Die Anmeldung der Ladeeinrichtung beim Netzbetreiber nach dessen technischen Anschlussbedingungen ist enthalten, eine allfällige Netzverstärkung nicht.",
-                            "de_country":{"DE":"Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht."}},
+                            "de_country":{"DE":"Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine etwaige Netzverstärkung nicht."}},
   "wallbox_bauseits": {"severity":"medium","de":"Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten."},
   "neutralleiter_noetig": {"severity":"high","de":"Viele Smart-Home-Aktoren benötigen einen Neutralleiter in der Schalterdose. Fehlt er, ist eine Leitungsergänzung nötig; Mehraufwand nach Aufwand."},
   "anschluss_konzessioniert": {"severity":"high","de":"Der Anschluss darf nur durch ein konzessioniertes Elektrounternehmen erfolgen."},
   "neue_zuleitung_noetig": {"severity":"high","de":"Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; nicht im Angebot enthalten."},
   "verteiler_erweiterung": {"severity":"medium","de":"Im Verteiler ist kein Platz frei. Erweiterung oder Tausch wird gesondert angeboten."},
-  "befund_maengel_extra": {"severity":"medium","de":"Der Befund dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten."},
-  "befund_intervall": {"severity":"medium","de":"Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer)."},
-  "befund_uebergabe": {"severity":"medium","de":"Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt."},
+  # Wave D words (elek-17, eng-15): a German E-Check ends in a Prüfprotokoll,
+  # and German law sets no Land interval for a flat, so the DE text drops
+  # "Landesrecht" and keeps the rest of the sentence unchanged.
+  "befund_maengel_extra": {"severity":"medium","de":"Der Befund dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten.",
+                           "de_country":{"DE":"Das Prüfprotokoll dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten."}},
+  "befund_intervall": {"severity":"medium","de":"Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer).",
+                       "de_country":{"DE":"Prüfintervalle richten sich nach der Nutzung (Wohnung meist 10 Jahre, Gewerbe kürzer)."}},
+  "befund_uebergabe": {"severity":"medium","de":"Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt.",
+                       "de_country":{"DE":"Für Verkauf oder Vermietung wird das Prüfprotokoll auf den Übergabestichtag ausgestellt."}},
   # elek-12. The old text claimed a duty "in allen österreichischen
   # Bundesländern"; in Austria it is tied to new building and major
   # alteration, with an existing-building duty in one Land only — and the
@@ -282,7 +309,9 @@ NOTES = {
   "leimfarbe_altanstrich": {"severity":"high","de":"Alte Leim- oder Kalkfarben sind nicht überstreichbar und müssen vollständig abgewaschen werden. Der Mehraufwand ist erst nach Freilegen einer Probefläche bezifferbar."},
   "bleifarbe_vor_1960": {"severity":"high","de":"Anstriche vor etwa 1960 können Blei enthalten. Trockenes Schleifen ist dann unzulässig; staubarme Verfahren sind nicht im Angebot enthalten."},
   "fassade_haftung": {"severity":"high","de":"Die Tragfähigkeit des Altanstrichs wird vor Ort mittels Kratz- und Klebebandprobe geprüft. Ist der Untergrund kreidend oder nicht tragfähig, sind Zusatzarbeiten erforderlich."},
-  "wdvs_details": {"severity":"high","de":"Sockelausbildung, Laibungen, Rollladenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt."},
+  "wdvs_details": {"severity":"high","de":"Sockelausbildung, Laibungen, Rollladenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt.",
+                   # Wave D words: the Austrian word for the shutter box.
+                   "de_country":{"AT":"Sockelausbildung, Laibungen, Rollbalkenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt."}},
   # Both answers carry an uplift, so the third coat and the Isoliergrund are
   # in the total already. The notes said "nicht enthalten … gesondert
   # ausgewiesen", which reads as billing them twice (mal-03).
@@ -308,7 +337,10 @@ NOTES = {
   # fl-01: five tiling jobs printed "Verbundabdichtung … ist enthalten" for a
   # bathroom while pricing no Abdichtung. Until it is priced as a position
   # (catalogue Wave C), the quote says so.
-  "abdichtung_nicht_enthalten": {"severity":"high","de":"Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten."},
+  "abdichtung_nicht_enthalten": {"severity":"high","de":"Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten.",
+                                 # Wave D words: per country, as abdichtung_nassbereich (fl-11).
+                                 "de_country":{"AT":"Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist nicht enthalten und wird bei Bedarf gesondert angeboten.",
+                                               "DE":"Eine Verbundabdichtung im Nassbereich nach DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten."}},
   # The frost-proof terrace prices "Abdichtung und Drainage"; the shared
   # outdoor note said the existing Abdichtung was assumed (fl-13).
   "terrasse_abdichtung": {"severity":"high","de":"Außenbeläge werden frostsicher und mit Gefälle ausgeführt. Abdichtung und Drainageschicht sind enthalten; der tragende Untergrund wird als normgerecht angenommen."},
@@ -363,7 +395,10 @@ NOTES = {
   # BDEW/DVGW Landesgruppe Berlin-Brandenburg, Leitfaden Gartenwasser
   # (03.06.2021): drip lines and underground sprinklers are fluid category 5
   # under DIN EN 1717 (gar-18).
-  "rueckfluss_en1717": {"severity":"high","de":"Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 bzw. DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten."},
+  "rueckfluss_en1717": {"severity":"high","de":"Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 bzw. DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.",
+                        # Wave D words: the same EN, in each country's edition.
+                        "de_country":{"AT":"Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.",
+                                      "DE":"Eine Bewässerungsanlage am Trinkwassernetz ist nach DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten."}},
   "eigenwasser_pumpe": {"severity":"medium","de":"Für Brunnen- oder Zisternenwasser ist eine Pumpe bzw. ein Hauswasserwerk erforderlich; sie ist nicht im Angebot enthalten. Eine Wasseranalyse wird empfohlen: eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu."},
   "sickerschacht_separat": {"severity":"medium","de":"Ein Sickerschacht ist nicht im Angebot enthalten und wird gesondert angeboten. Die Versickerung ist bauseits zu klären."},
   # DIN 4095 (1990-06, "Baugrund; Dränung zum Schutz baulicher Anlagen;
@@ -497,7 +532,10 @@ NOTES = {
   # Rohrbruch out of hours: make safe now, repair on the next working day.
   "reparatur_werktag": {"severity":"medium","de":"Außerhalb der regulären Arbeitszeit wird die Schadensstelle abgesichert und provisorisch abgedichtet. Die Reparatur und, soweit nötig, Leckortung und Öffnen erfolgen am nächsten Werktag und sind zum regulären Stundensatz kalkuliert."},
 
-  "asbest_bauteile_vor_1990": {"severity":"critical","de":"In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."},
+  # Wave D words (inn-15, int-18): TRGS 519 is a German rule; the Austrian
+  # quote says the same as `asbest_vor_1990` does there, citing nothing.
+  "asbest_bauteile_vor_1990": {"severity":"critical","de":"In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten.",
+                               "de_country":{"AT":"In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Asbestsanierung sind nicht im Angebot enthalten."}},
   # ── Wave C: Montage, Küche, Tischler, Fenster, Glaser (mon-06, mon-12,
   # mon-13, mon-20) ─────────────────────────────────────────────────────
   # `altgeraet_entsorgung` speaks of an appliance; a window, a door or a pane
@@ -609,6 +647,26 @@ out = {"version": 1, "countries": ["AT","DE"],
        "labour_variance_note": LABOUR_VARIANCE_NOTE,
        "notes": NOTES, "jobs": []}
 
+words.validate(ALL_JOBS)
+
+
+def _country_labels(job, where):
+    """Wave D words: `label_de_country`, written only where it is set."""
+    row = words.label_country(job.key, where)
+    return {"label_de_country": row} if row else {}
+
+
+def _words(job):
+    """Wave D words: the customer's words and questions, only where set."""
+    at, de = words.aliases(job.key)
+    bq = words.buyer_questions(job)
+    return {**({"aliases_de_at": at} if at else {}),
+            **({"aliases_de_de": de} if de else {}),
+            **({"buyer_questions": bq} if bq else {}),
+            **({"photo_requests": list(words.PHOTO_REQUESTS[job.key])}
+               if job.key in words.PHOTO_REQUESTS else {})}
+
+
 def _scales(job, key):
     """Operations whose quantity is read from the answer to `key` (`qty_from`)."""
     return [o.key for o in job.operations if source_question(o.qty_from) == key]
@@ -624,6 +682,7 @@ for j in JOBS:
               ((large["per_unit"][0]+large["per_unit"][1])/2)
     out["jobs"].append({
         "key": j.key, "trade": j.trade, "label_de": j.label_de, "unit": j.unit,
+        **_country_labels(j, "job"),
         "setup_hours": j.setup_hours, "typical_size": j.typical_size,
         "market_band_at": j.market_band_at, "market_band_de": j.market_band_de,
         "band_basis": j.band_basis, "sources": j.sources,
@@ -644,6 +703,7 @@ for j in JOBS:
         **({"setup_label_de": j.setup_label_de} if j.setup_label_de else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
+            **_country_labels(j, f"q:{q.key}"),
             "options": q.options, "affects": q.affects, "default": q.default,
             "note_if": {str(k): v for k, v in q.note_if.items()},
             "help_de": q.help_de,
@@ -672,6 +732,7 @@ for j in JOBS:
         "small_job_premium": round(premium, 2),
         "operations": [{
             "key": o.key, "label_de": o.label_de, "unit": o.unit, "kind": o.kind,
+            **_country_labels(j, f"op:{o.key}"),
             "hours_per_unit": o.hours_per_unit,
             "material_per_unit": o.material_per_unit,
             "waste_factor": o.waste_factor,
@@ -692,6 +753,7 @@ for j in JOBS:
             **({"rate_trade": o.rate_trade} if o.rate_trade else {}),
             **({"weekday_rate": True} if o.weekday_rate else {}),
         } for o in j.operations],
+        **_words(j),
     })
 
 import pathlib

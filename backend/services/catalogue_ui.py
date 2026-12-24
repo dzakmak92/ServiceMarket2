@@ -1320,3 +1320,76 @@ def card_sources(job: dict, country: str | None = None) -> list[dict]:
     return [{k: s.get(k, "") for k in ("url", "figure", "unit", "as_of", "vat", "country")}
             for s in sorted(job.get("sources") or [], key=rank)
             if isinstance(s, dict) and s.get("url")]
+
+
+# ── Wave D words: the customer's words (cov-12, cov-17) ─────────────────
+#
+# The search the picker and `/api/estimate/jobs?q=` share, and the lead
+# form a buyer-facing page can render. The JavaScript twin of `fold` and
+# `search_match` is `searchJobs` in frontend/src/pages/pro/estimateCardLogic.js;
+# both fold the same way so a query finds the same jobs on either side.
+
+_FOLD_MAP = str.maketrans({"ß": "ss", "ä": "a", "ö": "o", "ü": "u"})
+
+
+def fold(text: str) -> str:
+    """Lower case without accents or umlauts, and with the typed-out umlaut
+    ("ae", "oe", "ue") read as the letter: "Kueche", "Küche" and "kuche" are
+    one word. Applied to both sides of a match, so the odd false fold
+    ("Dauer" -> "daur") folds identically and still matches itself."""
+    import unicodedata
+    s = (text or "").lower().translate(_FOLD_MAP)
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+    for a, b in (("ae", "a"), ("oe", "o"), ("ue", "u")):
+        s = s.replace(a, b)
+    return s
+
+
+def search_match(query: str, words: list[str]) -> bool:
+    """Every word of `query` appears in at least one of `words`, folded."""
+    hay = " | ".join(fold(w) for w in words if w)
+    needles = [w for w in fold(query).replace(",", " ").split() if w]
+    return bool(needles) and all(n in hay for n in needles)
+
+
+def job_aliases(job: dict, country: str) -> list[str]:
+    """What else a job is called: the customer's words for `country` first,
+    then the other country's words and its labels."""
+    other = "DE" if country == "AT" else "AT"
+    own = job.get(f"aliases_de_{country.lower()}") or []
+    theirs = job.get(f"aliases_de_{other.lower()}") or []
+    labels = [job["label_de"], *(job.get("label_de_country") or {}).values()]
+    out: list[str] = []
+    for w in [*own, *theirs, *labels]:
+        if w and w not in out:
+            out.append(w)
+    return out
+
+
+def search_words(job: dict, lang: str = "de") -> list[str]:
+    """Every word a pro or a customer could find this job by."""
+    labels = [job["label_de"], *(job.get("label_de_country") or {}).values()]
+    return [*labels, job["key"],
+            *(catalogue_i18n.translate(lbl, lang) for lbl in labels),
+            *(job.get("aliases_de_at") or []), *(job.get("aliases_de_de") or [])]
+
+
+def lead_form(job: dict, lang: str = "de", country: str = "AT") -> dict:
+    """The buyer questions and photo requests of one job, in `lang`.
+
+    German stays beside every translation (`label_de`), as on the estimate:
+    the answers are what a quote is later written from."""
+    t = catalogue_i18n.translate
+    label = (job.get("label_de_country") or {}).get(country) or job["label_de"]
+    return {
+        "label_de": label,
+        "label": t(label, lang),
+        "buyer_questions": [{
+            **q,
+            "label": t(q["label_de"], lang),
+            **({"options": [{"value": v, "label_de": lbl, "label": t(lbl, lang)}
+                            for v, lbl in q["options"]]} if q.get("options") else {}),
+        } for q in job.get("buyer_questions") or []],
+        "photo_requests": [{"label_de": p, "label": t(p, lang)}
+                           for p in job.get("photo_requests") or []],
+    }

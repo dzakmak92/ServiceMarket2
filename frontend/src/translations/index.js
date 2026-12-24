@@ -1054,6 +1054,8 @@ const t = {
        est_site_visit: 'site visit', est_no_hits: 'Nothing found. Try another word.',
     back: 'Back',
     est_templates: 'templates', est_no_templates: 'No templates in this trade yet.',
+    /* Wave D words: the picker's search (cov-12). */
+    est_search_placeholder: 'e.g. dripping tap', est_search_clear: 'Clear search', est_search_other: 'In other trades', est_search_none: 'No template found. Try another word.', est_search_here_none: 'Nothing found in this trade.',
     quote_status_draft: 'Draft',
     quote_status_expired: 'Expired',
     quote_status_rejected: 'Rejected',
@@ -3437,6 +3439,8 @@ const t = {
        est_site_visit: 'Besichtigung', est_no_hits: 'Nichts gefunden. Anderes Wort versuchen.',
     back: 'Zurück',
     est_templates: 'Vorlagen', est_no_templates: 'In diesem Gewerk gibt es noch keine Vorlagen.',
+    /* Wave D words: the picker's search (cov-12). */
+    est_search_placeholder: 'z. B. Wasserhahn tropft', est_search_clear: 'Suche löschen', est_search_other: 'In anderen Gewerken', est_search_none: 'Keine Vorlage gefunden. Versuchen Sie ein anderes Wort.', est_search_here_none: 'In diesem Gewerk nichts gefunden.',
     quote_status_draft: 'Entwurf',
     quote_status_expired: 'Abgelaufen',
     quote_status_rejected: 'Abgelehnt',
@@ -5717,6 +5721,8 @@ const t = {
        est_site_visit: 'keşif', est_no_hits: 'Bulunamadı. Başka bir kelime deneyin.',
     back: 'Geri',
     est_templates: 'şablon', est_no_templates: 'Bu branşta henüz şablon yok.',
+    /* Wave D words: the picker's search (cov-12). */
+    est_search_placeholder: 'ör. musluk damlatıyor', est_search_clear: 'Aramayı temizle', est_search_other: 'Diğer branşlarda', est_search_none: 'Şablon bulunamadı. Başka bir kelime deneyin.', est_search_here_none: 'Bu branşta bir şey bulunamadı.',
     quote_status_draft: 'Taslak',
     quote_status_expired: 'Süresi doldu',
     quote_status_rejected: 'Reddedildi',
@@ -7929,6 +7935,8 @@ const t = {
        est_site_visit: 'visita', est_no_hits: 'Sin resultados. Pruebe otra palabra.',
     back: 'Atrás',
     est_templates: 'plantillas', est_no_templates: 'Aún no hay plantillas en este gremio.',
+    /* Wave D words: the picker's search (cov-12). */
+    est_search_placeholder: 'p. ej. grifo que gotea', est_search_clear: 'Borrar búsqueda', est_search_other: 'En otros gremios', est_search_none: 'No se encontró ninguna plantilla. Pruebe con otra palabra.', est_search_here_none: 'No se encontró nada en este gremio.',
     quote_status_draft: 'Borrador',
     quote_status_expired: 'Caducado',
     quote_status_rejected: 'Rechazado',

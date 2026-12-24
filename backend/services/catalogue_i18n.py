@@ -4646,9 +4646,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Die Anmeldung der Ladeeinrichtung beim Netzbetreiber nach dessen technischen Anschlussbedingungen ist enthalten, eine allfällige Netzverstärkung nicht.': {
         "en": 'Registering the charging point with the grid operator under its technical connection conditions is included; any grid reinforcement is not.', "tr": 'Şarj ünitesinin şebeke işletmecisinin teknik bağlantı koşullarına göre bildirimi dahildir; olası şebeke güçlendirmesi dahil değildir.',
         "es": 'La notificación del punto de recarga al operador de red según sus condiciones técnicas de conexión está incluida; un posible refuerzo de la red no.'},
-    'Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht.': {
-        "en": 'Charging points must be notified to the grid operator before commissioning (§ 19(2) NAV); prior approval is only needed above a total rated power of 12 kVA per installation. The notification is included; any grid reinforcement is not.', "tr": "Şarj üniteleri devreye alınmadan önce şebeke işletmecisine bildirilmelidir (§ 19 Abs. 2 NAV); önceden onay ancak tesis başına toplam anma gücü 12 kVA'yı aşarsa gerekir. Bildirim dahildir; olası şebeke güçlendirmesi dahil değildir.",
-        "es": 'Los puntos de recarga deben notificarse al operador de red antes de su puesta en servicio (§ 19, apdo. 2 NAV); la autorización previa solo es necesaria si la potencia nominal total supera 12 kVA por instalación. La notificación está incluida; un posible refuerzo de la red no.'},
     'Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten.': {
         "en": 'The wallbox itself is not included in the price; it is supplied by the client or quoted separately.', "tr": 'Wallbox cihazının kendisi fiyata dahil değildir; mal sahibi tarafından sağlanır veya ayrıca teklif edilir.',
         "es": 'El wallbox en sí no está incluido en el precio; lo aporta la propiedad o se presupuesta aparte.'},
@@ -4760,9 +4757,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Schäden durch Fremdkörper (Feuchttücher, Hygieneartikel) sind nicht vom Angebot gedeckt.': {
         "en": 'Damage caused by foreign objects (wet wipes, sanitary products) is not covered by this quote.', "tr": 'Yabancı cisimlerin (ıslak mendil, hijyen ürünleri) yol açtığı hasarlar bu teklif kapsamında değildir.',
         "es": 'Los daños causados por cuerpos extraños (toallitas, productos de higiene) no están cubiertos por esta oferta.'},
-    'Silikonfugen sind Wartungsfugen und von der Gewährleistung ausgenommen (ÖNORM B 2207 / IVD).': {
-        "en": 'Silicone joints are maintenance joints and are excluded from the warranty (ÖNORM B 2207 / IVD).', "tr": 'Silikon derzler bakım derzidir ve garanti kapsamı dışındadır (ÖNORM B 2207 / IVD).',
-        "es": 'Las juntas de silicona son juntas de mantenimiento y quedan excluidas de la garantía (ÖNORM B 2207 / IVD).'},
     'Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Fallstrangreinigung und ggf. Kamerabefahrung werden gesondert verrechnet.': {
         "en": 'If several drains are affected, the cause usually lies in the soil stack. Cleaning the stack and, where needed, a camera survey are charged separately.', "tr": 'Birden fazla gider etkilenmişse, sorunun kaynağı genellikle ana düşey borudur. Düşey borunun temizliği ve gerekirse kamera ile inceleme ayrıca faturalandırılır.',
         "es": 'Si hay varios desagües afectados, la causa suele estar en la bajante. La limpieza de la bajante y, en su caso, la inspección con cámara se facturan aparte.'},
@@ -5714,6 +5708,543 @@ for _name, _rows in _GEBAEUDE_WAVE_C.items():
     _table = globals()[_name]
     assert not set(_rows) & set(_table), "Wave C row duplicates an existing row"
     _table.update(_rows)
+
+# ── Wave D words (agent "words"): per-country labels and notes, and what a
+# lead form asks a customer (buyer questions, photo requests). One block,
+# merged into the tables below like the Wave C blocks. ─────────────────────
+_WORDS_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Fensterbrett Naturstein tauschen': {
+            "en": 'Replace a natural stone sill', "tr": 'Doğal taş denizlik değişimi',
+            "es": 'Sustituir alféizar de piedra natural'},
+        'Vorbau-Rollbalken nachrüsten, elektrisch': {
+            "en": 'Retrofit an external roller shutter (electric)', "tr": 'Dış panjur ekleme (elektrikli)',
+            "es": 'Añadir persiana exterior (eléctrica)'},
+        'Vorbaurollladen nachrüsten, elektrisch': {
+            "en": 'Retrofit an external roller shutter (electric)', "tr": 'Dış panjur ekleme (elektrikli)',
+            "es": 'Añadir persiana exterior (eléctrica)'},
+        'Rollbalken reparieren oder Gurt tauschen': {
+            "en": 'Repair a roller shutter or replace the strap', "tr": 'Panjur onarımı veya kayış değişimi',
+            "es": 'Reparar persiana o cambiar la cinta'},
+        'Rollladen reparieren oder Gurt tauschen': {
+            "en": 'Repair a roller shutter or replace the strap', "tr": 'Panjur onarımı veya kayış değişimi',
+            "es": 'Reparar persiana o cambiar la cinta'},
+        'Stiegenhausreinigung (pro Besuch)': {
+            "en": 'Stairwell cleaning (per visit)', "tr": 'Merdiven boşluğu temizliği (ziyaret başına)',
+            "es": 'Limpieza de escaleras (por visita)'},
+        'Treppenhausreinigung (pro Besuch)': {
+            "en": 'Stairwell cleaning (per visit)', "tr": 'Merdiven boşluğu temizliği (ziyaret başına)',
+            "es": 'Limpieza de escaleras (por visita)'},
+        'Kleine Inspektion (Öl und Filter)': {
+            "en": 'Minor service (oil and filters)', "tr": 'Küçük bakım (yağ ve filtre)',
+            "es": 'Revisión menor (aceite y filtros)'},
+        'Boiler tauschen (Warmwasserspeicher)': {
+            "en": 'Replace a hot water cylinder', "tr": 'Termosifon değişimi',
+            "es": 'Sustituir acumulador de agua caliente'},
+        'Wartung Gastherme (jährlich)': {
+            "en": 'Gas boiler service (annual)', "tr": 'Gaz kombi bakımı (yıllık)',
+            "es": 'Mantenimiento de caldera de gas (anual)'},
+        'E-Check / Wiederholungsprüfung': {
+            "en": 'Electrical safety check (periodic inspection)', "tr": 'Elektrik kontrolü (periyodik muayene)',
+            "es": 'Revisión eléctrica (inspección periódica)'},
+        'Schornstein kehren und messen': {
+            "en": 'Chimney sweep and flue test', "tr": 'Baca temizliği ve ölçümü',
+            "es": 'Deshollinado y medición'},
+    },
+    "QUOTE_LINES": {
+        'Sesselleisten demontieren': {
+            "en": 'Remove the skirting', "tr": 'Süpürgelikleri sökme', "es": 'Retirar los rodapiés'},
+        'Sesselleisten montieren': {
+            "en": 'Fit the skirting', "tr": 'Süpürgelik montajı', "es": 'Colocar los rodapiés'},
+        'Sesselleisten ab- und wieder anbauen': {
+            "en": 'Remove and refit the skirting boards', "tr": 'Süpürgelikleri söküp yeniden takma',
+            "es": 'Desmontar y volver a montar los rodapiés'},
+        'Pölzung stellen': {
+            "en": 'Install propping', "tr": 'Destek kurma', "es": 'Colocar apeos'},
+        'Altes Fensterbrett entfernen': {
+            "en": 'Remove the old sill', "tr": 'Eski denizliği sökme', "es": 'Retirar el alféizar antiguo'},
+        'Fensterbrett innen und Fensterbank außen': {
+            "en": 'Window sills inside and outside', "tr": 'İç ve dış denizlik',
+            "es": 'Alféizares interior y exterior'},
+        'Vorbau-Rollbalken (Kasten, Panzer, Antrieb)': {
+            "en": 'External roller shutter (box, curtain, drive)', "tr": 'Dış panjur (kutu, lamel, tahrik)',
+            "es": 'Persiana exterior (cajón, lamas, accionamiento)'},
+        'Stiegenhaus reinigen': {
+            "en": 'Clean the stairwell', "tr": 'Merdiven boşluğunu temizleme', "es": 'Limpiar la escalera'},
+        'Boiler (Warmwasserspeicher)': {
+            "en": 'Hot-water cylinder', "tr": 'Sıcak su deposu', "es": 'Acumulador de agua caliente'},
+        'Rohrdämmung': {
+            "en": 'Pipe insulation', "tr": 'Boru yalıtımı', "es": 'Aislamiento de tuberías'},
+        'Messungen nach OVE E 8101': {
+            "en": 'Tests to OVE E 8101', "tr": "OVE E 8101'e göre ölçümler", "es": 'Mediciones según OVE E 8101'},
+        'Messungen nach DIN VDE 0105-100': {
+            "en": 'Tests to DIN VDE 0105-100', "tr": "DIN VDE 0105-100'e göre ölçümler",
+            "es": 'Mediciones según DIN VDE 0105-100'},
+        'Messung, Prüfprotokoll, Übergabe': {
+            "en": 'Measurement, test report, handover', "tr": 'Ölçüm, muayene raporu, teslim',
+            "es": 'Medición, informe de inspección y entrega'},
+        'Befallsermittlung und Ortung': {
+            "en": 'Infestation assessment and tracing', "tr": 'İstila tespiti ve konumlandırma',
+            "es": 'Evaluación de la plaga y localización'},
+    },
+    "QUESTIONS": {
+        # Per-country question labels.
+        'Neues Fensterbrett innen und Fensterbank außen': {
+            "en": 'New sills inside and outside', "tr": 'İç ve dış yeni denizlik',
+            "es": 'Alféizares nuevos interior y exterior'},
+        'Rollbalkenkasten': {
+            "en": 'Shutter box', "tr": 'Panjur kutusu', "es": 'Cajón de persiana'},
+        'Barrierefrei nach DIN 18040-2?': {
+            "en": 'Step-free to DIN 18040-2?', "tr": "DIN 18040-2'ye göre erişilebilir mi?",
+            "es": '¿Accesible según DIN 18040-2?'},
+        # Buyer questions: asked of a customer, not of the pro.
+        'Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)': {
+            "en": 'Roughly how many square metres of wall are there? (room perimeter times room height)',
+            "tr": 'Yaklaşık kaç metrekare duvar var? (oda çevresi çarpı oda yüksekliği)',
+            "es": '¿Cuántos metros cuadrados de pared hay, aproximadamente? (perímetro de la habitación por su altura)'},
+        'Wie groß ist die Wohnung (m² Wohnfläche)?': {
+            "en": 'How big is the flat (m² of living space)?', "tr": 'Daire ne kadar büyük (m² yaşam alanı)?',
+            "es": '¿Qué tamaño tiene la vivienda (m² de superficie útil)?'},
+        'Wie viele Quadratmeter Boden sind es ungefähr?': {
+            "en": 'Roughly how many square metres of floor are there?', "tr": 'Yaklaşık kaç metrekare zemin var?',
+            "es": '¿Cuántos metros cuadrados de suelo hay, aproximadamente?'},
+        'Wohnt während der Arbeiten jemand in der Wohnung?': {
+            "en": 'Will anyone be living in the flat during the work?', "tr": 'Çalışmalar sırasında dairede oturan biri olacak mı?',
+            "es": '¿Vivirá alguien en la vivienda durante las obras?'},
+        'In welchem Stock ist es, und gibt es einen Lift?': {
+            "en": 'Which floor is it on, and is there a lift?', "tr": 'Kaçıncı katta ve asansör var mı?',
+            "es": '¿En qué planta está y hay ascensor?'},
+        'Stehen noch Möbel im Raum?': {
+            "en": 'Is there still furniture in the room?', "tr": 'Odada hâlâ mobilya var mı?',
+            "es": '¿Sigue habiendo muebles en la habitación?'},
+        'Besorgen Sie das Material (Fliesen oder Bodenbelag) selbst?': {
+            "en": 'Will you buy the material (tiles or floor covering) yourself?',
+            "tr": 'Malzemeyi (fayans veya zemin kaplaması) kendiniz mi alacaksınız?',
+            "es": '¿Comprará usted mismo el material (baldosas o pavimento)?'},
+        'Besorgen Sie das neue Produkt selbst?': {
+            "en": 'Will you buy the new product yourself?', "tr": 'Yeni ürünü kendiniz mi alacaksınız?',
+            "es": '¿Comprará usted mismo el producto nuevo?'},
+        'Was liegt jetzt am Boden?': {
+            "en": 'What is on the floor now?', "tr": 'Zeminde şu an ne var?', "es": '¿Qué hay ahora en el suelo?'},
+        'In welchem Raum?': {
+            "en": 'In which room?', "tr": 'Hangi odada?', "es": '¿En qué habitación?'},
+        'In welchem Jahr wurde das Haus ungefähr gebaut?': {
+            "en": 'Roughly what year was the building built?', "tr": 'Bina yaklaşık hangi yılda inşa edildi?',
+            "es": '¿En qué año, aproximadamente, se construyó el edificio?'},
+        'Wann soll jemand kommen?': {
+            "en": 'When should someone come?', "tr": 'Biri ne zaman gelmeli?', "es": '¿Cuándo debe venir alguien?'},
+        'Wie viele Sicherungen hat der Sicherungskasten ungefähr?': {
+            "en": 'Roughly how many fuses or breakers does the fuse box have?',
+            "tr": 'Sigorta kutusunda yaklaşık kaç sigorta var?',
+            "es": '¿Cuántos fusibles o automáticos tiene el cuadro, aproximadamente?'},
+        'Wie sehen die Wände jetzt aus?': {
+            "en": 'What do the walls look like now?', "tr": 'Duvarlar şu an nasıl görünüyor?',
+            "es": '¿Cómo están ahora las paredes?'},
+        'Wie hoch sind die Räume?': {
+            "en": 'How high are the rooms?', "tr": 'Odaların yüksekliği ne kadar?', "es": '¿Qué altura tienen las habitaciones?'},
+        'Soll eine deutlich andere Farbe als bisher an die Wände?': {
+            "en": 'Should the walls get a clearly different colour from now?',
+            "tr": 'Duvarlara şimdikinden belirgin şekilde farklı bir renk mi sürülecek?',
+            "es": '¿Se pintarán las paredes de un color claramente distinto del actual?'},
+        'Wie viele Quadratmeter Fassade sind es ungefähr?': {
+            "en": 'Roughly how many square metres of façade are there?', "tr": 'Yaklaşık kaç metrekare cephe var?',
+            "es": '¿Cuántos metros cuadrados de fachada hay, aproximadamente?'},
+        'Wie viele Geschosse hat das Haus?': {
+            "en": 'How many storeys does the building have?', "tr": 'Bina kaç katlı?', "es": '¿Cuántas plantas tiene el edificio?'},
+        'Färbt die Fassade ab, wenn Sie mit der Hand darüberstreichen?': {
+            "en": 'Does the façade leave a powder on your hand when you rub it?',
+            "tr": 'Cepheye elinizi sürdüğünüzde elinize boya geçiyor mu?',
+            "es": '¿Mancha la fachada la mano al pasarla por encima?'},
+        'Wie groß ist die befallene Fläche ungefähr (m²)?': {
+            "en": 'Roughly how large is the affected area (m²)?', "tr": 'Etkilenen alan yaklaşık ne kadar büyük (m²)?',
+            "es": '¿Qué tamaño tiene, aproximadamente, la superficie afectada (m²)?'},
+        'Gab es einen Wasserschaden?': {
+            "en": 'Has there been water damage?', "tr": 'Su hasarı oldu mu?', "es": '¿Ha habido daños por agua?'},
+        'Was soll gereinigt werden?': {
+            "en": 'What should be cleaned?', "tr": 'Neler temizlenmeli?', "es": '¿Qué hay que limpiar?'},
+        'Wie stark ist die Wohnung verschmutzt?': {
+            "en": 'How dirty is the flat?', "tr": 'Daire ne kadar kirli?', "es": '¿Qué grado de suciedad tiene la vivienda?'},
+        'Wie viele Quadratmeter Wand sollen gefliest werden?': {
+            "en": 'How many square metres of wall are to be tiled?', "tr": 'Kaç metrekare duvar fayansla kaplanacak?',
+            "es": '¿Cuántos metros cuadrados de pared hay que alicatar?'},
+        'Wie viele Meter Silikonfuge sind es ungefähr?': {
+            "en": 'Roughly how many metres of silicone joint are there?', "tr": 'Yaklaşık kaç metre silikon derz var?',
+            "es": '¿Cuántos metros de junta de silicona hay, aproximadamente?'},
+        'Ist die Fuge schwarz oder schimmelig?': {
+            "en": 'Is the joint black or mouldy?', "tr": 'Derz kararmış veya küflü mü?', "es": '¿Está la junta negra o con moho?'},
+        'Gibt es eine Fußbodenheizung?': {
+            "en": 'Is there underfloor heating?', "tr": 'Yerden ısıtma var mı?', "es": '¿Hay calefacción por suelo radiante?'},
+        'Wie stark ist der Boden abgenutzt?': {
+            "en": 'How worn is the floor?', "tr": 'Zemin ne kadar aşınmış?', "es": '¿Qué desgaste tiene el suelo?'},
+        'Wie viele Steckdosen sollen dazukommen?': {
+            "en": 'How many sockets should be added?', "tr": 'Kaç priz eklenmeli?', "es": '¿Cuántos enchufes hay que añadir?'},
+        'Woraus ist die Wand?': {
+            "en": 'What is the wall made of?', "tr": 'Duvar neden yapılmış?', "es": '¿De qué es la pared?'},
+        'Was ist passiert?': {
+            "en": 'What happened?', "tr": 'Ne oldu?', "es": '¿Qué ha pasado?'},
+        'Um welches Objekt geht es?': {
+            "en": 'What kind of property is it?', "tr": 'Söz konusu mülk ne?', "es": '¿De qué tipo de inmueble se trata?'},
+        'Wofür brauchen Sie die Prüfung?': {
+            "en": 'What do you need the inspection for?', "tr": 'Muayeneye ne için ihtiyacınız var?',
+            "es": '¿Para qué necesita la inspección?'},
+        'Wie viele Meter sind es vom Sicherungskasten bis zum Stellplatz?': {
+            "en": 'How many metres is it from the fuse box to the parking space?',
+            "tr": 'Sigorta kutusundan park yerine kaç metre var?',
+            "es": '¿Cuántos metros hay desde el cuadro eléctrico hasta la plaza de aparcamiento?'},
+        'Wo soll das Kabel laufen?': {
+            "en": 'Where should the cable run?', "tr": 'Kablo nereden geçmeli?', "es": '¿Por dónde debe ir el cable?'},
+        'Sollen wir die Wallbox mitbringen?': {
+            "en": 'Should we bring the wallbox?', "tr": 'Wallbox cihazını biz mi getirelim?', "es": '¿Llevamos nosotros el wallbox?'},
+        'Wie alt ist die Elektrik?': {
+            "en": 'How old is the wiring?', "tr": 'Elektrik tesisatı ne kadar eski?', "es": '¿Qué antigüedad tiene la instalación eléctrica?'},
+        'Wie viele Armaturen sollen getauscht werden?': {
+            "en": 'How many taps should be replaced?', "tr": 'Kaç batarya değiştirilmeli?', "es": '¿Cuántos grifos hay que cambiar?'},
+        'Welche Armatur?': {
+            "en": 'Which tap?', "tr": 'Hangi batarya?', "es": '¿Qué grifo?'},
+        'Laufen auch andere Abflüsse schlecht ab?': {
+            "en": 'Are other drains slow too?', "tr": 'Başka giderler de yavaş mı akıyor?', "es": '¿Desaguan mal también otros desagües?'},
+        'Was für ein WC haben Sie jetzt?': {
+            "en": 'What kind of toilet do you have now?', "tr": 'Şu an nasıl bir klozetiniz var?', "es": '¿Qué tipo de inodoro tiene ahora?'},
+        'Wo ist der Spülkasten?': {
+            "en": 'Where is the cistern?', "tr": 'Rezervuar nerede?', "es": '¿Dónde está la cisterna?'},
+        'Wie viele Liter fasst der Speicher? (steht am Typenschild)': {
+            "en": 'How many litres does the cylinder hold? (shown on the rating plate)',
+            "tr": 'Depo kaç litre? (etiket plakasında yazar)', "es": '¿Cuántos litros tiene el acumulador? (figura en la placa de características)'},
+        'Wie wird das Wasser erwärmt?': {
+            "en": 'How is the water heated?', "tr": 'Su nasıl ısıtılıyor?', "es": '¿Cómo se calienta el agua?'},
+        'Hängt der Speicher an der Wand oder steht er am Boden?': {
+            "en": 'Is the cylinder wall-hung or floor-standing?', "tr": 'Depo duvara mı asılı, yoksa yerde mi duruyor?',
+            "es": '¿El acumulador está colgado en la pared o apoyado en el suelo?'},
+        'Was für ein Gerät haben Sie?': {
+            "en": 'What kind of appliance do you have?', "tr": 'Nasıl bir cihazınız var?', "es": '¿Qué tipo de aparato tiene?'},
+        'Wann war die letzte Wartung?': {
+            "en": 'When was it last serviced?', "tr": 'Son bakım ne zaman yapıldı?', "es": '¿Cuándo fue el último mantenimiento?'},
+        'Soll die Dusche barrierefrei sein?': {
+            "en": 'Should the shower be step-free?', "tr": 'Duş engelsiz mi olmalı?', "es": '¿Debe la ducha ser accesible?'},
+        'Wie groß ist das Bad (m²)?': {
+            "en": 'How big is the bathroom (m²)?', "tr": 'Banyo ne kadar büyük (m²)?', "es": '¿Qué tamaño tiene el baño (m²)?'},
+        'Gibt es ein zweites Bad oder WC?': {
+            "en": 'Is there a second bathroom or toilet?', "tr": 'İkinci bir banyo veya tuvalet var mı?',
+            "es": '¿Hay un segundo baño o aseo?'},
+        'Wie groß ist die Rasenfläche ungefähr (m²)?': {
+            "en": 'Roughly how large is the lawn (m²)?', "tr": 'Çim alan yaklaşık ne kadar büyük (m²)?',
+            "es": '¿Qué tamaño tiene el césped, aproximadamente (m²)?'},
+        'Wie oft soll gemäht werden?': {
+            "en": 'How often should it be mown?', "tr": 'Ne sıklıkla biçilmeli?', "es": '¿Con qué frecuencia hay que cortarlo?'},
+        'Wie hoch ist das Gras jetzt?': {
+            "en": 'How long is the grass now?', "tr": 'Çimler şu an ne kadar uzun?', "es": '¿Qué altura tiene ahora la hierba?'},
+        'Wie lang ist die Hecke (Meter)?': {
+            "en": 'How long is the hedge (metres)?', "tr": 'Çit ne kadar uzun (metre)?', "es": '¿Qué longitud tiene el seto (metros)?'},
+        'Wie hoch ist die Hecke?': {
+            "en": 'How tall is the hedge?', "tr": 'Çit ne kadar yüksek?', "es": '¿Qué altura tiene el seto?'},
+        'Sollen wir den Schnitt mitnehmen?': {
+            "en": 'Should we take the cuttings away?', "tr": 'Kesilen dalları biz mi götürelim?', "es": '¿Nos llevamos los restos de poda?'},
+        'Wie viele Quadratmeter sollen gepflastert werden?': {
+            "en": 'How many square metres are to be paved?', "tr": 'Kaç metrekare döşenecek?', "es": '¿Cuántos metros cuadrados hay que pavimentar?'},
+        'Wofür wird die Fläche genutzt?': {
+            "en": 'What is the area used for?', "tr": 'Alan ne için kullanılıyor?', "es": '¿Para qué se usa la superficie?'},
+        'Was ist jetzt dort?': {
+            "en": 'What is there now?', "tr": 'Şu an orada ne var?', "es": '¿Qué hay ahora ahí?'},
+        'Wie viele Meter Dachrinne sind es ungefähr?': {
+            "en": 'Roughly how many metres of gutter are there?', "tr": 'Yaklaşık kaç metre oluk var?',
+            "es": '¿Cuántos metros de canalón hay, aproximadamente?'},
+        'Aus welchem Material soll die neue Rinne sein?': {
+            "en": 'What material should the new gutter be?', "tr": 'Yeni oluk hangi malzemeden olmalı?',
+            "es": '¿De qué material debe ser el canalón nuevo?'},
+        'Sollen auch die Fallrohre erneuert werden?': {
+            "en": 'Should the downpipes be replaced too?', "tr": 'Yağmur iniş boruları da yenilenmeli mi?',
+            "es": '¿Hay que cambiar también las bajantes?'},
+        'Wie viele Fenster sollen getauscht werden?': {
+            "en": 'How many windows should be replaced?', "tr": 'Kaç pencere değiştirilmeli?', "es": '¿Cuántas ventanas hay que cambiar?'},
+        'Wie groß sind die Fenster?': {
+            "en": 'How big are the windows?', "tr": 'Pencereler ne kadar büyük?', "es": '¿Qué tamaño tienen las ventanas?'},
+        'Welches Material soll der neue Rahmen haben?': {
+            "en": 'What material should the new frame be?', "tr": 'Yeni kasa hangi malzemeden olmalı?',
+            "es": '¿De qué material debe ser el marco nuevo?'},
+        'Heizen Sie jetzt mit Heizkörpern oder mit Fußbodenheizung?': {
+            "en": 'Do you heat with radiators or underfloor heating now?',
+            "tr": 'Şu an radyatörle mi yoksa yerden ısıtmayla mı ısınıyorsunuz?',
+            "es": '¿Calienta ahora con radiadores o con suelo radiante?'},
+        'Was für eine Heizung haben Sie jetzt?': {
+            "en": 'What heating do you have now?', "tr": 'Şu an nasıl bir ısıtma sisteminiz var?',
+            "es": '¿Qué calefacción tiene ahora?'},
+        # Photo requests.
+        'Den ganzen Raum, von der Tür aus fotografiert': {
+            "en": 'The whole room, taken from the door', "tr": 'Kapıdan çekilmiş, odanın tamamı',
+            "es": 'La habitación entera, fotografiada desde la puerta'},
+        'Jeden Raum einmal, von der Tür aus fotografiert': {
+            "en": 'Each room once, taken from the door', "tr": 'Her oda bir kez, kapıdan çekilmiş',
+            "es": 'Cada habitación una vez, fotografiada desde la puerta'},
+        'Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)': {
+            "en": 'Close-ups of any damage (cracks, stains, flaking paint)',
+            "tr": 'Hasarların yakından görüntüsü (çatlak, leke, kabaran boya)',
+            "es": 'Los daños de cerca (grietas, manchas, pintura desconchada)'},
+        'Den Boden, ganzer Raum': {
+            "en": 'The floor, whole room', "tr": 'Zemin, odanın tamamı', "es": 'El suelo, la habitación entera'},
+        'Türschwellen und Übergänge zu anderen Räumen': {
+            "en": 'Door thresholds and transitions to other rooms', "tr": 'Kapı eşikleri ve diğer odalara geçişler',
+            "es": 'Umbrales de puertas y transiciones a otras habitaciones'},
+        'Den geöffneten Sicherungskasten': {
+            "en": 'The fuse box, opened', "tr": 'Açık sigorta kutusu', "es": 'El cuadro eléctrico, abierto'},
+        'Das Typenschild des Geräts': {
+            "en": "The appliance's rating plate", "tr": 'Cihazın etiket plakası', "es": 'La placa de características del aparato'},
+        'Das ganze Gerät mit den Anschlüssen': {
+            "en": 'The whole appliance with its connections', "tr": 'Bağlantılarıyla birlikte cihazın tamamı',
+            "es": 'El aparato entero con sus conexiones'},
+        'Das ganze Bad, von der Tür aus fotografiert': {
+            "en": 'The whole bathroom, taken from the door', "tr": 'Kapıdan çekilmiş, banyonun tamamı',
+            "es": 'El baño entero, fotografiado desde la puerta'},
+        'Den Weg von der Straße oder vom Tor zum Garten': {
+            "en": 'The way from the street or gate to the garden', "tr": 'Sokaktan veya kapıdan bahçeye giden yol',
+            "es": 'El camino desde la calle o la puerta hasta el jardín'},
+        'Jede Hausseite ganz, aus etwas Abstand': {
+            "en": 'Each side of the building in full, from a little distance',
+            "tr": 'Binanın her cephesi tamamen, biraz uzaktan', "es": 'Cada lado del edificio entero, desde cierta distancia'},
+        'Die Oberfläche aus der Nähe, mit Schäden': {
+            "en": 'The surface close up, with any damage', "tr": 'Yüzeyin yakından görüntüsü, hasarlarla birlikte',
+            "es": 'La superficie de cerca, con los daños'},
+        'Den Schimmel aus der Nähe': {
+            "en": 'The mould close up', "tr": 'Küfün yakından görüntüsü', "es": 'El moho de cerca'},
+        'Die ganze Wand mit dem Befall, mit Fenster oder Ecke': {
+            "en": 'The whole affected wall, with the window or corner', "tr": 'Küflü duvarın tamamı, pencere veya köşeyle birlikte',
+            "es": 'La pared afectada entera, con la ventana o la esquina'},
+        'Küche und Bad, je ein Foto': {
+            "en": 'Kitchen and bathroom, one photo each', "tr": 'Mutfak ve banyo, birer fotoğraf',
+            "es": 'Cocina y baño, una foto de cada uno'},
+        'Die Wände, die gefliest werden sollen': {
+            "en": 'The walls to be tiled', "tr": 'Fayans döşenecek duvarlar', "es": 'Las paredes que hay que alicatar'},
+        'Armaturen und Anschlüsse an diesen Wänden': {
+            "en": 'Taps and connections on those walls', "tr": 'Bu duvarlardaki bataryalar ve bağlantılar',
+            "es": 'Los grifos y las conexiones de esas paredes'},
+        'Die Fugen aus der Nähe': {
+            "en": 'The joints close up', "tr": 'Derzlerin yakından görüntüsü', "es": 'Las juntas de cerca'},
+        'Den ganzen Bereich (Dusche, Wanne oder Küche)': {
+            "en": 'The whole area (shower, bath or kitchen)', "tr": 'Alanın tamamı (duş, küvet veya mutfak)',
+            "es": 'La zona entera (ducha, bañera o cocina)'},
+        'Abgenutzte Stellen aus der Nähe': {
+            "en": 'Worn spots close up', "tr": 'Aşınmış yerlerin yakından görüntüsü', "es": 'Las zonas desgastadas de cerca'},
+        'Die Stelle, an die die Steckdose kommen soll': {
+            "en": 'The spot where the socket should go', "tr": 'Prizin takılacağı yer', "es": 'El lugar donde debe ir el enchufe'},
+        'Den Stellplatz und die Wand, an die die Wallbox soll': {
+            "en": 'The parking space and the wall for the wallbox', "tr": "Park yeri ve wallbox'ın takılacağı duvar",
+            "es": 'La plaza de aparcamiento y la pared donde irá el wallbox'},
+        'Die Wand rund um den Sicherungskasten': {
+            "en": 'The wall around the fuse box', "tr": 'Sigorta kutusunun çevresindeki duvar',
+            "es": 'La pared alrededor del cuadro eléctrico'},
+        'Die Armatur und die Anschlüsse darunter': {
+            "en": 'The tap and the connections underneath', "tr": 'Batarya ve altındaki bağlantılar',
+            "es": 'El grifo y las conexiones de debajo'},
+        'Den Abfluss und den Siphon darunter': {
+            "en": 'The drain and the trap underneath', "tr": 'Gider ve altındaki sifon', "es": 'El desagüe y el sifón de debajo'},
+        'Das WC und den Raum': {
+            "en": 'The toilet and the room', "tr": 'Klozet ve oda', "es": 'El inodoro y la estancia'},
+        'Den Spülkasten oder die Drückerplatte': {
+            "en": 'The cistern or the flush plate', "tr": 'Rezervuar veya basma paneli', "es": 'La cisterna o el pulsador'},
+        'Die Wanne mit der Wand dahinter': {
+            "en": 'The bath with the wall behind it', "tr": 'Küvet ve arkasındaki duvar', "es": 'La bañera con la pared de detrás'},
+        'Jede Wand des Bads einzeln': {
+            "en": 'Each bathroom wall separately', "tr": 'Banyonun her duvarı ayrı ayrı', "es": 'Cada pared del baño por separado'},
+        'Den Rasen im Ganzen': {
+            "en": 'The whole lawn', "tr": 'Çimin tamamı', "es": 'El césped entero'},
+        'Die ganze Hecke von beiden Seiten': {
+            "en": 'The whole hedge from both sides', "tr": 'Çitin tamamı, iki taraftan', "es": 'El seto entero por ambos lados'},
+        'Die ganze Fläche': {
+            "en": 'The whole area', "tr": 'Alanın tamamı', "es": 'La superficie entera'},
+        'Die Rinne und die Fallrohre von unten': {
+            "en": 'The gutter and downpipes from below', "tr": 'Oluk ve iniş boruları, aşağıdan', "es": 'El canalón y las bajantes desde abajo'},
+        'Die Hausseite mit der Rinne, ganz im Bild': {
+            "en": 'The side of the building with the gutter, fully in frame',
+            "tr": 'Oluğun bulunduğu bina cephesi, tamamı kadrajda', "es": 'El lado del edificio con el canalón, entero en la foto'},
+        'Jedes Fenster von innen, ganz im Bild': {
+            "en": 'Each window from inside, fully in frame', "tr": 'Her pencere içeriden, tamamı kadrajda',
+            "es": 'Cada ventana desde dentro, entera en la foto'},
+        'Ein Fenster von außen': {
+            "en": 'One window from outside', "tr": 'Bir pencere dışarıdan', "es": 'Una ventana desde fuera'},
+        'Den Heizraum mit der alten Heizung': {
+            "en": 'The boiler room with the old heating', "tr": 'Eski ısıtma sistemiyle birlikte kazan dairesi',
+            "es": 'La sala de calderas con la calefacción antigua'},
+        'Die Außenwand, an der das Außengerät stehen könnte': {
+            "en": 'The outside wall where the outdoor unit could stand', "tr": 'Dış ünitenin konabileceği dış duvar',
+            "es": 'La pared exterior donde podría ir la unidad exterior'},
+    },
+    "OPTIONS": {
+        'Neubau, noch nicht bezogen': {
+            "en": 'New build, not yet moved in', "tr": 'Yeni bina, henüz taşınılmadı', "es": 'Obra nueva, aún sin ocupar'},
+        'Nein, die Wohnung ist leer': {
+            "en": 'No, the flat is empty', "tr": 'Hayır, daire boş', "es": 'No, la vivienda está vacía'},
+        'Ja, sie ist bewohnt': {
+            "en": 'Yes, it is lived in', "tr": 'Evet, oturuluyor', "es": 'Sí, está habitada'},
+        'Ja, ein bewohnter Altbau': {
+            "en": 'Yes, an occupied old building', "tr": 'Evet, oturulan eski bir bina', "es": 'Sí, un edificio antiguo habitado'},
+        'Ohne Lift, über eine enge Treppe': {
+            "en": 'No lift, up a narrow staircase', "tr": 'Asansörsüz, dar bir merdivenle', "es": 'Sin ascensor, por una escalera estrecha'},
+        'Nein, der Raum ist leer': {
+            "en": 'No, the room is empty', "tr": 'Hayır, oda boş', "es": 'No, la habitación está vacía'},
+        'Teilweise': {
+            "en": 'Partly', "tr": 'Kısmen', "es": 'En parte'},
+        'Ja, voll eingerichtet': {
+            "en": 'Yes, fully furnished', "tr": 'Evet, tamamen eşyalı', "es": 'Sí, totalmente amueblada'},
+        'Estrich oder Beton, eben': {
+            "en": 'Screed or concrete, level', "tr": 'Şap veya beton, düz', "es": 'Solera o hormigón, nivelado'},
+        'Alte Fliesen': {
+            "en": 'Old tiles', "tr": 'Eski fayanslar', "es": 'Baldosas antiguas'},
+        'Weiß ich nicht': {
+            "en": "I don't know", "tr": 'Bilmiyorum', "es": 'No lo sé'},
+        'Gestrichen und intakt': {
+            "en": 'Painted and sound', "tr": 'Boyalı ve sağlam', "es": 'Pintadas y en buen estado'},
+        'Raufasertapete': {
+            "en": 'Woodchip wallpaper', "tr": 'Raufaser duvar kâğıdı', "es": 'Papel pintado de fibra gruesa'},
+        'Risse oder abblätternde Farbe': {
+            "en": 'Cracks or flaking paint', "tr": 'Çatlak veya kabaran boya', "es": 'Grietas o pintura desconchada'},
+        'Alte Farbe, die beim Darüberwischen abfärbt': {
+            "en": 'Old paint that rubs off when you wipe it', "tr": 'Üzerine sürünce el boyayan eski boya',
+            "es": 'Pintura antigua que mancha al pasar la mano'},
+        'Neue Gipskartonwand': {
+            "en": 'New plasterboard wall', "tr": 'Yeni alçıpan duvar', "es": 'Pared nueva de placa de yeso'},
+        'Ja, ich besorge es selbst': {
+            "en": "Yes, I'll buy it myself", "tr": 'Evet, kendim alacağım', "es": 'Sí, lo compro yo'},
+        'Nein, bitte mitbringen': {
+            "en": 'No, please bring it', "tr": 'Hayır, lütfen getirin', "es": 'No, tráiganlo ustedes'},
+        'Ja, sie färbt ab': {
+            "en": 'Yes, it rubs off', "tr": 'Evet, ele boya geçiyor', "es": 'Sí, mancha'},
+        'Ja, einen Wasserschaden': {
+            "en": 'Yes, water damage', "tr": 'Evet, su hasarı', "es": 'Sí, daños por agua'},
+        'Nein oder weiß ich nicht': {
+            "en": "No, or I don't know", "tr": 'Hayır veya bilmiyorum', "es": 'No, o no lo sé'},
+        'Gipskarton, klingt hohl': {
+            "en": 'Plasterboard, sounds hollow', "tr": 'Alçıpan, boş ses veriyor', "es": 'Placa de yeso, suena hueca'},
+        'Der FI-Schalter springt heraus': {
+            "en": 'The RCD keeps tripping', "tr": 'Kaçak akım rölesi atıyor', "es": 'Salta el diferencial'},
+        'Ein Raum hat keinen Strom': {
+            "en": 'One room has no power', "tr": 'Bir odada elektrik yok', "es": 'Una habitación no tiene corriente'},
+        'Mehrere Steckdosen oder Lampen gehen nicht': {
+            "en": 'Several sockets or lights do not work', "tr": 'Birkaç priz veya lamba çalışmıyor',
+            "es": 'Varios enchufes o lámparas no funcionan'},
+        'Das Licht flackert': {
+            "en": 'The light flickers', "tr": 'Işık titriyor', "es": 'La luz parpadea'},
+        'An einem Werktag': {
+            "en": 'On a working day', "tr": 'Bir iş gününde', "es": 'Un día laborable'},
+        'Sofort, auch nachts oder am Sonntag': {
+            "en": 'Right away, even at night or on a Sunday', "tr": 'Hemen, gece veya pazar günü de olsa',
+            "es": 'Ya mismo, aunque sea de noche o en domingo'},
+        'Sichtbar an der Wand': {
+            "en": 'Visible on the wall', "tr": 'Duvarın üzerinde, görünür', "es": 'Visible sobre la pared'},
+        'Unter der Erde, zu einer getrennten Garage': {
+            "en": 'Underground, to a separate garage', "tr": 'Yer altından, ayrı bir garaja', "es": 'Bajo tierra, hasta un garaje separado'},
+        'Neuer, mit FI-Schalter': {
+            "en": 'Newer, with an RCD', "tr": 'Daha yeni, kaçak akım rölesi var', "es": 'Más nueva, con diferencial'},
+        'Älter, Steckdosen mit Schutzkontakt': {
+            "en": 'Older, sockets with an earth contact', "tr": 'Daha eski, prizler topraklı', "es": 'Más antigua, enchufes con toma de tierra'},
+        'Sehr alt, Steckdosen ohne Schutzkontakt': {
+            "en": 'Very old, sockets without an earth contact', "tr": 'Çok eski, prizler topraksız', "es": 'Muy antigua, enchufes sin toma de tierra'},
+        'Am Waschbecken': {
+            "en": 'At the washbasin', "tr": 'Lavaboda', "es": 'En el lavabo'},
+        'In der Küche': {
+            "en": 'In the kitchen', "tr": 'Mutfakta', "es": 'En la cocina'},
+        'Dusche oder Wanne, sichtbar an der Wand': {
+            "en": 'Shower or bath, mounted on the wall', "tr": 'Duş veya küvet, duvar üstü', "es": 'Ducha o bañera, vista sobre la pared'},
+        'Dusche oder Wanne, in die Wand eingebaut': {
+            "en": 'Shower or bath, built into the wall', "tr": 'Duş veya küvet, ankastre', "es": 'Ducha o bañera, empotrada en la pared'},
+        'Nein, nur das WC': {
+            "en": 'No, only the toilet', "tr": 'Hayır, sadece klozet', "es": 'No, solo el inodoro'},
+        'Ja, auch andere Abflüsse': {
+            "en": 'Yes, other drains too', "tr": 'Evet, başka giderler de', "es": 'Sí, también otros desagües'},
+        'Es hängt an der Wand': {
+            "en": 'It is wall-hung', "tr": 'Duvara asılı', "es": 'Está colgado en la pared'},
+        'Es steht am Boden': {
+            "en": 'It stands on the floor', "tr": 'Yerde duruyor', "es": 'Está apoyado en el suelo'},
+        'Es steht am Boden und soll an die Wand': {
+            "en": 'It stands on the floor and should be wall-hung', "tr": 'Yerde duruyor, duvara asılmalı',
+            "es": 'Está en el suelo y debe ir colgado'},
+        'Sichtbar über dem WC': {
+            "en": 'Visible above the toilet', "tr": 'Klozetin üstünde, görünür', "es": 'Visible encima del inodoro'},
+        'An der Wand': {
+            "en": 'On the wall', "tr": 'Duvarda', "es": 'En la pared'},
+        'Am Boden': {
+            "en": 'On the floor', "tr": 'Yerde', "es": 'En el suelo'},
+        'Ja, bitte mitnehmen': {
+            "en": 'Yes, please take them away', "tr": 'Evet, lütfen götürün', "es": 'Sí, llévenselos'},
+        'Nein, er bleibt bei mir': {
+            "en": 'No, I will keep them', "tr": 'Hayır, bende kalsın', "es": 'No, me los quedo'},
+        'Nein, nur die Rinne': {
+            "en": 'No, only the gutter', "tr": 'Hayır, sadece oluk', "es": 'No, solo el canalón'},
+    },
+    "NOTES": {
+        'Eine Prüfung der Elektroanlage (E-Check) ist nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen.': {
+            "en": 'An inspection of the electrical installation (E-Check) is not included. Existing wiring is assumed to meet current standards.',
+            "tr": 'Elektrik tesisatı muayenesi (E-Check) dahil değildir. Mevcut hatların standartlara uygun olduğu varsayılmaktadır.',
+            "es": 'No se incluye la revisión de la instalación eléctrica (E-Check). Se presupone que el cableado existente cumple la norma.'},
+        'Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 wird empfohlen.': {
+            "en": 'The quote is based on an approximate sizing. A heat load calculation to ÖNORM H 7500 is recommended.',
+            "tr": "Teklif kaba bir hesaba dayanır. ÖNORM H 7500'e göre ısı yükü hesabı önerilir.",
+            "es": 'La oferta se basa en un dimensionado aproximado. Se recomienda un cálculo de carga térmica según ÖNORM H 7500.'},
+        'Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach DIN EN 12831 wird empfohlen.': {
+            "en": 'The quote is based on an approximate sizing. A heat load calculation to DIN EN 12831 is recommended.',
+            "tr": "Teklif kaba bir hesaba dayanır. DIN EN 12831'e göre ısı yükü hesabı önerilir.",
+            "es": 'La oferta se basa en un dimensionado aproximado. Se recomienda un cálculo de carga térmica según DIN EN 12831.'},
+        'Ausführung nach ÖNORM B 5371 (Geländerhöhe, Öffnungsweiten).': {
+            "en": 'Executed to ÖNORM B 5371 (balustrade height, opening widths).',
+            "tr": "ÖNORM B 5371'e göre uygulanır (korkuluk yüksekliği, açıklık genişlikleri).",
+            "es": 'Ejecución según ÖNORM B 5371 (altura de barandilla, anchos de paso).'},
+        'Ausführung nach DIN 18065 (Geländerhöhe, Öffnungsweiten).': {
+            "en": 'Executed to DIN 18065 (balustrade height, opening widths).',
+            "tr": "DIN 18065'e göre uygulanır (korkuluk yüksekliği, açıklık genişlikleri).",
+            "es": 'Ejecución según DIN 18065 (altura de barandilla, anchos de paso).'},
+        'Leistung ist gesetzlich vorgeschrieben; die Intervalle richten sich nach der Kehr- und Überprüfungsordnung (KÜO) und dem Feuerstättenbescheid.': {
+            "en": 'This service is required by law; the intervals follow the Kehr- und Überprüfungsordnung (KÜO) and the Feuerstättenbescheid.',
+            "tr": 'Bu hizmet yasal olarak zorunludur; aralıklar Kehr- und Überprüfungsordnung (KÜO) ve Feuerstättenbescheid uyarınca belirlenir.',
+            "es": 'Esta prestación es obligatoria por ley; los intervalos se rigen por la Kehr- und Überprüfungsordnung (KÜO) y el Feuerstättenbescheid.'},
+        'Silikonfugen sind Wartungsfugen und unterliegen nicht der Gewährleistung üblicher Verfugungsarbeiten.': {
+            "en": 'Silicone joints are maintenance joints and are not covered by the warranty for ordinary grouting work.',
+            "tr": 'Silikon derzler bakım derzidir ve olağan derz işlerinin garantisi kapsamında değildir.',
+            "es": 'Las juntas de silicona son juntas de mantenimiento y no están cubiertas por la garantía de los trabajos de rejuntado habituales.'},
+        'Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine etwaige Netzverstärkung nicht.': {
+            "en": 'Charging points must be notified to the grid operator before commissioning (§ 19(2) NAV); prior approval is only needed above a total rated power of 12 kVA per installation. The notification is included; any grid reinforcement is not.',
+            "tr": "Şarj üniteleri devreye alınmadan önce şebeke işletmecisine bildirilmelidir (§ 19 Abs. 2 NAV); önceden onay ancak tesis başına toplam anma gücü 12 kVA'yı aşarsa gerekir. Bildirim dahildir; olası şebeke güçlendirmesi dahil değildir.",
+            "es": 'Los puntos de recarga deben notificarse al operador de red antes de su puesta en servicio (§ 19, apdo. 2 NAV); la autorización previa solo es necesaria si la potencia nominal total supera 12 kVA por instalación. La notificación está incluida; un posible refuerzo de la red no.'},
+        'Das Prüfprotokoll dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten.': {
+            "en": 'The test report documents the condition as found. Remedying any defects is not included.',
+            "tr": 'Muayene raporu mevcut durumu belgeler. Tespit edilen eksiklerin giderilmesi dahil değildir.',
+            "es": 'El informe de inspección documenta el estado actual. La subsanación de los defectos detectados no está incluida.'},
+        'Prüfintervalle richten sich nach der Nutzung (Wohnung meist 10 Jahre, Gewerbe kürzer).': {
+            "en": 'Inspection intervals depend on use (usually ten years for dwellings, shorter for commercial premises).',
+            "tr": 'Muayene aralıkları kullanıma göre belirlenir (konutlarda genellikle 10 yıl, ticari yerlerde daha kısa).',
+            "es": 'Los intervalos de revisión dependen del uso (en viviendas, por lo general diez años; en locales comerciales, menos).'},
+        'Für Verkauf oder Vermietung wird das Prüfprotokoll auf den Übergabestichtag ausgestellt.': {
+            "en": 'For a sale or letting, the test report is issued as of the handover date.',
+            "tr": 'Satış veya kiralama için muayene raporu, devir tarihi esas alınarak düzenlenir.',
+            "es": 'En caso de venta o alquiler, el informe de inspección se emite con fecha de la entrega.'},
+        'Sockelausbildung, Laibungen, Rollbalkenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt.': {
+            "en": 'The plinth detail, reveals, roller-shutter boxes, window sills and the roof junction have to be assessed separately. They govern the building physics of the system and are only allowed for as a lump sum here.',
+            "tr": 'Sokel detayı, pervaz yüzeyleri, panjur kutuları, denizlikler ve çatı bağlantısı ayrıca değerlendirilmelidir. Bunlar sistemin yapı fiziğini belirler ve burada yalnızca götürü olarak dikkate alınmıştır.',
+            "es": 'El detalle de zócalo, las mochetas, las cajas de persiana, los vierteaguas y el encuentro con la cubierta deben valorarse por separado. Determinan la física constructiva del sistema y aquí solo se consideran a tanto alzado.'},
+        'In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Asbestsanierung sind nicht im Angebot enthalten.': {
+            "en": 'In buildings from before 1990, wall and ceiling build-ups, pipe lagging, ducts and fire-stopping may contain asbestos. If suspect material is found on opening up, work stops and a material analysis is commissioned. The analysis and any asbestos removal are not included in the quote.',
+            "tr": '1990 öncesi binalarda duvar ve tavan katmanları, boru yalıtımları, şaftlar ve yangın durdurucular asbest içerebilir. Açma sırasında şüpheli malzemeye rastlanırsa işler durdurulur ve malzeme analizi yaptırılır. Analiz ve asbest sökümü teklife dahil değildir.',
+            "es": 'En edificios anteriores a 1990, los trasdosados de paredes y techos, los aislamientos de tuberías, los patinillos y los sellados cortafuegos pueden contener amianto. Si al abrir se encuentra material sospechoso, se interrumpen los trabajos y se encarga un análisis del material. El análisis y la retirada del amianto no están incluidos en la oferta.'},
+        'Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist nicht enthalten und wird bei Bedarf gesondert angeboten.': {
+            "en": 'Bonded waterproofing in wet areas to ÖNORM B 3407 is not included and is quoted separately if required.',
+            "tr": "Islak alanlarda ÖNORM B 3407'ye göre bileşik su yalıtımı dahil değildir; gerekirse ayrıca teklif edilir.",
+            "es": 'La impermeabilización adherida en zonas húmedas según ÖNORM B 3407 no está incluida y se presupuesta aparte si es necesaria.'},
+        'Eine Verbundabdichtung im Nassbereich nach DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten.': {
+            "en": 'Bonded waterproofing in wet areas to DIN 18534 is not included and is quoted separately if required.',
+            "tr": "Islak alanlarda DIN 18534'e göre bileşik su yalıtımı dahil değildir; gerekirse ayrıca teklif edilir.",
+            "es": 'La impermeabilización adherida en zonas húmedas según DIN 18534 no está incluida y se presupuesta aparte si es necesaria.'},
+        'Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.': {
+            "en": 'An irrigation system on the drinking-water supply must be protected against backflow under ÖNORM EN 1717 (fluid category 5). The protection device is not included in the quote.',
+            "tr": 'İçme suyu şebekesine bağlı sulama sistemi ÖNORM EN 1717 uyarınca geri akışa karşı korunmalıdır (sıvı kategorisi 5). Koruma düzeneği teklife dahil değildir.',
+            "es": 'Un sistema de riego conectado a la red de agua potable debe protegerse contra el retorno según ÖNORM EN 1717 (categoría de fluido 5). El dispositivo de protección no está incluido en la oferta.'},
+        'Eine Bewässerungsanlage am Trinkwassernetz ist nach DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.': {
+            "en": 'An irrigation system on the drinking-water supply must be protected against backflow under DIN EN 1717 (fluid category 5). The protection device is not included in the quote.',
+            "tr": 'İçme suyu şebekesine bağlı sulama sistemi DIN EN 1717 uyarınca geri akışa karşı korunmalıdır (sıvı kategorisi 5). Koruma düzeneği teklife dahil değildir.',
+            "es": 'Un sistema de riego conectado a la red de agua potable debe protegerse contra el retorno según DIN EN 1717 (categoría de fluido 5). El dispositivo de protección no está incluido en la oferta.'},
+    },
+}
+for _name, _rows in _WORDS_WAVE_D.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave D words row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave D words ──
 
 
 # Every table in this module, in the order a lookup should try them. Split by

@@ -56,6 +56,19 @@ SURFACES["notes"].update(n["de"] for n in cat["notes"].values())
 # its translation as much as the default does.
 for n in cat["notes"].values():
     SURFACES["notes"].update((n.get("de_country") or {}).values())
+# Wave D words: a label in the country's own word is printed like the
+# default, and what a lead form asks a customer is read by them.
+SURFACES["buyer questions"] = set()
+for j in cat["jobs"]:
+    SURFACES["job titles"].update((j.get("label_de_country") or {}).values())
+    for q in j["guided_form"]:
+        SURFACES["question labels"].update((q.get("label_de_country") or {}).values())
+    for o in j["operations"]:
+        SURFACES["quote lines"].update((o.get("label_de_country") or {}).values())
+    for q in j.get("buyer_questions") or []:
+        SURFACES["buyer questions"].add(q["label_de"])
+        SURFACES["buyer questions"].update(lbl for _v, lbl in q.get("options") or [])
+    SURFACES["buyer questions"].update(j.get("photo_requests") or [])
 
 # Strings the estimator composes rather than reads. Collected by running real
 # estimates, because that is the only way to see them: the setup position, the

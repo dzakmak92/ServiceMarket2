@@ -447,3 +447,41 @@ export function regionNote(est) {
   if (!est?.region || !(f > 0) || Math.abs(f - 1) < 1e-6) return null;
   return { region: est.region, factor: f };
 }
+
+/* ── Searching the job picker (Wave D words, cov-12) ───────────────────
+ * The customer's words find the job: "Wasserhahn tropft", "E-Check",
+ * "Sicherungskasten". The twin of `fold`/`search_match` in
+ * backend/services/catalogue_ui.py, which /api/estimate/jobs?q= uses — the
+ * two fold the same way, so a query finds the same jobs on either side.
+ */
+
+/** Lower case, no accents or umlauts, ß as ss, and a typed-out umlaut
+ *  ("ae", "oe", "ue") read as the letter: "Küche", "Kueche", "kuche" are one
+ *  word. Applied to both sides, so an odd false fold matches itself. */
+export function foldText(text) {
+  return String(text || '').toLowerCase()
+    .replace(/ß/g, 'ss')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+}
+
+/** The jobs whose words hold every word of `query`, best first: a label
+ *  that starts with the query, then a label that contains it, then a job
+ *  found only by an alias. `jobs` are /api/estimate/jobs rows (`label`,
+ *  `label_de`, `aliases`, `key`). An empty query finds nothing. */
+export function searchJobs(jobs, query) {
+  const words = foldText(query).replace(/[,;/]+/g, ' ').split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const whole = words.join(' ');
+  const scored = [];
+  (jobs || []).forEach((j, i) => {
+    const labels = [j.label, j.label_de].filter(Boolean).map(foldText);
+    const hay = [...labels, ...(j.aliases || []).map(foldText), foldText(j.key)].join(' | ');
+    if (!words.every((w) => hay.includes(w))) return;
+    const lab = labels.join(' | ');
+    const rank = labels.some((l) => l.startsWith(whole)) ? 0
+      : words.every((w) => lab.includes(w)) ? 1 : 2;
+    scored.push({ j, rank, i });
+  });
+  return scored.sort((a, b) => a.rank - b.rank || a.i - b.i).map((s) => s.j);
+}
