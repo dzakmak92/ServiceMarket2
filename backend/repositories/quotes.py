@@ -43,6 +43,9 @@ LINE_FIELDS = {
     # The catalogue job and trade the estimator priced the line from
     # (migration 085). The PDF prints a multi-trade quote by Titel from them.
     "job_key", "trade",
+    # Wave E P03 (migration 090): the business's Einkaufspreis per unit and
+    # the labour rate class. Margin view only; the portal strips ek_net.
+    "ek_net", "crew_class",
 }
 QUOTE_FIELDS = {
     "title", "intro", "assumptions", "valid_until", "discount_pct",

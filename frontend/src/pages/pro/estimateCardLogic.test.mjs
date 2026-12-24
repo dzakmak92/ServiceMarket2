@@ -13,6 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
 const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
+        workTimeCents, workTimeSuggestion, sellFromEk,
         printedCents, priceKey, priceStatus, answersCurrent, stableKey,
         retargetPerUnit, fmtField, needsCheck, sourceRows, fmtAsOf,
         marketRows, asOfLabel, regionNote,
@@ -382,6 +383,147 @@ ok(mb && mb.lo === 12 && mb.mid === 14.4 && mb.hi === 16.8 && mb.n === 7,
 ok(marketBand({ unit: 'm2' }, { ...cell, n: 4 }) === null, 'fewer than five quotes: nothing shown');
 ok(marketBand({ unit: 'Stk' }, cell) === null, 'another unit: nothing shown');
 ok(marketBand({ unit: 'm2' }, undefined) === null, 'no cell: nothing shown');
+
+/* ── Wave E P03: "Ein Termin, ein Betrieb" (handwerker_klein-03) ──
+   Opt-in: one setup whole and one Mindesteinsatz to the highest minimum
+   across trades. The same handyman visit through estimate_merge.merge with
+   and without one_visit and through mergeQuote with and without oneVisit, on
+   the shipped catalogue (montage AT 85-95, elektrik 150-170). */
+const visits = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E, estimate_merge as M
+CASES = [
+    ("AT", [("montage.regal", {"qty": 1}, []), ("montage.tv_wandhalterung", {"qty": 1}, []),
+            ("fliesen.silikonfugen", {"qty": 4}, []), ("elektrik.leuchte_montieren", {"qty": 1}, []),
+            ("montage.stunde", {"stunden": 1}, [])]),
+    ("DE", [("montage.regal", {"qty": 1}, []), ("fliesen.silikonfugen", {"qty": 3}, [])]),
+    ("AT", [("montage.regal", {"qty": 1}, ["montage.mindesteinsatz"]),
+            ("elektrik.leuchte_montieren", {"qty": 1}, [])]),
+    ("AT", [("montage.regal", {"qty": 1}, []), ("montage.fliegengitter", {"qty": 1}, [])]),
+    ("AT", [("montage.regal", {"qty": 1}, []), ("elektrik.leuchte_montieren", {"qty": 1}, [])]),
+    ("AT", [("montage.regal", {"qty": 1}, []), ("elektrik.rauchmelder", {"qty": 1}, [])]),
+]
+out = []
+for country, specs in CASES:
+    row = {"specs": [s[0] for s in specs]}
+    for one in (False, True):
+        ests, parts = [], []
+        for key, answers, excluded in specs:
+            r = E.estimate(key, answers, country=country)
+            ests.append({"est": r, "excluded": excluded})
+            parts.append({"result": r, "excluded": excluded,
+                          "lines": [dict(ln) for ln in r["lines"] if ln["rate_key"] not in set(excluded)]})
+        lines, report = M.quote_lines(parts, one_visit=one)
+        row["parts"] = ests
+        row["one" if one else "per_trade"] = {"net": E.printed_net(lines), "report": report,
+            "setups": sum(1 for ln in lines if ln.get("line_role") == "setup" and not ln.get("setup_merged")),
+            "mins": [ln["rate_key"] for ln in lines if ln.get("line_role") == "min_callout"]}
+    out.append(row)
+print(json.dumps(out))
+`], { maxBuffer: 64 * 1024 * 1024 }).toString());
+
+console.log('\n── Ein Termin, ein Betrieb (estimate_merge one_visit) ──');
+for (const v of visits) {
+  const name = v.specs.join(' + ');
+  const per = mergeQuote(v.parts);
+  const one = mergeQuote(v.parts, { oneVisit: true });
+  ok(Math.abs(per.total - v.per_trade.net) < 0.001,
+     `${name}: per trade, card ${per.total.toFixed(2)} = quote ${v.per_trade.net.toFixed(2)}`);
+  ok(Math.abs(one.total - v.one.net) < 0.001,
+     `${name}: one visit, card ${one.total.toFixed(2)} = quote ${v.one.net.toFixed(2)}`);
+  ok(Math.abs(one.setupCut - v.one.report.setup_cut) < 0.01, `${name}: same setup cut`);
+  ok(one.extras.length === v.one.report.min_callout.length
+     && one.extras.every((e, i) => e.trade === v.one.report.min_callout[i].trade),
+     `${name}: same top-up, same trade`);
+  ok(v.one.setups === 1, `${name}: one setup line stays whole`);
+  ok(v.one.mins.length <= 1, `${name}: at most one Mindesteinsatz`);
+  ok(one.total <= per.total + 0.001, `${name}: one visit is never dearer`);
+}
+const hand = visits[0];
+ok(hand.per_trade.mins.length === 1 && hand.one.net < hand.per_trade.net - 50,
+   `the handyman visit: one setup and no top-up (${hand.per_trade.net} → ${hand.one.net})`);
+const lamp = visits[4];
+ok(lamp.per_trade.mins.length === 2 && lamp.one.mins.length === 0
+   && lamp.one.net >= 160 - 0.001 && lamp.one.net < lamp.per_trade.net,
+   `shelf + lamp: two minimums per trade, none once together (${lamp.per_trade.net} → ${lamp.one.net})`);
+const smoke = visits[5];
+ok(smoke.one.mins.length === 1 && smoke.one.mins[0] === 'elektrik.mindesteinsatz'
+   && Math.abs(smoke.one.net - smoke.one.report.min_callout[0].floor) < 0.001,
+   `shelf + smoke detector: one top-up, to the Elektrik minimum (${smoke.one.net})`);
+ok(visits[2].one.mins.length === 0,
+   'a Mindesteinsatz unticked on any position is off for the whole visit');
+
+/* ── Wave E P03: Ausführungszeit (calc_tool-10) and the EK (calc_tool-04) ──
+   The same positions through estimate_merge.merge(work_time=…) and
+   mergeQuote({ workTime }), per trade and as one visit; a Notdienst position
+   carries no surcharge. The Einkaufspreis price is the estimator's. */
+const timed = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E, estimate_merge as M
+CASES = [
+    ("AT", [("maler.innenanstrich", {"qty": 40}, []), ("fliesen.silikonfugen", {"qty": 4}, [])],
+     {"slot": "samstag", "pct": 50}, False),
+    ("DE", [("maler.innenanstrich", {"qty": 33}, []), ("montage.regal", {"qty": 1}, [])],
+     {"slot": "abend", "pct": 37.5}, False),
+    ("AT", [("montage.regal", {"qty": 1}, []), ("elektrik.leuchte_montieren", {"qty": 1}, [])],
+     {"slot": "eil", "pct": 12.35}, True),
+    ("AT", [("elektrik.stoerungssuche", {"qty": 1, "zeit": "nacht_sonntag"}, []),
+            ("maler.innenanstrich", {"qty": 12}, [])],
+     {"slot": "sonntag", "pct": 100}, False),
+]
+out = []
+for country, specs, wt, one in CASES:
+    ests, parts = [], []
+    for key, answers, excluded in specs:
+        r = E.estimate(key, answers, country=country)
+        ests.append({"est": r, "excluded": excluded})
+        parts.append({"result": r, "excluded": excluded,
+                      "lines": [dict(ln) for ln in r["lines"] if ln["rate_key"] not in set(excluded)]})
+    plain, _ = M.quote_lines([{**p, "lines": [dict(l) for l in p["lines"]]} for p in parts], one_visit=one)
+    lines, report = M.quote_lines(parts, one_visit=one, work_time=wt)
+    out.append({"specs": [s[0] for s in specs], "parts": ests, "wt": wt, "one": one,
+                "net": E.printed_net(lines), "plain": E.printed_net(plain),
+                "report": report["work_time"],
+                "lines": [ln["description"] for ln in lines if ln.get("line_role") == "work_time"]})
+r = E.estimate("maler.innenanstrich", {"qty": 40}, country="AT")
+mat = next(ln for ln in r["lines"] if ln["kind"] == "material")
+ek = E.estimate("maler.innenanstrich", {"qty": 40}, country="AT",
+                ek_prices={mat["rate_key"]: {"ek": 1.37, "markup_pct": 17.5}})
+out.append({"ek_line": next(ln for ln in ek["lines"] if ln["rate_key"] == mat["rate_key"]),
+            "suggest": r["work_time_factors"]})
+print(json.dumps(out))
+`], { maxBuffer: 64 * 1024 * 1024 }).toString());
+
+console.log('\n── Ausführungszeit (estimate_merge rule 4) ──');
+for (const v of timed.slice(0, -1)) {
+  const name = `${v.specs.join(' + ')} ${v.wt.slot} ${v.wt.pct} %${v.one ? ' one visit' : ''}`;
+  const js = mergeQuote(v.parts, { oneVisit: v.one, workTime: v.wt });
+  const sur = js.extras.filter((e) => e.workTime);
+  ok(Math.abs(js.total - v.net) < 0.001, `${name}: card ${js.total.toFixed(2)} = quote ${v.net.toFixed(2)}`);
+  ok(sur.length === v.report.length
+     && sur.every((e, i) => Math.abs(e.amount - v.report[i].amount) < 0.001
+                            && Math.abs(e.base - v.report[i].base) < 0.001),
+     `${name}: same surcharge lines (${sur.map((e) => e.amount).join(', ')})`);
+  ok(v.net > v.plain, `${name}: dearer than the weekday quote (${v.plain} → ${v.net})`);
+}
+ok(timed[2].report.length === 1, 'one visit: one surcharge line for the whole quote');
+ok(timed[0].report.length === 2 && timed[0].lines[0].startsWith('Zuschlag Samstagsarbeit (50 % auf'),
+   `per trade: one line each, labelled (${timed[0].lines[0]})`);
+ok(timed[3].report.length === 1 && timed[3].report[0].trade === 'maler',
+   'a Notdienst position carries no surcharge, the planned one does');
+ok(workTimeCents(43170, 50) === 21585 && workTimeCents(1, 50) === 1 && workTimeCents(3, 12.5) === 0,
+   'workTimeCents rounds half up on whole cents');
+ok(mergeQuote(timed[0].parts, { workTime: { slot: 'samstag', pct: 0 } }).extras.length === 0,
+   'no % typed: no surcharge');
+const sug = timed[timed.length - 1].suggest;
+ok(workTimeSuggestion({ work_time_factors: sug }, 'abend') === 70
+   && workTimeSuggestion({ work_time_factors: sug }, 'samstag') === null,
+   'suggested %: the evening factor for evening work, none for Saturday');
+const ekLine = timed[timed.length - 1].ek_line;
+ok(sellFromEk(1.37, 17.5) === ekLine.unit_price && ekLine.ek_net === 1.37,
+   `EK 1.37 + 17.5 %: card ${sellFromEk(1.37, 17.5)} = estimator ${ekLine.unit_price}`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

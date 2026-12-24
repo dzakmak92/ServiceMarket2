@@ -7,6 +7,8 @@ import words  # Wave D words: per-country labels, aliases, buyer questions
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     HOURLY_NOTDIENST, DISPOSAL_PER_T, NOTDIENST_FACTORS,
                     MIN_CALLOUT_NET, CONTAINER_FEE)
+from schema import NOTDIENST_FACTORS_BY_TRADE  # Wave E P03
+from schema import CREW_RATES, MARKUP_PCT  # Wave E P03
 
 import rate_meta  # noqa: E402 — dated constants and region factors (Wave D)
 
@@ -660,6 +662,11 @@ out = {"version": 1, "countries": ["AT","DE"],
        "hourly_rates": HOURLY, "hourly_notdienst": HOURLY_NOTDIENST,
        # Wave B contract §1-3; sources beside the constants in schema.py.
        "notdienst_factors": NOTDIENST_FACTORS,
+       # Wave E P03 (elektrik-05): per rate trade, read before the row above.
+       "notdienst_factors_by_trade": NOTDIENST_FACTORS_BY_TRADE,
+       # Wave E P03 (calc_tool-08, -04): Helfer ratio and EK Aufschlag.
+       "crew_rates": CREW_RATES,
+       "markup_pct": MARKUP_PCT,
        "min_callout_net": MIN_CALLOUT_NET,
        "container_fee": CONTAINER_FEE,
        "disposal_per_tonne": DISPOSAL_PER_T,
@@ -725,6 +732,10 @@ for j in JOBS:
         **({"recurrence": j.recurrence} if j.recurrence else {}),
         # Written only where set (see JobType.hours_factor).
         **({"hours_factor": j.hours_factor} if j.hours_factor else {}),
+        # Wave E P03: the band per answer (JobType.band_by_answer), only where set.
+        **({"band_by_answer": {qk: {str(a): bands for a, bands in t.items()}
+                               for qk, t in j.band_by_answer.items()}}
+           if j.band_by_answer else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             **_country_labels(j, f"q:{q.key}"),
@@ -751,6 +762,11 @@ for j in JOBS:
             # Wave D (gar-12): what the answer does to the tonnage.
             **({"debris_uplift": {str(k): v for k, v in q.debris_uplift.items()}}
                if q.debris_uplift else {}),
+            # Wave E P03: the operations an answer's range is scoped to.
+            **({"material_uplift_ops": {str(k): v for k, v in q.material_uplift_ops.items()}}
+               if q.material_uplift_ops else {}),
+            **({"uplift_ops": {str(k): v for k, v in q.uplift_ops.items()}}
+               if q.uplift_ops else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
         "site_visit_required": j.key in SITE_VISIT,

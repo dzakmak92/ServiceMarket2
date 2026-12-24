@@ -21,6 +21,9 @@ def _variant(job, answers, shared=None):
     mat = [0.0, 0.0]
     deb = [0.0, 0.0]
     dropped, no_disposal, added = set(), set(), set()
+    # Wave E P03: ranges an answer scopes to named operations, per op key
+    # (`material_uplift_ops`, `uplift_ops`), kept out of the pools above.
+    scoped = {"uplift": {}, "material_uplift": {}}
     for q in job.guided_form:
         if q.key not in (answers or {}):
             continue
@@ -34,11 +37,16 @@ def _variant(job, answers, shared=None):
         # already prices is not added a second time.
         void = any((shared or {}).get(ax) in keys
                    for ax, keys in q.uplift_void_if.items())
-        for table, sink in (() if void else ((q.uplift, up), (q.material_uplift, mat))):
+        for name, table, ops_table, sink in (() if void else (
+                ("uplift", q.uplift, q.uplift_ops, up),
+                ("material_uplift", q.material_uplift, q.material_uplift_ops, mat))):
             rng = _get(table)
             if rng:
-                sink[0] += rng[0]
-                sink[1] += rng[1]
+                ops = _get(ops_table)
+                for target in ([scoped[name].setdefault(k, [0.0, 0.0]) for k in ops]
+                               if ops else [sink]):
+                    target[0] += rng[0]
+                    target[1] += rng[1]
         # Wave D (gar-12): the tonnage follows the answer, in its own pool.
         rng = _get(q.debris_uplift)
         if rng:
@@ -52,7 +60,20 @@ def _variant(job, answers, shared=None):
     gated = {k for q in job.guided_form for keys in q.adds.values() for k in keys}
     dropped |= gated - added
     debris = (max(1 + deb[0], 0.0), max(1 + deb[1], 0.0))
-    return up, mat, dropped, no_disposal, added, debris
+    return up, mat, dropped, no_disposal, added, debris, scoped
+
+
+def _op_range(raw, extra, floor, cap):
+    """`estimator._scoped`: an operation's own uplift range, the unclamped
+    pool plus what an answer scoped to it, clamped as the pool is."""
+    lo, hi = raw
+    if extra:
+        lo, hi = lo + extra[0], hi + extra[1]
+    if cap is not None:
+        lo, hi = min(lo, cap), min(hi, cap)
+    if floor is not None:
+        lo, hi = max(lo, floor), max(hi, floor)
+    return lo, hi
 
 
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
@@ -72,7 +93,7 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     au_lo, au_hi = (0.0, 0.0) if no_acc else ACCESS_UPLIFT[access]
     su_lo, su_hi = (COND_SETUP_ADD[condition]
                     if getattr(job, "messy", True) and not no_cond else (0.0, 0.0))
-    vu, vm, dropped, no_disposal, added, (df_lo, df_hi) = _variant(
+    vu, vm, dropped, no_disposal, added, (df_lo, df_hi), scoped = _variant(
         job, answers, {"condition": condition, "access": access})
     up_lo = min(1 + cu_lo + au_lo + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu_hi + au_hi + vu[1], MAX_UPLIFT)
@@ -105,14 +126,20 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
             continue
         # Travel and offsite work take the same time whatever the site is like
         # (contract §4): no condition, access or answer uplift.
-        ul, uh = (1.0, 1.0) if op.uplift_exempt else (up_lo, up_hi)
+        s_up = scoped["uplift"].get(op.key)
+        s_mat = scoped["material_uplift"].get(op.key)
+        o_up = (_op_range((1 + cu_lo + au_lo + vu[0], 1 + cu_hi + au_hi + vu[1]),
+                          s_up, None, MAX_UPLIFT) if s_up else (up_lo, up_hi))
+        o_mf = (_op_range((1 + vm[0], 1 + vm[1]), s_mat, 0.0, None)
+                if s_mat else (mf_lo, mf_hi))
+        ul, uh = (1.0, 1.0) if op.uplift_exempt else o_up
         hf = (getattr(job, "hours_factor", None) or {}).get(country, 1.0)
         wl = oq * op.hours_per_unit[0] * hf * ul
         wh = oq * op.hours_per_unit[1] * hf * uh
         if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):
             containers.add(op.container)
-        ml = oq * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
-        mh = oq * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
+        ml = oq * op.material_per_unit[0] * (1 + op.waste_factor) * o_mf[0]
+        mh = oq * op.material_per_unit[1] * (1 + op.waste_factor) * o_mf[1]
         work_lo += wl; work_hi += wh; mat_lo += ml; mat_hi += mh
         if op.rate_trade:
             r = HOURLY[country][op.rate_trade]
@@ -186,7 +213,7 @@ def lines_net(job, qty, *, country="AT", answers=None):
           else (0.0, 0.0))
     # Wave D merge: `debris_uplift` (newbuild, gar-12) scales the tonnage
     # in its own pool, as `estimator._debris_effects` does.
-    vu, vm, dropped, no_disposal, added, df = _variant(
+    vu, vm, dropped, no_disposal, added, df, scoped = _variant(
         job, answers, {"condition": condition, "access": access})
     up_lo = min(1 + cu[0] + au[0] + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu[1] + au[1] + vu[1], MAX_UPLIFT)
@@ -225,11 +252,18 @@ def lines_net(job, qty, *, country="AT", answers=None):
             continue
         own = rates.get(op.rate_trade) if op.rate_trade else None
         rate = _mid(own) if own else h_mid
-        up = 1.0 if op.uplift_exempt else lab_up
+        # Wave E P03: plus what an answer scoped to this operation alone.
+        s_up = scoped["uplift"].get(op.key)
+        s_mat = scoped["material_uplift"].get(op.key)
+        o_lab = (sum(_op_range((1 + cu[0] + au[0] + vu[0], 1 + cu[1] + au[1] + vu[1]),
+                               s_up, None, MAX_UPLIFT)) / 2 if s_up else lab_up)
+        o_mat = (sum(_op_range((1 + vm[0], 1 + vm[1]), s_mat, 0.0, None)) / 2
+                 if s_mat else mat_up)
+        up = 1.0 if op.uplift_exempt else o_lab
         if any(op.hours_per_unit):
             total += _r2(oq) * _r2(_mid(op.hours_per_unit) * hf * up * rate)
         if any(op.material_per_unit):
-            total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(op.material_per_unit) * mat_up)
+            total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(op.material_per_unit) * o_mat)
         d = ((0.0, 0.0) if op.key in no_disposal
              else (oq * op.debris_kg_per_unit[0] * df[0], oq * op.debris_kg_per_unit[1] * df[1]))
         tpt = DISPOSAL_PER_T[country].get(op.debris_type, DISPOSAL_PER_T[country]["bauschutt"])
@@ -260,12 +294,32 @@ def app_open_qty(job):
     return 1.0 if job.band_basis == "total" else _mid(job.typical_size)
 
 
-def band_net(job, country):
+def band_answer(job, answers):
+    """`estimator.band_answer`: the (question key, answer) whose
+    `band_by_answer` entry the answers select, or None (Wave E P03)."""
+    table = getattr(job, "band_by_answer", None) or {}
+    if not table or not answers:
+        return None
+    form = {q.key: q for q in job.guided_form}
+    for qk, rows in table.items():
+        if qk not in answers or qk not in form:
+            continue
+        for stored in rows:
+            if by_answer(form[qk].type, {stored: True}, answers[qk]):
+                return qk, stored
+    return None
+
+
+def band_net(job, country, answers=None):
     """The job's market band in `country`, net (E18): a band recorded as gross
     (`JobType.band_vat`) is divided by the country's standard rate from the
     app's tax table (`services.tax_rules.RATES`, AT 20 %, DE 19 %), because
-    every figure it is compared with is net."""
+    every figure it is compared with is net. With `answers`, the band an
+    answer selects (`band_by_answer`, Wave E P03)."""
     band = job.market_band_at if country == "AT" else job.market_band_de
+    picked = band_answer(job, answers)
+    if picked:
+        band = (job.band_by_answer[picked[0]][picked[1]] or {}).get(country)
     if not band:
         return None
     if (getattr(job, "band_vat", None) or {}).get(country) == "gross":
@@ -274,17 +328,37 @@ def band_net(job, country):
     return tuple(band)
 
 
-def band_check(job, country="AT"):
+def band_check(job, country="AT", answers=None):
     """`services.estimator.band_check` on the generator's dataclasses: the
     positions at the size the app opens with, per unit of the quantity axis,
-    against the net band. None when the job has no band in `country`."""
-    band = band_net(job, country)
+    against the net band. None when the job has no band in `country`. With
+    `answers`, at those answers and against the band they select."""
+    band = band_net(job, country, answers)
     if not band:
         return None
     qty = app_open_qty(job)
-    value = lines_net(job, qty, country=country) / qty
-    return {"job": job.key, "country": country, "qty": qty, "value": round(value, 2),
-            "band": list(band), "ok": band[0] <= value <= band[1]}
+    value = lines_net(job, qty, country=country, answers=answers) / qty
+    out = {"job": job.key, "country": country, "qty": qty, "value": round(value, 2),
+           "band": list(band), "ok": band[0] <= value <= band[1]}
+    if answers:
+        out["answers"] = dict(answers)
+    return out
+
+
+def band_checks(job, country="AT"):
+    """`estimator.band_checks`: the default check plus one per
+    `band_by_answer` entry with that answer given (Wave E P03)."""
+    out = [r for r in [band_check(job, country)] if r]
+    form = {q.key: q for q in job.guided_form}
+    for qk, rows in (getattr(job, "band_by_answer", None) or {}).items():
+        for stored in rows:
+            given = stored
+            if form[qk].type == "bool" and not isinstance(stored, bool):
+                given = {"True": True, "False": False}.get(str(stored), stored)
+            r = band_check(job, country, {qk: given})
+            if r:
+                out.append(r)
+    return out
 
 
 def validate(job, *, country="AT"):

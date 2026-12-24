@@ -549,7 +549,8 @@ export default function EstimatePage() {
       bathroom is tiling and plumbing and painting, and quoting it as three
       documents is something nobody does by hand. */
   const createMultiQuote = async (positions, { then = 'confirm', who, ask = true,
-                                              binding = false, expected = null } = {}) => {
+                                              binding = false, expected = null,
+                                              oneVisit = false, workTime = null } = {}) => {
     /* Ask who it is for before the quote exists. Without a customer the PDF
        opens "Guten Tag," with no address, and the invoice drawn from it
        later has no recipient. Going on without one stays possible — a quote
@@ -558,7 +559,8 @@ export default function EstimatePage() {
        the draft is being kept on the way somewhere else. */
     const forId = who === undefined ? customerId : (who?.id || '');
     if (!forId && ask && then !== 'home') {
-      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false, binding, expected }) });
+      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false, binding, expected,
+                                                            oneVisit, workTime }) });
       return null;
     }
     setCreating(true); setError(''); setNotice(''); setPriceNotice('');
@@ -566,6 +568,10 @@ export default function EstimatePage() {
       const { data } = await api.post('/api/estimate/quote/multi', {
         positions, job_id: targetJob || null, customer_id: forId || null, lang,
         kva_binding: !!binding,
+        /* "Ein Termin, ein Betrieb" (Wave E P03): the bar merged across trades. */
+        one_visit: !!oneVisit,
+        /* Ausführungszeit (Wave E P03): the surcharge the bar added. */
+        work_time: workTime || null,
         /* The net the bar showed (before Nachlass). The server prices the
            positions again and refuses to write a different figure (ph-01,
            acc-01); the quote is then exactly what the pro saw. */

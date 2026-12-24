@@ -237,8 +237,49 @@ export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
  * `parts` is `[{ est, excluded }]` in quote order. Returns each position's
  * net after the merge (before its Nachlass), the trade top-ups, and what the
  * merge took off, so the bar can show it.
+ *
+ * `oneVisit` ("Ein Termin, ein Betrieb", Wave E P03, opt-in): rules 2 and 3
+ * count the whole quote as one trade — one setup whole, the others at 25 %,
+ * and one top-up to the highest minimum of the trades present, under that
+ * trade's key. `estimate_merge.merge(one_visit=True)` on the server.
  */
-export function mergeQuote(parts) {
+export const ONE_VISIT = '*';
+
+/* ── Wave E P03: Ausführungszeit (calc_tool-10, maler-20) ────────────────
+   Rule 4 of `estimate_merge.merge`: `workTime = { slot, pct }` adds, per
+   trade (one for the quote with oneVisit), pct % of that trade's labour lines
+   as printed, before Nachlass; not on fees, the container, the
+   Notdienst-Anfahrt or the Mindesteinsatz, and not on a Notdienst position. */
+export const WORK_TIME_SLOTS = ['samstag', 'abend', 'sonntag', 'eil'];
+const NOT_LABOUR = [ROLE.minCallout, ROLE.container, ROLE.notdienstFee, ROLE.fee];
+
+/** pct % of `baseCents`, whole cents, half up — `estimate_merge.work_time_cents`. */
+export function workTimeCents(baseCents, pct) {
+  const p = Math.round(Number(pct) * 100);
+  return Math.floor((Math.round(baseCents) * p + 5000) / 10000);
+}
+
+/** The card's suggested % for a slot: the catalogue's out-of-hours factor for
+ *  evening and Sunday (the position's `notdienst_factors`, mid, as a %), and
+ *  nothing for Saturday and rush work, which the pro sets. */
+export function workTimeSuggestion(est, slot) {
+  const f = est?.work_time_factors?.[slot];
+  if (!Array.isArray(f) || f.length < 2) return null;
+  const mid = (Number(f[0]) + Number(f[1])) / 2;
+  return mid > 1 ? Math.round((mid - 1) * 100) : null;
+}
+
+/** A material line's sell price from the business's Einkaufspreis and
+ *  Aufschlag %, to the cent — `estimator._apply_ek`. */
+export function sellFromEk(ek, pct) {
+  const e = Number(ek);
+  const p = Math.min(Math.max(Number(pct) || 0, 0), 500);
+  if (!Number.isFinite(e) || e < 0) return null;
+  return r2(e * (1 + p / 100));
+}
+
+export function mergeQuote(parts, { oneVisit = false, workTime = null } = {}) {
+  const groupOf = (est) => (oneVisit ? ONE_VISIT : tradeOf(est));
   const pos = (parts || []).map((p) => {
     const out = new Set(p.excluded || []);
     return { est: p.est, excluded: p.excluded || [],
@@ -266,7 +307,7 @@ export function mergeQuote(parts) {
   const byTrade = new Map();
   pos.forEach((p) => p.lines.forEach((ln) => {
     if (ln.line_role !== ROLE.setup) return;
-    const t = tradeOf(p.est);
+    const t = groupOf(p.est);
     if (!byTrade.has(t)) byTrade.set(t, []);
     byTrade.get(t).push(ln);
   }));
@@ -286,21 +327,53 @@ export function mergeQuote(parts) {
 
   const trades = new Map();
   pos.forEach((p, i) => {
-    const t = tradeOf(p.est);
-    if (!trades.has(t)) trades.set(t, { floor: null, refused: false, last: i, net: 0 });
+    const t = groupOf(p.est);
+    if (!trades.has(t)) {
+      trades.set(t, { floor: null, refused: false, last: i, net: 0, trade: tradeOf(p.est) });
+    }
     const s = trades.get(t);
     s.last = i;
     if (p.excluded.includes(minKey(p.est))) s.refused = true;
     p.lines = p.lines.filter((ln) => ln.line_role !== ROLE.minCallout);
     s.net += printed(p.lines);
     const floor = p.est?.min_callout_net;
-    if (floor !== null && floor !== undefined) s.floor = Math.max(s.floor || 0, Number(floor));
+    if (floor !== null && floor !== undefined) {
+      // One visit: the trade with the highest minimum names the top-up.
+      if (s.floor === null || Number(floor) > s.floor) s.trade = tradeOf(p.est);
+      s.floor = Math.max(s.floor || 0, Number(floor));
+    }
   });
   const extras = [];
   trades.forEach((s, trade) => {
     if (s.refused || s.floor === null || s.net >= s.floor - 0.005) return;
-    extras.push({ trade, after: s.last, amount: r2(s.floor - s.net), floor: s.floor });
+    extras.push({ trade: oneVisit ? s.trade : trade, after: s.last,
+                  amount: r2(s.floor - s.net), floor: s.floor });
   });
+
+  // 4. Ausführungszeit (Wave E P03).
+  const slot = workTime?.slot;
+  const pct = Number(workTime?.pct) || 0;
+  if (WORK_TIME_SLOTS.includes(slot) && pct > 0) {
+    const groups = new Map();
+    pos.forEach((p, i) => {
+      const g0 = groupOf(p.est);
+      if (!groups.has(g0)) groups.set(g0, { base: 0, last: i, trade: tradeOf(p.est) });
+      const g = groups.get(g0);
+      g.last = i;
+      g.trade = p.est?.job?.trade || tradeOf(p.est);
+      if (Number(p.est?.notdienst_factor || 1) > 1) return;
+      p.lines.forEach((ln) => {
+        if (ln.kind === 'labor' && !NOT_LABOUR.includes(ln.line_role)) g.base += printedCents(ln);
+      });
+    });
+    groups.forEach((g) => {
+      const cents = workTimeCents(g.base, pct);
+      if (cents > 0) {
+        extras.push({ trade: g.trade, after: g.last, amount: cents / 100, workTime: slot,
+                      pct, base: g.base / 100 });
+      }
+    });
+  }
 
   const positions = pos.map((p) => ({ lines: p.lines, net: printed(p.lines) }));
   return {
@@ -337,7 +410,9 @@ export function stableKey(v) {
  *  itself, so changing them needs no new estimate. */
 export function priceKey(p, hourly, lang) {
   return stableKey([p?.answers || {}, p?.qtyOverrides || {}, p?.rateEdits || {},
-                    hourly ?? null, lang || 'de']);
+                    hourly ?? null, lang || 'de',
+                    // Wave E P03: the rate classes and Einkaufspreise.
+                    p?.crew || {}, p?.ekEdits || {}]);
 }
 
 /**

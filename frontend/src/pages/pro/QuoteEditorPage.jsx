@@ -207,6 +207,11 @@ export default function QuoteEditorPage() {
       // multi-trade quote, on this screen and on its PDF.
       job_key: l.job_key || undefined,
       trade: l.trade || undefined,
+      // Wave E P03 (migration 090): the Einkaufspreis and the rate class,
+      // kept through an edit so the margin view and learning still read them.
+      ek_net: l.ek_net !== null && l.ek_net !== undefined && l.ek_net !== ''
+        ? Number(l.ek_net) : undefined,
+      crew_class: l.crew_class || undefined,
     }));
 
   const run = async (what, fn) => {

@@ -67,6 +67,10 @@ class QuoteLineIn(BaseModel):
     # carried through edits so a multi-trade quote keeps its Titel.
     job_key: Optional[str] = Field(default=None, max_length=120)
     trade: Optional[str] = Field(default=None, max_length=40)
+    # Wave E P03 (migration 090): Einkaufspreis per unit, net, and the labour
+    # rate class. Informational: no total reads them.
+    ek_net: Optional[float] = Field(default=None, ge=0, le=10_000_000)
+    crew_class: Optional[str] = Field(default=None, pattern="^(facharbeiter|helfer)$")
 
 
 class QuoteIn(BaseModel):
@@ -562,6 +566,9 @@ _PORTAL_QUOTE_HIDDEN = ("pro_id", "customer_id", "job_id", "supersedes_id",
 # `trade` stays: the page prints a multi-trade quote by Titel (E23), and the
 # Gewerk is printed on the PDF anyway. The catalogue job key is a working note.
 _PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "waste_factor", "uplift", "job_key")
+# Wave E P03: the Einkaufspreis is the business's margin, and the crew class
+# its internal costing (migration 090).
+_PORTAL_LINE_HIDDEN += ("ek_net", "crew_class")
 
 
 def _public_quote(q):

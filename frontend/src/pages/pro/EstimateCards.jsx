@@ -5,12 +5,13 @@ import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
 import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
-         isLever, positionLines, mergeQuote, perUnitEdits, ROLE,
+         isLever, positionLines, mergeQuote, perUnitEdits, ROLE, tradeOf,
          priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField,
          needsCheck, sourceRows,
          marketRows, asOfLabel, regionNote,
          optionalOffers, credit35a,
-         marketBand } from './estimateCardLogic';
+         marketBand,
+         WORK_TIME_SLOTS, workTimeSuggestion, sellFromEk } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -84,6 +85,86 @@ function numeric(overrides) {
 }
 
 const round2 = (n) => Math.round(n * 100) / 100;
+
+/* Wave E P03 (calc_tool-04): the Einkaufspreise as the API takes them,
+   `{ rate_key: { ek, markup_pct } }`. An Aufschlag left untouched is not
+   sent, so the server's suggestion applies — the same one the field shows;
+   one cleared to nothing is 0 %. A half-typed EK is not sent. */
+function ekPayload(edits) {
+  const out = {};
+  Object.entries(edits || {}).forEach(([k, v]) => {
+    const ek = parseDecimal(String(v?.ek ?? ''));
+    if (ek == null || !(ek >= 0)) return;
+    if (v.pct === undefined) { out[k] = { ek }; return; }
+    out[k] = { ek, markup_pct: parseDecimal(String(v.pct)) ?? 0 };
+  });
+  return out;
+}
+
+/* The Einkaufspreis of a material line and the Aufschlag on it (Wave E P03,
+   calc_tool-04). Closed until the pro opens it; the sell price it makes is
+   the line's unit price once the estimate is back. Never printed: the EK
+   travels as `ek_net` (migration 090), which the portal and PDF leave out. */
+function EkEditor({ ln, value, markup, onEk, t, tid }) {
+  const [open, setOpen] = useState(!!value);
+  const def = markup?.material;
+  const fremd = markup?.fremdleistung;
+  const ekStr = value?.ek ?? '';
+  const pctStr = value?.pct !== undefined ? value.pct : (def ?? '');
+  const ek = parseDecimal(String(ekStr));
+  const sell = ek != null ? sellFromEk(ek, parseDecimal(String(pctStr)) ?? 0) : null;
+  const set = (patch) => {
+    const next = { ...(value || {}), ...patch };
+    onEk(ln.rate_key, next.ek === '' && next.pct === undefined ? undefined : next);
+  };
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)}
+              data-testid={`estimate-ek-open-${tid}-${ln.rate_key}`}
+              className="rounded-full border border-rule bg-paper px-1.5 py-[1px]
+                         text-[9px] font-extrabold text-navy">
+        {t('est_ek')}
+      </button>
+    );
+  }
+  const field = 'inline-flex items-center rounded-[8px] border border-teal/30 bg-teal/[.05] pl-1.5 pr-1';
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[9.5px] text-ink-muted"
+         data-testid={`estimate-ek-${tid}-${ln.rate_key}`}>
+      <span className={field}>
+        <input type="text" inputMode="decimal" value={ekStr} placeholder={t('est_ek')}
+               onChange={(e) => set({ ek: e.target.value })}
+               aria-label={`${ln.description} — ${t('est_ek_label')}`}
+               data-testid={`estimate-ek-input-${tid}-${ln.rate_key}`}
+               className="w-[52px] bg-transparent py-1 text-right text-[12px] font-bold
+                          text-ink outline-none" />
+        <u className="not-italic no-underline pl-1 text-[9.5px] font-bold">€</u>
+      </span>
+      <b className="font-bold">+</b>
+      <span className={field}>
+        <input type="text" inputMode="decimal" value={pctStr}
+               onChange={(e) => set({ pct: e.target.value })}
+               aria-label={`${ln.description} — ${t('est_ek_markup')}`}
+               data-testid={`estimate-ek-pct-${tid}-${ln.rate_key}`}
+               className="w-[34px] bg-transparent py-1 text-right text-[12px] font-bold
+                          text-ink outline-none" />
+        <u className="not-italic no-underline pl-1 text-[9.5px] font-bold">%</u>
+      </span>
+      {fremd != null && (
+        <button type="button" onClick={() => set({ pct: String(fremd) })}
+                aria-pressed={String(pctStr) === String(fremd)}
+                className="rounded-full border border-rule bg-paper px-1.5 py-[1px]
+                           text-[9px] font-extrabold text-navy">
+          {t('est_ek_fremd')} {fremd} %
+        </button>
+      )}
+      {sell != null && (
+        <span className="font-bold text-teal">{t('est_ek_sell', { v: fmtEur(sell) })}</span>
+      )}
+      <span className="basis-full">{t('est_ek_private')}</span>
+    </div>
+  );
+}
 
 /** One line's net, with its own waste factor. */
 const lineNet = (ln) => ln.qty * (1 + (ln.waste_factor || 0)) * ln.unit_price;
@@ -205,7 +286,8 @@ function Note({ note, tone = 'normal' }) {
  * quote. A line the pro has moved says so, because a corrected estimate and a
  * model's own estimate are different claims.
  */
-function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, t, tid }) {
+function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, t, tid,
+                     crew, ek, onCrew, onEk }) {
   /* The Mindesteinsatz as the card prices it now, not as the server first
      wrote it — see `included`. */
   const lines = est ? included(est, excluded).display : [];
@@ -326,6 +408,33 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                                tabular-nums">{fmtEur(sum)}</em>
               </p>
               )}
+              {/* Wave E P03: who does the work (calc_tool-08) — a Helfer at
+                  the trade's sourced share of the Facharbeiter rate — and
+                  what the material cost the business (calc_tool-04). */}
+              {!fixed && on && onCrew && est.crew_ratio && ln.kind === 'labor'
+                && ln.line_role !== ROLE.notdienstFee && ln.line_role !== ROLE.fee && (
+                <p className="mt-1 flex items-center gap-2 text-[9.5px] text-ink-muted">
+                  <button type="button" aria-pressed={crew?.[ln.rate_key] === 'helfer'}
+                          onClick={() => onCrew(ln.rate_key,
+                            crew?.[ln.rate_key] === 'helfer' ? undefined : 'helfer')}
+                          data-testid={`estimate-crew-${tid}-${ln.rate_key}`}
+                          className={`rounded-full border px-1.5 py-[1px] text-[9px] font-extrabold
+                                      ${crew?.[ln.rate_key] === 'helfer'
+                                        ? 'border-teal bg-teal/[.10] text-ink'
+                                        : 'border-rule bg-paper text-navy'}`}>
+                    {t('est_crew_helfer')}
+                  </button>
+                  {crew?.[ln.rate_key] === 'helfer' && (
+                    <span>{t('est_crew_hint', { pct: Math.round(est.crew_ratio * 100) })}</span>
+                  )}
+                </p>
+              )}
+              {!fixed && on && onEk && ln.kind === 'material' && (
+                <div className="mt-1">
+                  <EkEditor ln={ln} value={ek?.[ln.rate_key]} markup={est.markup_pct}
+                            onEk={onEk} t={t} tid={tid} />
+                </div>
+              )}
               {/* The pooled price index (cov-11): what customers accepted
                   for this position, P25–P75, only where at least five quotes
                   from three businesses stand behind it. */}
@@ -358,7 +467,11 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
               {(est.repriced || []).includes(ln.rate_key) && (
                 <p className="mt-1 flex items-center gap-2 text-[9.5px] font-bold text-teal">
                   {t('est_rate_yours')}
-                  <button type="button" onClick={() => onRate(ln, undefined)}
+                  <button type="button" onClick={() => {
+                            /* An EK priced it (Wave E P03): reset clears that too. */
+                            if (ek?.[ln.rate_key] && onEk) onEk(ln.rate_key, undefined);
+                            onRate(ln, undefined);
+                          }}
                           data-testid={`estimate-rate-reset-${tid}-${ln.rate_key}`}
                           className="rounded-full border border-rule bg-paper px-1.5 py-[1px]
                                      text-[9px] font-extrabold text-navy">
@@ -685,7 +798,7 @@ const ZONE = {
 
 /** One template: a checkbox, and everything it needs once it is checked. */
 function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
-                onInclude, onOptional, onPerUnit, onDiscount, t, zone, alsoIn, section, vat,
+                onLineCrew, onLineEk, onInclude, onOptional, onPerUnit, onDiscount, t, zone, alsoIn, section, vat,
                 status = 'noqty', online = true, onRetry, onQtyDraft }) {
   /* The €/unit while somebody is typing into it: the typed string, which may
      be empty (ph-02). Null when the field is not being edited, and then it
@@ -1129,6 +1242,9 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                        excluded={state.excluded} tid={tid} t={t}
                        onQty={(rateKey, v) => onLineQty(job.key, rateKey, v)}
                        onRate={(ln, v) => onLineRate(job.key, ln, v)}
+                       crew={state.crew} ek={state.ekEdits}
+                       onCrew={onLineCrew && ((rateKey, v) => onLineCrew(job.key, rateKey, v))}
+                       onEk={onLineEk && ((rateKey, v) => onLineEk(job.key, rateKey, v))}
                        onInclude={(rateKey, on) => onInclude(job.key, rateKey, on)} />
             <OptionalOffers est={est} on={state.optionalOn} tid={tid} t={t}
                             onToggle={(rateKey, on) => onOptional(job.key, rateKey, on)} />
@@ -1335,6 +1451,14 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      answers given at a distance. The quote prints the clause for the pro's
      country (backend/services/kva_terms.py). */
   const [binding, setBinding] = useState(() => !!initialMeta?.binding);
+  /* "Ein Termin, ein Betrieb" (Wave E P03): one setup and one Mindesteinsatz
+     across trades. Off unless the pro switches it on — only they know whether
+     they carry out every position themselves (Elektro and Sanitär need their
+     own licensed business). */
+  const [oneVisit, setOneVisit] = useState(false);
+  /* Ausführungszeit (Wave E P03, calc_tool-10): null is normal working
+     hours; else `{ slot, pct }` with the % as typed. */
+  const [workTime, setWorkTime] = useState(null);
 
   /* Every answer is bound to the inputs it was asked for (ph-01, acc-01).
 
@@ -1373,7 +1497,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
             { job_key: key, answers: p.answers, tier: 'standard',
               hourly_rate: live.current.hourlyRate,
               qty_overrides: numeric(p.qtyOverrides),
-              rate_overrides: numeric(p.rateEdits) },
+              rate_overrides: numeric(p.rateEdits),
+              crew: p.crew || {}, ek_prices: ekPayload(p.ekEdits) },
             { params: { lang: live.current.lang }, signal: ctrl.signal });
           settle({ est: data, estKey: sent, errKey: null });
         } catch {
@@ -1600,6 +1725,36 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     bump();
   };
 
+  /* Wave E P03 (calc_tool-08): a labour line given to a Helfer, or back to
+     the Facharbeiter (undefined). Priced by the server; sent as `crew`. */
+  const lineCrew = (key, rateKey, cls) => {
+    setPicked((cur) => {
+      if (!cur[key]) return cur;
+      const next = { ...(cur[key].crew || {}) };
+      if (!cls) delete next[rateKey];
+      else next[rateKey] = cls;
+      return { ...cur, [key]: { ...cur[key], crew: next, perUnitTarget: null, loading: true } };
+    });
+    bump();
+  };
+
+  /* Wave E P03 (calc_tool-04): an Einkaufspreis and Aufschlag for a material
+     line, as typed. It replaces a unit price typed on the same line: the EK
+     is now what the price is made from. */
+  const lineEk = (key, rateKey, value) => {
+    setPicked((cur) => {
+      if (!cur[key]) return cur;
+      const next = { ...(cur[key].ekEdits || {}) };
+      if (value === undefined) delete next[rateKey];
+      else next[rateKey] = value;
+      const rates = { ...(cur[key].rateEdits || {}) };
+      delete rates[rateKey];
+      return { ...cur, [key]: { ...cur[key], ekEdits: next, rateEdits: rates,
+                                perUnitTarget: null, loading: true } };
+    });
+    bump();
+  };
+
   /* In the price, or out of it. Held as rate keys because that is what both
      the estimate lines and the quote payload are keyed on, so what the card
      drops and what the document drops cannot drift apart. */
@@ -1664,7 +1819,16 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      quote — the same rules the quote applies (estimate_merge.py), so this bar
      is the document's total. Each position's Nachlass applies to what the
      merge left of it; the trade top-ups carry none. */
-  const merged = mergeQuote(chosen.map(([, p]) => ({ est: p.est, excluded: p.excluded })));
+  /* Only offered when the positions span two trades or more; one trade
+     already shares its setup and minimum. */
+  const multiTrade = new Set(chosen.map(([, p]) => tradeOf(p.est))).size > 1;
+  const oneVisitOn = oneVisit && multiTrade;
+  /* Wave E P03 (calc_tool-10): the Ausführungszeit, only with a % typed. */
+  const wtPct = workTime ? parseDecimal(String(workTime.pct ?? '')) : null;
+  const workTimeOn = workTime && wtPct != null && wtPct > 0 && wtPct <= 200
+    ? { slot: workTime.slot, pct: wtPct } : null;
+  const merged = mergeQuote(chosen.map(([, p]) => ({ est: p.est, excluded: p.excluded })),
+                            { oneVisit: oneVisitOn, workTime: workTimeOn });
   const adjusted = new Map(chosen.map(([k], i) => [k, merged.positions[i]?.net || 0]));
   const pctOf = (p, k) => discountOf(p, adjusted.get(k)).pct_effective;
   const netOf = (p, k) => discountOf(p, adjusted.get(k)).net;
@@ -1701,9 +1865,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   /* What the merge did, said under the total so the figure is not a mystery
      beside the sum of the cards. */
   const mergeNotes = [
-    merged.setupCut > 0.005 && t('est_merge_setup', { v: fmtEur(merged.setupCut) }),
+    merged.setupCut > 0.005 && t(oneVisitOn ? 'est_merge_one_visit' : 'est_merge_setup',
+                                 { v: fmtEur(merged.setupCut) }),
     merged.dropped > 0.005 && t('est_merge_once', { v: fmtEur(merged.dropped) }),
-    ...merged.extras.map((e) => t('est_merge_min', { v: fmtEur(e.amount) })),
+    ...merged.extras.map((e) => t(e.workTime ? 'est_merge_work_time' : 'est_merge_min',
+                                  { v: fmtEur(e.amount) })),
   ].filter(Boolean);
 
   /* Ticked, but no quantity typed yet, so it has no price and cannot go into
@@ -1737,6 +1903,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     hourly_rate: hourlyRate,
     qty_overrides: numeric(p.qtyOverrides),
     rate_overrides: numeric(p.rateEdits),
+    crew: p.crew || {}, ek_prices: ekPayload(p.ekEdits),
     excluded: p.excluded || [],
     optional_on: p.optionalOn || [],
   }));
@@ -1758,6 +1925,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
       if (v?.checked) {
         keep[k] = { checked: true, open: false, answers: v.answers, qtyOverrides: v.qtyOverrides,
                     rateEdits: v.rateEdits, excluded: v.excluded,
+                    crew: v.crew, ekEdits: v.ekEdits,
                     optionalOn: v.optionalOn, form: v.form, est: v.est,
                     discount: v.discount, discountEur: v.discountEur,
                     perUnitTarget: v.perUnitTarget, qtyDraft: v.qtyDraft };
@@ -1919,6 +2087,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                   onToggle={toggle} onOpen={open} onAnswer={answer}
                           onLineQty={lineQty}
                           onLineRate={lineRate}
+                          onLineCrew={lineCrew} onLineEk={lineEk}
                           onInclude={include} onOptional={optional} onPerUnit={perUnit}
                           onDiscount={setDiscount} vat={vat}
                           status={picked[j.key] ? statusOf(picked[j.key]) : 'noqty'}
@@ -1975,6 +2144,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                           onToggle={toggle} onOpen={open} onAnswer={answer}
                           onLineQty={lineQty}
                           onLineRate={lineRate}
+                          onLineCrew={lineCrew} onLineEk={lineEk}
                           onInclude={include} onOptional={optional} onPerUnit={perUnit}
                           onDiscount={setDiscount} vat={vat}
                           status={picked[j.key] ? statusOf(picked[j.key]) : 'noqty'}
@@ -1998,7 +2168,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           says so rather than vanishing until it arrives. */}
       {(chosen.length > 0 || pending.length > 0 || stale) && (
         <div className={`${[mergeNotes.length > 0, tax35a?.credit > 0].filter(Boolean).length === 2
-          ? 'h-[136px]' : mergeNotes.length || tax35a?.credit > 0 ? 'h-[120px]' : 'h-[104px]'} md:hidden`}
+          ? 'h-[164px]' : mergeNotes.length || tax35a?.credit > 0 ? 'h-[148px]' : 'h-[132px]'} md:hidden`}
              aria-hidden="true" />
       )}
       {(chosen.length > 0 || pending.length > 0 || stale) && (
@@ -2028,6 +2198,61 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
             {visitNeeded && (
               <span className="min-w-0 truncate text-ink-muted" data-testid="estimate-kva-visit">
                 {t('est_kva_visit')}
+              </span>
+            )}
+            {multiTrade && (
+              <button type="button" aria-pressed={oneVisitOn}
+                      onClick={() => setOneVisit((v) => !v)}
+                      title={t('est_one_visit_hint')}
+                      data-testid="estimate-one-visit"
+                      className={`ml-auto shrink-0 rounded-full border px-2.5 py-1 font-bold
+                                  focus-visible:outline-none focus-visible:ring-4
+                                  focus-visible:ring-teal/30
+                                  ${oneVisitOn ? 'border-teal bg-teal/[.10] text-ink'
+                                               : 'border-sm-border bg-paper text-ink-muted'}`}>
+                {t('est_one_visit')}
+              </button>
+            )}
+          </div>
+          {/* Wave E P03 (calc_tool-10, maler-20): planned work outside
+              normal hours. The % is the pro's; for evening and Sunday the
+              trade's out-of-hours factor is suggested. It becomes its own
+              line on the labour (estimate_merge, rule 4). */}
+          <div role="radiogroup" aria-label={t('est_work_time')}
+               data-testid="estimate-work-time"
+               className="mb-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
+            <span className="font-bold text-ink-muted">{t('est_work_time')}</span>
+            {[null, ...WORK_TIME_SLOTS].map((slot) => {
+              const on = (workTime?.slot || null) === slot;
+              return (
+                <button key={slot || 'normal'} type="button" role="radio" aria-checked={on}
+                        onClick={() => setWorkTime(slot ? {
+                          slot,
+                          pct: workTime?.slot === slot ? workTime.pct
+                            : String(workTimeSuggestion(chosen[0]?.[1]?.est, slot) ?? ''),
+                        } : null)}
+                        data-testid={`estimate-work-time-${slot || 'normal'}`}
+                        className={`rounded-full border px-2 py-1 font-bold
+                                    focus-visible:outline-none focus-visible:ring-4
+                                    focus-visible:ring-teal/30
+                                    ${on ? 'border-navy bg-navy/[.08] text-ink'
+                                         : 'border-sm-border bg-paper text-ink-muted'}`}>
+                  {t(`est_wt_${slot || 'normal'}`)}
+                </button>
+              );
+            })}
+            {workTime && (
+              <span className="inline-flex items-center rounded-[8px] border border-navy/25
+                               bg-navy/[.05] pl-1.5 pr-1" title={t('est_wt_hint')}>
+                <input type="text" inputMode="decimal" value={workTime.pct}
+                       onChange={(e) => setWorkTime({ ...workTime, pct: e.target.value })}
+                       aria-label={t('est_wt_pct')}
+                       data-testid="estimate-work-time-pct"
+                       className="w-[34px] bg-transparent py-0.5 text-right text-[12px] font-bold
+                                  text-ink outline-none" />
+                <u className="not-italic no-underline pl-1 text-[9.5px] font-bold text-ink-muted">
+                  %
+                </u>
               </span>
             )}
           </div>
@@ -2142,12 +2367,14 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                        full quantity. */
                     qty_overrides: numeric(p.qtyOverrides),
                     rate_overrides: numeric(p.rateEdits),
+                    crew: p.crew || {}, ek_prices: ekPayload(p.ekEdits),
                     excluded: p.excluded || [],
                     optional_on: p.optionalOn || [],
                     discount_pct: pctOf(p, key),
                     /* The figure on screen, so the server can refuse to write
                        a different one (see estimate_routes, price_changed). */
-                  })), { binding: bindingNow, expected: Math.round(merged.total * 100) / 100 })}
+                  })), { binding: bindingNow, oneVisit: oneVisitOn, workTime: workTimeOn,
+                         expected: Math.round(merged.total * 100) / 100 })}
                   data-testid="estimate-multi-quote"
                   className="btn-amber !px-4 !py-2.5 !text-[13px]
                              disabled:opacity-50 disabled:cursor-not-allowed">

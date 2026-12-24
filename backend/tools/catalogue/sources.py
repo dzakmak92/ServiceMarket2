@@ -830,6 +830,15 @@ JOB_SOURCES = {
     ],
 }
 
+# Wave E P03 (handwerker_klein-02/-20): the Austrian Regiestunde. hilfy.at
+# (Wien, page undated, opened 24.12.2026 by the finding's verifier): "Alle
+# Preise sind Nettopreise plus 20% USt." The page is AT-only, so it earns the
+# AT band its first source; the DE sources above are unchanged.
+PAGES["hilfy"] = ("https://hilfy.at/", "2026-12", "net", "AT")
+JOB_SOURCES["montage.stunde"] = JOB_SOURCES["montage.stunde"] + [
+    c("hilfy", "Allrounder erste Stunde 49 €, jede weitere angefangene 15 Min 12 €; "
+               "Anfahrt 39 € innerhalb Wien", "h")]
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.
