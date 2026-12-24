@@ -93,8 +93,10 @@ with TestClient(entry.app) as c:
     kfw = next((s for s in est.get("subsidies") or [] if s["key"] == "kfw_458"), None)
     check(kfw and kfw["range_eur"] == [8400.0, 22400.0], f"KfW 8,400-22,400 ({kfw and kfw['range_eur']})")
     check(kfw and kfw["valid_until"] == "2027-01-31", "valid for applications until 31.01.2027")
+    # P09a added the old oil tank and the yearly service after P04's two.
     check([x["job_key"] for x in est.get("cross_sell") or []]
-          == ["heizung.hydraulischer_abgleich", "heizung.heizkoerper"], "Passt dazu")
+          == ["heizung.hydraulischer_abgleich", "heizung.heizkoerper",
+              "heizung.oeltank_entsorgen", "heizung.wartung"], "Passt dazu")
     check(est.get("tax_35a_class") == "handwerker", "Handwerkerleistung")
 
     r = c.post("/api/estimate", json={"job_key": "heizung.waermepumpe", "answers": {},
