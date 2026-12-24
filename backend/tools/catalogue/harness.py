@@ -203,7 +203,9 @@ def bands_hold(jobs):
     for j in jobs:
         for c in ("AT", "DE"):
             r = engine.band_check(j, c)
-            if not r["ok"]:
+            # None: no band in this country (Wave D newbuild: the German
+            # Zählerschrank is not offered in Austria).
+            if r is not None and not r["ok"]:
                 out.append(f"{j.key} {c}: {r['value']} per {j.unit} at {r['qty']} outside {r['band']}")
     return out
 

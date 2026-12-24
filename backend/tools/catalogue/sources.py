@@ -223,6 +223,15 @@ PAGES = {
     'hk_co2online_abgleich': ('https://www.co2online.de/energie-sparen/heizenergie-sparen/hydraulischer-abgleich/hydraulischer-abgleich-kosten-amortisationszeit/', '2026-03-03', 'unknown', 'DE'),
     'hk_beg_em_2026': ('https://www.energiewechsel.de/KAENEF/Redaktion/DE/PDF-Anlagen/BEG/beg-richtlinien-juli-2026/20260720-beg-einzelmassnahmen.pdf', '2026-07-21', 'gross', 'DE'),
     'hk_hj_boiler': ('https://www.hausjournal.net/warmwasserspeicher-entkalken-kosten', '2021-11-26', 'unknown', 'DE'),
+    # Wave D newbuild (newbuild.py; pages opened 24.12.2026, figures as that module quotes them)
+    'nb_daibau_dachfenster': ('https://www.daibau.at/baukostenrechner/dachfenster', '2026', 'unknown', 'AT'),
+    'nb_ci_dachfenster': ('https://www.clean-invoice.com/wissen/allgemein/dachfenster-einbauen-kosten', '2026-12-23', 'unknown', 'DE'),
+    'nb_ah_haustuer': ('https://www.aroundhome.de/haustuer/preise-kosten/', '2026-08-14', 'unknown', 'DE'),
+    'nb_ci_garagentor': ('https://www.clean-invoice.com/wissen/allgemein/garagentor-einbauen-lassen', '2026-08-17', 'unknown', 'DE'),
+    'nb_ci_trockenbau_kalk': ('https://www.clean-invoice.com/trockenbau/kosten-und-kalkulation-trockenbau', '2026-02-11', 'unknown', 'DE'),
+    'nb_ci_zaehlerschrank': ('https://www.clean-invoice.com/lexikon/zaehlerschrank', '2026-02-11', 'unknown', 'DE'),
+    'nb_ci_entruempelung': ('https://www.clean-invoice.com/entruempelung/kosten-und-kalkulation-entruempelung', '2026-02-11', 'unknown', 'DE'),
+    'nb_mj_porenbeton': ('https://meister-job.de/was-kosten-wand-aus-porenbeton/', '2026-09-02', 'unknown', 'DE'),
 }
 
 
@@ -597,7 +606,10 @@ JOB_SOURCES = {
     # Trockenbau, Abbruch, Maurer, Metall, Gerüst, Schlüssel, Steinmetz
     "trockenbau.staenderwand": [
         c("daibau_trockenbau", "Ständerwand 12,5 cm gedämmt 49-75, Doppelständer 63-104", "m²"),
-        c("ci_trockenbau", "Wand mit Dämmung 65-95, doppelt +20-30 %, Q3 +8-12, Q4 +15-25", "m²")],
+        c("ci_trockenbau", "Wand mit Dämmung 65-95, doppelt +20-30 %, Q3 +8-12, Q4 +15-25", "m²"),
+        # Wave D newbuild
+        c('daibau_trockenbau', 'Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h', 'm²'),
+        c('ci_trockenbau', 'Abgehängte Decke Standard 50–70 €/m² (30–120) inkl. MwSt.; nur Arbeit 25–40 €/m²; Q3 +8–12, Q4 +15–25 €/m²; Dämmung +6–50 €/m²', 'm²')],
     "abriss.estrich": [
         c("sanier_estrich", "Estrich entfernen und entsorgen 40-80", "m²"),
         c("ci_estrichleger", "Estrichdemontage 15-30", "m²")],
@@ -606,7 +618,11 @@ JOB_SOURCES = {
         c("daibau_trockenbau", "Abbruch Trennwand 10-20", "m²")],
     "maurer.durchbruch": [
         c("sanier_wanddurchbruch", "Statiker ab 350, Stahlsturz ca. 200, Arbeit nichttragend ab 80, tragend ab 400 je m²", "psch")],
-    "maurer.wand_mauern": [],
+    "maurer.wand_mauern": [
+        # Wave D newbuild
+        c('nb_mj_porenbeton', 'Innenwand Porenbeton 55–75 €/m² Material und Arbeit, ohne Putz; Material 11,5 cm ca. 25,10 €/m², 24–25 cm 29,60–43,51 €/m²; Maurer 45–65 €/h', 'm²'),
+        c('daibau_trockenbau', 'Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h', 'm²'),
+    ],
     "metallbau.gelaender": [
         c("ci_metallbau", "Geländer verzinkt 200-350, Edelstahl 350-600, Glasfüllung +100-200", "lfm")],
     "geruest.standard": [
@@ -676,7 +692,9 @@ JOB_SOURCES = {
         c("herold_umzug", "Halteverbotszone Wien 52,08", "psch")],
     "umzug.entruempelung": [
         c("herold_entruempelung", "Keller 100-500, kleine Wohnung 300-2.000, große Wohnung 800-3.000", "psch"),
-        c("mj_entruempeln", "20-50 je m² Wohnfläche (Messie 38-55); 80 m² ≈ 2.000", "m²")],
+        c("mj_entruempeln", "20-50 je m² Wohnfläche (Messie 38-55); 80 m² ≈ 2.000", "m²"),
+        # Wave D newbuild
+        c('nb_ci_entruempelung', 'leicht gefüllt 20, vollgestellt 40–50, Messie 60–100 €/m² Wohnfläche; +5–10 % je Stockwerk ohne Lift; Wertanrechnung −10–30 %; Endreinigung (Beispiel 75 m²) 200 €; Sperrmüll-Container 5 m³ 250–400 €; Stundensatz 30–50 € netto', 'm²')],
     "reinigung.grundreinigung": [
         c("tl_reinigung", "Grundreinigung 50-100 m² 280-450, Endreinigung 280-690", "psch")],
     "reinigung.fenster": [
@@ -786,6 +804,29 @@ JOB_SOURCES = {
         c('hk_akwien_handwerker_2026', 'Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €', 'h'),
         c('hk_hj_boiler', 'Entkalken Speicher unter 100 l 100–250 €, über 100 l 150–400 €; Opferanode 70–150 €; Beispiel 80 l: Anfahrt 45 + Entkalken 180 = 225 €', 'Stk'),
         c('mj_boiler', '80-l-Tausch: Sicherheitsgruppe und Kleinteile 100 €', 'Stk'),
+    ],
+    # Wave D newbuild (newbuild.py; pages opened 24.12.2026, figures as that module quotes them)
+    "dachfenster.einbau": [
+        c('nb_daibau_dachfenster', 'Austausch 1 Fenster 900–1.500 € (Projektbeispiele); Eindeckrahmen 90–250 €/Stk (78x118 110–210); Kunststoff 55x78 170–500, 78x118 250–650, 114x140 610–950 €/Stk; elektrischer Antrieb 350–900 €/Stk', 'Stk'),
+        c('nb_ci_dachfenster', '1:1-Austausch 800–1.500 € je Fenster, gesamt inkl. Einbau 1.000–2.700; Fenster 300–1.500, Eindeckrahmen 50–150, Einbau Dachdecker 300–600, Dämmung und Dampfbremse 150–250, Innenverkleidung 200–400; neue Öffnung: Sparren auswechseln 300–800, Statik 200–500 €', 'Stk'),
+    ],
+    "haustuer.tausch": [
+        c('nb_ah_haustuer', 'Tür ohne Montage: Kunststoff 1.300–3.500, Aluminium 2.000–6.500, Holz 2.500–6.000 €; Montage 300–700; Ausbau und Entsorgung 100–400; Seitenteil/Oberlicht 800–2.000; elektronisches Schloss/Türöffner 150–800; Fingerprint/Motorschloss 900–1.500 €', 'Stk'),
+    ],
+    "garagentor.tausch": [
+        c('nb_ci_garagentor', 'Sektionaltor Standard: Tor 800–1.500, Montage 500–800, 3–5 Std.; Schwingtor: Tor 500–1.000, Montage 300–500, 2–3 Std.; Rolltor: Tor 1.000–2.000, Montage 400–700, 3–4 Std.; Antrieb nachrüsten inkl. Montage 200–400 netto; Demontage altes Tor 100–250, Entsorgung 50–150 netto', 'Stk'),
+    ],
+    "trockenbau.decke_abhaengen": [
+        c('daibau_trockenbau', 'Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h', 'm²'),
+        c('nb_ci_trockenbau_kalk', 'Vorsatzschale (Dämmung) 40–70 €/m²; Decke abhängen (Gipskarton) 50–90 €/m²; Stundensatz 40–60 € netto', 'm²'),
+        c('ci_trockenbau', 'Abgehängte Decke Standard 50–70 €/m² (30–120) inkl. MwSt.; nur Arbeit 25–40 €/m²; Q3 +8–12, Q4 +15–25 €/m²; Dämmung +6–50 €/m²', 'm²'),
+    ],
+    "trockenbau.vorsatzschale": [
+        c('daibau_trockenbau', 'Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h', 'm²'),
+        c('nb_ci_trockenbau_kalk', 'Vorsatzschale (Dämmung) 40–70 €/m²; Decke abhängen (Gipskarton) 50–90 €/m²; Stundensatz 40–60 € netto', 'm²'),
+    ],
+    "elektrik.zaehlerschrank": [
+        c('nb_ci_zaehlerschrank', 'EFH (1 Zähler): Material 400–800, Montage/Arbeitszeit 800–1.500, gesamt 1.500–2.500 €; MFH (4 Zähler): Material 1.000–2.000, Arbeitszeit 1.500–3.000 €', 'Stk'),
     ],
 }
 

@@ -17,6 +17,7 @@ from wide4 import FAHRZEUGE
 from sanitaer_deep import SANITAER_DEEP
 from elektrik_deep import ELEKTRIK_DEEP
 from heizung_klima import HEIZUNG_KLIMA, BOILER
+import newbuild
 
 # Groups the core file predates the group/segment fields; tag them here so the
 # catalogue lines up with business_directory."group" for prospect matching.
@@ -34,7 +35,9 @@ for j in CORE:
 
 ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKTRIK_DEEP + BAUEN + TISCHLER + KUECHE + FENSTER +
             DACH + HEIZUNG + UMZUG + REINIGUNG + POLSTER + SOLAR + MONTAGE +
-            GUTACHTER + FAHRZEUGE + HEIZUNG_KLIMA + BOILER)
+            GUTACHTER + FAHRZEUGE + HEIZUNG_KLIMA + BOILER
+            # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
+            + newbuild.NEW_JOBS)
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
@@ -78,6 +81,12 @@ for j in ALL_JOBS:
         j.guided_form = list(j.guided_form) + list(extra)
 _unplaced = sorted(set(EXTRA_FORMS) - {j.key for j in ALL_JOBS})
 assert not _unplaced, f"extra forms for jobs that do not exist: {_unplaced}"
+
+# Catalogue Wave D (`newbuild.py`): the forms, operations and sources that
+# put five hidden trades on the picker, and the jobs folded into others
+# (mon-10). Before the answer prices, so `pricing.apply` copies these
+# questions like every other; their keys are their own (asserted there).
+newbuild.apply(ALL_JOBS)
 
 # What each answer costs. Assigned centrally for the same reason the axes are:
 # the tables are worth more when the whole trade can be read down one column

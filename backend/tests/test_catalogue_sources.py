@@ -139,6 +139,11 @@ def test_montage_innentuer_band_is_net():
 def test_engine_band_check_matches_the_estimator(key, country):
     app = E.band_check(key, country)
     gen = engine.band_check(GEN[key], country)
+    if app is None or gen is None:
+        # No band in this country (Wave D newbuild: elektrik.zaehlerschrank
+        # is German only) — both sides must say so.
+        assert app is None and gen is None, (key, country)
+        return
     assert app["qty"] == gen["qty"]
     assert gen["value"] == pytest.approx(app["value"], rel=0.005), (key, country)
     assert app["ok"] and gen["ok"]

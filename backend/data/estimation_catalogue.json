@@ -1922,7 +1922,6 @@
     "umzug.entruempelung",
     "umzug.wohnung"
   ],
-  "labour_variance_note": "share of price that is variable labour; high values converge fastest once pro_rates has real data",
   "notes": {
     "asbest_vor_1990": {
       "severity": "critical",
@@ -3212,10 +3211,7 @@
         "moebel_bauseits",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.36,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.36,
       "operations": [
         {
           "key": "abdecken",
@@ -3651,10 +3647,7 @@
       "note_keys": [
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.43,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.54,
       "operations": [
         {
           "key": "abdecken",
@@ -4044,10 +4037,7 @@
         "trocknung_nutzung",
         "musteranstrich"
       ],
-      "labour_variance": 2.44,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "abdecken",
@@ -4491,10 +4481,7 @@
         "untergrund_tragfaehig",
         "staub"
       ],
-      "labour_variance": 2.54,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.18,
       "operations": [
         {
           "key": "abdecken",
@@ -4846,10 +4833,7 @@
         "staub",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.53,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "abdecken",
@@ -5234,10 +5218,7 @@
         "staub",
         "nachspachteln_nicht_enthalten"
       ],
-      "labour_variance": 3.31,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.4,
       "operations": [
         {
           "key": "loesen",
@@ -5502,10 +5483,7 @@
         "untergrund_eben",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.41,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.19,
       "operations": [
         {
           "key": "vorbereiten",
@@ -5885,10 +5863,7 @@
         "untergrund_eben",
         "tapete_bauseits_moeglich"
       ],
-      "labour_variance": 2.64,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.28,
       "operations": [
         {
           "key": "vorbereiten",
@@ -6205,10 +6180,7 @@
         "lack_demontage",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.79,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.49,
       "operations": [
         {
           "key": "demontage",
@@ -6496,10 +6468,7 @@
         "heizkoerper_kalt",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.71,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.44,
       "operations": [
         {
           "key": "abdecken",
@@ -6897,10 +6866,7 @@
         "holzschutz_intervall",
         "lack_demontage"
       ],
-      "labour_variance": 3.01,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.53,
       "operations": [
         {
           "key": "demontage",
@@ -7199,10 +7165,7 @@
         "raumklima",
         "staub"
       ],
-      "labour_variance": 2.86,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 2.46,
       "operations": [
         {
           "key": "abschotten",
@@ -7577,10 +7540,7 @@
         "staub",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.72,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.62,
       "operations": [
         {
           "key": "abschotten",
@@ -7964,10 +7924,7 @@
         "musteranstrich",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.79,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.4,
       "operations": [
         {
           "key": "grundieren",
@@ -8218,10 +8175,7 @@
         "statik_nicht_tragend",
         "anstrich_nach_rissen"
       ],
-      "labour_variance": 3.31,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.84,
       "operations": [
         {
           "key": "oeffnen",
@@ -8544,10 +8498,7 @@
         "fassade_haftung",
         "fassade_ausbessern"
       ],
-      "labour_variance": 2.59,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "abdecken",
@@ -8941,10 +8892,7 @@
       "note_keys": [
         "witterung"
       ],
-      "labour_variance": 2.85,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "abdecken",
@@ -9241,10 +9189,7 @@
         "wdvs_details",
         "foerderung"
       ],
-      "labour_variance": 2.31,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.04,
       "operations": [
         {
           "key": "vorbereiten",
@@ -9571,10 +9516,7 @@
         "witterung",
         "holzschutz_intervall"
       ],
-      "labour_variance": 2.88,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.31,
       "operations": [
         {
           "key": "vorbereiten",
@@ -9808,10 +9750,7 @@
         "trocknung_nutzung",
         "raumklima"
       ],
-      "labour_variance": 2.47,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.26,
       "operations": [
         {
           "key": "schleifen",
@@ -10074,10 +10013,7 @@
       "note_keys": [
         "staub"
       ],
-      "labour_variance": 2.9,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.69,
       "operations": [
         {
           "key": "abschlagen",
@@ -10280,10 +10216,7 @@
       "note_keys": [
         "staub"
       ],
-      "labour_variance": 3.05,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.4,
       "operations": [
         {
           "key": "abschlagen",
@@ -10658,10 +10591,7 @@
       "note_keys": [
         "untergrund_eben"
       ],
-      "labour_variance": 2.56,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.38,
       "operations": [
         {
           "key": "grundierung",
@@ -11212,10 +11142,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.54,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.34,
       "operations": [
         {
           "key": "verlegen",
@@ -11745,10 +11672,7 @@
         "ausgleich_teilweise",
         "grossformat_zweiter_mann"
       ],
-      "labour_variance": 2.59,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "nivellieren",
@@ -12188,10 +12112,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.83,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.41,
       "operations": [
         {
           "key": "grundierung",
@@ -12537,10 +12458,7 @@
       "note_keys": [
         "treppe_aufmass"
       ],
-      "labour_variance": 2.76,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.37,
       "operations": [
         {
           "key": "tritt",
@@ -12796,10 +12714,7 @@
       "note_keys": [
         "witterung"
       ],
-      "labour_variance": 2.6,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "pruefen",
@@ -13156,10 +13071,7 @@
         "abdichtung_nassbereich",
         "belag_folgt"
       ],
-      "labour_variance": 2.75,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.99,
       "operations": [
         {
           "key": "vorbereiten",
@@ -13466,10 +13378,7 @@
         "staub",
         "fugenfarbe_abweichung"
       ],
-      "labour_variance": 2.97,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.7,
       "operations": [
         {
           "key": "ausfraesen",
@@ -13729,10 +13638,7 @@
       "note_keys": [
         "silikon_wartungsfuge"
       ],
-      "labour_variance": 2.81,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.61,
       "operations": [
         {
           "key": "entfernen",
@@ -14027,10 +13933,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.72,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 2.26,
       "operations": [
         {
           "key": "entfernen",
@@ -14344,10 +14247,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.84,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.7,
       "operations": [
         {
           "key": "zuschnitt",
@@ -14589,10 +14489,7 @@
       "note_keys": [
         "staub"
       ],
-      "labour_variance": 4.06,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.81,
       "operations": [
         {
           "key": "entfernen",
@@ -14865,10 +14762,7 @@
       "note_keys": [
         "ausgleich_trocknung"
       ],
-      "labour_variance": 2.66,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.31,
       "operations": [
         {
           "key": "grundierung",
@@ -15143,10 +15037,7 @@
         "untergrund_eben",
         "dehnungsfuge"
       ],
-      "labour_variance": 2.69,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.54,
       "operations": [
         {
           "key": "unterlage",
@@ -15506,10 +15397,7 @@
       "note_keys": [
         "raumklima"
       ],
-      "labour_variance": 2.77,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.67,
       "operations": [
         {
           "key": "spachteln",
@@ -15908,10 +15796,7 @@
         "ausgleich_teilweise",
         "raumklima"
       ],
-      "labour_variance": 2.5,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "spachteln",
@@ -16201,10 +16086,7 @@
         "trocknung_nutzung",
         "schleifen_restdicke"
       ],
-      "labour_variance": 2.69,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.23,
       "operations": [
         {
           "key": "vorbereiten",
@@ -16588,10 +16470,7 @@
       "note_keys": [
         "untergrund_eben"
       ],
-      "labour_variance": 2.76,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.45,
       "operations": [
         {
           "key": "vorbereiten",
@@ -16838,10 +16717,7 @@
       "note_keys": [
         "mindestpauschale"
       ],
-      "labour_variance": 2.78,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.89,
       "operations": [
         {
           "key": "maehen",
@@ -17135,10 +17011,7 @@
         "bewaesserung_bauseits",
         "witterung"
       ],
-      "labour_variance": 2.65,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "kurz_maehen",
@@ -17371,10 +17244,7 @@
       "note_keys": [
         "mindestpauschale"
       ],
-      "labour_variance": 2.97,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.49,
       "operations": [
         {
           "key": "zusammen",
@@ -17579,7 +17449,13 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "debris_uplift": {
+            "einseitig": [
+              -0.5,
+              -0.5
+            ]
+          }
         },
         {
           "key": "gruenschnitt",
@@ -17616,10 +17492,7 @@
       "note_keys": [
         "vogelschutz_zeitraum"
       ],
-      "labour_variance": 2.87,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "schnitt",
@@ -17865,6 +17738,16 @@
             "gross": [
               "buehne"
             ]
+          },
+          "debris_uplift": {
+            "obstbaum": [
+              -0.5,
+              -0.4
+            ],
+            "gross": [
+              1.2,
+              2.0
+            ]
           }
         },
         {
@@ -17903,10 +17786,7 @@
         "vogelschutz_zeitraum",
         "baumschutz_satzung"
       ],
-      "labour_variance": 2.64,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "schnitt",
@@ -18128,6 +18008,16 @@
             "ueber_15": [
               "buehne"
             ]
+          },
+          "debris_uplift": {
+            "bis_8": [
+              -0.3,
+              -0.2
+            ],
+            "ueber_15": [
+              0.4,
+              0.75
+            ]
           }
         },
         {
@@ -18228,10 +18118,7 @@
         "faellung_haftung",
         "stubben_extra"
       ],
-      "labour_variance": 2.88,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "sichern",
@@ -18501,10 +18388,7 @@
         "streumittel_vorgabe",
         "wartungsvertrag"
       ],
-      "labour_variance": 2.81,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.04,
       "operations": [
         {
           "key": "raeumen",
@@ -18751,10 +18635,7 @@
         "bewaesserung_bauseits",
         "witterung"
       ],
-      "labour_variance": 2.32,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "fraesen",
@@ -18983,10 +18864,7 @@
         "bewaesserung_bauseits",
         "rollrasen_sofort_verlegen"
       ],
-      "labour_variance": 2.07,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "vorbereitung",
@@ -19193,10 +19071,7 @@
         "anwachsgarantie",
         "bewaesserung_bauseits"
       ],
-      "labour_variance": 2.59,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "aushub",
@@ -19501,10 +19376,7 @@
         "anwachsgarantie",
         "bewaesserung_bauseits"
       ],
-      "labour_variance": 2.75,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "graben",
@@ -19742,10 +19614,7 @@
         "wasseranschluss_bauseits",
         "winterfest_machen"
       ],
-      "labour_variance": 2.47,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.2,
       "operations": [
         {
           "key": "planung",
@@ -19986,7 +19855,13 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "debris_uplift": {
+            "fussweg": [
+              -0.3,
+              -0.3
+            ]
+          }
         },
         {
           "key": "altbelag",
@@ -20106,10 +19981,7 @@
         "entwaesserung",
         "abtransport"
       ],
-      "labour_variance": 2.51,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "aushub",
@@ -20556,10 +20428,7 @@
         "holzschutz_intervall",
         "gefaelle"
       ],
-      "labour_variance": 2.27,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "unterbau",
@@ -20827,10 +20696,7 @@
         "grenzabstand",
         "leitungen_im_boden"
       ],
-      "labour_variance": 2.32,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "fundamente",
@@ -21193,10 +21059,7 @@
         "windlast_fest",
         "holzschutz_intervall"
       ],
-      "labour_variance": 2.43,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "fundamente",
@@ -21399,10 +21262,7 @@
         "unterbau_tragfaehig",
         "abtransport"
       ],
-      "labour_variance": 2.35,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "fundament",
@@ -21623,10 +21483,7 @@
         "abtransport",
         "draenung_gebaeude"
       ],
-      "labour_variance": 2.52,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "graben",
@@ -21928,10 +21785,7 @@
         "absturzsicherung_norm",
         "gefaelle"
       ],
-      "labour_variance": 2.44,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.18,
       "operations": [
         {
           "key": "aushub",
@@ -22122,7 +21976,17 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "debris_uplift": {
+            "klein": [
+              -0.4,
+              -0.4
+            ],
+            "gross": [
+              0.8,
+              0.8
+            ]
+          }
         },
         {
           "key": "technik",
@@ -22206,10 +22070,7 @@
         "genehmigung_bau",
         "leitungen_im_boden"
       ],
-      "labour_variance": 2.51,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.01,
       "operations": [
         {
           "key": "aushub",
@@ -22561,10 +22422,7 @@
         "absperrventil",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.76,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "demontage",
@@ -23009,10 +22867,7 @@
       "note_keys": [
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 3.36,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "demontage",
@@ -23320,10 +23175,7 @@
         "foerderung",
         "hydraulischer_abgleich"
       ],
-      "labour_variance": 2.03,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.03,
       "operations": [
         {
           "key": "demontage",
@@ -23641,10 +23493,7 @@
       "note_keys": [
         "folgeschaeden"
       ],
-      "labour_variance": 4.03,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "absichern",
@@ -24043,10 +23892,7 @@
         "e_befund",
         "altbau_leitungen"
       ],
-      "labour_variance": 3.05,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.76,
       "operations": [
         {
           "key": "dose",
@@ -24408,10 +24254,7 @@
       "note_keys": [
         "e_befund"
       ],
-      "labour_variance": 3.16,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.49,
       "operations": [
         {
           "key": "schlitz",
@@ -24702,10 +24545,7 @@
         "e_befund",
         "abschaltung"
       ],
-      "labour_variance": 2.82,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "demontage",
@@ -24896,6 +24736,22 @@
       "sources": [
         {
           "url": "https://www.daibau.at/baukostenrechner/trockenbau",
+          "figure": "Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h",
+          "unit": "m²",
+          "as_of": "2026-06-18",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/trockenbau-kosten-pro-qm",
+          "figure": "Abgehängte Decke Standard 50–70 €/m² (30–120) inkl. MwSt.; nur Arbeit 25–40 €/m²; Q3 +8–12, Q4 +15–25 €/m²; Dämmung +6–50 €/m²",
+          "unit": "m²",
+          "as_of": "2026-03-22",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/trockenbau",
           "figure": "Ständerwand 12,5 cm gedämmt 49-75, Doppelständer 63-104",
           "unit": "m²",
           "as_of": "2026-06-18",
@@ -25029,10 +24885,7 @@
       "note_keys": [
         "statik_nicht_tragend"
       ],
-      "labour_variance": 2.39,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "staender",
@@ -25291,6 +25144,73 @@
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "ae_dicke",
+          "label_de": "Estrichdicke",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "duenn",
+              "Bis 5 cm"
+            ],
+            [
+              "normal",
+              "5 bis 8 cm"
+            ],
+            [
+              "dick",
+              "Über 8 cm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "normal",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "duenn": [
+              -0.25,
+              -0.15
+            ],
+            "dick": [
+              0.25,
+              0.45
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "debris_uplift": {
+            "duenn": [
+              -0.35,
+              -0.25
+            ],
+            "dick": [
+              0.3,
+              0.5
+            ]
+          }
+        },
+        {
+          "key": "ae_fbh",
+          "label_de": "Fußbodenheizung im Estrich",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.2,
+              0.4
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -25298,10 +25218,7 @@
         "staub",
         "abtransport"
       ],
-      "labour_variance": 3.47,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "abbruch",
@@ -25429,6 +25346,41 @@
               "rueckbau_gk"
             ]
           }
+        },
+        {
+          "key": "an_dicke",
+          "label_de": "Wanddicke",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_12",
+              "Bis 12 cm"
+            ],
+            [
+              "bis_25",
+              "12 bis 25 cm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_12",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "bis_25": [
+              0.5,
+              0.9
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "debris_uplift": {
+            "bis_25": [
+              0.8,
+              1.1
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -25436,10 +25388,7 @@
         "asbest_vor_1990",
         "staub"
       ],
-      "labour_variance": 3.4,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.36,
       "operations": [
         {
           "key": "abbruch",
@@ -25623,10 +25572,7 @@
       "note_keys": [
         "notdienst_pauschale"
       ],
-      "labour_variance": 3.25,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.24,
       "operations": [
         {
           "key": "diagnose",
@@ -25870,10 +25816,7 @@
       "note_keys": [
         "folgeschaeden"
       ],
-      "labour_variance": 3.07,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "reinigung",
@@ -26172,10 +26115,7 @@
         "folgeschaeden",
         "fremdkoerper"
       ],
-      "labour_variance": 3.25,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.1,
       "operations": [
         {
           "key": "spirale",
@@ -26461,10 +26401,7 @@
       "note_keys": [
         "protokoll_versicherung"
       ],
-      "labour_variance": 3.22,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.69,
       "operations": [
         {
           "key": "befahrung",
@@ -26738,10 +26675,7 @@
       "note_keys": [
         "absperrventil"
       ],
-      "labour_variance": 3.5,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "demontage",
@@ -27058,10 +26992,7 @@
       "note_keys": [
         "ersatzteil_verfuegbarkeit"
       ],
-      "labour_variance": 3.66,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "oeffnen",
@@ -27326,10 +27257,7 @@
       "note_keys": [
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.88,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "demontage",
@@ -27642,10 +27570,7 @@
         "gefaelle_ablauf",
         "foerderung_barrierefrei"
       ],
-      "labour_variance": 2.92,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "demontage",
@@ -28113,10 +28038,7 @@
         "wand_lot",
         "silikon_wartungsfuge"
       ],
-      "labour_variance": 3.01,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "demontage",
@@ -28427,10 +28349,7 @@
         "altgeraet_entsorgung",
         "elektro_anschluss"
       ],
-      "labour_variance": 2.24,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.03,
       "operations": [
         {
           "key": "demontage",
@@ -28783,10 +28702,7 @@
         "bleirohre_vor_1970",
         "abstimmung_hausgemeinschaft"
       ],
-      "labour_variance": 3.09,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.57,
       "operations": [
         {
           "key": "stemmen",
@@ -29096,10 +29012,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.13,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.66,
       "operations": [
         {
           "key": "leitung",
@@ -29314,10 +29227,7 @@
         "rauchfangkehrer",
         "wartungsvertrag"
       ],
-      "labour_variance": 2.9,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "wartung",
@@ -29526,10 +29436,7 @@
       "note_keys": [
         "protokoll_versicherung"
       ],
-      "labour_variance": 3.7,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "pruefung",
@@ -29713,10 +29620,7 @@
         "fliesen_nicht_enthalten",
         "abdichtung_nicht_enthalten"
       ],
-      "labour_variance": 3.0,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.03,
       "operations": [
         {
           "key": "demontage",
@@ -30001,10 +29905,7 @@
         "koordination_gewerke",
         "bad_nicht_nutzbar"
       ],
-      "labour_variance": 2.88,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 2.23,
       "operations": [
         {
           "key": "demontage",
@@ -30402,10 +30303,7 @@
         "e_befund",
         "folgearbeiten_nach_aufwand"
       ],
-      "labour_variance": 3.42,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "messung",
@@ -30738,10 +30636,7 @@
         "befund_maengel_extra",
         "befund_intervall"
       ],
-      "labour_variance": 3.18,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "sichtpruefung",
@@ -31053,10 +30948,7 @@
         "befund_intervall",
         "pruefplakette"
       ],
-      "labour_variance": 3.29,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.74,
       "operations": [
         {
           "key": "pruefung",
@@ -31299,10 +31191,7 @@
       "note_keys": [
         "e_befund"
       ],
-      "labour_variance": 3.11,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.68,
       "operations": [
         {
           "key": "tausch",
@@ -31491,10 +31380,7 @@
         "untergrund_tragfaehig",
         "leuchte_bauseits"
       ],
-      "labour_variance": 3.45,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 2.01,
       "operations": [
         {
           "key": "montage",
@@ -31704,10 +31590,7 @@
         "e_befund",
         "leuchte_bauseits"
       ],
-      "labour_variance": 3.16,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.61,
       "operations": [
         {
           "key": "bohrung",
@@ -31927,10 +31810,7 @@
       "note_keys": [
         "rauchmelder_pflicht"
       ],
-      "labour_variance": 3.21,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.17,
       "operations": [
         {
           "key": "montage",
@@ -32142,10 +32022,7 @@
       "note_keys": [
         "e_befund"
       ],
-      "labour_variance": 3.35,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.32,
       "operations": [
         {
           "key": "durchfuehrung",
@@ -32385,10 +32262,7 @@
         "e_befund",
         "anschluss_konzessioniert"
       ],
-      "labour_variance": 3.31,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.15,
       "operations": [
         {
           "key": "anschluss",
@@ -32620,10 +32494,7 @@
       "note_keys": [
         "messprotokoll_netzwerk"
       ],
-      "labour_variance": 3.09,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.47,
       "operations": [
         {
           "key": "schlitz",
@@ -32957,10 +32828,7 @@
         "foerderung",
         "lastmanagement"
       ],
-      "labour_variance": 2.89,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "zuleitung",
@@ -33315,10 +33183,7 @@
         "abschaltung",
         "e_befund"
       ],
-      "labour_variance": 2.97,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "fi",
@@ -33631,10 +33496,7 @@
         "koordination_gewerke",
         "abschaltung"
       ],
-      "labour_variance": 3.09,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "rueckbau",
@@ -33984,10 +33846,7 @@
       "note_keys": [
         "system_bindung"
       ],
-      "labour_variance": 3.33,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.44,
       "operations": [
         {
           "key": "gateway",
@@ -34269,10 +34128,7 @@
       "note_keys": [
         "bestandsleitung_nutzbar"
       ],
-      "labour_variance": 3.83,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "demontage",
@@ -34471,16 +34327,53 @@
             ]
           },
           "drops_disposal": {}
+        },
+        {
+          "key": "md_breite",
+          "label_de": "Breite der Öffnung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "tuer",
+              "Türbreite, bis 1 m"
+            ],
+            [
+              "breit",
+              "Breit, bis 2,5 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "tuer",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "breit": [
+              0.5,
+              0.9
+            ]
+          },
+          "material_uplift": {
+            "breit": [
+              0.6,
+              1.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "debris_uplift": {
+            "breit": [
+              1.0,
+              1.5
+            ]
+          }
         }
       ],
       "note_keys": [
         "staub",
         "abtransport"
       ],
-      "labour_variance": 3.14,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "statik",
@@ -34601,23 +34494,40 @@
         115
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-wand-aus-porenbeton/",
+          "figure": "Innenwand Porenbeton 55–75 €/m² Material und Arbeit, ohne Putz; Material 11,5 cm ca. 25,10 €/m², 24–25 cm 29,60–43,51 €/m²; Maurer 45–65 €/h",
+          "unit": "m²",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/trockenbau",
+          "figure": "Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h",
+          "unit": "m²",
+          "as_of": "2026-06-18",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
       "confidence": "low",
       "confidence_by_country": {
         "AT": "low",
         "DE": "low"
       },
       "band_source_country": {
-        "AT": "none",
-        "DE": "none"
+        "AT": "AT",
+        "DE": "DE"
       },
       "band_vat": {
         "AT": "unknown",
         "DE": "unknown"
       },
       "band_as_of": {
-        "AT": "",
-        "DE": ""
+        "AT": "2026-06-18",
+        "DE": "2026-09-02"
       },
       "group": "Bauen & Renovieren",
       "segment": "Maurer & Betonbau",
@@ -34626,14 +34536,86 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "mw_dicke",
+          "label_de": "Wanddicke",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "d115",
+              "11,5 cm"
+            ],
+            [
+              "d175",
+              "17,5 cm"
+            ],
+            [
+              "d240",
+              "24 cm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "d115",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "d175": [
+              0.1,
+              0.2
+            ],
+            "d240": [
+              0.2,
+              0.35
+            ]
+          },
+          "material_uplift": {
+            "d175": [
+              0.1,
+              0.25
+            ],
+            "d240": [
+              0.25,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "mw_putz",
+          "label_de": "Verputzen",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "beidseitig",
+              "Beidseitig verputzen"
+            ],
+            [
+              "ohne",
+              "Ohne Putz, Folgegewerk"
+            ]
+          ],
+          "affects": "variant",
+          "default": "beidseitig",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "ohne": [
+              "verputzen"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "statik_nicht_tragend"
       ],
-      "labour_variance": 2.51,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.18,
       "operations": [
         {
           "key": "mauern",
@@ -34834,10 +34816,7 @@
         "aufmass_vor_fertigung",
         "absturzsicherung_norm"
       ],
-      "labour_variance": 2.86,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.25,
       "operations": [
         {
           "key": "fertigung",
@@ -35024,10 +35003,7 @@
         "standzeit",
         "genehmigung_strasse"
       ],
-      "labour_variance": 2.55,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.33,
       "operations": [
         {
           "key": "aufbau",
@@ -35257,10 +35233,7 @@
       "note_keys": [
         "identitaetsnachweis"
       ],
-      "labour_variance": 3.47,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.27,
       "operations": [
         {
           "key": "oeffnung",
@@ -35379,14 +35352,65 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "sf_alt",
+          "label_de": "Alte Fensterbank ausbauen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "demontage"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "sf_tiefe",
+          "label_de": "Tiefe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_25",
+              "Bis 25 cm"
+            ],
+            [
+              "ueber_25",
+              "Über 25 cm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_25",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "ueber_25": [
+              0.05,
+              0.15
+            ]
+          },
+          "material_uplift": {
+            "ueber_25": [
+              0.3,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "aufmass_vor_fertigung"
       ],
-      "labour_variance": 2.96,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.42,
       "operations": [
         {
           "key": "demontage",
@@ -35518,16 +35542,85 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "ti_ausfuehrung",
+          "label_de": "Ausführung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "cpl",
+              "CPL oder Dekor"
+            ],
+            [
+              "furniert",
+              "Echtholz furniert"
+            ],
+            [
+              "lack",
+              "Weißlack"
+            ]
+          ],
+          "affects": "variant",
+          "default": "cpl",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "furniert": [
+              0.45,
+              0.7
+            ],
+            "lack": [
+              0.2,
+              0.4
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ti_mass",
+          "label_de": "Maße",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Standardmaß"
+            ],
+            [
+              "sondermass",
+              "Sondermaß oder Altbauöffnung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "sondermass": [
+              0.2,
+              0.45
+            ]
+          },
+          "material_uplift": {
+            "sondermass": [
+              0.15,
+              0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "aufmass_vor_fertigung",
         "altbauteil_entsorgung",
         "element_enthalten"
       ],
-      "labour_variance": 2.57,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "demontage",
@@ -35702,15 +35795,84 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "te_ausfuehrung",
+          "label_de": "Ausführung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "basic",
+              "Basic, Dekorplatte"
+            ],
+            [
+              "standard",
+              "Standard"
+            ],
+            [
+              "premium",
+              "Premium, Furnier oder Lack"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "basic": [
+              -0.2,
+              -0.1
+            ],
+            "premium": [
+              0.2,
+              0.4
+            ]
+          },
+          "material_uplift": {
+            "basic": [
+              -0.45,
+              -0.3
+            ],
+            "premium": [
+              0.6,
+              1.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "te_schraege",
+          "label_de": "Dachschräge",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.2,
+              0.4
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              0.1,
+              0.2
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "aufmass_vor_fertigung",
         "untergrund_eben"
       ],
-      "labour_variance": 2.8,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.15,
       "operations": [
         {
           "key": "korpus",
@@ -35848,14 +36010,13 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hidden": true,
+      "superseded_by": "montage.stunde",
       "guided_form": [],
       "note_keys": [
         "montageanleitung_bauseits"
       ],
-      "labour_variance": 1.85,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.28,
       "operations": [
         {
           "key": "montage",
@@ -35946,16 +36107,15 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hidden": true,
+      "superseded_by": "montage.kueche",
       "guided_form": [],
       "note_keys": [
         "anschluesse_vorhanden",
         "wand_lot",
         "element_bauseits"
       ],
-      "labour_variance": 3.01,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "unterschraenke",
@@ -36107,15 +36267,14 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hidden": true,
+      "superseded_by": "montage.kueche",
       "guided_form": [],
       "note_keys": [
         "abtransport",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 3.32,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "demontage",
@@ -36396,10 +36555,7 @@
         "altbauteil_entsorgung",
         "element_enthalten"
       ],
-      "labour_variance": 2.57,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.15,
       "operations": [
         {
           "key": "ausbau",
@@ -36824,10 +36980,7 @@
         "aufmass_vor_fertigung",
         "element_enthalten"
       ],
-      "labour_variance": 2.4,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.2,
       "operations": [
         {
           "key": "element",
@@ -37156,10 +37309,7 @@
         "windklasse",
         "element_enthalten"
       ],
-      "labour_variance": 2.86,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.04,
       "operations": [
         {
           "key": "markise",
@@ -37384,10 +37534,7 @@
         "aufmass_vor_fertigung",
         "altbauteil_entsorgung"
       ],
-      "labour_variance": 1.93,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "ausbau",
@@ -37708,10 +37855,7 @@
         "geruest_erforderlich",
         "witterung"
       ],
-      "labour_variance": 2.67,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.03,
       "operations": [
         {
           "key": "abdecken",
@@ -38005,10 +38149,7 @@
         "geruest_erforderlich",
         "witterung"
       ],
-      "labour_variance": 2.67,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "demontage",
@@ -38328,10 +38469,7 @@
         "gefaelle",
         "witterung"
       ],
-      "labour_variance": 2.45,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.04,
       "operations": [
         {
           "key": "rueckbau",
@@ -38530,10 +38668,7 @@
       "note_keys": [
         "behoerdlich_vorgeschrieben"
       ],
-      "labour_variance": 2.78,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "kehrung",
@@ -38778,10 +38913,7 @@
         "hydraulischer_abgleich",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.63,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.46,
       "operations": [
         {
           "key": "demontage",
@@ -39029,10 +39161,7 @@
         "estrich_folgt",
         "aufbauhoehe"
       ],
-      "labour_variance": 2.66,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.11,
       "operations": [
         {
           "key": "daemmung",
@@ -39303,10 +39432,7 @@
         "stromanschluss_bauseits",
         "heizlastberechnung"
       ],
-      "labour_variance": 2.22,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.01,
       "operations": [
         {
           "key": "demontage",
@@ -39686,10 +39812,7 @@
         "rauchfangkehrer",
         "brandschutz_abstand"
       ],
-      "labour_variance": 3.29,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "aufstellen",
@@ -40067,10 +40190,7 @@
       "note_keys": [
         "versicherung"
       ],
-      "labour_variance": 2.57,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.08,
       "operations": [
         {
           "key": "verpacken",
@@ -40234,6 +40354,14 @@
       "band_basis": "per_unit",
       "sources": [
         {
+          "url": "https://www.clean-invoice.com/entruempelung/kosten-und-kalkulation-entruempelung",
+          "figure": "leicht gefüllt 20, vollgestellt 40–50, Messie 60–100 €/m² Wohnfläche; +5–10 % je Stockwerk ohne Lift; Wertanrechnung −10–30 %; Endreinigung (Beispiel 75 m²) 200 €; Sperrmüll-Container 5 m³ 250–400 €; Stundensatz 30–50 € netto",
+          "unit": "m²",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
           "url": "https://www.herold.at/blog/entruempelung-wien-kosten-anbieter",
           "figure": "Keller 100-500, kleine Wohnung 300-2.000, große Wohnung 800-3.000",
           "unit": "psch",
@@ -40274,15 +40402,62 @@
       "condition_axis": "fuellgrad",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "ue_wert",
+          "label_de": "Verwertbare Möbel und Geräte",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keine",
+              "Keine nennenswerten"
+            ],
+            [
+              "einige",
+              "Einige, werden angerechnet"
+            ]
+          ],
+          "affects": "variant",
+          "default": "keine",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "einige": [
+              -0.3,
+              -0.1
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ue_besenrein",
+          "label_de": "Besenreine Übergabe",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "besenrein"
+            ]
+          }
+        }
+      ],
       "note_keys": [
         "abtransport",
         "wertgegenstaende"
       ],
-      "labour_variance": 3.54,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "raeumen",
@@ -40333,6 +40508,30 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "besenrein",
+          "label_de": "Besenreine Übergabe",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            6.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
         }
       ]
     },
@@ -40504,10 +40703,7 @@
       "note_keys": [
         "schluessel_uebergabe"
       ],
-      "labour_variance": 3.86,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.1,
       "operations": [
         {
           "key": "reinigung",
@@ -40775,10 +40971,7 @@
       "note_keys": [
         "erreichbarkeit"
       ],
-      "labour_variance": 3.72,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.37,
       "operations": [
         {
           "key": "fenster",
@@ -40976,10 +41169,7 @@
         "schluessel_uebergabe",
         "treppenhaus_monatlich"
       ],
-      "labour_variance": 3.41,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "reinigung",
@@ -41200,10 +41390,7 @@
         "nachkontrolle",
         "raeumung_waehrend"
       ],
-      "labour_variance": 3.6,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "befund",
@@ -41428,10 +41615,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.58,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "grob",
@@ -41692,10 +41876,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 4.28,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.67,
       "operations": [
         {
           "key": "entfernung",
@@ -41883,10 +42064,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.55,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 2.64,
       "operations": [
         {
           "key": "spruehex",
@@ -42064,10 +42242,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.13,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.58,
       "operations": [
         {
           "key": "spruehex",
@@ -42284,10 +42459,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 4.13,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "kehren",
@@ -42518,10 +42690,7 @@
       "note_keys": [
         "unterhalt_monatlich"
       ],
-      "labour_variance": 3.08,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.36,
       "operations": [
         {
           "key": "reinigung",
@@ -42640,15 +42809,58 @@
             ]
           },
           "drops_disposal": {}
+        },
+        {
+          "key": "ps_groesse",
+          "label_de": "Größe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zwei",
+              "2-Sitzer"
+            ],
+            [
+              "drei",
+              "3-Sitzer"
+            ],
+            [
+              "ecke",
+              "Ecksofa oder Wohnlandschaft"
+            ]
+          ],
+          "affects": "variant",
+          "default": "drei",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "zwei": [
+              -0.3,
+              -0.2
+            ],
+            "ecke": [
+              0.4,
+              0.7
+            ]
+          },
+          "material_uplift": {
+            "zwei": [
+              -0.3,
+              -0.2
+            ],
+            "ecke": [
+              0.4,
+              0.7
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
         "transport_werkstatt"
       ],
-      "labour_variance": 3.04,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.02,
       "operations": [
         {
           "key": "transport",
@@ -42882,10 +43094,7 @@
         "geruest_erforderlich",
         "foerderung"
       ],
-      "labour_variance": 1.81,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "montage_system",
@@ -43092,10 +43301,7 @@
       "note_keys": [
         "regie_abrechnung"
       ],
-      "labour_variance": 1.76,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.23,
       "operations": [
         {
           "key": "arbeit",
@@ -43400,10 +43606,7 @@
       "note_keys": [
         "element_bauseits"
       ],
-      "labour_variance": 3.28,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.04,
       "operations": [
         {
           "key": "abbau",
@@ -43669,10 +43872,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.57,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "montage",
@@ -43899,10 +44099,7 @@
         "element_bauseits",
         "altbauteil_entsorgung"
       ],
-      "labour_variance": 3.0,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "demontage",
@@ -44215,10 +44412,7 @@
       "note_keys": [
         "element_bauseits"
       ],
-      "labour_variance": 2.81,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.04,
       "operations": [
         {
           "key": "montage",
@@ -44384,10 +44578,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.44,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.11,
       "operations": [
         {
           "key": "aufbau",
@@ -44593,10 +44784,7 @@
       "note_keys": [
         "leitungsortung"
       ],
-      "labour_variance": 4.21,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.22,
       "operations": [
         {
           "key": "montage",
@@ -44821,10 +45009,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.83,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.19,
       "operations": [
         {
           "key": "reparatur",
@@ -45020,10 +45205,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 3.59,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.11,
       "operations": [
         {
           "key": "tausch",
@@ -45286,10 +45468,7 @@
         "untergrund_tragfaehig",
         "leitungsortung"
       ],
-      "labour_variance": 3.24,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "montage",
@@ -45424,10 +45603,7 @@
         "unabhaengigkeit",
         "laborkosten_extra"
       ],
-      "labour_variance": 3.73,
       "site_visit_required": true,
-      "quote_mode": "regie",
-      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "ortstermin",
@@ -45581,10 +45757,7 @@
         "aw_modellabhaengig",
         "altoel_entsorgung"
       ],
-      "labour_variance": 3.26,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.11,
       "operations": [
         {
           "key": "arbeit",
@@ -45745,10 +45918,7 @@
       "note_keys": [
         "rdks_sensoren"
       ],
-      "labour_variance": 3.39,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "wechsel",
@@ -45894,10 +46064,7 @@
       "note_keys": [
         "verschleissteile_extra"
       ],
-      "labour_variance": 3.23,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "service",
@@ -46150,10 +46317,7 @@
         "klima_leitung_5m",
         "klima_elektro_bauseits"
       ],
-      "labour_variance": 2.42,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.03,
       "operations": [
         {
           "key": "montage_innen",
@@ -46526,10 +46690,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.42,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.33,
       "operations": [
         {
           "key": "wartung",
@@ -46770,10 +46931,7 @@
       "note_keys": [
         "heizung_teile_nach_befund"
       ],
-      "labour_variance": 2.57,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.17,
       "operations": [
         {
           "key": "stoerungssuche",
@@ -47098,10 +47256,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.74,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.54,
       "operations": [
         {
           "key": "check",
@@ -47400,10 +47555,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.61,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.74,
       "operations": [
         {
           "key": "entleeren",
@@ -47677,10 +47829,7 @@
       "note_keys": [
         "foerderung_abgleich"
       ],
-      "labour_variance": 2.64,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 4.26,
       "operations": [
         {
           "key": "berechnung",
@@ -47983,10 +48132,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 2.47,
       "site_visit_required": false,
-      "quote_mode": "fixed",
-      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "entkalken",
@@ -48091,6 +48237,1845 @@
         "Warmwasserspeicher entkalken",
         "Speicher entkalken",
         "Opferanode tauschen"
+      ]
+    },
+    {
+      "key": "dachfenster.einbau",
+      "trade": "dach",
+      "label_de": "Dachfenster tauschen oder einbauen",
+      "unit": "Stk",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        900,
+        1500
+      ],
+      "market_band_de": [
+        800,
+        1500
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/dachfenster",
+          "figure": "Austausch 1 Fenster 900–1.500 € (Projektbeispiele); Eindeckrahmen 90–250 €/Stk (78x118 110–210); Kunststoff 55x78 170–500, 78x118 250–650, 114x140 610–950 €/Stk; elektrischer Antrieb 350–900 €/Stk",
+          "unit": "Stk",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/dachfenster-einbauen-kosten",
+          "figure": "1:1-Austausch 800–1.500 € je Fenster, gesamt inkl. Einbau 1.000–2.700; Fenster 300–1.500, Eindeckrahmen 50–150, Einbau Dachdecker 300–600, Dämmung und Dampfbremse 150–250, Innenverkleidung 200–400; neue Öffnung: Sparren auswechseln 300–800, Statik 200–500 €",
+          "unit": "Stk",
+          "as_of": "2026-12-23",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026",
+        "DE": "2026-12-23"
+      },
+      "group": "Dacharbeiten",
+      "segment": "Dachdecker",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "umfeld",
+      "access_axis": "dach",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "df_art",
+          "label_de": "Art",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "tausch",
+              "Tausch im bestehenden Ausschnitt"
+            ],
+            [
+              "neu",
+              "Neueinbau, neue Öffnung im Dach"
+            ]
+          ],
+          "affects": "variant",
+          "default": "tausch",
+          "note_if": {
+            "tausch": "altbauteil_entsorgung",
+            "neu": "statik_pflicht"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "neu": [
+              "ausbau",
+              "entsorgung"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "neu": [
+              "oeffnung",
+              "innenfutter"
+            ]
+          }
+        },
+        {
+          "key": "df_groesse",
+          "label_de": "Größe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Klein, etwa 55 x 78 cm"
+            ],
+            [
+              "standard",
+              "Standard, etwa 78 x 118 cm"
+            ],
+            [
+              "gross",
+              "Groß, etwa 114 x 140 cm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "klein": [
+              -0.35,
+              -0.2
+            ],
+            "gross": [
+              0.5,
+              0.8
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "df_innen",
+          "label_de": "Innenverkleidung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bleibt",
+              "Bleibt, wird angeschlossen"
+            ],
+            [
+              "neu",
+              "Wird erneuert (Dämmung, Dampfbremse, Verkleidung)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bleibt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "neu": [
+              "innenfutter"
+            ]
+          }
+        },
+        {
+          "key": "df_antrieb",
+          "label_de": "Elektrischer Antrieb",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "stromanschluss_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "antrieb"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "element_enthalten"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "ausbau",
+          "label_de": "Altes Dachfenster ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Altfenster",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fenster",
+          "label_de": "Dachfenster mit Eindeckrahmen",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            500,
+            900
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "einbau",
+          "label_de": "Einsetzen, Eindeckrahmen, Anschluss Dampfbremse",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.4,
+            5.5
+          ],
+          "material_per_unit": [
+            20,
+            45
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "oeffnung",
+          "label_de": "Dachöffnung herstellen, Sparren auswechseln",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            8.0
+          ],
+          "material_per_unit": [
+            60,
+            150
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "innenfutter",
+          "label_de": "Dämmung, Dampfbremse und Innenfutter",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.5,
+            4.0
+          ],
+          "material_per_unit": [
+            150,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "antrieb",
+          "label_de": "Elektrischer Antrieb",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            350,
+            900
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "haustuer.tausch",
+      "trade": "fenster",
+      "label_de": "Haustür tauschen (Kunststoff, inkl. Tür)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.4
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        1700,
+        4600
+      ],
+      "market_band_de": [
+        1700,
+        4600
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.aroundhome.de/haustuer/preise-kosten/",
+          "figure": "Tür ohne Montage: Kunststoff 1.300–3.500, Aluminium 2.000–6.500, Holz 2.500–6.000 €; Montage 300–700; Ausbau und Entsorgung 100–400; Seitenteil/Oberlicht 800–2.000; elektronisches Schloss/Türöffner 150–800; Fingerprint/Motorschloss 900–1.500 €",
+          "unit": "Stk",
+          "as_of": "2026-08-14",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-08-14",
+        "DE": "2026-08-14"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "ht_material",
+          "label_de": "Material",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunststoff",
+              "Kunststoff"
+            ],
+            [
+              "aluminium",
+              "Aluminium"
+            ],
+            [
+              "holz",
+              "Holz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "kunststoff",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "aluminium": [
+              0.5,
+              0.9
+            ],
+            "holz": [
+              0.55,
+              0.85
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ht_seitenteil",
+          "label_de": "Seitenteil oder Oberlicht",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "seitenteil"
+            ]
+          }
+        },
+        {
+          "key": "ht_schloss",
+          "label_de": "Schloss",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Mehrfachverriegelung mit Zylinder"
+            ],
+            [
+              "elektronisch",
+              "Elektronisches Schloss oder Türöffner"
+            ],
+            [
+              "fingerprint",
+              "Fingerprint oder Motorschloss"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {
+            "elektronisch": "stromanschluss_bauseits",
+            "fingerprint": "stromanschluss_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "elektronisch": [
+              "e_schloss"
+            ],
+            "fingerprint": [
+              "fp_schloss"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "element_enthalten",
+        "altbauteil_entsorgung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "ausbau",
+          "label_de": "Alte Haustür samt Zarge ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Alttür",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tuer",
+          "label_de": "Haustür Kunststoff mit Zarge und Beschlag",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1300,
+            3500
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "einbau",
+          "label_de": "Setzen, verankern, abdichten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            7.0
+          ],
+          "material_per_unit": [
+            40,
+            90
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "seitenteil",
+          "label_de": "Seitenteil oder Oberlicht",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            800,
+            2000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "e_schloss",
+          "label_de": "Elektronisches Schloss",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            2.0
+          ],
+          "material_per_unit": [
+            150,
+            800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fp_schloss",
+          "label_de": "Fingerprint- oder Motorschloss",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            2.0
+          ],
+          "material_per_unit": [
+            900,
+            1500
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "garagentor.tausch",
+      "trade": "fenster",
+      "label_de": "Garagentor tauschen (Sektionaltor, inkl. Tor)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.4
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        1450,
+        2700
+      ],
+      "market_band_de": [
+        1450,
+        2700
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/garagentor-einbauen-lassen",
+          "figure": "Sektionaltor Standard: Tor 800–1.500, Montage 500–800, 3–5 Std.; Schwingtor: Tor 500–1.000, Montage 300–500, 2–3 Std.; Rolltor: Tor 1.000–2.000, Montage 400–700, 3–4 Std.; Antrieb nachrüsten inkl. Montage 200–400 netto; Demontage altes Tor 100–250, Entsorgung 50–150 netto",
+          "unit": "Stk",
+          "as_of": "2026-08-17",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-08-17",
+        "DE": "2026-08-17"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "gt_bauart",
+          "label_de": "Torart",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "sektional",
+              "Sektionaltor"
+            ],
+            [
+              "schwing",
+              "Schwingtor"
+            ],
+            [
+              "roll",
+              "Rolltor"
+            ]
+          ],
+          "affects": "variant",
+          "default": "sektional",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "schwing": [
+              -0.45,
+              -0.35
+            ],
+            "roll": [
+              -0.15,
+              -0.05
+            ]
+          },
+          "material_uplift": {
+            "schwing": [
+              -0.4,
+              -0.3
+            ],
+            "roll": [
+              0.25,
+              0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "gt_antrieb",
+          "label_de": "Elektrischer Antrieb",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "stromanschluss_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "antrieb"
+            ]
+          }
+        },
+        {
+          "key": "gt_alttor",
+          "label_de": "Altes Tor ausbauen und entsorgen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {
+            "True": "altbauteil_entsorgung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "demontage",
+              "entsorgung"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "element_enthalten"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Altes Tor demontieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.8,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Alttor",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            50,
+            150
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tor",
+          "label_de": "Sektionaltor mit Zarge und Beschlag",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            800,
+            1500
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Tor montieren und einstellen (zwei Monteure)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            6.0,
+            9.0
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "antrieb",
+          "label_de": "Antrieb montieren und einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.5
+          ],
+          "material_per_unit": [
+            150,
+            280
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "trockenbau.decke_abhaengen",
+      "trade": "trockenbau",
+      "label_de": "Decke abhängen (Gipskarton)",
+      "unit": "m2",
+      "setup_hours": [
+        1.0,
+        1.8
+      ],
+      "typical_size": [
+        10,
+        40
+      ],
+      "market_band_at": [
+        42,
+        76
+      ],
+      "market_band_de": [
+        50,
+        90
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/trockenbau",
+          "figure": "Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h",
+          "unit": "m²",
+          "as_of": "2026-06-18",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/trockenbau/kosten-und-kalkulation-trockenbau",
+          "figure": "Vorsatzschale (Dämmung) 40–70 €/m²; Decke abhängen (Gipskarton) 50–90 €/m²; Stundensatz 40–60 € netto",
+          "unit": "m²",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/trockenbau-kosten-pro-qm",
+          "figure": "Abgehängte Decke Standard 50–70 €/m² (30–120) inkl. MwSt.; nur Arbeit 25–40 €/m²; Q3 +8–12, Q4 +15–25 €/m²; Dämmung +6–50 €/m²",
+          "unit": "m²",
+          "as_of": "2026-03-22",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-06-18",
+        "DE": "2026-03-22"
+      },
+      "group": "Trockenbau & Verputzen",
+      "segment": "Trockenbauer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "tbd_hoehe",
+          "label_de": "Abhängehöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "direkt",
+              "Bis 12,5 cm, Direktabhänger"
+            ],
+            [
+              "abgehaengt",
+              "Bis 100 cm, Noniusabhänger"
+            ]
+          ],
+          "affects": "variant",
+          "default": "direkt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "abgehaengt": [
+              0.2,
+              0.35
+            ]
+          },
+          "material_uplift": {
+            "abgehaengt": [
+              0.25,
+              0.45
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tbd_daemmung",
+          "label_de": "Dämmung einlegen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "daemmung"
+            ]
+          }
+        },
+        {
+          "key": "tbd_qstufe",
+          "label_de": "Oberflächengüte",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "q2",
+              "Q2, für Raufaser oder Strukturputz"
+            ],
+            [
+              "q3",
+              "Q3, für glatte Anstriche"
+            ],
+            [
+              "q4",
+              "Q4, für Streiflicht und Glanz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "q2",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "q3": [
+              "q3"
+            ],
+            "q4": [
+              "q3",
+              "q4"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "unterkonstruktion",
+          "label_de": "Unterkonstruktion mit Abhängern",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.3
+          ],
+          "material_per_unit": [
+            5.0,
+            8.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "beplankung",
+          "label_de": "Gipskarton beplanken (Decke)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.3
+          ],
+          "material_per_unit": [
+            4.0,
+            7.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "spachteln",
+          "label_de": "Spachteln Q2",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.18
+          ],
+          "material_per_unit": [
+            1.2,
+            2.2
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "daemmung",
+          "label_de": "Dämmung einlegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.08,
+            0.14
+          ],
+          "material_per_unit": [
+            3.5,
+            6.5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "q3",
+          "label_de": "Zusatzspachtelung Q3",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.14,
+            0.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "q4",
+          "label_de": "Vollflächig spachteln Q4",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.14,
+            0.28
+          ],
+          "material_per_unit": [
+            1.0,
+            2.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "trockenbau.vorsatzschale",
+      "trade": "trockenbau",
+      "label_de": "Vorsatzschale (Gipskarton, gedämmt)",
+      "unit": "m2",
+      "setup_hours": [
+        1.0,
+        1.8
+      ],
+      "typical_size": [
+        8,
+        30
+      ],
+      "market_band_at": [
+        49.5,
+        71.5
+      ],
+      "market_band_de": [
+        40,
+        70
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/trockenbau",
+          "figure": "Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h",
+          "unit": "m²",
+          "as_of": "2026-06-18",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/trockenbau/kosten-und-kalkulation-trockenbau",
+          "figure": "Vorsatzschale (Dämmung) 40–70 €/m²; Decke abhängen (Gipskarton) 50–90 €/m²; Stundensatz 40–60 € netto",
+          "unit": "m²",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-06-18",
+        "DE": "2026-02-11"
+      },
+      "group": "Trockenbau & Verputzen",
+      "segment": "Trockenbauer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "tbv_daemmung",
+          "label_de": "Dämmung",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "daemmung"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "tbv_lagen",
+          "label_de": "Beplankung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einlagig",
+              "Einlagig"
+            ],
+            [
+              "zweilagig",
+              "Zweilagig"
+            ]
+          ],
+          "affects": "variant",
+          "default": "einlagig",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "zweilagig": [
+              "beplankung2"
+            ]
+          }
+        },
+        {
+          "key": "tbv_feuchtraum",
+          "label_de": "Feuchtraum (imprägnierte Platten)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "True": [
+              0.08,
+              0.15
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tbv_qstufe",
+          "label_de": "Oberflächengüte",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "q2",
+              "Q2, für Fliesen oder Raufaser"
+            ],
+            [
+              "q3",
+              "Q3, für glatte Anstriche"
+            ],
+            [
+              "q4",
+              "Q4, für Streiflicht und Glanz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "q2",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "q3": [
+              "q3"
+            ],
+            "q4": [
+              "q3",
+              "q4"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "unterkonstruktion",
+          "label_de": "Unterkonstruktion (CW/UW-Profile)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.17,
+            0.27
+          ],
+          "material_per_unit": [
+            4.0,
+            7.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "daemmung",
+          "label_de": "Dämmung einlegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.12
+          ],
+          "material_per_unit": [
+            3.5,
+            6.5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "beplankung",
+          "label_de": "Gipskarton beplanken",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.14,
+            0.22
+          ],
+          "material_per_unit": [
+            3.5,
+            6.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "beplankung2",
+          "label_de": "Zweite Lage beplanken",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.16
+          ],
+          "material_per_unit": [
+            3.5,
+            6.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "spachteln",
+          "label_de": "Spachteln Q2",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.16
+          ],
+          "material_per_unit": [
+            1.2,
+            2.2
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "q3",
+          "label_de": "Zusatzspachtelung Q3",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.18
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "q4",
+          "label_de": "Vollflächig spachteln Q4",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.25
+          ],
+          "material_per_unit": [
+            1.0,
+            2.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
+      "key": "elektrik.zaehlerschrank",
+      "trade": "elektrik",
+      "label_de": "Zählerschrank erneuern (Einfamilienhaus)",
+      "unit": "Stk",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        1500,
+        2500
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/lexikon/zaehlerschrank",
+          "figure": "EFH (1 Zähler): Material 400–800, Montage/Arbeitszeit 800–1.500, gesamt 1.500–2.500 €; MFH (4 Zähler): Material 1.000–2.000, Arbeitszeit 1.500–3.000 €",
+          "unit": "Stk",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-02-11",
+        "DE": "2026-02-11"
+      },
+      "group": "Elektrik",
+      "segment": "Elektriker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "elektro",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "zs_zusatz",
+          "label_de": "Weitere Zählerplätze",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "zusatz"
+          ]
+        },
+        {
+          "key": "zs_uess",
+          "label_de": "Überspannungsschutz einbauen?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "uess"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "abschaltung",
+        "netzanmeldung",
+        "altanlage_unbekannt"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Alten Zählerschrank demontieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            15,
+            30
+          ],
+          "debris_type": "metall",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schrank",
+          "label_de": "Zählerschrank mit Zählerplatz und Verteilerfeld",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            400,
+            800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Setzen, Hauptleitungen und Stromkreise umklemmen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            6.0,
+            9.0
+          ],
+          "material_per_unit": [
+            40,
+            100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "pruefung",
+          "label_de": "Prüfung, Protokoll und Anmeldung beim Netzbetreiber",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "zusatz",
+          "label_de": "Weiterer Zählerplatz",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            5.0
+          ],
+          "material_per_unit": [
+            200,
+            400
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "zs_zusatz"
+        },
+        {
+          "key": "uess",
+          "label_de": "Überspannungsschutz Typ 1+2",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.5
+          ],
+          "material_per_unit": [
+            120,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
       ]
     }
   ]

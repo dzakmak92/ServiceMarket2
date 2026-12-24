@@ -2,7 +2,6 @@ import sys, json; sys.path.insert(0,'.')
 from dataclasses import asdict
 from alljobs import ALL_JOBS
 from axes import CONDITION_AXES, ACCESS_AXES
-from engine import estimate
 from services.op_quantity import source_question
 import words  # Wave D words: per-country labels, aliases, buyer questions
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
@@ -71,11 +70,16 @@ SITE_VISIT = {
     "montage.kueche", "montage.markise", "reinigung.graffiti",
 }
 
-# Kept as a separate signal with an honest name: how much of the price is
-# variable labour rather than fixed material. High means the pro's own rate
-# matters most, which is exactly where the feedback loop pays off.
-LABOUR_VARIANCE_NOTE = ("share of price that is variable labour; high values "
-                        "converge fastest once pro_rates has real data")
+# geb-24, svc-17 (catalogue Wave D): `labour_variance` (with its
+# `labour_variance_note`), `quote_mode` and `small_job_premium` were written
+# here for every job and read by nothing. `quote_mode` was
+# `site_visit_required` spelled a second way ("regie" exactly where that is
+# True), and the estimator and the routes only echoed it; turning it into a
+# Regie quote would change what the pro sends, which is a product decision
+# and not a catalogue fix. `labour_variance` was meant to rank jobs for the
+# rate learning (`pro_rates`), which ranks nothing; `small_job_premium` stopped
+# being sent in mal-13. All three are gone from the file; the site-visit flag
+# carries the one fact `quote_mode` held.
 
 NOTES = {
   # inn-15: TRGS 519 is a German rule; the Austrian quote says the same
@@ -662,7 +666,6 @@ out = {"version": 1, "countries": ["AT","DE"],
        "rate_meta": rate_meta.dated_constants(),
        "region_factors": rate_meta.region_block(),
        "site_visit_required": sorted(SITE_VISIT),
-       "labour_variance_note": LABOUR_VARIANCE_NOTE,
        "notes": NOTES, "jobs": []}
 
 words.validate(ALL_JOBS)
@@ -691,13 +694,6 @@ def _scales(job, key):
 
 
 for j in JOBS:
-    q = sum(j.typical_size)/2
-    r = estimate(j, q, country="AT")
-    spread = r["total"][1]/r["total"][0]
-    small = estimate(j, j.typical_size[0], country="AT")
-    large = estimate(j, j.typical_size[1]*2, country="AT")
-    premium = ((small["per_unit"][0]+small["per_unit"][1])/2) / \
-              ((large["per_unit"][0]+large["per_unit"][1])/2)
     out["jobs"].append({
         "key": j.key, "trade": j.trade, "label_de": j.label_de, "unit": j.unit,
         **_country_labels(j, "job"),
@@ -721,6 +717,10 @@ for j in JOBS:
         **({"setup_label_de": j.setup_label_de} if j.setup_label_de else {}),
         # Wave D (E25 hook): written only where set.
         **({"recurrence_hint": j.recurrence_hint} if j.recurrence_hint else {}),
+        # Wave D: off the picker although the trade is offered — folded into
+        # `superseded_by`, or not sourced yet. Written only where set.
+        **({"hidden": True} if j.hidden else {}),
+        **({"superseded_by": j.superseded_by} if j.superseded_by else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             **_country_labels(j, f"q:{q.key}"),
@@ -744,12 +744,12 @@ for j in JOBS:
             **({"adds": {str(k): v for k, v in q.adds.items()}} if q.adds else {}),
             **({"scales": _scales(j, q.key)} if _scales(j, q.key) else {}),
             **({"derive": q.derive} if q.derive else {}),
+            # Wave D (gar-12): what the answer does to the tonnage.
+            **({"debris_uplift": {str(k): v for k, v in q.debris_uplift.items()}}
+               if q.debris_uplift else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
-        "labour_variance": round(spread, 2),
         "site_visit_required": j.key in SITE_VISIT,
-        "quote_mode": "regie" if j.key in SITE_VISIT else "fixed",
-        "small_job_premium": round(premium, 2),
         "operations": [{
             "key": o.key, "label_de": o.label_de, "unit": o.unit, "kind": o.kind,
             **_country_labels(j, f"op:{o.key}"),

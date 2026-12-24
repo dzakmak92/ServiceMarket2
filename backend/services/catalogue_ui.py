@@ -206,6 +206,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("leitungen", "Leitungen und Verteiler", [
             "elektrik.leitung_verlegen", "elektrik.verteiler_klein",
             "elektrik.verteiler", "elektrik.wohnung_neuinstallation",
+            # Wave D (DE only: the AT list drops it, no Austrian band).
+            "elektrik.zaehlerschrank",
         ]),
         ("nachruesten", "Nachrüsten", [
             "elektrik.wallbox", "elektrik.gegensprechanlage",
@@ -305,6 +307,10 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("beschattung", "Rollladen und Beschattung", [
             "fenster.rolladen", "fenster.markise",
         ]),
+        # Wave D: the two doors of the house the Fensterbauer fits.
+        ("tueren", "Haustür und Garagentor", [
+            "haustuer.tausch", "garagentor.tausch",
+        ]),
     ],
 
     "dach": [
@@ -314,6 +320,10 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         # The chimney sweep left Dach for a trade of its own (geb-07).
         ("anschluesse", "Dachrinne", [
             "dach.rinne",
+        ]),
+        # Wave D: a window in the roof, not the roof surface.
+        ("fenster", "Dachfenster", [
+            "dachfenster.einbau",
         ]),
     ],
 
@@ -350,12 +360,16 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
     ],
 
-    "tischler": [
-        ("nach_mass", "Nach Maß gefertigt", [
-            "tischler.innentuer", "tischler.einbauschrank",
+    # Tischler has no sections since Wave D: `tischler.moebelmontage` went
+    # into `montage.stunde` (mon-10), and two templates are a flat list.
+
+    # Wave D: Trockenbau goes on the picker with three templates.
+    "trockenbau": [
+        ("wand", "Wände", [
+            "trockenbau.staenderwand", "trockenbau.vorsatzschale",
         ]),
-        ("montieren", "Kaufmöbel montieren", [
-            "tischler.moebelmontage",
+        ("decke", "Decken", [
+            "trockenbau.decke_abhaengen",
         ]),
     ],
 }
@@ -477,11 +491,15 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
     "maurer.naturstein": {"en": "Natural stone", "tr": "Doğal taş",
                           "es": "Piedra natural"},
 
-    "tischler.nach_mass": {"en": "Made to measure", "tr": "Ölçüye göre üretim",
-                           "es": "Fabricado a medida"},
-    "tischler.montieren": {"en": "Fitting bought furniture",
-                           "tr": "Hazır mobilya montajı",
-                           "es": "Montar muebles comprados"},
+
+    # Wave D new jobs.
+    "fenster.tueren": {"en": "Front door and garage door",
+                       "tr": "Dış kapı ve garaj kapısı",
+                       "es": "Puerta de entrada y puerta de garaje"},
+    "dach.fenster": {"en": "Roof windows", "tr": "Çatı pencereleri",
+                     "es": "Ventanas de tejado"},
+    "trockenbau.wand": {"en": "Walls", "tr": "Duvarlar", "es": "Paredes"},
+    "trockenbau.decke": {"en": "Ceilings", "tr": "Tavanlar", "es": "Techos"},
 }
 
 # One line under a section heading naming what is in it, because a heading on
@@ -669,12 +687,22 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "de": "Zuschnitt und Versatz", "en": "Cut and set",
         "tr": "Kesim ve yerine koyma", "es": "Corte y colocación"},
 
-    "tischler.nach_mass": {
-        "de": "Gefertigt und montiert", "en": "Built and fitted",
-        "tr": "Üretilir ve monte edilir", "es": "Fabricado y montado"},
-    "tischler.montieren": {
-        "de": "Nach Aufwand", "en": "By the hour",
-        "tr": "Saat başı", "es": "Por horas"},
+
+    # Wave D new jobs.
+    "fenster.tueren": {
+        "de": "Mit Tür oder Tor, Ausbau inklusive",
+        "en": "Door or gate supplied, removal included",
+        "tr": "Kapı dahil, eskisinin sökümü dahil",
+        "es": "Con puerta, desmontaje incluido"},
+    "dach.fenster": {
+        "de": "Tausch oder neue Öffnung", "en": "Swap or a new opening",
+        "tr": "Değişim veya yeni açıklık", "es": "Cambio o nueva abertura"},
+    "trockenbau.wand": {
+        "de": "Neue Wand oder Vorsatzschale", "en": "A new wall or a lining",
+        "tr": "Yeni duvar veya giydirme", "es": "Tabique nuevo o trasdosado"},
+    "trockenbau.decke": {
+        "de": "Abgehängt in Gipskarton", "en": "Suspended plasterboard",
+        "tr": "Asma alçıpan tavan", "es": "Falso techo de pladur"},
 }
 
 # ── Zones ───────────────────────────────────────────────────────────────
@@ -1263,7 +1291,9 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
                                         or q.get("notdienst")
                                         # Wave C: an answer that adds a line, or a
                                         # number that sets a line's quantity.
-                                        or q.get("adds") or q.get("scales")):
+                                        or q.get("adds") or q.get("scales")
+                                        # Wave D (gar-12): the tonnage.
+                                        or q.get("debris_uplift")):
         effect = "scope"
     elif effect == "scope":
         effect = "note"

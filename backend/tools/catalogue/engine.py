@@ -19,6 +19,7 @@ def _variant(job, answers, shared=None):
     """
     up = [0.0, 0.0]
     mat = [0.0, 0.0]
+    deb = [0.0, 0.0]
     dropped, no_disposal, added = set(), set(), set()
     for q in job.guided_form:
         if q.key not in (answers or {}):
@@ -38,6 +39,11 @@ def _variant(job, answers, shared=None):
             if rng:
                 sink[0] += rng[0]
                 sink[1] += rng[1]
+        # Wave D (gar-12): the tonnage follows the answer, in its own pool.
+        rng = _get(q.debris_uplift)
+        if rng:
+            deb[0] += rng[0]
+            deb[1] += rng[1]
         dropped.update(_get(q.drops) or ())
         no_disposal.update(_get(q.drops_disposal) or ())
         added.update(_get(q.adds) or ())
@@ -45,7 +51,8 @@ def _variant(job, answers, shared=None):
     # answer was given. Mirrors `_added_operations` in the estimator.
     gated = {k for q in job.guided_form for keys in q.adds.values() for k in keys}
     dropped |= gated - added
-    return up, mat, dropped, no_disposal, added
+    debris = (max(1 + deb[0], 0.0), max(1 + deb[1], 0.0))
+    return up, mat, dropped, no_disposal, added, debris
 
 
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
@@ -65,7 +72,7 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     au_lo, au_hi = (0.0, 0.0) if no_acc else ACCESS_UPLIFT[access]
     su_lo, su_hi = (COND_SETUP_ADD[condition]
                     if getattr(job, "messy", True) and not no_cond else (0.0, 0.0))
-    vu, vm, dropped, no_disposal, added = _variant(
+    vu, vm, dropped, no_disposal, added, (df_lo, df_hi) = _variant(
         job, answers, {"condition": condition, "access": access})
     up_lo = min(1 + cu_lo + au_lo + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu_hi + au_hi + vu[1], MAX_UPLIFT)
@@ -111,8 +118,8 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
             alt_h[0] += wl; alt_h[1] += wh
             alt_eur[0] += wl * r[0]; alt_eur[1] += wh * r[1]
         d_lo, d_hi = ((0.0, 0.0) if op.key in no_disposal
-                      else (oq * op.debris_kg_per_unit[0],
-                            oq * op.debris_kg_per_unit[1]))
+                      else (oq * op.debris_kg_per_unit[0] * df_lo,
+                            oq * op.debris_kg_per_unit[1] * df_hi))
         debris_lo += d_lo; debris_hi += d_hi
         rate = DISPOSAL_PER_T[country].get(op.debris_type,
                                            DISPOSAL_PER_T[country]["bauschutt"])
@@ -175,7 +182,9 @@ def lines_net(job, qty, *, country="AT", answers=None):
     au = (0.0, 0.0) if no_acc else ACCESS_UPLIFT[access]
     su = (COND_SETUP_ADD[condition] if getattr(job, "messy", True) and not no_cond
           else (0.0, 0.0))
-    vu, vm, dropped, no_disposal, added = _variant(
+    # Wave D merge: `debris_uplift` (newbuild, gar-12) scales the tonnage
+    # in its own pool, as `estimator._debris_effects` does.
+    vu, vm, dropped, no_disposal, added, df = _variant(
         job, answers, {"condition": condition, "access": access})
     up_lo = min(1 + cu[0] + au[0] + vu[0], MAX_UPLIFT)
     up_hi = min(1 + cu[1] + au[1] + vu[1], MAX_UPLIFT)
@@ -219,7 +228,7 @@ def lines_net(job, qty, *, country="AT", answers=None):
         if any(op.material_per_unit):
             total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(op.material_per_unit) * mat_up)
         d = ((0.0, 0.0) if op.key in no_disposal
-             else (oq * op.debris_kg_per_unit[0], oq * op.debris_kg_per_unit[1]))
+             else (oq * op.debris_kg_per_unit[0] * df[0], oq * op.debris_kg_per_unit[1] * df[1]))
         tpt = DISPOSAL_PER_T[country].get(op.debris_type, DISPOSAL_PER_T[country]["bauschutt"])
         disp[0] += d[0] / 1000 * tpt[0]
         disp[1] += d[1] / 1000 * tpt[1]
