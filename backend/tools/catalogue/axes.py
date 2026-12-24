@@ -255,7 +255,9 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
     "metallbau":  ("gebaeude", "gebaeude"),
     "fenster":    ("gebaeude", "gebaeude"),
     "umzug":      ("gebaeude", "gebaeude"),
-    "gutachter":  ("gebaeude", "gebaeude"),
+    # A report is not slowed by an occupied flat or a narrow stair; the
+    # site visit is the only thing on site (geb-10, jobs.md §12).
+    "gutachter":  ("none", "none"),
     # Whole trades that never work inside a flat.
     "dach":       ("umfeld", "dach"),
     "solar":      ("umfeld", "dach"),
@@ -265,6 +267,9 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
     "kfz":        ("fahrzeug", "werkstatt"),
     "fahrrad":    ("fahrzeug", "werkstatt"),
     "polster":    ("moebel", "werkstatt"),
+    # A chimney sweep's tariff knows neither (geb-07): no building condition
+    # and no access surcharge.
+    "rauchfangkehrer": ("none", "none"),
 }
 
 JOB_AXES: dict[str, tuple[str, str]] = {

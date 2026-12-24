@@ -42,6 +42,10 @@ for j in cat["jobs"]:
         SURFACES["question labels"].add(q["label_de"])
         SURFACES["answer options"].update(lbl for _v, lbl in q["options"])
     SURFACES["quote lines"].update(o["label_de"] for o in j["operations"])
+    # A job may name its own setup line (catalogue Wave C); it is printed
+    # on the quote like any other line.
+    if j.get("setup_label_de"):
+        SURFACES["quote lines"].add(j["setup_label_de"])
 for axis in (list(cat["modifiers"]["condition_axes"].values())
              + list(cat["modifiers"]["access_axes"].values())):
     SURFACES["axis text"].add(axis["label_de"])

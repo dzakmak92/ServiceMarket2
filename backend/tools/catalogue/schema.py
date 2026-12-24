@@ -373,6 +373,11 @@ class JobType:
     # GaLaBau crew laying paving, but both sit in one trade on the picker.
     # Empty means the trade's own rate.
     rate_trade: str = ""
+    # The words on the setup line, where "Anfahrt, Einrichten und
+    # Schutzmaßnahmen" describes something that does not happen: a workshop,
+    # a desk, or a heating system that is drained and refilled once per job
+    # (geb-18, geb-09). Empty means the estimator's default label.
+    setup_label_de: str = ""
 
 
 # Condition and access are shared across trades: a painter and a tiler are
@@ -435,6 +440,19 @@ ACCESS_UPLIFT = {
 #    Geselle 45-62 net), DE 48-68 (same, plus garten-kalb 68 + 36 overhead,
 #    net). Every garden job names one of the two in `rate_trade`; `garten`
 #    stays as the fallback for an engine that does not read it.
+#  · Wave C, Dach/Heizung/Solar & more:
+#    - fahrrad DE 71.43: bike-magazin.de "Leitfaden zur Fahrrad-Reparatur"
+#      (31.10.2025, opened 24.12.2026): "85 Euro kostet eine Arbeitsstunde in
+#      der Fahrradwerkstatt im Schnitt, maximal ca. 120 Euro". VAT not stated;
+#      read as a consumer (gross) price, 85 / 1.19 = 71.43 net. Only the
+#      average is sourced, so the row is that one figure. AT has no source and
+#      keeps the old 35-58.
+#    - rauchfangkehrer AT 43.03-54.97: Kehrtarif Wien 2026 (LGBl. für Wien
+#      Nr. 66/2025, Höchsttarif, incl. USt), Tarifpost 12: je begonnene
+#      Viertelstunde Geselle 12.91, Meister 16.49 EUR → 51.64 / 65.96 EUR/h
+#      gross → 43.03 / 54.97 net at 20 %. DE has no hourly source (the KÜO
+#      Arbeitswert does not translate into an hourly rate without the AW
+#      catalogue); it keeps the 45-75 the job was priced at under `dach`.
 HOURLY = {
     "AT": {"maler": (52, 72), "fliesen": (42, 62), "boden": (38, 58), "sanitaer": (77, 125),
            "elektrik": (68, 115), "trockenbau": (40, 60), "abriss": (35, 55),
@@ -451,7 +469,8 @@ HOURLY = {
            "glaser": (60, 90), "garten_pflege": (30, 45), "galabau": (45, 62),
            # svc-11: the montage figures, unsourced; a rate class of its own
            # so the Schlüsseldienst learns apart from the allrounder.
-           "schluessel": (35, 58)},
+           "schluessel": (35, 58),
+           "rauchfangkehrer": (43.03, 54.97)},
     "DE": {"maler": (45, 68), "fliesen": (40, 65), "boden": (36, 60), "sanitaer": (68, 115),
            "elektrik": (62, 112), "trockenbau": (38, 62), "abriss": (35, 58),
            "maurer": (40, 68), "tischler": (45, 75), "garten": (35, 58),
@@ -459,9 +478,9 @@ HOURLY = {
            "umzug": (30, 50), "kueche": (45, 72), "montage": (35, 60),
            "reinigung": (25, 45), "polster": (40, 65), "solar": (55, 90),
            "metallbau": (55, 85), "geruest": (38, 60),
-           "kfz": (100, 185), "fahrrad": (35, 60), "gutachter": (114, 170),
+           "kfz": (100, 185), "fahrrad": (71.43, 71.43), "gutachter": (114, 170),
            "glaser": (45, 72), "garten_pflege": (30, 45), "galabau": (48, 68),
-           "schluessel": (35, 60)},
+           "schluessel": (35, 60), "rauchfangkehrer": (45, 75)},
 }
 
 # The flat Notdienst rate. Since Wave B it is only the fallback for an engine
@@ -496,10 +515,17 @@ NOTDIENST_FACTORS = {
 #    70-100 → 58.82-84.03 net; Maler Mindestauftrag 150-200 → 126.05-168.07 net.
 #  · AT garten_pflege 50 (gar-05): lokali.at 07.12.2026, Steiermark firm
 #    "Rasenmähen ab 50 €" per Einsatz, VAT not stated. DE has no source.
+#  · Wave C, Dach/Heizung/Solar & more:
+#    - AT rauchfangkehrer 66.48: Kehrtarif Wien 2026 (LGBl. für Wien
+#      Nr. 66/2025) Tarifpost 1, Mindestjahrestarif 79.77 EUR incl. USt
+#      = 66.48 net. Wien only; the other Länder set their own tariffs.
+#    - DE geruest 1,200: meister-job.de "Was kostet ein Baugerüst" (02.09.2026)
+#      "Mindestpreis ca. 1.200 €" (worked example net) (geb-14).
 MIN_CALLOUT_NET = {
-    "AT": {"elektrik": (150, 170), "sanitaer": (138, 140), "garten_pflege": (50, 50)},
+    "AT": {"elektrik": (150, 170), "sanitaer": (138, 140), "garten_pflege": (50, 50),
+           "rauchfangkehrer": (66.48, 66.48)},
     "DE": {"elektrik": (67.23, 100.84), "sanitaer": (58.82, 84.03),
-           "maler": (126.05, 168.07)},
+           "maler": (126.05, 168.07), "geruest": (1200, 1200)},
 }
 
 # EUR per tonne, by material. Bauschutt is the reference; the others differ by
