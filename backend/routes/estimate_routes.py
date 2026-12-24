@@ -175,6 +175,42 @@ class MultiQuoteIn(BaseModel):
     title: Optional[str] = None
     lang: str = Field(default="de", pattern="^(de|en|tr|es)$")
     kva_binding: bool = False
+    # The net the calculator showed for these positions, before Nachlass
+    # (what `lines_net` below reports). When given, the quote is written only
+    # if the positions still come to it — see `price_mismatch`.
+    expected_lines_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
+
+
+# Whole cents on both sides (each line to the cent, as the document prints
+# it), so anything beyond float noise is a different price.
+PRICE_TOLERANCE = 0.005
+
+
+def price_mismatch(expected: Optional[float], lines: list[dict]) -> Optional[dict]:
+    """Why the quote must not be written, or None.
+
+    The calculator prices on screen with `/api/estimate` and this endpoint
+    prices the same positions again. They agree when the screen is current —
+    but a figure left over from a failed request (offline) or an older answer
+    that landed last showed one amount while the quote was created at another,
+    +30 % and ×4 in the field study (ph-01, acc-01). The calculator now sends
+    the figure it showed; a different one is refused with both amounts, and
+    nothing is created, so the pro sees the new price before any document
+    carries it.
+    """
+    if expected is None:
+        return None
+    actual = round(estimator.printed_net(lines), 2)
+    if abs(actual - float(expected)) <= PRICE_TOLERANCE:
+        return None
+    return {
+        "code": "price_changed",
+        "message": ("Der Preis hat sich seit der Anzeige geändert "
+                    f"({actual:.2f} statt {float(expected):.2f} EUR netto). "
+                    "Es wurde kein Angebot erstellt."),
+        "expected": round(float(expected), 2),
+        "actual": actual,
+    }
 
 
 async def _country_for(pro_id: str) -> str:
@@ -728,6 +764,11 @@ async def multi_position_quote(body: MultiQuoteIn,
     # database returns. Renumbered across the whole document.
     for i, ln in enumerate(lines, start=1):
         ln["position"] = i
+
+    # Before anything is written — not even the lead job.
+    refused = price_mismatch(body.expected_lines_net, lines)
+    if refused:
+        raise HTTPException(409, refused)
 
     seen: set[str] = set()
     assumptions = []
