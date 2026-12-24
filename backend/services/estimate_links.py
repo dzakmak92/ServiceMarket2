@@ -41,6 +41,11 @@ def cross_sell(job: dict, country: str, lang: str = "de") -> list[dict]:
         other = estimator.get_job(row["job_key"])
         if not _offered(other):
             continue
+        # Wave E P13-data-garten: a job priced for one country only (the
+        # Austrian tree planting, the German pavement cleaning) is not
+        # offered in the other, so it is not suggested there either.
+        if not other.get("market_band_at" if country == "AT" else "market_band_de"):
+            continue
         label = estimator.label_for(other, country)
         out.append({"job_key": row["job_key"], "label_de": label, "label": t(label, lang),
                     "reason_de": row["reason_de"], "reason": t(row["reason_de"], lang),

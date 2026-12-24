@@ -49,7 +49,10 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     assert set(BEFORE_AT) <= set(NO_COND)
     # Wave D added seven service templates without a condition axis
     # (Heizung und Klima, axes.FITTED_WITHOUT_HIDDEN_UPLIFT).
-    assert len(NO_COND) == 23 + 7 and len(NO_ACC) == 7
+    # Wave E P13: the Minibagger hour (garten.erdarbeiten_regie), priced per
+    # hour ordered, has neither (fitted without the hidden uplift; its hour
+    # line is uplift-exempt).
+    assert len(NO_COND) == 23 + 7 + 1 and len(NO_ACC) == 7 + 1
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

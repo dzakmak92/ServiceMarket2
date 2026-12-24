@@ -143,7 +143,8 @@ LEAD_JOBS = [k for k, j in JOBS.items() if j.get("buyer_questions")]
 
 
 def test_thirty_jobs_have_a_lead_form():
-    assert len(LEAD_JOBS) == 30
+    # Wave E P13-data-garten: sixteen new garden jobs with their lead form.
+    assert len(LEAD_JOBS) == 30 + 16
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 
 

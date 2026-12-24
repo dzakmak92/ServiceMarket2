@@ -226,10 +226,22 @@ def test_the_unscoped_list_only_shrinks():
         "fenster.tausch/rahmen: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
 
 
+# Wave E P13-data-garten: the garden questions the data package scoped (new
+# jobs, and the new answers on the fence, the paving and the winter service).
+P13_SCOPED = {
+    "garten.stubbenfraesen/sf_durchmesser", "garten.maehroboter_installation/mr_flaeche",
+    "garten.zisterne/zi_volumen", "garten.zisterne/zi_pumpe", "garten.stuetzmauer/sm_bauart",
+    "garten.baum_pflanzen/bp_groesse", "garten.zaun/za_typ", "garten.pflaster/pf_belag",
+    "garten.winterdienst/streumittel",
+}
+
+
 def test_the_shipped_catalogue_scopes_nothing_yet():
     """Mechanism only in P03: the data packages set the scopes."""
     for j in SHIPPED["jobs"]:
         for q in j["guided_form"]:
+            if f"{j['key']}/{q['key']}" in P13_SCOPED:
+                continue
             assert "material_uplift_ops" not in q and "uplift_ops" not in q, j["key"]
         assert "band_by_answer" not in j
 

@@ -228,6 +228,12 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "klima_geraet_bauseits": Claim(forbids=r"Klimagerät"),
     "heizung_teile_nach_befund": Claim(forbids=r"Platine|Wärmetauscher"),
     "foerderung_abgleich": Claim(forbids=r"Förder|Antrag"),
+    # Wave E P13-data-garten
+    "maehroboter_geraet": Claim(forbids=r"^geraet$|Mähroboter \(Gerät\)"),
+    "stuetzmauer_statik": Claim(forbids=r"Statik"),
+    "gartenhaus_bausatz": Claim(forbids=r"^bausatz$|Bausatz liefern"),
+    "gartenhaus_strom": Claim(forbids=r"Strom|Elektr"),
+    "tor_antrieb": Claim(priced=True, needs=r"[Aa]ntrieb", forbids=r"Stromanschluss"),
 }
 
 

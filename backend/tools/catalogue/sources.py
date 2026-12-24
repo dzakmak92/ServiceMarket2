@@ -839,6 +839,18 @@ JOB_SOURCES["montage.stunde"] = JOB_SOURCES["montage.stunde"] + [
     c("hilfy", "Allrounder erste Stunde 49 €, jede weitere angefangene 15 Min 12 €; "
                "Anfahrt 39 € innerhalb Wien", "h")]
 
+# Wave E P13-data-garten: the new garden jobs carry their structured
+# sources on the job (`garten_gold.py`); their entries here are empty on
+# purpose.
+for _k in ("garten.stubbenfraesen", "garten.hecke_roden", "garten.maehroboter_installation",
+           "garten.zisterne", "garten.stuetzmauer", "garten.teich",
+           "garten.pflaster_reinigung", "garten.erdarbeiten_regie",
+           "garten.gruenschnitt_abholung", "garten.garten_roden", "garten.kiesweg",
+           "garten.gartenhaus", "garten.baum_pflanzen", "garten.strauchschnitt",
+           "garten.kunstrasen", "garten.beetpflege"):
+    assert _k not in JOB_SOURCES, _k
+    JOB_SOURCES[_k] = []
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.

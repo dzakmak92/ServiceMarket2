@@ -70,6 +70,9 @@ SITE_VISIT = {
     # has to fit an opening nobody has measured — and what graffiti sits on
     # decides whether the paint comes off at all.
     "montage.kueche", "montage.markise", "reinigung.graffiti",
+    # Wave E P13-data-garten (garten-07/-08/-09): a wall that holds a slope,
+    # a pond and a tank in ground nobody has dug.
+    "garten.stuetzmauer", "garten.teich", "garten.zisterne",
 }
 
 # geb-24, svc-17 (catalogue Wave D): `labour_variance` (with its
@@ -399,7 +402,8 @@ NOTES = {
                        "de_country":{"DE":"Anfahrt und Rüstzeit fallen je Einsatz unabhängig von der Flächengröße an; bei kleinen Flächen machen sie den Großteil des Preises aus."}},
   "rollrasen_sofort_verlegen": {"severity":"low","de":"Rollrasen muss innerhalb von 24 Stunden nach Lieferung verlegt und gewässert werden. Der Termin ist witterungs- und lieferabhängig."},
   # ── Garten, catalogue Wave C ──────────────────────────────────────────
-  "tor_standard": {"severity":"low","de":"Das Tor ist als handbetätigtes Standardtor kalkuliert; Antrieb, Sondermaße und Sonderanfertigung werden gesondert angeboten."},
+  # Wave E P13-data-garten (garten-10): the drive is an answer now.
+  "tor_standard": {"severity":"low","de":"Das Tor ist als handbetätigtes Standardtor kalkuliert. Ein Antrieb für das zweiflügelige Tor ist als eigene Antwort wählbar; Antriebe für Schiebetore, Sondermaße und Sonderanfertigungen werden gesondert angeboten."},
   "holz_verbleibt": {"severity":"low","de":"Stammholz und Häckselgut verbleiben vor Ort; der Entsorgungsanteil entfällt."},
   "faellgenehmigung_auflagen": {"severity":"medium","de":"Die Fällgenehmigung liegt laut Auftraggeber vor. Auflagen aus dem Bescheid, etwa eine Ersatzpflanzung, sind nicht im Angebot enthalten."},
   # BDEW/DVGW Landesgruppe Berlin-Brandenburg, Leitfaden Gartenwasser
@@ -576,6 +580,16 @@ NOTES = {
   # programme checked, so the general sentence.
   "foerderung_abgleich": {"severity":"low","de":"Ob eine Förderung möglich ist, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären; die Antragstellung ist nicht enthalten.",
                           "de_country":{"DE":"Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."}},
+  # Wave E P13-data-garten. No height, area or Land is named for a permit
+  # or a static calculation: the Bauordnungen were not read (COMMON
+  # not_doing), so the notes say what to clarify, not what applies.
+  "maehroboter_geraet": {"severity":"low","de":"Der Mähroboter selbst ist nicht im Preis; er wird nach Modell gesondert angeboten."},
+  "stuetzmauer_statik": {"severity":"medium","de":"Ob für die Mauer eine statische Bemessung oder eine Bewilligung nötig ist, hängt von Höhe, Hang und Bauordnung ab und ist vor Auftragserteilung zu klären. Eine Statik ist nicht enthalten."},
+  "gartenhaus_bausatz": {"severity":"low","de":"Der Bausatz des Gartenhauses wird bauseits gestellt und ist nicht im Preis."},
+  "gartenhaus_genehmigung": {"severity":"medium","de":"Ob das Gartenhaus bewilligungs- oder anzeigepflichtig ist, regeln Bauordnung und Gemeinde; das ist bauseits zu klären."},
+  "gartenhaus_strom": {"severity":"low","de":"Der Stromanschluss des Gartenhauses ist nicht enthalten und wird von einem Elektrofachbetrieb gesondert angeboten."},
+  "tor_antrieb": {"severity":"low","de":"Der Torantrieb ist mit Gerät und Montage kalkuliert. Der Stromanschluss bis zum Tor ist nicht enthalten."},
+  "winterdienst_je_einsatz": {"severity":"medium","de":"Abgerechnet wird je Einsatz: Der Preis gilt für einen Einsatz auf der angegebenen Fläche. Eine vereinbarte Bereitschaftspauschale wird für die Saison verrechnet."},
 }
 
 # ── Notes belong to the job they describe ────────────────────────────────
