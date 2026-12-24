@@ -1,4 +1,5 @@
 from schema import JobType as J, Operation as Op
+from gebaeude_forms import GEBAEUDE_FORMS as GF
 
 # ══ Garten & Außenbereich (454) ═══════════════════════════════════════
 GARTEN = [
@@ -135,13 +136,32 @@ FENSTER = [
 ]
 
 # ══ Dacharbeiten (285) ════════════════════════════════════════════════
+#
+# Wave C (geb-01, -06, -07, -12, -13, -17). Sources, opened by the catalogue
+# review (catalogue/gebaeude/jobs.md) and cited per figure:
+#  · BKI Q3/2026 via schwaebisch-hall.de "Dachsanierung Kosten" (gross, DE):
+#    Abbruch 57 + Lattung 26 + Unterspann 14 + Falzziegel 58 = 155 EUR/m²
+#    gross ≈ 130 net; Entwässerung horizontal 135, vertikal 125, Abbruch
+#    17 EUR/m gross.
+#  · infina.at "Dachsanierung Kosten" (06.08.2026, AT, VAT not stated): neu
+#    eindecken ca. 130 EUR/m²; Dachrinne 10 m inkl. Montage ab ca. 1,200 EUR;
+#    Flachdach-Abdichtung ca. 60, mit Dämmung ca. 120 EUR/m².
 DACH = [
     J(key="dach.ziegel_umdecken", trade="dach", group="Dacharbeiten",
       segment="Dachdecker", label_de="Dach umdecken (Ziegel, inkl. Lattung)",
       unit="m2", setup_hours=(3.0, 6.0), typical_size=(80, 250),
-      market_band_at=(75, 160), market_band_de=(80, 170), confidence="medium",
-      note_keys=["geruest_erforderlich", "witterung", "asbest_vor_1990",
-                 "abtransport"],
+      # Review band (jobs.md §1) around the BKI net mean of 130.
+      market_band_at=(90, 160), market_band_de=(95, 170), confidence="medium",
+      sources=["BKI Q3/2026 via schwaebisch-hall.de/ratgeber/…/dachsanierung-kosten.html: "
+               "Abbruch 57 + Lattung 26 + Unterspann 14 + Falzziegel 58 = 155 EUR/m² gross "
+               "(≈130 net), DE",
+               "infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Dach neu eindecken "
+               "ca. 130 EUR/m², AT, VAT not stated"],
+      # `abtransport` comes from the Altdeckung answer now: a fibre-cement
+      # roof is not carted away by this job. `asbest_vor_1990` spoke of floor
+      # adhesive; the fibre-cement answer says what is true of a roof.
+      note_keys=["geruest_erforderlich", "witterung"],
+      guided_form=GF["dach.ziegel_umdecken"],
       operations=[
           Op("abdecken", "Altdeckung abnehmen", "m2", (0.10, 0.20),
              debris_kg_per_unit=(40, 70)),
@@ -151,38 +171,88 @@ DACH = [
              material_per_unit=(2.50, 5.00)),
           Op("eindecken", "Neu eindecken", "m2", (0.28, 0.50),
              material_per_unit=(22, 45), waste_factor=0.06),
+          # geb-12: First, Grat and Ortgang are lfm items that every roofer
+          # prices and the job had none of. The form has one quantity, so
+          # they are carried per m² of roof (a gable roof of 165 m² has
+          # roughly 25-35 m of ridge and verge). Reasoned, not sourced; it
+          # closes part of the gap to the BKI net mean of 130 EUR/m².
+          Op("first_ortgang", "First, Grat und Ortgang (anteilig je m²)", "m2",
+             (0.04, 0.08), material_per_unit=(3, 6)),
       ]),
     J(key="dach.rinne", trade="dach", group="Dacharbeiten",
       segment="Spengler / Klempner", label_de="Dachrinne erneuern", unit="lfm",
       setup_hours=(1.5, 3.0), typical_size=(10, 40),
-      market_band_at=(45, 110), market_band_de=(48, 115), confidence="medium",
+      # Review band (jobs.md §2): BKI net ≈113 + 14 Abbruch per m of gutter;
+      # infina ≈120 EUR/lfm incl. Montage.
+      market_band_at=(70, 140), market_band_de=(75, 150), confidence="medium",
+      sources=["BKI Q3/2026 via schwaebisch-hall.de: Entwässerung horizontal 135, vertikal "
+               "125, Abbruch 17 EUR/m gross, DE",
+               "infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Dachrinne 10 m inkl. "
+               "Montage ab ca. 1.200 EUR, AT"],
       note_keys=["geruest_erforderlich", "witterung"],
+      guided_form=GF["dach.rinne"],
       operations=[
-          Op("demontage", "Altrinne demontieren", "lfm", (0.10, 0.20),
+          Op("demontage", "Altrinne und Fallrohre demontieren", "lfm", (0.10, 0.20),
              debris_kg_per_unit=(2, 5)),
-          Op("rinne", "Rinne und Fallrohr", "lfm", (0.0, 0.0), kind="material",
-             material_per_unit=(18, 42)),
+          Op("rinne", "Rinne mit Haken, Stutzen und Endböden", "lfm", (0.0, 0.0),
+             kind="material", material_per_unit=(18, 42)),
           Op("montage", "Rinneisen setzen und montieren", "lfm", (0.35, 0.65)),
+          # geb-13: the downpipe was folded into the gutter's metre price. A
+          # house has about one metre of downpipe per metre of gutter (two
+          # pipes of 5-7 m per 10-12 m of gutter, jobs.md §2), so it is
+          # priced per metre of gutter; the pro corrects the quantity on the
+          # card where it differs. Hours and material are the review's
+          # proposal (0.20-0.35 h, 18-35 EUR/lfm).
+          Op("fallrohr", "Fallrohr montieren (etwa 1 m je m Rinne)", "lfm",
+             (0.20, 0.35), material_per_unit=(18, 35)),
       ]),
     J(key="dach.flachdach", trade="dach", group="Dacharbeiten",
-      segment="Dachdecker", label_de="Flachdach abdichten (Bitumen 2-lagig)",
+      segment="Dachdecker", label_de="Flachdach sanieren (Bitumen 2-lagig)",
       unit="m2", setup_hours=(2.5, 5.0), typical_size=(50, 200),
-      market_band_at=(60, 130), market_band_de=(62, 135), confidence="low",
-      # Not `abtransport`: nothing here is taken off the roof and the disposal
-      # is 0 EUR, yet the quote said "Abtransport und Deponiegebühren sind
-      # kalkuliert" (geb-06). Removal of the old build-up is Wave C scope.
-      note_keys=["gefaelle", "witterung", "rueckbau_nicht_enthalten"],
+      # The default is the complete renewal; infina: mit Dämmung ≈120 EUR/m².
+      # Band per the review (REPORT 4.2): mit Dämmung 100-160 EUR/m²; nur
+      # Abdichtung 45-80 is reached by the `fd_umfang` answer.
+      market_band_at=(100, 160), market_band_de=(100, 160), confidence="medium",
+      sources=["infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Flachdach-Abdichtung "
+               "ca. 60 EUR/m², mit Dämmung ca. 120 EUR/m², AT, VAT not stated"],
+      # geb-06: what is removed and carted away depends on the Umfang answer;
+      # its notes (`abtransport` / `rueckbau_nicht_enthalten`) come from it.
+      note_keys=["gefaelle", "witterung"],
+      guided_form=GF["dach.flachdach"],
+      # Operations per the review's re-run (jobs.md §3, propose.py).
       operations=[
-          Op("untergrund", "Untergrund vorbereiten", "m2", (0.08, 0.16)),
-          Op("daemmung", "Dämmung verlegen", "m2", (0.10, 0.18),
-             material_per_unit=(18, 34)),
+          Op("rueckbau", "Altabdichtung abtragen und entsorgen", "m2", (0.10, 0.20),
+             debris_kg_per_unit=(6, 12), debris_type="baumischabfall"),
+          Op("untergrund", "Untergrund vorbereiten, Voranstrich", "m2", (0.06, 0.12),
+             material_per_unit=(1.5, 3.0)),
+          Op("dampfsperre", "Dampfsperre", "m2", (0.04, 0.08),
+             material_per_unit=(5, 9)),
+          Op("daemmung", "Gefälledämmung verlegen", "m2", (0.10, 0.18),
+             material_per_unit=(22, 40)),
           Op("abdichtung", "Zweilagige Abdichtung", "m2", (0.25, 0.45),
              material_per_unit=(14, 28), waste_factor=0.08),
       ]),
-    J(key="dach.kaminkehren", messy=False, trade="dach", group="Dacharbeiten",
-      segment="Schornsteinfeger", label_de="Kaminkehrung und Messung", unit="Stk",
+    # geb-07, cov-04: chimney sweeping is a regulated trade (in AT a
+    # Rauchfangkehrer with Land maximum tariffs, in DE the Schornsteinfeger),
+    # not roofing. It leaves the Dach picker for a hidden trade of its own,
+    # priced at the Wien tariff's hourly rates with the Mindestjahrestarif as
+    # its minimum (schema.py). The key stays so stored quotes still resolve.
+    J(key="dach.kaminkehren", messy=False, trade="rauchfangkehrer",
+      # Group and segment are the business directory's, where the sweeps
+      # are filed under Dacharbeiten; only the trade (picker, rate) moves.
+      group="Dacharbeiten", segment="Schornsteinfeger",
+      label_de="Kaminkehrung und Messung", unit="Stk",
       setup_hours=(0.2, 0.4), typical_size=(1, 1),
+      # 42watt.de "Schornsteinfeger Kosten" (22.12.2026, DE, yearly, private
+      # i.e. gross): Gas-Brennwert 30-70, Öl 100-180, Kaminofen 80-150 EUR.
       market_band_at=(45, 120), market_band_de=(50, 130), band_basis="total",
-      confidence="medium", note_keys=["behoerdlich_vorgeschrieben"],
+      confidence="medium",
+      sources=["Kehrtarif Wien 2026, LGBl. für Wien Nr. 66/2025 (ris.bka.gv.at): "
+               "Mindestjahrestarif 79.77 EUR incl. USt; Meister 16.49, Geselle 12.91 EUR "
+               "je ¼ h incl. USt, AT (Wien)",
+               "42watt.de/magazin/schornsteinfeger-kosten (22.12.2026): Gas-Brennwert 30-70, "
+               "Öl 100-180, Kaminofen 80-150 EUR/Jahr, DE"],
+      note_keys=["behoerdlich_vorgeschrieben"],
+      setup_label_de="Anfahrt",
       operations=[Op("kehrung", "Kehrung und Abgasmessung", "Stk", (0.4, 0.9))]),
 ]

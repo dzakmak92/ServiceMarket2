@@ -308,8 +308,9 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("flaeche", "Dachfläche", [
             "dach.ziegel_umdecken", "dach.flachdach",
         ]),
-        ("anschluesse", "Rinne und Kamin", [
-            "dach.rinne", "dach.kaminkehren",
+        # The chimney sweep left Dach for a trade of its own (geb-07).
+        ("anschluesse", "Dachrinne", [
+            "dach.rinne",
         ]),
     ],
 
@@ -441,8 +442,8 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
 
     "dach.flaeche": {"en": "The roof surface", "tr": "Çatı yüzeyi",
                      "es": "La superficie de cubierta"},
-    "dach.anschluesse": {"en": "Gutters and chimney", "tr": "Oluk ve baca",
-                         "es": "Canalones y chimenea"},
+    "dach.anschluesse": {"en": "Gutters", "tr": "Yağmur oluğu",
+                         "es": "Canalones"},
 
     "heizung.erzeugen": {"en": "Producing heat", "tr": "Isı üretmek",
                          "es": "Producir calor"},
@@ -610,9 +611,9 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "de": "Eindeckung und Abdichtung", "en": "Covering and waterproofing",
         "tr": "Kaplama ve su yalıtımı", "es": "Cubrición e impermeabilización"},
     "dach.anschluesse": {
-        "de": "Was Wasser und Rauch ableitet",
-        "en": "What carries water and smoke away",
-        "tr": "Suyu ve dumanı uzaklaştıranlar", "es": "Lo que evacua agua y humo"},
+        "de": "Was das Regenwasser ableitet",
+        "en": "What carries the rainwater away",
+        "tr": "Yağmur suyunu uzaklaştıranlar", "es": "Lo que evacua el agua de lluvia"},
 
     "heizung.erzeugen": {
         "de": "Die Quelle im Haus", "en": "The source in the building",

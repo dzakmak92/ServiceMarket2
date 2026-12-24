@@ -74,7 +74,10 @@ NOTES = {
   "asbest_vor_1990": {"severity":"critical","de":"Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."},
   "statik_nicht_tragend": {"severity":"critical","de":"Angebot gilt für nichttragende Bauteile. Die Tragfähigkeit ist bauseits bzw. durch einen Statiker zu bestätigen."},
   "e_befund": {"severity":"high","de":"Elektrobefund bzw. Anlagenprüfung nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen."},
-  "rauchfangkehrer": {"severity":"high","de":"Behördliche Abnahme und Rauchfangkehrer-Befund sind nicht enthalten."},
+  # calc-08, geb-20: "Rauchfangkehrer" is the Austrian word; a German quote
+  # names the Schornsteinfeger.
+  "rauchfangkehrer": {"severity":"high","de":"Behördliche Abnahme und Rauchfangkehrer-Befund sind nicht enthalten.",
+                      "de_country":{"DE":"Abnahme und Bescheinigung durch den Schornsteinfeger sind nicht enthalten."}},
   "gasleitung_normgerecht": {"severity":"high","de":"Bestehende Gasleitung, Abgasführung und Elektroanschluss werden als normgerecht und weiterverwendbar angenommen."},
   "dickbett_mehraufwand": {"severity":"high","de":"Aufbau nicht einsehbar. Bei Dickbett-Verlegung entsteht Mehraufwand, der nach tatsächlichem Aufwand verrechnet wird."},
   "abdichtung_nassbereich": {"severity":"high","de":"Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist enthalten."},
@@ -393,6 +396,14 @@ NOTES = {
   # what is there; none removes anything and the disposal is 0 EUR, but the
   # job carried "Abtransport und Deponiegebühren sind kalkuliert" (geb-06).
   "rueckbau_nicht_enthalten": {"severity":"high","de":"Das Angebot gilt für den Aufbau auf einem tragfähigen, trockenen Bestand. Rückbau und Entsorgung des alten Dachaufbaus sind nicht enthalten."},
+  # ── Wave C, Dach/Heizung/Solar & more ──
+  # Roof: a fibre-cement covering from before 1990 is removed by a licensed
+  # specialist and is hazardous waste, so the answer drops the removal.
+  "faserzement_altdeckung": {"severity":"critical","de":"Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen und Entsorgen der Altdeckung sind nicht enthalten; sie erfolgen durch einen dafür zugelassenen Fachbetrieb."},
+  # Heat pump: the oil tank is its own trade's work (cleaning, certificate).
+  "oeltank_nicht_enthalten": {"severity":"medium","de":"Entleeren, Reinigen und Entsorgen des Öltanks sind nicht enthalten und werden gesondert angeboten."},
+  # Underfloor heating in an existing floor: co2online 2026, +20-30 EUR/m².
+  "fbh_rueckbau": {"severity":"medium","de":"Das Entfernen von Bodenbelag und altem Estrich ist im Preis berücksichtigt."},
   "stoff_bauseits": {"severity":"low","de":"Der Bezugsstoff wird vom Auftraggeber beigestellt; der Materialanteil entfällt. Für Menge und Eignung des beigestellten Stoffs wird nicht gehaftet."},
   "unterhalt_monatlich": {"severity":"low","de":"Preis je Einsatz. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei dreimal pro Woche das 13-Fache und bei täglicher Reinigung (Montag bis Freitag) das 21,7-Fache."},
   # § 12 Abs. 3 Nr. 1 and Nr. 4 UStG (gesetze-im-internet.de/ustg_1980/__12.html,
@@ -514,6 +525,8 @@ for j in JOBS:
         "vat_treatment_de": j.vat_de or None,
         # Written only where set: the trade's own rate is the default.
         **({"rate_trade": j.rate_trade} if j.rate_trade else {}),
+        # geb-18: written only where set; the estimator's default otherwise.
+        **({"setup_label_de": j.setup_label_de} if j.setup_label_de else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             "options": q.options, "affects": q.affects, "default": q.default,

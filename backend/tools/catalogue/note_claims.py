@@ -169,6 +169,10 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "gelaender_separat": Claim(forbids=r"Geländer|Handlauf"),
     "oel_nachpflege": Claim(forbids=r"Nachpflege|Pflegeöl"),
     "rueckbau_nicht_enthalten": Claim(forbids=r"Rückbau|Abbruch|[Dd]emont|[Ee]ntfern", debris=False),
+    # ── Wave C, Dach/Heizung/Solar & more ──
+    "faserzement_altdeckung": Claim(forbids=r"Altdeckung|[Aa]bdeck", debris=False),
+    "oeltank_nicht_enthalten": Claim(forbids=r"[Tt]ank"),
+    "fbh_rueckbau": Claim(priced=True),
 
     # ── scope words, but no claim the arithmetic can test ────────────
     "staub": N("Staubschutz and daily sweeping sit in the setup line "
@@ -186,6 +190,17 @@ NOTE_CLAIMS: dict[str, Claim] = {
                       "claims them in detail."),
     "asbest_bauteile_vor_1990": N("a hazard warning; no job prices TRGS 519 work."),
 }
+
+
+@dataclass(frozen=True)
+class _SetupLine:
+    """The setup position, as `check` sees an operation."""
+    label_de: str
+    key: str = "setup"
+    note_keys: tuple = ()
+    debris_kg_per_unit: tuple = (0.0, 0.0)
+    waste_factor: float = 0.0
+    material_per_unit: tuple = (0.0, 0.0)
 
 
 def _matches(rx: str, op) -> bool:
@@ -256,6 +271,11 @@ def check(jobs, notes: dict) -> list[str]:
             active = [op for op in job.operations
                       if not op.optional and op.key not in dropped
                       and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]]
+            # A job that names its setup line (geb-18) says on it what the
+            # setup contains — the heating system drained and refilled once
+            # per job (geb-09) — so that line is a priced line here too.
+            if getattr(job, "setup_label_de", ""):
+                active.append(_SetupLine(job.setup_label_de))
             for k, source in _printed(job, answers, active).items():
                 c = NOTE_CLAIMS.get(k)
                 if c is None or c.neutral:

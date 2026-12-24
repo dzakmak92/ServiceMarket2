@@ -1,4 +1,5 @@
 from schema import JobType as J, Operation as Op, Question as Q
+from gebaeude_forms import GEBAEUDE_FORMS as GF
 
 # ── Guided forms for Reinigung and Montage ──────────────────────────────
 #
@@ -298,59 +299,122 @@ MONTAGE_FORMS = {
 }
 
 # ══ Heizung (174) ═════════════════════════════════════════════════════
+#
+# Wave C (geb-01, -05, -09, -20, -22, cov-03). Market sources, opened by the
+# catalogue review (catalogue/gebaeude/jobs.md):
+#  · clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten (Stand
+#    04/2026, gross, DE): Typ 22 incl. Montage 350-650 EUR (≈294-546 net),
+#    Montage allein 150-310 EUR (1.5-2.5 h), Material Typ 22 120-280.
+#  · test.de "Einbau von Wärmepumpen" (25.06.2025, VZ RLP, 160 offers,
+#    private i.e. gross): Luft-Wasser-WP 20,228-63,061 EUR, Ø 36,279, Median
+#    34,979; Fundament in under half, Heizkörpertausch in ≈10 % of offers.
+#  · daibau.at Wärmepumpen-Kostenrechner (aktualisiert 19.12.2025, read as
+#    gross, AT): 6-12 kW Niedertemperatur 10-20k, Hochtemperatur 12-32k EUR.
+#  · co2online.de "Fußbodenheizung Kosten" (17.06.2026, DE): Nasssystem
+#    Neubau 45-100 EUR/m², Altbau 65-130 incl. Estrich-Rückbau 20-30.
+#  · biallo.de Kaminofen (07.10.2024, DE): Anschluss 200-500, Abnahme 200-500.
 HEIZUNG = [
     J(key="heizung.heizkoerper", messy=False, trade="heizung", group="Heizung",
       segment="Heizungsinstallateur", label_de="Heizkörper tauschen", unit="Stk",
-      setup_hours=(0.8, 1.5), typical_size=(1, 8),
-      market_band_at=(320, 750), market_band_de=(340, 800), band_basis="total",
-      confidence="medium", note_keys=["anlage_entleeren", "hydraulischer_abgleich",
-                                      "altgeraet_entsorgung"],
+      # geb-09: the system is drained, refilled and bled once per job, not
+      # once per radiator. That time is in the setup line, which says so.
+      setup_hours=(1.5, 2.5), typical_size=(1, 8),
+      setup_label_de="Anfahrt, Anlage entleeren, wieder befüllen und entlüften",
+      # Per radiator (E5): a 4-radiator job is not four 1-radiator jobs. DE
+      # band = clean-invoice Typ 22 incl. Montage 350-650 gross / 1.19. AT has
+      # no source of its own; the old AT band is kept.
+      market_band_at=(320, 750), market_band_de=(294, 546), band_basis="per_unit",
+      confidence="medium",
+      sources=["clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten (04/2026): "
+               "Typ 22 inkl. Montage 350-650 EUR gross; Montage allein 150-310 EUR "
+               "(1.5-2.5 h), DE"],
+      note_keys=["anlage_entleeren", "hydraulischer_abgleich", "altgeraet_entsorgung"],
+      guided_form=GF["heizung.heizkoerper"],
+      # The review's proposal (jobs.md §5): 0.3-0.5 h off, 0.8-1.4 h on, and
+      # no `befuellen` per radiator — clean-invoice's 1.5-2.5 h Montage is
+      # the whole job per radiator.
       operations=[
-          Op("demontage", "Altheizkörper demontieren", "Stk", (0.6, 1.1),
+          Op("demontage", "Altheizkörper demontieren", "Stk", (0.3, 0.5),
              debris_kg_per_unit=(25, 55)),
           Op("koerper", "Heizkörper und Ventile", "Stk", (0.0, 0.0), kind="material",
-             material_per_unit=(140, 340)),
-          Op("montage", "Montieren und anschließen", "Stk", (1.1, 2.0)),
-          Op("befuellen", "Befüllen und entlüften", "Stk", (0.3, 0.6)),
+             material_per_unit=(140, 320)),
+          Op("montage", "Montieren und anschließen", "Stk", (0.8, 1.4)),
       ]),
     J(key="heizung.fussbodenheizung", trade="heizung", group="Heizung",
       segment="Heizungsinstallateur", label_de="Fußbodenheizung verlegen (Nass)",
       unit="m2", setup_hours=(2.0, 4.0), typical_size=(40, 150),
-      market_band_at=(55, 110), market_band_de=(58, 115), confidence="medium",
+      # DE: co2online Nasssystem Neubau 45-100 EUR/m² (VAT not stated). AT has
+      # no source; the old AT band is kept.
+      market_band_at=(55, 110), market_band_de=(45, 100), confidence="medium",
+      sources=["co2online.de/…/fussbodenheizung-kosten (17.06.2026): Nasssystem Neubau "
+               "45-100 EUR/m², Altbau 65-130 EUR/m² incl. Estrich-Rückbau 20-30, DE"],
       note_keys=["estrich_folgt", "aufbauhoehe"],
+      guided_form=GF["heizung.fussbodenheizung"],
       operations=[
-          Op("daemmung", "Systemplatte verlegen", "m2", (0.08, 0.15),
+          Op("daemmung", "Systemplatte und Randdämmstreifen verlegen", "m2", (0.08, 0.15),
              material_per_unit=(11, 20)),
           Op("rohr", "Heizrohr verlegen", "m2", (0.10, 0.18),
              material_per_unit=(6, 12), waste_factor=0.05),
-          Op("verteiler", "Verteiler anschließen und abdrücken", "m2", (0.05, 0.10),
-             material_per_unit=(6, 14)),
+          # geb-22: a manifold is a piece per floor, but the form has one
+          # quantity and the review found no unit price for one. Heating
+          # circuits scale with the area (one per 10-15 m²), so it stays per
+          # m² and says so on the line.
+          Op("verteiler", "Heizkreisverteiler, Stellantriebe und Druckprobe (anteilig je m²)",
+             "m2", (0.05, 0.10), material_per_unit=(6, 14)),
       ]),
     J(key="heizung.waermepumpe", trade="heizung", group="Heizung",
       segment="Heizungsinstallateur", label_de="Luft-Wasser-Wärmepumpe einbauen",
       unit="Stk", setup_hours=(2.0, 4.0), typical_size=(1, 1),
-      market_band_at=(14000, 30000), market_band_de=(15000, 32000),
-      band_basis="total", confidence="low",
+      # DE: the review's band 20-38k net inside the VZ RLP offers (20,228-
+      # 63,061 gross, Ø 36,279; many offers were incomplete). AT: daibau
+      # Hochtemperatur 12-32k gross / 1.2 = 10,000-26,667 net — the default
+      # answer is radiators, i.e. Hochtemperatur (cov-03).
+      market_band_at=(10000, 26700), market_band_de=(20000, 38000),
+      band_basis="total", confidence="medium",
+      sources=["test.de Einbau von Wärmepumpen (25.06.2025, VZ RLP, 160 Angebote): "
+               "20,228-63,061 EUR, Ø 36,279, Lohn Ø ≈7,000, gross, DE",
+               "daibau.at/baukostenrechner/waermepumpen (19.12.2025): Luft-Wasser-WP 6-12 kW "
+               "NT 10-20k, HT 12-32k EUR, read as gross, AT"],
       note_keys=["foerderung", "schallschutz", "stromanschluss_bauseits",
                  "heizlastberechnung"],
+      guided_form=GF["heizung.waermepumpe"],
+      # geb-05: the positions VZ found missing from offers (Fundament,
+      # Abgleich, hydraulic and electrical material) and the labour at the
+      # VZ average of ≈7,000 EUR. Values per the review's re-run (jobs.md §7,
+      # propose.py): ≈26k net mid in DE.
       operations=[
-          Op("demontage", "Altanlage demontieren", "Stk", (3.0, 6.0),
-             debris_kg_per_unit=(80, 200)),
+          Op("demontage", "Altanlage demontieren", "Stk", (4.0, 8.0),
+             debris_kg_per_unit=(150, 350)),
+          Op("fundament", "Fundament, Kondensatablauf und Wanddurchführung", "Stk",
+             (4.0, 8.0), material_per_unit=(300, 800)),
           Op("geraet", "Wärmepumpe inkl. Speicher", "Stk", (0.0, 0.0),
-             kind="material", material_per_unit=(9000, 18000)),
-          Op("montage", "Aufstellung, Hydraulik, Elektro", "Stk", (24, 45)),
+             kind="material", material_per_unit=(11000, 19000)),
+          Op("montage", "Aufstellung, Hydraulik und Elektroanschluss", "Stk", (40, 70),
+             material_per_unit=(800, 1800)),
+          Op("abgleich", "Hydraulischer Abgleich", "Stk", (4.0, 8.0)),
           Op("inbetriebnahme", "Inbetriebnahme und Einregulierung", "Stk", (3.0, 6.0)),
       ]),
     J(key="heizung.kaminofen", trade="heizung", group="Heizung", segment="Kaminbau",
       label_de="Kaminofen anschließen", unit="Stk",
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
-      market_band_at=(450, 1400), market_band_de=(480, 1500), band_basis="total",
-      confidence="low", note_keys=["rauchfangkehrer", "brandschutz_abstand"],
+      # DE: the review's band 600-1,400 net incl. material (jobs.md §8),
+      # around biallo Anschluss 200-500 plus Rauchrohr, Bodenplatte and
+      # carrying. AT has no source; the old AT band is kept.
+      market_band_at=(450, 1400), market_band_de=(600, 1400), band_basis="total",
+      confidence="low",
+      sources=["biallo.de Kaminofen Kosten (07.10.2024): Anschluss durch Fachbetrieb "
+               "200-500 EUR, Abnahme 200-500 EUR, DE (old)"],
+      note_keys=["rauchfangkehrer", "brandschutz_abstand"],
+      guided_form=GF["heizung.kaminofen"],
       operations=[
+          Op("aufstellen", "Ofen anliefern, tragen und aufstellen", "Stk", (1.0, 2.0)),
           Op("anschluss", "Rauchrohr und Anschluss herstellen", "Stk", (2.5, 5.0),
              material_per_unit=(120, 340)),
+          # geb-20: was gated to tier "standard", so the basic tier dropped a
+          # fire-safety item in front of a combustible floor. Now the floor
+          # answer decides.
           Op("bodenplatte", "Bodenplatte / Funkenschutz", "Stk", (0.5, 1.0),
-             material_per_unit=(80, 220), tier_min="standard"),
+             material_per_unit=(80, 220)),
       ]),
 ]
 
@@ -509,17 +573,41 @@ SOLAR = [
       segment="Solarteur", label_de="PV-Anlage Schrägdach", unit="kWp",
       # geb-04: 0 % VAT in Germany up to 30 kWp, see `vat_de` in schema.py.
       vat_de="pv_zero",
-      setup_hours=(3.0, 6.0), typical_size=(5, 15),
-      market_band_at=(1300, 2100), market_band_de=(1250, 2000), confidence="medium",
+      # geb-03: a fixed block per system plus a variable part per kWp, which
+      # is what the market's size curve shows. 42watt.de "Photovoltaik
+      # Kosten" (VZ NRW data, 03.11.2026, 0 % USt so net = gross): 4-6 kWp
+      # 2,090, 9-10 kWp 1,410, 10-12 kWp 1,290, >16 kWp 1,010 EUR/kWp.
+      # Verified fix: block ≈5,000-5,500 EUR + ≈850-950 EUR/kWp, giving about
+      # 1,950 (5 kWp), 1,400 (10), 1,200 (16). The block is the setup hours
+      # plus the `system` fee below; the variable part is the per-kWp lines.
+      setup_hours=(6.0, 12.0), typical_size=(5, 15),
+      market_band_at=(1000, 1800), market_band_de=(1000, 2100), confidence="medium",
+      sources=["42watt.de/magazin/photovoltaik-kosten (VZ NRW 03.11.2026): 4-6 kWp 2,090, "
+               "9-10 kWp 1,410, 10-12 kWp 1,290, >16 kWp 1,010 EUR/kWp, 0 % USt, DE",
+               "infina.at/ratgeber/photovoltaik-kosten-foerderung (19.02.2026): schlüsselfertig "
+               "ohne Speicher 1,000-1,800 EUR/kWp, VAT not stated, AT",
+               "pvXchange via solarserver.de (07/2026): Mainstream-Module 0.135 EUR/Wp, "
+               "wholesale net"],
       note_keys=["netzanmeldung", "statik_dach", "geruest_erforderlich", "foerderung"],
+      guided_form=GF["solar.pv_dach"],
       operations=[
-          Op("montage_system", "Unterkonstruktion montieren", "kWp", (2.5, 4.5),
-             material_per_unit=(140, 260)),
+          # Variable part ≈870 EUR/kWp at the default. Modules and inverter
+          # 400-600 EUR/kWp per the verified fix (wholesale modules alone are
+          # 135 EUR/kWp, pvXchange 07/2026); mounting and DC labour cut from
+          # 4.0-7.5 h/kWp, which carried a rate a third over the market.
+          Op("montage_system", "Unterkonstruktion montieren", "kWp", (1.0, 1.6),
+             material_per_unit=(100, 160)),
           Op("module", "Module und Wechselrichter", "kWp", (0.0, 0.0),
-             kind="material", material_per_unit=(650, 1050)),
-          Op("dc_ac", "DC/AC-Verkabelung", "kWp", (1.5, 3.0),
-             material_per_unit=(60, 130)),
-          Op("inbetriebnahme", "Inbetriebnahme und Anmeldung", "kWp", (0.8, 1.6)),
+             kind="material", material_per_unit=(400, 600)),
+          Op("dc_ac", "DC-Verkabelung", "kWp", (0.6, 1.0),
+             material_per_unit=(50, 90)),
+          # The per-system part of the block, net EUR per country: AC side,
+          # meter position and the grid operator's registration, which were
+          # priced per kWp ("Inbetriebnahme und Anmeldung", 0.8-1.6 h/kWp).
+          # 4,300-4,800 plus the 6-12 h setup makes the 5,000-5,500 block.
+          Op("system", "AC-Anschluss, Zählerplatz, Inbetriebnahme und Anmeldung beim Netzbetreiber",
+             "psch", (0.0, 0.0), kind="material",
+             fee_net={"AT": [4300, 4800], "DE": [4300, 4800]}),
       ]),
 ]
 
@@ -626,9 +714,21 @@ MONTAGE = [
 GUTACHTER = [
     J(key="gutachter.bauschaden", trade="gutachter", group="Gutachter & Sachverständige",
       segment="Bausachverständiger / Gutachter", label_de="Bauschadengutachten",
-      unit="Stk", setup_hours=(1.0, 2.0), typical_size=(1, 1),
+      # geb-10/-18: a report protects nothing and the setup is the drive and
+      # reading the documents, not "Schutzmaßnahmen".
+      messy=False, setup_label_de="Anfahrt und Unterlagen sichten",
+      # Setup 1-1.5 h per the review (jobs.md §12).
+      unit="Stk", setup_hours=(1.0, 1.5), typical_size=(1, 1),
+      # meister-job.de Bausachverständiger (02.09.2026, gross): Bauschaden-
+      # gutachten einfacher Fall 800-2,500 EUR ≈ 672-2,101 net (DE). The old
+      # bands contain it; AT has no source.
       market_band_at=(900, 2500), market_band_de=(950, 2600), band_basis="total",
-      confidence="low", note_keys=["unabhaengigkeit", "laborkosten_extra"],
+      confidence="low",
+      sources=["meister-job.de/was-kosten-bausachverstaendigen-beauftragen (02.09.2026): "
+               "90-180 EUR/h; Bauschadengutachten einfacher Fall 800-2,500 EUR gross, DE",
+               "JVEG Anlage 1 Nr. 4.3 (ab 01.06.2025): 114 EUR/h, DE"],
+      note_keys=["unabhaengigkeit", "laborkosten_extra"],
+      guided_form=GF["gutachter.bauschaden"],
       operations=[
           # geb-02 / rates-08: 13.7-32.8 h at 35-58 EUR/h reached the band
           # only because the rate was a third of the market. At the JVEG /

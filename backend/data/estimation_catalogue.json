@@ -340,6 +340,10 @@
       "galabau": [
         45,
         62
+      ],
+      "rauchfangkehrer": [
+        43.03,
+        54.97
       ]
     },
     "DE": {
@@ -432,8 +436,8 @@
         185
       ],
       "fahrrad": [
-        35,
-        60
+        71.43,
+        71.43
       ],
       "gutachter": [
         114,
@@ -450,6 +454,10 @@
       "galabau": [
         48,
         68
+      ],
+      "rauchfangkehrer": [
+        45,
+        75
       ]
     }
   },
@@ -494,6 +502,10 @@
       "sanitaer": [
         138,
         140
+      ],
+      "rauchfangkehrer": [
+        66.48,
+        66.48
       ]
     },
     "DE": {
@@ -508,6 +520,10 @@
       "maler": [
         126.05,
         168.07
+      ],
+      "geruest": [
+        1200,
+        1200
       ]
     }
   },
@@ -670,7 +686,10 @@
     },
     "rauchfangkehrer": {
       "severity": "high",
-      "de": "Behördliche Abnahme und Rauchfangkehrer-Befund sind nicht enthalten."
+      "de": "Behördliche Abnahme und Rauchfangkehrer-Befund sind nicht enthalten.",
+      "de_country": {
+        "DE": "Abnahme und Bescheinigung durch den Schornsteinfeger sind nicht enthalten."
+      }
     },
     "gasleitung_normgerecht": {
       "severity": "high",
@@ -1405,6 +1424,18 @@
     "rueckbau_nicht_enthalten": {
       "severity": "high",
       "de": "Das Angebot gilt für den Aufbau auf einem tragfähigen, trockenen Bestand. Rückbau und Entsorgung des alten Dachaufbaus sind nicht enthalten."
+    },
+    "faserzement_altdeckung": {
+      "severity": "critical",
+      "de": "Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen und Entsorgen der Altdeckung sind nicht enthalten; sie erfolgen durch einen dafür zugelassenen Fachbetrieb."
+    },
+    "oeltank_nicht_enthalten": {
+      "severity": "medium",
+      "de": "Entleeren, Reinigen und Entsorgen des Öltanks sind nicht enthalten und werden gesondert angeboten."
+    },
+    "fbh_rueckbau": {
+      "severity": "medium",
+      "de": "Das Entfernen von Bodenbelag und altem Estrich ist im Preis berücksichtigt."
     },
     "stoff_bauseits": {
       "severity": "low",
@@ -24278,64 +24309,133 @@
       "label_de": "Geländer fertigen und montieren",
       "unit": "lfm",
       "setup_hours": [
-        1.5,
-        3.0
+        2.5,
+        5.0
       ],
       "typical_size": [
         3,
         15
       ],
       "market_band_at": [
-        180,
-        480
+        200,
+        350
       ],
       "market_band_de": [
-        190,
-        520
+        200,
+        350
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau (11.02.2026): Geländer verzinkt 200-350, Edelstahl 350-600 EUR/lfm, Glasfüllung +100-200 EUR/lfm; Metallbauer 55-85 EUR/h net, DE"
+      ],
       "confidence": "low",
       "group": "Bauen & Renovieren",
       "segment": "Metallbau",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "setup_label_de": "Anfahrt, Aufmaß vor Ort und Einrichten",
+      "guided_form": [
+        {
+          "key": "mb_ausfuehrung",
+          "label_de": "Ausführung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "verzinkt",
+              "Stahl feuerverzinkt"
+            ],
+            [
+              "edelstahl",
+              "Edelstahl"
+            ],
+            [
+              "glas",
+              "Edelstahl mit Glasfüllung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "verzinkt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "edelstahl": [
+              0.2,
+              0.4
+            ],
+            "glas": [
+              0.3,
+              0.5
+            ]
+          },
+          "material_uplift": {
+            "edelstahl": [
+              0.8,
+              1.2
+            ],
+            "glas": [
+              1.67,
+              2.94
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "mb_befestigung",
+          "label_de": "Befestigung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "aufsatz",
+              "Von oben aufgesetzt"
+            ],
+            [
+              "stirn",
+              "Seitlich an der Deckenstirn"
+            ],
+            [
+              "wdvs",
+              "Durch eine Wärmedämmung (Spezialanker)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "aufsatz",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "stirn": [
+              0.1,
+              0.25
+            ],
+            "wdvs": [
+              0.25,
+              0.5
+            ]
+          },
+          "material_uplift": {
+            "wdvs": [
+              0.05,
+              0.12
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "aufmass_vor_fertigung",
         "absturzsicherung_norm"
       ],
-      "labour_variance": 2.88,
+      "labour_variance": 2.86,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.18,
+      "small_job_premium": 1.25,
       "operations": [
-        {
-          "key": "aufmass",
-          "label_de": "Aufmaß vor Ort",
-          "unit": "lfm",
-          "kind": "labor",
-          "hours_per_unit": [
-            0.1,
-            0.2
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
         {
           "key": "fertigung",
           "label_de": "Fertigung in der Werkstatt",
@@ -24391,40 +24491,110 @@
       "label_de": "Fassadengerüst (Auf-/Abbau + 4 Wochen)",
       "unit": "m2",
       "setup_hours": [
-        1.5,
-        3.0
+        4.0,
+        7.0
       ],
       "typical_size": [
         80,
         300
       ],
       "market_band_at": [
-        6,
-        14
+        8,
+        15
       ],
       "market_band_de": [
         6,
-        15
+        11
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "meister-job.de/was-kosten-baugeruest-mieten (02.09.2026): 5-9 EUR/m² inkl. 4 Wochen, mit Netz 8-12, Verlängerung 0.40-1.40 EUR/m²/Woche, Mindestpreis ca. 1,200 EUR, net example, DE",
+        "expert-zoom.com/at (2026, search extract): 150 m² Miete 900-1,350 + Auf-/Abbau 1,050-1,125 EUR, AT"
+      ],
       "confidence": "medium",
       "group": "Bauen & Renovieren",
       "segment": "Gerüstbau",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
       "condition_axis": "umfeld",
       "access_axis": "none",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "setup_label_de": "Transport und Anfahrt",
+      "guided_form": [
+        {
+          "key": "gr_netz",
+          "label_de": "Netz oder Plane",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "True": [
+              1.33,
+              1.33
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "gr_standzeit",
+          "label_de": "Standzeit",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "w4",
+              "4 Wochen (im Preis)"
+            ],
+            [
+              "w6",
+              "6 Wochen"
+            ],
+            [
+              "w8",
+              "8 Wochen"
+            ],
+            [
+              "w12",
+              "12 Wochen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "w4",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "w6": [
+              0.36,
+              1.24
+            ],
+            "w8": [
+              0.71,
+              2.49
+            ],
+            "w12": [
+              1.42,
+              4.98
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "standzeit",
         "genehmigung_strasse"
       ],
-      "labour_variance": 2.76,
+      "labour_variance": 2.55,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.15,
+      "small_job_premium": 1.33,
       "operations": [
         {
           "key": "aufbau",
@@ -24433,7 +24603,7 @@
           "kind": "labor",
           "hours_per_unit": [
             0.05,
-            0.09
+            0.08
           ],
           "material_per_unit": [
             0.0,
@@ -24459,8 +24629,8 @@
             0.0
           ],
           "material_per_unit": [
-            2.2,
-            4.5
+            1.5,
+            3.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -24480,7 +24650,7 @@
           "kind": "labor",
           "hours_per_unit": [
             0.03,
-            0.06
+            0.05
           ],
           "material_per_unit": [
             0.0,
@@ -25886,15 +26056,18 @@
         250
       ],
       "market_band_at": [
-        75,
+        90,
         160
       ],
       "market_band_de": [
-        80,
+        95,
         170
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "BKI Q3/2026 via schwaebisch-hall.de/ratgeber/…/dachsanierung-kosten.html: Abbruch 57 + Lattung 26 + Unterspann 14 + Falzziegel 58 = 155 EUR/m² gross (≈130 net), DE",
+        "infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Dach neu eindecken ca. 130 EUR/m², AT, VAT not stated"
+      ],
       "confidence": "medium",
       "group": "Dacharbeiten",
       "segment": "Dachdecker",
@@ -25903,12 +26076,125 @@
       "condition_axis": "umfeld",
       "access_axis": "dach",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "dz_deckung",
+          "label_de": "Neue Deckung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "falzziegel",
+              "Tondachziegel (Falzziegel)"
+            ],
+            [
+              "betondachstein",
+              "Betondachstein"
+            ],
+            [
+              "biber",
+              "Biberschwanz"
+            ],
+            [
+              "schiefer",
+              "Schiefer"
+            ]
+          ],
+          "affects": "variant",
+          "default": "falzziegel",
+          "note_if": {},
+          "help_de": "Biber und Schiefer sind kleinformatig: mehr Stück je m² und teureres Material.",
+          "uplift": {
+            "biber": [
+              0.15,
+              0.3
+            ],
+            "schiefer": [
+              0.6,
+              1.0
+            ]
+          },
+          "material_uplift": {
+            "betondachstein": [
+              -0.1,
+              -0.05
+            ],
+            "biber": [
+              0.4,
+              0.8
+            ],
+            "schiefer": [
+              1.3,
+              1.7
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "dz_dachform",
+          "label_de": "Dachform",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "sattel",
+              "Satteldach oder Pultdach"
+            ],
+            [
+              "walm",
+              "Walmdach, Gauben oder Kehlen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "sattel",
+          "note_if": {},
+          "help_de": "Jeder Grat und jede Kehle wird von Hand angepasst.",
+          "uplift": {
+            "walm": [
+              0.1,
+              0.25
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "dz_altdeckung",
+          "label_de": "Alte Deckung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ziegel",
+              "Ziegel oder Betonstein"
+            ],
+            [
+              "faserzement",
+              "Faserzementplatten (vor 1990)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "ziegel",
+          "note_if": {
+            "ziegel": "abtransport",
+            "faserzement": "faserzement_altdeckung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "faserzement": [
+              "abdecken"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "geruest_erforderlich",
-        "witterung",
-        "asbest_vor_1990",
-        "abtransport"
+        "witterung"
       ],
       "labour_variance": 2.67,
       "site_visit_required": true,
@@ -26010,6 +26296,29 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "first_ortgang",
+          "label_de": "First, Grat und Ortgang (anteilig je m²)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.08
+          ],
+          "material_per_unit": [
+            3,
+            6
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ]
     },
@@ -26027,15 +26336,18 @@
         40
       ],
       "market_band_at": [
-        45,
-        110
+        70,
+        140
       ],
       "market_band_de": [
-        48,
-        115
+        75,
+        150
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "BKI Q3/2026 via schwaebisch-hall.de: Entwässerung horizontal 135, vertikal 125, Abbruch 17 EUR/m gross, DE",
+        "infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Dachrinne 10 m inkl. Montage ab ca. 1.200 EUR, AT"
+      ],
       "confidence": "medium",
       "group": "Dacharbeiten",
       "segment": "Spengler / Klempner",
@@ -26044,19 +26356,115 @@
       "condition_axis": "umfeld",
       "access_axis": "dach",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "ri_fallrohr",
+          "label_de": "Fallrohre",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mit",
+              "Fallrohre werden mit erneuert"
+            ],
+            [
+              "ohne",
+              "Nur die Rinne, Fallrohre bleiben"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mit",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "ohne": [
+              "fallrohr"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "ri_material",
+          "label_de": "Material",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zink",
+              "Titanzink"
+            ],
+            [
+              "kupfer",
+              "Kupfer"
+            ],
+            [
+              "kunststoff",
+              "Kunststoff"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zink",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "kunststoff": [
+              -0.1,
+              -0.05
+            ]
+          },
+          "material_uplift": {
+            "kupfer": [
+              0.8,
+              1.2
+            ],
+            "kunststoff": [
+              -0.35,
+              -0.2
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ri_standrohr",
+          "label_de": "Standrohr und Anschluss an die Grundleitung erneuern",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.08,
+              0.16
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              0.05,
+              0.12
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "geruest_erforderlich",
         "witterung"
       ],
-      "labour_variance": 2.88,
+      "labour_variance": 2.67,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.19,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "demontage",
-          "label_de": "Altrinne demontieren",
+          "label_de": "Altrinne und Fallrohre demontieren",
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
@@ -26079,7 +26487,7 @@
         },
         {
           "key": "rinne",
-          "label_de": "Rinne und Fallrohr",
+          "label_de": "Rinne mit Haken, Stutzen und Endböden",
           "unit": "lfm",
           "kind": "material",
           "hours_per_unit": [
@@ -26122,13 +26530,36 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "fallrohr",
+          "label_de": "Fallrohr montieren (etwa 1 m je m Rinne)",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.35
+          ],
+          "material_per_unit": [
+            18,
+            35
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ]
     },
     {
       "key": "dach.flachdach",
       "trade": "dach",
-      "label_de": "Flachdach abdichten (Bitumen 2-lagig)",
+      "label_de": "Flachdach sanieren (Bitumen 2-lagig)",
       "unit": "m2",
       "setup_hours": [
         2.5,
@@ -26139,16 +26570,18 @@
         200
       ],
       "market_band_at": [
-        60,
-        130
+        100,
+        160
       ],
       "market_band_de": [
-        62,
-        135
+        100,
+        160
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "low",
+      "sources": [
+        "infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Flachdach-Abdichtung ca. 60 EUR/m², mit Dämmung ca. 120 EUR/m², AT, VAT not stated"
+      ],
+      "confidence": "medium",
       "group": "Dacharbeiten",
       "segment": "Dachdecker",
       "messy": true,
@@ -26156,29 +26589,176 @@
       "condition_axis": "umfeld",
       "access_axis": "dach",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "fd_umfang",
+          "label_de": "Umfang",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "komplett",
+              "Altaufbau entfernen, neu dämmen und abdichten"
+            ],
+            [
+              "auf_bestand",
+              "Neue Dämmung und Abdichtung auf den Bestand"
+            ],
+            [
+              "nur_abdichtung",
+              "Nur neue Abdichtung auf den Bestand"
+            ]
+          ],
+          "affects": "variant",
+          "default": "komplett",
+          "note_if": {
+            "komplett": "abtransport",
+            "auf_bestand": "rueckbau_nicht_enthalten",
+            "nur_abdichtung": "rueckbau_nicht_enthalten"
+          },
+          "help_de": "Auf dem Bestand heißt: der alte Aufbau ist trocken und tragfähig.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "auf_bestand": [
+              "rueckbau",
+              "dampfsperre"
+            ],
+            "nur_abdichtung": [
+              "rueckbau",
+              "dampfsperre",
+              "daemmung"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "fd_attika",
+          "label_de": "Randabschluss (Attika)",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bestand",
+              "Bestehender Randabschluss bleibt"
+            ],
+            [
+              "neu",
+              "Attika-Abdeckung aus Blech erneuern"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bestand",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "neu": [
+              0.06,
+              0.14
+            ]
+          },
+          "material_uplift": {
+            "neu": [
+              0.04,
+              0.1
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fd_gully",
+          "label_de": "Dachgully und Notüberlauf erneuern",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.03,
+              0.07
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              0.03,
+              0.06
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "gefaelle",
-        "witterung",
-        "rueckbau_nicht_enthalten"
+        "witterung"
       ],
       "labour_variance": 2.45,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.05,
+      "small_job_premium": 1.04,
       "operations": [
         {
-          "key": "untergrund",
-          "label_de": "Untergrund vorbereiten",
+          "key": "rueckbau",
+          "label_de": "Altabdichtung abtragen und entsorgen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.08,
-            0.16
+            0.1,
+            0.2
           ],
           "material_per_unit": [
             0.0,
             0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            6,
+            12
+          ],
+          "debris_type": "baumischabfall",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "untergrund",
+          "label_de": "Untergrund vorbereiten, Voranstrich",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.12
+          ],
+          "material_per_unit": [
+            1.5,
+            3.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dampfsperre",
+          "label_de": "Dampfsperre",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.08
+          ],
+          "material_per_unit": [
+            5,
+            9
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -26192,7 +26772,7 @@
         },
         {
           "key": "daemmung",
-          "label_de": "Dämmung verlegen",
+          "label_de": "Gefälledämmung verlegen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
@@ -26200,8 +26780,8 @@
             0.18
           ],
           "material_per_unit": [
-            18,
-            34
+            22,
+            40
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -26240,7 +26820,7 @@
     },
     {
       "key": "dach.kaminkehren",
-      "trade": "dach",
+      "trade": "rauchfangkehrer",
       "label_de": "Kaminkehrung und Messung",
       "unit": "Stk",
       "setup_hours": [
@@ -26260,20 +26840,24 @@
         130
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "Kehrtarif Wien 2026, LGBl. für Wien Nr. 66/2025 (ris.bka.gv.at): Mindestjahrestarif 79.77 EUR incl. USt; Meister 16.49, Geselle 12.91 EUR je ¼ h incl. USt, AT (Wien)",
+        "42watt.de/magazin/schornsteinfeger-kosten (22.12.2026): Gas-Brennwert 30-70, Öl 100-180, Kaminofen 80-150 EUR/Jahr, DE"
+      ],
       "confidence": "medium",
       "group": "Dacharbeiten",
       "segment": "Schornsteinfeger",
       "messy": false,
       "emergency_capable": false,
-      "condition_axis": "umfeld",
-      "access_axis": "dach",
+      "condition_axis": "none",
+      "access_axis": "none",
       "vat_treatment_de": null,
+      "setup_label_de": "Anfahrt",
       "guided_form": [],
       "note_keys": [
         "behoerdlich_vorgeschrieben"
       ],
-      "labour_variance": 3.66,
+      "labour_variance": 3.01,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.16,
@@ -26309,8 +26893,8 @@
       "label_de": "Heizkörper tauschen",
       "unit": "Stk",
       "setup_hours": [
-        0.8,
-        1.5
+        1.5,
+        2.5
       ],
       "typical_size": [
         1,
@@ -26321,11 +26905,13 @@
         750
       ],
       "market_band_de": [
-        340,
-        800
+        294,
+        546
       ],
-      "band_basis": "total",
-      "sources": [],
+      "band_basis": "per_unit",
+      "sources": [
+        "clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten (04/2026): Typ 22 inkl. Montage 350-650 EUR gross; Montage allein 150-310 EUR (1.5-2.5 h), DE"
+      ],
       "confidence": "medium",
       "group": "Heizung",
       "segment": "Heizungsinstallateur",
@@ -26334,16 +26920,172 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "setup_label_de": "Anfahrt, Anlage entleeren, wieder befüllen und entlüften",
+      "guided_form": [
+        {
+          "key": "hk_typ",
+          "label_de": "Neuer Heizkörper",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "typ22",
+              "Flachheizkörper Typ 22 (Standard)"
+            ],
+            [
+              "typ11",
+              "Flachheizkörper Typ 11 (einlagig)"
+            ],
+            [
+              "typ33",
+              "Flachheizkörper Typ 33 (dreilagig)"
+            ],
+            [
+              "bad",
+              "Badheizkörper"
+            ],
+            [
+              "design",
+              "Designheizkörper"
+            ]
+          ],
+          "affects": "variant",
+          "default": "typ22",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "bad": [
+              0.05,
+              0.15
+            ],
+            "design": [
+              0.05,
+              0.15
+            ]
+          },
+          "material_uplift": {
+            "typ11": [
+              -0.35,
+              -0.2
+            ],
+            "typ33": [
+              0.25,
+              0.5
+            ],
+            "bad": [
+              0.1,
+              0.4
+            ],
+            "design": [
+              0.8,
+              1.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hk_anschluss",
+          "label_de": "Anschluss",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "passt",
+              "Anschlussmaß passt"
+            ],
+            [
+              "anpassen",
+              "Anschluss muss angepasst werden"
+            ]
+          ],
+          "affects": "variant",
+          "default": "passt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "anpassen": [
+              0.25,
+              0.5
+            ]
+          },
+          "material_uplift": {
+            "anpassen": [
+              0.04,
+              0.1
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hk_ventil",
+          "label_de": "Thermostatventil",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neu",
+              "Neues voreinstellbares Ventil"
+            ],
+            [
+              "bestand",
+              "Vorhandenes Ventil bleibt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "neu",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "bestand": [
+              -0.15,
+              -0.06
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hk_alt",
+          "label_de": "Alter Heizkörper",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "stahl",
+              "Stahl-Flachheizkörper"
+            ],
+            [
+              "guss",
+              "Gussradiator (schwer)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "stahl",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "guss": [
+              0.1,
+              0.25
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "anlage_entleeren",
         "hydraulischer_abgleich",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.94,
+      "labour_variance": 2.63,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.19,
+      "small_job_premium": 1.46,
       "operations": [
         {
           "key": "demontage",
@@ -26351,8 +27093,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.1
+            0.3,
+            0.5
           ],
           "material_per_unit": [
             0.0,
@@ -26379,7 +27121,7 @@
           ],
           "material_per_unit": [
             140,
-            340
+            320
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -26397,31 +27139,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.1,
-            2.0
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
-        {
-          "key": "befuellen",
-          "label_de": "Befüllen und entlüften",
-          "unit": "Stk",
-          "kind": "labor",
-          "hours_per_unit": [
-            0.3,
-            0.6
+            0.8,
+            1.4
           ],
           "material_per_unit": [
             0.0,
@@ -26457,11 +27176,13 @@
         110
       ],
       "market_band_de": [
-        58,
-        115
+        45,
+        100
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "co2online.de/…/fussbodenheizung-kosten (17.06.2026): Nasssystem Neubau 45-100 EUR/m², Altbau 65-130 EUR/m² incl. Estrich-Rückbau 20-30, DE"
+      ],
       "confidence": "medium",
       "group": "Heizung",
       "segment": "Heizungsinstallateur",
@@ -26470,7 +27191,115 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "fbh_untergrund",
+          "label_de": "Untergrund",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "frei",
+              "Rohboden, alter Estrich ist schon entfernt"
+            ],
+            [
+              "rueckbau",
+              "Belag und alter Estrich müssen erst entfernt werden"
+            ]
+          ],
+          "affects": "variant",
+          "default": "frei",
+          "note_if": {
+            "rueckbau": "fbh_rueckbau"
+          },
+          "help_de": "",
+          "uplift": {
+            "rueckbau": [
+              0.65,
+              1.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fbh_abstand",
+          "label_de": "Verlegeabstand",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "va15",
+              "Standard (etwa 15 cm)"
+            ],
+            [
+              "va10",
+              "Eng (etwa 10 cm, Bad oder Altbau)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "va15",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "va10": [
+              0.08,
+              0.15
+            ]
+          },
+          "material_uplift": {
+            "va10": [
+              0.08,
+              0.15
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fbh_system",
+          "label_de": "System",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "noppe",
+              "Noppenplatte"
+            ],
+            [
+              "tacker",
+              "Tackersystem"
+            ],
+            [
+              "trocken",
+              "Trockensystem mit Wärmeleitblechen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "noppe",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "trocken": [
+              0.1,
+              0.2
+            ]
+          },
+          "material_uplift": {
+            "tacker": [
+              -0.12,
+              -0.05
+            ],
+            "trocken": [
+              0.3,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "estrich_folgt",
         "aufbauhoehe"
@@ -26482,7 +27311,7 @@
       "operations": [
         {
           "key": "daemmung",
-          "label_de": "Systemplatte verlegen",
+          "label_de": "Systemplatte und Randdämmstreifen verlegen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
@@ -26528,7 +27357,7 @@
         },
         {
           "key": "verteiler",
-          "label_de": "Verteiler anschließen und abdrücken",
+          "label_de": "Heizkreisverteiler, Stellantriebe und Druckprobe (anteilig je m²)",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
@@ -26565,16 +27394,19 @@
         1
       ],
       "market_band_at": [
-        14000,
-        30000
+        10000,
+        26700
       ],
       "market_band_de": [
-        15000,
-        32000
+        20000,
+        38000
       ],
       "band_basis": "total",
-      "sources": [],
-      "confidence": "low",
+      "sources": [
+        "test.de Einbau von Wärmepumpen (25.06.2025, VZ RLP, 160 Angebote): 20,228-63,061 EUR, Ø 36,279, Lohn Ø ≈7,000, gross, DE",
+        "daibau.at/baukostenrechner/waermepumpen (19.12.2025): Luft-Wasser-WP 6-12 kW NT 10-20k, HT 12-32k EUR, read as gross, AT"
+      ],
+      "confidence": "medium",
       "group": "Heizung",
       "segment": "Heizungsinstallateur",
       "messy": true,
@@ -26582,14 +27414,135 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "wp_abgabe",
+          "label_de": "Wärmeabgabe im Haus",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "heizkoerper",
+              "Heizkörper (höhere Vorlauftemperatur)"
+            ],
+            [
+              "fbh",
+              "Fußbodenheizung (Niedertemperatur)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "heizkoerper",
+          "note_if": {},
+          "help_de": "Heizkörper brauchen eine höhere Vorlauftemperatur und meist ein größeres Gerät.",
+          "uplift": {},
+          "material_uplift": {
+            "fbh": [
+              -0.35,
+              -0.2
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "wp_leistung",
+          "label_de": "Heizleistung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mittel",
+              "9 bis 12 kW (Einfamilienhaus)"
+            ],
+            [
+              "klein",
+              "Bis 8 kW"
+            ],
+            [
+              "gross",
+              "13 bis 16 kW"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mittel",
+          "note_if": {},
+          "help_de": "Richtwert bis zur Heizlastberechnung.",
+          "uplift": {},
+          "material_uplift": {
+            "klein": [
+              -0.15,
+              -0.05
+            ],
+            "gross": [
+              0.1,
+              0.25
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "wp_altanlage",
+          "label_de": "Altanlage",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kessel",
+              "Gas- oder Ölkessel ohne Tank"
+            ],
+            [
+              "oeltank",
+              "Ölkessel mit Tank"
+            ],
+            [
+              "keine",
+              "Keine Altanlage (Neubau)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "kessel",
+          "note_if": {
+            "oeltank": "oeltank_nicht_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "keine": [
+              "demontage"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "wp_zaehler",
+          "label_de": "Zählerschrank muss ertüchtigt werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "True": [
+              0.09,
+              0.3
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "foerderung",
         "schallschutz",
         "stromanschluss_bauseits",
         "heizlastberechnung"
       ],
-      "labour_variance": 2.34,
+      "labour_variance": 2.22,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.01,
@@ -26600,8 +27553,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            3.0,
-            6.0
+            4.0,
+            8.0
           ],
           "material_per_unit": [
             0.0,
@@ -26609,10 +27562,33 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            80,
-            200
+            150,
+            350
           ],
           "debris_type": "metall",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fundament",
+          "label_de": "Fundament, Kondensatablauf und Wanddurchführung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            8.0
+          ],
+          "material_per_unit": [
+            300,
+            800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -26627,8 +27603,8 @@
             0.0
           ],
           "material_per_unit": [
-            9000,
-            18000
+            11000,
+            19000
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -26642,12 +27618,35 @@
         },
         {
           "key": "montage",
-          "label_de": "Aufstellung, Hydraulik, Elektro",
+          "label_de": "Aufstellung, Hydraulik und Elektroanschluss",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            24,
-            45
+            40,
+            70
+          ],
+          "material_per_unit": [
+            800,
+            1800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abgleich",
+          "label_de": "Hydraulischer Abgleich",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            8.0
           ],
           "material_per_unit": [
             0.0,
@@ -26706,11 +27705,13 @@
         1400
       ],
       "market_band_de": [
-        480,
-        1500
+        600,
+        1400
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "biallo.de Kaminofen Kosten (07.10.2024): Anschluss durch Fachbetrieb 200-500 EUR, Abnahme 200-500 EUR, DE (old)"
+      ],
       "confidence": "low",
       "group": "Heizung",
       "segment": "Kaminbau",
@@ -26719,16 +27720,164 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "ko_boden",
+          "label_de": "Boden vor dem Ofen",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "brennbar",
+              "Brennbar (Holz, Laminat, Teppich)"
+            ],
+            [
+              "fest",
+              "Nicht brennbar (Fliesen, Stein)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "brennbar",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "fest": [
+              "bodenplatte"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "ko_aufstellort",
+          "label_de": "Ofen zum Aufstellort",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "tragen",
+              "Wird von uns hingetragen und aufgestellt"
+            ],
+            [
+              "vorort",
+              "Steht bereits am Aufstellort"
+            ]
+          ],
+          "affects": "variant",
+          "default": "tragen",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "vorort": [
+              "aufstellen"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "ko_anschluss",
+          "label_de": "Anschluss am Kamin",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "vorhanden",
+              "Anschlussöffnung mit Wandfutter vorhanden"
+            ],
+            [
+              "neu",
+              "Kamin muss angebohrt werden, neues Wandfutter"
+            ]
+          ],
+          "affects": "variant",
+          "default": "vorhanden",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "neu": [
+              0.15,
+              0.3
+            ]
+          },
+          "material_uplift": {
+            "neu": [
+              0.1,
+              0.25
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ko_rohr",
+          "label_de": "Rauchrohr",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kurz",
+              "Kurz und gerade"
+            ],
+            [
+              "lang",
+              "Länger oder mit Bögen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "kurz",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "lang": [
+              0.1,
+              0.25
+            ]
+          },
+          "material_uplift": {
+            "lang": [
+              0.15,
+              0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "rauchfangkehrer",
         "brandschutz_abstand"
       ],
-      "labour_variance": 3.24,
+      "labour_variance": 3.29,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.09,
+      "small_job_premium": 1.07,
       "operations": [
+        {
+          "key": "aufstellen",
+          "label_de": "Ofen anliefern, tragen und aufstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "anschluss",
           "label_de": "Rauchrohr und Anschluss herstellen",
@@ -26772,7 +27921,7 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
-          "tier_min": "standard",
+          "tier_min": "basic",
           "note_keys": []
         }
       ]
@@ -28820,23 +29969,27 @@
       "label_de": "PV-Anlage Schrägdach",
       "unit": "kWp",
       "setup_hours": [
-        3.0,
-        6.0
+        6.0,
+        12.0
       ],
       "typical_size": [
         5,
         15
       ],
       "market_band_at": [
-        1300,
-        2100
+        1000,
+        1800
       ],
       "market_band_de": [
-        1250,
-        2000
+        1000,
+        2100
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "42watt.de/magazin/photovoltaik-kosten (VZ NRW 03.11.2026): 4-6 kWp 2,090, 9-10 kWp 1,410, 10-12 kWp 1,290, >16 kWp 1,010 EUR/kWp, 0 % USt, DE",
+        "infina.at/ratgeber/photovoltaik-kosten-foerderung (19.02.2026): schlüsselfertig ohne Speicher 1,000-1,800 EUR/kWp, VAT not stated, AT",
+        "pvXchange via solarserver.de (07/2026): Mainstream-Module 0.135 EUR/Wp, wholesale net"
+      ],
       "confidence": "medium",
       "group": "Erneuerbare Energien",
       "segment": "Solarteur",
@@ -28845,17 +29998,75 @@
       "condition_axis": "umfeld",
       "access_axis": "dach",
       "vat_treatment_de": "pv_zero",
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "pv_dachart",
+          "label_de": "Dacheindeckung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ziegel",
+              "Ziegel oder Betonstein"
+            ],
+            [
+              "blech",
+              "Blech- oder Trapezdach"
+            ],
+            [
+              "klein",
+              "Biber, Schiefer oder Faserzement"
+            ]
+          ],
+          "affects": "variant",
+          "default": "ziegel",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "blech": [
+              -0.25,
+              -0.1
+            ],
+            "klein": [
+              0.2,
+              0.45
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "pv_zaehler",
+          "label_de": "Zählerschrank muss erneuert werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "True": [
+              0.21,
+              0.71
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "netzanmeldung",
         "statik_dach",
         "geruest_erforderlich",
         "foerderung"
       ],
-      "labour_variance": 2.12,
+      "labour_variance": 1.81,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.04,
+      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "montage_system",
@@ -28863,12 +30074,12 @@
           "unit": "kWp",
           "kind": "labor",
           "hours_per_unit": [
-            2.5,
-            4.5
+            1.0,
+            1.6
           ],
           "material_per_unit": [
-            140,
-            260
+            100,
+            160
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -28890,8 +30101,8 @@
             0.0
           ],
           "material_per_unit": [
-            650,
-            1050
+            400,
+            600
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -28905,16 +30116,16 @@
         },
         {
           "key": "dc_ac",
-          "label_de": "DC/AC-Verkabelung",
+          "label_de": "DC-Verkabelung",
           "unit": "kWp",
           "kind": "labor",
           "hours_per_unit": [
-            1.5,
-            3.0
+            0.6,
+            1.0
           ],
           "material_per_unit": [
-            60,
-            130
+            50,
+            90
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -28927,13 +30138,13 @@
           "note_keys": []
         },
         {
-          "key": "inbetriebnahme",
-          "label_de": "Inbetriebnahme und Anmeldung",
-          "unit": "kWp",
-          "kind": "labor",
+          "key": "system",
+          "label_de": "AC-Anschluss, Zählerplatz, Inbetriebnahme und Anmeldung beim Netzbetreiber",
+          "unit": "psch",
+          "kind": "material",
           "hours_per_unit": [
-            0.8,
-            1.6
+            0.0,
+            0.0
           ],
           "material_per_unit": [
             0.0,
@@ -28947,7 +30158,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "fee_net": {
+            "AT": [
+              4300,
+              4800
+            ],
+            "DE": [
+              4300,
+              4800
+            ]
+          }
         }
       ]
     },
@@ -30871,7 +32092,7 @@
       "unit": "Stk",
       "setup_hours": [
         1.0,
-        2.0
+        1.5
       ],
       "typical_size": [
         1,
@@ -30886,24 +32107,58 @@
         2600
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "meister-job.de/was-kosten-bausachverstaendigen-beauftragen (02.09.2026): 90-180 EUR/h; Bauschadengutachten einfacher Fall 800-2,500 EUR gross, DE",
+        "JVEG Anlage 1 Nr. 4.3 (ab 01.06.2025): 114 EUR/h, DE"
+      ],
       "confidence": "low",
       "group": "Gutachter & Sachverständige",
       "segment": "Bausachverständiger / Gutachter",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
-      "condition_axis": "gebaeude",
-      "access_axis": "gebaeude",
+      "condition_axis": "none",
+      "access_axis": "none",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "setup_label_de": "Anfahrt und Unterlagen sichten",
+      "guided_form": [
+        {
+          "key": "ga_umfang",
+          "label_de": "Umfang",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einzeln",
+              "Ein Schadensbild"
+            ],
+            [
+              "mehrere",
+              "Mehrere Schadensbilder oder ganzes Gebäude"
+            ]
+          ],
+          "affects": "variant",
+          "default": "einzeln",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "mehrere": [
+              0.5,
+              1.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "unabhaengigkeit",
         "laborkosten_extra"
       ],
-      "labour_variance": 3.97,
+      "labour_variance": 3.87,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.1,
+      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "ortstermin",
@@ -30976,7 +32231,9 @@
         340
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "ooe.arbeiterkammer.at Werkstätten-Preise (23.09.2026): Mechaniker-Stundensatz Ø 139 EUR (50-225.90), VAT not stated, AT"
+      ],
       "confidence": "low",
       "group": "Fahrzeuge",
       "segment": "KFZ-Werkstatt",
@@ -30985,7 +32242,46 @@
       "condition_axis": "fahrzeug",
       "access_axis": "werkstatt",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "setup_label_de": "Fahrzeugannahme und Dokumentation",
+      "guided_form": [
+        {
+          "key": "kfz_klasse",
+          "label_de": "Fahrzeugklasse",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mittel",
+              "Kompakt- und Mittelklasse"
+            ],
+            [
+              "klein",
+              "Kleinwagen"
+            ],
+            [
+              "gross",
+              "SUV, Transporter oder Sonderöl"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mittel",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "klein": [
+              -0.25,
+              -0.1
+            ],
+            "gross": [
+              0.2,
+              0.5
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "aw_modellabhaengig",
         "altoel_entsorgung"
@@ -31046,7 +32342,7 @@
     {
       "key": "kfz.reifenwechsel",
       "trade": "kfz",
-      "label_de": "Reifenwechsel (4 Räder, mit Wuchten)",
+      "label_de": "Räder- oder Reifenwechsel (4 Räder)",
       "unit": "Stk",
       "setup_hours": [
         0.1,
@@ -31065,7 +32361,9 @@
         130
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "adac.de/…/kosten-radwechsel (30.10.2026): Räderwechsel in der Werkstatt ca. 100 EUR und mehr; RDKS anlernen 20-50 EUR, DE"
+      ],
       "confidence": "medium",
       "group": "Fahrzeuge",
       "segment": "KFZ-Werkstatt",
@@ -31074,23 +32372,74 @@
       "condition_axis": "fahrzeug",
       "access_axis": "werkstatt",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "setup_label_de": "Fahrzeugannahme und Dokumentation",
+      "guided_form": [
+        {
+          "key": "kfz_leistung",
+          "label_de": "Leistung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "raeder",
+              "Räderwechsel (Kompletträder umstecken)"
+            ],
+            [
+              "reifen",
+              "Reifenwechsel (Reifen auf die Felgen montieren und wuchten)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "raeder",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "reifen": [
+              0.75,
+              1.25
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kfz_rdks",
+          "label_de": "RDKS-Sensoren anlernen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.35,
+              0.85
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "rdks_sensoren"
       ],
-      "labour_variance": 3.46,
+      "labour_variance": 3.39,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "wechsel",
-          "label_de": "Räder wechseln und wuchten",
+          "label_de": "Räder umstecken und Luftdruck prüfen",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.35,
-            0.6
+            0.3,
+            0.5
           ],
           "material_per_unit": [
             0.0,
@@ -31111,27 +32460,30 @@
     {
       "key": "fahrrad.service",
       "trade": "fahrrad",
-      "label_de": "Fahrrad-Service (groß)",
+      "label_de": "Fahrrad-Inspektion",
       "unit": "Stk",
       "setup_hours": [
         0.1,
-        0.3
+        0.2
       ],
       "typical_size": [
         1,
         1
       ],
       "market_band_at": [
-        70,
-        180
+        51,
+        126
       ],
       "market_band_de": [
-        75,
-        190
+        51,
+        126
       ],
       "band_basis": "total",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "stuttgarter-zeitung.de Preisvergleich Fahrradinspektion (Canyon-Erhebung März/April 2026): Standardinspektion Ø 82.35 EUR, 49.30-114.30, ohne Material, gross, DE",
+        "bike-magazin.de Leitfaden zur Fahrrad-Reparatur (31.10.2025): Ø 85 EUR/h, max. ca. 120, DE"
+      ],
+      "confidence": "low",
       "group": "Fahrzeuge",
       "segment": "Fahrradwerkstatt",
       "messy": false,
@@ -31139,23 +32491,74 @@
       "condition_axis": "fahrzeug",
       "access_axis": "werkstatt",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "setup_label_de": "Fahrradannahme und Probefahrt",
+      "guided_form": [
+        {
+          "key": "fr_umfang",
+          "label_de": "Umfang",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Standard-Inspektion"
+            ],
+            [
+              "gross",
+              "Große Inspektion (Lager und Naben zerlegen und fetten)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "gross": [
+              0.6,
+              1.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fr_ebike",
+          "label_de": "E-Bike (Software, Motor und Akku prüfen)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.3,
+              0.55
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "verschleissteile_extra"
       ],
-      "labour_variance": 3.74,
+      "labour_variance": 3.23,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.04,
+      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "service",
-          "label_de": "Komplettservice",
+          "label_de": "Inspektion: Schaltung, Bremsen und Lager einstellen",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.2,
-            2.5
+            0.5,
+            0.9
           ],
           "material_per_unit": [
             0.0,
@@ -31181,8 +32584,8 @@
             0.0
           ],
           "material_per_unit": [
-            12,
-            35
+            10,
+            30
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [

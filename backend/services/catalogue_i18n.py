@@ -645,15 +645,9 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Dachrinne erneuern': {
         "en": 'Renew guttering', "tr": 'Oluk yenileme',
         "es": 'Renovar canalón'},
-    'Flachdach abdichten (Bitumen 2-lagig)': {
-        "en": 'Waterproof a flat roof (two-layer bitumen)', "tr": 'Teras çatı yalıtımı (çift kat bitüm)',
-        "es": 'Impermeabilizar cubierta plana (bitumen, dos capas)'},
     'Kaminkehrung und Messung': {
         "en": 'Chimney sweep and flue test', "tr": 'Baca temizliği ve ölçümü',
         "es": 'Deshollinado y medición'},
-    'Fahrrad-Service (groß)': {
-        "en": 'Bicycle service (major)', "tr": 'Bisiklet bakımı (büyük)',
-        "es": 'Revisión de bicicleta (completa)'},
     'Fenster tauschen (Kunststoff, 2-flg)': {
         "en": 'Replace a window (uPVC, two-leaf)', "tr": 'Pencere değişimi (PVC, çift kanat)',
         "es": 'Sustituir ventana (PVC, dos hojas)'},
@@ -684,9 +678,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Kleines Service (Öl und Filter)': {
         "en": 'Minor service (oil and filters)', "tr": 'Küçük bakım (yağ ve filtre)',
         "es": 'Revisión menor (aceite y filtros)'},
-    'Reifenwechsel (4 Räder, mit Wuchten)': {
-        "en": 'Tyre change (four wheels, balanced)', "tr": 'Lastik değişimi (4 tekerlek, balanslı)',
-        "es": 'Cambio de neumáticos (4 ruedas, equilibrado)'},
     'Alte Küche demontieren und entsorgen': {
         "en": 'Strip out and dispose of an old kitchen', "tr": 'Eski mutfak sökümü ve bertarafı',
         "es": 'Desmontar y retirar cocina antigua'},
@@ -2905,9 +2896,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Rollladenkasten und Panzer': {
         "en": 'Shutter box and curtain', "tr": 'Panjur kutusu ve lameller',
         "es": 'Cajón y lamas de persiana'},
-    'Räder wechseln und wuchten': {
-        "en": 'Change and balance the wheels', "tr": 'Tekerlek değişimi ve balans',
-        "es": 'Cambiar y equilibrar las ruedas'},
     'Räumen und tragen': {
         "en": 'Clear and carry', "tr": 'Boşaltma ve taşıma',
         "es": 'Vaciar y transportar'},
@@ -3022,9 +3010,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'System konfigurieren': {
         "en": 'Configure the system', "tr": 'Sistemi yapılandırma',
         "es": 'Configurar el sistema'},
-    'Systemplatte verlegen': {
-        "en": 'Lay the system panel', "tr": 'Sistem plakası döşeme',
-        "es": 'Colocar el panel del sistema'},
     'Tapete ansetzen und verlegen': {
         "en": 'Set out and hang the paper', "tr": 'Duvar kağıdını yerleştirip kaplama',
         "es": 'Replantear y colocar el papel'},
@@ -3127,9 +3112,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Versetzen und verfugen': {
         "en": 'Set and grout', "tr": 'Yerleştirme ve derzleme',
         "es": 'Colocar y rejuntar'},
-    'Verteiler anschließen und abdrücken': {
-        "en": 'Connect and pressure-test the manifold', "tr": 'Kollektörü bağlayıp basınç testi',
-        "es": 'Conectar y probar el colector'},
     'Verteiler montieren und verdrahten': {
         "en": 'Fit and wire the board', "tr": 'Panoyu monte edip kablolama',
         "es": 'Montar y cablear el cuadro'},
@@ -3316,9 +3298,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Imprägnierung auftragen': {
         "en": 'Apply the sealer', "tr": 'Emprenye uygulama',
         "es": 'Aplicar el hidrofugante'},
-    'Inbetriebnahme und Anmeldung': {
-        "en": 'Commissioning and registration', "tr": 'Devreye alma ve bildirim',
-        "es": 'Puesta en marcha y alta'},
     'Inbetriebnahme und Einregulierung': {
         "en": 'Commissioning and balancing', "tr": 'Devreye alma ve ayar',
         "es": 'Puesta en marcha y equilibrado'},
@@ -3373,9 +3352,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Komplettdemontage inkl. Fliesen': {
         "en": 'Full strip-out incl. tiles', "tr": 'Fayans dahil komple söküm',
         "es": 'Desmontaje completo incl. azulejos'},
-    'Komplettservice': {
-        "en": 'Full service', "tr": 'Komple bakım',
-        "es": 'Revisión completa'},
     'Konsolen setzen und montieren': {
         "en": 'Fit and mount the brackets', "tr": 'Konsolları takıp monte etme',
         "es": 'Colocar y montar los soportes'},
@@ -3607,9 +3583,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Revisionsöffnung, Diagnose': {
         "en": 'Access opening, diagnosis', "tr": 'Bakım açıklığı, teşhis',
         "es": 'Registro de acceso y diagnóstico'},
-    'Rinne und Fallrohr': {
-        "en": 'Gutter and downpipe', "tr": 'Oluk ve iniş borusu',
-        "es": 'Canalón y bajante'},
     'Rinneisen setzen und montieren': {
         "en": 'Fit and mount the gutter brackets', "tr": 'Oluk demirlerini takıp montaj',
         "es": 'Colocar y montar los ganchos'},
@@ -3688,9 +3661,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Altheizkörper demontieren': {
         "en": 'Remove the old radiator', "tr": 'Eski radyatörü sökme',
         "es": 'Desmontar el radiador antiguo'},
-    'Altrinne demontieren': {
-        "en": 'Remove the old gutter', "tr": 'Eski oluğu sökme',
-        "es": 'Desmontar el canalón antiguo'},
     'Altverteiler demontieren': {
         "en": 'Strip out the old board', "tr": 'Eski panoyu sökme',
         "es": 'Desmontar el cuadro antiguo'},
@@ -3736,12 +3706,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Aufmaß und Planung': {
         "en": 'Survey and planning', "tr": 'Ölçüm ve planlama',
         "es": 'Medición y planificación'},
-    'Aufmaß vor Ort': {
-        "en": 'Site survey', "tr": 'Yerinde ölçüm',
-        "es": 'Medición in situ'},
-    'Aufstellung, Hydraulik, Elektro': {
-        "en": 'Siting, pipework, electrics', "tr": 'Yerleştirme, hidrolik, elektrik',
-        "es": 'Ubicación, hidráulica y electricidad'},
     'Aus- und Einladen': {
         "en": 'Loading and unloading', "tr": 'Yükleme ve boşaltma',
         "es": 'Carga y descarga'},
@@ -3781,9 +3745,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Befund und Protokoll': {
         "en": 'Findings and certificate', "tr": 'Bulgu ve rapor',
         "es": 'Diagnóstico e informe'},
-    'Befüllen und entlüften': {
-        "en": 'Fill and vent', "tr": 'Doldurma ve hava alma',
-        "es": 'Llenar y purgar'},
     'Behandlung': {
         "en": 'Treatment', "tr": 'Uygulama',
         "es": 'Tratamiento'},
@@ -3826,9 +3787,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Böden, Sanitär, Papierkorb': {
         "en": 'Floors, washrooms, bins', "tr": 'Zeminler, saniter, çöp kutusu',
         "es": 'Suelos, aseos, papeleras'},
-    'DC/AC-Verkabelung': {
-        "en": 'DC/AC wiring', "tr": 'DC/AC kablolama',
-        "es": 'Cableado CC/CA'},
     'Datenleitung verlegen': {
         "en": 'Run the data cable', "tr": 'Veri kablosu çekme',
         "es": 'Tender el cable de datos'},
@@ -3907,9 +3865,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Dämmung nach ÖNORM': {
         "en": 'Insulation to ÖNORM', "tr": "ÖNORM'a göre yalıtım",
         "es": 'Aislamiento según ÖNORM'},
-    'Dämmung verlegen': {
-        "en": 'Lay insulation', "tr": 'Yalıtım döşeme',
-        "es": 'Tender el aislamiento'},
     'Dämmung, Kleber, Gewebe, Putz': {
         "en": 'Insulation, adhesive, mesh, render', "tr": 'Yalıtım, yapıştırıcı, file, sıva',
         "es": 'Aislante, adhesivo, malla, revoco'},
@@ -4726,6 +4681,345 @@ ESTIMATE_STRINGS: dict[str, dict[str, str]] = {
         "en": 'Material', "tr": 'Malzeme',
         "es": 'Material'},
 }
+
+# ── Wave C: Dach, Heizung, Solar & more ─────────────────────────────────
+#
+# The rows for the forms, positions and notes of the Dach, Heizung, Solar,
+# Metallbau, Gerüst, Kfz, Fahrrad, Gutachter and Rauchfangkehrer templates
+# (catalogue Wave C). One block, merged into the tables above, so a family's
+# translations can be reviewed in one place.
+_GEBAEUDE_WAVE_C: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Flachdach sanieren (Bitumen 2-lagig)': {
+            "en": 'Flat roof renewal (bitumen, two layers)', "tr": 'Düz çatı yenileme (bitüm, iki kat)',
+            "es": 'Renovación de cubierta plana (betún, dos capas)'},
+        'Räder- oder Reifenwechsel (4 Räder)': {
+            "en": 'Wheel or tyre change (4 wheels)', "tr": 'Jant veya lastik değişimi (4 tekerlek)',
+            "es": 'Cambio de ruedas o neumáticos (4 ruedas)'},
+        'Fahrrad-Inspektion': {
+            "en": 'Bicycle inspection', "tr": 'Bisiklet bakımı',
+            "es": 'Revisión de bicicleta'},
+    },
+    "QUESTIONS": {
+        'Neue Deckung': {"en": 'New roof covering', "tr": 'Yeni çatı kaplaması', "es": 'Nueva cubrición'},
+        'Dachform': {"en": 'Roof shape', "tr": 'Çatı biçimi', "es": 'Forma de la cubierta'},
+        'Alte Deckung': {"en": 'Old roof covering', "tr": 'Eski çatı kaplaması', "es": 'Cubrición antigua'},
+        'Fallrohre': {"en": 'Downpipes', "tr": 'Yağmur iniş boruları', "es": 'Bajantes'},
+        'Standrohr und Anschluss an die Grundleitung erneuern': {
+            "en": 'Renew the downpipe shoe and connection to the drain',
+            "tr": 'Dip borusunu ve kanal bağlantısını yenile',
+            "es": 'Renovar el tubo de pie y la conexión al colector'},
+        'Randabschluss (Attika)': {"en": 'Roof edge (parapet)', "tr": 'Çatı kenarı (parapet)',
+                                   "es": 'Remate de borde (peto)'},
+        'Dachgully und Notüberlauf erneuern': {
+            "en": 'Renew roof outlet and emergency overflow',
+            "tr": 'Çatı süzgecini ve taşma ağzını yenile',
+            "es": 'Renovar sumidero y rebosadero de emergencia'},
+        'Neuer Heizkörper': {"en": 'New radiator', "tr": 'Yeni radyatör', "es": 'Radiador nuevo'},
+        'Anschluss': {"en": 'Connection', "tr": 'Bağlantı', "es": 'Conexión'},
+        'Thermostatventil': {"en": 'Thermostatic valve', "tr": 'Termostatik vana',
+                             "es": 'Válvula termostática'},
+        'Alter Heizkörper': {"en": 'Old radiator', "tr": 'Eski radyatör', "es": 'Radiador antiguo'},
+        'Verlegeabstand': {"en": 'Pipe spacing', "tr": 'Boru aralığı', "es": 'Separación de tubos'},
+        'Wärmeabgabe im Haus': {"en": 'Heat emitters in the house', "tr": 'Evdeki ısı yayıcılar',
+                                "es": 'Emisores de calor en la vivienda'},
+        'Heizleistung': {"en": 'Heating output', "tr": 'Isıtma gücü', "es": 'Potencia calorífica'},
+        'Altanlage': {"en": 'Existing system', "tr": 'Mevcut sistem', "es": 'Instalación existente'},
+        'Zählerschrank muss ertüchtigt werden': {
+            "en": 'Meter cabinet needs upgrading', "tr": 'Sayaç panosu güçlendirilmeli',
+            "es": 'Hay que adecuar el cuadro de contadores'},
+        'Boden vor dem Ofen': {"en": 'Floor in front of the stove', "tr": 'Sobanın önündeki zemin',
+                               "es": 'Suelo delante de la estufa'},
+        'Ofen zum Aufstellort': {"en": 'Getting the stove into place', "tr": 'Sobanın yerine taşınması',
+                                 "es": 'Llevar la estufa a su sitio'},
+        'Anschluss am Kamin': {"en": 'Connection to the chimney', "tr": 'Bacaya bağlantı',
+                               "es": 'Conexión a la chimenea'},
+        'Rauchrohr': {"en": 'Flue pipe', "tr": 'Duman borusu', "es": 'Tubo de humos'},
+        'Dacheindeckung': {"en": 'Roof covering', "tr": 'Çatı kaplaması', "es": 'Cubrición del tejado'},
+        'Zählerschrank muss erneuert werden': {
+            "en": 'Meter cabinet needs replacing', "tr": 'Sayaç panosu yenilenmeli',
+            "es": 'Hay que renovar el cuadro de contadores'},
+        'Befestigung': {"en": 'Fixing', "tr": 'Sabitleme', "es": 'Fijación'},
+        'Netz oder Plane': {"en": 'Net or sheeting', "tr": 'File veya branda', "es": 'Red o lona'},
+        'Standzeit': {"en": 'Hire period', "tr": 'Kiralama süresi', "es": 'Tiempo de montaje'},
+        'Fahrzeugklasse': {"en": 'Vehicle class', "tr": 'Araç sınıfı', "es": 'Categoría del vehículo'},
+        'Leistung': {"en": 'Service', "tr": 'Hizmet', "es": 'Servicio'},
+        'RDKS-Sensoren anlernen': {"en": 'Program TPMS sensors', "tr": 'TPMS sensörlerini tanıt',
+                                   "es": 'Programar sensores TPMS'},
+        'E-Bike (Software, Motor und Akku prüfen)': {
+            "en": 'E-bike (check software, motor and battery)',
+            "tr": 'E-bisiklet (yazılım, motor ve akü kontrolü)',
+            "es": 'Bicicleta eléctrica (revisar software, motor y batería)'},
+    },
+    "OPTIONS": {
+        'Tondachziegel (Falzziegel)': {"en": 'Clay tiles (interlocking)', "tr": 'Kil kiremit (geçmeli)',
+                                       "es": 'Teja cerámica (de encaje)'},
+        'Betondachstein': {"en": 'Concrete tiles', "tr": 'Beton kiremit', "es": 'Teja de hormigón'},
+        'Biberschwanz': {"en": 'Plain tiles (beaver tail)', "tr": 'Kunduz kuyruğu kiremit',
+                         "es": 'Teja plana (cola de castor)'},
+        'Schiefer': {"en": 'Slate', "tr": 'Arduvaz', "es": 'Pizarra'},
+        'Satteldach oder Pultdach': {"en": 'Gable or mono-pitch roof', "tr": 'Beşik veya tek eğimli çatı',
+                                     "es": 'Cubierta a dos aguas o a un agua'},
+        'Walmdach, Gauben oder Kehlen': {"en": 'Hip roof, dormers or valleys',
+                                         "tr": 'Kırma çatı, çatı penceresi veya dere',
+                                         "es": 'Cubierta a cuatro aguas, buhardillas o limahoyas'},
+        'Ziegel oder Betonstein': {"en": 'Clay or concrete tiles', "tr": 'Kil veya beton kiremit',
+                                   "es": 'Teja cerámica o de hormigón'},
+        'Faserzementplatten (vor 1990)': {"en": 'Fibre-cement sheets (before 1990)',
+                                          "tr": 'Lifli çimento levhalar (1990 öncesi)',
+                                          "es": 'Placas de fibrocemento (anteriores a 1990)'},
+        'Fallrohre werden mit erneuert': {"en": 'Downpipes are renewed too',
+                                          "tr": 'İniş boruları da yenilenir',
+                                          "es": 'También se renuevan las bajantes'},
+        'Nur die Rinne, Fallrohre bleiben': {"en": 'Gutter only, downpipes stay',
+                                             "tr": 'Sadece oluk, iniş boruları kalır',
+                                             "es": 'Solo el canalón, las bajantes se quedan'},
+        'Titanzink': {"en": 'Titanium zinc', "tr": 'Titanyum çinko', "es": 'Zinc titanio'},
+        'Altaufbau entfernen, neu dämmen und abdichten': {
+            "en": 'Remove old build-up, insulate and waterproof anew',
+            "tr": 'Eski katmanları sök, yeniden yalıt ve su yalıtımı yap',
+            "es": 'Retirar el paquete antiguo, aislar e impermeabilizar de nuevo'},
+        'Neue Dämmung und Abdichtung auf den Bestand': {
+            "en": 'New insulation and waterproofing on the existing roof',
+            "tr": 'Mevcut çatı üzerine yeni yalıtım ve su yalıtımı',
+            "es": 'Nuevo aislamiento e impermeabilización sobre lo existente'},
+        'Nur neue Abdichtung auf den Bestand': {
+            "en": 'New waterproofing only, on the existing roof',
+            "tr": 'Sadece mevcut çatı üzerine yeni su yalıtımı',
+            "es": 'Solo nueva impermeabilización sobre lo existente'},
+        'Bestehender Randabschluss bleibt': {"en": 'Existing roof edge stays',
+                                             "tr": 'Mevcut çatı kenarı kalır',
+                                             "es": 'Se mantiene el remate existente'},
+        'Attika-Abdeckung aus Blech erneuern': {"en": 'Renew metal parapet capping',
+                                                "tr": 'Metal parapet kapağını yenile',
+                                                "es": 'Renovar la albardilla metálica del peto'},
+        'Flachheizkörper Typ 22 (Standard)': {"en": 'Panel radiator type 22 (standard)',
+                                              "tr": 'Panel radyatör tip 22 (standart)',
+                                              "es": 'Radiador de panel tipo 22 (estándar)'},
+        'Flachheizkörper Typ 11 (einlagig)': {"en": 'Panel radiator type 11 (single)',
+                                              "tr": 'Panel radyatör tip 11 (tek panel)',
+                                              "es": 'Radiador de panel tipo 11 (simple)'},
+        'Flachheizkörper Typ 33 (dreilagig)': {"en": 'Panel radiator type 33 (triple)',
+                                               "tr": 'Panel radyatör tip 33 (üç panel)',
+                                               "es": 'Radiador de panel tipo 33 (triple)'},
+        'Badheizkörper': {"en": 'Bathroom radiator', "tr": 'Banyo radyatörü', "es": 'Radiador de baño'},
+        'Designheizkörper': {"en": 'Designer radiator', "tr": 'Dekoratif radyatör',
+                             "es": 'Radiador de diseño'},
+        'Anschlussmaß passt': {"en": 'Connection spacing fits', "tr": 'Bağlantı ölçüsü uyuyor',
+                               "es": 'La distancia de conexión coincide'},
+        'Anschluss muss angepasst werden': {"en": 'Connection needs adapting',
+                                            "tr": 'Bağlantının uyarlanması gerekiyor',
+                                            "es": 'Hay que adaptar la conexión'},
+        'Neues voreinstellbares Ventil': {"en": 'New pre-settable valve', "tr": 'Yeni ön ayarlı vana',
+                                          "es": 'Válvula nueva preajustable'},
+        'Vorhandenes Ventil bleibt': {"en": 'Existing valve stays', "tr": 'Mevcut vana kalır',
+                                      "es": 'Se mantiene la válvula existente'},
+        'Stahl-Flachheizkörper': {"en": 'Steel panel radiator', "tr": 'Çelik panel radyatör',
+                                  "es": 'Radiador de panel de acero'},
+        'Gussradiator (schwer)': {"en": 'Cast-iron radiator (heavy)', "tr": 'Döküm radyatör (ağır)',
+                                  "es": 'Radiador de fundición (pesado)'},
+        'Rohboden, alter Estrich ist schon entfernt': {
+            "en": 'Bare slab, old screed already removed',
+            "tr": 'Kaba zemin, eski şap zaten sökülmüş',
+            "es": 'Forjado desnudo, solera antigua ya retirada'},
+        'Belag und alter Estrich müssen erst entfernt werden': {
+            "en": 'Floor covering and old screed must be removed first',
+            "tr": 'Önce kaplama ve eski şap sökülmeli',
+            "es": 'Primero hay que retirar el pavimento y la solera antigua'},
+        'Standard (etwa 15 cm)': {"en": 'Standard (about 15 cm)', "tr": 'Standart (yaklaşık 15 cm)',
+                                  "es": 'Estándar (unos 15 cm)'},
+        'Eng (etwa 10 cm, Bad oder Altbau)': {"en": 'Close (about 10 cm, bathroom or old building)',
+                                              "tr": 'Sık (yaklaşık 10 cm, banyo veya eski bina)',
+                                              "es": 'Junta (unos 10 cm, baño o edificio antiguo)'},
+        'Noppenplatte': {"en": 'Studded panel', "tr": 'Kabaralı plaka', "es": 'Placa de tetones'},
+        'Tackersystem': {"en": 'Tacker system', "tr": 'Zımbalı sistem', "es": 'Sistema de grapado'},
+        'Trockensystem mit Wärmeleitblechen': {"en": 'Dry system with heat-conducting plates',
+                                               "tr": 'Isı iletim saclı kuru sistem',
+                                               "es": 'Sistema seco con chapas difusoras'},
+        'Heizkörper (höhere Vorlauftemperatur)': {"en": 'Radiators (higher flow temperature)',
+                                                  "tr": 'Radyatörler (yüksek gidiş sıcaklığı)',
+                                                  "es": 'Radiadores (mayor temperatura de impulsión)'},
+        'Fußbodenheizung (Niedertemperatur)': {"en": 'Underfloor heating (low temperature)',
+                                               "tr": 'Yerden ısıtma (düşük sıcaklık)',
+                                               "es": 'Suelo radiante (baja temperatura)'},
+        '9 bis 12 kW (Einfamilienhaus)': {"en": '9 to 12 kW (detached house)',
+                                          "tr": '9 ila 12 kW (müstakil ev)',
+                                          "es": '9 a 12 kW (vivienda unifamiliar)'},
+        'Bis 8 kW': {"en": 'Up to 8 kW', "tr": '8 kW’a kadar', "es": 'Hasta 8 kW'},
+        '13 bis 16 kW': {"en": '13 to 16 kW', "tr": '13 ila 16 kW', "es": '13 a 16 kW'},
+        'Gas- oder Ölkessel ohne Tank': {"en": 'Gas or oil boiler without tank',
+                                         "tr": 'Tanksız gaz veya yağ kazanı',
+                                         "es": 'Caldera de gas o gasóleo sin depósito'},
+        'Ölkessel mit Tank': {"en": 'Oil boiler with tank', "tr": 'Tanklı yağ kazanı',
+                              "es": 'Caldera de gasóleo con depósito'},
+        'Keine Altanlage (Neubau)': {"en": 'No existing system (new build)',
+                                     "tr": 'Mevcut sistem yok (yeni bina)',
+                                     "es": 'Sin instalación existente (obra nueva)'},
+        'Brennbar (Holz, Laminat, Teppich)': {"en": 'Combustible (wood, laminate, carpet)',
+                                              "tr": 'Yanıcı (ahşap, laminat, halı)',
+                                              "es": 'Combustible (madera, laminado, moqueta)'},
+        'Nicht brennbar (Fliesen, Stein)': {"en": 'Non-combustible (tiles, stone)',
+                                            "tr": 'Yanmaz (fayans, taş)',
+                                            "es": 'No combustible (baldosa, piedra)'},
+        'Wird von uns hingetragen und aufgestellt': {"en": 'We carry it in and set it up',
+                                                     "tr": 'Biz taşır ve kurarız',
+                                                     "es": 'La llevamos e instalamos nosotros'},
+        'Steht bereits am Aufstellort': {"en": 'Already in place', "tr": 'Zaten yerinde duruyor',
+                                         "es": 'Ya está en su sitio'},
+        'Anschlussöffnung mit Wandfutter vorhanden': {"en": 'Opening with wall sleeve already there',
+                                                      "tr": 'Duvar kovanlı bağlantı açıklığı mevcut',
+                                                      "es": 'Ya hay abertura con manguito de pared'},
+        'Kamin muss angebohrt werden, neues Wandfutter': {
+            "en": 'Chimney must be drilled, new wall sleeve',
+            "tr": 'Baca delinmeli, yeni duvar kovanı',
+            "es": 'Hay que perforar la chimenea, manguito nuevo'},
+        'Kurz und gerade': {"en": 'Short and straight', "tr": 'Kısa ve düz', "es": 'Corto y recto'},
+        'Länger oder mit Bögen': {"en": 'Longer or with bends', "tr": 'Daha uzun veya dirsekli',
+                                  "es": 'Más largo o con codos'},
+        'Blech- oder Trapezdach': {"en": 'Metal or trapezoidal sheet roof', "tr": 'Sac veya trapez çatı',
+                                   "es": 'Cubierta de chapa o chapa grecada'},
+        'Biber, Schiefer oder Faserzement': {"en": 'Plain tiles, slate or fibre cement',
+                                             "tr": 'Kunduz kuyruğu, arduvaz veya lifli çimento',
+                                             "es": 'Teja plana, pizarra o fibrocemento'},
+        'Stahl feuerverzinkt': {"en": 'Hot-dip galvanised steel', "tr": 'Sıcak daldırma galvanizli çelik',
+                                "es": 'Acero galvanizado en caliente'},
+        'Edelstahl': {"en": 'Stainless steel', "tr": 'Paslanmaz çelik', "es": 'Acero inoxidable'},
+        'Edelstahl mit Glasfüllung': {"en": 'Stainless steel with glass infill',
+                                      "tr": 'Cam dolgulu paslanmaz çelik',
+                                      "es": 'Acero inoxidable con relleno de vidrio'},
+        'Von oben aufgesetzt': {"en": 'Top-mounted', "tr": 'Üstten monte', "es": 'Anclado por arriba'},
+        'Seitlich an der Deckenstirn': {"en": 'Side-mounted on the slab edge',
+                                        "tr": 'Döşeme alnına yandan', "es": 'Lateral en el canto del forjado'},
+        'Durch eine Wärmedämmung (Spezialanker)': {"en": 'Through insulation (special anchors)',
+                                                   "tr": 'Isı yalıtımı içinden (özel ankraj)',
+                                                   "es": 'A través del aislamiento (anclajes especiales)'},
+        '4 Wochen (im Preis)': {"en": '4 weeks (included)', "tr": '4 hafta (fiyata dahil)',
+                                "es": '4 semanas (incluidas)'},
+        '6 Wochen': {"en": '6 weeks', "tr": '6 hafta', "es": '6 semanas'},
+        '8 Wochen': {"en": '8 weeks', "tr": '8 hafta', "es": '8 semanas'},
+        '12 Wochen': {"en": '12 weeks', "tr": '12 hafta', "es": '12 semanas'},
+        'Ein Schadensbild': {"en": 'One type of damage', "tr": 'Tek hasar türü', "es": 'Un tipo de daño'},
+        'Mehrere Schadensbilder oder ganzes Gebäude': {
+            "en": 'Several types of damage or the whole building',
+            "tr": 'Birden fazla hasar türü veya tüm bina',
+            "es": 'Varios tipos de daño o todo el edificio'},
+        'Kompakt- und Mittelklasse': {"en": 'Compact and mid-size', "tr": 'Kompakt ve orta sınıf',
+                                      "es": 'Compacto y gama media'},
+        'Kleinwagen': {"en": 'Small car', "tr": 'Küçük otomobil', "es": 'Utilitario'},
+        'SUV, Transporter oder Sonderöl': {"en": 'SUV, van or special oil',
+                                           "tr": 'SUV, kamyonet veya özel yağ',
+                                           "es": 'SUV, furgoneta o aceite especial'},
+        'Räderwechsel (Kompletträder umstecken)': {"en": 'Wheel change (swap complete wheels)',
+                                                   "tr": 'Jant değişimi (komple tekerlekleri değiştir)',
+                                                   "es": 'Cambio de ruedas (ruedas completas)'},
+        'Reifenwechsel (Reifen auf die Felgen montieren und wuchten)': {
+            "en": 'Tyre change (mount tyres on rims and balance)',
+            "tr": 'Lastik değişimi (lastikleri jantlara tak ve balans yap)',
+            "es": 'Cambio de neumáticos (montar en llanta y equilibrar)'},
+        'Standard-Inspektion': {"en": 'Standard inspection', "tr": 'Standart bakım',
+                                "es": 'Revisión estándar'},
+        'Große Inspektion (Lager und Naben zerlegen und fetten)': {
+            "en": 'Major inspection (strip and grease bearings and hubs)',
+            "tr": 'Büyük bakım (rulman ve göbekleri sök ve yağla)',
+            "es": 'Revisión completa (desmontar y engrasar rodamientos y bujes)'},
+    },
+    "QUOTE_LINES": {
+        'First, Grat und Ortgang (anteilig je m²)': {
+            "en": 'Ridge, hip and verge (pro rata per m²)', "tr": 'Mahya, kırma ve saçak kenarı (m² başına oransal)',
+            "es": 'Cumbrera, limatesa y borde lateral (proporcional por m²)'},
+        'Altrinne und Fallrohre demontieren': {"en": 'Remove old gutter and downpipes',
+                                               "tr": 'Eski oluğu ve iniş borularını sök',
+                                               "es": 'Desmontar canalón y bajantes antiguos'},
+        'Rinne mit Haken, Stutzen und Endböden': {"en": 'Gutter with hangers, outlets and end caps',
+                                                  "tr": 'Askı, ağız ve kapaklarıyla oluk',
+                                                  "es": 'Canalón con ganchos, embocaduras y tapas'},
+        'Fallrohr montieren (etwa 1 m je m Rinne)': {"en": 'Fit downpipe (about 1 m per m of gutter)',
+                                                     "tr": 'İniş borusu montajı (oluk metresi başına yaklaşık 1 m)',
+                                                     "es": 'Montar bajante (aprox. 1 m por m de canalón)'},
+        'Altabdichtung abtragen und entsorgen': {"en": 'Strip and dispose of old waterproofing',
+                                                 "tr": 'Eski su yalıtımını sök ve bertaraf et',
+                                                 "es": 'Retirar y eliminar la impermeabilización antigua'},
+        'Untergrund vorbereiten, Voranstrich': {"en": 'Prepare substrate, primer',
+                                                "tr": 'Zemini hazırla, astar', "es": 'Preparar el soporte, imprimación'},
+        'Dampfsperre': {"en": 'Vapour barrier', "tr": 'Buhar kesici', "es": 'Barrera de vapor'},
+        'Gefälledämmung verlegen': {"en": 'Lay tapered insulation', "tr": 'Eğimli yalıtım döşe',
+                                    "es": 'Colocar aislamiento con pendiente'},
+        'Anfahrt': {"en": 'Travel', "tr": 'Yol', "es": 'Desplazamiento'},
+        'Anfahrt, Anlage entleeren, wieder befüllen und entlüften': {
+            "en": 'Travel, drain, refill and bleed the system',
+            "tr": 'Yol, tesisatı boşalt, yeniden doldur ve havasını al',
+            "es": 'Desplazamiento, vaciar, rellenar y purgar la instalación'},
+        'Systemplatte und Randdämmstreifen verlegen': {"en": 'Lay system panel and edge insulation strip',
+                                                       "tr": 'Sistem plakası ve kenar yalıtım şeridini döşe',
+                                                       "es": 'Colocar placa de sistema y banda perimetral'},
+        'Heizkreisverteiler, Stellantriebe und Druckprobe (anteilig je m²)': {
+            "en": 'Manifold, actuators and pressure test (pro rata per m²)',
+            "tr": 'Kollektör, aktüatörler ve basınç testi (m² başına oransal)',
+            "es": 'Colector, actuadores y prueba de presión (proporcional por m²)'},
+        'Fundament, Kondensatablauf und Wanddurchführung': {
+            "en": 'Base, condensate drain and wall penetration',
+            "tr": 'Temel, yoğuşma suyu tahliyesi ve duvar geçişi',
+            "es": 'Bancada, desagüe de condensados y paso de muro'},
+        'Aufstellung, Hydraulik und Elektroanschluss': {
+            "en": 'Installation, hydraulics and electrical connection',
+            "tr": 'Kurulum, hidrolik ve elektrik bağlantısı',
+            "es": 'Instalación, hidráulica y conexión eléctrica'},
+        'Hydraulischer Abgleich': {"en": 'Hydraulic balancing', "tr": 'Hidrolik dengeleme',
+                                   "es": 'Equilibrado hidráulico'},
+        'Ofen anliefern, tragen und aufstellen': {"en": 'Deliver, carry in and set up the stove',
+                                                  "tr": 'Sobayı getir, taşı ve kur',
+                                                  "es": 'Entregar, subir e instalar la estufa'},
+        'DC-Verkabelung': {"en": 'DC wiring', "tr": 'DC kablolama', "es": 'Cableado de CC'},
+        'AC-Anschluss, Zählerplatz, Inbetriebnahme und Anmeldung beim Netzbetreiber': {
+            "en": 'AC connection, meter position, commissioning and grid registration',
+            "tr": 'AC bağlantısı, sayaç yeri, devreye alma ve şebeke kaydı',
+            "es": 'Conexión de CA, cuadro de contador, puesta en marcha y alta ante la distribuidora'},
+        'Anfahrt und Unterlagen sichten': {"en": 'Travel and reviewing documents',
+                                           "tr": 'Yol ve belgelerin incelenmesi',
+                                           "es": 'Desplazamiento y revisión de documentos'},
+        'Anfahrt, Aufmaß vor Ort und Einrichten': {"en": 'Travel, on-site measuring and setting up',
+                                                   "tr": 'Yol, yerinde ölçü ve hazırlık',
+                                                   "es": 'Desplazamiento, medición in situ y preparación'},
+        'Transport und Anfahrt': {"en": 'Transport and travel', "tr": 'Nakliye ve yol',
+                                  "es": 'Transporte y desplazamiento'},
+        'Fahrzeugannahme und Dokumentation': {"en": 'Vehicle check-in and documentation',
+                                              "tr": 'Araç kabulü ve kayıt',
+                                              "es": 'Recepción del vehículo y documentación'},
+        'Räder umstecken und Luftdruck prüfen': {"en": 'Swap wheels and check tyre pressure',
+                                                 "tr": 'Tekerlekleri değiştir ve lastik basıncını kontrol et',
+                                                 "es": 'Cambiar ruedas y comprobar la presión'},
+        'Fahrradannahme und Probefahrt': {"en": 'Bike check-in and test ride',
+                                          "tr": 'Bisiklet kabulü ve test sürüşü',
+                                          "es": 'Recepción de la bici y prueba'},
+        'Inspektion: Schaltung, Bremsen und Lager einstellen': {
+            "en": 'Inspection: adjust gears, brakes and bearings',
+            "tr": 'Bakım: vites, fren ve rulman ayarı',
+            "es": 'Revisión: ajustar cambio, frenos y rodamientos'},
+    },
+    "NOTES": {
+        'Abnahme und Bescheinigung durch den Schornsteinfeger sind nicht enthalten.': {
+            "en": 'Acceptance and certification by the chimney sweep are not included.',
+            "tr": 'Baca temizleyicisinin kabulü ve belgesi dahil değildir.',
+            "es": 'La inspección y el certificado del deshollinador no están incluidos.'},
+        'Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen und Entsorgen der Altdeckung sind nicht enthalten; sie erfolgen durch einen dafür zugelassenen Fachbetrieb.': {
+            "en": 'Fibre-cement sheets from before 1990 may contain asbestos. Removing and disposing of the old covering is not included; it is done by a specialist firm licensed for it.',
+            "tr": '1990 öncesine ait lifli çimento levhalar asbest içerebilir. Eski kaplamanın sökülmesi ve bertarafı dahil değildir; bu iş için yetkili bir uzman firma tarafından yapılır.',
+            "es": 'Las placas de fibrocemento anteriores a 1990 pueden contener amianto. La retirada y eliminación de la cubrición antigua no están incluidas; las realiza una empresa especializada autorizada.'},
+        'Entleeren, Reinigen und Entsorgen des Öltanks sind nicht enthalten und werden gesondert angeboten.': {
+            "en": 'Emptying, cleaning and disposing of the oil tank are not included and are quoted separately.',
+            "tr": 'Yağ tankının boşaltılması, temizlenmesi ve bertarafı dahil değildir; ayrıca teklif edilir.',
+            "es": 'El vaciado, la limpieza y la eliminación del depósito de gasóleo no están incluidos y se presupuestan aparte.'},
+        'Das Entfernen von Bodenbelag und altem Estrich ist im Preis berücksichtigt.': {
+            "en": 'Removing the floor covering and old screed is included in the price.',
+            "tr": 'Zemin kaplaması ve eski şapın sökülmesi fiyata dahildir.',
+            "es": 'La retirada del pavimento y de la solera antigua está incluida en el precio.'},
+    },
+}
+for _name, _rows in _GEBAEUDE_WAVE_C.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave C row duplicates an existing row"
+    _table.update(_rows)
+
 
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one

@@ -1,4 +1,5 @@
 from schema import JobType as J, Operation as Op
+from gebaeude_forms import GEBAEUDE_FORMS as GF
 
 # ══ Bauen & Renovieren (1,224 businesses — largest building group) ════
 BAUEN = [
@@ -29,25 +30,50 @@ BAUEN = [
       ]),
     J(key="metallbau.gelaender", trade="metallbau", group="Bauen & Renovieren",
       segment="Metallbau", label_de="Geländer fertigen und montieren", unit="lfm",
-      setup_hours=(1.5, 3.0), typical_size=(3, 15),
-      market_band_at=(180, 480), market_band_de=(190, 520), confidence="low",
+      # geb-11: the Aufmaß is one visit per job, not 0.10-0.20 h per metre;
+      # it moves into the setup (1-2 h on top of the 1.5-3 h). A railing
+      # fitted to a finished slab makes no dust to protect against (geb-10).
+      messy=False, setup_label_de="Anfahrt, Aufmaß vor Ort und Einrichten",
+      setup_hours=(2.5, 5.0), typical_size=(3, 15),
+      # clean-invoice.com "Kosten und Kalkulation Metallbau" (11.02.2026, DE):
+      # Stahl verzinkt 200-350 EUR/lfm at the default answer; Edelstahl
+      # 350-600 and Glas +100-200 are reached through `mb_ausfuehrung`. AT has
+      # no source; the DE band is used for both and the job stays "low".
+      market_band_at=(200, 350), market_band_de=(200, 350), confidence="low",
+      sources=["clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau (11.02.2026): "
+               "Geländer verzinkt 200-350, Edelstahl 350-600 EUR/lfm, Glasfüllung "
+               "+100-200 EUR/lfm; Metallbauer 55-85 EUR/h net, DE"],
       note_keys=["aufmass_vor_fertigung", "absturzsicherung_norm"],
+      guided_form=GF["metallbau.gelaender"],
       operations=[
-          Op("aufmass", "Aufmaß vor Ort", "lfm", (0.10, 0.20)),
           Op("fertigung", "Fertigung in der Werkstatt", "lfm", (1.2, 2.4),
              material_per_unit=(70, 160)),
           Op("montage", "Montage und Verankerung", "lfm", (0.6, 1.2)),
       ]),
     J(key="geruest.standard", trade="geruest", group="Bauen & Renovieren",
       segment="Gerüstbau", label_de="Fassadengerüst (Auf-/Abbau + 4 Wochen)",
-      unit="m2", setup_hours=(1.5, 3.0), typical_size=(80, 300),
-      market_band_at=(6, 14), market_band_de=(6, 15), confidence="medium",
+      # geb-14, per the review (jobs.md §11): no protective setup for a
+      # scaffold (messy False); the fixed block is the lorry and the crew's
+      # drive (4-7 h), and DE has the 1,200 EUR minimum (schema.py).
+      unit="m2", messy=False, setup_label_de="Transport und Anfahrt",
+      setup_hours=(4.0, 7.0), typical_size=(80, 300),
+      # meister-job.de "Was kostet ein Baugerüst" (02.09.2026, net example):
+      # 5-9 EUR/m² incl. Auf-/Abbau and 4 weeks, worked example 8.50; the
+      # review's DE band 6-11. expert-zoom AT 2026 (search extract): 150 m²
+      # ≈ 13-16 EUR/m²; the review's AT band 8-15.
+      market_band_at=(8, 15), market_band_de=(6, 11), confidence="medium",
+      sources=["meister-job.de/was-kosten-baugeruest-mieten (02.09.2026): 5-9 EUR/m² inkl. "
+               "4 Wochen, mit Netz 8-12, Verlängerung 0.40-1.40 EUR/m²/Woche, Mindestpreis "
+               "ca. 1,200 EUR, net example, DE",
+               "expert-zoom.com/at (2026, search extract): 150 m² Miete 900-1,350 + "
+               "Auf-/Abbau 1,050-1,125 EUR, AT"],
       note_keys=["standzeit", "genehmigung_strasse"],
+      guided_form=GF["geruest.standard"],
       operations=[
-          Op("aufbau", "Gerüst aufbauen", "m2", (0.05, 0.09)),
+          Op("aufbau", "Gerüst aufbauen", "m2", (0.05, 0.08)),
           Op("miete", "Gerüstmiete 4 Wochen", "m2", (0.0, 0.0), kind="material",
-             material_per_unit=(2.20, 4.50)),
-          Op("abbau", "Gerüst abbauen", "m2", (0.03, 0.06)),
+             material_per_unit=(1.50, 3.00)),
+          Op("abbau", "Gerüst abbauen", "m2", (0.03, 0.05)),
       ]),
     # Priced as AK Wien surveys it: one price per opening, and the time of
     # day and the lock as surcharges on that price (svc-03, mon-05; the

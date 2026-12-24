@@ -264,10 +264,12 @@ _FOLD = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "ß": "s",
 # end of the second row rather than in the middle of it.
 OFFERED_TRADES = (
     "maler", "fliesen", "elektrik", "sanitaer", "garten", "montage", "reinigung",
-    # Each has sourced market bands and its own hourly rates in the catalogue,
-    # so offering them prices nothing that was not already priced. The trades
-    # below these (one to three jobs each) stay hidden: a trade card that
-    # opens onto one template promises a calculator that is not there.
+    # Each has its own hourly rates in the catalogue, and since catalogue
+    # Wave C every Dach and Heizung template asks its own price drivers and
+    # names its market sources in `sources` (geb-17). Not every band is
+    # sourced in both countries — `confidence` says where it is not. The
+    # trades below these (one to three jobs each) stay hidden: a trade card
+    # that opens onto one template promises a calculator that is not there.
     "boden", "fenster", "dach", "heizung",
 )
 
@@ -939,7 +941,10 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # the labour lines only. Without one (DE) the setup carries the factor.
     setup_factor = (1.0 if emergency and _notdienst_fee_priced(
         job, country, want_tier, dropped) else notdienst)
-    _line(kind="labor", description=SETUP_LABEL, qty=_mid(setup), unit="h",
+    # A job may name its own setup wording (geb-18): a workshop, a desk or a
+    # drained heating system is not "Schutzmaßnahmen".
+    _line(kind="labor", description=job.get("setup_label_de") or SETUP_LABEL,
+          qty=_mid(setup), unit="h",
           unit_price=(setup_rate if setup_rate is not None else h_mid) * setup_factor,
           uplift=setup_factor, rate_key=setup_rate_key(job),
           rate_source="pro" if setup_rate is not None else rate_basis,
