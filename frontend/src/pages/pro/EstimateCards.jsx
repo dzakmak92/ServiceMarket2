@@ -428,6 +428,91 @@ function OptionalOffers({ est, on, onToggle, t, tid }) {
 }
 
 /**
+ * Wave E P04: what goes with this price, never inside it.
+ *
+ * "Passt dazu" (market_at-11): other jobs a pro offers on the same visit,
+ * with the reason; one tap adds a job this page shows. "Förderung"
+ * (heizung-06): the subsidy programmes for this job in the business's
+ * country, with the indicative range for the expected application date and
+ * how to apply (KfW before the work starts, the Austrian Kesseltausch after
+ * it). Both come with the estimate (`cross_sell`, `subsidies`).
+ */
+const deDate = (iso) => String(iso || '').split('-').reverse().join('.');
+
+function Extras({ est, linkTo, onAdd, t, tid }) {
+  const cross = est?.cross_sell || [];
+  const subs = est?.subsidies || [];
+  if (!cross.length && !subs.length) return null;
+  return (
+    <div className="mt-3 space-y-2" data-testid={`estimate-extras-${tid}`}>
+      {subs.length > 0 && (
+        <div className="rounded-[11px] border border-teal/25 bg-teal/[.05] px-2.5 py-2"
+             data-testid={`estimate-subsidies-${tid}`}>
+          <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+            {t('est_subsidy_title')}
+          </p>
+          {subs.map((s) => (
+            <div key={s.key} className="text-[11px] leading-snug text-ink mb-1 last:mb-0"
+                 data-testid={`estimate-subsidy-${tid}-${s.key}`}>
+              <span className="font-bold">{s.label || s.label_de}</span>
+              {s.range_eur ? (
+                <span className="block tabular-nums">
+                  {s.range_eur[0] === s.range_eur[1]
+                    ? t('est_subsidy_amount', { v: fmtEur(s.range_eur[0]) })
+                    : t('est_subsidy_range', { lo: fmtEur(s.range_eur[0]), hi: fmtEur(s.range_eur[1]) })}
+                  {s.valid_until ? ` · ${t('est_subsidy_valid', { d: deDate(s.valid_until) })}` : ''}
+                </span>
+              ) : (
+                <span className="block text-ink-soft">{t('est_subsidy_no_amount')}</span>
+              )}
+              <span className="block text-[10px] text-ink-muted">
+                {s.apply_before_start ? t('est_subsidy_before') : null}
+                {s.register_first ? t('est_subsidy_register_first') : null}
+                {s.alternative_to?.length ? t('est_subsidy_alternative') : null}
+                {s.opens_on ? ` ${t('est_subsidy_opens', { d: deDate(s.opens_on) })}` : null}
+              </span>
+            </div>
+          ))}
+          <p className="text-[9.5px] text-ink-muted mt-1">{t('est_subsidy_hint')}</p>
+        </div>
+      )}
+      {cross.length > 0 && (
+        <div data-testid={`estimate-cross-sell-${tid}`}>
+          <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+            {t('est_cross_sell_title')}
+          </p>
+          <div className="rounded-[11px] border border-rule overflow-hidden">
+            {cross.map((c) => {
+              const section = linkTo ? linkTo(c.job_key) : null;
+              return (
+                <div key={c.job_key}
+                     className="flex items-center gap-2 px-2.5 py-2 border-b border-rule/60
+                                last:border-b-0 bg-paper">
+                  <span className="flex-1 min-w-0 text-[11.5px] font-bold text-ink leading-snug">
+                    {c.label || c.label_de}
+                    <span className="block text-[9.5px] font-semibold text-ink-muted">
+                      {c.reason || c.reason_de}
+                    </span>
+                  </span>
+                  {section && (
+                    <button type="button" onClick={() => onAdd(c.job_key, section)}
+                            data-testid={`estimate-cross-add-${tid}-${c.job_key}`}
+                            className="shrink-0 rounded-[8px] border border-teal/40 px-2 py-1
+                                       text-[10.5px] font-extrabold text-teal">
+                      {t('est_cross_sell_add')}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * The waste, in kilos before it is in euros.
  *
  * The catalogue prices a tonne — `disposal_per_tonne`, 130–260 €/t for Austrian
@@ -686,7 +771,7 @@ const ZONE = {
 /** One template: a checkbox, and everything it needs once it is checked. */
 function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 onInclude, onOptional, onPerUnit, onDiscount, t, zone, alsoIn, section, vat,
-                status = 'noqty', online = true, onRetry, onQtyDraft }) {
+                status = 'noqty', online = true, onRetry, onQtyDraft, linkTo }) {
   /* The €/unit while somebody is typing into it: the typed string, which may
      be empty (ph-02). Null when the field is not being edited, and then it
      shows what the positions come to, with a German decimal comma. */
@@ -1133,6 +1218,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
             <OptionalOffers est={est} on={state.optionalOn} tid={tid} t={t}
                             onToggle={(rateKey, on) => onOptional(job.key, rateKey, on)} />
             <Waste est={est} t={t} />
+            <Extras est={est} linkTo={linkTo} onAdd={onToggle} t={t} tid={tid} />
           </div>
 
           {footer && <div className="mt-3"><Note note={footer} /></div>}
@@ -1696,7 +1782,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      the customer may not be chosen yet, and a business customer gets none. */
   const tax35a = vat?.country === 'DE' && chosen.length > 0
     ? credit35a(chosen.map(([k, p], i) => ({
-      lines: merged.positions[i]?.lines || [], pct: pctOf(p, k), rate: rateOf(p) })))
+      lines: merged.positions[i]?.lines || [], pct: pctOf(p, k), rate: rateOf(p),
+      cls: p.est?.tax_35a_class })))
     : null;
   /* What the merge did, said under the total so the figure is not a mystery
      beside the sum of the cards. */
@@ -1849,6 +1936,13 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      zone's sections contiguously for exactly this reason; if that ever stops
      being true this renders it as two panels rather than silently reordering
      the sections behind the pro's back. */
+  /* Wave E P04: a "Passt dazu" job this page shows can be added in one tap,
+     into the first section that lists it; one already ticked is not offered. */
+  const sectionOf = {};
+  groups.forEach((sec) => (sec.rows || []).forEach((r) => {
+    if (!(r.key in sectionOf)) sectionOf[r.key] = sec.key;
+  }));
+  const linkTo = (key) => (sectionOf[key] && !picked[key]?.checked ? sectionOf[key] : null);
   const bands = [];
   shown.forEach((sec) => {
     const last = bands[bands.length - 1];
@@ -1922,7 +2016,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                           onInclude={include} onOptional={optional} onPerUnit={perUnit}
                           onDiscount={setDiscount} vat={vat}
                           status={picked[j.key] ? statusOf(picked[j.key]) : 'noqty'}
-                          online={online} onRetry={retry} onQtyDraft={qtyDraft} />
+                          online={online} onRetry={retry} onQtyDraft={qtyDraft}
+                          linkTo={linkTo} />
           ))}
         </div>
       ))}
@@ -1978,7 +2073,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                           onInclude={include} onOptional={optional} onPerUnit={perUnit}
                           onDiscount={setDiscount} vat={vat}
                           status={picked[j.key] ? statusOf(picked[j.key]) : 'noqty'}
-                          online={online} onRetry={retry} onQtyDraft={qtyDraft} />
+                          online={online} onRetry={retry} onQtyDraft={qtyDraft}
+                          linkTo={linkTo} />
                   ))}
                 </div>
               </div>

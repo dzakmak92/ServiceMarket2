@@ -17,7 +17,7 @@ const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         retargetPerUnit, fmtField, needsCheck, sourceRows, fmtAsOf,
         marketRows, asOfLabel, regionNote,
         foldText, searchJobs,
-        optionalOffers, credit35a, CAP_35A,
+        optionalOffers, credit35a, CAP_35A, CAP_35A_HAUSHALTSNAH,
         marketBand } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
@@ -336,6 +336,16 @@ const ranked = searchJobs([
 ], 'boiler').map((j) => j.key);
 ok(ranked.join() === 'x.start,x.inside,x.alias',
    `label start, then label, then alias only (${ranked.join()})`);
+// Wave E P04 (innenausbau-11): a whole phrase in an alias ranks first.
+for (const c of ['AT', 'DE']) {
+  const wand = top(c, 'Wand entfernen');
+  ok(wand[0] === 'abriss.nichttragende_wand', `${c} "Wand entfernen" -> ${wand.slice(0, 3).join(', ')}`);
+}
+const phrase = searchJobs([
+  { key: 'x.scattered', label: 'Wand reinigen', aliases: ['Schimmel entfernen'] },
+  { key: 'x.phrase', label: 'Mauer abbrechen', aliases: ['Wand entfernen'] },
+], 'wand entfernen').map((j) => j.key);
+ok(phrase.join() === 'x.phrase,x.scattered', `phrase before scattered words (${phrase.join()})`);
 ok(top('AT', 'Wasserhahn tropft').join() === top('AT', 'wasserhahn  TROPFT').join(),
    'case and spaces do not matter');
 ok(foldText('Küche') === foldText('Kueche') && foldText('Kueche') === foldText('kuche'),
@@ -374,6 +384,15 @@ const c2 = credit35a([{ lines: [lab], pct: 10, rate: 19 }]);
 ok(Math.abs(c2.credit - 107.1) < 0.001, `after a 10 % Nachlass (${c2.credit})`);
 const big = credit35a([{ lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19 }]);
 ok(big.credit === CAP_35A, 'capped at 1.200 €');
+// Wave E P04 (buyer_vu-04): garden upkeep and cleaning are haushaltsnah, 4.000 €.
+const garden = credit35a([{ lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19, cls: 'haushaltsnah' }]);
+ok(garden.credit === CAP_35A_HAUSHALTSNAH && garden.cap === 4000, 'haushaltsnah capped at 4.000 €');
+const mixed = credit35a([
+  { lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19, cls: 'haushaltsnah' },
+  { lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19 }]);
+ok(mixed.credit === 5200 && mixed.cap === 5200, `both caps on a mixed quote (${mixed.credit})`);
+const none = credit35a([{ lines: [lab], pct: 0, rate: 19, cls: 'none' }]);
+ok(none.credit === 0, 'a job outside the household earns nothing');
 console.log('\n── market values from the price index ──');
 const cell = { p25: 10, median: 12, p75: 14, n: 7, unit: 'm2', region: '11' };
 const mb = marketBand({ unit: 'm²', uplift: 1.2 }, cell);
