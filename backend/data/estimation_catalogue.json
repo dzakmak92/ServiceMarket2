@@ -3122,6 +3122,42 @@
       "de_country": {
         "DE": "Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."
       }
+    },
+    "geruest_enthalten": {
+      "severity": "medium",
+      "de": "Das Fassadengerüst ist im Preis enthalten: An- und Abtransport, Auf- und Abbau und vier Wochen Standzeit."
+    },
+    "silikat_untergrund": {
+      "severity": "medium",
+      "de": "Silikatfarbe haftet nur auf mineralischem Untergrund wie Kalk-, Zement- oder Silikatputz. Auf Dispersionsanstrichen ist vorher eine Probefläche anzulegen."
+    },
+    "stuck_besichtigung": {
+      "severity": "medium",
+      "de": "Stuckprofile und Rosetten sind nicht im Flächenpreis enthalten. Sie werden nach Besichtigung gesondert angeboten."
+    },
+    "fassade_risse_enthalten": {
+      "severity": "medium",
+      "de": "Das Füllen von Haarrissen ist enthalten. Putzabplatzungen und breitere Risse sind nicht enthalten und werden nach Aufmaß gesondert angeboten."
+    },
+    "fassade_ausbesserung_enthalten": {
+      "severity": "medium",
+      "de": "Das Ausbessern einzelner Putzabplatzungen ist für die angegebene Fläche enthalten. Weitere Schadstellen werden nach Aufmaß abgerechnet."
+    },
+    "fassade_putz_besichtigung": {
+      "severity": "high",
+      "de": "Großflächige Putzschäden müssen vor dem Anstrich saniert werden. Die Putzsanierung ist nicht enthalten und wird nach Besichtigung gesondert angeboten."
+    },
+    "treppenhaus_nutzung": {
+      "severity": "low",
+      "de": "Das Treppenhaus bleibt während der Arbeiten begehbar; Stufen und Podeste werden abgedeckt. Die Bewohner sind vorab von der Hausverwaltung zu informieren."
+    },
+    "metall_rost": {
+      "severity": "medium",
+      "de": "Bei starkem Rost oder abblätterndem Altlack ist eine Entrostung bis auf das blanke Metall nötig. Sie ist nicht enthalten und wird nach Besichtigung angeboten."
+    },
+    "mikrozement_fliesen": {
+      "severity": "medium",
+      "de": "Alte Fliesen müssen fest sitzen. Das Befestigen oder Entfernen loser Fliesen ist nicht enthalten."
     }
   },
   "jobs": [
@@ -3270,6 +3306,10 @@
             [
               "schadhaft",
               "Rissig oder abblätternd"
+            ],
+            [
+              "gipskarton_roh",
+              "Gipskarton roh, Fugen noch offen"
             ]
           ],
           "affects": "variant",
@@ -3312,7 +3352,41 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "gipskarton_roh": [
+              "q2_fugen"
+            ]
+          },
+          "material_uplift_ops": {
+            "gipskarton_neu": [
+              "farbe"
+            ],
+            "altbau_leimfarbe": [
+              "farbe"
+            ],
+            "schadhaft": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "gipskarton_neu": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "raufaser": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "altbau_leimfarbe": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "schadhaft": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
         },
         {
           "key": "farbwechsel",
@@ -3339,7 +3413,18 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "True": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
         },
         {
           "key": "nikotin",
@@ -3366,7 +3451,18 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "True": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
         },
         {
           "key": "moebel",
@@ -3412,6 +3508,16 @@
               "renovierung_bewohnt",
               "altbau_bewohnt"
             ]
+          },
+          "uplift_ops": {
+            "teilweise": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "voll": [
+              "abdecken",
+              "anstrich2"
+            ]
           }
         },
         {
@@ -3449,6 +3555,155 @@
               0.32
             ]
           },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "bis_3_20": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "ueber_3_20": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
+        },
+        {
+          "key": "farbsystem",
+          "label_de": "Farbsystem",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "dispersion",
+              "Dispersionsfarbe (Standard)"
+            ],
+            [
+              "latex",
+              "Latexfarbe, abwaschbar"
+            ],
+            [
+              "silikat",
+              "Silikatfarbe, mineralisch"
+            ],
+            [
+              "premium",
+              "Premium- oder Designfarbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "dispersion",
+          "note_if": {
+            "silikat": "silikat_untergrund"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "latex": [
+              1.7,
+              2.15
+            ],
+            "silikat": [
+              1.95,
+              2.45
+            ],
+            "premium": [
+              1.0,
+              2.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "latex": [
+              "farbe"
+            ],
+            "silikat": [
+              "farbe"
+            ],
+            "premium": [
+              "farbe"
+            ]
+          }
+        },
+        {
+          "key": "farbton",
+          "label_de": "Farbton",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "weiss",
+              "Weiß"
+            ],
+            [
+              "pastell",
+              "Pastellfarbe"
+            ],
+            [
+              "intensiv",
+              "Kräftige, intensive Farbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "weiss",
+          "note_if": {},
+          "help_de": "Kräftige Farbtöne decken schlechter und brauchen oft einen Zwischenanstrich.",
+          "uplift": {
+            "pastell": [
+              0.08,
+              0.33
+            ],
+            "intensiv": [
+              0.12,
+              0.57
+            ]
+          },
+          "material_uplift": {
+            "pastell": [
+              0.08,
+              0.33
+            ],
+            "intensiv": [
+              0.12,
+              0.57
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "pastell": [
+              "farbe"
+            ],
+            "intensiv": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "pastell": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "intensiv": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
+        },
+        {
+          "key": "stuck",
+          "label_de": "Stuck an Decke oder Wand",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "stuck_besichtigung"
+          },
+          "help_de": "",
+          "uplift": {},
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
@@ -3520,6 +3775,29 @@
             1.9
           ],
           "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "q2_fugen",
+          "label_de": "Plattenstöße bandagieren und spachteln (Q2)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.3,
+            0.6
+          ],
+          "waste_factor": 0.1,
           "debris_kg_per_unit": [
             0.0,
             0.0
@@ -3734,6 +4012,10 @@
             [
               "schadhaft",
               "Rissig oder abblätternd"
+            ],
+            [
+              "gipskarton_roh",
+              "Gipskarton roh, Fugen noch offen"
             ]
           ],
           "affects": "variant",
@@ -3776,7 +4058,41 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "gipskarton_roh": [
+              "q2_fugen"
+            ]
+          },
+          "material_uplift_ops": {
+            "gipskarton_neu": [
+              "farbe"
+            ],
+            "altbau_leimfarbe": [
+              "farbe"
+            ],
+            "schadhaft": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "gipskarton_neu": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "raufaser": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "altbau_leimfarbe": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "schadhaft": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
         },
         {
           "key": "nikotin",
@@ -3803,7 +4119,18 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "True": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
         },
         {
           "key": "moebel",
@@ -3849,6 +4176,16 @@
               "renovierung_bewohnt",
               "altbau_bewohnt"
             ]
+          },
+          "uplift_ops": {
+            "teilweise": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "voll": [
+              "abdecken",
+              "anstrich2"
+            ]
           }
         },
         {
@@ -3886,6 +4223,155 @@
               0.32
             ]
           },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "bis_3_20": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "ueber_3_20": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
+        },
+        {
+          "key": "farbsystem",
+          "label_de": "Farbsystem",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "dispersion",
+              "Dispersionsfarbe (Standard)"
+            ],
+            [
+              "latex",
+              "Latexfarbe, abwaschbar"
+            ],
+            [
+              "silikat",
+              "Silikatfarbe, mineralisch"
+            ],
+            [
+              "premium",
+              "Premium- oder Designfarbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "dispersion",
+          "note_if": {
+            "silikat": "silikat_untergrund"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "latex": [
+              1.7,
+              2.15
+            ],
+            "silikat": [
+              1.95,
+              2.45
+            ],
+            "premium": [
+              1.0,
+              2.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "latex": [
+              "farbe"
+            ],
+            "silikat": [
+              "farbe"
+            ],
+            "premium": [
+              "farbe"
+            ]
+          }
+        },
+        {
+          "key": "farbton",
+          "label_de": "Farbton",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "weiss",
+              "Weiß"
+            ],
+            [
+              "pastell",
+              "Pastellfarbe"
+            ],
+            [
+              "intensiv",
+              "Kräftige, intensive Farbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "weiss",
+          "note_if": {},
+          "help_de": "Kräftige Farbtöne decken schlechter und brauchen oft einen Zwischenanstrich.",
+          "uplift": {
+            "pastell": [
+              0.08,
+              0.33
+            ],
+            "intensiv": [
+              0.12,
+              0.57
+            ]
+          },
+          "material_uplift": {
+            "pastell": [
+              0.08,
+              0.33
+            ],
+            "intensiv": [
+              0.12,
+              0.57
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "pastell": [
+              "farbe"
+            ],
+            "intensiv": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "pastell": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "intensiv": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
+        },
+        {
+          "key": "stuck",
+          "label_de": "Stuck an Decke oder Wand",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "stuck_besichtigung"
+          },
+          "help_de": "",
+          "uplift": {},
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
@@ -3964,6 +4450,29 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "q2_fugen",
+          "label_de": "Plattenstöße bandagieren und spachteln (Q2)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.3,
+            0.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ],
       "aliases_de_at": [
@@ -3971,6 +4480,72 @@
       ],
       "aliases_de_de": [
         "Decke streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Decke sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund",
+          "maps_to": "untergrund",
+          "label_de": "Wie sieht die Decke jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "putz_gestrichen",
+              "Verputzt, gestrichen, intakt"
+            ],
+            [
+              "raufaser",
+              "Raufaser, gestrichen"
+            ],
+            [
+              "schadhaft",
+              "Rissig oder abblätternd"
+            ],
+            [
+              "altbau_leimfarbe",
+              "Altbau, Leim- oder Kalkfarbe"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        },
+        {
+          "key": "stuck",
+          "maps_to": "stuck",
+          "label_de": "Gibt es Stuck an der Decke?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Die Decke im Ganzen, mit Schäden aus der Nähe"
       ]
     },
     {
@@ -4017,6 +4592,14 @@
           "figure": "",
           "unit": "",
           "as_of": "",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/wohnung-streichen-kosten",
+          "figure": "80 m² komplett (+ Türen) 2.800-4.800; Tür + Zarge 130-250, Fensterrahmen 25-80, Heizkörper 60-120 je Stk",
+          "unit": "psch",
+          "as_of": "2026-03",
           "vat": "unknown",
           "country": "DE"
         }
@@ -4093,6 +4676,10 @@
             [
               "schadhaft",
               "Rissig oder abblätternd"
+            ],
+            [
+              "gipskarton_roh",
+              "Gipskarton roh, Fugen noch offen"
             ]
           ],
           "affects": "variant",
@@ -4135,7 +4722,49 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "gipskarton_roh": [
+              "q2_fugen"
+            ]
+          },
+          "material_uplift_ops": {
+            "gipskarton_neu": [
+              "farbe"
+            ],
+            "altbau_leimfarbe": [
+              "farbe"
+            ],
+            "schadhaft": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "gipskarton_neu": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ],
+            "raufaser": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ],
+            "altbau_leimfarbe": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ],
+            "schadhaft": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ]
+          }
         },
         {
           "key": "farbwechsel",
@@ -4162,7 +4791,20 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "True": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ]
+          }
         },
         {
           "key": "nikotin",
@@ -4189,7 +4831,20 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "True": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ]
+          }
         },
         {
           "key": "moebel",
@@ -4234,6 +4889,20 @@
             "condition": [
               "renovierung_bewohnt",
               "altbau_bewohnt"
+            ]
+          },
+          "uplift_ops": {
+            "teilweise": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ],
+            "voll": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
             ]
           }
         },
@@ -4283,7 +4952,226 @@
             ]
           },
           "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "bis_3_20": [
+              "farbe"
+            ],
+            "ueber_3_20": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "bis_3_20": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ],
+            "ueber_3_20": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ]
+          }
+        },
+        {
+          "key": "farbsystem",
+          "label_de": "Farbsystem",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "dispersion",
+              "Dispersionsfarbe (Standard)"
+            ],
+            [
+              "latex",
+              "Latexfarbe, abwaschbar"
+            ],
+            [
+              "silikat",
+              "Silikatfarbe, mineralisch"
+            ],
+            [
+              "premium",
+              "Premium- oder Designfarbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "dispersion",
+          "note_if": {
+            "silikat": "silikat_untergrund"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "latex": [
+              1.7,
+              2.15
+            ],
+            "silikat": [
+              1.95,
+              2.45
+            ],
+            "premium": [
+              1.0,
+              2.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "latex": [
+              "farbe"
+            ],
+            "silikat": [
+              "farbe"
+            ],
+            "premium": [
+              "farbe"
+            ]
+          }
+        },
+        {
+          "key": "farbton",
+          "label_de": "Farbton",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "weiss",
+              "Weiß"
+            ],
+            [
+              "pastell",
+              "Pastellfarbe"
+            ],
+            [
+              "intensiv",
+              "Kräftige, intensive Farbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "weiss",
+          "note_if": {},
+          "help_de": "Kräftige Farbtöne decken schlechter und brauchen oft einen Zwischenanstrich.",
+          "uplift": {
+            "pastell": [
+              0.08,
+              0.33
+            ],
+            "intensiv": [
+              0.12,
+              0.57
+            ]
+          },
+          "material_uplift": {
+            "pastell": [
+              0.08,
+              0.33
+            ],
+            "intensiv": [
+              0.12,
+              0.57
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "pastell": [
+              "farbe"
+            ],
+            "intensiv": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "pastell": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ],
+            "intensiv": [
+              "abdecken",
+              "waende",
+              "decken",
+              "ausbessern"
+            ]
+          }
+        },
+        {
+          "key": "stuck",
+          "label_de": "Stuck an Decke oder Wand",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "stuck_besichtigung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "tueren_anzahl",
+          "label_de": "Innentüren mit Zarge lackieren",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "tueren"
+          ]
+        },
+        {
+          "key": "heizkoerper_anzahl",
+          "label_de": "Heizkörper lackieren",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "heizkoerper"
+          ]
+        },
+        {
+          "key": "fenster_anzahl",
+          "label_de": "Fensterrahmen innen streichen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "fensterrahmen"
+          ]
         }
       ],
       "note_keys": [
@@ -4407,6 +5295,101 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "q2_fugen",
+          "label_de": "Plattenstöße bandagieren und spachteln (Q2)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.16,
+            0.32
+          ],
+          "material_per_unit": [
+            0.96,
+            1.92
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tueren",
+          "label_de": "Innentüren mit Zarge lackieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.25,
+            2.3
+          ],
+          "material_per_unit": [
+            9.0,
+            22.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "tueren_anzahl"
+        },
+        {
+          "key": "heizkoerper",
+          "label_de": "Heizkörper lackieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.58,
+            1.05
+          ],
+          "material_per_unit": [
+            7.0,
+            16.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "heizkoerper_anzahl"
+        },
+        {
+          "key": "fensterrahmen",
+          "label_de": "Fensterrahmen innen streichen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.7
+          ],
+          "material_per_unit": [
+            3.0,
+            8.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "fenster_anzahl"
         }
       ],
       "aliases_de_at": [
@@ -4852,6 +5835,77 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Wände spachteln",
+        "Wand glatt spachteln"
+      ],
+      "aliases_de_de": [
+        "Wände spachteln",
+        "Wand glatt spachteln"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund",
+          "maps_to": "untergrund",
+          "label_de": "Wie sehen die Wände jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "putz_gestrichen",
+              "Gestrichen und intakt"
+            ],
+            [
+              "raufaser",
+              "Raufasertapete"
+            ],
+            [
+              "schadhaft",
+              "Risse oder abblätternde Farbe"
+            ],
+            [
+              "altbau_leimfarbe",
+              "Alte Farbe, die beim Darüberwischen abfärbt"
+            ],
+            [
+              "gipskarton_neu",
+              "Neue Gipskartonwand"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)"
       ]
     },
     {
@@ -5250,6 +6304,77 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Streiflicht spachteln",
+        "Wände spachteln Q4"
+      ],
+      "aliases_de_de": [
+        "Streiflicht spachteln",
+        "Wände spachteln Q4"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund",
+          "maps_to": "untergrund",
+          "label_de": "Wie sehen die Wände jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "putz_gestrichen",
+              "Gestrichen und intakt"
+            ],
+            [
+              "raufaser",
+              "Raufasertapete"
+            ],
+            [
+              "schadhaft",
+              "Risse oder abblätternde Farbe"
+            ],
+            [
+              "altbau_leimfarbe",
+              "Alte Farbe, die beim Darüberwischen abfärbt"
+            ],
+            [
+              "gipskarton_neu",
+              "Neue Gipskartonwand"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)"
       ]
     },
     {
@@ -5526,6 +6651,65 @@
       ],
       "aliases_de_de": [
         "Tapete abreißen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "tapetenart",
+          "maps_to": "tapetenart",
+          "label_de": "Welche Tapete ist an der Wand?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "raufaser_1x",
+              "Raufaser, einmal gestrichen"
+            ],
+            [
+              "raufaser_mehrfach",
+              "Raufaser, mehrfach überstrichen"
+            ],
+            [
+              "vlies",
+              "Vlies, trocken abziehbar"
+            ],
+            [
+              "papier_alt",
+              "Alte Papiertapete, mehrlagig"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Die Tapete aus der Nähe, an einer Ecke angehoben"
       ]
     },
     {
@@ -5731,6 +6915,43 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "tapete_typ",
+          "label_de": "Tapete",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "raufaser",
+              "Raufaser"
+            ],
+            [
+              "raufaser_vlies",
+              "Raufaser-Vlies"
+            ],
+            [
+              "glasfaser",
+              "Glasfasertapete"
+            ]
+          ],
+          "affects": "variant",
+          "default": "raufaser",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "raufaser_vlies": [
+              0.2,
+              0.48
+            ],
+            "glasfaser": [
+              0.62,
+              0.95
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -5837,6 +7058,61 @@
       ],
       "aliases_de_de": [
         "Tapezieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "tapete_typ",
+          "maps_to": "tapete_typ",
+          "label_de": "Welche Tapete soll an die Wand?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "raufaser",
+              "Raufaser"
+            ],
+            [
+              "raufaser_vlies",
+              "Raufaser-Vlies"
+            ],
+            [
+              "glasfaser",
+              "Glasfasertapete"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)"
       ]
     },
     {
@@ -6111,6 +7387,43 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "tapete_typ",
+          "label_de": "Tapete",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "vlies_uni",
+              "Vliestapete uni"
+            ],
+            [
+              "muster",
+              "Vlies- oder Mustertapete"
+            ],
+            [
+              "design_foto",
+              "Design- oder Fototapete"
+            ]
+          ],
+          "affects": "variant",
+          "default": "muster",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "vlies_uni": [
+              -0.55,
+              -0.42
+            ],
+            "design_foto": [
+              1.27,
+              2.08
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -6188,6 +7501,57 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Vliestapete",
+        "Fototapete",
+        "Mustertapete"
+      ],
+      "aliases_de_de": [
+        "Vliestapete",
+        "Fototapete",
+        "Mustertapete"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "tapete_typ",
+          "maps_to": "tapete_typ",
+          "label_de": "Welche Tapete soll an die Wand?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "vlies_uni",
+              "Vliestapete uni"
+            ],
+            [
+              "muster",
+              "Vlies- oder Mustertapete"
+            ],
+            [
+              "design_foto",
+              "Design- oder Fototapete"
+            ]
+          ]
+        },
+        {
+          "key": "material_bauseits",
+          "maps_to": "material_bauseits",
+          "label_de": "Haben Sie die Tapete schon gekauft?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Die Wand, die tapeziert werden soll"
       ]
     },
     {
@@ -6534,6 +7898,57 @@
       ],
       "aliases_de_de": [
         "Tür streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Türen sind es?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "altlack",
+          "maps_to": "altlack",
+          "label_de": "Wie sieht der Lack jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "intakt",
+              "Intakt, nur anschleifen"
+            ],
+            [
+              "abblaetternd",
+              "Abblätternd"
+            ],
+            [
+              "furnier_roh",
+              "Furnier oder roh"
+            ]
+          ]
+        },
+        {
+          "key": "tuerart",
+          "maps_to": "tuerart",
+          "label_de": "Wie sieht das Türblatt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "glatt",
+              "Glattes Türblatt"
+            ],
+            [
+              "kassette_glas",
+              "Kassetten- oder Glasausschnitt"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jede Tür ganz, von beiden Seiten",
+        "Die Oberfläche aus der Nähe"
       ]
     },
     {
@@ -6822,6 +8237,40 @@
       ],
       "aliases_de_de": [
         "Heizkörper streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Heizkörper sind es?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "typ",
+          "maps_to": "typ",
+          "label_de": "Was für Heizkörper sind es?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "flach",
+              "Flachheizkörper"
+            ],
+            [
+              "rippen",
+              "Rippenheizkörper"
+            ],
+            [
+              "guss_alt",
+              "Alter Gussradiator"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jeden Heizkörper ganz",
+        "Die Oberfläche aus der Nähe"
       ]
     },
     {
@@ -7220,6 +8669,61 @@
       ],
       "aliases_de_de": [
         "Fenster streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Fenster sind es?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "zustand_holz",
+          "maps_to": "zustand_holz",
+          "label_de": "Wie sieht das Holz jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gut",
+              "Gut, nur anschleifen"
+            ],
+            [
+              "verwittert",
+              "Verwittert, Altanstrich lose"
+            ],
+            [
+              "schaeden",
+              "Holzschäden sichtbar"
+            ]
+          ]
+        },
+        {
+          "key": "seiten",
+          "maps_to": "seiten",
+          "label_de": "Sollen die Fenster innen, außen oder beidseitig gestrichen werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "beidseitig",
+              "Beidseitig"
+            ],
+            [
+              "nur_aussen",
+              "Nur außen"
+            ],
+            [
+              "nur_innen",
+              "Nur innen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jedes Fenster von innen, ganz im Bild",
+        "Das Holz aus der Nähe, mit verwitterten Stellen"
       ]
     },
     {
@@ -7934,6 +9438,65 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Schimmel im Putz",
+        "Putz erneuern Schimmel"
+      ],
+      "aliases_de_de": [
+        "Schimmel im Putz",
+        "Putz erneuern Schimmel"
+      ],
+      "buyer_questions": [
+        {
+          "key": "flaeche",
+          "maps_to": "flaeche",
+          "label_de": "Wie groß ist die befallene Fläche ungefähr (m²)?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "ursache",
+          "maps_to": "ursache",
+          "label_de": "Gab es einen Wasserschaden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wasserschaden",
+              "Ja, einen Wasserschaden"
+            ],
+            [
+              "unbekannt",
+              "Nein oder weiß ich nicht"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Schimmel aus der Nähe",
+        "Die ganze Wand mit dem Befall, mit Fenster oder Ecke"
       ]
     },
     {
@@ -8249,6 +9812,71 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Reibeputz innen",
+        "Dekorputz",
+        "Spachteltechnik"
+      ],
+      "aliases_de_de": [
+        "Reibeputz innen",
+        "Dekorputz",
+        "Spachteltechnik"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "art",
+          "maps_to": "art",
+          "label_de": "Welche Oberfläche wünschen Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "rollputz",
+              "Rollputz"
+            ],
+            [
+              "reibeputz",
+              "Reibeputz"
+            ],
+            [
+              "spachtel_dekor",
+              "Dekorspachtel / Beton-Optik"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)"
       ]
     },
     {
@@ -8529,6 +10157,40 @@
       ],
       "aliases_de_de": [
         "Risse in der Wand"
+      ],
+      "buyer_questions": [
+        {
+          "key": "laenge",
+          "maps_to": "laenge",
+          "label_de": "Wie viele Meter Risse sind es zusammen ungefähr?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "breite",
+          "maps_to": "breite",
+          "label_de": "Wie breit sind die Risse?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_1",
+              "Bis 1 mm"
+            ],
+            [
+              "bis_3",
+              "1 bis 3 mm"
+            ],
+            [
+              "ueber_3",
+              "Über 3 mm"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Risse aus der Nähe, mit einem Maßstab daneben",
+        "Die ganze Wand mit den Rissen"
       ]
     },
     {
@@ -8545,12 +10207,12 @@
         300
       ],
       "market_band_at": [
-        12,
-        34
+        18,
+        44
       ],
       "market_band_de": [
-        13,
-        50
+        30,
+        72
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -8587,6 +10249,22 @@
           "country": "AT"
         },
         {
+          "url": "https://meister-job.de/was-kosten-baugeruest-mieten/",
+          "figure": "Fassadengerüst 5-9 inkl. Auf-/Abbau und 4 Wochen, mit Netz 8-12; Verlängerung 0,40-1,40 je Woche",
+          "unit": "m²",
+          "as_of": "2026-09-02",
+          "vat": "net",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/fassadenanstrich/preise-kosten/",
+          "figure": "Fassadenfarbe Material Dispersion 3-8, Silikonharz 8-15, Silikat 10-18; Risse spachteln 3-8 (Zusatz), Putzabplatzungen 15-30",
+          "unit": "m²",
+          "as_of": "2026-08-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
           "url": "https://trustlocal.de/kosten/maler-kosten/fassade-streichen-kosten/",
           "figure": "Fassade streichen 15–50 €/m² (einfach 15–25, Standard 25–35, Premium 35–50); Gerüst als Zusatzleistung 6–12 €/m²",
           "unit": "m²",
@@ -8619,6 +10297,30 @@
       "condition_axis": "umfeld",
       "access_axis": "none",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "geruest": {
+          "bauseits": {
+            "AT": [
+              12,
+              34
+            ],
+            "DE": [
+              13,
+              50
+            ]
+          },
+          "nicht_noetig": {
+            "AT": [
+              12,
+              34
+            ],
+            "DE": [
+              13,
+              50
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "untergrund_aussen",
@@ -8674,7 +10376,17 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "putz_kreidend": [
+              "abdecken",
+              "fassadenfarbe"
+            ],
+            "sichtbeton": [
+              "abdecken",
+              "fassadenfarbe"
+            ]
+          }
         },
         {
           "key": "hoehe",
@@ -8697,9 +10409,7 @@
           ],
           "affects": "variant",
           "default": "bis_2",
-          "note_if": {
-            "ueber_4": "hoehenarbeit_sicherung"
-          },
+          "note_if": {},
           "help_de": "",
           "uplift": {
             "bis_4": [
@@ -8734,23 +10444,226 @@
               "Nicht nötig, Leiter reicht"
             ]
           ],
-          "affects": "note",
+          "affects": "variant",
           "default": "noetig",
           "note_if": {
-            "noetig": "geruest_erforderlich",
+            "noetig": "geruest_enthalten",
             "bauseits": "geruest_nicht_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "bauseits": [
+              "geruest_transport",
+              "geruest_aufbau",
+              "geruest_miete",
+              "geruest_abbau"
+            ],
+            "nicht_noetig": [
+              "geruest_transport",
+              "geruest_aufbau",
+              "geruest_miete",
+              "geruest_abbau"
+            ]
+          },
           "drops_disposal": {}
+        },
+        {
+          "key": "gr_netz",
+          "label_de": "Gerüst mit Netz oder Plane",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "True": [
+              1.33,
+              1.33
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "geruest_miete"
+            ]
+          }
+        },
+        {
+          "key": "gr_standzeit",
+          "label_de": "Standzeit des Gerüsts",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "w4",
+              "4 Wochen (im Preis)"
+            ],
+            [
+              "w6",
+              "6 Wochen"
+            ],
+            [
+              "w8",
+              "8 Wochen"
+            ],
+            [
+              "w12",
+              "12 Wochen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "w4",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "w6": [
+              0.36,
+              1.24
+            ],
+            "w8": [
+              0.71,
+              2.49
+            ],
+            "w12": [
+              1.42,
+              4.98
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "w6": [
+              "geruest_miete"
+            ],
+            "w8": [
+              "geruest_miete"
+            ],
+            "w12": [
+              "geruest_miete"
+            ]
+          }
+        },
+        {
+          "key": "fassadenfarbe_system",
+          "label_de": "Fassadenfarbe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "dispersion",
+              "Dispersions- oder Acrylfarbe"
+            ],
+            [
+              "silikonharz",
+              "Silikonharzfarbe"
+            ],
+            [
+              "silikat",
+              "Silikatfarbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "dispersion",
+          "note_if": {
+            "silikat": "silikat_untergrund"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "silikonharz": [
+              0.88,
+              1.67
+            ],
+            "silikat": [
+              1.25,
+              2.33
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "silikonharz": [
+              "fassadenfarbe"
+            ],
+            "silikat": [
+              "fassadenfarbe"
+            ]
+          }
+        },
+        {
+          "key": "schaeden_aussen",
+          "label_de": "Schäden an der Fassade",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keine",
+              "Keine nennenswerten"
+            ],
+            [
+              "haarrisse",
+              "Haarrisse"
+            ],
+            [
+              "abplatzungen",
+              "Einzelne Putzabplatzungen"
+            ],
+            [
+              "grossflaechig",
+              "Großflächige Putzschäden"
+            ]
+          ],
+          "affects": "variant",
+          "default": "keine",
+          "note_if": {
+            "keine": "fassade_ausbessern",
+            "haarrisse": "fassade_risse_enthalten",
+            "abplatzungen": "fassade_ausbesserung_enthalten",
+            "grossflaechig": "fassade_putz_besichtigung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "haarrisse": [
+              "risse_fuellen"
+            ],
+            "abplatzungen": [
+              "putz_ausbessern"
+            ]
+          }
+        },
+        {
+          "key": "schadflaeche",
+          "label_de": "Fläche der Abplatzungen",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 5,
+          "note_if": {},
+          "help_de": "Nur bei einzelnen Putzabplatzungen: die Fläche, die neu verputzt werden muss.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "putz_ausbessern"
+          ]
         }
       ],
       "note_keys": [
         "witterung",
-        "fassade_haftung",
-        "fassade_ausbessern"
+        "fassade_haftung"
       ],
       "site_visit_required": true,
       "operations": [
@@ -8868,6 +10781,153 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "geruest_transport",
+          "label_de": "Gerüst An- und Abtransport",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            7.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once",
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "geruest_aufbau",
+          "label_de": "Fassadengerüst aufbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.08
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "geruest_miete",
+          "label_de": "Gerüstmiete 4 Wochen",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1.5,
+            3.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true
+        },
+        {
+          "key": "geruest_abbau",
+          "label_de": "Fassadengerüst abbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.05
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "risse_fuellen",
+          "label_de": "Haarrisse füllen und überarbeiten",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.09
+          ],
+          "material_per_unit": [
+            0.3,
+            0.8
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "putz_ausbessern",
+          "label_de": "Putzabplatzungen ausbessern",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.18,
+            0.35
+          ],
+          "material_per_unit": [
+            2.0,
+            4.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "schadflaeche"
         }
       ],
       "aliases_de_at": [
@@ -8923,6 +10983,27 @@
             [
               "putz_intakt",
               "Nein"
+            ]
+          ]
+        },
+        {
+          "key": "geruest",
+          "maps_to": "geruest",
+          "label_de": "Braucht es ein Gerüst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "noetig",
+              "Ja, bitte mitbringen"
+            ],
+            [
+              "bauseits",
+              "Ist schon vorhanden"
+            ],
+            [
+              "nicht_noetig",
+              "Nein, eine Leiter reicht"
             ]
           ]
         }
@@ -9047,7 +11128,17 @@
               "biozid"
             ]
           },
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "staub": [
+              "abdecken",
+              "mat"
+            ],
+            "graffiti": [
+              "abdecken",
+              "mat"
+            ]
+          }
         },
         {
           "key": "geruest",
@@ -9068,7 +11159,7 @@
               "Nicht nötig, Leiter reicht"
             ]
           ],
-          "affects": "note",
+          "affects": "variant",
           "default": "noetig",
           "note_if": {
             "noetig": "geruest_erforderlich",
@@ -9077,7 +11168,20 @@
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "bauseits": [
+              "geruest_transport",
+              "geruest_aufbau",
+              "geruest_miete",
+              "geruest_abbau"
+            ],
+            "nicht_noetig": [
+              "geruest_transport",
+              "geruest_aufbau",
+              "geruest_miete",
+              "geruest_abbau"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -9140,7 +11244,13 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "abdecken",
+              "mat"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -9239,7 +11349,170 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "geruest_transport",
+          "label_de": "Gerüst An- und Abtransport",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            7.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once",
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "geruest_aufbau",
+          "label_de": "Fassadengerüst aufbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.08
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "geruest_miete",
+          "label_de": "Gerüstmiete 4 Wochen",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1.5,
+            3.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true
+        },
+        {
+          "key": "geruest_abbau",
+          "label_de": "Fassadengerüst abbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.05
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "rate_trade": "geruest"
         }
+      ],
+      "aliases_de_at": [
+        "Fassadenreinigung",
+        "Algen an der Fassade"
+      ],
+      "aliases_de_de": [
+        "Fassadenreinigung",
+        "Algen an der Fassade"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Fassade sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "verschmutzung",
+          "maps_to": "verschmutzung",
+          "label_de": "Was ist auf der Fassade?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "staub",
+              "Staub und Flugschmutz"
+            ],
+            [
+              "algen",
+              "Algen und Grünbelag"
+            ],
+            [
+              "graffiti",
+              "Graffiti"
+            ]
+          ]
+        },
+        {
+          "key": "geruest",
+          "maps_to": "geruest",
+          "label_de": "Braucht es ein Gerüst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "noetig",
+              "Wird benötigt"
+            ],
+            [
+              "bauseits",
+              "Wird bauseits gestellt"
+            ],
+            [
+              "nicht_noetig",
+              "Nicht nötig, Leiter reicht"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jede Hausseite ganz, aus etwas Abstand",
+        "Die Oberfläche aus der Nähe"
       ]
     },
     {
@@ -9290,6 +11563,14 @@
           "country": "AT"
         },
         {
+          "url": "https://meister-job.de/was-kosten-baugeruest-mieten/",
+          "figure": "Fassadengerüst 5-9 inkl. Auf-/Abbau und 4 Wochen",
+          "unit": "m²",
+          "as_of": "2026-09-02",
+          "vat": "net",
+          "country": "DE"
+        },
+        {
           "url": "https://42watt.de/magazin/wdvs",
           "figure": "WDVS Standardausführung rund 160–190 €/m² inkl. Material, Arbeitslohn und Gerüst (Verbraucherzentrale, Stand 22.10.2025)",
           "unit": "m²",
@@ -9322,6 +11603,20 @@
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "geruest": {
+          "bauseits": {
+            "AT": [
+              105,
+              160
+            ],
+            "DE": [
+              110,
+              170
+            ]
+          }
+        }
+      },
       "version_axis": {
         "question": "daemmstoff",
         "versions": [
@@ -9387,7 +11682,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "mineralwolle": [
+              "mat"
+            ],
+            "holzfaser": [
+              "mat"
+            ]
+          }
         },
         {
           "key": "staerke",
@@ -9424,7 +11727,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "12": [
+              "mat"
+            ],
+            "20": [
+              "mat"
+            ]
+          }
         },
         {
           "key": "geruest",
@@ -9445,17 +11756,111 @@
               "Nicht nötig, Leiter reicht"
             ]
           ],
-          "affects": "note",
+          "affects": "variant",
           "default": "noetig",
           "note_if": {
-            "noetig": "geruest_erforderlich",
+            "noetig": "geruest_enthalten",
             "bauseits": "geruest_nicht_enthalten"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "bauseits": [
+              "geruest_transport",
+              "geruest_aufbau",
+              "geruest_miete",
+              "geruest_abbau"
+            ],
+            "nicht_noetig": [
+              "geruest_transport",
+              "geruest_aufbau",
+              "geruest_miete",
+              "geruest_abbau"
+            ]
+          },
           "drops_disposal": {}
+        },
+        {
+          "key": "gr_netz",
+          "label_de": "Gerüst mit Netz oder Plane",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "True": [
+              1.33,
+              1.33
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "geruest_miete"
+            ]
+          }
+        },
+        {
+          "key": "gr_standzeit",
+          "label_de": "Standzeit des Gerüsts",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "w4",
+              "4 Wochen (im Preis)"
+            ],
+            [
+              "w6",
+              "6 Wochen"
+            ],
+            [
+              "w8",
+              "8 Wochen"
+            ],
+            [
+              "w12",
+              "12 Wochen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "w4",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "w6": [
+              0.36,
+              1.24
+            ],
+            "w8": [
+              0.71,
+              2.49
+            ],
+            "w12": [
+              1.42,
+              4.98
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "w6": [
+              "geruest_miete"
+            ],
+            "w8": [
+              "geruest_miete"
+            ],
+            "w12": [
+              "geruest_miete"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -9602,6 +12007,106 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "geruest_transport",
+          "label_de": "Gerüst An- und Abtransport",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            7.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once",
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "geruest_aufbau",
+          "label_de": "Fassadengerüst aufbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.08
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "geruest_miete",
+          "label_de": "Gerüstmiete 4 Wochen",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1.5,
+            3.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true
+        },
+        {
+          "key": "geruest_abbau",
+          "label_de": "Fassadengerüst abbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.05
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "rate_trade": "geruest"
         }
       ],
       "aliases_de_at": [
@@ -9613,6 +12118,61 @@
         "Vollwärmeschutz",
         "Fassadendämmung",
         "Fassade dämmen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Fassade sollen gedämmt werden?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "daemmstoff",
+          "maps_to": "daemmstoff",
+          "label_de": "Welcher Dämmstoff soll es sein?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eps",
+              "EPS"
+            ],
+            [
+              "mineralwolle",
+              "Mineralwolle"
+            ],
+            [
+              "holzfaser",
+              "Holzfaser"
+            ]
+          ]
+        },
+        {
+          "key": "geruest",
+          "maps_to": "geruest",
+          "label_de": "Braucht es ein Gerüst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "noetig",
+              "Ja, bitte mitbringen"
+            ],
+            [
+              "bauseits",
+              "Ist schon vorhanden"
+            ],
+            [
+              "nicht_noetig",
+              "Nein, eine Leiter reicht"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jede Hausseite ganz, aus etwas Abstand",
+        "Sockel, Fenster und Dachrand aus der Nähe"
       ]
     },
     {
@@ -9653,6 +12213,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/lexikon/oberflaechenbehandlung-holz",
+          "figure": "Material Lasur Dünnschicht 2-5, Dickschicht 3-6, Hartöl 3-8; Schleifen maschinell 10-20; Öl außen alle 1-2 Jahre",
+          "unit": "m²",
+          "as_of": "2026-02-16",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "low",
@@ -9662,7 +12230,7 @@
       },
       "band_source_country": {
         "AT": "AT",
-        "DE": "AT"
+        "DE": "DE"
       },
       "band_vat": {
         "AT": "unknown",
@@ -9670,7 +12238,7 @@
       },
       "band_as_of": {
         "AT": "2026-06-08",
-        "DE": "2026-06-08"
+        "DE": "2026-02-16"
       },
       "group": "Maler & Tapezierer",
       "segment": "Maler & Lackierer",
@@ -9679,6 +12247,25 @@
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 36,
+        "price_from_quote": true,
+        "cadence_from": {
+          "bauteil": {
+            "terrassendielen": "yearly"
+          }
+        },
+        "basis_de": "Lasur etwa alle drei Jahre (hausjournal.net, 2022); geölte Terrassendielen alle 1 bis 2 Jahre (clean-invoice.com, 2026), Vorschlag jährlich",
+        "source": {
+          "url": "https://www.hausjournal.net/holz-lasieren",
+          "figure": "Dünnschichtlasur etwa alle drei Jahre erneuern",
+          "unit": "Jahre",
+          "as_of": "2022-04-30",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      },
       "guided_form": [
         {
           "key": "zustand_holz",
@@ -9736,12 +12323,16 @@
             [
               "carport",
               "Carport oder Gartenhaus"
+            ],
+            [
+              "terrassendielen",
+              "Terrassendielen aus Holz (nicht WPC)"
             ]
           ],
           "affects": "variant",
           "default": "fassade",
           "note_if": {},
-          "help_de": "Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe).",
+          "help_de": "Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe). Terrassendielen: die begehbare Fläche.",
           "uplift": {
             "zaun": [
               -0.45,
@@ -9758,8 +12349,26 @@
               -0.3
             ]
           },
-          "drops": {},
-          "drops_disposal": {}
+          "drops": {
+            "terrassendielen": [
+              "vorbereiten",
+              "lasieren",
+              "mat"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "terrassendielen": [
+              "dielen_schleifen",
+              "oelen",
+              "oel_mat"
+            ]
+          },
+          "material_uplift_ops": {
+            "zaun": [
+              "mat"
+            ]
+          }
         },
         {
           "key": "anstriche",
@@ -9793,7 +12402,56 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "einmal": [
+              "mat",
+              "oel_mat"
+            ]
+          }
+        },
+        {
+          "key": "hs_system",
+          "label_de": "Anstrichsystem",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "lasur",
+              "Lasur (Dünnschicht)"
+            ],
+            [
+              "deckend",
+              "Dickschichtlasur oder deckend"
+            ],
+            [
+              "dickschicht_entfernen",
+              "Alter Dickschicht- oder Lackanstrich muss herunter"
+            ]
+          ],
+          "affects": "variant",
+          "default": "lasur",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "deckend": [
+              0.2,
+              0.5
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "dickschicht_entfernen": [
+              "altanstrich_entfernen"
+            ]
+          },
+          "material_uplift_ops": {
+            "deckend": [
+              "mat"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -9870,7 +12528,172 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "altanstrich_entfernen",
+          "label_de": "Alten Anstrich abschleifen bzw. abbeizen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.07
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dielen_schleifen",
+          "label_de": "Terrassendielen maschinell schleifen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "oelen",
+          "label_de": "Zweimal Hartöl auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.12
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "oel_mat",
+          "label_de": "Terrassen- bzw. Hartöl",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            3.0,
+            8.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Holzschutz",
+        "Zaun lasieren",
+        "Gartenzaun streichen",
+        "Holzfassade streichen",
+        "Terrasse ölen"
+      ],
+      "aliases_de_de": [
+        "Holzschutz",
+        "Zaun lasieren",
+        "Gartenzaun streichen",
+        "Holzfassade streichen",
+        "Terrasse ölen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "bauteil",
+          "maps_to": "bauteil",
+          "label_de": "Was soll behandelt werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zaun",
+              "Zaun oder Sichtschutz"
+            ],
+            [
+              "fassade",
+              "Holzfassade"
+            ],
+            [
+              "carport",
+              "Carport oder Gartenhaus"
+            ],
+            [
+              "terrassendielen",
+              "Terrassendielen aus Holz (nicht WPC)"
+            ]
+          ]
+        },
+        {
+          "key": "zustand_holz",
+          "maps_to": "zustand_holz",
+          "label_de": "Wie sieht das Holz jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neu",
+              "Neu, unbehandelt"
+            ],
+            [
+              "lasiert_intakt",
+              "Lasiert, intakt"
+            ],
+            [
+              "vergraut",
+              "Vergraut oder abblätternd"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Fläche",
+        "Das Holz aus der Nähe, mit verwitterten Stellen"
       ]
     },
     {
@@ -9927,6 +12750,14 @@
           "as_of": "",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/maler",
+          "figure": "Betonflächen streichen, Dispersion 2 Anstriche 9-20",
+          "unit": "m²",
+          "as_of": "2026-06-08",
+          "vat": "unknown",
+          "country": "AT"
         }
       ],
       "confidence": "low",
@@ -9943,7 +12774,7 @@
         "DE": "unknown"
       },
       "band_as_of": {
-        "AT": "2024",
+        "AT": "2026-06-08",
         "DE": "2026-02-11"
       },
       "group": "Maler & Tapezierer",
@@ -9953,6 +12784,17 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "bb_system": {
+          "betonfarbe": {
+            "AT": [
+              9,
+              20
+            ],
+            "DE": null
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "untergrund_boden",
@@ -10027,6 +12869,50 @@
           },
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "bb_system",
+          "label_de": "Beschichtung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "epoxid",
+              "2K-Epoxid-Beschichtung"
+            ],
+            [
+              "betonfarbe",
+              "Betonfarbe, zwei Anstriche"
+            ]
+          ],
+          "affects": "variant",
+          "default": "epoxid",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "betonfarbe": [
+              -0.7,
+              -0.62
+            ]
+          },
+          "material_uplift": {
+            "betonfarbe": [
+              -0.82,
+              -0.78
+            ]
+          },
+          "drops": {
+            "betonfarbe": [
+              "grundieren",
+              "schleifen"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "betonfarbe": [
+              "reinigen"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -10127,7 +13013,95 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "reinigen",
+          "label_de": "Boden reinigen und entfetten",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.1
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Garagenboden beschichten",
+        "Epoxidharzboden",
+        "Kellerboden streichen"
+      ],
+      "aliases_de_de": [
+        "Garagenboden beschichten",
+        "Epoxidharzboden",
+        "Kellerboden streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Boden sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund_boden",
+          "maps_to": "untergrund_boden",
+          "label_de": "Was ist jetzt am Boden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "beton_neu",
+              "Beton, neu"
+            ],
+            [
+              "beton_alt",
+              "Beton, alt"
+            ],
+            [
+              "estrich",
+              "Estrich"
+            ],
+            [
+              "beschichtet",
+              "Bereits beschichtet"
+            ]
+          ]
+        },
+        {
+          "key": "bb_system",
+          "maps_to": "bb_system",
+          "label_de": "Welche Beschichtung soll es sein?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "epoxid",
+              "2K-Epoxid-Beschichtung"
+            ],
+            [
+              "betonfarbe",
+              "Betonfarbe, zwei Anstriche"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Boden, ganzer Raum",
+        "Die Oberfläche aus der Nähe"
       ]
     },
     {
@@ -20711,6 +23685,13 @@
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
       "rate_trade": "galabau",
+      "cross_sell": [
+        {
+          "job_key": "maler.holzschutz",
+          "reason_de": "Die Holzterrasse regelmäßig schleifen und ölen lassen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "flaeche",
@@ -35533,6 +38514,9 @@
       "access_axis": "none",
       "vat_treatment_de": null,
       "setup_label_de": "Transport und Anfahrt",
+      "hours_factor": {
+        "DE": 0.85
+      },
       "guided_form": [
         {
           "key": "gr_netz",
@@ -50899,6 +53883,1657 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ]
+    },
+    {
+      "key": "maler.treppenhaus",
+      "trade": "maler",
+      "label_de": "Treppenhaus streichen",
+      "unit": "m2",
+      "label_de_country": {
+        "AT": "Stiegenhaus streichen"
+      },
+      "setup_hours": [
+        2.0,
+        4.0
+      ],
+      "typical_size": [
+        60,
+        300
+      ],
+      "market_band_at": [
+        8,
+        16
+      ],
+      "market_band_de": [
+        5,
+        20
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/treppenhaus-renovieren-kosten",
+          "figure": "Wände 5-20 je m² Wandfläche, Decke 10-18; Handlauf aufarbeiten 35 je lfm (Rechenbeispiel netto)",
+          "unit": "m²",
+          "as_of": "2026-03-17",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.herold.at/blog/maler-kosten-preise",
+          "figure": "Maler 8-16 je m² Fläche, Farbe nicht inbegriffen (allgemein, nicht Stiegenhaus)",
+          "unit": "m²",
+          "as_of": "2023-01-16",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2023-01-16",
+        "DE": "2026-03-17"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "th_flaeche",
+          "label_de": "Wand- und Deckenfläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 180,
+          "note_if": {},
+          "help_de": "Wände und Untersichten aller Geschosse zusammen. Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. ÖNORM B 2230-1 (AT) oder Ihr Vertrag.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "untergrund",
+          "label_de": "Untergrund",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gipskarton_neu",
+              "Gipskarton, neu gespachtelt"
+            ],
+            [
+              "putz_gestrichen",
+              "Verputzt, gestrichen, intakt"
+            ],
+            [
+              "raufaser",
+              "Raufaser, gestrichen"
+            ],
+            [
+              "altbau_leimfarbe",
+              "Altbau, Leim- oder Kalkfarbe"
+            ],
+            [
+              "schadhaft",
+              "Rissig oder abblätternd"
+            ],
+            [
+              "gipskarton_roh",
+              "Gipskarton roh, Fugen noch offen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "putz_gestrichen",
+          "note_if": {
+            "altbau_leimfarbe": "leimfarbe_altanstrich",
+            "schadhaft": "untergrund_ausbessern"
+          },
+          "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
+          "uplift": {
+            "gipskarton_neu": [
+              0.0,
+              0.05
+            ],
+            "raufaser": [
+              0.0,
+              0.03
+            ],
+            "altbau_leimfarbe": [
+              0.35,
+              0.6
+            ],
+            "schadhaft": [
+              0.2,
+              0.4
+            ]
+          },
+          "material_uplift": {
+            "gipskarton_neu": [
+              0.05,
+              0.15
+            ],
+            "altbau_leimfarbe": [
+              0.15,
+              0.3
+            ],
+            "schadhaft": [
+              0.1,
+              0.25
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "gipskarton_roh": [
+              "q2_fugen"
+            ]
+          },
+          "material_uplift_ops": {
+            "gipskarton_neu": [
+              "farbe"
+            ],
+            "altbau_leimfarbe": [
+              "farbe"
+            ],
+            "schadhaft": [
+              "farbe"
+            ]
+          },
+          "uplift_ops": {
+            "gipskarton_neu": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "raufaser": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "altbau_leimfarbe": [
+              "abdecken",
+              "anstrich2"
+            ],
+            "schadhaft": [
+              "abdecken",
+              "anstrich2"
+            ]
+          }
+        },
+        {
+          "key": "farbsystem",
+          "label_de": "Farbsystem",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "dispersion",
+              "Dispersionsfarbe (Standard)"
+            ],
+            [
+              "latex",
+              "Latexfarbe, abwaschbar"
+            ],
+            [
+              "silikat",
+              "Silikatfarbe, mineralisch"
+            ],
+            [
+              "premium",
+              "Premium- oder Designfarbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "dispersion",
+          "note_if": {
+            "silikat": "silikat_untergrund"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "latex": [
+              1.7,
+              2.15
+            ],
+            "silikat": [
+              1.95,
+              2.45
+            ],
+            "premium": [
+              1.0,
+              2.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "latex": [
+              "farbe"
+            ],
+            "silikat": [
+              "farbe"
+            ],
+            "premium": [
+              "farbe"
+            ]
+          }
+        },
+        {
+          "key": "th_treppenauge",
+          "label_de": "Hohe Wände über dem Treppenauge",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "th_handlauf",
+          "label_de": "Handlauf aufarbeiten",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "handlauf"
+          ]
+        },
+        {
+          "key": "th_tueren",
+          "label_de": "Wohnungstüren treppenhausseitig lackieren",
+          "type": "number",
+          "unit": "Stk",
+          "label_de_country": {
+            "AT": "Wohnungstüren stiegenhausseitig lackieren"
+          },
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "tueren"
+          ]
+        },
+        {
+          "key": "th_sockel",
+          "label_de": "Sockelstreifen in Latex",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Abwaschbarer Sockel entlang der Stufen, Fläche in m².",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "sockel_latex"
+          ]
+        }
+      ],
+      "note_keys": [
+        "trocknung_nutzung",
+        "treppenhaus_nutzung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Stufen, Podeste und Geländer abdecken",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.035,
+            0.06
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anstrich2",
+          "label_de": "Wände und Untersichten, zwei Anstriche",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.075,
+            0.115
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "farbe",
+          "label_de": "Dispersionsfarbe",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            1.1,
+            1.9
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "handlauf",
+          "label_de": "Handlauf schleifen und lackieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.38,
+            0.55
+          ],
+          "material_per_unit": [
+            2.0,
+            4.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "th_handlauf"
+        },
+        {
+          "key": "tueren",
+          "label_de": "Wohnungstür außen lackieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.75,
+            1.38
+          ],
+          "material_per_unit": [
+            5.4,
+            13.2
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "th_tueren"
+        },
+        {
+          "key": "sockel_latex",
+          "label_de": "Sockelstreifen Latexfarbe",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.09,
+            0.14
+          ],
+          "material_per_unit": [
+            3.0,
+            6.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "th_sockel"
+        },
+        {
+          "key": "q2_fugen",
+          "label_de": "Plattenstöße bandagieren und spachteln (Q2)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.3,
+            0.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Stiegenhaus streichen",
+        "Stiegenhaus ausmalen"
+      ],
+      "aliases_de_de": [
+        "Treppenhaus renovieren",
+        "Hausflur streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "th_flaeche",
+          "maps_to": "th_flaeche",
+          "label_de": "Wie viele Quadratmeter Wand und Decke sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "untergrund",
+          "maps_to": "untergrund",
+          "label_de": "Wie sehen die Wände jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "putz_gestrichen",
+              "Gestrichen und intakt"
+            ],
+            [
+              "raufaser",
+              "Raufasertapete"
+            ],
+            [
+              "schadhaft",
+              "Risse oder abblätternde Farbe"
+            ],
+            [
+              "altbau_leimfarbe",
+              "Alte Farbe, die beim Darüberwischen abfärbt"
+            ],
+            [
+              "gipskarton_neu",
+              "Neue Gipskartonwand"
+            ]
+          ]
+        },
+        {
+          "key": "th_handlauf",
+          "maps_to": "th_handlauf",
+          "label_de": "Wie viele Meter Handlauf sollen lackiert werden?",
+          "type": "number",
+          "unit": "lfm"
+        }
+      ],
+      "photo_requests": [
+        "Das Treppenhaus von unten und von oben",
+        "Handlauf und Wände aus der Nähe"
+      ]
+    },
+    {
+      "key": "maler.metall_lackieren",
+      "trade": "maler",
+      "label_de": "Metall lackieren (Geländer, Zaun, Tor)",
+      "unit": "m2",
+      "setup_hours": [
+        1.0,
+        1.8
+      ],
+      "typical_size": [
+        10,
+        50
+      ],
+      "market_band_at": [
+        26.3,
+        45
+      ],
+      "market_band_de": null,
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/maler",
+          "figure": "Lackieren von Metallelementen, Acryl inkl. Grundierung 26,30-45; Metallzaun 19,50-35",
+          "unit": "m²",
+          "as_of": "2026-06-08",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.hausjournal.net/garagentor-streichen-kosten",
+          "figure": "Garagentor Metall 50-90; Material bis 12, Grundierung 3-5",
+          "unit": "m²",
+          "as_of": "2022-02-16",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-06-08",
+        "DE": "2022-02-16"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "umfeld",
+      "access_axis": "hoehe",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "ml_bauteil": {
+          "zaun": {
+            "AT": [
+              19.5,
+              35
+            ],
+            "DE": null
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "ml_flaeche",
+          "label_de": "Fläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 30,
+          "note_if": {},
+          "help_de": "Ansichtsfläche einer Seite: Länge × Höhe.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ml_bauteil",
+          "label_de": "Bauteil",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gelaender",
+              "Geländer, Gitter oder Tor"
+            ],
+            [
+              "zaun",
+              "Metallzaun (Stab- oder Gitterzaun)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "gelaender",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "zaun": [
+              -0.26,
+              -0.22
+            ]
+          },
+          "material_uplift": {
+            "zaun": [
+              -0.26,
+              -0.22
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "zaun": [
+              "grundierung",
+              "mat"
+            ]
+          }
+        },
+        {
+          "key": "ml_zustand",
+          "label_de": "Zustand",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leicht",
+              "Leichter Flugrost, Altlack fest"
+            ],
+            [
+              "stark",
+              "Stark verrostet oder Lack blättert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leicht",
+          "note_if": {
+            "stark": "metall_rost"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "witterung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Umgebung abdecken und abkleben",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.04
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entrosten",
+          "label_de": "Entrosten und anschleifen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.12
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "grundierung",
+          "label_de": "Rostschutzgrundierung",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.08
+          ],
+          "material_per_unit": [
+            3.0,
+            5.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "lackieren",
+          "label_de": "Zweimal lackieren",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.08,
+            0.16
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Metallschutzlack",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            4.0,
+            10.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Geländer streichen",
+        "Geländer lackieren",
+        "Metallzaun streichen",
+        "Garagentor streichen"
+      ],
+      "aliases_de_de": [
+        "Geländer streichen",
+        "Geländer lackieren",
+        "Metallzaun streichen",
+        "Garagentor streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ml_flaeche",
+          "maps_to": "ml_flaeche",
+          "label_de": "Wie viele Quadratmeter sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "ml_bauteil",
+          "maps_to": "ml_bauteil",
+          "label_de": "Was soll lackiert werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gelaender",
+              "Geländer, Gitter oder Tor"
+            ],
+            [
+              "zaun",
+              "Metallzaun (Stab- oder Gitterzaun)"
+            ]
+          ]
+        },
+        {
+          "key": "ml_zustand",
+          "maps_to": "ml_zustand",
+          "label_de": "Wie sieht das Metall jetzt aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leicht",
+              "Leichter Flugrost, Altlack fest"
+            ],
+            [
+              "stark",
+              "Stark verrostet oder Lack blättert"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Bauteil",
+        "Rostige Stellen aus der Nähe"
+      ]
+    },
+    {
+      "key": "maler.dachuntersicht",
+      "trade": "maler",
+      "label_de": "Dachuntersicht streichen",
+      "unit": "m2",
+      "setup_hours": [
+        1.0,
+        2.0
+      ],
+      "typical_size": [
+        10,
+        60
+      ],
+      "market_band_at": [
+        21.8,
+        38
+      ],
+      "market_band_de": null,
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/maler",
+          "figure": "Hölzerner Dachvorsprung Lasur 2x 21,80-38; Dachvorsprung Fassadenfarbe ohne Maurergerüst 18,70-33",
+          "unit": "m²",
+          "as_of": "2026-06-08",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-06-08",
+        "DE": "2026-06-08"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "umfeld",
+      "access_axis": "hoehe",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "du_material": {
+          "putz_beton": {
+            "AT": [
+              18.7,
+              33
+            ],
+            "DE": null
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "du_flaeche",
+          "label_de": "Fläche der Untersicht",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 35,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "du_material",
+          "label_de": "Untersicht",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "holz_lasur",
+              "Holzschalung, lasiert"
+            ],
+            [
+              "putz_beton",
+              "Verputzt oder Beton, Fassadenfarbe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "holz_lasur",
+          "note_if": {
+            "holz_lasur": "holzschutz_intervall"
+          },
+          "help_de": "",
+          "uplift": {
+            "putz_beton": [
+              -0.16,
+              -0.12
+            ]
+          },
+          "material_uplift": {
+            "putz_beton": [
+              -0.16,
+              -0.12
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "putz_beton": [
+              "mat"
+            ]
+          }
+        },
+        {
+          "key": "geruest",
+          "label_de": "Gerüst",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bauseits",
+              "Wird bauseits gestellt"
+            ],
+            [
+              "noetig",
+              "Wird benötigt"
+            ],
+            [
+              "nicht_noetig",
+              "Nicht nötig, Leiter reicht"
+            ]
+          ],
+          "affects": "variant",
+          "default": "nicht_noetig",
+          "note_if": {
+            "noetig": "geruest_enthalten",
+            "bauseits": "geruest_nicht_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "noetig": [
+              "geruest_transport",
+              "geruest_aufbau",
+              "geruest_miete",
+              "geruest_abbau"
+            ]
+          }
+        },
+        {
+          "key": "geruest_flaeche",
+          "label_de": "Gerüstfläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 60,
+          "note_if": {},
+          "help_de": "Nur wenn ein Gerüst benötigt wird: Länge × Höhe der eingerüsteten Fassade.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "geruest_aufbau",
+            "geruest_miete",
+            "geruest_abbau"
+          ]
+        }
+      ],
+      "note_keys": [
+        "witterung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Fassade und Boden abdecken",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.05
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "vorbereiten",
+          "label_de": "Reinigen und anschleifen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.12
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anstrich2",
+          "label_de": "Zwei Anstriche über Kopf",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Holzlasur bzw. Fassadenfarbe",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            2.5,
+            5.5
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geruest_transport",
+          "label_de": "Gerüst An- und Abtransport",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            7.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once",
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "geruest_aufbau",
+          "label_de": "Fassadengerüst aufbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.08
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "geruest_flaeche",
+          "rate_trade": "geruest"
+        },
+        {
+          "key": "geruest_miete",
+          "label_de": "Gerüstmiete 4 Wochen",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1.5,
+            3.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "geruest_flaeche"
+        },
+        {
+          "key": "geruest_abbau",
+          "label_de": "Fassadengerüst abbauen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.05
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "geruest_flaeche",
+          "rate_trade": "geruest"
+        }
+      ],
+      "aliases_de_at": [
+        "Dachvorsprung streichen",
+        "Dachüberstand streichen"
+      ],
+      "aliases_de_de": [
+        "Dachvorsprung streichen",
+        "Dachüberstand streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "du_flaeche",
+          "maps_to": "du_flaeche",
+          "label_de": "Wie viele Quadratmeter Untersicht sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "du_material",
+          "maps_to": "du_material",
+          "label_de": "Woraus ist die Untersicht?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "holz_lasur",
+              "Holzschalung, lasiert"
+            ],
+            [
+              "putz_beton",
+              "Verputzt oder Beton, Fassadenfarbe"
+            ]
+          ]
+        },
+        {
+          "key": "geruest",
+          "maps_to": "geruest",
+          "label_de": "Braucht es ein Gerüst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "noetig",
+              "Ja, bitte mitbringen"
+            ],
+            [
+              "bauseits",
+              "Ist schon vorhanden"
+            ],
+            [
+              "nicht_noetig",
+              "Nein, eine Leiter reicht"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Untersicht von unten, ganz im Bild",
+        "Jede Hausseite ganz, aus etwas Abstand"
+      ]
+    },
+    {
+      "key": "maler.mikrozement",
+      "trade": "maler",
+      "label_de": "Mikrozement (fugenlose Wand- oder Bodenbeschichtung)",
+      "unit": "m2",
+      "setup_hours": [
+        2.0,
+        4.0
+      ],
+      "typical_size": [
+        8,
+        40
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        110,
+        210
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/lexikon/mikrozement",
+          "figure": "Material 30-60, Verarbeitung 80-150, gesamt 110-210",
+          "unit": "m²",
+          "as_of": "2026-02-16",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-02-16",
+        "DE": "2026-02-16"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "mz_flaeche",
+          "label_de": "Fläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 24,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "mz_bereich",
+          "label_de": "Bereich",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "boden",
+              "Boden"
+            ],
+            [
+              "wand",
+              "Wand"
+            ],
+            [
+              "nassbereich",
+              "Bad oder Dusche (Nassbereich)"
+            ]
+          ],
+          "affects": "note",
+          "default": "boden",
+          "note_if": {
+            "nassbereich": "abdichtung_nicht_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "mz_untergrund",
+          "label_de": "Untergrund",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "estrich_putz",
+              "Estrich, Beton oder Putz"
+            ],
+            [
+              "fliesen",
+              "Alte Fliesen, fest"
+            ],
+            [
+              "gipskarton",
+              "Gipskarton"
+            ]
+          ],
+          "affects": "note",
+          "default": "estrich_putz",
+          "note_if": {
+            "fliesen": "mikrozement_fliesen"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "untergrund_tragfaehig",
+        "trocknung_nutzung",
+        "musteranstrich"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "grundierung",
+          "label_de": "Grundierung und Haftbrücke",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "armierung",
+          "label_de": "Armierungsgewebe einbetten",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mikrozement",
+          "label_de": "Mikrozement in 2-3 Lagen mit Zwischenschliff",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "versiegelung",
+          "label_de": "Versiegelung, zwei Gänge",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Grundierung, Mikrozement und Versiegelung",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            30.0,
+            60.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Microzement",
+        "Fugenlose Wand",
+        "Fugenloser Boden",
+        "Betonoptik Boden"
+      ],
+      "aliases_de_de": [
+        "Microzement",
+        "Fugenlose Wand",
+        "Fugenloser Boden",
+        "Betonoptik Boden"
+      ],
+      "buyer_questions": [
+        {
+          "key": "mz_flaeche",
+          "maps_to": "mz_flaeche",
+          "label_de": "Wie viele Quadratmeter sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "mz_bereich",
+          "maps_to": "mz_bereich",
+          "label_de": "Wo soll der Mikrozement hin?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "boden",
+              "Boden"
+            ],
+            [
+              "wand",
+              "Wand"
+            ],
+            [
+              "nassbereich",
+              "Bad oder Dusche (Nassbereich)"
+            ]
+          ]
+        },
+        {
+          "key": "mz_untergrund",
+          "maps_to": "mz_untergrund",
+          "label_de": "Was ist jetzt dort?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "estrich_putz",
+              "Estrich, Beton oder Putz"
+            ],
+            [
+              "fliesen",
+              "Alte Fliesen, fest"
+            ],
+            [
+              "gipskarton",
+              "Gipskarton"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Fläche",
+        "Die Oberfläche aus der Nähe"
       ]
     }
   ],

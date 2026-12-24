@@ -16,7 +16,7 @@ const MARKS = ['maler', 'fliesen', 'elektrik', 'sanitaer', 'garten', 'reinigung'
    has always held. `n` is the number of calculator templates; Sonstiges has
    none, because the catalogue has nothing to price it with. */
 export const PRO_TRADES = [
-  { cat: 'painting', key: 'maler', n: 20 },
+  { cat: 'painting', key: 'maler', n: 23 },
   { cat: 'tiling', key: 'fliesen', n: 13 },
   { cat: 'electrical', key: 'elektrik', n: 18 },
   { cat: 'plumbing', key: 'sanitaer', n: 21 },

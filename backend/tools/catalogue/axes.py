@@ -285,6 +285,9 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # "Holzfassade oder Zaun lasieren" — a fence has no storeys and is not
     # broom-clean. It is reached from the ground, which is what `hoehe` says.
     "maler.holzschutz":            ("umfeld", "hoehe"),
+    # Wave E P06-data-maler-geruest: outside work reached from the ground, a ladder or a lift.
+    "maler.metall_lackieren":      ("umfeld", "hoehe"),
+    "maler.dachuntersicht":        ("umfeld", "hoehe"),
 
     # ── Fliesen: one of them is outdoors on the ground ──
     "fliesen.terrasse":            ("flaeche", "grundstueck"),

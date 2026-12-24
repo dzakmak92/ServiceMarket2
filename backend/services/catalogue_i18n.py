@@ -7091,6 +7091,630 @@ for _name, _rows in _LINKS_WAVE_E_P04.items():
 # ── end Wave E P04 ──
 
 
+# ── Wave E P06-data-maler-geruest: Maler & Gerüst (maler_gold.py, words.py) ──
+_MALER_WAVE_E_P06: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Dachuntersicht streichen': {
+            "en": 'Paint the roof soffit',
+            "tr": 'Çatı saçak altını boyama',
+            "es": 'Pintar el alero del tejado'},
+        'Metall lackieren (Geländer, Zaun, Tor)': {
+            "en": 'Lacquer metal (railing, fence, gate)',
+            "tr": 'Metal boyama (korkuluk, çit, kapı)',
+            "es": 'Lacar metal (barandilla, valla, puerta)'},
+        'Mikrozement (fugenlose Wand- oder Bodenbeschichtung)': {
+            "en": 'Microcement (seamless wall or floor coating)',
+            "tr": 'Mikro çimento (derzsiz duvar veya zemin kaplaması)',
+            "es": 'Microcemento (revestimiento continuo de pared o suelo)'},
+        'Stiegenhaus streichen': {
+            "en": 'Paint the stairwell',
+            "tr": 'Merdiven boşluğunu boyama',
+            "es": 'Pintar la escalera'},
+        'Treppenhaus streichen': {
+            "en": 'Paint the stairwell',
+            "tr": 'Merdiven boşluğunu boyama',
+            "es": 'Pintar la escalera'},
+    },
+    "QUESTIONS": {
+        'Anstrichsystem': {
+            "en": 'Coating system',
+            "tr": 'Boya sistemi',
+            "es": 'Sistema de pintura'},
+        'Bereich': {
+            "en": 'Area',
+            "tr": 'Alan',
+            "es": 'Zona'},
+        'Beschichtung': {
+            "en": 'Coating',
+            "tr": 'Kaplama',
+            "es": 'Revestimiento'},
+        'Farbsystem': {
+            "en": 'Paint type',
+            "tr": 'Boya türü',
+            "es": 'Tipo de pintura'},
+        'Farbton': {
+            "en": 'Colour',
+            "tr": 'Renk tonu',
+            "es": 'Tono de color'},
+        'Fläche der Abplatzungen': {
+            "en": 'Area of spalled render',
+            "tr": 'Dökülen sıva alanı',
+            "es": 'Superficie de revoque desprendido'},
+        'Fläche der Untersicht': {
+            "en": 'Soffit area',
+            "tr": 'Saçak altı alanı',
+            "es": 'Superficie del alero'},
+        'Gerüst mit Netz oder Plane': {
+            "en": 'Scaffold with netting or sheeting',
+            "tr": 'Fileli veya brandalı iskele',
+            "es": 'Andamio con red o lona'},
+        'Gerüstfläche': {
+            "en": 'Scaffold area',
+            "tr": 'İskele alanı',
+            "es": 'Superficie de andamio'},
+        'Handlauf aufarbeiten': {
+            "en": 'Refinish the handrail',
+            "tr": 'Tırabzanı yenileme',
+            "es": 'Restaurar el pasamanos'},
+        'Hohe Wände über dem Treppenauge': {
+            "en": 'High walls above the stairwell opening',
+            "tr": 'Merdiven boşluğu üzerindeki yüksek duvarlar',
+            "es": 'Paredes altas sobre el hueco de la escalera'},
+        'Schäden an der Fassade': {
+            "en": 'Damage to the facade',
+            "tr": 'Cephedeki hasarlar',
+            "es": 'Daños en la fachada'},
+        'Sockelstreifen in Latex': {
+            "en": 'Latex dado strip',
+            "tr": 'Lateks süpürgelik şeridi',
+            "es": 'Zócalo en pintura de látex'},
+        'Standzeit des Gerüsts': {
+            "en": 'Scaffold hire period',
+            "tr": 'İskele kiralama süresi',
+            "es": 'Tiempo de alquiler del andamio'},
+        'Stuck an Decke oder Wand': {
+            "en": 'Stucco on ceiling or wall',
+            "tr": 'Tavanda veya duvarda alçı süsleme',
+            "es": 'Estuco en techo o pared'},
+        'Tapete': {
+            "en": 'Wallpaper',
+            "tr": 'Duvar kağıdı',
+            "es": 'Papel pintado'},
+        'Untersicht': {
+            "en": 'Soffit',
+            "tr": 'Saçak altı',
+            "es": 'Alero'},
+        'Wand- und Deckenfläche': {
+            "en": 'Wall and ceiling area',
+            "tr": 'Duvar ve tavan alanı',
+            "es": 'Superficie de paredes y techos'},
+        'Wohnungstüren stiegenhausseitig lackieren': {
+            "en": 'Lacquer flat doors on the stairwell side',
+            "tr": 'Daire kapılarını merdiven tarafından boyama',
+            "es": 'Lacar las puertas de los pisos por el lado de la escalera'},
+        'Wohnungstüren treppenhausseitig lackieren': {
+            "en": 'Lacquer flat doors on the stairwell side',
+            "tr": 'Daire kapılarını merdiven tarafından boyama',
+            "es": 'Lacar las puertas de los pisos por el lado de la escalera'},
+        'Braucht es ein Gerüst?': {
+            "en": 'Is scaffolding needed?',
+            "tr": 'İskele gerekiyor mu?',
+            "es": '¿Hace falta un andamio?'},
+        'Das Holz aus der Nähe, mit verwitterten Stellen': {
+            "en": 'The wood close up, with the weathered spots',
+            "tr": 'Ahşabı yakından, yıpranmış yerleriyle',
+            "es": 'La madera de cerca, con las zonas desgastadas'},
+        'Das Treppenhaus von unten und von oben': {
+            "en": 'The stairwell from below and from above',
+            "tr": 'Merdiven boşluğunu aşağıdan ve yukarıdan',
+            "es": 'La escalera desde abajo y desde arriba'},
+        'Das ganze Bauteil': {
+            "en": 'The whole element',
+            "tr": 'Parçanın tamamını',
+            "es": 'El elemento entero'},
+        'Die Decke im Ganzen, mit Schäden aus der Nähe': {
+            "en": 'The whole ceiling, with any damage close up',
+            "tr": 'Tavanın tamamını, hasarları yakından',
+            "es": 'El techo entero, con los daños de cerca'},
+        'Die Oberfläche aus der Nähe': {
+            "en": 'The surface close up',
+            "tr": 'Yüzeyi yakından',
+            "es": 'La superficie de cerca'},
+        'Die Risse aus der Nähe, mit einem Maßstab daneben': {
+            "en": 'The cracks close up, with a ruler next to them',
+            "tr": 'Çatlakları yakından, yanında bir cetvelle',
+            "es": 'Las grietas de cerca, con una regla al lado'},
+        'Die Tapete aus der Nähe, an einer Ecke angehoben': {
+            "en": 'The wallpaper close up, lifted at one corner',
+            "tr": 'Duvar kağıdını yakından, bir köşesi kaldırılmış olarak',
+            "es": 'El papel pintado de cerca, levantado por una esquina'},
+        'Die Untersicht von unten, ganz im Bild': {
+            "en": 'The soffit from below, all in the picture',
+            "tr": 'Saçak altını aşağıdan, tamamı kadrajda',
+            "es": 'El alero desde abajo, entero en la foto'},
+        'Die Wand, die tapeziert werden soll': {
+            "en": 'The wall to be papered',
+            "tr": 'Kağıt kaplanacak duvarı',
+            "es": 'La pared que se va a empapelar'},
+        'Die ganze Wand mit den Rissen': {
+            "en": 'The whole wall with the cracks',
+            "tr": 'Çatlaklı duvarın tamamını',
+            "es": 'La pared entera con las grietas'},
+        'Gibt es Stuck an der Decke?': {
+            "en": 'Is there stucco on the ceiling?',
+            "tr": 'Tavanda alçı süsleme var mı?',
+            "es": '¿Hay estuco en el techo?'},
+        'Haben Sie die Tapete schon gekauft?': {
+            "en": 'Have you already bought the wallpaper?',
+            "tr": 'Duvar kağıdını zaten aldınız mı?',
+            "es": '¿Ya ha comprado el papel pintado?'},
+        'Handlauf und Wände aus der Nähe': {
+            "en": 'Handrail and walls close up',
+            "tr": 'Tırabzanı ve duvarları yakından',
+            "es": 'El pasamanos y las paredes de cerca'},
+        'Jede Tür ganz, von beiden Seiten': {
+            "en": 'Each door in full, from both sides',
+            "tr": 'Her kapıyı tamamen, iki taraftan',
+            "es": 'Cada puerta entera, por ambos lados'},
+        'Jeden Heizkörper ganz': {
+            "en": 'Each radiator in full',
+            "tr": 'Her radyatörü tamamen',
+            "es": 'Cada radiador entero'},
+        'Rostige Stellen aus der Nähe': {
+            "en": 'Rusty spots close up',
+            "tr": 'Paslı yerleri yakından',
+            "es": 'Las zonas oxidadas de cerca'},
+        'Sockel, Fenster und Dachrand aus der Nähe': {
+            "en": 'Plinth, windows and roof edge close up',
+            "tr": 'Kaideyi, pencereleri ve çatı kenarını yakından',
+            "es": 'El zócalo, las ventanas y el borde del tejado de cerca'},
+        'Sollen die Fenster innen, außen oder beidseitig gestrichen werden?': {
+            "en": 'Should the windows be painted inside, outside or on both sides?',
+            "tr": 'Pencereler içten mi, dıştan mı, yoksa iki taraftan mı boyansın?',
+            "es": '¿Se deben pintar las ventanas por dentro, por fuera o por ambos lados?'},
+        'Was für Heizkörper sind es?': {
+            "en": 'What kind of radiators are they?',
+            "tr": 'Ne tür radyatörler?',
+            "es": '¿Qué tipo de radiadores son?'},
+        'Was ist auf der Fassade?': {
+            "en": 'What is on the facade?',
+            "tr": 'Cephede ne var?',
+            "es": '¿Qué hay en la fachada?'},
+        'Was ist jetzt am Boden?': {
+            "en": 'What is on the floor now?',
+            "tr": 'Şu anda zeminde ne var?',
+            "es": '¿Qué hay ahora en el suelo?'},
+        'Was soll behandelt werden?': {
+            "en": 'What should be treated?',
+            "tr": 'Neye uygulama yapılsın?',
+            "es": '¿Qué hay que tratar?'},
+        'Was soll lackiert werden?': {
+            "en": 'What should be lacquered?',
+            "tr": 'Ne boyansın?',
+            "es": '¿Qué hay que lacar?'},
+        'Welche Beschichtung soll es sein?': {
+            "en": 'Which coating would you like?',
+            "tr": 'Hangi kaplama olsun?',
+            "es": '¿Qué revestimiento desea?'},
+        'Welche Oberfläche wünschen Sie?': {
+            "en": 'Which finish would you like?',
+            "tr": 'Hangi yüzeyi istersiniz?',
+            "es": '¿Qué acabado desea?'},
+        'Welche Tapete ist an der Wand?': {
+            "en": 'Which wallpaper is on the wall?',
+            "tr": 'Duvarda hangi duvar kağıdı var?',
+            "es": '¿Qué papel pintado hay en la pared?'},
+        'Welche Tapete soll an die Wand?': {
+            "en": 'Which wallpaper should go on the wall?',
+            "tr": 'Duvara hangi duvar kağıdı gelsin?',
+            "es": '¿Qué papel pintado quiere en la pared?'},
+        'Welcher Dämmstoff soll es sein?': {
+            "en": 'Which insulation material would you like?',
+            "tr": 'Hangi yalıtım malzemesi olsun?',
+            "es": '¿Qué material aislante desea?'},
+        'Wie breit sind die Risse?': {
+            "en": 'How wide are the cracks?',
+            "tr": 'Çatlaklar ne kadar geniş?',
+            "es": '¿Qué anchura tienen las grietas?'},
+        'Wie sieht das Holz jetzt aus?': {
+            "en": 'What does the wood look like now?',
+            "tr": 'Ahşap şu anda nasıl görünüyor?',
+            "es": '¿Qué aspecto tiene ahora la madera?'},
+        'Wie sieht das Metall jetzt aus?': {
+            "en": 'What does the metal look like now?',
+            "tr": 'Metal şu anda nasıl görünüyor?',
+            "es": '¿Qué aspecto tiene ahora el metal?'},
+        'Wie sieht das Türblatt aus?': {
+            "en": 'What does the door leaf look like?',
+            "tr": 'Kapı kanadı nasıl görünüyor?',
+            "es": '¿Qué aspecto tiene la hoja de la puerta?'},
+        'Wie sieht der Lack jetzt aus?': {
+            "en": 'What does the paintwork look like now?',
+            "tr": 'Boya şu anda nasıl görünüyor?',
+            "es": '¿Qué aspecto tiene ahora la laca?'},
+        'Wie sieht die Decke jetzt aus?': {
+            "en": 'What does the ceiling look like now?',
+            "tr": 'Tavan şu anda nasıl görünüyor?',
+            "es": '¿Qué aspecto tiene ahora el techo?'},
+        'Wie viele Fenster sind es?': {
+            "en": 'How many windows are there?',
+            "tr": 'Kaç pencere var?',
+            "es": '¿Cuántas ventanas son?'},
+        'Wie viele Heizkörper sind es?': {
+            "en": 'How many radiators are there?',
+            "tr": 'Kaç radyatör var?',
+            "es": '¿Cuántos radiadores son?'},
+        'Wie viele Meter Handlauf sollen lackiert werden?': {
+            "en": 'How many metres of handrail should be lacquered?',
+            "tr": 'Kaç metre tırabzan boyansın?',
+            "es": '¿Cuántos metros de pasamanos hay que lacar?'},
+        'Wie viele Meter Risse sind es zusammen ungefähr?': {
+            "en": 'Roughly how many metres of cracks are there in total?',
+            "tr": 'Çatlaklar toplam yaklaşık kaç metre?',
+            "es": '¿Cuántos metros de grietas hay aproximadamente en total?'},
+        'Wie viele Quadratmeter Decke sind es ungefähr?': {
+            "en": 'Roughly how many square metres of ceiling are there?',
+            "tr": 'Tavan yaklaşık kaç metrekare?',
+            "es": '¿Cuántos metros cuadrados de techo hay aproximadamente?'},
+        'Wie viele Quadratmeter Fassade sollen gedämmt werden?': {
+            "en": 'How many square metres of facade should be insulated?',
+            "tr": 'Cephenin kaç metrekaresi yalıtılsın?',
+            "es": '¿Cuántos metros cuadrados de fachada hay que aislar?'},
+        'Wie viele Quadratmeter Untersicht sind es ungefähr?': {
+            "en": 'Roughly how many square metres of soffit are there?',
+            "tr": 'Saçak altı yaklaşık kaç metrekare?',
+            "es": '¿Cuántos metros cuadrados de alero hay aproximadamente?'},
+        'Wie viele Quadratmeter Wand und Decke sind es ungefähr?': {
+            "en": 'Roughly how many square metres of wall and ceiling are there?',
+            "tr": 'Duvar ve tavan yaklaşık kaç metrekare?',
+            "es": '¿Cuántos metros cuadrados de pared y techo hay aproximadamente?'},
+        'Wie viele Quadratmeter sind es ungefähr?': {
+            "en": 'Roughly how many square metres is it?',
+            "tr": 'Yaklaşık kaç metrekare?',
+            "es": '¿Cuántos metros cuadrados son aproximadamente?'},
+        'Wie viele Türen sind es?': {
+            "en": 'How many doors are there?',
+            "tr": 'Kaç kapı var?',
+            "es": '¿Cuántas puertas son?'},
+        'Wo soll der Mikrozement hin?': {
+            "en": 'Where should the microcement go?',
+            "tr": 'Mikro çimento nereye uygulansın?',
+            "es": '¿Dónde va el microcemento?'},
+        'Woraus ist die Untersicht?': {
+            "en": 'What is the soffit made of?',
+            "tr": 'Saçak altı neden yapılmış?',
+            "es": '¿De qué es el alero?'},
+    },
+    "OPTIONS": {
+        '2K-Epoxid-Beschichtung': {
+            "en": 'Two-component epoxy coating',
+            "tr": 'İki bileşenli epoksi kaplama',
+            "es": 'Revestimiento epoxi bicomponente'},
+        'Alte Fliesen, fest': {
+            "en": 'Old tiles, firmly fixed',
+            "tr": 'Eski fayanslar, sağlam',
+            "es": 'Azulejos antiguos, firmes'},
+        'Alter Dickschicht- oder Lackanstrich muss herunter': {
+            "en": 'Old thick-film or gloss coat has to come off',
+            "tr": 'Eski kalın tabaka veya vernik boya sökülmeli',
+            "es": 'Hay que quitar la capa gruesa o la laca antigua'},
+        'Bad oder Dusche (Nassbereich)': {
+            "en": 'Bathroom or shower (wet area)',
+            "tr": 'Banyo veya duş (ıslak alan)',
+            "es": 'Baño o ducha (zona húmeda)'},
+        'Betonfarbe, zwei Anstriche': {
+            "en": 'Concrete paint, two coats',
+            "tr": 'Beton boyası, iki kat',
+            "es": 'Pintura para hormigón, dos manos'},
+        'Design- oder Fototapete': {
+            "en": 'Designer or photo wallpaper',
+            "tr": 'Tasarım veya fotoğraflı duvar kağıdı',
+            "es": 'Papel pintado de diseño o fotográfico'},
+        'Dickschichtlasur oder deckend': {
+            "en": 'Thick-film stain or opaque',
+            "tr": 'Kalın tabaka vernik veya örtücü boya',
+            "es": 'Lasur de capa gruesa u opaca'},
+        'Dispersions- oder Acrylfarbe': {
+            "en": 'Emulsion or acrylic paint',
+            "tr": 'Dispersiyon veya akrilik boya',
+            "es": 'Pintura plástica o acrílica'},
+        'Dispersionsfarbe (Standard)': {
+            "en": 'Emulsion paint (standard)',
+            "tr": 'Dispersiyon boya (standart)',
+            "es": 'Pintura plástica (estándar)'},
+        'Einzelne Putzabplatzungen': {
+            "en": 'Individual patches of spalled render',
+            "tr": 'Tek tük sıva dökülmeleri',
+            "es": 'Desprendimientos aislados de revoque'},
+        'Estrich, Beton oder Putz': {
+            "en": 'Screed, concrete or plaster',
+            "tr": 'Şap, beton veya sıva',
+            "es": 'Solera, hormigón o revoque'},
+        'Geländer, Gitter oder Tor': {
+            "en": 'Railing, grille or gate',
+            "tr": 'Korkuluk, parmaklık veya kapı',
+            "es": 'Barandilla, reja o puerta'},
+        'Gipskarton roh, Fugen noch offen': {
+            "en": 'Bare plasterboard, joints still open',
+            "tr": 'Ham alçıpan, derzler hâlâ açık',
+            "es": 'Placa de yeso sin tratar, juntas aún abiertas'},
+        'Glasfasertapete': {
+            "en": 'Glass-fibre wallcovering',
+            "tr": 'Cam elyaf duvar kağıdı',
+            "es": 'Papel de fibra de vidrio'},
+        'Großflächige Putzschäden': {
+            "en": 'Extensive render damage',
+            "tr": 'Geniş alanlı sıva hasarları',
+            "es": 'Daños extensos en el revoque'},
+        'Haarrisse': {
+            "en": 'Hairline cracks',
+            "tr": 'Kılcal çatlaklar',
+            "es": 'Grietas capilares'},
+        'Holzschalung, lasiert': {
+            "en": 'Timber boarding, stained',
+            "tr": 'Ahşap kaplama, vernikli',
+            "es": 'Entablado de madera, con lasur'},
+        'Kräftige, intensive Farbe': {
+            "en": 'Strong, intense colour',
+            "tr": 'Canlı, yoğun renk',
+            "es": 'Color fuerte e intenso'},
+        'Lasur (Dünnschicht)': {
+            "en": 'Stain (thin film)',
+            "tr": 'Vernik (ince tabaka)',
+            "es": 'Lasur (capa fina)'},
+        'Latexfarbe, abwaschbar': {
+            "en": 'Latex paint, washable',
+            "tr": 'Lateks boya, yıkanabilir',
+            "es": 'Pintura de látex, lavable'},
+        'Leichter Flugrost, Altlack fest': {
+            "en": 'Light surface rust, old paint sound',
+            "tr": 'Hafif yüzey pası, eski boya sağlam',
+            "es": 'Óxido superficial leve, laca antigua firme'},
+        'Metallzaun (Stab- oder Gitterzaun)': {
+            "en": 'Metal fence (bar or mesh fence)',
+            "tr": 'Metal çit (çubuk veya tel çit)',
+            "es": 'Valla metálica (de barrotes o de malla)'},
+        'Pastellfarbe': {
+            "en": 'Pastel colour',
+            "tr": 'Pastel renk',
+            "es": 'Color pastel'},
+        'Premium- oder Designfarbe': {
+            "en": 'Premium or designer paint',
+            "tr": 'Premium veya tasarım boya',
+            "es": 'Pintura premium o de diseño'},
+        'Raufaser': {
+            "en": 'Woodchip',
+            "tr": 'Talaşlı duvar kağıdı',
+            "es": 'Papel gotelé'},
+        'Raufaser-Vlies': {
+            "en": 'Woodchip non-woven',
+            "tr": 'Talaşlı dokumasız duvar kağıdı',
+            "es": 'Gotelé de tejido no tejido'},
+        'Silikatfarbe': {
+            "en": 'Silicate paint',
+            "tr": 'Silikat boya',
+            "es": 'Pintura de silicato'},
+        'Silikatfarbe, mineralisch': {
+            "en": 'Silicate paint, mineral',
+            "tr": 'Silikat boya, mineral',
+            "es": 'Pintura de silicato, mineral'},
+        'Silikonharzfarbe': {
+            "en": 'Silicone resin paint',
+            "tr": 'Silikon reçineli boya',
+            "es": 'Pintura de resina de silicona'},
+        'Stark verrostet oder Lack blättert': {
+            "en": 'Heavily rusted or paint flaking',
+            "tr": 'Çok paslı veya boya dökülüyor',
+            "es": 'Muy oxidado o la laca se descascarilla'},
+        'Terrassendielen aus Holz (nicht WPC)': {
+            "en": 'Timber decking boards (not WPC)',
+            "tr": 'Ahşap teras döşemesi (WPC değil)',
+            "es": 'Tarima de madera para terraza (no WPC)'},
+        'Verputzt oder Beton, Fassadenfarbe': {
+            "en": 'Rendered or concrete, facade paint',
+            "tr": 'Sıvalı veya beton, cephe boyası',
+            "es": 'Revocado u hormigón, pintura de fachada'},
+        'Vlies- oder Mustertapete': {
+            "en": 'Non-woven or patterned wallpaper',
+            "tr": 'Dokumasız veya desenli duvar kağıdı',
+            "es": 'Papel no tejido o con dibujo'},
+        'Vliestapete uni': {
+            "en": 'Plain non-woven wallpaper',
+            "tr": 'Düz dokumasız duvar kağıdı',
+            "es": 'Papel no tejido liso'},
+        'Weiß': {
+            "en": 'White',
+            "tr": 'Beyaz',
+            "es": 'Blanco'},
+        'Ist schon vorhanden': {
+            "en": 'It is already there',
+            "tr": 'Zaten mevcut',
+            "es": 'Ya está montado'},
+        'Ja, bitte mitbringen': {
+            "en": 'Yes, please bring one',
+            "tr": 'Evet, lütfen getirin',
+            "es": 'Sí, por favor tráiganlo'},
+        'Nein, eine Leiter reicht': {
+            "en": 'No, a ladder is enough',
+            "tr": 'Hayır, merdiven yeterli',
+            "es": 'No, basta con una escalera'},
+    },
+    "QUOTE_LINES": {
+        'Alten Anstrich abschleifen bzw. abbeizen': {
+            "en": 'Sand or strip the old coating',
+            "tr": 'Eski boyayı zımparalama veya sökme',
+            "es": 'Lijar o decapar la pintura antigua'},
+        'Armierungsgewebe einbetten': {
+            "en": 'Embed reinforcing mesh',
+            "tr": 'Donatı filesini gömme',
+            "es": 'Embeber la malla de refuerzo'},
+        'Boden reinigen und entfetten': {
+            "en": 'Clean and degrease the floor',
+            "tr": 'Zemini temizleme ve yağdan arındırma',
+            "es": 'Limpiar y desengrasar el suelo'},
+        'Fassade und Boden abdecken': {
+            "en": 'Cover the facade and ground',
+            "tr": 'Cepheyi ve zemini örtme',
+            "es": 'Cubrir la fachada y el suelo'},
+        'Fassadengerüst abbauen': {
+            "en": 'Dismantle the facade scaffold',
+            "tr": 'Cephe iskelesini sökme',
+            "es": 'Desmontar el andamio de fachada'},
+        'Fassadengerüst aufbauen': {
+            "en": 'Erect the facade scaffold',
+            "tr": 'Cephe iskelesini kurma',
+            "es": 'Montar el andamio de fachada'},
+        'Fensterrahmen innen streichen': {
+            "en": 'Paint window frames inside',
+            "tr": 'Pencere çerçevelerini içten boyama',
+            "es": 'Pintar los marcos de las ventanas por dentro'},
+        'Gerüst An- und Abtransport': {
+            "en": 'Scaffold delivery and collection',
+            "tr": 'İskele getirme ve götürme',
+            "es": 'Transporte de ida y vuelta del andamio'},
+        'Grundierung und Haftbrücke': {
+            "en": 'Primer and bonding coat',
+            "tr": 'Astar ve yapışma köprüsü',
+            "es": 'Imprimación y puente de adherencia'},
+        'Grundierung, Mikrozement und Versiegelung': {
+            "en": 'Primer, microcement and sealer',
+            "tr": 'Astar, mikro çimento ve son kat koruyucu',
+            "es": 'Imprimación, microcemento y sellador'},
+        'Haarrisse füllen und überarbeiten': {
+            "en": 'Fill and make good hairline cracks',
+            "tr": 'Kılcal çatlakları doldurma ve düzeltme',
+            "es": 'Rellenar y repasar las grietas capilares'},
+        'Handlauf schleifen und lackieren': {
+            "en": 'Sand and lacquer the handrail',
+            "tr": 'Tırabzanı zımparalama ve boyama',
+            "es": 'Lijar y lacar el pasamanos'},
+        'Holzlasur bzw. Fassadenfarbe': {
+            "en": 'Wood stain or facade paint',
+            "tr": 'Ahşap verniği veya cephe boyası',
+            "es": 'Lasur para madera o pintura de fachada'},
+        'Innentüren mit Zarge lackieren': {
+            "en": 'Lacquer interior doors with frames',
+            "tr": 'İç kapıları kasalarıyla boyama',
+            "es": 'Lacar puertas interiores con marco'},
+        'Metallschutzlack': {
+            "en": 'Metal protective paint',
+            "tr": 'Metal koruma boyası',
+            "es": 'Laca protectora para metal'},
+        'Mikrozement in 2-3 Lagen mit Zwischenschliff': {
+            "en": 'Microcement in 2-3 layers with sanding between coats',
+            "tr": 'Ara zımparalı 2-3 kat mikro çimento',
+            "es": 'Microcemento en 2-3 capas con lijado intermedio'},
+        'Plattenstöße bandagieren und spachteln (Q2)': {
+            "en": 'Tape and fill board joints (Q2)',
+            "tr": 'Levha derzlerini bantlama ve macunlama (Q2)',
+            "es": 'Encintar y emplastecer las juntas de las placas (Q2)'},
+        'Putzabplatzungen ausbessern': {
+            "en": 'Repair spalled render',
+            "tr": 'Dökülen sıvayı onarma',
+            "es": 'Reparar el revoque desprendido'},
+        'Reinigen und anschleifen': {
+            "en": 'Clean and key the surface',
+            "tr": 'Temizleme ve hafif zımparalama',
+            "es": 'Limpiar y lijar ligeramente'},
+        'Rostschutzgrundierung': {
+            "en": 'Anti-rust primer',
+            "tr": 'Pas önleyici astar',
+            "es": 'Imprimación antioxidante'},
+        'Sockelstreifen Latexfarbe': {
+            "en": 'Latex paint dado strip',
+            "tr": 'Lateks boya süpürgelik şeridi',
+            "es": 'Zócalo en pintura de látex'},
+        'Stufen, Podeste und Geländer abdecken': {
+            "en": 'Cover steps, landings and railings',
+            "tr": 'Basamakları, sahanlıkları ve korkulukları örtme',
+            "es": 'Cubrir peldaños, rellanos y barandillas'},
+        'Terrassen- bzw. Hartöl': {
+            "en": 'Decking or hard-wax oil',
+            "tr": 'Teras yağı veya sert yağ',
+            "es": 'Aceite para terrazas o aceite duro'},
+        'Terrassendielen maschinell schleifen': {
+            "en": 'Machine-sand the decking boards',
+            "tr": 'Teras döşemesini makineyle zımparalama',
+            "es": 'Lijar la tarima a máquina'},
+        'Umgebung abdecken und abkleben': {
+            "en": 'Cover and mask the surroundings',
+            "tr": 'Çevreyi örtme ve bantlama',
+            "es": 'Cubrir y enmascarar el entorno'},
+        'Versiegelung, zwei Gänge': {
+            "en": 'Sealer, two coats',
+            "tr": 'Son kat koruyucu, iki kat',
+            "es": 'Sellador, dos manos'},
+        'Wohnungstür außen lackieren': {
+            "en": 'Lacquer the flat door outside',
+            "tr": 'Daire kapısını dıştan boyama',
+            "es": 'Lacar la puerta del piso por fuera'},
+        'Wände und Untersichten, zwei Anstriche': {
+            "en": 'Walls and soffits, two coats',
+            "tr": 'Duvarlar ve alt yüzeyler, iki kat',
+            "es": 'Paredes y techos inferiores, dos manos'},
+        'Zwei Anstriche über Kopf': {
+            "en": 'Two coats overhead',
+            "tr": 'Baş üstü iki kat boya',
+            "es": 'Dos manos por encima de la cabeza'},
+        'Zweimal Hartöl auftragen': {
+            "en": 'Apply hard-wax oil twice',
+            "tr": 'İki kat sert yağ uygulama',
+            "es": 'Aplicar aceite duro dos veces'},
+        'Zweimal lackieren': {
+            "en": 'Lacquer twice',
+            "tr": 'İki kat boyama',
+            "es": 'Lacar dos veces'},
+    },
+    "NOTES": {
+        'Die Holzterrasse regelmäßig schleifen und ölen lassen.': {
+            "en": 'Have the wooden terrace sanded and oiled regularly.',
+            "tr": 'Ahşap terası düzenli olarak zımparalatıp yağlatın.',
+            "es": 'Lijar y aceitar la terraza de madera con regularidad.'},
+        'Alte Fliesen müssen fest sitzen. Das Befestigen oder Entfernen loser Fliesen ist nicht enthalten.': {
+            "en": 'Old tiles must be firmly fixed. Fixing or removing loose tiles is not included.',
+            "tr": 'Eski fayanslar sağlam oturmalıdır. Gevşek fayansların sabitlenmesi veya sökülmesi dahil değildir.',
+            "es": 'Los azulejos antiguos deben estar firmes. Fijar o retirar azulejos sueltos no está incluido.'},
+        'Bei starkem Rost oder abblätterndem Altlack ist eine Entrostung bis auf das blanke Metall nötig. Sie ist nicht enthalten und wird nach Besichtigung angeboten.': {
+            "en": 'Heavy rust or flaking old paint needs derusting down to bare metal. This is not included and is quoted after a site visit.',
+            "tr": 'Yoğun pas veya dökülen eski boya varsa çıplak metale kadar pas temizliği gerekir. Bu dahil değildir ve yerinde inceleme sonrası teklif edilir.',
+            "es": 'Con óxido intenso o laca antigua que se descascarilla hay que desoxidar hasta el metal desnudo. No está incluido y se presupuesta tras una visita.'},
+        'Das Ausbessern einzelner Putzabplatzungen ist für die angegebene Fläche enthalten. Weitere Schadstellen werden nach Aufmaß abgerechnet.': {
+            "en": 'Repairing individual patches of spalled render is included for the area stated. Further damaged areas are charged as measured.',
+            "tr": 'Tek tük sıva dökülmelerinin onarımı belirtilen alan için dahildir. Diğer hasarlı yerler ölçüme göre faturalanır.',
+            "es": 'La reparación de desprendimientos aislados de revoque está incluida para la superficie indicada. Otras zonas dañadas se facturan según medición.'},
+        'Das Fassadengerüst ist im Preis enthalten: An- und Abtransport, Auf- und Abbau und vier Wochen Standzeit.': {
+            "en": "The facade scaffold is included in the price: delivery and collection, erection and dismantling, and four weeks' hire.",
+            "tr": 'Cephe iskelesi fiyata dahildir: getirme ve götürme, kurma ve sökme ile dört haftalık kiralama süresi.',
+            "es": 'El andamio de fachada está incluido en el precio: transporte, montaje y desmontaje y cuatro semanas de alquiler.'},
+        'Das Füllen von Haarrissen ist enthalten. Putzabplatzungen und breitere Risse sind nicht enthalten und werden nach Aufmaß gesondert angeboten.': {
+            "en": 'Filling hairline cracks is included. Spalled render and wider cracks are not included and are quoted separately after measuring.',
+            "tr": 'Kılcal çatlakların doldurulması dahildir. Sıva dökülmeleri ve daha geniş çatlaklar dahil değildir ve ölçüm sonrası ayrıca teklif edilir.',
+            "es": 'El relleno de grietas capilares está incluido. Los desprendimientos de revoque y las grietas más anchas no están incluidos y se presupuestan aparte tras medir.'},
+        'Das Treppenhaus bleibt während der Arbeiten begehbar; Stufen und Podeste werden abgedeckt. Die Bewohner sind vorab von der Hausverwaltung zu informieren.': {
+            "en": 'The stairwell stays usable during the work; steps and landings are covered. The property management is to inform the residents in advance.',
+            "tr": 'Merdiven boşluğu çalışmalar sırasında kullanılabilir kalır; basamaklar ve sahanlıklar örtülür. Sakinler önceden bina yönetimi tarafından bilgilendirilmelidir.',
+            "es": 'La escalera sigue siendo transitable durante los trabajos; los peldaños y rellanos se cubren. La administración de la finca debe informar antes a los vecinos.'},
+        'Großflächige Putzschäden müssen vor dem Anstrich saniert werden. Die Putzsanierung ist nicht enthalten und wird nach Besichtigung gesondert angeboten.': {
+            "en": 'Extensive render damage must be repaired before painting. The render repair is not included and is quoted separately after a site visit.',
+            "tr": 'Geniş alanlı sıva hasarları boyamadan önce onarılmalıdır. Sıva onarımı dahil değildir ve yerinde inceleme sonrası ayrıca teklif edilir.',
+            "es": 'Los daños extensos en el revoque deben repararse antes de pintar. La reparación del revoque no está incluida y se presupuesta aparte tras una visita.'},
+        'Silikatfarbe haftet nur auf mineralischem Untergrund wie Kalk-, Zement- oder Silikatputz. Auf Dispersionsanstrichen ist vorher eine Probefläche anzulegen.': {
+            "en": 'Silicate paint only adheres to mineral substrates such as lime, cement or silicate render. On emulsion coatings a test area must be made first.',
+            "tr": 'Silikat boya yalnızca kireç, çimento veya silikat sıva gibi mineral zeminlere tutunur. Dispersiyon boyalı yüzeylerde önce bir deneme alanı yapılmalıdır.',
+            "es": 'La pintura de silicato solo se adhiere a soportes minerales como revoque de cal, cemento o silicato. Sobre pintura plástica hay que hacer antes una prueba.'},
+        'Stuckprofile und Rosetten sind nicht im Flächenpreis enthalten. Sie werden nach Besichtigung gesondert angeboten.': {
+            "en": 'Stucco mouldings and ceiling roses are not included in the price per square metre. They are quoted separately after a site visit.',
+            "tr": 'Alçı profiller ve rozetler metrekare fiyatına dahil değildir. Yerinde inceleme sonrası ayrıca teklif edilir.',
+            "es": 'Las molduras de estuco y los rosetones no están incluidos en el precio por metro cuadrado. Se presupuestan aparte tras una visita.'},
+    },
+}
+for _name, _rows in _MALER_WAVE_E_P06.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P06 row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave E P06 ──
+
+
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one
 # section at a time and so the coverage test can report which part is short.
