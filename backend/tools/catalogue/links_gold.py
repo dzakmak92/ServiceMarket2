@@ -195,6 +195,47 @@ VERSION_AXIS = {
 }
 
 
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# elektrik-02: the notes that push the electrical connection out of a
+# Klima, Wärmepumpe, Markise, Tor or Boiler quote name the job that prices
+# it; elektrik-07: the critical Nullung note names the room rewiring;
+# elektrik-04/-13/-17: the Zählerschrank and Stromkreis notes their jobs.
+_P10_NOTE_TARGETS = {
+    "klima_elektro_bauseits": "elektrik.geraete_zuleitung",
+    "stromanschluss_bauseits": "elektrik.geraete_zuleitung",
+    "elektro_festanschluss": "elektrik.geraete_zuleitung",
+    "elektro_anschluss": "elektrik.geraete_zuleitung",
+    "klassische_nullung": "elektrik.raum_neu_verkabeln",
+    "zaehlerschrank_alt": "elektrik.zaehlerschrank",
+    "nb_zaehlerschrank": "elektrik.zaehlerschrank",
+    "ir_stromkreis": "elektrik.verteiler_klein",
+}
+assert not set(_P10_NOTE_TARGETS) & set(NOTE_TARGETS)
+NOTE_TARGETS.update(_P10_NOTE_TARGETS)
+_P10_CROSS_SELL = {
+    "elektrik.infrarotheizung": [
+        _x("elektrik.verteiler_klein", "Ein eigener Stromkreis für die Heizpaneele.")],
+    "elektrik.nachtspeicher_demontage": [
+        _x("elektrik.infrarotheizung", "Statt der Nachtspeicher: Infrarot-Heizpaneele."),
+        _x("heizung.waermepumpe", "Statt der Nachtspeicher: eine Wärmepumpe.")],
+    "elektrik.neubau_haus": [
+        _x("elektrik.zaehlerschrank", "Zählerschrank für den Neubau."),
+        _x("elektrik.datendose", "Netzwerkdosen in den Wohnräumen."),
+        _x("elektrik.rauchmelder", "Rauchwarnmelder für Schlafräume und Flure.")],
+    "elektrik.blitzschutz": [
+        _x("elektrik.blitzschutz_pruefung", "Wiederkehrende Prüfung der neuen Anlage.")],
+    "solar.pv_dach": [
+        _x("elektrik.blitzschutz", "Blitz- und Überspannungsschutz für Haus und PV-Anlage.")],
+    "elektrik.alarmanlage": [
+        _x("elektrik.videoueberwachung", "Kameras zur Alarmanlage.")],
+    "elektrik.videoueberwachung": [
+        _x("elektrik.alarmanlage", "Eine Alarmanlage zu den Kameras.")],
+}
+assert not set(_P10_CROSS_SELL) & set(CROSS_SELL)
+CROSS_SELL.update(_P10_CROSS_SELL)
+# ── end Wave E P10-data-elektrik ──
+
+
 def apply(jobs) -> None:
     """Write the job-level tables onto the jobs; fail on a name that is not a
     job, an answer the form does not offer, or a class that does not exist."""

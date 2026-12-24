@@ -184,10 +184,13 @@ def test_winterdienst_runs_the_season_without_dates():
     assert (s["starts_on"], s["ends_on"]) == ("2026-12-24", "2027-03-31")
 
 
-def test_rauchmelder_installation_does_not_price_the_check():
+def test_rauchmelder_installation_offers_the_priced_yearly_check():
+    # Wave E P10 (handwerker_klein-11): the check is its own job now, priced
+    # from its quote; the installation starts it a year later.
     s = recurring_offer.suggest(QUOTE, [{"job_key": "elektrik.rauchmelder", "answers": {}}],
                                 today=date(2026, 12, 24))[0]
-    assert s["cadence"] == "yearly" and s["price_per_visit"] is None
+    assert s["cadence"] == "yearly" and s["price_per_visit"] is not None
+    assert s["price_per_visit"] > 0
 
 
 def test_a_late_offer_starts_on_the_next_date_to_come():

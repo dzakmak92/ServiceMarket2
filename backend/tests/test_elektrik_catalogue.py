@@ -32,14 +32,23 @@ def _defaults(job_key):
             if q.get("default") is not None}
 
 
+UNBANDED = {("elektrik.zaehlerschrank", "AT"),
+            *((k, "AT") for k in ("elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",
+                                  "elektrik.neubau_haus", "elektrik.nachtspeicher_demontage")),
+            *((k, c) for k in ("elektrik.geraete_zuleitung", "elektrik.rauchmelder_wartung")
+              for c in ("AT", "DE"))}
+
+
 @pytest.mark.parametrize("country", ["AT", "DE"])
 @pytest.mark.parametrize("job", ELEKTRIK)
 def test_default_lands_in_its_band(job, country):
     r = E.band_check(job, country)
     if r is None:
         # Wave D: the Zählerschrank is priced for Germany only (no Austrian
-        # source); its AT band is empty on purpose, not by omission.
-        assert job == "elektrik.zaehlerschrank" and country == "AT"
+        # source); its AT band is empty on purpose, not by omission. Wave E
+        # P10: so are the jobs below, and two have no band at all (no page
+        # prices them; their lines are other jobs' coefficients).
+        assert (job, country) in UNBANDED, (job, country)
         return
     assert r["ok"], r
 
@@ -232,13 +241,20 @@ def test_every_question_moves_price_or_says_it_is_a_hinweis(job):
             assert q.get("note_if") or q["key"] in ("baujahr",), (job, q["key"])
 
 
+DAIBAU_OPENED = {"https://www.daibau.at/baukostenrechner/alarmanlagen",
+                 "https://www.daibau.at/baukostenrechner/infrarotheizung"}
+
+
 def test_sources_are_opened_ones_and_confidence_is_earned():
     for key in ELEKTRIK:
         j = E.get_job(key)
         assert j["sources"], key
-        # Structured since Wave D (E17): the check reads the URL.
-        assert not any("fixbuddy" in s["url"] or "daibau" in s["url"]
-                       for s in j["sources"]), key
+        # Structured since Wave D (E17): the check reads the URL. Wave E P10:
+        # two daibau calculators were opened by the package's verifier and
+        # serve the figures cited (alarm systems, infrared heating); the
+        # pages the guard was written against still may not come back.
+        assert not any("fixbuddy" in s["url"] or ("daibau" in s["url"]
+                       and s["url"] not in DAIBAU_OPENED) for s in j["sources"]), key
     assert E.get_job("elektrik.e_befund")["confidence"] != "high"
     assert E.get_job("elektrik.wallbox")["confidence"] != "high"
 

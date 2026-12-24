@@ -227,11 +227,19 @@ def test_the_unscoped_list_only_shrinks():
 
 
 def test_the_shipped_catalogue_scopes_nothing_yet():
-    """Mechanism only in P03: the data packages set the scopes."""
+    """Mechanism only in P03: the data packages set the scopes. Wave E P10
+    sets them on the Elektrik jobs; every other trade still has none, and
+    every scope there names an operation of its own job."""
     for j in SHIPPED["jobs"]:
+        ops = {o["key"] for o in j["operations"]}
         for q in j["guided_form"]:
-            assert "material_uplift_ops" not in q and "uplift_ops" not in q, j["key"]
-        assert "band_by_answer" not in j
+            for field in ("material_uplift_ops", "uplift_ops"):
+                if j["trade"] != "elektrik":
+                    assert field not in q, j["key"]
+                for scope in (q.get(field) or {}).values():
+                    assert set(scope) <= ops, (j["key"], q["key"], scope)
+        if j["trade"] != "elektrik":
+            assert "band_by_answer" not in j
 
 
 # ── band_by_answer ───────────────────────────────────────────────────────
@@ -409,7 +417,10 @@ def test_one_visit_keeps_one_setup_and_one_floor():
 
 
 def test_one_visit_tops_up_to_the_highest_minimum_once():
-    specs = [("montage.regal", {"qty": 1}, []), ("elektrik.rauchmelder", {"qty": 1}, [])]
+    # Wave E P10: the Rauchmelder is on the Montage rate now; the
+    # single Einbauspot is the small Elektrik job (with the Regal still
+    # below the Elektrik floor).
+    specs = [("montage.regal", {"qty": 1}, []), ("elektrik.einbauspots", {"qty": 1}, [])]
     lines, rep = M.quote_lines(_parts(specs), one_visit=True)
     mins = [ln for ln in lines if ln.get("line_role") == E.ROLE_MIN_CALLOUT]
     assert len(mins) == 1 and mins[0]["rate_key"] == "elektrik.mindesteinsatz"

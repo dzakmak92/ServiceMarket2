@@ -240,6 +240,35 @@ INTERVAL_RECURRENCE = {
 }
 
 
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# handwerker_klein-11, bundles_upsell-18, elektrik-19: the yearly detector
+# check is its own job now (`elektrik.rauchmelder_wartung`), priced from its
+# quote, and the installation starts it (INSTALL_SERVICE) instead of
+# recurring itself at no price. Verbraucherzentrale "Rauchmelder
+# austauschen" (30.03.2026): check "mindestens einmal im Jahr", replace
+# "spätestens nach 10 Jahren" — the replacement is the service job's
+# unticked "Melder tauschen" line and its follow-up, since one job carries
+# one cadence. DE basis; Austrian duties differ by Land, so no AT claim.
+# elektrik-09: VDE "Blitzschutz" (Stand 28.01.2021), Schutzklasse III:
+# detaillierte Prüfung alle 4 Jahre, Sichtprüfung alle 2 Jahre.
+RECURRENCE.pop("elektrik.rauchmelder")
+RECURRENCE["elektrik.rauchmelder_wartung"] = {
+    "cadence": "yearly", "price_from_quote": True,
+    "follow_ups": ["elektrik.rauchmelder"],
+    "basis_de": "Funktionsprüfung mindestens einmal im Jahr, Tausch spätestens nach 10 Jahren "
+                "(Verbraucherzentrale, 30.03.2026). Wer prüfen muss, regelt das Land; in "
+                "Österreich bitte anpassen."}
+RECURRENCE["elektrik.blitzschutz_pruefung"] = {
+    "cadence": "every_n_months", "interval_months": 48, "price_from_quote": True,
+    "basis_de": "Schutzklasse III: detaillierte Prüfung alle 4 Jahre, Sichtprüfung alle 2 Jahre "
+                "(VDE, Stand 28.01.2021); bitte prüfen."}
+INSTALL_SERVICE["elektrik.rauchmelder"] = {"service_job": "elektrik.rauchmelder_wartung",
+                                           "first_after_months": 12}
+INSTALL_SERVICE["elektrik.blitzschutz"] = {"service_job": "elektrik.blitzschutz_pruefung",
+                                           "first_after_months": 48}
+# ── end Wave E P10-data-elektrik ──
+
+
 def _p04_recurrence(by_key, problems) -> dict:
     """The Wave E P04 rows, merged into RECURRENCE by `apply`."""
     out = {k: dict(v) for k, v in INTERVAL_RECURRENCE.items()}

@@ -39,6 +39,10 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
             + newbuild.NEW_JOBS)
 
+# Wave E P10-data-elektrik: new Elektrik jobs (`elektrik_gold.py`).
+import elektrik_gold  # noqa: E402
+ALL_JOBS = ALL_JOBS + elektrik_gold.ELEKTRIK_GOLD
+
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
 # `axes.py` for what an axis is and why the wording had to stop being the same
@@ -87,6 +91,8 @@ assert not _unplaced, f"extra forms for jobs that do not exist: {_unplaced}"
 # (mon-10). Before the answer prices, so `pricing.apply` copies these
 # questions like every other; their keys are their own (asserted there).
 newbuild.apply(ALL_JOBS)
+# Wave E P10-data-elektrik: answers on Zählerschrank and Herdanschluss.
+elektrik_gold.apply(ALL_JOBS)
 
 # What each answer costs. Assigned centrally for the same reason the axes are:
 # the tables are worth more when the whole trade can be read down one column

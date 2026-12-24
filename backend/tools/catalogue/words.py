@@ -574,6 +574,156 @@ PHOTO_REQUESTS = {
                             "Die Außenwand, an der das Außengerät stehen könnte"],
 }
 
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# Words customers search for (DEMAND.md: Infrarotheizung DE 90,500 / AT
+# 8,100, FI nachrüsten 33,100 / 2,900, Alarmanlage 8,100 / 1,000,
+# Einbruchschutz 9,100 / 910, Videoüberwachung 6,600 / 720, Blitzschutz
+# 4,400 / 880, SAT-Anlage 2,900 / 320, Elektro-Notdienst AT 1,550) and the
+# lead forms of the new Elektrik jobs (elektrik_gold.py). Merged onto rows
+# that exist, never replacing them.
+_P10_ALIASES = {
+    "elektrik.geraete_zuleitung": {"both": ["Starkstromanschluss", "Stromanschluss Klimaanlage",
+                                            "Elektroanschluss Wärmepumpe"]},
+    "elektrik.raum_neu_verkabeln": {"both": ["Zimmer neu verkabeln", "Raum neu verkabeln",
+                                             "Elektrik Zimmer erneuern"]},
+    "elektrik.blitzschutz": {"both": ["Blitzschutz", "Blitzableiter", "Blitzschutzanlage"]},
+    "elektrik.blitzschutz_pruefung": {"both": ["Blitzschutzprüfung", "Blitzschutz prüfen"]},
+    "elektrik.videoueberwachung": {"both": ["Videoüberwachung", "Überwachungskamera",
+                                            "Kamera montieren"]},
+    "elektrik.alarmanlage": {"both": ["Alarmanlage", "Alarmanlage installieren",
+                                      "Einbruchschutz"]},
+    "elektrik.sat_anlage": {"both": ["SAT-Anlage", "Satellitenschüssel montieren",
+                                     "Satschüssel"]},
+    "elektrik.neubau_haus": {"both": ["Elektroinstallation Neubau", "Elektrik Neubau",
+                                      "Hausinstallation Neubau"]},
+    "elektrik.nachtspeicher_demontage": {"both": ["Nachtspeicher entsorgen",
+                                                  "Nachtspeicherofen ausbauen",
+                                                  "Nachtspeicherheizung entfernen"]},
+    "elektrik.infrarotheizung": {"both": ["Infrarotheizung", "Infrarotheizung montieren",
+                                          "Infrarotpaneel"]},
+    "elektrik.ueberspannungsschutz": {"both": ["Überspannungsschutz",
+                                               "Überspannungsschutz nachrüsten"]},
+    "elektrik.rauchmelder_wartung": {"both": ["Rauchmelder Wartung", "Rauchmelder prüfen"]},
+    "elektrik.balkonkraftwerk": {"both": ["Balkonkraftwerk anschließen", "Wieland-Steckdose",
+                                          "Einspeisesteckdose", "Steckdose Balkonkraftwerk"]},
+    "elektrik.verteiler_klein": {"both": ["FI nachrüsten", "FI-Schalter nachrüsten"]},
+    "elektrik.herdanschluss": {"both": ["Geschirrspüler anschließen", "Backofen anschließen"]},
+    "elektrik.rauchmelder": {"both": ["Rauchmelder montieren", "Rauchmelder installieren"]},
+    "elektrik.stoerungssuche": {"both": ["Elektro-Notdienst", "Elektriker Notdienst"]},
+    "elektrik.leuchte_montieren": {"both": ["Außenleuchte montieren"]},
+}
+for _k, _row in _P10_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+_P10_BUYER = {
+    "elektrik.geraete_zuleitung": [
+        ("gz_laenge", "Wie viele Meter sind es vom Sicherungskasten bis zum Gerät?", None),
+        ("gz_durchbruch", "Muss die Leitung durch eine Außenwand?", None),
+    ],
+    "elektrik.raum_neu_verkabeln": [
+        ("rn_dosen", "Wie viele Steckdosen, Schalter und Lampenauslässe soll der Raum haben?",
+         None),
+        ("rn_flaeche", "Wie groß ist der Raum (m²)?", None),
+        ("rn_rueckbau", "Sollen die alten Leitungen entfernt werden?", None),
+    ],
+    "elektrik.blitzschutz": [
+        ("bs_anlass", "Steht das Haus schon, oder ist es ein Neubau?",
+         [("nachruestung", "Das Haus steht schon"), ("neubau", "Neubau")]),
+        ("bs_innen", "Gibt es im Sicherungskasten schon einen Überspannungsschutz?",
+         [("ja", "Nein oder weiß nicht"), ("vorhanden", "Ja")]),
+    ],
+    "elektrik.blitzschutz_pruefung": [
+        ("qty", "Wie viele Gebäude haben eine Blitzschutzanlage?", None),
+        ("bp_art", "Welche Prüfung brauchen Sie?",
+         [("detailliert", "Prüfung mit Messung"), ("sicht", "Nur eine Sichtprüfung")]),
+    ],
+    "elektrik.videoueberwachung": [
+        ("anzahl", "Wie viele Kameras sollen es sein?", None),
+        ("vu_ort", "Wo sollen die Kameras hängen?",
+         [("aussen", "Außen am Haus"), ("innen", "Innen")]),
+        ("vu_liefern", "Sollen wir die Kameras mitbringen?", None),
+    ],
+    "elektrik.alarmanlage": [
+        ("al_system", "Soll die Anlage per Funk arbeiten oder verkabelt werden?",
+         [("funk", None), ("kabel", None)]),
+        ("al_melder", "Wie viele Türen, Fenster und Räume sollen gesichert werden?", None),
+        ("al_aussensirene", "Soll außen eine Sirene hängen?", None),
+    ],
+    "elektrik.sat_anlage": [
+        ("sat_ort", "Wo soll die Schüssel hin?", [("dach", None), ("wand", None)]),
+        ("sat_teilnehmer", "An wie viele Fernseher soll sie angeschlossen werden?",
+         [("bis_4", "Bis zu 4"), ("mehr", "Mehr als 4")]),
+    ],
+    "elektrik.neubau_haus": [
+        ("wohnflaeche", "Wie groß wird die Wohnfläche (m²)?", None),
+        ("nb_ausstattung", "Welche Ausstattung planen Sie?",
+         [("basic", None), ("standard", None), ("premium", None)]),
+        ("nb_wallbox", "Soll eine Wallbox vorbereitet werden?", None),
+    ],
+    "elektrik.nachtspeicher_demontage": [
+        ("anzahl", "Wie viele Nachtspeicheröfen sollen raus?", None),
+        ("ns_asbest", "Steht auf dem Typenschild, dass das Gerät asbestfrei ist?",
+         [("nein", "Ja, asbestfrei"), ("ja", "Nein, es ist asbesthaltig"),
+          ("unbekannt", "Weiß nicht")]),
+    ],
+    "elektrik.infrarotheizung": [
+        ("anzahl", "Wie viele Heizpaneele sollen montiert werden?", None),
+        ("ir_anschluss", "Gibt es dort Steckdosen, oder soll fest angeschlossen werden?",
+         [("stecker", "Steckdose vorhanden"), ("fest", "Fest anschließen")]),
+        ("ir_liefern", "Sollen wir die Paneele mitbringen?", None),
+    ],
+    "elektrik.ueberspannungsschutz": [
+        ("qty", "Wie viele Sicherungskästen sollen einen Überspannungsschutz bekommen?", None),
+        ("ue_platz", "Ist im Sicherungskasten noch Platz frei?", None),
+    ],
+    "elektrik.rauchmelder_wartung": [
+        ("anzahl", "Wie viele Rauchmelder sind es?", None),
+        ("condition", Q_OCCUPIED, O_OCCUPIED),
+    ],
+    "elektrik.balkonkraftwerk": [
+        ("bk_stecker", "Wie viel Modulleistung hat Ihr Balkonkraftwerk?",
+         [("schuko", "Bis 960 Wp"), ("wieland", "Mehr als 960 Wp")]),
+        ("bk_entfernung", "Wie viele Meter sind es vom Sicherungskasten bis zum Balkon?", None),
+        ("bk_module", "Wie viele Module sollen wir mitmontieren?", None),
+    ],
+    "elektrik.rauchmelder": [
+        ("anzahl", "In wie vielen Räumen sollen Melder hängen?", None),
+        ("rm_versorgung", "Mit Batterie oder fest angeschlossen?",
+         [("batterie", "Mit Batterie"), ("230v", "Fest an 230 V")]),
+        ("vernetzt", "Sollen die Melder per Funk vernetzt sein?", None),
+    ],
+}
+_P10_PHOTOS = {
+    "elektrik.geraete_zuleitung": [P_PANEL, "Die Stelle, an der das Gerät angeschlossen wird"],
+    "elektrik.raum_neu_verkabeln": [P_ROOM, P_PANEL],
+    "elektrik.blitzschutz": ["Das ganze Haus mit Dach, von außen", P_PANEL],
+    "elektrik.blitzschutz_pruefung": ["Die Blitzschutzanlage am Dach",
+                                      "Den letzten Prüfbericht, falls vorhanden"],
+    "elektrik.videoueberwachung": ["Die Hausseiten bzw. Räume, die überwacht werden sollen",
+                                   "Die Stelle, an der Router oder Rekorder stehen"],
+    "elektrik.alarmanlage": ["Eingangstür und gut erreichbare Fenster",
+                             "Den Grundriss, falls vorhanden"],
+    "elektrik.sat_anlage": ["Dach oder Wand, an die die Schüssel soll",
+                            "Die Stelle, an der die Leitungen ins Haus gehen"],
+    "elektrik.neubau_haus": ["Den Grundriss bzw. Einreichplan", "Den Rohbau, falls er schon steht"],
+    "elektrik.nachtspeicher_demontage": [P_PLATE, P_DEVICE],
+    "elektrik.infrarotheizung": [P_ROOMS, P_PANEL],
+    "elektrik.ueberspannungsschutz": [P_PANEL, "Den Zählerschrank"],
+    "elektrik.rauchmelder_wartung": ["Einen der Melder aus der Nähe, mit Typenschild"],
+    "elektrik.balkonkraftwerk": ["Den Balkon bzw. die Wand, an die die Steckdose soll", P_PANEL],
+    "elektrik.rauchmelder": ["Die Decken der Räume, in die Melder sollen"],
+}
+assert not (set(_P10_BUYER) | set(_P10_PHOTOS)) & (set(BUYER_QUESTIONS) | set(PHOTO_REQUESTS))
+BUYER_QUESTIONS.update(_P10_BUYER)
+PHOTO_REQUESTS.update(_P10_PHOTOS)
+# elektrik-05: the evening slot on the Notdienst lead form.
+_zeit = next(r for r in BUYER_QUESTIONS["elektrik.stoerungssuche"] if r[0] == "zeit")
+_zeit[2].insert(1, ("abend", "Am Abend oder am Samstag"))
+# ── end Wave E P10-data-elektrik ──
+
+
 COUNTRIES = ("AT", "DE")
 
 

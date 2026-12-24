@@ -769,6 +769,33 @@ ZONES: dict[str, list[tuple[str, dict[str, str], list[str]]]] = {
     ],
 }
 
+# Wave E P10-data-elektrik: the new Elektrik jobs (tools/catalogue/
+# elektrik_gold.py), each in the existing section it is looked for in.
+_P10_SECTIONS = {
+    "dosen": ["elektrik.balkonkraftwerk"],
+    "licht": ["elektrik.geraete_zuleitung", "elektrik.infrarotheizung"],
+    "leitungen": ["elektrik.raum_neu_verkabeln", "elektrik.neubau_haus"],
+    "nachruesten": ["elektrik.ueberspannungsschutz", "elektrik.blitzschutz",
+                    "elektrik.nachtspeicher_demontage"],
+    "pruefen": ["elektrik.rauchmelder_wartung", "elektrik.blitzschutz_pruefung"],
+}
+for _key, _label, _jobs in SECTIONS["elektrik"]:
+    _jobs.extend(_P10_SECTIONS.pop(_key, []))
+assert not _P10_SECTIONS, "Wave E P10: a section key is not in SECTIONS"
+# Alarm, cameras and the dish: a section of their own, after Nachrüsten.
+_at = [k for k, _l, _j in SECTIONS["elektrik"]].index("nachruesten") + 1
+SECTIONS["elektrik"].insert(_at, ("sicherheit", "Sicherheit und Empfang", [
+    "elektrik.alarmanlage", "elektrik.videoueberwachung", "elektrik.sat_anlage"]))
+SECTION_LABELS["elektrik.sicherheit"] = {"en": "Security and reception",
+                                         "tr": "Güvenlik ve uydu yayını",
+                                         "es": "Seguridad y recepción"}
+SECTION_SUBS["elektrik.sicherheit"] = {
+    "de": "Alarm, Kameras und Schüssel", "en": "Alarm, cameras and dish",
+    "tr": "Alarm, kameralar ve çanak", "es": "Alarma, cámaras y antena"}
+_anlage = next(z for z in ZONES["elektrik"] if z[0] == "anlage")[2]
+_anlage.insert(_anlage.index("nachruesten") + 1, "sicherheit")
+# ── end Wave E P10-data-elektrik ──
+
 # Templates that honestly belong in two groups, and are shown in both.
 #
 # The bar for an entry here is that filing it in one place only would make it

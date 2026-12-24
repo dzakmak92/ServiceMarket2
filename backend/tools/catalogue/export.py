@@ -578,6 +578,53 @@ NOTES = {
                           "de_country":{"DE":"Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."}},
 }
 
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# Notes of the new Elektrik jobs (elektrik_gold.py) and options. None claims
+# what a price contains (no SCOPE_WORDS), except where note_claims.py says.
+_P10_NOTES = {
+  "gz_herstellerangabe": {"severity":"medium","de":"Absicherung und Leitungsquerschnitt richten sich nach der Herstellerangabe des Geräts. Ein Gerät mit 400 V braucht einen dreipoligen Leitungsschutzschalter und eine fünfadrige Leitung; das wird vor Ort abgestimmt."},
+  "bs_vorschrift": {"severity":"medium","de":"Ob für das Gebäude ein Blitzschutz vorgeschrieben ist, regeln Bauordnung und Normen des Landes; bitte vorab prüfen."},
+  "bs_fundamenterder": {"severity":"medium","de":"Im Neubau wird ein Fundamenterder vorausgesetzt, an den die Ableitungen angeschlossen werden."},
+  "video_erfassungsbereich": {"severity":"medium","de":"Den Bildbereich der Kameras vor der Montage festlegen: Ob Gehweg oder Nachbargrundstück im Bild sein dürfen, regelt das Datenschutzrecht."},
+  "geraet_bauseits": {"severity":"medium","de":"Das Gerät stellt der Auftraggeber; Montage und Anschluss erfolgen nach Herstellerangabe."},
+  "alarm_aufschaltung": {"severity":"medium","de":"Laufende Kosten für eine Aufschaltung auf eine Notrufzentrale oder einen Wachdienst kommen gesondert dazu."},
+  "sat_zustimmung": {"severity":"medium","de":"In Miet- und Eigentumswohnungen vor der Montage die Zustimmung von Vermieter bzw. Eigentümergemeinschaft einholen."},
+  "nb_zaehlerschrank": {"severity":"medium","de":"Zählerschrank, Hausanschluss und Fundamenterder sind eigene Positionen und werden gesondert angeboten."},
+  "nachtspeicher_asbest": {"severity":"critical","de":"Ältere Nachtspeicheröfen können asbesthaltig sein. Ob ein Gerät belastet ist, zeigt das Typenschild oder eine Prüfung vorab; belastete Geräte baut nur ein dafür zugelassener Fachbetrieb aus."},
+  "ir_stromkreis": {"severity":"medium","de":"Mehrere Heizpaneele brauchen meist einen eigenen, passend abgesicherten Stromkreis. Ob der vorhandene reicht, wird vor Ort geprüft; ein neuer Stromkreis wird gesondert angeboten."},
+  # Verbraucherzentrale (30.03.2026): "spätestens nach zehn Jahren" tauschen.
+  "rauchmelder_tausch_10j": {"severity":"medium","de":"Rauchwarnmelder sind spätestens nach zehn Jahren zu tauschen (Verbraucherzentrale, Stand 30.03.2026); der Tausch steht als Position auf Wunsch im Angebot."},
+  "rauchmelder_230v": {"severity":"medium","de":"Ein fest angeschlossener 230-V-Melder wird von einer Elektrofachkraft angeschlossen; ein Anschluss an der Decke wird vorausgesetzt."},
+  # Verbraucherzentrale Niedersachsen (Stand 24.08.2026), opened 24.12.2026.
+  "bkw_anmeldung": {"severity":"medium","de":"Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot; ob und wo es anzumelden ist, bitte vorab klären.",
+                    "de_country":{"DE":"Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot. Eine Anmeldung beim Netzbetreiber ist nicht mehr nötig; die Registrierung im Marktstammdatenregister genügt (Verbraucherzentrale Niedersachsen, Stand 24.08.2026).",
+                                  "AT":"Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot; die Meldung beim Netzbetreiber bitte vorab klären."}},
+  "bkw_wieland": {"severity":"medium","de":"Über 960 Wp Modulleistung ist eine Einspeisesteckdose (Wieland) nötig; bitte die Vorgaben des Landes prüfen.",
+                  "de_country":{"DE":"Über 960 Wp bis höchstens 2.000 Wp Modulleistung und 800 VA Wechselrichterleistung ist ein Wieland-Stecker vorgeschrieben (Verbraucherzentrale Niedersachsen, Stand 24.08.2026)."}},
+  "leuchte_aussen": {"severity":"low","de":"Für außen eine Leuchte mit passender Schutzart wählen, mindestens IP44."},
+  # As `netzbetreiber_meldung` (§ 19 Abs. 2 NAV, the DE text above).
+  "wallbox_22kw": {"severity":"high","de":"Für eine Wallbox mit 22 kW bitte vor der Bestellung die Zustimmung des Netzbetreibers einholen.",
+                   "de_country":{"DE":"Über 12 kVA Summen-Bemessungsleistung ist die vorherige Zustimmung des Netzbetreibers nötig (§ 19 Abs. 2 NAV); eine 22-kW-Wallbox daher vor der Bestellung beantragen."}},
+  "wallbox_mfh": {"severity":"medium","de":"Im Mehrparteienhaus vorab klären: Zustimmung von Eigentümergemeinschaft oder Vermieter, Leitungsweg in der Tiefgarage und Lastmanagement."},
+  "zaehlerschrank_alt": {"severity":"medium","de":"Reicht der alte Zählerschrank für die Wallbox nicht aus, wird seine Erneuerung gesondert angeboten."},
+  "kanal_nach_aufmass": {"severity":"medium","de":"Kabelkanal und Aufputzmaterial werden nach Aufmaß verrechnet."},
+  # elektrik-03: without the unverified Netzentgelt figure; the § 14a text
+  # itself was not opened at an official source (gesetze-im-internet.de
+  # answered 503 on 24.12.2026), hence "bitte prüfen".
+  "zs_14a": {"severity":"high","de":"Für Wärmepumpe, Wallbox oder Speicher kann in Deutschland die Anmeldung als steuerbare Verbrauchseinrichtung (§ 14a EnWG) und Platz für eine Steuerbox im Zählerschrank nötig sein; bitte mit dem Netzbetreiber klären (Stand 12/2026, bitte prüfen)."},
+}
+assert not set(_P10_NOTES) & set(NOTES), "Wave E P10 note duplicates an existing note"
+NOTES.update(_P10_NOTES)
+# elektrik-07: the critical note names the job that fixes it (links_gold).
+assert NOTES["klassische_nullung"]["de"].endswith("Nicht im Angebot enthalten.")
+NOTES["klassische_nullung"]["de"] = NOTES["klassische_nullung"]["de"].replace(
+    "Nicht im Angebot enthalten.",
+    "Die Sanierung ist nicht Teil dieses Angebots und wird je Raum als eigene Position angeboten.")
+# Concealed services, structure and asbestos: priced after a visit.
+SITE_VISIT |= {"elektrik.blitzschutz", "elektrik.neubau_haus", "elektrik.raum_neu_verkabeln",
+               "elektrik.nachtspeicher_demontage", "elektrik.alarmanlage"}
+# ── end Wave E P10-data-elektrik ──
+
 # ── Notes belong to the job they describe ────────────────────────────────
 #
 # A note is a term the customer is held to, and the pro who sends the quote

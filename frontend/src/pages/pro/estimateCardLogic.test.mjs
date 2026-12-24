@@ -371,8 +371,11 @@ withOpt.forEach((c) => {
      `${c.key} ${c.country}: optional positions open unticked`);
   const base = positionLines(c.est, []).net;
   const merged = mergeQuote([{ est: c.est, excluded: [] }]).total;
+  // Wave E P10: <= one cent, as the work is summed here and in Python, and
+  // a total ending in exactly half a cent (verteiler_klein AT 461.035)
+  // rounds up here and down there.
   ok(Math.abs(base - merged) < 0.01 && Math.abs(positionLines(c.est, []).workNet
-       - c.est.lines_net_before_minimum) < 0.01,
+       - c.est.lines_net_before_minimum) <= 0.01 + 1e-9,
      `${c.key} ${c.country}: the card total does not include them`);
   const on = optionalOffers(c.est, [offers[0].rate_key]);
   ok(on[0].on && on[0].net > 0, `${c.key} ${c.country}: ticking one marks it, with its price`);
@@ -424,7 +427,9 @@ CASES = [
             ("elektrik.leuchte_montieren", {"qty": 1}, [])]),
     ("AT", [("montage.regal", {"qty": 1}, []), ("montage.fliegengitter", {"qty": 1}, [])]),
     ("AT", [("montage.regal", {"qty": 1}, []), ("elektrik.leuchte_montieren", {"qty": 1}, [])]),
-    ("AT", [("montage.regal", {"qty": 1}, []), ("elektrik.rauchmelder", {"qty": 1}, [])]),
+    # Wave E P10: the Rauchmelder is on the Montage rate now; a single
+    # Einbauspot is the small Elektrik job.
+    ("AT", [("montage.regal", {"qty": 1}, []), ("elektrik.einbauspots", {"qty": 1}, [])]),
 ]
 out = []
 for country, specs in CASES:
@@ -472,7 +477,7 @@ ok(lamp.per_trade.mins.length === 2 && lamp.one.mins.length === 0
 const smoke = visits[5];
 ok(smoke.one.mins.length === 1 && smoke.one.mins[0] === 'elektrik.mindesteinsatz'
    && Math.abs(smoke.one.net - smoke.one.report.min_callout[0].floor) < 0.001,
-   `shelf + smoke detector: one top-up, to the Elektrik minimum (${smoke.one.net})`);
+   `shelf + one spot light: one top-up, to the Elektrik minimum (${smoke.one.net})`);
 ok(visits[2].one.mins.length === 0,
    'a Mindesteinsatz unticked on any position is off for the whole visit');
 
