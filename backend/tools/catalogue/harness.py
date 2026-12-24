@@ -221,8 +221,8 @@ def bands_hold(jobs):
 # the scope arrived; the data packages scope them (an answer that really does
 # scale every material line lists them all) and take them off this list.
 UNSCOPED_MATERIAL_UPLIFT = {
-    "boden.ausgleich/hoehe", "boden.laminat/verlegeart", "boden.parkett/verlegeart",
-    "boden.teppich/verlegung", "boden.vinyl/verlegung", "dach.flachdach/fd_attika",
+    "boden.ausgleich/hoehe",
+    "boden.teppich/verlegung", "dach.flachdach/fd_attika",
     "dach.flachdach/fd_gully", "dach.rinne/ri_material", "dach.rinne/ri_standrohr",
     "dach.ziegel_umdecken/dz_deckung", "dachfenster.einbau/df_groesse",
     "elektrik.aussensteckdose/montageort", "elektrik.datendose/patchfeld",
@@ -231,11 +231,8 @@ UNSCOPED_MATERIAL_UPLIFT = {
     "elektrik.wohnung_neuinstallation/ausstattung", "fenster.tausch/groesse",
     "fenster.tausch/kastenfenster", "fenster.tausch/rahmen",
     "fenster.tausch/verglasung", "fliesen.abdichtung/beanspruchung",
-    "fliesen.abdichtung/untergrund", "fliesen.grossformat/format",
-    "fliesen.grossformat/untergrund", "fliesen.mosaik/fuge",
-    "fliesen.mosaik/untergrund", "fliesen.sockelleisten/art", "fliesen.terrasse/aufbau",
-    "fliesen.verlegen_boden/untergrund", "fliesen.verlegen_boden/verlegeart",
-    "fliesen.verlegen_wand/untergrund", "fliesen.verlegen_wand/verlegeart",
+    "fliesen.abdichtung/untergrund",
+    "fliesen.sockelleisten/art", "fliesen.terrasse/aufbau",
     "garagentor.tausch/gt_bauart", "garten.beet_anlegen/bepflanzung",
     "garten.hecke_pflanzen/art", "garten.hecke_pflanzen/hoehe",
     "garten.mauer_gabione/funktion", "garten.pflaster/belastung", "garten.pool/groesse",
@@ -308,11 +305,9 @@ RULES = {
 # by `stale_job_words` for its package to take off the list. The lists may
 # only shrink.
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
-    "abriss.estrich", "boden.ausgleich", "dachfenster.einbau", "elektrik.leitung_verlegen",
+    "boden.ausgleich", "dachfenster.einbau", "elektrik.leitung_verlegen",
     "elektrik.rauchmelder", "elektrik.smarthome", "elektrik.zaehlerschrank",
-    "fenster.markise", "fliesen.abdichtung", "fliesen.entfernen_dickbett",
-    "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren", "fliesen.grossformat",
-    "fliesen.mosaik", "fliesen.terrasse", "fliesen.treppe", "garagentor.tausch",
+    "fenster.markise", "fliesen.entfernen_dickbett", "garagentor.tausch",
     "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
     "garten.hecke_pflanzen", "garten.mauer_gabione", "garten.pool", "garten.rasen_neu",
     "garten.treppe_aussen", "garten.vertikutieren", "haustuer.tausch",

@@ -240,6 +240,20 @@ INTERVAL_RECURRENCE = {
 }
 
 
+# Wave E P07-data-boden-fliesen (fliesen_boden-15, -12). Silicone joints are
+# Wartungsfugen and parquet oil wants re-oiling, but no page opened gives a
+# fixed interval (COMMON: no hard-coded 36 months). So the series is "on
+# demand": the pro sets the date, the price comes from the quote.
+for _k, _basis in {
+    "fliesen.silikonfugen": "Silikonfugen sind Wartungsfugen. Ein fester Turnus ist nicht "
+                            "belegt; Intervall nach Sichtprüfung bitte selbst festlegen.",
+    "boden.parkett_auffrischen": "Geölte Böden brauchen regelmäßig Nachpflege. Ein fester Turnus "
+                                 "ist nicht belegt; Intervall bitte selbst festlegen.",
+}.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = {"cadence": "on_demand", "price_from_quote": True, "basis_de": _basis}
+
+
 def _p04_recurrence(by_key, problems) -> dict:
     """The Wave E P04 rows, merged into RECURRENCE by `apply`."""
     out = {k: dict(v) for k, v in INTERVAL_RECURRENCE.items()}

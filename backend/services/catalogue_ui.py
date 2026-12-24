@@ -231,9 +231,11 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("verlegen", "Verlegen", [
             "fliesen.verlegen_boden", "fliesen.verlegen_wand",
             "fliesen.grossformat", "fliesen.mosaik",
+            "fliesen.naturstein",  # Wave E P07
         ]),
-        ("sonder", "Treppen, Terrassen, Sockel", [
+        ("sonder", "Treppen, Balkone, Terrassen, Sockel", [
             "fliesen.treppe", "fliesen.terrasse", "fliesen.sockelleisten",
+            "fliesen.balkon_sanierung",  # Wave E P07
         ]),
         ("reparatur", "Fugen und Reparatur", [
             "fliesen.fugen_sanieren", "fliesen.silikonfugen",
@@ -293,12 +295,15 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
     "boden": [
         ("untergrund", "Untergrund vorbereiten", [
             "boden.belag_entfernen", "boden.ausgleich",
+            "estrich.verlegen",  # Wave E P07
         ]),
         ("verlegen", "Neuen Belag verlegen", [
             "boden.laminat", "boden.vinyl", "boden.parkett", "boden.teppich",
+            "boden.linoleum", "boden.sockelleisten",  # Wave E P07
         ]),
         ("aufarbeiten", "Vorhandenen Boden aufarbeiten", [
             "boden.parkett_schleifen",
+            "boden.parkett_auffrischen", "boden.treppe_renovieren",  # Wave E P07
         ]),
     ],
 
@@ -437,9 +442,9 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
     "fliesen.vorbereiten": {"en": "Removing and sealing",
                             "tr": "Sökme ve su yalıtımı", "es": "Retirar e impermeabilizar"},
     "fliesen.verlegen": {"en": "Laying", "tr": "Döşeme", "es": "Colocación"},
-    "fliesen.sonder": {"en": "Stairs, terraces, skirting",
-                       "tr": "Merdiven, teras, süpürgelik",
-                       "es": "Escaleras, terrazas, rodapiés"},
+    "fliesen.sonder": {"en": "Stairs, balconies, terraces, skirting",
+                       "tr": "Merdiven, balkon, teras, süpürgelik",
+                       "es": "Escaleras, balcones, terrazas, rodapiés"},
     "fliesen.reparatur": {"en": "Grout and repairs", "tr": "Derz ve onarım",
                           "es": "Juntas y reparación"},
 
@@ -627,18 +632,19 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "es": "Envolvente y zonas comunes"},
 
     "boden.untergrund": {
-        "de": "Alter Belag raus, Fläche eben", "en": "Old covering out, surface level",
-        "tr": "Eski kaplama çıkar, zemin düzlenir",
-        "es": "Fuera lo viejo, superficie a nivel"},
+        "de": "Alter Belag raus, Estrich, Fläche eben",
+        "en": "Old covering out, screed, surface level",
+        "tr": "Eski kaplama çıkar, şap, zemin düzlenir",
+        "es": "Fuera lo viejo, solera, superficie a nivel"},
     "boden.verlegen": {
-        "de": "Laminat, Vinyl, Parkett, Teppich",
-        "en": "Laminate, vinyl, parquet, carpet",
-        "tr": "Laminat, vinil, parke, halı",
-        "es": "Laminado, vinilo, parqué, moqueta"},
+        "de": "Laminat, Vinyl, Parkett, Teppich, Linoleum, Leisten",
+        "en": "Laminate, vinyl, parquet, carpet, linoleum, skirting",
+        "tr": "Laminat, vinil, parke, halı, linolyum, süpürgelik",
+        "es": "Laminado, vinilo, parqué, moqueta, linóleo, rodapiés"},
     "boden.aufarbeiten": {
-        "de": "Schleifen statt tauschen", "en": "Sanding instead of replacing",
-        "tr": "Değiştirmek yerine zımparalamak",
-        "es": "Lijar en lugar de sustituir"},
+        "de": "Aufarbeiten statt tauschen", "en": "Refinishing instead of replacing",
+        "tr": "Değiştirmek yerine yenilemek",
+        "es": "Renovar en lugar de sustituir"},
 
     "fenster.tauschen": {
         "de": "Der Rahmen oder nur die Scheibe", "en": "The frame, or just the pane",
@@ -960,7 +966,8 @@ FIELD_HELP: dict[str, str] = {
     "fussbodenheizung": "Erzeugt einen Hinweis im Angebot — der Preis ändert sich nicht.",
     "geruest": "Wird vermerkt. Ein Gerüst wird gesondert angeboten.",
     "altanlage": "Eine klassische Nullung ohne Schutzleiter bedeutet Mehrarbeit an jedem Punkt. Eingerechnet.",
-    "tueren_kuerzen": "Erzeugt einen Hinweis im Angebot — der Preis ändert sich nicht.",
+    # Wave E P07: the door is a priced line now (boden_gold.py).
+    "tueren_kuerzen": "Mit Ja kommt das Kürzen der Türblätter als eigene Position ins Angebot.",
     "absperrventil": "Ohne funktionierendes Ventil kommt das Abstellen des Strangs dazu.",
     "feuchte": "Aufsteigende Feuchte verlangt eine Sperrgrundierung — Arbeit und Material sind enthalten.",
     # Elektrik, Wave C: the FI and the extra board are priced positions now.
@@ -1059,9 +1066,9 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
     "altanlage": {"en": "A classic unearthed installation means extra work at every point. Priced.",
                  "tr": "Topraklamasız klasik tesisat her noktada ek iş demek. Hesapta.",
                  "es": "Una instalación clásica sin toma de tierra da trabajo extra en cada punto. Calculado."},
-    "tueren_kuerzen": {"en": "Adds a note to the quote — the price does not change.",
-                       "tr": "Teklife not ekler — fiyat değişmez.",
-                       "es": "Añade un aviso al presupuesto; el precio no cambia."},
+    "tueren_kuerzen": {"en": "Yes adds shortening the door leaves to the quote as a line of its own.",
+                       "tr": "Evet seçilirse kapı kanatlarının kısaltılması teklife ayrı kalem olarak eklenir.",
+                       "es": "Con «sí», el recorte de las hojas de puerta se añade al presupuesto como partida propia."},
     "absperrventil": {"en": "Without a working valve, shutting off the riser is added.",
                       "tr": "Çalışan vana yoksa kolonun kapatılması eklenir.",
                       "es": "Sin llave de corte funcional se añade cerrar el montante."},

@@ -574,6 +574,105 @@ PHOTO_REQUESTS = {
                             "Die Außenwand, an der das Außengerät stehen könnte"],
 }
 
+# Wave E P07-data-boden-fliesen (fliesen_boden-16, the new floor jobs) ──
+#
+# Words customers search for (DEMAND.md: "Estrich verlegen", "Treppe
+# renovieren", "Balkon sanieren", "Balkonabdichtung", "Parkett ölen",
+# "Dusche abdichten", "Fliesen entfernen", "Fliesen auf Fliesen" ...), merged
+# onto existing rows like the P04 block; the lead form and photos of the new
+# jobs; the Austrian "Sesselleisten" on the new skirting job.
+_P07_ALIASES = {
+    "fliesen.verlegen_wand": {"both": ["Küchenrückwand fliesen", "Fliesenspiegel"]},
+    "fliesen.verlegen_boden": {"both": ["Fliesen auf Fliesen"]},
+    "fliesen.abdichtung": {"both": ["Dusche abdichten", "Bad abdichten"]},
+    "fliesen.entfernen_duennbett": {"both": ["Fliesen entfernen", "Fliesen abschlagen"]},
+    "fliesen.einzelne_ersetzen": {"both": ["Fliesen austauschen"]},
+    "fliesen.treppe": {"both": ["Treppenstufen fliesen"]},
+    "fliesen.terrasse": {"both": ["Terrassenfliesen verlegen", "Terrassenplatten verlegen"]},
+    "fliesen.grossformat": {"both": ["Großformatfliesen", "XXL-Fliesen"]},
+    "fliesen.mosaik": {"both": ["Mosaikfliesen"]},
+    "fliesen.fugen_sanieren": {"both": ["Fugen erneuern", "Fliesenfugen sanieren"]},
+    "abriss.estrich": {"both": ["Estrich raus", "Estrich entfernen", "Estrich herausreißen"]},
+    "boden.parkett": {"both": ["Klickparkett", "Fischgrätparkett", "Massivholzdielen"]},
+    "estrich.verlegen": {"both": ["Estrich legen", "Estrichleger", "Fließestrich"]},
+    "boden.treppe_renovieren": {"both": ["Treppe renovieren", "Holztreppe abschleifen",
+                                         "Treppe abschleifen", "Treppenstufen erneuern"]},
+    "fliesen.balkon_sanierung": {"both": ["Balkonsanierung", "Balkonabdichtung",
+                                          "Balkon abdichten"]},
+    "fliesen.naturstein": {"both": ["Natursteinfliesen", "Marmorboden verlegen",
+                                    "Granitfliesen"]},
+    "boden.linoleum": {"both": ["Linoleumboden", "Linoleum legen"]},
+    "boden.parkett_auffrischen": {"both": ["Parkett ölen", "Parkett nachölen", "Parkettpflege"]},
+    "boden.sockelleisten": {"both": ["Fußleisten montieren"], "AT": ["Sesselleisten"]},
+}
+for _k, _row in _P07_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+_P07_BUYER = {
+    "estrich.verlegen": [
+        ("qty", "Wie viele Quadratmeter Estrich sind es ungefähr?", None),
+        ("es_fbh", "Kommt der Estrich auf eine Fußbodenheizung?", None),
+        ("es_daemmung", "Soll darunter gedämmt werden?",
+         [("keine", None), ("trittschall", None), ("waerme", None)]),
+    ],
+    "boden.treppe_renovieren": [
+        ("tr_stufen", "Wie viele Stufen hat die Treppe?", None),
+        ("tr_methode", "Was soll mit der Treppe passieren?",
+         [("schleifen", None), ("renovierungsstufen", None), ("massivholz", None)]),
+        ("tr_form", "Ist die Treppe gerade oder gewendelt?", [("gerade", None), ("gewendelt", None)]),
+    ],
+    "fliesen.balkon_sanierung": [
+        ("qty", "Wie groß ist der Balkon (m²)?", None),
+        ("bs_belag", "Welcher Belag soll auf den Balkon?",
+         [("fliesen", None), ("wpc", None), ("beschichtung", None)]),
+        ("bs_beton", "Ist der Beton unter dem Belag beschädigt?", None),
+    ],
+    "fliesen.naturstein": [
+        ("qty", Q_FLOOR_M2, None),
+        ("ns_abdichtung", "Ist es im Bad oder in der Dusche?", None),
+        ("belag_bauseits", Q_SUPPLY_FLOOR, None),
+    ],
+    "boden.linoleum": [
+        ("qty", Q_FLOOR_M2, None),
+        ("ln_art", "Bahnenware oder Klick-Linoleum?", [("bahnen", None), ("klick", None)]),
+        ("belag_bauseits", Q_SUPPLY_FLOOR, None),
+    ],
+    "boden.parkett_auffrischen": [
+        ("qty", Q_FLOOR_M2, None),
+        ("pa_oberflaeche", "Ist das Parkett geölt oder lackiert?",
+         [("geoelt", None), ("lackiert", None)]),
+        ("bo_moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "boden.sockelleisten": [
+        ("qty", "Wie viele Meter Sockelleiste sind es ungefähr?", None),
+        ("sl_alt", "Müssen alte Leisten entfernt werden?", None),
+        ("sl_bauseits", "Besorgen Sie die Leisten selbst?", None),
+    ],
+}
+_P07_PHOTOS = {
+    "estrich.verlegen": [P_FLOOR, "Den Rohboden mit Leitungen oder Fußbodenheizung"],
+    "boden.treppe_renovieren": ["Die ganze Treppe von unten", "Eine Stufe aus der Nähe"],
+    "fliesen.balkon_sanierung": ["Den ganzen Balkon", "Schäden am Belag oder an der Unterseite"],
+    "fliesen.naturstein": [P_FLOOR, P_THRESHOLD],
+    "boden.linoleum": [P_FLOOR, P_THRESHOLD],
+    "boden.parkett_auffrischen": [P_FLOOR, "Abgenutzte Stellen aus der Nähe"],
+    "boden.sockelleisten": [P_FLOOR, "Eine Ecke mit den alten Leisten"],
+}
+assert not (set(_P07_BUYER) | set(_P07_PHOTOS)) & (set(BUYER_QUESTIONS) | set(PHOTO_REQUESTS))
+BUYER_QUESTIONS.update(_P07_BUYER)
+PHOTO_REQUESTS.update(_P07_PHOTOS)
+_P07_LABELS = {
+    ("boden.sockelleisten", "job"): {"AT": "Sesselleisten montieren (Holz oder MDF)"},
+    ("boden.sockelleisten", "op:montage"): {"AT": "Sesselleisten zuschneiden und montieren"},
+    ("boden.sockelleisten", "op:leiste"): {"AT": "Sesselleiste mit Ecken und Befestigung"},
+    ("boden.sockelleisten", "op:demontage"): {"AT": "Alte Sesselleisten demontieren"},
+    ("boden.linoleum", "op:leisten"): {"AT": "Sesselleisten montieren"},
+}
+assert not set(_P07_LABELS) & set(LABELS)
+LABELS.update(_P07_LABELS)
+
 COUNTRIES = ("AT", "DE")
 
 

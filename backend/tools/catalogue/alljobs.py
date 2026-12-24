@@ -38,6 +38,9 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             GUTACHTER + FAHRZEUGE + HEIZUNG_KLIMA + BOILER
             # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
             + newbuild.NEW_JOBS)
+# Wave E P07-data-boden-fliesen: new floor jobs (boden_gold.py).
+import boden_gold  # noqa: E402
+ALL_JOBS = ALL_JOBS + boden_gold.NEW_JOBS
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
@@ -95,6 +98,9 @@ _unused = pricing.apply(ALL_JOBS)
 assert not _unused, (
     "pricing entries that matched no question — a renamed question stops being "
     f"priced silently: {_unused}")
+# Wave E P07-data-boden-fliesen: options on the existing floor jobs, after
+# pricing.py so its bare entries cannot overwrite them (boden_gold.py).
+boden_gold.apply(ALL_JOBS)
 
 # Rate classes, travel, disposal and the Notdienst call-out (Wave B). After
 # the answer prices, because a folded disposal must not leave a question
