@@ -321,7 +321,22 @@ assert all(k in HOURLY[c] for c in HOURLY for k in REGION_EXEMPT)
 assert all(0.8 <= r["factor"] <= 1.3 for c in REGION_FACTORS.values() for r in c.values())
 
 
+# Wave E P05-data-de-fit (buyer_vu-16), option B: a country with no
+# regional factors says so, rather than letting a national mean pass for the
+# local price. The BA Entgeltatlas shows German wages apart by region (the
+# finding: Elektroniker BW +9.4 %, SN -15.5 % against the Bund), but no
+# source prices the trades by postcode, so no factor is set (option A, a
+# clamped factor, would rest on that assumption alone and is not shipped).
+REGION_NOTE = {
+    "DE": "Regionale Preisunterschiede sind nicht berücksichtigt: die Stundensätze "
+          "sind bundesweite Mittelwerte.",
+}
+assert all(not REGION_FACTORS[c] for c in REGION_NOTE), "a note for a country with factors"
+
+
 def region_block() -> dict:
     return {"factors": REGION_FACTORS, "source": REGION_SOURCE,
             "exempt_rates": REGION_EXEMPT,
-            "applies_to": "catalogue hourly rate only"}
+            "applies_to": "catalogue hourly rate only",
+            # Wave E P05: shown where the country has no factors.
+            "note_de": REGION_NOTE}

@@ -43,6 +43,9 @@ BEFORE_AT = {
 # Wave E P03 (handwerker_klein-02): the Regiestunde is no longer folded
 # (axes.FITTED_WITHOUT_HIDDEN_UPLIFT), so it bills 1.0 h per hour ordered.
 BEFORE_AT["montage.stunde"] = 52.08
+# Wave E P05 (service-14): the Türöffnung's AT hours fitted to AK Wien's
+# Werktag-zugefallen mean (133.22 gross / 1.2 = 111).
+BEFORE_AT["schluessel.tueroeffnung"] = 111.18
 
 
 def test_the_axis_none_jobs_are_the_ones_measured():

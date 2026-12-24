@@ -208,6 +208,12 @@ import de_bands  # noqa: E402
 de_bands.apply(ALL_JOBS)
 # Wave E P06-data-maler-geruest: the façade bands with the scaffold, and the bands per answer.
 maler_gold.apply_bands(ALL_JOBS)
+# Wave E P05-data-de-fit: the German (and Austrian residual) price fits, an
+# override layer over the finished build — per-country hours factors, bands
+# fitted to indexed sources, sources corrected. Last, so it sees every
+# package's operations; it fails the build when one it names is gone.
+import de_fit  # noqa: E402
+de_fit.apply(ALL_JOBS)
 
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every

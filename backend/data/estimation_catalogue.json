@@ -2077,7 +2077,10 @@
     "exempt_rates": [
       "rauchfangkehrer"
     ],
-    "applies_to": "catalogue hourly rate only"
+    "applies_to": "catalogue hourly rate only",
+    "note_de": {
+      "DE": "Regionale Preisunterschiede sind nicht berücksichtigt: die Stundensätze sind bundesweite Mittelwerte."
+    }
   },
   "site_visit_required": [
     "abriss.entkernung",
@@ -8114,8 +8117,8 @@
         260
       ],
       "market_band_de": [
-        143,
-        250
+        144,
+        252
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -8192,6 +8195,9 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 1.17
+      },
       "guided_form": [
         {
           "key": "anzahl",
@@ -10059,7 +10065,7 @@
         48
       ],
       "market_band_de": [
-        10,
+        8,
         25
       ],
       "band_basis": "per_unit",
@@ -10100,7 +10106,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-12-11",
@@ -10113,6 +10119,23 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 0.57
+      },
+      "band_by_answer": {
+        "art": {
+          "spachtel_dekor": {
+            "DE": [
+              21,
+              50
+            ],
+            "AT": [
+              22,
+              48
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "art",
@@ -17505,8 +17528,8 @@
         45
       ],
       "market_band_de": [
-        22,
-        48
+        13,
+        40
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -17554,7 +17577,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-10",
@@ -17567,6 +17590,9 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 0.55
+      },
       "guided_form": [
         {
           "key": "beanspruchung",
@@ -18791,8 +18817,8 @@
         20
       ],
       "market_band_de": [
-        7,
-        16
+        3.5,
+        20.0
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -18840,7 +18866,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-10",
@@ -18853,6 +18879,9 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 0.66
+      },
       "guided_form": [
         {
           "key": "laenge",
@@ -21959,8 +21988,8 @@
         32
       ],
       "market_band_de": [
-        14,
-        35
+        15,
+        40
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -21987,6 +22016,14 @@
           "as_of": "2026-09-29",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/bodenverlegung/preise-kosten/",
+          "figure": "Sockelleisten De- und Neumontage ca. 7–20 €/lfm; Sockelleisten Material ca. 5–10 €/m; Teppich vollflächig verklebt ca. 10–20 €/m² (zzgl. Material)",
+          "unit": "lfm",
+          "as_of": "2026-09-29",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "low",
@@ -22000,7 +22037,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026",
@@ -22013,6 +22050,9 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 0.88
+      },
       "guided_form": [
         {
           "key": "verlegung",
@@ -22694,8 +22734,8 @@
         2.2
       ],
       "market_band_de": [
-        0.3,
-        1.0
+        0.25,
+        1.68
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -22722,6 +22762,14 @@
           "as_of": "2026",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-rasen-vertikutieren/",
+          "figure": "zwischen 1,19 Euro und 2,00 Euro pro Quadratmeter (inklusive Mehrwertsteuer); Anfahrt ab etwa 13 €",
+          "unit": "m²",
+          "as_of": "2026-09-02",
+          "vat": "gross",
+          "country": "DE"
         }
       ],
       "confidence": "medium",
@@ -22735,7 +22783,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-05-29",
@@ -22757,6 +22805,9 @@
           4
         ],
         "basis_de": "1- bis 2-mal im Jahr (clean-invoice 2026); Monate März und April als Vorschlag, bitte anpassen"
+      },
+      "hours_factor": {
+        "AT": 1.55
       },
       "guided_form": [
         {
@@ -36994,8 +37045,8 @@
         380
       ],
       "market_band_de": [
-        150,
-        400
+        127,
+        252
       ],
       "band_basis": "total",
       "sources": [
@@ -37016,10 +37067,10 @@
           "country": "AT"
         },
         {
-          "url": "https://alboush-elektro.de/preise",
-          "figure": "",
-          "unit": "",
-          "as_of": "2026",
+          "url": "https://www.adac.de/der-adac/ueber-uns-se/zuhause/elektriker-notdienst-kosten/",
+          "figure": "Orientierungswerte: werktags 8–18 Uhr 150–250 € (Standardreparatur inkl. Anfahrt und einer Stunde), abends/nachts 200–350 €, Wochenende/Feiertag 250–450 €; Anfahrtspauschale seriös 30–80 €",
+          "unit": "psch",
+          "as_of": "2026-06-30",
           "vat": "unknown",
           "country": "DE"
         }
@@ -37027,11 +37078,11 @@
       "confidence": "medium",
       "confidence_by_country": {
         "AT": "medium",
-        "DE": "low"
+        "DE": "medium"
       },
       "band_source_country": {
         "AT": "AT",
-        "DE": "AT"
+        "DE": "DE"
       },
       "band_vat": {
         "AT": "net",
@@ -37039,7 +37090,7 @@
       },
       "band_as_of": {
         "AT": "2026-10",
-        "DE": "2026-10"
+        "DE": "2026-06-30"
       },
       "group": "Elektrik",
       "segment": "Elektriker",
@@ -37048,6 +37099,9 @@
       "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 0.69
+      },
       "guided_form": [
         {
           "key": "symptom",
@@ -37248,6 +37302,10 @@
             "AT": [
               70,
               100
+            ],
+            "DE": [
+              30,
+              80
             ]
           },
           "only_if": "notdienst"
@@ -40586,6 +40644,20 @@
       "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "vk_arbeit": {
+          "nur_fi": {
+            "AT": [
+              215,
+              325
+            ],
+            "DE": [
+              126,
+              252
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "stromkreise",
@@ -40624,14 +40696,25 @@
           "default": "stromkreise",
           "note_if": {},
           "help_de": "",
-          "uplift": {},
+          "uplift": {
+            "nur_fi": [
+              -0.55,
+              -0.45
+            ]
+          },
           "material_uplift": {},
           "drops": {
             "nur_fi": [
               "montage"
             ]
           },
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_ops": {
+            "nur_fi": [
+              "fi",
+              "pruefung"
+            ]
+          }
         },
         {
           "key": "platz",
@@ -42909,6 +42992,14 @@
           "as_of": "2026-10",
           "vat": "gross",
           "country": "AT"
+        },
+        {
+          "url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "figure": "Aufsperrdienst eigener Bezirk Ø (Min–Max): Werktag 22:00 zugefallen 173,66 (120–200); Sonn-/Feiertag 22:00 zugefallen 192,06 (120–250); Werktag verschlossen 209,35 (120–267,29); Sonn-/Feiertag 22:00 verschlossen 255,18 (150–300)",
+          "unit": "Stk",
+          "as_of": "2026-10",
+          "vat": "gross",
+          "country": "AT"
         }
       ],
       "confidence": "medium",
@@ -42936,6 +43027,45 @@
       "access_axis": "none",
       "vat_treatment_de": null,
       "rate_trade": "schluessel",
+      "hours_factor": {
+        "AT": 0.95
+      },
+      "band_by_answer": {
+        "zeit": {
+          "abend": {
+            "AT": [
+              100,
+              167
+            ],
+            "DE": [
+              95,
+              280
+            ]
+          },
+          "nacht_sonntag": {
+            "AT": [
+              100,
+              208
+            ],
+            "DE": [
+              95,
+              280
+            ]
+          }
+        },
+        "schloss": {
+          "abgesperrt": {
+            "AT": [
+              100,
+              223
+            ],
+            "DE": [
+              95,
+              280
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "schloss",
@@ -42962,8 +43092,8 @@
           "help_de": "Zugefallen ist eine Minutensache. Abgesperrt ist eine andere Arbeit.",
           "uplift": {
             "abgesperrt": [
-              1.05,
-              1.26
+              0.89,
+              1.1
             ],
             "sicherheitsschloss": [
               0.9,
@@ -42999,12 +43129,12 @@
           "help_de": "",
           "uplift": {
             "abend": [
-              0.53,
-              0.74
+              0.43,
+              0.64
             ],
             "nacht_sonntag": [
-              0.84,
-              1.05
+              0.67,
+              0.88
             ]
           },
           "material_uplift": {},
@@ -47719,8 +47849,8 @@
         26700
       ],
       "market_band_de": [
-        20000,
-        38000
+        17000,
+        32000
       ],
       "band_basis": "total",
       "sources": [
@@ -47729,7 +47859,7 @@
           "figure": "160 Angebote VZ RLP 20.228-63.061, Ø 36.279",
           "unit": "psch",
           "as_of": "2025-06-25",
-          "vat": "gross",
+          "vat": "unknown",
           "country": "DE"
         },
         {
@@ -47755,6 +47885,14 @@
           "as_of": "2025-12-19",
           "vat": "gross",
           "country": "AT"
+        },
+        {
+          "url": "https://www.schwaebisch-hall.de/wohnen-und-leben/energie-sparen/heizung/neue-heizung-kosten.html",
+          "figure": "BKI Stand 3. Quartal 2026, netto: Wärmepumpe bis 15 kW, Luft-Wasser, mit Speicher ca. 23.300 € (Neubau) / 25.300 € (Altbau); bis 25 kW 37.100 / 39.300 €",
+          "unit": "psch",
+          "as_of": "2026-11-06",
+          "vat": "net",
+          "country": "DE"
         }
       ],
       "confidence": "medium",
@@ -47768,7 +47906,7 @@
       },
       "band_vat": {
         "AT": "net",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2025-12-19",
@@ -49126,6 +49264,9 @@
       "condition_axis": "none",
       "access_axis": "none",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 1.21
+      },
       "cross_sell": [
         {
           "job_key": "umzug.entruempelung",
@@ -50324,8 +50465,8 @@
         140
       ],
       "market_band_at": [
-        4,
-        12
+        2.8,
+        9
       ],
       "market_band_de": [
         2.8,
@@ -50348,23 +50489,31 @@
           "as_of": "2026-12-11",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.ganz-wien.at/immobilien-wohnen/reinigungsfirma-gebaeudereinigung.html",
+          "figure": "Grundreinigung ab ca. 30 €/ Stunde (Richtpreis)",
+          "unit": "h",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
         }
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "low",
+        "AT": "medium",
         "DE": "medium"
       },
       "band_source_country": {
-        "AT": "DE",
+        "AT": "AT",
         "DE": "DE"
       },
       "band_vat": {
-        "AT": "unknown",
+        "AT": "net",
         "DE": "unknown"
       },
       "band_as_of": {
-        "AT": "2026-12-11",
+        "AT": "2026",
         "DE": "2026-12-11"
       },
       "group": "Reinigung",
@@ -50716,6 +50865,9 @@
         "interval_months": 6,
         "price_from_quote": true,
         "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren"
+      },
+      "hours_factor": {
+        "DE": 0.73
       },
       "tax_35a_class": "haushaltsnah",
       "guided_form": [
@@ -52107,12 +52259,12 @@
         6
       ],
       "market_band_at": [
-        30,
-        80
+        48,
+        91
       ],
       "market_band_de": [
-        30,
-        80
+        48,
+        91
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -52143,8 +52295,8 @@
         "DE": "DE"
       },
       "band_vat": {
-        "AT": "unknown",
-        "DE": "unknown"
+        "AT": "net",
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2023-03-16",
@@ -52157,6 +52309,24 @@
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 2.0,
+        "AT": 2.09
+      },
+      "band_by_answer": {
+        "pm_moebelart": {
+          "matratze": {
+            "AT": [
+              67,
+              136
+            ],
+            "DE": [
+              67,
+              136
+            ]
+          }
+        }
+      },
       "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
@@ -60437,7 +60607,7 @@
       "market_band_at": null,
       "market_band_de": [
         1500,
-        2500
+        2966
       ],
       "band_basis": "total",
       "sources": [
@@ -60469,7 +60639,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-07",
