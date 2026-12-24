@@ -400,6 +400,12 @@ class JobType:
     # a desk, or a heating system that is drained and refilled once per job
     # (geb-18, geb-09). Empty means the estimator's default label.
     setup_label_de: str = ""
+    # A per-country factor on every hour of the job (setup and operations),
+    # for jobs whose scope differs by country while the operations are the
+    # same: the German E-Check after DIN VDE 0105-100 is a shorter visit
+    # than the Austrian E-Befund after OVE E 8101. Only set where a dated
+    # source of that country shows the price; default 1.0.
+    hours_factor: dict = field(default_factory=dict)
     # E18: what the band numbers are, per country — "net", "gross" or
     # "unknown". Empty means: read it off the sources that back the band
     # (`sources.band_meta`). Declared where the band was converted from gross

@@ -127,6 +127,37 @@ DE_BANDS = {
     # netto) Monteur 35-55 €/h; meister-job (09/2026, brutto) 45-75 €/h →
     # 37.82-63.03 net.
     "montage.stunde": {"old": (45, 85), "band": (35, 63), "sources": []},
+
+    # ── Fitted to German sources with a DE hours factor (JobType.hours_factor),
+    # user decision 24.12.2026 "fit german prices". The DE default was above
+    # every German figure; the hours, not only the band, follow the evidence.
+    "elektrik.e_befund": {
+        "old": (160, 380), "band": (84, 250),
+        "sources": [
+            {"url": "https://www.clean-invoice.com/elektropruefung/kosten-und-kalkulation-elektropruefung",
+             "figure": "E-Check Wohnung 100–250 € pauschal", "unit": "psch",
+             "as_of": "2026-02-11", "vat": "unknown", "country": "DE"},
+            {"url": "https://www.sanier.de/elektroinstallation/e-check",
+             "figure": "E-Check je nach Größe und Geräteanzahl 120–250 €", "unit": "psch",
+             "as_of": "2024-06-19", "vat": "unknown", "country": "DE"}]},
+    "fliesen.grossformat": {
+        "old": (55, 110), "band": (46, 80),
+        "sources": [
+            {"url": "https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten",
+             "figure": "XXL 80x80/120x60 55-80", "unit": "m²",
+             "as_of": "2026-02", "vat": "unknown", "country": "DE"},
+            {"url": "https://trustlocal.de/kosten/fliesenleger-kosten/",
+             "figure": "anspruchsvolle Verlegung/Großformat 70-80", "unit": "m²",
+             "as_of": "2026-11", "vat": "unknown", "country": "DE"}]},
+    "fliesen.mosaik": {
+        "old": (70, 150), "band": (50, 120),
+        "sources": [
+            {"url": "https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten",
+             "figure": "Mosaik 60-100", "unit": "m²",
+             "as_of": "2026-02", "vat": "unknown", "country": "DE"},
+            {"url": "https://trustlocal.de/kosten/fliesenleger-kosten/",
+             "figure": "Mosaik 80-120", "unit": "m²",
+             "as_of": "2026-11", "vat": "unknown", "country": "DE"}]},
 }
 
 import sources  # noqa: E402

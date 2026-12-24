@@ -65,7 +65,8 @@ ELEKTRIK_DEEP = [
     # (12 circuits 357 net). Confidence down from "high" (elek-18): the
     # sources are one Vienna firm each, and the DE figures (Leipzig Innung
     # 80-150 gross) are far below the AT ones.
-    J(key="elektrik.e_befund", trade="elektrik", group=G, segment=S, messy=False,
+    J(key="elektrik.e_befund", hours_factor={"DE": 0.65},  # DE fitted to German sources, see de_bands.py
+      trade="elektrik", group=G, segment=S, messy=False,
       label_de="E-Befund / Anlagenüberprüfung", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(150, 350), market_band_de=(160, 380), band_basis="total",

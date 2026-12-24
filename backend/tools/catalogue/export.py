@@ -723,6 +723,8 @@ for j in JOBS:
         **({"superseded_by": j.superseded_by} if j.superseded_by else {}),
         # Wave D (E25): written only where set, see recur.py.
         **({"recurrence": j.recurrence} if j.recurrence else {}),
+        # Written only where set (see JobType.hours_factor).
+        **({"hours_factor": j.hours_factor} if j.hours_factor else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             **_country_labels(j, f"q:{q.key}"),

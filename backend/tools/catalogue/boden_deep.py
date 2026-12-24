@@ -304,7 +304,8 @@ BODEN_DEEP = [
           Op("bohrungen", "Bohrung oder Ausschnitt", "Stk", (0.20, 0.55),
              qty_from="bohrungen")]),
 
-    J(key="fliesen.grossformat", trade="fliesen", group=G, segment=S_FL,
+    J(key="fliesen.grossformat", hours_factor={"DE": 0.82},  # DE fitted to German sources, see de_bands.py
+      trade="fliesen", group=G, segment=S_FL,
       label_de="Großformatfliesen verlegen (ab 60x120)", unit="m2",
       setup_hours=(1.5, 2.5), typical_size=(10, 45),
       market_band_at=(55, 100), market_band_de=(55, 110),
@@ -335,7 +336,8 @@ BODEN_DEEP = [
           _abdichtung(optional=True),
           _entkopplung()]),
 
-    J(key="fliesen.mosaik", trade="fliesen", group=G, segment=S_FL,
+    J(key="fliesen.mosaik", hours_factor={"DE": 0.78},  # DE fitted to German sources, see de_bands.py
+      trade="fliesen", group=G, segment=S_FL,
       label_de="Mosaik verlegen", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(2, 12),
       market_band_at=(70, 140), market_band_de=(70, 150),

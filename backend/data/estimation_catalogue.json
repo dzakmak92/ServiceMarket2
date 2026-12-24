@@ -11380,8 +11380,8 @@
         100
       ],
       "market_band_de": [
-        55,
-        110
+        46,
+        80
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -11429,7 +11429,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-10",
@@ -11442,6 +11442,9 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 0.82
+      },
       "guided_form": [
         {
           "key": "format",
@@ -11881,8 +11884,8 @@
         140
       ],
       "market_band_de": [
-        70,
-        150
+        50,
+        120
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -11930,7 +11933,7 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "unknown"
+        "DE": "net"
       },
       "band_as_of": {
         "AT": "2026-10",
@@ -11943,6 +11946,9 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 0.78
+      },
       "guided_form": [
         {
           "key": "untergrund",
@@ -30576,8 +30582,8 @@
         350
       ],
       "market_band_de": [
-        160,
-        380
+        84,
+        250
       ],
       "band_basis": "total",
       "sources": [
@@ -30612,6 +30618,22 @@
           "as_of": "2026",
           "vat": "gross",
           "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/elektropruefung/kosten-und-kalkulation-elektropruefung",
+          "figure": "E-Check Wohnung 100–250 € pauschal",
+          "unit": "psch",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.sanier.de/elektroinstallation/e-check",
+          "figure": "E-Check je nach Größe und Geräteanzahl 120–250 €",
+          "unit": "psch",
+          "as_of": "2024-06-19",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "medium",
@@ -30629,7 +30651,7 @@
       },
       "band_as_of": {
         "AT": "2026",
-        "DE": "2026"
+        "DE": "2026-02-11"
       },
       "group": "Elektrik",
       "segment": "Elektriker",
@@ -30638,6 +30660,9 @@
       "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "DE": 0.65
+      },
       "guided_form": [
         {
           "key": "objekt",

@@ -519,6 +519,11 @@ def printed_net(lines) -> float:
     return sum(printed_cents(ln) for ln in lines) / 100
 
 
+def hours_factor(job: dict, country: str) -> float:
+    """The job's per-country factor on all its hours (JobType.hours_factor)."""
+    return float((job.get("hours_factor") or {}).get(country, 1.0))
+
+
 def norm_unit(unit) -> str:
     """A unit in one spelling, so `m²` and `m2`, `Stk` and `pcs` compare equal."""
     u = str(unit or "").strip().lower().replace("²", "2").replace("³", "3")
@@ -574,7 +579,8 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
         oq = op_qty(job, op, qty, answers)
         if oq <= 0:
             continue
-        hpu = _rng(op["hours_per_unit"])
+        hf = hours_factor(job, country)
+        hpu = tuple(h * hf for h in _rng(op["hours_per_unit"]))
         mpu = _rng(op["material_per_unit"])
         exempt = bool(op.get("uplift_exempt"))
         op_rate = _op_trade_rate(cat, country, op)
@@ -1162,8 +1168,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
 
     # Setup first: it is the position pros most often forget, and putting it at
     # the top of the quote is the point of separating it out at all.
-    setup = (float(job["setup_hours"][0]) + setup_add[0],
-             float(job["setup_hours"][1]) + setup_add[1])
+    hf = hours_factor(job, country)
+    setup = (float(job["setup_hours"][0]) * hf + setup_add[0],
+             float(job["setup_hours"][1]) * hf + setup_add[1])
     refused: list[str] = []
     # The pro's own hourly for this estimate ("Mein Stundensatz", E12) is the
     # Stundensatz, so it prices the setup line ahead of a learned one: the
@@ -1231,7 +1238,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         elif op.get("only_if") == "notdienst" and not emergency:
             continue
 
-        hpu = _rng(op["hours_per_unit"])
+        hpu = tuple(h * hf for h in _rng(op["hours_per_unit"]))
         mpu = _rng(op["material_per_unit"])
         dpu = _rng(op["debris_kg_per_unit"])
         waste = float(op.get("waste_factor") or 0)
