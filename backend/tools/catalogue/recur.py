@@ -390,6 +390,36 @@ INSTALL_SERVICE["elektrik.blitzschutz"] = {"service_job": "elektrik.blitzschutz_
 # ── end Wave E P10-data-elektrik ──
 
 
+# Wave E P11-data-fenster-montage (fenster_tueren-05/-09): the two
+# maintenance jobs of fenster_gold.py. aroundhome (27.08.2025): Fenster
+# warten "alle 1–2 Jahre"; clean-invoice (17.03.2026): Garagentor Wartung
+# 80–150 € once, Wartungsvertrag 60–100 € a year — mids 80 against 115, about
+# 30 % below the single visit.
+_P11_RECURRENCE = {
+    "fenster.wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Fensterwartung alle 1–2 Jahre (aroundhome 2025)"},
+    "garagentor.service": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Garagentor-Wartung jährlich (clean-invoice 2026)"},
+}
+_P11_CI_GT_VERTRAG = {
+    "url": "https://www.clean-invoice.com/wissen/allgemein/garagentor-wartung-pflege",
+    "figure": "Wartung 80–150 €; Wartungsvertrag 60–100 € pro Jahr", "unit": "Stk",
+    "as_of": "2026-03-17", "vat": "unknown", "country": "DE"}
+for _k, _v in _P11_RECURRENCE.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+assert "garagentor.service" not in CONTRACT_DISCOUNT
+CONTRACT_DISCOUNT["garagentor.service"] = {
+    "pct": 30, "source": _P11_CI_GT_VERTRAG,
+    "basis_de": "Im Wartungsvertrag rund 30 % unter der Einzelwartung "
+                "(clean-invoice 2026: 60–100 € pro Jahr statt 80–150 €)"}
+assert "garagentor.tausch" not in INSTALL_SERVICE
+INSTALL_SERVICE["garagentor.tausch"] = {"service_job": "garagentor.service",
+                                        "first_after_months": 12}
+
+
 def _p04_recurrence(by_key, problems) -> dict:
     """The Wave E P04 rows, merged into RECURRENCE by `apply`."""
     out = {k: dict(v) for k, v in INTERVAL_RECURRENCE.items()}

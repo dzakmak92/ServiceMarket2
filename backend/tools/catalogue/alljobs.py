@@ -132,6 +132,22 @@ maler_gold.apply_priced(ALL_JOBS)
 # pricing.py so its bare entries cannot overwrite them (boden_gold.py).
 boden_gold.apply(ALL_JOBS)
 
+# Wave E P11-data-fenster-montage: new Fenster, Montage and barrier-free jobs
+# (`fenster_gold.py`, `montage_gold.py`), added after the answer prices: they
+# carry their own, and no bare `pricing.PRICING` entry may reach their
+# question keys. They take their axes like every other job. Then the scopes
+# and new answers on the existing Fenster and door jobs (`apply_existing`).
+import fenster_gold  # noqa: E402
+import montage_gold  # noqa: E402
+P11_JOBS = fenster_gold.JOBS + montage_gold.JOBS
+_p11_clash = sorted({q.key for j in P11_JOBS for q in j.guided_form} & set(pricing.PRICING))
+assert not _p11_clash, f"P11 question keys priced by pricing.PRICING: {_p11_clash}"
+ALL_JOBS = ALL_JOBS + P11_JOBS
+axes.validate(ALL_JOBS)
+for j in P11_JOBS:
+    j.condition_axis, j.access_axis = axes.axes_for(j)
+fenster_gold.apply_existing(ALL_JOBS)
+
 # Rate classes, travel, disposal and the Notdienst call-out (Wave B). After
 # the answer prices, because a folded disposal must not leave a question
 # dropping a tonnage that is no longer there.

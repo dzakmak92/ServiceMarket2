@@ -241,6 +241,8 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "fassade_putz_besichtigung": Claim(forbids=r"[Pp]utzabplatz|[Pp]utzsanier|[Rr]iss"),
     "metall_rost": Claim(forbids=r"[Bb]lank|[Ss]trahl", unpriced=True),
     "mikrozement_fliesen": Claim(forbids=r"[Ff]liese"),
+    # Wave E P11-data-fenster-montage
+    "foerderung_sicherheitstuer": Claim(forbids=r"Förder|Antrag"),
 }
 
 # Wave E P08-data-sanitaer: the scope notes of sanitaer_gold_b.py.

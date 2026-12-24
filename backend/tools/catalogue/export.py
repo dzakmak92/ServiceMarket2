@@ -73,6 +73,13 @@ SITE_VISIT = {
     # Wave E P09b: the roof and the tank's place (Solarthermie), the meter
     # cabinet and the inverter that is there (battery retrofit).
     "heizung.solarthermie", "solar.speicher_nachruesten",
+    # Wave E P11-data-fenster-montage (fenster_tueren-21, -02/-03/-04/-10/-15,
+    # handwerker_klein-04/-08): a door, gate or lift made to measure, a
+    # worktop or fronts cut to the kitchen, an opening in a wall.
+    "haustuer.tausch", "garagentor.tausch", "fenster.hebeschiebetuer",
+    "fenster.raffstore", "fenster.sicherheitstuer", "barrierefrei.treppenlift",
+    "barrierefrei.tuerverbreiterung", "montage.arbeitsplatte_tauschen",
+    "montage.kuechenfronten_tauschen",
 }
 # Wave E P09a: a boiler room, a tank and a chimney nobody has seen.
 SITE_VISIT |= {"heizung.pelletheizung", "heizung.oeltank_entsorgen",
@@ -604,6 +611,15 @@ NOTES = {
   # KfW grant; no amount is printed (COMMON not_doing).
   "klima_heizen": {"severity":"low","de":"Zum Heizen wird ein Gerät mit Heizfunktion (Luft-Luft-Wärmepumpe) eingesetzt. Ob dafür eine Förderung möglich ist, ist vor Auftragserteilung bei der Förderstelle zu klären."},
   "klima_kaeltemittel_undicht": {"severity":"medium","de":"Fehlt Kältemittel, ist der Kältekreis meist undicht; eine Dichtheitsprüfung wird empfohlen."},
+  # Wave E P11-data-fenster-montage. The Wiener Sicherheitstür grant is not
+  # quoted with an amount: its official MA 50 page was not read (COMMON
+  # not_doing), so the note says where to check. ADAC (15.06.2026): "6 %
+  # Steigung", 36 cm Höhe → 6 m Rampe. hausjournal (05.02.2022): WDVS needs
+  # Klemmstangen instead of drilled anchors.
+  "foerderung_sicherheitstuer": {"severity":"low","de":"Ob für eine Sicherheitstür eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.",
+                                 "de_country":{"AT":"In Wien wurde der Einbau von Sicherheitstüren gefördert. Ob und in welcher Höhe diese Förderung derzeit gilt, ist vor Auftragserteilung bei der MA 50 zu prüfen (Stand: unbelegt, bitte prüfen). Antragstellung ist nicht enthalten."}},
+  "rampe_steigung": {"severity":"medium","de":"Für Rollstuhlfahrer wird eine Steigung von höchstens 6 % empfohlen: eine Höhe von 36 cm braucht rund 6 m Rampe. Für größere Höhen wird eine feste Rampe nach Besichtigung angeboten."},
+  "katzennetz_klemmstangen": {"severity":"low","de":"Ohne Bohren in die Fassade wird das Netz an Klemmstangen zwischen Boden und Decke des Balkons befestigt. Die Decke muss dafür tragfähig sein."},
 }
 
 # Wave E P06-data-maler-geruest: the scaffold in the façade price, paint

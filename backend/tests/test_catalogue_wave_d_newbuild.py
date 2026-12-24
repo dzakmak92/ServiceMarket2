@@ -41,6 +41,8 @@ DRIVERS = {
     "trockenbau.decke_abhaengen": ["tbd_hoehe", "tbd_daemmung", "tbd_qstufe"],
     "trockenbau.vorsatzschale": ["tbv_daemmung", "tbv_lagen", "tbv_feuchtraum", "tbv_qstufe"],
     "elektrik.zaehlerschrank": ["zs_zusatz", "zs_uess"],
+    # Wave E P11-data-fenster-montage (montage_gold.py), trade maurer.
+    "barrierefrei.tuerverbreiterung": ["tv_schwelle", "tv_tuer"],
     "trockenbau.staenderwand": ["beplankung", "qstufe", "tueroeffnungen"],
     "abriss.estrich": ["estrichart", "ae_dicke", "ae_fbh"],
     "abriss.nichttragende_wand": ["wandart", "an_dicke"],
