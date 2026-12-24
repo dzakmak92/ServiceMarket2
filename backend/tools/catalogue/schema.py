@@ -128,6 +128,13 @@ class Question:
     # is the same furniture the occupancy uplift already pays to cover and
     # move, and counting it twice put up to +28 % on top of +75 %.
     uplift_void_if: dict = field(default_factory=dict)
+    # {answer: [op key]}: operations that exist only when this answer is
+    # given — the reverse of `drops`. A gate, an old surface to break out, a
+    # 24-hour standby: work that is not there by default and has its own
+    # price when it is. An operation named here is skipped unless its answer
+    # was given, so the default (which may not add anything) is the job
+    # without it. Wave C, garten (gar-08, gar-09).
+    adds: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -189,7 +196,8 @@ def validate_questions(jobs) -> None:
                         f"{j.key}/{q.key}: the default answer {q.default!r} carries a "
                         f"{name} — the market band was validated without it")
             for name, table in (("drops", q.drops),
-                                ("drops_disposal", q.drops_disposal)):
+                                ("drops_disposal", q.drops_disposal),
+                                ("adds", q.adds)):
                 for answer, keys in table.items():
                     if answer not in offered and str(answer) not in {str(o) for o in offered}:
                         problems.append(f"{j.key}/{q.key}: {name} for unoffered {answer!r}")
@@ -423,8 +431,10 @@ NOTDIENST_FACTORS = {
 #  · DE, clean-invoice.com (Stand 23.12.2026), stated GROSS and converted at
 #    19 % here: Elektriker Mindesteinsatz 80-120 → 67.23-100.84 net; Klempner
 #    70-100 → 58.82-84.03 net; Maler Mindestauftrag 150-200 → 126.05-168.07 net.
+#  · AT garten_pflege 50 (gar-05): lokali.at 07.12.2026, Steiermark firm
+#    "Rasenmähen ab 50 €" per Einsatz, VAT not stated. DE has no source.
 MIN_CALLOUT_NET = {
-    "AT": {"elektrik": (150, 170), "sanitaer": (138, 140)},
+    "AT": {"elektrik": (150, 170), "sanitaer": (138, 140), "garten_pflege": (50, 50)},
     "DE": {"elektrik": (67.23, 100.84), "sanitaer": (58.82, 84.03),
            "maler": (126.05, 168.07)},
 }

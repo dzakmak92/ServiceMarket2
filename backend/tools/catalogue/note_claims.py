@@ -169,7 +169,14 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "bodenaustausch_moeglich": Claim(forbids=r"Bodenaustausch"),
     "stubben_extra": Claim(forbids=r"Wurzel|Stubben|Stock"),
     "winterfest_machen": Claim(forbids=r"[Ww]interfest|[Ee]ntleer"),
-    "tor_separat": Claim(forbids=r"\bTor\b|\bTür\b"),
+    # ── Garten, catalogue Wave C ──
+    "tor_standard": Claim(priced=True, needs=r"[Tt]or\b|Gartentür"),
+    "holz_verbleibt": Claim(priced=True, debris=False),
+    "faellgenehmigung_auflagen": Claim(forbids=r"Ersatzpflanz|Auflage"),
+    "rueckfluss_en1717": Claim(forbids=r"Systemtrenner|Rückfl|Sicherungseinrichtung"),
+    "eigenwasser_pumpe": Claim(forbids=r"Pumpe|Hauswasserwerk"),
+    "sickerschacht_separat": Claim(forbids=r"[Ss]ickerschacht"),
+    "skt_erforderlich": Claim(needs=r"[Bb]ühne"),
     "gelaender_separat": Claim(forbids=r"Geländer|Handlauf"),
     "oel_nachpflege": Claim(forbids=r"Nachpflege|Pflegeöl"),
     "rueckbau_nicht_enthalten": Claim(forbids=r"Rückbau|Abbruch|[Dd]emont|[Ee]ntfern", debris=False),
@@ -205,7 +212,8 @@ def _moves_price(q, answer) -> bool:
     return bool((_get(q.uplift, answer) or (0, 0)) != (0, 0)
                 or (_get(q.material_uplift, answer) or (0, 0)) != (0, 0)
                 or _get(q.drops, answer)
-                or _get(q.drops_disposal, answer))
+                or _get(q.drops_disposal, answer)
+                or _get(q.adds, answer))
 
 
 def _gate_open(op, answers) -> bool:
@@ -262,11 +270,15 @@ def check(jobs, notes: dict) -> list[str]:
     for job in jobs:
         offers_drop = any(any(t for t in q.drops.values()) for q in job.guided_form)
         for answers in _states(job):
-            dropped, no_disposal = set(), set()
+            dropped, no_disposal, added = set(), set(), set()
             for q in job.guided_form:
                 if q.key in answers:
                     dropped.update(_get(q.drops, answers[q.key]) or ())
                     no_disposal.update(_get(q.drops_disposal, answers[q.key]) or ())
+                    added.update(_get(q.adds, answers[q.key]) or ())
+            # An operation only an answer adds (`adds`) is out otherwise.
+            dropped |= {k for q in job.guided_form for v in q.adds.values()
+                        for k in v} - added
             active = [op for op in job.operations
                       if not op.optional and op.key not in dropped
                       and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]

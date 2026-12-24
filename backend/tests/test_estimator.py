@@ -249,6 +249,9 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk",
           # Prices "Abdichtung und Drainage" as its own position.
           "terrasse_abdichtung",
+          # Printed for the big-tree answers, which add a day of
+          # Hubarbeitsbühne (garten Wave C); note_claims checks the line.
+          "skt_erforderlich",
           # Wave C: windows, panes and doors carry a per-piece "Entsorgung"
           # position (economics.PER_PIECE_DISPOSAL); note_claims checks it.
           "altbauteil_entsorgung"}
@@ -273,11 +276,10 @@ for j in JOBS:
     for q in E.survey(j["key"])["form"]:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
-        # `adds`: an answer that brings in an operation (Wave C, only_if
-        # "answer:q=v") moves the price as much as one that drops one.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal") or q.get("adds")
-                      or q.get("notdienst"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      # `adds`: the answer brings in a priced line (Wave C).
+                      or q.get("adds"))
         if not priced:
             continue
         for lang in ("de", "en", "tr", "es"):
@@ -293,11 +295,10 @@ for j in JOBS:
     for q in E.survey(j["key"])["form"]:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
-        # `adds`: an answer that brings in an operation (Wave C, only_if
-        # "answer:q=v") moves the price as much as one that drops one.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal") or q.get("adds")
-                      or q.get("notdienst"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      # `adds`: the answer brings in a priced line (Wave C).
+                      or q.get("adds"))
         effect = U.decorate_question(q)["price_effect"]
         if priced and effect == "note":
             mislabelled.append(f"{j['key']}/{q['key']}: priced but labelled a note")
