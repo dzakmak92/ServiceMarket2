@@ -13044,10 +13044,6 @@ _GARTEN_WAVE_E_P13: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Edging (metres)',
             "tr": 'Kenar bordürü (metre)',
             "es": 'Bordillo (metros)'},
-        'Fundament': {
-            "en": 'Base',
-            "tr": 'Temel',
-            "es": 'Cimentación'},
         'Holz lasieren': {
             "en": 'Stain the wood',
             "tr": 'Ahşabı vernikleme',
@@ -13192,10 +13188,6 @@ _GARTEN_WAVE_E_P13: dict[str, dict[str, dict[str, str]]] = {
             "en": 'How many metres of edging does the path need?',
             "tr": 'Yol için kaç metre kenar bordürü gerekiyor?',
             "es": '¿Cuántos metros de bordillo necesita el camino?'},
-        'Gibt es schon ein Fundament?': {
-            "en": 'Is there already a base?',
-            "tr": 'Zaten bir temel var mı?',
-            "es": '¿Ya hay cimentación?'},
         'Soll Strom ins Gartenhaus?': {
             "en": 'Should the shed have electricity?',
             "tr": 'Kulübeye elektrik çekilsin mi?',
@@ -13402,10 +13394,6 @@ _GARTEN_WAVE_E_P13: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Wood (larch)',
             "tr": 'Ahşap (karaçam)',
             "es": 'Madera (alerce)'},
-        'Streifenfundament': {
-            "en": 'Strip foundation',
-            "tr": 'Şerit temel',
-            "es": 'Zapata corrida'},
         'Tor zweiflügelig mit Antrieb': {
             "en": 'Double gate with drive',
             "tr": 'Motorlu çift kanatlı kapı',
@@ -13756,10 +13744,6 @@ _GARTEN_WAVE_E_P13: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Have the surface cleaned regularly later on.',
             "tr": 'Alanı ileride düzenli olarak temizletin.',
             "es": 'Encargue más adelante una limpieza periódica de la superficie.'},
-        'Die Holzterrasse regelmäßig ölen bzw. lasieren lassen.': {
-            "en": 'Have the timber deck oiled or stained regularly.',
-            "tr": 'Ahşap terası düzenli olarak yağlatın veya vernikletin.',
-            "es": 'Encargue aceitar o barnizar la terraza de madera con regularidad.'},
         'Das Regenwasser aus einer Zisterne zum Gießen nutzen.': {
             "en": 'Use rainwater from a tank for watering.',
             "tr": 'Sulama için sarnıçtaki yağmur suyunu kullanın.',

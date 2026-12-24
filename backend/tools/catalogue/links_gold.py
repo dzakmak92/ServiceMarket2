@@ -343,8 +343,8 @@ _P13_CROSS_SELL = {
         _x("garten.baum_pflanzen", "An der Stelle einen neuen Baum pflanzen lassen.")],
     "garten.pflaster": [
         _x("garten.pflaster_reinigung", "Die Fläche später regelmäßig reinigen lassen.")],
-    "garten.terrasse_holz": [
-        _x("maler.holzschutz", "Die Holzterrasse regelmäßig ölen bzw. lasieren lassen.")],
+    # garten.terrasse_holz → maler.holzschutz: P06 sets the same follow-up
+    # (its block above), so it is not repeated here (merge of P06 and P13).
     "garten.bewaesserung": [
         _x("garten.zisterne", "Das Regenwasser aus einer Zisterne zum Gießen nutzen.")],
     "garten.garten_roden": [
