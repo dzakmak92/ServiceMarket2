@@ -2098,6 +2098,50 @@ PHOTO_REQUESTS.update({
 })
 # ── end Wave E P14-data-service ──
 
+# ── Wave E merge: the three trades now offered ─────────────────────────────
+# An offered job needs a German customer word and a lead form (harness
+# "offered job: German alias and lead form"). Words from the measured demand
+# (cat-e/search/volumes.tsv: "Gerüst mieten", "Bausachverständiger").
+for _k, _row in {
+    "geruest.standard": {"both": ["Gerüst mieten", "Baugerüst", "Fassadengerüst", "Gerüstbau"]},
+    "gutachter.bauschaden": {"both": ["Bausachverständiger", "Baugutachter",
+                                      "Gutachter Bauschaden"]},
+}.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+for _k in ("geruest.standard", "solar.pv_dach", "gutachter.bauschaden"):
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update({
+    "geruest.standard": [
+        ("qty", "Wie viele Quadratmeter Fassade sollen eingerüstet werden?", None),
+        ("gr_standzeit", "Wie lange wird das Gerüst gebraucht?",
+         [("w4", None), ("w6", None), ("w8", None), ("w12", None)]),
+        ("gr_netz", "Braucht das Gerüst ein Netz oder eine Plane?", None),
+    ],
+    "solar.pv_dach": [
+        ("qty", "Wie groß soll die Anlage werden (kWp)?", None),
+        ("pv_dachart", "Womit ist das Dach gedeckt?",
+         [("ziegel", None), ("blech", None), ("klein", None)]),
+        ("pv_speicher_kwh", "Soll ein Batteriespeicher dazu? Wenn ja, wie groß (kWh, 0 = ohne)?",
+         None),
+        ("pv_zaehler", "Muss der Zählerschrank erneuert werden?", None),
+    ],
+    "gutachter.bauschaden": [
+        ("ga_umfang", "Geht es um einen Schaden oder um mehrere bzw. das ganze Gebäude?",
+         [("einzeln", None), ("mehrere", None)]),
+        ("qty", "Für wie viele Gebäude oder Wohnungen?", None),
+    ],
+})
+PHOTO_REQUESTS.update({
+    "geruest.standard": ["Die Fassade, die eingerüstet werden soll, ganz im Bild",
+                         "Den Boden vor der Fassade (Zufahrt, Garten oder Gehweg)"],
+    "solar.pv_dach": ["Die Dachfläche, auf die die Module sollen",
+                      "Den geöffneten Zählerschrank"],
+    "gutachter.bauschaden": ["Den Schaden aus der Nähe",
+                             "Den Raum oder die Fassade mit dem Schaden im Überblick"],
+})
+# ── end Wave E merge ──
+
 COUNTRIES = ("AT", "DE")
 
 

@@ -9,7 +9,7 @@
  */
 const MARKS = ['maler', 'fliesen', 'elektrik', 'sanitaer', 'garten', 'reinigung', 'montage',
   'boden', 'fenster', 'dach', 'heizung', 'trockenbau', 'maurer', 'abriss', 'tischler', 'umzug',
-  'folierung'];
+  'geruest', 'solar', 'gutachter', 'folierung'];
 
 /* The trades a pro can say they offer (onboarding and settings), in the order
    the estimator offers them, with the value `pro_profiles.service_categories`
@@ -33,6 +33,10 @@ export const PRO_TRADES = [
   { cat: 'demolition', key: 'abriss', n: 2 },
   { cat: 'carpentry', key: 'tischler', n: 2 },
   { cat: 'moving', key: 'umzug', n: 3 },
+  /* On the picker since catalogue Wave E. */
+  { cat: 'scaffolding', key: 'geruest', n: 1 },
+  { cat: 'solar', key: 'solar', n: 1 },
+  { cat: 'surveying', key: 'gutachter', n: 1 },
   { cat: 'other', key: 'sonstiges', n: 0 },
 ];
 
@@ -41,7 +45,7 @@ const ALIAS = {
   plumbing: 'sanitaer', hvac: 'heizung', gardening: 'garten', home_cleaning: 'reinigung',
   windows: 'fenster', roofing: 'dach',
   drywall: 'trockenbau', masonry: 'maurer', demolition: 'abriss', carpentry: 'tischler',
-  moving: 'umzug',
+  moving: 'umzug', scaffolding: 'geruest', solar: 'solar', surveying: 'gutachter',
   cleaning: 'reinigung', handyman: 'montage', locksmith: 'montage', appliance_repair: 'montage',
 };
 
@@ -49,7 +53,9 @@ const ALIAS = {
    titles come from the catalogue in either. */
 const WORDS = [
   ['folierung', /folier|foliert|wrap|vinyl/],
-  ['heizung', /heizung|heizkörper|radiator|wärmepumpe|heat pump|kaminofen|fußbodenheiz/],
+  ['heizung', /heizung|heizkörper|radiator|wärmepumpe|heat pump|kaminofen|fußbodenheiz|solartherm/],
+  /* Before Dach: "PV-Anlage Schrägdach" is not roofing. */
+  ['solar', /photovoltaik|\bpv\b|pv-|stromspeicher|batteriespeicher|solar/],
   /* Before Boden and Maler: "Estrich entfernen" is demolition, "Wand mauern"
      and "Vorsatzschale" are not painting. */
   ['abriss', /abriss|abbruch|demolition|entkern|ausbrechen/],
@@ -67,6 +73,9 @@ const WORDS = [
   ['reinigung', /reinig|clean|putz/],
   ['maler', /mal(er|en)|streich|paint|wall|wand|tapet|wallpaper|lack|coat|spachtel|decke|ceiling/],
   ['montage', /montag|kitchen|küche|möbel|furniture|assembl|fit |fitted|install|tür|door|regal|shelf/],
+  /* Last, so "Fassade streichen mit Gerüst" stays a painting job. */
+  ['geruest', /gerüst|geruest|scaffold/],
+  ['gutachter', /gutacht|sachverständig|energieberat|sanierungsfahrplan|asbest|survey/],
 ];
 
 export function tradeOf(category, title) {

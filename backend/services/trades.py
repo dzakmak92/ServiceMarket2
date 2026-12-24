@@ -28,7 +28,7 @@ _JOB_TRADE: dict[str, str] = {}
 
 
 # The marketplace category words `pro_profiles.service_categories` holds,
-# onto catalogue trades. The onboarding step writes the first sixteen
+# onto catalogue trades. The onboarding step writes the first nineteen
 # (routes/auth_routes.py TRADE_TO_CATEGORY, checked against this in
 # tests/test_trade_order.py); the rest are older words the frontend reads the
 # same way (frontend/src/utils/trade.js ALIAS). `carpentry` and `moving` were
@@ -40,6 +40,7 @@ CATEGORY_TO_TRADE = {
     "roofing": "dach", "hvac": "heizung",
     "drywall": "trockenbau", "masonry": "maurer", "demolition": "abriss",
     "carpentry": "tischler", "moving": "umzug",
+    "scaffolding": "geruest", "solar": "solar", "surveying": "gutachter",
     "cleaning": "reinigung", "locksmith": "montage", "appliance_repair": "montage",
 }
 

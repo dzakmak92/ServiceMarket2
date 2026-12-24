@@ -285,8 +285,10 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
                 "sanitaer.bidet", "sanitaer.kuechenanschluss"}
     # P09a: three heat jobs with a German page only.
     de_only |= {"heizung.pelletheizung", "heizung.fbh_fraesen", "heizung.heizungspruefung"}
-    # P09b: the PV-Anlagencheck is priced for Germany only.
-    de_only |= {"elektrik.pv_check"}
+    # P09b: the PV-Anlagencheck is priced for Germany only, and so are the
+    # battery retrofit and the PV cleaning, on offer since the merge put the
+    # solar trade on the picker.
+    de_only |= {"elektrik.pv_check", "solar.speicher_nachruesten", "solar.pv_reinigung"}
     # P10: four more Elektrik jobs have a German price and no Austrian one
     # (elektrik_gold.py), and are offered in Germany only.
     de_only |= {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",

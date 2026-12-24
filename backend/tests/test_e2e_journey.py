@@ -435,7 +435,9 @@ with TestClient(entry.app) as c:
     check(keys == ["maler", "fliesen", "elektrik", "sanitaer", "garten",
                    "montage", "reinigung", "boden", "fenster", "dach", "heizung",
                    # Catalogue Wave D (inn-01, svc-17, mon-10).
-                   "trockenbau", "maurer", "abriss", "tischler", "umzug"],
+                   "trockenbau", "maurer", "abriss", "tischler", "umzug",
+                   # Catalogue Wave E (merge).
+                   "geruest", "solar", "gutachter"],
           f"in the order the product chose, not alphabetical ({keys})")
     check(all(x.get("label") and x.get("count") for x in m.get("trades") or []),
           "each with a label and a count, so a tile can be built from it")

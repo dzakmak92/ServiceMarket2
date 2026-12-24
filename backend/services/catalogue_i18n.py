@@ -14421,6 +14421,79 @@ for _name, _rows in _SERVICE_WAVE_E_P14.items():
 # ── end Wave E P14-data-service ──
 
 
+# ── Wave E merge: the picker labels of the three trades it offers
+# (estimator.TRADE_LABELS). 'Gerüst' is translated already (QUESTIONS). ──
+_MERGE_WAVE_E_TRADES: dict[str, dict[str, dict[str, str]]] = {
+    "QUESTIONS": {
+        'Wie viele Quadratmeter Fassade sollen eingerüstet werden?': {
+            "en": 'How many square metres of façade need scaffolding?',
+            "tr": 'Cephenin kaç metrekaresine iskele kurulsun?',
+            "es": '¿Cuántos metros cuadrados de fachada hay que andamiar?'},
+        'Wie lange wird das Gerüst gebraucht?': {
+            "en": 'How long is the scaffolding needed?',
+            "tr": 'İskele ne kadar süre gerekli?',
+            "es": '¿Cuánto tiempo se necesita el andamio?'},
+        'Braucht das Gerüst ein Netz oder eine Plane?': {
+            "en": 'Does the scaffolding need a net or a sheet?',
+            "tr": 'İskeleye ağ veya branda gerekli mi?',
+            "es": '¿Necesita el andamio una red o una lona?'},
+        'Wie groß soll die Anlage werden (kWp)?': {
+            "en": 'How large should the system be (kWp)?',
+            "tr": 'Sistem ne kadar büyük olsun (kWp)?',
+            "es": '¿De qué tamaño debe ser la instalación (kWp)?'},
+        'Womit ist das Dach gedeckt?': {
+            "en": 'What is the roof covered with?',
+            "tr": 'Çatı neyle kaplı?',
+            "es": '¿Con qué está cubierto el tejado?'},
+        'Soll ein Batteriespeicher dazu? Wenn ja, wie groß (kWh, 0 = ohne)?': {
+            "en": 'Should a battery be added? If so, how large (kWh, 0 = none)?',
+            "tr": 'Batarya eklensin mi? Eklenecekse ne büyüklükte (kWh, 0 = yok)?',
+            "es": '¿Se añade una batería? Si es así, ¿de qué tamaño (kWh, 0 = ninguna)?'},
+        'Muss der Zählerschrank erneuert werden?': {
+            "en": 'Does the meter cabinet need replacing?',
+            "tr": 'Sayaç panosunun yenilenmesi gerekiyor mu?',
+            "es": '¿Hay que renovar el armario de contadores?'},
+        'Geht es um einen Schaden oder um mehrere bzw. das ganze Gebäude?': {
+            "en": 'Is it about one defect, or several or the whole building?',
+            "tr": 'Tek bir hasar mı, yoksa birkaç hasar ya da binanın tamamı mı söz konusu?',
+            "es": '¿Se trata de un daño o de varios, o de todo el edificio?'},
+        'Für wie viele Gebäude oder Wohnungen?': {
+            "en": 'For how many buildings or flats?',
+            "tr": 'Kaç bina veya daire için?',
+            "es": '¿Para cuántos edificios o viviendas?'},
+        'Die Fassade, die eingerüstet werden soll, ganz im Bild': {
+            "en": 'The whole façade to be scaffolded, in one shot',
+            "tr": 'İskele kurulacak cephenin tamamı, tek karede',
+            "es": 'Toda la fachada que se va a andamiar, en una foto'},
+        'Den Boden vor der Fassade (Zufahrt, Garten oder Gehweg)': {
+            "en": 'The ground in front of the façade (driveway, garden or pavement)',
+            "tr": 'Cephenin önündeki zemin (giriş yolu, bahçe veya kaldırım)',
+            "es": 'El suelo delante de la fachada (acceso, jardín o acera)'},
+        'Die Dachfläche, auf die die Module sollen': {
+            "en": 'The roof area where the modules should go',
+            "tr": 'Modüllerin konulacağı çatı yüzeyi',
+            "es": 'La superficie del tejado donde irán los módulos'},
+        'Den Schaden aus der Nähe': {
+            "en": 'The damage close up',
+            "tr": 'Hasar yakından',
+            "es": 'El daño de cerca'},
+        'Den Raum oder die Fassade mit dem Schaden im Überblick': {
+            "en": 'The room or façade with the damage, as an overview',
+            "tr": 'Hasarlı oda veya cephe, genel görünüm',
+            "es": 'La habitación o la fachada con el daño, vista general'},
+    },
+    "ESTIMATE_STRINGS": {
+        'Photovoltaik': {"en": 'Solar PV', "tr": 'Güneş enerjisi (PV)', "es": 'Fotovoltaica'},
+        'Gutachter': {"en": 'Surveyors', "tr": 'Bilirkişi', "es": 'Peritos'},
+    },
+}
+for _name, _rows in _MERGE_WAVE_E_TRADES.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E merge row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave E merge ──
+
+
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one
 # section at a time and so the coverage test can report which part is short.

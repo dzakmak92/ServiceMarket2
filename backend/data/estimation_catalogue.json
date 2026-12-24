@@ -42820,6 +42820,63 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Gerüst mieten",
+        "Baugerüst",
+        "Fassadengerüst",
+        "Gerüstbau"
+      ],
+      "aliases_de_de": [
+        "Gerüst mieten",
+        "Baugerüst",
+        "Fassadengerüst",
+        "Gerüstbau"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Quadratmeter Fassade sollen eingerüstet werden?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "gr_standzeit",
+          "maps_to": "gr_standzeit",
+          "label_de": "Wie lange wird das Gerüst gebraucht?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "w4",
+              "4 Wochen (im Preis)"
+            ],
+            [
+              "w6",
+              "6 Wochen"
+            ],
+            [
+              "w8",
+              "8 Wochen"
+            ],
+            [
+              "w12",
+              "12 Wochen"
+            ]
+          ]
+        },
+        {
+          "key": "gr_netz",
+          "maps_to": "gr_netz",
+          "label_de": "Braucht das Gerüst ein Netz oder eine Plane?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die Fassade, die eingerüstet werden soll, ganz im Bild",
+        "Den Boden vor der Fassade (Zufahrt, Garten oder Gehweg)"
       ]
     },
     {
@@ -53288,6 +53345,54 @@
         "Solaranlage Strom",
         "PV-Anlage mit Speicher",
         "Photovoltaik mit Speicher"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie groß soll die Anlage werden (kWp)?",
+          "type": "number",
+          "unit": "kWp"
+        },
+        {
+          "key": "pv_dachart",
+          "maps_to": "pv_dachart",
+          "label_de": "Womit ist das Dach gedeckt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ziegel",
+              "Ziegel oder Betonstein"
+            ],
+            [
+              "blech",
+              "Blech- oder Trapezdach"
+            ],
+            [
+              "klein",
+              "Biber, Schiefer oder Faserzement"
+            ]
+          ]
+        },
+        {
+          "key": "pv_speicher_kwh",
+          "maps_to": "pv_speicher_kwh",
+          "label_de": "Soll ein Batteriespeicher dazu? Wenn ja, wie groß (kWh, 0 = ohne)?",
+          "type": "number",
+          "unit": "kWh"
+        },
+        {
+          "key": "pv_zaehler",
+          "maps_to": "pv_zaehler",
+          "label_de": "Muss der Zählerschrank erneuert werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die Dachfläche, auf die die Module sollen",
+        "Den geöffneten Zählerschrank"
       ]
     },
     {
@@ -55776,6 +55881,46 @@
           "note_keys": [],
           "uplift_exempt": true
         }
+      ],
+      "aliases_de_at": [
+        "Bausachverständiger",
+        "Baugutachter",
+        "Gutachter Bauschaden"
+      ],
+      "aliases_de_de": [
+        "Bausachverständiger",
+        "Baugutachter",
+        "Gutachter Bauschaden"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ga_umfang",
+          "maps_to": "ga_umfang",
+          "label_de": "Geht es um einen Schaden oder um mehrere bzw. das ganze Gebäude?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einzeln",
+              "Ein Schadensbild"
+            ],
+            [
+              "mehrere",
+              "Mehrere Schadensbilder oder ganzes Gebäude"
+            ]
+          ]
+        },
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Für wie viele Gebäude oder Wohnungen?",
+          "type": "number",
+          "unit": "Stk"
+        }
+      ],
+      "photo_requests": [
+        "Den Schaden aus der Nähe",
+        "Den Raum oder die Fassade mit dem Schaden im Überblick"
       ]
     },
     {

@@ -391,6 +391,15 @@ OFFERED_TRADES = (
     # a card onto a single calculator. Küche too: its two jobs were folded
     # into `montage.kueche` (`superseded_by`).
     "trockenbau", "maurer", "abriss", "tischler", "umzug",
+    # Catalogue Wave E merge: three trades whose jobs now carry sourced bands.
+    # Gerüst: the Fassadengerüst (meister-job DE, expert-zoom AT), which the
+    # Maler façade quotes price at its rate (P06). Solar: the PV roof (42watt,
+    # infina) and, Germany only, the battery retrofit (ADAC) and PV cleaning
+    # (42watt) (P09b). Gutachter: the Bauschadengutachten (meister-job) and,
+    # Germany only, the iSFP (42watt) (P12); the asbestos sampling has no band
+    # and stays off the picker, but the asbestos notes now link to it.
+    # Steinmetz is not a trade of its own: its Grabmal jobs price under Maurer.
+    "geruest", "solar", "gutachter",
 )
 
 # What to call them. The catalogue keys are terse and `elektrik` is the trade
@@ -407,6 +416,7 @@ TRADE_LABELS = {
     "boden": "Boden", "fenster": "Fenster", "dach": "Dach", "heizung": "Heizung",
     "trockenbau": "Trockenbau", "maurer": "Maurer", "abriss": "Abriss",
     "tischler": "Tischler", "umzug": "Umzug",
+    "geruest": "Gerüst", "solar": "Photovoltaik", "gutachter": "Gutachter",
 }
 
 
