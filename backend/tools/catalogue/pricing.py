@@ -289,16 +289,25 @@ PRICING: dict[str, dict] = {
                      material={"umbau_wandhaengend": (0.50, 1.00)}),
     "spuelkasten": _u(uplift={"unterputz_neu": (0.35, 0.65), "aufputz": (-0.10, -0.05)},
                       material={"unterputz_neu": (0.40, 0.80)}),
+    # Wave C (san-02): the basin is a line now, so the cabinet is priced on
+    # it — WT 120-450 against a Möbelwaschtisch 350-1,000 (the review,
+    # jobs.md), as a share of the job's material (45-95 + 120-450 + 60-250).
     "sanitaer.waschtisch/typ": _u(
         uplift={"moebel": (0.15, 0.30), "aufsatz": (0.10, 0.25)},
-        material={"moebel": (0.30, 0.60), "aufsatz": (0.15, 0.35)}),
+        material={"moebel": (0.69, 1.02), "aufsatz": (0.15, 0.35)}),
     "anschluesse": _u(uplift={"versetzen": (0.35, 0.65), "neu": (0.55, 1.00)},
                       material={"versetzen": (0.10, 0.25), "neu": (0.20, 0.45)}),
-    "abgas": _u(uplift={"neu_erforderlich": (0.25, 0.50), "ungeklaert": (0.10, 0.25)},
-                material={"neu_erforderlich": (0.20, 0.45)}),
+    # Wave C (san-18): a new flue was +20-45 % on the device and +25-50 % on
+    # the hours. reduco 12/2026 prices the Abgasanlage at 600-2,500 (VAT not
+    # stated, not re-opened): as a share of the job's material (device
+    # 1,800-2,900 + Kondensat 40-120) that is +33-83 %, fitting included.
+    "abgas": _u(uplift={"ungeklaert": (0.10, 0.25)},
+                material={"neu_erforderlich": (0.33, 0.83)}),
     "standort": _u(uplift={"keller": (0.05, 0.12), "dachboden": (0.12, 0.28)}),
-    "ort": _u(uplift={"sichtbar": (-0.35, -0.25), "wand": (0.15, 0.30),
-                      "boden": (0.30, 0.60)}),
+    # Wave C (san-07): a visible leak is neither located nor opened up — the
+    # two lines go, instead of a 25-35 % discount on all of them.
+    "ort": _u(uplift={"wand": (0.15, 0.30), "boden": (0.30, 0.60)},
+              drops={"sichtbar": ["ortung", "oeffnen"]}),
     "absperrventil": _u(uplift={"False": (0.15, 0.35)}),
     "sanitaer.spuelkasten/typ": _u(uplift={"ap": (-0.25, -0.15)}),
     "sanitaer.therme_wartung/typ": _u(uplift={"brennwert": (0.10, 0.20)}),
@@ -316,6 +325,23 @@ PRICING: dict[str, dict] = {
     "elektrik.steckdose/wand": _u(
         uplift={"beton": (0.25, 0.50), "hohlwand": (-0.15, -0.08)}),
     "sanitaer.duschkabine/wand": _u(uplift={"False": (0.20, 0.45)}),
+
+    # ── Wave C, Sanitär (san-02, san-06, san-09, san-11, san-13) ─────────
+    # Who supplies the product: "kunde" removes the product line of the
+    # four jobs that carry one.
+    "liefert": _u(drops={"kunde": ["keramik", "waschtisch", "armatur", "kabine"]}),
+    # No old screen to take out.
+    "alt_ausbauen": _u(drops={"False": ["demontage"]}),
+    # The device class, on the device line: 80-120 l 400-800, up to 30 l
+    # 200-400, 150-200 l 800-1,500 (the review, jobs.md), as a share of the
+    # job's material (device + Sicherheitsgruppe 84).
+    "sanitaer.boiler/liter": _u(material={"bis_30": (-0.45, -0.41),
+                                          "150_200": (0.79, 0.83)}),
+    # A Duschrinne instead of a point drain: +250-600 EUR (the review,
+    # jobs.md), as a share of the job's material at the default answers.
+    "sanitaer.wanne_zu_dusche/ablauf_art": _u(material={"rinne": (0.22, 0.24)}),
+    "sanitaer.wanne_zu_dusche/fliesen_folgegewerk": _u(drops={"True": ["fliesen"]}),
+    "sanitaer.badewanne_tausch/fliesen": _u(drops={"False": ["beiarbeiten"]}),
 
     # ══ Elektrik ════════════════════════════════════════════════════════
 
@@ -488,26 +514,32 @@ PRICING: dict[str, dict] = {
     # numbers still read down one column.
 
     # Sanitär
+    # Wave C (san-02): the tap is a line now (60-250), so the dearer kinds
+    # are priced on it: Thermostat 150-400, Unterputz-Fertigset 250-600 (the
+    # review, jobs.md), as a share of the job's material (18-45 + 60-250).
     "sanitaer.armatur/art": _u(
         uplift={"kueche": (0.10, 0.25), "dusche_ap": (0.15, 0.35),
                 "dusche_up": (0.80, 1.60), "thermostat": (0.20, 0.45)},
-        material={"dusche_up": (0.30, 0.70), "thermostat": (0.35, 0.80)}),
+        material={"dusche_up": (1.19, 2.44), "thermostat": (0.51, 1.15)}),
     "wanne_typ": _u(uplift={"acryl": (-0.10, -0.05), "freistehend": (0.25, 0.55)},
                     material={"acryl": (-0.15, -0.08), "freistehend": (0.50, 1.20)}),
     "verkleidung": _u(uplift={"bestand": (-0.25, -0.15), "gemauert": (0.45, 0.90)},
                       material={"bestand": (-0.30, -0.18), "gemauert": (0.35, 0.75)}),
+    # Wave C (san-02): the screen is a line now (184-504 net); a walk-in
+    # 600-1,500 (the review, jobs.md; read as gross like meister-job's
+    # figures, 504-1,261 net) as a share of the job's material.
     "sanitaer.duschkabine/bauart": _u(
         uplift={"eckeinstieg": (0.10, 0.25), "walk_in": (0.15, 0.35),
                 "rund": (0.25, 0.55)},
-        material={"walk_in": (0.20, 0.50), "rund": (0.30, 0.65)}),
+        material={"walk_in": (1.42, 1.63), "rund": (0.30, 0.65)}),
     "glas": _u(uplift={"sondermass": (0.20, 0.45)},
                material={"sondermass": (0.40, 0.90)}),
     "abfluss": _u(uplift={"vorhanden": (-0.25, -0.15), "hebeanlage": (0.60, 1.20)},
                   material={"vorhanden": (-0.20, -0.12), "hebeanlage": (0.90, 1.90)}),
     "sanitaer.waschmaschinenanschluss/montage": _u(
         uplift={"aufputz": (-0.30, -0.20)}),
-    "medium": _u(uplift={"luft": (-0.15, -0.08), "kanal": (0.35, 0.70)},
-                 material={"kanal": (0.20, 0.45)}),
+    # san-14: the sewer test left this job (see sanitaer_deep.py).
+    "medium": _u(uplift={"luft": (-0.15, -0.08)}),
     "zugang_kanal": _u(uplift={"wc": (0.15, 0.30), "oeffnen": (0.55, 1.10)}),
     "spuelen": _u(uplift={"True": (0.30, 0.60)}),
     "problem": _u(uplift={"wasseraustritt": (0.15, 0.35),
@@ -521,9 +553,11 @@ PRICING: dict[str, dict] = {
                                   material={"stand": (0.20, 0.50)}),
     "energie": _u(uplift={"indirekt": (0.20, 0.45), "waermepumpe": (0.35, 0.75)},
                   material={"indirekt": (0.15, 0.40), "waermepumpe": (0.90, 1.90)}),
+    # Wave C (san-08): spare parts are 25-90 now; a Betätigungsplatte is
+    # 40-250 (the review, jobs.md), as a share of that line.
     "defekt": _u(uplift={"spuelventil": (0.10, 0.25), "undicht": (0.15, 0.35),
                          "druckerplatte": (-0.15, -0.08)},
-                 material={"druckerplatte": (0.20, 0.50)}),
+                 material={"druckerplatte": (0.60, 1.78)}),
     "abgasmessung": _u(uplift={"False": (-0.20, -0.12)}),
 
     # Elektrik

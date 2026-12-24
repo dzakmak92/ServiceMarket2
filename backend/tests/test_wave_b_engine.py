@@ -249,13 +249,23 @@ def test_notdienst_anfahrt_fee_once_at_night_never_by_day_or_in_de():
         setup = night["lines"][0]
         assert setup["line_role"] == E.ROLE_SETUP and setup["uplift"] == 1.0
         assert setup["unit_price"] == SAN
-        assert all(ln["uplift"] >= 2.1 for ln in night["lines"]
-                   if ln["kind"] == "labor" and ln.get("line_role") is None)
+        # Wave C (san-07): the make-safe carries the factor; locating,
+        # opening and the repair are done on a working day (`weekday_rate`).
+        night_labour = [ln for ln in night["lines"]
+                        if ln["kind"] == "labor" and ln.get("line_role") is None]
+        assert all(ln["uplift"] >= 2.1 for ln in night_labour
+                   if ln["rate_key"].endswith(".absichern"))
+        assert all(ln["uplift"] < 2.1 for ln in night_labour
+                   if not ln["rate_key"].endswith(".absichern"))
         de = E.estimate("sanitaer.rohrbruch", {"zeit": "nacht_sonntag"}, country="DE")
         assert close(de["lines"][0]["uplift"], de["notdienst_factor"], tol=0.001)
         # the range agrees with the positions about it
         assert night["total_net"][0] <= night["lines_net"] <= night["total_net"][1]
-        same_rates(learned(night["lines"]), learned(
+        # Wave C: the night-only make-safe line teaches a rate of its own;
+        # every line both quotes share teaches the same one.
+        n_rates = learned(night["lines"])
+        n_rates.pop("sanitaer.rohrbruch.absichern", None)
+        same_rates(n_rates, learned(
             E.estimate("sanitaer.rohrbruch", {"zeit": "regulaer"})["lines"]))
         # the range carries it, learning never does
         assert night["total_net"][0] >= 85

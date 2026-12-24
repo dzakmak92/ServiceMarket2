@@ -1422,6 +1422,18 @@
       "severity": "high",
       "de": "Über 30 kW (peak) gilt die Vereinfachungsregel des § 12 Abs. 3 UStG nicht; ob der Nullsteuersatz anwendbar ist, ist im Einzelfall zu prüfen. Das Angebot weist den Regelsteuersatz aus."
     },
+    "produkt_bauseits": {
+      "severity": "medium",
+      "de": "Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Für Eignung und Mängel beigestellter Ware wird nicht gehaftet."
+    },
+    "wasser_nicht_abgestellt": {
+      "severity": "high",
+      "de": "Das Wasser ist noch nicht abgestellt. Bitte schließen Sie bis zum Eintreffen den Haupt- oder Wohnungsabsperrhahn, sofern er erreichbar ist."
+    },
+    "reparatur_werktag": {
+      "severity": "medium",
+      "de": "Außerhalb der regulären Arbeitszeit wird die Schadensstelle abgesichert und provisorisch abgedichtet. Die Reparatur und, soweit nötig, Leckortung und Öffnen erfolgen am nächsten Werktag und sind zum regulären Stundensatz kalkuliert."
+    },
     "asbest_bauteile_vor_1990": {
       "severity": "critical",
       "de": "In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."
@@ -15609,23 +15621,27 @@
       "label_de": "WC tauschen (wandhängend)",
       "unit": "Stk",
       "setup_hours": [
-        0.65,
-        1.05
+        0.55,
+        0.85
       ],
       "typical_size": [
         1,
         1
       ],
       "market_band_at": [
-        280,
-        650
+        600,
+        2700
       ],
       "market_band_de": [
-        300,
-        700
+        176,
+        840
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "infina.at/ratgeber/badsanierung (27.04.2026, USt n. a., AT): WC 600-2.700, Badewanne 900-3.300 inkl. Montage; Komplettbad 800-3.000 €/m²",
+        "meister-job.de/was-kosten-toilette-einbauen (09/2026, Beispiel brutto, DE): Montage 70-150, Demontage und Entsorgung 40-50, Wand-WC 100-800",
+        "aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur 250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, Komplettbad 5 m² 6.000-17.500"
+      ],
       "confidence": "medium",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
@@ -15739,6 +15755,36 @@
           "drops_disposal": {}
         },
         {
+          "key": "liefert",
+          "label_de": "Wer liefert das Produkt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "keramik"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
           "key": "absperrventil",
           "label_de": "Absperrventil vorhanden und dicht",
           "type": "bool",
@@ -15780,10 +15826,10 @@
         "absperrventil",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.94,
+      "labour_variance": 2.76,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.1,
+      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "demontage",
@@ -15791,8 +15837,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            0.9
+            0.3,
+            0.6
           ],
           "material_per_unit": [
             0.0,
@@ -15814,8 +15860,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.3,
-            2.2
+            0.8,
+            1.5
           ],
           "material_per_unit": [
             0.0,
@@ -15837,8 +15883,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.4
+            0.1,
+            0.2
           ],
           "material_per_unit": [
             0.0,
@@ -15876,6 +15922,29 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "keramik",
+          "label_de": "WC-Keramik inkl. WC-Sitz",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            180,
+            450
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ]
     },
@@ -15893,15 +15962,19 @@
         1
       ],
       "market_band_at": [
-        220,
-        520
+        150,
+        1050
       ],
       "market_band_de": [
-        240,
-        560
+        400,
+        800
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m",
+        "clean-invoice.com/gaeste-wc-renovieren-kosten (04/2026, USt n. a., DE): WC austauschen 200-400, Waschbecken und Armatur 400-800",
+        "aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur 250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, Komplettbad 5 m² 6.000-17.500"
+      ],
       "confidence": "medium",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
@@ -15961,8 +16034,8 @@
           },
           "material_uplift": {
             "moebel": [
-              0.3,
-              0.6
+              0.69,
+              1.02
             ],
             "aufsatz": [
               0.15,
@@ -16022,6 +16095,37 @@
           "drops_disposal": {}
         },
         {
+          "key": "liefert",
+          "label_de": "Wer liefert das Produkt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "waschtisch",
+              "armatur"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
           "key": "absperrventil",
           "label_de": "Absperrventil vorhanden und dicht",
           "type": "bool",
@@ -16062,10 +16166,10 @@
       "note_keys": [
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.9,
+      "labour_variance": 3.36,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.05,
       "operations": [
         {
           "key": "demontage",
@@ -16135,6 +16239,52 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "waschtisch",
+          "label_de": "Waschtisch inkl. Befestigung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            120,
+            450
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "armatur",
+          "label_de": "Waschtischarmatur",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            60,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ]
     },
@@ -16156,12 +16306,15 @@
         4800
       ],
       "market_band_de": [
-        2800,
-        5200
+        3500,
+        5000
       ],
       "band_basis": "total",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "reduco.ai gastherme-austauschen-kosten-2026 (16.12.2026, USt n. a., DE): Gasetagenheizung 1:1 3.500-5.000, Abgasanlage 600-2.500",
+        "bosch-homecomfort.com/at gastherme-kosten (2026, USt n. a., AT): Kombitherme 3.500-6.000, Einbau 500-2.500, Abgas 800-2.500"
+      ],
+      "confidence": "low",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
       "messy": true,
@@ -16197,10 +16350,6 @@
           },
           "help_de": "",
           "uplift": {
-            "neu_erforderlich": [
-              0.25,
-              0.5
-            ],
             "ungeklaert": [
               0.1,
               0.25
@@ -16208,8 +16357,8 @@
           },
           "material_uplift": {
             "neu_erforderlich": [
-              0.2,
-              0.45
+              0.33,
+              0.83
             ]
           },
           "drops": {},
@@ -16288,9 +16437,10 @@
       "note_keys": [
         "rauchfangkehrer",
         "gasleitung_normgerecht",
-        "foerderung"
+        "foerderung",
+        "hydraulischer_abgleich"
       ],
-      "labour_variance": 1.99,
+      "labour_variance": 2.03,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.03,
@@ -16365,6 +16515,29 @@
           "note_keys": []
         },
         {
+          "key": "kondensat",
+          "label_de": "Kondensatanschluss und Neutralisation",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            40,
+            120
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
           "key": "inbetriebnahme",
           "label_de": "Inbetriebnahme und Einregulierung",
           "unit": "Stk",
@@ -16403,15 +16576,18 @@
         1
       ],
       "market_band_at": [
-        350,
-        1200
+        250,
+        2150
       ],
       "market_band_de": [
-        380,
-        1300
+        700,
+        2600
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m",
+        "clean-invoice.com Leckortung (03/2026, USt n. a., DE): Leckortung 200-600, Reparatur in Wand oder Boden 500-2.000"
+      ],
       "confidence": "medium",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
@@ -16452,10 +16628,6 @@
           },
           "help_de": "",
           "uplift": {
-            "sichtbar": [
-              -0.35,
-              -0.25
-            ],
             "wand": [
               0.15,
               0.3
@@ -16466,7 +16638,12 @@
             ]
           },
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "sichtbar": [
+              "ortung",
+              "oeffnen"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -16478,7 +16655,7 @@
           "affects": "note",
           "default": false,
           "note_if": {
-            "False": "kein_absperrventil"
+            "False": "wasser_nicht_abgestellt"
           },
           "help_de": "",
           "uplift": {},
@@ -16495,6 +16672,10 @@
             [
               "regulaer",
               "Werktag 7-17 Uhr"
+            ],
+            [
+              "abend",
+              "Abend/Samstag"
             ],
             [
               "nacht_sonntag",
@@ -16546,14 +16727,39 @@
         }
       ],
       "note_keys": [
-        "folgeschaeden",
-        "oeffnung_wand"
+        "folgeschaeden"
       ],
       "labour_variance": 4.03,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.09,
       "operations": [
+        {
+          "key": "absichern",
+          "label_de": "Absichern und Provisorium (Notdienst)",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [
+            "reparatur_werktag"
+          ],
+          "only_if": "notdienst"
+        },
         {
           "key": "ortung",
           "label_de": "Leckortung",
@@ -16575,7 +16781,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "weekday_rate": true
         },
         {
           "key": "oeffnen",
@@ -16598,7 +16805,10 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [
+            "oeffnung_wand"
+          ],
+          "weekday_rate": true
         },
         {
           "key": "reparatur",
@@ -16621,7 +16831,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "weekday_rate": true
         },
         {
           "key": "material",
@@ -17833,9 +18044,7 @@
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "werkflow.at/installateur-kosten (2026, netto, AT): Wasserhahn tauschen 90-220, Gastherme-Wartung 170-280, Notdienst-Einsatz inkl. Anfahrt 190-320, Sanitärerneuerung 3.500-7.000, Komplettumbau 9.000-16.000"
       ],
       "confidence": "high",
       "group": "Sanitär",
@@ -17999,17 +18208,17 @@
       ],
       "market_band_at": [
         80,
-        180
+        240
       ],
       "market_band_de": [
-        85,
-        190
+        80,
+        200
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m",
+        "trustlocal.de/rohrreinigung-kosten (11.12.2026, USt n. a., DE): Waschbecken/Dusche 80-200, WC 80-250, Kamera 150-300",
+        "gecheckt.at/preise/wasserinstallateure (2026, USt n. a., AT): Armatur wechseln 50-100, Abflussverstopfung 50-100"
       ],
       "confidence": "high",
       "group": "Sanitär",
@@ -18227,14 +18436,13 @@
         300
       ],
       "market_band_de": [
-        155,
-        320
+        80,
+        250
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "trustlocal.de/rohrreinigung-kosten (11.12.2026, USt n. a., DE): Waschbecken/Dusche 80-200, WC 80-250, Kamera 150-300",
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m"
       ],
       "confidence": "high",
       "group": "Sanitär",
@@ -18445,16 +18653,16 @@
         250
       ],
       "market_band_de": [
-        130,
-        270
+        150,
+        300
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "trustlocal.de/rohrreinigung-kosten (11.12.2026, USt n. a., DE): Waschbecken/Dusche 80-200, WC 80-250, Kamera 150-300",
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m",
+        "verbraucherzentrale.nrw Abwasserleitung prüfen (16.03.2026, USt n. a., DE): optische Inspektion EFH 300-600"
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "group": "Sanitär",
       "segment": "Rohrreinigung",
       "messy": false,
@@ -18469,7 +18677,7 @@
           "type": "number",
           "unit": "lfm",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": 15,
           "note_if": {},
           "help_de": "",
@@ -18542,16 +18750,16 @@
       "labour_variance": 3.41,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.18,
+      "small_job_premium": 1.69,
       "operations": [
         {
           "key": "befahrung",
           "label_de": "Befahrung und Aufzeichnung",
-          "unit": "Stk",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.1
+            0.04,
+            0.0733
           ],
           "material_per_unit": [
             0.0,
@@ -18565,7 +18773,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "laenge"
         },
         {
           "key": "protokoll",
@@ -18607,18 +18816,19 @@
         3
       ],
       "market_band_at": [
-        130,
-        320
+        100,
+        500
       ],
       "market_band_de": [
-        140,
-        340
+        210,
+        504
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "werkflow.at/installateur-kosten (2026, netto, AT): Wasserhahn tauschen 90-220, Gastherme-Wartung 170-280, Notdienst-Einsatz inkl. Anfahrt 190-320, Sanitärerneuerung 3.500-7.000, Komplettumbau 9.000-16.000",
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m",
+        "aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur 250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, Komplettbad 5 m² 6.000-17.500",
+        "gecheckt.at/preise/wasserinstallateure (2026, USt n. a., AT): Armatur wechseln 50-100, Abflussverstopfung 50-100"
       ],
       "confidence": "medium",
       "group": "Sanitär",
@@ -18664,6 +18874,36 @@
           "uplift": {},
           "material_uplift": {},
           "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "liefert",
+          "label_de": "Wer liefert das Produkt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "armatur"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -18717,12 +18957,12 @@
           },
           "material_uplift": {
             "dusche_up": [
-              0.3,
-              0.7
+              1.19,
+              2.44
             ],
             "thermostat": [
-              0.35,
-              0.8
+              0.51,
+              1.15
             ]
           },
           "drops": {},
@@ -18732,10 +18972,10 @@
       "note_keys": [
         "absperrventil"
       ],
-      "labour_variance": 3.37,
+      "labour_variance": 3.67,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.21,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "demontage",
@@ -18805,6 +19045,29 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "armatur",
+          "label_de": "Armatur (Einhebelmischer)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            60,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ]
     },
@@ -18822,8 +19085,8 @@
         1
       ],
       "market_band_at": [
-        150,
-        380
+        80,
+        240
       ],
       "market_band_de": [
         160,
@@ -18831,9 +19094,7 @@
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m"
       ],
       "confidence": "medium",
       "group": "Sanitär",
@@ -18933,8 +19194,8 @@
           },
           "material_uplift": {
             "druckerplatte": [
-              0.2,
-              0.5
+              0.6,
+              1.78
             ]
           },
           "drops": {},
@@ -18944,10 +19205,10 @@
       "note_keys": [
         "ersatzteil_verfuegbarkeit"
       ],
-      "labour_variance": 3.66,
+      "labour_variance": 3.86,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.08,
+      "small_job_premium": 1.12,
       "operations": [
         {
           "key": "oeffnen",
@@ -18955,8 +19216,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.9
+            0.1,
+            0.3
           ],
           "material_per_unit": [
             0.0,
@@ -18978,8 +19239,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.3
+            0.4,
+            0.9
           ],
           "material_per_unit": [
             0.0,
@@ -19005,8 +19266,8 @@
             0.0
           ],
           "material_per_unit": [
-            35,
-            110
+            25,
+            90
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -19035,17 +19296,16 @@
       ],
       "market_band_at": [
         900,
-        2200
+        3300
       ],
       "market_band_de": [
-        950,
-        2400
+        1681,
+        3782
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "infina.at/ratgeber/badsanierung (27.04.2026, USt n. a., AT): WC 600-2.700, Badewanne 900-3.300 inkl. Montage; Komplettbad 800-3.000 €/m²",
+        "aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur 250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, Komplettbad 5 m² 6.000-17.500"
       ],
       "confidence": "medium",
       "group": "Sanitär",
@@ -19058,19 +19318,23 @@
       "guided_form": [
         {
           "key": "fliesen",
-          "label_de": "Fliesen im Anschlussbereich erhalten?",
+          "label_de": "Fliesen im Anschlussbereich beiarbeiten?",
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
-          "default": false,
+          "affects": "variant",
+          "default": true,
           "note_if": {
-            "True": "fliesen_anschluss"
+            "False": "fliesen_anschluss"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "False": [
+              "beiarbeiten"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -19167,13 +19431,12 @@
         }
       ],
       "note_keys": [
-        "fliesen_anschluss",
         "altgeraet_entsorgung"
       ],
-      "labour_variance": 2.84,
+      "labour_variance": 2.88,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.07,
+      "small_job_premium": 1.06,
       "operations": [
         {
           "key": "demontage",
@@ -19243,6 +19506,30 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "beiarbeiten",
+          "label_de": "Fliesen im Anschlussbereich beiarbeiten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            4.0
+          ],
+          "material_per_unit": [
+            40,
+            120
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "fliesen"
         }
       ]
     },
@@ -19260,18 +19547,17 @@
         1
       ],
       "market_band_at": [
-        2800,
-        6500
+        3500,
+        7000
       ],
       "market_band_de": [
-        3000,
-        7000
+        3361,
+        5882
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur 250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, Komplettbad 5 m² 6.000-17.500",
+        "infina.at/ratgeber/badsanierung (27.04.2026, USt n. a., AT): WC 600-2.700, Badewanne 900-3.300 inkl. Montage; Komplettbad 800-3.000 €/m²"
       ],
       "confidence": "medium",
       "group": "Sanitär",
@@ -19349,18 +19635,82 @@
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "ablauf_art",
+          "label_de": "Ablauf",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "punkt",
+              "Punktablauf"
+            ],
+            [
+              "rinne",
+              "Duschrinne"
+            ]
+          ],
+          "affects": "variant",
+          "default": "punkt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "rinne": [
+              0.22,
+              0.24
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fliesenflaeche",
+          "label_de": "Fliesenfläche Boden und Wand",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 8,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fliesen_folgegewerk",
+          "label_de": "Fliesen durch Folgegewerk?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "fliesen_folgt"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "True": [
+              "fliesen"
+            ]
+          },
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
         "abdichtung_nassbereich",
         "gefaelle_ablauf",
-        "fliesen_folgt",
         "foerderung_barrierefrei"
       ],
-      "labour_variance": 2.94,
+      "labour_variance": 2.92,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.03,
+      "small_job_premium": 1.07,
       "operations": [
         {
           "key": "demontage",
@@ -19381,6 +19731,29 @@
             400
           ],
           "debris_type": "baumischabfall",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "estrich",
+          "label_de": "Gefälleestrich herstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            60,
+            150
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -19430,6 +19803,33 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "fliesen",
+          "label_de": "Fliesen verlegen und verfugen (Dusche)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.8
+          ],
+          "material_per_unit": [
+            4.5,
+            8.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [
+            "belag_nicht_enthalten"
+          ],
+          "qty_from": "fliesenflaeche",
+          "rate_trade": "fliesen"
         },
         {
           "key": "dusche",
@@ -19493,18 +19893,16 @@
         1
       ],
       "market_band_at": [
-        320,
-        780
+        569,
+        1000
       ],
       "market_band_de": [
-        340,
-        820
+        569,
+        1000
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "meister-job.de/was-kosten-duschkabine-einbauen (09/2026, Beispiel brutto, DE): Montage 289-405, mit Ausbau der alten Kabine 458-590, Standardkabine 219-600"
       ],
       "confidence": "medium",
       "group": "Sanitär",
@@ -19535,6 +19933,55 @@
           },
           "material_uplift": {},
           "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "alt_ausbauen",
+          "label_de": "Alte Duschabtrennung ausbauen?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "demontage"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "liefert",
+          "label_de": "Wer liefert das Produkt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "kabine"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -19580,8 +20027,8 @@
           },
           "material_uplift": {
             "walk_in": [
-              0.2,
-              0.5
+              1.42,
+              1.63
             ],
             "rund": [
               0.3,
@@ -19632,19 +20079,42 @@
         "wand_lot",
         "silikon_wartungsfuge"
       ],
-      "labour_variance": 3.51,
+      "labour_variance": 3.01,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.08,
+      "small_job_premium": 1.05,
       "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Alte Duschabtrennung ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "montage",
           "label_de": "Kabine montieren und ausrichten",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2.0,
-            4.0
+            1.5,
+            2.5
           ],
           "material_per_unit": [
             0.0,
@@ -19682,6 +20152,29 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "kabine",
+          "label_de": "Duschabtrennung (Standardmaß)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            184,
+            504
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ]
     },
@@ -19691,31 +20184,30 @@
       "label_de": "Warmwasserspeicher tauschen",
       "unit": "Stk",
       "setup_hours": [
-        0.8,
-        1.5
+        0.5,
+        0.9
       ],
       "typical_size": [
         1,
         1
       ],
       "market_band_at": [
-        750,
-        1900
+        650,
+        1400
       ],
       "market_band_de": [
-        800,
-        2000
+        600,
+        1300
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "meister-job.de/was-kosten-boiler-installieren (02.09.2026, brutto, DE): 80-l-Tausch 2,5 h zu 122,46, Gerät 600, Sicherheitsgruppe und Kleinteile 100, gesamt ≈ 1.056",
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m"
       ],
       "confidence": "medium",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
@@ -19724,15 +20216,37 @@
         {
           "key": "liter",
           "label_de": "Speichergröße",
-          "type": "number",
-          "unit": "l",
-          "options": [],
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_30",
+              "Bis 30 l (Kleinspeicher)"
+            ],
+            [
+              "80_120",
+              "50 bis 120 l"
+            ],
+            [
+              "150_200",
+              "150 bis 200 l"
+            ]
+          ],
           "affects": "variant",
-          "default": 120,
+          "default": "80_120",
           "note_if": {},
           "help_de": "",
           "uplift": {},
-          "material_uplift": {},
+          "material_uplift": {
+            "bis_30": [
+              -0.45,
+              -0.41
+            ],
+            "150_200": [
+              0.79,
+              0.83
+            ]
+          },
           "drops": {},
           "drops_disposal": {}
         },
@@ -19838,10 +20352,10 @@
         "altgeraet_entsorgung",
         "elektro_anschluss"
       ],
-      "labour_variance": 2.82,
+      "labour_variance": 2.24,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.07,
+      "small_job_premium": 1.03,
       "operations": [
         {
           "key": "demontage",
@@ -19849,8 +20363,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.2,
-            2.2
+            0.6,
+            1.2
           ],
           "material_per_unit": [
             0.0,
@@ -19868,7 +20382,7 @@
         },
         {
           "key": "geraet",
-          "label_de": "Speicher inkl. Sicherheitsgruppe",
+          "label_de": "Warmwasserspeicher",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -19876,8 +20390,31 @@
             0.0
           ],
           "material_per_unit": [
-            380,
-            900
+            400,
+            800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "sicherheitsgruppe",
+          "label_de": "Sicherheitsgruppe und Kleinteile",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            84,
+            84
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -19895,8 +20432,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2.5,
-            4.5
+            1.5,
+            2.5
           ],
           "material_per_unit": [
             0.0,
@@ -19932,16 +20469,15 @@
         190
       ],
       "market_band_de": [
-        90,
-        200
+        95,
+        185
       ],
       "band_basis": "per_unit",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "clean-invoice.com/wasserleitung-verlegen-kosten (02/2026, USt n. a., DE): Unterputz 70-120 €/m, Stemmen 20-50 €/m, Dämmung 5-15 €/m, Waschbecken-Anschluss 250-500",
+        "daibau.at/baukostenrechner/klempner (26.03.2026, USt n. a., AT): Rohrbruch 250-2.150, Rohrreinigung 80-240, Spülkasten-Reparatur 80-240, Armatur tauschen 100-500, Waschbecken-Montage 150-1.050, Kanal-TV 120-250 €/h, Wasserleitung 60-120 €/m"
       ],
-      "confidence": "medium",
+      "confidence": "low",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
       "messy": true,
@@ -20036,6 +20572,21 @@
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "deckendurchfuehrungen",
+          "label_de": "Deckendurchführungen (Geschosse)",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 2,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -20044,10 +20595,10 @@
         "bleirohre_vor_1970",
         "abstimmung_hausgemeinschaft"
       ],
-      "labour_variance": 3.12,
+      "labour_variance": 3.09,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.2,
+      "small_job_premium": 1.57,
       "operations": [
         {
           "key": "stemmen",
@@ -20056,7 +20607,7 @@
           "kind": "labor",
           "hours_per_unit": [
             0.2,
-            0.36
+            0.35
           ],
           "material_per_unit": [
             0.0,
@@ -20079,7 +20630,7 @@
           "kind": "labor",
           "hours_per_unit": [
             0.25,
-            0.46
+            0.45
           ],
           "material_per_unit": [
             14,
@@ -20119,29 +20670,6 @@
           "note_keys": []
         },
         {
-          "key": "druckprobe",
-          "label_de": "Druckprobe und Protokoll",
-          "unit": "lfm",
-          "kind": "labor",
-          "hours_per_unit": [
-            0.05,
-            0.1
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
-        {
           "key": "verschliessen",
           "label_de": "Schlitze verschließen",
           "unit": "lfm",
@@ -20163,6 +20691,54 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "abschottung",
+          "label_de": "Brandschutz-Abschottung Deckendurchführung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            40,
+            120
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "deckendurchfuehrungen"
+        },
+        {
+          "key": "druckprobe",
+          "label_de": "Druckprobe und Protokoll",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
         }
       ]
     },
@@ -20189,11 +20765,9 @@
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "clean-invoice.com/wasserleitung-verlegen-kosten (02/2026, USt n. a., DE): Unterputz 70-120 €/m, Stemmen 20-50 €/m, Dämmung 5-15 €/m, Waschbecken-Anschluss 250-500"
       ],
-      "confidence": "medium",
+      "confidence": "low",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
       "messy": true,
@@ -20208,7 +20782,7 @@
           "type": "number",
           "unit": "lfm",
           "options": [],
-          "affects": "qty",
+          "affects": "variant",
           "default": 3,
           "note_if": {},
           "help_de": "",
@@ -20299,20 +20873,20 @@
       "labour_variance": 3.13,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.66,
       "operations": [
         {
           "key": "leitung",
           "label_de": "Zu- und Ablauf herstellen",
-          "unit": "Stk",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            1.4,
-            2.8
+            0.467,
+            0.933
           ],
           "material_per_unit": [
-            60,
-            150
+            20,
+            50
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -20322,7 +20896,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "entfernung"
         },
         {
           "key": "armatur",
@@ -20372,9 +20947,8 @@
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "werkflow.at/installateur-kosten (2026, netto, AT): Wasserhahn tauschen 90-220, Gastherme-Wartung 170-280, Notdienst-Einsatz inkl. Anfahrt 190-320, Sanitärerneuerung 3.500-7.000, Komplettumbau 9.000-16.000",
+        "Brötje Preisübersicht Wartung (04/2026, brutto, DE): Gas-Heiztherme 310 im Vertrag, 365 einmalig"
       ],
       "confidence": "high",
       "group": "Sanitär",
@@ -20531,7 +21105,7 @@
     {
       "key": "sanitaer.dichtheitspruefung",
       "trade": "sanitaer",
-      "label_de": "Dichtheitsprüfung mit Protokoll",
+      "label_de": "Druckprobe Trinkwasserleitung mit Protokoll",
       "unit": "Stk",
       "setup_hours": [
         0.3,
@@ -20550,11 +21124,7 @@
         450
       ],
       "band_basis": "total",
-      "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
-      ],
+      "sources": [],
       "confidence": "low",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
@@ -20606,10 +21176,6 @@
             [
               "luft",
               "Luft"
-            ],
-            [
-              "kanal",
-              "Kanal, mit Absperrblase"
             ]
           ],
           "affects": "variant",
@@ -20620,18 +21186,9 @@
             "luft": [
               -0.15,
               -0.08
-            ],
-            "kanal": [
-              0.35,
-              0.7
             ]
           },
-          "material_uplift": {
-            "kanal": [
-              0.2,
-              0.45
-            ]
-          },
+          "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
         }
@@ -20716,11 +21273,9 @@
       ],
       "band_basis": "total",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "werkflow.at/installateur-kosten (2026, netto, AT): Wasserhahn tauschen 90-220, Gastherme-Wartung 170-280, Notdienst-Einsatz inkl. Anfahrt 190-320, Sanitärerneuerung 3.500-7.000, Komplettumbau 9.000-16.000"
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
       "messy": true,
@@ -20750,7 +21305,7 @@
           "type": "number",
           "unit": "m2",
           "options": [],
-          "affects": "variant",
+          "affects": "note",
           "default": 6,
           "note_if": {},
           "help_de": "",
@@ -20917,30 +21472,30 @@
       "key": "sanitaer.bad_komplett",
       "trade": "sanitaer",
       "label_de": "Badsanierung komplett (inkl. Fliesen und Heizkörper)",
-      "unit": "Stk",
+      "unit": "m2",
       "setup_hours": [
         3.0,
         5.0
       ],
       "typical_size": [
-        1,
-        1
+        4,
+        10
       ],
       "market_band_at": [
-        9000,
-        16000
+        800,
+        3000
       ],
       "market_band_de": [
-        9500,
-        17000
+        1008,
+        2941
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
-        "werkflow.at/installateur-kosten",
-        "daibau.at/baukostenrechner/klempner",
-        "gecheckt.at/preise/wasserinstallateure"
+        "infina.at/ratgeber/badsanierung (27.04.2026, USt n. a., AT): WC 600-2.700, Badewanne 900-3.300 inkl. Montage; Komplettbad 800-3.000 €/m²",
+        "werkflow.at/installateur-kosten (2026, netto, AT): Wasserhahn tauschen 90-220, Gastherme-Wartung 170-280, Notdienst-Einsatz inkl. Anfahrt 190-320, Sanitärerneuerung 3.500-7.000, Komplettumbau 9.000-16.000",
+        "aroundhome.de/badezimmer/preise-kosten (18.02.2026, brutto inkl. Montage, DE): Hänge-WC 800-1.800, Waschtisch mit Unterschrank 1.200-3.500, Waschtischarmatur 250-600, Wannentausch 2.000-4.500, Wanne zu bodengleicher Dusche 4.000-7.000, Komplettbad 5 m² 6.000-17.500"
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "group": "Sanitär",
       "segment": "Sanitär- / Klempner",
       "messy": true,
@@ -21042,19 +21597,19 @@
         "koordination_gewerke",
         "bad_nicht_nutzbar"
       ],
-      "labour_variance": 2.96,
+      "labour_variance": 2.88,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.02,
+      "small_job_premium": 2.23,
       "operations": [
         {
           "key": "demontage",
           "label_de": "Komplettdemontage inkl. Fliesen",
-          "unit": "Stk",
+          "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            12,
-            23
+            1.71,
+            3.29
           ],
           "material_per_unit": [
             0.0,
@@ -21062,8 +21617,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            900,
-            2100
+            129,
+            300
           ],
           "debris_type": "baumischabfall",
           "optional": false,
@@ -21072,8 +21627,8 @@
         },
         {
           "key": "rohinstallation",
-          "label_de": "Rohinstallation und Elektro",
-          "unit": "Stk",
+          "label_de": "Rohinstallation Wasser/Abwasser",
+          "unit": "psch",
           "kind": "labor",
           "hours_per_unit": [
             14,
@@ -21091,20 +21646,21 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "once"
         },
         {
           "key": "abdichtung",
           "label_de": "Verbundabdichtung",
-          "unit": "Stk",
+          "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            3,
-            6
+            0.43,
+            0.86
           ],
           "material_per_unit": [
-            120,
-            280
+            17,
+            40
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -21114,20 +21670,21 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "rate_trade": "fliesen"
         },
         {
           "key": "fliesen",
           "label_de": "Fliesenarbeiten",
-          "unit": "Stk",
+          "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            18,
-            32
+            2.57,
+            4.57
           ],
           "material_per_unit": [
-            700,
-            1600
+            100,
+            229
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -21137,12 +21694,13 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "rate_trade": "fliesen"
         },
         {
           "key": "objekte",
           "label_de": "Sanitärobjekte, Armaturen, Heizkörper",
-          "unit": "Stk",
+          "unit": "psch",
           "kind": "material",
           "hours_per_unit": [
             0.0,
@@ -21160,12 +21718,13 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "once"
         },
         {
           "key": "montage",
           "label_de": "Endmontage und Übergabe",
-          "unit": "Stk",
+          "unit": "psch",
           "kind": "labor",
           "hours_per_unit": [
             10,
@@ -21183,7 +21742,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "once"
         }
       ]
     },

@@ -603,12 +603,108 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Thermenwartung (jährlich)': {
         "en": 'Boiler service (annual)', "tr": 'Kombi bakımı (yıllık)',
         "es": 'Mantenimiento de caldera (anual)'},
-    'Dichtheitsprüfung mit Protokoll': {
-        "en": 'Pressure test with certificate', "tr": 'Sızdırmazlık testi ve raporu',
-        "es": 'Prueba de estanqueidad con informe'},
     'Sanitärerneuerung (WC, Waschtisch, Dusche)': {
         "en": 'Sanitaryware renewal (WC, basin, shower)', "tr": 'Vitrifiye yenileme (klozet, lavabo, duş)',
         "es": 'Renovación de sanitarios (inodoro, lavabo, ducha)'},
+    # ── Wave C, Sanitär: new and reworded strings of the sanitaer.* jobs
+    # (job titles, questions, answers, quote lines and notes in one block).
+    'Druckprobe Trinkwasserleitung mit Protokoll': {
+        "en": 'Drinking-water pipe pressure test with certificate', "tr": 'İçme suyu hattı basınç testi ve raporu',
+        "es": 'Prueba de presión de la red de agua potable con informe'},
+    'Wer liefert das Produkt?': {
+        "en": 'Who supplies the product?', "tr": 'Ürünü kim temin ediyor?',
+        "es": '¿Quién suministra el producto?'},
+    'Installateur liefert': {
+        "en": 'Installer supplies', "tr": 'Tesisatçı temin eder',
+        "es": 'Lo suministra el instalador'},
+    'Kunde stellt bei': {
+        "en": 'Customer supplies', "tr": 'Müşteri temin eder',
+        "es": 'Lo aporta el cliente'},
+    'WC-Keramik inkl. WC-Sitz': {
+        "en": 'WC pan incl. seat', "tr": 'Klozet seramiği, kapak dahil',
+        "es": 'Inodoro cerámico con asiento'},
+    'Waschtisch inkl. Befestigung': {
+        "en": 'Washbasin incl. fixings', "tr": 'Lavabo, bağlantı elemanları dahil',
+        "es": 'Lavabo con fijaciones'},
+    'Waschtischarmatur': {
+        "en": 'Basin tap', "tr": 'Lavabo bataryası',
+        "es": 'Grifo de lavabo'},
+    'Kondensatanschluss und Neutralisation': {
+        "en": 'Condensate connection and neutralisation', "tr": 'Yoğuşma suyu bağlantısı ve nötralizasyon',
+        "es": 'Conexión de condensados y neutralización'},
+    'Absichern und Provisorium (Notdienst)': {
+        "en": 'Make safe and temporary repair (emergency)', "tr": 'Emniyete alma ve geçici onarım (acil servis)',
+        "es": 'Asegurar y reparación provisional (urgencia)'},
+    'Armatur (Einhebelmischer)': {
+        "en": 'Tap (single-lever mixer)', "tr": 'Batarya (tek kollu)',
+        "es": 'Grifo (monomando)'},
+    'Fliesen im Anschlussbereich beiarbeiten?': {
+        "en": 'Make good the tiles around the joint?', "tr": 'Bağlantı çevresindeki fayanslar onarılsın mı?',
+        "es": '¿Se reparan los azulejos del encuentro?'},
+    'Fliesen im Anschlussbereich beiarbeiten': {
+        "en": 'Make good the tiles around the joint', "tr": 'Bağlantı çevresindeki fayansları onarma',
+        "es": 'Reparar los azulejos del encuentro'},
+    'Ablauf': {
+        "en": 'Drain', "tr": 'Gider',
+        "es": 'Desagüe'},
+    'Punktablauf': {
+        "en": 'Point drain', "tr": 'Noktasal gider',
+        "es": 'Sumidero puntual'},
+    'Duschrinne': {
+        "en": 'Shower channel', "tr": 'Duş kanalı',
+        "es": 'Canaleta de ducha'},
+    'Fliesenfläche Boden und Wand': {
+        "en": 'Tiled area, floor and walls', "tr": 'Zemin ve duvar fayans alanı',
+        "es": 'Superficie alicatada, suelo y paredes'},
+    'Fliesen durch Folgegewerk?': {
+        "en": 'Tiling by a following trade?', "tr": 'Fayans başka bir ekip tarafından mı yapılacak?',
+        "es": '¿Alicatado por otro gremio?'},
+    'Gefälleestrich herstellen': {
+        "en": 'Lay a sloped screed', "tr": 'Eğimli şap yapımı',
+        "es": 'Hacer recrecido con pendiente'},
+    'Fliesen verlegen und verfugen (Dusche)': {
+        "en": 'Lay and grout tiles (shower)', "tr": 'Fayans döşeme ve derz (duş)',
+        "es": 'Colocar y rejuntar azulejos (ducha)'},
+    'Alte Duschabtrennung ausbauen?': {
+        "en": 'Remove the old shower screen?', "tr": 'Eski duş kabini sökülsün mü?',
+        "es": '¿Desmontar la mampara antigua?'},
+    'Alte Duschabtrennung ausbauen': {
+        "en": 'Remove the old shower screen', "tr": 'Eski duş kabinini sökme',
+        "es": 'Desmontar la mampara antigua'},
+    'Duschabtrennung (Standardmaß)': {
+        "en": 'Shower screen (standard size)', "tr": 'Duş kabini (standart ölçü)',
+        "es": 'Mampara de ducha (medida estándar)'},
+    'Bis 30 l (Kleinspeicher)': {
+        "en": 'Up to 30 l (small heater)', "tr": "30 l'ye kadar (küçük termosifon)",
+        "es": 'Hasta 30 l (termo pequeño)'},
+    '50 bis 120 l': {
+        "en": '50 to 120 l', "tr": '50-120 l',
+        "es": 'De 50 a 120 l'},
+    '150 bis 200 l': {
+        "en": '150 to 200 l', "tr": '150-200 l',
+        "es": 'De 150 a 200 l'},
+    'Warmwasserspeicher': {
+        "en": 'Hot-water cylinder', "tr": 'Sıcak su deposu',
+        "es": 'Acumulador de agua caliente'},
+    'Sicherheitsgruppe und Kleinteile': {
+        "en": 'Safety set and small parts', "tr": 'Emniyet grubu ve küçük parçalar',
+        "es": 'Grupo de seguridad y piezas pequeñas'},
+    'Deckendurchführungen (Geschosse)': {
+        "en": 'Floor penetrations (storeys)', "tr": 'Döşeme geçişleri (kat)',
+        "es": 'Pasos de forjado (plantas)'},
+    'Brandschutz-Abschottung Deckendurchführung': {
+        "en": 'Fire-stopping at a floor penetration', "tr": 'Döşeme geçişinde yangın yalıtımı',
+        "es": 'Sellado cortafuegos en paso de forjado'},
+    'Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Für Eignung und Mängel beigestellter Ware wird nicht gehaftet.': {
+        "en": 'The customer supplies the product, so its price is not included. The price covers fitting plus connection and sealing material. No liability is accepted for the suitability or defects of goods the customer supplies.', "tr": 'Ürün iş sahibi tarafından temin edilir; ürün bedeli fiyata dahil değildir. Fiyat montajı ve bağlantı ile sızdırmazlık malzemesini kapsar. Müşterinin temin ettiği ürünün uygunluğu ve kusurları için sorumluluk kabul edilmez.',
+        "es": 'El cliente aporta el producto; su precio no está incluido. El precio comprende el montaje y el material de conexión y sellado. No se asume responsabilidad por la idoneidad ni los defectos de la mercancía aportada por el cliente.'},
+    'Das Wasser ist noch nicht abgestellt. Bitte schließen Sie bis zum Eintreffen den Haupt- oder Wohnungsabsperrhahn, sofern er erreichbar ist.': {
+        "en": 'The water is not yet shut off. Until we arrive, please close the main or flat stopcock if you can reach it.', "tr": 'Su henüz kapatılmadı. Ekip gelene kadar, erişilebiliyorsa lütfen ana vanayı veya daire vanasını kapatın.',
+        "es": 'El agua aún no está cortada. Hasta nuestra llegada, cierre la llave de paso general o de la vivienda si está accesible.'},
+    'Außerhalb der regulären Arbeitszeit wird die Schadensstelle abgesichert und provisorisch abgedichtet. Die Reparatur und, soweit nötig, Leckortung und Öffnen erfolgen am nächsten Werktag und sind zum regulären Stundensatz kalkuliert.': {
+        "en": 'Outside normal working hours the leak is made safe and temporarily sealed. The repair and, where needed, leak detection and opening up follow on the next working day and are priced at the normal hourly rate.', "tr": 'Normal çalışma saatleri dışında hasarlı yer emniyete alınır ve geçici olarak sızdırmaz hale getirilir. Onarım ve gerekirse kaçak tespiti ile açma bir sonraki iş gününde yapılır ve normal saat ücretiyle hesaplanır.',
+        "es": 'Fuera del horario normal se asegura el punto dañado y se sella de forma provisional. La reparación y, si hace falta, la localización de la fuga y la apertura se hacen el siguiente día laborable y se calculan a la tarifa horaria normal.'},
+    # ── end Wave C, Sanitär ──
     'Badsanierung komplett (inkl. Fliesen und Heizkörper)': {
         "en": 'Full bathroom refit (tiles and radiator included)', "tr": 'Komple banyo yenileme (fayans ve radyatör dahil)',
         "es": 'Reforma integral de baño (azulejos y radiador incl.)'},
@@ -1247,9 +1343,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Flecken': {
         "en": 'Stains', "tr": 'Lekeler',
         "es": 'Manchas'},
-    'Fliesen im Anschlussbereich erhalten?': {
-        "en": 'Tiles around the joint to be kept?', "tr": 'Bağlantı çevresindeki fayanslar kalacak mı?',
-        "es": '¿Se conservan los azulejos del encuentro?'},
     'Fläche': {
         "en": 'Area', "tr": 'Alan',
         "es": 'Superficie'},
@@ -2290,9 +2383,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Kabelkanal': {
         "en": 'Trunking', "tr": 'Kablo kanalı',
         "es": 'Canaleta'},
-    'Kanal, mit Absperrblase': {
-        "en": 'Drain, with stopper bag', "tr": 'Kanal, tıkaç balonlu',
-        "es": 'Saneamiento, con obturador'},
     'Kanalanschluss': {
         "en": 'Connection to the sewer', "tr": 'Kanal bağlantısı',
         "es": 'Conexión al alcantarillado'},
@@ -2881,9 +2971,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Rohinstallation Wasser/Abwasser': {
         "en": 'First-fix water and waste', "tr": 'Su/atık su kaba tesisat',
         "es": 'Instalación en bruto de agua y desagüe'},
-    'Rohinstallation und Elektro': {
-        "en": 'First fix and electrics', "tr": 'Kaba tesisat ve elektrik',
-        "es": 'Instalación en bruto y electricidad'},
     'Rohr reparieren, Dichtheitsprüfung': {
         "en": 'Repair the pipe, pressure test', "tr": 'Boru onarımı, sızdırmazlık testi',
         "es": 'Reparar la tubería y probar estanqueidad'},
@@ -2980,9 +3067,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Spachteln Q2': {
         "en": 'Filling to Q2', "tr": 'Q2 macun',
         "es": 'Enlucido Q2'},
-    'Speicher inkl. Sicherheitsgruppe': {
-        "en": 'Cylinder incl. safety set', "tr": 'Emniyet grubu dahil depo',
-        "es": 'Acumulador incl. grupo de seguridad'},
     'Sperrgrund und Neuanstrich': {
         "en": 'Blocking primer and repaint', "tr": 'İzolasyon astarı ve yeni boya',
         "es": 'Imprimación bloqueante y repintado'},

@@ -68,8 +68,7 @@ EXTRA_FORMS: dict[str, list] = {
     ],
     "sanitaer.dichtheitspruefung": [
         Q("medium", "Prüfmedium", "choice", affects="variant",
-          options=[("wasser", "Wasser"), ("luft", "Luft"),
-                   ("kanal", "Kanal, mit Absperrblase")],
+          options=[("wasser", "Wasser"), ("luft", "Luft")],
           default="wasser"),
     ],
     "sanitaer.kamerabefahrung": [

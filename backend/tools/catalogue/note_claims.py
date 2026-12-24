@@ -113,6 +113,11 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "stoff_bauseits": Claim(priced=True),
     "gruenschnitt_verbleibt": Claim(priced=True, debris=False),
     "stoff_bauseits_moeglich": Claim(drop_offered=True),
+    # Wave C (Sanitär): the "kunde" answer removes the product line; the
+    # make-safe note rides on the night-only operation and names the repair
+    # lines that are priced beside it.
+    "produkt_bauseits": Claim(priced=True),
+    "reparatur_werktag": Claim(needs=r"[Rr]eparatur"),
     "tapete_bauseits_moeglich": Claim(drop_offered=True),
 
     # ── what is not included ─────────────────────────────────────────
