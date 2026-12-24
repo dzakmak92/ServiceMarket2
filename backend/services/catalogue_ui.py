@@ -221,6 +221,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("pruefen", "Prüfen und Störungssuche", [
             "elektrik.stoerungssuche", "elektrik.e_befund",
             "elektrik.geraetepruefung",
+            # Wave E P09b (DE only, like the Zählerschrank).
+            "elektrik.pv_check",
         ]),
     ],
 
@@ -348,6 +350,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
         ("erzeugen", "Wärme erzeugen", [
             "heizung.waermepumpe", "heizung.kaminofen",
+            # Wave E P09b
+            "heizung.solarthermie",
         ]),
         ("abgeben", "Wärme abgeben", [
             "heizung.heizkoerper", "heizung.fussbodenheizung",

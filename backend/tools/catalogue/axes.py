@@ -373,6 +373,14 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     "heizung.thermostatventile":   ("none", "gebaeude"),
     "heizung.hydraulischer_abgleich": ("none", "gebaeude"),
     "boiler.entkalken":            ("none", "gebaeude"),
+    # Wave E P09b: the battery is set in the cellar, garage or utility room
+    # (the solar trade has no building axis); the PV check is a measurement at the inverter and the
+    # strings; the cleaning is the cleaning trade's dirt on the roof's
+    # access; Solarthermie is roof work like the solar trade.
+    "solar.speicher_nachruesten":  ("none", "none"),
+    "elektrik.pv_check":           ("none", "none"),
+    "solar.pv_reinigung":          ("verschmutzung", "dach"),
+    "heizung.solarthermie":        ("umfeld", "dach"),
 }
 
 # Jobs added after the Wave C merge were fitted to their bands with no hidden
@@ -386,6 +394,8 @@ FITTED_WITHOUT_HIDDEN_UPLIFT = {
     # ordered, so its quantity is the time itself; folding the old default
     # uplift in billed 1.185 h for every hour (55.10 against a 46.50 rate).
     "montage.stunde",
+    # Wave E P09b: fitted to their bands with no hidden uplift.
+    "solar.speicher_nachruesten", "elektrik.pv_check",
 }
 # Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
 # flat to be occupied; fitted with no hidden uplift like the Wave D jobs.

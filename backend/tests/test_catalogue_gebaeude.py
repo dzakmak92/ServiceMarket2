@@ -40,21 +40,26 @@ def per_unit(key, qty, country="AT", **answers):
 
 def test_family_has_fifteen_jobs():
     # Plus the four Heizung templates of catalogue Wave D (heizung_klima.py,
-    # tested in test_catalogue_heizung_klima.py), and the six heat jobs of
-    # Wave E P09a (heizung_gold.py, tested in test_wave_e_p09a.py).
-    assert len(JOBS) == 15 + 4 + 6
+    # tested in test_catalogue_heizung_klima.py), the six heat jobs of
+    # Wave E P09a (heizung_gold.py, tested in test_wave_e_p09a.py), and the
+    # three Solar and Solarthermie jobs of Wave E P09b (solar_gold.py,
+    # test_wave_e_p09b.py).
+    assert len(JOBS) == 15 + 4 + 6 + 3
 
 
 @pytest.mark.parametrize("country", ["AT", "DE"])
 @pytest.mark.parametrize("key", [j["key"] for j in JOBS])
 def test_every_family_job_lands_in_its_band(key, country):
     b = E.band_check(key, country)
-    # Wave E P09a: priced for Germany only (no Austrian page), so not
-    # offered in Austria and nothing to check there.
+    # Wave E P09a: pellets, FBH fräsen and the Heizungsprüfung, and Wave E
+    # P09b: the battery retrofit and the PV cleaning are priced for Germany
+    # only (no Austrian page), so not offered in Austria and nothing to check.
     if b is None:
         assert (key, country) in {("heizung.pelletheizung", "AT"),
                                   ("heizung.fbh_fraesen", "AT"),
-                                  ("heizung.heizungspruefung", "AT")}, key
+                                  ("heizung.heizungspruefung", "AT"),
+                                  ("solar.speicher_nachruesten", "AT"),
+                                  ("solar.pv_reinigung", "AT")}, key
         return
     assert b["ok"], b
 
@@ -68,6 +73,12 @@ def test_every_family_job_asks_its_own_price_drivers(key):
            if not q.get("is_quantity") and q["affects"] not in ("condition", "access")
            and q["key"] != "qty"]
     assert own, key
+    # Wave E P09b: a question that only prints a note (the battery's Notstrom
+    # wish, the PV cleaning's roof and location, which also sets its
+    # interval) must print one; it does not move the price.
+    for q in [q for q in own if q["affects"] == "note"]:
+        assert q.get("note_if"), (key, q["key"])
+    own = [q for q in own if q["affects"] != "note"]
     qty = E.app_open_qty(job)
     base = per_unit(key, qty)
     for q in own:

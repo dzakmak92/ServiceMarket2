@@ -57,6 +57,10 @@ sanitaer_gold_a.apply(ALL_JOBS)
 # Kamin, Fräsen, Heizungsprüfung).
 from heizung_gold import HEIZUNG_GOLD  # noqa: E402
 ALL_JOBS = ALL_JOBS + HEIZUNG_GOLD
+# Wave E P09b: PV-Speicher, PV-Reinigung, PV-Anlagencheck, Solarthermie and
+# the hidden dezentrale Lüftung (see `solar_gold.py`).
+import solar_gold  # noqa: E402
+ALL_JOBS = ALL_JOBS + solar_gold.NEW_JOBS
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see

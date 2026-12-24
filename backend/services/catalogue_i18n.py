@@ -9546,6 +9546,394 @@ for _old in ('Wärmepumpe inkl. Speicher', 'Aufstellung, Hydraulik und Elektroan
 # ── end Wave E P09a ──
 
 
+# ── Wave E P09b: solar, Solarthermie, PV service, Klima Multisplit ──
+_WAVE_E_P09B: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'PV-Batteriespeicher nachrüsten': {
+            "en": 'Retrofit a PV battery', "tr": 'GES batarya deposu sonradan ekleme',
+            "es": 'Añadir una batería a la instalación fotovoltaica'},
+        'PV-Anlage reinigen': {
+            "en": 'Clean a PV system', "tr": 'GES panellerini temizleme',
+            "es": 'Limpiar la instalación fotovoltaica'},
+        'PV-Anlage prüfen (Anlagencheck)': {
+            "en": 'Inspect a PV system (system check)', "tr": 'GES kontrolü (sistem kontrolü)',
+            "es": 'Revisar la instalación fotovoltaica (revisión)'},
+        'Solarthermie-Anlage einbauen': {
+            "en": 'Install a solar thermal system', "tr": 'Güneş enerjili sıcak su sistemi kurma',
+            "es": 'Instalar un sistema solar térmico'},
+        'Dezentrale Wohnraumlüftung einbauen': {
+            "en": 'Install decentralised home ventilation', "tr": 'Merkezi olmayan konut havalandırması kurma',
+            "es": 'Instalar ventilación descentralizada'},
+    },
+    "QUESTIONS": {
+        'Wechselrichter für den Speicher': {
+            "en": 'Inverter for the battery', "tr": 'Batarya için invertör',
+            "es": 'Inversor para la batería'},
+        'Anlage speist bisher voll ein (Umbau auf Eigenverbrauch)': {
+            "en": 'System currently feeds everything into the grid (convert to self-consumption)',
+            "tr": 'Sistem şu an tüm elektriği şebekeye veriyor (öz tüketime dönüştürme)',
+            "es": 'La instalación vierte hoy todo a la red (cambio a autoconsumo)'},
+        'Not- oder Ersatzstrom gewünscht': {
+            "en": 'Emergency or backup power wanted', "tr": 'Acil durum veya yedek elektrik isteniyor',
+            "es": 'Se desea corriente de emergencia o de respaldo'},
+        'Dach und Umgebung': {
+            "en": 'Roof and surroundings', "tr": 'Çatı ve çevre',
+            "es": 'Tejado y entorno'},
+        'Anlass der Prüfung': {
+            "en": 'Reason for the check', "tr": 'Kontrolün nedeni',
+            "es": 'Motivo de la revisión'},
+        'Batteriespeicher mitprüfen': {
+            "en": 'Also check the battery', "tr": 'Bataryayı da kontrol et',
+            "es": 'Revisar también la batería'},
+        'Wofür soll die Anlage arbeiten?': {
+            "en": 'What should the system do?', "tr": 'Sistem ne için çalışmalı?',
+            "es": '¿Para qué debe servir la instalación?'},
+        'Kollektorfläche für das Warmwasser (Richtwert 1,5 m² je Person)': {
+            "en": 'Collector area for hot water (guide: 1.5 m² per person)',
+            "tr": 'Sıcak su için kolektör alanı (yaklaşık kişi başı 1,5 m²)',
+            "es": 'Superficie de captadores para agua caliente (orientativo: 1,5 m² por persona)'},
+        'Kollektorart': {
+            "en": 'Collector type', "tr": 'Kolektör türü',
+            "es": 'Tipo de captador'},
+        'Batteriespeicher dazu (kWh, 0 = ohne)': {
+            "en": 'Battery as well (kWh, 0 = none)', "tr": 'Batarya da (kWh, 0 = yok)',
+            "es": 'Con batería (kWh, 0 = sin)'},
+        'Weitere Innengeräte (Multisplit)': {
+            "en": 'Further indoor units (multi-split)', "tr": 'Ek iç üniteler (multi split)',
+            "es": 'Unidades interiores adicionales (multisplit)'},
+        'Soll die Anlage auch heizen?': {
+            "en": 'Should the unit also heat?', "tr": 'Cihaz ısıtma da yapsın mı?',
+            "es": '¿Debe el equipo también calentar?'},
+        'Geräte, bei denen Kältemittel nachgefüllt wird': {
+            "en": 'Units that need refrigerant topped up', "tr": 'Soğutucu akışkan eklenecek cihazlar',
+            "es": 'Equipos a los que se recarga refrigerante'},
+        # Buyer questions (lead form)
+        'Wie viele Räume sollen zusätzlich ein Innengerät bekommen? (0, wenn es nur ein Raum ist)': {
+            "en": 'How many more rooms should get an indoor unit? (0 if it is just one room)',
+            "tr": 'Kaç oda daha iç ünite almalı? (Tek oda ise 0)',
+            "es": '¿Cuántas habitaciones más deben tener unidad interior? (0 si es solo una)'},
+        'Sollen wir das Klimagerät mitbringen? (Nein, wenn Sie es selbst kaufen)': {
+            "en": 'Should we supply the air conditioner? (No if you buy it yourself)',
+            "tr": 'Klimayı biz mi getirelim? (Kendiniz alıyorsanız hayır)',
+            "es": '¿Traemos nosotros el aire acondicionado? (No, si lo compra usted)'},
+        'Wo soll das Außengerät hin?': {
+            "en": 'Where should the outdoor unit go?', "tr": 'Dış ünite nereye konsun?',
+            "es": '¿Dónde irá la unidad exterior?'},
+        'Soll die Anlage im Winter auch heizen?': {
+            "en": 'Should the unit also heat in winter?', "tr": 'Cihaz kışın ısıtma da yapsın mı?',
+            "es": '¿Debe el equipo calentar también en invierno?'},
+        'Wie viele Innengeräte sollen gewartet werden?': {
+            "en": 'How many indoor units should be serviced?', "tr": 'Kaç iç ünitenin bakımı yapılsın?',
+            "es": '¿Cuántas unidades interiores hay que mantener?'},
+        'Soll das Innengerät gründlich tiefengereinigt werden (z. B. weil es muffig riecht)?': {
+            "en": 'Should the indoor unit get a deep clean (for example because it smells musty)?',
+            "tr": 'İç ünite derinlemesine temizlensin mi (ör. küf kokusu varsa)?',
+            "es": '¿Hay que limpiar a fondo la unidad interior (p. ej. porque huele a humedad)?'},
+        'Wie groß soll der Speicher werden (kWh)?': {
+            "en": 'How large should the battery be (kWh)?', "tr": 'Batarya ne kadar büyük olsun (kWh)?',
+            "es": '¿De qué tamaño debe ser la batería (kWh)?'},
+        'Hat Ihre Anlage schon einen speicherfähigen Hybridwechselrichter?': {
+            "en": 'Does your system already have a battery-ready hybrid inverter?',
+            "tr": 'Sisteminizde bataryaya uygun hibrit invertör var mı?',
+            "es": '¿Tiene ya su instalación un inversor híbrido apto para batería?'},
+        'Speist Ihre Anlage bisher den ganzen Strom ins Netz ein?': {
+            "en": 'Does your system currently feed all its power into the grid?',
+            "tr": 'Sisteminiz şu an tüm elektriği şebekeye mi veriyor?',
+            "es": '¿Vierte hoy su instalación toda la electricidad a la red?'},
+        'Möchten Sie bei einem Stromausfall Strom aus dem Speicher nutzen?': {
+            "en": 'Would you like to use power from the battery during a power cut?',
+            "tr": 'Elektrik kesintisinde bataryadan elektrik kullanmak ister misiniz?',
+            "es": '¿Quiere usar la batería durante un corte de luz?'},
+        'Wie groß ist Ihre PV-Anlage (kWp)? Das steht auf dem Datenblatt oder der Rechnung.': {
+            "en": 'How large is your PV system (kWp)? It is on the data sheet or the invoice.',
+            "tr": 'GES sisteminiz ne büyüklükte (kWp)? Bilgi formunda veya faturada yazar.',
+            "es": '¿Qué potencia tiene su instalación (kWp)? Figura en la ficha técnica o la factura.'},
+        'Wo liegt die Anlage?': {
+            "en": 'Where is the system?', "tr": 'Sistem nerede?',
+            "es": '¿Dónde está la instalación?'},
+        'Warum soll die Anlage geprüft werden?': {
+            "en": 'Why should the system be checked?', "tr": 'Sistem neden kontrol edilsin?',
+            "es": '¿Por qué hay que revisar la instalación?'},
+        'Gehört ein Batteriespeicher zur Anlage?': {
+            "en": 'Is there a battery with the system?', "tr": 'Sistemde batarya var mı?',
+            "es": '¿La instalación tiene batería?'},
+        'Soll die Anlage nur Warmwasser liefern oder auch die Heizung unterstützen?': {
+            "en": 'Should the system provide hot water only, or support the heating too?',
+            "tr": 'Sistem sadece sıcak su mu versin, yoksa ısıtmaya da destek mi olsun?',
+            "es": '¿Debe dar solo agua caliente o apoyar también la calefacción?'},
+        'Wie steil ist das Dach?': {
+            "en": 'How steep is the roof?', "tr": 'Çatı ne kadar dik?',
+            "es": '¿Qué inclinación tiene el tejado?'},
+    },
+    "OPTIONS": {
+        'Neuer Batterie- oder Hybridwechselrichter': {
+            "en": 'New battery or hybrid inverter', "tr": 'Yeni batarya veya hibrit invertör',
+            "es": 'Inversor de batería o híbrido nuevo'},
+        'Speicherfähiger Hybridwechselrichter ist vorhanden': {
+            "en": 'A battery-ready hybrid inverter is already there', "tr": 'Bataryaya uygun hibrit invertör mevcut',
+            "es": 'Ya hay un inversor híbrido apto para batería'},
+        'Notstrom-Steckdose am Speicher': {
+            "en": 'Emergency socket on the battery', "tr": 'Batarya üzerinde acil durum prizi',
+            "es": 'Toma de emergencia en la batería'},
+        'Ersatzstrom für das ganze Haus': {
+            "en": 'Backup power for the whole house', "tr": 'Tüm ev için yedek elektrik',
+            "es": 'Corriente de respaldo para toda la casa'},
+        'Schrägdach ab 20°, Wohngebiet': {
+            "en": 'Pitched roof from 20°, residential area', "tr": '20° ve üzeri eğimli çatı, konut bölgesi',
+            "es": 'Tejado inclinado desde 20°, zona residencial'},
+        'Flachdach oder flach geneigt (unter 15°)': {
+            "en": 'Flat or low-pitched roof (under 15°)', "tr": 'Düz veya az eğimli çatı (15° altı)',
+            "es": 'Tejado plano o poco inclinado (menos de 15°)'},
+        'Nähe Industrie, Hauptstraße, Bahn oder Landwirtschaft': {
+            "en": 'Near industry, a main road, a railway or farming', "tr": 'Sanayi, ana yol, demiryolu veya tarım yakınında',
+            "es": 'Cerca de industria, carretera principal, vía férrea o explotación agrícola'},
+        'Regelmäßige Prüfung': {
+            "en": 'Regular check', "tr": 'Düzenli kontrol',
+            "es": 'Revisión periódica'},
+        'Die Anlage bringt weniger Ertrag': {
+            "en": 'The system yields less', "tr": 'Sistem daha az üretiyor',
+            "es": 'La instalación rinde menos'},
+        'Nach Sturm, Hagel oder Schnee': {
+            "en": 'After a storm, hail or snow', "tr": 'Fırtına, dolu veya kar sonrası',
+            "es": 'Tras tormenta, granizo o nieve'},
+        'Nur Warmwasser': {
+            "en": 'Hot water only', "tr": 'Sadece sıcak su',
+            "es": 'Solo agua caliente'},
+        'Warmwasser und Heizungsunterstützung': {
+            "en": 'Hot water and heating support', "tr": 'Sıcak su ve ısıtma desteği',
+            "es": 'Agua caliente y apoyo a la calefacción'},
+        'Flachkollektor': {
+            "en": 'Flat-plate collector', "tr": 'Düz kolektör',
+            "es": 'Captador plano'},
+        'Vakuumröhrenkollektor': {
+            "en": 'Evacuated-tube collector', "tr": 'Vakum tüplü kolektör',
+            "es": 'Captador de tubos de vacío'},
+        # Buyer question options
+        'Auf den Boden, z. B. Terrasse oder Garten': {
+            "en": 'On the ground, for example terrace or garden', "tr": 'Yere, ör. teras veya bahçe',
+            "es": 'En el suelo, p. ej. terraza o jardín'},
+        'An die Hauswand': {
+            "en": 'On the outside wall', "tr": 'Dış duvara',
+            "es": 'En la fachada'},
+        'Normal geneigt': {
+            "en": 'Normal pitch', "tr": 'Normal eğimli',
+            "es": 'Inclinación normal'},
+        'Steil': {
+            "en": 'Steep', "tr": 'Dik',
+            "es": 'Empinado'},
+        'Sehr steil oder mit vielen Gauben': {
+            "en": 'Very steep or with many dormers', "tr": 'Çok dik veya çok sayıda çatı penceresi',
+            "es": 'Muy empinado o con muchas buhardillas'},
+        # Photo requests (lead form)
+        'Die Wand innen, an die das Innengerät soll': {
+            "en": 'The inside wall where the indoor unit should go', "tr": 'İç ünitenin takılacağı iç duvar',
+            "es": 'La pared interior donde irá la unidad interior'},
+        'Den Platz für das Außengerät von außen': {
+            "en": 'The spot for the outdoor unit, from outside', "tr": 'Dış ünitenin yeri, dışarıdan',
+            "es": 'El sitio de la unidad exterior, desde fuera'},
+        'Das Innengerät': {
+            "en": 'The indoor unit', "tr": 'İç ünite',
+            "es": 'La unidad interior'},
+        'Das Außengerät mit dem Typenschild': {
+            "en": 'The outdoor unit with its rating plate', "tr": 'Etiketiyle birlikte dış ünite',
+            "es": 'La unidad exterior con su placa de características'},
+        'Den Wechselrichter mit dem Typenschild': {
+            "en": 'The inverter with its rating plate', "tr": 'Etiketiyle birlikte invertör',
+            "es": 'El inversor con su placa de características'},
+        'Den geöffneten Zählerschrank': {
+            "en": 'The meter cabinet, opened', "tr": 'Açık sayaç panosu',
+            "es": 'El armario de contadores abierto'},
+        'Den Raum, in dem der Speicher stehen soll': {
+            "en": 'The room where the battery should stand', "tr": 'Bataryanın duracağı oda',
+            "es": 'La habitación donde irá la batería'},
+        'Die Module auf dem Dach, vom Boden aus': {
+            "en": 'The modules on the roof, from the ground', "tr": 'Çatıdaki paneller, yerden',
+            "es": 'Los módulos del tejado, desde el suelo'},
+        'Eine verschmutzte Stelle aus der Nähe, falls möglich': {
+            "en": 'A dirty spot close up, if possible', "tr": 'Mümkünse kirli bir yer yakından',
+            "es": 'Una zona sucia de cerca, si es posible'},
+        'Den Wechselrichter mit Typenschild und Anzeige': {
+            "en": 'The inverter with its rating plate and display', "tr": 'Etiketi ve ekranıyla invertör',
+            "es": 'El inversor con su placa y su pantalla'},
+        'Die Dachfläche, auf die die Kollektoren sollen': {
+            "en": 'The roof area where the collectors should go', "tr": 'Kolektörlerin konacağı çatı yüzeyi',
+            "es": 'La parte del tejado donde irán los captadores'},
+        'Den Heizraum mit dem Warmwasserspeicher': {
+            "en": 'The boiler room with the hot water tank', "tr": 'Sıcak su deposuyla kazan dairesi',
+            "es": 'La sala de calderas con el acumulador de agua caliente'},
+    },
+    "QUOTE_LINES": {
+        'Batteriespeicher (Batteriemodule und Batteriemanagement)': {
+            "en": 'Battery storage (battery modules and battery management)',
+            "tr": 'Batarya deposu (batarya modülleri ve batarya yönetimi)',
+            "es": 'Batería (módulos de batería y gestión de batería)'},
+        'Batterie- bzw. Hybridwechselrichter': {
+            "en": 'Battery or hybrid inverter', "tr": 'Batarya veya hibrit invertör',
+            "es": 'Inversor de batería o híbrido'},
+        'Speicher aufstellen, AC-/DC-Anschluss, Leitungen und Schutzorgane': {
+            "en": 'Set up the battery, AC/DC connection, cables and protective devices',
+            "tr": 'Bataryayı kurma, AC/DC bağlantı, kablolar ve koruma elemanları',
+            "es": 'Colocar la batería, conexión CA/CC, cableado y protecciones'},
+        'Inbetriebnahme, Energiemanagement einrichten, Einweisung': {
+            "en": 'Commissioning, energy management set-up, handover',
+            "tr": 'Devreye alma, enerji yönetimi kurulumu, bilgilendirme',
+            "es": 'Puesta en marcha, configuración de la gestión energética, explicación'},
+        'Umbau von Volleinspeisung auf Eigenverbrauch': {
+            "en": 'Conversion from full grid feed-in to self-consumption',
+            "tr": 'Tam şebeke beslemesinden öz tüketime dönüşüm',
+            "es": 'Cambio de vertido total a autoconsumo'},
+        'Anfahrt, Sicherung und Aufbau der Reinigungsanlage': {
+            "en": 'Travel, safety set-up and cleaning rig', "tr": 'Yol, güvenlik önlemleri ve temizlik ekipmanının kurulumu',
+            "es": 'Desplazamiento, aseguramiento y montaje del equipo de limpieza'},
+        'Module mit Reinstwasser und weicher Bürste reinigen': {
+            "en": 'Clean the modules with purified water and a soft brush',
+            "tr": 'Panelleri saf su ve yumuşak fırçayla temizleme',
+            "es": 'Limpiar los módulos con agua purificada y cepillo suave'},
+        'Taubenschutz-Gitter rund um das Modulfeld montieren': {
+            "en": 'Fit pigeon mesh around the module array', "tr": 'Panel alanının çevresine güvercin önleyici tel takma',
+            "es": 'Montar malla antipalomas alrededor del campo de módulos'},
+        'Thermografie- bzw. Drohnencheck der Module': {
+            "en": 'Thermal imaging or drone check of the modules', "tr": 'Panellerin termografi veya drone kontrolü',
+            "es": 'Termografía o revisión con dron de los módulos'},
+        'Sicht- und Funktionsprüfung, Isolations- und Strangmessung nach DIN EN 62446-1': {
+            "en": 'Visual and function check, insulation and string measurement to DIN EN 62446-1',
+            "tr": 'DIN EN 62446-1 uyarınca gözle ve işlev kontrolü, yalıtım ve dizi ölçümü',
+            "es": 'Inspección visual y funcional, medición de aislamiento y de strings según DIN EN 62446-1'},
+        'Prüfprotokoll mit Messwerten': {
+            "en": 'Test report with measured values', "tr": 'Ölçüm değerleriyle kontrol tutanağı',
+            "es": 'Protocolo de revisión con valores medidos'},
+        'Batteriespeicher und Schutzeinrichtungen prüfen': {
+            "en": 'Check the battery and protective devices', "tr": 'Batarya ve koruma düzeneklerini kontrol etme',
+            "es": 'Revisar la batería y las protecciones'},
+        'Kollektoren auf dem Dach montieren': {
+            "en": 'Mount the collectors on the roof', "tr": 'Kolektörleri çatıya monte etme',
+            "es": 'Montar los captadores en el tejado'},
+        'Zusätzliche Kollektorfläche für die Heizungsunterstützung': {
+            "en": 'Additional collector area for heating support', "tr": 'Isıtma desteği için ek kolektör alanı',
+            "es": 'Superficie de captadores adicional para apoyo a la calefacción'},
+        'Solarspeicher (bivalent) mit Solarstation und Regelung': {
+            "en": 'Solar tank (twin-coil) with solar station and controller',
+            "tr": 'Güneş deposu (çift serpantinli), güneş istasyonu ve kontrol ünitesiyle',
+            "es": 'Acumulador solar (bivalente) con estación solar y regulación'},
+        'Kombi- bzw. Pufferspeicher mit Solarstation und Regelung': {
+            "en": 'Combi or buffer tank with solar station and controller',
+            "tr": 'Kombi veya tampon depo, güneş istasyonu ve kontrol ünitesiyle',
+            "es": 'Acumulador combinado o de inercia con estación solar y regulación'},
+        'Solarleitungen gedämmt vom Dach zum Speicher, Dachdurchführung': {
+            "en": 'Insulated solar pipes from the roof to the tank, roof penetration',
+            "tr": 'Çatıdan depoya yalıtımlı güneş boruları, çatı geçişi',
+            "es": 'Tuberías solares aisladas del tejado al acumulador, pasatejados'},
+        'Einbindung in die Heizung und Regelung': {
+            "en": 'Connection to the heating and its controls', "tr": 'Isıtma sistemine ve kontrole bağlama',
+            "es": 'Integración en la calefacción y su regulación'},
+        'Befüllen mit Solarflüssigkeit, Entlüften, Inbetriebnahme': {
+            "en": 'Fill with solar fluid, bleed, commission', "tr": 'Güneş sıvısıyla doldurma, hava alma, devreye alma',
+            "es": 'Llenado con fluido solar, purgado, puesta en marcha'},
+        'Kernbohrung durch die Außenwand': {
+            "en": 'Core drilling through the outside wall', "tr": 'Dış duvardan karot delme',
+            "es": 'Perforación con corona a través del muro exterior'},
+        'Lüftungsgerät mit Wärmerückgewinnung': {
+            "en": 'Ventilation unit with heat recovery', "tr": 'Isı geri kazanımlı havalandırma cihazı',
+            "es": 'Equipo de ventilación con recuperación de calor'},
+        'Gerät einsetzen, abdichten, Innenblende und Außenhaube montieren': {
+            "en": 'Fit and seal the unit, mount the inner cover and outer hood',
+            "tr": 'Cihazı yerleştirme, sızdırmazlık, iç kapak ve dış başlığı takma',
+            "es": 'Colocar y sellar el equipo, montar embellecedor interior y sombrerete exterior'},
+        'Batteriespeicher': {
+            "en": 'Battery storage', "tr": 'Batarya deposu',
+            "es": 'Batería'},
+        'Weiteres Innengerät montieren, Leitungen und Wanddurchbruch': {
+            "en": 'Mount a further indoor unit, pipes and wall opening',
+            "tr": 'Ek iç ünite montajı, borular ve duvar delme',
+            "es": 'Montar otra unidad interior, tuberías y paso por muro'},
+        'Weiteres Innengerät (Multisplit, Mehrpreis Gerät)': {
+            "en": 'Further indoor unit (multi-split, extra cost of the unit)',
+            "tr": 'Ek iç ünite (multi split, cihaz fiyat farkı)',
+            "es": 'Unidad interior adicional (multisplit, sobreprecio del equipo)'},
+        'Kältemittel nachfüllen': {
+            "en": 'Top up refrigerant', "tr": 'Soğutucu akışkan ekleme',
+            "es": 'Recargar refrigerante'},
+    },
+    "NOTES": {
+        'Reicht der vorhandene Zählerschrank für den Speicher nicht aus, wird seine Erneuerung gesondert angeboten.': {
+            "en": 'If the existing meter cabinet is not adequate for the battery, its renewal is quoted separately.',
+            "tr": 'Mevcut sayaç panosu batarya için yetersizse yenilenmesi ayrıca teklif edilir.',
+            "es": 'Si el armario de contadores no es suficiente para la batería, su renovación se presupuesta aparte.'},
+        'Entgelte und Auflagen des Netzbetreibers gehören nicht zu diesem Angebot.': {
+            "en": 'Grid operator fees and requirements are not part of this quote.',
+            "tr": 'Şebeke işletmecisinin ücretleri ve şartları bu teklifin parçası değildir.',
+            "es": 'Las tasas y exigencias del operador de red no forman parte de este presupuesto.'},
+        'Für Not- oder Ersatzstrom sind eine Umschalteinrichtung und zusätzliche Verdrahtung nötig; sie werden nach Besichtigung gesondert angeboten.': {
+            "en": 'Emergency or backup power needs a changeover device and extra wiring; these are quoted separately after a site visit.',
+            "tr": 'Acil durum veya yedek elektrik için bir aktarma düzeneği ve ek kablolama gerekir; bunlar keşiften sonra ayrıca teklif edilir.',
+            "es": 'La corriente de emergencia o de respaldo requiere un conmutador y cableado adicional; se presupuestan aparte tras una visita.'},
+        'Gereinigt wird mit aufbereitetem Wasser und weicher Bürste, ohne Reinigungsmittel.': {
+            "en": 'Cleaning uses treated water and a soft brush, without cleaning agents.',
+            "tr": 'Temizlik arıtılmış su ve yumuşak fırçayla, temizlik maddesi kullanmadan yapılır.',
+            "es": 'Se limpia con agua tratada y cepillo suave, sin productos de limpieza.'},
+        'Richtwert für die nächste Reinigung: auf einem Schrägdach ab 20° in einem Wohngebiet alle 3 bis 6 Jahre.': {
+            "en": 'Guide for the next cleaning: on a pitched roof from 20° in a residential area, every 3 to 6 years.',
+            "tr": 'Sonraki temizlik için yol gösterici değer: konut bölgesinde 20° ve üzeri eğimli çatıda 3 ila 6 yılda bir.',
+            "es": 'Orientación para la próxima limpieza: en tejado inclinado desde 20° en zona residencial, cada 3 a 6 años.'},
+        'Richtwert für die nächste Reinigung: auf einem Flachdach oder flach geneigten Dach alle 1 bis 3 Jahre.': {
+            "en": 'Guide for the next cleaning: on a flat or low-pitched roof, every 1 to 3 years.',
+            "tr": 'Sonraki temizlik için yol gösterici değer: düz veya az eğimli çatıda 1 ila 3 yılda bir.',
+            "es": 'Orientación para la próxima limpieza: en tejado plano o poco inclinado, cada 1 a 3 años.'},
+        'Richtwert für die nächste Reinigung: in der Nähe von Industrie, Hauptstraßen oder Bahnlinien alle 1 bis 2 Jahre, bei Tierhaltung in der Nähe häufiger.': {
+            "en": 'Guide for the next cleaning: near industry, main roads or railways every 1 to 2 years, more often near livestock.',
+            "tr": 'Sonraki temizlik için yol gösterici değer: sanayi, ana yol veya demiryolu yakınında 1 ila 2 yılda bir, yakında hayvancılık varsa daha sık.',
+            "es": 'Orientación para la próxima limpieza: cerca de industria, carreteras principales o vías férreas cada 1 a 2 años, más a menudo cerca de ganado.'},
+        'Mängel, die bei der Prüfung gefunden werden, werden nach Befund gesondert angeboten.': {
+            "en": 'Defects found during the check are quoted separately according to the findings.',
+            "tr": 'Kontrolde bulunan kusurlar tespite göre ayrıca teklif edilir.',
+            "es": 'Los defectos que se encuentren en la revisión se presupuestan aparte según lo hallado.'},
+        'Bei Ertragsverlust oder nach einem Unwetter wird zuerst gemessen; Ursache und Behebung stehen erst danach fest.': {
+            "en": 'After a loss of yield or a storm, measurements come first; the cause and the fix are known only afterwards.',
+            "tr": 'Verim kaybında veya fırtına sonrasında önce ölçüm yapılır; neden ve çözüm ancak sonra belli olur.',
+            "es": 'Tras una pérdida de rendimiento o un temporal se mide primero; la causa y la solución se conocen después.'},
+        'Die vorhandene Heizung und Warmwasserbereitung werden als funktionsfähig angenommen; Anpassungen daran werden nach Aufwand verrechnet.': {
+            "en": 'The existing heating and hot water system are assumed to work; changes to them are charged as incurred.',
+            "tr": 'Mevcut ısıtma ve sıcak su sisteminin çalıştığı varsayılır; bunlardaki uyarlamalar harcanan emeğe göre faturalanır.',
+            "es": 'Se supone que la calefacción y el agua caliente existentes funcionan; los ajustes en ellas se facturan según el esfuerzo.'},
+        'Der Stromanschluss der Lüftungsgeräte durch eine Elektrofachkraft gehört nicht zu diesem Angebot.': {
+            "en": 'The electrical connection of the ventilation units by an electrician is not part of this quote.',
+            "tr": 'Havalandırma cihazlarının bir elektrikçi tarafından elektrik bağlantısı bu teklifin parçası değildir.',
+            "es": 'La conexión eléctrica de los equipos de ventilación por un electricista no forma parte de este presupuesto.'},
+        'Zum Heizen wird ein Gerät mit Heizfunktion (Luft-Luft-Wärmepumpe) eingesetzt. Ob dafür eine Förderung möglich ist, ist vor Auftragserteilung bei der Förderstelle zu klären.': {
+            "en": 'For heating, a unit with a heating function (air-to-air heat pump) is used. Whether a grant is possible must be checked with the funding body before ordering.',
+            "tr": 'Isıtma için ısıtma işlevli bir cihaz (havadan havaya ısı pompası) kullanılır. Bunun için destek alınıp alınamayacağı sipariş öncesinde destek kurumuyla netleştirilmelidir.',
+            "es": 'Para calentar se usa un equipo con función de calefacción (bomba de calor aire-aire). Si es posible una ayuda debe aclararse con el organismo correspondiente antes del encargo.'},
+        'Fehlt Kältemittel, ist der Kältekreis meist undicht; eine Dichtheitsprüfung wird empfohlen.': {
+            "en": 'If refrigerant is missing, the refrigerant circuit usually leaks; a leak test is recommended.',
+            "tr": 'Soğutucu akışkan eksikse devre genellikle sızdırıyordur; sızdırmazlık testi önerilir.',
+            "es": 'Si falta refrigerante, el circuito suele tener fugas; se recomienda una prueba de estanqueidad.'},
+    },
+    "ESTIMATE_STRINGS": {
+        # "Passt dazu" reasons (links_gold.CROSS_SELL)
+        'Regelmäßiger Anlagencheck der neuen PV-Anlage.': {
+            "en": 'Regular system check of the new PV system.', "tr": 'Yeni GES sisteminin düzenli kontrolü.',
+            "es": 'Revisión periódica de la nueva instalación fotovoltaica.'},
+        'Die Module später reinigen lassen.': {
+            "en": 'Have the modules cleaned later on.', "tr": 'Panelleri ileride temizletin.',
+            "es": 'Hacer limpiar los módulos más adelante.'},
+        'Wenn der Zählerschrank für den Speicher nicht ausreicht.': {
+            "en": 'If the meter cabinet is not adequate for the battery.', "tr": 'Sayaç panosu batarya için yetersizse.',
+            "es": 'Si el armario de contadores no basta para la batería.'},
+        'Anlagencheck der PV-Anlage samt Speicher.': {
+            "en": 'System check of the PV system including the battery.', "tr": 'Batarya dahil GES sistem kontrolü.',
+            "es": 'Revisión de la instalación fotovoltaica con la batería.'},
+        'Beim Reinigungstermin gleich die Anlage prüfen lassen.': {
+            "en": 'Have the system checked at the same visit as the cleaning.', "tr": 'Temizlik randevusunda sistemi de kontrol ettirin.',
+            "es": 'Aprovechar la limpieza para revisar la instalación.'},
+    },
+}
+for _name, _rows in _WAVE_E_P09B.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave E P09b row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave E P09b ──
+
+
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one
 # section at a time and so the coverage test can report which part is short.

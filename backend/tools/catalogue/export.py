@@ -70,6 +70,9 @@ SITE_VISIT = {
     # has to fit an opening nobody has measured — and what graffiti sits on
     # decides whether the paint comes off at all.
     "montage.kueche", "montage.markise", "reinigung.graffiti",
+    # Wave E P09b: the roof and the tank's place (Solarthermie), the meter
+    # cabinet and the inverter that is there (battery retrofit).
+    "heizung.solarthermie", "solar.speicher_nachruesten",
 }
 # Wave E P09a: a boiler room, a tank and a chimney nobody has seen.
 SITE_VISIT |= {"heizung.pelletheizung", "heizung.oeltank_entsorgen",
@@ -579,6 +582,28 @@ NOTES = {
   # programme checked, so the general sentence.
   "foerderung_abgleich": {"severity":"low","de":"Ob eine Förderung möglich ist, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären; die Antragstellung ist nicht enthalten.",
                           "de_country":{"DE":"Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."}},
+
+  # ── Wave E P09b (solar_gold.py, heizung_klima.py klima.*) ─────────────
+  # Worded without the scope words of note_claims.py: none of these says
+  # what a line contains, only what is offered apart or assumed.
+  # ADAC (03.12.2026): "Bei einer Nachrüstung können zusätzliche Arbeiten am
+  # Zählerschrank erforderlich sein".
+  "speicher_zaehlerschrank": {"severity":"medium","de":"Reicht der vorhandene Zählerschrank für den Speicher nicht aus, wird seine Erneuerung gesondert angeboten."},
+  "netzbetreiber_entgelte_speicher": {"severity":"medium","de":"Entgelte und Auflagen des Netzbetreibers gehören nicht zu diesem Angebot."},
+  "speicher_notstrom_gesondert": {"severity":"medium","de":"Für Not- oder Ersatzstrom sind eine Umschalteinrichtung und zusätzliche Verdrahtung nötig; sie werden nach Besichtigung gesondert angeboten."},
+  "pv_reinigung_ohne_chemie": {"severity":"low","de":"Gereinigt wird mit aufbereitetem Wasser und weicher Bürste, ohne Reinigungsmittel."},
+  # 42watt.de "PV reinigen" (23.12.2026), intervals by roof and location.
+  "pv_reinigung_intervall_schraeg": {"severity":"low","de":"Richtwert für die nächste Reinigung: auf einem Schrägdach ab 20° in einem Wohngebiet alle 3 bis 6 Jahre."},
+  "pv_reinigung_intervall_flach": {"severity":"low","de":"Richtwert für die nächste Reinigung: auf einem Flachdach oder flach geneigten Dach alle 1 bis 3 Jahre."},
+  "pv_reinigung_intervall_belastet": {"severity":"low","de":"Richtwert für die nächste Reinigung: in der Nähe von Industrie, Hauptstraßen oder Bahnlinien alle 1 bis 2 Jahre, bei Tierhaltung in der Nähe häufiger."},
+  "pv_check_reparatur_gesondert": {"severity":"medium","de":"Mängel, die bei der Prüfung gefunden werden, werden nach Befund gesondert angeboten."},
+  "pv_check_ertrag": {"severity":"low","de":"Bei Ertragsverlust oder nach einem Unwetter wird zuerst gemessen; Ursache und Behebung stehen erst danach fest."},
+  "solarthermie_heizung_bestand": {"severity":"medium","de":"Die vorhandene Heizung und Warmwasserbereitung werden als funktionsfähig angenommen; Anpassungen daran werden nach Aufwand verrechnet."},
+  "lueftung_elektro_bauseits": {"severity":"high","de":"Der Stromanschluss der Lüftungsgeräte durch eine Elektrofachkraft gehört nicht zu diesem Angebot."},
+  # ADAC (30.06.2026): only devices with a heating function count for the
+  # KfW grant; no amount is printed (COMMON not_doing).
+  "klima_heizen": {"severity":"low","de":"Zum Heizen wird ein Gerät mit Heizfunktion (Luft-Luft-Wärmepumpe) eingesetzt. Ob dafür eine Förderung möglich ist, ist vor Auftragserteilung bei der Förderstelle zu klären."},
+  "klima_kaeltemittel_undicht": {"severity":"medium","de":"Fehlt Kältemittel, ist der Kältekreis meist undicht; eine Dichtheitsprüfung wird empfohlen."},
 }
 
 # Wave E P06-data-maler-geruest: the scaffold in the façade price, paint

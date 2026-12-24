@@ -784,6 +784,14 @@ SOLAR = [
           Op("system", "Fixkosten je Anlage: AC-Anschluss, Inbetriebnahme, Anmeldung (ohne Netzbetreiber-Entgelte)",
              "psch", (0.0, 0.0), kind="material",
              fee_net={"AT": [4300, 4800], "DE": [4300, 4800]}),
+          # Wave E P09b (elektrik-01): a battery installed with the system,
+          # `pv_speicher_kwh` kWh. ADAC "PV-Stromspeicher" (03.12.2026):
+          # hardware "300 bis 420 Euro pro Kilowattstunde"; the inverter is
+          # the system's own (`module`), the hours per kWh are reasoned. Set
+          # in the house, not on the roof: no roof or access uplift. 10 kWh
+          # adds ≈ 3,840 EUR DE (ADAC 10 kWh device 3,100-4,200).
+          Op("speicher", "Batteriespeicher", "kWh", (0.2, 0.4),
+             material_per_unit=(300, 420), qty_from="pv_speicher_kwh", uplift_exempt=True),
       ]),
 ]
 

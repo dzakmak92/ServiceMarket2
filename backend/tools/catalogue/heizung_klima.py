@@ -174,7 +174,9 @@ HEIZUNG_KLIMA = [
       guided_form=[
           Q("kl_geraet", "Gerät mitliefern?", "bool", affects="variant", default=False,
             note_if={"False": "klima_geraet_bauseits"},
-            adds={"True": ["geraet"]}),
+            # Wave E P09b: with the unit supplied, each further indoor unit
+            # of a Multisplit brings its device share.
+            adds={"True": ["geraet", "geraet_weitere"]}),
           Q("kl_mehrmeter", "Leitungslänge über 5 m hinaus", "number", unit="lfm",
             affects="variant", default=0),
           Q("kl_aussen", "Außengerät", "choice", affects="variant",
@@ -185,6 +187,20 @@ HEIZUNG_KLIMA = [
             default=False, adds={"True": ["wanddurchbruch2"]}),
           Q("kl_pumpe", "Kondensatpumpe nötig (kein natürliches Gefälle)", "bool",
             affects="variant", default=False, adds={"True": ["kondensatpumpe"]}),
+          # Wave E P09b (heizung-11): Multisplit — one outdoor unit for
+          # several rooms. daibau.at (21.11.2025): "Multisplit-Klimaanlage
+          # 1.500-5.500 €" (2-4 indoor units), Montage "1200-2.500 €",
+          # "Gesamtkosten 2.700-8.000 €", "etwa ab 300 Euro für jedes
+          # zusätzliche Innengerät", table "300-500 € (optional)"; ADAC
+          # (30.06.2026) Multisplit "circa 4000 bis 8000 Euro". Default 0, so
+          # the single-split band is untouched.
+          Q("kl_weitere", "Weitere Innengeräte (Multisplit)", "number", unit="Stk",
+            affects="variant", default=0),
+          # Wave E P09b (heizung-11): heating with the split unit is a
+          # Luft-Luft-Wärmepumpe; ADAC names a heating function as the
+          # condition for the KfW grant. No amount is printed (not_doing).
+          Q("kl_heizen", "Soll die Anlage auch heizen?", "bool", affects="note",
+            default=False, note_if={"True": "klima_heizen"}),
       ],
       operations=[
           Op("montage_innen", "Innengerät montieren", "Stk", (2.0, 3.0),
@@ -215,6 +231,20 @@ HEIZUNG_KLIMA = [
           # Viessmann 289 gross = 240.83 net: AT ≈ 241. DE has no figure.
           Op("kondensatpumpe", "Kondensatpumpe einbauen", "Stk", (0.8, 1.2),
              material_per_unit=(120, 160)),
+          # Wave E P09b (heizung-11). Per further indoor unit: daibau "300-500
+          # €" montage → 3.1 h + 60 EUR ≈ 373 AT, 339 DE (line set and wall
+          # opening for that room included). The device share: daibau's
+          # Multisplit set 1,500-5,500 against a single split 350-1,800 is
+          # ≈ 1,210 more per further unit at 3 indoor units (mid against
+          # mid, (3,500 - 1,075) / 2) and ≈ 383 at the low end with 4
+          # ((1,500 - 350) / 3), so 400-1,200. With the unit supplied, 3
+          # rooms come to ≈ 4,770 AT / 4,580 DE (daibau 2,700-8,000, ADAC
+          # 4,000-8,000).
+          Op("innen_weitere", "Weiteres Innengerät montieren, Leitungen und Wanddurchbruch",
+             "Stk", (2.6, 3.6), material_per_unit=(40, 80), qty_from="kl_weitere"),
+          Op("geraet_weitere", "Weiteres Innengerät (Multisplit, Mehrpreis Gerät)", "Stk",
+             (0.0, 0.0), kind="material", material_per_unit=(400, 1200),
+             qty_from="kl_weitere"),
       ]),
 
     # Per unit at the app's 2.5 units: AT ≈ 193, DE ≈ 173. AT band: daibau
@@ -237,12 +267,21 @@ HEIZUNG_KLIMA = [
           # Reasoned: a pressure and leak test with protocol, per unit.
           Q("kw_dichtheit", "Dichtheitsprüfung des Kältekreises mit Protokoll", "bool",
             affects="variant", default=False, adds={"True": ["dichtheit"]}),
+          # Wave E P09b (heizung-12): daibau.at (21.11.2025) "Das Befüllen
+          # einer standardmäßigen Split-Klimaanlage (3,5 kW) kostet je nach
+          # nachgefüllter Kältemittelmenge zwischen 100 und 200 Euro". Per
+          # unit 1.0 h + 45 EUR ≈ 146 AT, 135 DE. Default 0.
+          Q("kw_nachfuellen", "Geräte, bei denen Kältemittel nachgefüllt wird", "number",
+            unit="Stk", affects="variant", default=0),
       ],
       operations=[
           Op("wartung", "Filter, Verdampfer und Kondensatablauf reinigen, Funktionsprüfung",
              "Stk", (1.2, 1.8), material_per_unit=(10, 20)),
           Op("dichtheit", "Dichtheitsprüfung des Kältekreises mit Protokoll", "Stk",
              (0.4, 0.6)),
+          Op("kaeltemittel", "Kältemittel nachfüllen", "Stk", (0.8, 1.2),
+             material_per_unit=(30, 60), qty_from="kw_nachfuellen",
+             note_keys=["klima_kaeltemittel_undicht"]),
       ]),
 
     # ══ Heizung: Störung und Service ══════════════════════════════════════

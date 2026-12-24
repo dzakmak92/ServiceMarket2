@@ -1131,6 +1131,91 @@ PHOTO_REQUESTS.update({
                           "Den Boden vor dem Ofenplatz"],
 })
 
+# ── Wave E P09b ──────────────────────────────────────────────────────────
+# Solar, Solarthermie, PV service and Klima (solar_gold.py, heizung_klima.py).
+# Words from the measured demand (DEMAND.md): "Stromspeicher" and
+# "Batteriespeicher" in both countries, "Solarthermie", "Photovoltaik
+# reinigen", "Wohnraumlüftung dezentral". Merged onto existing rows.
+_P09B_ALIASES = {
+    "solar.speicher_nachruesten": {"both": ["Stromspeicher", "Batteriespeicher", "PV-Speicher",
+                                            "Solarspeicher", "Speicher nachrüsten",
+                                            "Stromspeicher nachrüsten"]},
+    "solar.pv_reinigung": {"both": ["Photovoltaik reinigen", "PV-Anlage reinigen",
+                                    "Solaranlage reinigen", "Solarmodule reinigen",
+                                    "Taubenschutz PV"]},
+    "elektrik.pv_check": {"both": ["PV-Wartung", "Photovoltaik Wartung", "PV-Anlage prüfen",
+                                   "PV Anlagencheck"]},
+    "heizung.solarthermie": {"both": ["Solarthermie", "Solaranlage für Warmwasser",
+                                      "Solarkollektoren", "thermische Solaranlage"]},
+    "lueftung.dezentral": {"both": ["dezentrale Lüftung", "Wohnraumlüftung", "Lüftungsanlage",
+                                    "Pendellüfter"]},
+    "klima.split_montage": {"both": ["Multisplit Klimaanlage", "Klimaanlage für mehrere Räume"]},
+    "klima.wartung": {"both": ["Kältemittel nachfüllen", "Klimaanlage nachfüllen"]},
+    "solar.pv_dach": {"both": ["PV-Anlage mit Speicher", "Photovoltaik mit Speicher"]},
+}
+for _k, _row in _P09B_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
+BUYER_QUESTIONS.update({
+    "klima.split_montage": [
+        ("kl_weitere", "Wie viele Räume sollen zusätzlich ein Innengerät bekommen? "
+                       "(0, wenn es nur ein Raum ist)", None),
+        ("kl_geraet", "Sollen wir das Klimagerät mitbringen? (Nein, wenn Sie es selbst kaufen)",
+         None),
+        ("kl_aussen", "Wo soll das Außengerät hin?",
+         [("boden", "Auf den Boden, z. B. Terrasse oder Garten"), ("wand", "An die Hauswand")]),
+        ("kl_heizen", "Soll die Anlage im Winter auch heizen?", None),
+    ],
+    "klima.wartung": [
+        ("qty", "Wie viele Innengeräte sollen gewartet werden?", None),
+        ("kw_tief", "Soll das Innengerät gründlich tiefengereinigt werden (z. B. weil es muffig riecht)?",
+         None),
+    ],
+    "solar.speicher_nachruesten": [
+        ("qty", "Wie groß soll der Speicher werden (kWh)?", None),
+        ("sp_wr", "Hat Ihre Anlage schon einen speicherfähigen Hybridwechselrichter?",
+         [("neu", "Nein oder weiß ich nicht"), ("vorhanden", "Ja")]),
+        ("sp_volleinspeiser", "Speist Ihre Anlage bisher den ganzen Strom ins Netz ein?", None),
+        ("sp_notstrom", "Möchten Sie bei einem Stromausfall Strom aus dem Speicher nutzen?",
+         [("ohne", None), ("notstrom", None), ("ersatzstrom", None)]),
+    ],
+    "solar.pv_reinigung": [
+        ("qty", "Wie groß ist Ihre PV-Anlage (kWp)? Das steht auf dem Datenblatt oder der Rechnung.",
+         None),
+        ("pr_lage", "Wo liegt die Anlage?", [("schraeg", None), ("flach", None), ("belastet", None)]),
+    ],
+    "elektrik.pv_check": [
+        ("pc_anlass", "Warum soll die Anlage geprüft werden?",
+         [("regelmaessig", None), ("ertrag", None), ("sturm", None)]),
+        ("pc_speicher", "Gehört ein Batteriespeicher zur Anlage?", None),
+    ],
+    "heizung.solarthermie": [
+        ("st_zweck", "Soll die Anlage nur Warmwasser liefern oder auch die Heizung unterstützen?",
+         [("warmwasser", None), ("heizung", None)]),
+        ("access", "Wie steil ist das Dach?",
+         [("eg_oder_lift", "Normal geneigt"), ("og_ohne_lift", "Steil"),
+          ("enge_treppe", "Sehr steil oder mit vielen Gauben")]),
+    ],
+})
+PHOTO_REQUESTS.update({
+    "klima.split_montage": ["Die Wand innen, an die das Innengerät soll",
+                            "Den Platz für das Außengerät von außen"],
+    "klima.wartung": ["Das Innengerät", "Das Außengerät mit dem Typenschild"],
+    "solar.speicher_nachruesten": ["Den Wechselrichter mit dem Typenschild",
+                                   "Den geöffneten Zählerschrank",
+                                   "Den Raum, in dem der Speicher stehen soll"],
+    "solar.pv_reinigung": ["Die Module auf dem Dach, vom Boden aus",
+                           "Eine verschmutzte Stelle aus der Nähe, falls möglich"],
+    "elektrik.pv_check": ["Den Wechselrichter mit Typenschild und Anzeige",
+                          "Die Module auf dem Dach, vom Boden aus"],
+    "heizung.solarthermie": ["Die Dachfläche, auf die die Kollektoren sollen",
+                             "Den Heizraum mit dem Warmwasserspeicher"],
+})
+# ── end Wave E P09b ──
+
 COUNTRIES = ("AT", "DE")
 
 

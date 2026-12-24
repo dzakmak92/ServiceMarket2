@@ -52,7 +52,8 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     # Wave E P08-data-sanitaer: twelve Sanitär service, repair and
     # plant-room jobs (sanitaer_gold_a/_b.py, axes._P08_SERVICE).
     # Wave E P09a: three more (Wartung, Öltank, Heizungsprüfung).
-    assert len(NO_COND) == 23 + 7 + 12 + 3 and len(NO_ACC) == 7
+    # Wave E P09b: + the battery retrofit and the PV-Anlagencheck.
+    assert len(NO_COND) == 23 + 7 + 12 + 3 + 2 and len(NO_ACC) == 7 + 2
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

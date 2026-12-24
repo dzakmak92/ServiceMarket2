@@ -176,6 +176,29 @@ RECURRENCE["maler.holzschutz"] = {
                "figure": "Dünnschichtlasur etwa alle drei Jahre erneuern",
                "unit": "Jahre", "as_of": "2022-04-30", "vat": "unknown", "country": "DE"}}
 
+# Wave E P09b (elektrik-20, service-05, bundles_upsell-09): the PV service
+# jobs. 42watt.de "PV reinigen" (23.12.2026): Schrägdach ab 20° "alle 3 bis 6
+# Jahre", Flachdach unter 15° "alle 1 bis 3 Jahre", Industrie/Hauptstraße/
+# Bahn "alle 1 bis 2 Jahre". grünes.haus "Wartung PV-Anlage" (2026): "Alle
+# zwei bis vier Jahre ... Prüfung nach DIN EN 62446-1". The shorter end is
+# the suggestion, as for the boiler above; the pro changes it.
+RECURRENCE.update({
+    "solar.pv_reinigung": {
+        "cadence": "every_n_months", "interval_months": 36, "price_from_quote": True,
+        "cadence_from": {"pr_lage": {
+            "schraeg": {"cadence": "every_n_months", "interval_months": 36},
+            "flach": {"cadence": "every_n_months", "interval_months": 12},
+            "belastet": {"cadence": "every_n_months", "interval_months": 12}}},
+        "basis_de": "Schrägdach alle 3 bis 6 Jahre, Flachdach alle 1 bis 3 Jahre, an Straße, "
+                    "Bahn oder Industrie alle 1 bis 2 Jahre (42watt.de, 23.12.2026); "
+                    "Vorschlag, bitte anpassen"},
+    "elektrik.pv_check": {
+        "cadence": "every_n_months", "interval_months": 24, "price_from_quote": True,
+        "basis_de": "Prüfung nach DIN EN 62446-1 alle zwei bis vier Jahre (grünes.haus, 2026); "
+                    "Vorschlag 24 Monate, bitte anpassen"},
+})
+# ── end Wave E P09b ──
+
 CADENCES = {"weekly", "fortnightly", "monthly", "quarterly", "seasonal", "on_demand",
             "yearly", "every_n_months"}
 
@@ -193,6 +216,9 @@ INSTALL_SERVICE = {
     "klima.split_montage": {"service_job": "klima.wartung", "first_after_months": 12},
     "sanitaer.boiler": {"service_job": "boiler.entkalken", "first_after_months": 24},
     "heizung.kaminofen": {"service_job": "dach.kaminkehren", "first_after_months": 12},
+    # Wave E P09b: a new PV system or battery starts its Anlagencheck.
+    "solar.pv_dach": {"service_job": "elektrik.pv_check", "first_after_months": 24},
+    "solar.speicher_nachruesten": {"service_job": "elektrik.pv_check", "first_after_months": 24},
 }
 
 # bundles_upsell-07: what a maintenance contract costs against a single
