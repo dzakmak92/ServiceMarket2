@@ -71,9 +71,7 @@ def test_every_family_job_lands_in_its_band(key, country):
                                   ("heizung.fbh_fraesen", "AT"),
                                   ("heizung.heizungspruefung", "AT"),
                                   ("solar.speicher_nachruesten", "AT"),
-                                  ("solar.pv_reinigung", "AT")}, key
-        return
-    if b is None and _p12_unpriced(key, country):
+                                  ("solar.pv_reinigung", "AT")} or _p12_unpriced(key, country), key
         return
     assert b["ok"], b
 
@@ -85,17 +83,17 @@ def test_every_family_job_asks_its_own_price_drivers(key):
     job = E.get_job(key)
     own = [q for q in job["guided_form"]
            if not q.get("is_quantity") and q["affects"] not in ("condition", "access")
-           and q["key"] != "qty"
-           # Wave E P12: a question that sets how often the job recurs (the
-           # flat roof inspected twice a year) is a driver of the contract.
-           and q["key"] not in ((job.get("recurrence") or {}).get("cadence_from") or {})]
+           and q["key"] != "qty"]
     assert own, key
     # Wave E P09b: a question that only prints a note (the battery's Notstrom
     # wish, the PV cleaning's roof and location, which also sets its
     # interval) must print one; it does not move the price.
     for q in [q for q in own if q["affects"] == "note"]:
         assert q.get("note_if"), (key, q["key"])
-    own = [q for q in own if q["affects"] != "note"]
+    # Wave E P12: a question that sets how often the job recurs (the flat
+    # roof inspected twice a year) is a driver of the contract, not the price.
+    cadence = (job.get("recurrence") or {}).get("cadence_from") or {}
+    own = [q for q in own if q["affects"] != "note" and q["key"] not in cadence]
     qty = E.app_open_qty(job)
     base = per_unit(key, qty)
     for q in own:
