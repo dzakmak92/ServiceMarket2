@@ -111,8 +111,47 @@ PRICING: dict[str, dict] = {
         uplift={"rippen": (0.35, 0.60), "guss_alt": (0.50, 0.85)}),
     "maler.holzfenster_streichen/zustand_holz": _u(
         # "gut" is the default and the base since mal-04; the other two are
-        # the old spread restated against it.
-        uplift={"verwittert": (0.12, 0.20), "schaeden": (0.42, 0.75)}),
+        # the old spread restated against it. Wave C: plus the Holzgrundierung
+        # that left the base operations (0.15-0.35 h on about 1.8 h of base
+        # work, +8-20 %), as `altlack` carries it on the door.
+        uplift={"verwittert": (0.20, 0.40), "schaeden": (0.50, 0.95)},
+        material={"verwittert": (0.10, 0.20), "schaeden": (0.15, 0.30)}),
+
+    # ── Wave C, Maler ──
+    # The answers the review asked for (catalogue/maler jobs.md §3, §7, §9-11,
+    # §16, §18). Reasoned like the rest of this file unless a source is named.
+    # Wohnung komplett derives wall and ceiling area from the floor area at
+    # about 3.2x, which holds at 2.5-2.6 m. The review: higher rooms scale
+    # the walls by x1.25 / x1.45. Walls are about 45 % of the job's hours and
+    # about 70 % of its paint, so +11 % / +20 % labour and +12-20 % / +25-35 %
+    # material for the area, plus the height ladder above (+8-15 % / +18-32 %).
+    "maler.wohnung_komplett/raumhoehe": _u(
+        uplift={"bis_3_20": (0.19, 0.26), "ueber_3_20": (0.38, 0.52)},
+        material={"bis_3_20": (0.12, 0.20), "ueber_3_20": (0.25, 0.35)}),
+    # Q_UNTERGRUND without "Raufaser, gestrichen" (mal-14).
+    "maler.tapezieren/untergrund": _u(
+        uplift={"gipskarton_neu": (0.00, 0.05),
+                "altbau_leimfarbe": (0.35, 0.60),
+                "schadhaft": (0.20, 0.40)},
+        material={"gipskarton_neu": (0.05, 0.15),
+                  "altbau_leimfarbe": (0.15, 0.30),
+                  "schadhaft": (0.10, 0.25)}),
+    # Door: one side about 40 % less (jobs.md §9); a panelled or glazed leaf
+    # +30-50 % (same).
+    "maler.tuer_lackieren/seiten": _u(uplift={"einseitig": (-0.45, -0.35)},
+                                      material={"einseitig": (-0.45, -0.35)}),
+    "tuerart": _u(uplift={"kassette_glas": (0.30, 0.50)},
+                  material={"kassette_glas": (0.10, 0.25)}),
+    # Window: two sashes x1.5, Kastenfenster x2.3 (jobs.md §11); one side
+    # like the door, the weather side being the heavier half.
+    "fenstertyp": _u(uplift={"zweifluegelig": (0.40, 0.60), "kastenfenster": (1.10, 1.50)},
+                     material={"zweifluegelig": (0.40, 0.60), "kastenfenster": (1.10, 1.50)}),
+    "maler.holzfenster_streichen/seiten": _u(
+        uplift={"nur_aussen": (-0.40, -0.30), "nur_innen": (-0.55, -0.45)},
+        material={"nur_aussen": (-0.40, -0.30), "nur_innen": (-0.55, -0.45)}),
+    # Radiator longer than 1 m: +40-70 % (jobs.md §10).
+    "maler.heizkoerper_lackieren/baulaenge": _u(uplift={"ueber_1m": (0.40, 0.70)},
+                                              material={"ueber_1m": (0.40, 0.70)}),
     "maler.holzschutz/zustand_holz": _u(
         uplift={"neu": (-0.15, -0.08), "lasiert_intakt": (-0.12, -0.06)}),
     "maler.strukturputz/art": _u(
@@ -125,9 +164,12 @@ PRICING: dict[str, dict] = {
                 "sichtbeton": (0.10, 0.25)},
         material={"putz_kreidend": (0.15, 0.30), "sichtbeton": (0.10, 0.20)}),
     "maler.fassade/hoehe": _u(uplift={"bis_4": (0.08, 0.15), "ueber_4": (0.18, 0.32)}),
+    # Wave C (mal-10): dust needs no biocide, so "Staub" drops that step and
+    # most of the material instead of a blanket labour discount.
     "maler.fassade_reinigen/verschmutzung": _u(
-        uplift={"staub": (-0.25, -0.15), "graffiti": (0.40, 0.90)},
-        material={"graffiti": (0.50, 1.20)}),
+        uplift={"staub": (-0.10, -0.05), "graffiti": (0.40, 0.90)},
+        material={"staub": (-0.50, -0.30), "graffiti": (0.50, 1.20)},
+        drops={"staub": ["biozid"]}),
     "daemmstoff": _u(uplift={"mineralwolle": (0.10, 0.18), "holzfaser": (0.12, 0.22)},
                      material={"mineralwolle": (0.25, 0.45), "holzfaser": (0.35, 0.70)}),
     "staerke": _u(material={"12": (-0.10, -0.06), "20": (0.12, 0.20)}),
@@ -136,8 +178,10 @@ PRICING: dict[str, dict] = {
                 "beschichtet": (0.35, 0.70)}),
     "feuchte": _u(uplift={"True": (0.15, 0.30)}, material={"True": (0.25, 0.50)}),
     # Default is True — the catalogue prices the containment case. Below the
-    # threshold there is no abschottung, so it is the "no" that moves.
-    "umfang_gross": _u(uplift={"False": (-0.30, -0.18)},
+    # threshold there is no Abschottung. Wave C (mal-07): the answer is now
+    # derived from the area (`derive`), and "no" drops the step it means
+    # rather than discounting every line.
+    "umfang_gross": _u(drops={"False": ["abschotten"]},
                        material={"False": (-0.35, -0.20)}),
 
     # ══ Fliesen und Boden ═══════════════════════════════════════════════
@@ -550,13 +594,22 @@ PRICING: dict[str, dict] = {
     "video": _u(uplift={"video": (0.15, 0.35)}, material={"video": (0.45, 1.00)}),
 
     # Maler und Fliesen
-    "bauteil": _u(uplift={"zaun": (0.15, 0.35), "carport": (0.10, 0.25)}),
+    # Wave C (mal-15): the fence pointed the wrong way. daibau.at (08.06.2026,
+    # VAT not stated): Holzzaun Lasur 7.50-20 EUR/m², Holzfassade 15-30 — a
+    # fence costs 33-50 % less per m² (ratio of the ends, 0.50 and 0.67), with
+    # the unit now defined as one side's Ansichtsfläche.
+    "bauteil": _u(uplift={"zaun": (-0.45, -0.30), "carport": (0.10, 0.25)},
+                  material={"zaun": (-0.45, -0.30)}),
     "anstriche": _u(uplift={"einmal": (-0.35, -0.25)},
                     material={"einmal": (-0.40, -0.30)}),
     "maler.fassade_reinigen/verfahren": _u(
         uplift={"hochdruck": (-0.10, -0.05), "heisswasser": (0.25, 0.50)}),
+    # Wave C (mal-10): default no. Yes adds the old application hours
+    # (0.03-0.055 h/m², about +18-32 % of the base labour) and 1.5-3 EUR/m² of
+    # product, which lands at 4-8 EUR/m² all-in (REPORT 4.2; aroundhome
+    # 04.08.2026: impregnation 5-20 EUR/m² extra).
     "maler.fassade_reinigen/impraegnierung": _u(
-        uplift={"False": (-0.25, -0.15)}, material={"False": (-0.45, -0.30)}),
+        uplift={"True": (0.18, 0.32)}, material={"True": (1.00, 2.00)}),
     "demontage": _u(uplift={"True": (0.30, 0.60)}),
     "maler.risse_sanieren/breite": _u(
         uplift={"bis_3": (0.25, 0.50), "ueber_3": (0.60, 1.20)},

@@ -477,9 +477,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Holzfenster streichen': {
         "en": 'Paint timber windows', "tr": 'Ahşap pencere boyama',
         "es": 'Pintar ventanas de madera'},
-    'Schimmelsanierung Innenwand': {
-        "en": 'Mould remediation, internal wall', "tr": 'İç duvar küf sanitasyonu',
-        "es": 'Tratamiento de moho en pared interior'},
     'Struktur- oder Dekorputz innen': {
         "en": 'Textured or decorative plaster, interior', "tr": 'İç mekan dekoratif sıva',
         "es": 'Revoco decorativo o texturado interior'},
@@ -489,9 +486,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Fassadenanstrich': {
         "en": 'Facade painting', "tr": 'Cephe boyama',
         "es": 'Pintura de fachada'},
-    'Fassade reinigen und imprägnieren': {
-        "en": 'Clean and seal a facade', "tr": 'Cephe temizliği ve emprenye',
-        "es": 'Limpiar e hidrofugar fachada'},
     'Wärmedämmverbundsystem (WDVS)': {
         "en": 'External wall insulation (EWI)', "tr": 'Dış cephe ısı yalıtım sistemi',
         "es": 'Sistema de aislamiento exterior (SATE)'},
@@ -501,6 +495,108 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Bodenbeschichtung Garage oder Keller': {
         "en": 'Floor coating, garage or cellar', "tr": 'Garaj veya bodrum zemin kaplaması',
         "es": 'Revestimiento de suelo, garaje o sótano'},
+    # ── Wave C, Maler: one block for the family (job titles, questions,
+    # options, quote lines and notes added by the Maler re-coefficient). ──
+    'Schimmelsanierung oberflächlich': {
+        "en": 'Mould remediation, surface only', "tr": 'Yüzeysel küf sanasyonu',
+        "es": 'Tratamiento de moho superficial'},
+    'Schimmelsanierung mit Putzerneuerung': {
+        "en": 'Mould remediation with new plaster', "tr": 'Sıva yenilemeli küf sanasyonu',
+        "es": 'Saneamiento de moho con revoco nuevo'},
+    'Fassade reinigen': {
+        "en": 'Clean the facade', "tr": 'Cephe temizliği',
+        "es": 'Limpiar la fachada'},
+    'Wandfläche (nicht Bodenfläche)': {
+        "en": 'Wall area (not floor area)', "tr": 'Duvar alanı (zemin alanı değil)',
+        "es": 'Superficie de pared (no de suelo)'},
+    'Fenstertyp': {
+        "en": 'Window type', "tr": 'Pencere tipi',
+        "es": 'Tipo de ventana'},
+    'Seiten': {
+        "en": 'Sides', "tr": 'Yüzler',
+        "es": 'Caras'},
+    'Türblatt': {
+        "en": 'Door leaf', "tr": 'Kapı kanadı',
+        "es": 'Hoja de la puerta'},
+    'Beidseitig': {
+        "en": 'Both sides', "tr": 'İki yüz',
+        "es": 'Ambas caras'},
+    'Einseitig': {
+        "en": 'One side', "tr": 'Tek yüz',
+        "es": 'Una cara'},
+    'Nur außen': {
+        "en": 'Outside only', "tr": 'Yalnızca dış',
+        "es": 'Solo exterior'},
+    'Nur innen': {
+        "en": 'Inside only', "tr": 'Yalnızca iç',
+        "es": 'Solo interior'},
+    'Einflügelig, Standardgröße': {
+        "en": 'Single sash, standard size', "tr": 'Tek kanatlı, standart ölçü',
+        "es": 'De una hoja, tamaño estándar'},
+    'Zweiflügelig': {
+        "en": 'Two sashes', "tr": 'Çift kanatlı',
+        "es": 'De dos hojas'},
+    'Kastenfenster (Altbau)': {
+        "en": 'Box window (period building)', "tr": 'Kutu pencere (eski bina)',
+        "es": 'Ventana doble de cajón (edificio antiguo)'},
+    'Glattes Türblatt': {
+        "en": 'Flush door leaf', "tr": 'Düz kapı kanadı',
+        "es": 'Hoja lisa'},
+    'Kassetten- oder Glasausschnitt': {
+        "en": 'Panelled or with glazing', "tr": 'Kasetli veya camlı',
+        "es": 'Con cuarterones o acristalada'},
+    'Bis 1 m lang': {
+        "en": 'Up to 1 m long', "tr": '1 m\'ye kadar',
+        "es": 'Hasta 1 m de largo'},
+    'Über 1 m lang': {
+        "en": 'Over 1 m long', "tr": '1 m\'den uzun',
+        "es": 'Más de 1 m de largo'},
+    'Befallenen Anstrich abtragen': {
+        "en": 'Remove the affected paint', "tr": 'Küflü boyanın kazınması',
+        "es": 'Retirar la pintura afectada'},
+    'Befallenen Putz abschlagen und entsorgen': {
+        "en": 'Strip and dispose of the affected plaster', "tr": 'Küflü sıvanın kırılması ve bertarafı',
+        "es": 'Picar y retirar el revoco afectado'},
+    'Sanier- bzw. Kalkputz auftragen': {
+        "en": 'Apply renovation or lime plaster', "tr": 'Sanasyon veya kireç sıvası uygulama',
+        "es": 'Aplicar revoco de saneamiento o de cal'},
+    'Grundierung und Neuanstrich': {
+        "en": 'Primer and new paint', "tr": 'Astar ve yeni boya',
+        "es": 'Imprimación y pintura nueva'},
+    'Schimmelentferner, Grundierung, Farbe': {
+        "en": 'Mould remover, primer, paint', "tr": 'Küf giderici, astar, boya',
+        "es": 'Antimoho, imprimación, pintura'},
+    'Fenster, Türen und Boden abdecken': {
+        "en": 'Cover windows, doors and ground', "tr": 'Pencere, kapı ve zeminin örtülmesi',
+        "es": 'Cubrir ventanas, puertas y suelo'},
+    'Algen- und Biozidbehandlung': {
+        "en": 'Algae and biocide treatment', "tr": 'Yosun ve biyosit uygulaması',
+        "es": 'Tratamiento antialgas y biocida'},
+    'Reiniger und Algizid': {
+        "en": 'Cleaner and algicide', "tr": 'Temizleyici ve yosun önleyici',
+        "es": 'Limpiador y alguicida'},
+    'Streiflichtkontrolle und Nacharbeit': {
+        "en": 'Raking-light check and touch-up', "tr": 'Yan ışık kontrolü ve rötuş',
+        "es": 'Control con luz rasante y retoques'},
+    'Ausbesserungen an Putzschäden und Rissen sind nicht enthalten; sie werden nach Aufmaß vor Ort gesondert angeboten.': {
+        "en": 'Repairs to damaged render and cracks are not included; they are quoted separately after measuring on site.', "tr": 'Sıva hasarları ve çatlakların onarımı dahil değildir; yerinde ölçümden sonra ayrıca teklif edilir.',
+        "es": 'Las reparaciones de revoco dañado y grietas no están incluidas; se presupuestan aparte tras medir in situ.'},
+    'Bei größerflächigem Befall ist eine fachgerechte Sanierung mit Abschottung erforderlich. Ursachenklärung, Trocknung und ggf. Raumluftmessung sind nicht enthalten.': {
+        "en": 'Larger infestations require professional remediation with containment. Finding the cause, drying and any indoor-air measurement are not included.', "tr": 'Geniş alanlı küflenmede bölme ile uzman sanasyonu gerekir. Neden tespiti, kurutma ve gerekirse iç hava ölçümü dahil değildir.',
+        "es": 'Una afectación extensa requiere un saneamiento profesional con confinamiento. No se incluyen la determinación de la causa, el secado ni, en su caso, la medición del aire interior.'},
+    'Das Angebot gilt für Befall an der Oberfläche des Anstrichs. Ist der Putz durchwachsen, muss er abgeschlagen und neu aufgebaut werden; das ist eine eigene Position.': {
+        "en": 'The quote covers growth on the surface of the paint. If the plaster is penetrated, it has to be stripped and rebuilt; that is a separate item.', "tr": 'Teklif, boya yüzeyindeki küf için geçerlidir. Sıvanın içine işlemişse sıva kırılıp yeniden yapılmalıdır; bu ayrı bir kalemdir.',
+        "es": 'El presupuesto cubre el moho en la superficie de la pintura. Si ha penetrado en el revoco, hay que picarlo y rehacerlo; eso es una partida aparte.'},
+    'Das Nachspachteln von Löchern und Fehlstellen im Untergrund nach dem Entfernen ist nicht enthalten und wird gesondert angeboten.': {
+        "en": 'Filling holes and defects in the substrate after removal is not included and is quoted separately.', "tr": 'Söküm sonrası alttaki delik ve kusurların macunlanması dahil değildir ve ayrıca teklif edilir.',
+        "es": 'El emplastecido de agujeros y defectos del soporte tras la retirada no está incluido y se presupuesta aparte.'},
+    'Die sanierten Risse bleiben sichtbar, bis die Wandfläche gestrichen ist. Der Anstrich ist nicht enthalten und wird gesondert angeboten.': {
+        "en": 'The repaired cracks stay visible until the wall is painted. Painting is not included and is quoted separately.', "tr": 'Onarılan çatlaklar duvar boyanana kadar görünür kalır. Boya dahil değildir ve ayrıca teklif edilir.',
+        "es": 'Las grietas reparadas siguen viéndose hasta que se pinta la pared. La pintura no está incluida y se presupuesta aparte.'},
+    'Baulänge': {
+        "en": 'Length', "tr": 'Uzunluk',
+        "es": 'Longitud'},
+    # ── end Wave C, Maler ──
     'Türöffnung (zugefallen)': {
         "en": 'Door opening (latched shut)', "tr": 'Kapı açma (çarparak kapanmış)',
         "es": 'Apertura de puerta (cerrada de golpe)'},
@@ -3304,18 +3400,12 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Heizrohr verlegen': {
         "en": 'Lay the heating pipe', "tr": 'Isıtma borusu döşeme',
         "es": 'Tender el tubo de calefacción'},
-    'Holzgrundierung': {
-        "en": 'Wood primer', "tr": 'Ahşap astarı',
-        "es": 'Imprimación para madera'},
     'Holzschutzlasur': {
         "en": 'Wood preservative stain', "tr": 'Ahşap koruyucu vernik',
         "es": 'Lasur protector para madera'},
     'Häckseln und verladen': {
         "en": 'Chip and load', "tr": 'Parçalama ve yükleme',
         "es": 'Astillar y cargar'},
-    'Imprägnierung auftragen': {
-        "en": 'Apply the sealer', "tr": 'Emprenye uygulama',
-        "es": 'Aplicar el hidrofugante'},
     'Inbetriebnahme und Anmeldung': {
         "en": 'Commissioning and registration', "tr": 'Devreye alma ve bildirim',
         "es": 'Puesta en marcha y alta'},
@@ -3601,9 +3691,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Reinigen, schleifen, entgrauen': {
         "en": 'Clean, sand, remove greying', "tr": 'Temizleme, zımpara, grileşme giderme',
         "es": 'Limpiar, lijar, desgrisar'},
-    'Reiniger und Imprägnierung': {
-        "en": 'Cleaner and sealer', "tr": 'Temizleyici ve emprenye',
-        "es": 'Limpiador e hidrofugante'},
     'Revisionsöffnung, Diagnose': {
         "en": 'Access opening, diagnosis', "tr": 'Bakım açıklığı, teşhis',
         "es": 'Registro de acceso y diagnóstico'},
@@ -3772,9 +3859,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Befahrung und Aufzeichnung': {
         "en": 'Survey run and recording', "tr": 'İnceleme ve kayıt',
         "es": 'Inspección y grabación'},
-    'Befallenen Putz bzw. Anstrich entfernen': {
-        "en": 'Remove affected render or paint', "tr": 'Etkilenen sıva veya boyayı sökme',
-        "es": 'Retirar revoco o pintura afectados'},
     'Befund und Ortung': {
         "en": 'Assessment and tracing', "tr": 'Tespit ve konumlandırma',
         "es": 'Diagnóstico y localización'},

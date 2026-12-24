@@ -124,7 +124,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
             "maler.holzfenster_streichen",
         ]),
         ("sanieren", "Sanieren und beschichten", [
-            "maler.schimmelsanierung", "maler.bodenbeschichtung",
+            "maler.schimmelsanierung", "maler.schimmel_putz",
+            "maler.bodenbeschichtung",
         ]),
         ("fassade", "Fassade streichen und dämmen", [
             "maler.fassade_reinigen", "maler.fassade", "maler.holzschutz",
@@ -1006,6 +1007,17 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
     "verteiler_platz": {"en": "Without room in the board a larger one is needed — quoted separately.",
                         "tr": "Panoda yer yoksa daha büyüğü gerekir — ayrıca teklif edilir.",
                         "es": "Sin espacio en el cuadro hace falta uno mayor: se presupuesta aparte."},
+    # Wave C, Maler. The German is the catalogue's own `help_de` on these
+    # questions (tools/catalogue/maler_deep.py, extra_forms.py).
+    "wandflaeche": {"en": "Wall area, not floor area: room perimeter × room height. How windows and doors are counted is set by DIN 18363 (DE), ÖNORM B 2230-1 (AT) or your contract.",
+                    "tr": "Zemin değil duvar alanı: oda çevresi × oda yüksekliği. Pencere ve kapıların nasıl sayılacağını DIN 18363 (DE), ÖNORM B 2230-1 (AT) veya sözleşmeniz belirler.",
+                    "es": "Superficie de pared, no de suelo: perímetro × altura de la habitación. Cómo se cuentan ventanas y puertas lo fijan la DIN 18363 (DE), la ÖNORM B 2230-1 (AT) o su contrato."},
+    "baulaenge": {"en": "From 1 m in length there is considerably more surface to lacquer.",
+                  "tr": "1 m uzunluktan itibaren boyanacak yüzey belirgin biçimde artar.",
+                  "es": "A partir de 1 m de largo hay bastante más superficie que lacar."},
+    "bauteil": {"en": "For a fence, count the visible area of one side (length × height).",
+                "tr": "Çitte bir yüzün görünen alanı sayılır (uzunluk × yükseklik).",
+                "es": "En una valla cuenta la superficie vista de una cara (largo × alto)."},
 }
 
 # What `affects` means, in words. The estimator already classifies every

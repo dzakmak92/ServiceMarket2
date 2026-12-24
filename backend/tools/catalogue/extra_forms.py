@@ -202,7 +202,9 @@ EXTRA_FORMS: dict[str, list] = {
           options=[("zaun", "Zaun oder Sichtschutz"),
                    ("fassade", "Holzfassade"),
                    ("carport", "Carport oder Gartenhaus")],
-          default="fassade"),
+          default="fassade",
+          # Wave C (mal-15): the fence unit was undefined.
+          help_de="Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe)."),
         Q("anstriche", "Anstriche", "choice", affects="variant",
           options=[("einmal", "Einmal"), ("zweimal", "Zweimal")],
           default="zweimal"),
@@ -213,8 +215,10 @@ EXTRA_FORMS: dict[str, list] = {
                    ("hochdruck", "Hochdruck"),
                    ("heisswasser", "Heißwasser oder Dampf")],
           default="niederdruck"),
+        # Wave C (mal-10): default no. Hydrophobing does not follow an algae
+        # clean on a painted render; it is an add-on when asked for.
         Q("impraegnierung", "Imprägnierung im Anschluss", "bool", affects="variant",
-          default=True),
+          default=False),
     ],
     "maler.heizkoerper_lackieren": [
         Q("demontage", "Heizkörper abnehmen", "bool", affects="variant", default=False,

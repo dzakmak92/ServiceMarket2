@@ -761,6 +761,24 @@ def resolve_qty_detail(job: dict, answers: Optional[dict]) -> tuple[float, str]:
     return _mid(job["typical_size"]), "typical_size"
 
 
+def derive_answers(job: dict, answers: dict, qty: float) -> dict:
+    """The answers the catalogue derives from the quantity (`derive`).
+
+    Wave C (mal-07): "Mehr als 0,5 m² befallen" was a separate tap that could
+    disagree with the area typed above it, so a 0.4 m² job carried the
+    critical containment note whenever the form posted its default. A
+    question with `derive: {"qty_at_least": x}` is never asked; its answer is
+    `qty >= x`, whatever was posted.
+    """
+    out = None
+    for q in job.get("guided_form") or []:
+        rule = q.get("derive") or {}
+        if "qty_at_least" in rule:
+            out = dict(answers) if out is None else out
+            out[q["key"]] = qty >= float(rule["qty_at_least"])
+    return answers if out is None else out
+
+
 def resolve_qty(job: dict, answers: Optional[dict] = None) -> float:
     """Quantity from the answers, or the middle of the job's typical size.
 
@@ -834,6 +852,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     if access not in mods["access_uplift"]:
         access = DEFAULT_ANSWER["access"]
     qty, qty_source = resolve_qty_detail(job, answers)
+    posted = answers
+    answers = derive_answers(job, answers, qty)
 
     cond_up = _rng(mods["condition_uplift"][condition])
     acc_up = _rng(mods["access_uplift"][access])
@@ -1267,7 +1287,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             "confidence": job["confidence"],
             "site_visit_required": job["site_visit_required"],
             "quote_mode": job["quote_mode"],
-            "small_job_premium": job["small_job_premium"],
+            # `small_job_premium` is no longer echoed (mal-13): it is a
+            # generator statistic that no arithmetic applies, and sent beside
+            # the price it read as a factor on it.
             # Whose hourly rate this is and which trade a Mindesteinsatz and a
             # setup merge are counted per (E6, E7).
             "rate_trade": rate_trade(job),
@@ -1286,7 +1308,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # Echoed so the stored estimate keeps the inputs that produced it.
         # When a coefficient turns out wrong, the answer that should have
         # caught it is almost always in here.
-        "answers_echo": dict(answers),
+        "answers_echo": dict(posted),
         "catalogue_version": cat["version"],
         "calibration": ({"hours_factor": cal,
                          "scope": (calibration or {}).get("scope"),
@@ -1569,7 +1591,9 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
     if not job:
         raise LookupError(f"Unknown job type: {job_key}")
     cat = catalogue()
-    form = [dict(q) for q in (job.get("guided_form") or [])]
+    # A derived answer (`derive`) is not a question: the estimator sets it
+    # from the quantity, so a field for it could only disagree.
+    form = [dict(q) for q in (job.get("guided_form") or []) if not q.get("derive")]
     asked = {q["key"] for q in form}
 
     own_qty = qty_question(job)
@@ -1648,7 +1672,7 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
         "job": {k: job[k] for k in (
             "key", "trade", "label_de", "unit", "group", "segment", "confidence",
             "typical_size", "band_basis", "site_visit_required", "quote_mode",
-            "small_job_premium", "messy", "emergency_capable")},
+            "messy", "emergency_capable")},
         "tiers_differ": len(tiers_present) > 1,
         "tiers_present": tiers_present,
         "form": form,

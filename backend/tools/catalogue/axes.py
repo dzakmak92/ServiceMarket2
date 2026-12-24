@@ -269,7 +269,11 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
 
 JOB_AXES: dict[str, tuple[str, str]] = {
     # ── Maler: the outside of the building is not the inside of the flat ──
-    "maler.fassade":               ("umfeld", "hoehe"),
+    # Wave C (mal-11): height was charged twice — the job's own "Gebäudehöhe"
+    # (+8-32 %) and this axis's "Nur über Gerüst erreichbar" (+15-30 %) for
+    # one fact. The storey question stays, because it is the one a customer
+    # can answer; the Gerüst itself is asked by `geruest`.
+    "maler.fassade":               ("umfeld", "none"),
     "maler.fassade_reinigen":      ("umfeld", "hoehe"),
     "maler.wdvs":                  ("umfeld", "hoehe"),
     "maler.holzfenster_streichen": ("umfeld", "hoehe"),

@@ -637,6 +637,7 @@
     "maler.fassade",
     "maler.holzfenster_streichen",
     "maler.risse_sanieren",
+    "maler.schimmel_putz",
     "maler.schimmelsanierung",
     "maler.tapete_entfernen",
     "maler.wdvs",
@@ -1152,7 +1153,26 @@
     },
     "schimmel_grossflaechig": {
       "severity": "critical",
-      "de": "Ab etwa 0,5 m² Befall ist nach Umweltbundesamt-Leitfaden eine fachgerechte Sanierung mit Abschottung erforderlich. Ursachenklärung, Trocknung und ggf. Raumluftmessung sind nicht enthalten."
+      "de": "Ab etwa 0,5 m² Befall ist nach Umweltbundesamt-Leitfaden eine fachgerechte Sanierung mit Abschottung erforderlich. Ursachenklärung, Trocknung und ggf. Raumluftmessung sind nicht enthalten.",
+      "de_country": {
+        "AT": "Bei größerflächigem Befall ist eine fachgerechte Sanierung mit Abschottung erforderlich. Ursachenklärung, Trocknung und ggf. Raumluftmessung sind nicht enthalten."
+      }
+    },
+    "schimmel_nur_oberflaeche": {
+      "severity": "high",
+      "de": "Das Angebot gilt für Befall an der Oberfläche des Anstrichs. Ist der Putz durchwachsen, muss er abgeschlagen und neu aufgebaut werden; das ist eine eigene Position."
+    },
+    "nachspachteln_nicht_enthalten": {
+      "severity": "medium",
+      "de": "Das Nachspachteln von Löchern und Fehlstellen im Untergrund nach dem Entfernen ist nicht enthalten und wird gesondert angeboten."
+    },
+    "anstrich_nach_rissen": {
+      "severity": "medium",
+      "de": "Die sanierten Risse bleiben sichtbar, bis die Wandfläche gestrichen ist. Der Anstrich ist nicht enthalten und wird gesondert angeboten."
+    },
+    "fassade_ausbessern": {
+      "severity": "medium",
+      "de": "Ausbesserungen an Putzschäden und Rissen sind nicht enthalten; sie werden nach Aufmaß vor Ort gesondert angeboten."
     },
     "schimmel_ursache_extra": {
       "severity": "high",
@@ -1465,6 +1485,21 @@
       "vat_treatment_de": null,
       "guided_form": [
         {
+          "key": "wandflaeche",
+          "label_de": "Wandfläche (nicht Bodenfläche)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 55,
+          "note_if": {},
+          "help_de": "Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. ÖNORM B 2230-1 (AT) oder Ihr Vertrag.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "untergrund",
           "label_de": "Untergrund",
           "type": "choice",
@@ -1632,6 +1667,45 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.08,
+              0.15
+            ],
+            "ueber_3_20": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -1891,6 +1965,45 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.08,
+              0.15
+            ],
+            "ueber_3_20": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -2191,6 +2304,54 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.19,
+              0.26
+            ],
+            "ueber_3_20": [
+              0.38,
+              0.52
+            ]
+          },
+          "material_uplift": {
+            "bis_3_20": [
+              0.12,
+              0.2
+            ],
+            "ueber_3_20": [
+              0.25,
+              0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -2470,17 +2631,79 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.08,
+              0.15
+            ],
+            "ueber_3_20": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
         "untergrund_tragfaehig",
         "staub"
       ],
-      "labour_variance": 2.49,
+      "labour_variance": 2.54,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.2,
+      "small_job_premium": 1.18,
       "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Abdecken und Abkleben",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.04
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "grundierung",
           "label_de": "Grundierung",
@@ -2725,6 +2948,45 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.08,
+              0.15
+            ],
+            "ueber_3_20": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -2732,11 +2994,34 @@
         "staub",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.45,
+      "labour_variance": 2.53,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.17,
+      "small_job_premium": 1.14,
       "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Abdecken und Abkleben",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.04
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "grundierung",
           "label_de": "Grundierung",
@@ -2814,6 +3099,29 @@
           "hours_per_unit": [
             0.055,
             0.09
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "nacharbeit",
+          "label_de": "Streiflichtkontrolle und Nacharbeit",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.06
           ],
           "material_per_unit": [
             0.0,
@@ -3026,7 +3334,8 @@
       ],
       "note_keys": [
         "altbau_untergrund",
-        "staub"
+        "staub",
+        "nachspachteln_nicht_enthalten"
       ],
       "labour_variance": 3.31,
       "site_visit_required": true,
@@ -3132,10 +3441,6 @@
               "Verputzt, gestrichen, intakt"
             ],
             [
-              "raufaser",
-              "Raufaser, gestrichen"
-            ],
-            [
               "altbau_leimfarbe",
               "Altbau, Leim- oder Kalkfarbe"
             ],
@@ -3150,15 +3455,11 @@
             "altbau_leimfarbe": "leimfarbe_altanstrich",
             "schadhaft": "untergrund_ausbessern"
           },
-          "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
+          "help_de": "Alte Tapete muss vorher herunter – dafür gibt es die eigene Position „Tapete entfernen“.",
           "uplift": {
             "gipskarton_neu": [
               0.0,
               0.05
-            ],
-            "raufaser": [
-              0.0,
-              0.03
             ],
             "altbau_leimfarbe": [
               0.35,
@@ -3658,7 +3959,7 @@
         125,
         290
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
         "fixbuddy.at/was-kostet-maler",
         "daibau.at/baukostenrechner/maler",
@@ -3727,6 +4028,74 @@
             "furnier_roh": [
               0.1,
               0.2
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "seiten",
+          "label_de": "Seiten",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "beidseitig",
+              "Beidseitig"
+            ],
+            [
+              "einseitig",
+              "Einseitig"
+            ]
+          ],
+          "affects": "variant",
+          "default": "beidseitig",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "einseitig": [
+              -0.45,
+              -0.35
+            ]
+          },
+          "material_uplift": {
+            "einseitig": [
+              -0.45,
+              -0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tuerart",
+          "label_de": "Türblatt",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "glatt",
+              "Glattes Türblatt"
+            ],
+            [
+              "kassette_glas",
+              "Kassetten- oder Glasausschnitt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "glatt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "kassette_glas": [
+              0.3,
+              0.5
+            ]
+          },
+          "material_uplift": {
+            "kassette_glas": [
+              0.1,
+              0.25
             ]
           },
           "drops": {},
@@ -3865,14 +4234,14 @@
         5
       ],
       "market_band_at": [
-        60,
-        150
+        54,
+        105
       ],
       "market_band_de": [
-        60,
-        160
+        40,
+        85
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
         "fixbuddy.at/was-kostet-maler",
         "daibau.at/baukostenrechner/maler",
@@ -3940,6 +4309,40 @@
           "drops_disposal": {}
         },
         {
+          "key": "baulaenge",
+          "label_de": "Baulänge",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_1m",
+              "Bis 1 m lang"
+            ],
+            [
+              "ueber_1m",
+              "Über 1 m lang"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_1m",
+          "note_if": {},
+          "help_de": "Ab 1 m Länge ist deutlich mehr Fläche zu lackieren.",
+          "uplift": {
+            "ueber_1m": [
+              0.4,
+              0.7
+            ]
+          },
+          "material_uplift": {
+            "ueber_1m": [
+              0.4,
+              0.7
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "demontage",
           "label_de": "Heizkörper abnehmen",
           "type": "bool",
@@ -3966,10 +4369,10 @@
         "heizkoerper_kalt",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.78,
+      "labour_variance": 2.71,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.37,
+      "small_job_premium": 1.44,
       "operations": [
         {
           "key": "abdecken",
@@ -3977,8 +4380,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.1,
-            0.2
+            0.08,
+            0.15
           ],
           "material_per_unit": [
             0.0,
@@ -4000,8 +4403,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.2,
-            0.4
+            0.15,
+            0.3
           ],
           "material_per_unit": [
             0.0,
@@ -4023,8 +4426,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.7
+            0.35,
+            0.6
           ],
           "material_per_unit": [
             0.0,
@@ -4079,14 +4482,14 @@
         8
       ],
       "market_band_at": [
-        130,
-        320
+        70,
+        180
       ],
       "market_band_de": [
-        140,
-        350
+        70,
+        190
       ],
-      "band_basis": "total",
+      "band_basis": "per_unit",
       "sources": [
         "fixbuddy.at/was-kostet-maler",
         "daibau.at/baukostenrechner/maler",
@@ -4108,7 +4511,7 @@
           "unit": "Stk",
           "options": [],
           "affects": "qty",
-          "default": 2,
+          "default": 4,
           "note_if": {},
           "help_de": "",
           "uplift": {},
@@ -4143,15 +4546,116 @@
           "help_de": "",
           "uplift": {
             "verwittert": [
-              0.12,
+              0.2,
+              0.4
+            ],
+            "schaeden": [
+              0.5,
+              0.95
+            ]
+          },
+          "material_uplift": {
+            "verwittert": [
+              0.1,
               0.2
             ],
             "schaeden": [
-              0.42,
-              0.75
+              0.15,
+              0.3
             ]
           },
-          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fenstertyp",
+          "label_de": "Fenstertyp",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einfluegelig",
+              "Einflügelig, Standardgröße"
+            ],
+            [
+              "zweifluegelig",
+              "Zweiflügelig"
+            ],
+            [
+              "kastenfenster",
+              "Kastenfenster (Altbau)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "einfluegelig",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "zweifluegelig": [
+              0.4,
+              0.6
+            ],
+            "kastenfenster": [
+              1.1,
+              1.5
+            ]
+          },
+          "material_uplift": {
+            "zweifluegelig": [
+              0.4,
+              0.6
+            ],
+            "kastenfenster": [
+              1.1,
+              1.5
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "seiten",
+          "label_de": "Seiten",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "beidseitig",
+              "Beidseitig"
+            ],
+            [
+              "nur_aussen",
+              "Nur außen"
+            ],
+            [
+              "nur_innen",
+              "Nur innen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "beidseitig",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "nur_aussen": [
+              -0.4,
+              -0.3
+            ],
+            "nur_innen": [
+              -0.55,
+              -0.45
+            ]
+          },
+          "material_uplift": {
+            "nur_aussen": [
+              -0.4,
+              -0.3
+            ],
+            "nur_innen": [
+              -0.55,
+              -0.45
+            ]
+          },
           "drops": {},
           "drops_disposal": {}
         },
@@ -4207,10 +4711,10 @@
         "holzschutz_intervall",
         "lack_demontage"
       ],
-      "labour_variance": 3.07,
+      "labour_variance": 3.01,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.48,
+      "small_job_premium": 1.53,
       "operations": [
         {
           "key": "demontage",
@@ -4243,29 +4747,6 @@
           "hours_per_unit": [
             0.4,
             0.9
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
-        {
-          "key": "grundieren",
-          "label_de": "Holzgrundierung",
-          "unit": "Stk",
-          "kind": "labor",
-          "hours_per_unit": [
-            0.15,
-            0.35
           ],
           "material_per_unit": [
             0.0,
@@ -4332,29 +4813,28 @@
     {
       "key": "maler.schimmelsanierung",
       "trade": "maler",
-      "label_de": "Schimmelsanierung Innenwand",
+      "label_de": "Schimmelsanierung oberflächlich",
       "unit": "m2",
       "setup_hours": [
         1.25,
-        2.65
+        2.55
       ],
       "typical_size": [
         2,
         15
       ],
       "market_band_at": [
-        28,
-        75
+        30,
+        70
       ],
       "market_band_de": [
-        28,
-        85
+        30,
+        70
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-maler",
-        "daibau.at/baukostenrechner/maler",
-        "profirechner.de/malerarbeiten-kosten-rechner"
+        "aroundhome.de/maler/was-kostet-eine-schimmelsanierung",
+        "regionalsuche.at/schimmelbeseitigung-schimmelentfernung-at"
       ],
       "confidence": "medium",
       "group": "Maler & Tapezierer",
@@ -4374,7 +4854,7 @@
           "affects": "qty",
           "default": 4,
           "note_if": {},
-          "help_de": "Ab 0,5 m² ist es nach Umweltbundesamt ein Fall für Fachfirmen",
+          "help_de": "Unter etwa 0,5 m² oberflächlichem Befall entfallen Abschottung und Fachfirmen-Hinweis.",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
@@ -4427,20 +4907,22 @@
             "True": "schimmel_grossflaechig"
           },
           "help_de": "",
-          "uplift": {
-            "False": [
-              -0.3,
-              -0.18
-            ]
-          },
+          "uplift": {},
           "material_uplift": {
             "False": [
               -0.35,
               -0.2
             ]
           },
-          "drops": {},
-          "drops_disposal": {}
+          "drops": {
+            "False": [
+              "abschotten"
+            ]
+          },
+          "drops_disposal": {},
+          "derive": {
+            "qty_at_least": 0.5
+          }
         },
         {
           "key": "moebel",
@@ -4491,13 +4973,14 @@
       ],
       "note_keys": [
         "schimmel_ursache_extra",
+        "schimmel_nur_oberflaeche",
         "raumklima",
         "staub"
       ],
-      "labour_variance": 2.92,
+      "labour_variance": 2.86,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 2.21,
+      "small_job_premium": 2.46,
       "operations": [
         {
           "key": "abschotten",
@@ -4523,13 +5006,13 @@
           "note_keys": []
         },
         {
-          "key": "entfernen",
-          "label_de": "Befallenen Putz bzw. Anstrich entfernen",
+          "key": "abtragen",
+          "label_de": "Befallenen Anstrich abtragen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.15,
-            0.32
+            0.05,
+            0.12
           ],
           "material_per_unit": [
             0.0,
@@ -4617,6 +5100,318 @@
       ]
     },
     {
+      "key": "maler.schimmel_putz",
+      "trade": "maler",
+      "label_de": "Schimmelsanierung mit Putzerneuerung",
+      "unit": "m2",
+      "setup_hours": [
+        1.2,
+        2.5
+      ],
+      "typical_size": [
+        2,
+        15
+      ],
+      "market_band_at": [
+        110,
+        170
+      ],
+      "market_band_de": [
+        110,
+        170
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        "aroundhome.de/maler/was-kostet-eine-schimmelsanierung",
+        "regionalsuche.at/schimmelbeseitigung-schimmelentfernung-at"
+      ],
+      "confidence": "medium",
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "flaeche",
+          "label_de": "Befallene Fläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 4,
+          "note_if": {},
+          "help_de": "Unter etwa 0,5 m² oberflächlichem Befall entfallen Abschottung und Fachfirmen-Hinweis.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ursache",
+          "label_de": "Ursache",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kondensat",
+              "Kondensat / Lüftungsverhalten"
+            ],
+            [
+              "wasserschaden",
+              "Wasserschaden"
+            ],
+            [
+              "waermebruecke",
+              "Wärmebrücke"
+            ],
+            [
+              "unbekannt",
+              "Unbekannt"
+            ]
+          ],
+          "affects": "note",
+          "default": "unbekannt",
+          "note_if": {
+            "unbekannt": "schimmel_ursache_extra",
+            "wasserschaden": "wasserschaden_trocknung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "umfang_gross",
+          "label_de": "Mehr als 0,5 m² befallen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": true,
+          "note_if": {
+            "True": "schimmel_grossflaechig"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "False": [
+              -0.35,
+              -0.2
+            ]
+          },
+          "drops": {
+            "False": [
+              "abschotten"
+            ]
+          },
+          "drops_disposal": {},
+          "derive": {
+            "qty_at_least": 0.5
+          }
+        },
+        {
+          "key": "moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise geräumt"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "voll": "moebel_bauseits",
+            "teilweise": "moebel_bauseits"
+          },
+          "help_de": "",
+          "uplift": {
+            "teilweise": [
+              0.06,
+              0.12
+            ],
+            "voll": [
+              0.15,
+              0.28
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "schimmel_ursache_extra",
+        "raumklima",
+        "staub",
+        "trocknung_nutzung"
+      ],
+      "labour_variance": 2.72,
+      "site_visit_required": true,
+      "quote_mode": "regie",
+      "small_job_premium": 1.62,
+      "operations": [
+        {
+          "key": "abschotten",
+          "label_de": "Arbeitsbereich abschotten",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.12
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entfernen",
+          "label_de": "Befallenen Putz abschlagen und entsorgen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.55
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            12.0,
+            25.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "behandeln",
+          "label_de": "Desinfektion und Trocknung prüfen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.08,
+            0.16
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "verputzen",
+          "label_de": "Sanier- bzw. Kalkputz auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.45
+          ],
+          "material_per_unit": [
+            8.0,
+            15.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "aufbauen",
+          "label_de": "Grundierung und Neuanstrich",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.11,
+            0.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Schimmelentferner, Grundierung, Farbe",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            6.0,
+            14.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ]
+    },
+    {
       "key": "maler.strukturputz",
       "trade": "maler",
       "label_de": "Struktur- oder Dekorputz innen",
@@ -4634,14 +5429,15 @@
         48
       ],
       "market_band_de": [
-        22,
-        55
+        10,
+        25
       ],
       "band_basis": "per_unit",
       "sources": [
         "fixbuddy.at/was-kostet-maler",
         "daibau.at/baukostenrechner/maler",
-        "profirechner.de/malerarbeiten-kosten-rechner"
+        "profirechner.de/malerarbeiten-kosten-rechner",
+        "trustlocal.de/kosten/stuckateur-kosten/innenputz-kosten"
       ],
       "confidence": "low",
       "group": "Maler & Tapezierer",
@@ -4821,10 +5617,10 @@
         "musteranstrich",
         "trocknung_nutzung"
       ],
-      "labour_variance": 2.75,
+      "labour_variance": 2.79,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.32,
+      "small_job_premium": 1.4,
       "operations": [
         {
           "key": "grundieren",
@@ -4855,8 +5651,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.15,
-            0.3
+            0.12,
+            0.24
           ],
           "material_per_unit": [
             0.0,
@@ -4882,8 +5678,8 @@
             0
           ],
           "material_per_unit": [
-            5.0,
-            11.0
+            3.5,
+            8.0
           ],
           "waste_factor": 0.12,
           "debris_kg_per_unit": [
@@ -5035,7 +5831,8 @@
         }
       ],
       "note_keys": [
-        "statik_nicht_tragend"
+        "statik_nicht_tragend",
+        "anstrich_nach_rissen"
       ],
       "labour_variance": 3.31,
       "site_visit_required": true,
@@ -5168,7 +5965,7 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "none",
       "vat_treatment_de": null,
       "guided_form": [
         {
@@ -5300,13 +6097,37 @@
       ],
       "note_keys": [
         "witterung",
-        "fassade_haftung"
+        "fassade_haftung",
+        "fassade_ausbessern"
       ],
-      "labour_variance": 2.55,
+      "labour_variance": 2.59,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.16,
+      "small_job_premium": 1.14,
       "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Fenster, Türen und Boden abdecken",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.06
+          ],
+          "material_per_unit": [
+            0.3,
+            0.5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "reinigen",
           "label_de": "Fassade reinigen",
@@ -5404,7 +6225,7 @@
     {
       "key": "maler.fassade_reinigen",
       "trade": "maler",
-      "label_de": "Fassade reinigen und imprägnieren",
+      "label_de": "Fassade reinigen",
       "unit": "m2",
       "setup_hours": [
         1.5,
@@ -5419,13 +6240,14 @@
         18
       ],
       "market_band_de": [
-        7,
-        20
+        10,
+        25
       ],
       "band_basis": "per_unit",
       "sources": [
         "hausbau-magazin.at/malerkosten-oesterreich",
-        "daibau.at/baukostenrechner/fassade"
+        "daibau.at/baukostenrechner/fassade",
+        "aroundhome.de/fassadenanstrich/preise-kosten"
       ],
       "confidence": "low",
       "group": "Maler & Tapezierer",
@@ -5463,8 +6285,8 @@
           "help_de": "",
           "uplift": {
             "staub": [
-              -0.25,
-              -0.15
+              -0.1,
+              -0.05
             ],
             "graffiti": [
               0.4,
@@ -5472,12 +6294,20 @@
             ]
           },
           "material_uplift": {
+            "staub": [
+              -0.5,
+              -0.3
+            ],
             "graffiti": [
               0.5,
               1.2
             ]
           },
-          "drops": {},
+          "drops": {
+            "staub": [
+              "biozid"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -5555,19 +6385,19 @@
           "unit": "",
           "options": [],
           "affects": "variant",
-          "default": true,
+          "default": false,
           "note_if": {},
           "help_de": "",
           "uplift": {
-            "False": [
-              -0.25,
-              -0.15
+            "True": [
+              0.18,
+              0.32
             ]
           },
           "material_uplift": {
-            "False": [
-              -0.45,
-              -0.3
+            "True": [
+              1.0,
+              2.0
             ]
           },
           "drops": {},
@@ -5577,19 +6407,42 @@
       "note_keys": [
         "witterung"
       ],
-      "labour_variance": 2.83,
+      "labour_variance": 2.85,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.19,
+      "small_job_premium": 1.14,
       "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Fenster, Türen und Boden abdecken",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.06
+          ],
+          "material_per_unit": [
+            0.3,
+            0.5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "reinigen",
           "label_de": "Reinigen, Niederdruck",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.04,
-            0.085
+            0.06,
+            0.11
           ],
           "material_per_unit": [
             0.0,
@@ -5606,8 +6459,8 @@
           "note_keys": []
         },
         {
-          "key": "impraegnieren",
-          "label_de": "Imprägnierung auftragen",
+          "key": "biozid",
+          "label_de": "Algen- und Biozidbehandlung",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
@@ -5630,7 +6483,7 @@
         },
         {
           "key": "mat",
-          "label_de": "Reiniger und Imprägnierung",
+          "label_de": "Reiniger und Algizid",
           "unit": "m2",
           "kind": "material",
           "hours_per_unit": [
@@ -5638,8 +6491,8 @@
             0
           ],
           "material_per_unit": [
-            1.6,
-            3.6
+            0.5,
+            1.5
           ],
           "waste_factor": 0.08,
           "debris_kg_per_unit": [
@@ -5668,11 +6521,11 @@
       ],
       "market_band_at": [
         105,
-        200
+        160
       ],
       "market_band_de": [
-        112,
-        225
+        110,
+        170
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -6049,18 +6902,23 @@
           "affects": "variant",
           "default": "fassade",
           "note_if": {},
-          "help_de": "",
+          "help_de": "Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe).",
           "uplift": {
             "zaun": [
-              0.15,
-              0.35
+              -0.45,
+              -0.3
             ],
             "carport": [
               0.1,
               0.25
             ]
           },
-          "material_uplift": {},
+          "material_uplift": {
+            "zaun": [
+              -0.45,
+              -0.3
+            ]
+          },
           "drops": {},
           "drops_disposal": {}
         },
