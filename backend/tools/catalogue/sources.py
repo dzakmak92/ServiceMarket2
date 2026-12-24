@@ -839,6 +839,54 @@ JOB_SOURCES["montage.stunde"] = JOB_SOURCES["montage.stunde"] + [
     c("hilfy", "Allrounder erste Stunde 49 €, jede weitere angefangene 15 Min 12 €; "
                "Anfahrt 39 € innerhalb Wien", "h")]
 
+# Wave E P06-data-maler-geruest: the pages opened for the Maler & Gerüst
+# package (24.12.2026; figures as written there, VAT as the page states it;
+# maler_gold.py has the arithmetic).
+PAGES.update({
+    "ci_treppenhaus": ("https://www.clean-invoice.com/wissen/allgemein/treppenhaus-renovieren-kosten",
+                       "2026-03-17", "unknown", "DE"),
+    "herold_maler": ("https://www.herold.at/blog/maler-kosten-preise", "2023-01-16", "unknown", "AT"),
+    "hj_garagentor": ("https://www.hausjournal.net/garagentor-streichen-kosten", "2022-02-16",
+                      "unknown", "DE"),
+    "ci_mikrozement": ("https://www.clean-invoice.com/lexikon/mikrozement", "2026-02-16",
+                       "unknown", "DE"),
+    "ci_holz_oberflaeche": ("https://www.clean-invoice.com/lexikon/oberflaechenbehandlung-holz",
+                            "2026-02-16", "unknown", "DE"),
+    "ci_wohnung_streichen": ("https://www.clean-invoice.com/wissen/allgemein/wohnung-streichen-kosten",
+                             "2026-03", "unknown", "DE"),
+})
+JOB_SOURCES.update({
+    "maler.treppenhaus": [
+        c("ci_treppenhaus", "Wände 5-20 je m² Wandfläche, Decke 10-18; Handlauf aufarbeiten "
+                            "35 je lfm (Rechenbeispiel netto)", "m²"),
+        c("herold_maler", "Maler 8-16 je m² Fläche, Farbe nicht inbegriffen (allgemein, "
+                          "nicht Stiegenhaus)", "m²")],
+    "maler.metall_lackieren": [
+        c("daibau_maler", "Lackieren von Metallelementen, Acryl inkl. Grundierung 26,30-45; "
+                          "Metallzaun 19,50-35", "m²"),
+        c("hj_garagentor", "Garagentor Metall 50-90; Material bis 12, Grundierung 3-5", "m²")],
+    "maler.dachuntersicht": [
+        c("daibau_maler", "Hölzerner Dachvorsprung Lasur 2x 21,80-38; Dachvorsprung "
+                          "Fassadenfarbe ohne Maurergerüst 18,70-33", "m²")],
+    "maler.mikrozement": [
+        c("ci_mikrozement", "Material 30-60, Verarbeitung 80-150, gesamt 110-210", "m²")],
+})
+JOB_SOURCES["maler.fassade"] = JOB_SOURCES["maler.fassade"] + [
+    c("mj_geruest", "Fassadengerüst 5-9 inkl. Auf-/Abbau und 4 Wochen, mit Netz 8-12; "
+                    "Verlängerung 0,40-1,40 je Woche", "m²"),
+    c("ah_fassade", "Fassadenfarbe Material Dispersion 3-8, Silikonharz 8-15, Silikat 10-18; "
+                    "Risse spachteln 3-8 (Zusatz), Putzabplatzungen 15-30", "m²")]
+JOB_SOURCES["maler.wdvs"] = JOB_SOURCES["maler.wdvs"] + [
+    c("mj_geruest", "Fassadengerüst 5-9 inkl. Auf-/Abbau und 4 Wochen", "m²")]
+JOB_SOURCES["maler.holzschutz"] = JOB_SOURCES["maler.holzschutz"] + [
+    c("ci_holz_oberflaeche", "Material Lasur Dünnschicht 2-5, Dickschicht 3-6, Hartöl 3-8; "
+                             "Schleifen maschinell 10-20; Öl außen alle 1-2 Jahre", "m²")]
+JOB_SOURCES["maler.wohnung_komplett"] = JOB_SOURCES["maler.wohnung_komplett"] + [
+    c("ci_wohnung_streichen", "80 m² komplett (+ Türen) 2.800-4.800; Tür + Zarge 130-250, "
+                              "Fensterrahmen 25-80, Heizkörper 60-120 je Stk", "psch")]
+JOB_SOURCES["maler.bodenbeschichtung"] = JOB_SOURCES["maler.bodenbeschichtung"] + [
+    c("daibau_maler", "Betonflächen streichen, Dispersion 2 Anstriche 9-20", "m²")]
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.

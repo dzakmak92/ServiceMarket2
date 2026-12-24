@@ -117,6 +117,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
         ("streichen", "Streichen", [
             "maler.innenanstrich", "maler.decke", "maler.wohnung_komplett",
+            "maler.treppenhaus",  # Wave E P06-data-maler-geruest
         ]),
         ("wandbelag", "Tapezieren und verputzen", [
             "maler.tapezieren", "maler.designtapete", "maler.strukturputz",
@@ -124,14 +125,17 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("lackieren", "Lackieren", [
             "maler.tuer_lackieren", "maler.heizkoerper_lackieren",
             "maler.holzfenster_streichen",
+            "maler.metall_lackieren",  # Wave E P06-data-maler-geruest
         ]),
         ("sanieren", "Sanieren und beschichten", [
             "maler.schimmelsanierung", "maler.schimmel_putz",
             "maler.bodenbeschichtung",
+            "maler.mikrozement",  # Wave E P06-data-maler-geruest
         ]),
         ("fassade", "Fassade streichen und dämmen", [
             "maler.fassade_reinigen", "maler.fassade", "maler.holzschutz",
             "maler.wdvs",
+            "maler.dachuntersicht",  # Wave E P06-data-maler-geruest
         ]),
     ],
 

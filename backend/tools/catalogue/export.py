@@ -578,6 +578,20 @@ NOTES = {
                           "de_country":{"DE":"Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."}},
 }
 
+# Wave E P06-data-maler-geruest: the scaffold in the façade price, paint
+# systems, façade repairs, Stuck, and the new Maler jobs (maler_gold.py).
+NOTES.update({
+  "geruest_enthalten": {"severity":"medium","de":"Das Fassadengerüst ist im Preis enthalten: An- und Abtransport, Auf- und Abbau und vier Wochen Standzeit."},
+  "silikat_untergrund": {"severity":"medium","de":"Silikatfarbe haftet nur auf mineralischem Untergrund wie Kalk-, Zement- oder Silikatputz. Auf Dispersionsanstrichen ist vorher eine Probefläche anzulegen."},
+  "stuck_besichtigung": {"severity":"medium","de":"Stuckprofile und Rosetten sind nicht im Flächenpreis enthalten. Sie werden nach Besichtigung gesondert angeboten."},
+  "fassade_risse_enthalten": {"severity":"medium","de":"Das Füllen von Haarrissen ist enthalten. Putzabplatzungen und breitere Risse sind nicht enthalten und werden nach Aufmaß gesondert angeboten."},
+  "fassade_ausbesserung_enthalten": {"severity":"medium","de":"Das Ausbessern einzelner Putzabplatzungen ist für die angegebene Fläche enthalten. Weitere Schadstellen werden nach Aufmaß abgerechnet."},
+  "fassade_putz_besichtigung": {"severity":"high","de":"Großflächige Putzschäden müssen vor dem Anstrich saniert werden. Die Putzsanierung ist nicht enthalten und wird nach Besichtigung gesondert angeboten."},
+  "treppenhaus_nutzung": {"severity":"low","de":"Das Treppenhaus bleibt während der Arbeiten begehbar; Stufen und Podeste werden abgedeckt. Die Bewohner sind vorab von der Hausverwaltung zu informieren."},
+  "metall_rost": {"severity":"medium","de":"Bei starkem Rost oder abblätterndem Altlack ist eine Entrostung bis auf das blanke Metall nötig. Sie ist nicht enthalten und wird nach Besichtigung angeboten."},
+  "mikrozement_fliesen": {"severity":"medium","de":"Alte Fliesen müssen fest sitzen. Das Befestigen oder Entfernen loser Fliesen ist nicht enthalten."},
+})
+
 # ── Notes belong to the job they describe ────────────────────────────────
 #
 # A note is a term the customer is held to, and the pro who sends the quote

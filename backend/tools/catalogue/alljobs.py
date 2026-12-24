@@ -18,6 +18,8 @@ from sanitaer_deep import SANITAER_DEEP
 from elektrik_deep import ELEKTRIK_DEEP
 from heizung_klima import HEIZUNG_KLIMA, BOILER
 import newbuild
+# Wave E P06-data-maler-geruest
+import maler_gold
 
 # Groups the core file predates the group/segment fields; tag them here so the
 # catalogue lines up with business_directory."group" for prospect matching.
@@ -37,7 +39,9 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             DACH + HEIZUNG + UMZUG + REINIGUNG + POLSTER + SOLAR + MONTAGE +
             GUTACHTER + FAHRZEUGE + HEIZUNG_KLIMA + BOILER
             # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
-            + newbuild.NEW_JOBS)
+            + newbuild.NEW_JOBS
+            # Wave E P06-data-maler-geruest: Treppenhaus, Metall, Dachuntersicht, Mikrozement.
+            + maler_gold.NEW_JOBS)
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
@@ -87,6 +91,8 @@ assert not _unplaced, f"extra forms for jobs that do not exist: {_unplaced}"
 # (mon-10). Before the answer prices, so `pricing.apply` copies these
 # questions like every other; their keys are their own (asserted there).
 newbuild.apply(ALL_JOBS)
+# Wave E P06-data-maler-geruest: scaffold, paint systems, counts and versions on the Maler jobs.
+maler_gold.apply_forms(ALL_JOBS)
 
 # What each answer costs. Assigned centrally for the same reason the axes are:
 # the tables are worth more when the whole trade can be read down one column
@@ -95,6 +101,8 @@ _unused = pricing.apply(ALL_JOBS)
 assert not _unused, (
     "pricing entries that matched no question — a renamed question stops being "
     f"priced silently: {_unused}")
+# Wave E P06-data-maler-geruest: what needs the answer tables above (scopes, new answers).
+maler_gold.apply_priced(ALL_JOBS)
 
 # Rate classes, travel, disposal and the Notdienst call-out (Wave B). After
 # the answer prices, because a folded disposal must not leave a question
@@ -121,6 +129,8 @@ sources.apply(ALL_JOBS)
 # Bands and sources only; see `de_bands.py`.
 import de_bands  # noqa: E402
 de_bands.apply(ALL_JOBS)
+# Wave E P06-data-maler-geruest: the façade bands with the scaffold, and the bands per answer.
+maler_gold.apply_bands(ALL_JOBS)
 
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every

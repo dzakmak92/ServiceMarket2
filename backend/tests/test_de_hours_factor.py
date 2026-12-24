@@ -16,6 +16,8 @@ FITTED = {
     "elektrik.e_befund": (0.65, (100, 250)),
     "fliesen.grossformat": (0.82, (55, 80)),
     "fliesen.mosaik": (0.78, (60, 120)),
+    # Wave E P06 (maler-01, geb-14): meister-job.de 5-9 EUR/m² incl. four weeks.
+    "geruest.standard": (0.85, (5, 9)),
 }
 
 

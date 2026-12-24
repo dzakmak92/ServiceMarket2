@@ -162,6 +162,20 @@ RECURRENCE = {
                     "bitte selbst festlegen"},
 }
 
+# Wave E P06-data-maler-geruest (maler-12, garten-14): weathered wood comes
+# back. hausjournal.net "Holz lasieren" (30.04.2022, opened 24.12.2026): a
+# Dünnschichtlasur is "etwa alle drei Jahre erneuert". clean-invoice.com
+# "Oberflächenbehandlung Holz" (Stand 16.02.2026): Öl außen "alle 1–2
+# Jahre", so oiled decking is offered yearly.
+RECURRENCE["maler.holzschutz"] = {
+    "cadence": "every_n_months", "interval_months": 36, "price_from_quote": True,
+    "cadence_from": {"bauteil": {"terrassendielen": "yearly"}},
+    "basis_de": "Lasur etwa alle drei Jahre (hausjournal.net, 2022); geölte Terrassendielen "
+                "alle 1 bis 2 Jahre (clean-invoice.com, 2026), Vorschlag jährlich",
+    "source": {"url": "https://www.hausjournal.net/holz-lasieren",
+               "figure": "Dünnschichtlasur etwa alle drei Jahre erneuern",
+               "unit": "Jahre", "as_of": "2022-04-30", "vat": "unknown", "country": "DE"}}
+
 CADENCES = {"weekly", "fortnightly", "monthly", "quarterly", "seasonal", "on_demand",
             "yearly", "every_n_months"}
 

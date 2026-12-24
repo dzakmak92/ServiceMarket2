@@ -228,6 +228,14 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "klima_geraet_bauseits": Claim(forbids=r"Klimagerät"),
     "heizung_teile_nach_befund": Claim(forbids=r"Platine|Wärmetauscher"),
     "foerderung_abgleich": Claim(forbids=r"Förder|Antrag"),
+    # Wave E P06-data-maler-geruest
+    "geruest_enthalten": Claim(needs=r"[Gg]erüst"),
+    "stuck_besichtigung": Claim(forbids=r"[Ss]tuck"),
+    "fassade_risse_enthalten": Claim(needs=r"[Rr]iss", forbids=r"[Pp]utzabplatz|putz_ausbessern"),
+    "fassade_ausbesserung_enthalten": Claim(needs=r"[Pp]utzabplatz"),
+    "fassade_putz_besichtigung": Claim(forbids=r"[Pp]utzabplatz|[Pp]utzsanier|[Rr]iss"),
+    "metall_rost": Claim(forbids=r"[Bb]lank|[Ss]trahl", unpriced=True),
+    "mikrozement_fliesen": Claim(forbids=r"[Ff]liese"),
 }
 
 

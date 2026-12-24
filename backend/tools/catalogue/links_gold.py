@@ -110,6 +110,11 @@ CROSS_SELL = {
         _x("boden.vinyl", "Nach dem Entfernen einen neuen Belag verlegen."),
         _x("boden.laminat", "Nach dem Entfernen einen neuen Belag verlegen.")],
 }
+# Wave E P06-data-maler-geruest (garten-14): a wooden terrace is oiled again
+# every one to two years (clean-invoice.com, Öl außen "alle 1–2 Jahre"); the
+# Holzschutz job prices it with its "Terrassendielen" answer.
+CROSS_SELL["garten.terrasse_holz"] = [
+    _x("maler.holzschutz", "Die Holzterrasse regelmäßig schleifen und ölen lassen.")]
 
 # ── Note targets ────────────────────────────────────────────────────────
 NOTE_TARGETS = {

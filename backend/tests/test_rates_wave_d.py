@@ -168,7 +168,12 @@ SRC_KEYS = {"url", "figure", "unit", "as_of", "vat", "country"}
 def test_de_band_is_the_derived_one_and_the_default_lands_in_it(key):
     row = de_bands.DE_BANDS[key]
     job = E.get_job(key)
-    assert list(job["market_band_de"]) == list(row["band"])
+    band = job["market_band_de"]
+    if key == "maler.fassade":
+        # Wave E P06 (maler-01): the scaffold is in the default price now;
+        # the derived band is the one of the answer without it.
+        band = job["band_by_answer"]["geruest"]["bauseits"]["DE"]
+    assert list(band) == list(row["band"])
     for s in row["sources"]:
         assert s in job["sources"] and set(s) == SRC_KEYS and s["country"] == "DE"
     assert E.band_check(key, "DE")["ok"]

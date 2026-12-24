@@ -574,6 +574,199 @@ PHOTO_REQUESTS = {
                             "Die Außenwand, an der das Außengerät stehen könnte"],
 }
 
+# Wave E P06-data-maler-geruest (maler-19, maler-03/-04/-11, DEMAND.md):
+# customer words for the Maler jobs that had none, the lead form of every
+# Maler job, and the Austrian "Stiegenhaus". Search words follow the
+# measured demand (cat-e/search/volumes.tsv: "Fassadenreinigung",
+# "Garagenboden beschichten", "Epoxidharzboden", "Holzschutz", "Zaun
+# lasieren", "Wände spachteln", "Geländer", "Mikrozement").
+LABELS[("maler.treppenhaus", "job")] = {"AT": "Stiegenhaus streichen"}
+LABELS[("maler.treppenhaus", "q:th_tueren")] = {"AT": "Wohnungstüren stiegenhausseitig lackieren"}
+_P06_ALIASES = {
+    "maler.fassade_reinigen": {"both": ["Fassadenreinigung", "Algen an der Fassade"]},
+    "maler.bodenbeschichtung": {"both": ["Garagenboden beschichten", "Epoxidharzboden",
+                                         "Kellerboden streichen"]},
+    "maler.holzschutz": {"both": ["Holzschutz", "Zaun lasieren", "Gartenzaun streichen",
+                                  "Holzfassade streichen", "Terrasse ölen"]},
+    "maler.spachteln_q3": {"both": ["Wände spachteln", "Wand glatt spachteln"]},
+    "maler.spachteln_q4": {"both": ["Streiflicht spachteln", "Wände spachteln Q4"]},
+    "maler.designtapete": {"both": ["Vliestapete", "Fototapete", "Mustertapete"]},
+    "maler.schimmel_putz": {"both": ["Schimmel im Putz", "Putz erneuern Schimmel"]},
+    "maler.strukturputz": {"both": ["Reibeputz innen", "Dekorputz", "Spachteltechnik"]},
+    "maler.treppenhaus": {"AT": ["Stiegenhaus streichen", "Stiegenhaus ausmalen"],
+                          "DE": ["Treppenhaus renovieren", "Hausflur streichen"]},
+    "maler.metall_lackieren": {"both": ["Geländer streichen", "Geländer lackieren",
+                                        "Metallzaun streichen", "Garagentor streichen"]},
+    "maler.dachuntersicht": {"both": ["Dachvorsprung streichen", "Dachüberstand streichen"]},
+    "maler.mikrozement": {"both": ["Microzement", "Fugenlose Wand", "Fugenloser Boden",
+                                   "Betonoptik Boden"]},
+}
+for _k, _row in _P06_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
+Q_CEILING_M2 = "Wie viele Quadratmeter Decke sind es ungefähr?"
+Q_AREA_M2 = "Wie viele Quadratmeter sind es ungefähr?"
+Q_COUNT_DOORS = "Wie viele Türen sind es?"
+Q_SCAFFOLD = "Braucht es ein Gerüst?"
+O_SCAFFOLD = [("noetig", "Ja, bitte mitbringen"), ("bauseits", "Ist schon vorhanden"),
+              ("nicht_noetig", "Nein, eine Leiter reicht")]
+P_FACADE = "Jede Hausseite ganz, aus etwas Abstand"
+P_SURFACE = "Die Oberfläche aus der Nähe"
+P_WOOD = "Das Holz aus der Nähe, mit verwitterten Stellen"
+BUYER_QUESTIONS.update({
+    "maler.decke": [
+        ("qty", Q_CEILING_M2, None),
+        ("untergrund", "Wie sieht die Decke jetzt aus?",
+         [("putz_gestrichen", None), ("raufaser", None), ("schadhaft", None),
+          ("altbau_leimfarbe", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+        ("stuck", "Gibt es Stuck an der Decke?", None),
+    ],
+    "maler.spachteln_q3": [
+        ("qty", Q_WALL_M2, None),
+        ("untergrund", "Wie sehen die Wände jetzt aus?", O_WALL),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.spachteln_q4": [
+        ("qty", Q_WALL_M2, None),
+        ("untergrund", "Wie sehen die Wände jetzt aus?", O_WALL),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.tapete_entfernen": [
+        ("qty", Q_WALL_M2, None),
+        ("tapetenart", "Welche Tapete ist an der Wand?",
+         [("raufaser_1x", None), ("raufaser_mehrfach", None), ("vlies", None),
+          ("papier_alt", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.tapezieren": [
+        ("qty", Q_WALL_M2, None),
+        ("tapete_typ", "Welche Tapete soll an die Wand?",
+         [("raufaser", None), ("raufaser_vlies", None), ("glasfaser", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.designtapete": [
+        ("qty", Q_WALL_M2, None),
+        ("tapete_typ", "Welche Tapete soll an die Wand?",
+         [("vlies_uni", None), ("muster", None), ("design_foto", None)]),
+        ("material_bauseits", "Haben Sie die Tapete schon gekauft?", None),
+    ],
+    "maler.tuer_lackieren": [
+        ("anzahl", Q_COUNT_DOORS, None),
+        ("altlack", "Wie sieht der Lack jetzt aus?",
+         [("intakt", None), ("abblaetternd", None), ("furnier_roh", None)]),
+        ("tuerart", "Wie sieht das Türblatt aus?", [("glatt", None), ("kassette_glas", None)]),
+    ],
+    "maler.heizkoerper_lackieren": [
+        ("anzahl", "Wie viele Heizkörper sind es?", None),
+        ("typ", "Was für Heizkörper sind es?",
+         [("flach", None), ("rippen", None), ("guss_alt", None)]),
+    ],
+    "maler.holzfenster_streichen": [
+        ("anzahl", "Wie viele Fenster sind es?", None),
+        ("zustand_holz", "Wie sieht das Holz jetzt aus?",
+         [("gut", None), ("verwittert", None), ("schaeden", None)]),
+        ("seiten", "Sollen die Fenster innen, außen oder beidseitig gestrichen werden?",
+         [("beidseitig", None), ("nur_aussen", None), ("nur_innen", None)]),
+    ],
+    "maler.schimmel_putz": [
+        ("flaeche", "Wie groß ist die befallene Fläche ungefähr (m²)?", None),
+        ("ursache", "Gab es einen Wasserschaden?",
+         [("wasserschaden", "Ja, einen Wasserschaden"), ("unbekannt", "Nein oder weiß ich nicht")]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.strukturputz": [
+        ("qty", Q_WALL_M2, None),
+        ("art", "Welche Oberfläche wünschen Sie?",
+         [("rollputz", None), ("reibeputz", None), ("spachtel_dekor", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.risse_sanieren": [
+        ("laenge", "Wie viele Meter Risse sind es zusammen ungefähr?", None),
+        ("breite", "Wie breit sind die Risse?", [("bis_1", None), ("bis_3", None),
+                                                 ("ueber_3", None)]),
+    ],
+    "maler.fassade_reinigen": [
+        ("qty", "Wie viele Quadratmeter Fassade sind es ungefähr?", None),
+        ("verschmutzung", "Was ist auf der Fassade?",
+         [("staub", None), ("algen", None), ("graffiti", None)]),
+        ("geruest", Q_SCAFFOLD, [("noetig", None), ("bauseits", None), ("nicht_noetig", None)]),
+    ],
+    "maler.wdvs": [
+        ("qty", "Wie viele Quadratmeter Fassade sollen gedämmt werden?", None),
+        ("daemmstoff", "Welcher Dämmstoff soll es sein?",
+         [("eps", None), ("mineralwolle", None), ("holzfaser", None)]),
+        ("geruest", Q_SCAFFOLD, O_SCAFFOLD),
+    ],
+    "maler.holzschutz": [
+        ("qty", Q_AREA_M2, None),
+        ("bauteil", "Was soll behandelt werden?",
+         [("zaun", None), ("fassade", None), ("carport", None), ("terrassendielen", None)]),
+        ("zustand_holz", "Wie sieht das Holz jetzt aus?",
+         [("neu", None), ("lasiert_intakt", None), ("vergraut", None)]),
+    ],
+    "maler.bodenbeschichtung": [
+        ("qty", Q_FLOOR_M2, None),
+        ("untergrund_boden", "Was ist jetzt am Boden?",
+         [("beton_neu", None), ("beton_alt", None), ("estrich", None), ("beschichtet", None)]),
+        ("bb_system", "Welche Beschichtung soll es sein?",
+         [("epoxid", None), ("betonfarbe", None)]),
+    ],
+    "maler.treppenhaus": [
+        ("th_flaeche", "Wie viele Quadratmeter Wand und Decke sind es ungefähr?", None),
+        ("untergrund", "Wie sehen die Wände jetzt aus?", O_WALL),
+        ("th_handlauf", "Wie viele Meter Handlauf sollen lackiert werden?", None),
+    ],
+    "maler.metall_lackieren": [
+        ("ml_flaeche", Q_AREA_M2, None),
+        ("ml_bauteil", "Was soll lackiert werden?", [("gelaender", None), ("zaun", None)]),
+        ("ml_zustand", "Wie sieht das Metall jetzt aus?", [("leicht", None), ("stark", None)]),
+    ],
+    "maler.dachuntersicht": [
+        ("du_flaeche", "Wie viele Quadratmeter Untersicht sind es ungefähr?", None),
+        ("du_material", "Woraus ist die Untersicht?", [("holz_lasur", None), ("putz_beton", None)]),
+        ("geruest", Q_SCAFFOLD, O_SCAFFOLD),
+    ],
+    "maler.mikrozement": [
+        ("mz_flaeche", Q_AREA_M2, None),
+        ("mz_bereich", "Wo soll der Mikrozement hin?",
+         [("boden", None), ("wand", None), ("nassbereich", None)]),
+        ("mz_untergrund", "Was ist jetzt dort?",
+         [("estrich_putz", None), ("fliesen", None), ("gipskarton", None)]),
+    ],
+})
+# The façade now prices the scaffold it needs: the customer says which.
+BUYER_QUESTIONS["maler.fassade"] = BUYER_QUESTIONS["maler.fassade"] + [
+    ("geruest", Q_SCAFFOLD, O_SCAFFOLD)]
+PHOTO_REQUESTS.update({
+    "maler.decke": [P_ROOM, "Die Decke im Ganzen, mit Schäden aus der Nähe"],
+    "maler.spachteln_q3": [P_ROOM, P_DAMAGE],
+    "maler.spachteln_q4": [P_ROOM, P_DAMAGE],
+    "maler.tapete_entfernen": [P_ROOM, "Die Tapete aus der Nähe, an einer Ecke angehoben"],
+    "maler.tapezieren": [P_ROOM, P_DAMAGE],
+    "maler.designtapete": [P_ROOM, "Die Wand, die tapeziert werden soll"],
+    "maler.tuer_lackieren": ["Jede Tür ganz, von beiden Seiten", P_SURFACE],
+    "maler.heizkoerper_lackieren": ["Jeden Heizkörper ganz", P_SURFACE],
+    "maler.holzfenster_streichen": ["Jedes Fenster von innen, ganz im Bild", P_WOOD],
+    "maler.schimmel_putz": ["Den Schimmel aus der Nähe",
+                            "Die ganze Wand mit dem Befall, mit Fenster oder Ecke"],
+    "maler.strukturputz": [P_ROOM, P_DAMAGE],
+    "maler.risse_sanieren": ["Die Risse aus der Nähe, mit einem Maßstab daneben",
+                             "Die ganze Wand mit den Rissen"],
+    "maler.fassade_reinigen": [P_FACADE, P_SURFACE],
+    "maler.wdvs": [P_FACADE, "Sockel, Fenster und Dachrand aus der Nähe"],
+    "maler.holzschutz": ["Die ganze Fläche", P_WOOD],
+    "maler.bodenbeschichtung": [P_FLOOR, P_SURFACE],
+    "maler.treppenhaus": ["Das Treppenhaus von unten und von oben",
+                          "Handlauf und Wände aus der Nähe"],
+    "maler.metall_lackieren": ["Das ganze Bauteil", "Rostige Stellen aus der Nähe"],
+    "maler.dachuntersicht": ["Die Untersicht von unten, ganz im Bild", P_FACADE],
+    "maler.mikrozement": ["Die ganze Fläche", P_SURFACE],
+})
+
 COUNTRIES = ("AT", "DE")
 
 
