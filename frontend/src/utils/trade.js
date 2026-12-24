@@ -19,7 +19,7 @@ export const PRO_TRADES = [
   { cat: 'painting', key: 'maler', n: 20 },
   { cat: 'tiling', key: 'fliesen', n: 13 },
   { cat: 'electrical', key: 'elektrik', n: 18 },
-  { cat: 'plumbing', key: 'sanitaer', n: 21 },
+  { cat: 'plumbing', key: 'sanitaer', n: 28 },
   { cat: 'gardening', key: 'garten', n: 20 },
   { cat: 'home_cleaning', key: 'reinigung', n: 10 },
   { cat: 'handyman', key: 'montage', n: 11 },

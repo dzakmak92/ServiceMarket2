@@ -916,6 +916,16 @@ PRICING: dict[str, dict] = {
 }
 
 
+# Wave E P08-data-sanitaer (sanitaer-01): the Stand-WC to wall-hung
+# conversion adds its Vorwand lines (sanitaer_gold_a.WC_VORWAND_OPS, daibau.at
+# and clean-invoice figures there) instead of 60-110 % on the hours and
+# 50-100 % on all material, which also scaled the ceramic away when the
+# customer supplied it. "stand" keeps its discount.
+import sanitaer_gold_a as _p08a  # noqa: E402
+PRICING["montageart"] = _u(uplift={"stand": (-0.15, -0.08)},
+                           adds={"umbau_wandhaengend": list(_p08a.WC_VORWAND_ADDS)})
+
+
 def apply(jobs) -> list:
     """Attach the tables above to the questions they name.
 

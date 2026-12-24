@@ -817,6 +817,56 @@ CROSS_LISTED: dict[str, dict[str, list[str]]] = {
     },
 }
 
+# Wave E P08-data-sanitaer: the new Sanitär jobs (tools/catalogue/
+# sanitaer_gold_a.py, sanitaer_gold_b.py) in the sections they belong to. A
+# leak search and the small repairs are the first call about a leak; the
+# plant in the basement and the fixtures fitted beside the bathroom get a
+# section each, because "Einzelnes Gerät tauschen" would hold thirteen; a
+# water test is a documented check.
+_P08_SECTIONS = {
+    "leck": ["sanitaer.leckortung", "sanitaer.armatur_reparatur", "sanitaer.eckventil",
+             "sanitaer.siphon"],
+    "waerme": ["sanitaer.durchlauferhitzer"],
+    "bad": ["sanitaer.gaeste_wc"],
+    "pruefen": ["sanitaer.legionellenpruefung"],
+}
+for _sec, _keys in _P08_SECTIONS.items():
+    _row = next(r for r in SECTIONS["sanitaer"] if r[0] == _sec)
+    assert not set(_keys) & set(_row[2]), _sec
+    _row[2].extend(_keys)
+_P08_NEW_SECTIONS = [
+    ("anschliessen", "Spüle, Bidet und Duschwanne", [
+        "sanitaer.kuechenanschluss", "sanitaer.bidet", "sanitaer.duschwanne_tausch"]),
+    ("haustechnik", "Hebeanlage, Rückstau und Enthärtung", [
+        "sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung", "sanitaer.rueckstausicherung",
+        "sanitaer.rueckstau_wartung", "sanitaer.enthaertung", "sanitaer.enthaertung_wartung"]),
+]
+_at = [r[0] for r in SECTIONS["sanitaer"]].index("geraet") + 1
+SECTIONS["sanitaer"][_at:_at] = _P08_NEW_SECTIONS
+SECTION_LABELS.update({
+    "sanitaer.anschliessen": {"en": "Sink, bidet and shower tray",
+                              "tr": "Evye, bide ve duş teknesi",
+                              "es": "Fregadero, bidé y plato de ducha"},
+    "sanitaer.haustechnik": {"en": "Lifting unit, backflow and water softening",
+                             "tr": "Pompa istasyonu, geri akış ve su yumuşatma",
+                             "es": "Estación elevadora, reflujo y descalcificación"},
+})
+SECTION_SUBS.update({
+    "sanitaer.anschliessen": {
+        "de": "Küchenspüle, Bidet, Duschwanne",
+        "en": "Kitchen sink, bidet, shower tray",
+        "tr": "Mutfak evyesi, bide, duş teknesi",
+        "es": "Fregadero, bidé, plato de ducha"},
+    "sanitaer.haustechnik": {
+        "de": "Einbauen und warten, im Keller",
+        "en": "Installing and servicing, in the basement",
+        "tr": "Montaj ve bakım, bodrumda",
+        "es": "Instalar y mantener, en el sótano"},
+})
+_geplant = next(z for z in ZONES["sanitaer"] if z[0] == "geplant")[2]
+_geplant[_geplant.index("geraet") + 1:_geplant.index("geraet") + 1] = ["anschliessen",
+                                                                       "haustechnik"]
+
 
 def sections_for(trade: str, job_keys: list[str]) -> list[dict] | None:
     """The section layout for one trade, or None when a flat list is right.

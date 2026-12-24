@@ -25,6 +25,10 @@ def line(est, suffix):
 @pytest.mark.parametrize("job", SAN)
 def test_every_sanitaer_job_lands_in_its_sourced_band(job, country):
     bc = E.band_check(job, country)
+    # Wave E P08-data-sanitaer: a job only one country's pages price has no
+    # band (and is not offered) in the other.
+    if bc is None and job not in {j["key"] for j in E.jobs(country=country)}:
+        pytest.skip(f"{job} has no {country} band")
     assert bc and bc["ok"], bc
 
 

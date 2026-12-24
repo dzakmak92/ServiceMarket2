@@ -578,6 +578,36 @@ NOTES = {
                           "de_country":{"DE":"Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."}},
 }
 
+# Wave E P08-data-sanitaer: notes of the new Sanitär jobs. The intervals are
+# read off the pages cited beside each job (sanitaer_gold_b.py); the norms
+# are quoted as the pages state them, with "bitte prüfen" where the page is
+# not the norm or the law itself.
+_P08_NOTES = {
+  "hebeanlage_wartung": {"severity":"medium","de":"Hebeanlagen sind regelmäßig zu warten (DIN EN 12056-4: Einfamilienhaus jährlich, Mehrfamilienhaus halbjährlich, Gewerbe vierteljährlich; Stand 09/2024, bitte prüfen). Die Wartung ist nicht enthalten."},
+  "hebeanlage_intervall": {"severity":"low","de":"Im Mehrfamilienhaus ist die Wartung alle sechs Monate, im Gewerbe alle drei Monate vorgesehen (DIN EN 12056-4; Stand 09/2024, bitte prüfen). Der Preis gilt je Termin."},
+  "erdarbeiten_bauseits": {"severity":"medium","de":"Erdarbeiten für den Pumpenschacht (Aushub und Verfüllen) sind nicht enthalten."},
+  "rueckstau_wartung": {"severity":"medium","de":"Rückstausicherungen sind nach DIN EN 13564 zweimal im Jahr zu warten (Erftverband, Rückstauhandbuch, Stand 11/2020). Die Wartung ist nicht enthalten."},
+  "rueckstau_intervall": {"severity":"low","de":"Nach DIN EN 13564 ist die Rückstausicherung zweimal im Jahr zu warten (Erftverband, Rückstauhandbuch, Stand 11/2020). Der Preis gilt je Termin."},
+  "rueckstau_boden": {"severity":"medium","de":"Der Bodenbelag über der Öffnung wird nicht wiederhergestellt; Fliesen- und Belagsarbeiten sind nicht enthalten."},
+  "salz_betrieb": {"severity":"low","de":"Regeneriersalz für den Betrieb (etwa 30–80 € im Jahr) ist nicht enthalten."},
+  "legionellen_pflicht": {"severity":"medium","de":"Untersuchungspflicht nach Trinkwasserverordnung für Großanlagen zur Trinkwassererwärmung (ab 400 Liter Speicher oder mehr als 3 Liter Leitungsinhalt): in vermieteten Wohngebäuden mindestens alle drei Jahre (Stand 12/2026, bitte prüfen)."},
+  "legionellen_gewerbe": {"severity":"low","de":"Bei gewerblicher oder öffentlicher Nutzung ist die Untersuchung mindestens jährlich vorgesehen (Stand 12/2026, bitte prüfen)."},
+  "leckortung_oeffnen": {"severity":"medium","de":"Das Öffnen von Wand oder Boden und die Reparatur der Leitung sind nicht enthalten."},
+  "armatur_reparatur_tausch": {"severity":"low","de":"Sind für die Armatur keine Ersatzteile mehr erhältlich, wird ein Tausch gesondert angeboten."},
+  "kueche_ausschnitt": {"severity":"medium","de":"Ein neuer oder vergrößerter Ausschnitt in der Arbeitsplatte ist nicht enthalten."},
+  "duschwanne_fliesen": {"severity":"medium","de":"Beim Wechsel der Duschwanne können angrenzende Fliesen beschädigt werden. Fliesenarbeiten sind nicht enthalten."},
+  "gaeste_wc_umfang": {"severity":"medium","de":"Sanitärobjekte und Armatur sind in der Mittelklasse angesetzt; höherwertige Produkte werden nach Auswahl verrechnet."},
+}
+assert not set(_P08_NOTES) & set(NOTES), "Wave E P08 note duplicates an existing key"
+NOTES.update(_P08_NOTES)
+# sanitaer-09: in Germany a lead pipe is no longer a risk to point out but
+# banned. verbraucherzentrale.de "Bleileitungen verboten" (Stand 02.02.2026,
+# opened 24.12.2026): "Seit dem 12. Januar 2026 sind Bleirohre und
+# bleihaltige Bauteile verboten." The law itself (TrinkwV) could not be
+# opened (gesetze-im-internet.de 503), hence "bitte prüfen".
+assert "de_country" not in NOTES["bleirohre_vor_1970"]
+NOTES["bleirohre_vor_1970"]["de_country"] = {"DE": "Bleileitungen sind gesundheitsschädlich. Seit dem 12. Januar 2026 sind Bleirohre und bleihaltige Bauteile in der Trinkwasser-Installation verboten (Verbraucherzentrale, Stand 02.02.2026, bitte prüfen). Wird Blei vorgefunden, ist der gesamte Strang zu tauschen; dies ist im Angebot nicht enthalten."}
+
 # ── Notes belong to the job they describe ────────────────────────────────
 #
 # A note is a term the customer is held to, and the pro who sends the quote

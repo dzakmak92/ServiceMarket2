@@ -2468,7 +2468,10 @@
     },
     "bleirohre_vor_1970": {
       "severity": "critical",
-      "de": "Bleileitungen sind gesundheitsschädlich und in Gebäuden vor 1970 möglich. Wird Blei vorgefunden, ist der gesamte Strang zu tauschen; dies ist im Angebot nicht enthalten."
+      "de": "Bleileitungen sind gesundheitsschädlich und in Gebäuden vor 1970 möglich. Wird Blei vorgefunden, ist der gesamte Strang zu tauschen; dies ist im Angebot nicht enthalten.",
+      "de_country": {
+        "DE": "Bleileitungen sind gesundheitsschädlich. Seit dem 12. Januar 2026 sind Bleirohre und bleihaltige Bauteile in der Trinkwasser-Installation verboten (Verbraucherzentrale, Stand 02.02.2026, bitte prüfen). Wird Blei vorgefunden, ist der gesamte Strang zu tauschen; dies ist im Angebot nicht enthalten."
+      }
     },
     "kein_absperrventil": {
       "severity": "high",
@@ -3122,6 +3125,64 @@
       "de_country": {
         "DE": "Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."
       }
+    },
+    "hebeanlage_wartung": {
+      "severity": "medium",
+      "de": "Hebeanlagen sind regelmäßig zu warten (DIN EN 12056-4: Einfamilienhaus jährlich, Mehrfamilienhaus halbjährlich, Gewerbe vierteljährlich; Stand 09/2024, bitte prüfen). Die Wartung ist nicht enthalten.",
+      "target_job_key": "sanitaer.hebeanlage_wartung"
+    },
+    "hebeanlage_intervall": {
+      "severity": "low",
+      "de": "Im Mehrfamilienhaus ist die Wartung alle sechs Monate, im Gewerbe alle drei Monate vorgesehen (DIN EN 12056-4; Stand 09/2024, bitte prüfen). Der Preis gilt je Termin."
+    },
+    "erdarbeiten_bauseits": {
+      "severity": "medium",
+      "de": "Erdarbeiten für den Pumpenschacht (Aushub und Verfüllen) sind nicht enthalten."
+    },
+    "rueckstau_wartung": {
+      "severity": "medium",
+      "de": "Rückstausicherungen sind nach DIN EN 13564 zweimal im Jahr zu warten (Erftverband, Rückstauhandbuch, Stand 11/2020). Die Wartung ist nicht enthalten.",
+      "target_job_key": "sanitaer.rueckstau_wartung"
+    },
+    "rueckstau_intervall": {
+      "severity": "low",
+      "de": "Nach DIN EN 13564 ist die Rückstausicherung zweimal im Jahr zu warten (Erftverband, Rückstauhandbuch, Stand 11/2020). Der Preis gilt je Termin."
+    },
+    "rueckstau_boden": {
+      "severity": "medium",
+      "de": "Der Bodenbelag über der Öffnung wird nicht wiederhergestellt; Fliesen- und Belagsarbeiten sind nicht enthalten."
+    },
+    "salz_betrieb": {
+      "severity": "low",
+      "de": "Regeneriersalz für den Betrieb (etwa 30–80 € im Jahr) ist nicht enthalten."
+    },
+    "legionellen_pflicht": {
+      "severity": "medium",
+      "de": "Untersuchungspflicht nach Trinkwasserverordnung für Großanlagen zur Trinkwassererwärmung (ab 400 Liter Speicher oder mehr als 3 Liter Leitungsinhalt): in vermieteten Wohngebäuden mindestens alle drei Jahre (Stand 12/2026, bitte prüfen)."
+    },
+    "legionellen_gewerbe": {
+      "severity": "low",
+      "de": "Bei gewerblicher oder öffentlicher Nutzung ist die Untersuchung mindestens jährlich vorgesehen (Stand 12/2026, bitte prüfen)."
+    },
+    "leckortung_oeffnen": {
+      "severity": "medium",
+      "de": "Das Öffnen von Wand oder Boden und die Reparatur der Leitung sind nicht enthalten."
+    },
+    "armatur_reparatur_tausch": {
+      "severity": "low",
+      "de": "Sind für die Armatur keine Ersatzteile mehr erhältlich, wird ein Tausch gesondert angeboten."
+    },
+    "kueche_ausschnitt": {
+      "severity": "medium",
+      "de": "Ein neuer oder vergrößerter Ausschnitt in der Arbeitsplatte ist nicht enthalten."
+    },
+    "duschwanne_fliesen": {
+      "severity": "medium",
+      "de": "Beim Wechsel der Duschwanne können angrenzende Fliesen beschädigt werden. Fliesenarbeiten sind nicht enthalten."
+    },
+    "gaeste_wc_umfang": {
+      "severity": "medium",
+      "de": "Sanitärobjekte und Armatur sind in der Mittelklasse angesetzt; höherwertige Produkte werden nach Auswahl verrechnet."
     }
   },
   "jobs": [
@@ -22608,6 +22669,22 @@
       "band_basis": "total",
       "sources": [
         {
+          "url": "https://www.daibau.at/baukostenrechner/klempner",
+          "figure": "Eckventil austauschen 70–210 €/kpl; Siphon austauschen 80–240 €/kpl; undichte Armatur reparieren 80–300 €/kpl; Bidet montieren/austauschen 320–790 €/kpl; Küchenspüle und Armatur montieren/austauschen 290–1.020 €/kpl; Vorwand: Lieferung UP-Spülkasten mit Vorwandelement 150–330, Lieferung Betätigungsplatte 30–180, Montage 180–390, gesamt 360–900 €/kpl",
+          "unit": "Stk",
+          "as_of": "2026-03-26",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/gaeste-wc-renovieren-kosten",
+          "figure": "Gäste-WC Teilsanierung 2.500–5.000 €, Komplettsanierung 4.000–8.000 €; Stand-WC Mittelklasse 300–600, Waschbecken mit Unterschrank 500–1.000, Armatur 100–300 €; Vorwandelement Material 200–400, Einbau 300–600 €; neue Fliesen (2,5 m²) 1.000–1.800, alte Fliesen entfernen 300–500 €; Elektro 150–500, Maler 50–150 €; Umbau Stand- auf Wand-WC gesamt 1.000–2.000 €",
+          "unit": "Stk",
+          "as_of": "2026-04-07",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
           "url": "https://www.infina.at/ratgeber/badsanierung/",
           "figure": "WC 600-2.700 inkl. Montage (mit Vorwand)",
           "unit": "Stk",
@@ -22664,6 +22741,20 @@
       "condition_axis": "wohnung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "band_by_answer": {
+        "montageart": {
+          "umbau_wandhaengend": {
+            "AT": [
+              960,
+              2413
+            ],
+            "DE": [
+              1000,
+              2000
+            ]
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "anzahl",
@@ -22709,20 +22800,19 @@
             "stand": [
               -0.15,
               -0.08
-            ],
-            "umbau_wandhaengend": [
-              0.6,
-              1.1
             ]
           },
-          "material_uplift": {
-            "umbau_wandhaengend": [
-              0.5,
-              1.0
-            ]
-          },
+          "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "umbau_wandhaengend": [
+              "vorwandelement",
+              "betaetigungsplatte",
+              "vorwand_montage",
+              "anschluss_umbau"
+            ]
+          }
         },
         {
           "key": "spuelkasten",
@@ -22954,6 +23044,98 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "vorwandelement",
+          "label_de": "Vorwandelement mit Unterputz-Spülkasten",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            150,
+            330
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "betaetigungsplatte",
+          "label_de": "Betätigungsplatte",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30,
+            180
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "vorwand_montage",
+          "label_de": "Vorwandelement setzen, befestigen und anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.8,
+            3.9
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anschluss_umbau",
+          "label_de": "Abwasser- und Wasseranschluss vom Boden in die Wand umlegen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            3.5
+          ],
+          "material_per_unit": [
+            30,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         }
@@ -27252,12 +27434,10 @@
       ],
       "aliases_de_at": [
         "Wasserhahn tauschen",
-        "Wasserhahn tropft",
         "Mischbatterie tauschen"
       ],
       "aliases_de_de": [
         "Wasserhahn tauschen",
-        "Wasserhahn tropft",
         "Mischbatterie tauschen"
       ],
       "buyer_questions": [
@@ -28938,12 +29118,16 @@
       "aliases_de_at": [
         "Boiler tauschen",
         "kein Warmwasser",
+        "Brauchwasserwärmepumpe",
+        "Warmwasser-Wärmepumpe",
         "Boiler tropft",
         "Boiler kaputt"
       ],
       "aliases_de_de": [
         "Boiler tauschen",
         "kein Warmwasser",
+        "Brauchwasserwärmepumpe",
+        "Warmwasser-Wärmepumpe",
         "Warmwasserspeicher tauschen",
         "kein warmes Wasser"
       ],
@@ -29343,7 +29527,9 @@
       "aliases_de_de": [
         "Steigleitung erneuern",
         "Wasserleitung tauschen",
-        "Strangsanierung"
+        "Strangsanierung",
+        "Bleileitung austauschen",
+        "Bleirohre tauschen"
       ]
     },
     {
@@ -50899,6 +51085,4024 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ]
+    },
+    {
+      "key": "sanitaer.eckventil",
+      "trade": "sanitaer",
+      "label_de": "Eckventil tauschen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        70,
+        210
+      ],
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klempner",
+          "figure": "Eckventil austauschen 70–210 €/kpl; Siphon austauschen 80–240 €/kpl; undichte Armatur reparieren 80–300 €/kpl; Bidet montieren/austauschen 320–790 €/kpl; Küchenspüle und Armatur montieren/austauschen 290–1.020 €/kpl; Vorwand: Lieferung UP-Spülkasten mit Vorwandelement 150–330, Lieferung Betätigungsplatte 30–180, Montage 180–390, gesamt 360–900 €/kpl",
+          "unit": "Stk",
+          "as_of": "2026-03-26",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-26",
+        "DE": "2026-03-26"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "ev_absperr",
+          "label_de": "Funktionierendes Absperrventil vor dem Eckventil?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": true,
+          "note_if": {
+            "False": "kein_absperrventil"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "tausch",
+          "label_de": "Wasser absperren, Eckventil tauschen, Dichtheit prüfen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "ventil",
+          "label_de": "Eckventil mit Anschlussschlauch",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Eckventil tauschen",
+        "Eckventil undicht",
+        "Eckventil tropft"
+      ],
+      "aliases_de_de": [
+        "Eckventil tauschen",
+        "Eckventil undicht",
+        "Eckventil tropft"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Eckventile sollen getauscht werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "ev_absperr",
+          "maps_to": "ev_absperr",
+          "label_de": "Lässt sich das Wasser in der Wohnung absperren?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Das Eckventil unter dem Waschbecken bzw. hinter dem WC"
+      ]
+    },
+    {
+      "key": "sanitaer.siphon",
+      "trade": "sanitaer",
+      "label_de": "Siphon tauschen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        80,
+        240
+      ],
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klempner",
+          "figure": "Eckventil austauschen 70–210 €/kpl; Siphon austauschen 80–240 €/kpl; undichte Armatur reparieren 80–300 €/kpl; Bidet montieren/austauschen 320–790 €/kpl; Küchenspüle und Armatur montieren/austauschen 290–1.020 €/kpl; Vorwand: Lieferung UP-Spülkasten mit Vorwandelement 150–330, Lieferung Betätigungsplatte 30–180, Montage 180–390, gesamt 360–900 €/kpl",
+          "unit": "Stk",
+          "as_of": "2026-03-26",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-26",
+        "DE": "2026-03-26"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "tausch",
+          "label_de": "Alten Siphon abbauen, neuen montieren, Dichtheit prüfen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.9
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "siphon",
+          "label_de": "Siphon mit Dichtungen",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Siphon tauschen",
+        "Siphon undicht",
+        "Geruchsverschluss tauschen"
+      ],
+      "aliases_de_de": [
+        "Siphon tauschen",
+        "Siphon undicht",
+        "Geruchsverschluss tauschen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Siphons sollen getauscht werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Siphon unter dem Becken"
+      ]
+    },
+    {
+      "key": "sanitaer.armatur_reparatur",
+      "trade": "sanitaer",
+      "label_de": "Undichte Armatur reparieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        80,
+        300
+      ],
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klempner",
+          "figure": "Eckventil austauschen 70–210 €/kpl; Siphon austauschen 80–240 €/kpl; undichte Armatur reparieren 80–300 €/kpl; Bidet montieren/austauschen 320–790 €/kpl; Küchenspüle und Armatur montieren/austauschen 290–1.020 €/kpl; Vorwand: Lieferung UP-Spülkasten mit Vorwandelement 150–330, Lieferung Betätigungsplatte 30–180, Montage 180–390, gesamt 360–900 €/kpl",
+          "unit": "Stk",
+          "as_of": "2026-03-26",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-26",
+        "DE": "2026-03-26"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [],
+      "note_keys": [
+        "armatur_reparatur_tausch"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "reparatur",
+          "label_de": "Armatur zerlegen, Kartusche bzw. Oberteil und Dichtungen tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "teile",
+          "label_de": "Kartusche, Oberteil oder Dichtungen",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Wasserhahn tropft",
+        "Armatur reparieren",
+        "Wasserhahn reparieren",
+        "Armatur undicht"
+      ],
+      "aliases_de_de": [
+        "Wasserhahn tropft",
+        "Armatur reparieren",
+        "Wasserhahn reparieren",
+        "Armatur undicht"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Armaturen tropfen oder sind undicht?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Armatur von vorne, mit dem Markennamen falls sichtbar"
+      ]
+    },
+    {
+      "key": "sanitaer.bidet",
+      "trade": "sanitaer",
+      "label_de": "Bidet montieren oder tauschen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        320,
+        790
+      ],
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klempner",
+          "figure": "Eckventil austauschen 70–210 €/kpl; Siphon austauschen 80–240 €/kpl; undichte Armatur reparieren 80–300 €/kpl; Bidet montieren/austauschen 320–790 €/kpl; Küchenspüle und Armatur montieren/austauschen 290–1.020 €/kpl; Vorwand: Lieferung UP-Spülkasten mit Vorwandelement 150–330, Lieferung Betätigungsplatte 30–180, Montage 180–390, gesamt 360–900 €/kpl",
+          "unit": "Stk",
+          "as_of": "2026-03-26",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-26",
+        "DE": "2026-03-26"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "wohnung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "bi_liefert",
+          "label_de": "Wer liefert das Bidet?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "keramik"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "altgeraet_entsorgung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Altes Bidet demontieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            15,
+            25
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "keramik",
+          "label_de": "Bidet-Keramik",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            120,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Bidet montieren, Armatur und Ablauf anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            2.0
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Bidet montieren",
+        "Bidet tauschen",
+        "Bidet einbauen"
+      ],
+      "aliases_de_de": [
+        "Bidet montieren",
+        "Bidet tauschen",
+        "Bidet einbauen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "bi_liefert",
+          "maps_to": "bi_liefert",
+          "label_de": "Besorgen Sie das neue Produkt selbst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunde",
+              "Ja, ich besorge es selbst"
+            ],
+            [
+              "installateur",
+              "Nein, bitte mitbringen"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Platz für das Bidet mit den Anschlüssen"
+      ]
+    },
+    {
+      "key": "sanitaer.kuechenanschluss",
+      "trade": "sanitaer",
+      "label_de": "Küchenspüle und Armatur anschließen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        290,
+        1020
+      ],
+      "market_band_de": null,
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klempner",
+          "figure": "Eckventil austauschen 70–210 €/kpl; Siphon austauschen 80–240 €/kpl; undichte Armatur reparieren 80–300 €/kpl; Bidet montieren/austauschen 320–790 €/kpl; Küchenspüle und Armatur montieren/austauschen 290–1.020 €/kpl; Vorwand: Lieferung UP-Spülkasten mit Vorwandelement 150–330, Lieferung Betätigungsplatte 30–180, Montage 180–390, gesamt 360–900 €/kpl",
+          "unit": "Stk",
+          "as_of": "2026-03-26",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-26",
+        "DE": "2026-03-26"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "wohnung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "ka_liefert",
+          "label_de": "Wer liefert Spüle und Armatur?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "spuele",
+              "armatur"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "altgeraet_entsorgung",
+        "kueche_ausschnitt"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Alte Spüle und Armatur abbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            8,
+            15
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "spuele",
+          "label_de": "Einbauspüle",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            100,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "armatur",
+          "label_de": "Küchenarmatur",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            60,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Spüle einsetzen, Armatur, Eckventile und Siphon anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            3.5
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Spüle anschließen",
+        "Küchenspüle tauschen",
+        "Küchenarmatur tauschen",
+        "Spülbecken anschließen"
+      ],
+      "aliases_de_de": [
+        "Spüle anschließen",
+        "Küchenspüle tauschen",
+        "Küchenarmatur tauschen",
+        "Spülbecken anschließen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ka_liefert",
+          "maps_to": "ka_liefert",
+          "label_de": "Besorgen Sie Spüle und Armatur selbst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunde",
+              "Ja, ich besorge es selbst"
+            ],
+            [
+              "installateur",
+              "Nein, bitte mitbringen"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Unterschrank der Spüle mit den Anschlüssen geöffnet"
+      ]
+    },
+    {
+      "key": "sanitaer.duschwanne_tausch",
+      "trade": "sanitaer",
+      "label_de": "Duschwanne tauschen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.2
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        400,
+        1660
+      ],
+      "market_band_de": [
+        1100,
+        1650
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/badsanierung",
+          "figure": "Duschtasse komplett 300–1.500 € (Lieferung 95–730, Montage 150–600); Badewanne oder Duschtasse entfernen 100–160 €",
+          "unit": "Stk",
+          "as_of": "2025-11-28",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.schwaebisch-hall.de/gut-zu-wissen/modernisieren/badsanierung-kosten.html",
+          "figure": "BKI (Stand 3. Quartal 2026, netto): Duschwanne 80x80 komplett ca. 1.495 €/Stk, Duschwanne abbrechen ca. 125 €/Stk; Rechner (Stand 9/2025): Duschwanne 910 € + 200 € Arbeitslohn",
+          "unit": "Stk",
+          "as_of": "2025-09-04",
+          "vat": "net",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2025-11-28",
+        "DE": "2025-09-04"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "wohnung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "dw_liefert",
+          "label_de": "Wer liefert die Duschwanne?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "wanne"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "altgeraet_entsorgung",
+        "duschwanne_fliesen"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Alte Duschwanne ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            30,
+            60
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "wanne",
+          "label_de": "Duschwanne (Stahl-Email oder Acryl, Standardmaß)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            150,
+            500
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "einbau",
+          "label_de": "Duschwanne setzen, Ablauf anschließen, Randabdichtung, Silikonfuge",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            5.0
+          ],
+          "material_per_unit": [
+            60,
+            140
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Duschwanne tauschen",
+        "Duschtasse tauschen",
+        "Duschwanne erneuern",
+        "Duschtasse erneuern"
+      ],
+      "aliases_de_de": [
+        "Duschwanne tauschen",
+        "Duschtasse tauschen",
+        "Duschwanne erneuern"
+      ],
+      "buyer_questions": [
+        {
+          "key": "dw_liefert",
+          "maps_to": "dw_liefert",
+          "label_de": "Besorgen Sie das neue Produkt selbst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunde",
+              "Ja, ich besorge es selbst"
+            ],
+            [
+              "installateur",
+              "Nein, bitte mitbringen"
+            ]
+          ]
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wohnt während der Arbeiten jemand in der Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Neubau, noch nicht bezogen"
+            ],
+            [
+              "renovierung_leer",
+              "Nein, die Wohnung ist leer"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Ja, sie ist bewohnt"
+            ],
+            [
+              "altbau_bewohnt",
+              "Ja, ein bewohnter Altbau"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Dusche mit der Wanne und den Fliesen ringsum"
+      ]
+    },
+    {
+      "key": "sanitaer.gaeste_wc",
+      "trade": "sanitaer",
+      "label_de": "Gäste-WC sanieren",
+      "unit": "Stk",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        2500,
+        5000
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/gaeste-wc-renovieren-kosten",
+          "figure": "Gäste-WC Teilsanierung 2.500–5.000 €, Komplettsanierung 4.000–8.000 €; Stand-WC Mittelklasse 300–600, Waschbecken mit Unterschrank 500–1.000, Armatur 100–300 €; Vorwandelement Material 200–400, Einbau 300–600 €; neue Fliesen (2,5 m²) 1.000–1.800, alte Fliesen entfernen 300–500 €; Elektro 150–500, Maler 50–150 €; Umbau Stand- auf Wand-WC gesamt 1.000–2.000 €",
+          "unit": "Stk",
+          "as_of": "2026-04-07",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-04-07",
+        "DE": "2026-04-07"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "wohnung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "gw_umfang": {
+          "komplett": {
+            "DE": [
+              4000,
+              8000
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "gw_umfang",
+          "label_de": "Umfang",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "teil",
+              "Teilsanierung: WC, Waschbecken, Armatur, Fliesen im Spritzbereich"
+            ],
+            [
+              "komplett",
+              "Komplettsanierung mit Vorwand, Fliesen an Wand und Boden"
+            ]
+          ],
+          "affects": "variant",
+          "default": "teil",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "komplett": [
+              "fliesen_teil"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "komplett": [
+              "fliesen_abbruch",
+              "fliesen_komplett",
+              "vorwand",
+              "elektro",
+              "maler"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "altgeraet_entsorgung",
+        "gaeste_wc_umfang"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "WC, Waschbecken und Armatur demontieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            40,
+            70
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "wc",
+          "label_de": "WC-Keramik mit Sitz (Mittelklasse)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            300,
+            600
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "wc_montage",
+          "label_de": "WC montieren und anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.8
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "waschtisch",
+          "label_de": "Handwaschbecken mit Unterschrank (Mittelklasse)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            500,
+            1000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "armatur",
+          "label_de": "Waschtischarmatur (Mittelklasse)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            100,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "waschtisch_montage",
+          "label_de": "Waschbecken und Armatur montieren und anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            2.0
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fliesen_teil",
+          "label_de": "Wandfliesen im Spritzbereich erneuern (bis 2,5 m²)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            10.0,
+            16.0
+          ],
+          "material_per_unit": [
+            150,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "fliesen"
+        },
+        {
+          "key": "fliesen_abbruch",
+          "label_de": "Alte Wand- und Bodenfliesen entfernen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            7.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            150,
+            250
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "fliesen"
+        },
+        {
+          "key": "fliesen_komplett",
+          "label_de": "Wand- und Bodenfliesen neu verlegen, Abdichtung im Spritzbereich",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            22.0,
+            34.0
+          ],
+          "material_per_unit": [
+            400,
+            800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "fliesen"
+        },
+        {
+          "key": "vorwand",
+          "label_de": "Vorwandelement mit Unterputz-Spülkasten setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.3,
+            6.5
+          ],
+          "material_per_unit": [
+            200,
+            400
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "elektro",
+          "label_de": "Licht und Steckdose erneuern (Elektriker)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            4.0
+          ],
+          "material_per_unit": [
+            30,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "elektrik"
+        },
+        {
+          "key": "maler",
+          "label_de": "Decke und Wandflächen streichen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            2.0
+          ],
+          "material_per_unit": [
+            15,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "maler"
+        }
+      ],
+      "aliases_de_at": [
+        "Gäste-WC renovieren",
+        "Gäste-WC sanieren",
+        "Gästetoilette renovieren",
+        "Gäste WC erneuern"
+      ],
+      "aliases_de_de": [
+        "Gäste-WC renovieren",
+        "Gäste-WC sanieren",
+        "Gästetoilette renovieren",
+        "Gäste WC erneuern"
+      ],
+      "buyer_questions": [
+        {
+          "key": "gw_umfang",
+          "maps_to": "gw_umfang",
+          "label_de": "Was soll erneuert werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "teil",
+              "WC, Waschbecken und die Fliesen am Waschbecken"
+            ],
+            [
+              "komplett",
+              "Alles, auch alle Fliesen und ein Wand-WC"
+            ]
+          ]
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wohnt während der Arbeiten jemand in der Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Neubau, noch nicht bezogen"
+            ],
+            [
+              "renovierung_leer",
+              "Nein, die Wohnung ist leer"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Ja, sie ist bewohnt"
+            ],
+            [
+              "altbau_bewohnt",
+              "Ja, ein bewohnter Altbau"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert"
+      ]
+    },
+    {
+      "key": "sanitaer.hebeanlage",
+      "trade": "sanitaer",
+      "label_de": "Hebeanlage einbauen oder tauschen",
+      "unit": "Stk",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        2000,
+        4000
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/hebeanlage-kosten",
+          "figure": "Hebeanlage im Schnitt 300–4.500 €; Grauwasser klein 300–500 €; Schwarzwasser klein bis mittel 1.500–3.000 €; Einbau (nicht steckerfertig) 500–1.000 €; Pumpenschacht 500–2.000 €; Wartung 100–200 € je Termin",
+          "unit": "Stk",
+          "as_of": "2022-02-10",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.hausjournal.net/hebeanlage-wartung",
+          "figure": "Wartung nach DIN EN 12056-4: Einfamilienhaus jährlich, Mehrfamilienhaus alle sechs Monate, Gewerbe vierteljährlich (keine Preise)",
+          "unit": "Monate",
+          "as_of": "2024-09-23",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2024-09-23",
+        "DE": "2024-09-23"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "service_job": "sanitaer.hebeanlage_wartung",
+        "first_after_months": 12,
+        "basis_de": "Erste Wartung 12 Monate nach dem Einbau; danach: DIN EN 12056-4 laut hausjournal.net (09/2024): Einfamilienhaus jährlich, Mehrfamilienhaus halbjährlich, Gewerbe vierteljährlich (bitte prüfen)"
+      },
+      "band_by_answer": {
+        "hb_typ": {
+          "schmutzwasser": {
+            "DE": [
+              800,
+              1500
+            ]
+          }
+        },
+        "hb_schacht": {
+          "True": {
+            "DE": [
+              2500,
+              6000
+            ]
+          }
+        }
+      },
+      "cross_sell": [
+        {
+          "job_key": "sanitaer.hebeanlage_wartung",
+          "reason_de": "Regelmäßige Wartung der neuen Hebeanlage.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "hb_typ",
+          "label_de": "Art der Anlage",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "faekalien",
+              "Fäkalienhebeanlage (mit WC-Anschluss)"
+            ],
+            [
+              "schmutzwasser",
+              "Schmutzwasser ohne Fäkalien (Waschmaschine, Dusche)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "faekalien",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "schmutzwasser": [
+              -0.87,
+              -0.78
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "schmutzwasser": [
+              "geraet"
+            ]
+          }
+        },
+        {
+          "key": "hb_schacht",
+          "label_de": "Pumpenschacht außen neu setzen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "erdarbeiten_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "schacht"
+            ]
+          }
+        },
+        {
+          "key": "hb_alt",
+          "label_de": "Alte Anlage ausbauen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "ausbau",
+              "entsorgung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "hebeanlage_wartung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "ausbau",
+          "label_de": "Alte Anlage entleeren, abklemmen und ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Altanlage",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geraet",
+          "label_de": "Hebeanlage",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1500,
+            3000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "einbau",
+          "label_de": "Einbau, Druckleitung mit Rückstauschleife, Entlüftung, Probelauf",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            5.5,
+            11.0
+          ],
+          "material_per_unit": [
+            50,
+            150
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schacht",
+          "label_de": "Pumpenschacht liefern und setzen",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            500,
+            2000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Hebeanlage",
+        "Hebeanlage einbauen",
+        "Fäkalienhebeanlage",
+        "Abwasserhebeanlage",
+        "Hebeanlage tauschen"
+      ],
+      "aliases_de_de": [
+        "Hebeanlage",
+        "Hebeanlage einbauen",
+        "Fäkalienhebeanlage",
+        "Abwasserhebeanlage",
+        "Hebeanlage tauschen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hb_typ",
+          "maps_to": "hb_typ",
+          "label_de": "Was soll die Anlage abpumpen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "faekalien",
+              "Auch das Abwasser eines WCs"
+            ],
+            [
+              "schmutzwasser",
+              "Nur Waschmaschine, Dusche oder Waschbecken"
+            ]
+          ]
+        },
+        {
+          "key": "hb_alt",
+          "maps_to": "hb_alt",
+          "label_de": "Ist schon eine alte Hebeanlage da, die raus muss?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "hb_schacht",
+          "maps_to": "hb_schacht",
+          "label_de": "Soll die Anlage außen in einen Schacht?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Aufstellort im Keller mit Zulauf und Abfluss",
+        "Das Typenschild des Geräts"
+      ]
+    },
+    {
+      "key": "sanitaer.hebeanlage_wartung",
+      "trade": "sanitaer",
+      "label_de": "Hebeanlage warten",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        100,
+        200
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/hebeanlage-kosten",
+          "figure": "Hebeanlage im Schnitt 300–4.500 €; Grauwasser klein 300–500 €; Schwarzwasser klein bis mittel 1.500–3.000 €; Einbau (nicht steckerfertig) 500–1.000 €; Pumpenschacht 500–2.000 €; Wartung 100–200 € je Termin",
+          "unit": "Stk",
+          "as_of": "2022-02-10",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.hausjournal.net/hebeanlage-wartung",
+          "figure": "Wartung nach DIN EN 12056-4: Einfamilienhaus jährlich, Mehrfamilienhaus alle sechs Monate, Gewerbe vierteljährlich (keine Preise)",
+          "unit": "Monate",
+          "as_of": "2024-09-23",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2024-09-23",
+        "DE": "2024-09-23"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": true,
+        "cadence_from": {
+          "hw_objekt": {
+            "efh": "yearly",
+            "mfh": {
+              "cadence": "every_n_months",
+              "interval_months": 6
+            },
+            "gewerbe": {
+              "cadence": "every_n_months",
+              "interval_months": 3
+            }
+          }
+        },
+        "basis_de": "DIN EN 12056-4 laut hausjournal.net (09/2024): Einfamilienhaus jährlich, Mehrfamilienhaus halbjährlich, Gewerbe vierteljährlich (bitte prüfen)",
+        "source": {
+          "url": "https://www.hausjournal.net/hebeanlage-wartung",
+          "figure": "Wartung nach DIN EN 12056-4: Einfamilienhaus jährlich, Mehrfamilienhaus alle sechs Monate, Gewerbe vierteljährlich (keine Preise)",
+          "unit": "Monate",
+          "as_of": "2024-09-23",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      },
+      "guided_form": [
+        {
+          "key": "hw_objekt",
+          "label_de": "Gebäude",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "efh",
+              "Einfamilienhaus"
+            ],
+            [
+              "mfh",
+              "Mehrfamilienhaus"
+            ],
+            [
+              "gewerbe",
+              "Gewerbe"
+            ]
+          ],
+          "affects": "note",
+          "default": "efh",
+          "note_if": {
+            "mfh": "hebeanlage_intervall",
+            "gewerbe": "hebeanlage_intervall"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hw_letzte",
+          "label_de": "Letzte Wartung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "unter_2j",
+          "note_if": {
+            "ueber_2j": "wartungsstau"
+          },
+          "help_de": "",
+          "uplift": {
+            "ueber_2j": [
+              0.15,
+              0.3
+            ]
+          },
+          "material_uplift": {
+            "ueber_2j": [
+              0.15,
+              0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "wartung",
+          "label_de": "Sichtprüfung, Reinigung, Funktions- und Alarmprüfung, Protokoll",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.4
+          ],
+          "material_per_unit": [
+            10,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Hebeanlage warten",
+        "Hebeanlage Wartung",
+        "Wartung Fäkalienhebeanlage"
+      ],
+      "aliases_de_de": [
+        "Hebeanlage warten",
+        "Hebeanlage Wartung",
+        "Wartung Fäkalienhebeanlage"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hw_objekt",
+          "maps_to": "hw_objekt",
+          "label_de": "In welchem Gebäude steht die Anlage?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "efh",
+              "Einfamilienhaus"
+            ],
+            [
+              "mfh",
+              "Mehrfamilienhaus"
+            ],
+            [
+              "gewerbe",
+              "Gewerbe"
+            ]
+          ]
+        },
+        {
+          "key": "hw_letzte",
+          "maps_to": "hw_letzte",
+          "label_de": "Wann wurde die Anlage zuletzt gewartet?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ]
+        },
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Hebeanlagen sollen gewartet werden?",
+          "type": "number",
+          "unit": "Stk"
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Gerät mit den Anschlüssen",
+        "Das Typenschild des Geräts"
+      ]
+    },
+    {
+      "key": "sanitaer.rueckstausicherung",
+      "trade": "sanitaer",
+      "label_de": "Rückstauklappe einbauen (Rückstausicherung)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.2
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        650,
+        2500
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/kellerablauf-rueckstauklappe-nachruesten",
+          "figure": "Einfache Rückstauklappe ab 95 €, Material 95–200 €; weiteres Material 50–100 €; Fachbetrieb Arbeitslohn 500–800 €; Budget gesamt 1.500–2.500 €",
+          "unit": "Stk",
+          "as_of": "2024-08-18",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.hausjournal.net/rueckstauklappe-abwasser-kosten",
+          "figure": "Rückstausicherung im Schnitt 2.000–6.000 €; einfachere elektrische 1.500–2.000 €, aufwendigere 2.000–4.000 €; Nachrüstung im Altbau zusätzlich 1.500–3.000 € Einbau; Inspektion 50–200 €",
+          "unit": "Stk",
+          "as_of": "2022-11-01",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.erftverband.de/wp-content/uploads/2021/12/rueckstauhandbuch-nov-2021-web.pdf",
+          "figure": "Rückstausicherung regelmäßig warten und reinigen: nach DIN EN 13564 zweimal pro Jahr",
+          "unit": "Monate",
+          "as_of": "2020-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2024-08-18",
+        "DE": "2024-08-18"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 6,
+        "price_from_quote": false,
+        "service_job": "sanitaer.rueckstau_wartung",
+        "first_after_months": 6,
+        "basis_de": "Erste Wartung 6 Monate nach dem Einbau; danach: DIN EN 13564: zweimal im Jahr (Erftverband, Rückstauhandbuch, Stand 11/2020)"
+      },
+      "band_by_answer": {
+        "rs_art": {
+          "elektrisch": {
+            "DE": [
+              1500,
+              4000
+            ]
+          }
+        },
+        "rs_boden": {
+          "True": {
+            "DE": [
+              2000,
+              6000
+            ]
+          }
+        }
+      },
+      "cross_sell": [
+        {
+          "job_key": "sanitaer.rueckstau_wartung",
+          "reason_de": "Wartung der Rückstausicherung zweimal im Jahr.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "rs_art",
+          "label_de": "Art der Sicherung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mechanisch",
+              "Mechanische Rückstauklappe im Kellerablauf"
+            ],
+            [
+              "elektrisch",
+              "Elektrische Rückstausicherung (auch für WC-Abwasser)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mechanisch",
+          "note_if": {
+            "elektrisch": "stromanschluss_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "elektrisch": [
+              "klappe"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "elektrisch": [
+              "geraet_elektrisch"
+            ]
+          }
+        },
+        {
+          "key": "rs_boden",
+          "label_de": "Einbau in die Grundleitung, Boden muss geöffnet werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "rueckstau_boden"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "boden"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "rueckstau_wartung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "klappe",
+          "label_de": "Rückstauverschluss (mechanisch)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            95,
+            200
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geraet_elektrisch",
+          "label_de": "Elektrische Rückstausicherung mit Steuerung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1000,
+            2000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "einbau",
+          "label_de": "Einbau, Anpassung der Leitung, Dichtheits- und Funktionsprobe",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            5.5,
+            8.7
+          ],
+          "material_per_unit": [
+            50,
+            100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "boden",
+          "label_de": "Boden öffnen, Grundleitung freilegen und wieder schließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            14.0,
+            26.0
+          ],
+          "material_per_unit": [
+            100,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Rückstauklappe",
+        "Rückstausicherung",
+        "Rückstauklappe einbauen",
+        "Rückstauverschluss",
+        "Kellerablauf Rückstauklappe"
+      ],
+      "aliases_de_de": [
+        "Rückstauklappe",
+        "Rückstausicherung",
+        "Rückstauklappe einbauen",
+        "Rückstauverschluss",
+        "Kellerablauf Rückstauklappe"
+      ],
+      "buyer_questions": [
+        {
+          "key": "rs_art",
+          "maps_to": "rs_art",
+          "label_de": "Kommt im Keller auch das Abwasser eines WCs an?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mechanisch",
+              "Nein, nur Bodenablauf, Dusche oder Waschmaschine"
+            ],
+            [
+              "elektrisch",
+              "Ja, auch von einem WC"
+            ]
+          ]
+        },
+        {
+          "key": "rs_boden",
+          "maps_to": "rs_boden",
+          "label_de": "Fehlt ein Kellerablauf, sodass der Boden geöffnet werden muss?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Abläufe sollen gesichert werden?",
+          "type": "number",
+          "unit": "Stk"
+        }
+      ],
+      "photo_requests": [
+        "Den Kellerablauf bzw. den Bodenablauf von oben",
+        "Den Raum, in dem der Ablauf liegt"
+      ]
+    },
+    {
+      "key": "sanitaer.rueckstau_wartung",
+      "trade": "sanitaer",
+      "label_de": "Rückstausicherung warten",
+      "unit": "Stk",
+      "setup_hours": [
+        0.2,
+        0.4
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        50,
+        200
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/rueckstauklappe-abwasser-kosten",
+          "figure": "Rückstausicherung im Schnitt 2.000–6.000 €; einfachere elektrische 1.500–2.000 €, aufwendigere 2.000–4.000 €; Nachrüstung im Altbau zusätzlich 1.500–3.000 € Einbau; Inspektion 50–200 €",
+          "unit": "Stk",
+          "as_of": "2022-11-01",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.erftverband.de/wp-content/uploads/2021/12/rueckstauhandbuch-nov-2021-web.pdf",
+          "figure": "Rückstausicherung regelmäßig warten und reinigen: nach DIN EN 13564 zweimal pro Jahr",
+          "unit": "Monate",
+          "as_of": "2020-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2022-11-01",
+        "DE": "2022-11-01"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 6,
+        "price_from_quote": true,
+        "basis_de": "DIN EN 13564: zweimal im Jahr (Erftverband, Rückstauhandbuch, Stand 11/2020)",
+        "source": {
+          "url": "https://www.erftverband.de/wp-content/uploads/2021/12/rueckstauhandbuch-nov-2021-web.pdf",
+          "figure": "Rückstausicherung regelmäßig warten und reinigen: nach DIN EN 13564 zweimal pro Jahr",
+          "unit": "Monate",
+          "as_of": "2020-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      },
+      "guided_form": [
+        {
+          "key": "rw_letzte",
+          "label_de": "Letzte Wartung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "unter_2j",
+          "note_if": {
+            "ueber_2j": "wartungsstau"
+          },
+          "help_de": "",
+          "uplift": {
+            "ueber_2j": [
+              0.15,
+              0.3
+            ]
+          },
+          "material_uplift": {
+            "ueber_2j": [
+              0.15,
+              0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "rueckstau_intervall"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "wartung",
+          "label_de": "Reinigung, Prüfung der Verschlüsse und des Notverschlusses, Protokoll",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            5,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Rückstauklappe warten",
+        "Rückstausicherung Wartung",
+        "Rückstauklappe reinigen"
+      ],
+      "aliases_de_de": [
+        "Rückstauklappe warten",
+        "Rückstausicherung Wartung",
+        "Rückstauklappe reinigen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "rw_letzte",
+          "maps_to": "rw_letzte",
+          "label_de": "Wann wurde die Rückstausicherung zuletzt gewartet?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ]
+        },
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Rückstausicherungen sollen gewartet werden?",
+          "type": "number",
+          "unit": "Stk"
+        }
+      ],
+      "photo_requests": [
+        "Die Rückstausicherung mit geöffnetem Deckel"
+      ]
+    },
+    {
+      "key": "sanitaer.enthaertung",
+      "trade": "sanitaer",
+      "label_de": "Enthärtungsanlage einbauen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        1500,
+        3600
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/lexikon/enthartungsanlage",
+          "figure": "Gerät Einfamilienhaus 1.200–3.000 €; Installation 300–600 €; Wartung 100–200 € alle 1–2 Jahre; Regeneriersalz 30–80 € im Jahr",
+          "unit": "Stk",
+          "as_of": "2026-03-30",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-30",
+        "DE": "2026-03-30"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "service_job": "sanitaer.enthaertung_wartung",
+        "first_after_months": 12,
+        "basis_de": "Erste Wartung 12 Monate nach dem Einbau; danach: Wartung alle 1 bis 2 Jahre (clean-invoice, 03/2026); jährlich vorgeschlagen"
+      },
+      "band_by_answer": {
+        "en_liefert": {
+          "kunde": {
+            "DE": [
+              300,
+              600
+            ]
+          }
+        }
+      },
+      "cross_sell": [
+        {
+          "job_key": "sanitaer.enthaertung_wartung",
+          "reason_de": "Regelmäßige Wartung der neuen Anlage.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "en_liefert",
+          "label_de": "Wer liefert die Anlage?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "geraet"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "salz_betrieb"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "geraet",
+          "label_de": "Enthärtungsanlage (Einfamilienhaus)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1200,
+            3000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "einbau",
+          "label_de": "Einbau mit Bypass, Spülwasseranschluss, Inbetriebnahme",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            5.6
+          ],
+          "material_per_unit": [
+            20,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Enthärtungsanlage",
+        "Wasserenthärtungsanlage",
+        "Entkalkungsanlage",
+        "Enthärtungsanlage einbauen",
+        "Wasser enthärten"
+      ],
+      "aliases_de_de": [
+        "Enthärtungsanlage",
+        "Wasserenthärtungsanlage",
+        "Entkalkungsanlage",
+        "Enthärtungsanlage einbauen",
+        "Wasser enthärten"
+      ],
+      "buyer_questions": [
+        {
+          "key": "en_liefert",
+          "maps_to": "en_liefert",
+          "label_de": "Haben Sie die Anlage schon gekauft?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunde",
+              "Ja, sie ist schon da"
+            ],
+            [
+              "installateur",
+              "Nein, bitte mitbringen"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "Wo soll die Anlage hin, und wie kommt man hin?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Wasserleitung beim Wasserzähler bzw. Hauswasseranschluss"
+      ]
+    },
+    {
+      "key": "sanitaer.enthaertung_wartung",
+      "trade": "sanitaer",
+      "label_de": "Enthärtungsanlage warten",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        100,
+        200
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/lexikon/enthartungsanlage",
+          "figure": "Gerät Einfamilienhaus 1.200–3.000 €; Installation 300–600 €; Wartung 100–200 € alle 1–2 Jahre; Regeneriersalz 30–80 € im Jahr",
+          "unit": "Stk",
+          "as_of": "2026-03-30",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-30",
+        "DE": "2026-03-30"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": true,
+        "basis_de": "Wartung alle 1 bis 2 Jahre (clean-invoice, 03/2026); jährlich vorgeschlagen",
+        "source": {
+          "url": "https://www.clean-invoice.com/lexikon/enthartungsanlage",
+          "figure": "Gerät Einfamilienhaus 1.200–3.000 €; Installation 300–600 €; Wartung 100–200 € alle 1–2 Jahre; Regeneriersalz 30–80 € im Jahr",
+          "unit": "Stk",
+          "as_of": "2026-03-30",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      },
+      "guided_form": [
+        {
+          "key": "ew_letzte",
+          "label_de": "Letzte Wartung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "unter_2j",
+          "note_if": {
+            "ueber_2j": "wartungsstau"
+          },
+          "help_de": "",
+          "uplift": {
+            "ueber_2j": [
+              0.15,
+              0.3
+            ]
+          },
+          "material_uplift": {
+            "ueber_2j": [
+              0.15,
+              0.35
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "salz_betrieb"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "wartung",
+          "label_de": "Wartung: Reinigung, Prüfung der Resthärte, Desinfektion, Protokoll",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.3
+          ],
+          "material_per_unit": [
+            10,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Enthärtungsanlage warten",
+        "Enthärtungsanlage Wartung",
+        "Wartung Entkalkungsanlage"
+      ],
+      "aliases_de_de": [
+        "Enthärtungsanlage warten",
+        "Enthärtungsanlage Wartung",
+        "Wartung Entkalkungsanlage"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ew_letzte",
+          "maps_to": "ew_letzte",
+          "label_de": "Wann wurde die Anlage zuletzt gewartet?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "unter_2j",
+              "Vor unter 2 Jahren"
+            ],
+            [
+              "ueber_2j",
+              "Vor über 2 Jahren / unbekannt"
+            ]
+          ]
+        },
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Anlagen sollen gewartet werden?",
+          "type": "number",
+          "unit": "Stk"
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Gerät mit den Anschlüssen",
+        "Das Typenschild des Geräts"
+      ]
+    },
+    {
+      "key": "sanitaer.legionellenpruefung",
+      "trade": "sanitaer",
+      "label_de": "Legionellenprüfung (Trinkwasseruntersuchung)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        2,
+        6
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        65,
+        150
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.tuev-nord.de/de/themen/hygiene/trinkwasserhygiene-pflicht-pruefung-und-legionellen/",
+          "figure": "ca. 80–150 € je Probenahmestelle inkl. Analyse; typischerweise 150–600 € bei Wohngebäuden; Großanlage ab 400 l Speicher oder über 3 l Leitungsinhalt; Wohngebäude mindestens alle drei Jahre, gewerblich mindestens jährlich",
+          "unit": "Stk",
+          "as_of": "2026-12",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.ee-experten.com/tga-planung/trinkwasseranalyse/vermieter-hausverwaltungen.html",
+          "figure": "Objekt- und Anfahrtspauschale 110 €, je Entnahmestelle 49 €; 4 Stellen 306 €, 6 Stellen 404 € netto; Gefährdungsanalyse nach § 51 TrinkwV 700–1.600 € netto",
+          "unit": "Stk",
+          "as_of": "2026-11",
+          "vat": "net",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12",
+        "DE": "2026-12"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 36,
+        "price_from_quote": true,
+        "cadence_from": {
+          "lg_objekt": {
+            "wohnen": {
+              "cadence": "every_n_months",
+              "interval_months": 36
+            },
+            "gewerbe": {
+              "cadence": "every_n_months",
+              "interval_months": 12
+            }
+          }
+        },
+        "basis_de": "Trinkwasserverordnung laut TÜV NORD: Wohngebäude mindestens alle drei Jahre, gewerblich oder öffentlich mindestens jährlich (bitte prüfen)",
+        "source": {
+          "url": "https://www.tuev-nord.de/de/themen/hygiene/trinkwasserhygiene-pflicht-pruefung-und-legionellen/",
+          "figure": "ca. 80–150 € je Probenahmestelle inkl. Analyse; typischerweise 150–600 € bei Wohngebäuden; Großanlage ab 400 l Speicher oder über 3 l Leitungsinhalt; Wohngebäude mindestens alle drei Jahre, gewerblich mindestens jährlich",
+          "unit": "Stk",
+          "as_of": "2026-12",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      },
+      "band_by_answer": {
+        "lg_befund": {
+          "True": {
+            "DE": [
+              240,
+              550
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "lg_stellen",
+          "label_de": "Anzahl Probenahmestellen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 4,
+          "note_if": {},
+          "help_de": "Am Speicheraustritt, an der Zirkulation und an entfernten Entnahmestellen in jedem Strang.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "lg_objekt",
+          "label_de": "Nutzung des Gebäudes",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wohnen",
+              "Vermietetes Wohngebäude"
+            ],
+            [
+              "gewerbe",
+              "Gewerblich oder öffentlich genutzt"
+            ]
+          ],
+          "affects": "note",
+          "default": "wohnen",
+          "note_if": {
+            "gewerbe": "legionellen_gewerbe"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "lg_befund",
+          "label_de": "Maßnahmenwert überschritten, Gefährdungsanalyse nötig",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "gefaehrdung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "legionellen_pflicht"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "anfahrt",
+          "label_de": "Objekt- und Anfahrtspauschale",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            90,
+            130
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once"
+        },
+        {
+          "key": "probe",
+          "label_de": "Probenahme nach DIN EN ISO 19458 mit Laboranalyse",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.45
+          ],
+          "material_per_unit": [
+            30,
+            70
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "gefaehrdung",
+          "label_de": "Gefährdungsanalyse nach § 51 TrinkwV",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            700,
+            1600
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Legionellenprüfung",
+        "Legionellen",
+        "Legionellentest",
+        "Trinkwasseruntersuchung",
+        "Trinkwasseranalyse"
+      ],
+      "aliases_de_de": [
+        "Legionellenprüfung",
+        "Legionellen",
+        "Legionellentest",
+        "Trinkwasseruntersuchung",
+        "Trinkwasseranalyse"
+      ],
+      "buyer_questions": [
+        {
+          "key": "lg_objekt",
+          "maps_to": "lg_objekt",
+          "label_de": "Wie wird das Gebäude genutzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wohnen",
+              "Vermietetes Wohngebäude"
+            ],
+            [
+              "gewerbe",
+              "Gewerblich oder öffentlich genutzt"
+            ]
+          ]
+        },
+        {
+          "key": "lg_stellen",
+          "maps_to": "lg_stellen",
+          "label_de": "Wie viele Proben sind vorgesehen (Anzahl Probenahmestellen)?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "lg_befund",
+          "maps_to": "lg_befund",
+          "label_de": "Wurde bei der letzten Prüfung der Maßnahmenwert überschritten?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Warmwasserspeicher mit Typenschild (Literangabe)"
+      ]
+    },
+    {
+      "key": "sanitaer.leckortung",
+      "trade": "sanitaer",
+      "label_de": "Leckortung (Wärmebild, Tracergas, Akustik)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.6
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        150,
+        600
+      ],
+      "market_band_de": [
+        200,
+        600
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klempner",
+          "figure": "Leckortung mit Wärmebildkamera ab etwa 150 €; Rohrbruch 250–2.150 €; Klempner 50–100 €/h",
+          "unit": "Stk",
+          "as_of": "2026-03-26",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/wasserschaden-kosten",
+          "figure": "Leckortung nicht-invasiv (Thermografie, Tracergas, Feuchtemessung) 200–600 €",
+          "unit": "Stk",
+          "as_of": "2026-03-19",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-26",
+        "DE": "2026-03-19"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "sanitaer.rohrbruch",
+          "reason_de": "Nach der Ortung: Leitung öffnen und reparieren.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "lo_verfahren",
+          "label_de": "Verfahren",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "waermebild",
+              "Wärmebildkamera"
+            ],
+            [
+              "tracergas",
+              "Tracergas"
+            ],
+            [
+              "akustik",
+              "Akustische Ortung (Geräusch)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "waermebild",
+          "note_if": {},
+          "help_de": "Welches Verfahren passt, entscheidet der Fachbetrieb vor Ort.",
+          "uplift": {
+            "tracergas": [
+              0.2,
+              0.4
+            ]
+          },
+          "material_uplift": {
+            "tracergas": [
+              0.4,
+              0.8
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "tracergas": [
+              "geraete"
+            ]
+          }
+        },
+        {
+          "key": "lo_bericht",
+          "label_de": "Schriftlicher Bericht für die Versicherung",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "bericht"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "leckortung_oeffnen"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "ortung",
+          "label_de": "Leckortung mit Messgerät, Eingrenzen und Markieren der Stelle",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geraete",
+          "label_de": "Messtechnik (Gerätepauschale)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            40,
+            120
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "bericht",
+          "label_de": "Bericht mit Fotos und Messwerten für die Versicherung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true
+        }
+      ],
+      "aliases_de_at": [
+        "Leckortung",
+        "Leckage finden",
+        "Leck orten",
+        "Wasserleck finden",
+        "Rohrbruch orten",
+        "Leckageortung"
+      ],
+      "aliases_de_de": [
+        "Leckortung",
+        "Leckage finden",
+        "Leck orten",
+        "Wasserleck finden",
+        "Rohrbruch orten",
+        "Leckageortung"
+      ],
+      "buyer_questions": [
+        {
+          "key": "lo_bericht",
+          "maps_to": "lo_bericht",
+          "label_de": "Brauchen Sie einen schriftlichen Bericht für die Versicherung?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "lo_verfahren",
+          "maps_to": "lo_verfahren",
+          "label_de": "Wissen Sie schon, welches Verfahren eingesetzt werden soll?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "waermebild",
+              "Wärmebildkamera"
+            ],
+            [
+              "tracergas",
+              "Tracergas"
+            ],
+            [
+              "akustik",
+              "Akustische Ortung (Geräusch)"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die feuchte Stelle bzw. den Wasserfleck",
+        "Den Wasserzähler, wenn er sich bei geschlossenen Hähnen dreht"
+      ]
+    },
+    {
+      "key": "sanitaer.durchlauferhitzer",
+      "trade": "sanitaer",
+      "label_de": "Durchlauferhitzer tauschen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.6
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        500,
+        1200
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/lexikon/durchlauferhitzer",
+          "figure": "Klein-Durchlauferhitzer 80–150 €, Kompakt 11 kW 150–300 €, Komfort 21–27 kW 300–700 €; Installation 200–500 €; Elektriker (Drehstrom) 100–300 €",
+          "unit": "Stk",
+          "as_of": "2026-01-28",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-01-28",
+        "DE": "2026-01-28"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "dh_leistung": {
+          "klein": {
+            "DE": [
+              280,
+              650
+            ]
+          },
+          "kompakt": {
+            "DE": [
+              350,
+              800
+            ]
+          }
+        },
+        "dh_liefert": {
+          "kunde": {
+            "DE": [
+              200,
+              500
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "dh_leistung",
+          "label_de": "Gerät",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Klein-Durchlauferhitzer (Waschbecken)"
+            ],
+            [
+              "kompakt",
+              "Kompakt, etwa 11 kW"
+            ],
+            [
+              "komfort",
+              "Komfort, 21 bis 27 kW (Dusche, Bad)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "komfort",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "klein": [
+              -0.84,
+              -0.7
+            ],
+            "kompakt": [
+              -0.66,
+              -0.4
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "klein": [
+              "geraet"
+            ],
+            "kompakt": [
+              "geraet"
+            ]
+          }
+        },
+        {
+          "key": "dh_liefert",
+          "label_de": "Wer liefert das Gerät?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "installateur",
+              "Installateur liefert"
+            ],
+            [
+              "kunde",
+              "Kunde stellt bei"
+            ]
+          ],
+          "affects": "variant",
+          "default": "installateur",
+          "note_if": {
+            "kunde": "produkt_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "geraet"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "dh_neu",
+          "label_de": "Neuer Starkstromanschluss nötig (bisher kein Durchlauferhitzer)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "zuleitung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "altgeraet_entsorgung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "demontage",
+          "label_de": "Altgerät abklemmen und abbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Altgerät",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            10,
+            25
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geraet",
+          "label_de": "Elektronischer Durchlauferhitzer",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            300,
+            700
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Montage, Wasser- und Elektroanschluss, Inbetriebnahme",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.6,
+            3.4
+          ],
+          "material_per_unit": [
+            10,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "zuleitung",
+          "label_de": "Drehstrom-Zuleitung und Absicherung (Elektriker)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            2.5
+          ],
+          "material_per_unit": [
+            20,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "rate_trade": "elektrik"
+        }
+      ],
+      "aliases_de_at": [
+        "Durchlauferhitzer",
+        "Durchlauferhitzer tauschen",
+        "Durchlauferhitzer installieren",
+        "Durchlauferhitzer einbauen"
+      ],
+      "aliases_de_de": [
+        "Durchlauferhitzer",
+        "Durchlauferhitzer tauschen",
+        "Durchlauferhitzer installieren",
+        "Durchlauferhitzer einbauen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "dh_leistung",
+          "maps_to": "dh_leistung",
+          "label_de": "Wofür ist das Gerät?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Nur für ein Waschbecken"
+            ],
+            [
+              "kompakt",
+              "Kleines Gerät, etwa 11 kW"
+            ],
+            [
+              "komfort",
+              "Für Dusche oder Bad, 21 bis 27 kW"
+            ]
+          ]
+        },
+        {
+          "key": "dh_neu",
+          "maps_to": "dh_neu",
+          "label_de": "Hängt dort heute noch kein Durchlauferhitzer?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "dh_liefert",
+          "maps_to": "dh_liefert",
+          "label_de": "Besorgen Sie das neue Produkt selbst?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunde",
+              "Ja, ich besorge es selbst"
+            ],
+            [
+              "installateur",
+              "Nein, bitte mitbringen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Gerät mit den Anschlüssen",
+        "Das Typenschild des Geräts"
       ]
     }
   ],

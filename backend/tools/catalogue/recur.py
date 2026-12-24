@@ -240,6 +240,45 @@ INTERVAL_RECURRENCE = {
 }
 
 
+# Wave E P08-data-sanitaer: the Wartung of the new plant (sanitaer_gold_b.py)
+# and the installation that starts it. Intervals as the pages state them:
+# hausjournal.net "Hebeanlage Wartung" (23.09.2024): DIN EN 12056-4,
+# Einfamilienhaus jährlich, Mehrfamilienhaus alle sechs Monate, Gewerbe
+# vierteljährlich; Erftverband Rückstauhandbuch (Stand 11/2020): nach DIN EN
+# 13564 zweimal pro Jahr; clean-invoice Enthärtungsanlage (30.03.2026):
+# Wartung alle 1-2 Jahre (yearly taken); TÜV NORD Trinkwasserhygiene:
+# Wohngebäude mindestens alle drei Jahre, gewerblich mindestens jährlich.
+import sanitaer_gold_b as _p08b  # noqa: E402
+INTERVAL_RECURRENCE.update({
+    "sanitaer.hebeanlage_wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "cadence_from": {"hw_objekt": {"efh": "yearly", "mfh": _EVERY(6), "gewerbe": _EVERY(3)}},
+        "basis_de": "DIN EN 12056-4 laut hausjournal.net (09/2024): Einfamilienhaus jährlich, "
+                    "Mehrfamilienhaus halbjährlich, Gewerbe vierteljährlich (bitte prüfen)",
+        "source": _p08b.HJ_HEBE_WARTUNG},
+    "sanitaer.rueckstau_wartung": {
+        **_EVERY(6), "price_from_quote": True,
+        "basis_de": "DIN EN 13564: zweimal im Jahr (Erftverband, Rückstauhandbuch, Stand 11/2020)",
+        "source": _p08b.ERFT_RUECKSTAU},
+    "sanitaer.enthaertung_wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Wartung alle 1 bis 2 Jahre (clean-invoice, 03/2026); jährlich vorgeschlagen",
+        "source": _p08b.CI_ENTH},
+    "sanitaer.legionellenpruefung": {
+        **_EVERY(36), "price_from_quote": True,
+        "cadence_from": {"lg_objekt": {"wohnen": _EVERY(36), "gewerbe": _EVERY(12)}},
+        "basis_de": "Trinkwasserverordnung laut TÜV NORD: Wohngebäude mindestens alle drei "
+                    "Jahre, gewerblich oder öffentlich mindestens jährlich (bitte prüfen)",
+        "source": _p08b.TUEV_LEGIO},
+})
+INSTALL_SERVICE.update({
+    "sanitaer.hebeanlage": {"service_job": "sanitaer.hebeanlage_wartung", "first_after_months": 12},
+    "sanitaer.rueckstausicherung": {"service_job": "sanitaer.rueckstau_wartung",
+                                    "first_after_months": 6},
+    "sanitaer.enthaertung": {"service_job": "sanitaer.enthaertung_wartung",
+                             "first_after_months": 12},
+})
+
 def _p04_recurrence(by_key, problems) -> dict:
     """The Wave E P04 rows, merged into RECURRENCE by `apply`."""
     out = {k: dict(v) for k, v in INTERVAL_RECURRENCE.items()}

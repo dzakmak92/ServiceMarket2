@@ -574,6 +574,173 @@ PHOTO_REQUESTS = {
                             "Die Außenwand, an der das Außengerät stehen könnte"],
 }
 
+# Wave E P08-data-sanitaer: words, buyer questions and photos of the new
+# Sanitär jobs (sanitaer_gold_a.py, sanitaer_gold_b.py). AT/DE wording from
+# the measured search demand (DEMAND.md: "Installateur" AT, "Klempner" DE).
+# "Wasserhahn tropft" moves from the tap swap to the tap repair.
+_P08_ALIASES = {
+    "sanitaer.hebeanlage": {"both": ["Hebeanlage", "Hebeanlage einbauen", "Fäkalienhebeanlage",
+                                     "Abwasserhebeanlage", "Hebeanlage tauschen"]},
+    "sanitaer.hebeanlage_wartung": {"both": ["Hebeanlage warten", "Hebeanlage Wartung",
+                                             "Wartung Fäkalienhebeanlage"]},
+    "sanitaer.rueckstausicherung": {"both": ["Rückstauklappe", "Rückstausicherung",
+                                             "Rückstauklappe einbauen", "Rückstauverschluss",
+                                             "Kellerablauf Rückstauklappe"]},
+    "sanitaer.rueckstau_wartung": {"both": ["Rückstauklappe warten", "Rückstausicherung Wartung",
+                                            "Rückstauklappe reinigen"]},
+    "sanitaer.enthaertung": {"both": ["Enthärtungsanlage", "Wasserenthärtungsanlage",
+                                      "Entkalkungsanlage", "Enthärtungsanlage einbauen",
+                                      "Wasser enthärten"]},
+    "sanitaer.enthaertung_wartung": {"both": ["Enthärtungsanlage warten",
+                                              "Enthärtungsanlage Wartung",
+                                              "Wartung Entkalkungsanlage"]},
+    "sanitaer.legionellenpruefung": {"both": ["Legionellenprüfung", "Legionellen", "Legionellentest",
+                                              "Trinkwasseruntersuchung", "Trinkwasseranalyse"]},
+    "sanitaer.leckortung": {"both": ["Leckortung", "Leckage finden", "Leck orten",
+                                     "Wasserleck finden", "Rohrbruch orten", "Leckageortung"]},
+    "sanitaer.durchlauferhitzer": {"both": ["Durchlauferhitzer", "Durchlauferhitzer tauschen",
+                                            "Durchlauferhitzer installieren",
+                                            "Durchlauferhitzer einbauen"]},
+    "sanitaer.eckventil": {"both": ["Eckventil tauschen", "Eckventil undicht", "Eckventil tropft"]},
+    "sanitaer.siphon": {"both": ["Siphon tauschen", "Siphon undicht", "Geruchsverschluss tauschen"]},
+    "sanitaer.armatur_reparatur": {"both": ["Wasserhahn tropft", "Armatur reparieren",
+                                            "Wasserhahn reparieren", "Armatur undicht"]},
+    "sanitaer.bidet": {"both": ["Bidet montieren", "Bidet tauschen", "Bidet einbauen"]},
+    "sanitaer.kuechenanschluss": {"both": ["Spüle anschließen", "Küchenspüle tauschen",
+                                           "Küchenarmatur tauschen", "Spülbecken anschließen"]},
+    "sanitaer.duschwanne_tausch": {"both": ["Duschwanne tauschen", "Duschtasse tauschen",
+                                            "Duschwanne erneuern"],
+                                   "AT": ["Duschtasse erneuern"]},
+    "sanitaer.gaeste_wc": {"both": ["Gäste-WC renovieren", "Gäste-WC sanieren",
+                                    "Gästetoilette renovieren", "Gäste WC erneuern"]},
+}
+for _k, _row in _P08_ALIASES.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+# The tap repair has its own job now; the tap swap keeps "Wasserhahn tauschen".
+ALIASES["sanitaer.armatur"]["both"].remove("Wasserhahn tropft")
+# sanitaer-09 (DE): the lead ban makes the Strang renewal a search of its own.
+ALIASES["sanitaer.steigleitung"]["DE"] = [*ALIASES["sanitaer.steigleitung"]["DE"],
+                                          "Bleileitung austauschen", "Bleirohre tauschen"]
+# heizung-20: a Brauchwasserwärmepumpe is one of the boiler's answers
+# (`energie` = "waermepumpe"); the customer's words for it lead there.
+ALIASES["sanitaer.boiler"]["both"] = [*ALIASES["sanitaer.boiler"]["both"],
+                                      "Brauchwasserwärmepumpe", "Warmwasser-Wärmepumpe"]
+
+_P08_BUYER = {
+    "sanitaer.hebeanlage": [
+        ("hb_typ", "Was soll die Anlage abpumpen?",
+         [("faekalien", "Auch das Abwasser eines WCs"),
+          ("schmutzwasser", "Nur Waschmaschine, Dusche oder Waschbecken")]),
+        ("hb_alt", "Ist schon eine alte Hebeanlage da, die raus muss?", None),
+        ("hb_schacht", "Soll die Anlage außen in einen Schacht?", None),
+    ],
+    "sanitaer.hebeanlage_wartung": [
+        ("hw_objekt", "In welchem Gebäude steht die Anlage?",
+         [("efh", None), ("mfh", None), ("gewerbe", None)]),
+        ("hw_letzte", "Wann wurde die Anlage zuletzt gewartet?",
+         [("unter_2j", None), ("ueber_2j", None)]),
+        ("qty", "Wie viele Hebeanlagen sollen gewartet werden?", None),
+    ],
+    "sanitaer.rueckstausicherung": [
+        ("rs_art", "Kommt im Keller auch das Abwasser eines WCs an?",
+         [("mechanisch", "Nein, nur Bodenablauf, Dusche oder Waschmaschine"),
+          ("elektrisch", "Ja, auch von einem WC")]),
+        ("rs_boden", "Fehlt ein Kellerablauf, sodass der Boden geöffnet werden muss?", None),
+        ("qty", "Wie viele Abläufe sollen gesichert werden?", None),
+    ],
+    "sanitaer.rueckstau_wartung": [
+        ("rw_letzte", "Wann wurde die Rückstausicherung zuletzt gewartet?",
+         [("unter_2j", None), ("ueber_2j", None)]),
+        ("qty", "Wie viele Rückstausicherungen sollen gewartet werden?", None),
+    ],
+    "sanitaer.enthaertung": [
+        ("en_liefert", "Haben Sie die Anlage schon gekauft?",
+         [("kunde", "Ja, sie ist schon da"), ("installateur", "Nein, bitte mitbringen")]),
+        ("access", "Wo soll die Anlage hin, und wie kommt man hin?", O_FLOOR),
+    ],
+    "sanitaer.enthaertung_wartung": [
+        ("ew_letzte", "Wann wurde die Anlage zuletzt gewartet?",
+         [("unter_2j", None), ("ueber_2j", None)]),
+        ("qty", "Wie viele Anlagen sollen gewartet werden?", None),
+    ],
+    "sanitaer.legionellenpruefung": [
+        ("lg_objekt", "Wie wird das Gebäude genutzt?",
+         [("wohnen", None), ("gewerbe", None)]),
+        ("lg_stellen", "Wie viele Proben sind vorgesehen (Anzahl Probenahmestellen)?", None),
+        ("lg_befund", "Wurde bei der letzten Prüfung der Maßnahmenwert überschritten?", None),
+    ],
+    "sanitaer.leckortung": [
+        ("lo_bericht", "Brauchen Sie einen schriftlichen Bericht für die Versicherung?", None),
+        ("lo_verfahren", "Wissen Sie schon, welches Verfahren eingesetzt werden soll?",
+         [("waermebild", None), ("tracergas", None), ("akustik", None)]),
+    ],
+    "sanitaer.durchlauferhitzer": [
+        ("dh_leistung", "Wofür ist das Gerät?",
+         [("klein", "Nur für ein Waschbecken"), ("kompakt", "Kleines Gerät, etwa 11 kW"),
+          ("komfort", "Für Dusche oder Bad, 21 bis 27 kW")]),
+        ("dh_neu", "Hängt dort heute noch kein Durchlauferhitzer?", None),
+        ("dh_liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT),
+    ],
+    "sanitaer.eckventil": [
+        ("qty", "Wie viele Eckventile sollen getauscht werden?", None),
+        ("ev_absperr", "Lässt sich das Wasser in der Wohnung absperren?", None),
+    ],
+    "sanitaer.siphon": [
+        ("qty", "Wie viele Siphons sollen getauscht werden?", None),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.armatur_reparatur": [
+        ("qty", "Wie viele Armaturen tropfen oder sind undicht?", None),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.bidet": [
+        ("bi_liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.kuechenanschluss": [
+        ("ka_liefert", "Besorgen Sie Spüle und Armatur selbst?", O_SUPPLY_PRODUCT),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.duschwanne_tausch": [
+        ("dw_liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT),
+        ("condition", Q_OCCUPIED, O_OCCUPIED),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.gaeste_wc": [
+        ("gw_umfang", "Was soll erneuert werden?",
+         [("teil", "WC, Waschbecken und die Fliesen am Waschbecken"),
+          ("komplett", "Alles, auch alle Fliesen und ein Wand-WC")]),
+        ("condition", Q_OCCUPIED, O_OCCUPIED),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+}
+_P08_PHOTOS = {
+    "sanitaer.hebeanlage": ["Den Aufstellort im Keller mit Zulauf und Abfluss", P_PLATE],
+    "sanitaer.hebeanlage_wartung": [P_DEVICE, P_PLATE],
+    "sanitaer.rueckstausicherung": ["Den Kellerablauf bzw. den Bodenablauf von oben",
+                                    "Den Raum, in dem der Ablauf liegt"],
+    "sanitaer.rueckstau_wartung": ["Die Rückstausicherung mit geöffnetem Deckel"],
+    "sanitaer.enthaertung": ["Die Wasserleitung beim Wasserzähler bzw. Hauswasseranschluss"],
+    "sanitaer.enthaertung_wartung": [P_DEVICE, P_PLATE],
+    "sanitaer.legionellenpruefung": ["Den Warmwasserspeicher mit Typenschild (Literangabe)"],
+    "sanitaer.leckortung": ["Die feuchte Stelle bzw. den Wasserfleck",
+                            "Den Wasserzähler, wenn er sich bei geschlossenen Hähnen dreht"],
+    "sanitaer.durchlauferhitzer": [P_DEVICE, P_PLATE],
+    "sanitaer.eckventil": ["Das Eckventil unter dem Waschbecken bzw. hinter dem WC"],
+    "sanitaer.siphon": ["Den Siphon unter dem Becken"],
+    "sanitaer.armatur_reparatur": ["Die Armatur von vorne, mit dem Markennamen falls sichtbar"],
+    "sanitaer.bidet": ["Den Platz für das Bidet mit den Anschlüssen"],
+    "sanitaer.kuechenanschluss": ["Den Unterschrank der Spüle mit den Anschlüssen geöffnet"],
+    "sanitaer.duschwanne_tausch": ["Die Dusche mit der Wanne und den Fliesen ringsum"],
+    "sanitaer.gaeste_wc": [P_ROOM],
+}
+for _k in _P08_BUYER:
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update(_P08_BUYER)
+PHOTO_REQUESTS.update(_P08_PHOTOS)
+
+
 COUNTRIES = ("AT", "DE")
 
 

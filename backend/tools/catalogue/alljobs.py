@@ -39,6 +39,14 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
             + newbuild.NEW_JOBS)
 
+# Wave E P08-data-sanitaer: new Sanitär jobs (sanitaer_gold_a/_b.py).
+import sanitaer_gold_a  # noqa: E402
+import sanitaer_gold_b  # noqa: E402
+sanitaer_gold_b.check_keys(sanitaer_gold_a.JOBS + sanitaer_gold_b.JOBS)
+ALL_JOBS = ALL_JOBS + sanitaer_gold_a.JOBS + sanitaer_gold_b.JOBS
+# The Vorwand lines on the WC swap (sanitaer-01), before `pricing.apply`.
+sanitaer_gold_a.apply(ALL_JOBS)
+
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
 # `axes.py` for what an axis is and why the wording had to stop being the same

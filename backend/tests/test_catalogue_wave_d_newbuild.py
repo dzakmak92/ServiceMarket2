@@ -222,7 +222,13 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     at = {j["key"] for j in E.jobs(country="AT")}
     de = {j["key"] for j in E.jobs(country="DE")}
     assert "elektrik.zaehlerschrank" in de and "elektrik.zaehlerschrank" not in at
-    assert de - at == {"elektrik.zaehlerschrank"}
+    # Wave E P08-data-sanitaer: Sanitär jobs only a German page prices.
+    p08_de_only = {"sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung",
+                   "sanitaer.rueckstausicherung", "sanitaer.rueckstau_wartung",
+                   "sanitaer.enthaertung", "sanitaer.enthaertung_wartung",
+                   "sanitaer.legionellenpruefung", "sanitaer.durchlauferhitzer",
+                   "sanitaer.gaeste_wc"}
+    assert de - at - p08_de_only == {"elektrik.zaehlerschrank"}
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
     assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + 1
     assert E.meta(country="AT")["job_count"] == len(at)

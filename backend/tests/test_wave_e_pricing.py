@@ -227,8 +227,12 @@ def test_the_unscoped_list_only_shrinks():
 
 
 def test_the_shipped_catalogue_scopes_nothing_yet():
-    """Mechanism only in P03: the data packages set the scopes."""
+    """Mechanism only in P03: the data packages set the scopes. Wave E
+    P08-data-sanitaer is the first that does (its jobs are tested in
+    test_sanitaer_wave_e.py)."""
     for j in SHIPPED["jobs"]:
+        if j["key"].startswith("sanitaer."):
+            continue
         for q in j["guided_form"]:
             assert "material_uplift_ops" not in q and "uplift_ops" not in q, j["key"]
         assert "band_by_answer" not in j
