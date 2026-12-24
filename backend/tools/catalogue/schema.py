@@ -186,6 +186,12 @@ class Question:
     # befallen" was a separate tap that disagreed with the area typed above
     # it). The estimator sets it; the survey leaves it off the form.
     derive: dict = field(default_factory=dict)
+    # Wave D (gar-12): {answer: Range}, an ADDITIVE share on the debris of
+    # every operation of the job, in its own pool (the labour `uplift` never
+    # reached the tonnage). "Nur eine Seite" of a hedge is half the clippings,
+    # a pool over 8 x 4 m nearly twice the spoil. Floor at -1.0 (no debris);
+    # the default answer carries none, like every other answer table.
+    debris_uplift: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -236,7 +242,8 @@ def validate_questions(jobs) -> None:
                 problems.append(f"{j.key}/{q.key}: a yes/no question needs a True/False default, "
                                 f"not {q.default!r}")
             for name, table in (("uplift", q.uplift),
-                                ("material_uplift", q.material_uplift)):
+                                ("material_uplift", q.material_uplift),
+                                ("debris_uplift", q.debris_uplift)):
                 for answer, rng in table.items():
                     if answer not in offered and str(answer) not in {str(o) for o in offered}:
                         problems.append(f"{j.key}/{q.key}: {name} for unoffered {answer!r}")
@@ -245,7 +252,7 @@ def validate_questions(jobs) -> None:
                         continue
                     if rng[0] > rng[1]:
                         problems.append(f"{j.key}/{q.key}: {name}[{answer!r}] runs backwards")
-                    if rng[0] <= -1.0:
+                    if rng[0] < -1.0 or (rng[0] == -1.0 and name != "debris_uplift"):
                         problems.append(f"{j.key}/{q.key}: {name}[{answer!r}] would invert the price")
                 if q.default is not None and (_get(table, q.default) or (0.0, 0.0)) != (0.0, 0.0):
                     problems.append(
@@ -383,6 +390,13 @@ class JobType:
     # a desk, or a heating system that is drained and refilled once per job
     # (geb-18, geb-09). Empty means the estimator's default label.
     setup_label_de: str = ""
+    # Wave D (mon-10, cov-01). Not on the picker although its trade is: a
+    # job folded into another (`superseded_by` names the one that replaced
+    # it) or one without a sourced band yet. It stays in the file and
+    # `estimator.get_job` still resolves it, so a saved quote that cites the
+    # old key goes on pricing and reprinting; only `estimator.jobs()` skips it.
+    hidden: bool = False
+    superseded_by: str = ""
 
 
 # Condition and access are shared across trades: a painter and a tiler are

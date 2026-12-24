@@ -369,7 +369,9 @@ async def get_catalogue(lang: str = Query(default="de", pattern="^(de|en|tr|es)$
     first screen — read *Maler · Fliesen · Sanitär* under an English heading.
     """
     pro_id = await require_pro_id(user)
-    out = estimator.meta(lang)
+    # Counted for the pro's invoicing country, like `/jobs` lists them: a job
+    # priced for one country only is not on offer in the other (Wave D).
+    out = estimator.meta(lang, country=await _country_for(pro_id))
     # Only the calculators the admin switched on for this pro. `enabled_trades`
     # also carries `folierung`, which is not a catalogue trade.
     enabled = await trades.enabled_for(pro_id)
@@ -396,7 +398,8 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
     enabled = await trades.enabled_for(pro_id)
     if trade and trade not in enabled:
         raise HTTPException(403, "Diese Kalkulation ist für dein Konto nicht freigeschaltet.")
-    found = [j for j in estimator.jobs(trade=trade, group=group)
+    # `country` also drops a job priced for one country only (Wave D).
+    found = [j for j in estimator.jobs(trade=trade, group=group, country=country)
              if j["trade"] not in trades.ALL_TRADES or j["trade"] in enabled]
     if q:
         # Searched against both languages: a Turkish-speaking pro types what
@@ -411,13 +414,14 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
         "unit": j["unit"], "group": j["group"], "segment": j["segment"],
         "typical_size": j["typical_size"], "confidence": j["confidence"],
         "site_visit_required": j["site_visit_required"],
-        "quote_mode": j["quote_mode"],
         "emergency_capable": j["emergency_capable"],
         "question_count": len(j["guided_form"]),
         # What the trade charges for this, per unit or as a total. The list
         # showed `typical_size` and nothing else, so a row read "25–90 m2" —
         # a size where a pro scanning for work worth doing expects a price.
-        "market_band": list(j["market_band_at"] if country == "AT" else j["market_band_de"]),
+        # None where the job has no band in this country (Wave D).
+        "market_band": (list(_b) if (_b := (j["market_band_at"] if country == "AT"
+                                            else j["market_band_de"])) else None),
         "band_basis": j["band_basis"],
     } for j in found]
 

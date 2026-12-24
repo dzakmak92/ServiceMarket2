@@ -49,7 +49,9 @@ def _u(**kw):
             "drops": kw.get("drops", {}),
             "drops_disposal": kw.get("no_disposal", {}),
             "uplift_void_if": kw.get("void_if", {}),
-            "adds": kw.get("adds", {})}
+            "adds": kw.get("adds", {}),
+            # Wave D (gar-12): the share the answer adds to the tonnage.
+            "debris_uplift": kw.get("debris", {})}
 
 
 PRICING: dict[str, dict] = {
@@ -352,23 +354,33 @@ PRICING: dict[str, dict] = {
 
     "garten.hecke_schnitt/hoehe": _u(
         uplift={"bis_150": (-0.20, -0.12), "ueber_250": (0.25, 0.50)}),
-    "seiten": _u(uplift={"einseitig": (-0.35, -0.25)}),
+    # gar-12 (Wave D): one side of a hedge is half the clippings, so the
+    # tonnage halves with it (the labour keeps the reach to the top).
+    "seiten": _u(uplift={"einseitig": (-0.35, -0.25)},
+                 debris={"einseitig": (-0.50, -0.50)}),
     # gar-06: a fruit tree reachable from the ground at 80-250 EUR, a tree
     # over 10 m at 700-2,000 (daibau gartnerei 29.05.2026). The big tree
     # brings a day of Hubarbeitsbühne (430 EUR net, garten-kalb.de, gar-01);
     # where the crew climbs instead, the pro takes the line out.
+    # gar-12 (Wave D): the cuttings follow the crown, so the tonnage moves
+    # with the same shares as the hours (gar-06: "debris by size").
     "garten.baumschnitt/groesse": _u(
         uplift={"obstbaum": (-0.50, -0.40), "gross": (1.20, 2.00)},
-        adds={"gross": ["buehne"]}),
+        adds={"gross": ["buehne"]},
+        debris={"obstbaum": (-0.50, -0.40), "gross": (1.20, 2.00)}),
     "garten.baumfaellung/groesse": _u(
         uplift={"bis_8": (-0.30, -0.20), "ueber_15": (0.40, 0.75)},
-        adds={"ueber_15": ["buehne"]}),
+        adds={"ueber_15": ["buehne"]},
+        debris={"bis_8": (-0.30, -0.20), "ueber_15": (0.40, 0.75)}),
     "umfeld": _u(uplift={"frei": (-0.30, -0.20)}),
     "menge": _u(uplift={"leicht": (-0.30, -0.20)}),
     "moos": _u(uplift={"False": (-0.15, -0.08)}),
     "vorbereitung": _u(uplift={"erdplanum": (-0.20, -0.12), "bauland": (0.25, 0.50)}),
+    # gar-12 (Wave D): a footpath is dug shallower than a drive, about 0.7x
+    # the spoil (the review's factor).
     "belastung": _u(uplift={"fussweg": (-0.20, -0.12), "lkw": (0.30, 0.55)},
-                    material={"fussweg": (-0.15, -0.10), "lkw": (0.25, 0.50)}),
+                    material={"fussweg": (-0.15, -0.10), "lkw": (0.25, 0.50)},
+                    debris={"fussweg": (-0.30, -0.30)}),
     "garten.zaun/hoehe": _u(uplift={"100": (-0.10, -0.06), "200": (0.12, 0.22)},
                             material={"100": (-0.15, -0.10), "200": (0.18, 0.30)}),
     "garten.sichtschutz/hoehe": _u(uplift={"150": (-0.08, -0.04), "200": (0.10, 0.18)},
@@ -431,8 +443,12 @@ PRICING: dict[str, dict] = {
     "unterkonstruktion": _u(uplift={"splitt": (0.10, 0.20),
                                     "punktfundamente": (0.25, 0.45)},
                             material={"punktfundamente": (0.10, 0.25)}),
+    # gar-12 (Wave D): the spoil follows the pit. Default 6 x 3 to 8 x 4 m at
+    # 40-70 t; up to 6 x 3 is about 0.6x of that, over 8 x 4 x 1.5 m (50-65 m³
+    # in situ, 100-125 t) about 1.8x — the review's factors.
     "garten.pool/groesse": _u(uplift={"klein": (-0.25, -0.15), "gross": (0.30, 0.55)},
-                              material={"klein": (-0.25, -0.15), "gross": (0.35, 0.70)}),
+                              material={"klein": (-0.25, -0.15), "gross": (0.35, 0.70)},
+                              debris={"klein": (-0.40, -0.40), "gross": (0.80, 0.80)}),
     "technik": _u(uplift={"basis": (-0.15, -0.10), "premium": (0.20, 0.40)},
                   material={"basis": (-0.25, -0.15), "premium": (0.40, 0.80)}),
     # Cutting a lawn every week keeps it short; a fortnightly cut in high
@@ -930,6 +946,7 @@ def apply(jobs) -> list:
             q.uplift = dict(entry["uplift"])
             q.material_uplift = dict(entry["material_uplift"])
             q.uplift_void_if = {a: list(v) for a, v in entry["uplift_void_if"].items()}
+            q.debris_uplift = dict(entry["debris_uplift"])
             # An operation named for one job but absent from another sharing
             # the same question is simply not dropped there — the green-waste
             # entry names five collection operations across five templates.

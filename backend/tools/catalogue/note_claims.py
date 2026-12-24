@@ -251,7 +251,9 @@ def _moves_price(q, answer) -> bool:
                 or (_get(q, q.material_uplift, answer) or (0, 0)) != (0, 0)
                 or _get(q, q.drops, answer)
                 or _get(q, q.drops_disposal, answer)
-                or _get(q, q.adds, answer))
+                or _get(q, q.adds, answer)
+                # Wave D (gar-12): an answer that only moves the tonnage.
+                or (_get(q, q.debris_uplift, answer) or (0, 0)) != (0, 0))
 
 
 def _states(job):

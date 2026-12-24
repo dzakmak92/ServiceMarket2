@@ -126,6 +126,9 @@ def test_untouched_default_is_never_over_a_per_piece_band_because_of_the_basis(j
     form = estimator.survey(job_key)["form"]
     for c in ("AT", "DE"):
         r = estimator.estimate(job_key, _defaults(form), country=c)
+        if r["market_band"] is None:
+            # Wave D: a job priced for one country only (the Zählerschrank).
+            continue
         lo, hi = r["market_band"]
         if r["band_basis"] == "total":
             assert _band_value(r) <= hi, (

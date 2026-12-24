@@ -253,6 +253,28 @@ def _variant_effects(job: dict, answers: dict,
     return tuple(up), tuple(mat), dropped, no_disposal, priced
 
 
+def _debris_effects(job: dict, answers: dict) -> tuple[tuple[float, float], list[str]]:
+    """The factor the answers put on the job's debris, and which questions did.
+
+    Wave D (gar-12): a hedge cut on one side, a fruit tree, a small pool and a
+    footpath went on carrying the default tonnage while their labour moved.
+    `debris_uplift` is additive like every other answer table, in a pool of
+    its own (labour uplift never reached the tip), floored at no debris.
+    Mirrors `tools/catalogue/engine.py`.
+    """
+    lo = hi = 0.0
+    priced: list[str] = []
+    for q in job.get("guided_form") or []:
+        if q["key"] not in answers or not q.get("debris_uplift"):
+            continue
+        rng = _by_answer(q, q["debris_uplift"], answers[q["key"]])
+        if rng and any(rng):
+            lo += float(rng[0])
+            hi += float(rng[1])
+            priced.append(q["key"])
+    return (max(1 + lo, 0.0), max(1 + hi, 0.0)), priced
+
+
 def op_qty(job: dict, op: dict, qty: float, answers: Optional[dict]) -> float:
     """The quantity one operation is priced at (`qty_from`, catalogue Wave C).
 
@@ -330,6 +352,13 @@ OFFERED_TRADES = (
     # trades below these (one to three jobs each) stay hidden: a trade card
     # that opens onto one template promises a calculator that is not there.
     "boden", "fenster", "dach", "heizung",
+    # Catalogue Wave D (inn-01, svc-17, mon-10): the size rule above gives way
+    # to the forms. Every job these offer asks at least two price drivers and
+    # names a dated source (`sources`); `confidence` says where a band rests
+    # on one page or one country. Polster stays hidden: one template is still
+    # a card onto a single calculator. Küche too: its two jobs were folded
+    # into `montage.kueche` (`superseded_by`).
+    "trockenbau", "maurer", "abriss", "tischler", "umzug",
 )
 
 # What to call them. The catalogue keys are terse and `elektrik` is the trade
@@ -344,11 +373,13 @@ TRADE_LABELS = {
     "sanitaer": "Sanitär", "garten": "Garten", "montage": "Montage",
     "reinigung": "Reinigung",
     "boden": "Boden", "fenster": "Fenster", "dach": "Dach", "heizung": "Heizung",
+    "trockenbau": "Trockenbau", "maurer": "Maurer", "abriss": "Abriss",
+    "tischler": "Tischler", "umzug": "Umzug",
 }
 
 
 def jobs(*, trade: Optional[str] = None, group: Optional[str] = None,
-         include_hidden: bool = False) -> list[dict]:
+         include_hidden: bool = False, country: Optional[str] = None) -> list[dict]:
     """Job types, narrowed to the trades on offer unless asked otherwise.
 
     `include_hidden` exists for the tools that must see everything — export,
@@ -357,7 +388,14 @@ def jobs(*, trade: Optional[str] = None, group: Optional[str] = None,
     """
     out = catalogue()["jobs"]
     if not include_hidden:
-        out = [j for j in out if j["trade"] in OFFERED_TRADES]
+        # A job folded into another, or one without a sourced band yet
+        # (`hidden`, Wave D), is off the picker even in an offered trade.
+        out = [j for j in out if j["trade"] in OFFERED_TRADES and not j.get("hidden")]
+    if country:
+        # Wave D: a job priced for one country only (the German Zählerschrank
+        # has no Austrian band) is not offered in the other.
+        band = "market_band_at" if country == "AT" else "market_band_de"
+        out = [j for j in out if j.get(band)]
     if trade:
         out = [j for j in out if j["trade"] == trade]
     if group:
@@ -964,6 +1002,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
      priced_answers) = _variant_effects(job, answers,
                                         {"condition": condition, "access": access})
     gated, added, adds_priced = _added_operations(job, answers)
+    debris_factor, debris_priced = _debris_effects(job, answers)
+    adds_priced = adds_priced + [k for k in debris_priced if k not in adds_priced]
     # Not priced: what an answer removed, and what only another answer adds.
     # `dropped` stays the answers' removals, which is what the result reports.
     inactive = dropped | (gated - added)
@@ -1161,7 +1201,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # attached to these answers has always said "der Entsorgungsanteil
         # entfällt"; until now only the note said it.
         d_lo, d_hi = ((0.0, 0.0) if op["key"] in no_disposal
-                      else (oq * dpu[0], oq * dpu[1]))
+                      else (oq * dpu[0] * debris_factor[0],
+                            oq * dpu[1] * debris_factor[1]))
         debris_kg[0] += d_lo
         debris_kg[1] += d_hi
         # Not all debris costs the same to be rid of: excavated soil is a
@@ -1433,10 +1474,12 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             "trade": job["trade"], "group": job["group"], "segment": job["segment"],
             "confidence": job["confidence"],
             "site_visit_required": job["site_visit_required"],
-            "quote_mode": job["quote_mode"],
+            # `quote_mode` is gone (geb-24): it was `site_visit_required`
+            # spelled a second way, and nothing priced or printed by it.
             # `small_job_premium` is no longer echoed (mal-13): it is a
             # generator statistic that no arithmetic applies, and sent beside
-            # the price it read as a factor on it.
+            # the price it read as a factor on it. Since Wave D the catalogue
+            # no longer carries it either.
             # Whose hourly rate this is and which trade a Mindesteinsatz and a
             # setup merge are counted per (E6, E7).
             "rate_trade": rate_trade(job),
@@ -1515,7 +1558,10 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # live reference into the process-wide catalogue: one `r["market_band"][0] = 999`
         # anywhere and every later estimate for that job carried it, for the
         # life of the process.
-        "market_band": list(job["market_band_at"] if country == "AT" else job["market_band_de"]),
+        # Wave D: a job may have no band in one country (the German
+        # Zählerschrank); None then, as `band_check` already reads it.
+        "market_band": (list(_band) if (_band := (job["market_band_at"] if country == "AT"
+                                                   else job["market_band_de"])) else None),
         "band_basis": job["band_basis"],
         "lines": lines,
         "notes": notes,
@@ -1844,7 +1890,7 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
     return {
         "job": {k: job[k] for k in (
             "key", "trade", "label_de", "unit", "group", "segment", "confidence",
-            "typical_size", "band_basis", "site_visit_required", "quote_mode",
+            "typical_size", "band_basis", "site_visit_required",
             "messy", "emergency_capable")},
         "tiers_differ": len(tiers_present) > 1,
         "tiers_present": tiers_present,
@@ -1886,7 +1932,7 @@ def _shared_choice(key: str, name: str, axis: dict) -> dict:
     }
 
 
-def meta(lang: str = "de") -> dict:
+def meta(lang: str = "de", country: Optional[str] = None) -> dict:
     """The catalogue's shape, for building pickers without shipping all of it.
 
     Counts describe what is on offer, not what is in the file. A picker that
@@ -1898,7 +1944,7 @@ def meta(lang: str = "de") -> dict:
     is not enough for a tile.
     """
     cat = catalogue()
-    offered = jobs()
+    offered = jobs(country=country)
 
     groups: dict[str, dict[str, Any]] = {}
     for j in offered:

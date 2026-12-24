@@ -1,0 +1,230 @@
+"""Catalogue Wave D, new jobs: the six new templates, the forms that put
+Trockenbau, Maurer, Abriss, Tischler and Umzug on the picker, the jobs folded
+into others (mon-10), the tonnage that follows the answers (gar-12) and the
+fields the export no longer writes (geb-24).
+
+Run with pytest. Pure catalogue and estimator arithmetic, no database.
+"""
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools" / "catalogue"))
+
+from services import estimator as E  # noqa: E402
+
+NEW = ["dachfenster.einbau", "haustuer.tausch", "garagentor.tausch",
+       "trockenbau.decke_abhaengen", "trockenbau.vorsatzschale",
+       "elektrik.zaehlerschrank"]
+UNHIDDEN = ["trockenbau", "maurer", "abriss", "tischler", "umzug"]
+UNHIDDEN_JOBS = [j["key"] for j in E.jobs(include_hidden=True)
+                 if j["trade"] in UNHIDDEN and not j.get("hidden")]
+
+# Each job's band at the default answers, as the brief asks: AT and DE.
+BANDS = {
+    "dachfenster.einbau": ((900, 1500), (800, 1500)),
+    "haustuer.tausch": ((1700, 4600), (1700, 4600)),
+    "garagentor.tausch": ((1450, 2700), (1450, 2700)),
+    "trockenbau.decke_abhaengen": ((42, 76), (50, 90)),
+    "trockenbau.vorsatzschale": ((49.5, 71.5), (40, 70)),
+    "elektrik.zaehlerschrank": (None, (1500, 2500)),
+}
+
+# The price drivers each job asks (beyond condition and access), by key.
+DRIVERS = {
+    "dachfenster.einbau": ["df_art", "df_groesse", "df_innen", "df_antrieb"],
+    "haustuer.tausch": ["ht_material", "ht_seitenteil", "ht_schloss"],
+    "garagentor.tausch": ["gt_bauart", "gt_antrieb", "gt_alttor"],
+    "trockenbau.decke_abhaengen": ["tbd_hoehe", "tbd_daemmung", "tbd_qstufe"],
+    "trockenbau.vorsatzschale": ["tbv_daemmung", "tbv_lagen", "tbv_feuchtraum", "tbv_qstufe"],
+    "elektrik.zaehlerschrank": ["zs_zusatz", "zs_uess"],
+    "trockenbau.staenderwand": ["beplankung", "qstufe", "tueroeffnungen"],
+    "abriss.estrich": ["estrichart", "ae_dicke", "ae_fbh"],
+    "abriss.nichttragende_wand": ["wandart", "an_dicke"],
+    "maurer.durchbruch": ["wand", "md_breite"],
+    "maurer.wand_mauern": ["mw_dicke", "mw_putz"],
+    "steinmetz.fensterbank": ["sf_alt", "sf_tiefe"],
+    "tischler.innentuer": ["ti_ausfuehrung", "ti_mass"],
+    "tischler.einbauschrank": ["te_ausfuehrung", "te_schraege"],
+    "umzug.wohnung": ["einpacken", "stockwerk_auszug", "umzugstag", "halteverbot"],
+    "umzug.entruempelung": ["ue_wert", "ue_besenrein"],
+    "polster.sofa": ["stoff_bauseits", "ps_groesse"],
+}
+
+
+def _defaults(job):
+    return {q["key"]: q["default"] for q in job["guided_form"]
+            if q.get("default") is not None}
+
+
+def _other_answer(q):
+    """An answer that is not the default."""
+    if q["type"] == "bool":
+        return not q["default"]
+    if q["type"] == "number":
+        return (q.get("default") or 0) + 2
+    return next(v for v, _ in q["options"] if v != q["default"])
+
+
+def _priced(job_key, answers, country="DE"):
+    r = E.estimate(job_key, answers, country=country)
+    return r["lines_net_before_minimum"], r["debris_kg"]
+
+
+# ── the new jobs ──────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("job_key", NEW)
+def test_new_job_is_offered_with_its_bands(job_key):
+    assert job_key in {j["key"] for j in E.jobs()}
+    job = E.get_job(job_key)
+    at, de = BANDS[job_key]
+    assert (list(at) if at else None) == job["market_band_at"]
+    assert list(de) == job["market_band_de"]
+
+
+@pytest.mark.parametrize("job_key", NEW + UNHIDDEN_JOBS)
+@pytest.mark.parametrize("country", ["AT", "DE"])
+def test_default_answers_land_in_the_band(job_key, country):
+    r = E.band_check(job_key, country)
+    if job_key == "elektrik.zaehlerschrank" and country == "AT":
+        assert r is None   # priced for Germany only, on purpose
+        return
+    assert r and r["ok"], r
+
+
+@pytest.mark.parametrize("job_key", NEW)
+def test_every_new_source_is_structured_and_dated(job_key):
+    sources = E.get_job(job_key)["sources"]
+    assert sources
+    for s in sources:
+        assert set(s) == {"url", "figure", "unit", "as_of", "vat", "country"}, s
+        assert s["url"].startswith("https://")
+        assert s["vat"] in ("net", "gross", "unknown")
+        assert s["country"] in ("AT", "DE", "AT+DE")
+        assert s["as_of"][:4].isdigit()
+
+
+@pytest.mark.parametrize("job_key", sorted(DRIVERS))
+def test_every_driver_moves_the_price(job_key):
+    job = E.get_job(job_key)
+    by_key = {q["key"]: q for q in job["guided_form"]}
+    base = _defaults(job)
+    lines0, debris0 = _priced(job_key, base)
+    for key in DRIVERS[job_key]:
+        moved = dict(base, **{key: _other_answer(by_key[key])})
+        lines, debris = _priced(job_key, moved)
+        assert (lines, debris) != (lines0, debris0), f"{job_key}/{key} moves nothing"
+
+
+def test_every_offered_job_of_an_unhidden_trade_has_two_drivers_and_a_source():
+    for key in UNHIDDEN_JOBS:
+        assert len(DRIVERS.get(key, [])) >= 2, key
+        assert E.get_job(key)["sources"], key
+
+
+def test_unhidden_trades_are_offered_and_polster_kueche_are_not():
+    meta = {t["key"] for t in E.meta()["trades"]}
+    assert set(UNHIDDEN) <= meta
+    assert "polster" not in meta and "kueche" not in meta
+
+
+def test_dachfenster_new_opening_replaces_the_removal():
+    r = E.estimate("dachfenster.einbau", {"df_art": "neu"}, country="AT")
+    lines = [ln["description"] for ln in r["lines"]]
+    assert "Dachöffnung herstellen, Sparren auswechseln" in lines
+    assert "Altes Dachfenster ausbauen" not in lines
+    assert any(n["key"] == "statik_pflicht" for n in r["notes"])
+
+
+def test_zaehlerschrank_prices_each_extra_meter_place():
+    one, _ = _priced("elektrik.zaehlerschrank", {"zs_zusatz": 0})
+    four, _ = _priced("elektrik.zaehlerschrank", {"zs_zusatz": 3})
+    # clean-invoice: 4 meters 2,500-5,000 work and material against 1,200-2,300
+    assert 1.6 < four / one < 2.6
+
+
+def test_besenrein_adds_one_position_not_one_per_cubic_metre():
+    a, _ = _priced("umzug.entruempelung", {"qty": 10, "ue_besenrein": True})
+    b, _ = _priced("umzug.entruempelung", {"qty": 20, "ue_besenrein": True})
+    a0, _ = _priced("umzug.entruempelung", {"qty": 10})
+    b0, _ = _priced("umzug.entruempelung", {"qty": 20})
+    assert a - a0 == pytest.approx(b - b0, rel=0.02)
+
+
+# ── mon-10: one job per real service, the old keys still resolve ─────────
+
+@pytest.mark.parametrize("old,new", [("tischler.moebelmontage", "montage.stunde"),
+                                     ("kueche.montage", "montage.kueche"),
+                                     ("kueche.demontage", "montage.kueche")])
+def test_superseded_job_still_prices_but_is_off_the_picker(old, new):
+    job = E.get_job(old)
+    assert job and job["hidden"] and job["superseded_by"] == new
+    assert E.get_job(new) and not E.get_job(new).get("hidden")
+    assert old not in {j["key"] for j in E.jobs(include_hidden=False)}
+    assert old in {j["key"] for j in E.jobs(include_hidden=True)}
+    assert E.estimate(old, {}, country="AT")["total_net"][0] > 0
+    assert E.survey(old)["form"]
+
+
+# ── gar-12: the tonnage follows the answers ──────────────────────────────
+
+@pytest.mark.parametrize("job_key,answer,factor", [
+    ("garten.pool", {"groesse": "klein"}, (0.60, 0.60)),
+    ("garten.pool", {"groesse": "gross"}, (1.80, 1.80)),
+    ("garten.hecke_schnitt", {"seiten": "einseitig"}, (0.50, 0.50)),
+    ("garten.baumschnitt", {"groesse": "obstbaum"}, (0.50, 0.60)),
+    ("garten.baumschnitt", {"groesse": "gross"}, (2.20, 3.00)),
+    ("garten.pflaster", {"belastung": "fussweg"}, (0.70, 0.70)),
+    ("abriss.estrich", {"ae_dicke": "dick"}, (1.30, 1.50)),
+    ("maurer.durchbruch", {"md_breite": "breit"}, (2.00, 2.50)),
+])
+def test_debris_scales_with_the_answer(job_key, answer, factor):
+    _, d0 = _priced(job_key, {})
+    _, d1 = _priced(job_key, answer)
+    assert d0[0] > 0
+    assert d1[0] == pytest.approx(d0[0] * factor[0], rel=0.01)
+    assert d1[1] == pytest.approx(d0[1] * factor[1], rel=0.01)
+
+
+def test_debris_answer_counts_as_priced():
+    r = E.estimate("garten.pool", {"groesse": "klein"}, country="AT")
+    assert "groesse" in r["answers_applied"]
+
+
+def test_engine_and_estimator_agree_on_the_scaled_tonnage():
+    import engine
+    from alljobs import ALL_JOBS
+    job = next(j for j in ALL_JOBS if j.key == "garten.pool")
+    r = engine.estimate(job, 1, country="AT", answers={"groesse": "gross"})
+    e = E.estimate("garten.pool", {"qty": 1, "groesse": "gross"}, country="AT")
+    assert r["debris_kg"][0] == pytest.approx(e["debris_kg"][0], rel=0.01)
+
+
+# ── geb-24: written and never read, so no longer written ─────────────────
+
+def test_dead_fields_are_gone():
+    import json
+    cat = E.catalogue()
+    text = json.dumps(cat)
+    for k in ("quote_mode", "labour_variance", "small_job_premium"):
+        assert f'"{k}' not in text, k
+    for j in cat["jobs"]:
+        for k in ("quote_mode", "labour_variance", "small_job_premium"):
+            assert k not in j, (j["key"], k)
+    assert "quote_mode" not in E.estimate("maurer.durchbruch", {}, country="AT")["job"]
+    assert "quote_mode" not in E.survey("maurer.durchbruch")["job"]
+
+
+def test_a_job_priced_for_one_country_is_offered_only_there():
+    at = {j["key"] for j in E.jobs(country="AT")}
+    de = {j["key"] for j in E.jobs(country="DE")}
+    assert "elektrik.zaehlerschrank" in de and "elektrik.zaehlerschrank" not in at
+    assert de - at == {"elektrik.zaehlerschrank"}
+    count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
+    assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + 1
+    assert E.meta(country="AT")["job_count"] == len(at)
+    # An Austrian estimate of it still answers, with no band to compare.
+    assert E.estimate("elektrik.zaehlerschrank", {}, country="AT")["market_band"] is None

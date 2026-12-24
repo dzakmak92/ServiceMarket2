@@ -5716,6 +5716,259 @@ for _name, _rows in _GEBAEUDE_WAVE_C.items():
     _table.update(_rows)
 
 
+# ── Wave D new jobs ─────────────────────────────────────────────────────
+#
+# The rows for the catalogue Wave D "new jobs" agent: Dachfenster, Haustür,
+# Garagentor, Trockenbau ceiling and lining, Zählerschrank, the forms that put
+# Trockenbau, Maurer, Abriss, Tischler and Umzug on the picker, and their
+# trade names. One block, merged into the tables above like Wave C's.
+_NEWBUILD_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Dachfenster tauschen oder einbauen': {
+            "en": 'Replace or fit a roof window', "tr": 'Çatı penceresi değişimi veya montajı',
+            "es": 'Cambiar o instalar una ventana de tejado'},
+        'Decke abhängen (Gipskarton)': {
+            "en": 'Suspended ceiling (plasterboard)', "tr": 'Asma tavan (alçıpan)',
+            "es": 'Falso techo (placa de yeso)'},
+        'Garagentor tauschen (Sektionaltor, inkl. Tor)': {
+            "en": 'Replace a garage door (sectional, door included)',
+            "tr": 'Garaj kapısı değişimi (seksiyonel, kapı dahil)',
+            "es": 'Cambiar la puerta de garaje (seccional, puerta incluida)'},
+        'Haustür tauschen (Kunststoff, inkl. Tür)': {
+            "en": 'Replace a front door (uPVC, door included)',
+            "tr": 'Dış kapı değişimi (PVC, kapı dahil)',
+            "es": 'Cambiar la puerta de entrada (PVC, puerta incluida)'},
+        'Vorsatzschale (Gipskarton, gedämmt)': {
+            "en": 'Wall lining (plasterboard, insulated)', "tr": 'Duvar giydirme (alçıpan, yalıtımlı)',
+            "es": 'Trasdosado (placa de yeso, aislado)'},
+        'Zählerschrank erneuern (Einfamilienhaus)': {
+            "en": 'Renew the meter cabinet (detached house)',
+            "tr": 'Sayaç panosu yenileme (müstakil ev)',
+            "es": 'Renovar el armario de contadores (vivienda unifamiliar)'},
+    },
+    "QUESTIONS": {
+        'Abhängehöhe': {"en": 'Suspension depth', "tr": 'Asma yüksekliği', "es": 'Altura de cuelgue'},
+        'Alte Fensterbank ausbauen': {"en": 'Remove the old sill', "tr": 'Eski denizlik sökülsün',
+                                      "es": 'Retirar el alféizar antiguo'},
+        'Altes Tor ausbauen und entsorgen': {"en": 'Remove and dispose of the old door',
+                                             "tr": 'Eski kapı sökülüp bertaraf edilsin',
+                                             "es": 'Desmontar y eliminar la puerta antigua'},
+        'Besenreine Übergabe': {"en": 'Handed over swept clean', "tr": 'Süpürülmüş teslim',
+                                "es": 'Entrega barrida'},
+        'Breite der Öffnung': {"en": 'Width of the opening', "tr": 'Açıklık genişliği',
+                               "es": 'Anchura de la abertura'},
+        'Dachschräge': {"en": 'Sloping ceiling', "tr": 'Çatı eğimi', "es": 'Techo abuhardillado'},
+        'Dämmung': {"en": 'Insulation', "tr": 'Yalıtım', "es": 'Aislamiento'},
+        'Elektrischer Antrieb': {"en": 'Electric drive', "tr": 'Elektrikli motor',
+                                 "es": 'Accionamiento eléctrico'},
+        'Estrichdicke': {"en": 'Screed thickness', "tr": 'Şap kalınlığı', "es": 'Espesor de la solera'},
+        'Feuchtraum (imprägnierte Platten)': {"en": 'Wet room (moisture-resistant boards)',
+                                              "tr": 'Islak hacim (neme dayanıklı levha)',
+                                              "es": 'Zona húmeda (placas hidrófugas)'},
+        'Fußbodenheizung im Estrich': {"en": 'Underfloor heating in the screed',
+                                       "tr": 'Şapta yerden ısıtma',
+                                       "es": 'Suelo radiante en la solera'},
+        'Innenverkleidung': {"en": 'Inner lining', "tr": 'İç kaplama', "es": 'Revestimiento interior'},
+        'Schloss': {"en": 'Lock', "tr": 'Kilit', "es": 'Cerradura'},
+        'Seitenteil oder Oberlicht': {"en": 'Side panel or fanlight', "tr": 'Yan panel veya üst pencere',
+                                      "es": 'Panel lateral o montante'},
+        'Tiefe': {"en": 'Depth', "tr": 'Derinlik', "es": 'Profundidad'},
+        'Torart': {"en": 'Door type', "tr": 'Kapı tipi', "es": 'Tipo de puerta'},
+        'Verputzen': {"en": 'Plastering', "tr": 'Sıva', "es": 'Enlucido'},
+        'Verwertbare Möbel und Geräte': {"en": 'Furniture and appliances worth reselling',
+                                         "tr": 'Değerlendirilebilir mobilya ve cihazlar',
+                                         "es": 'Muebles y aparatos aprovechables'},
+        'Wanddicke': {"en": 'Wall thickness', "tr": 'Duvar kalınlığı', "es": 'Espesor del muro'},
+        'Weitere Zählerplätze': {"en": 'Additional meter places', "tr": 'Ek sayaç yerleri',
+                                 "es": 'Plazas de contador adicionales'},
+    },
+    "OPTIONS": {
+        '11,5 cm': {"en": '11.5 cm', "tr": '11,5 cm', "es": '11,5 cm'},
+        '12 bis 25 cm': {"en": '12 to 25 cm', "tr": '12 ile 25 cm arası', "es": 'De 12 a 25 cm'},
+        '17,5 cm': {"en": '17.5 cm', "tr": '17,5 cm', "es": '17,5 cm'},
+        '2-Sitzer': {"en": 'Two-seater', "tr": 'İkili koltuk', "es": 'Sofá de dos plazas'},
+        '24 cm': {"en": '24 cm', "tr": '24 cm', "es": '24 cm'},
+        '3-Sitzer': {"en": 'Three-seater', "tr": 'Üçlü koltuk', "es": 'Sofá de tres plazas'},
+        '5 bis 8 cm': {"en": '5 to 8 cm', "tr": '5 ile 8 cm arası', "es": 'De 5 a 8 cm'},
+        'Basic, Dekorplatte': {"en": 'Basic, decor board', "tr": 'Temel, dekor levha',
+                               "es": 'Básico, tablero decorativo'},
+        'Beidseitig verputzen': {"en": 'Plaster both sides', "tr": 'İki yüz sıva',
+                                 "es": 'Enlucir por ambas caras'},
+        'Bis 100 cm, Noniusabhänger': {"en": 'Up to 100 cm, adjustable hangers',
+                                       "tr": '100 cm’ye kadar, ayarlı askı',
+                                       "es": 'Hasta 100 cm, cuelgues regulables'},
+        'Bis 12 cm': {"en": 'Up to 12 cm', "tr": '12 cm’ye kadar', "es": 'Hasta 12 cm'},
+        'Bis 12,5 cm, Direktabhänger': {"en": 'Up to 12.5 cm, direct hangers',
+                                        "tr": '12,5 cm’ye kadar, doğrudan askı',
+                                        "es": 'Hasta 12,5 cm, cuelgues directos'},
+        'Bis 25 cm': {"en": 'Up to 25 cm', "tr": '25 cm’ye kadar', "es": 'Hasta 25 cm'},
+        'Bis 5 cm': {"en": 'Up to 5 cm', "tr": '5 cm’ye kadar', "es": 'Hasta 5 cm'},
+        'Bleibt, wird angeschlossen': {"en": 'Stays, is connected', "tr": 'Kalır, bağlantısı yapılır',
+                                       "es": 'Se mantiene y se conecta'},
+        'Breit, bis 2,5 m': {"en": 'Wide, up to 2.5 m', "tr": 'Geniş, 2,5 m’ye kadar',
+                             "es": 'Ancha, hasta 2,5 m'},
+        'CPL oder Dekor': {"en": 'CPL or decor foil', "tr": 'CPL veya dekor', "es": 'CPL o decorativo'},
+        'Echtholz furniert': {"en": 'Real wood veneer', "tr": 'Doğal ahşap kaplama',
+                              "es": 'Chapa de madera natural'},
+        'Ecksofa oder Wohnlandschaft': {"en": 'Corner sofa or sectional', "tr": 'Köşe koltuk veya modüler takım',
+                                        "es": 'Sofá rinconera o modular'},
+        'Einige, werden angerechnet': {"en": 'Some, credited against the price',
+                                       "tr": 'Bazıları, fiyattan düşülür',
+                                       "es": 'Algunos, se descuentan del precio'},
+        'Einlagig': {"en": 'Single layer', "tr": 'Tek kat', "es": 'Una capa'},
+        'Elektronisches Schloss oder Türöffner': {"en": 'Electronic lock or door opener',
+                                                  "tr": 'Elektronik kilit veya kapı otomatiği',
+                                                  "es": 'Cerradura electrónica o abrepuertas'},
+        'Fingerprint oder Motorschloss': {"en": 'Fingerprint or motor lock',
+                                          "tr": 'Parmak izi veya motorlu kilit',
+                                          "es": 'Huella dactilar o cerradura motorizada'},
+        'Groß, etwa 114 x 140 cm': {"en": 'Large, about 114 x 140 cm', "tr": 'Büyük, yaklaşık 114 x 140 cm',
+                                    "es": 'Grande, aprox. 114 x 140 cm'},
+        'Keine nennenswerten': {"en": 'None worth mentioning', "tr": 'Kayda değer yok',
+                                "es": 'Ninguno destacable'},
+        'Klein, etwa 55 x 78 cm': {"en": 'Small, about 55 x 78 cm', "tr": 'Küçük, yaklaşık 55 x 78 cm',
+                                   "es": 'Pequeña, aprox. 55 x 78 cm'},
+        'Mehrfachverriegelung mit Zylinder': {"en": 'Multi-point lock with cylinder',
+                                              "tr": 'Silindirli çok noktalı kilit',
+                                              "es": 'Cierre multipunto con bombín'},
+        'Neueinbau, neue Öffnung im Dach': {"en": 'New fit, new opening in the roof',
+                                            "tr": 'Yeni montaj, çatıda yeni açıklık',
+                                            "es": 'Nueva instalación, nueva abertura en el tejado'},
+        'Ohne Putz, Folgegewerk': {"en": 'No plaster, next trade does it',
+                                   "tr": 'Sıvasız, sonraki ekip yapar',
+                                   "es": 'Sin enlucido, lo hace otro gremio'},
+        'Premium, Furnier oder Lack': {"en": 'Premium, veneer or lacquer', "tr": 'Premium, kaplama veya lake',
+                                       "es": 'Premium, chapa o lacado'},
+        'Q2, für Raufaser oder Strukturputz': {"en": 'Q2, for woodchip or textured plaster',
+                                               "tr": 'Q2, kaba duvar kağıdı veya dekoratif sıva için',
+                                               "es": 'Q2, para papel de fibra o revoco texturizado'},
+        'Rolltor': {"en": 'Roller door', "tr": 'Sarmal kapı', "es": 'Puerta enrollable'},
+        'Schwingtor': {"en": 'Up-and-over door', "tr": 'Devirmeli kapı', "es": 'Puerta basculante'},
+        'Sektionaltor': {"en": 'Sectional door', "tr": 'Seksiyonel kapı', "es": 'Puerta seccional'},
+        'Sondermaß oder Altbauöffnung': {"en": 'Custom size or period-building opening',
+                                         "tr": 'Özel ölçü veya eski bina açıklığı',
+                                         "es": 'Medida especial o hueco de edificio antiguo'},
+        'Standard, etwa 78 x 118 cm': {"en": 'Standard, about 78 x 118 cm',
+                                       "tr": 'Standart, yaklaşık 78 x 118 cm',
+                                       "es": 'Estándar, aprox. 78 x 118 cm'},
+        'Standardmaß': {"en": 'Standard size', "tr": 'Standart ölçü', "es": 'Medida estándar'},
+        'Tausch im bestehenden Ausschnitt': {"en": 'Swap in the existing opening',
+                                             "tr": 'Mevcut açıklıkta değişim',
+                                             "es": 'Cambio en el hueco existente'},
+        'Türbreite, bis 1 m': {"en": 'Door width, up to 1 m', "tr": 'Kapı genişliği, 1 m’ye kadar',
+                               "es": 'Ancho de puerta, hasta 1 m'},
+        'Weißlack': {"en": 'White lacquer', "tr": 'Beyaz lake', "es": 'Lacado blanco'},
+        'Wird erneuert (Dämmung, Dampfbremse, Verkleidung)': {
+            "en": 'Renewed (insulation, vapour barrier, lining)',
+            "tr": 'Yenilenir (yalıtım, buhar kesici, kaplama)',
+            "es": 'Se renueva (aislamiento, barrera de vapor, revestimiento)'},
+        'Zweilagig': {"en": 'Two layers', "tr": 'İki kat', "es": 'Dos capas'},
+        'Über 25 cm': {"en": 'Over 25 cm', "tr": '25 cm üzeri', "es": 'Más de 25 cm'},
+        'Über 8 cm': {"en": 'Over 8 cm', "tr": '8 cm üzeri', "es": 'Más de 8 cm'},
+    },
+    "QUOTE_LINES": {
+        'Alte Haustür samt Zarge ausbauen': {
+            "en": 'Remove the old front door with its frame', "tr": 'Eski dış kapının kasasıyla sökülmesi',
+            "es": 'Desmontar la puerta de entrada antigua con su marco'},
+        'Alten Zählerschrank demontieren': {
+            "en": 'Remove the old meter cabinet', "tr": 'Eski sayaç panosunun sökülmesi',
+            "es": 'Desmontar el armario de contadores antiguo'},
+        'Altes Dachfenster ausbauen': {
+            "en": 'Remove the old roof window', "tr": 'Eski çatı penceresinin sökülmesi',
+            "es": 'Desmontar la ventana de tejado antigua'},
+        'Altes Tor demontieren': {
+            "en": 'Remove the old door', "tr": 'Eski kapının sökülmesi',
+            "es": 'Desmontar la puerta antigua'},
+        'Antrieb montieren und einstellen': {
+            "en": 'Fit and adjust the drive', "tr": 'Motorun montajı ve ayarı',
+            "es": 'Montar y ajustar el motor'},
+        'Besenreine Übergabe': {
+            "en": 'Swept-clean handover', "tr": 'Süpürülmüş teslim',
+            "es": 'Entrega barrida'},
+        'Dachfenster mit Eindeckrahmen': {
+            "en": 'Roof window with flashing kit', "tr": 'Çatı penceresi ve izolasyon çerçevesi',
+            "es": 'Ventana de tejado con cerco de estanqueidad'},
+        'Dachöffnung herstellen, Sparren auswechseln': {
+            "en": 'Cut the roof opening, trim the rafters', "tr": 'Çatı açıklığı açma, mertek değiştirme',
+            "es": 'Abrir el hueco en el tejado y cambiar cabios'},
+        'Dämmung, Dampfbremse und Innenfutter': {
+            "en": 'Insulation, vapour barrier and inner lining',
+            "tr": 'Yalıtım, buhar kesici ve iç kaplama',
+            "es": 'Aislamiento, barrera de vapor y revestimiento interior'},
+        'Einsetzen, Eindeckrahmen, Anschluss Dampfbremse': {
+            "en": 'Set in, flashing kit, vapour barrier connection',
+            "tr": 'Yerleştirme, izolasyon çerçevesi, buhar kesici bağlantısı',
+            "es": 'Colocación, cerco de estanqueidad, unión de barrera de vapor'},
+        'Elektrischer Antrieb': {
+            "en": 'Electric drive', "tr": 'Elektrikli motor', "es": 'Accionamiento eléctrico'},
+        'Elektronisches Schloss': {
+            "en": 'Electronic lock', "tr": 'Elektronik kilit', "es": 'Cerradura electrónica'},
+        'Entsorgung Alttor': {
+            "en": 'Disposal of the old door', "tr": 'Eski kapının bertarafı',
+            "es": 'Eliminación de la puerta antigua'},
+        'Fingerprint- oder Motorschloss': {
+            "en": 'Fingerprint or motor lock', "tr": 'Parmak izi veya motorlu kilit',
+            "es": 'Cerradura de huella o motorizada'},
+        'Gipskarton beplanken': {
+            "en": 'Board with plasterboard', "tr": 'Alçıpan kaplama',
+            "es": 'Revestir con placa de yeso'},
+        'Gipskarton beplanken (Decke)': {
+            "en": 'Board with plasterboard (ceiling)', "tr": 'Alçıpan kaplama (tavan)',
+            "es": 'Revestir con placa de yeso (techo)'},
+        'Haustür Kunststoff mit Zarge und Beschlag': {
+            "en": 'uPVC front door with frame and hardware', "tr": 'Kasalı ve donanımlı PVC dış kapı',
+            "es": 'Puerta de entrada de PVC con marco y herrajes'},
+        'Prüfung, Protokoll und Anmeldung beim Netzbetreiber': {
+            "en": 'Testing, report and registration with the grid operator',
+            "tr": 'Test, protokol ve şebeke işletmecisine bildirim',
+            "es": 'Pruebas, acta y alta ante la distribuidora'},
+        'Seitenteil oder Oberlicht': {
+            "en": 'Side panel or fanlight', "tr": 'Yan panel veya üst pencere',
+            "es": 'Panel lateral o montante'},
+        'Sektionaltor mit Zarge und Beschlag': {
+            "en": 'Sectional door with frame and hardware', "tr": 'Kasalı ve donanımlı seksiyonel kapı',
+            "es": 'Puerta seccional con marco y herrajes'},
+        'Setzen, Hauptleitungen und Stromkreise umklemmen': {
+            "en": 'Set in, reconnect mains and circuits',
+            "tr": 'Yerleştirme, ana hat ve devrelerin yeniden bağlanması',
+            "es": 'Colocar y reconectar acometida y circuitos'},
+        'Setzen, verankern, abdichten': {
+            "en": 'Set, anchor, seal', "tr": 'Yerleştirme, sabitleme, sızdırmazlık',
+            "es": 'Colocar, anclar, sellar'},
+        'Tor montieren und einstellen (zwei Monteure)': {
+            "en": 'Fit and adjust the door (two fitters)', "tr": 'Kapı montajı ve ayarı (iki montajcı)',
+            "es": 'Montar y ajustar la puerta (dos montadores)'},
+        'Unterkonstruktion (CW/UW-Profile)': {
+            "en": 'Substructure (CW/UW studs)', "tr": 'Alt konstrüksiyon (CW/UW profil)',
+            "es": 'Subestructura (perfiles CW/UW)'},
+        'Unterkonstruktion mit Abhängern': {
+            "en": 'Substructure with hangers', "tr": 'Askılı alt konstrüksiyon',
+            "es": 'Subestructura con cuelgues'},
+        'Weiterer Zählerplatz': {
+            "en": 'Additional meter place', "tr": 'Ek sayaç yeri',
+            "es": 'Plaza de contador adicional'},
+        'Zweite Lage beplanken': {
+            "en": 'Board the second layer', "tr": 'İkinci kat kaplama',
+            "es": 'Colocar la segunda capa'},
+        'Zählerschrank mit Zählerplatz und Verteilerfeld': {
+            "en": 'Meter cabinet with meter place and distribution section',
+            "tr": 'Sayaç yeri ve dağıtım bölümlü sayaç panosu',
+            "es": 'Armario de contadores con plaza de contador y zona de distribución'},
+    },
+    "ESTIMATE_STRINGS": {
+        'Abriss': {"en": 'Demolition', "tr": 'Yıkım', "es": 'Demolición'},
+        'Maurer': {"en": 'Masonry', "tr": 'Duvarcılık', "es": 'Albañilería'},
+        'Tischler': {"en": 'Joinery', "tr": 'Marangoz', "es": 'Carpintería'},
+        'Trockenbau': {"en": 'Drywall', "tr": 'Alçıpan', "es": 'Pladur'},
+        'Umzug': {"en": 'Removals', "tr": 'Nakliyat', "es": 'Mudanzas'},
+    },
+}
+for _name, _rows in _NEWBUILD_WAVE_D.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave D new-jobs row duplicates an existing row"
+    _table.update(_rows)
+
+
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one
 # section at a time and so the coverage test can report which part is short.

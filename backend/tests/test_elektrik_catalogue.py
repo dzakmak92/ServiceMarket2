@@ -36,6 +36,11 @@ def _defaults(job_key):
 @pytest.mark.parametrize("job", ELEKTRIK)
 def test_default_lands_in_its_band(job, country):
     r = E.band_check(job, country)
+    if r is None:
+        # Wave D: the Zählerschrank is priced for Germany only (no Austrian
+        # source); its AT band is empty on purpose, not by omission.
+        assert job == "elektrik.zaehlerschrank" and country == "AT"
+        return
     assert r["ok"], r
 
 
