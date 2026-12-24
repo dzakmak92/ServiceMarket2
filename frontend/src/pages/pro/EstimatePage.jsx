@@ -11,22 +11,44 @@ import CustomerPicker from '../../components/pro/CustomerPicker';
 import FolierungPanel, { DIAL as FOL_DIAL } from '../../folierung/FolierungPanel';
 import SuccessCheck from '../../components/motion/SuccessCheck';
 import { getDraft, saveDraft, removeDraft, newDraftId, currentDraftId, setCurrentDraft,
-         clearCurrentDraft } from '../../utils/calcDrafts';
+         clearCurrentDraft, connectDraftServer, syncDrafts } from '../../utils/calcDrafts';
+import { scopedKey } from '../../utils/userScope';
+import { toast } from 'sonner';
 import { notifyDraftSaved } from '../../utils/draftToast';
 import { SURFACES as FOL_SURFACES } from '../../folierung/catalog';
 import { fmtEur0 as fmtEur, fmtEur as fmtEur2, fmtNum as fmtNumRaw } from '../../utils/money';
 
 import {
   Loader2, AlertTriangle, ArrowLeft, TrendingUp,
-  RefreshCw, Coins, Pencil, RotateCcw, Check, Search, X,
+  RefreshCw, Coins, Pencil, RotateCcw, Check, Search, X, Package, History, Plus,
 } from 'lucide-react';
-import { searchJobs } from './estimateCardLogic';
+import { searchJobs, jobOfInst, cleanLabel } from './estimateCardLogic';
 
 /* The estimator writes hours and square metres with one decimal;
    money.js defaults to none. */
 const fmtNum = (v, d = 1) => fmtNumRaw(v, d);
 
 const FOL_KEY = 'folierung';
+
+/* "Zuletzt verwendet" (Wave E P01, calc_tool-16): the templates of the last
+   quotes this browser made, newest first, per account. */
+const RECENT_KEY = 'sm_est_recent_v1';
+const RECENT_MAX = 8;
+function readRecent() {
+  const key = scopedKey(RECENT_KEY);
+  if (!key) return [];
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(v) ? v.filter((k) => typeof k === 'string') : [];
+  } catch { return []; }
+}
+function rememberRecent(jobKeys) {
+  const key = scopedKey(RECENT_KEY);
+  if (!key) return;
+  const fresh = [...new Set((jobKeys || []).filter(Boolean))];
+  const next = [...fresh, ...readRecent().filter((k) => !fresh.includes(k))].slice(0, RECENT_MAX);
+  try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* privat oder voll */ }
+}
 
 export default function EstimatePage() {
   const { t, lang } = useLang();
@@ -165,11 +187,19 @@ export default function EstimatePage() {
      render: the pointer is written as soon as the work is saved, and
      following it live would remount the cards under the pro's thumb. */
   const [discarded, setDiscarded] = useState(0);
+  /* Wave E P01 (calc_tool-18): the drafts are on the server too. A draft
+     opened by its address (`?draft=`) on a device that has not seen it yet
+     is there once the first sync is in. */
+  const [draftsSynced, setDraftsSynced] = useState(0);
+  /* Wave E P01 (calc_tool-02): one calculation for every trade. The draft
+     no longer belongs to the trade it was started in, and changing trade is
+     a filter, not a new calculation: neither the draft nor the cards change
+     when the trade does. */
   const restoredDraft = useMemo(() => {
-    const d = getDraft(draftParam) || getDraft(currentDraftId(trade));
-    return d?.kind === 'estimate' && d.trade === trade ? d : null;
+    const d = getDraft(draftParam) || getDraft(currentDraftId());
+    return d?.kind === 'estimate' ? d : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftParam, trade, discarded]);
+  }, [draftParam, discarded, draftsSynced]);
   const estDraftId = useRef(null);
   const pickedRef = useRef({});
   const metaRef = useRef({});
@@ -179,7 +209,7 @@ export default function EstimatePage() {
      selection from their own effects, which run before this page's, and a
      draft id set afterwards made every reopened draft save itself a second
      time under a new id. */
-  const restoreToken = `${trade}|${restoredDraft?.id || ''}|${discarded}`;
+  const restoreToken = `${restoredDraft?.id || ''}|${discarded}`;
   const tokenRef = useRef(null);
   if (tokenRef.current !== restoreToken) {
     tokenRef.current = restoreToken;
@@ -188,6 +218,21 @@ export default function EstimatePage() {
   }
   const [restoredShown, setRestoredShown] = useState(null);
   useEffect(() => { setRestoredShown(restoredDraft?.id || null); }, [restoredDraft]);
+  const restoredRef = useRef(restoredDraft);
+  restoredRef.current = restoredDraft;
+  useEffect(() => {
+    connectDraftServer(api);
+    let live = true;
+    syncDrafts().then((answered) => {
+      /* Only into an empty calculator: cards being worked on are not
+         remounted under the pro's thumb by a sync that comes in late. */
+      if (!live || !answered || restoredRef.current) return;
+      if (Object.keys(pickedRef.current || {}).length) return;
+      if (getDraft(draftParam) || currentDraftId()) setDraftsSynced((n) => n + 1);
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /* A price that changed between the screen and the document (409 from the
      server): said at the button, with both figures. */
   const [priceNotice, setPriceNotice] = useState('');
@@ -339,6 +384,27 @@ export default function EstimatePage() {
     [found, trade],
   );
   const closeSearch = () => { setQuery(''); setSearchOpen(false); };
+  /* Wave E P01 (calc_tool-02): one calculation spans the trades, so a hit
+     in another trade is a card here, ticked like any other, rather than a
+     row that leaves for that trade. This trade's matches first. */
+  const foundCards = useMemo(
+    () => (foundHere ? [...foundHere, ...foundElsewhere.map((j) => j.key)] : null),
+    [foundHere, foundElsewhere],
+  );
+  const tradeLabels = useMemo(
+    () => Object.fromEntries((meta?.trades || []).map((x) => [x.key, x.label])),
+    [meta],
+  );
+
+  /* Positions handed to the cards from outside them: a saved package, a
+     recently used template (calc_tool-16). A fresh token each time. */
+  const [addRequest, setAddRequest] = useState(null);
+  const addPositions = (positions, open = false) => {
+    const known = new Set(jobs.map((j) => j.key));
+    const list = (positions || []).filter((p) => p?.job_key && known.has(p.job_key));
+    if (list.length) setAddRequest({ token: `${Date.now()}_${Math.random()}`, positions: list, open });
+    return list.length;
+  };
 
   /* The dial's wedges, and which one is open.
    *
@@ -465,18 +531,27 @@ export default function EstimatePage() {
     if (!n) {
       if (estDraftId.current) {
         removeDraft(estDraftId.current);
-        clearCurrentDraft(trade);
+        clearCurrentDraft();
         estDraftId.current = null;
       }
       return;
     }
     if (!estDraftId.current) estDraftId.current = newDraftId();
     const sel = selRef.current;
-    const label = tradeList.find((x) => x.key === trade)?.label || trade;
+    /* Wave E P01: one calculation, every trade of its positions in the
+       title ("Fliesen + Sanitär · 3 Positionen"); it reopens at the first. */
+    const posTrades = [];
+    Object.keys(picked).forEach((k) => {
+      const tr = jobs.find((j) => j.key === jobOfInst(k))?.trade;
+      if (tr && !posTrades.includes(tr)) posTrades.push(tr);
+    });
+    const tradeName = (k) => tradeList.find((x) => x.key === k)?.label || k;
+    const label = (posTrades.length ? posTrades : [trade]).map(tradeName).join(' + ');
     const unpriced = sel.unpriced || 0;
     const c = custRef.current;
     saveDraft({
-      id: estDraftId.current, kind: 'estimate', trade, jobId: targetJob || null,
+      id: estDraftId.current, kind: 'estimate', trade: posTrades[0] || trade,
+      jobId: targetJob || null,
       title: `${label} · ${n} ${n === 1 ? 'Position' : 'Positionen'}`,
       sub: unpriced ? `${unpriced} noch ohne Menge` : 'bereit für ein Angebot',
       step: unpriced ? 1 : 2, steps: 2, net: sel.total,
@@ -486,7 +561,7 @@ export default function EstimatePage() {
                                       postal_code: c.postal_code, city: c.city } : null,
       },
     });
-    setCurrentDraft(trade, estDraftId.current);
+    setCurrentDraft(estDraftId.current);
   };
 
   const onSelectionChange = (positions, total, unpriced) => {
@@ -506,7 +581,7 @@ export default function EstimatePage() {
   /* "Verwerfen": the open calculation is dropped and the cards start empty. */
   const discard = () => {
     if (estDraftId.current) removeDraft(estDraftId.current);
-    clearCurrentDraft(trade);
+    clearCurrentDraft();
     estDraftId.current = null;
     pickedRef.current = {};
     selRef.current = { positions: [], total: 0, unpriced: 0 };
@@ -528,6 +603,77 @@ export default function EstimatePage() {
   }, [customer?.id]);
 
   /* The draft id is kept: back to this trade reopens its calculation (ph-08). */
+  /* Another trade of the same calculation: a filter, not a way out, so
+     nothing is said about a draft and the address keeps its query
+     (customer, job, draft). Folierung has its own calculator. */
+  const switchTrade = (k) => {
+    if (trade === FOL_KEY || k === FOL_KEY) { leave(`/estimate/${k}`); return; }
+    navigate(`/estimate/${k}${window.location.search}`);
+  };
+
+  /* ── Meine Pakete / Zuletzt verwendet (Wave E P01, calc_tool-16) ── */
+  const [packages, setPackages] = useState(null);
+  const [recent, setRecent] = useState(readRecent);
+  useEffect(() => {
+    let live = true;
+    api.get('/api/calc/packages')
+      .then(({ data }) => { if (live) setPackages(data.packages || []); })
+      .catch(() => { if (live) setPackages([]); });
+    return () => { live = false; };
+  }, []);
+  /* The ticked positions as a package: what they are and how they were
+     answered, without prices (priced again when opened) and without the
+     edge figures an Aufmaß set, which belong to that customer's rooms. */
+  const packagePositions = () => Object.entries(pickedRef.current || {}).map(([k, v]) => {
+    const qo = { ...(v.qtyOverrides || {}) };
+    (v.edgeKeys || []).forEach((e) => { delete qo[e]; });
+    const label = cleanLabel(v.label);
+    const note = String(v.note || '').trim().slice(0, 500);
+    return {
+      job_key: jobOfInst(k), answers: v.answers || {}, qty_overrides: qo,
+      excluded: v.excluded || [], optional_on: v.optionalOn || [],
+      ...(label ? { label } : {}), ...(note ? { note } : {}),
+    };
+  }).slice(0, 40);
+  const savePackage = async (name) => {
+    const positions = packagePositions();
+    if (!positions.length) return false;
+    try {
+      const { data } = await api.post('/api/calc/packages', { name: name.slice(0, 80), positions });
+      setPackages((ps) => [data, ...(ps || [])]);
+      toast.success(t('est_pkg_saved', { name: data.name }));
+      return true;
+    } catch (e) {
+      const d = e?.response?.data?.detail;
+      toast.error(typeof d === 'string' ? d : t('est_pkg_save_failed'));
+      return false;
+    }
+  };
+  const openPackage = (pkg) => {
+    if (!addPositions(pkg.positions, false)) return;
+    api.post(`/api/calc/packages/${pkg.id}/used`)
+      .then(({ data }) => setPackages((ps) => [data, ...(ps || []).filter((x) => x.id !== pkg.id)]))
+      .catch(() => {});
+    toast(t('est_pkg_added', { name: pkg.name, n: pkg.positions.length }));
+  };
+  const deletePackage = async (pkg) => {
+    try {
+      await api.delete(`/api/calc/packages/${pkg.id}`);
+    } catch { toast.error(t('est_pkg_delete_failed')); return; }
+    setPackages((ps) => (ps || []).filter((x) => x.id !== pkg.id));
+    toast(t('est_pkg_deleted', { name: pkg.name }), {
+      duration: 5000,
+      action: { label: t('undo'), onClick: async () => {
+        try {
+          const { data } = await api.post('/api/calc/packages',
+            { name: pkg.name, positions: pkg.positions });
+          setPackages((ps) => [data, ...(ps || [])]);
+        } catch { /* gone */ }
+      } },
+    });
+  };
+  const openRecent = (jobKey) => { addPositions([{ job_key: jobKey }], true); };
+
   const leave = (to) => {
     if (trade === FOL_KEY) { folRef.current?.requestLeave(to); navigate(to); return; }
     const s0 = selRef.current;
@@ -590,9 +736,11 @@ export default function EstimatePage() {
       if (q?.id) {
         /* The calculation became a quote: it is no longer open (ph-08). */
         if (estDraftId.current) removeDraft(estDraftId.current);
-        clearCurrentDraft(trade);
+        clearCurrentDraft();
         estDraftId.current = null;
-        reported.current = false;               // nothing more is saved from this screen
+        reported.current = false;
+        rememberRecent(positions.map((p) => p.job_key));
+        setRecent(readRecent());               // nothing more is saved from this screen
         selRef.current = { positions: [], total: 0, unpriced: 0 };
       }
       if (q?.id && then === 'home') { navigate('/'); return data; }
@@ -793,7 +941,7 @@ export default function EstimatePage() {
               )}
             </div>
             <TradeRow trades={primaryTrades} more={moreTrades} value={trade}
-                      onChange={(k) => leave(`/estimate/${k}`)}
+                      onChange={(k) => switchTrade(k)}
                       moreLabel={t('est_more_trades')} lessLabel={t('est_fewer_trades')}
                       label={t('est_pick_trade')} unit={t('est_templates')} />
           </div>
@@ -833,6 +981,13 @@ export default function EstimatePage() {
             </button>
           </div>
         )}
+        {trade && (
+          <PackagesRow t={t} packages={packages || []}
+                       recent={recent.map((k) => jobs.find((j) => j.key === k)).filter(Boolean)}
+                       canSave={selection.positions.length > 0 || selection.unpriced > 0}
+                       onSave={savePackage} onOpen={openPackage} onDelete={deletePackage}
+                       onRecent={openRecent} />
+        )}
         {picker && (
           <CustomerPicker t={t} lang={lang} current={customer}
                           title={picker.run ? t('cp_for_quote') : undefined}
@@ -866,12 +1021,8 @@ export default function EstimatePage() {
             <JobPicker jobs={visible}
                        sections={sections}
                        t={t} lang={lang}
-                       found={found} foundHere={foundHere}
-                       elsewhere={foundElsewhere.map((j) => ({
-                         ...j,
-                         tradeLabel: tradeList.find((tr) => tr.key === j.trade)?.label || j.trade,
-                         go: () => leave(`/estimate/${j.trade}`),
-                       }))}
+                       found={found} foundHere={foundCards}
+                       elsewhere={[]}
                        dial={found ? null : dials[trade] || dial ? (
                          /* No card. It had one to lift the ring off the
                             cream; the page is white now, so a white card on it
@@ -887,7 +1038,7 @@ export default function EstimatePage() {
                                 as well. The row of cards above still does, and
                                 both write the same URL. */
                              <DialSwipe order={swipeOrder} value={trade}
-                                        onChange={(k) => leave(`/estimate/${k}`)}
+                                        onChange={(k) => switchTrade(k)}
                                         dials={dials} group={openGroup} onGroup={setGroup}
                                         label={t('est_groups')}
                                         promise={t('est_promise_lead')}
@@ -923,7 +1074,10 @@ export default function EstimatePage() {
                                         hourly={meta?.hourly_rate || null}
                                         market={meta?.market_rates || null}
                                         only={found ? null : dial ? openGroup : null}
-                                        match={foundHere}
+                                        match={foundCards}
+                                        allJobs={jobs} trade={trade}
+                                        tradeLabels={tradeLabels}
+                                        addRequest={addRequest}
                                         lang={lang} quoting={creating}
                                         onQuote={createMultiQuote}
                                         key={restoreToken}
@@ -1090,6 +1244,95 @@ function Chip({ active, onClick, children }) {
               active ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-muted border-sm-border'}`}>
       {children}
     </button>
+  );
+}
+
+/** "Meine Pakete" and "Zuletzt verwendet" (Wave E P01, calc_tool-16): the
+ *  position sets this business saved, most recently used first, and the
+ *  templates of its last quotes, each one tap from the calculation; and
+ *  "Als Paket speichern" for what is ticked now. Nothing at all while there
+ *  is nothing to offer. */
+function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, onRecent }) {
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!packages.length && !recent.length && !canSave) return null;
+  const chip = 'shrink-0 inline-flex items-center gap-1 rounded-full border px-2.5 min-h-[32px] '
+    + 'text-[12px] font-bold';
+  const save = async () => {
+    const n = name.replace(/\s+/g, ' ').trim();
+    if (!n || busy) return;
+    setBusy(true);
+    const done = await onSave(n);
+    setBusy(false);
+    if (done) { setNaming(false); setName(''); }
+  };
+  return (
+    <div className="mb-3 space-y-1.5" data-testid="estimate-packages">
+      {packages.length > 0 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span className="shrink-0 flex items-center gap-1 text-[10px] font-extrabold uppercase
+                           tracking-[.06em] text-ink-muted">
+            <Package size={12} aria-hidden="true" /> {t('est_pkg_mine')}
+          </span>
+          {packages.map((p) => (
+            <span key={p.id} className={`${chip} border-teal/35 bg-paper text-teal pr-1`}>
+              <button type="button" onClick={() => onOpen(p)} data-testid={`estimate-pkg-${p.id}`}
+                      title={t('est_pkg_open_hint', { n: p.positions.length })}>
+                {p.name} <span className="font-semibold text-ink-muted">· {p.positions.length}</span>
+              </button>
+              <button type="button" onClick={() => onDelete(p)} aria-label={t('est_pkg_delete')}
+                      title={t('est_pkg_delete')} data-testid={`estimate-pkg-delete-${p.id}`}
+                      className="ml-0.5 h-6 w-6 rounded-full text-ink-muted hover:text-red-warn">
+                <X size={12} className="mx-auto" aria-hidden="true" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      {recent.length > 0 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span className="shrink-0 flex items-center gap-1 text-[10px] font-extrabold uppercase
+                           tracking-[.06em] text-ink-muted">
+            <History size={12} aria-hidden="true" /> {t('est_recent')}
+          </span>
+          {recent.map((j) => (
+            <button key={j.key} type="button" onClick={() => onRecent(j.key)}
+                    data-testid={`estimate-recent-${j.key}`}
+                    className={`${chip} border-sm-border bg-paper text-ink`}>
+              <Plus size={11} aria-hidden="true" /> {j.label || j.label_de}
+            </button>
+          ))}
+        </div>
+      )}
+      {canSave && !naming && (
+        <button type="button" onClick={() => setNaming(true)} data-testid="estimate-pkg-save"
+                className="flex items-center gap-1 text-[11.5px] font-bold text-navy">
+          <Package size={12} aria-hidden="true" /> {t('est_pkg_save')}
+        </button>
+      )}
+      {canSave && naming && (
+        <div className="flex items-center gap-1.5">
+          <input type="text" value={name} maxLength={80} autoFocus
+                 onChange={(e) => setName(e.target.value)}
+                 onKeyDown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setNaming(false); }}
+                 placeholder={t('est_pkg_name_ph')} aria-label={t('est_pkg_name')}
+                 data-testid="estimate-pkg-name"
+                 className="min-w-0 flex-1 rounded-[9px] border border-rule bg-paper px-2.5 py-1.5
+                            text-[13px] text-ink outline-none focus:border-navy/40" />
+          <button type="button" onClick={save} disabled={!name.trim() || busy}
+                  data-testid="estimate-pkg-save-confirm"
+                  className="shrink-0 min-h-[34px] rounded-[9px] bg-teal px-3 text-[12px] font-bold
+                             text-paper disabled:opacity-50">
+            {busy ? <Loader2 size={13} className="animate-spin" /> : t('est_pkg_save_short')}
+          </button>
+          <button type="button" onClick={() => setNaming(false)} aria-label={t('ui_close')}
+                  className="shrink-0 h-[34px] w-[34px] rounded-[9px] text-ink-muted">
+            <X size={14} className="mx-auto" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

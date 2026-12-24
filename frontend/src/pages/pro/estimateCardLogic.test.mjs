@@ -18,7 +18,10 @@ const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         marketRows, asOfLabel, regionNote,
         foldText, searchJobs,
         optionalOffers, credit35a, CAP_35A,
-        marketBand } = await import(
+        marketBand,
+        jobOfInst, instNo, instId, instancesOf, nextInst, normalizePicked, tradesOf,
+        cleanLabel, aufmassTotals, defaultBasis, edgeOverrides, thresholdFor,
+        roundTo } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
@@ -382,6 +385,109 @@ ok(mb && mb.lo === 12 && mb.mid === 14.4 && mb.hi === 16.8 && mb.n === 7,
 ok(marketBand({ unit: 'm2' }, { ...cell, n: 4 }) === null, 'fewer than five quotes: nothing shown');
 ok(marketBand({ unit: 'Stk' }, cell) === null, 'another unit: nothing shown');
 ok(marketBand({ unit: 'm2' }, undefined) === null, 'no cell: nothing shown');
+
+/* ── Wave E P01: instances, cross-trade, Aufmaß ── */
+console.log('\n── Wave E P01: instances of one template ──');
+ok(jobOfInst('maler.innenanstrich#2') === 'maler.innenanstrich' && instNo('maler.decke#3') === 3
+   && instNo('maler.decke') === 1, 'an instance id names its template and its number');
+const pk = { 'maler.decke#1': {}, 'maler.decke#3': {}, 'fliesen.mosaik#1': {} };
+ok(instancesOf(pk, 'maler.decke').join() === 'maler.decke#1,maler.decke#3'
+   && nextInst(pk, 'maler.decke') === 'maler.decke#4' && nextInst({}, 'x.y') === 'x.y#1',
+   'instances in order, the next one after the highest');
+const old = normalizePicked({ 'maler.decke': { checked: true }, 'boden.laminat#2': {} });
+ok(Object.keys(old).sort().join() === 'boden.laminat#2,maler.decke#1' && old['maler.decke#1'].checked,
+   'a draft from before instances opens as instance 1');
+ok(cleanLabel('  Bad \n OG  ') === 'Bad OG' && cleanLabel('x'.repeat(80)).length === 60,
+   'a label is one line of at most 60 characters');
+ok(tradesOf(['maler.decke#1', 'fenster.tausch#1', 'maler.decke#2'],
+            new Map([['maler.decke', { trade: 'maler' }], ['fenster.tausch', { trade: 'fenster' }]]))
+     .join() === 'maler,fenster', 'the trades on the bar, each once');
+
+/* Two rooms of maler.innenanstrich AT (40 m² über 3,20 m + Farbwechsel,
+   35 m² standard), and Fenster + Fliegengitter: the card's merge is the
+   quote's (estimate_merge.py with labels, as multi_position_quote runs it). */
+const wsCases = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E, estimate_merge as M
+CASES = [
+  [("maler.innenanstrich", {"wandflaeche": 40, "raumhoehe": "ueber_3_20", "farbwechsel": True}, "Wohnen"),
+   ("maler.innenanstrich", {"wandflaeche": 35}, "Kinderzimmer")],
+  [("fenster.tausch", {}, None), ("montage.fliegengitter", {}, None)],
+  [("boden.laminat", {"qty": 60}, None)],
+]
+out = []
+for specs in CASES:
+    ests, parts = [], []
+    for key, answers, label in specs:
+        r = E.estimate(key, answers, country="AT")
+        ests.append({"est": r, "excluded": []})
+        lines = [dict(ln) for ln in r["lines"]]
+        if label:  # as estimate_routes.apply_position_text
+            for ln in lines:
+                ln["description"] = f"{label}: {ln['description']}"
+        parts.append({"result": r, "lines": lines, "excluded": []})
+    lines, rep = M.quote_lines(parts)
+    out.append({"parts": ests, "net": E.printed_net(lines), "setup_cut": rep["setup_cut"],
+                "setups": sum(1 for ln in lines if ln.get("line_role") == "setup" and not ln.get("setup_merged")),
+                "trades": len({(p["result"]["job"].get("rate_trade") or p["result"]["job"]["trade"]) for p in parts}),
+                "single": E.printed_net(ests[0]["est"]["lines"]) if len(specs) == 1 else None})
+print(json.dumps(out))
+`], { maxBuffer: 64 * 1024 * 1024 }).toString());
+const [rooms, fenster, single] = wsCases;
+const mr = mergeQuote(rooms.parts);
+ok(Math.abs(mr.total - rooms.net) < 0.001 && Math.abs(mr.setupCut - rooms.setup_cut) < 0.01,
+   `two rooms of Innenanstrich: card ${mr.total.toFixed(2)} = quote ${rooms.net.toFixed(2)}, one setup`);
+ok(rooms.setups === 1, 'the second room keeps a quarter of the setup, not a whole one');
+const mf = mergeQuote(fenster.parts);
+ok(Math.abs(mf.total - fenster.net) < 0.001 && fenster.setups === fenster.trades,
+   `Fenster + Fliegengitter: card ${mf.total.toFixed(2)} = quote ${fenster.net.toFixed(2)}, one setup per trade`);
+ok(Math.abs(mergeQuote(single.parts).total - single.single) < 0.001,
+   'a single position is priced exactly as before');
+
+console.log('\n── Wave E P01: Aufmaß ──');
+const three = { basis: 'boden', rows: [1, 2, 3].map((i) => ({ name: `Zimmer ${i}`, area: 20 })) };
+const t3 = aufmassTotals(three, 'boden');
+ok(t3.qty === 60 && t3.edge === 53.7, `three 20 m² rooms: 60 m², Sockelleisten 53.7 lfm (${t3.edge}), not 31.0`);
+const lamOps = [{ key: 'leisten', qty_from: 'sqrt:4', rate_key: 'boden.laminat.leisten' },
+                { key: 'verlegen', qty_from: '', rate_key: 'boden.laminat.verlegen' }];
+const eo = edgeOverrides(lamOps, t3.edge);
+ok(eo['boden.laminat.leisten'] === 53.7 && eo['boden.laminat.leisten.material'] === 53.7
+   && !('boden.laminat.verlegen' in eo), 'the edge sets the sqrt:4 positions, labour and material, only');
+ok(Object.keys(edgeOverrides(lamOps, 0)).length === 0, 'no edge, no override');
+ok(thresholdFor('maler') === 2.5 && thresholdFor('fliesen') === 0.1 && thresholdFor('boden') === 0,
+   'deduction thresholds: Maler 2,5 m², Fliesen 0,1 m², otherwise every opening');
+ok(defaultBasis({ key: 'maler.innenanstrich', trade: 'maler', unit: 'm2' }, 'Wandfläche') === 'wand'
+   && defaultBasis({ key: 'maler.decke', trade: 'maler', unit: 'm2' }) === 'decke'
+   && defaultBasis({ key: 'boden.laminat', trade: 'boden', unit: 'm2' }) === 'boden'
+   && defaultBasis({ key: 'fliesen.sockelleisten', trade: 'fliesen', unit: 'lfm' }) === 'umfang'
+   && defaultBasis({ key: 'fliesen.verlegen_wand', trade: 'fliesen', unit: 'm2' }) === 'wand',
+   'a first guess at the measure for wall, ceiling, floor and length jobs');
+ok(roundTo(0.125, 2) === 0.13 && roundTo(53.65, 1) === 53.7, 'half up');
+
+const AUF = [
+  [{ basis: 'wand', rows: [{ name: 'Wohnen', l: 5, b: 4, h: 2.6, openings: [
+    { kind: 'tuer', b: 0.9, h: 2.1, n: 1 }, { kind: 'fenster', b: 1.8, h: 1.5, n: 2 }] }] }, 'maler'],
+  [{ basis: 'wand', rows: [{ name: 'Bad', l: '2,4', b: '1,8', h: 2.5, openings: [
+    { kind: 'tuer', b: 0.8, h: 2, n: 1 }, { kind: 'sonstige', b: 0.3, h: 0.3, n: 2 }] }] }, 'fliesen'],
+  [{ basis: 'umfang', rows: [{ area: 20 }, { l: 3.33, b: 4.17 }, { l: 'x', b: 3 }] }, 'boden'],
+  [{ basis: 'decke', threshold: 3, rows: [{ l: 5, b: 4, h: 2.6, openings: [{ b: 2, h: 2, n: 1 }] }] }, 'maler'],
+  [three, 'boden'],
+];
+const pyAuf = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import aufmass as A
+cases = json.loads(sys.stdin.read())
+print(json.dumps([A.totals(a, t) for a, t in cases]))
+`], { input: JSON.stringify(AUF) }).toString());
+AUF.forEach(([a, tr], i) => {
+  const js = aufmassTotals(a, tr);
+  const py = pyAuf[i];
+  const keys = ['qty', 'floor', 'perimeter', 'edge', 'wall_gross', 'deducted', 'wall_net', 'threshold'];
+  ok(keys.every((k) => js[k] === py[k]) && js.unit === py.unit,
+     `Aufmaß ${i + 1} (${a.basis}, ${tr}): card and Aufmaßblatt agree (${js.qty} ${js.unit})`);
+});
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
