@@ -574,6 +574,180 @@ PHOTO_REQUESTS = {
                             "Die Außenwand, an der das Außengerät stehen könnte"],
 }
 
+# Wave E P11-data-fenster-montage ─────────────────────────────────────────
+# The new Fenster and Montage jobs (fenster_gold.py, montage_gold.py) and
+# the words customers use for the existing door and gate jobs. DEMAND.md:
+# Germans write "Rolladen" with one l more often than "Rollladen", and
+# "Rollbalken" is searched in Austria only; "Türstock" is the Austrian
+# "Zarge". Merged onto existing rows, never replacing them.
+_P11_LABELS = {
+    ("fenster.rollladen_motorisieren", "job"): {"AT": "Rollbalken auf Motor umrüsten"},
+    ("fenster.rollladen_motorisieren", "q:anzahl"): {"AT": "Anzahl Rollbalken"},
+}
+_P11_ALIASES = {
+    "fenster.raffstore": {"both": ["Raffstore", "Außenjalousie", "Raffstore nachrüsten"],
+                          "AT": ["Raffstores"], "DE": ["Außenjalousien", "Raffstoren"]},
+    "fenster.hebeschiebetuer": {"both": ["Hebeschiebetür", "Schiebetür Terrasse",
+                                         "Terrassentür Schiebetür"]},
+    "fenster.wartung": {"both": ["Fenster einstellen", "Fensterservice", "Fenster warten",
+                                 "Fenster schließt nicht", "Balkontür einstellen",
+                                 "Fensterdichtung tauschen"]},
+    "fenster.rollladen_motorisieren": {"AT": ["Rollbalken Motor", "Rollbalken elektrisch"],
+                                       "DE": ["Rolladen Motor", "Rollladenmotor nachrüsten",
+                                              "Rolladen elektrisch"]},
+    "garagentor.service": {"both": ["Garagentor Wartung", "Garagentor Feder",
+                                    "Garagentor reparieren"]},
+    "fenster.sicherheitstuer": {"both": ["Sicherheitstür", "Wohnungstür einbruchsicher"],
+                                "AT": ["Sicherheitstüre", "Panzertür"]},
+    "fenster.markise_bespannen": {"both": ["Markise bespannen", "Markisenstoff tauschen",
+                                           "Markisentuch"]},
+    "barrierefrei.treppenlift": {"both": ["Treppenlift", "Sitzlift", "Plattformlift"]},
+    "barrierefrei.haltegriffe": {"both": ["Haltegriff", "Haltegriffe Bad", "Stützgriff WC"]},
+    "barrierefrei.rampe": {"both": ["Rollstuhlrampe", "Rampe Rollator", "Schwellenrampe"]},
+    "barrierefrei.tuerverbreiterung": {"both": ["Tür verbreitern", "Türöffnung vergrößern",
+                                                "Tür barrierefrei"]},
+    "montage.einbruchschutz": {"both": ["Einbruchschutz", "Einbruchschutz nachrüsten",
+                                        "Pilzkopfverriegelung", "Fenstersicherung",
+                                        "Panzerriegel"]},
+    "montage.arbeitsplatte_tauschen": {"both": ["Arbeitsplatte tauschen", "Küchenarbeitsplatte",
+                                                "Arbeitsplatte montieren"]},
+    "montage.kuechenfronten_tauschen": {"both": ["Küchenfronten tauschen", "Küchentüren tauschen",
+                                                 "neue Küchenfronten"]},
+    "montage.gardinen_sonnenschutz": {"both": ["Gardinenstange montieren", "Vorhangschiene",
+                                               "Gardinen aufhängen"]},
+    "montage.katzennetz": {"both": ["Katzennetz", "Katzennetz Balkon", "Katzenschutznetz"]},
+    "haustuer.tausch": {"both": ["Haustür tauschen", "neue Haustür", "Eingangstür"],
+                        "AT": ["Haustür mit Türstock tauschen"]},
+    "garagentor.tausch": {"both": ["Garagentor tauschen", "neues Garagentor", "Sektionaltor"]},
+    "montage.innentuer": {"AT": ["Türstock tauschen"], "DE": ["Türzarge tauschen"]},
+    "tischler.innentuer": {"both": ["Innentür tauschen"], "DE": ["Schreiner Innentür"]},
+    "glaser.scheibe": {"both": ["Glaserei", "Sicherheitsglas", "Scheibe eingeschlagen"]},
+    "fenster.rolladen": {"DE": ["Rolladen nachrüsten"]},
+    "montage.rollladen": {"DE": ["Rolladen reparieren", "Rolladengurt gerissen"]},
+}
+_P11_BUYER_QUESTIONS = {
+    "fenster.raffstore": [
+        ("anzahl", "Für wie viele Fenster?", None),
+        ("rs_antrieb", "Wie soll der Raffstore bedient werden?",
+         [("motor", None), ("kurbel", None), ("sensor", None), ("smart", None)]),
+        ("rs_groesse", "Wie groß sind die Fenster?", [("standard", None), ("gross", None)]),
+    ],
+    "fenster.hebeschiebetuer": [
+        ("hs_material", "Aus welchem Material soll die Tür sein?",
+         [("kunststoff", None), ("alu", None), ("holz", None), ("holz_alu", None)]),
+        ("hs_breite", "Wie breit ist die Öffnung?", [("bis_3m", None), ("bis_4m", None)]),
+        ("hs_alttuer", "Soll die alte Terrassentür ausgebaut werden?", None),
+    ],
+    "fenster.wartung": [
+        ("anzahl", "Wie viele Fenster und Fenstertüren sind es?", None),
+        ("fw_dichtung", "Sind Dichtungen spröde oder zieht es?", None),
+    ],
+    "fenster.rollladen_motorisieren": [
+        ("anzahl", "Wie viele Rollläden sollen einen Motor bekommen?", None),
+        ("rm_steuerung", "Wie möchten Sie den Rollladen bedienen?",
+         [("schalter", None), ("funk", None), ("zeitschaltuhr", None)]),
+        ("rm_strom", "Gibt es neben dem Fenster eine Steckdose oder einen Stromanschluss?", None),
+    ],
+    "garagentor.service": [
+        ("gs_reparatur", "Gibt es einen bekannten Mangel?",
+         [("keiner", None), ("federn", None), ("dichtungen", None), ("antrieb", None)]),
+        ("gs_pruefung", "Brauchen Sie ein Prüfprotokoll?", None),
+    ],
+    "fenster.sicherheitstuer": [
+        ("st_klasse", "Welche Widerstandsklasse wünschen Sie?", [("wk3", None), ("wk4", None)]),
+        ("st_altbau", "Ist es eine zweiflügelige Altbautür?", None),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "fenster.markise_bespannen": [
+        ("mb_groesse", "Wie breit ist die Markise?",
+         [("klein", None), ("mittel", None), ("gross", None)]),
+        ("mb_tuch", "Welche Tuchqualität wünschen Sie?", [("standard", None), ("premium", None)]),
+    ],
+    "barrierefrei.treppenlift": [
+        ("tl_art", "Welche Art von Lift brauchen Sie?",
+         [("sitzlift", None), ("stehlift", None), ("plattformlift", None)]),
+        ("tl_verlauf", "Ist die Treppe gerade oder hat sie eine Kurve?",
+         [("gerade", None), ("kurvig", None)]),
+    ],
+    "barrierefrei.haltegriffe": [
+        ("anzahl", "Wie viele Griffe sollen montiert werden?", None),
+        ("hg_art", "Welche Griffe brauchen Sie?",
+         [("gerade", None), ("winkel", None), ("stuetzklapp", None)]),
+        ("hg_wand", "An welcher Wand sollen die Griffe sitzen?",
+         [("massiv", None), ("vorwand", None)]),
+    ],
+    "barrierefrei.rampe": [
+        ("rp_art", "Wofür brauchen Sie die Rampe?", [("mobil", None), ("schwelle", None)]),
+        ("rp_hoehe", "Wie hoch ist die Stufe oder Schwelle?",
+         [("bis_20", None), ("ueber_20", None)]),
+    ],
+    "barrierefrei.tuerverbreiterung": [
+        ("tv_wand", "Ist die Wand tragend?", [("nein", None), ("weiss_nicht", None)]),
+        ("condition", Q_OCCUPIED, O_OCCUPIED),
+    ],
+    "montage.einbruchschutz": [
+        ("anzahl", "Wie viele Fenster oder Türen sollen gesichert werden?", None),
+        ("eb_massnahme", "Was soll nachgerüstet werden?",
+         [("pilzkopf", None), ("griff", None), ("zusatzschloss", None), ("panzerriegel", None)]),
+    ],
+    "montage.arbeitsplatte_tauschen": [
+        ("qty", "Wie viele Meter Arbeitsplatte sind es ungefähr?", None),
+        ("ap_material", "Aus welchem Material soll die neue Platte sein?",
+         [("schichtstoff", None), ("massivholz", None)]),
+        ("ap_bauseits", "Haben Sie die Platte schon gekauft?", None),
+    ],
+    "montage.kuechenfronten_tauschen": [
+        ("anzahl", "Wie viele Türen und Schubladen hat die Küche?", None),
+        ("kf_material", "Welche Fronten wünschen Sie?",
+         [("melamin", None), ("folie", None), ("lack", None), ("furnier", None),
+          ("massiv", None)]),
+        ("kf_griffe", "Sollen auch neue Griffe montiert werden?", None),
+    ],
+    "montage.gardinen_sonnenschutz": [
+        ("anzahl", "An wie vielen Fenstern?", None),
+        ("gs_mitliefern", "Soll die Stange oder Schiene mitgebracht werden?", None),
+        ("gs_decke", "Wird an der Wand oder an der Decke montiert?",
+         [("wand", None), ("decke", None)]),
+    ],
+    "montage.katzennetz": [
+        ("kn_groesse", "Wie breit ist der Balkon?", [("bis_5m", None), ("bis_10m", None)]),
+        ("kn_klemm", "Ist die Fassade gedämmt oder ist Bohren nicht erlaubt?", None),
+    ],
+}
+_P11_PHOTOS = {
+    "fenster.raffstore": ["Jedes Fenster von außen, ganz im Bild", "Den Sturz über dem Fenster"],
+    "fenster.hebeschiebetuer": ["Die jetzige Terrassentür von innen und von außen"],
+    "fenster.wartung": ["Ein Fenster offen, mit dem Beschlag im Bild"],
+    "fenster.rollladen_motorisieren": ["Den geöffneten Rollladenkasten",
+                                       "Den Gurt und die Wand daneben"],
+    "garagentor.service": ["Das Tor von innen, mit Federn und Antrieb"],
+    "fenster.sicherheitstuer": ["Die Tür von außen, ganz im Bild",
+                                "Den Türstock bzw. die Zarge aus der Nähe"],
+    "fenster.markise_bespannen": ["Die ausgefahrene Markise", "Das Typenschild der Markise"],
+    "barrierefrei.treppenlift": ["Die ganze Treppe von unten", "Die Treppe von oben"],
+    "barrierefrei.haltegriffe": ["Die Wand, an die die Griffe kommen"],
+    "barrierefrei.rampe": ["Die Stufe oder Schwelle mit einem Zollstock daneben"],
+    "barrierefrei.tuerverbreiterung": ["Die Tür von beiden Seiten, ganz im Bild"],
+    "montage.einbruchschutz": ["Ein Fenster offen, mit dem Beschlag im Bild",
+                               "Die Tür mit dem Schloss"],
+    "montage.arbeitsplatte_tauschen": ["Die ganze Küchenzeile", "Spüle und Kochfeld"],
+    "montage.kuechenfronten_tauschen": ["Die ganze Küche", "Eine Tür offen, mit dem Scharnier"],
+    "montage.gardinen_sonnenschutz": ["Das Fenster mit der Wand darüber"],
+    "montage.katzennetz": ["Den ganzen Balkon", "Die Balkondecke und die Brüstung"],
+}
+for _k, _row in _P11_LABELS.items():
+    assert _k not in LABELS, _k
+    LABELS[_k] = _row
+for _k, _row in _P11_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+for _k in _P11_BUYER_QUESTIONS:
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update(_P11_BUYER_QUESTIONS)
+PHOTO_REQUESTS.update(_P11_PHOTOS)
+
 COUNTRIES = ("AT", "DE")
 
 

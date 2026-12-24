@@ -39,6 +39,16 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
             + newbuild.NEW_JOBS)
 
+# Wave E P11-data-fenster-montage: new Fenster, Montage and barrier-free jobs
+# (`fenster_gold.py`, `montage_gold.py`). Their question keys are their own:
+# no bare `pricing.PRICING` entry may reach them.
+import fenster_gold  # noqa: E402
+import montage_gold  # noqa: E402
+P11_JOBS = fenster_gold.JOBS + montage_gold.JOBS
+_p11_clash = sorted({q.key for j in P11_JOBS for q in j.guided_form} & set(pricing.PRICING))
+assert not _p11_clash, f"P11 question keys priced by pricing.PRICING: {_p11_clash}"
+ALL_JOBS = ALL_JOBS + P11_JOBS
+
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
 # `axes.py` for what an axis is and why the wording had to stop being the same

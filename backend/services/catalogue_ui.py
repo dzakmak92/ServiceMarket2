@@ -709,6 +709,59 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
 
 # ── Zones ───────────────────────────────────────────────────────────────
 #
+# Wave E P11-data-fenster-montage: the new Fenster, Montage and barrier-
+# free jobs (tools/catalogue/fenster_gold.py, montage_gold.py) placed into
+# the sections above, and three new sections with their headings.
+def _p11_place(trade: str, section: str, keys: list[str], title: str = "") -> None:
+    rows = SECTIONS[trade]
+    for i, (k, t, have) in enumerate(rows):
+        if k == section:
+            rows[i] = (k, t, [*have, *keys])
+            return
+    assert title, f"{trade}.{section}: a new section needs its heading"
+    rows.append((section, title, list(keys)))
+
+
+_p11_place("fenster", "tauschen", ["fenster.hebeschiebetuer"])
+_p11_place("fenster", "beschattung", ["fenster.raffstore", "fenster.rollladen_motorisieren",
+                                      "fenster.markise_bespannen"])
+_p11_place("fenster", "tueren", ["fenster.sicherheitstuer"])
+_p11_place("fenster", "wartung", ["fenster.wartung", "garagentor.service"],
+           "Wartung und Einstellen")
+_p11_place("montage", "tueren", ["montage.einbruchschutz"])
+_p11_place("montage", "fenster", ["montage.gardinen_sonnenschutz", "montage.katzennetz"])
+_p11_place("montage", "kueche", ["montage.arbeitsplatte_tauschen",
+                                 "montage.kuechenfronten_tauschen"], "Küche erneuern")
+_p11_place("montage", "barrierefrei", ["barrierefrei.treppenlift", "barrierefrei.haltegriffe",
+                                       "barrierefrei.rampe"], "Barrierefrei wohnen")
+_p11_place("maurer", "wand", ["barrierefrei.tuerverbreiterung"])
+SECTION_LABELS.update({
+    "fenster.wartung": {"en": "Servicing and adjusting", "tr": "Bakım ve ayar",
+                        "es": "Mantenimiento y ajuste"},
+    "montage.kueche": {"en": "Renewing the kitchen", "tr": "Mutfağı yenilemek",
+                       "es": "Renovar la cocina"},
+    "montage.barrierefrei": {"en": "Accessible living", "tr": "Engelsiz yaşam",
+                             "es": "Vivienda accesible"},
+})
+SECTION_SUBS.update({
+    "fenster.wartung": {
+        "de": "Fenster, Türen und Tore in Schuss halten",
+        "en": "Keeping windows, doors and gates in order",
+        "tr": "Pencere, kapı ve kapıları bakımlı tutmak",
+        "es": "Mantener ventanas, puertas y portones en buen estado"},
+    "montage.kueche": {
+        "de": "Arbeitsplatte und Fronten, inklusive Material",
+        "en": "Worktop and fronts, material included",
+        "tr": "Tezgah ve kapaklar, malzeme dahil",
+        "es": "Encimera y frentes, material incluido"},
+    "montage.barrierefrei": {
+        "de": "Treppenlift, Haltegriffe, Rampen",
+        "en": "Stairlifts, grab bars, ramps",
+        "tr": "Merdiven asansörü, tutunma barları, rampalar",
+        "es": "Salvaescaleras, asideros, rampas"},
+})
+
+
 # The band above the sections, one colour each. Listed in the order the zones
 # appear, with the section keys they contain — which must be contiguous in
 # SECTIONS, because a zone drawn twice down the page is two bands of one

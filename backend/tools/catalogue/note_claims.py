@@ -228,6 +228,8 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "klima_geraet_bauseits": Claim(forbids=r"Klimagerät"),
     "heizung_teile_nach_befund": Claim(forbids=r"Platine|Wärmetauscher"),
     "foerderung_abgleich": Claim(forbids=r"Förder|Antrag"),
+    # Wave E P11-data-fenster-montage
+    "foerderung_sicherheitstuer": Claim(forbids=r"Förder|Antrag"),
 }
 
 

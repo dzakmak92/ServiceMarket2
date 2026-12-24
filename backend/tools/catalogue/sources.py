@@ -839,6 +839,19 @@ JOB_SOURCES["montage.stunde"] = JOB_SOURCES["montage.stunde"] + [
     c("hilfy", "Allrounder erste Stunde 49 €, jede weitere angefangene 15 Min 12 €; "
                "Anfahrt 39 € innerhalb Wien", "h")]
 
+# Wave E P11-data-fenster-montage: the new jobs carry their structured
+# sources on the job (`fenster_gold.py`, `montage_gold.py`); their entries
+# here are empty on purpose.
+for _k in ("fenster.raffstore", "fenster.hebeschiebetuer", "fenster.wartung",
+           "fenster.rollladen_motorisieren", "garagentor.service",
+           "fenster.sicherheitstuer", "fenster.markise_bespannen",
+           "barrierefrei.treppenlift", "barrierefrei.haltegriffe", "barrierefrei.rampe",
+           "barrierefrei.tuerverbreiterung", "montage.einbruchschutz",
+           "montage.arbeitsplatte_tauschen", "montage.kuechenfronten_tauschen",
+           "montage.gardinen_sonnenschutz", "montage.katzennetz"):
+    assert _k not in JOB_SOURCES, _k
+    JOB_SOURCES[_k] = []
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.

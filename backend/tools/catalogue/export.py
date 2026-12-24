@@ -70,6 +70,13 @@ SITE_VISIT = {
     # has to fit an opening nobody has measured — and what graffiti sits on
     # decides whether the paint comes off at all.
     "montage.kueche", "montage.markise", "reinigung.graffiti",
+    # Wave E P11-data-fenster-montage (fenster_tueren-21, -02/-03/-04/-10/-15,
+    # handwerker_klein-04/-08): a door, gate or lift made to measure, a
+    # worktop or fronts cut to the kitchen, an opening in a wall.
+    "haustuer.tausch", "garagentor.tausch", "fenster.hebeschiebetuer",
+    "fenster.raffstore", "fenster.sicherheitstuer", "barrierefrei.treppenlift",
+    "barrierefrei.tuerverbreiterung", "montage.arbeitsplatte_tauschen",
+    "montage.kuechenfronten_tauschen",
 }
 
 # geb-24, svc-17 (catalogue Wave D): `labour_variance` (with its
@@ -576,6 +583,15 @@ NOTES = {
   # programme checked, so the general sentence.
   "foerderung_abgleich": {"severity":"low","de":"Ob eine Förderung möglich ist, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären; die Antragstellung ist nicht enthalten.",
                           "de_country":{"DE":"Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."}},
+  # Wave E P11-data-fenster-montage. The Wiener Sicherheitstür grant is not
+  # quoted with an amount: its official MA 50 page was not read (COMMON
+  # not_doing), so the note says where to check. ADAC (15.06.2026): "6 %
+  # Steigung", 36 cm Höhe → 6 m Rampe. hausjournal (05.02.2022): WDVS needs
+  # Klemmstangen instead of drilled anchors.
+  "foerderung_sicherheitstuer": {"severity":"low","de":"Ob für eine Sicherheitstür eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.",
+                                 "de_country":{"AT":"In Wien wurde der Einbau von Sicherheitstüren gefördert. Ob und in welcher Höhe diese Förderung derzeit gilt, ist vor Auftragserteilung bei der MA 50 zu prüfen (Stand: unbelegt, bitte prüfen). Antragstellung ist nicht enthalten."}},
+  "rampe_steigung": {"severity":"medium","de":"Für Rollstuhlfahrer wird eine Steigung von höchstens 6 % empfohlen: eine Höhe von 36 cm braucht rund 6 m Rampe. Für größere Höhen wird eine feste Rampe nach Besichtigung angeboten."},
+  "katzennetz_klemmstangen": {"severity":"low","de":"Ohne Bohren in die Fassade wird das Netz an Klemmstangen zwischen Boden und Decke des Balkons befestigt. Die Decke muss dafür tragfähig sein."},
 }
 
 # ── Notes belong to the job they describe ────────────────────────────────

@@ -226,9 +226,21 @@ def test_the_unscoped_list_only_shrinks():
         "fenster.tausch/rahmen: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
 
 
+# Wave E P11-data-fenster-montage: the first data package to set scopes, on
+# its own new jobs only (fenster_gold.py, montage_gold.py).
+P11_SCOPED = {
+    "fenster.raffstore", "fenster.hebeschiebetuer", "fenster.rollladen_motorisieren",
+    "fenster.sicherheitstuer", "fenster.markise_bespannen", "barrierefrei.treppenlift",
+    "barrierefrei.haltegriffe", "barrierefrei.rampe", "montage.einbruchschutz",
+    "montage.arbeitsplatte_tauschen", "montage.kuechenfronten_tauschen", "montage.katzennetz",
+}
+
+
 def test_the_shipped_catalogue_scopes_nothing_yet():
     """Mechanism only in P03: the data packages set the scopes."""
     for j in SHIPPED["jobs"]:
+        if j["key"] in P11_SCOPED:
+            continue
         for q in j["guided_form"]:
             assert "material_uplift_ops" not in q and "uplift_ops" not in q, j["key"]
         assert "band_by_answer" not in j

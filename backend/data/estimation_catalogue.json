@@ -2050,6 +2050,8 @@
   "site_visit_required": [
     "abriss.estrich",
     "abriss.nichttragende_wand",
+    "barrierefrei.treppenlift",
+    "barrierefrei.tuerverbreiterung",
     "boden.ausgleich",
     "boden.belag_entfernen",
     "boden.parkett_schleifen",
@@ -2060,14 +2062,18 @@
     "elektrik.verteiler",
     "elektrik.wallbox",
     "elektrik.wohnung_neuinstallation",
+    "fenster.hebeschiebetuer",
     "fenster.markise",
+    "fenster.raffstore",
     "fenster.rolladen",
+    "fenster.sicherheitstuer",
     "fenster.tausch",
     "fliesen.entfernen_dickbett",
     "fliesen.entfernen_duennbett",
     "fliesen.grossformat",
     "fliesen.terrasse",
     "fliesen.treppe",
+    "garagentor.tausch",
     "garten.baumfaellung",
     "garten.baumschnitt",
     "garten.bewaesserung",
@@ -2080,6 +2086,7 @@
     "garten.zaun",
     "glaser.scheibe",
     "gutachter.bauschaden",
+    "haustuer.tausch",
     "heizung.fussbodenheizung",
     "heizung.kaminofen",
     "heizung.waermepumpe",
@@ -2095,7 +2102,9 @@
     "maler.wdvs",
     "maurer.durchbruch",
     "maurer.wand_mauern",
+    "montage.arbeitsplatte_tauschen",
     "montage.kueche",
+    "montage.kuechenfronten_tauschen",
     "montage.markise",
     "polster.sofa",
     "reinigung.graffiti",
@@ -3122,6 +3131,21 @@
       "de_country": {
         "DE": "Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."
       }
+    },
+    "foerderung_sicherheitstuer": {
+      "severity": "low",
+      "de": "Ob für eine Sicherheitstür eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.",
+      "de_country": {
+        "AT": "In Wien wurde der Einbau von Sicherheitstüren gefördert. Ob und in welcher Höhe diese Förderung derzeit gilt, ist vor Auftragserteilung bei der MA 50 zu prüfen (Stand: unbelegt, bitte prüfen). Antragstellung ist nicht enthalten."
+      }
+    },
+    "rampe_steigung": {
+      "severity": "medium",
+      "de": "Für Rollstuhlfahrer wird eine Steigung von höchstens 6 % empfohlen: eine Höhe von 36 cm braucht rund 6 m Rampe. Für größere Höhen wird eine feste Rampe nach Besichtigung angeboten."
+    },
+    "katzennetz_klemmstangen": {
+      "severity": "low",
+      "de": "Ohne Bohren in die Fassade wird das Netz an Klemmstangen zwischen Boden und Decke des Balkons befestigt. Die Decke muss dafür tragfähig sein."
     }
   },
   "jobs": [
@@ -36338,6 +36362,13 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Innentür tauschen"
+      ],
+      "aliases_de_de": [
+        "Innentür tauschen",
+        "Schreiner Innentür"
       ]
     },
     {
@@ -37693,7 +37724,8 @@
       ],
       "aliases_de_de": [
         "Rollladen nachrüsten",
-        "Rolladen"
+        "Rolladen",
+        "Rolladen nachrüsten"
       ]
     },
     {
@@ -38296,12 +38328,18 @@
       "aliases_de_at": [
         "Glas tauschen",
         "Scheibe kaputt",
-        "Fensterscheibe tauschen"
+        "Fensterscheibe tauschen",
+        "Glaserei",
+        "Sicherheitsglas",
+        "Scheibe eingeschlagen"
       ],
       "aliases_de_de": [
         "Glas tauschen",
         "Scheibe kaputt",
-        "Fensterscheibe tauschen"
+        "Fensterscheibe tauschen",
+        "Glaserei",
+        "Sicherheitsglas",
+        "Scheibe eingeschlagen"
       ]
     },
     {
@@ -44955,6 +44993,12 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Türstock tauschen"
+      ],
+      "aliases_de_de": [
+        "Türzarge tauschen"
       ]
     },
     {
@@ -45827,7 +45871,9 @@
       "aliases_de_de": [
         "Rollladen kaputt",
         "Rollladengurt gerissen",
-        "Rolladen"
+        "Rolladen",
+        "Rolladen reparieren",
+        "Rolladengurt gerissen"
       ]
     },
     {
@@ -49580,7 +49626,7 @@
         "element_enthalten",
         "altbauteil_entsorgung"
       ],
-      "site_visit_required": false,
+      "site_visit_required": true,
       "operations": [
         {
           "key": "ausbau",
@@ -49743,6 +49789,17 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Haustür tauschen",
+        "neue Haustür",
+        "Eingangstür",
+        "Haustür mit Türstock tauschen"
+      ],
+      "aliases_de_de": [
+        "Haustür tauschen",
+        "neue Haustür",
+        "Eingangstür"
       ]
     },
     {
@@ -49896,7 +49953,7 @@
       "note_keys": [
         "element_enthalten"
       ],
-      "site_visit_required": false,
+      "site_visit_required": true,
       "operations": [
         {
           "key": "demontage",
@@ -50013,6 +50070,16 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Garagentor tauschen",
+        "neues Garagentor",
+        "Sektionaltor"
+      ],
+      "aliases_de_de": [
+        "Garagentor tauschen",
+        "neues Garagentor",
+        "Sektionaltor"
       ]
     },
     {
@@ -50899,6 +50966,4533 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ]
+    },
+    {
+      "key": "fenster.raffstore",
+      "trade": "fenster",
+      "label_de": "Raffstore (Außenjalousie) nachrüsten, elektrisch",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.4
+      ],
+      "typical_size": [
+        1,
+        4
+      ],
+      "market_band_at": [
+        600,
+        1400
+      ],
+      "market_band_de": [
+        600,
+        1400
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/lexikon/raffstore",
+          "figure": "Raffstore je Fenster inkl. Montage: Kurbel 400–700, Motor 600–1.100, Motor mit Sensor 800–1.400, Smart-Home 900–1.500 €; größere Fenster +30–60 %; Standard 120×140 cm",
+          "unit": "Stk",
+          "as_of": "2026-02-23",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-aussenjalousie-anbringen/",
+          "figure": "Beispiel 2 m²: Material inkl. Motor ca. 800, Montage ca. 300, Elektroanschluss ca. 150, gesamt 1.250 €; je Fenster 200–1.500 €",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/auserjalousien",
+          "figure": "Außenraffstores 250–1.000 €/Stk; Raffstore komplett vormontiert inkl. Motor 400–1.050 €/Stk; Raffstores inkl. Motorbedienung 350–750 €/Stk; Rollladenmotor nachrüsten 110–150 €/Stk (Montage und MwSt. nicht angegeben)",
+          "unit": "Stk",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026",
+        "DE": "2026-09-02"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Fenster",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "rs_antrieb",
+          "label_de": "Bedienung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "motor",
+              "Motor mit Schalter"
+            ],
+            [
+              "kurbel",
+              "Handkurbel"
+            ],
+            [
+              "sensor",
+              "Motor mit Wind- und Sonnensensor"
+            ],
+            [
+              "smart",
+              "Motor mit Smart-Home-Steuerung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "motor",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "kurbel": [
+              -0.45,
+              -0.35
+            ],
+            "sensor": [
+              0.3,
+              0.42
+            ],
+            "smart": [
+              0.45,
+              0.55
+            ]
+          },
+          "drops": {
+            "kurbel": [
+              "elektro"
+            ]
+          },
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "kurbel": [
+              "element"
+            ],
+            "sensor": [
+              "element"
+            ],
+            "smart": [
+              "element"
+            ]
+          }
+        },
+        {
+          "key": "rs_groesse",
+          "label_de": "Fenstergröße",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Bis etwa 120 × 140 cm"
+            ],
+            [
+              "gross",
+              "Größer, z. B. Terrassentür"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "gross": [
+              0.3,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "gross": [
+              "element"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "aufmass_vor_fertigung",
+        "elektro_festanschluss",
+        "element_enthalten"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "element",
+          "label_de": "Raffstore mit Kasten, Führungsschienen und Motor",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            550,
+            850
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Konsolen und Führungsschienen setzen, Behang montieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.4,
+            3.4
+          ],
+          "material_per_unit": [
+            15,
+            35
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "elektro",
+          "label_de": "Motor anschließen und Endlagen einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Raffstore",
+        "Außenjalousie",
+        "Raffstore nachrüsten",
+        "Raffstores"
+      ],
+      "aliases_de_de": [
+        "Raffstore",
+        "Außenjalousie",
+        "Raffstore nachrüsten",
+        "Außenjalousien",
+        "Raffstoren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Für wie viele Fenster?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "rs_antrieb",
+          "maps_to": "rs_antrieb",
+          "label_de": "Wie soll der Raffstore bedient werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "motor",
+              "Motor mit Schalter"
+            ],
+            [
+              "kurbel",
+              "Handkurbel"
+            ],
+            [
+              "sensor",
+              "Motor mit Wind- und Sonnensensor"
+            ],
+            [
+              "smart",
+              "Motor mit Smart-Home-Steuerung"
+            ]
+          ]
+        },
+        {
+          "key": "rs_groesse",
+          "maps_to": "rs_groesse",
+          "label_de": "Wie groß sind die Fenster?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Bis etwa 120 × 140 cm"
+            ],
+            [
+              "gross",
+              "Größer, z. B. Terrassentür"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jedes Fenster von außen, ganz im Bild",
+        "Den Sturz über dem Fenster"
+      ]
+    },
+    {
+      "key": "fenster.hebeschiebetuer",
+      "trade": "fenster",
+      "label_de": "Hebeschiebetür einbauen (2-flügelig, inkl. Element)",
+      "unit": "Stk",
+      "setup_hours": [
+        1.0,
+        2.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        4100,
+        10500
+      ],
+      "market_band_de": [
+        4100,
+        10500
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.aroundhome.de/fenster/modelle/hebeschiebetueren/",
+          "figure": "2-flügelig 3.000×2.400 mm inkl. Einbau 4.100–10.500 €: Kunststoff ab 4.100, Aluminium ab 4.700, Holz ab 6.200, Holz-Alu ab 10.500; 4 m Kunststoff ab ca. 4.900; Einbau 800–1.200; elektrischer Antrieb ca. 2.500 €",
+          "unit": "Stk",
+          "as_of": "2025-08-15",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2025-08-15",
+        "DE": "2025-08-15"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "hs_material",
+          "label_de": "Rahmenmaterial",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunststoff",
+              "Kunststoff"
+            ],
+            [
+              "alu",
+              "Aluminium"
+            ],
+            [
+              "holz",
+              "Holz"
+            ],
+            [
+              "holz_alu",
+              "Holz-Aluminium"
+            ]
+          ],
+          "affects": "variant",
+          "default": "kunststoff",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "alu": [
+              0.17,
+              0.21
+            ],
+            "holz": [
+              0.64,
+              0.72
+            ],
+            "holz_alu": [
+              2.0,
+              2.12
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "alu": [
+              "element"
+            ],
+            "holz": [
+              "element"
+            ],
+            "holz_alu": [
+              "element"
+            ]
+          }
+        },
+        {
+          "key": "hs_breite",
+          "label_de": "Breite der Tür",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_3m",
+              "Bis 3 m"
+            ],
+            [
+              "bis_4m",
+              "Bis 4 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_3m",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "bis_4m": [
+              0.24,
+              0.28
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "bis_4m": [
+              "element"
+            ]
+          }
+        },
+        {
+          "key": "hs_antrieb",
+          "label_de": "Elektrischer Antrieb",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "elektro_festanschluss"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "antrieb"
+            ]
+          }
+        },
+        {
+          "key": "hs_alttuer",
+          "label_de": "Alte Terrassentür ausbauen und entsorgen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {
+            "True": "altbauteil_entsorgung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "ausbau",
+              "entsorgung"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "aufmass_vor_fertigung",
+        "element_enthalten",
+        "laibung_nacharbeit"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "ausbau",
+          "label_de": "Alte Terrassentür ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            60,
+            120
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Alttür",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "element",
+          "label_de": "Hebeschiebetür Kunststoff, 2-flügelig, 3-fach verglast",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            2700,
+            3500
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "einbau",
+          "label_de": "Setzen, Schwelle einbauen, abdichten (RAL), einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            11.0,
+            15.0
+          ],
+          "material_per_unit": [
+            60,
+            120
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "antrieb",
+          "label_de": "Elektrischer Antrieb",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            2300,
+            2700
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Hebeschiebetür",
+        "Schiebetür Terrasse",
+        "Terrassentür Schiebetür"
+      ],
+      "aliases_de_de": [
+        "Hebeschiebetür",
+        "Schiebetür Terrasse",
+        "Terrassentür Schiebetür"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hs_material",
+          "maps_to": "hs_material",
+          "label_de": "Aus welchem Material soll die Tür sein?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunststoff",
+              "Kunststoff"
+            ],
+            [
+              "alu",
+              "Aluminium"
+            ],
+            [
+              "holz",
+              "Holz"
+            ],
+            [
+              "holz_alu",
+              "Holz-Aluminium"
+            ]
+          ]
+        },
+        {
+          "key": "hs_breite",
+          "maps_to": "hs_breite",
+          "label_de": "Wie breit ist die Öffnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_3m",
+              "Bis 3 m"
+            ],
+            [
+              "bis_4m",
+              "Bis 4 m"
+            ]
+          ]
+        },
+        {
+          "key": "hs_alttuer",
+          "maps_to": "hs_alttuer",
+          "label_de": "Soll die alte Terrassentür ausgebaut werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die jetzige Terrassentür von innen und von außen"
+      ]
+    },
+    {
+      "key": "fenster.wartung",
+      "trade": "fenster",
+      "label_de": "Fenster warten und einstellen (Fensterservice)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        4,
+        12
+      ],
+      "market_band_at": [
+        30,
+        80
+      ],
+      "market_band_de": [
+        30,
+        80
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/fensterbau/kosten-und-kalkulation-fensterbau",
+          "figure": "Fenster einstellen 30–60 €/Element; Beschlag austauschen 50–120 €/Element; Anfahrt 30–60 € netto",
+          "unit": "Stk",
+          "as_of": "2026-07-14",
+          "vat": "net",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/fenster/pflege-wartung/",
+          "figure": "Fensterwartung durch den Fachbetrieb 40–80 € je Fenster, alle 1–2 Jahre",
+          "unit": "Stk",
+          "as_of": "2025-08-27",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://hausjournal.net/fenster-einstellen-kosten",
+          "figure": "Fenster einstellen 10–30 € je Flügel; 4–6 Flügel je Stunde",
+          "unit": "Stk",
+          "as_of": "2022-02-18",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-fensterdichtungen-erneuern/",
+          "figure": "Dichtungen erneuern 80–250 € je Fenster; EPDM-Dichtung 3–10 €/lfm",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Fenster und Fenstertüren",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 8,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fw_dichtung",
+          "label_de": "Dichtungen erneuern",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "dichtung"
+            ]
+          }
+        },
+        {
+          "key": "fw_beschlag",
+          "label_de": "Beschlagteile tauschen (z. B. Griff, Schere, Ecklager)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "beschlag"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "wartung",
+          "label_de": "Beschläge prüfen, schmieren und einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.6
+          ],
+          "material_per_unit": [
+            2,
+            5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dichtung",
+          "label_de": "Dichtungen tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.5
+          ],
+          "material_per_unit": [
+            15,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "beschlag",
+          "label_de": "Beschlagteile tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.8
+          ],
+          "material_per_unit": [
+            25,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Fenster einstellen",
+        "Fensterservice",
+        "Fenster warten",
+        "Fenster schließt nicht",
+        "Balkontür einstellen",
+        "Fensterdichtung tauschen"
+      ],
+      "aliases_de_de": [
+        "Fenster einstellen",
+        "Fensterservice",
+        "Fenster warten",
+        "Fenster schließt nicht",
+        "Balkontür einstellen",
+        "Fensterdichtung tauschen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Fenster und Fenstertüren sind es?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "fw_dichtung",
+          "maps_to": "fw_dichtung",
+          "label_de": "Sind Dichtungen spröde oder zieht es?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Ein Fenster offen, mit dem Beschlag im Bild"
+      ]
+    },
+    {
+      "key": "fenster.rollladen_motorisieren",
+      "trade": "fenster",
+      "label_de": "Rollladen auf Motor umrüsten",
+      "unit": "Stk",
+      "label_de_country": {
+        "AT": "Rollbalken auf Motor umrüsten"
+      },
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        4
+      ],
+      "market_band_at": [
+        200,
+        500
+      ],
+      "market_band_de": [
+        200,
+        500
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/rolllaeden-nachruesten-kosten",
+          "figure": "Motorisierung: elektrischer Gurtwickler 100–250, Rohrmotor nachrüsten 200–500, mit Elektriker 350–700, Funksteuerung 150–300, Zeitschaltuhr 30–80 €",
+          "unit": "Stk",
+          "as_of": "2026-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/auserjalousien",
+          "figure": "Außenraffstores 250–1.000 €/Stk; Raffstore komplett vormontiert inkl. Motor 400–1.050 €/Stk; Raffstores inkl. Motorbedienung 350–750 €/Stk; Rollladenmotor nachrüsten 110–150 €/Stk (Montage und MwSt. nicht angegeben)",
+          "unit": "Stk",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026",
+        "DE": "2026-02"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Rollläden",
+          "type": "number",
+          "unit": "Stk",
+          "label_de_country": {
+            "AT": "Anzahl Rollbalken"
+          },
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "rm_art",
+          "label_de": "Umrüstung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "rohrmotor",
+              "Rohrmotor in der Welle"
+            ],
+            [
+              "gurtwickler",
+              "Elektrischer Gurtwickler"
+            ]
+          ],
+          "affects": "variant",
+          "default": "rohrmotor",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "gurtwickler": [
+              -0.6,
+              -0.45
+            ]
+          },
+          "material_uplift": {
+            "gurtwickler": [
+              -0.5,
+              -0.3
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "gurtwickler": [
+              "motor"
+            ]
+          },
+          "uplift_ops": {
+            "gurtwickler": [
+              "montage"
+            ]
+          }
+        },
+        {
+          "key": "rm_steuerung",
+          "label_de": "Steuerung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schalter",
+              "Schalter"
+            ],
+            [
+              "funk",
+              "Funk mit Handsender"
+            ],
+            [
+              "zeitschaltuhr",
+              "Zeitschaltuhr"
+            ]
+          ],
+          "affects": "variant",
+          "default": "schalter",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "funk": [
+              "funk"
+            ],
+            "zeitschaltuhr": [
+              "zeitschaltuhr"
+            ]
+          }
+        },
+        {
+          "key": "rm_strom",
+          "label_de": "Steckdose oder Stromanschluss am Fenster vorhanden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": true,
+          "note_if": {
+            "False": "neue_zuleitung_noetig"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "elektro_festanschluss"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "motor",
+          "label_de": "Rohrmotor mit Adapter und Lager",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            120,
+            220
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Kasten öffnen, Motor einbauen, Endlagen einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "funk",
+          "label_de": "Funkempfänger und Handsender",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            100,
+            200
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "zeitschaltuhr",
+          "label_de": "Zeitschaltuhr",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.4
+          ],
+          "material_per_unit": [
+            25,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Rollbalken Motor",
+        "Rollbalken elektrisch"
+      ],
+      "aliases_de_de": [
+        "Rolladen Motor",
+        "Rollladenmotor nachrüsten",
+        "Rolladen elektrisch"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Rollläden sollen einen Motor bekommen?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "rm_steuerung",
+          "maps_to": "rm_steuerung",
+          "label_de": "Wie möchten Sie den Rollladen bedienen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schalter",
+              "Schalter"
+            ],
+            [
+              "funk",
+              "Funk mit Handsender"
+            ],
+            [
+              "zeitschaltuhr",
+              "Zeitschaltuhr"
+            ]
+          ]
+        },
+        {
+          "key": "rm_strom",
+          "maps_to": "rm_strom",
+          "label_de": "Gibt es neben dem Fenster eine Steckdose oder einen Stromanschluss?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den geöffneten Rollladenkasten",
+        "Den Gurt und die Wand daneben"
+      ]
+    },
+    {
+      "key": "garagentor.service",
+      "trade": "fenster",
+      "label_de": "Garagentor warten und einstellen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        80,
+        150
+      ],
+      "market_band_de": [
+        80,
+        150
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/garagentor-wartung-pflege",
+          "figure": "Wartung 80–150 €; Sicherheitsprüfung 50–100 €; Wartungsvertrag 60–100 €/Jahr; Torsionsfedern beidseitig 250–500 € (einseitig 150–300); Zugfedern 100–200; Antrieb tauschen 400–900; Dichtungen 100–200 €",
+          "unit": "Stk",
+          "as_of": "2026-03-17",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-03-17",
+        "DE": "2026-03-17"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "gs_pruefung",
+          "label_de": "Sicherheitsprüfung mit Protokoll",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "pruefung"
+            ]
+          }
+        },
+        {
+          "key": "gs_reparatur",
+          "label_de": "Bekannter Mangel",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keiner",
+              "Kein bekannter Mangel"
+            ],
+            [
+              "federn",
+              "Feder gebrochen (Torsionsfedern tauschen)"
+            ],
+            [
+              "dichtungen",
+              "Dichtungen undicht"
+            ],
+            [
+              "antrieb",
+              "Antrieb defekt (tauschen)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "keiner",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "federn": [
+              "federn"
+            ],
+            "dichtungen": [
+              "dichtungen"
+            ],
+            "antrieb": [
+              "antrieb"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "wartung",
+          "label_de": "Tor prüfen, schmieren, Federspannung und Antrieb einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.4
+          ],
+          "material_per_unit": [
+            10,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "pruefung",
+          "label_de": "Sicherheitsprüfung und Prüfprotokoll",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "federn",
+          "label_de": "Torsionsfedern beidseitig tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            120,
+            220
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dichtungen",
+          "label_de": "Dichtungen tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            50,
+            100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "antrieb",
+          "label_de": "Antrieb tauschen und einlernen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            300,
+            600
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Garagentor Wartung",
+        "Garagentor Feder",
+        "Garagentor reparieren"
+      ],
+      "aliases_de_de": [
+        "Garagentor Wartung",
+        "Garagentor Feder",
+        "Garagentor reparieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "gs_reparatur",
+          "maps_to": "gs_reparatur",
+          "label_de": "Gibt es einen bekannten Mangel?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keiner",
+              "Kein bekannter Mangel"
+            ],
+            [
+              "federn",
+              "Feder gebrochen (Torsionsfedern tauschen)"
+            ],
+            [
+              "dichtungen",
+              "Dichtungen undicht"
+            ],
+            [
+              "antrieb",
+              "Antrieb defekt (tauschen)"
+            ]
+          ]
+        },
+        {
+          "key": "gs_pruefung",
+          "maps_to": "gs_pruefung",
+          "label_de": "Brauchen Sie ein Prüfprotokoll?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Das Tor von innen, mit Federn und Antrieb"
+      ]
+    },
+    {
+      "key": "fenster.sicherheitstuer",
+      "trade": "fenster",
+      "label_de": "Sicherheitstür einbauen (Wohnungseingangstür, WK3)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.6,
+        1.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        2500,
+        3000
+      ],
+      "market_band_de": [
+        2500,
+        3000
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.ganz-wien.at/firmensuche/bauen-wohnen/einbruchschutz/sicherheitstueren-wien.html",
+          "figure": "Sicherheitstür WK3 einflügelig ca. 3.000 €; Altbau-Doppelflügeltür ca. 6.000 €",
+          "unit": "Stk",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.herold.at/blog/sicherheitstueren",
+          "figure": "Sicherheitstür WK3 im Schnitt ca. 2.500 €, WK4 bis 4.000 €",
+          "unit": "Stk",
+          "as_of": "2021-06-14",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026",
+        "DE": "2026"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "st_klasse",
+          "label_de": "Widerstandsklasse",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wk3",
+              "WK3 / RC3"
+            ],
+            [
+              "wk4",
+              "WK4 / RC4"
+            ]
+          ],
+          "affects": "variant",
+          "default": "wk3",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "wk4": [
+              0.35,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "wk4": [
+              "tuer"
+            ]
+          }
+        },
+        {
+          "key": "st_altbau",
+          "label_de": "Zweiflügelige Altbautür",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.4,
+              0.8
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              1.3,
+              1.7
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "tuer"
+            ]
+          },
+          "uplift_ops": {
+            "True": [
+              "einbau"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "aufmass_vor_fertigung",
+        "element_enthalten",
+        "altbauteil_entsorgung",
+        "foerderung_sicherheitstuer"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "ausbau",
+          "label_de": "Alte Tür samt Zarge ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            40,
+            80
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Alttür",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            20,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tuer",
+          "label_de": "Sicherheitstür WK3 mit Stahlzarge, Beschlag und Zylinder",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            1900,
+            2300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "einbau",
+          "label_de": "Zarge verankern, Tür einhängen, einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.5,
+            5.0
+          ],
+          "material_per_unit": [
+            30,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Sicherheitstür",
+        "Wohnungstür einbruchsicher",
+        "Sicherheitstüre",
+        "Panzertür"
+      ],
+      "aliases_de_de": [
+        "Sicherheitstür",
+        "Wohnungstür einbruchsicher"
+      ],
+      "buyer_questions": [
+        {
+          "key": "st_klasse",
+          "maps_to": "st_klasse",
+          "label_de": "Welche Widerstandsklasse wünschen Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wk3",
+              "WK3 / RC3"
+            ],
+            [
+              "wk4",
+              "WK4 / RC4"
+            ]
+          ]
+        },
+        {
+          "key": "st_altbau",
+          "maps_to": "st_altbau",
+          "label_de": "Ist es eine zweiflügelige Altbautür?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "In welchem Stock ist es, und gibt es einen Lift?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "og_ohne_lift",
+              "Obergeschoss ohne Lift"
+            ],
+            [
+              "enge_treppe",
+              "Ohne Lift, über eine enge Treppe"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Tür von außen, ganz im Bild",
+        "Den Türstock bzw. die Zarge aus der Nähe"
+      ]
+    },
+    {
+      "key": "fenster.markise_bespannen",
+      "trade": "fenster",
+      "label_de": "Markise neu bespannen (Tuch tauschen)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.2
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        300,
+        1500
+      ],
+      "market_band_de": [
+        300,
+        1500
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-markise-neu-bespannen/",
+          "figure": "Neu bespannen 300–1.500 €; Tuch Standard 35–65 €/m², Premium 60–80 €/m²; Montage pauschal 100–150 €; Anfahrt 50–80 €; Kleinteile 10–80 €; Beispiel 5×3 m 1.180 € brutto",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Fenster & Türen",
+      "segment": "Türen- & Fensterbau",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "mb_groesse",
+          "label_de": "Breite der Markise",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Bis 3 m"
+            ],
+            [
+              "mittel",
+              "3 bis 5 m"
+            ],
+            [
+              "gross",
+              "Über 5 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mittel",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "klein": [
+              -0.5,
+              -0.4
+            ],
+            "gross": [
+              0.4,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "klein": [
+              "tuch"
+            ],
+            "gross": [
+              "tuch"
+            ]
+          }
+        },
+        {
+          "key": "mb_tuch",
+          "label_de": "Tuchqualität",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Standard (Acryl)"
+            ],
+            [
+              "premium",
+              "Premium"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "premium": [
+              0.25,
+              0.55
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "premium": [
+              "tuch"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "tuch",
+          "label_de": "Markisentuch nach Maß (ca. 12 m²)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            420,
+            780
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Altes Tuch abnehmen, neues Tuch einziehen, einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.6,
+            2.4
+          ],
+          "material_per_unit": [
+            10,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Markise bespannen",
+        "Markisenstoff tauschen",
+        "Markisentuch"
+      ],
+      "aliases_de_de": [
+        "Markise bespannen",
+        "Markisenstoff tauschen",
+        "Markisentuch"
+      ],
+      "buyer_questions": [
+        {
+          "key": "mb_groesse",
+          "maps_to": "mb_groesse",
+          "label_de": "Wie breit ist die Markise?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Bis 3 m"
+            ],
+            [
+              "mittel",
+              "3 bis 5 m"
+            ],
+            [
+              "gross",
+              "Über 5 m"
+            ]
+          ]
+        },
+        {
+          "key": "mb_tuch",
+          "maps_to": "mb_tuch",
+          "label_de": "Welche Tuchqualität wünschen Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Standard (Acryl)"
+            ],
+            [
+              "premium",
+              "Premium"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ausgefahrene Markise",
+        "Das Typenschild der Markise"
+      ]
+    },
+    {
+      "key": "barrierefrei.treppenlift",
+      "trade": "montage",
+      "label_de": "Treppenlift einbauen (Sitzlift, gerade Treppe)",
+      "unit": "Stk",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        2000,
+        7500
+      ],
+      "market_band_de": [
+        3500,
+        10000
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.adac.de/rund-ums-haus/wohnen/barrierefrei/treppenlift/",
+          "figure": "Gerade Treppe inkl. Montage: Sitzlift 3.500–10.000, Stehlift 4.000–12.000, Plattformlift 9.000–15.000 €; Wartung 150–300 €/Jahr",
+          "unit": "Stk",
+          "as_of": "2026-10-16",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.herold.at/blog/treppenlift-kosten",
+          "figure": "Sitzlift gerade ab 2.000 €, allgemein 2.000–6.000 €; Markenlift gerade 4.500–7.500, kurvig 8.500–14.000 €",
+          "unit": "Stk",
+          "as_of": "2023-06-06",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2023-06-06",
+        "DE": "2026-10-16"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "tl_art",
+          "label_de": "Art des Lifts",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "sitzlift",
+              "Sitzlift"
+            ],
+            [
+              "stehlift",
+              "Stehlift"
+            ],
+            [
+              "plattformlift",
+              "Plattformlift für Rollstuhl"
+            ]
+          ],
+          "affects": "variant",
+          "default": "sitzlift",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "stehlift": [
+              0.15,
+              0.22
+            ],
+            "plattformlift": [
+              0.7,
+              0.85
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "stehlift": [
+              "lift"
+            ],
+            "plattformlift": [
+              "lift"
+            ]
+          }
+        },
+        {
+          "key": "tl_verlauf",
+          "label_de": "Verlauf der Treppe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerade"
+            ],
+            [
+              "kurvig",
+              "Mit Kurve oder Podest"
+            ]
+          ],
+          "affects": "variant",
+          "default": "gerade",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "kurvig": [
+              0.8,
+              0.95
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "kurvig": [
+              "lift"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "aufmass_vor_fertigung",
+        "stromanschluss_bauseits",
+        "foerderung_barrierefrei",
+        "element_enthalten"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "lift",
+          "label_de": "Treppenlift mit Fahrschiene, Lieferung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            4000,
+            6000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Fahrschiene montieren, Lift einrichten, Einweisung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            6.0,
+            8.0
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Treppenlift",
+        "Sitzlift",
+        "Plattformlift"
+      ],
+      "aliases_de_de": [
+        "Treppenlift",
+        "Sitzlift",
+        "Plattformlift"
+      ],
+      "buyer_questions": [
+        {
+          "key": "tl_art",
+          "maps_to": "tl_art",
+          "label_de": "Welche Art von Lift brauchen Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "sitzlift",
+              "Sitzlift"
+            ],
+            [
+              "stehlift",
+              "Stehlift"
+            ],
+            [
+              "plattformlift",
+              "Plattformlift für Rollstuhl"
+            ]
+          ]
+        },
+        {
+          "key": "tl_verlauf",
+          "maps_to": "tl_verlauf",
+          "label_de": "Ist die Treppe gerade oder hat sie eine Kurve?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerade"
+            ],
+            [
+              "kurvig",
+              "Mit Kurve oder Podest"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Treppe von unten",
+        "Die Treppe von oben"
+      ]
+    },
+    {
+      "key": "barrierefrei.haltegriffe",
+      "trade": "montage",
+      "label_de": "Haltegriffe montieren (Bad und WC)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.6,
+        1.0
+      ],
+      "typical_size": [
+        1,
+        4
+      ],
+      "market_band_at": [
+        110,
+        230
+      ],
+      "market_band_de": [
+        110,
+        230
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/barrierefreies-bad-kosten-foerderung",
+          "figure": "Haltegriff 40 cm Material 30–80 / Montage 80–150; Winkelgriff 50–120 / 100–200; Stützklappgriff 150–400 / 150–300 €; Türverbreiterung 500–2.000, Beispiel 1.250 €; Schwelle abbauen 350 €",
+          "unit": "Stk",
+          "as_of": "2026-04",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-04",
+        "DE": "2026-04"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Griffe",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hg_art",
+          "label_de": "Art des Griffs",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerader Haltegriff"
+            ],
+            [
+              "winkel",
+              "Winkelgriff"
+            ],
+            [
+              "stuetzklapp",
+              "Stützklappgriff am WC"
+            ]
+          ],
+          "affects": "variant",
+          "default": "gerade",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "winkel": [
+              0.25,
+              0.4
+            ],
+            "stuetzklapp": [
+              0.8,
+              1.1
+            ]
+          },
+          "material_uplift": {
+            "winkel": [
+              0.5,
+              0.8
+            ],
+            "stuetzklapp": [
+              3.5,
+              4.5
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "winkel": [
+              "griff"
+            ],
+            "stuetzklapp": [
+              "griff"
+            ]
+          },
+          "uplift_ops": {
+            "winkel": [
+              "montage"
+            ],
+            "stuetzklapp": [
+              "montage"
+            ]
+          }
+        },
+        {
+          "key": "hg_wand",
+          "label_de": "Wand an der Stelle",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "massiv",
+              "Gemauert oder Beton, gefliest"
+            ],
+            [
+              "vorwand",
+              "Vorwand oder Trockenbau"
+            ]
+          ],
+          "affects": "note",
+          "default": "massiv",
+          "note_if": {
+            "vorwand": "untergrund_tragfaehig"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "foerderung_barrierefrei",
+        "leitungsortung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "griff",
+          "label_de": "Haltegriff 40 cm, Edelstahl oder Kunststoff",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Position anzeichnen, Fliesen bohren, Griff verschrauben",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.6
+          ],
+          "material_per_unit": [
+            3,
+            8
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Haltegriff",
+        "Haltegriffe Bad",
+        "Stützgriff WC"
+      ],
+      "aliases_de_de": [
+        "Haltegriff",
+        "Haltegriffe Bad",
+        "Stützgriff WC"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Griffe sollen montiert werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "hg_art",
+          "maps_to": "hg_art",
+          "label_de": "Welche Griffe brauchen Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerader Haltegriff"
+            ],
+            [
+              "winkel",
+              "Winkelgriff"
+            ],
+            [
+              "stuetzklapp",
+              "Stützklappgriff am WC"
+            ]
+          ]
+        },
+        {
+          "key": "hg_wand",
+          "maps_to": "hg_wand",
+          "label_de": "An welcher Wand sollen die Griffe sitzen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "massiv",
+              "Gemauert oder Beton, gefliest"
+            ],
+            [
+              "vorwand",
+              "Vorwand oder Trockenbau"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Wand, an die die Griffe kommen"
+      ]
+    },
+    {
+      "key": "barrierefrei.rampe",
+      "trade": "montage",
+      "label_de": "Rampe für Rollstuhl oder Rollator liefern und anpassen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.6
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        150,
+        1500
+      ],
+      "market_band_de": [
+        150,
+        1500
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.adac.de/rund-ums-haus/wohnen/barrierefrei/rollstuhlrampen/",
+          "figure": "Mobile Rampen 150–1.500 €; Schwellenrampe aus Gummi unter 100 €; Flach- und Schienenrampen 100–1.000 €; 6 % Steigung: 36 cm Höhe brauchen 6 m Rampe",
+          "unit": "Stk",
+          "as_of": "2026-06-15",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-06-15",
+        "DE": "2026-06-15"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "rp_art",
+          "label_de": "Art der Rampe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mobil",
+              "Mobile Rampe (Stufe oder Eingang)"
+            ],
+            [
+              "schwelle",
+              "Schwellenrampe (Türschwelle)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mobil",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "schwelle": [
+              -0.6,
+              -0.4
+            ]
+          },
+          "material_uplift": {
+            "schwelle": [
+              -0.85,
+              -0.7
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "schwelle": [
+              "rampe"
+            ]
+          },
+          "uplift_ops": {
+            "schwelle": [
+              "anpassen"
+            ]
+          }
+        },
+        {
+          "key": "rp_hoehe",
+          "label_de": "Höhe, die überwunden werden soll",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_20",
+              "Bis 20 cm"
+            ],
+            [
+              "ueber_20",
+              "Mehr als 20 cm"
+            ]
+          ],
+          "affects": "note",
+          "default": "bis_20",
+          "note_if": {
+            "ueber_20": "rampe_steigung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "foerderung_barrierefrei"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "rampe",
+          "label_de": "Rampe aus Aluminium, Lieferung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            300,
+            600
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anpassen",
+          "label_de": "Rampe anpassen, sichern und einweisen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            5,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Rollstuhlrampe",
+        "Rampe Rollator",
+        "Schwellenrampe"
+      ],
+      "aliases_de_de": [
+        "Rollstuhlrampe",
+        "Rampe Rollator",
+        "Schwellenrampe"
+      ],
+      "buyer_questions": [
+        {
+          "key": "rp_art",
+          "maps_to": "rp_art",
+          "label_de": "Wofür brauchen Sie die Rampe?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mobil",
+              "Mobile Rampe (Stufe oder Eingang)"
+            ],
+            [
+              "schwelle",
+              "Schwellenrampe (Türschwelle)"
+            ]
+          ]
+        },
+        {
+          "key": "rp_hoehe",
+          "maps_to": "rp_hoehe",
+          "label_de": "Wie hoch ist die Stufe oder Schwelle?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_20",
+              "Bis 20 cm"
+            ],
+            [
+              "ueber_20",
+              "Mehr als 20 cm"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Stufe oder Schwelle mit einem Zollstock daneben"
+      ]
+    },
+    {
+      "key": "barrierefrei.tuerverbreiterung",
+      "trade": "maurer",
+      "label_de": "Türöffnung verbreitern (barrierefrei)",
+      "unit": "Stk",
+      "setup_hours": [
+        1.0,
+        1.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        500,
+        2000
+      ],
+      "market_band_de": [
+        500,
+        2000
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/barrierefreies-bad-kosten-foerderung",
+          "figure": "Haltegriff 40 cm Material 30–80 / Montage 80–150; Winkelgriff 50–120 / 100–200; Stützklappgriff 150–400 / 150–300 €; Türverbreiterung 500–2.000, Beispiel 1.250 €; Schwelle abbauen 350 €",
+          "unit": "Stk",
+          "as_of": "2026-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/tuer-einbauen-kosten",
+          "figure": "Innentür CPL Material 120–250 €, mit Einbau 250–450 € (inkl. MwSt.)",
+          "unit": "Stk",
+          "as_of": "2026-12",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12",
+        "DE": "2026-12"
+      },
+      "group": "Bauen & Renovieren",
+      "segment": "Maurer & Betonbau",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "tv_wand",
+          "label_de": "Ist die Wand tragend?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "nein",
+              "Nein, Zwischenwand"
+            ],
+            [
+              "weiss_nicht",
+              "Weiß ich nicht"
+            ]
+          ],
+          "affects": "note",
+          "default": "nein",
+          "note_if": {
+            "weiss_nicht": "statik_pflicht"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tv_schwelle",
+          "label_de": "Türschwelle entfernen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "schwelle"
+            ]
+          }
+        },
+        {
+          "key": "tv_tuer",
+          "label_de": "Neue Tür mit Zarge einsetzen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "tuer"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "statik_nicht_tragend",
+        "foerderung_barrierefrei",
+        "staub"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "aufweiten",
+          "label_de": "Öffnung aufweiten, Zarge ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            5.0,
+            8.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            150,
+            300
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "sturz",
+          "label_de": "Sturz setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            60,
+            140
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "laibung",
+          "label_de": "Laibungen verputzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            3.0
+          ],
+          "material_per_unit": [
+            30,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entsorgung",
+          "label_de": "Entsorgung Bauschutt",
+          "unit": "Stk",
+          "kind": "disposal",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            40,
+            90
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schwelle",
+          "label_de": "Schwelle entfernen, Boden angleichen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            5.0
+          ],
+          "material_per_unit": [
+            40,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tuer",
+          "label_de": "Innentür CPL mit Zarge einsetzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.0
+          ],
+          "material_per_unit": [
+            150,
+            250
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Tür verbreitern",
+        "Türöffnung vergrößern",
+        "Tür barrierefrei"
+      ],
+      "aliases_de_de": [
+        "Tür verbreitern",
+        "Türöffnung vergrößern",
+        "Tür barrierefrei"
+      ],
+      "buyer_questions": [
+        {
+          "key": "tv_wand",
+          "maps_to": "tv_wand",
+          "label_de": "Ist die Wand tragend?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "nein",
+              "Nein, Zwischenwand"
+            ],
+            [
+              "weiss_nicht",
+              "Weiß ich nicht"
+            ]
+          ]
+        },
+        {
+          "key": "condition",
+          "maps_to": "condition",
+          "label_de": "Wohnt während der Arbeiten jemand in der Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neubau",
+              "Neubau, noch nicht bezogen"
+            ],
+            [
+              "renovierung_leer",
+              "Nein, die Wohnung ist leer"
+            ],
+            [
+              "renovierung_bewohnt",
+              "Ja, sie ist bewohnt"
+            ],
+            [
+              "altbau_bewohnt",
+              "Ja, ein bewohnter Altbau"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Tür von beiden Seiten, ganz im Bild"
+      ]
+    },
+    {
+      "key": "montage.einbruchschutz",
+      "trade": "montage",
+      "label_de": "Einbruchschutz nachrüsten (Fenster und Türen)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.6
+      ],
+      "typical_size": [
+        2,
+        8
+      ],
+      "market_band_at": [
+        80,
+        350
+      ],
+      "market_band_de": [
+        80,
+        350
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/einbruchschutz-nachruesten-kosten",
+          "figure": "Inkl. Einbau: Pilzkopfverriegelung 80–200 € je Fenster, abschließbarer Griff (RC2-Upgrade) 60–120, Zusatzschloss 150–400, Panzerriegel 300–700 €",
+          "unit": "Stk",
+          "as_of": "2026-12-23",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.hausjournal.net/pilzkopfverriegelung-nachruesten-kosten",
+          "figure": "Pilzkopfverriegelung nachrüsten 200–350 € je Flügel; Satz 150–300 €; 1,5–2 Stunden",
+          "unit": "Stk",
+          "as_of": "2022-02-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12-23",
+        "DE": "2026-12-23"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Fenster oder Türen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 4,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "eb_massnahme",
+          "label_de": "Was soll nachgerüstet werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pilzkopf",
+              "Pilzkopfverriegelung am Fenster"
+            ],
+            [
+              "griff",
+              "Abschließbarer Fenstergriff"
+            ],
+            [
+              "zusatzschloss",
+              "Zusatzschloss an der Tür"
+            ],
+            [
+              "panzerriegel",
+              "Panzerriegel an der Tür"
+            ]
+          ],
+          "affects": "variant",
+          "default": "pilzkopf",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "griff": [
+              -0.55,
+              -0.45
+            ],
+            "panzerriegel": [
+              0.8,
+              1.2
+            ]
+          },
+          "material_uplift": {
+            "griff": [
+              -0.7,
+              -0.55
+            ],
+            "zusatzschloss": [
+              0.8,
+              1.6
+            ],
+            "panzerriegel": [
+              2.5,
+              3.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "griff": [
+              "satz"
+            ],
+            "zusatzschloss": [
+              "satz"
+            ],
+            "panzerriegel": [
+              "satz"
+            ]
+          },
+          "uplift_ops": {
+            "griff": [
+              "montage"
+            ],
+            "panzerriegel": [
+              "montage"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "satz",
+          "label_de": "Sicherungsbeschlag (Pilzkopfzapfen, Sicherheitsschließteile)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            50,
+            110
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Beschlag umrüsten, Schließteile setzen, einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.0
+          ],
+          "material_per_unit": [
+            3,
+            8
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Einbruchschutz",
+        "Einbruchschutz nachrüsten",
+        "Pilzkopfverriegelung",
+        "Fenstersicherung",
+        "Panzerriegel"
+      ],
+      "aliases_de_de": [
+        "Einbruchschutz",
+        "Einbruchschutz nachrüsten",
+        "Pilzkopfverriegelung",
+        "Fenstersicherung",
+        "Panzerriegel"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Fenster oder Türen sollen gesichert werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "eb_massnahme",
+          "maps_to": "eb_massnahme",
+          "label_de": "Was soll nachgerüstet werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pilzkopf",
+              "Pilzkopfverriegelung am Fenster"
+            ],
+            [
+              "griff",
+              "Abschließbarer Fenstergriff"
+            ],
+            [
+              "zusatzschloss",
+              "Zusatzschloss an der Tür"
+            ],
+            [
+              "panzerriegel",
+              "Panzerriegel an der Tür"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Ein Fenster offen, mit dem Beschlag im Bild",
+        "Die Tür mit dem Schloss"
+      ]
+    },
+    {
+      "key": "montage.arbeitsplatte_tauschen",
+      "trade": "montage",
+      "label_de": "Küchenarbeitsplatte tauschen (Schichtstoff, inkl. Platte)",
+      "unit": "lfm",
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        2,
+        5
+      ],
+      "market_band_at": [
+        150,
+        450
+      ],
+      "market_band_de": [
+        150,
+        450
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.aroundhome.de/kueche/kuechenarbeitsplatten-preise/",
+          "figure": "Austausch 150–400 €/lfm ohne Platte; Schichtstoff 8–50, Granit ab 200 €/lfm",
+          "unit": "lfm",
+          "as_of": "2026-05-04",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-arbeitsplatte-einbauen/",
+          "figure": "Montage 50–150 €/lfm; Schichtstoff 18–46, Massivholz 41–75 €/lfm; Austausch 600–900 €",
+          "unit": "lfm",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.ikea.com/at/de/customer-service/services/kitchen-installation/",
+          "figure": "Servicepaket Arbeitsplatte Steinkomposit 299 €/lfm",
+          "unit": "lfm",
+          "as_of": "2026-12-24",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12-24",
+        "DE": "2026-09-02"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "qty",
+          "label_de": "Länge der Arbeitsplatte",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "qty",
+          "default": 3,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ap_material",
+          "label_de": "Material der neuen Platte",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schichtstoff",
+              "Schichtstoff"
+            ],
+            [
+              "massivholz",
+              "Massivholz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "schichtstoff",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "massivholz": [
+              0.9,
+              1.3
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "massivholz": [
+              "platte"
+            ]
+          }
+        },
+        {
+          "key": "ap_bauseits",
+          "label_de": "Die Platte ist schon gekauft",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "element_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "True": [
+              "platte"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "herd_elektrofachkraft",
+        "aufmass_vor_fertigung"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "ausbau",
+          "label_de": "Alte Platte ausbauen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            15,
+            30
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "platte",
+          "label_de": "Arbeitsplatte Schichtstoff, 38 mm",
+          "unit": "lfm",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Zuschneiden, Kanten versiegeln, verschrauben, Wandabschluss",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "ausschnitte",
+          "label_de": "Ausschnitte für Spüle und Kochfeld, Geräte wieder einsetzen",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            3.0
+          ],
+          "material_per_unit": [
+            10,
+            25
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Arbeitsplatte tauschen",
+        "Küchenarbeitsplatte",
+        "Arbeitsplatte montieren"
+      ],
+      "aliases_de_de": [
+        "Arbeitsplatte tauschen",
+        "Küchenarbeitsplatte",
+        "Arbeitsplatte montieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Meter Arbeitsplatte sind es ungefähr?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "ap_material",
+          "maps_to": "ap_material",
+          "label_de": "Aus welchem Material soll die neue Platte sein?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schichtstoff",
+              "Schichtstoff"
+            ],
+            [
+              "massivholz",
+              "Massivholz"
+            ]
+          ]
+        },
+        {
+          "key": "ap_bauseits",
+          "maps_to": "ap_bauseits",
+          "label_de": "Haben Sie die Platte schon gekauft?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Küchenzeile",
+        "Spüle und Kochfeld"
+      ]
+    },
+    {
+      "key": "montage.kuechenfronten_tauschen",
+      "trade": "montage",
+      "label_de": "Küchenfronten tauschen (Melamin, inkl. Fronten)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        10,
+        24
+      ],
+      "market_band_at": [
+        65,
+        145
+      ],
+      "market_band_de": [
+        65,
+        145
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://leospardo.de/ratgeber/kueche-fronten-kosten/",
+          "figure": "Je Front: Melamin 50–90, Hochglanz-Folie 80–130, Lack matt 120–200, Furnier 140–250, Massivholz 180–350 €; Montage 300–800 € je Standardküche (15–20 Fronten); Griffe 3–15 €",
+          "unit": "Stk",
+          "as_of": "2026-12-10",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12-10",
+        "DE": "2026-12-10"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Fronten (Türen und Schubladen)",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 16,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kf_material",
+          "label_de": "Ausführung der neuen Fronten",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "melamin",
+              "Melamin"
+            ],
+            [
+              "folie",
+              "Hochglanz-Folie"
+            ],
+            [
+              "lack",
+              "Lack matt"
+            ],
+            [
+              "furnier",
+              "Echtholzfurnier"
+            ],
+            [
+              "massiv",
+              "Massivholz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "melamin",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "folie": [
+              0.4,
+              0.6
+            ],
+            "lack": [
+              1.15,
+              1.45
+            ],
+            "furnier": [
+              1.65,
+              1.95
+            ],
+            "massiv": [
+              2.55,
+              3.05
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "folie": [
+              "front"
+            ],
+            "lack": [
+              "front"
+            ],
+            "furnier": [
+              "front"
+            ],
+            "massiv": [
+              "front"
+            ]
+          }
+        },
+        {
+          "key": "kf_griffe",
+          "label_de": "Neue Griffe",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "griffe"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "aufmass_vor_fertigung"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "front",
+          "label_de": "Front nach Maß",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            50,
+            90
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Alte Front abnehmen, neue Front montieren und einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.6
+          ],
+          "material_per_unit": [
+            1,
+            3
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "griffe",
+          "label_de": "Griff bohren und montieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.15
+          ],
+          "material_per_unit": [
+            3,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Küchenfronten tauschen",
+        "Küchentüren tauschen",
+        "neue Küchenfronten"
+      ],
+      "aliases_de_de": [
+        "Küchenfronten tauschen",
+        "Küchentüren tauschen",
+        "neue Küchenfronten"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Türen und Schubladen hat die Küche?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "kf_material",
+          "maps_to": "kf_material",
+          "label_de": "Welche Fronten wünschen Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "melamin",
+              "Melamin"
+            ],
+            [
+              "folie",
+              "Hochglanz-Folie"
+            ],
+            [
+              "lack",
+              "Lack matt"
+            ],
+            [
+              "furnier",
+              "Echtholzfurnier"
+            ],
+            [
+              "massiv",
+              "Massivholz"
+            ]
+          ]
+        },
+        {
+          "key": "kf_griffe",
+          "maps_to": "kf_griffe",
+          "label_de": "Sollen auch neue Griffe montiert werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Küche",
+        "Eine Tür offen, mit dem Scharnier"
+      ]
+    },
+    {
+      "key": "montage.gardinen_sonnenschutz",
+      "trade": "montage",
+      "label_de": "Gardinenstange oder Vorhangschiene montieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        1,
+        4
+      ],
+      "market_band_at": [
+        40,
+        150
+      ],
+      "market_band_de": [
+        40,
+        150
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-gardinen-befestigen/",
+          "figure": "Gardinen befestigen 40–100 bzw. 50–150 € je Fenster; Vorhangschiene 13,49–16,99 €, dreiläufig 35,99 €; Gardinenstange ab 30 €",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Fenster",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "gs_mitliefern",
+          "label_de": "Stange oder Schiene soll mitgebracht werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "stange"
+            ]
+          }
+        },
+        {
+          "key": "gs_decke",
+          "label_de": "Wo wird montiert?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wand",
+              "An der Wand"
+            ],
+            [
+              "decke",
+              "An der Decke"
+            ]
+          ],
+          "affects": "note",
+          "default": "wand",
+          "note_if": {
+            "decke": "leitungsortung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "montage",
+          "label_de": "Anzeichnen, bohren, Träger und Stange oder Schiene montieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.0
+          ],
+          "material_per_unit": [
+            3,
+            8
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "stange",
+          "label_de": "Gardinenstange oder Vorhangschiene",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Gardinenstange montieren",
+        "Vorhangschiene",
+        "Gardinen aufhängen"
+      ],
+      "aliases_de_de": [
+        "Gardinenstange montieren",
+        "Vorhangschiene",
+        "Gardinen aufhängen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "An wie vielen Fenstern?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "gs_mitliefern",
+          "maps_to": "gs_mitliefern",
+          "label_de": "Soll die Stange oder Schiene mitgebracht werden?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "gs_decke",
+          "maps_to": "gs_decke",
+          "label_de": "Wird an der Wand oder an der Decke montiert?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wand",
+              "An der Wand"
+            ],
+            [
+              "decke",
+              "An der Decke"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das Fenster mit der Wand darüber"
+      ]
+    },
+    {
+      "key": "montage.katzennetz",
+      "trade": "montage",
+      "label_de": "Katzennetz am Balkon anbringen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.2
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        200,
+        400
+      ],
+      "market_band_de": [
+        200,
+        400
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/katzennetz-anbringen-lassen-kosten",
+          "figure": "200–400 € inkl. Material; Beispiel 9×2,5 m: Anfahrt 65 + Netz 190 + Montage 280 = 535 €; mit Klemmstangen (WDVS): 85 + 280 + 450 = 815 €",
+          "unit": "Stk",
+          "as_of": "2022-02-05",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2022-02-05",
+        "DE": "2022-02-05"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "kn_groesse",
+          "label_de": "Breite des Balkons",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_5m",
+              "Bis 5 m"
+            ],
+            [
+              "bis_10m",
+              "5 bis 10 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_5m",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "bis_10m": [
+              0.3,
+              0.5
+            ]
+          },
+          "material_uplift": {
+            "bis_10m": [
+              1.0,
+              1.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "bis_10m": [
+              "netz",
+              "befestigung"
+            ]
+          },
+          "uplift_ops": {
+            "bis_10m": [
+              "montage"
+            ]
+          }
+        },
+        {
+          "key": "kn_klemm",
+          "label_de": "Fassade gedämmt (WDVS) oder Bohren nicht erlaubt",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "katzennetz_klemmstangen"
+          },
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.55,
+              0.65
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              0.4,
+              0.55
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "netz",
+              "befestigung"
+            ]
+          },
+          "uplift_ops": {
+            "True": [
+              "montage"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "netz",
+          "label_de": "Katzennetz, transparent",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            50,
+            100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "befestigung",
+          "label_de": "Halter, Spannseil und Befestigungsmaterial",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Halter setzen, Seil spannen, Netz befestigen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            4.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Katzennetz",
+        "Katzennetz Balkon",
+        "Katzenschutznetz"
+      ],
+      "aliases_de_de": [
+        "Katzennetz",
+        "Katzennetz Balkon",
+        "Katzenschutznetz"
+      ],
+      "buyer_questions": [
+        {
+          "key": "kn_groesse",
+          "maps_to": "kn_groesse",
+          "label_de": "Wie breit ist der Balkon?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_5m",
+              "Bis 5 m"
+            ],
+            [
+              "bis_10m",
+              "5 bis 10 m"
+            ]
+          ]
+        },
+        {
+          "key": "kn_klemm",
+          "maps_to": "kn_klemm",
+          "label_de": "Ist die Fassade gedämmt oder ist Bohren nicht erlaubt?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Balkon",
+        "Die Balkondecke und die Brüstung"
       ]
     }
   ],
