@@ -181,6 +181,11 @@ class Question:
     # may not add anything, so a form left at its defaults prices exactly what
     # the market band was checked at; and the operation must exist.
     adds: dict = field(default_factory=dict)
+    # {"qty_at_least": x}: the answer is not asked but derived from the
+    # quantity — True when it is at least x (Wave C, mal-07: "mehr als 0,5 m²
+    # befallen" was a separate tap that disagreed with the area typed above
+    # it). The estimator sets it; the survey leaves it off the form.
+    derive: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:

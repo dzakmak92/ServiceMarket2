@@ -172,6 +172,10 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "erdarbeiten_extra": Claim(forbids=r"Erdarbeit|Graben|Künette"),
     "schimmel_grossflaechig": Claim(forbids=r"Ursach|Raumluft"),
     "schimmel_ursache_extra": Claim(forbids=r"Ursach"),
+    # Wave C, Maler.
+    "nachspachteln_nicht_enthalten": Claim(forbids=r"[Ss]pachtel"),
+    "anstrich_nach_rissen": Claim(forbids=r"[Aa]nstrich|[Ss]treich"),
+    "fassade_ausbessern": Claim(forbids=r"[Aa]usbesser|[Rr]iss"),
     "bleifarbe_vor_1960": Claim(forbids=r"staubarm"),
     "asbest_vor_1990": Claim(forbids=r"TRGS|Asbest"),
     "restfeuchte_messung": Claim(forbids=r"CM-Messung|Restfeuchte"),

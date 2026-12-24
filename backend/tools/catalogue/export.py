@@ -40,7 +40,7 @@ SITE_VISIT = {
     "elektrik.wallbox", "elektrik.wohnung_neuinstallation",
     "maler.tapete_entfernen", "maler.fassade",                     # layers, substrate
     "maler.wdvs",                                                  # Sockel, Details, Bauphysik
-    "maler.schimmelsanierung",                                     # extent and cause
+    "maler.schimmelsanierung", "maler.schimmel_putz",              # extent and cause
     "maler.risse_sanieren",                                        # structural or not
     "maler.bodenbeschichtung",                                     # substrate moisture
     "maler.holzfenster_streichen",                                 # rot under the paint
@@ -266,7 +266,16 @@ NOTES = {
   "abschaltung": {"severity":"medium","de":"Zeitweise Abschaltung der Stromversorgung ist erforderlich."},
   "foerderung": {"severity":"low","de":"Förderungsabwicklung ist nicht enthalten."},
   # ── Maler ────────────────────────────────────────────────────────────
-  "schimmel_grossflaechig": {"severity":"critical","de":"Ab etwa 0,5 m² Befall ist nach Umweltbundesamt-Leitfaden eine fachgerechte Sanierung mit Abschottung erforderlich. Ursachenklärung, Trocknung und ggf. Raumluftmessung sind nicht enthalten."},
+  # The 0,5 m² line is the German Umweltbundesamt's (FAQ "Häufige Fragen bei
+  # Schimmelbefall", read 24.12.2026). An Austrian quote does not cite a
+  # German authority (mal-07): the AT text keeps the substance without it.
+  "schimmel_grossflaechig": {"severity":"critical","de":"Ab etwa 0,5 m² Befall ist nach Umweltbundesamt-Leitfaden eine fachgerechte Sanierung mit Abschottung erforderlich. Ursachenklärung, Trocknung und ggf. Raumluftmessung sind nicht enthalten.",
+                             "de_country":{"AT":"Bei größerflächigem Befall ist eine fachgerechte Sanierung mit Abschottung erforderlich. Ursachenklärung, Trocknung und ggf. Raumluftmessung sind nicht enthalten."}},
+  # ── Wave C, Maler (mal-07, mal-09) ──
+  "schimmel_nur_oberflaeche": {"severity":"high","de":"Das Angebot gilt für Befall an der Oberfläche des Anstrichs. Ist der Putz durchwachsen, muss er abgeschlagen und neu aufgebaut werden; das ist eine eigene Position."},
+  "nachspachteln_nicht_enthalten": {"severity":"medium","de":"Das Nachspachteln von Löchern und Fehlstellen im Untergrund nach dem Entfernen ist nicht enthalten und wird gesondert angeboten."},
+  "anstrich_nach_rissen": {"severity":"medium","de":"Die sanierten Risse bleiben sichtbar, bis die Wandfläche gestrichen ist. Der Anstrich ist nicht enthalten und wird gesondert angeboten."},
+  "fassade_ausbessern": {"severity":"medium","de":"Ausbesserungen an Putzschäden und Rissen sind nicht enthalten; sie werden nach Aufmaß vor Ort gesondert angeboten."},
   "schimmel_ursache_extra": {"severity":"high","de":"Die Sanierung behandelt den Befall, nicht die Ursache. Ohne Beseitigung der Feuchtequelle tritt der Schaden wieder auf; Ursachenermittlung und bauliche Maßnahmen sind nicht enthalten."},
   "leimfarbe_altanstrich": {"severity":"high","de":"Alte Leim- oder Kalkfarben sind nicht überstreichbar und müssen vollständig abgewaschen werden. Der Mehraufwand ist erst nach Freilegen einer Probefläche bezifferbar."},
   "bleifarbe_vor_1960": {"severity":"high","de":"Anstriche vor etwa 1960 können Blei enthalten. Trockenes Schleifen ist dann unzulässig; staubarme Verfahren sind nicht im Angebot enthalten."},
@@ -630,6 +639,7 @@ for j in JOBS:
             # a cable length that prices metres from one that is only noted.
             **({"adds": {str(k): v for k, v in q.adds.items()}} if q.adds else {}),
             **({"scales": _scales(j, q.key)} if _scales(j, q.key) else {}),
+            **({"derive": q.derive} if q.derive else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
         "labour_variance": round(spread, 2),
