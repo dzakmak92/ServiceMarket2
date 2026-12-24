@@ -136,6 +136,40 @@ class EstimateToQuoteIn(EstimateIn):
     optional_on: list[str] = Field(default_factory=list, max_length=20)
 
 
+# Wave E P01 (calc_tool-03): das Aufmaß einer Position, Raum für Raum. Die
+# Menge rechnet der Rechner daraus selbst (estimateCardLogic.aufmassTotals);
+# hier wird es nur geprüft, mit dem Schnappschuss der Position gespeichert und
+# als Aufmaßblatt an das Angebot gehängt (services/aufmass.py).
+class AufmassOpeningIn(BaseModel):
+    kind: str = Field(default="fenster", pattern="^(tuer|fenster|sonstige)$")
+    b: Optional[float] = Field(default=None, ge=0, le=100)
+    h: Optional[float] = Field(default=None, ge=0, le=100)
+    n: int = Field(default=1, ge=1, le=99)
+
+
+class AufmassRowIn(BaseModel):
+    name: str = Field(default="", max_length=60)
+    l: Optional[float] = Field(default=None, ge=0, le=1000)
+    b: Optional[float] = Field(default=None, ge=0, le=1000)
+    h: Optional[float] = Field(default=None, ge=0, le=100)
+    area: Optional[float] = Field(default=None, ge=0, le=100_000)
+    openings: list[AufmassOpeningIn] = Field(default_factory=list, max_length=30)
+
+
+class AufmassIn(BaseModel):
+    basis: str = Field(default="boden", pattern="^(boden|decke|wand|umfang)$")
+    threshold: Optional[float] = Field(default=None, ge=0, le=100)
+    rows: list[AufmassRowIn] = Field(default_factory=list, max_length=60)
+
+
+def _clean_label(v: Optional[str]) -> Optional[str]:
+    """One line, single spaces, at most 60 characters; empty is none."""
+    if v is None:
+        return None
+    s = " ".join(str(v).split())[:60]
+    return s or None
+
+
 class PositionIn(BaseModel):
     """One line of a multi-position quote: a job type and its answers.
 
@@ -166,6 +200,32 @@ class PositionIn(BaseModel):
     discount_pct: float = Field(default=0, ge=0, le=100)
     # Wave D (E24): optional positions ticked on the card, by rate key.
     optional_on: list[str] = Field(default_factory=list, max_length=20)
+    # Wave E P01 (calc_tool-01): which room or part this position is, when
+    # the same template is on the quote twice ("Bad", "Kinderzimmer"). Put
+    # in front of every line the position writes.
+    label: Optional[str] = Field(default=None, max_length=60)
+    # Wave E P01 (calc_tool-15): the pro's remark on this position. Printed
+    # under its first work line (`quote_lines.detail`).
+    note: Optional[str] = Field(default=None, max_length=500)
+    # Wave E P01 (calc_tool-03): the rooms the quantity was measured from.
+    aufmass: Optional[AufmassIn] = None
+
+
+def apply_position_text(lines: list[dict], label: Optional[str],
+                        note: Optional[str]) -> None:
+    """The position's label before every line description, and its note as
+    the detail of its first work line (the setup line is shared out across
+    positions by the merge, so a remark there would read as the drive's)."""
+    label = _clean_label(label)
+    if label:
+        for ln in lines:
+            ln["description"] = f"{label}: {ln['description']}"
+    note = (note or "").strip()
+    if note and lines:
+        work = [ln for ln in lines if ln.get("line_role") not in
+                (estimator.ROLE_SETUP, estimator.ROLE_MIN_CALLOUT)]
+        target = (work or lines)[0]
+        target["detail"] = f"{target['detail']}\n{note}" if target.get("detail") else note
 
 
 def _picked_optional(result: dict, keys: list[str], discount_pct: float = 0) -> list[dict]:
@@ -889,8 +949,10 @@ async def multi_position_quote(body: MultiQuoteIn,
         # Copies: the merge edits quantities and descriptions, and in German
         # `r` is the estimate itself, whose snapshot is stored below as the
         # prediction for this position on its own.
-        parts.append({"result": r, "lines": [dict(ln) for ln in r["lines"]],
-                      "excluded": pos.excluded})
+        copies = [dict(ln) for ln in r["lines"]]
+        # Wave E P01: "Bad: Wandfliesen verlegen", and the pro's remark.
+        apply_position_text(copies, pos.label, pos.note)
+        parts.append({"result": r, "lines": copies, "excluded": pos.excluded})
     # One visit, charged once: the setup merged per trade (E7), one
     # Mindesteinsatz per trade (E6), one container and one Notdienst-Anfahrt
     # per quote (E11, E2). See services/estimate_merge.py; the card applies
@@ -903,7 +965,9 @@ async def multi_position_quote(body: MultiQuoteIn,
     # priced — after the merge, which must not count them (they are not in
     # the price until the customer picks one).
     for pos, r in zip(body.positions, localised):
-        lines += _picked_optional(r, pos.optional_on, pos.discount_pct)
+        extra = _picked_optional(r, pos.optional_on, pos.discount_pct)
+        apply_position_text(extra, pos.label, None)
+        lines += extra
     # `position` is 1..n within each estimate, so concatenating produces six
     # lines numbered 1 and the quote renders them in whatever order the
     # database returns. Renumbered across the whole document.
@@ -964,7 +1028,13 @@ async def multi_position_quote(body: MultiQuoteIn,
     # merged document would make six job types indistinguishable and teach the
     # calibration nothing.
     estimate_ids = []
-    for r in results:
+    for pos, r in zip(body.positions, results):
+        # Wave E P01: the position's label and Aufmaß travel with its
+        # snapshot; the quote PDF prints the Aufmaßblatt from there.
+        if pos.label:
+            r["position_label"] = _clean_label(pos.label)
+        if pos.aufmass and pos.aufmass.rows:
+            r["aufmass"] = pos.aufmass.model_dump()
         try:
             row = await estimates_repo.save(
                 pro_id, r, job_id=job_id, quote_id=str(created[0]["id"]),

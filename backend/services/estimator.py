@@ -2070,7 +2070,10 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
                          for k in (job.get("note_keys") or []) if k in cat["notes"]],
         "operations": [{"key": o["key"], "label_de": label_for(o, country), "unit": o["unit"],
                         "kind": o["kind"], "tier_min": o["tier_min"],
-                        "rate_key": rate_key(job, o)} for o in job["operations"]],
+                        "rate_key": rate_key(job, o),
+                        # Wave E P01: which positions the room Aufmaß sets
+                        # ("sqrt:4", the edge of one square room).
+                        "qty_from": o.get("qty_from") or ""} for o in job["operations"]],
     }
 
 

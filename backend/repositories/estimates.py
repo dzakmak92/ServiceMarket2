@@ -59,6 +59,13 @@ async def save(pro_id: str, estimate: dict, *, job_id: Optional[str] = None,
         "lines": json.dumps(estimate.get("lines") or []),
         "calibration_applied": calibration_applied,
     }
+    # Wave E P01 (migration 087): the room the position is for and the
+    # Aufmaß its quantity came from. Only when there is one, so a snapshot
+    # without them writes exactly the columns it always wrote.
+    if estimate.get("position_label"):
+        row["position_label"] = str(estimate["position_label"])[:60]
+    if estimate.get("aufmass"):
+        row["aufmass"] = json.dumps(estimate["aufmass"])
     cols = list(row)
     return await pg.fetchrow(
         f"insert into job_estimates ({', '.join(cols)}) "
