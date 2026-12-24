@@ -639,3 +639,175 @@ export function credit35a(parts) {
   });
   return { labour: r2(labour), credit: r2(credit), cap: cap || CAP_35A };
 }
+
+/* ── Wave E P01: one calculation, several positions of one template ───────
+   (calc_tool-01). The cards were keyed by template, so two rooms of one job
+   could not have different answers: a 40 m² room over 3,20 m with a colour
+   change and a 35 m² standard room were one 75 m² card, 13–20 % off either
+   way. A position is now an *instance* of a template, `${job_key}#${n}`. */
+
+export const INST_SEP = '#';
+
+/** The template an instance id belongs to (a bare template key is its own). */
+export const jobOfInst = (id) => String(id || '').split(INST_SEP)[0];
+
+/** The instance number, 1 for a bare key. */
+export function instNo(id) {
+  const n = Number(String(id || '').split(INST_SEP)[1]);
+  return Number.isInteger(n) && n > 0 ? n : 1;
+}
+
+export const instId = (jobKey, n = 1) => `${jobKey}${INST_SEP}${n}`;
+
+/** The instances of one template in `picked`, first one first. */
+export function instancesOf(picked, jobKey) {
+  return Object.keys(picked || {}).filter((k) => jobOfInst(k) === jobKey)
+    .sort((a, b) => instNo(a) - instNo(b));
+}
+
+/** The next free instance id of a template. */
+export function nextInst(picked, jobKey) {
+  const used = instancesOf(picked, jobKey).map(instNo);
+  return instId(jobKey, (used.length ? Math.max(...used) : 0) + 1);
+}
+
+/** A draft written before instances (keys were template keys) as instances. */
+export function normalizePicked(picked) {
+  const out = {};
+  Object.entries(picked || {}).forEach(([k, v]) => {
+    out[k.includes(INST_SEP) ? k : instId(k, 1)] = v;
+  });
+  return out;
+}
+
+/** The trades the positions on the bar belong to, in first-seen order. */
+export function tradesOf(ids, jobByKey) {
+  const out = [];
+  (ids || []).forEach((id) => {
+    const t = jobByKey.get(jobOfInst(id))?.trade;
+    if (t && !out.includes(t)) out.push(t);
+  });
+  return out;
+}
+
+/** A label is one line of at most 60 characters (PositionIn.label). */
+export const LABEL_MAX = 60;
+export const cleanLabel = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, LABEL_MAX);
+
+/* ── Wave E P01: Aufmaß (calc_tool-03) ─────────────────────────────────────
+   The same arithmetic as backend/services/aufmass.py, which the test runs
+   side by side. Abzug von Öffnungen nach VOB/C (Einzelgröße "über" wird
+   abgezogen, "bis" übermessen), https://www.bauprofessor.de/aufmassregeln-
+   nach-vob-c/ (Stand 27.09.2023, gelesen 24.12.2026): DIN 18363 Maler und
+   DIN 18366 Tapezierer 2,50 m², DIN 18352 Fliesen 0,1 m². Other trades: the
+   page names no figure, so every opening comes off unless the pro sets one. */
+export const AUFMASS_THRESHOLD = { maler: 2.5, fliesen: 0.1 };
+export const AUFMASS_BASES = ['boden', 'wand', 'decke', 'umfang'];
+const BASIS_UNIT = { boden: 'm2', decke: 'm2', wand: 'm2', umfang: 'lfm' };
+
+const aNum = (v) => {
+  if (v === null || v === undefined || typeof v === 'boolean') return 0;
+  const x = typeof v === 'string' ? Number(v.replace(',', '.')) : Number(v);
+  return Number.isFinite(x) && x > 0 ? x : 0;
+};
+
+/** Half up, the same in JavaScript and Python (aufmass.round_to). */
+export const roundTo = (x, places) => {
+  const f = 10 ** places;
+  return Math.floor(x * f + 0.5 + 1e-9) / f;
+};
+
+export const thresholdFor = (trade) => AUFMASS_THRESHOLD[trade] ?? 0;
+
+/** One room: floor, edge, wall gross/net, what came off. */
+export function aufmassRow(row, threshold) {
+  const l = aNum(row?.l); const b = aNum(row?.b); const h = aNum(row?.h);
+  const area = aNum(row?.area);
+  let floor = 0; let perim = 0; let square = false;
+  if (l && b) { floor = l * b; perim = 2 * (l + b); }
+  else if (area) { floor = area; perim = 4 * Math.sqrt(area); square = true; }
+  const wall = perim * h;
+  let deducted = 0; let doors = 0;
+  (row?.openings || []).forEach((op) => {
+    const ob = aNum(op?.b); const oh = aNum(op?.h);
+    const n = Math.trunc(aNum(op?.n)) || 1;
+    if (ob * oh > threshold) deducted += n * ob * oh;
+    if (op?.kind === 'tuer') doors += n * ob;
+  });
+  return { floor, perimeter: perim, edge: Math.max(perim - doors, 0), wall_gross: wall,
+           deducted: Math.min(deducted, wall), wall_net: Math.max(wall - deducted, 0), square };
+}
+
+/** The Aufmaß's sums and the quantity it gives the position. */
+export function aufmassTotals(aufmass, trade) {
+  const basis = AUFMASS_BASES.includes(aufmass?.basis) ? aufmass.basis : 'boden';
+  const given = aufmass?.threshold;
+  const thr = given === null || given === undefined || given === '' ? thresholdFor(trade) : aNum(given);
+  const rows = (aufmass?.rows || []).map((r) => aufmassRow(r, thr));
+  const sum = (k) => rows.reduce((n, r) => n + r[k], 0);
+  const out = {
+    basis, threshold: thr, rows,
+    floor: roundTo(sum('floor'), 2), ceiling: roundTo(sum('floor'), 2),
+    perimeter: roundTo(sum('perimeter'), 1), edge: roundTo(sum('edge'), 1),
+    wall_gross: roundTo(sum('wall_gross'), 2), deducted: roundTo(sum('deducted'), 2),
+    wall_net: roundTo(sum('wall_net'), 2),
+  };
+  out.qty = { boden: out.floor, decke: out.ceiling, wand: out.wall_net, umfang: out.edge }[basis];
+  out.unit = BASIS_UNIT[basis];
+  return out;
+}
+
+/** Which measure becomes the position's quantity, as a first guess the pro
+ *  can change: a length job is the edge; walls for the painter's and tiler's
+ *  wall jobs; the ceiling where the template says so; the floor otherwise. */
+export function defaultBasis(job, qtyLabel = '') {
+  const key = String(job?.key || '');
+  const label = String(qtyLabel || '').toLowerCase();
+  if (job?.unit === 'lfm') return 'umfang';
+  if (/decke/.test(key) || /decke/.test(label)) return 'decke';
+  if (/wand/.test(label) || /wand|vorsatzschale/.test(key)) return 'wand';
+  if (job?.trade === 'maler' && !/boden|fassade|wdvs|holz/.test(key)) return 'wand';
+  return 'boden';
+}
+
+/** The positions an Aufmaß sets besides the quantity: every operation priced
+ *  at the edge of one square room (`qty_from = "sqrt:4"`, Sockelleisten,
+ *  Silikonfugen), labour and material, at the measured edge. */
+export function edgeOverrides(operations, edge) {
+  const out = {};
+  if (!(edge > 0)) return out;
+  (operations || []).forEach((op) => {
+    if (op?.qty_from !== 'sqrt:4' || !op.rate_key) return;
+    out[op.rate_key] = edge;
+    out[`${op.rate_key}.material`] = edge;
+  });
+  return out;
+}
+
+/** Does an m² or lfm card get an Aufmaß? */
+export const hasAufmass = (job) => job?.unit === 'm2' || job?.unit === 'lfm';
+
+/** The Aufmaß as `PositionIn.aufmass` takes it: numbers, within the API's
+ *  bounds, rooms without a measure left out; null when nothing is measured. */
+export function aufmassForApi(a) {
+  const n = (v, max) => { const x = aNum(v); return x ? Math.min(x, max) : null; };
+  const rows = (a?.rows || []).slice(0, 60).map((r) => ({
+    name: cleanLabel(r?.name),
+    l: n(r?.l, 1000), b: n(r?.b, 1000), h: n(r?.h, 100), area: n(r?.area, 100000),
+    openings: (r?.openings || []).slice(0, 30).map((o) => ({
+      kind: ['tuer', 'fenster', 'sonstige'].includes(o?.kind) ? o.kind : 'fenster',
+      b: n(o?.b, 100), h: n(o?.h, 100),
+      n: Math.min(99, Math.max(1, Math.trunc(aNum(o?.n)) || 1)),
+    })),
+  })).filter((r) => (r.l && r.b) || r.area);
+  if (!rows.length) return null;
+  const given = a?.threshold;
+  return {
+    basis: AUFMASS_BASES.includes(a?.basis) ? a.basis : 'boden',
+    threshold: given === null || given === undefined || given === '' ? null : Math.min(aNum(given), 100),
+    rows,
+  };
+}
+
+/** A figure as the German fields write it: 53,7 rather than 53.7. */
+export const deNum = (x) => String(x).replace('.', ',');

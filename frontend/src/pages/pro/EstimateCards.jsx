@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Loader2, MapPin, Info, Repeat2 } from 'lucide-react';
+import { ChevronDown, Loader2, MapPin, Info, Repeat2, CopyPlus, Ruler, MessageSquareText,
+         Trash2 } from 'lucide-react';
+import AufmassSheet from './AufmassSheet';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
@@ -11,7 +13,10 @@ import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
          marketRows, asOfLabel, regionNote,
          optionalOffers, credit35a,
          marketBand,
-         WORK_TIME_SLOTS, workTimeSuggestion, sellFromEk } from './estimateCardLogic';
+         WORK_TIME_SLOTS, workTimeSuggestion, sellFromEk,
+         jobOfInst, instNo, instId, instancesOf, nextInst, normalizePicked, tradesOf,
+         cleanLabel, LABEL_MAX, aufmassTotals, aufmassForApi, defaultBasis, edgeOverrides,
+         hasAufmass, deNum } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -552,12 +557,11 @@ function OptionalOffers({ est, on, onToggle, t, tid }) {
  */
 const deDate = (iso) => String(iso || '').split('-').reverse().join('.');
 
-function Extras({ est, linkTo, onAdd, t, tid }) {
-  const cross = est?.cross_sell || [];
+function Extras({ est, cross = [], onAddCross, t, tid }) {
   const subs = est?.subsidies || [];
   if (!cross.length && !subs.length) return null;
   return (
-    <div className="mt-3 space-y-2" data-testid={`estimate-extras-${tid}`}>
+    <div className="mt-3 space-y-2" data-testid={`estimate-links-${tid}`}>
       {subs.length > 0 && (
         <div className="rounded-[11px] border border-teal/25 bg-teal/[.05] px-2.5 py-2"
              data-testid={`estimate-subsidies-${tid}`}>
@@ -596,7 +600,6 @@ function Extras({ est, linkTo, onAdd, t, tid }) {
           </p>
           <div className="rounded-[11px] border border-rule overflow-hidden">
             {cross.map((c) => {
-              const section = linkTo ? linkTo(c.job_key) : null;
               return (
                 <div key={c.job_key}
                      className="flex items-center gap-2 px-2.5 py-2 border-b border-rule/60
@@ -607,8 +610,8 @@ function Extras({ est, linkTo, onAdd, t, tid }) {
                       {c.reason || c.reason_de}
                     </span>
                   </span>
-                  {section && (
-                    <button type="button" onClick={() => onAdd(c.job_key, section)}
+                  {onAddCross && (
+                    <button type="button" onClick={() => onAddCross(c)}
                             data-testid={`estimate-cross-add-${tid}-${c.job_key}`}
                             className="shrink-0 rounded-[8px] border border-teal/40 px-2 py-1
                                        text-[10.5px] font-extrabold text-teal">
@@ -831,7 +834,7 @@ function PriceState({ status, online, hasEst, shown, onRetry, t, tid, formMissin
                                                  : 'border-navy/15 bg-navy/[.04] text-ink-soft'}`}>
       {!err && <Loader2 size={13} className="shrink-0 animate-spin text-teal" aria-hidden="true" />}
       <span className="min-w-0 flex-1">
-        {err ? (formMissing ? t('est_form_failed')
+        {err ? (formMissing ? (online ? t('est_form_failed') : t('est_price_offline'))
                             : (online ? t('est_price_stale') : t('est_price_offline')))
              : t('est_price_pending')}
         {err && !formMissing && shown && !online && (
@@ -881,10 +884,113 @@ const ZONE = {
   },
 };
 
+/**
+ * Wave E P01: what makes one position of a template different from another.
+ *
+ *  · a label (≤ 60 characters), printed in front of each of its lines on the
+ *    quote ("Bad: Wandfliesen verlegen"), so two rooms of one template can be
+ *    told apart (calc_tool-01);
+ *  · a remark, printed under its first work line (calc_tool-15);
+ *  · "Weitere Position / anderer Raum": the same template again, with the
+ *    same answers and no quantity yet;
+ *  · the Aufmaß on m² and lfm cards (calc_tool-03).
+ */
+function PositionExtras({ state, job, tid, t, inst, n, onLabel, onNote, onClone, onAufmass,
+                          onAufmassSplit, onRemove }) {
+  const [showNote, setShowNote] = useState(!!state?.note);
+  if (!state) return null;
+  const qq = qtyQuestion(state.form || []);
+  const measured = state.aufmass && (state.aufmass.rows || []).length > 0;
+  const tot = measured ? aufmassTotals(state.aufmass, job.trade) : null;
+  const typed = qq ? parseDecimal(String(state.answers?.[qq.key] ?? '')) : null;
+  const differs = tot && tot.rows.some((r) => r.floor > 0) && typed !== null
+    && Math.abs(typed - tot.qty) > 0.005;
+  return (
+    <div className="mt-3" data-testid={`estimate-extras-${tid}`}>
+      <label className="block">
+        <span className="block text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+          {t('est_inst_label')}
+        </span>
+        <input type="text" value={state.label || ''} maxLength={LABEL_MAX}
+               placeholder={t('est_inst_label_ph')}
+               onChange={(e) => onLabel(inst, e.target.value)}
+               data-testid={`estimate-label-${tid}`}
+               className="w-full rounded-[9px] border border-rule bg-paper px-2.5 py-1.5 text-[12.5px]
+                          text-ink outline-none focus:border-navy/40" />
+      </label>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-bold">
+        <button type="button" onClick={() => onClone(inst)} data-testid={`estimate-clone-${tid}`}
+                className="flex items-center gap-1 text-teal">
+          <CopyPlus size={13} aria-hidden="true" /> {t('est_inst_add')}
+        </button>
+        {!showNote && (
+          <button type="button" onClick={() => setShowNote(true)} data-testid={`estimate-note-open-${tid}`}
+                  className="flex items-center gap-1 text-navy">
+            <MessageSquareText size={13} aria-hidden="true" /> {t('est_note')}
+          </button>
+        )}
+        {hasAufmass(job) && !state.aufmass && (
+          <button type="button" data-testid={`estimate-aufmass-open-${tid}`}
+                  onClick={() => onAufmass(inst, { basis: defaultBasis(job, qq?.label_de),
+                                                   rows: [{ id: 'r1', name: state.label || '', l: '',
+                                                            b: '', h: '', openings: [] }] })}
+                  className="flex items-center gap-1 text-navy">
+            <Ruler size={13} aria-hidden="true" /> {t('est_auf_open')}
+          </button>
+        )}
+        {n > 1 && (
+          <button type="button" onClick={() => onRemove(inst)} data-testid={`estimate-remove-${tid}`}
+                  className="ml-auto flex items-center gap-1 text-red-warn">
+            <Trash2 size={12} aria-hidden="true" /> {t('est_inst_remove')}
+          </button>
+        )}
+      </div>
+      {showNote && (
+        <label className="mt-2 block">
+          <span className="block text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+            {t('est_note')}
+          </span>
+          <textarea value={state.note || ''} maxLength={500} rows={2}
+                    placeholder={t('est_note_ph')}
+                    onChange={(e) => onNote(inst, e.target.value)}
+                    data-testid={`estimate-note-${tid}`}
+                    className="w-full rounded-[9px] border border-rule bg-paper px-2.5 py-1.5 text-[12.5px]
+                               text-ink outline-none focus:border-navy/40" />
+        </label>
+      )}
+      {state.aufmass && (
+        <>
+          <AufmassSheet value={state.aufmass} trade={job.trade} tid={tid} t={t}
+                        onChange={(a) => onAufmass(inst, a)}
+                        onSplit={(i) => onAufmassSplit(inst, i)} />
+          {differs && (
+            <p className="mt-1 text-[10.5px] font-bold text-amber-text" data-testid={`estimate-aufmass-differs-${tid}`}>
+              {t('est_auf_differs', { v: deNum(tot.qty) })}
+              <button type="button" onClick={() => onAufmass(inst, { ...state.aufmass }, true)}
+                      className="ml-2 rounded-full border border-navy/30 bg-paper px-2 py-[1px] text-navy">
+                {t('est_auf_apply')}
+              </button>
+            </p>
+          )}
+          <button type="button" onClick={() => onAufmass(inst, null)}
+                  data-testid={`estimate-aufmass-close-${tid}`}
+                  className="mt-1 text-[10.5px] font-bold text-ink-muted">
+            {t('est_auf_drop')}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** One template: a checkbox, and everything it needs once it is checked. */
 function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 onLineCrew, onLineEk, onInclude, onOptional, onPerUnit, onDiscount, t, zone, alsoIn, section, vat,
-                status = 'noqty', online = true, onRetry, onQtyDraft, linkTo }) {
+                status = 'noqty', online = true, onRetry, onQtyDraft,
+                inst = instId(job.key), tradeTag = '', onClone, onLabel, onNote, onAufmass,
+                onAufmassSplit, onRemove, crossSell = [], onCrossSell }) {
+  /* Wave E P01: a card is one instance of a template (`${job_key}#${n}`). */
+  const n = instNo(inst);
   /* The €/unit while somebody is typing into it: the typed string, which may
      be empty (ph-02). Null when the field is not being edited, and then it
      shows what the positions come to, with a German decimal comma. */
@@ -898,7 +1004,8 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
      which copy. Rows that appear once keep the plain id they always had —
      `alsoIn` is set on every copy of a duplicated template and on nothing
      else, so "has a suffix" and "is duplicated" are the same statement. */
-  const tid = alsoIn ? `${job.key}@${section}` : job.key;
+  const tidBase = n > 1 ? `${job.key}-${n}` : job.key;
+  const tid = alsoIn ? `${tidBase}@${section}` : tidBase;
   // Ticked, which is not the same as on screen: a card can be open because
   // somebody wanted to read it without putting it in the quote.
   const checked = !!state?.checked;
@@ -980,7 +1087,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                             : checked ? (z?.picked || 'border-transparent bg-teal/[.07]')
                                       : (z?.rest || 'border-transparent bg-row')}`}>
       <div className="flex items-center gap-2.5 px-3 py-2.5">
-        <button type="button" onClick={() => onToggle(job.key, section)}
+        <button type="button" onClick={() => onToggle(inst, section)}
                 aria-pressed={checked} aria-label={lbl(job)}
                 data-testid={`estimate-check-${tid}`}
                 className={`h-5 w-5 shrink-0 rounded-[6px] border-[1.6px] flex items-center
@@ -996,11 +1103,24 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           )}
         </button>
 
-        <button type="button" onClick={() => onOpen(job.key, section)}
+        <button type="button" onClick={() => onOpen(inst, section)}
                 data-testid={`estimate-open-${tid}`}
                 className="min-w-0 flex-1 text-left focus-visible:outline-none
                            focus-visible:ring-4 focus-visible:ring-teal/30 rounded">
-          <span className="block font-bold text-ink text-[13px] leading-tight">{lbl(job)}</span>
+          <span className="block font-bold text-ink text-[13px] leading-tight">
+            {lbl(job)}
+            {/* Wave E P01: which room this instance is, or its number. */}
+            {(state?.label || n > 1) && (
+              <span className="font-extrabold text-navy" data-testid={`estimate-inst-label-${tid}`}>
+                {' · '}{state?.label || t('est_inst_n', { n })}
+              </span>
+            )}
+          </span>
+          {tradeTag && (
+            <span className="mt-[2px] mr-1 inline-flex items-center rounded-full bg-navy/10 px-1.5
+                             py-[1px] text-[9px] font-extrabold text-navy"
+                  data-testid={`estimate-trade-tag-${tid}`}>{tradeTag}</span>
+          )}
           <span className="block text-[10px] text-ink-muted mt-[2px] leading-snug">
             {checked && summary ? summary
               : `${job.market_band?.[0] ?? ''}–${job.market_band?.[1] ?? ''} €/${unit(job.unit)}`}
@@ -1058,7 +1178,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
             carried the click, which left the one control that looks like a
             control doing nothing. Its own hit area, not a wider title button:
             44 px of tappable target at the end of the row. */}
-        <button type="button" onClick={() => onOpen(job.key, section)}
+        <button type="button" onClick={() => onOpen(inst, section)}
                 aria-expanded={!!open} aria-label={`${lbl(job)} — ${t('est_details')}`}
                 data-testid={`estimate-expand-${tid}`}
                 className="-my-2 -mr-1 shrink-0 px-1 py-2 rounded focus-visible:outline-none
@@ -1078,7 +1198,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               against the catalogue's own band, so it belongs beside the two
               fields that produce it. */}
           <PriceState status={status} online={online} hasEst={!!est || !state.form} shown={!!est}
-                      formMissing={!state.form} onRetry={() => onRetry(job.key)} t={t} tid={tid} />
+                      formMissing={!state.form} onRetry={() => onRetry(inst)} t={t} tid={tid} />
           <div className={fade}>
             <BandCheck est={est} job={job} net={bandNet} t={t} />
             <Sources job={job} t={t} tid={tid} />
@@ -1120,8 +1240,8 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 value={qq ? (state.answers[qq.key] ?? '')
                   : (!state.form ? (state.qtyDraft ?? '') : '')}
                 onChange={(e) => {
-                  if (qq) onAnswer(job.key, qq.key, e.target.value);
-                  else if (!state.form) onQtyDraft(job.key, e.target.value);
+                  if (qq) onAnswer(inst, qq.key, e.target.value);
+                  else if (!state.form) onQtyDraft(inst, e.target.value);
                 }}
                 placeholder={unit(job.unit)}
                 data-testid={`estimate-qty-${tid}`}
@@ -1173,7 +1293,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                   /* Committed on blur or "Fertig", not per keystroke: typing
                      45,50 priced the card at 4, then 45, on the way. */
                   if (puEdit !== null && puEdit !== perUnitNow) {
-                    onPerUnit(job.key, inc.lines.filter((ln) => ln.line_role !== ROLE.minCallout),
+                    onPerUnit(inst, inc.lines.filter((ln) => ln.line_role !== ROLE.minCallout),
                               qtyNow, puEdit);
                   }
                   setPuEdit(null); puSelect.current = false;
@@ -1188,6 +1308,13 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
             </div>
           </div>
           </div>
+
+          {/* Wave E P01 (calc_tool-01, -15): which room this is, a remark
+              for the quote, another room of the same template, the Aufmaß. */}
+          <PositionExtras state={state} job={job} tid={tid} t={t} inst={inst} n={n}
+                          onLabel={onLabel} onNote={onNote} onClone={onClone}
+                          onAufmass={onAufmass} onAufmassSplit={onAufmassSplit}
+                          onRemove={onRemove} />
 
           {est?.rates_applied > 0 && (
             <p className="mt-1.5 text-[10px] font-bold text-teal">
@@ -1219,7 +1346,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               const chips = opts.length > 0;
               const given = q.type === 'bool'
                 ? !!state.answers[q.key] : state.answers[q.key] ?? '';
-              const pick = (v) => onAnswer(job.key, q.key, v);
+              const pick = (v) => onAnswer(inst, q.key, v);
               /* Zustand and Zugang say what each answer costs, over the
                  cheapest one, in the money the card totals — so "Altbau,
                  bewohnt" reads as "+ 260 €" before it is tapped. */
@@ -1325,21 +1452,21 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           <div className={fade}>
             <Breakdown est={est} overrides={state.qtyOverrides} rates={state.rateEdits}
                        excluded={state.excluded} tid={tid} t={t}
-                       onQty={(rateKey, v) => onLineQty(job.key, rateKey, v)}
-                       onRate={(ln, v) => onLineRate(job.key, ln, v)}
+                       onQty={(rateKey, v) => onLineQty(inst, rateKey, v)}
+                       onRate={(ln, v) => onLineRate(inst, ln, v)}
                        crew={state.crew} ek={state.ekEdits}
-                       onCrew={onLineCrew && ((rateKey, v) => onLineCrew(job.key, rateKey, v))}
-                       onEk={onLineEk && ((rateKey, v) => onLineEk(job.key, rateKey, v))}
-                       onInclude={(rateKey, on) => onInclude(job.key, rateKey, on)} />
+                       onCrew={onLineCrew && ((rateKey, v) => onLineCrew(inst, rateKey, v))}
+                       onEk={onLineEk && ((rateKey, v) => onLineEk(inst, rateKey, v))}
+                       onInclude={(rateKey, on) => onInclude(inst, rateKey, on)} />
             <OptionalOffers est={est} on={state.optionalOn} tid={tid} t={t}
-                            onToggle={(rateKey, on) => onOptional(job.key, rateKey, on)} />
+                            onToggle={(rateKey, on) => onOptional(inst, rateKey, on)} />
             <Waste est={est} t={t} />
-            <Extras est={est} linkTo={linkTo} onAdd={onToggle} t={t} tid={tid} />
+            <Extras est={est} cross={crossSell} onAddCross={onCrossSell} t={t} tid={tid} />
           </div>
 
           {footer && <div className="mt-3"><Note note={footer} /></div>}
           {hidden > 0 && (
-            <button type="button" onClick={() => onOpen(job.key, section, 'notes')}
+            <button type="button" onClick={() => onOpen(inst, section, 'notes')}
                     data-testid={`estimate-more-notes-${tid}`}
                     className="mt-2 flex items-center gap-1 text-[11px] font-bold text-teal">
               <Info size={12} /> {hidden === 1 ? t('est_one_more_note')
@@ -1404,7 +1531,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                         type="text" inputMode="decimal" min="0" step="any"
                         {...(max ? { max } : {})}
                         value={state[field] ?? ''} placeholder="0"
-                        onChange={(e) => onDiscount(job.key, field, e.target.value)}
+                        onChange={(e) => onDiscount(inst, field, e.target.value)}
                         data-testid={`estimate-${field === 'discount' ? 'discount' : 'discount-eur'}-${tid}`}
                         aria-label={`${t('est_discount')} ${sym}`}
                         className="w-full bg-transparent py-[5px] text-right text-[12px]
@@ -1480,7 +1607,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                         market = null,
                                         initialPicked = null, initialMeta = null,
                                         onPickedChange, priceNotice = null, reprice = 0,
-                                        match = null, quoteLabel = null }) {
+                                       match = null, quoteLabel = null, allJobs = null, trade = '',
+                                       tradeLabels = null, addRequest = null }) {
   const { t } = useLang();
   /* "Mein Stundensatz" (E12, eng-07). Prefilled from Settings and sent with
      every estimate and every position of the quote, so the hourly rate the
@@ -1499,7 +1627,13 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   const marketWhere = market?.region ? t(`est_region_${market.region}`)
     : t(`est_market_${market?.country || 'AT'}`);
   /* Ein Entwurf aus Angebote › Entwürfe bringt seine Auswahl mit. */
-  const [picked, setPicked] = useState(() => initialPicked || {});
+  /* Wave E P01: keyed by instance (`${job_key}#${n}`), across every trade
+     of the calculation; a draft from before instances opens as #1. */
+  const [picked, setPicked] = useState(() => normalizePicked(initialPicked));
+  /* Every trade's templates, not only the open one's: a position ticked in
+     another trade keeps its label, trade and site-visit flag (calc_tool-02). */
+  const jobByKey = useMemo(() => new Map((allJobs || jobs).map((j) => [j.key, j])),
+    [allJobs, jobs]);
   /* What the inputs are *now*, for answers that arrive later. A response is
      checked against these, not against the render it was sent from. */
   const live = useRef({ hourlyRate, lang });
@@ -1580,7 +1714,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
         });
         try {
           const { data } = await api.post('/api/estimate',
-            { job_key: key, answers: p.answers, tier: 'standard',
+            { job_key: jobOfInst(key), answers: p.answers, tier: 'standard',
               hourly_rate: live.current.hourlyRate,
               qty_overrides: numeric(p.qtyOverrides),
               rate_overrides: numeric(p.rateEdits),
@@ -1607,9 +1741,22 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     bump();
   }, [reprice, bump]);
 
-  /* Back online: price again whatever could not be priced. */
+  /* Back online: price again whatever could not be priced, and fetch the
+     forms that could not be loaded offline (Wave E P01, calc_tool-18: a
+     position ticked offline is priced once there is a connection). */
+  const [reconnected, setReconnected] = useState(0);
   useEffect(() => {
-    const up = () => { setOnline(true); bump(); };
+    if (!reconnected) return;
+    Object.entries(picked).forEach(([k, p]) => {
+      if (p && !p.form && p.formError) {
+        load(k, { checked: p.checked, open: p.open, openIn: p.openIn, qtyDraft: p.qtyDraft,
+                  label: p.label, note: p.note, aufmass: p.aufmass, answers: p.answers || {} });
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reconnected]);
+  useEffect(() => {
+    const up = () => { setOnline(true); setReconnected((n) => n + 1); bump(); };
     const down = () => setOnline(false);
     window.addEventListener('online', up);
     window.addEventListener('offline', down);
@@ -1648,6 +1795,82 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      only looked at. */
   const drop = (key) => setPicked(({ [key]: _gone, ...rest }) => rest);
 
+  /* ── Wave E P01: instances, labels, notes, Aufmaß ─────────────────────── */
+
+  /** A position's state with its Aufmaß applied: the quantity from the
+      measured rooms, and the room-edge positions (sqrt:4, Sockelleisten,
+      Silikonfugen) at the measured edge instead of one square room's. The
+      overrides it set itself are remembered (`edgeKeys`), so taking the
+      Aufmaß away gives the catalogue's figures back. */
+  function measuredState(c, a) {
+    const qo = { ...(c.qtyOverrides || {}) };
+    (c.edgeKeys || []).forEach((k) => { delete qo[k]; });
+    if (!a) return { aufmass: null, qtyOverrides: qo, edgeKeys: [] };
+    const tot = aufmassTotals(a, jobByKey.get(jobOfInst(c.inst))?.trade || c.trade);
+    const qq = qtyQuestion(c.form || []);
+    let { answers } = c;
+    let edgeKeys = [];
+    if (qq && tot.qty > 0) {
+      answers = { ...(answers || {}), [qq.key]: deNum(tot.qty) };
+      const eo = edgeOverrides(c.ops, tot.edge);
+      Object.assign(qo, eo);
+      edgeKeys = Object.keys(eo);
+    }
+    return { aufmass: a, answers, qtyOverrides: qo, edgeKeys };
+  }
+
+  const setAufmass = (key, a) => {
+    setPicked((cur) => {
+      const c = cur[key];
+      if (!c) return cur;
+      const next = { ...c, ...measuredState({ ...c, inst: key }, a) };
+      return { ...cur, [key]: { ...next, loading: !!next.form && hasQty(next) } };
+    });
+    bump();
+  };
+
+  /** "Weitere Position / anderer Raum": the same template again, its answers
+      kept and the quantity left empty — a second room is another size. */
+  const clone = (key) => {
+    const c = picked[key];
+    if (!c) return undefined;
+    const id = nextInst(picked, jobOfInst(key));
+    if (!c.form) return load(id, { checked: true, open: true, openIn: c.openIn });
+    const qq = qtyQuestion(c.form);
+    const answers = { ...(c.answers || {}) };
+    if (qq) delete answers[qq.key];
+    setPicked((cur) => ({ ...cur, [key]: { ...cur[key], open: false },
+      [id]: { checked: true, open: true, openIn: c.openIn, form: c.form, ops: c.ops,
+              answers, loading: false } }));
+    return undefined;
+  };
+
+  /** An Aufmaß room becomes its own position, named after the room. */
+  const splitAufmass = (key, i) => {
+    setPicked((cur) => {
+      const c = cur[key];
+      const rows = c?.aufmass?.rows || [];
+      if (!c || !rows[i] || rows.length < 2) return cur;
+      const id = nextInst(cur, jobOfInst(key));
+      const room = rows[i];
+      const rest = { ...c.aufmass, rows: rows.filter((_, j) => j !== i) };
+      const mine = { basis: c.aufmass.basis, threshold: c.aufmass.threshold, rows: [room] };
+      const base = { checked: true, open: false, openIn: c.openIn, form: c.form, ops: c.ops,
+                     answers: { ...(c.answers || {}) }, label: cleanLabel(room.name) };
+      const a = { ...c, ...measuredState({ ...c, inst: key }, rest) };
+      const b = { ...base, ...measuredState({ ...base, inst: id }, mine) };
+      return { ...cur, [key]: { ...a, loading: !!a.form && hasQty(a) },
+               [id]: { ...b, loading: !!b.form && hasQty(b) } };
+    });
+    bump();
+  };
+
+  /* Words only: nothing the estimator prices changes. */
+  const setLabel = (key, value) => setPicked((cur) => (cur[key]
+    ? { ...cur, [key]: { ...cur[key], label: String(value).slice(0, LABEL_MAX) } } : cur));
+  const setNote = (key, value) => setPicked((cur) => (cur[key]
+    ? { ...cur, [key]: { ...cur[key], note: String(value).slice(0, 500) } } : cur));
+
   /* Independent toggles, not an accordion.
      This was an accordion: opening a card closed whichever one was open, on
      the argument that two open cards is 940 px and the other rows and the
@@ -1667,7 +1890,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   const load = async (key, init) => {
     setPicked((cur) => openOnly(cur, key, { answers: {}, loading: true, formError: false, ...init }));
     try {
-      const { data } = await api.get(`/api/estimate/jobs/${key}`, { params: { lang } });
+      const { data } = await api.get(`/api/estimate/jobs/${jobOfInst(key)}`, { params: { lang } });
       /* Seed the form's own defaults — except the quantity, which is left
          empty on purpose.
 
@@ -1692,7 +1915,15 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
         const qq = qtyQuestion(data.form || []);
         const typed = cur[key].qtyDraft;
         const answers = qq && typed !== undefined && typed !== '' ? { ...seed, [qq.key]: typed } : seed;
-        const next = { ...cur[key], form: data.form || [], answers, qtyDraft: undefined };
+        /* `operations` says which positions are a room edge (sqrt:4), for
+           the Aufmaß. */
+        const next = { ...cur[key], form: data.form || [], ops: data.operations || [],
+                       answers: cur[key].answers && Object.keys(cur[key].answers).length
+                         ? { ...answers, ...cur[key].answers } : answers,
+                       qtyDraft: undefined };
+        /* A position that arrived with its Aufmaß (a package, a split room)
+           takes its quantity from it now that there is a form. */
+        if (next.aufmass) Object.assign(next, measuredState({ ...next, inst: key }, next.aufmass));
         return { ...cur, [key]: { ...next, loading: hasQty(next) } };
       });
       bump();
@@ -1709,7 +1940,10 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     const cur = picked[key];
     if (cur && !cur.form) {
       return load(key, { checked: cur.checked, open: cur.open, openIn: cur.openIn,
-                         qtyDraft: cur.qtyDraft });
+                         qtyDraft: cur.qtyDraft,
+                         // Wave E P01: what makes this instance this one.
+                         label: cur.label, note: cur.note, aufmass: cur.aufmass,
+                         answers: cur.answers || {} });
     }
     return bump();
   };
@@ -1985,15 +2219,27 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      Keyed on a signature rather than on `chosen`, which is a fresh array on
      every render and would loop for ever. The answers are in the signature
      because changing one changes the draft that would be saved. */
-  const positions = chosen.map(([key, p]) => ({
-    job_key: key, answers: p.answers, tier: 'standard',
-    hourly_rate: hourlyRate,
-    qty_overrides: numeric(p.qtyOverrides),
-    rate_overrides: numeric(p.rateEdits),
-    crew: p.crew || {}, ek_prices: ekPayload(p.ekEdits),
-    excluded: p.excluded || [],
-    optional_on: p.optionalOn || [],
-  }));
+  /* One position as `PositionIn` takes it. The instance id is the card's;
+     the server is sent the template (Wave E P01), with the position's label,
+     remark and Aufmaß. */
+  const toPosition = (key, p) => {
+    const label = cleanLabel(p.label);
+    const note = String(p.note || '').trim();
+    const aufmass = aufmassForApi(p.aufmass);
+    return {
+      job_key: jobOfInst(key), answers: p.answers, tier: 'standard',
+      hourly_rate: hourlyRate,
+      qty_overrides: numeric(p.qtyOverrides),
+      rate_overrides: numeric(p.rateEdits),
+      crew: p.crew || {}, ek_prices: ekPayload(p.ekEdits),
+      excluded: p.excluded || [],
+      optional_on: p.optionalOn || [],
+      ...(label ? { label } : {}),
+      ...(note ? { note } : {}),
+      ...(aufmass ? { aufmass } : {}),
+    };
+  };
+  const positions = chosen.map(([key, p]) => toPosition(key, p));
   /* `pending.length` goes up too, and leaving that out is what made the first
      version of this useless: a card ticked with no quantity yet has no
      estimate, so it is not in `chosen` — and that is precisely the state a pro
@@ -2015,7 +2261,10 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                     crew: v.crew, ekEdits: v.ekEdits,
                     optionalOn: v.optionalOn, form: v.form, est: v.est,
                     discount: v.discount, discountEur: v.discountEur,
-                    perUnitTarget: v.perUnitTarget, qtyDraft: v.qtyDraft };
+                    perUnitTarget: v.perUnitTarget, qtyDraft: v.qtyDraft,
+                    // Wave E P01
+                    label: v.label, note: v.note, aufmass: v.aufmass, ops: v.ops,
+                    edgeKeys: v.edgeKeys };
       }
     });
     onPickedChange(keep, { binding, ownRate });
@@ -2030,23 +2279,62 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   /* A restored position whose form never arrived before the page went away
      fetches it now, keeping what was typed. */
   useEffect(() => {
-    Object.entries(initialPicked || {}).forEach(([k, v]) => {
-      if (v && !v.form) load(k, { checked: !!v.checked, open: false, qtyDraft: v.qtyDraft });
+    Object.entries(normalizePicked(initialPicked)).forEach(([k, v]) => {
+      if (v && !v.form) {
+        load(k, { checked: !!v.checked, open: false, qtyDraft: v.qtyDraft,
+                  answers: v.answers || {}, label: v.label, note: v.note, aufmass: v.aufmass,
+                  qtyOverrides: v.qtyOverrides, excluded: v.excluded, optionalOn: v.optionalOn });
+      }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* Wave E P01: positions handed in from outside the cards — a saved
+     package (calc_tool-16) or a search hit in another trade (calc_tool-02).
+     Each becomes a new instance, ticked, priced once its form is in. */
+  const addPositions = (list, openNew) => {
+    const next = {};
+    (list || []).forEach((pos) => {
+      if (!pos?.job_key || !jobByKey.has(pos.job_key)) return;
+      const id = nextInst({ ...picked, ...next }, pos.job_key);
+      next[id] = true;
+      load(id, { checked: true, open: !!openNew,
+                 answers: pos.answers || {}, label: cleanLabel(pos.label), note: pos.note || '',
+                 qtyOverrides: pos.qty_overrides || undefined, excluded: pos.excluded || undefined,
+                 optionalOn: pos.optional_on || undefined, aufmass: pos.aufmass || undefined });
+    });
+  };
+  const addSeen = useRef(null);
+  useEffect(() => {
+    if (!addRequest || addSeen.current === addRequest.token) return;
+    addSeen.current = addRequest.token;
+    addPositions(addRequest.positions, addRequest.open);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addRequest]);
+
+  /* "Oft dazu" (Wave E P01, calc_tool-02 with P04's `cross_sell`): what the
+     estimate says usually goes with a position, one tap from the quote.
+     Only templates this business can price and that are not ticked yet; an
+     estimate without the field offers nothing. */
+  const crossSellFor = (p) => (Array.isArray(p?.est?.cross_sell) ? p.est.cross_sell : [])
+    .filter((r) => r?.job_key && jobByKey.has(r.job_key)
+      && !instancesOf(picked, r.job_key).some((k) => picked[k]?.checked))
+    .slice(0, 4)
+    .map((r) => ({ ...r, job: jobByKey.get(r.job_key) }));
+  const addCrossSell = (r) => addPositions([{ job_key: r.job_key,
+    answers: r.answers_preset && typeof r.answers_preset === 'object' ? r.answers_preset : {} }], true);
 
   /* Order comes from the section, not from the job array. `sections_for`
      lists "what most people came for" first — a painter opens this for an
      Innenanstrich far more often than for a Wärmedämmverbundsystem — and
      filtering the jobs array instead threw that away and returned whatever
      order the API happened to send. */
-  const byKey = new Map(jobs.map((j) => [j.key, j]));
+  const byKey = jobByKey;
   const say = (de, other) => (lang !== 'de' && other?.[lang]) || de;
   /* A position the catalogue prices only after a site visit cannot be quoted
      as binding — the server writes such a quote unverbindlich whatever is
      chosen (estimate_routes._validity) — so the choice says so up front. */
-  const visitNeeded = chosen.some(([k]) => byKey.get(k)?.site_visit_required);
+  const visitNeeded = chosen.some(([k]) => byKey.get(jobOfInst(k))?.site_visit_required);
   const bindingNow = binding && !visitNeeded;
 
   /* Section labels resolved once, so a cross-listing notice can name the other
@@ -2104,19 +2392,45 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      zone's sections contiguously for exactly this reason; if that ever stops
      being true this renders it as two panels rather than silently reordering
      the sections behind the pro's back. */
-  /* Wave E P04: a "Passt dazu" job this page shows can be added in one tap,
-     into the first section that lists it; one already ticked is not offered. */
-  const sectionOf = {};
-  groups.forEach((sec) => (sec.rows || []).forEach((r) => {
-    if (!(r.key in sectionOf)) sectionOf[r.key] = sec.key;
-  }));
-  const linkTo = (key) => (sectionOf[key] && !picked[key]?.checked ? sectionOf[key] : null);
   const bands = [];
   shown.forEach((sec) => {
     const last = bands[bands.length - 1];
     if (last && last.zone === sec.zone && sec.zone) last.secs.push(sec);
     else bands.push({ zone: sec.zone, label: sec.zoneLabel, secs: [sec] });
   });
+
+  /* Wave E P01: every instance of a template, under it. The first is always
+     there to be ticked; the others exist because somebody added them. */
+  const cardsFor = (j, sec, zone) => {
+    const ids = instancesOf(picked, j.key);
+    const list = ids.includes(instId(j.key)) ? ids : [instId(j.key), ...ids];
+    return list.map((id) => (
+      <Card key={`${sec.key}/${id}`} inst={id} job={j} state={picked[id]} t={t}
+            zone={zone} alsoIn={sec.also?.[j.key]} section={sec.key}
+            tradeTag={trade && j.trade !== trade ? (tradeLabels?.[j.trade] || j.trade) : ''}
+            onToggle={toggle} onOpen={open} onAnswer={answer}
+            onLineQty={lineQty}
+            onLineRate={lineRate}
+            onLineCrew={lineCrew} onLineEk={lineEk}
+            onInclude={include} onOptional={optional} onPerUnit={perUnit}
+            onDiscount={setDiscount} vat={vat}
+            status={picked[id] ? statusOf(picked[id]) : 'noqty'}
+            online={online} onRetry={retry} onQtyDraft={qtyDraft}
+            onClone={clone} onLabel={setLabel} onNote={setNote} onAufmass={setAufmass}
+            onAufmassSplit={splitAufmass} onRemove={drop}
+            crossSell={crossSellFor(picked[id])} onCrossSell={addCrossSell} />
+    ));
+  };
+
+  /* Wave E P01 (calc_tool-02): one calculation spans the trades. Positions
+     ticked under another trade stay in it and on the bar, and are listed
+     here so they can be changed without going back to that trade. */
+  const shownKeys = new Set(shown.flatMap((sec) => sec.rows.map((j) => j.key)));
+  const otherRows = trade && !match
+    ? [...new Set(ticked.map(([k]) => jobOfInst(k)))]
+      .map((k) => byKey.get(k)).filter((j) => j && j.trade !== trade && !shownKeys.has(j.key))
+    : [];
+  const nTrades = tradesOf(ticked.map(([k]) => k), byKey).length;
 
   return (
     <>
@@ -2175,19 +2489,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           screen for it to be a different colour from. */}
       {only && bands.flatMap((band) => band.secs).map((sec) => (
         <div key={sec.key} className="space-y-1.5">
-          {sec.rows.map((j) => (
-            <Card key={`${sec.key}/${j.key}`} job={j} state={picked[j.key]} t={t}
-                  zone={null} alsoIn={sec.also?.[j.key]} section={sec.key}
-                  onToggle={toggle} onOpen={open} onAnswer={answer}
-                          onLineQty={lineQty}
-                          onLineRate={lineRate}
-                          onLineCrew={lineCrew} onLineEk={lineEk}
-                          onInclude={include} onOptional={optional} onPerUnit={perUnit}
-                          onDiscount={setDiscount} vat={vat}
-                          status={picked[j.key] ? statusOf(picked[j.key]) : 'noqty'}
-                          online={online} onRetry={retry} onQtyDraft={qtyDraft}
-                          linkTo={linkTo} />
-          ))}
+          {sec.rows.flatMap((j) => cardsFor(j, sec, null))}
         </div>
       ))}
 
@@ -2230,22 +2532,10 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                   </H>
                 )}
                 <div className="space-y-1.5">
-                  {sec.rows.map((j) => (
-                    /* Keyed by section *and* template: a cross-listed template
-                       renders twice on one page, and two siblings with the
-                       same React key is one of them silently not rendering. */
-                    <Card key={`${sec.key}/${j.key}`} job={j} state={picked[j.key]} t={t}
-                          zone={band.zone} alsoIn={sec.also?.[j.key]} section={sec.key}
-                          onToggle={toggle} onOpen={open} onAnswer={answer}
-                          onLineQty={lineQty}
-                          onLineRate={lineRate}
-                          onLineCrew={lineCrew} onLineEk={lineEk}
-                          onInclude={include} onOptional={optional} onPerUnit={perUnit}
-                          onDiscount={setDiscount} vat={vat}
-                          status={picked[j.key] ? statusOf(picked[j.key]) : 'noqty'}
-                          online={online} onRetry={retry} onQtyDraft={qtyDraft}
-                          linkTo={linkTo} />
-                  ))}
+                  {/* Keyed by section *and* instance: a cross-listed template
+                      renders twice on one page, and two siblings with the
+                      same React key is one of them silently not rendering. */}
+                  {sec.rows.flatMap((j) => cardsFor(j, sec, band.zone))}
                 </div>
               </div>
               );
@@ -2253,6 +2543,17 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           </div>
         );
       })}
+
+      {otherRows.length > 0 && (
+        <div className="mt-6" data-testid="estimate-other-trades">
+          <h2 className="text-[9.5px] font-extrabold uppercase tracking-[.11em] text-ink-muted mb-2 px-0.5">
+            {t('est_other_trades')}
+          </h2>
+          <div className="space-y-1.5">
+            {otherRows.flatMap((j) => cardsFor(j, { key: '_other', also: {} }, null))}
+          </div>
+        </div>
+      )}
 
       {/* Docked on phones: fixed above the tab bar (whose height MobileNav
           publishes as --tabbar-h). Sticky at bottom-0 sat behind the tab bar
@@ -2357,6 +2658,10 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
             <p className="text-[9.5px] text-ink-muted">
               {chosen.length > 0 && (
                 <>
+                  {/* "3 Gewerke · 7 Positionen" (calc_tool-02). */}
+                  {nTrades > 1 && (
+                    <span data-testid="estimate-bar-trades">{t('est_n_trades', { n: nTrades })} · </span>
+                  )}
                   {chosen.length === 1 ? t('est_one_position')
                     : t('est_n_positions', { n: chosen.length })}
                   {' · '}
@@ -2456,16 +2761,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           <button type="button" disabled={quoting || pending.length > 0 || !chosen.length || stale}
                   title={stale ? t('est_quote_wait') : undefined}
                   onClick={() => onQuote(chosen.map(([key, p]) => ({
-                    job_key: key, answers: p.answers, tier: 'standard',
-                    hourly_rate: hourlyRate,
                     /* The corrections went with the draft and not with the
                        quote, so a position the pro had halved was quoted at
-                       full quantity. */
-                    qty_overrides: numeric(p.qtyOverrides),
-                    rate_overrides: numeric(p.rateEdits),
-                    crew: p.crew || {}, ek_prices: ekPayload(p.ekEdits),
-                    excluded: p.excluded || [],
-                    optional_on: p.optionalOn || [],
+                       full quantity: `toPosition` sends them, with the
+                       label, remark and Aufmaß (Wave E P01). */
+                    ...toPosition(key, p),
                     discount_pct: pctOf(p, key),
                     /* The figure on screen, so the server can refuse to write
                        a different one (see estimate_routes, price_changed). */

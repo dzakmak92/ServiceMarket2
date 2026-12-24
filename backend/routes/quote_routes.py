@@ -279,6 +279,28 @@ async def revise(quote_id: str, body: LinesIn, user: dict = Depends(get_current_
         raise HTTPException(400, str(e))
 
 
+async def _aufmass_sheets(quote_id: str) -> list[dict]:
+    """Wave E P01: the Aufmaß of each position of this quote, from the
+    position snapshots (migration 087), for the Aufmaßblatt annex. A database
+    without the column yet prints no annex rather than no PDF."""
+    import json as _json
+
+    from services import estimator as _est
+    try:
+        rows = await pg.fetch(
+            "select job_key, trade, position_label, aufmass from job_estimates "
+            "where quote_id = $1 and aufmass is not null order by created_at, id", quote_id)
+    except Exception:  # noqa: BLE001 — annex only
+        return []
+    out = []
+    for r in rows:
+        a = _json.loads(r["aufmass"]) if isinstance(r["aufmass"], str) else (r["aufmass"] or {})
+        job = _est.get_job(r["job_key"]) or {}
+        out.append({**a, "trade": r["trade"], "label": r.get("position_label"),
+                    "job_label": job.get("label_de") or r["job_key"]})
+    return out
+
+
 @router.get("/{quote_id}/pdf")
 async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_current_user)):
     """The branded Angebot the customer actually receives."""
@@ -315,7 +337,9 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
         base = (os.environ.get("FRONTEND_URL") or str(request.base_url)).rstrip("/")
         portal_url = f"{base}/p/{quote['share_token']}"
 
-    pdf = render_quote_pdf(dict(quote), pro=pro, customer=dict(customer or {}),
+    quote = dict(quote)
+    quote["aufmass_sheets"] = await _aufmass_sheets(quote_id)
+    pdf = render_quote_pdf(quote, pro=pro, customer=dict(customer or {}),
                            portal_url=portal_url)
     name = f"Angebot-{quote.get('quote_number') or quote_id[:8]}.pdf"
     return Response(

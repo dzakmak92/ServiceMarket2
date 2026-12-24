@@ -774,5 +774,62 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
         closing += [Spacer(1, 3 * mm), Paragraph(_esc(pro["invoice_footer"]), small)]
     el.append(KeepTogether([acc] + closing))
 
+    # ── Wave E P01 (calc_tool-03): Aufmaßblatt ───────────────────────────
+    # The rooms a position's quantity was measured from, one table per
+    # position, as an annex after the offer. Stored with the position's
+    # snapshot (job_estimates.aufmass, migration 087); summed by
+    # services/aufmass.py, the same arithmetic the calculator used.
+    sheets = [s for s in (quote.get("aufmass_sheets") or []) if s.get("rows")]
+    if sheets:
+        from reportlab.platypus import PageBreak
+        from services import aufmass as aufmass_mod
+
+        def m(v, places=2) -> str:
+            return f"{float(v):,.{places}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+        el.append(PageBreak())
+        el.append(Paragraph("Aufmaßblatt", subject))
+        el.append(Paragraph(f"Anlage zu Angebot {_esc(number)}", small))
+        basis_label = {"boden": "Bodenfläche", "decke": "Deckenfläche",
+                       "wand": "Wandfläche abzgl. Öffnungen", "umfang": "Umfang abzgl. Türen"}
+        for sh in sheets:
+            res = aufmass_mod.totals(sh, sh.get("trade"))
+            head_txt = " · ".join(x for x in (sh.get("label"), sh.get("job_label")) if x)
+            el.append(Spacer(1, 5 * mm))
+            el.append(Paragraph(f"<b>{_esc(head_txt)}</b>", body))
+            arows: list[list[Any]] = [[Paragraph(h, head) for h in
+                                       ("RAUM", "L × B × H (m)", "BODEN m²", "UMFANG m",
+                                        "WAND m²", "ABZUG m²")]]
+            for raw, r in zip(sh.get("rows") or [], res["rows"]):
+                dims = " × ".join(m(raw.get(k)) for k in ("l", "b", "h") if raw.get(k))
+                if r["square"]:
+                    dims = f"{m(raw.get('area'))} m² (quadratisch)" + (
+                        f" × {m(raw.get('h'))}" if raw.get("h") else "")
+                arows.append([Paragraph(_esc(raw.get("name") or "–"), cell), Paragraph(dims, cell),
+                              Paragraph(m(r["floor"]), cell_r), Paragraph(m(r["perimeter"], 2), cell_r),
+                              Paragraph(m(r["wall_gross"]), cell_r), Paragraph(m(r["deducted"]), cell_r)])
+            arows.append([Paragraph("<b>Summe</b>", cell), "",
+                          Paragraph(f"<b>{m(res['floor'])}</b>", cell_r),
+                          Paragraph(f"<b>{m(res['perimeter'], 1)}</b>", cell_r),
+                          Paragraph(f"<b>{m(res['wall_gross'])}</b>", cell_r),
+                          Paragraph(f"<b>{m(res['deducted'])}</b>", cell_r)])
+            el.append(Table(arows, colWidths=[38 * mm, TW - 38 * mm - 4 * 24 * mm] + [24 * mm] * 4,
+                            repeatRows=1, style=TableStyle([
+                                ("LINEBELOW", (0, 0), (-1, 0), 0.6, C(RULE)),
+                                ("LINEABOVE", (0, -1), (-1, -1), 0.6, C(RULE)),
+                                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                                ("RIGHTPADDING", (0, 0), (-1, -1), 3)])))
+            unit = "m" if res["unit"] == "lfm" else "m²"
+            dec = 1 if res["unit"] == "lfm" else 2
+            text = (f"Menge der Position: {basis_label.get(res['basis'], '')} "
+                    f"{m(res['qty'], dec)} {unit}")
+            if res["basis"] == "wand":
+                text += (f" (Öffnungen über {m(res['threshold'])} m² abgezogen)"
+                         if res["threshold"] else " (alle Öffnungen abgezogen)")
+            if res["edge"] != res["perimeter"]:
+                text += f" · Umfang abzgl. Türen {m(res['edge'], 1)} m"
+            el.append(Paragraph(_esc(text), small))
+
     doc.build(el, canvasmaker=Paged)
     return buf.getvalue()
