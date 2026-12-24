@@ -8,7 +8,7 @@ import { fmtEur, fmtEur0, fmtNum, fmtDate } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
 import {
   ArrowLeft, Loader2, Plus, Trash2, Save, FileDown, Check, Ban,
-  AlertCircle, CalendarPlus, Pencil,
+  AlertCircle, CalendarPlus, Pencil, Repeat,
 } from 'lucide-react';
 
 
@@ -99,6 +99,20 @@ export default function QuoteEditorPage() {
   }, [quoteId, t]);
 
   useEffect(() => { load(); }, [load]);
+
+  /* E25: a won quote for maintenance work (Thermenwartung, Kaminkehrung,
+     Rasenmähen …) offers the recurring contract it implies. Asked only once
+     the quote is accepted; the Wartungsverträge screen opens pre-filled. */
+  const [contractOffer, setContractOffer] = useState(false);
+  const won = quote?.status === 'accepted';
+  useEffect(() => {
+    if (!won || !quoteId) { setContractOffer(false); return undefined; }
+    let live = true;
+    api.get('/api/recurring/suggest', { params: { quote_id: quoteId } })
+      .then(({ data }) => { if (live) setContractOffer((data.suggestions || []).length > 0); })
+      .catch(() => { if (live) setContractOffer(false); });
+    return () => { live = false; };
+  }, [won, quoteId]);
 
   const setLine = (i, k, v) => {
     setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, [k]: v } : l)));
@@ -531,6 +545,13 @@ export default function QuoteEditorPage() {
                     data-testid="quote-editor-convert">
               {quote.status === 'accepted' ? <CalendarPlus size={14} /> : <Check size={14} />}
               {quote.status === 'accepted' ? t('conv_cta_plain') : t('conv_cta_accept')}
+            </button>
+          )}
+          {contractOffer && (
+            <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
+                    onClick={() => navigate(`/recurring?from_quote=${quoteId}`)}
+                    data-testid="quote-editor-make-contract">
+              <Repeat size={14} />{t('quote_make_contract')}
             </button>
           )}
           {['draft', 'sent', 'viewed', 'negotiating'].includes(quote.status) && (

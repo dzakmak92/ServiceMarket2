@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { dateLocale, dayKey } from '../../utils/schedule';
@@ -9,7 +9,11 @@ import {
   Loader2, Plus, X, Repeat, CalendarPlus, AlertCircle, ChevronDown, ChevronUp,
 } from 'lucide-react';
 
-const CADENCES = ['weekly', 'fortnightly', 'monthly', 'quarterly', 'seasonal', 'on_demand'];
+/* yearly and every_n_months: migration 084 (E25) — a Thermenwartung or a
+   Kaminkehrung comes back once a year. */
+const CADENCES = ['weekly', 'fortnightly', 'monthly', 'quarterly', 'every_n_months', 'yearly',
+  'seasonal', 'on_demand'];
+const EVERY_N = 'every_n_months';
 const NEEDS_WEEKDAY = new Set(['weekly', 'fortnightly']);
 // The API generates nothing for these: they are triggered by conditions, not
 // by a calendar, so the UI says so instead of offering a dead button.
@@ -29,7 +33,7 @@ const EMPTY = {
   customer_id: '', title: '', cadence: 'fortnightly', weekday: 2,
   price_per_visit: '', billing: 'per_visit',
   starts_on: dayKey(new Date()), ends_on: '',
-  visit_time: '08:00', visit_minutes: 60,
+  visit_time: '08:00', visit_minutes: 60, interval_months: 6,
 };
 
 // Visit lengths offered in the form; the calendar snaps to quarter hours.
@@ -50,6 +54,11 @@ export default function RecurringPage() {
   const [expanded, setExpanded] = useState(null);
   const [visits, setVisits] = useState({});
   const [notice, setNotice] = useState('');
+  /* "Wartungsvertrag anlegen" on an accepted quote (E25) opens this page with
+     ?from_quote=…: the server suggests the contract, the pro checks it. */
+  const [params] = useSearchParams();
+  const fromQuote = params.get('from_quote');
+  const [suggestion, setSuggestion] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,6 +79,36 @@ export default function RecurringPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    if (!fromQuote) return undefined;
+    let live = true;
+    api.get('/api/recurring/suggest', { params: { quote_id: fromQuote } })
+      .then(({ data }) => {
+        if (!live) return;
+        const s = (data.suggestions || [])[0];
+        if (!s) { setNotice(t('recurring_no_suggestion')); return; }
+        setSuggestion(s);
+        setForm({
+          ...EMPTY,
+          customer_id: s.customer_id || '',
+          title: s.title || '',
+          cadence: s.cadence,
+          weekday: s.weekday ?? EMPTY.weekday,
+          interval_months: s.interval_months || EMPTY.interval_months,
+          price_per_visit: s.price_per_visit ?? '',
+          billing: s.billing || 'per_visit',
+          starts_on: s.starts_on || EMPTY.starts_on,
+          ends_on: s.ends_on || '',
+        });
+        setShowForm(true);
+      })
+      .catch((e) => { if (live) setError(formatError(e)); });
+    return () => { live = false; };
+  }, [fromQuote, t]);
+
+  const cadenceLabel = (c) => (c.cadence === EVERY_N && c.interval_months
+    ? t('cadence_every_n', { n: c.interval_months }) : (t(`cadence_${c.cadence}`) || c.cadence));
+
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   const submit = async (e) => {
@@ -88,6 +127,7 @@ export default function RecurringPage() {
         visit_minutes: Number(form.visit_minutes) || 60,
       };
       if (NEEDS_WEEKDAY.has(form.cadence)) body.weekday = Number(form.weekday);
+      if (form.cadence === EVERY_N) body.interval_months = Number(form.interval_months) || 1;
       if (form.price_per_visit !== '') body.price_per_visit = Number(form.price_per_visit);
       if (form.ends_on) body.ends_on = form.ends_on;
       const { data } = await api.post('/api/recurring', body);
@@ -95,6 +135,7 @@ export default function RecurringPage() {
          contract exists; say how many, so the pro knows where to look. */
       if (data?.schedule?.created) setNotice(t('visits_created', { n: data.schedule.created }));
       setForm(EMPTY);
+      setSuggestion(null);
       setShowForm(false);
       await load();
     } catch (e2) {
@@ -166,6 +207,31 @@ export default function RecurringPage() {
 
         {showForm && (
           <form onSubmit={submit} className="card-lg mb-4 space-y-3" data-testid="contract-form">
+            {suggestion && (
+              <div className="rounded-xl bg-teal/[.06] border border-teal/30 p-3 text-xs text-ink space-y-1"
+                   data-testid="contract-suggestion">
+                <p className="font-bold">{t('recurring_from_quote')}</p>
+                {suggestion.basis_de && <p>{t('recurring_basis', { v: suggestion.basis_de })}</p>}
+                {suggestion.season?.total != null && (
+                  <p data-testid="contract-season">
+                    {t('recurring_season', {
+                      visits: suggestion.season.visits,
+                      price: fmtEur(suggestion.price_per_visit),
+                      total: fmtEur(suggestion.season.total),
+                      months: suggestion.season.months,
+                      monthly: fmtEur(suggestion.season.monthly),
+                    })}
+                  </p>
+                )}
+                {suggestion.season?.example_de && (
+                  <p className="text-ink-muted">{suggestion.season.example_de}</p>
+                )}
+                {(suggestion.follow_ups || []).length > 0 && (
+                  <p>{t('recurring_follow_ups', {
+                    v: suggestion.follow_ups.map((f) => f.label_de).join(', ') })}</p>
+                )}
+              </div>
+            )}
             <select className="input w-full" required value={form.customer_id}
                     onChange={(e) => set('customer_id', e.target.value)} data-testid="contract-customer">
               <option value="">{t('select_customer') || 'Kunde wählen…'} *</option>
@@ -188,6 +254,14 @@ export default function RecurringPage() {
                         onChange={(e) => set('weekday', e.target.value)}>
                   {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
                 </select>
+              ) : form.cadence === EVERY_N ? (
+                <label className="text-xs text-ink-muted">
+                  {t('recurring_interval_months')}
+                  <input className="input w-full" type="number" min={1} max={60} step={1}
+                         value={form.interval_months}
+                         onChange={(e) => set('interval_months', e.target.value)}
+                         data-testid="contract-interval" />
+                </label>
               ) : <div />}
             </div>
 
@@ -278,7 +352,7 @@ export default function RecurringPage() {
                     <div className="font-headings font-bold text-ink truncate">{c.title}</div>
                     <div className="text-sm text-ink-muted truncate">
                       {[c.customer_name,
-                        t(`cadence_${c.cadence}`) || c.cadence,
+                        cadenceLabel(c),
                         NEEDS_WEEKDAY.has(c.cadence) && c.weekday != null ? WEEKDAYS[c.weekday] : null,
                         !NO_SCHEDULE.has(c.cadence) ? (c.visit_time || '08:00').slice(0, 5) : null,
                       ].filter(Boolean).join(' · ')}

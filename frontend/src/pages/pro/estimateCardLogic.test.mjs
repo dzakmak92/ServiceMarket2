@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
 const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
-        printedCents } = await import(
+        printedCents, optionalOffers, credit35a, CAP_35A } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
@@ -178,6 +178,33 @@ ok(edits && !(setupLine.rate_key in edits), 'the setup line is not repriced');
 const after = wall.lines.reduce((n, ln) => n + lineNet({ ...ln, unit_price: edits[ln.rate_key] ?? ln.unit_price }), 0);
 ok(Math.abs(after - 8.5 * 40) < 0.5, `and the positions come to 8,50 €/m² (${(after / 40).toFixed(2)})`);
 ok(shareQty(1.75) === 0.438 && shareQty(1.5) === 0.375, 'a quarter of the hours, half up on thousandths');
+
+console.log('\n── Wave D: optional positions stay out of the price ──');
+const withOpt = cases.filter((c) => (c.est.optional_lines || []).length);
+ok(withOpt.length >= 6, `jobs offering an optional position, both countries (${withOpt.length})`);
+withOpt.forEach((c) => {
+  const offers = optionalOffers(c.est, []);
+  ok(offers.length && offers.every((o) => !o.on && o.is_optional && o.is_selected === false),
+     `${c.key} ${c.country}: optional positions open unticked`);
+  const base = positionLines(c.est, []).net;
+  const merged = mergeQuote([{ est: c.est, excluded: [] }]).total;
+  ok(Math.abs(base - merged) < 0.01 && Math.abs(positionLines(c.est, []).workNet
+       - c.est.lines_net_before_minimum) < 0.01,
+     `${c.key} ${c.country}: the card total does not include them`);
+  const on = optionalOffers(c.est, [offers[0].rate_key]);
+  ok(on[0].on && on[0].net > 0, `${c.key} ${c.country}: ticking one marks it, with its price`);
+});
+
+console.log('\n── Wave D: § 35a ──');
+const lab = { kind: 'labor', qty: 10, unit_price: 50, waste_factor: 0 };
+const mat = { kind: 'material', qty: 1, unit_price: 400, waste_factor: 0 };
+const c1 = credit35a([{ lines: [lab, mat], pct: 0, rate: 19 }]);
+ok(Math.abs(c1.labour - 595) < 0.001 && Math.abs(c1.credit - 119) < 0.001,
+   `20 % of labour incl. 19 % USt, material out (${c1.credit})`);
+const c2 = credit35a([{ lines: [lab], pct: 10, rate: 19 }]);
+ok(Math.abs(c2.credit - 107.1) < 0.001, `after a 10 % Nachlass (${c2.credit})`);
+const big = credit35a([{ lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19 }]);
+ok(big.credit === CAP_35A, 'capped at 1.200 €');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

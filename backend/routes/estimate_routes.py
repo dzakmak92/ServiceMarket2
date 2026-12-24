@@ -124,6 +124,10 @@ class EstimateToQuoteIn(EstimateIn):
     # Verbindlicher Kostenvoranschlag? Unverbindlich unless the pro says so:
     # see `_validity` and services/kva_terms.py.
     kva_binding: bool = False
+    # Wave D (E24): the optional positions (`optional_lines`, by rate key)
+    # the pro ticked. They go on the quote as "Auf Wunsch" positions, outside
+    # the total until the customer picks them; the rest are left off.
+    optional_on: list[str] = Field(default_factory=list, max_length=20)
 
 
 class PositionIn(BaseModel):
@@ -154,6 +158,24 @@ class PositionIn(BaseModel):
     # painting is keen and the scaffolding is not — and a document-level
     # figure cannot say that.
     discount_pct: float = Field(default=0, ge=0, le=100)
+    # Wave D (E24): optional positions ticked on the card, by rate key.
+    optional_on: list[str] = Field(default_factory=list, max_length=20)
+
+
+def _picked_optional(result: dict, keys: list[str], discount_pct: float = 0) -> list[dict]:
+    """The estimate's optional positions the pro ticked, as quote lines:
+    `is_optional`, not selected, so the quote shows them under "Auf Wunsch
+    zusätzlich beauftragbar" and leaves them out of the total until the
+    customer picks them (quote_pdf, PMPublicStatusPage)."""
+    want = set(keys or ())
+    out = []
+    for ln in result.get("optional_lines") or []:
+        if ln.get("rate_key") in want:
+            row = {**ln, "is_optional": True, "is_selected": False}
+            if discount_pct:
+                row["discount_pct"] = discount_pct
+            out.append(row)
+    return out
 
 
 class MultiQuoteIn(BaseModel):
@@ -581,6 +603,17 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
 
+    # cov-08: three tiers only where they differ. For 145 of the jobs the
+    # three are the same positions at the same price, and three identical
+    # options are not a choice.
+    if body.all_tiers and not estimator.survey(body.job_key).get("tiers_differ"):
+        raise HTTPException(400, "Für diese Leistung unterscheiden sich Basis, Standard "
+                                 "und Premium nicht; bitte ein Angebot ohne Varianten anlegen.")
+    # Wave D (E24): ticked optional positions, after the priced ones.
+    if body.optional_on:
+        for r in results.values():
+            r["lines"] = list(r["lines"]) + _picked_optional(r, body.optional_on)
+
     ref = results[tiers[-1]]
     # The job title too. `label_de` is still on the payload, so falling back to
     # it keeps a German quote byte-identical to what this endpoint built before.
@@ -723,6 +756,11 @@ async def multi_position_quote(body: MultiQuoteIn,
         parts,
         suffix=catalogue_i18n.translate(estimator.SETUP_MERGE_SUFFIX, body.lang),
         min_label=catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, body.lang))
+    # Wave D (E24): the optional positions the pro ticked, after everything
+    # priced — after the merge, which must not count them (they are not in
+    # the price until the customer picks one).
+    for pos, r in zip(body.positions, localised):
+        lines += _picked_optional(r, pos.optional_on, pos.discount_pct)
     # `position` is 1..n within each estimate, so concatenating produces six
     # lines numbered 1 and the quote renders them in whatever order the
     # database returns. Renumbered across the whole document.

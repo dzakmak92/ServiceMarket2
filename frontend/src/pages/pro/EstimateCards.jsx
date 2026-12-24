@@ -5,7 +5,8 @@ import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
 import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
-         isLever, positionLines, mergeQuote, perUnitEdits, ROLE } from './estimateCardLogic';
+         isLever, positionLines, mergeQuote, perUnitEdits, ROLE,
+         optionalOffers, credit35a } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -368,6 +369,46 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
 }
 
 /**
+ * Positions the catalogue offers on top (Wave D, E24): a note used to say
+ * "wird gesondert angeboten" and nothing offered it. Unticked by default and
+ * outside the price on this card; ticked, each goes on the quote as an "Auf
+ * Wunsch zusätzlich beauftragbar" position the customer can pick.
+ */
+function OptionalOffers({ est, on, onToggle, t, tid }) {
+  const offers = optionalOffers(est, on);
+  if (!offers.length) return null;
+  return (
+    <div className="mt-3" data-testid={`estimate-optional-${tid}`}>
+      <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+        {t('est_optional_title')}
+      </p>
+      <p className="text-[10px] leading-snug text-ink-muted mb-1.5">{t('est_optional_hint')}</p>
+      <div className="rounded-[11px] border border-dashed border-rule overflow-hidden">
+        {offers.map((ln) => (
+          <label key={ln.rate_key}
+                 className="flex items-center gap-2 px-2.5 py-2 border-b border-rule/60
+                            last:border-b-0 bg-paper cursor-pointer">
+            <input type="checkbox" checked={ln.on}
+                   onChange={(e) => onToggle(ln.rate_key, e.target.checked)}
+                   data-testid={`estimate-optional-on-${tid}-${ln.rate_key}`}
+                   className="h-4 w-4 accent-teal shrink-0" />
+            <span className="flex-1 min-w-0 text-[11.5px] font-bold text-ink leading-snug">
+              {ln.description}
+              <span className="block text-[9.5px] font-semibold text-ink-muted">
+                {t('est_optional_not_in_price')}
+              </span>
+            </span>
+            <em className="not-italic text-[12.5px] font-extrabold text-ink-muted tabular-nums">
+              {fmtEur(ln.net)}
+            </em>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * The waste, in kilos before it is in euros.
  *
  * The catalogue prices a tonne — `disposal_per_tonne`, 130–260 €/t for Austrian
@@ -532,7 +573,7 @@ const ZONE = {
 
 /** One template: a checkbox, and everything it needs once it is checked. */
 function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
-                onInclude, onPerUnit, onDiscount, t, zone, alsoIn, section, vat }) {
+                onInclude, onOptional, onPerUnit, onDiscount, t, zone, alsoIn, section, vat }) {
   /* An estimate can carry its own VAT: a German PV installation is 0 %
      (§ 12 Abs. 3 UStG) whatever the business normally charges. */
   const vatRate = Number((state?.est?.vat || vat)?.rate) || 0;
@@ -921,6 +962,8 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                      onQty={(rateKey, v) => onLineQty(job.key, rateKey, v)}
                      onRate={(ln, v) => onLineRate(job.key, ln, v)}
                      onInclude={(rateKey, on) => onInclude(job.key, rateKey, on)} />
+          <OptionalOffers est={est} on={state.optionalOn} tid={tid} t={t}
+                          onToggle={(rateKey, on) => onOptional(job.key, rateKey, on)} />
           <Waste est={est} t={t} />
 
           {footer && <div className="mt-3"><Note note={footer} /></div>}
@@ -1297,6 +1340,19 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     });
   };
 
+  /* An optional position on the quote or not (E24). Its own list: these
+     lines are not in the price, so "excluded" (out of the price) would read
+     the wrong way round for them. */
+  const optional = (key, rateKey, on) => {
+    setPicked((cur) => {
+      if (!cur[key]) return cur;
+      const was = cur[key].optionalOn || [];
+      const next = on ? (was.includes(rateKey) ? was : [...was, rateKey])
+                      : was.filter((k) => k !== rateKey);
+      return { ...cur, [key]: { ...cur[key], optionalOn: next } };
+    });
+  };
+
   /* A price per unit, turned into per-position prices.
      The target is `value × qty` for the positions that are in the price; every
      one of them is scaled by the same factor, so the breakdown still adds up
@@ -1358,6 +1414,13 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     + extrasTaxed;
   const grossShown = withVat ? taxed((p, k) => adjusted.get(k)) : gross;
   const totalShown = withVat ? taxed(netOf) : total;
+  /* § 35a EStG (E26): what a German household gets back from the labour
+     share. Only a German business's figure, and said "für Privatkunden":
+     the customer may not be chosen yet, and a business customer gets none. */
+  const tax35a = vat?.country === 'DE' && chosen.length > 0
+    ? credit35a(chosen.map(([k, p], i) => ({
+      lines: merged.positions[i]?.lines || [], pct: pctOf(p, k), rate: rateOf(p) })))
+    : null;
   /* What the merge did, said under the total so the figure is not a mystery
      beside the sum of the cards. */
   const mergeNotes = [
@@ -1386,6 +1449,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     qty_overrides: numeric(p.qtyOverrides),
     rate_overrides: numeric(p.rateEdits),
     excluded: p.excluded || [],
+    optional_on: p.optionalOn || [],
   }));
   /* `pending.length` goes up too, and leaving that out is what made the first
      version of this useless: a card ticked with no quantity yet has no
@@ -1398,7 +1462,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     if (!onPickedChange) return;
     const keep = {};
     Object.entries(picked).forEach(([k, v]) => {
-      if (v?.checked) keep[k] = { checked: true, open: false, answers: v.answers, qtyOverrides: v.qtyOverrides, rateEdits: v.rateEdits, excluded: v.excluded, form: v.form, est: v.est };
+      if (v?.checked) keep[k] = { checked: true, open: false, answers: v.answers, qtyOverrides: v.qtyOverrides, rateEdits: v.rateEdits, excluded: v.excluded, optionalOn: v.optionalOn, form: v.form, est: v.est };
     });
     onPickedChange(keep);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1528,7 +1592,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                   onToggle={toggle} onOpen={open} onAnswer={answer}
                           onLineQty={lineQty}
                           onLineRate={lineRate}
-                          onInclude={include} onPerUnit={perUnit}
+                          onInclude={include} onOptional={optional} onPerUnit={perUnit}
                           onDiscount={setDiscount} vat={vat} />
           ))}
         </div>
@@ -1582,7 +1646,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                           onToggle={toggle} onOpen={open} onAnswer={answer}
                           onLineQty={lineQty}
                           onLineRate={lineRate}
-                          onInclude={include} onPerUnit={perUnit}
+                          onInclude={include} onOptional={optional} onPerUnit={perUnit}
                           onDiscount={setDiscount} vat={vat} />
                   ))}
                 </div>
@@ -1599,7 +1663,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           hidden while you scrolled. The spacer keeps the last row clear.
           Folierung uses the same bar. */}
       {(chosen.length > 0 || pending.length > 0) && (
-        <div className={`${mergeNotes.length ? 'h-[120px]' : 'h-[104px]'} md:hidden`}
+        <div className={`${[mergeNotes.length > 0, tax35a?.credit > 0].filter(Boolean).length === 2
+          ? 'h-[136px]' : mergeNotes.length || tax35a?.credit > 0 ? 'h-[120px]' : 'h-[104px]'} md:hidden`}
              aria-hidden="true" />
       )}
       {(chosen.length > 0 || pending.length > 0) && (
@@ -1671,6 +1736,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                 {t('est_discount_given', { v: fmtEur(given) })}
               </p>
             )}
+            {tax35a && tax35a.credit > 0 && (
+              <p className="text-[9.5px] font-bold text-ink-muted" data-testid="estimate-35a">
+                {t('est_35a_line', { v: fmtEur(tax35a.credit) })}
+              </p>
+            )}
             {mergeNotes.length > 0 && (
               <p className="text-[9.5px] font-bold text-teal" data-testid="estimate-merge-notes">
                 {mergeNotes.join(' · ')}
@@ -1709,6 +1779,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                     qty_overrides: numeric(p.qtyOverrides),
                     rate_overrides: numeric(p.rateEdits),
                     excluded: p.excluded || [],
+                    optional_on: p.optionalOn || [],
                     discount_pct: pctOf(p, key),
                   })), { binding: bindingNow })}
                   data-testid="estimate-multi-quote"

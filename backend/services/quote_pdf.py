@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
-from services import kva_terms
+from services import kva_terms, tax_rules
 from services.units import label_de
 
 logger = logging.getLogger(__name__)
@@ -458,6 +458,21 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             st("ku", fontSize=7.6, leading=10, textColor=C(MUTED), alignment=2))]))
     else:
         el.append(tot)
+
+    # ── § 35a EStG (E26) ─────────────────────────────────────────────────
+    # A German household deducts 20 % of the labour share from its income
+    # tax; at the quote stage that is a reason to sign. Only on a German
+    # business's quote to a German private customer, from the same lines the
+    # invoice splits (tax_rules.quote_credit_35a / split_35a). Not on AT, not
+    # to a business, not to nobody.
+    supplier = quote.get("invoice_country") or pro.get("invoice_country") or "AT"
+    if tax_rules.show_35a_on_quote(supplier, customer):
+        credit = tax_rules.quote_credit_35a(lines, quote.get("discount_pct"))
+        if credit["credit"] > 0:
+            el.append(Spacer(1, 2.5 * mm))
+            el.append(Paragraph(_esc(tax_rules.line_35a(credit)),
+                                st("t35a", fontSize=8, leading=10.5, textColor=C(INK),
+                                   alignment=2)))
 
     # ── optional positions ───────────────────────────────────────────────
     if opts:

@@ -383,6 +383,12 @@ class JobType:
     # a desk, or a heating system that is drained and refilled once per job
     # (geb-18, geb-09). Empty means the estimator's default label.
     setup_label_de: str = ""
+    # Wave D (E25, cov-09/gar-21): how this job recurs, for the
+    # "Wartungsvertrag anlegen" offer after a quote is accepted. Assigned in
+    # `recur.py`, not here; empty means the job is a one-off. Keys: cadence
+    # (a `recurring_contracts.cadence`), interval_months (every_n_months
+    # only), price_from_quote, follow_ups, basis_de, season (gar-21).
+    recurrence: dict = field(default_factory=dict)
 
 
 # Condition and access are shared across trades: a painter and a tiler are

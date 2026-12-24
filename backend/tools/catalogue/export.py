@@ -200,7 +200,9 @@ NOTES = {
   "wartungsstau": {"severity":"medium","de":"Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen. Ein üblicher Mehraufwand ist im Preis berücksichtigt; größere Reparaturen werden nach Aufwand verrechnet."},
   "protokoll_versicherung": {"severity":"low","de":"Das Protokoll ist für die Vorlage bei Versicherung oder Hausverwaltung geeignet."},
   "notdienst_pauschale": {"severity":"low","de":"Die Anfahrtspauschale wird bei Auftragserteilung angerechnet."},
-  "wartungsvertrag": {"severity":"low","de":"Im Rahmen eines Wartungsvertrags gelten reduzierte Sätze und ein bevorzugter Termin."},
+  # Wave D (gar-21): promised "reduzierte Sätze" that nothing priced; a
+  # contract is now offered after acceptance (recur.py, /recurring/suggest).
+  "wartungsvertrag": {"severity":"low","de":"Diese Leistung kann als Wartungsvertrag mit festen Terminen vereinbart werden."},
   # Per country (san-16). The old text sent German customers to KfW 455-B,
   # which takes no applications at present, and named an Austrian
   # "Pflegefonds" route that could not be confirmed, so the AT text names no
@@ -618,6 +620,8 @@ for j in JOBS:
         **({"rate_trade": j.rate_trade} if j.rate_trade else {}),
         # geb-18: written only where set; the estimator's default otherwise.
         **({"setup_label_de": j.setup_label_de} if j.setup_label_de else {}),
+        # Wave D (E25): written only where set, see recur.py.
+        **({"recurrence": j.recurrence} if j.recurrence else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             "options": q.options, "affects": q.affects, "default": q.default,
