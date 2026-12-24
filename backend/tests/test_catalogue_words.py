@@ -151,7 +151,12 @@ def test_thirty_jobs_have_a_lead_form():
     # Wave E P09b: + the two Klima jobs and four Solar/Solarthermie jobs.
     # Wave E P10: 13 new Elektrik jobs and the Rauchmelder bring their own.
     # Wave E P11: the 16 new jobs of fenster_gold.py and montage_gold.py.
-    assert len(LEAD_JOBS) == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16
+    # Wave E P12-data-dach-bau: plus the lead forms of its 31 new jobs.
+    import bau_gold
+    import dach_gold
+    p12 = {j.key for j in dach_gold.NEW_JOBS + bau_gold.NEW_JOBS}
+    assert len([k for k in LEAD_JOBS if k not in p12]) == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16
+    assert p12 <= set(LEAD_JOBS)
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 
 

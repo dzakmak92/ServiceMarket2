@@ -443,6 +443,29 @@ def _p04_recurrence(by_key, problems) -> dict:
     return out
 
 
+# Wave E P12-data-dach-bau ───────────────────────────────────────────────
+# dach_fassade-07/-10: the gutter is cleaned once a year in late autumn
+# after the leaves are down, twice under many trees (meister-job.de
+# Dachrinnenreinigung, 02.09.2026); a new gutter starts that cycle. The roof
+# inspection is yearly, a flat roof twice a year (clean-invoice Dachwartung,
+# 05.03.2026).
+RECURRENCE.update({
+    "dach.rinne_reinigen": {
+        "cadence": "yearly", "price_from_quote": True, "season_months": [10, 11],
+        "basis_de": "1× jährlich im Spätherbst nach dem Laubfall, bei großem Baumbestand 2× "
+                    "(meister-job.de, 02.09.2026)"},
+    "dach.wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "cadence_from": {"dw_dachart": {"steildach": "yearly", "flachdach": _EVERY(6)}},
+        "basis_de": "Einfamilienhaus 1× jährlich, Flachdach 2× jährlich "
+                    "(clean-invoice.com, 05.03.2026)"},
+})
+INSTALL_SERVICE.update({
+    "dach.rinne": {"service_job": "dach.rinne_reinigen", "first_after_months": 12},
+})
+# end Wave E P12-data-dach-bau
+
+
 def apply(jobs) -> None:
     """Add the optional operations and the recurrence. Run after the hours
     are final (after `axes.fold_none_axis_uplift`), so the sourced hours are

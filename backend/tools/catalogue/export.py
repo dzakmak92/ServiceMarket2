@@ -733,6 +733,56 @@ SITE_VISIT |= {"elektrik.blitzschutz", "elektrik.neubau_haus", "elektrik.raum_ne
                "elektrik.nachtspeicher_demontage", "elektrik.alarmanlage"}
 # ── end Wave E P10-data-elektrik ──
 
+# ── Wave E P12-data-dach-bau ─────────────────────────────────────────
+# Site visits for the new jobs where what is behind the wall, under the
+# floor or in the ground decides the work (bau_gold.SITE_VISIT), and the
+# Gaube (Statik, Aufmaß).
+import bau_gold as _p12_bau  # noqa: E402
+SITE_VISIT |= _p12_bau.SITE_VISIT | {"dach.gaube"}
+# Legal statements cite the page they were read on and say "bitte prüfen"
+# where that page is not the official text (BRIEF). TRGS is a German rule:
+# the Austrian text names a "befugten Betrieb" instead.
+NOTES.update({
+  "rinne_reinigen_umfang": {"severity":"low","de":"Laub und Schlamm aus der Rinne werden mitgenommen und entsorgt. Schäden an Rinne, Rinnenhaltern oder Fallrohren werden gemeldet und gesondert angeboten."},
+  "folgeschaeden_dach": {"severity":"medium","de":"Folgeschäden durch eingedrungenes Wasser an Dämmung, Decken und Innenräumen sind nicht enthalten."},
+  "flachdach_zweimal": {"severity":"low","de":"Flachdächer sollten zweimal im Jahr kontrolliert werden, im Frühjahr und im Herbst."},
+  "ueberdachung_genehmigung": {"severity":"high","de":"Ob eine Genehmigung nötig ist, regelt die Bauordnung; bitte vor Auftrag bei der Gemeinde prüfen. Antrag und Gebühren sind nicht im Angebot enthalten.",
+                               "de_country":{"DE":"Ob eine Baugenehmigung nötig ist, regelt die Landesbauordnung; Größe, Abstand zur Grenze und Lage entscheiden. Bitte vor Auftrag beim Bauamt prüfen. Antrag und Gebühren sind nicht im Angebot enthalten.",
+                                             "AT":"Ob eine Baubewilligung oder Bauanzeige nötig ist, regelt die Bauordnung des Bundeslandes; bitte vor Auftrag bei der Gemeinde prüfen. Einreichung und Gebühren sind nicht im Angebot enthalten."}},
+  "fundament_bauseits": {"severity":"medium","de":"Fundamente sind vorhanden bzw. werden bauseits hergestellt; sie sind nicht im Angebot enthalten."},
+  "gruendach_statik": {"severity":"high","de":"Die Tragfähigkeit des Dachs für die zusätzliche Last des Gründachs ist vorab bauseits bzw. durch einen Statiker zu bestätigen; die statische Prüfung ist nicht im Angebot enthalten."},
+  "vordach_wdvs": {"severity":"medium","de":"An einer gedämmten Fassade (Wärmedämmverbundsystem) sind besondere Abstandsmontagesysteme nötig; der Mehraufwand wird nach Befund angeboten."},
+  "gaube_extras": {"severity":"high","de":"Fenster, Innenausbau der Gaube und die Baugenehmigung sind nicht im Angebot enthalten und werden gesondert angeboten."},
+  "gmodg_36_daemmpflicht": {"severity":"high","de":"Bei einer Dacherneuerung können Mindestanforderungen an die Dämmung gelten; bitte prüfen. Die Dämmung wird als eigene Position angeboten.",
+                            "de_country":{"DE":"Wird mehr als 10 % der Dachfläche erneuert, verlangt § 36 GModG eine Dämmung auf einen U-Wert von höchstens 0,24 W/(m²K) (Steildach; Stand: 42watt.de, 12/2026, bitte prüfen). Die Dämmung wird als eigene Position angeboten.",
+                                          "AT":"Bei einer Dacherneuerung können nach der Bauordnung des Bundeslandes Mindestanforderungen an die Dämmung gelten; bitte prüfen. Die Dämmung wird als eigene Position angeboten."}},
+  "gmodg_35_geschossdecke": {"severity":"medium","de":"Ob eine Pflicht zur Dämmung der obersten Geschossdecke besteht, bitte vor Auftrag prüfen.",
+                             "de_country":{"DE":"Nach § 35 GModG ist die oberste Geschossdecke auf einen U-Wert von höchstens 0,24 W/(m²K) zu dämmen. Bei selbst bewohnten Ein- und Zweifamilienhäusern gilt die Pflicht für neue Eigentümer innerhalb von zwei Jahren nach dem Eigentümerwechsel (Stand: 42watt.de 12/2026 und co2online.de 04.09.2025, bitte prüfen).",
+                                           "AT":"Ob eine Pflicht zur Dämmung der obersten Geschossdecke besteht, richtet sich nach der Bauordnung des Bundeslandes; bitte prüfen."}},
+  "kerndaemmung_voraussetzung": {"severity":"high","de":"Voraussetzung ist eine durchgehende, trockene Luftschicht im zweischaligen Mauerwerk; sie wird vor Beginn geprüft. Ein Gerüst oder eine Hubarbeitsbühne wird bei Bedarf gesondert angeboten."},
+  "feuchte_ursache": {"severity":"high","de":"Die Ursache der Feuchte (aufsteigend, seitlich eindringend, Kondensat oder Leitungsschaden) ist vor Beginn zu klären; ein Feuchtegutachten ist nicht im Angebot enthalten."},
+  "feuchte_mischmauerwerk": {"severity":"medium","de":"Bei Bruchstein- oder Mischmauerwerk ist der Verbrauch an Injektionsmittel schwer vorherzusagen; Mehrverbrauch wird nach Aufwand verrechnet."},
+  "leitungen_erdreich": {"severity":"high","de":"Leitungen im Erdreich (Wasser, Strom, Gas, Kanal) sind vor dem Aufgraben bauseits anzugeben. Pflaster, Beete und Wege an der Hauswand werden nicht wiederhergestellt."},
+  "kernbohrung_bewehrung": {"severity":"medium","de":"Bohrungen durch tragende Decken und Wände nur nach Freigabe; die Lage der Bewehrung und von Leitungen ist vorher zu klären."},
+  "bodenplatte_baugrund": {"severity":"medium","de":"Angebot gilt für tragfähigen, ebenen Baugrund. Ein Bodengutachten ist nicht im Angebot enthalten."},
+  "abbruch_anzeige": {"severity":"high","de":"Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Bauordnung; die Abklärung ist nicht im Angebot enthalten.",
+                      "de_country":{"DE":"Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Landesbauordnung; die Abklärung ist nicht im Angebot enthalten.",
+                                    "AT":"Ob für den Abbruch eine Anzeige oder Genehmigung nötig ist, regelt die Bauordnung des Bundeslandes; die Abklärung ist nicht im Angebot enthalten."}},
+  "asbest_labor_nach_aufwand": {"severity":"high","de":"Die Laboranalyse wird je Probe zum Laborpreis gesondert verrechnet; sie ist nicht im Angebot enthalten."},
+  "asbest_nach_begehung": {"severity":"critical","de":"Asbestarbeiten erfolgen nach TRGS 519 durch einen Betrieb mit sachkundiger Person. Der Preis ist ein Richtwert; verbindlich wird er nach Begehung und Materialanalyse.",
+                           "de_country":{"AT":"Asbestarbeiten erfolgen durch einen dafür befugten Betrieb. Der Preis ist ein Richtwert; verbindlich wird er nach Begehung und Materialanalyse."}},
+  "grabmal_genehmigung": {"severity":"medium","de":"Für das Aufstellen und Abbauen ist eine Genehmigung der Friedhofsverwaltung nötig; deren Gebühr ist nicht im Angebot enthalten."},
+  "isfp_foerderung": {"severity":"medium","de":"Ob eine Förderung möglich ist, bitte vor Auftrag bei der Förderstelle prüfen; die Antragstellung ist nicht im Angebot enthalten.",
+                      "de_country":{"DE":"Die Energieberatung für Wohngebäude mit Sanierungsfahrplan wird vom Bund bezuschusst; Höhe und Bedingungen bitte vor Auftrag prüfen (Stand: 42watt.de, 22.12.2026). Die Antragstellung ist nicht im Angebot enthalten.",
+                                    "AT":"Der individuelle Sanierungsfahrplan ist ein deutsches Förderinstrument. In Österreich bitte die Förderstellen von Bund und Land anfragen; die Antragstellung ist nicht im Angebot enthalten."}},
+  "statik_enthalten": {"severity":"critical","de":"Eingriffe in tragende Bauteile erfordern eine statische Berechnung und Freigabe vor Arbeitsbeginn. Eine Pauschale für den Statiker ist kalkuliert; aufwendigere Nachweise werden nach Aufwand verrechnet."},
+})
+# dach_fassade-01: the asbestos removal is priced now (dach_gold.ASBEST_OPS).
+NOTES["faserzement_altdeckung"] = {
+  "severity":"critical","de":"Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung nach TRGS 519 durch eine sachkundige Person sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie).",
+  "de_country":{"AT":"Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung durch einen dafür befugten Betrieb sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie)."}}
+# end Wave E P12-data-dach-bau
+
 # ── Notes belong to the job they describe ────────────────────────────────
 #
 # A note is a term the customer is held to, and the pro who sends the quote

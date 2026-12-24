@@ -24,6 +24,18 @@ FAMILY = ("dach.", "heizung.", "solar.", "kfz.", "fahrrad.", "metallbau.",
           "geruest.", "gutachter.")
 JOBS = [j for j in CAT["jobs"] if j["key"].startswith(FAMILY)]
 
+# Wave E P12-data-dach-bau: a job priced for one country only has no band in
+# the other and is not offered there (`estimator.jobs(country=...)`, as the
+# Wave D Zählerschrank); the two asbestos jobs have no band at all.
+import bau_gold as _p12_bau  # noqa: E402
+import dach_gold as _p12_dach  # noqa: E402
+P12_JOBS = {j.key for j in _p12_dach.NEW_JOBS + _p12_bau.NEW_JOBS}
+
+
+def _p12_unpriced(key, country):
+    job = E.get_job(key)
+    return key in P12_JOBS and not job["market_band_" + country.lower()]
+
 
 def labels(r):
     return [ln["description"] for ln in r["lines"]]
@@ -41,10 +53,10 @@ def per_unit(key, qty, country="AT", **answers):
 def test_family_has_fifteen_jobs():
     # Plus the four Heizung templates of catalogue Wave D (heizung_klima.py,
     # tested in test_catalogue_heizung_klima.py), the six heat jobs of
-    # Wave E P09a (heizung_gold.py, tested in test_wave_e_p09a.py), and the
+    # Wave E P09a (heizung_gold.py, tested in test_wave_e_p09a.py), the
     # three Solar and Solarthermie jobs of Wave E P09b (solar_gold.py,
-    # test_wave_e_p09b.py).
-    assert len(JOBS) == 15 + 4 + 6 + 3
+    # test_wave_e_p09b.py), and the Wave E P12 jobs of this family.
+    assert len(JOBS) == 15 + 4 + 6 + 3 + len([j for j in JOBS if j["key"] in P12_JOBS])
 
 
 @pytest.mark.parametrize("country", ["AT", "DE"])
@@ -61,6 +73,8 @@ def test_every_family_job_lands_in_its_band(key, country):
                                   ("solar.speicher_nachruesten", "AT"),
                                   ("solar.pv_reinigung", "AT")}, key
         return
+    if b is None and _p12_unpriced(key, country):
+        return
     assert b["ok"], b
 
 
@@ -71,7 +85,10 @@ def test_every_family_job_asks_its_own_price_drivers(key):
     job = E.get_job(key)
     own = [q for q in job["guided_form"]
            if not q.get("is_quantity") and q["affects"] not in ("condition", "access")
-           and q["key"] != "qty"]
+           and q["key"] != "qty"
+           # Wave E P12: a question that sets how often the job recurs (the
+           # flat roof inspected twice a year) is a driver of the contract.
+           and q["key"] not in ((job.get("recurrence") or {}).get("cadence_from") or {})]
     assert own, key
     # Wave E P09b: a question that only prints a note (the battery's Notstrom
     # wish, the PV cleaning's roof and location, which also sets its

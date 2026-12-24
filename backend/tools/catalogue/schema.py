@@ -738,6 +738,13 @@ DISPOSAL_PER_T = {
            "baumischabfall": (268, 268), "altholz_a4": (100, 204),
            "altholz_a2_a3": (75, 102)},
 }
+# Wave E P12-data-dach-bau (dach_fassade-01): Asbestzement to the Deponie.
+# rechner-portal.de Asbest-entsorgen-Rechner (23.11.2026, opened by the
+# finding's verifier): Deponie 180 €/t inkl. MwSt. = 151.26 net (DE). No
+# Austrian page was opened that states a tip price, so AT carries the German
+# figure (bitte prüfen) rather than falling back to the Bauschutt rate.
+DISPOSAL_PER_T["DE"]["asbestzement"] = (151.26, 151.26)
+DISPOSAL_PER_T["AT"]["asbestzement"] = (151.26, 151.26)
 
 # What a skip costs on top of the tonnage, per quote (rates-10). DE: KAEV
 # Entgeltordnung 2026, Absetzcontainer 7-10 m³ 148.36 EUR per container (net,

@@ -268,7 +268,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "klima_leitung_5m",
           # Wave E P06: printed only for the answer that adds the
           # crack-filling line; note_claims checks it in every answer state.
-          "fassade_risse_enthalten"}
+          "fassade_risse_enthalten",
+          # Wave E P12: the Statiker is a priced flat-fee line on the
+          # load-bearing opening (note_claims checks the line).
+          "statik_enthalten"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by
