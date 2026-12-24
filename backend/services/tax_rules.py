@@ -11,6 +11,7 @@ encodes the rules; a professional confirms them.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, Optional
 
 # ── VAT rates by country ───────────────────────────────────────────────
@@ -440,6 +441,71 @@ def split_35a(lines: list, discount_pct=0) -> dict:
         else:
             out["other_gross"] += net + vat
     return out
+
+
+# § 35a EStG as in force (gesetze-im-internet.de/estg/__35a.html, opened
+# 24.12.2026): Abs. 3 Handwerkerleistungen "um 20 Prozent der Aufwendungen
+# …, höchstens jedoch um 1 200 Euro", not for "öffentlich geförderte
+# Maßnahmen"; Abs. 2 haushaltsnahe Dienstleistungen 20 %, höchstens 4 000
+# Euro; Abs. 5: only Arbeitskosten, a Rechnung, and payment to the
+# provider's account. The quote states the Handwerker cap for every job: which
+# jobs count as haushaltsnahe Dienstleistungen (BMF-Schreiben, Anlage 1) was
+# not checked against a source, and the lower cap can only understate.
+RATE_35A = Decimal("0.20")
+CAP_35A_HANDWERKER = Decimal("1200")
+CAP_35A_HAUSHALTSNAH = Decimal("4000")
+
+
+def quote_credit_35a(lines: list, discount_pct=0) -> dict:
+    """The § 35a figure a quote can promise a German household (E26).
+
+    `lines` are quote lines (`net_amount`, `vat_rate`, `kind`, and the
+    optional flags); an optional position the customer has not picked is not
+    part of the price, so not of the claim either. Returns the labour share
+    incl. USt (`labour_gross`), 20 % of it capped at the Handwerker maximum
+    (`credit`), and the cap. Reuses `split_35a`, so the quote and the invoice
+    count the same lines.
+    """
+    from decimal import ROUND_HALF_UP
+    picked = []
+    for l in lines or []:
+        if l.get("is_optional") and not l.get("is_selected"):
+            continue
+        net = Decimal(str(l.get("net_amount") or 0))
+        vat = (net * Decimal(str(l.get("vat_rate") or 0)) / Decimal(100)).quantize(
+            Decimal("0.01"), ROUND_HALF_UP)
+        picked.append({"kind": l.get("kind"), "net_amount": net, "vat_amount": vat})
+    labour = split_35a(picked, discount_pct)["deductible_gross"]
+    credit = min((labour * RATE_35A).quantize(Decimal("0.01"), ROUND_HALF_UP),
+                 CAP_35A_HANDWERKER)
+    return {"labour_gross": labour, "credit": credit, "cap": CAP_35A_HANDWERKER}
+
+
+def show_35a_on_quote(supplier_country: str, customer: Optional[dict]) -> bool:
+    """Only a German business's quote to a German private customer (E26).
+
+    A quote to nobody is not shown it: whether the reader is a household is
+    exactly what is unknown. Never for Austria, never business to business.
+    """
+    cust = customer or {}
+    if not (cust.get("name") or cust.get("company_name")):
+        return False
+    if (supplier_country or "").upper() != "DE":
+        return False
+    ctx = TaxContext(supplier_country="DE",
+                     customer_country=(cust.get("country") or "DE").upper(),
+                     customer_is_business=(cust.get("type") == "business"))
+    return is_35a_eligible(ctx)
+
+
+def line_35a(credit: dict) -> str:
+    """The sentence under the quote total."""
+    def eur(v):
+        return f"{Decimal(v):,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
+    return (f"Steuerermäßigung nach § 35a EStG: ca. {eur(credit['credit'])} "
+            f"(20 % der Arbeits- und Fahrtkosten inkl. USt von {eur(credit['labour_gross'])}, "
+            f"höchstens {eur(credit['cap'])} im Jahr). Voraussetzung: Rechnung und Zahlung "
+            f"auf unser Konto; nicht bei öffentlich geförderten Maßnahmen.")
 
 
 def note_35a() -> str:

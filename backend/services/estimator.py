@@ -6,9 +6,12 @@ set of quote lines — deterministically, offline, with no model involved.
 The catalogue (`backend/data/estimation_catalogue.json`) is the data; this is
 the arithmetic. Both were validated together: 187 of 188 job/country pairs land
 inside a published DE/AT market band, and the harness that proves it lives in
-`backend/tools/catalogue/`. The maths here is deliberately identical to
-`backend/tools/catalogue/engine.py` — if the two drift, the validation stops
-saying anything about what the app actually quotes.
+`backend/tools/catalogue/`. The hours, material and disposal maths here is
+deliberately identical to `backend/tools/catalogue/engine.py` — if the two
+drift, the validation stops saying anything about what the app actually
+quotes. Since Wave B (E10) the range is one rate times the hours spread and
+the band is checked on what the positions come to (`band_check`), not on the
+range midpoint; the harness has to follow that to keep agreeing.
 
 Four properties are deliberate.
 
@@ -59,7 +62,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
 
-from services import catalogue_i18n
+from services import answer_match, catalogue_i18n, op_quantity, tax_rules
+from services import region as region_mod
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +73,23 @@ TIER_ORDER = {"basic": 0, "standard": 1, "premium": 2}
 
 SETUP_LABEL = "Anfahrt, Einrichten und Schutzmaßnahmen"
 DISPOSAL_LABEL = "Entsorgung inkl. Container"
+# When the container is its own position (E11), the tonnage line no longer
+# includes it and must not say so: the customer would read the skip twice.
+DISPOSAL_WEIGHT_LABEL = "Entsorgung nach Gewicht"
+CONTAINER_LABEL = "Container (Stellung, Miete und Abholung)"
+MIN_CALLOUT_LABEL = "Mindesteinsatz"
+NOTDIENST_FEE_LABEL = "Notdienst-Anfahrt"
+
+# What a quote line is, beyond its rate key. The multi-position quote and the
+# card total read it to merge setup per trade (E7), to top up to the
+# Mindesteinsatz once per trade (E6) and to price the container and the
+# Notdienst-Anfahrt once per quote (E11, E2). Dropped by quotes._insert_lines,
+# which stores only the columns `quote_lines` has.
+ROLE_SETUP = "setup"
+ROLE_MIN_CALLOUT = "min_callout"
+ROLE_CONTAINER = "container"
+ROLE_NOTDIENST_FEE = "notdienst_anfahrt"
+ROLE_FEE = "fee"
 
 # Which asbestos note a pre-1990 build year attaches, by job. A job that is not
 # in here gets none: swapping a tap or lacquering a door in a 1975 flat
@@ -91,6 +112,18 @@ ASBEST_BY_JOB: dict[str, str] = {
     "sanitaer.waschtisch": "asbest_bauteile_vor_1990",
 }
 
+# Wave C (fl-08, inn-04): the jobs that take up an old tile bed or a glued
+# floor carried `asbest_vor_1990` on every estimate, so the year they ask
+# changed nothing. The note now stays unless the year given is 1990 or later
+# — an unanswered year still prints it — and on `boden.belag_entfernen` only
+# for the glued coverings (a click laminate has no adhesive to test).
+ASBEST_UNLESS_NEWER: dict[str, Optional[tuple]] = {
+    "fliesen.entfernen_duennbett": None,
+    "fliesen.entfernen_dickbett": None,
+    "boden.belag_entfernen": ("belagsart", {"teppich_geklebt", "pvc_geklebt",
+                                            "parkett_geklebt"}),
+}
+
 # Sanding or burning back old paint. `bleifarbe_vor_1960` was written for this
 # and then never attached to anything — the only note in the catalogue that no
 # answer could reach.
@@ -100,10 +133,46 @@ BLEIFARBE_JOBS = {
 }
 
 # Answers that mean the work is not happening on an ordinary weekday. The
-# catalogue prices these off the Notdienst rate rather than an uplift, because
-# in both markets a call-out at night is sold as a different service, not the
-# same service with a surcharge.
+# catalogue states the Notdienst hourly rate per country; the estimator turns
+# it into a factor on the trade's own rate (`notdienst_factor`) and carries
+# that factor in each labour line's `uplift`, like the condition and access
+# answers. Two things depend on it being a factor rather than a second rate:
+#
+#   * learning divides it out. Priced as a different rate with an uplift of
+#     1.0, one accepted night call-out taught 142.50 EUR/h as the business's
+#     weekday Sanitär rate (+58 % on every later quote) and 142.50 as the
+#     Türöffnung rate (x3.06);
+#   * it applies on top of the business's own rates. Priced as a rate, it was
+#     skipped whenever the pro's own hourly or a learned rate priced the line,
+#     so a Sunday Rohrbruch cost exactly the weekday price while the quote
+#     still announced surcharges.
 OUT_OF_HOURS = {"nacht_sonntag"}
+
+# The slots `notdienst_factors` can price (E2 part 2). Their keys are the
+# `zeit` answer values themselves; "regulaer" has no entry and no factor. The
+# bare Notdienst checkbox (`emergency`) has no slot of its own and prices as
+# "nacht_sonntag", which is what it has always meant: the Notdienst rate.
+NOTDIENST_SLOTS = ("abend", "nacht_sonntag")
+NOTDIENST_DEFAULT_SLOT = "nacht_sonntag"
+
+# The note that says the Notdienst rate is in the positions. Attached only
+# when the factor was actually applied.
+NOTDIENST_NOTE = "nacht_zuschlag"
+# Its evening sibling. The night note names "Nacht, Sonn- und Feiertag", which
+# is wrong on an evening quote. The catalogue may carry its own wording under
+# this key; until it does, the estimator's fallback below is used.
+ABEND_NOTE = "abend_zuschlag"
+ENGINE_NOTES = {
+    ABEND_NOTE: {"severity": "low",
+                 "de": "Abend- und Samstagszuschlag ist in den Positionen enthalten."},
+}
+
+# What the other setup lines of the same trade keep when several positions
+# share one visit (E7, eng-08 / calc-03): the dearest setup line stays whole,
+# every further one is billed at a quarter. A second template in the same flat
+# still has its own masking and clean-up, but not a second drive and unload.
+SETUP_MERGE_SHARE = 0.25
+SETUP_MERGE_SUFFIX = " (weitere Position, 25 %)"
 
 # What an unanswered form is priced at, and — deliberately the same thing —
 # what the market bands were validated at. Anything absent falls back to the
@@ -121,8 +190,24 @@ DEFAULT_ANSWER = {"condition": "renovierung_leer", "access": "eg_oder_lift"}
 # silently, because a quote that hit the ceiling is one to look at by hand.
 MAX_UPLIFT = 3.0
 
+# § 12 Abs. 3 Nr. 1 Satz 2 UStG (gesetze-im-internet.de, read 23.12.2026):
+# "Die Voraussetzungen des Satzes 1 gelten als erfüllt, wenn die installierte
+# Bruttoleistung der Photovoltaikanlage laut Marktstammdatenregister nicht mehr
+# als 30 Kilowatt (peak) beträgt oder betragen wird". Nr. 4 extends the 0 % to
+# "die Installation von Photovoltaikanlagen sowie der Speicher". Also restated
+# in the BMF-Schreiben of 27.02.2023, III C 2 - S 7220/22/10002 :010.
+PV_ZERO_MAX_KWP = 30.0
 
-def _variant_effects(job: dict, answers: dict) -> tuple:
+
+def _by_answer(q: dict, table: Optional[dict], given: Any):
+    """The row of an answer-keyed table for `given`. A yes/no question reads
+    "ja", "false", 1 and True alike (`services.answer_match`, Wave C merge);
+    every other answer is its own string, as it always was."""
+    return answer_match.by_answer(q.get("type"), table, given)
+
+
+def _variant_effects(job: dict, answers: dict,
+                     shared: Optional[dict] = None) -> tuple:
     """What the answered form does to hours, material and scope.
 
     Returns the additive labour uplift, the additive material uplift, the
@@ -130,6 +215,11 @@ def _variant_effects(job: dict, answers: dict) -> tuple:
     lose their tip fee, and the questions that carried any of it — the last so
     that `answers_applied` can name them instead of the pro having to guess
     which of five taps was the one that mattered.
+
+    `shared` is the condition and access the estimate actually uses (after
+    defaults). A question carrying `uplift_void_if` adds nothing when that
+    answer already prices the same cost — "Voll möbliert" in a flat answered
+    "bewohnt" is the furniture the occupancy uplift already pays for.
     """
     up = [0.0, 0.0]
     mat = [0.0, 0.0]
@@ -141,23 +231,20 @@ def _variant_effects(job: dict, answers: dict) -> tuple:
         if q["key"] not in answers:
             continue
         given = answers[q["key"]]
-        # JSON keys are strings, and a bool answer arrives as True/False. Both
-        # spellings are accepted so a checkbox can carry an uplift.
+        # JSON keys are strings, and a bool answer arrives as True/False (or,
+        # from a stored or hand-built request, "ja"/"false"/1): `_by_answer`
+        # reads every spelling, so a checkbox can carry an uplift.
         moved = False
-        for field, sink in (("uplift", up), ("material_uplift", mat)):
-            table = q.get(field) or {}
-            rng = table.get(given)
-            if rng is None:
-                rng = table.get(str(given))
+        void = any((shared or {}).get(ax) in keys
+                   for ax, keys in (q.get("uplift_void_if") or {}).items())
+        for field, sink in (() if void else (("uplift", up), ("material_uplift", mat))):
+            rng = _by_answer(q, q.get(field), given)
             if rng:
                 sink[0] += float(rng[0])
                 sink[1] += float(rng[1])
                 moved = True
         for field, sink in (("drops", dropped), ("drops_disposal", no_disposal)):
-            table = q.get(field) or {}
-            keys = table.get(given)
-            if keys is None:
-                keys = table.get(str(given))
+            keys = _by_answer(q, q.get(field), given)
             if keys:
                 sink.update(keys)
                 moved = True
@@ -165,6 +252,73 @@ def _variant_effects(job: dict, answers: dict) -> tuple:
             priced.append(q["key"])
 
     return tuple(up), tuple(mat), dropped, no_disposal, priced
+
+
+def _debris_effects(job: dict, answers: dict) -> tuple[tuple[float, float], list[str]]:
+    """The factor the answers put on the job's debris, and which questions did.
+
+    Wave D (gar-12): a hedge cut on one side, a fruit tree, a small pool and a
+    footpath went on carrying the default tonnage while their labour moved.
+    `debris_uplift` is additive like every other answer table, in a pool of
+    its own (labour uplift never reached the tip), floored at no debris.
+    Mirrors `tools/catalogue/engine.py`.
+    """
+    lo = hi = 0.0
+    priced: list[str] = []
+    for q in job.get("guided_form") or []:
+        if q["key"] not in answers or not q.get("debris_uplift"):
+            continue
+        rng = _by_answer(q, q["debris_uplift"], answers[q["key"]])
+        if rng and any(rng):
+            lo += float(rng[0])
+            hi += float(rng[1])
+            priced.append(q["key"])
+    return (max(1 + lo, 0.0), max(1 + hi, 0.0)), priced
+
+
+def op_qty(job: dict, op: dict, qty: float, answers: Optional[dict]) -> float:
+    """The quantity one operation is priced at (`qty_from`, catalogue Wave C).
+
+    The job's quantity unless the operation says otherwise: once per job, k x
+    the square root of the job's quantity, or a second number on the form —
+    at the question's default while it is unanswered, which is what the band
+    was checked at. The arithmetic is `services.op_quantity.op_qty`, the one
+    implementation the generator, its harness and its checks use too.
+    """
+    rule = op.get("qty_from") or ""
+    key = op_quantity.source_question(rule)
+    if key is None:
+        return op_quantity.op_qty(rule, qty)
+    q = next((x for x in job.get("guided_form") or [] if x["key"] == key), {})
+    return op_quantity.op_qty(rule, qty, (answers or {}).get(key), q.get("default"),
+                              parse=parse_number)
+
+
+def _added_operations(job: dict, answers: dict) -> tuple[set, set, list]:
+    """Operations that exist only for an answer (`adds`), and which are in.
+
+    The reverse of `drops`: a gate on a fence, an old surface to break out
+    under new paving, a 24-hour standby on a winter service. Such an
+    operation is skipped unless the answer that adds it was given — the
+    default answer may not add anything (`schema.validate_questions`), so a
+    form left at its defaults prices exactly what the market band was
+    checked at. Returns the gated keys, the added keys and the questions
+    that added something (for `answers_applied`).
+    """
+    gated: set[str] = set()
+    added: set[str] = set()
+    priced: list[str] = []
+    for q in job.get("guided_form") or []:
+        table = q.get("adds") or {}
+        for keys in table.values():
+            gated.update(keys)
+        if not table or q["key"] not in answers:
+            continue
+        keys = _by_answer(q, table, answers[q["key"]])
+        if keys:
+            added.update(keys)
+            priced.append(q["key"])
+    return gated, added, priced
 
 
 @lru_cache(maxsize=1)
@@ -192,11 +346,20 @@ _FOLD = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "ß": "s",
 # end of the second row rather than in the middle of it.
 OFFERED_TRADES = (
     "maler", "fliesen", "elektrik", "sanitaer", "garten", "montage", "reinigung",
-    # Each has sourced market bands and its own hourly rates in the catalogue,
-    # so offering them prices nothing that was not already priced. The trades
-    # below these (one to three jobs each) stay hidden: a trade card that
-    # opens onto one template promises a calculator that is not there.
+    # Each has its own hourly rates in the catalogue, and since catalogue
+    # Wave C every Dach and Heizung template asks its own price drivers and
+    # names its market sources in `sources` (geb-17). Not every band is
+    # sourced in both countries — `confidence` says where it is not. The
+    # trades below these (one to three jobs each) stay hidden: a trade card
+    # that opens onto one template promises a calculator that is not there.
     "boden", "fenster", "dach", "heizung",
+    # Catalogue Wave D (inn-01, svc-17, mon-10): the size rule above gives way
+    # to the forms. Every job these offer asks at least two price drivers and
+    # names a dated source (`sources`); `confidence` says where a band rests
+    # on one page or one country. Polster stays hidden: one template is still
+    # a card onto a single calculator. Küche too: its two jobs were folded
+    # into `montage.kueche` (`superseded_by`).
+    "trockenbau", "maurer", "abriss", "tischler", "umzug",
 )
 
 # What to call them. The catalogue keys are terse and `elektrik` is the trade
@@ -211,11 +374,13 @@ TRADE_LABELS = {
     "sanitaer": "Sanitär", "garten": "Garten", "montage": "Montage",
     "reinigung": "Reinigung",
     "boden": "Boden", "fenster": "Fenster", "dach": "Dach", "heizung": "Heizung",
+    "trockenbau": "Trockenbau", "maurer": "Maurer", "abriss": "Abriss",
+    "tischler": "Tischler", "umzug": "Umzug",
 }
 
 
 def jobs(*, trade: Optional[str] = None, group: Optional[str] = None,
-         include_hidden: bool = False) -> list[dict]:
+         include_hidden: bool = False, country: Optional[str] = None) -> list[dict]:
     """Job types, narrowed to the trades on offer unless asked otherwise.
 
     `include_hidden` exists for the tools that must see everything — export,
@@ -224,7 +389,14 @@ def jobs(*, trade: Optional[str] = None, group: Optional[str] = None,
     """
     out = catalogue()["jobs"]
     if not include_hidden:
-        out = [j for j in out if j["trade"] in OFFERED_TRADES]
+        # A job folded into another, or one without a sourced band yet
+        # (`hidden`, Wave D), is off the picker even in an offered trade.
+        out = [j for j in out if j["trade"] in OFFERED_TRADES and not j.get("hidden")]
+    if country:
+        # Wave D: a job priced for one country only (the German Zählerschrank
+        # has no Austrian band) is not offered in the other.
+        band = "market_band_at" if country == "AT" else "market_band_de"
+        out = [j for j in out if j.get(band)]
     if trade:
         out = [j for j in out if j["trade"] == trade]
     if group:
@@ -241,15 +413,229 @@ def get_job(job_key: str) -> Optional[dict]:
 
 
 def rate_key(job: dict, op: dict) -> str:
-    """The `pro_rates.key` this operation learns from.
+    """The `pro_rates.key` this operation learns from: `{job_key}.{op_key}`.
 
     The catalogue does not carry rate keys — it is a physical model of hours
-    and material, deliberately free of anyone's prices. The join to a business's
-    own pricing is made here, by convention, so a pro who overrides
-    "elektrik.steckdose_setzen" once has it applied on every job that contains
-    that operation.
+    and material, deliberately free of anyone's prices. The join to a
+    business's own pricing is made here, by convention.
+
+    Scoped to the job, not the trade. It used to be `{trade}.{op_key}`, and 69
+    of those keys were shared by 104 of the 149 jobs with different units and
+    a different amount of work behind one unit: `sanitaer.montage` is 0.5-1 h
+    per tap (79.99 EUR) and 10-18 h per bathroom (1,493.10 EUR), `garten.aushub`
+    is per m² on a patio and per pool on a pool. One accepted bathroom then priced the next WC swap
+    at 3,791 instead of 426 EUR, and one pool made a patio eleven times dearer.
+    A business's price for "Montage" only means something for the job it was
+    charged on.
+
+    Two keys stay trade-wide on purpose, because they are the same thing on
+    every job of the trade: the setup line at the hourly rate
+    (`setup_rate_key`) and the disposal lump sum (`disposal_rate_key`).
     """
-    return f"{job['trade']}.{op['key']}"
+    return f"{job['key']}.{op['key']}"
+
+
+def rate_trade(job: dict) -> str:
+    """The trade whose hourly rate prices this job.
+
+    Usually the job's own trade. A job may name another (`rate_trade`, e.g.
+    "glaser" inside Fenster, "garten_pflege" / "galabau" inside Garten) when
+    the catalogue carries a rate under that key; a key the catalogue has no
+    rate for falls back to the trade, so a half-exported catalogue cannot
+    leave a job without a rate. The same key scopes the trade-wide learned
+    rates, so a Glaser Stundensatz never learns into `fenster.stundensatz`.
+    """
+    rt = job.get("rate_trade")
+    if rt:
+        rates = catalogue().get("hourly_rates") or {}
+        if any(rt in (rates.get(c) or {}) for c in ("AT", "DE")):
+            return rt
+    return job["trade"]
+
+
+def _hourly_band(cat: dict, country: str, job: dict) -> tuple[float, float]:
+    table = cat["hourly_rates"][country]
+    pair = table.get(rate_trade(job)) or table[job["trade"]]
+    return _rng(pair)
+
+
+def setup_rate_key(job: dict) -> str:
+    """The hourly rate of the trade, shared by every job's setup line."""
+    return f"{rate_trade(job)}.stundensatz"
+
+
+def disposal_rate_key(job: dict) -> str:
+    """The disposal lump sum, priced from the tonnage on every job."""
+    return f"{rate_trade(job)}.entsorgung"
+
+
+def min_callout_rate_key(job: dict) -> str:
+    """The Mindesteinsatz line's key. Deliberately not in `rate_key_index`:
+    a top-up to a minimum is not a price for any work, so it never teaches."""
+    return f"{rate_trade(job)}.mindesteinsatz"
+
+
+def container_rate_key(size: str) -> str:
+    """The container line's key, by size. Never learned (not in the index)."""
+    return f"container.{size}"
+
+
+def never_learned(key: Optional[str]) -> bool:
+    """Keys of lines that are not a price for work and must never teach a
+    rate, whatever else claims them (a quote template line, say): the
+    Mindesteinsatz top-up, the container, fixed fees."""
+    if not key:
+        return False
+    if key.endswith(".mindesteinsatz") or key.startswith("container."):
+        return True
+    job_key, _, op_key = key.rpartition(".")
+    job = get_job(job_key) if job_key else None
+    if job:
+        op = next((o for o in job["operations"] if o["key"] == op_key), None)
+        if op is not None and op.get("fee_net") is not None:
+            return True
+    return False
+
+
+def printed_cents(ln: dict) -> int:
+    """A line's total in whole cents as the document prints it:
+    qty x (1 + waste) x unit price, rounded half up — what the `quote_lines`
+    trigger stores (numeric `round(..., 2)`).
+
+    Integer arithmetic (qty in thousandths, price in cents, waste in
+    ten-thousandths) so the card (estimateCardLogic.printedCents) gets the
+    same cent on every input; float rounding put the two a cent apart.
+    """
+    q = int(round(float(ln["qty"]) * 1000))
+    w = int(round((1 + float(ln.get("waste_factor") or 0)) * 10000))
+    c = int(round(float(ln["unit_price"]) * 100))
+    p = q * w * c                      # in units of 1e-7 cents
+    sign = -1 if p < 0 else 1
+    return sign * ((abs(p) + 5_000_000) // 10_000_000)
+
+
+def printed_net(lines) -> float:
+    """What these lines come to on the document, to the cent."""
+    return sum(printed_cents(ln) for ln in lines) / 100
+
+
+def hours_factor(job: dict, country: str) -> float:
+    """The job's per-country factor on all its hours (JobType.hours_factor)."""
+    return float((job.get("hours_factor") or {}).get(country, 1.0))
+
+
+def norm_unit(unit) -> str:
+    """A unit in one spelling, so `m²` and `m2`, `Stk` and `pcs` compare equal."""
+    u = str(unit or "").strip().lower().replace("²", "2").replace("³", "3")
+    return {"pcs": "stk", "stück": "stk", "st": "stk", "st.": "stk",
+            "pauschal": "psch", "pausch": "psch", "pauschale": "psch"}.get(u, u)
+
+
+@lru_cache(maxsize=1)
+def rate_key_index() -> dict:
+    """Every rate key the estimator can write, with its unit, job and trade.
+
+    What learning checks a quote line against: a key the catalogue does not
+    produce (a pre-083 `{trade}.{op}` key, a hand-typed one) or a line whose
+    unit was edited away from the catalogue's is not evidence about this rate.
+    Hidden trades included — a quote that cites one still teaches.
+    """
+    out: dict[str, dict] = {}
+    for job in catalogue()["jobs"]:
+        rt = rate_trade(job)
+        out[setup_rate_key(job)] = {"unit": "h", "job": None, "trade": rt}
+        out[disposal_rate_key(job)] = {"unit": "psch", "job": None, "trade": rt}
+        for op in job["operations"]:
+            rk = rate_key(job, op)
+            has_labour = any(op["hours_per_unit"])
+            entry = {"unit": op["unit"], "job": job["key"], "trade": job["trade"]}
+            if has_labour:
+                out[rk] = entry
+            if any(op["material_per_unit"]):
+                out[rk if not has_labour else f"{rk}.material"] = entry
+    return out
+
+
+def _optional_lines(job: dict, country: str, want_tier: int, added: set,
+                    inactive: set, qty: float, answers: dict, rates: dict, cat: dict,
+                    h_mid: float, notdienst: float, up: tuple, mat: tuple,
+                    cal: float) -> list[dict]:
+    """The optional operations no answer added, as unticked positions (E24).
+
+    The same arithmetic as a priced line in `estimate` — the catalogue mid
+    rate (or the operation's own trade rate, or the business's own rate for
+    the key), the answers' uplift unless `uplift_exempt`, the Notdienst
+    factor, the business's speed — and nothing that is per quote: the
+    catalogue gives an optional operation no debris, fee or container
+    (tools/catalogue/recur.py checks it). Labour and material are separate
+    lines, as everywhere else.
+    """
+    out: list[dict] = []
+    for op in job["operations"]:
+        if not op.get("optional") or op["key"] in added or op["key"] in inactive:
+            continue
+        if TIER_ORDER.get(op.get("tier_min", "basic"), 0) > want_tier:
+            continue
+        oq = op_qty(job, op, qty, answers)
+        if oq <= 0:
+            continue
+        hf = hours_factor(job, country)
+        hpu = tuple(h * hf for h in _rng(op["hours_per_unit"]))
+        mpu = _rng(op["material_per_unit"])
+        exempt = bool(op.get("uplift_exempt"))
+        op_rate = _op_trade_rate(cat, country, op)
+        nd = 1.0 if (exempt or op.get("weekday_rate")) else notdienst
+        rk = rate_key(job, op)
+        base = {"is_optional": True, "is_selected": False, "qty": round(float(oq), 2),
+                "unit": op["unit"], "rate_source": "catalogue", "optional_op": op["key"]}
+        if any(hpu):
+            lab_up = 1.0 if exempt else (up[0] + up[1]) / 2 * nd
+            own = _own_rate(rates, rk, op["unit"], [])
+            price = (own * lab_up if own is not None
+                     else _mid(hpu) * lab_up * (op_rate if op_rate is not None else h_mid))
+            out.append({**base, "kind": op["kind"] if op["kind"] in ("labor", "travel") else "labor",
+                        "description": op["label_de"], "waste_factor": 0.0,
+                        "unit_price": round(price * cal, 2), "uplift": round(lab_up * cal, 4),
+                        "rate_key": rk, "rate_source": "pro" if own is not None else "catalogue"})
+        if any(mpu):
+            mk = rk if not any(hpu) else f"{rk}.material"
+            mat_up = (mat[0] + mat[1]) / 2
+            own = _own_rate(rates, mk, op["unit"], [])
+            out.append({**base, "kind": "material",
+                        "description": op["label_de"] if not any(hpu)
+                        else f"{op['label_de']} — Material",
+                        "waste_factor": float(op.get("waste_factor") or 0),
+                        "unit_price": round((own if own is not None else _mid(mpu)) * mat_up, 2),
+                        "uplift": round(mat_up, 4), "rate_key": mk,
+                        "rate_source": "pro" if own is not None else "catalogue"})
+    for i, ln in enumerate(out, start=1):
+        ln["position"] = i
+    return out
+
+
+def _own_rate(rates: dict, key: str, unit: str, refused: list) -> Optional[float]:
+    """The business's own base rate for `key`, if it may price a line in `unit`.
+
+    `rates` values are either a bare amount (unit unknown, trusted) or a
+    mapping with `amount` and `unit` as `pro_rates` stores them. A rate whose
+    unit differs from the line's is refused and reported, never applied: a
+    price per m² on a line counted per piece is not a price, it is a typo
+    waiting to be sent.
+    """
+    val = rates.get(key)
+    if val is None:
+        return None
+    if isinstance(val, dict):
+        amount = parse_number(val.get("amount"))
+        have = val.get("unit")
+        if have and norm_unit(have) != norm_unit(unit):
+            refused.append(key)
+            return None
+    else:
+        amount = parse_number(val)
+    if amount is None or amount < 0:
+        return None
+    return amount
 
 
 def qty_question(job: dict) -> Optional[dict]:
@@ -389,6 +775,133 @@ def _norm_choice(val) -> str:
     return str(val or "").strip().lower()
 
 
+def notdienst_slot(job: dict, answers: Optional[dict]) -> Optional[str]:
+    """Which Notdienst slot the answers ask for, or None on a weekday.
+
+    Only on a job the catalogue marks `emergency_capable`. "abend" is a slot
+    only when the catalogue prices it (`notdienst_factors`); without that
+    table an evening costs what it always has, i.e. nothing extra here.
+    """
+    if not job.get("emergency_capable"):
+        return None
+    answers = answers or {}
+    zeit = _norm_choice(answers.get("zeit"))
+    if zeit in NOTDIENST_SLOTS:
+        return zeit
+    if as_bool(answers.get("emergency")):
+        return NOTDIENST_DEFAULT_SLOT
+    return None
+
+
+def notdienst_factor(cat: dict, country: str, job: dict,
+                     slot: Optional[str]) -> tuple[float, Optional[tuple[float, float]]]:
+    """The Notdienst factor for `slot`, as (mid, (lo, hi) or None).
+
+    From `notdienst_factors[country][slot]` when the catalogue has it (AK
+    Wien 2026 Installateur: 20:00 x1.97, Sunday x2.23 the weekday rate; see
+    rates-01/rates-04). Without the table the factor is today's: the flat
+    `hourly_notdienst` over the trade's weekday rate, mid to mid, and only for
+    "nacht_sonntag" — an evening was never a Notdienst before the table
+    existed, and a catalogue without it must price exactly as before.
+    Never below 1: a call-out out of hours is not cheaper.
+    """
+    if not slot:
+        return 1.0, None
+    table = (cat.get("notdienst_factors") or {}).get(country) or {}
+    pair = table.get(slot)
+    if pair:
+        lo, hi = _rng(pair)
+        lo, hi = max(min(lo, hi), 1.0), max(lo, hi, 1.0)
+        return (lo + hi) / 2, (lo, hi)
+    if slot != NOTDIENST_DEFAULT_SLOT:
+        return 1.0, None
+    nd = cat.get("hourly_notdienst", {}).get(country)
+    if not nd:
+        return 1.0, None
+    f = max(_mid(nd) / _mid(_hourly_band(cat, country, job)), 1.0)
+    return f, None
+
+
+def min_callout(cat: dict, country: str, job: dict) -> Optional[float]:
+    """The trade's minimum per call-out, net (mid of the catalogue's range).
+
+    `min_callout_net[country][trade]`, looked up by the rate trade first and
+    the job's trade second. None when the catalogue has no figure: then no
+    Mindesteinsatz line is written, exactly as before the field existed.
+    """
+    table = (cat.get("min_callout_net") or {}).get(country) or {}
+    pair = table.get(rate_trade(job)) or table.get(job["trade"])
+    if not pair:
+        return None
+    try:
+        v = _mid(pair) if isinstance(pair, (list, tuple)) else float(pair)
+    except (TypeError, ValueError, IndexError):
+        return None
+    return v if v > 0 else None
+
+
+def container_price(cat: dict, country: str, size: str,
+                    days=None) -> Optional[tuple[float, float, str]]:
+    """One container: `per_container + days x per_day`, as (price, days, label).
+
+    From `container_fee[country][size]` (KAEV Entgeltordnung 2026 for DE:
+    7-10 m³ skip 148.36 per container plus 2.21 per day, tonnage on top). The
+    days come from the operation (`disposal.days`), else from the fee entry
+    (`days` / `default_days`), else 0 — the catalogue states no hire period
+    and the estimator does not invent one. Values may be numbers or [lo, hi]
+    ranges (mid used). None when the country has no entry for the size.
+    """
+    entry = ((cat.get("container_fee") or {}).get(country) or {}).get(size)
+    if not isinstance(entry, dict):
+        return None
+
+    def _val(v) -> float:
+        if isinstance(v, (list, tuple)):
+            return _mid(v)
+        n = parse_number(v)
+        return n if n is not None else 0.0
+
+    per = _val(entry.get("per_container"))
+    per_day = _val(entry.get("per_day"))
+    d = parse_number(days)
+    if d is None:
+        d = parse_number(entry.get("days", entry.get("default_days")))
+    d = max(d or 0.0, 0.0)
+    price = per + d * per_day
+    if price <= 0:
+        return None
+    return price, d, entry.get("label_de") or CONTAINER_LABEL
+
+
+def _notdienst_fee_priced(job: dict, country: str, want_tier: int,
+                          dropped: set) -> bool:
+    """Whether this job prices a Notdienst-Anfahrt fee in `country` once the
+    Notdienst factor applies — an operation `estimate()` will price as a fee
+    line with `only_if: "notdienst"`."""
+    for op in job["operations"]:
+        if (op.get("fee_net") is not None and op.get("only_if") == "notdienst"
+                and TIER_ORDER.get(op.get("tier_min", "basic"), 0) <= want_tier
+                and not op.get("optional") and op["key"] not in dropped
+                and _fee_for(op, country)):
+            return True
+    return False
+
+
+def _fee_for(op: dict, country: str) -> Optional[tuple[float, float]]:
+    """An operation's fixed fee in `country`, net, or None (`fee_net`)."""
+    fee = (op.get("fee_net") or {}).get(country)
+    if not fee:
+        return None
+    try:
+        if isinstance(fee, (list, tuple)):
+            lo, hi = _rng(fee)
+        else:
+            lo = hi = float(fee)
+    except (TypeError, ValueError, IndexError):
+        return None
+    return (lo, hi) if hi > 0 else None
+
+
 def resolve_qty_detail(job: dict, answers: Optional[dict]) -> tuple[float, str]:
     """The quantity, and where it actually came from.
 
@@ -410,6 +923,40 @@ def resolve_qty_detail(job: dict, answers: Optional[dict]) -> tuple[float, str]:
     return _mid(job["typical_size"]), "typical_size"
 
 
+def _op_trade_rate(cat: dict, country: str, op: dict,
+                   region: Optional[str] = None) -> Optional[float]:
+    """The catalogue mid rate of the trade an OPERATION names (its own
+    `rate_trade`, Wave C), or None for the job's rate.
+
+    Not the job-level `rate_trade` (Wave B, `rate_trade(job)`), which picks
+    the rate class of the whole job — glaser, garten_pflege, galabau — and
+    which the setup merge and the Mindesteinsatz are counted per. This one
+    prices a single line inside the job at another trade's rate: the tiler
+    in a full bathroom is not priced at the plumber's rate, nor at the pro's
+    own hourly; a learned rate for the line still prices it."""
+    rt = op.get("rate_trade")
+    pair = (cat["hourly_rates"].get(country) or {}).get(rt) if rt else None
+    # The region factor (rates-06) applies to every catalogue rate, the other
+    # trade's included; 1.0 without a region.
+    return _mid(pair) * region_mod.factor(cat, country, region, rt) if pair else None
+def derive_answers(job: dict, answers: dict, qty: float) -> dict:
+    """The answers the catalogue derives from the quantity (`derive`).
+
+    Wave C (mal-07): "Mehr als 0,5 m² befallen" was a separate tap that could
+    disagree with the area typed above it, so a 0.4 m² job carried the
+    critical containment note whenever the form posted its default. A
+    question with `derive: {"qty_at_least": x}` is never asked; its answer is
+    `qty >= x`, whatever was posted.
+    """
+    out = None
+    for q in job.get("guided_form") or []:
+        rule = q.get("derive") or {}
+        if "qty_at_least" in rule:
+            out = dict(answers) if out is None else out
+            out[q["key"]] = qty >= float(rule["qty_at_least"])
+    return answers if out is None else out
+
+
 def resolve_qty(job: dict, answers: Optional[dict] = None) -> float:
     """Quantity from the answers, or the middle of the job's typical size.
 
@@ -419,20 +966,31 @@ def resolve_qty(job: dict, answers: Optional[dict] = None) -> float:
     return resolve_qty_detail(job, answers)[0]
 
 
+def _answer_or_default(job: dict, key: str, answers: Optional[dict]):
+    if answers and key in answers and answers[key] is not None:
+        return answers[key]
+    q = next((q for q in job.get("guided_form") or [] if q["key"] == key), None)
+    return q.get("default") if q else None
+
+
 def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT",
              tier: str = "standard", hourly: Optional[tuple[float, float]] = None,
              rates: Optional[dict] = None,
              rate_overrides: Optional[dict] = None,
              calibration: Optional[dict] = None,
-             qty_overrides: Optional[dict] = None) -> dict:
+             qty_overrides: Optional[dict] = None,
+             region: Optional[str] = None) -> dict:
     """Estimate one job.
 
     `answers` are the guided-form values. `rates` maps a rate key (see
-    `rate_key`) to the business's own EUR amount per unit and overrides the
-    catalogue default wherever it applies. It is a *base* rate — the price on
-    an ordinary job — and the condition, access and substrate uplift is
-    applied on top of it exactly as on the catalogue figure. Each line reports
-    that factor as `uplift`, which is what lets learning divide it back out.
+    `rate_key`) to the business's own EUR amount per unit — a bare number, or
+    `{"amount", "unit"}` as `pro_rates` stores it — and overrides the
+    catalogue default wherever it applies. A rate whose unit is not the
+    line's is refused (`rates_refused`). It is a *base* rate — the price on
+    an ordinary weekday job — and the condition, access, substrate and
+    Notdienst uplift is applied on top of it exactly as on the catalogue
+    figure. Each line reports that factor as `uplift`, which is what lets
+    learning divide it back out.
     `calibration` is what this business's own finished jobs have shown about
     its speed — see
     `services.calibration` — and scales the hours, setup included, because a
@@ -456,6 +1014,12 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     Keyed by rate key rather than by position index: checked across all 149
     job types, no estimate contains the same rate key twice, and an index
     shifts the moment an answer adds or drops an operation.
+
+    `region` (rates-06, catalogue Wave D) is a key from `services/region.py`
+    (AT-1 … AT-9, DE-0 … DE-9). It scales the catalogue hourly rate by the
+    catalogue's `region_factors` and nothing else: the pro's own `hourly`
+    and learned rates are their region already, and fees, material and
+    disposal are not hourly. None (the default) is factor 1.0.
     """
     cat = catalogue()
     job = get_job(job_key)
@@ -473,21 +1037,33 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # it can only have come from a stale form or a hand-built request. It is
     # discarded rather than applied: a caller must not be able to add 75 % to a
     # job by posting a field the screen does not show.
-    condition = answers.get("condition") if axis_for(job, "condition") else None
-    if condition not in mods["condition_uplift"]:
+    #
+    # And no default stands in for it either (Wave C merge). The default used
+    # to: a lock-out, a camera survey or a move was priced +12-25 % for
+    # "renovierung_leer" (and +0.4-0.8 h setup where messy), a condition
+    # nobody asked and nobody could answer. Without an axis the uplift is 0;
+    # the catalogue folded the old default into those jobs' own hours
+    # (tools/catalogue/axes.py `fold_none_axis_uplift`), so their prices
+    # stand. `condition`/`access` come back None for such a job.
+    has_cond = axis_for(job, "condition") is not None
+    has_acc = axis_for(job, "access") is not None
+    condition = answers.get("condition") if has_cond else None
+    if has_cond and condition not in mods["condition_uplift"]:
         condition = DEFAULT_ANSWER["condition"]
-    access = answers.get("access") if axis_for(job, "access") else None
-    if access not in mods["access_uplift"]:
+    access = answers.get("access") if has_acc else None
+    if has_acc and access not in mods["access_uplift"]:
         access = DEFAULT_ANSWER["access"]
     qty, qty_source = resolve_qty_detail(job, answers)
+    posted = answers
+    answers = derive_answers(job, answers, qty)
 
-    cond_up = _rng(mods["condition_uplift"][condition])
-    acc_up = _rng(mods["access_uplift"][access])
+    cond_up = _rng(mods["condition_uplift"][condition]) if has_cond else (0.0, 0.0)
+    acc_up = _rng(mods["access_uplift"][access]) if has_acc else (0.0, 0.0)
     # Dusty work in an occupied flat needs protection and daily cleanup; a
     # service call does not. `messy` is the catalogue's declaration of which
     # this is, and 25 of the job types set it False.
     setup_add = (_rng(mods["condition_setup_add"][condition])
-                 if job.get("messy", True) else (0.0, 0.0))
+                 if has_cond and job.get("messy", True) else (0.0, 0.0))
 
     # What the rest of the form costs. Until now the answer was "nothing": the
     # estimator read quantity, condition, access and the Notdienst flag, so a
@@ -496,7 +1072,22 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # price for an intact one. The catalogue now says what each answer costs
     # and this reads it. `variant_up` is the sum of what was answered.
     (variant_up, variant_mat, dropped, no_disposal,
-     priced_answers) = _variant_effects(job, answers)
+     priced_answers) = _variant_effects(job, answers,
+                                        {"condition": condition, "access": access})
+    gated, added, adds_priced = _added_operations(job, answers)
+    debris_factor, debris_priced = _debris_effects(job, answers)
+    adds_priced = adds_priced + [k for k in debris_priced if k not in adds_priced]
+    # Not priced: what an answer removed, and what only another answer adds.
+    # `dropped` stays the answers' removals, which is what the result reports.
+    inactive = dropped | (gated - added)
+    priced_answers = priced_answers + [k for k in adds_priced if k not in priced_answers]
+    # A number that sets an operation's quantity (`qty_from`, Wave C) moved
+    # the money when it was answered, so it is reported as applied rather
+    # than recorded.
+    priced_answers += sorted({k for op in job["operations"]
+                              if (k := op_quantity.source_question(op.get("qty_from")))
+                              and k in answers and op["key"] not in inactive
+                              and k not in priced_answers})
 
     # Additive, never multiplicative. Stacking multipliers produced a 5.7x
     # worst case in v0 that no customer would have signed. The variant uplifts
@@ -508,28 +1099,56 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     mat_lo = max(1 + variant_mat[0], 0.0)
     mat_hi = max(1 + variant_mat[1], 0.0)
 
-    out_of_hours = _norm_choice(answers.get("zeit")) in OUT_OF_HOURS
-    emergency = bool(
-        (as_bool(answers.get("emergency")) or out_of_hours) and job.get("emergency_capable"))
-
+    # The weekday base rate first, whoever sets it; Notdienst goes on top.
+    # The catalogue's rate is the national one; the region factor (rates-06)
+    # moves it to the region the work is in, before anything else uses it.
+    region = region_mod.valid(region, country)
+    region_factor = region_mod.factor(cat, country, region, rate_trade(job))
+    trade_rate = tuple(r * region_factor for r in _hourly_band(cat, country, job))
     safe_hourly = _clamp_hourly(hourly)
     if safe_hourly:
         h_lo, h_hi = safe_hourly
         rate_basis = "pro"
-    elif emergency:
-        h_lo, h_hi = _rng(cat["hourly_notdienst"][country])
-        rate_basis = "notdienst"
     else:
-        h_lo, h_hi = _rng(cat["hourly_rates"][country][job["trade"]])
+        h_lo, h_hi = trade_rate
         rate_basis = "catalogue"
-    h_mid = (h_lo + h_hi) / 2
+    # The Notdienst factor for the slot asked for (E2): per slot from
+    # `notdienst_factors` where the catalogue has them, else the old ratio of
+    # the flat Notdienst rate to the trade's weekday rate. It lands on the
+    # catalogue's rate, the pro's own hourly and learned rates alike, and
+    # every line carries it in `uplift` so that learning divides it out.
+    slot = notdienst_slot(job, answers)
+    notdienst, notdienst_band = notdienst_factor(cat, country, job, slot)
+    emergency = notdienst > 1.0
+    if emergency:
+        h_lo, h_hi = h_lo * notdienst, h_hi * notdienst
+        if rate_basis == "catalogue":
+            rate_basis = "notdienst"
+    # The base rate the lines are priced at; the factor rides in `uplift`.
+    h_mid = ((safe_hourly[0] + safe_hourly[1]) / 2 if safe_hourly
+             else _mid(trade_rate))
 
     work = [0.0, 0.0]
+    # The part of `work` on operations exempt from every uplift (E8): travel,
+    # workshop fabrication, report writing, scaffold rent. Kept apart so the
+    # range applies the Notdienst factor to the rest only.
+    work_exempt = [0.0, 0.0]
+    # Wave C: hours priced at a rate other than the job's own Notdienst-
+    # factored rate — another trade's (`rate_trade` on the operation) or the
+    # weekday rate on a night call-out (`weekday_rate`) — and their money.
+    work_alt = [0.0, 0.0]
+    alt_eur = [0.0, 0.0]
     material = [0.0, 0.0]
     debris_kg = [0.0, 0.0]
     disposal = [0.0, 0.0]
     lines: list[dict] = []
     op_notes: list[str] = []
+    # Fixed fees (`fee_net`) and containers, priced after the calibration:
+    # neither is hours, so a slow business's speed factor must not touch them.
+    fee_ops: list[tuple[dict, tuple[float, float]]] = []
+    containers: dict[str, Any] = {}
+    # Loaded volume of goods measured in m³ that leave the site (svc-13).
+    volume_m3 = 0.0
 
     def _line(**kw) -> None:
         kw.setdefault("waste_factor", 0.0)
@@ -549,13 +1168,33 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
 
     # Setup first: it is the position pros most often forget, and putting it at
     # the top of the quote is the point of separating it out at all.
-    setup = (float(job["setup_hours"][0]) + setup_add[0],
-             float(job["setup_hours"][1]) + setup_add[1])
-    setup_rate = rates.get(f"{job['trade']}.stundensatz")
-    _line(kind="labor", description=SETUP_LABEL, qty=_mid(setup), unit="h",
-          unit_price=setup_rate if setup_rate is not None else h_mid,
-          rate_key=f"{job['trade']}.stundensatz",
-          rate_source="pro" if setup_rate is not None else rate_basis)
+    hf = hours_factor(job, country)
+    setup = (float(job["setup_hours"][0]) * hf + setup_add[0],
+             float(job["setup_hours"][1]) * hf + setup_add[1])
+    refused: list[str] = []
+    # The pro's own hourly for this estimate ("Mein Stundensatz", E12) is the
+    # Stundensatz, so it prices the setup line ahead of a learned one: the
+    # card shows the figure it is priced at and the two must not disagree.
+    setup_rate = (None if safe_hourly
+                  else _own_rate(rates, setup_rate_key(job), "h", refused))
+    # The setup line is billed in hours, so the Notdienst factor is the whole
+    # of its uplift: 142.50 on a night call-out is 90.00 x 1.583, and learning
+    # takes the 90.00.
+    # Except where a Notdienst-Anfahrt fee is priced for this job: the setup
+    # line includes the drive, and that fee is the night premium on the
+    # call-out. Both would charge the night twice for one journey, so with
+    # the fee the setup stays at the weekday rate and the factor applies to
+    # the labour lines only. Without one (DE) the setup carries the factor.
+    setup_factor = (1.0 if emergency and _notdienst_fee_priced(
+        job, country, want_tier, inactive) else notdienst)
+    # A job may name its own setup wording (geb-18): a workshop, a desk or a
+    # drained heating system is not "Schutzmaßnahmen".
+    _line(kind="labor", description=job.get("setup_label_de") or SETUP_LABEL,
+          qty=_mid(setup), unit="h",
+          unit_price=(setup_rate if setup_rate is not None else h_mid) * setup_factor,
+          uplift=setup_factor, rate_key=setup_rate_key(job),
+          rate_source="pro" if setup_rate is not None else rate_basis,
+          line_role=ROLE_SETUP)
 
     for op in job["operations"]:
         if TIER_ORDER.get(op.get("tier_min", "basic"), 0) > want_tier:
@@ -567,43 +1206,108 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # have gone on passing while the app quoted something else. The
         # shipped catalogue has no optional operations today, which is exactly
         # why the drift was invisible.
-        if op.get("optional"):
+        # Unless an answer adds it (`adds`, Wave C): then it is priced like
+        # any other operation, as in the service variant of `adds`.
+        if op.get("optional") and op["key"] not in added:
             continue
         # An answer can remove an operation outright. "Belag wird beigestellt"
         # means the customer is buying the tiles, "Grünschnitt verbleibt vor
         # Ort" means nobody is paying a tip fee. Both were already printed on
         # the quote as assumptions while the total went on containing the cost
         # they said was not there.
-        if op["key"] in dropped:
+        if op["key"] in inactive:
+            continue
+        oq = op_qty(job, op, qty, answers)
+        if oq <= 0 and op.get("fee_net") is None:
             continue
 
-        hpu = _rng(op["hours_per_unit"])
+        # A fixed fee per quote (`fee_net`, e.g. the Notdienst-Anfahrt): one
+        # line at qty 1, never x the job's quantity, and only when its
+        # condition holds. An `only_if: "notdienst"` fee is a night/evening
+        # fee, so a weekday quote carries no line, and a country without a
+        # fee (DE has none) carries none either.
+        if op.get("fee_net") is not None:
+            if op.get("only_if") == "notdienst" and not emergency:
+                continue
+            fee = _fee_for(op, country)
+            if fee:
+                fee_ops.append((op, fee))
+                op_notes += op.get("note_keys") or []
+            if not any(op["hours_per_unit"]) and not any(op["material_per_unit"]):
+                continue
+        elif op.get("only_if") == "notdienst" and not emergency:
+            continue
+
+        hpu = tuple(h * hf for h in _rng(op["hours_per_unit"]))
         mpu = _rng(op["material_per_unit"])
         dpu = _rng(op["debris_kg_per_unit"])
         waste = float(op.get("waste_factor") or 0)
+        # A fee operation that also carries hours, at a quantity of 0.
+        if oq <= 0:
+            continue
+        # Wave C (Sanitär): the operation's own rate — another trade's
+        # catalogue rate (the operation's `rate_trade`, not the job's) — and
+        # no Notdienst factor on work done the next working day.
+        op_rate = _op_trade_rate(cat, country, op, region)
+        op_nd = 1.0 if op.get("weekday_rate") else notdienst
+        # E8: travel and off-site work (workshop, office, scaffold rent) is not
+        # harder in an occupied Altbau up a narrow stair, and the drive is not
+        # longer at night. `uplift_exempt` takes such an operation out of the
+        # condition, access, answer and Notdienst uplifts alike.
+        exempt = bool(op.get("uplift_exempt"))
+        op_lo, op_hi = (1.0, 1.0) if exempt else (up_lo, up_hi)
 
-        w_lo, w_hi = qty * hpu[0] * up_lo, qty * hpu[1] * up_hi
+        w_lo, w_hi = oq * hpu[0] * op_lo, oq * hpu[1] * op_hi
         work[0] += w_lo
         work[1] += w_hi
+        if op_rate is not None or op.get("weekday_rate"):
+            f = 1.0 if exempt else op_nd
+            r = op_rate if op_rate is not None else h_mid
+            work_alt[0] += w_lo
+            work_alt[1] += w_hi
+            alt_eur[0] += w_lo * r * f
+            alt_eur[1] += w_hi * r * f
+        elif exempt:
+            work_exempt[0] += w_lo
+            work_exempt[1] += w_hi
         # Waste applies to material only. Nobody buys 8% more labour.
-        material[0] += qty * mpu[0] * (1 + waste) * mat_lo
-        material[1] += qty * mpu[1] * (1 + waste) * mat_hi
+        material[0] += oq * mpu[0] * (1 + waste) * mat_lo
+        material[1] += oq * mpu[1] * (1 + waste) * mat_hi
 
         # Green waste that stays on site, spoil that stays on the plot: the
         # work of gathering it still happens, the tip fee does not. The note
         # attached to these answers has always said "der Entsorgungsanteil
         # entfällt"; until now only the note said it.
         d_lo, d_hi = ((0.0, 0.0) if op["key"] in no_disposal
-                      else (qty * dpu[0], qty * dpu[1]))
+                      else (oq * dpu[0] * debris_factor[0],
+                            oq * dpu[1] * debris_factor[1]))
         debris_kg[0] += d_lo
         debris_kg[1] += d_hi
         # Not all debris costs the same to be rid of: excavated soil is a
         # fraction of Bauschutt, Sperrmüll is a multiple of it.
+        # `disposal.type` names the waste stream where the catalogue states
+        # one (E11: baumischabfall, altholz_a4, ...); `debris_type` otherwise.
+        disp_spec = op.get("disposal") if isinstance(op.get("disposal"), dict) else {}
+        dtype = disp_spec.get("type") or op.get("debris_type", "bauschutt")
         rate = _rng(cat["disposal_per_tonne"][country].get(
-            op.get("debris_type", "bauschutt"),
-            cat["disposal_per_tonne"][country]["bauschutt"]))
+            dtype, cat["disposal_per_tonne"][country]["bauschutt"]))
         disposal[0] += d_lo / 1000 * rate[0]
         disposal[1] += d_hi / 1000 * rate[1]
+        # A container, once per quote whatever number of positions fill it.
+        # Only for debris that actually leaves the site.
+        if disp_spec.get("container") and d_hi > 0:
+            size = str(disp_spec["container"])
+            priced = container_price(cat, country, size, disp_spec.get("days"))
+            if priced:
+                # svc-13: goods measured in m³ (a clearance) fill skips by
+                # volume, not weight — 30 m³ of Sperrmüll is three 10 m³
+                # skips, not one. Only where the fee states a capacity.
+                n = _skips_by_volume(cat, country, size, op, qty)
+                priced = (*priced, n)
+                if size not in containers or priced[0] * n > containers[size][0] * containers[size][3]:
+                    containers[size] = priced
+        if d_hi > 0 and norm_unit(op["unit"]) == "m3":
+            volume_m3 += qty
 
         op_notes += op.get("note_keys") or []
 
@@ -619,7 +1323,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         has_material = any(mpu)
 
         if has_labour:
-            own = rates.get(rk)
+            own = _own_rate(rates, rk, op["unit"], refused)
             # The uplift is carried in the unit price, not applied later. A
             # position that reads 0.07 h/m² on a job quoted at 0.10 h/m² is a
             # position the customer can argue down to the wrong number.
@@ -631,22 +1335,26 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             # as-is meant that from the first accepted quote on, the answers
             # the form presents as the biggest price levers moved nothing but
             # the setup hours.
-            lab_up = (up_lo + up_hi) / 2
+            #
+            # The Notdienst factor joins it for the same reason: it is a price
+            # on top of the base, on the catalogue's rate and the pro's alike.
+            lab_up = 1.0 if exempt else (up_lo + up_hi) / 2 * op_nd
             _line(kind=kind if kind != "material" else "labor",
-                  description=op["label_de"], qty=qty, unit=op["unit"],
+                  description=label_for(op, country), qty=oq, unit=op["unit"],
                   unit_price=(own * lab_up if own is not None
-                              else _mid(hpu) * lab_up * h_mid),
+                              else _mid(hpu) * lab_up
+                              * (op_rate if op_rate is not None else h_mid)),
                   uplift=lab_up, rate_key=rk,
                   rate_source="pro" if own is not None else "catalogue")
 
         if has_material:
             mat_rk = rk if not has_labour else f"{rk}.material"
-            own = rates.get(mat_rk)
+            own = _own_rate(rates, mat_rk, op["unit"], refused)
             mat_up = (mat_lo + mat_hi) / 2
             _line(kind="material",
-                  description=op["label_de"] if not has_labour
-                  else f"{op['label_de']} — Material",
-                  qty=qty, unit=op["unit"],
+                  description=label_for(op, country) if not has_labour
+                  else f"{label_for(op, country)} — Material",
+                  qty=oq, unit=op["unit"],
                   # Same rule as labour: the uplift rides in the unit price, so
                   # the positions the pro sends add up to the total the app
                   # showed them — on an own rate as on the catalogue's.
@@ -671,6 +1379,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     if cal != 1.0:
         setup = (setup[0] * cal, setup[1] * cal)
         work = [work[0] * cal, work[1] * cal]
+        work_exempt = [work_exempt[0] * cal, work_exempt[1] * cal]
+        work_alt = [work_alt[0] * cal, work_alt[1] * cal]
+        alt_eur = [alt_eur[0] * cal, alt_eur[1] * cal]
         for ln in lines:
             if ln["kind"] not in ("labor", "travel"):
                 continue
@@ -688,14 +1399,51 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
                 ln["uplift"] = ln["uplift"] * cal
 
     hours = (work[0] + setup[0], work[1] + setup[1])
-    labour = (hours[0] * h_lo, hours[1] * h_hi)
+    # E10: the range comes from one dimension, the hours, at one rate — the
+    # pro's own or the regional mid, with the Notdienst factor on top. It used
+    # to multiply the cheapest rate by the fastest hours and the dearest by the
+    # slowest, which made it about 3x wide (median hi/lo 3.05 over 128 jobs)
+    # and put its midpoint about 7 % above the positions the pro sends. A
+    # business has one rate; the rate band is regional uncertainty, reported
+    # apart in `hourly_used`.
+    h_eff = h_mid * notdienst
+    labour = tuple((work[i] - work_exempt[i] - work_alt[i]) * h_eff
+                   + work_exempt[i] * h_mid + alt_eur[i]
+                   + setup[i] * h_mid * setup_factor for i in (0, 1))
     total = (labour[0] + material[0] + disposal[0],
              labour[1] + material[1] + disposal[1])
 
     if disposal[1] > 0:
-        _line(kind="other", description=DISPOSAL_LABEL, qty=1, unit="psch",
-              unit_price=_mid(disposal), rate_key=f"{job['trade']}.entsorgung",
+        _line(kind="other",
+              description=DISPOSAL_WEIGHT_LABEL if containers else DISPOSAL_LABEL,
+              qty=1, unit="psch",
+              unit_price=_mid(disposal), rate_key=disposal_rate_key(job),
               rate_source="catalogue")
+
+    # E11: one container per quote, priced per container plus hire days. The
+    # dearest if the job names several sizes: one skip goes to the site.
+    container_line = None
+    if containers:
+        size, (price, days, label, n) = max(containers.items(),
+                                            key=lambda kv: kv[1][0] * kv[1][3])
+        _line(kind="other", description=label, qty=n, unit="psch" if n == 1 else "Stk",
+              unit_price=price, rate_key=container_rate_key(size),
+              rate_source="catalogue", line_role=ROLE_CONTAINER)
+        container_line = {"size": size, "days": days, "price": round(price, 2),
+                          **({"count": n} if n > 1 else {})}
+        total = (total[0] + price * n, total[1] + price * n)
+
+    # Fixed fees, once each, at the middle of their range (one dimension:
+    # the range's spread is the hours, not the fee).
+    for op, fee in fee_ops:
+        price = (fee[0] + fee[1]) / 2
+        _line(kind="other", description=(label_for(op, country) if op.get("label_de")
+                                         else NOTDIENST_FEE_LABEL),
+              qty=1, unit=op.get("unit") or "psch", unit_price=price,
+              rate_key=rate_key(job, op), rate_source="catalogue",
+              line_role=(ROLE_NOTDIENST_FEE if op["key"] == "notdienst_anfahrt"
+                         else ROLE_FEE))
+        total = (total[0] + price, total[1] + price)
 
     # ── the pro's own unit prices, for this calculation only ──
     #
@@ -739,22 +1487,93 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     lines_net = sum(
         ln["qty"] * (1 + ln["waste_factor"]) * ln["unit_price"] for ln in lines)
 
+    # ── E6: the minimum per call-out ──
+    #
+    # A single small job used to quote below what one visit costs (one
+    # Rauchmelder 78 EUR net against about 167 for Anfahrt plus an hour, AK
+    # Wien 2026). Where the catalogue states `min_callout_net` for the trade,
+    # a visible "Mindesteinsatz" line tops the positions up to it. It is a
+    # line, not a hidden floor, so the pro can see it and take it out; and it
+    # is never learned (its key is not in `rate_key_index`). Several positions
+    # of one trade on one quote get one top-up between them, not one each:
+    # see `merge_quote_lines`.
+    # The job without the top-up: what the market bands measure. The
+    # Mindesteinsatz is a per-visit floor, not a price for the work, so a
+    # single switch below the minimum still reads "im Band" (E6/E10).
+    lines_net_work = lines_net
+    total_work = total
+    floor = min_callout(cat, country, job)
+    printed = printed_net(lines)
+    if floor is not None and printed < floor - 0.005:
+        # Computed, not typed: the top-up is the gap to the minimum, so a
+        # price override on it would be a second, disagreeing minimum. To do
+        # without it the pro unticks it.
+        _line(kind="other", description=MIN_CALLOUT_LABEL, qty=1, unit="psch",
+              # To the cent from the positions as printed, so the document
+              # adds up to the minimum exactly rather than a cent either way.
+              unit_price=round(floor - printed, 2),
+              rate_key=min_callout_rate_key(job),
+              rate_source="catalogue", line_role=ROLE_MIN_CALLOUT)
+        lines_net += lines[-1]["unit_price"]
+        total = (max(total[0], lines_net), max(total[1], lines_net))
+
     # Four places is what numeric(8,4) on quote_lines.uplift holds, and more
     # than enough: learning divides a two-decimal price by it.
     for ln in lines:
         ln["uplift"] = round(ln["uplift"], 4)
 
-    notes = notes_for(job, answers, extra_keys=op_notes,
-                      emergency=emergency, country=country)
+    # ── Wave D (E24): optional positions, outside the price ──
+    #
+    # An `optional` operation no answer added is not in the price (above) but
+    # is a position the pro can offer: "wird gesondert angeboten" with a
+    # number on it. Priced like any line — same rate, own rate, uplift and
+    # speed — and returned apart, unticked (`is_selected` False), so nothing
+    # that sums `lines` (the total, the band, the card, the merge) sees it.
+    # The card ticks it into the quote as an "Auf Wunsch" position.
+    optional_lines = _optional_lines(job, country, want_tier, added, inactive, qty,
+                                     answers, rates, cat, h_mid, notdienst,
+                                     (up_lo, up_hi), (mat_lo, mat_hi), cal)
+
+    # ── VAT that follows from the job, not from the business ──
+    #
+    # A German PV installation for the operator of a system on or near a
+    # dwelling is taxed at 0 % (§ 12 Abs. 3 UStG; the BMF-Schreiben of
+    # 27.02.2023 presumes the conditions met up to 30 kW(peak) gross in the
+    # Marktstammdatenregister and extends the rate to the installation). The
+    # estimate used to carry the business's 19 %, so the customer's price was
+    # shown 19 % too high. The lines carry the treatment so the quote created
+    # from them is taxed the same way; the customer on the quote can still
+    # override it (a Kleinunternehmer, a cross-border customer).
+    vat_treatment = None
+    vat_note = None
+    if country == "DE" and job.get("vat_treatment_de") == "pv_zero":
+        if qty <= PV_ZERO_MAX_KWP:
+            vat_treatment = "zero"
+            vat_note = "nullsteuersatz_pv"
+            for ln in lines + optional_lines:
+                ln["tax_treatment"] = "zero"
+        else:
+            vat_note = "pv_ust_pruefen"
+
+    notes = notes_for(job, answers,
+                      extra_keys=op_notes + ([vat_note] if vat_note else []),
+                      emergency=emergency, country=country, slot=slot)
 
     return {
         "job": {
-            "key": job["key"], "label_de": job["label_de"], "unit": job["unit"],
+            "key": job["key"], "label_de": label_for(job, country), "unit": job["unit"],
             "trade": job["trade"], "group": job["group"], "segment": job["segment"],
-            "confidence": job["confidence"],
+            "confidence": confidence_for(job, country),
             "site_visit_required": job["site_visit_required"],
-            "quote_mode": job["quote_mode"],
-            "small_job_premium": job["small_job_premium"],
+            # `quote_mode` is gone (geb-24): it was `site_visit_required`
+            # spelled a second way, and nothing priced or printed by it.
+            # `small_job_premium` is no longer echoed (mal-13): it is a
+            # generator statistic that no arithmetic applies, and sent beside
+            # the price it read as a factor on it. Since Wave D the catalogue
+            # no longer carries it either.
+            # Whose hourly rate this is and which trade a Mindesteinsatz and a
+            # setup merge are counted per (E6, E7).
+            "rate_trade": rate_trade(job),
         },
         "qty": round(qty, 2),
         # Where the number actually came from, not what shape the job is.
@@ -770,7 +1589,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # Echoed so the stored estimate keeps the inputs that produced it.
         # When a coefficient turns out wrong, the answer that should have
         # caught it is almost always in here.
-        "answers_echo": dict(answers),
+        "answers_echo": dict(posted),
         "catalogue_version": cat["version"],
         "calibration": ({"hours_factor": cal,
                          "scope": (calibration or {}).get("scope"),
@@ -780,16 +1599,40 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         "country": country, "tier": tier,
         "condition": condition, "access": access,
         "emergency": emergency, "rate_basis": rate_basis,
+        # What the Notdienst answer multiplied every labour line by (1.0 on a
+        # weekday). Already inside each line's `uplift`.
+        "notdienst_factor": round(notdienst, 4),
+        # Which slot priced it ("abend", "nacht_sonntag") and the catalogue's
+        # factor range for it, when the catalogue states one.
+        "notdienst_slot": slot if emergency else None,
+        "notdienst_factor_range": ([round(notdienst_band[0], 4),
+                                    round(notdienst_band[1], 4)]
+                                   if emergency and notdienst_band else None),
+        # The one rate the range is computed at (E10), Notdienst included.
+        "hourly_mid": round(h_eff, 2),
+        # rates-06: the region priced in and the factor it put on the
+        # catalogue rate. 1.0 when the pro's own Stundensatz priced the job
+        # (it is never scaled) or the region has no factor.
+        "region": region,
+        "region_factor": round(region_factor if rate_basis != "pro" else 1.0, 4),
+        # E6: the trade's minimum per call-out, net, or None. Sent so the
+        # card and the multi-position quote can apply it once per trade.
+        "min_callout_net": round(floor, 2) if floor is not None else None,
+        # E11: the one container this estimate prices, or None.
+        "container_fee": container_line,
         "hours": [round(hours[0], 2), round(hours[1], 2)],
         "setup_hours": [round(setup[0], 2), round(setup[1], 2)],
         "hourly_used": [round(h_lo, 2), round(h_hi, 2)],
         "labour": [round(labour[0], 2), round(labour[1], 2)],
         "material": [round(material[0], 2), round(material[1], 2)],
         "debris_kg": [round(debris_kg[0]), round(debris_kg[1])],
-        "container": _container(debris_kg[1]),
+        "container": _container(debris_kg[1], volume_m3),
         "disposal": [round(disposal[0], 2), round(disposal[1], 2)],
         "total_net": [round(total[0], 2), round(total[1], 2)],
         "lines_net": round(lines_net, 2),
+        # The positions without the Mindesteinsatz top-up. Equal to
+        # `lines_net` when there is none. What band checks compare.
+        "lines_net_before_minimum": round(lines_net_work, 2),
         # Which positions the pro corrected by hand. Empty on an untouched
         # estimate, which is the only state in which total_net is purely the
         # model's own arithmetic.
@@ -801,18 +1644,114 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # catalogue. Zero means lines_net should sit inside total_net; above
         # zero means the two are measuring different things on purpose.
         "rates_applied": sum(1 for ln in lines if ln["rate_source"] == "pro"),
-        "per_unit": ([round(total[0] / qty, 2), round(total[1] / qty, 2)]
+        # Own rates that were not used because their unit is not the line's.
+        "rates_refused": sorted(set(refused)),
+        # Of the work, without the Mindesteinsatz top-up: the figure the
+        # market band is quoted in.
+        "per_unit": ([round(total_work[0] / qty, 2), round(total_work[1] / qty, 2)]
                      if qty else None),
         # Copied. `catalogue()` is lru_cached, so this handed the caller a
         # live reference into the process-wide catalogue: one `r["market_band"][0] = 999`
         # anywhere and every later estimate for that job carried it, for the
         # life of the process.
-        "market_band": list(job["market_band_at"] if country == "AT" else job["market_band_de"]),
+        "market_band": net_band(job, country),
         "band_basis": job["band_basis"],
         "lines": lines,
+        # Wave D (E24): positions the pro may offer on top, not in any total.
+        "optional_lines": optional_lines,
         "notes": notes,
         "assumptions": assumptions_text(notes),
+        # None: the business's own treatment applies. "zero": this job is
+        # 0 % in this country whatever the business's standard rate is.
+        "vat_treatment": vat_treatment,
     }
+
+
+def confidence_for(job: dict, country: Optional[str] = None) -> str:
+    """How far this job's band can be trusted in `country` (E17, int-08):
+    the declared confidence, capped by what that country's own sources earn
+    (`confidence_by_country`, derived in tools/catalogue/sources.py). A DE
+    band backed only by Austrian pages is "low" in Germany. Without a
+    country, the declared one."""
+    by = job.get("confidence_by_country") or {}
+    return by.get(country) or job["confidence"]
+
+
+def net_band(job: dict, country: str = "AT") -> Optional[list]:
+    """The job's market band in `country`, net (E18). Every figure it is held
+    against is net, so a band recorded as gross (`band_vat`, written by
+    export.py) is divided by the country's standard rate (tax_rules.RATES).
+    The catalogue's bands are net or of unstated VAT today; this keeps the
+    check honest for one that is not. A new list each call: the result is
+    handed to callers who may change it."""
+    band = job["market_band_at"] if country == "AT" else job["market_band_de"]
+    if not band:
+        return None
+    if (job.get("band_vat") or {}).get(country) == "gross":
+        f = 1 + tax_rules.RATES[country]["standard"] / 100
+        return [round(band[0] / f, 2), round(band[1] / f, 2)]
+    return list(band)
+
+
+def market_rates(country: str, region: Optional[str] = None) -> dict:
+    """The catalogue's hourly market band per rate class, for "Ihr Satz vs.
+    Markt" on the card (rates-15, catalogue Wave D).
+
+    Each band is the national catalogue rate times the region factor (the
+    same arithmetic `estimate` prices with), with the constant's date and
+    source from `rate_meta`. `sourced` False means a model value nobody has
+    sourced: the card then says so rather than naming a source.
+    """
+    cat = catalogue()
+    country = country if country in ("AT", "DE") else "AT"
+    region = region_mod.valid(region, country)
+    meta = ((cat.get("rate_meta") or {}).get("hourly_rates") or {}).get(country) or {}
+    rates = {}
+    for cls, pair in (cat["hourly_rates"].get(country) or {}).items():
+        f = region_mod.factor(cat, country, region, cls)
+        m = meta.get(cls) or {}
+        rates[cls] = {"band": [round(pair[0] * f, 2), round(pair[1] * f, 2)],
+                      "national": list(pair), "factor": f,
+                      "as_of": m.get("as_of"), "source": m.get("source"),
+                      "source_url": m.get("source_url"),
+                      "sourced": bool(m.get("sourced")), "vat": "net"}
+    src = ((cat.get("region_factors") or {}).get("source") or {}).get(country)
+    return {"country": country, "region": region,
+            "region_label": region_mod.label(cat, country, region),
+            "region_source": src, "rates": rates}
+
+
+def app_open_qty(job: dict) -> float:
+    """The quantity the app opens a job with: 1 for a job priced per piece
+    (`band_basis == "total"`), else the survey's default, the middle of the
+    typical size."""
+    if job["band_basis"] == "total":
+        return 1.0
+    return _mid(job["typical_size"])
+
+
+def band_check(job_key: str, country: str = "AT") -> Optional[dict]:
+    """Does what the quote sends land in the job's market band? (E10, int-09)
+
+    Measured on `lines_net_before_minimum` — the positions the pro sends,
+    without the per-visit Mindesteinsatz top-up — per unit of the quantity
+    axis, at the size the app opens with. The range midpoint used to be the
+    figure checked, and it sat about 7 % above the positions (median
+    1.070), so a job could pass the check and quote below its band.
+    None when the job has no band in `country`.
+    """
+    job = get_job(job_key)
+    if not job:
+        raise LookupError(f"Unknown job type: {job_key}")
+    band = net_band(job, country)
+    if not band:
+        return None
+    qty = app_open_qty(job)
+    r = estimate(job_key, {"qty": qty}, country=country)
+    value = r["lines_net_before_minimum"] / qty
+    return {"job": job_key, "country": country, "qty": qty,
+            "value": round(value, 2), "band": list(band),
+            "ok": band[0] <= value <= band[1]}
 
 
 def _answer_provenance(job: dict, answers: dict, emergency: bool,
@@ -854,14 +1793,34 @@ def _answer_provenance(job: dict, answers: dict, emergency: bool,
     return {"answers_applied": applied, "answers_recorded": recorded}
 
 
-def _container(kg_high: float) -> Optional[str]:
-    """Chosen by weight, not volume.
+def _skips_by_volume(cat: dict, country: str, size: str, op: dict, qty: float) -> int:
+    """How many skips of `size` the operation's goods fill, by volume.
+
+    One, unless the operation is measured in m³ (the loaded volume of a
+    clearance) and the fee entry states the skip's `capacity_m3` (svc-13).
+    """
+    entry = ((cat.get("container_fee") or {}).get(country) or {}).get(size) or {}
+    cap = parse_number(entry.get("capacity_m3")) if isinstance(entry, dict) else None
+    if not cap or norm_unit(op.get("unit")) != "m3" or qty <= 0:
+        return 1
+    return max(1, math.ceil(qty / cap - 1e-9))
+
+
+def _container(kg_high: float, volume_m3: float = 0.0) -> Optional[str]:
+    """Chosen by weight, not volume — unless the goods are measured in m³.
 
     Bauschutt runs 1,100-1,500 kg/m³, so a 7 m³ skip hits its weight limit at
     roughly a third full. Sizing by volume systematically under-orders.
+    Sperrmüll is the other way round: 30 m³ of furniture weighs 3.6-6.6 t and
+    was named a "7 m³ Mulde" by its weight (svc-13). Where the job's quantity
+    is the loaded volume, that volume decides when it is the larger need.
     """
+    if volume_m3 > 7:
+        return "Mehrere Mulden oder Abrollcontainer"
     if kg_high < 50:
         return None
+    if volume_m3 > 3 and kg_high <= 3500:
+        return "7 m³ Mulde"
     if kg_high <= 1000:
         return "Big Bag (bis 1 t)"
     if kg_high <= 3500:
@@ -873,7 +1832,8 @@ def _container(kg_high: float) -> Optional[str]:
 
 def notes_for(job: dict, answers: Optional[dict] = None, *,
               extra_keys: Optional[list[str]] = None,
-              emergency: bool = False, country: str = "AT") -> list[dict]:
+              emergency: bool = False, country: str = "AT",
+              slot: Optional[str] = None) -> list[dict]:
     """Notes the job always carries, plus those the answers triggered.
 
     Returned with severity so the UI can rank them: an asbestos warning and a
@@ -884,13 +1844,21 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
     keys: list[str] = list(job.get("note_keys") or []) + list(extra_keys or [])
 
     for q in job.get("guided_form") or []:
+        # An unanswered question is priced at its default — that is what the
+        # market bands were validated at — so it is noted at its default too.
+        # Otherwise the same request carried the default's price without the
+        # default's terms: a façade posted without `geruest` was priced
+        # "Gerüst wird benötigt" and said nothing about who supplies it.
         given = answers.get(q["key"])
         if given is None:
+            given = q.get("default")
+        if given is None:
             continue
-        # note_if keys are strings in JSON, booleans included ("True"/"False").
-        for value, note_key in (q.get("note_if") or {}).items():
-            if str(given) == value:
-                keys.append(note_key)
+        # note_if keys are strings in JSON, booleans included ("True"/"False");
+        # a yes/no is read the same way as for the price (`_by_answer`).
+        note_key = _by_answer(q, q.get("note_if"), given)
+        if note_key:
+            keys.append(note_key)
 
     # Baujahr is a number, so it cannot be expressed as a note_if mapping.
     try:
@@ -916,20 +1884,58 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
         if baujahr < 1970 and job["trade"] == "sanitaer":
             keys.append("bleirohre_vor_1970")
 
-    if emergency:
-        keys.append("nacht_zuschlag")
+    if job["key"] in ASBEST_UNLESS_NEWER and not (baujahr and baujahr >= 1990):
+        only = ASBEST_UNLESS_NEWER[job["key"]]
+        if only is None or str(_answer_or_default(job, only[0], answers)) in only[1]:
+            keys.append("asbest_vor_1990")
 
+    # The note says the Notdienst rate is in the positions, so it is attached
+    # exactly when it is — whatever else asked for it (a job's standing
+    # `note_keys`, a `note_if` on the `zeit` answer). `emergency` here means
+    # "the factor was applied", which the estimator decides.
+    # An evening factor gets the evening note: the night note names "Nacht,
+    # Sonn- und Feiertag", which an evening quote is not.
+    keys = [k for k in keys if k not in (NOTDIENST_NOTE, ABEND_NOTE)]
+    if emergency:
+        keys.append(ABEND_NOTE if slot == "abend" else NOTDIENST_NOTE)
+
+    table = {**ENGINE_NOTES, **cat["notes"]}
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
     seen: set[str] = set()
     out = []
     for k in keys:
-        if k in seen or k not in cat["notes"]:
+        if k in seen or k not in table:
             continue
         seen.add(k)
-        out.append({"key": k, "severity": cat["notes"][k]["severity"],
-                    "text_de": cat["notes"][k]["de"]})
+        out.append({"key": k, "severity": table[k]["severity"],
+                    "text_de": note_text(table[k], country)})
     out.sort(key=lambda n: order.get(n["severity"], 9))
     return out
+
+
+def label_for(item: dict, country: Optional[str] = None) -> str:
+    """A job's, operation's or question's German label for the country the
+    quote is written in (Wave D words, E16).
+
+    The same rule as `note_text`: most labels say the same in both markets;
+    where the word differs — "Sesselleisten" on an Austrian floor and
+    "Sockelleisten" on a German one, "Rollbalken" and "Rollladen", "E-Befund"
+    and "E-Check" — the catalogue carries `label_de_country`, and `label_de`
+    stays the text for a caller that did not say which country.
+    """
+    return (item.get("label_de_country") or {}).get(country or "") or item["label_de"]
+
+
+def note_text(note: dict, country: Optional[str] = None) -> str:
+    """A note's German text for the country the quote is written in.
+
+    Most notes say the same thing in both markets. The ones that cite a rule
+    do not: the German grid code (§ 19 NAV) is not the Austrian one, and a
+    German funding programme means nothing to an Austrian customer. Those
+    carry `de_country`; `de` stays the text for anyone who did not say which
+    country — the survey before a pro is known, an old caller.
+    """
+    return (note.get("de_country") or {}).get(country or "") or note["de"]
 
 
 def assumptions_text(notes: list[dict]) -> str:
@@ -937,7 +1943,7 @@ def assumptions_text(notes: list[dict]) -> str:
     return "\n".join(f"• {n['text_de']}" for n in notes)
 
 
-def survey(job_key: str) -> dict:
+def survey(job_key: str, country: Optional[str] = None) -> dict:
     """Everything the UI needs to render the guided form for one job.
 
     The shared condition and access questions are appended in the wording the
@@ -966,7 +1972,15 @@ def survey(job_key: str) -> dict:
     if not job:
         raise LookupError(f"Unknown job type: {job_key}")
     cat = catalogue()
-    form = [dict(q) for q in (job.get("guided_form") or [])]
+    # A derived answer (`derive`) is not a question: the estimator sets it
+    # from the quantity, so a field for it could only disagree.
+    form = [dict(q) for q in (job.get("guided_form") or []) if not q.get("derive")]
+    # The question in the country's own word (Wave D words); the per-country
+    # map itself is not sent on, the label is the answer.
+    for q in form:
+        if q.get("label_de_country"):
+            q["label_de"] = label_for(q, country)
+            q.pop("label_de_country")
     asked = {q["key"] for q in form}
 
     own_qty = qty_question(job)
@@ -1021,6 +2035,14 @@ def survey(job_key: str) -> dict:
             "note_if": {"True": "nacht_zuschlag"},
             "help_de": "Einsatz außerhalb der regulären Arbeitszeit",
         })
+    # The time asked for reaches the price through the Notdienst factor
+    # (`notdienst_slot`), not through an uplift on the question, so the
+    # question itself carries none. Said here, or the card labels the one
+    # answer that moves a night call-out most as "nur Hinweis".
+    if job.get("emergency_capable"):
+        for q in form:
+            if q["key"] in ("zeit", "emergency"):
+                q["notdienst"] = True
 
     # Which tiers actually produce a different estimate for this job type.
     # The tier machinery is real — an operation carrying `tier_min` is dropped
@@ -1034,16 +2056,19 @@ def survey(job_key: str) -> dict:
         key=lambda t: TIER_ORDER.get(t, 0))
 
     return {
-        "job": {k: job[k] for k in (
+        "job": {**{k: job[k] for k in (
             "key", "trade", "label_de", "unit", "group", "segment", "confidence",
-            "typical_size", "band_basis", "site_visit_required", "quote_mode",
-            "small_job_premium", "messy", "emergency_capable")},
+            "typical_size", "band_basis", "site_visit_required",
+            "messy", "emergency_capable")},
+            "confidence": confidence_for(job, country),
+            "label_de": label_for(job, country)},
         "tiers_differ": len(tiers_present) > 1,
         "tiers_present": tiers_present,
         "form": form,
-        "always_notes": [{"key": k, **cat["notes"][k]}
+        "always_notes": [{"key": k, **cat["notes"][k],
+                          "de": note_text(cat["notes"][k], country)}
                          for k in (job.get("note_keys") or []) if k in cat["notes"]],
-        "operations": [{"key": o["key"], "label_de": o["label_de"], "unit": o["unit"],
+        "operations": [{"key": o["key"], "label_de": label_for(o, country), "unit": o["unit"],
                         "kind": o["kind"], "tier_min": o["tier_min"],
                         "rate_key": rate_key(job, o)} for o in job["operations"]],
     }
@@ -1077,7 +2102,7 @@ def _shared_choice(key: str, name: str, axis: dict) -> dict:
     }
 
 
-def meta(lang: str = "de") -> dict:
+def meta(lang: str = "de", country: Optional[str] = None) -> dict:
     """The catalogue's shape, for building pickers without shipping all of it.
 
     Counts describe what is on offer, not what is in the file. A picker that
@@ -1089,7 +2114,7 @@ def meta(lang: str = "de") -> dict:
     is not enough for a tile.
     """
     cat = catalogue()
-    offered = jobs()
+    offered = jobs(country=country)
 
     groups: dict[str, dict[str, Any]] = {}
     for j in offered:

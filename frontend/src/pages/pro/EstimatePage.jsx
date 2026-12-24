@@ -10,62 +10,30 @@ import TradeRow from '../../components/pro/TradeRow';
 import CustomerPicker from '../../components/pro/CustomerPicker';
 import FolierungPanel, { DIAL as FOL_DIAL } from '../../folierung/FolierungPanel';
 import SuccessCheck from '../../components/motion/SuccessCheck';
-import { getDraft, saveDraft, removeDraft, newDraftId } from '../../utils/calcDrafts';
+import { getDraft, saveDraft, removeDraft, newDraftId, currentDraftId, setCurrentDraft,
+         clearCurrentDraft } from '../../utils/calcDrafts';
 import { notifyDraftSaved } from '../../utils/draftToast';
 import { SURFACES as FOL_SURFACES } from '../../folierung/catalog';
 import { fmtEur0 as fmtEur, fmtEur as fmtEur2, fmtNum as fmtNumRaw } from '../../utils/money';
 
 import {
-  Loader2, AlertTriangle, ArrowLeft, Calculator, FileText,
-  Trash2, Clock, Package, Info, MapPin, TrendingUp, Bookmark,
-  RefreshCw, Coins, Pencil, RotateCcw, Check, Layers,
+  Loader2, AlertTriangle, ArrowLeft, TrendingUp,
+  RefreshCw, Coins, Pencil, RotateCcw, Check, Search, X,
 } from 'lucide-react';
+import { searchJobs } from './estimateCardLogic';
 
 /* The estimator writes hours and square metres with one decimal;
    money.js defaults to none. */
 const fmtNum = (v, d = 1) => fmtNumRaw(v, d);
 
-const TIERS = ['basic', 'standard', 'premium'];
 const FOL_KEY = 'folierung';
-const TIER_LABEL = { basic: 'Basis', standard: 'Standard', premium: 'Premium' };
-
-// Severity drives colour, not decoration. An asbestos warning and a note about
-// who moves the furniture must not look alike — that is the whole reason the
-// API returns them separately instead of as one text blob.
-/* The API sends both forms of every catalogue string: `label` / `text` in the
-   interface language, and `label_de` / `text_de` as the words a quote was
-   agreed in. Screens read the translated one and fall back to the German, so a
-   string whose translation is missing shows German rather than nothing.
-
-   Reading `label_de` directly — which every one of the call sites below did —
-   is why the guided form asked "Alanın durumu" under a German heading with
-   German step titles: the translations were on the payload and nothing looked
-   at them. */
-const lbl = (o) => (o && (o.label || o.label_de)) || '';
-const txt = (o) => (o && (o.text || o.text_de)) || '';
-
-// The label is a key, not a word. These are module constants — evaluated once,
-// before any component has a language — so holding German here would pin the
-// chip to German for the life of the bundle however the interface is set.
-const SEVERITY = {
-  critical: { cls: 'border-red-warn/40 bg-red-warn/5 text-red-text', label: 'est_sev_critical' },
-  high: { cls: 'border-amber-500/40 bg-amber-500/5 text-amber-700', label: 'est_sev_high' },
-  medium: { cls: 'border-sm-border bg-cream text-ink', label: 'est_sev_note' },
-  low: { cls: 'border-sm-border bg-cream text-ink-muted', label: 'est_sev_note' },
-};
-
-const CONFIDENCE = {
-  high: { label: 'est_conf_high', cls: 'text-green-700' },
-  medium: { label: 'est_conf_medium', cls: 'text-ink-muted' },
-  low: { label: 'est_conf_low', cls: 'text-amber-700' },
-};
 
 export default function EstimatePage() {
   const { t, lang } = useLang();
   // Entered from a job or from the quote form, the target is already known.
   // Making the pro pick it again from a list they just came from is the kind
   // of small friction that stops a tool being used on site.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [meta, setMeta] = useState(null);
   const folAllowed = !!meta?.enabled_trades?.includes(FOL_KEY);
   const [jobs, setJobs] = useState([]);
@@ -112,7 +80,10 @@ export default function EstimatePage() {
      an address with nothing at it. */
   useEffect(() => {
     if (!meta) return;
-    const first = meta.trades?.[0]?.key || (folAllowed ? FOL_KEY : null);
+    /* The first trade chosen at onboarding, not whichever the catalogue
+       lists first (E22, eng-12): an Elektriker used to land on Maler. */
+    const first = meta.chosen_trades?.find((k) => meta.trades?.some((x) => x.key === k))
+      || meta.trades?.[0]?.key || (folAllowed ? FOL_KEY : null);
     /* A trade switched off by the admin (or typed into the address bar) goes
        to the first one that is on, rather than to a 403. */
     if (trade) {
@@ -135,34 +106,7 @@ export default function EstimatePage() {
   }, [trade]);
 
 
-  const [selected, setSelected] = useState(null);   // survey payload
-  const [answers, setAnswers] = useState({});
-  /* Which answers the pro actually touched. Every question ships a default,
-     so a count of "filled in" would read 100 % before they had done
-     anything — the ring has to distinguish their figure from our guess. */
-  const [touched, setTouched] = useState(() => new Set());
-  // Which step is unfolded. One at a time — see the stepper comment. The
-  // quantity opens first because it is the one field nobody can skip.
-  const [openStep, setOpenStep] = useState('qty');
-  // The pro's own hourly rate for this estimate, and their own quantities for
-  // individual positions. Both empty by default: an untouched estimate is the
-  // catalogue's, and the screen says so.
-  const [hourlyRate, setHourlyRate] = useState('');
-  // Whether the full price card has scrolled out of view. An observer rather
-  // than a scroll handler: the browser reports the crossing once instead of
-  // this recomputing a rectangle on every frame of a flick.
-  const headRef = useRef(null);
-  const [headGone, setHeadGone] = useState(false);
-  const [qtyOverrides, setQtyOverrides] = useState({});
-  // What the last answer did to the total, shown for a moment beside it. The
-  // estimate has always recalculated on its own; nothing said so.
-  const [delta, setDelta] = useState(null);
-  const [tier, setTier] = useState('standard');
-  const [result, setResult] = useState(null);
-  const [calculating, setCalculating] = useState(false);
-
-  const [myJobs, setMyJobs] = useState([]);
-  const [targetJob, setTargetJob] = useState(params.get('job') || '');
+  const [targetJob] = useState(params.get('job') || '');
   /* Arrived from the contacts page with somebody chosen. It is what the quote
      is for, and it is also what settles the tax: `quotes_repo.create` resolves
      the treatment from the customer, which is why the card feet say the rate
@@ -200,9 +144,7 @@ export default function EstimatePage() {
     })();
     return () => { live = false; };
   }, [urlCustomer, targetJob]);
-  const [allTiers, setAllTiers] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [createdQuote, setCreatedQuote] = useState(false);
   // The quote that was just made, for the dialog that says so. Null until one
@@ -217,14 +159,48 @@ export default function EstimatePage() {
      Entwurf gesichert und liegt unter Angebote › Entwürfe. Beim Verlassen
      kommt nur ein Hinweis, kein Dialog mehr. `?draft={id}` öffnet einen. */
   const draftParam = params.get('draft');
+  /* Not only `?draft=`: coming back to /estimate/{trade} — reload, back, a
+     look at another screen — reopens the calculation that is open for that
+     trade (ph-08). Read once per trade (and per discard), not on every
+     render: the pointer is written as soon as the work is saved, and
+     following it live would remount the cards under the pro's thumb. */
+  const [discarded, setDiscarded] = useState(0);
   const restoredDraft = useMemo(() => {
-    const d = getDraft(draftParam);
+    const d = getDraft(draftParam) || getDraft(currentDraftId(trade));
     return d?.kind === 'estimate' && d.trade === trade ? d : null;
-  }, [draftParam, trade]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftParam, trade, discarded]);
   const estDraftId = useRef(null);
   const pickedRef = useRef({});
+  const metaRef = useRef({});
+  const reported = useRef(false);
   const selRef = useRef(selection);
-  useEffect(() => { estDraftId.current = restoredDraft?.id || null; }, [trade, restoredDraft]);
+  /* Set during render, not in an effect: the cards report their first
+     selection from their own effects, which run before this page's, and a
+     draft id set afterwards made every reopened draft save itself a second
+     time under a new id. */
+  const restoreToken = `${trade}|${restoredDraft?.id || ''}|${discarded}`;
+  const tokenRef = useRef(null);
+  if (tokenRef.current !== restoreToken) {
+    tokenRef.current = restoreToken;
+    estDraftId.current = restoredDraft?.id || null;
+    reported.current = false;
+  }
+  const [restoredShown, setRestoredShown] = useState(null);
+  useEffect(() => { setRestoredShown(restoredDraft?.id || null); }, [restoredDraft]);
+  /* A price that changed between the screen and the document (409 from the
+     server): said at the button, with both figures. */
+  const [priceNotice, setPriceNotice] = useState('');
+  const [reprice, setReprice] = useState(0);
+  const custRef = useRef(customer);
+  custRef.current = customer;
+  /* The customer comes back with the calculation, unless the address names
+     one (a hand-over from the contacts page or a job). */
+  useEffect(() => {
+    const c = restoredDraft?.payload?.customer;
+    if (c?.id && !params.get('customer') && !params.get('job')) setCustomer(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restoredDraft]);
   const [accuracy, setAccuracy] = useState(null);
   const [showAccuracy, setShowAccuracy] = useState(false);
   const [calibrating, setCalibrating] = useState(false);
@@ -232,8 +208,6 @@ export default function EstimatePage() {
   // tested, and had no caller anywhere in the frontend.
   const [rates, setRates] = useState(null);
   const [showRates, setShowRates] = useState(false);
-  const [compare, setCompare] = useState(null);
-  const [comparing, setComparing] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -347,6 +321,25 @@ export default function EstimatePage() {
     return jobs.filter((j) => j.trade === trade);
   }, [jobs, trade]);
 
+  /* The picker's search (Wave D words, cov-12). The customer's words find the
+     template — "Wasserhahn tropft", "E-Check", "Sicherungskasten" — through
+     the aliases /api/estimate/jobs sends with every row, umlauts and accents
+     folded. It searches every trade at once: a match here is listed on the
+     cards, a match in another trade is a row that goes there, and the query
+     stays so the template is waiting when you arrive. `null` is no search. */
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const found = useMemo(() => (query.trim() ? searchJobs(jobs, query) : null), [jobs, query]);
+  const foundHere = useMemo(
+    () => (found ? found.filter((j) => j.trade === trade).map((j) => j.key) : null),
+    [found, trade],
+  );
+  const foundElsewhere = useMemo(
+    () => (found ? found.filter((j) => j.trade !== trade).slice(0, 8) : []),
+    [found, trade],
+  );
+  const closeSearch = () => { setQuery(''); setSearchOpen(false); };
+
   /* The dial's wedges, and which one is open.
    *
    * A search turns the dial off rather than filtering it: typing "fassade"
@@ -425,10 +418,21 @@ export default function EstimatePage() {
 
   /* Order is the trades that actually have a dial, so a swipe never lands on
      an empty pane. */
-  const tradeList = useMemo(() => [
-    ...(meta?.trades || []),
-    ...(folAllowed ? [{ key: FOL_KEY, label: t('nav_folierung'), count: FOL_SURFACES.length }] : []),
-  ], [meta, folAllowed, t]);
+  /* The trades chosen at onboarding first, in the order they were chosen;
+     the others after them and, on the trade row, behind "Weitere Gewerke"
+     (E22). Without a choice on the profile the row is what it always was. */
+  const [primaryTrades, moreTrades] = useMemo(() => {
+    const all = meta?.trades || [];
+    const chosen = (meta?.chosen_trades || []).filter((k) => all.some((x) => x.key === k));
+    const fol = folAllowed
+      ? [{ key: FOL_KEY, label: t('nav_folierung'), count: FOL_SURFACES.length }] : [];
+    if (!chosen.length) return [[...all, ...fol], []];
+    const first = chosen.map((k) => all.find((x) => x.key === k));
+    const rest = all.filter((x) => !chosen.includes(x.key));
+    return [[...first, ...fol], rest];
+  }, [meta, folAllowed, t]);
+  const tradeList = useMemo(() => [...primaryTrades, ...moreTrades],
+    [primaryTrades, moreTrades]);
 
   const swipeOrder = useMemo(
     () => tradeList.map((tr) => tr.key).filter((k) => dials[k]),
@@ -450,28 +454,84 @@ export default function EstimatePage() {
    * lose the work, which is not always where the tap was pointing: back has
    * always dropped them home rather than at the trade list.
    */
-  const onSelectionChange = (positions, total, unpriced) => {
-    const sel = { positions, total, unpriced };
-    setSelection(sel);
-    selRef.current = sel;
-    if (!positions.length && !unpriced) return;
+  /* The draft, written after every change: what is ticked, with its answers,
+     Nachlass and €/unit, the KVA choice, the hourly rate and the customer
+     (ph-08). Nothing ticked any more means nothing to keep: the draft goes,
+     rather than coming back on the next visit with work the pro removed. */
+  const persist = () => {
+    if (!reported.current) return;            // the cards have not said what they hold yet
+    const picked = pickedRef.current || {};
+    const n = Object.keys(picked).length;
+    if (!n) {
+      if (estDraftId.current) {
+        removeDraft(estDraftId.current);
+        clearCurrentDraft(trade);
+        estDraftId.current = null;
+      }
+      return;
+    }
     if (!estDraftId.current) estDraftId.current = newDraftId();
+    const sel = selRef.current;
     const label = tradeList.find((x) => x.key === trade)?.label || trade;
-    const n = positions.length + unpriced;
+    const unpriced = sel.unpriced || 0;
+    const c = custRef.current;
     saveDraft({
       id: estDraftId.current, kind: 'estimate', trade, jobId: targetJob || null,
       title: `${label} · ${n} ${n === 1 ? 'Position' : 'Positionen'}`,
       sub: unpriced ? `${unpriced} noch ohne Menge` : 'bereit für ein Angebot',
-      step: unpriced ? 1 : 2, steps: 2, net: total,
-      payload: { picked: pickedRef.current, positions },
+      step: unpriced ? 1 : 2, steps: 2, net: sel.total,
+      payload: {
+        picked, positions: sel.positions, meta: metaRef.current,
+        customer: c && !c.fromJob ? { id: c.id, name: c.name, company_name: c.company_name,
+                                      postal_code: c.postal_code, city: c.city } : null,
+      },
     });
+    setCurrentDraft(trade, estDraftId.current);
   };
 
+  const onSelectionChange = (positions, total, unpriced) => {
+    const sel = { positions, total, unpriced };
+    setSelection(sel);
+    selRef.current = sel;
+    persist();
+  };
+
+  const onPickedChange = (picked, meta) => {
+    pickedRef.current = picked;
+    metaRef.current = meta || {};
+    reported.current = true;
+    persist();
+  };
+
+  /* "Verwerfen": the open calculation is dropped and the cards start empty. */
+  const discard = () => {
+    if (estDraftId.current) removeDraft(estDraftId.current);
+    clearCurrentDraft(trade);
+    estDraftId.current = null;
+    pickedRef.current = {};
+    selRef.current = { positions: [], total: 0, unpriced: 0 };
+    setSelection(selRef.current);
+    setPriceNotice('');
+    if (!urlCustomer) setCustomer(null);
+    if (params.get('draft')) {
+      const next = new URLSearchParams(params);
+      next.delete('draft');
+      setParams(next, { replace: true });
+    }
+    setDiscarded((n) => n + 1);
+  };
+
+  /* A customer chosen (or changed) is part of the calculation too. */
+  useEffect(() => {
+    persist();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customer?.id]);
+
+  /* The draft id is kept: back to this trade reopens its calculation (ph-08). */
   const leave = (to) => {
     if (trade === FOL_KEY) { folRef.current?.requestLeave(to); navigate(to); return; }
     const s0 = selRef.current;
     if ((s0.positions.length || s0.unpriced) && estDraftId.current) notifyDraftSaved(estDraftId.current, navigate);
-    estDraftId.current = null;
     navigate(to);
   };
 
@@ -481,168 +541,15 @@ export default function EstimatePage() {
     if ((s0.positions.length || s0.unpriced) && estDraftId.current) notifyDraftSaved(estDraftId.current, navigate);
   }, [navigate]);
 
-  const openJob = async (key) => {
-    setError('');
-    setResult(null);
-    setNotice('');
-    try {
-      /* `lang` matters: the per-field help comes back translated, and without
-         it an English or Spanish pro read German explanations under English
-         labels. The catalogue's own question wording stays German — that is
-         the language the trade data is written in. */
-      const { data } = await api.get(`/api/estimate/jobs/${key}`, { params: { lang } });
-      setSelected(data);
-      // Start from the form's own defaults. An empty form would estimate from
-      // fallbacks the pro never saw and cannot correct.
-      const seed = {};
-      (data.form || []).forEach((q) => { if (q.default !== null && q.default !== undefined) seed[q.key] = q.default; });
-      setAnswers(seed);
-      setTouched(new Set());
-      setOpenStep('qty');
-      setDelta(null);
-      // Both are about this job's positions, so neither survives a change of
-      // template — an override keyed to a rate key the new job does not have
-      // would be a setting with no control to clear it.
-      setHourlyRate('');
-      setQtyOverrides({});
-    } catch (e) {
-      setError(e?.response?.data?.detail || t('est_err_job'));
-    }
-  };
-
-  const calculate = useCallback(async (key, ans, wantTier, rate, overrides) => {
-    setCalculating(true);
-    try {
-      const { data } = await api.post('/api/estimate', {
-        job_key: key, answers: ans, tier: wantTier,
-        hourly_rate: rate > 0 ? rate : null,
-        qty_overrides: overrides || {},
-      }, { params: { lang } });
-      // Against the figure that was on screen, not against a stored baseline:
-      // this is "what did that tap do", and the answer is only meaningful
-      // relative to what the pro was just looking at.
-      setResult((prev) => {
-        const before = prev && prev.job.key === key ? prev.total_net[1] : null;
-        const move = before == null ? 0 : data.total_net[1] - before;
-        // In words, not with a sign. A pill reading "− € 623" is the same
-        // accounting minus that was taken off the option rows, and it lands
-        // on the one element the eye is already on.
-        setDelta(Math.abs(move) < 0.5 ? null : {
-          key: move > 0 ? 'est_delta_more' : 'est_delta_less',
-          amount: fmtEur(Math.abs(move)),
-        });
-        return data;
-      });
-    } catch (e) {
-      setError(e?.response?.data?.detail || t('est_err_calc'));
-    } finally {
-      setCalculating(false);
-    }
-    // `lang` is in the deps on purpose. The debounce effect below depends on
-    // this callback, so switching language re-runs the calculation and the
-    // positions and assumptions come back in the new one — rather than the
-    // labels changing around a quote that is still German.
-  }, [lang, t]);
-
-  // Recalculate as the form is answered. Debounced because number inputs fire
-  // on every keystroke and a per-digit round trip makes the field feel laggy.
-  useEffect(() => {
-    if (!selected) return undefined;
-    const key = selected.job.key;
-    const id = setTimeout(
-      () => calculate(key, answers, tier, Number(hourlyRate), qtyOverrides), 350);
-    return () => clearTimeout(id);
-  }, [selected, answers, tier, hourlyRate, qtyOverrides, calculate]);
-
-  // The pill is a notification, not a state: it says what just happened and
-  // then gets out of the way.
-  useEffect(() => {
-    if (!delta) return undefined;
-    const id = setTimeout(() => setDelta(null), 2600);
-    return () => clearTimeout(id);
-  }, [delta]);
-
-  useEffect(() => {
-    if (!selected) return;
-    api.get('/api/jobs', { params: { status: 'open', limit: 100 } })
-      .then(({ data }) => setMyJobs(data.jobs || []))
-      .catch(() => setMyJobs([]));
-  }, [selected]);
-
-  useEffect(() => {
-    const el = headRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    // rootMargin pulls the trigger line down past the app bar, so the strip
-    // appears as the card slides under it rather than after it is long gone.
-    const io = new IntersectionObserver(
-      ([e]) => setHeadGone(!e.isIntersecting),
-      { rootMargin: '-68px 0px 0px 0px', threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [selected]);
-
-  const set = (k, v) => {
-    setAnswers((a) => ({ ...a, [k]: v }));
-    setTouched((prev) => (prev.has(k) ? prev : new Set(prev).add(k)));
-  };
-
-  const saveEstimate = async () => {
-    setSaving(true);
-    setError('');
-    try {
-      await api.post('/api/estimate/save', {
-        job_key: selected.job.key, answers, tier,
-        job_id: targetJob || null,
-      }, { params: { lang } });
-      setCreatedQuote(false);
-      setNotice(t('est_saved_notice'));
-    } catch (e) {
-      setError(e?.response?.data?.detail || t('est_err_save'));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const createQuote = async (who) => {
-    // Same question as the multi-position path asks: see createMultiQuote.
-    const forId = who === undefined ? customerId : (who?.id || '');
-    if (!forId && who === undefined) {
-      setPicker({ run: (c) => createQuote(c) });
-      return;
-    }
-    setCreating(true);
-    setError('');
-    try {
-      const { data } = await api.post('/api/estimate/quote', {
-        job_key: selected.job.key, answers, tier,
-        job_id: targetJob || null, all_tiers: allTiers,
-        customer_id: forId || null,
-        // The document's language, not the screen's — see the endpoint. A pro
-        // reading the app in Turkish still sends an Austrian customer a German
-        // quote unless they have switched the whole interface, which is the
-        // signal we have.
-        lang,
-      });
-      const n = (data.quotes || []).length;
-      setNotice(n === 1 ? t('est_quotes_created_one')
-        : t('est_quotes_created_many', { n }));
-      setCreatedQuote(true);
-      api.get('/api/estimate/accuracy').then(({ data: a }) => setAccuracy(a)).catch(() => {});
-    } catch (e) {
-      setError(e?.response?.data?.detail || t('est_err_quote'));
-    } finally {
-      setCreating(false);
-    }
-  };
-
   /** Several ticked templates, one quote.
 
-      The single-position path below stays: it is what a pro uses when they are
-      working through one job type and want the breakdown, the tier comparison
-      and the rate card. This is the other case, and it is the more common one
-      — a bathroom is tiling and plumbing and painting, and quoting it as three
+      The only quote path on this screen. The single-job screen it used to sit
+      beside (a guided form, tier comparison and one-position quote) could not
+      be reached — nothing opened it — and was removed in Wave B (E12); a
+      bathroom is tiling and plumbing and painting, and quoting it as three
       documents is something nobody does by hand. */
-  const createMultiQuote = async (positions, { then = 'confirm', who, ask = true } = {}) => {
+  const createMultiQuote = async (positions, { then = 'confirm', who, ask = true,
+                                              binding = false, expected = null } = {}) => {
     /* Ask who it is for before the quote exists. Without a customer the PDF
        opens "Guten Tag," with no address, and the invoice drawn from it
        later has no recipient. Going on without one stays possible — a quote
@@ -651,13 +558,18 @@ export default function EstimatePage() {
        the draft is being kept on the way somewhere else. */
     const forId = who === undefined ? customerId : (who?.id || '');
     if (!forId && ask && then !== 'home') {
-      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false }) });
+      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false, binding, expected }) });
       return null;
     }
-    setCreating(true); setError(''); setNotice('');
+    setCreating(true); setError(''); setNotice(''); setPriceNotice('');
     try {
       const { data } = await api.post('/api/estimate/quote/multi', {
         positions, job_id: targetJob || null, customer_id: forId || null, lang,
+        kva_binding: !!binding,
+        /* The net the bar showed (before Nachlass). The server prices the
+           positions again and refuses to write a different figure (ph-01,
+           acc-01); the quote is then exactly what the pro saw. */
+        expected_lines_net: expected,
       });
       /* Report the outcome where the button is.
 
@@ -675,7 +587,14 @@ export default function EstimatePage() {
          kept on the way to somewhere else and a second dialog would be one
          more thing to dismiss. */
       const q = data?.quotes?.[0];
-      if (q?.id && estDraftId.current) { removeDraft(estDraftId.current); estDraftId.current = null; selRef.current = { positions: [], total: 0, unpriced: 0 }; }
+      if (q?.id) {
+        /* The calculation became a quote: it is no longer open (ph-08). */
+        if (estDraftId.current) removeDraft(estDraftId.current);
+        clearCurrentDraft(trade);
+        estDraftId.current = null;
+        reported.current = false;               // nothing more is saved from this screen
+        selRef.current = { positions: [], total: 0, unpriced: 0 };
+      }
       if (q?.id && then === 'home') { navigate('/'); return data; }
       if (q?.id) {
         /* The gross too. `quotes` has always carried `vat_total` and
@@ -695,10 +614,20 @@ export default function EstimatePage() {
       api.get('/api/estimate/accuracy').then(({ data: a }) => setAccuracy(a)).catch(() => {});
       return data;
     } catch (e) {
+      const detail = e?.response?.data?.detail;
+      if (e?.response?.status === 409 && detail?.code === 'price_changed') {
+        /* The server's price for these positions is not the one on screen.
+           Nothing was created: the cards are priced again and the bar says
+           what changed, so the next tap creates what is then shown. */
+        setPriceNotice(t('est_price_changed', { new: fmtEur2(detail.actual),
+                                                old: fmtEur2(detail.expected) }));
+        setReprice((n) => n + 1);
+        return null;
+      }
       /* The failure has to be visible from where the button is. Without this
          the error message lands at the top of the page too, and a quote that
          failed looks exactly like a quote that succeeded: nothing happens. */
-      setError(e?.response?.data?.detail || t('est_err_multi'));
+      setError((typeof detail === 'string' && detail) || detail?.message || t('est_err_multi'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return null;
     } finally { setCreating(false); }
@@ -719,21 +648,6 @@ export default function EstimatePage() {
     } catch (e) {
       setError(e?.response?.data?.detail || t('est_err_recalibrate'));
     } finally { setCalibrating(false); }
-  };
-
-  /** The same answers at all three tiers. The escape from pure price
-      comparison: a customer choosing between options is not a customer
-      choosing the cheapest of eight quotes. */
-  const compareTiers = async () => {
-    setComparing(true); setError('');
-    try {
-      const { data } = await api.post('/api/estimate/compare', {
-        job_key: selected.job.key, answers,
-      }, { params: { lang } });
-      setCompare(data.tiers || null);
-    } catch (e) {
-      setError(e?.response?.data?.detail || t('est_err_compare'));
-    } finally { setComparing(false); }
   };
 
   const saveRate = async (key, amount, label, unit) => {
@@ -786,8 +700,9 @@ export default function EstimatePage() {
               <ArrowLeft size={16} />
               {t('back')}
             </button>
-            <TradeRow trades={tradeList} value={trade}
+            <TradeRow trades={primaryTrades} more={moreTrades} value={trade}
                       onChange={(k) => leave(`/estimate/${k}`)}
+                      moreLabel={t('est_more_trades')} lessLabel={t('est_fewer_trades')}
                       label={t('est_pick_trade')} unit={t('est_templates')} />
           </div>
           <FolierungPanel ref={folRef} renderDial={swipeOrder.length > 1 ? ({ surface, onSurface }) => (
@@ -824,44 +739,72 @@ export default function EstimatePage() {
             was, to somebody who had just tapped Maler to get here. The survey
             keeps the plain heading: there the title is the job, and the trade
             circles would be offering to leave a form half-answered. */}
-        {trade && !selected ? (
+        {trade ? (
           <div className="mb-3">
             {/* This said "Alle Gewerke" and went to `/estimate`. Both halves
                 stopped being true at once: every trade is on the screen right
                 below it, and `/estimate` now forwards back to here, so the
                 link was a loop as well as a lie. It goes home instead — the
-                estimator still needs one way out that is not the tab bar. */}
-            <button type="button" onClick={() => leave('/')}
-                    className="flex items-center gap-1.5 -ml-2 px-2 min-h-[44px]
-                               text-ink-muted hover:text-ink font-bold text-[13px]"
-                    data-testid="estimate-back">
-              <ArrowLeft size={16} />
-              {t('back')}
-            </button>
-            <TradeRow trades={tradeList} value={trade}
+                estimator still needs one way out that is not the tab bar.
+
+                The search sits in this bar as an icon (Wave D words), where
+                the note that removed the old 50 px field said it belonged:
+                closed, it costs the screen nothing; open, it takes the row
+                the back link shares with it. */}
+            <div className="flex items-center gap-2 min-h-[44px]">
+              {!searchOpen && (
+                <button type="button" onClick={() => leave('/')}
+                        className="flex items-center gap-1.5 -ml-2 px-2 min-h-[44px]
+                                   text-ink-muted hover:text-ink font-bold text-[13px]"
+                        data-testid="estimate-back">
+                  <ArrowLeft size={16} />
+                  {t('back')}
+                </button>
+              )}
+              {searchOpen ? (
+                <div className="flex-1 min-w-0 flex items-center gap-2 h-11 pl-3 mb-2 rounded-xl
+                                border border-ink/15 bg-white focus-within:border-ink/40">
+                  <Search size={16} className="shrink-0 text-ink-muted" aria-hidden="true" />
+                  <input type="search" value={query} autoFocus
+                         onChange={(e) => setQuery(e.target.value)}
+                         onKeyDown={(e) => { if (e.key === 'Escape') closeSearch(); }}
+                         placeholder={t('est_search_placeholder')}
+                         aria-label={t('est_search_ph')}
+                         enterKeyHint="search" autoComplete="off" spellCheck={false}
+                         className="flex-1 min-w-0 bg-transparent outline-none text-[16px] text-ink
+                                    placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
+                         data-testid="estimate-search-input" />
+                  <button type="button" onClick={closeSearch}
+                          aria-label={t('est_search_clear')}
+                          className="shrink-0 w-11 h-11 flex items-center justify-center
+                                     text-ink-muted hover:text-ink"
+                          data-testid="estimate-search-clear">
+                    <X size={18} />
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setSearchOpen(true)}
+                        aria-label={t('est_search_ph')} title={t('est_search_ph')}
+                        className="ml-auto -mr-2 w-11 h-11 flex items-center justify-center
+                                   text-ink-muted hover:text-ink"
+                        data-testid="estimate-search">
+                  <Search size={18} />
+                </button>
+              )}
+            </div>
+            <TradeRow trades={primaryTrades} more={moreTrades} value={trade}
                       onChange={(k) => leave(`/estimate/${k}`)}
+                      moreLabel={t('est_more_trades')} lessLabel={t('est_fewer_trades')}
                       label={t('est_pick_trade')} unit={t('est_templates')} />
           </div>
         ) : (
           <div className="flex items-center gap-3 mb-4">
-            {selected && (
-              <button
-                type="button"
-                onClick={() => { setSelected(null); setResult(null); setNotice(''); }}
-                className="p-2 -ml-2 text-ink-muted hover:text-ink min-w-[44px] min-h-[44px]
-                           flex items-center justify-center"
-                aria-label={t('back')}
-                data-testid="estimate-back"
-              >
-                <ArrowLeft size={18} />
-              </button>
-            )}
             <div className="flex-1">
               <h1 className="font-headings font-bold text-ink text-2xl">
                 {t('estimate') || 'Schnellkalkulation'}
               </h1>
               <p className="text-sm text-ink-muted">
-                {selected ? selected.job.group : t('est_pick_trade')}
+                {t('est_pick_trade')}
               </p>
             </div>
           </div>
@@ -870,6 +813,25 @@ export default function EstimatePage() {
         {trade && (
           <CustomerBar customer={customer} t={t}
                        onPick={() => setPicker({ run: null })} />
+        )}
+        {trade && restoredShown && restoredShown === restoredDraft?.id && (
+          <div className="mb-3 flex items-center gap-2 rounded-[12px] border border-teal/30
+                          bg-teal/[.06] px-3 py-2" data-testid="estimate-restored" role="status">
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-bold text-ink">{t('est_restored')}</p>
+              <p className="text-[11px] text-ink-muted">{t('est_restored_hint')}</p>
+            </div>
+            <button type="button" onClick={discard} data-testid="estimate-discard"
+                    className="shrink-0 min-h-[36px] rounded-[10px] border border-sm-border
+                               bg-paper px-3 text-[12px] font-bold text-red-warn">
+              {t('est_discard')}
+            </button>
+            <button type="button" onClick={() => setRestoredShown(null)}
+                    aria-label={t('ui_close')} data-testid="estimate-restored-close"
+                    className="shrink-0 min-h-[36px] min-w-[36px] rounded-[10px] text-ink-muted">
+              <X size={15} aria-hidden="true" className="mx-auto" />
+            </button>
+          </div>
         )}
         {picker && (
           <CustomerPicker t={t} lang={lang} current={customer}
@@ -900,12 +862,17 @@ export default function EstimatePage() {
           </div>
         )}
 
-        {!selected ? (
-          <>
+        <>
             <JobPicker jobs={visible}
                        sections={sections}
-                       onPick={openJob} t={t} lang={lang}
-                       dial={dials[trade] || dial ? (
+                       t={t} lang={lang}
+                       found={found} foundHere={foundHere}
+                       elsewhere={foundElsewhere.map((j) => ({
+                         ...j,
+                         tradeLabel: tradeList.find((tr) => tr.key === j.trade)?.label || j.trade,
+                         go: () => leave(`/estimate/${j.trade}`),
+                       }))}
+                       dial={found ? null : dials[trade] || dial ? (
                          /* No card. It had one to lift the ring off the
                             cream; the page is white now, so a white card on it
                             would be a border drawn round nothing. */
@@ -953,12 +920,17 @@ export default function EstimatePage() {
                          <EstimateCards jobs={visible}
                                         sections={sections}
                                         vat={meta?.vat}
-                                        only={dial ? openGroup : null}
+                                        hourly={meta?.hourly_rate || null}
+                                        market={meta?.market_rates || null}
+                                        only={found ? null : dial ? openGroup : null}
+                                        match={foundHere}
                                         lang={lang} quoting={creating}
                                         onQuote={createMultiQuote}
-                                        key={`${trade}|${restoredDraft?.id || ''}`}
+                                        key={restoreToken}
                                         initialPicked={restoredDraft?.payload?.picked || null}
-                                        onPickedChange={(p) => { pickedRef.current = p; }}
+                                        initialMeta={restoredDraft?.payload?.meta || null}
+                                        onPickedChange={onPickedChange}
+                                        priceNotice={priceNotice} reprice={reprice}
                                         onSelection={onSelectionChange} />
                        ) : null} />
             {/* The learned-rates card is off this screen. It is an expert
@@ -982,45 +954,7 @@ export default function EstimatePage() {
                             onToggle={() => setShowAccuracy((o) => !o)}
                             onRecalibrate={recalibrate} calibrating={calibrating} />
             </div>
-          </>
-        ) : (
-          <>
-            {/* The price above the form, not below it. The pro changes a
-                field to see what it does to the number; with the number
-                underneath a five-field form they had to scroll to find out,
-                every time. */}
-            {/* Full card at rest, 46 px strip once it has scrolled away. The
-                strip is what stays pinned; the card is not, because pinned at
-                its full height it would be 224 px of permanent chrome with the
-                app bar on a 390 x 664 phone. */}
-            <div ref={headRef}>
-              <PriceHeader result={result} calculating={calculating} delta={delta} />
-            </div>
-            {headGone && (
-              <PriceHeader result={result} calculating={calculating} delta={delta} compact />
-            )}
-            <RateBar value={hourlyRate} onChange={setHourlyRate} result={result} />
-            <SurveyForm survey={selected} answers={answers} set={set}
-                        tier={tier} setTier={setTier} result={result}
-                        touched={touched} open={openStep} setOpen={setOpenStep} />
-            {/* The running total, directly under the form it explains. */}
-            <Tally result={result} t={t} />
-            <Result result={result} calculating={calculating} form={selected.form}
-                    overrides={qtyOverrides} setOverrides={setQtyOverrides} />
-            {result && selected.tiers_differ && (
-              <TierCompare tiers={compare} busy={comparing} tier={tier}
-                           onCompare={compareTiers}
-                           onPick={(k) => { setTier(k); setCompare(null); }} />
-            )}
-            {result && (
-              <QuoteBox jobs={myJobs} targetJob={targetJob} setTargetJob={setTargetJob}
-                        allTiers={allTiers} setAllTiers={setAllTiers}
-                        tiersDiffer={!!selected.tiers_differ}
-                        creating={creating} onCreate={createQuote}
-                        saving={saving} onSave={saveEstimate} />
-            )}
-          </>
-        )}
+        </>
       </div>
 
       {/* The quote exists. Said here rather than by arriving somewhere new,
@@ -1055,7 +989,8 @@ export default function EstimatePage() {
   );
 }
 
-function JobPicker({ jobs, sections, onPick, t, lang, cards, dial }) {
+function JobPicker({ jobs, sections, t, lang, cards, dial, found = null, foundHere = null,
+                    elsewhere = [] }) {
   /* The seven-card grid that used to stand here is gone. It was a whole screen
      whose only job was to get you to the next one: you read "Kalkulation ·
      Wofür rechnen Sie?", tapped a card, and only then saw anything you could
@@ -1082,11 +1017,10 @@ function JobPicker({ jobs, sections, onPick, t, lang, cards, dial }) {
 
   return (
     <div data-testid="estimate-job-list">
-      {/* The search box is gone. It was the only way to reach a template
-          without knowing which group it is filed under, and the two
-          cross-listed Maler templates are filed under two — so this is a real
-          capability removed, not a tidy-up. If it comes back it belongs in the
-          bar as an icon rather than as a 50 px field above the ring.
+      {/* The search is back as an icon in the bar above (Wave D words). It is
+          the way to a template without knowing which group it is filed under,
+          and it knows the customer's words. While it holds a query the dial
+          steps aside and the cards below are the matches, best first.
 
           The dial takes its place: nineteen templates under six headings is a
           page you scroll past, and the same nineteen behind six wedges is a
@@ -1102,7 +1036,39 @@ function JobPicker({ jobs, sections, onPick, t, lang, cards, dial }) {
           needs: a bathroom is tiling and plumbing and painting. */}
       {cards}
 
-      {jobs.length === 0 && (
+      {/* Under the cards, not over them: the rate field at the top of the
+          cards stays where it always is, and the sentence sits where the
+          rows would have been. */}
+      {found && foundHere && foundHere.length === 0 && (
+        <p className="text-sm text-ink-muted text-center py-4" data-testid="estimate-search-none">
+          {elsewhere.length ? t('est_search_here_none') : t('est_search_none')}
+        </p>
+      )}
+
+      {elsewhere.length > 0 && (
+        <div className="mt-5" data-testid="estimate-search-elsewhere">
+          <h2 className="text-[9.5px] font-extrabold uppercase tracking-[.11em] text-ink-muted mb-2 px-0.5">
+            {t('est_search_other')}
+          </h2>
+          <ul className="space-y-1.5">
+            {elsewhere.map((j) => (
+              <li key={j.key}>
+                <button type="button" onClick={j.go}
+                        className="w-full min-h-[48px] flex items-center gap-3 px-3 py-2 rounded-xl
+                                   border border-ink/10 bg-white text-left hover:border-ink/30">
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[14px] font-bold text-ink truncate">{j.label}</span>
+                    <span className="block text-[12px] text-ink-muted truncate">{j.tradeLabel}</span>
+                  </span>
+                  <ArrowLeft size={16} className="shrink-0 rotate-180 text-ink-muted" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {jobs.length === 0 && !found && (
         <p className="text-sm text-ink-muted text-center py-8" data-testid="estimate-empty">
           {t('est_no_templates')}
         </p>
@@ -1124,925 +1090,6 @@ function Chip({ active, onClick, children }) {
               active ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-muted border-sm-border'}`}>
       {children}
     </button>
-  );
-}
-
-/**
- * The number, kept where the pro can see it while they answer.
- *
- * It used to sit under the form. Changing "Zustand" from leerstehend to
- * bewohnt moves the total by a third, and to find that out you had to scroll
- * past five fields, read, and scroll back — so most people changed one thing,
- * looked, and never tried the second.
- *
- * **Which number.** A range is honest and nobody sends a range to a customer.
- * The figure that leads is the sum of the positions, because that is what
- * would actually appear on the quote — the same lines the customer reads. The
- * midpoint of the range (EUR 586 against EUR 558 here) is arithmetic with no
- * referent: it is not what anything costs, it is the average of two guesses.
- * The range stays, underneath, as the statement of how sure that figure is.
- *
- * **Where it sits.** A point on the span rather than a percentage alone: at
- * 44 % this estimate is below the middle of its own range, which is a real
- * thing to know before quoting and is exactly what a midpoint would hide.
- *
- * **What it is made of.** Labour and material as two rows with names and
- * amounts, reading like a quote rather than a chart, because that is the
- * document this becomes.
- *
- * **Two states.** At rest it is all of the above. Once it has scrolled away
- * it becomes a 46 px strip carrying the figure and what the last answer did
- * to it. That is not decoration: measured on a 390 x 664 phone, the full card
- * pinned would be 224 px of permanent chrome with the app bar — a third of
- * the screen, and at mid-scroll it covered 146 px of the card underneath.
- * The detail is worth having while you look at the price and worth nothing
- * while you are answering a question.
- *
- * The delta pill is the point of the redesign — the estimate has always
- * recalculated on its own (measured at 431 ms), but the number changed
- * silently, so nothing said "that tap cost you EUR 181".
- */
-
-/** What the positions come to, split by what kind of work they are.
- *
- *  Summed from the lines rather than read from `labour`/`material`, which are
- *  ranges over the whole model: these have to add up to the figure printed
- *  above them, and a range cannot.
- */
-function partsOf(result) {
-  const out = [];
-  const by = new Map();
-  for (const l of result?.lines || []) {
-    const v = l.qty * (1 + (l.waste_factor || 0)) * l.unit_price;
-    by.set(l.kind, (by.get(l.kind) || 0) + v);
-  }
-  for (const [kind, key] of [['labor', 'est_kind_labor'], ['material', 'est_kind_material'],
-                             ['other', 'est_kind_other']]) {
-    const v = by.get(kind);
-    if (v > 0.5) out.push({ kind, key, value: v });
-  }
-  return out;
-}
-
-function PriceHeader({ result, calculating, delta, compact }) {
-  const { t } = useLang();
-  if (!result) {
-    return (
-      <div className="rounded-2xl bg-teal text-paper p-4 mb-3 min-h-[92px]
-                      flex items-center justify-center" data-testid="estimate-price-header">
-        <Loader2 className="animate-spin" size={20} />
-      </div>
-    );
-  }
-  const [lo, hi] = result.total_net;
-  const offer = result.lines_net;
-  const span = hi - lo;
-  const frac = span > 0 ? (offer - lo) / span : 0;
-  // Outside its own range is a real state, not an error: once the business's
-  // own rates price the positions, `lines_net` and `total_net` are measuring
-  // different things and the estimator says so with `rates_applied`. Pinning
-  // the marker to an end it is not at would be a small lie on the one element
-  // whose whole job is to locate the figure, so it is dropped instead.
-  const inRange = frac >= 0 && frac <= 1;
-  const pct = Math.min(100, Math.max(0, frac * 100));
-  const parts = partsOf(result);
-  const biggest = Math.max(...parts.map((p) => p.value), 1);
-
-  if (compact) {
-    return (
-      <div className={`sticky top-[4rem] z-20 -mx-4 px-4 py-2.5 bg-teal text-paper mb-3
-                       flex items-center gap-3 min-h-[46px]
-                       shadow-[0_4px_14px_rgba(26,58,82,.2)] transition-opacity
-                       ${calculating ? 'opacity-90' : ''}`}
-           data-testid="estimate-price-strip">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-teal-tint shrink-0">
-          {t('est_offer_price_short')}
-        </span>
-        <span className="font-headings font-bold text-[20px] leading-none tracking-[-.03em]
-                         tabular-nums flex-1 text-center">
-          {fmtEur(offer)}
-        </span>
-        {delta ? (
-          <span className="text-[12.5px] font-bold tabular-nums rounded-full bg-paper/22 px-2.5 py-1
-                           shrink-0 whitespace-nowrap" data-testid="estimate-price-delta-strip">
-            {t(delta.key, { amount: delta.amount })}
-          </span>
-        ) : (
-          <span className="w-[18px] shrink-0 grid place-items-center">
-            {calculating && <Loader2 className="animate-spin" size={13} />}
-          </span>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div className={`rounded-2xl bg-teal text-paper px-4 py-3.5 mb-3
-                     shadow-[0_5px_18px_rgba(26,58,82,.18)] transition-opacity
-                     ${calculating ? 'opacity-90' : ''}`}
-         data-testid="estimate-price-header">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-teal-tint">
-          {t('est_offer_price')}
-        </span>
-        {inRange ? (
-          <span className="text-[11px] font-bold tabular-nums rounded-md bg-paper/20 px-2 py-0.5
-                           shrink-0 whitespace-nowrap" data-testid="estimate-price-position">
-            {t('est_of_range', { pct: fmtNum(pct, 0) })}
-          </span>
-        ) : (
-          <span className="text-[11px] font-bold rounded-md bg-paper/20 px-2 py-0.5 shrink-0">
-            {t('est_own_rates_short')}
-          </span>
-        )}
-        {delta && (
-          <span className="text-[12.5px] font-bold tabular-nums rounded-full bg-paper/22 px-2.5 py-1
-                           shrink-0 whitespace-nowrap" data-testid="estimate-price-delta">
-            {t(delta.key, { amount: delta.amount })}
-          </span>
-        )}
-      </div>
-
-      <p className="font-headings font-bold text-[28px] leading-[1.05] tracking-[-.035em]
-                    tabular-nums mt-0.5" data-testid="estimate-price-value">
-        {fmtEur(offer)}
-      </p>
-
-      {/* The span, with the figure's place on it. */}
-      <div className="relative h-[22px] mt-2" aria-hidden="true">
-        <span className="absolute left-0 right-0 top-[8px] h-[5px] rounded-full bg-paper/25" />
-        {inRange && (
-          <span className="absolute top-[1px] w-5 h-5 rounded-full bg-paper border-[5px] border-teal
-                           shadow-[0_0_0_2px_theme(colors.paper)] -translate-x-1/2"
-                style={{ left: `${pct}%` }} data-testid="estimate-price-dot" />
-        )}
-      </div>
-      <div className="flex justify-between text-[11px] text-teal-tint tabular-nums -mt-0.5">
-        <span>{fmtEur(lo)}</span><span>{fmtEur(hi)}</span>
-      </div>
-
-      {/* What it is made of, as rows rather than a split bar. */}
-      <div className="mt-2.5 space-y-1" data-testid="estimate-price-parts">
-        {parts.map((p) => (
-          <div key={p.kind} className="flex items-center gap-2.5">
-            <span className="text-[11px] font-bold text-teal-tint w-[62px] shrink-0">{t(p.key)}</span>
-            <span className="h-[7px] rounded-full bg-paper/85 min-w-[6px]"
-                  style={{ width: `${(p.value / biggest) * 62}%` }} aria-hidden="true" />
-            <span className="ml-auto text-[11.5px] font-semibold tabular-nums text-teal-tint">
-              {fmtEur(p.value)}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <p className="sr-only">
-        {t('est_range_sr', { lo: fmtEur(lo), hi: fmtEur(hi) })}
-      </p>
-    </div>
-  );
-}
-
-/** The pro's own hourly rate, at the top, feeding the calculation.
- *
- *  The catalogue prices labour from a trade-wide band — Maler in AT is
- *  EUR 38-55/h — which is a cold start for someone who has never quoted the
- *  work and wrong for everyone who has. A business that knows its rate knows
- *  one number, so this takes one: the range that remains comes from the hours,
- *  which is where the real uncertainty lives.
- *
- *  Empty means the catalogue's band, and the placeholder says which band that
- *  is. This is deliberately not the rate card below, which stores per-operation
- *  prices on the profile and applies them to every future job. This is one
- *  estimate, and it forgets.
- */
-function RateBar({ value, onChange, result }) {
-  const { t } = useLang();
-  const used = result?.hourly_used;
-  const own = value !== '' && Number(value) > 0;
-  return (
-    <div className="flex items-center gap-3 mb-3 rounded-2xl border border-sm-border
-                    bg-paper px-3.5 py-2.5" data-testid="estimate-rate-bar">
-      <label htmlFor="est-hourly" className="flex-1 min-w-0">
-        <span className="block text-[13px] font-bold text-ink leading-tight">
-          {t('est_hourly_label')}
-        </span>
-        <span className="block text-[12px] text-ink-faint mt-0.5 leading-snug">
-          {own ? t('est_hourly_own')
-               : (used ? t('est_hourly_catalogue', {
-                   lo: fmtEur(used[0]), hi: fmtEur(used[1]) }) : ' ')}
-        </span>
-      </label>
-      <div className="relative shrink-0">
-        <NumberField id="est-hourly" min={0}
-                     className="w-[118px] h-11 rounded-xl border-[1.5px] border-sm-border bg-paper
-                                pl-3 pr-11 text-[17px] font-bold tabular-nums text-ink text-right
-                                focus-visible:outline-none focus-visible:border-teal
-                                focus-visible:ring-4 focus-visible:ring-teal/20"
-                     value={value === '' ? null : Number(value)}
-                     onChange={(n) => onChange(n == null ? '' : n)}
-                     data-testid="estimate-hourly" />
-        <span aria-hidden="true"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-semibold
-                         text-ink-faint pointer-events-none">
-          {t('est_per_hour')}
-        </span>
-      </div>
-      {own && (
-        <button type="button" onClick={() => onChange('')}
-                data-testid="estimate-hourly-reset"
-                aria-label={t('est_hourly_reset')}
-                className="shrink-0 w-11 h-11 grid place-items-center rounded-xl
-                           border border-sm-border text-ink-muted hover:text-ink">
-          <RotateCcw size={16} />
-        </button>
-      )}
-    </div>
-  );
-}
-
-/* ── the stepper ───────────────────────────────────────────────────────
- *
- * One step open at a time. The order is the argument: how much, then each
- * answer that moves the money, then everything that only reaches the wording
- * of the quote. A pro who stops after the priced steps has a usable number;
- * one who stops at the first has the app's guess, and that step says so.
- *
- * Why an accordion rather than three open cards: with everything unfolded the
- * form is 2.9 screens on a phone and the controls have to shrink to fit. They
- * did — the quantity field rendered at 24 px and the option chips at 32 px,
- * eight of nine below the 44 px a thumb needs, with the price difference on
- * each chip set in 10 px. Folding the steps buys the room to make the one
- * thing you are touching full size, and a collapsed step still shows its
- * answer and what that answer costs, so nothing is hidden by folding it.
- *
- * No connecting rail. The first draft had one — a 22 px circle joined by a
- * 2 px line — and it breaks at 200 % text size: the label grows, the line
- * does not, and the circle stops lining up with what it numbers.
- */
-
-/** The steps, derived from the form the server sent.
- *
- *  Not a fixed three. A job type may ask for condition and not access, or ask
- *  four recorded questions or none, and the survey is the only thing that
- *  knows which. `is_quantity` comes from the server for the same reason: only
- *  56 of the 149 job types call the quantity `qty` — the rest use `anzahl`,
- *  `flaeche`, `stufen`, `wohnflaeche` — and matching on the key filed the most
- *  important question of every one of those templates under "documentation".
- */
-function stepsOf(form) {
-  const list = form || [];
-  const qty = list.find((q) => q.is_quantity) || null;
-  const priced = list.filter((q) => q.affects === 'condition' || q.affects === 'access');
-  const rest = list.filter((q) => q !== qty && !priced.includes(q));
-  const steps = [{ id: 'qty', kind: 'qty', questions: qty ? [qty] : [] }];
-  priced.forEach((q) => steps.push({ id: q.key, kind: 'priced', questions: [q] }));
-  if (rest.length) steps.push({ id: 'notes', kind: 'notes', questions: rest });
-  return steps;
-}
-
-/** How many answers came from the pro rather than from us.
- *
- *  Not "how many are filled in" — every question ships a default and the form
- *  seeds them all, so that count reads 100 % before anyone has touched
- *  anything.
- *
- *  Nor `qty_source` from the estimator, which was the first attempt: it
- *  reports `typical_size` only when no quantity was sent at all, and this form
- *  always sends one. From the server the pro's 57,5 and our 57,5 are the same
- *  request. Only the client knows which of them typed it.
- */
-function confirmedCount(questions, touched) {
-  return questions.filter((q) => touched.has(q.key)).length;
-}
-
-/** Each option's surcharge over the cheapest one.
- *
- *  The figures used to be measured against whatever was selected at that
- *  moment, which made every cheaper option render as a negative — a column of
- *  "− € 159" that reads as a loss on a screen whose whole job is to price
- *  work. Anchoring on the cheapest option instead means a surcharge can never
- *  be negative: it is the distance from the floor, and the floor is labelled
- *  rather than priced.
- *
- *  Checked against the whole catalogue: in all 298 priced questions one option
- *  is cheapest at both ends of the range, so the anchor is well defined. The
- *  null return is for the day that stops being true — the caller then falls
- *  back to printing each option's own total, which is always honest, instead
- *  of a surcharge that would have to be negative.
- */
-function surchargesOver(alts) {
-  if (!alts || !alts.length) return null;
-  const lo = Math.min(...alts.map((a) => a.total_net[0]));
-  const hi = Math.min(...alts.map((a) => a.total_net[1]));
-  if (!alts.some((a) => a.total_net[0] - lo < 0.005 && a.total_net[1] - hi < 0.005)) return null;
-  return new Map(alts.map((a) => [a.value, [a.total_net[0] - lo, a.total_net[1] - hi]]));
-}
-
-/** A money span for a step header or an option row: "+ € 39 – € 159". */
-function spanOf(pair, t) {
-  if (!pair || (Math.abs(pair[0]) < 0.5 && Math.abs(pair[1]) < 0.5)) return null;
-  return Math.round(pair[0]) === Math.round(pair[1])
-    ? `+ ${fmtEur(pair[1])}`
-    : `+ ${fmtEur(pair[0])} – ${fmtEur(pair[1])}`;
-}
-
-/** One priced choice, as rows a thumb can hit and a column of prices to scan.
- *
- *  A dropdown hides the consequence behind a tap. "Should I price this as an
- *  occupied Altbau?" is the question, and what it costs is the thing worth
- *  showing. Full-width rows rather than wrapped chips because the prices then
- *  line up in one right-hand column — ragged two-up chips cannot be scanned,
- *  and the figure was the first thing to shrink when they had to fit.
- */
-function OptionRows({ q, value, onPick, alts, t }) {
-  const over = surchargesOver(alts);
-  const byValue = new Map((alts || []).map((a) => [a.value, a]));
-  return (
-    <div className="flex flex-col gap-1.5" role="radiogroup"
-         aria-label={lbl(q)} data-testid={`estimate-opts-${q.key}`}>
-      {(q.options || []).map(([v, label]) => {
-        const on = v === value;
-        const up = over ? over.get(v) : null;
-        const span = spanOf(up, t);
-        const isBase = !!over && !span;
-        const alt = byValue.get(v);
-        return (
-          <button key={v} type="button" role="radio" aria-checked={on} onClick={() => onPick(v)}
-                  data-testid={`estimate-opt-${q.key}-${v}`}
-                  className={`w-full min-h-[60px] flex items-center gap-3 px-3.5 py-2.5 rounded-[14px]
-                              border text-left transition
-                              focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal/25
-                              ${on ? 'border-teal bg-teal/[.07] shadow-[inset_3px_0_0_theme(colors.teal.DEFAULT)]'
-                                   : 'border-sm-border bg-paper hover:border-teal/40'}`}>
-            <span aria-hidden="true"
-                  className={`w-[21px] h-[21px] rounded-full border-2 shrink-0 grid place-items-center
-                              ${on ? 'border-teal' : 'border-cream-deep'}`}>
-              {on && <span className="w-[11px] h-[11px] rounded-full bg-teal" />}
-            </span>
-            <span className="flex-1 min-w-0 text-[15px] font-semibold leading-tight">{label}</span>
-            {over ? (
-              isBase
-                ? <span className="shrink-0 text-[12px] font-bold text-green-text bg-green-pos/10
-                                   border border-green-pos/25 rounded-lg px-2 py-1">{t('est_opt_base')}</span>
-                : <span className="shrink-0 text-[14px] font-bold tabular-nums text-ink">{span}</span>
-            ) : alt ? (
-              /* The fallback: no anchor, so each option prints its own total
-                 rather than a difference that would have to be negative. */
-              <span className="shrink-0 text-[14px] font-bold tabular-nums text-ink">
-                {fmtEur(alt.total_net[1])}
-              </span>
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** A yes/no as a switch, because a 13 px checkbox is not a touch target. */
-function SwitchRow({ id, label, help, checked, onChange, testid }) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} id={id}
-            onClick={() => onChange(!checked)} data-testid={testid}
-            className="w-full min-h-[60px] flex items-center gap-3 px-3.5 py-2.5 rounded-[14px]
-                       border border-sm-border bg-paper text-left transition hover:border-teal/40
-                       focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal/25">
-      <span className="flex-1 min-w-0">
-        <span className="block text-[15px] font-semibold leading-tight">{label}</span>
-        {help && <span className="block text-[12px] text-ink-faint mt-0.5 leading-snug">{help}</span>}
-      </span>
-      <span aria-hidden="true"
-            className={`w-[50px] h-[30px] rounded-full shrink-0 relative transition-colors
-                        ${checked ? 'bg-teal' : 'bg-cream-deep'}`}>
-        <span className={`absolute top-[3px] left-[3px] w-6 h-6 rounded-full bg-paper shadow
-                          transition-transform ${checked ? 'translate-x-5' : ''}`} />
-      </span>
-    </button>
-  );
-}
-
-/** One step: a header that is always readable, a body that folds. */
-function Step({ n, title, sub, amount, amountMuted, done, open, onToggle, muted, children, testid }) {
-  return (
-    <div className={`rounded-2xl border mb-2.5 overflow-hidden
-                     ${open ? 'border-sm-border shadow-[0_4px_16px_rgba(26,58,82,.09)]' : 'border-sm-border'}
-                     ${muted ? 'bg-cream-soft' : 'bg-paper'}`}
-         data-testid={testid}>
-      <button type="button" onClick={onToggle} aria-expanded={open}
-              data-testid={`${testid}-toggle`}
-              className="w-full min-h-[64px] flex items-center gap-3 px-4 py-3 text-left
-                         focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal/25">
-        <span aria-hidden="true"
-              className={`w-7 h-7 rounded-[9px] grid place-items-center text-[14px] font-bold shrink-0
-                          ${open ? 'bg-teal text-paper'
-                                 : done ? 'bg-green-pos/12 text-green-text' : 'bg-cream-deep text-ink-muted'}`}>
-          {done && !open ? '✓' : n}
-        </span>
-        <span className="flex-1 min-w-0">
-          <span className="block text-[17px] font-headings font-bold leading-tight tracking-[-.015em]">
-            {title}
-          </span>
-          {sub && <span className="block text-[13px] text-ink-muted mt-0.5 truncate">{sub}</span>}
-        </span>
-        <span className={`shrink-0 text-[15px] font-bold tabular-nums
-                          ${amountMuted ? 'text-ink-faint font-semibold text-[13px]' : 'text-ink'}`}>
-          {amount}
-        </span>
-      </button>
-      {open && <div className="px-4 pb-4">{children}</div>}
-    </div>
-  );
-}
-
-function SurveyForm({ survey, answers, set, tier, setTier, result, touched, open, setOpen }) {
-  const { t } = useLang();
-  const job = survey.job;
-  const form = survey.form || [];
-  const bd = result?.breakdown;
-  const steps = stepsOf(form);
-  const stepDelta = new Map((bd?.steps || []).map((s) => [s.key, s.delta]));
-
-  const answered = (q) => {
-    if (q.type === 'bool') return answers[q.key] ? lbl(q) : null;
-    const opt = (q.options || []).find(([v]) => v === answers[q.key]);
-    return opt ? opt[1] : (answers[q.key] === '' || answers[q.key] == null ? null : String(answers[q.key]));
-  };
-
-  /* The control for one question, at a size a thumb can use. */
-  const field = (q) => {
-    const id = `est-q-${q.key}`;
-    const helpId = q.help ? `${id}-help` : undefined;
-    if (q.type === 'bool') {
-      return (
-        <div key={q.key} className="mb-2 last:mb-0">
-          <SwitchRow id={id} label={lbl(q)} help={q.help}
-                     checked={!!answers[q.key]} onChange={(v) => set(q.key, v)}
-                     testid={`estimate-q-${q.key}`} />
-        </div>
-      );
-    }
-    const alts = bd?.alternatives?.[q.key];
-    return (
-      <div key={q.key} className="mb-4 last:mb-0">
-        <label htmlFor={id}
-               className="block text-[13px] font-bold uppercase tracking-wider text-ink-muted mb-2">
-          {lbl(q)}{q.unit ? ` (${q.unit})` : ''}
-        </label>
-        {q.type === 'number' && (
-          <NumberField id={id} className="w-full h-14 rounded-[14px] border-[1.5px] border-sm-border
-                                          bg-paper px-4 text-[24px] font-bold tabular-nums text-ink
-                                          focus-visible:outline-none focus-visible:border-teal
-                                          focus-visible:ring-4 focus-visible:ring-teal/20"
-                       min={0} aria-describedby={helpId}
-                       value={answers[q.key] === '' || answers[q.key] == null
-                         ? null : Number(answers[q.key])}
-                       onChange={(n) => set(q.key, n == null ? '' : n)}
-                       data-testid={`estimate-q-${q.key}`} />
-        )}
-        {q.type === 'choice' && (
-          <OptionRows q={q} value={answers[q.key]} alts={alts} t={t}
-                      onPick={(v) => set(q.key, v)} />
-        )}
-        {q.help && (
-          <p id={helpId} className="mt-2 text-[13px] text-ink-faint leading-relaxed">{q.help}</p>
-        )}
-      </div>
-    );
-  };
-
-  const totalQ = form.length;
-  const doneQ = confirmedCount(form, touched);
-
-  return (
-    <div data-testid="estimate-form">
-      <h2 className="font-headings font-bold text-ink text-[18px] leading-snug px-1 pb-1.5 tracking-[-.025em]">
-        {lbl(job)}
-      </h2>
-
-      {/* Confirmations, not filled fields — see confirmedCount. */}
-      <div className="flex items-center gap-2.5 px-1 pb-3" data-testid="estimate-progress">
-        <span className="flex-1 h-1.5 rounded-full bg-cream-deep overflow-hidden">
-          <span className="block h-full rounded-full bg-green-pos transition-[width] duration-300"
-                style={{ width: `${totalQ ? (doneQ / totalQ) * 100 : 0}%` }} />
-        </span>
-        <span className="text-[12px] font-bold text-ink-muted shrink-0 tabular-nums">
-          {t('est_confirmed_of', { done: doneQ, total: totalQ })}
-        </span>
-      </div>
-
-      {job.site_visit_required && (
-        <div className="mb-2.5 flex gap-2.5 rounded-xl border border-amber-tint bg-amber/8 px-3.5 py-3">
-          <MapPin size={16} className="text-amber-text mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="text-[13.5px] font-bold text-amber-text">{t('est_regie_title')}</p>
-            <p className="text-[13px] text-ink-soft leading-relaxed mt-0.5">{t('est_regie_body')}</p>
-          </div>
-        </div>
-      )}
-
-      {survey.tiers_differ && (
-        <div className="mb-2.5">
-          <div className="flex gap-1 bg-cream-deep rounded-xl p-1" role="group"
-               aria-label={t('est_tier_label')}>
-            {TIERS.map((tr) => (
-              <button key={tr} type="button" onClick={() => setTier(tr)} aria-pressed={tier === tr}
-                      className={`flex-1 text-[13.5px] font-bold py-2.5 rounded-lg transition ${
-                        tier === tr ? 'bg-paper text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
-                      data-testid={`estimate-tier-${tr}`}>
-                {TIER_LABEL[tr]}
-              </button>
-            ))}
-          </div>
-          <p className="text-[13px] text-ink-faint text-center mt-1.5 leading-relaxed">
-            {t(`est_tier_help_${tier}`)}
-          </p>
-        </div>
-      )}
-
-      {steps.map((st, i) => {
-        const n = i + 1;
-        const isOpen = open === st.id;
-        const done = st.questions.length > 0
-          && st.questions.every((q) => touched.has(q.key));
-        const toggle = () => setOpen(isOpen ? null : st.id);
-        const testid = `estimate-step-${n}`;
-
-        if (st.kind === 'qty') {
-          const q = st.questions[0];
-          return (
-            <Step key={st.id} n={n} testid={testid} open={isOpen} onToggle={toggle} done={done}
-                  title={t('est_step_qty')}
-                  sub={q
-                    ? `${fmtNum(Number(answers[q.key]) || 0, 2)} ${q.unit || ''} · ${
-                        touched.has(q.key) ? t('est_step_qty_yours') : t('est_step_qty_guess_short')}`
-                    : t('est_step_qty_flat_sub')}
-                  amount={bd
-                    ? `${fmtEur(bd.base_net[0])} – ${fmtEur(bd.base_net[1])}`
-                    : ''}
-                  amountMuted={false}>
-              {q ? field(q) : (
-                <p className="text-[15px] text-ink-soft leading-relaxed"
-                   data-testid="estimate-step-1-flat">{t('est_step_qty_flat')}</p>
-              )}
-            </Step>
-          );
-        }
-
-        if (st.kind === 'priced') {
-          const q = st.questions[0];
-          const span = spanOf(stepDelta.get(q.key), t);
-          return (
-            <Step key={st.id} n={n} testid={testid} open={isOpen} onToggle={toggle} done={done}
-                  title={lbl(q)} sub={answered(q) || ''}
-                  amount={span || t('est_included')} amountMuted={!span}>
-              <OptionRows q={q} value={answers[q.key]} alts={bd?.alternatives?.[q.key]} t={t}
-                          onPick={(v) => set(q.key, v)} />
-              {q.help && <p className="mt-2 text-[13px] text-ink-faint leading-relaxed">{q.help}</p>}
-            </Step>
-          );
-        }
-
-        /* Recorded only. The subtitle lists the answers rather than the
-           question names: what the pro wants from a folded step is what it
-           currently says, not what it could ask. */
-        const summary = st.questions.map(answered).filter(Boolean).join(' · ');
-        return (
-          <Step key={st.id} n={n} testid={testid} open={isOpen} onToggle={toggle} done={done} muted
-                title={t('est_step_note')}
-                sub={summary || st.questions.map(lbl).join(' · ')}
-                amount={t('est_included')} amountMuted>
-            <p className="text-[13px] text-ink-faint leading-relaxed mb-3">{t('est_step_note_sub')}</p>
-            {st.questions.map(field)}
-          </Step>
-        );
-      })}
-    </div>
-  );
-}
-
-/** The running total, ending on the figure in the header.
- *
- *  Every line comes from the estimator run again with one answer changed, so
- *  the lines cannot disagree with the total — verified: 284,44 + 37,48 =
- *  321,92, which is what the header says.
- */
-function Tally({ result, t }) {
-  const bd = result?.breakdown;
-  if (!bd) return null;
-  const [lo, hi] = result.total_net;
-  return (
-    <div className="rounded-[14px] border border-sm-border bg-paper p-3.5 mb-3"
-         data-testid="estimate-tally">
-      <p className="text-[11px] font-medium text-ink-muted mb-1.5">{t('est_how_it_adds_up')}</p>
-      <Row k={`${fmtNum(result.qty, 2)} ${result.job.unit}`} sub={t('est_base_value')}
-           v={`${fmtEur(bd.base_net[0])} – ${fmtEur(bd.base_net[1])}`} />
-      {bd.steps.map((s) => (
-        <Row key={s.key} k={s.value_label || s.label} sub={s.label}
-             v={s.delta[1] === 0 && s.delta[0] === 0
-               ? `± ${fmtEur(0)}`
-               : `+ ${fmtEur(s.delta[0])} … ${fmtEur(s.delta[1])}`}
-             tone={s.delta[1] === 0 && s.delta[0] === 0 ? 'zero' : 'up'} />
-      ))}
-      {!!result.answers_recorded?.length && (
-        <Row k={t('est_recorded_short')} sub={t('est_note_only')}
-             v={`± ${fmtEur(0)}`} tone="zero" />
-      )}
-      <div className="flex justify-between items-baseline gap-3 border-t-[1.5px] border-sm-border mt-1.5 pt-2">
-        <span className="text-[12px] font-bold text-ink">{t('est_net_estimated')}</span>
-        <span className="font-headings font-bold text-[16px] tabular-nums">
-          {fmtEur(lo)} – {fmtEur(hi)}
-        </span>
-      </div>
-      {/* The header leads with the positions total and this list ends on the
-          range, and without a line joining them the screen shows two different
-          figures for one job and never says how they relate.
-          They are different measurements, deliberately: the rows above sum to
-          the range exactly — that is what makes this list worth printing — and
-          the positions are priced at their own unit prices. The midpoint of a
-          range is not the range of midpoints. So both are stated, and named. */}
-      <div className="flex justify-between items-baseline gap-3 mt-1.5 pt-1.5
-                      border-t border-dashed border-sm-border">
-        <span className="text-[12px] text-ink-soft">
-          {t('est_offer_price')}
-          <small className="block text-[10.5px] text-ink-faint">{t('est_offer_price_sub')}</small>
-        </span>
-        <span className="font-headings font-bold text-[16px] tabular-nums text-teal-deep"
-              data-testid="estimate-tally-offer">
-          {fmtEur(result.lines_net)}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function Row({ k, sub, v, tone }) {
-  return (
-    <div className="flex justify-between items-baseline gap-3 py-1">
-      <span className="text-[12px] text-ink-soft min-w-0">
-        {k}{sub && <small className="block text-[10px] text-ink-faint">{sub}</small>}
-      </span>
-      <span className={`text-[12px] font-semibold tabular-nums shrink-0
-                        ${tone === 'up' ? 'text-red-warn' : tone === 'zero' ? 'text-ink-faint' : 'text-ink'}`}>
-        {v}
-      </span>
-    </div>
-  );
-}
-
-/** A question key back to the words the pro just read on the form.
- *
- *  The form carries every question the pro answered, `qty` included, so the
- *  lookup nearly always wins. The two lines below cover keys the estimator
- *  reports for jobs whose form does not name them. Anything still unresolved
- *  falls back to the key rather than to an empty string: an ugly word is
- *  recoverable, a missing one is not.
- */
-function labelFor(form, key) {
-  const q = (form || []).find((x) => x.key === key);
-  if (q) return lbl(q);
-  if (key === 'qty') return 'Menge';
-  if (key === 'emergency' || key === 'zeit') return 'Einsatzzeit';
-  return key;
-}
-
-function Result({ result, calculating, form, overrides, setOverrides }) {
-  /* Its own translator. `t` lives in the default export's scope and these
-     are siblings, not children of it — calling it here threw
-     "t is not defined" the instant a template was opened, and the error
-     boundary took the whole calculation screen with it. Every trade,
-     every one of the 109 templates. */
-  const { t } = useLang();
-
-  if (!result) {
-    return (
-      <div className="card-lg mb-4 flex items-center justify-center py-10 text-ink-muted">
-        <Loader2 className="animate-spin" size={20} />
-      </div>
-    );
-  }
-  const [lo, hi] = result.total_net;
-  const band = result.market_band;
-  // The band is per unit or per job depending on the entry, and comparing the
-  // wrong one to the wrong one is how a sane estimate looks alarming.
-  const compare = result.band_basis === 'per_unit' ? result.per_unit : result.total_net;
-  const outside = band && ((compare[0] + compare[1]) / 2 < band[0]
-    || (compare[0] + compare[1]) / 2 > band[1]);
-
-  return (
-    <div className={`card-lg mb-4 space-y-4 ${calculating ? 'opacity-60' : ''}`}
-         data-testid="estimate-result">
-      <div className="grid grid-cols-2 gap-3 text-sm">
-        <Stat icon={Clock} label="Arbeitszeit"
-              value={`${fmtNum(result.hours[0])}–${fmtNum(result.hours[1])} h`}
-              sub={`davon ${fmtNum(result.setup_hours[0])}–${fmtNum(result.setup_hours[1])} h Rüstzeit`} />
-        <Stat icon={Package} label="Material"
-              value={`${fmtEur(result.material[0])}–${fmtEur(result.material[1])}`}
-              sub={`Stundensatz ${fmtEur(result.hourly_used[0])}–${fmtEur(result.hourly_used[1])}`} />
-        {result.debris_kg[1] > 0 && (
-          <Stat icon={Trash2} label="Abfall"
-                value={`${fmtNum(result.debris_kg[0], 0)}–${fmtNum(result.debris_kg[1], 0)} kg`}
-                sub={result.container || ''} />
-        )}
-        {result.disposal[1] > 0 && (
-          <Stat icon={Trash2} label="Entsorgung"
-                value={`${fmtEur(result.disposal[0])}–${fmtEur(result.disposal[1])}`}
-                sub="inkl. Container" />
-        )}
-      </div>
-
-      {band && (
-        <p className={`text-xs ${outside ? 'text-amber-700' : 'text-ink-muted'}`}>
-          <Info size={12} className="inline mr-1 -mt-0.5" />
-          {t('est_market_rate')} {result.band_basis === 'per_unit'
-            ? `${fmtEur2(band[0])}–${fmtEur2(band[1])} / ${result.job.unit}`
-            : `${fmtEur(band[0])}–${fmtEur(band[1])}`} in {result.country}
-          {outside && t('est_outside_band')}
-        </p>
-      )}
-
-      {result.calibration_note && (
-        // The estimate is no longer the trade average. Saying so is not a
-        // flourish: a pro who sees a number move without explanation stops
-        // trusting the tool, and this is the number that came from their own
-        // finished jobs rather than from a price radar.
-        <p className="text-xs text-green-700 border border-green-700/30 bg-green-700/5
-                      rounded-lg px-3 py-2">
-          <TrendingUp size={12} className="inline mr-1 -mt-0.5" />
-          {result.calibration_note}
-        </p>
-      )}
-
-      {/* The drivers panel that used to sit here has moved into the tally
-          above the result, where each answer is listed with what it actually
-          contributed. Two panels naming the same answers in different words —
-          one with amounts, one without — is one more than the screen needs,
-          and the one without amounts is the weaker of the two. */}
-      {!!result.notes.length && (
-        /* These are the sentences that belong in the quote, not warnings —
-           but three identical amber boxes stacked on top of each other read
-           as three things having gone wrong. Only critical and high keep a
-           coloured box; the rest become a checklist, which is what they are.
-           The severity still drives the difference, so an asbestos warning
-           and a note about who moves the furniture cannot look alike. */
-        <div data-testid="estimate-notes">
-          <p className="text-[11.5px] font-semibold text-ink flex items-center gap-1.5 mb-1">
-            <Check size={13} className="shrink-0" aria-hidden="true" />
-            {t('est_assumptions')}
-          </p>
-          <div className="space-y-1.5">
-            {result.notes.map((n) => (
-              ['critical', 'high'].includes(n.severity) ? (
-                <div key={n.key}
-                     className={`text-[11.5px] leading-relaxed border rounded-lg px-3 py-2
-                                 ${SEVERITY[n.severity]?.cls || SEVERITY.medium.cls}`}>
-                  <span className="font-semibold">{t(SEVERITY[n.severity]?.label)}: </span>{txt(n)}
-                </div>
-              ) : (
-                <div key={n.key} className="flex gap-2 text-[11.5px] leading-relaxed text-ink-soft
-                                            border-t border-sm-border/70 pt-1.5">
-                  <Check size={12} className="text-ink-faint shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{txt(n)}</span>
-                </div>
-              )
-            ))}
-          </div>
-        </div>
-      )}
-
-      {result.rates_applied > 0 && (
-        // Once the business's own prices are in play the two figures measure
-        // different things, and showing both is the comparison a pro most
-        // wants. Collapsing them would hide it behind a discrepancy.
-        <div className="text-xs border border-green-700/30 bg-green-700/5 rounded-lg px-3 py-2">
-          <TrendingUp size={12} className="inline mr-1 -mt-0.5 text-green-700" />
-          <span className="text-ink">
-            {t('est_own_rates')} <b>{fmtEur2(result.lines_net)}</b>
-          </span>
-          <span className="text-ink-muted">
-            {' '}· {t('est_guide_value')} {fmtEur(result.total_net[0])}–{fmtEur(result.total_net[1])}
-            {' '}· {t('est_positions_learned',
-                        { a: result.rates_applied, b: result.lines.length })}
-          </span>
-        </div>
-      )}
-
-      <Positions result={result} overrides={overrides} setOverrides={setOverrides} t={t} />
-    </div>
-  );
-}
-
-/** The positions, with the quantity of each one open to correction.
- *
- *  Every position is derived from the job's single quantity axis: 62 m² of
- *  wall means 62 m² of masking and 62 m² of two-coat paint. On a real job that
- *  is right in general and wrong in one place — the floor is already covered,
- *  the ceiling is not being painted, half the room is tiled. Before this the
- *  only way to say so was to abandon the estimate and price by hand.
- *
- *  A corrected quantity is exact for its own position — the line's contribution
- *  is recomputed at its unit price and the difference applied to both ends of
- *  the range. It cannot narrow the range: the ends come from a spread of
- *  hours, not of quantities. The card says which positions were corrected
- *  rather than quietly showing a different total.
- */
-function Positions({ result, overrides, setOverrides, t }) {
-  const [open, setOpen] = useState(false);
-  const lines = result.lines || [];
-  const changed = result.qty_adjusted || [];
-  const setQty = (key, n) => setOverrides((prev) => {
-    const next = { ...prev };
-    if (n == null || n === '') delete next[key]; else next[key] = n;
-    return next;
-  });
-  return (
-    <div data-testid="estimate-positions">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-              data-testid="estimate-positions-toggle"
-              className="w-full min-h-[48px] flex items-center justify-between gap-3 text-left">
-        <span className="text-[14px] font-semibold text-ink">
-          {t('est_positions_n', { n: lines.length })}
-          {changed.length > 0 && (
-            <span className="ml-2 text-[12px] font-bold text-teal-deep bg-teal-tint
-                             rounded-lg px-2 py-0.5">
-              {t('est_positions_adjusted', { n: changed.length })}
-            </span>
-          )}
-        </span>
-        <span className="text-[14px] font-bold tabular-nums text-ink shrink-0">
-          {fmtEur2(result.lines_net)}
-        </span>
-      </button>
-
-      {open && (
-        <div className="mt-1.5 flex flex-col gap-1.5">
-          {lines.map((l) => {
-            const on = changed.includes(l.rate_key);
-            const shown = overrides[l.rate_key] ?? l.qty;
-            return (
-              <div key={l.position}
-                   className={`rounded-xl border px-3 py-2.5
-                               ${on ? 'border-teal bg-teal/[.06]' : 'border-sm-border bg-paper'}`}
-                   data-testid={`estimate-pos-${l.rate_key}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <span className="text-[14px] text-ink leading-snug min-w-0">
-                    {l.description}
-                    {l.rate_source === 'pro' && (
-                      <span className="ml-1.5 text-[11px] font-semibold text-green-text">
-                        {t('est_own_rate')}
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-[14px] font-bold tabular-nums text-ink shrink-0">
-                    {fmtEur2(shown * (1 + (l.waste_factor || 0)) * l.unit_price)}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 mt-2">
-                  <NumberField min={0}
-                               className="w-[104px] h-11 rounded-xl border-[1.5px] border-sm-border
-                                          bg-paper px-3 text-[15px] font-bold tabular-nums text-ink
-                                          focus-visible:outline-none focus-visible:border-teal
-                                          focus-visible:ring-4 focus-visible:ring-teal/20"
-                               value={Number(shown)}
-                               onChange={(n) => setQty(l.rate_key, n)}
-                               aria-label={`${l.description} — ${l.unit}`}
-                               data-testid={`estimate-pos-qty-${l.rate_key}`} />
-                  <span className="text-[13px] text-ink-muted">{l.unit}</span>
-                  <span className="text-[13px] text-ink-faint ml-auto tabular-nums">
-                    × {fmtEur2(l.unit_price)}
-                  </span>
-                  {on && (
-                    <button type="button" onClick={() => setQty(l.rate_key, null)}
-                            aria-label={t('est_pos_reset')}
-                            data-testid={`estimate-pos-reset-${l.rate_key}`}
-                            className="shrink-0 w-11 h-11 grid place-items-center rounded-xl
-                                       border border-sm-border text-ink-muted hover:text-ink">
-                      <RotateCcw size={15} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-          {changed.length > 0 && (
-            <p className="text-[12.5px] text-ink-faint leading-relaxed mt-1">
-              {t('est_positions_note')}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Stat({ icon: Icon, label, value, sub }) {
-  return (
-    <div>
-      <p className="text-xs text-ink-muted flex items-center gap-1">
-        <Icon size={12} />{label}
-      </p>
-      <p className="text-ink font-medium">{value}</p>
-      {sub && <p className="text-[11px] text-ink-muted">{sub}</p>}
-    </div>
   );
 }
 
@@ -2070,66 +1117,6 @@ function CustomerBar({ customer, t, onPick }) {
   );
 }
 
-function QuoteBox({ jobs, targetJob, setTargetJob, allTiers, setAllTiers, tiersDiffer,
-                   creating, onCreate, saving, onSave }) {
-  /* Its own translator. `t` lives in the default export's scope and these
-     are siblings, not children of it — calling it here threw
-     "t is not defined" the instant a template was opened, and the error
-     boundary took the whole calculation screen with it. Every trade,
-     every one of the 109 templates. */
-  const { t } = useLang();
-
-  return (
-    <div className="card-lg mb-4 space-y-3" data-testid="estimate-quote-box">
-      <p className="text-sm font-medium text-ink flex items-center gap-2">
-        <FileText size={15} />{t('est_quote_box_title')}
-      </p>
-      {/* Empty is the default and it is not an error. A quote is what a pro
-          sends *before* there is work — requiring an existing job first put
-          the sequence backwards, and on a fresh enquiry made quoting
-          impossible until a job had been invented to hang it on. The server
-          creates one from the calculation when none is named. Picking an
-          existing job is still offered, because a second quote on work
-          already captured belongs on that job and not on a new one. */}
-      <select className="input w-full" value={targetJob}
-              onChange={(e) => setTargetJob(e.target.value)} data-testid="estimate-target-job">
-        <option value="">{t('est_job_new')}</option>
-        {jobs.map((j) => (
-          <option key={j.id} value={j.id}>
-            {j.job_number ? `${j.job_number} · ` : ''}{j.title}
-          </option>
-        ))}
-      </select>
-      {/* Offered only where the catalogue actually distinguishes the tiers.
-          For 132 of the 136 job types every tier resolves to the same
-          operations, so ticking this produced three identical quotes — worse
-          than one, because the customer sees a choice that is not one. */}
-      {tiersDiffer && (
-        <label className="flex items-center gap-2 text-xs text-ink-muted">
-          <input type="checkbox" checked={allTiers}
-                 onChange={(e) => setAllTiers(e.target.checked)} />
-          {t('est_all_tiers')}
-        </label>
-      )}
-      <button type="button" className="btn-primary w-full flex items-center justify-center gap-2"
-              disabled={creating} onClick={() => onCreate()} data-testid="estimate-create-quote">
-        {creating ? <Loader2 className="animate-spin" size={16} /> : <Calculator size={16} />}
-        {t('est_create_quote')}
-      </button>
-      <p className="text-[12.5px] text-ink-faint leading-relaxed">
-        {targetJob ? t('est_job_existing_help') : t('est_job_new_help')}
-      </p>
-      {/* Separate from the quote on purpose. A job that was calculated and not
-          quoted is real evidence about how this business prices; learning only
-          from work that was won would bias the model toward the cheap jobs. */}
-      <button type="button" className="btn-secondary w-full flex items-center justify-center gap-2"
-              disabled={saving} onClick={onSave} data-testid="estimate-save">
-        {saving ? <Loader2 className="animate-spin" size={16} /> : <Bookmark size={16} />}
-        {t('est_save_only')}
-      </button>
-    </div>
-  );
-}
 
 function AccuracyCard({ data, open, onToggle, onRecalibrate, calibrating }) {
   // Its own translator, for the same reason as its siblings above: `t` lives
@@ -2330,60 +1317,3 @@ function RateCard({ rates, open, onToggle, onSave, onReset }) {
 }
 
 
-/**
- * The same answers at all three tiers.
- *
- * `POST /api/estimate/compare` was mounted and unused. The tier select on the
- * quote form only tagged one quote; there was no way to see what the other
- * two would cost, which is the whole point of offering three.
- */
-function TierCompare({ tiers, busy, tier, onCompare, onPick }) {
-  // Its own translator — see AccuracyCard above.
-  const { t } = useLang();
-  // Only rendered for job types whose catalogue entry actually gates an
-  // operation by tier — see `tiers_differ` in estimator.survey(). Offering a
-  // choice between three identical prices makes the product look broken and
-  // the tradesperson look careless.
-  const LABELS = { basic: 'Basis', standard: 'Standard', premium: 'Premium' };
-  if (!tiers) {
-    return (
-      <button type="button" onClick={onCompare} disabled={busy}
-              className="btn-ghost w-full mb-4 text-sm" data-testid="estimate-compare">
-        {busy ? <Loader2 size={14} className="animate-spin" /> : <Layers size={14} />}
-        {t('est_compare_cta')}
-      </button>
-    );
-  }
-  return (
-    <div className="card-lg mb-4" data-testid="estimate-compare-result">
-      <p className="text-xs text-ink-muted mb-3">
-        {t('est_compare_help')}
-      </p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        {['basic', 'standard', 'premium'].map((k) => {
-          const e = tiers[k];
-          if (!e) return null;
-          const [lo, hi] = e.total_net || [0, 0];
-          return (
-            <button
-              key={k} type="button" onClick={() => onPick(k)}
-              className={`card p-3 text-left transition-colors
-                          ${tier === k ? 'border-teal bg-teal/5' : 'hover:border-teal/40'}`}
-              data-testid={`estimate-tier-${k}`}
-            >
-              <p className="text-[10px] uppercase font-bold tracking-wider text-ink-muted">
-                {LABELS[k]}
-              </p>
-              <p className="font-headings font-bold text-ink text-lg mt-0.5">
-                {lo === hi ? fmtEur2(lo) : `${fmtEur2(lo)}–${fmtEur2(hi)}`}
-              </p>
-              <p className="text-[11px] text-ink-muted mt-0.5">
-                {fmtNum(e.hours?.[0])}–{fmtNum(e.hours?.[1])} h · {t('est_net')}
-              </p>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}

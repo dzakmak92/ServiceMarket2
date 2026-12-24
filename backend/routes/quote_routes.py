@@ -63,6 +63,10 @@ class QuoteLineIn(BaseModel):
     # it out, and a line that lost it teaches nothing rather than teaching an
     # Altbau price as the standard rate.
     uplift: Optional[float] = Field(default=None, gt=0, le=100)
+    # The catalogue job and Gewerk the line was priced from (migration 085),
+    # carried through edits so a multi-trade quote keeps its Titel.
+    job_key: Optional[str] = Field(default=None, max_length=120)
+    trade: Optional[str] = Field(default=None, max_length=40)
 
 
 class QuoteIn(BaseModel):
@@ -100,6 +104,8 @@ class RejectIn(BaseModel):
 class QuoteHeaderPatch(BaseModel):
     valid_until: Optional[date] = None
     subject_to_site_visit: Optional[bool] = None
+    # Migration 080: verbindlicher / unverbindlicher Kostenvoranschlag.
+    kva_binding: Optional[bool] = None
 
 
 class SiteIn(BaseModel):
@@ -553,7 +559,9 @@ _PORTAL_JOB_HIDDEN = ("id", "pro_id", "customer_id")
 _PORTAL_QUOTE_HIDDEN = ("pro_id", "customer_id", "job_id", "supersedes_id",
                         "template_id", "group_id", "ai_confidence", "ai_sources",
                         "legacy_id")
-_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "waste_factor", "uplift")
+# `trade` stays: the page prints a multi-trade quote by Titel (E23), and the
+# Gewerk is printed on the PDF anyway. The catalogue job key is a working note.
+_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "waste_factor", "uplift", "job_key")
 
 
 def _public_quote(q):

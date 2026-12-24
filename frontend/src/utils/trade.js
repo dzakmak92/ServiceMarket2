@@ -8,24 +8,31 @@
  * the column says.
  */
 const MARKS = ['maler', 'fliesen', 'elektrik', 'sanitaer', 'garten', 'reinigung', 'montage',
-  'boden', 'fenster', 'dach', 'heizung', 'folierung'];
+  'boden', 'fenster', 'dach', 'heizung', 'trockenbau', 'maurer', 'abriss', 'tischler', 'umzug',
+  'folierung'];
 
 /* The trades a pro can say they offer (onboarding and settings), in the order
    the estimator offers them, with the value `pro_profiles.service_categories`
    has always held. `n` is the number of calculator templates; Sonstiges has
    none, because the catalogue has nothing to price it with. */
 export const PRO_TRADES = [
-  { cat: 'painting', key: 'maler', n: 19 },
+  { cat: 'painting', key: 'maler', n: 20 },
   { cat: 'tiling', key: 'fliesen', n: 13 },
-  { cat: 'electrical', key: 'elektrik', n: 17 },
-  { cat: 'plumbing', key: 'sanitaer', n: 20 },
+  { cat: 'electrical', key: 'elektrik', n: 18 },
+  { cat: 'plumbing', key: 'sanitaer', n: 21 },
   { cat: 'gardening', key: 'garten', n: 20 },
-  { cat: 'home_cleaning', key: 'reinigung', n: 9 },
+  { cat: 'home_cleaning', key: 'reinigung', n: 10 },
   { cat: 'handyman', key: 'montage', n: 11 },
   { cat: 'flooring', key: 'boden', n: 7 },
-  { cat: 'windows', key: 'fenster', n: 4 },
+  { cat: 'windows', key: 'fenster', n: 6 },
   { cat: 'roofing', key: 'dach', n: 4 },
-  { cat: 'hvac', key: 'heizung', n: 4 },
+  { cat: 'hvac', key: 'heizung', n: 10 },
+  /* On the picker since catalogue Wave D (newbuild). */
+  { cat: 'drywall', key: 'trockenbau', n: 3 },
+  { cat: 'masonry', key: 'maurer', n: 3 },
+  { cat: 'demolition', key: 'abriss', n: 2 },
+  { cat: 'carpentry', key: 'tischler', n: 2 },
+  { cat: 'moving', key: 'umzug', n: 2 },
   { cat: 'other', key: 'sonstiges', n: 0 },
 ];
 
@@ -33,8 +40,9 @@ const ALIAS = {
   painting: 'maler', tiling: 'fliesen', flooring: 'boden', electrical: 'elektrik',
   plumbing: 'sanitaer', hvac: 'heizung', gardening: 'garten', home_cleaning: 'reinigung',
   windows: 'fenster', roofing: 'dach',
-  cleaning: 'reinigung', handyman: 'montage', carpentry: 'montage', moving: 'montage',
-  locksmith: 'montage', appliance_repair: 'montage',
+  drywall: 'trockenbau', masonry: 'maurer', demolition: 'abriss', carpentry: 'tischler',
+  moving: 'umzug',
+  cleaning: 'reinigung', handyman: 'montage', locksmith: 'montage', appliance_repair: 'montage',
 };
 
 /* Checked in order; the first match wins. Words in German and English, as
@@ -42,6 +50,11 @@ const ALIAS = {
 const WORDS = [
   ['folierung', /folier|foliert|wrap|vinyl/],
   ['heizung', /heizung|heizkörper|radiator|wärmepumpe|heat pump|kaminofen|fußbodenheiz/],
+  /* Before Boden and Maler: "Estrich entfernen" is demolition, "Wand mauern"
+     and "Vorsatzschale" are not painting. */
+  ['abriss', /abriss|abbruch|demolition|entkern|ausbrechen/],
+  ['trockenbau', /trockenbau|rigips|gipskarton|drywall|vorsatzschale|abgehängt|ständerwand/],
+  ['umzug', /umzug|entrümpel|moving|removal|clearance/],
   ['fliesen', /fliese|tile|tiling|terrass|fuge/],
   ['boden', /boden|floor|laminat|parkett|teppich|carpet|estrich/],
   ['fenster', /fenster|window|roll(l)?aden|markise|glas/],
@@ -49,6 +62,8 @@ const WORDS = [
   ['elektrik', /elektr|steckdos|licht|lamp|socket|electr|wiring|kabel|sicherung/],
   ['sanitaer', /sanit|bad(?!e)|wc|toilet|dusch|shower|wasser|plumb|heiz|boiler|\btap\b|leak/],
   ['garten', /garten|garden|hecke|hedge|rasen|lawn|baum|tree|pflanz/],
+  ['maurer', /maurer|mauern|mauerwerk|durchbruch|masonry|brick/],
+  ['tischler', /tischler|joiner|carpent|einbauschrank/],
   ['reinigung', /reinig|clean|putz/],
   ['maler', /mal(er|en)|streich|paint|wall|wand|tapet|wallpaper|lack|coat|spachtel|decke|ceiling/],
   ['montage', /montag|kitchen|küche|möbel|furniture|assembl|fit |fitted|install|tür|door|regal|shelf/],

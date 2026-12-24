@@ -1,4 +1,5 @@
 from schema import JobType as J, Operation as Op, Question as Q
+from gebaeude_forms import GEBAEUDE_FORMS as GF
 
 # ── Guided forms for Reinigung and Montage ──────────────────────────────
 #
@@ -104,14 +105,21 @@ REINIGUNG_FORMS = {
           options=[("frisch", "Wenige Tage"), ("alt", "Älter als ein Monat")],
           default="alt"),
     ],
+    # svc-07: carpet by the m², upholstery by the seat. The single m² job
+    # priced a three-seater sofa (3 m²) at 43 EUR against 150-240.
     "reinigung.polster": [
-        Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=27),
-        Q("objekt", "Objekt", "choice", affects="variant",
-          options=[("teppich", "Teppich oder Teppichboden"),
-                   ("polstermoebel", "Polstermöbel"),
-                   ("matratze", "Matratze"),
-                   ("fahrzeug", "Fahrzeugpolster")],
-          default="teppich"),
+        Q("flaeche", "Teppichfläche", "number", unit="m2", affects="qty", default=27),
+        Q("flecken", "Flecken", "choice", affects="variant",
+          options=[("keine", "Keine besonderen"), ("vereinzelt", "Vereinzelt"),
+                   ("stark", "Stark, Tierhaare oder Urin")],
+          default="vereinzelt"),
+        Q("impraegnierung", "Imprägnierung gewünscht", "bool", affects="variant",
+          default=False),
+    ],
+    "reinigung.polstermoebel": [
+        Q("anzahl", "Anzahl Sitzplätze", "number", unit="Stk", affects="qty",
+          default=4,
+          help_de="Ein 3-Sitzer hat drei Sitzplätze; ein Ecksitz über 60 cm zählt als zwei."),
         Q("flecken", "Flecken", "choice", affects="variant",
           options=[("keine", "Keine besonderen"), ("vereinzelt", "Vereinzelt"),
                    ("stark", "Stark, Tierhaare oder Urin")],
@@ -154,17 +162,13 @@ MONTAGE_FORMS = {
     "montage.stunde": [
         Q("stunden", "Geschätzte Stunden", "number", unit="h", affects="qty",
           default=4),
-        Q("taetigkeit", "Art der Arbeit", "choice", affects="note",
-          options=[("allgemein", "Allgemeine Handwerksarbeiten"),
-                   ("moebel", "Möbel und Einrichtung"),
-                   ("reparatur", "Kleinreparaturen"),
-                   ("aussen", "Außen und Garten")],
-          default="allgemein"),
-        Q("werkzeug", "Spezialwerkzeug nötig", "choice", affects="variant",
-          options=[("nein", "Nein, Standardwerkzeug"),
-                   ("bohrhammer", "Bohrhammer oder Kernbohrung"),
-                   ("buehne", "Gerüst oder Hebebühne")],
-          default="nein", note_if={"buehne": "arbeitsbuehne"}),
+        # mon-11: "Art der Arbeit" priced nothing and printed nothing, and
+        # "Gerüst oder Hebebühne" put +30-60 % on every Regie hour while its
+        # note said the Bühne was not included. A Regie hour is billed as
+        # worked, so the question is now what it always was on the quote: a
+        # term (nur Hinweis), that the platform is not in the price.
+        Q("buehne", "Arbeitsbühne oder Gerüst nötig", "bool", affects="note",
+          default=False, note_if={True: "arbeitsbuehne"}),
     ],
     "montage.kueche": [
         Q("laenge", "Küchenzeile gesamt", "number", unit="lfm", affects="qty",
@@ -176,14 +180,26 @@ MONTAGE_FORMS = {
         Q("geraete", "Elektrogeräte", "choice", affects="variant",
           options=[("keine", "Keine"), ("standard", "Standardgeräte einbauen"),
                    ("voll", "Inkl. Kochfeld, Dunstabzug, Geschirrspüler")],
-          default="standard", note_if={"voll": "e_befund"}),
+          default="standard",
+          # mon-12: who connects a 400 V cooker, not an E-Befund.
+          note_if={"standard": "herd_elektrofachkraft",
+                   "voll": "herd_elektrofachkraft"}),
         Q("arbeitsplatte", "Arbeitsplatte", "choice", affects="variant",
           options=[("laminat", "Laminat, werkseitig zugeschnitten"),
                    ("holz", "Massivholz, vor Ort anpassen"),
                    ("stein", "Naturstein oder Keramik, bauseits aufgemessen")],
           default="laminat"),
+        # mon-12: "Ja" brings in the tear-out with its Sperrmüll (`adds`
+        # the `abbau` operation) instead of +35-70 % on the fitting hours
+        # and no disposal.
         Q("altkueche", "Alte Küche muss zuerst raus", "bool", affects="variant",
-          default=False),
+          default=False, note_if={True: "abtransport"}, adds={True: ["abbau"]}),
+        # IKEA AT prices the fit per METOD carcass because assembly time
+        # follows the carcasses; a kitchen delivered assembled skips it.
+        Q("lieferzustand", "Schränke kommen", "choice", affects="variant",
+          options=[("bausatz", "Als Bausatz, müssen aufgebaut werden"),
+                   ("montiert", "Fertig montiert")],
+          default="bausatz"),
     ],
     "montage.fliegengitter": [
         Q("anzahl", "Anzahl", "number", unit="Stk", affects="qty", default=3),
@@ -220,7 +236,8 @@ MONTAGE_FORMS = {
                    ("wdvs", "Wand mit Wärmedämmung"),
                    ("sparren", "Dachsparren oder Balkonplatte")],
           default="massiv", note_if={"wdvs": "untergrund_tragfaehig"}),
-        Q("motor", "Mit Motor und Funk", "bool", affects="variant", default=True),
+        Q("motor", "Mit Motor und Funk", "bool", affects="variant", default=True,
+          note_if={True: "elektro_festanschluss"}),
     ],
     "montage.moebel": [
         Q("anzahl", "Anzahl Möbelstücke", "number", unit="Stk", affects="qty",
@@ -284,95 +301,190 @@ MONTAGE_FORMS = {
                    ("sicherheitsschloss", "Sicherheitsschloss oder Mehrfachverriegelung")],
           default="zugefallen",
           help_de="Zugefallen ist eine Minutensache. Abgesperrt ist eine andere Arbeit."),
-        # The template already carried the `nacht_zuschlag` note while
-        # `emergency_capable` was False, so the surcharge it promised could
-        # never be applied. Both are fixed: the flag is set on the job and this
-        # is the question that reaches it.
+        # The time of day is a surcharge on the whole opening, as AK Wien
+        # surveys it (pricing.py), not the Notdienst hourly rate: the job is
+        # not `emergency_capable` and prints no `nacht_zuschlag` note.
         Q("zeit", "Einsatzzeit", "choice", affects="variant",
           options=[("regulaer", "Werktag 7-17 Uhr"),
                    ("abend", "Abend oder Samstag"),
                    ("nacht_sonntag", "Nacht oder Sonn-/Feiertag")],
           default="regulaer"),
+        # svc-10: "Nein" used to make the opening cheaper. A drilled-out
+        # cylinder has to be replaced, so the answer adds the new cylinder.
         Q("beschaedigung", "Öffnung ohne Beschädigung erforderlich", "bool",
-          affects="variant", default=True),
+          affects="variant", default=True,
+          help_de="Darf der Zylinder aufgebohrt werden, kommt ein neuer Zylinder dazu."),
     ],
 }
 
 # ══ Heizung (174) ═════════════════════════════════════════════════════
+#
+# Wave C (geb-01, -05, -09, -20, -22, cov-03). Market sources, opened by the
+# catalogue review (catalogue/gebaeude/jobs.md):
+#  · clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten (Stand
+#    04/2026, gross, DE): Typ 22 incl. Montage 350-650 EUR (≈294-546 net),
+#    Montage allein 150-310 EUR (1.5-2.5 h), Material Typ 22 120-280.
+#  · test.de "Einbau von Wärmepumpen" (25.06.2025, VZ RLP, 160 offers,
+#    private i.e. gross): Luft-Wasser-WP 20,228-63,061 EUR, Ø 36,279, Median
+#    34,979; Fundament in under half, Heizkörpertausch in ≈10 % of offers.
+#  · daibau.at Wärmepumpen-Kostenrechner (aktualisiert 19.12.2025, read as
+#    gross, AT): 6-12 kW Niedertemperatur 10-20k, Hochtemperatur 12-32k EUR.
+#  · co2online.de "Fußbodenheizung Kosten" (17.06.2026, DE): Nasssystem
+#    Neubau 45-100 EUR/m², Altbau 65-130 incl. Estrich-Rückbau 20-30.
+#  · biallo.de Kaminofen (07.10.2024, DE): Anschluss 200-500, Abnahme 200-500.
 HEIZUNG = [
     J(key="heizung.heizkoerper", messy=False, trade="heizung", group="Heizung",
       segment="Heizungsinstallateur", label_de="Heizkörper tauschen", unit="Stk",
-      setup_hours=(0.8, 1.5), typical_size=(1, 8),
-      market_band_at=(320, 750), market_band_de=(340, 800), band_basis="total",
-      confidence="medium", note_keys=["anlage_entleeren", "hydraulischer_abgleich",
-                                      "altgeraet_entsorgung"],
+      # geb-09: the system is drained, refilled and bled once per job, not
+      # once per radiator. That time is in the setup line, which says so.
+      setup_hours=(1.5, 2.5), typical_size=(1, 8),
+      setup_label_de="Anfahrt, Anlage entleeren, wieder befüllen und entlüften",
+      # Per radiator (E5): a 4-radiator job is not four 1-radiator jobs. DE
+      # band = clean-invoice Typ 22 incl. Montage 350-650 gross / 1.19. AT has
+      # no source of its own; the old AT band is kept.
+      market_band_at=(320, 750), market_band_de=(294, 546), band_basis="per_unit",
+      confidence="medium",
+      note_keys=["anlage_entleeren", "hydraulischer_abgleich", "altgeraet_entsorgung"],
+      guided_form=GF["heizung.heizkoerper"],
+      # The review's proposal (jobs.md §5): 0.3-0.5 h off, 0.8-1.4 h on, and
+      # no `befuellen` per radiator — clean-invoice's 1.5-2.5 h Montage is
+      # the whole job per radiator.
       operations=[
-          Op("demontage", "Altheizkörper demontieren", "Stk", (0.6, 1.1),
+          Op("demontage", "Altheizkörper demontieren", "Stk", (0.3, 0.5),
              debris_kg_per_unit=(25, 55)),
           Op("koerper", "Heizkörper und Ventile", "Stk", (0.0, 0.0), kind="material",
-             material_per_unit=(140, 340)),
-          Op("montage", "Montieren und anschließen", "Stk", (1.1, 2.0)),
-          Op("befuellen", "Befüllen und entlüften", "Stk", (0.3, 0.6)),
+             material_per_unit=(140, 320)),
+          Op("montage", "Montieren und anschließen", "Stk", (0.8, 1.4)),
       ]),
     J(key="heizung.fussbodenheizung", trade="heizung", group="Heizung",
       segment="Heizungsinstallateur", label_de="Fußbodenheizung verlegen (Nass)",
       unit="m2", setup_hours=(2.0, 4.0), typical_size=(40, 150),
-      market_band_at=(55, 110), market_band_de=(58, 115), confidence="medium",
+      # DE: co2online Nasssystem Neubau 45-100 EUR/m² (VAT not stated). AT has
+      # no source; the old AT band is kept.
+      market_band_at=(55, 110), market_band_de=(45, 100), confidence="medium",
       note_keys=["estrich_folgt", "aufbauhoehe"],
+      guided_form=GF["heizung.fussbodenheizung"],
       operations=[
-          Op("daemmung", "Systemplatte verlegen", "m2", (0.08, 0.15),
+          Op("daemmung", "Systemplatte und Randdämmstreifen verlegen", "m2", (0.08, 0.15),
              material_per_unit=(11, 20)),
           Op("rohr", "Heizrohr verlegen", "m2", (0.10, 0.18),
              material_per_unit=(6, 12), waste_factor=0.05),
-          Op("verteiler", "Verteiler anschließen und abdrücken", "m2", (0.05, 0.10),
-             material_per_unit=(6, 14)),
+          # geb-22: a manifold is a piece per floor, but the form has one
+          # quantity and the review found no unit price for one. Heating
+          # circuits scale with the area (one per 10-15 m²), so it stays per
+          # m² and says so on the line.
+          Op("verteiler", "Heizkreisverteiler, Stellantriebe und Druckprobe (anteilig je m²)",
+             "m2", (0.05, 0.10), material_per_unit=(6, 14)),
       ]),
     J(key="heizung.waermepumpe", trade="heizung", group="Heizung",
       segment="Heizungsinstallateur", label_de="Luft-Wasser-Wärmepumpe einbauen",
       unit="Stk", setup_hours=(2.0, 4.0), typical_size=(1, 1),
-      market_band_at=(14000, 30000), market_band_de=(15000, 32000),
-      band_basis="total", confidence="low",
+      # DE: the review's band 20-38k net inside the VZ RLP offers (20,228-
+      # 63,061 gross, Ø 36,279; many offers were incomplete). AT: daibau
+      # Hochtemperatur 12-32k gross / 1.2 = 10,000-26,667 net — the default
+      # answer is radiators, i.e. Hochtemperatur (cov-03).
+      market_band_at=(10000, 26700), market_band_de=(20000, 38000),
+      band_basis="total", confidence="medium",
       note_keys=["foerderung", "schallschutz", "stromanschluss_bauseits",
                  "heizlastberechnung"],
+      guided_form=GF["heizung.waermepumpe"],
+      # geb-05: the positions VZ found missing from offers (Fundament,
+      # Abgleich, hydraulic and electrical material) and the labour at the
+      # VZ average of ≈7,000 EUR. Values per the review's re-run (jobs.md §7,
+      # propose.py): ≈26k net mid in DE.
       operations=[
-          Op("demontage", "Altanlage demontieren", "Stk", (3.0, 6.0),
-             debris_kg_per_unit=(80, 200)),
+          Op("demontage", "Altanlage demontieren", "Stk", (4.0, 8.0),
+             debris_kg_per_unit=(150, 350)),
+          Op("fundament", "Fundament, Kondensatablauf und Wanddurchführung", "Stk",
+             (4.0, 8.0), material_per_unit=(300, 800)),
           Op("geraet", "Wärmepumpe inkl. Speicher", "Stk", (0.0, 0.0),
-             kind="material", material_per_unit=(9000, 18000)),
-          Op("montage", "Aufstellung, Hydraulik, Elektro", "Stk", (24, 45)),
+             kind="material", material_per_unit=(11000, 19000)),
+          Op("montage", "Aufstellung, Hydraulik und Elektroanschluss", "Stk", (40, 70),
+             material_per_unit=(800, 1800)),
+          Op("abgleich", "Hydraulischer Abgleich", "Stk", (4.0, 8.0)),
           Op("inbetriebnahme", "Inbetriebnahme und Einregulierung", "Stk", (3.0, 6.0)),
       ]),
     J(key="heizung.kaminofen", trade="heizung", group="Heizung", segment="Kaminbau",
       label_de="Kaminofen anschließen", unit="Stk",
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
-      market_band_at=(450, 1400), market_band_de=(480, 1500), band_basis="total",
-      confidence="low", note_keys=["rauchfangkehrer", "brandschutz_abstand"],
+      # DE: the review's band 600-1,400 net incl. material (jobs.md §8),
+      # around biallo Anschluss 200-500 plus Rauchrohr, Bodenplatte and
+      # carrying. AT has no source; the old AT band is kept.
+      market_band_at=(450, 1400), market_band_de=(600, 1400), band_basis="total",
+      confidence="low",
+      note_keys=["rauchfangkehrer", "brandschutz_abstand"],
+      guided_form=GF["heizung.kaminofen"],
       operations=[
+          Op("aufstellen", "Ofen anliefern, tragen und aufstellen", "Stk", (1.0, 2.0)),
           Op("anschluss", "Rauchrohr und Anschluss herstellen", "Stk", (2.5, 5.0),
              material_per_unit=(120, 340)),
+          # geb-20: was gated to tier "standard", so the basic tier dropped a
+          # fire-safety item in front of a combustible floor. Now the floor
+          # answer decides.
           Op("bodenplatte", "Bodenplatte / Funkenschutz", "Stk", (0.5, 1.0),
-             material_per_unit=(80, 220), tier_min="standard"),
+             material_per_unit=(80, 220)),
       ]),
 ]
 
 # ══ Umzug & Transport (154) ═══════════════════════════════════════════
+#
+# Wave C (svc-06). Packing used to be in every move (0.25-0.50 h/m³ plus
+# boxes, about 860 of 2,162 EUR at 40 m³ AT) and nothing else could be said:
+# floors, weekend and Halteverbot were missing.
+#
+# Market, as opened by the review and re-read for this change:
+#  · meister-job.de "Was kostet ein Umzugsunternehmen" (Stand 2.9.2026, VAT not
+#    stated, DE): Ø 55 EUR/m³, 40-80 EUR/m³ for "reine Transport- und
+#    Arbeitsleistung" (no packing); 60 m² flat ≈ 24 m³ → 1,320 EUR transport
+#    and labour; 25-45 EUR/h per person, 3 men + 7.5 t 90-180 EUR/h;
+#    Halteverbot 60-120 EUR per location; weekend/holiday +50-100 %;
+#    packing material ≈150 EUR flat, Karton ≈2.25 EUR.
+#  · regionalsuche.at "Wie viel kostet eine Umzugsfirma in Österreich"
+#    (22.07.2025, VAT not stated): Wien Werktag 2-Zi 600-900, 3-Zi 800-1,100,
+#    4+ Zi 1,200-1,800 EUR; 2-Mann-Team 80-120 EUR/h; Stockwerk +50 EUR (Wien
+#    50-100); Samstag +25-50 %, Sonntag bis +100 %; Halteverbot Wien 50-150.
+#  · herold.at "Umzug Wien" (20.10.2025, VAT not stated): Halteverbotszone Wien
+#    52.08 EUR; Etagenzuschlag 5-15 EUR per floor (hourly billing).
+#
+# AT band 25-50 EUR/m³: the regionalsuche Wien prices over the volume at
+# meister-job's own ratio (60 m² ≈ 24 m³, i.e. 0.4 m³/m²), for flats of
+# 50-60 m² (2-Zi), 70-80 m² (3-Zi) and 90-120 m² (4-Zi) — the flat sizes are
+# an assumption, the prices are not: 600/24 = 25 … 1,800/36 = 50.
+# DE band 40-80 EUR/m³: meister-job's range.
+# The review's AT target was 20-32 and DE 45-60; with one set of hours both
+# cannot be met, because the sourced AT team rate (40-60 EUR per man-hour)
+# is not below the DE one (25-45). The hours below put DE at the low end of
+# meister-job (≈0.85 man-hours per m³ against its implied 1.2-1.6) and AT inside
+# the band derived above. The hourly rates are unchanged (umzug in schema.py).
 UMZUG = [
     J(key="umzug.wohnung", trade="umzug", group="Umzug & Transport",
       segment="Umzugsunternehmen", label_de="Wohnungsumzug", unit="m3",
       setup_hours=(1.0, 2.0), typical_size=(20, 60),
-      market_band_at=(28, 60), market_band_de=(30, 65), confidence="medium",
-      note_keys=["halteverbot", "kein_lift", "versicherung"],
+      market_band_at=(25, 50), market_band_de=(40, 80), confidence="low",
+      note_keys=["versicherung"],
       operations=[
-          Op("verpacken", "Verpacken und sichern", "m3", (0.25, 0.50),
-             material_per_unit=(2.50, 6.00)),
-          Op("tragen", "Aus- und Einladen", "m3", (0.28, 0.52)),
+          # Ordered by the `einpacken` answer only. Hours are the old model
+          # value (no source); material from meister-job (packing material
+          # ≈150 EUR for 24 m³ ≈ 6.25 EUR/m³, Karton 2.25 EUR).
+          Op("verpacken", "Einpacken und Kartons durch die Firma", "m3", (0.25, 0.50),
+             material_per_unit=(2.50, 6.25), optional=True),
+          Op("tragen", "Aus- und Einladen", "m3", (0.55, 0.85)),
           Op("transport", "Transport", "m3", (0.10, 0.20),
              material_per_unit=(3.00, 7.00)),
+          # A fixed fee per location, ordered by the `halteverbot` answer.
+          Op("halteverbot_1", "Halteverbotszone (erste Adresse)", "psch", (0.0, 0.0),
+             kind="material", optional=True,
+             fee_net={"AT": [52.08, 52.08], "DE": [60, 120]}),
+          Op("halteverbot_2", "Halteverbotszone (zweite Adresse)", "psch", (0.0, 0.0),
+             kind="material", optional=True,
+             fee_net={"AT": [52.08, 52.08], "DE": [60, 120]}),
       ]),
     J(key="umzug.entruempelung", trade="umzug", group="Umzug & Transport",
       segment="Transportunternehmen", label_de="Entrümpelung", unit="m3",
       setup_hours=(1.0, 2.0), typical_size=(10, 50),
-      market_band_at=(40, 95), market_band_de=(42, 100), confidence="medium",
+      market_band_at=(40, 95), market_band_de=(42, 100), confidence="low",
+      # svc-15: the market is quoted per flat or per m² of floor, not per m³,
+      # so the band is not yet tied to these figures (no m³ conversion found).
       note_keys=["abtransport", "wertgegenstaende"],
       operations=[
           Op("raeumen", "Räumen und tragen", "m3", (0.45, 0.85),
@@ -381,12 +493,48 @@ UMZUG = [
       ]),
 ]
 
+UMZUG_FORMS = {
+    "umzug.wohnung": [
+        Q("volumen", "Umzugsgut", "number", unit="m3", affects="qty", default=40,
+          help_de="Faustregel: rund 0,4 m³ je m² Wohnfläche, eine 60-m²-Wohnung hat etwa 24 m³."),
+        Q("einpacken", "Wer packt die Kartons?", "choice", affects="variant",
+          options=[("selbst", "Ich packe selbst"),
+                   ("firma", "Die Umzugsfirma packt ein")],
+          default="selbst",
+          help_de="Einpacken durch die Firma kostet Arbeitszeit und Kartons zusätzlich."),
+        Q("stockwerk_auszug", "Auszug: Stockwerk ohne Lift", "choice", affects="variant",
+          options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1_2", "1. oder 2. Stock"),
+                   ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher")],
+          default="eg_lift", note_if={"1_2": "kein_lift", "3_4": "kein_lift",
+                                      "ab_5": "kein_lift"}),
+        Q("stockwerk_einzug", "Einzug: Stockwerk ohne Lift", "choice", affects="variant",
+          options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1_2", "1. oder 2. Stock"),
+                   ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher")],
+          default="eg_lift", note_if={"1_2": "kein_lift", "3_4": "kein_lift",
+                                      "ab_5": "kein_lift"}),
+        Q("umzugstag", "Umzugstag", "choice", affects="variant",
+          options=[("werktag", "Montag bis Freitag"), ("samstag", "Samstag"),
+                   ("sonntag", "Sonn- oder Feiertag")],
+          default="werktag"),
+        Q("halteverbot", "Halteverbotszone", "choice", affects="variant",
+          options=[("keine", "Nicht nötig oder selbst beantragt"),
+                   ("eine", "Die Firma beantragt sie an einer Adresse"),
+                   ("beide", "Die Firma beantragt sie an beiden Adressen")],
+          default="keine",
+          note_if={"keine": "halteverbot", "eine": "halteverbot_enthalten",
+                   "beide": "halteverbot_enthalten"},
+          help_de="Damit der Lkw direkt vor dem Haus parken darf."),
+    ],
+}
+
 # ══ Reinigung (45) ════════════════════════════════════════════════════
 REINIGUNG = [
     J(key="reinigung.grundreinigung", messy=False, trade="reinigung", group="Reinigung",
       segment="Gebäudereiniger", label_de="Grundreinigung Wohnung", unit="m2",
       setup_hours=(0.5, 1.0), typical_size=(50, 140),
-      market_band_at=(4, 12), market_band_de=(4, 13), confidence="medium",
+      # svc-15. DE band from trustlocal: 50-100 m² for 280-450 EUR, i.e.
+      # 2.80-9.00 EUR/m². No AT price found; the AT band is the old one.
+      market_band_at=(4, 12), market_band_de=(2.8, 9), confidence="medium",
       note_keys=["schluessel_uebergabe"],
       operations=[
           Op("reinigung", "Grundreinigung aller Flächen", "m2", (0.06, 0.13),
@@ -395,73 +543,140 @@ REINIGUNG = [
     J(key="reinigung.fenster", messy=False, trade="reinigung", group="Reinigung",
       segment="Gebäudereiniger", label_de="Fensterreinigung", unit="Stk",
       setup_hours=(0.3, 0.7), typical_size=(8, 30),
-      market_band_at=(6, 18), market_band_de=(6, 20), confidence="medium",
+      # svc-08: 7.9-9.4 EUR per Flügel was 1.5-2x the market. meister-job.de
+      # Fensterreinigung (Stand 2.9.2026, DE, hourly 25-50 net): 1-flügelig
+      # 2.50-6, 2-flügelig 4-10, Dachfenster 6-15 EUR per window both sides
+      # incl. Rahmen; 4-6 Standardfenster/h, i.e. 0.07-0.14 h per Flügel at
+      # 1.5 Flügel a window. Sprossen about +30 %. No AT source: the AT band
+      # is the review's provisional 3-8 EUR. The Mindestauftrag (40-80 EUR)
+      # needs a per-job minimum the engine does not have; not modelled.
+      market_band_at=(3, 8), market_band_de=(2.5, 6), confidence="medium",
       note_keys=["erreichbarkeit"],
-      operations=[Op("fenster", "Fenster beidseitig reinigen", "Stk", (0.10, 0.25),
+      operations=[Op("fenster", "Fenster beidseitig reinigen", "Stk", (0.07, 0.14),
                      material_per_unit=(0.20, 0.60))]),
     J(key="reinigung.hausbetreuung", messy=False, trade="reinigung", group="Reinigung",
-      segment="Hausmeisterservice", label_de="Hausbetreuung (Stiegenhaus, pro Besuch)",
+      # svc-16: "Stiegenhaus" and "Hausbetreuung" are Austrian; the German
+      # market says Treppenhausreinigung. One label for both countries, with
+      # both words. The service is sold monthly; the note gives the factor.
+      # Hours: ÖNORM D 2050:2017 Tab. 1 Stiegenhäuser in Wohnhäusern inkl.
+      # Gänge, Vollreinigung 65 m²/h; up to three floors are 60-90 m², i.e.
+      # 0.9-1.4 h (review: 0.8-1.5). DE band: hausjournal.net 88.50 EUR a
+      # month for 8 Parteien, fortnightly (≈44 per visit, 2023) to trustlocal
+      # 60-89 per visit (3 floors weekly). AT: no price; old band, provisional.
+      segment="Hausmeisterservice",
+      label_de="Treppenhausreinigung (Stiegenhaus, pro Besuch)",
       unit="Stk", setup_hours=(0.2, 0.4), typical_size=(1, 1),
-      market_band_at=(45, 130), market_band_de=(48, 140), band_basis="total",
-      confidence="medium", note_keys=["schluessel_uebergabe"],
-      operations=[Op("reinigung", "Stiegenhaus reinigen", "Stk", (1.0, 2.5),
+      market_band_at=(45, 130), market_band_de=(44, 89), band_basis="total",
+      confidence="medium",
+      note_keys=["schluessel_uebergabe", "treppenhaus_monatlich"],
+      operations=[Op("reinigung", "Treppenhaus reinigen", "Stk", (0.8, 1.5),
                      material_per_unit=(3, 8))]),
     J(key="reinigung.schaedlinge", messy=False, trade="reinigung", group="Reinigung",
       segment="Schädlingsbekämpfung", label_de="Schädlingsbekämpfung (Erstbehandlung)",
       unit="Stk", setup_hours=(0.4, 0.8), typical_size=(1, 1),
-      market_band_at=(180, 480), market_band_de=(190, 500), band_basis="total",
-      confidence="low", note_keys=["nachkontrolle", "raeumung_waehrend"],
+      # svc-15: DE band from ADAC (Kakerlaken 160-540, the default pest) and
+      # hausjournal (single visit 150-250). AT: no price; old band.
+      market_band_at=(180, 480), market_band_de=(150, 540), band_basis="total",
+      confidence="low",
+      note_keys=["nachkontrolle", "raeumung_waehrend"],
       operations=[
           Op("befund", "Befund und Ortung", "Stk", (0.5, 1.2)),
           Op("behandlung", "Behandlung", "Stk", (1.0, 2.5),
              material_per_unit=(45, 140)),
       ]),
-    J(key="reinigung.bauendreinigung", trade="reinigung", group="Reinigung",
+    # svc-14: a cleaner does not take the trades' Bauschutt away and does
+    # not mask a building site, so no debris and not `messy`. Hours per the
+    # review (grob 0.03-0.06, fein 0.05-0.10 h/m²); band 3.5-9 EUR/m²
+    # (trustlocal 3.50-6.50; meister-job Baufeinreinigung 4-9 net).
+    J(key="reinigung.bauendreinigung", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Bauendreinigung nach Umbau", unit="m2",
       setup_hours=(0.4, 0.8), typical_size=(50, 250),
-      market_band_at=(5, 13), market_band_de=(5, 14),
-      confidence="medium", note_keys=[],
+      market_band_at=(3.5, 9), market_band_de=(3.5, 9),
+      confidence="medium",
+      note_keys=[],
       operations=[
-          Op("grob", "Grobreinigung und Bauschutt aufnehmen", "m2", (0.05, 0.1),
-             debris_kg_per_unit=(0.8, 2.5), debris_type="bauschutt"),
-          Op("fein", "Feinreinigung Flächen und Glas", "m2", (0.06, 0.12),
+          Op("grob", "Grobreinigung (Baustaub, Mörtel- und Farbreste)", "m2", (0.03, 0.06)),
+          Op("fein", "Feinreinigung Flächen und Glas", "m2", (0.05, 0.10),
              material_per_unit=(0.3, 0.7)),
       ]),
     J(key="reinigung.graffiti", trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Graffiti entfernen", unit="m2",
       setup_hours=(0.4, 0.8), typical_size=(2, 20),
-      market_band_at=(28, 80), market_band_de=(30, 85),
-      confidence="low", note_keys=[],
+      # svc-15: clean-invoice gives 15-40 EUR/m²; the old top was 2x that.
+      market_band_at=(15, 40), market_band_de=(15, 40),
+      confidence="low",
+      note_keys=[],
       operations=[
           Op("entfernung", "Lösemittel und Hochdruck", "m2", (0.25, 0.7),
              material_per_unit=(4, 12)),
       ]),
+    # svc-07: carpet only. ÖNORM D 2050:2017 Tab. 2 Teppich Sprühextrahieren
+    # 25 m²/h (0.04 h/m²; review 0.035-0.05); WKO Tirol 2026 material
+    # 0.46 EUR/m². Setup carries the drive: hausjournal.net's invoices show
+    # Anfahrt 55 and 62 EUR (DE, 2023), about 1-1.5 h at the cleaning rate.
+    # Band 3-8 EUR/m² (trustlocal, DE); AT has no price, so the same band,
+    # provisional.
     J(key="reinigung.polster", messy=False, trade="reinigung", group="Reinigung",
-      segment="Reinigungsdienst", label_de="Teppich- und Polsterreinigung", unit="m2",
-      setup_hours=(0.3, 0.5), typical_size=(8, 45),
-      market_band_at=(7, 18), market_band_de=(8, 19),
-      confidence="medium", note_keys=[],
+      segment="Reinigungsdienst", label_de="Teppichreinigung (Sprühextraktion)", unit="m2",
+      setup_hours=(0.8, 1.4), typical_size=(8, 45),
+      market_band_at=(3, 8), market_band_de=(3, 8),
+      confidence="medium",
+      note_keys=[],
       operations=[
-          Op("spruehex", "Sprühextraktion", "m2", (0.1, 0.22),
-             material_per_unit=(0.6, 1.5)),
+          Op("spruehex", "Teppich sprühextrahieren", "m2", (0.035, 0.05),
+             material_per_unit=(0.40, 0.60)),
+      ]),
+    # svc-07: upholstery is sold per seat. hausjournal.net Polsterreinigung
+    # Sofa (16.03.2023, VAT not stated): 50-80 EUR per Sitzfläche, 3-Sitzer
+    # 150-240, Anfahrt 55/62 EUR in the examples; haus-garten-test.de
+    # (11.01.2024): 30-40 EUR per Sitzplatz plus travel. Band 30-80 per seat.
+    # Hours 0.4-0.7 h per seat are the review's (no time source found);
+    # material ≈ WKO 0.46 EUR/m² over the 1.5-3 m² of fabric a seat has
+    # (seat, back, arms — an assumption). No AT price: same band, provisional.
+    J(key="reinigung.polstermoebel", messy=False, trade="reinigung", group="Reinigung",
+      segment="Reinigungsdienst", label_de="Polstermöbelreinigung (je Sitzplatz)",
+      unit="Stk", setup_hours=(0.8, 1.4), typical_size=(2, 6),
+      market_band_at=(30, 80), market_band_de=(30, 80),
+      confidence="low",
+      note_keys=[],
+      operations=[
+          Op("spruehex", "Polster sprühextrahieren, je Sitzplatz", "Stk", (0.4, 0.7),
+             material_per_unit=(0.70, 1.40)),
       ]),
     J(key="reinigung.tiefgarage", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Tiefgaragen- und Parkflächenreinigung",
       unit="m2", setup_hours=(0.5, 1), typical_size=(200, 1500),
-      market_band_at=(1.4, 4), market_band_de=(1.5, 4.2),
-      confidence="low", note_keys=[],
+      # svc-12: band to trustlocal's 0.80-2.50 EUR/m² (the old top was above
+      # the market's). The model is unchanged: ÖNORM D 2050 Tab. 3/4 gives a
+      # Scheuersaugautomat 641-3,548 m²/h, so the hours here stand in for the
+      # machine, but no source prices the machine, and labour alone at
+      # ÖNORM speed would land far below the market. Kept until one does.
+      market_band_at=(0.8, 2.5), market_band_de=(0.8, 2.5),
+      confidence="low",
+      note_keys=[],
       operations=[
           Op("kehren", "Maschinell kehren und waschen", "m2", (0.022, 0.05),
              material_per_unit=(0.05, 0.14)),
       ]),
     J(key="reinigung.unterhalt_buero", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Unterhaltsreinigung Büro (pro Einsatz)",
-      unit="m2", setup_hours=(0.2, 0.4), typical_size=(80, 400),
-      market_band_at=(1.2, 3.5), market_band_de=(1.3, 3.8),
-      confidence="medium", note_keys=[],
+      # svc-02. The band was the market's price per m2 per MONTH (1.50-3.50
+      # EUR netto, meister-job.de 02.09.2026) used as a price per VISIT, and
+      # the hours (14-33 m2/h) were fitted to it: 240 m2 three times a week
+      # came to ~6,800 EUR a month. ÖNORM D 2050:2017 Tabelle 1 gives
+      # Büros 180 m2/h (Vollreinigung) and 250 m2/h (Teilreinigung),
+      # Nassräume 60 m2/h, so 0.004-0.0065 h/m2 for a mixed office. The band
+      # is per visit at the default frequency (3x a week, 13 visits a month):
+      # 1.50-3.50 / 13 = 0.12-0.27 EUR/m2, widened a little for the setup
+      # share on small offices.
+      # Setup is the cleaner's arrival and cart, not a craftsman's site setup.
+      unit="m2", setup_hours=(0.15, 0.3), typical_size=(80, 400),
+      market_band_at=(0.12, 0.30), market_band_de=(0.12, 0.32),
+      confidence="medium",
+      note_keys=["unterhalt_monatlich"],
       operations=[
-          Op("reinigung", "Böden, Sanitär, Papierkorb", "m2", (0.03, 0.072),
-             material_per_unit=(0.06, 0.18)),
+          Op("reinigung", "Böden, Sanitär, Papierkorb", "m2", (0.004, 0.0065),
+             material_per_unit=(0.01, 0.03)),
       ]),
 ]
 
@@ -471,8 +686,23 @@ POLSTER = [
       segment="Polsterei", label_de="Sofa neu beziehen (3-Sitzer)", unit="Stk",
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
       market_band_at=(900, 2400), market_band_de=(950, 2500), band_basis="total",
-      confidence="low", note_keys=["stoff_bauseits_moeglich", "transport_werkstatt"],
+      confidence="low",
+      note_keys=["transport_werkstatt"],
+      # "Beistellung des Bezugsstoffs … möglich; Materialanteil entfällt dann"
+      # was printed with no way to say so; the question now removes the
+      # fabric line (svc-09).
+      guided_form=[
+          Q("stoff_bauseits", "Bezugsstoff wird beigestellt", "bool", affects="variant",
+            default=False, note_if={False: "stoff_bauseits_moeglich",
+                                    True: "stoff_bauseits"})],
       operations=[
+          # "Abholung und Rücklieferung in die Werkstatt sind enthalten" was
+          # printed over a total with no transport in it (svc-09). Two people
+          # and a van, there and back: meister-job.de (02.09.2026) gives about
+          # 100 EUR, hausjournal.net 120-180 EUR; 2-3 h at the Polster rate
+          # comes to 80-186 EUR.
+          Op("transport", "Abholung und Rücklieferung (Werkstatt)", "Stk", (2.0, 3.0),
+             kind="travel"),
           Op("demontage", "Altbezug abnehmen", "Stk", (2.0, 4.0)),
           Op("stoff", "Bezugsstoff", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(280, 700), waste_factor=0.12),
@@ -484,17 +714,43 @@ POLSTER = [
 SOLAR = [
     J(key="solar.pv_dach", trade="solar", group="Erneuerbare Energien",
       segment="Solarteur", label_de="PV-Anlage Schrägdach", unit="kWp",
-      setup_hours=(3.0, 6.0), typical_size=(5, 15),
-      market_band_at=(1300, 2100), market_band_de=(1250, 2000), confidence="medium",
+      # geb-04: 0 % VAT in Germany up to 30 kWp, see `vat_de` in schema.py.
+      vat_de="pv_zero",
+      # geb-03: a fixed block per system plus a variable part per kWp, which
+      # is what the market's size curve shows. 42watt.de "Photovoltaik
+      # Kosten" (VZ NRW data, 03.11.2026, 0 % USt so net = gross): 4-6 kWp
+      # 2,090, 9-10 kWp 1,410, 10-12 kWp 1,290, >16 kWp 1,010 EUR/kWp.
+      # Verified fix: block ≈5,000-5,500 EUR + ≈850-950 EUR/kWp, giving about
+      # 1,950 (5 kWp), 1,400 (10), 1,200 (16). The block is the setup hours
+      # plus the `system` fee below; the variable part is the per-kWp lines.
+      setup_hours=(6.0, 12.0), typical_size=(5, 15),
+      market_band_at=(1000, 1800), market_band_de=(1000, 2100), confidence="medium",
       note_keys=["netzanmeldung", "statik_dach", "geruest_erforderlich", "foerderung"],
+      guided_form=GF["solar.pv_dach"],
       operations=[
-          Op("montage_system", "Unterkonstruktion montieren", "kWp", (2.5, 4.5),
-             material_per_unit=(140, 260)),
+          # Variable part ≈870 EUR/kWp at the default. Modules and inverter
+          # 400-600 EUR/kWp per the verified fix (wholesale modules alone are
+          # 135 EUR/kWp, pvXchange 07/2026); mounting and DC labour cut from
+          # 4.0-7.5 h/kWp, which carried a rate a third over the market.
+          Op("montage_system", "Unterkonstruktion montieren", "kWp", (1.0, 1.6),
+             material_per_unit=(100, 160)),
           Op("module", "Module und Wechselrichter", "kWp", (0.0, 0.0),
-             kind="material", material_per_unit=(650, 1050)),
-          Op("dc_ac", "DC/AC-Verkabelung", "kWp", (1.5, 3.0),
-             material_per_unit=(60, 130)),
-          Op("inbetriebnahme", "Inbetriebnahme und Anmeldung", "kWp", (0.8, 1.6)),
+             kind="material", material_per_unit=(400, 600)),
+          Op("dc_ac", "DC-Verkabelung", "kWp", (0.6, 1.0),
+             material_per_unit=(50, 90)),
+          # The per-system part of the block, net EUR per country. It is the
+          # fixed share of a turnkey system's price that the VZ NRW size curve
+          # (42W-PV) shows, not a registration fee: the grid operator's own
+          # charges are excluded (note `netzanmeldung`). What it pays for is
+          # the work that comes once per system whatever its size: the AC
+          # side, commissioning and filing the registration, which were priced
+          # per kWp ("Inbetriebnahme und Anmeldung", 0.8-1.6 h/kWp). A new
+          # meter cabinet (42W-PV: 1,500-5,000 EUR) is not in it. 4,300-4,800
+          # plus the 6-12 h setup makes the 5,000-5,500 block. Label reworded
+          # in the Wave C merge so the line says it is a fixed system cost.
+          Op("system", "Fixkosten je Anlage: AC-Anschluss, Inbetriebnahme, Anmeldung (ohne Netzbetreiber-Entgelte)",
+             "psch", (0.0, 0.0), kind="material",
+             fee_net={"AT": [4300, 4800], "DE": [4300, 4800]}),
       ]),
 ]
 
@@ -504,7 +760,8 @@ MONTAGE = [
       segment="Montageservice & Allroundhandwerker",
       label_de="Allround-Handwerker (Regiestunde)", unit="h",
       setup_hours=(0.4, 0.8), typical_size=(2, 8),
-      market_band_at=(45, 80), market_band_de=(45, 85), confidence="high",
+      # "high" claimed with no source (mon-17); one DE source opened, none AT.
+      market_band_at=(45, 80), market_band_de=(45, 85), confidence="medium",
       note_keys=["regie_abrechnung"],
       operations=[Op("arbeit", "Handwerkerleistung nach Aufwand", "h", (1.0, 1.0))]),
     J(key="montage.kueche", messy=False, trade="montage", group="Montage & Allround",
@@ -512,8 +769,19 @@ MONTAGE = [
       label_de="Einbauküche montieren (Möbel und Arbeitsplatte bauseits)",
       unit="lfm", setup_hours=(0.5, 1), typical_size=(3, 8),
       market_band_at=(130, 320), market_band_de=(140, 340),
-      confidence="low", note_keys=["element_bauseits"],
+      confidence="medium",
+      note_keys=["element_bauseits"],
+      # mon-12: the carcasses arrive flat-packed by default (1.2-2.0 h/lfm,
+      # the review's figure; IKEA charges the fit per carcass), and the old
+      # kitchen's tear-out is kueche.demontage's 0.6-1.1 h/lfm with 55-110
+      # kg/lfm of Sperrmüll, priced only on "Alte Küche muss zuerst raus" (`adds`).
+      # Default about 193 EUR/lfm AT, 196 DE (126-210 net from clean-invoice;
+      # IKEA AT about 210-250 net).
       operations=[
+          Op("abbau", "Alte Küche abbauen", "lfm", (0.6, 1.1),
+             debris_kg_per_unit=(55, 110), debris_type="sperrmuell",
+             optional=True),
+          Op("aufbau", "Korpusse aus dem Bausatz aufbauen", "lfm", (1.2, 2.0)),
           Op("montage", "Korpusse setzen und ausrichten", "lfm", (0.9, 1.6)),
           Op("anschluss", "Arbeitsplatte und Anschlüsse", "lfm", (0.4, 0.9),
              material_per_unit=(12, 35)),
@@ -521,8 +789,12 @@ MONTAGE = [
     J(key="montage.fliegengitter", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker", label_de="Fliegengitter montieren",
       unit="Stk", setup_hours=(0.15, 0.3), typical_size=(1, 6),
+      # mon-09 is open: the only anchors are from 2021/2022, so the
+      # made-to-measure and Drehrahmen prices are not re-set from them, and
+      # the job says how far to trust it.
       market_band_at=(55, 170), market_band_de=(60, 180), band_basis="total",
-      confidence="medium", note_keys=[],
+      confidence="low",
+      note_keys=[],
       operations=[
           Op("montage", "Rahmen anpassen und einsetzen", "Stk", (0.4, 1),
              material_per_unit=(18, 55)),
@@ -530,13 +802,19 @@ MONTAGE = [
     J(key="montage.innentuer", trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
       label_de="Innentür montieren (Tür wird beigestellt)", unit="Stk",
-      setup_hours=(0.3, 0.5), typical_size=(1, 3),
-      market_band_at=(240, 620), market_band_de=(260, 660), band_basis="total",
-      confidence="medium", note_keys=["element_bauseits"],
+      setup_hours=(0.3, 0.5), typical_size=(1, 3), messy=False,
+      # mon-15: Einbau 1.0-1.8, Demontage 0.3-0.6, no protection setup;
+      # band from clean-invoice 02/2026 (brutto): Montage only 120-200 per
+      # door, with Demontage and Entsorgung 150-280. Wave D (E18): the band
+      # was those gross figures (AT 120-300, DE 125-280) compared with a net
+      # estimate; now net, at 20 % / 19 %: AT 100-250, DE 105-235.
+      market_band_at=(100, 250), market_band_de=(105, 235), band_basis="total",
+      confidence="medium",
+      note_keys=["element_bauseits", "altbauteil_entsorgung"],
       operations=[
-          Op("demontage", "Alte Tür ausbauen", "Stk", (0.5, 1),
+          Op("demontage", "Alte Tür ausbauen", "Stk", (0.3, 0.6),
              debris_kg_per_unit=(18, 35), debris_type="bauschutt"),
-          Op("einbau", "Zarge setzen und Blatt einhängen", "Stk", (1.5, 3),
+          Op("einbau", "Zarge setzen und Blatt einhängen", "Stk", (1.0, 1.8),
              material_per_unit=(25, 70)),
       ]),
     J(key="montage.markise", messy=False, trade="montage", group="Montage & Allround",
@@ -544,43 +822,56 @@ MONTAGE = [
       label_de="Markise montieren (Markise wird beigestellt)",
       unit="Stk", setup_hours=(0.4, 0.7), typical_size=(1, 1),
       market_band_at=(250, 700), market_band_de=(265, 750), band_basis="total",
-      confidence="low", note_keys=["element_bauseits"],
+      confidence="medium",
+      note_keys=["element_bauseits"],
+      # mon-13: an awning is a two-person lift, so at least 2 x 2 h.
       operations=[
-          Op("montage", "Bohren, dübeln, ausrichten", "Stk", (2, 4.5),
-             material_per_unit=(20, 60)),
+          Op("montage", "Bohren, dübeln, ausrichten (zwei Monteure)", "Stk",
+             (4.0, 6.0), material_per_unit=(20, 60)),
       ]),
     J(key="montage.moebel", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
       label_de="Möbel montieren (Schrank, Kommode)", unit="Stk",
       setup_hours=(0.2, 0.4), typical_size=(1, 3),
       market_band_at=(70, 220), market_band_de=(75, 240), band_basis="total",
-      confidence="medium", note_keys=[],
-      operations=[Op("aufbau", "Aufbauen und ausrichten", "Stk", (1, 2.5))]),
+      confidence="medium",
+      note_keys=[],
+      # mon-16: hours by size, klein 0.4-0.8, mittel 1.2-2.5, gross 3-5 h
+      # (the size answers in pricing.py move the mittel base to the others).
+      operations=[Op("aufbau", "Aufbauen und ausrichten", "Stk", (1.2, 2.5))]),
     J(key="montage.regal", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
       label_de="Regal oder Hängeschrank montieren", unit="Stk",
       setup_hours=(0.15, 0.3), typical_size=(1, 5),
-      market_band_at=(55, 165), market_band_de=(60, 175), band_basis="total",
-      confidence="medium", note_keys=[],
+      # mon-16: 0.3-0.8 h; the band is clean-invoice's Regal 25-60 and
+      # Wandmontage 30-80 (gross), 21-67 net.
+      market_band_at=(21, 67), market_band_de=(21, 67), band_basis="total",
+      confidence="medium",
+      note_keys=["leitungsortung"],
       operations=[
-          Op("montage", "Ausrichten, bohren, befestigen", "Stk", (0.4, 1.2),
+          Op("montage", "Ausrichten, bohren, befestigen", "Stk", (0.3, 0.8),
              material_per_unit=(5, 20)),
       ]),
     J(key="montage.rollladen", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
-      label_de="Rollladen reparieren oder Gurt tauschen", unit="Stk",
+      label_de="Rollladen (Rollbalken) reparieren oder Gurt tauschen", unit="Stk",
       setup_hours=(0.2, 0.4), typical_size=(1, 4),
-      market_band_at=(110, 320), market_band_de=(120, 340), band_basis="total",
-      confidence="medium", note_keys=[],
+      # mon-16: a belt swap is 0.5-1.2 h and an 8-20 EUR belt; the band runs
+      # from meister-job's belt swap 68 gross to its standard repair 210
+      # gross, 57-175 net. The fault answers carry the rest (pricing.py).
+      market_band_at=(57, 175), market_band_de=(57, 175), band_basis="total",
+      confidence="medium",
+      note_keys=[],
       operations=[
-          Op("reparatur", "Fehler suchen und beheben", "Stk", (0.8, 2.2),
-             material_per_unit=(10, 45)),
+          Op("reparatur", "Fehler suchen und beheben", "Stk", (0.5, 1.2),
+             material_per_unit=(8, 20)),
       ]),
     J(key="montage.schliesszylinder", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker", label_de="Schließzylinder tauschen",
       unit="Stk", setup_hours=(0.15, 0.3), typical_size=(1, 3),
       market_band_at=(75, 210), market_band_de=(80, 220), band_basis="total",
-      confidence="medium", note_keys=[],
+      confidence="medium",
+      note_keys=[],
       operations=[
           Op("tausch", "Zylinder ausmessen und tauschen", "Stk", (0.3, 0.8),
              material_per_unit=(25, 80)),
@@ -590,7 +881,8 @@ MONTAGE = [
       label_de="TV-Wandhalterung montieren", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(90, 240), market_band_de=(95, 250), band_basis="total",
-      confidence="medium", note_keys=["untergrund_tragfaehig", "leitungsortung"],
+      confidence="medium",
+      note_keys=["untergrund_tragfaehig", "leitungsortung"],
       operations=[
           Op("montage", "Halterung dübeln und ausrichten", "Stk", (1.0, 2.0),
              material_per_unit=(15, 45)),
@@ -601,11 +893,24 @@ MONTAGE = [
 GUTACHTER = [
     J(key="gutachter.bauschaden", trade="gutachter", group="Gutachter & Sachverständige",
       segment="Bausachverständiger / Gutachter", label_de="Bauschadengutachten",
-      unit="Stk", setup_hours=(1.0, 2.0), typical_size=(1, 1),
+      # geb-10/-18: a report protects nothing and the setup is the drive and
+      # reading the documents, not "Schutzmaßnahmen".
+      messy=False, setup_label_de="Anfahrt und Unterlagen sichten",
+      # Setup 1-1.5 h per the review (jobs.md §12).
+      unit="Stk", setup_hours=(1.0, 1.5), typical_size=(1, 1),
+      # meister-job.de Bausachverständiger (02.09.2026, gross): Bauschaden-
+      # gutachten einfacher Fall 800-2,500 EUR ≈ 672-2,101 net (DE). The old
+      # bands contain it; AT has no source.
       market_band_at=(900, 2500), market_band_de=(950, 2600), band_basis="total",
-      confidence="low", note_keys=["unabhaengigkeit", "laborkosten_extra"],
+      confidence="low",
+      note_keys=["unabhaengigkeit", "laborkosten_extra"],
+      guided_form=GF["gutachter.bauschaden"],
       operations=[
-          Op("ortstermin", "Ortstermin und Aufnahme", "Stk", (3.0, 6.0)),
-          Op("gutachten", "Auswertung und Gutachten", "Stk", (8.0, 18.0)),
+          # geb-02 / rates-08: 13.7-32.8 h at 35-58 EUR/h reached the band
+          # only because the rate was a third of the market. At the JVEG /
+          # meister-job rates the hours are the review's: Ortstermin 2-4 h,
+          # Bericht 3-8 h (written at the desk, so uplift-exempt).
+          Op("ortstermin", "Ortstermin und Aufnahme", "Stk", (2.0, 4.0)),
+          Op("gutachten", "Auswertung und Gutachten", "Stk", (3.0, 8.0)),
       ]),
 ]

@@ -520,7 +520,18 @@ async def purge_due(request: Request):
         from services import site_builder
         return {"prospect_builds_expired": await site_builder.expire_stuck(pg)}
 
+    # The pooled price index (migration 086) is rebuilt from scratch every
+    # day, after the erasure: a business that opted out, or whose account was
+    # just erased, is out of it from today. Skipped until 086 is applied.
+    async def price_index_rebuild():
+        from db import pg
+        from services import price_index
+        if not await pg.fetchval("select to_regclass('price_index_cells') is not null"):
+            return {}
+        return await price_index.recompute()
+
     await step("erasure", erasure)
+    await step("price_index", price_index_rebuild)
     await step("quote_expiry", quote_expiry)
     await step("recurring_top_up", recurring_top_up)
     await step("overdue_marking", overdue_marking)

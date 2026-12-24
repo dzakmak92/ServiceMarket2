@@ -71,6 +71,30 @@ CONDITION_AXES: dict[str, Axis] = {
         "renovierung_leer",
         "Bewohnt heißt: abstimmen, abdecken, Wasser nur kurz abstellen."),
 
+    # The same four levels for electrical work. `wohnung` told an electrician
+    # doing an E-Befund "Wasser nur kurz abstellen" (elek-14); what occupancy
+    # costs an electrician is moving furniture to reach sockets and boxes,
+    # covering, and switching circuits off only briefly.
+    "elektro": Axis(
+        "Zustand der Wohnung",
+        {"neubau": "Neubau, leer",
+         "renovierung_leer": "Renovierung, Wohnung leer",
+         "renovierung_bewohnt": "Renovierung, bewohnt",
+         "altbau_bewohnt": "Altbau, bewohnt"},
+        "renovierung_leer",
+        "Bewohnt heißt: Möbel abrücken, abdecken, Strom nur kurz abschalten."),
+
+    # A clearance is slowed by how full the rooms are, not by whether the
+    # building is broom-clean (svc-05).
+    "fuellgrad": Axis(
+        "Füllgrad der Räume",
+        {"neubau": "Wenig Inhalt, frei zugänglich",
+         "renovierung_leer": "Normal möbliert",
+         "renovierung_bewohnt": "Voll, dicht gestellt",
+         "altbau_bewohnt": "Überfüllt, Messie-Haushalt"},
+        "renovierung_leer",
+        "Je dichter gestellt, desto mehr wird einzeln getragen und sortiert."),
+
     "flaeche": Axis(
         "Zustand der Fläche",
         {"neubau": "Neuanlage, frei",
@@ -184,6 +208,19 @@ ACCESS_AXES: dict[str, Axis] = {
         "eg_oder_lift",
         "Wie die Arbeitshöhe erreicht wird. Gerüst und Bühne werden gesondert angeboten."),
 
+    # On a roof (geb-08). `hoehe` offered "vom Boden oder von der Leiter" as
+    # the default and "nur über Gerüst" as the dearest answer: the first is
+    # impossible on a roof and the second is the normal case, with the
+    # scaffold priced separately. What slows roof work is pitch and
+    # complexity — securing every move, carrying material on the slope.
+    "dach": Axis(
+        "Dachneigung und Zugang",
+        {"eg_oder_lift": "Normal geneigt, vom Gerüst aus begehbar",
+         "og_ohne_lift": "Steil, Arbeiten mit Dachhaken und Seilsicherung",
+         "enge_treppe": "Sehr steil (über 45°) oder viele Gauben und Anschlüsse"},
+        "eg_oder_lift",
+        "Je steiler und verwinkelter, desto langsamer. Gerüst und Fangschutz werden gesondert angeboten."),
+
     "werkstatt": Axis(
         "Wo wird gearbeitet",
         {"eg_oder_lift": "In der Werkstatt",
@@ -205,7 +242,7 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
     "fliesen":    ("gebaeude", "gebaeude"),
     "boden":      ("gebaeude", "gebaeude"),
     "garten":     ("flaeche", "grundstueck"),
-    "elektrik":   ("wohnung", "gebaeude"),
+    "elektrik":   ("elektro", "gebaeude"),
     "sanitaer":   ("wohnung", "gebaeude"),
     "heizung":    ("wohnung", "gebaeude"),
     "reinigung":  ("verschmutzung", "gebaeude"),
@@ -218,19 +255,30 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
     "metallbau":  ("gebaeude", "gebaeude"),
     "fenster":    ("gebaeude", "gebaeude"),
     "umzug":      ("gebaeude", "gebaeude"),
-    "gutachter":  ("gebaeude", "gebaeude"),
+    # A report is not slowed by an occupied flat or a narrow stair; the
+    # site visit is the only thing on site (geb-10, jobs.md §12).
+    "gutachter":  ("none", "none"),
     # Whole trades that never work inside a flat.
-    "dach":       ("umfeld", "hoehe"),
-    "solar":      ("umfeld", "hoehe"),
-    "geruest":    ("umfeld", "hoehe"),
+    "dach":       ("umfeld", "dach"),
+    "solar":      ("umfeld", "dach"),
+    # The scaffolder builds the access; asking how the work surface is
+    # reached ("Nur über Gerüst erreichbar") is the question with no answer.
+    "geruest":    ("umfeld", "none"),
     "kfz":        ("fahrzeug", "werkstatt"),
     "fahrrad":    ("fahrzeug", "werkstatt"),
     "polster":    ("moebel", "werkstatt"),
+    # A chimney sweep's tariff knows neither (geb-07): no building condition
+    # and no access surcharge.
+    "rauchfangkehrer": ("none", "none"),
 }
 
 JOB_AXES: dict[str, tuple[str, str]] = {
     # ── Maler: the outside of the building is not the inside of the flat ──
-    "maler.fassade":               ("umfeld", "hoehe"),
+    # Wave C (mal-11): height was charged twice — the job's own "Gebäudehöhe"
+    # (+8-32 %) and this axis's "Nur über Gerüst erreichbar" (+15-30 %) for
+    # one fact. The storey question stays, because it is the one a customer
+    # can answer; the Gerüst itself is asked by `geruest`.
+    "maler.fassade":               ("umfeld", "none"),
     "maler.fassade_reinigen":      ("umfeld", "hoehe"),
     "maler.wdvs":                  ("umfeld", "hoehe"),
     "maler.holzfenster_streichen": ("umfeld", "hoehe"),
@@ -241,12 +289,49 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # ── Fliesen: one of them is outdoors on the ground ──
     "fliesen.terrasse":            ("flaeche", "grundstueck"),
 
-    # ── Elektrik: two jobs that happen on an outside wall ──
-    "elektrik.aussensteckdose":    ("umfeld", "grundstueck"),
-    "elektrik.wallbox":            ("umfeld", "grundstueck"),
+    # ── Elektrik ──
+    # The outside-wall jobs used the facade and garden wording ("Balkone und
+    # Fenster in Nutzung", "Ob die Maschine bis zur Fläche kommt"); they are
+    # electrical installations and take the trade's own wording (elek-14).
+    # Service calls get none (below).
 
-    # ── Sanitär: the pipe's condition is the survey's result, not its input ──
+    # ── Service jobs: no renovation condition (E9; mon-08, san-12, elek-14,
+    # svc-05) ──
+    # A drain, a boiler service, a socket test or a TV bracket is not slowed
+    # by an occupied flat the way a renovation is, and the honest answer
+    # "bewohnt" added 30-50 %. Where the axis is "none" the question is not
+    # asked and the condition stays at the value the market band was checked
+    # at, so the unanswered price does not move. Access stays where carrying
+    # still matters.
     "sanitaer.kamerabefahrung":    ("none", "gebaeude"),
+    "sanitaer.rohrreinigung_waschbecken": ("none", "gebaeude"),
+    "sanitaer.rohrreinigung_wc":   ("none", "gebaeude"),
+    "sanitaer.therme_wartung":     ("none", "gebaeude"),
+    "sanitaer.armatur":            ("none", "gebaeude"),
+    "sanitaer.spuelkasten":        ("none", "gebaeude"),
+    "sanitaer.notdienst_anfahrt":  ("none", "gebaeude"),
+    "elektrik.e_befund":           ("none", "gebaeude"),
+    "elektrik.geraetepruefung":    ("none", "gebaeude"),
+    "elektrik.stoerungssuche":     ("none", "gebaeude"),
+    "elektrik.herdanschluss":      ("none", "gebaeude"),
+    "elektrik.schalter_tauschen":  ("none", "gebaeude"),
+    "montage.stunde":              ("none", "gebaeude"),
+    "montage.tv_wandhalterung":    ("none", "gebaeude"),
+    "montage.schliesszylinder":    ("none", "gebaeude"),
+    "montage.regal":               ("none", "gebaeude"),
+    "montage.moebel":              ("none", "gebaeude"),
+    "montage.fliegengitter":       ("none", "gebaeude"),
+    # A lockout: nothing to carry and no renovation (svc-05).
+    "schluessel.tueroeffnung":     ("none", "none"),
+    # `befall` (Ausmaß) already asks what the condition axis asked again.
+    "reinigung.schaedlinge":       ("none", "gebaeude"),
+    # `geschosse` already asks about the floors.
+    "reinigung.hausbetreuung":     ("verschmutzung", "none"),
+    # A move: the flat's renovation state is not the question. Carrying is,
+    # at two addresses, so the form asks the floor of each (svc-06) and the
+    # one shared access question would ask it a third time.
+    "umzug.wohnung":               ("none", "none"),
+    "umzug.entruempelung":         ("fuellgrad", "gebaeude"),
 
     # ── Reinigung: three of the nine are not a dwelling ──
     "reinigung.tiefgarage":        ("verschmutzung", "grundstueck"),
@@ -273,6 +358,27 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # Its own `aushub` and `leitungen` questions carry the ground; what the
     # condition axis measures here is what has to be cleared and reinstated.
     "garten.pool":                 ("flaeche", "grundstueck"),
+
+    # ── Wave D, Heizung und Klima: service calls and small installs ──
+    # Same rule as the service jobs above: an occupied flat does not slow a
+    # boiler descale or a radiator bleed; carrying (the outdoor unit, the
+    # pump) still depends on the stairs.
+    "klima.split_montage":         ("none", "gebaeude"),
+    "klima.wartung":               ("none", "gebaeude"),
+    "heizung.notdienst_ausfall":   ("none", "gebaeude"),
+    "heizung.entlueften_check":    ("none", "gebaeude"),
+    "heizung.thermostatventile":   ("none", "gebaeude"),
+    "heizung.hydraulischer_abgleich": ("none", "gebaeude"),
+    "boiler.entkalken":            ("none", "gebaeude"),
+}
+
+# Jobs added after the Wave C merge were fitted to their bands with no hidden
+# condition uplift in the price, so there is nothing to fold into their hours
+# (`fold_none_axis_uplift` below). Wave D, Heizung und Klima.
+FITTED_WITHOUT_HIDDEN_UPLIFT = {
+    "klima.split_montage", "klima.wartung", "heizung.notdienst_ausfall",
+    "heizung.entlueften_check", "heizung.thermostatventile",
+    "heizung.hydraulischer_abgleich", "boiler.entkalken",
 }
 
 
@@ -300,3 +406,52 @@ def validate(jobs) -> None:
     for name, (c, a) in list(JOB_AXES.items()) + [(t, v) for t, v in TRADE_AXES.items()]:
         assert c == "none" or c in CONDITION_AXES, f"{name}: unknown condition axis {c!r}"
         assert a == "none" or a in ACCESS_AXES, f"{name}: unknown access axis {a!r}"
+
+
+# ── A job without an axis carries no condition or access uplift ──────────
+#
+# Until the Wave C merge a job whose axis is "none" — never asked about the
+# building or the stairs — was still priced at the default answer of the
+# axis it does not have: +12-25 % on every labour line and +0.4-0.8 h of
+# setup for "renovierung_leer" (the access default "eg_oder_lift" is 0).
+# A hidden surcharge nobody could see or answer. The estimator and the
+# harness now apply none (services/estimator.py, engine.py).
+#
+# Every such job was fitted to its market band WITH that uplift in its
+# price, so the default price must not move when the uplift goes. The
+# uplift is folded into the job's own coefficients here, once, from the same
+# constants the engine used to apply: the hours of every operation that took
+# the uplift (all but `uplift_exempt`) times 1 + the mid of the default
+# uplift — the line price is priced at the mid, so the positions stay to
+# the cent — and the setup add of the default condition onto
+# `setup_hours` for a `messy` job.
+DEFAULT_CONDITION = "renovierung_leer"
+DEFAULT_ACCESS = "eg_oder_lift"
+
+
+def fold_none_axis_uplift(jobs) -> list[str]:
+    """Folds the old hidden default uplift into the jobs without an axis.
+    Returns the keys of the jobs it changed."""
+    from schema import COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT
+    folded = []
+    for j in jobs:
+        if j.key in FITTED_WITHOUT_HIDDEN_UPLIFT:
+            continue
+        no_cond = j.condition_axis == "none"
+        no_acc = j.access_axis == "none"
+        up = 0.0
+        if no_cond:
+            up += sum(COND_UPLIFT[DEFAULT_CONDITION]) / 2
+        if no_acc:
+            up += sum(ACCESS_UPLIFT[DEFAULT_ACCESS]) / 2
+        setup = COND_SETUP_ADD[DEFAULT_CONDITION] if no_cond and j.messy else (0.0, 0.0)
+        if not up and not any(setup):
+            continue
+        for o in j.operations:
+            if o.uplift_exempt or not any(o.hours_per_unit):
+                continue
+            o.hours_per_unit = tuple(round(h * (1 + up), 6) for h in o.hours_per_unit)
+        j.setup_hours = (round(j.setup_hours[0] + setup[0], 4),
+                         round(j.setup_hours[1] + setup[1], 4))
+        folded.append(j.key)
+    return folded

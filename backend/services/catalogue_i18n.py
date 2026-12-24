@@ -224,6 +224,40 @@ AXES: dict[str, dict[str, str]] = {
         "tr": "Sadece iskeleden erişilebilir",
         "es": "Solo accesible desde andamio"},
 
+    # Condition options — clearance (svc-05)
+    "Füllgrad der Räume": {
+        "en": "How full the rooms are", "tr": "Odaların doluluk durumu",
+        "es": "Grado de ocupación de las habitaciones"},
+    "Wenig Inhalt, frei zugänglich": {
+        "en": "Little in them, easy to reach", "tr": "Az eşya, rahat erişim",
+        "es": "Poco contenido, de fácil acceso"},
+    "Normal möbliert": {
+        "en": "Normally furnished", "tr": "Normal eşyalı",
+        "es": "Amueblado con normalidad"},
+    "Voll, dicht gestellt": {
+        "en": "Full, tightly packed", "tr": "Dolu, sıkışık yerleştirilmiş",
+        "es": "Lleno, muy abarrotado"},
+    "Überfüllt, Messie-Haushalt": {
+        "en": "Overfilled, hoarder household", "tr": "Aşırı dolu, istifçi hanesi",
+        "es": "Desbordado, vivienda con acumulación compulsiva"},
+
+    # Access options — roof (geb-08)
+    "Dachneigung und Zugang": {
+        "en": "Roof pitch and access", "tr": "Çatı eğimi ve erişim",
+        "es": "Pendiente del tejado y acceso"},
+    "Normal geneigt, vom Gerüst aus begehbar": {
+        "en": "Normal pitch, walkable from the scaffold",
+        "tr": "Normal eğimli, iskeleden üzerinde yürünebilir",
+        "es": "Pendiente normal, transitable desde el andamio"},
+    "Steil, Arbeiten mit Dachhaken und Seilsicherung": {
+        "en": "Steep, working with roof hooks and a rope harness",
+        "tr": "Dik, çatı kancası ve halat emniyetiyle çalışma",
+        "es": "Empinado, trabajo con ganchos de tejado y cuerda de seguridad"},
+    "Sehr steil (über 45°) oder viele Gauben und Anschlüsse": {
+        "en": "Very steep (over 45°) or many dormers and junctions",
+        "tr": "Çok dik (45° üzeri) veya çok sayıda çatı penceresi ve birleşim",
+        "es": "Muy empinado (más de 45°) o muchas buhardas y encuentros"},
+
     # Access options — workshop
     "In der Werkstatt": {
         "en": "At the workshop", "tr": "Atölyede", "es": "En el taller"},
@@ -353,12 +387,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Rasen mähen (pro Einsatz)': {
         "en": 'Mow the lawn (per visit)', "tr": 'Çim biçme (ziyaret başına)',
         "es": 'Cortar el césped (por visita)'},
-    'Vertikutieren mit Nachsaat': {
-        "en": 'Scarify and overseed', "tr": 'Havalandırma ve tohum takviyesi',
-        "es": 'Escarificar y resembrar'},
-    'Laub beseitigen': {
-        "en": 'Clear leaves', "tr": 'Yaprak temizliği',
-        "es": 'Retirar hojas'},
     'Hecke schneiden': {
         "en": 'Trim a hedge', "tr": 'Çit budama',
         "es": 'Recortar seto'},
@@ -398,9 +426,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Sichtschutzwand montieren': {
         "en": 'Fit a privacy screen', "tr": 'Paravan montajı',
         "es": 'Montar panel de privacidad'},
-    'Gabionen- oder Trockenmauer': {
-        "en": 'Gabion or dry-stone wall', "tr": 'Gabion veya kuru taş duvar',
-        "es": 'Muro de gaviones o piedra seca'},
     'Drainage verlegen': {
         "en": 'Lay drainage', "tr": 'Drenaj döşeme',
         "es": 'Instalar drenaje'},
@@ -443,9 +468,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Holzfenster streichen': {
         "en": 'Paint timber windows', "tr": 'Ahşap pencere boyama',
         "es": 'Pintar ventanas de madera'},
-    'Schimmelsanierung Innenwand': {
-        "en": 'Mould remediation, internal wall', "tr": 'İç duvar küf sanitasyonu',
-        "es": 'Tratamiento de moho en pared interior'},
     'Struktur- oder Dekorputz innen': {
         "en": 'Textured or decorative plaster, interior', "tr": 'İç mekan dekoratif sıva',
         "es": 'Revoco decorativo o texturado interior'},
@@ -455,9 +477,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Fassadenanstrich': {
         "en": 'Facade painting', "tr": 'Cephe boyama',
         "es": 'Pintura de fachada'},
-    'Fassade reinigen und imprägnieren': {
-        "en": 'Clean and seal a facade', "tr": 'Cephe temizliği ve emprenye',
-        "es": 'Limpiar e hidrofugar fachada'},
     'Wärmedämmverbundsystem (WDVS)': {
         "en": 'External wall insulation (EWI)', "tr": 'Dış cephe ısı yalıtım sistemi',
         "es": 'Sistema de aislamiento exterior (SATE)'},
@@ -467,6 +486,108 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Bodenbeschichtung Garage oder Keller': {
         "en": 'Floor coating, garage or cellar', "tr": 'Garaj veya bodrum zemin kaplaması',
         "es": 'Revestimiento de suelo, garaje o sótano'},
+    # ── Wave C, Maler: one block for the family (job titles, questions,
+    # options, quote lines and notes added by the Maler re-coefficient). ──
+    'Schimmelsanierung oberflächlich': {
+        "en": 'Mould remediation, surface only', "tr": 'Yüzeysel küf sanasyonu',
+        "es": 'Tratamiento de moho superficial'},
+    'Schimmelsanierung mit Putzerneuerung': {
+        "en": 'Mould remediation with new plaster', "tr": 'Sıva yenilemeli küf sanasyonu',
+        "es": 'Saneamiento de moho con revoco nuevo'},
+    'Fassade reinigen': {
+        "en": 'Clean the facade', "tr": 'Cephe temizliği',
+        "es": 'Limpiar la fachada'},
+    'Wandfläche (nicht Bodenfläche)': {
+        "en": 'Wall area (not floor area)', "tr": 'Duvar alanı (zemin alanı değil)',
+        "es": 'Superficie de pared (no de suelo)'},
+    'Fenstertyp': {
+        "en": 'Window type', "tr": 'Pencere tipi',
+        "es": 'Tipo de ventana'},
+    'Seiten': {
+        "en": 'Sides', "tr": 'Yüzler',
+        "es": 'Caras'},
+    'Türblatt': {
+        "en": 'Door leaf', "tr": 'Kapı kanadı',
+        "es": 'Hoja de la puerta'},
+    'Beidseitig': {
+        "en": 'Both sides', "tr": 'İki yüz',
+        "es": 'Ambas caras'},
+    'Einseitig': {
+        "en": 'One side', "tr": 'Tek yüz',
+        "es": 'Una cara'},
+    'Nur außen': {
+        "en": 'Outside only', "tr": 'Yalnızca dış',
+        "es": 'Solo exterior'},
+    'Nur innen': {
+        "en": 'Inside only', "tr": 'Yalnızca iç',
+        "es": 'Solo interior'},
+    'Einflügelig, Standardgröße': {
+        "en": 'Single sash, standard size', "tr": 'Tek kanatlı, standart ölçü',
+        "es": 'De una hoja, tamaño estándar'},
+    'Zweiflügelig': {
+        "en": 'Two sashes', "tr": 'Çift kanatlı',
+        "es": 'De dos hojas'},
+    'Kastenfenster (Altbau)': {
+        "en": 'Box window (period building)', "tr": 'Kutu pencere (eski bina)',
+        "es": 'Ventana doble de cajón (edificio antiguo)'},
+    'Glattes Türblatt': {
+        "en": 'Flush door leaf', "tr": 'Düz kapı kanadı',
+        "es": 'Hoja lisa'},
+    'Kassetten- oder Glasausschnitt': {
+        "en": 'Panelled or with glazing', "tr": 'Kasetli veya camlı',
+        "es": 'Con cuarterones o acristalada'},
+    'Bis 1 m lang': {
+        "en": 'Up to 1 m long', "tr": '1 m\'ye kadar',
+        "es": 'Hasta 1 m de largo'},
+    'Über 1 m lang': {
+        "en": 'Over 1 m long', "tr": '1 m\'den uzun',
+        "es": 'Más de 1 m de largo'},
+    'Befallenen Anstrich abtragen': {
+        "en": 'Remove the affected paint', "tr": 'Küflü boyanın kazınması',
+        "es": 'Retirar la pintura afectada'},
+    'Befallenen Putz abschlagen und entsorgen': {
+        "en": 'Strip and dispose of the affected plaster', "tr": 'Küflü sıvanın kırılması ve bertarafı',
+        "es": 'Picar y retirar el revoco afectado'},
+    'Sanier- bzw. Kalkputz auftragen': {
+        "en": 'Apply renovation or lime plaster', "tr": 'Sanasyon veya kireç sıvası uygulama',
+        "es": 'Aplicar revoco de saneamiento o de cal'},
+    'Grundierung und Neuanstrich': {
+        "en": 'Primer and new paint', "tr": 'Astar ve yeni boya',
+        "es": 'Imprimación y pintura nueva'},
+    'Schimmelentferner, Grundierung, Farbe': {
+        "en": 'Mould remover, primer, paint', "tr": 'Küf giderici, astar, boya',
+        "es": 'Antimoho, imprimación, pintura'},
+    'Fenster, Türen und Boden abdecken': {
+        "en": 'Cover windows, doors and ground', "tr": 'Pencere, kapı ve zeminin örtülmesi',
+        "es": 'Cubrir ventanas, puertas y suelo'},
+    'Algen- und Biozidbehandlung': {
+        "en": 'Algae and biocide treatment', "tr": 'Yosun ve biyosit uygulaması',
+        "es": 'Tratamiento antialgas y biocida'},
+    'Reiniger und Algizid': {
+        "en": 'Cleaner and algicide', "tr": 'Temizleyici ve yosun önleyici',
+        "es": 'Limpiador y alguicida'},
+    'Streiflichtkontrolle und Nacharbeit': {
+        "en": 'Raking-light check and touch-up', "tr": 'Yan ışık kontrolü ve rötuş',
+        "es": 'Control con luz rasante y retoques'},
+    'Ausbesserungen an Putzschäden und Rissen sind nicht enthalten; sie werden nach Aufmaß vor Ort gesondert angeboten.': {
+        "en": 'Repairs to damaged render and cracks are not included; they are quoted separately after measuring on site.', "tr": 'Sıva hasarları ve çatlakların onarımı dahil değildir; yerinde ölçümden sonra ayrıca teklif edilir.',
+        "es": 'Las reparaciones de revoco dañado y grietas no están incluidas; se presupuestan aparte tras medir in situ.'},
+    'Bei größerflächigem Befall ist eine fachgerechte Sanierung mit Abschottung erforderlich. Ursachenklärung, Trocknung und ggf. Raumluftmessung sind nicht enthalten.': {
+        "en": 'Larger infestations require professional remediation with containment. Finding the cause, drying and any indoor-air measurement are not included.', "tr": 'Geniş alanlı küflenmede bölme ile uzman sanasyonu gerekir. Neden tespiti, kurutma ve gerekirse iç hava ölçümü dahil değildir.',
+        "es": 'Una afectación extensa requiere un saneamiento profesional con confinamiento. No se incluyen la determinación de la causa, el secado ni, en su caso, la medición del aire interior.'},
+    'Das Angebot gilt für Befall an der Oberfläche des Anstrichs. Ist der Putz durchwachsen, muss er abgeschlagen und neu aufgebaut werden; das ist eine eigene Position.': {
+        "en": 'The quote covers growth on the surface of the paint. If the plaster is penetrated, it has to be stripped and rebuilt; that is a separate item.', "tr": 'Teklif, boya yüzeyindeki küf için geçerlidir. Sıvanın içine işlemişse sıva kırılıp yeniden yapılmalıdır; bu ayrı bir kalemdir.',
+        "es": 'El presupuesto cubre el moho en la superficie de la pintura. Si ha penetrado en el revoco, hay que picarlo y rehacerlo; eso es una partida aparte.'},
+    'Das Nachspachteln von Löchern und Fehlstellen im Untergrund nach dem Entfernen ist nicht enthalten und wird gesondert angeboten.': {
+        "en": 'Filling holes and defects in the substrate after removal is not included and is quoted separately.', "tr": 'Söküm sonrası alttaki delik ve kusurların macunlanması dahil değildir ve ayrıca teklif edilir.',
+        "es": 'El emplastecido de agujeros y defectos del soporte tras la retirada no está incluido y se presupuesta aparte.'},
+    'Die sanierten Risse bleiben sichtbar, bis die Wandfläche gestrichen ist. Der Anstrich ist nicht enthalten und wird gesondert angeboten.': {
+        "en": 'The repaired cracks stay visible until the wall is painted. Painting is not included and is quoted separately.', "tr": 'Onarılan çatlaklar duvar boyanana kadar görünür kalır. Boya dahil değildir ve ayrıca teklif edilir.',
+        "es": 'Las grietas reparadas siguen viéndose hasta que se pinta la pared. La pintura no está incluida y se presupuesta aparte.'},
+    'Baulänge': {
+        "en": 'Length', "tr": 'Uzunluk',
+        "es": 'Longitud'},
+    # ── end Wave C, Maler ──
     'Türöffnung (zugefallen)': {
         "en": 'Door opening (latched shut)', "tr": 'Kapı açma (çarparak kapanmış)',
         "es": 'Apertura de puerta (cerrada de golpe)'},
@@ -482,9 +603,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Regal oder Hängeschrank montieren': {
         "en": 'Fit shelving or a wall unit', "tr": 'Raf veya asma dolap montajı',
         "es": 'Montar estantería o mueble alto'},
-    'Rollladen reparieren oder Gurt tauschen': {
-        "en": 'Repair a roller shutter or replace the strap', "tr": 'Panjur onarımı veya kayış değişimi',
-        "es": 'Reparar persiana o cambiar la cinta'},
     'Schließzylinder tauschen': {
         "en": 'Replace a lock cylinder', "tr": 'Kilit göbeği değişimi',
         "es": 'Sustituir el bombín'},
@@ -497,9 +615,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Fensterreinigung': {
         "en": 'Window cleaning', "tr": 'Cam temizliği',
         "es": 'Limpieza de cristales'},
-    'Hausbetreuung (Stiegenhaus, pro Besuch)': {
-        "en": 'Building caretaking (stairwell, per visit)', "tr": 'Bina bakımı (merdiven, ziyaret başına)',
-        "es": 'Conserjería (escalera, por visita)'},
     'Schädlingsbekämpfung (Erstbehandlung)': {
         "en": 'Pest control (first treatment)', "tr": 'Haşere mücadelesi (ilk uygulama)',
         "es": 'Control de plagas (primer tratamiento)'},
@@ -509,9 +624,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Graffiti entfernen': {
         "en": 'Remove graffiti', "tr": 'Grafiti temizliği',
         "es": 'Eliminar grafitis'},
-    'Teppich- und Polsterreinigung': {
-        "en": 'Carpet and upholstery cleaning', "tr": 'Halı ve döşeme temizliği',
-        "es": 'Limpieza de moquetas y tapicerías'},
     'Tiefgaragen- und Parkflächenreinigung': {
         "en": 'Underground car park and parking area cleaning', "tr": 'Kapalı otopark ve park alanı temizliği',
         "es": 'Limpieza de garaje y aparcamiento'},
@@ -569,12 +681,108 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Thermenwartung (jährlich)': {
         "en": 'Boiler service (annual)', "tr": 'Kombi bakımı (yıllık)',
         "es": 'Mantenimiento de caldera (anual)'},
-    'Dichtheitsprüfung mit Protokoll': {
-        "en": 'Pressure test with certificate', "tr": 'Sızdırmazlık testi ve raporu',
-        "es": 'Prueba de estanqueidad con informe'},
     'Sanitärerneuerung (WC, Waschtisch, Dusche)': {
         "en": 'Sanitaryware renewal (WC, basin, shower)', "tr": 'Vitrifiye yenileme (klozet, lavabo, duş)',
         "es": 'Renovación de sanitarios (inodoro, lavabo, ducha)'},
+    # ── Wave C, Sanitär: new and reworded strings of the sanitaer.* jobs
+    # (job titles, questions, answers, quote lines and notes in one block).
+    'Druckprobe Trinkwasserleitung mit Protokoll': {
+        "en": 'Drinking-water pipe pressure test with certificate', "tr": 'İçme suyu hattı basınç testi ve raporu',
+        "es": 'Prueba de presión de la red de agua potable con informe'},
+    'Wer liefert das Produkt?': {
+        "en": 'Who supplies the product?', "tr": 'Ürünü kim temin ediyor?',
+        "es": '¿Quién suministra el producto?'},
+    'Installateur liefert': {
+        "en": 'Installer supplies', "tr": 'Tesisatçı temin eder',
+        "es": 'Lo suministra el instalador'},
+    'Kunde stellt bei': {
+        "en": 'Customer supplies', "tr": 'Müşteri temin eder',
+        "es": 'Lo aporta el cliente'},
+    'WC-Keramik inkl. WC-Sitz': {
+        "en": 'WC pan incl. seat', "tr": 'Klozet seramiği, kapak dahil',
+        "es": 'Inodoro cerámico con asiento'},
+    'Waschtisch inkl. Befestigung': {
+        "en": 'Washbasin incl. fixings', "tr": 'Lavabo, bağlantı elemanları dahil',
+        "es": 'Lavabo con fijaciones'},
+    'Waschtischarmatur': {
+        "en": 'Basin tap', "tr": 'Lavabo bataryası',
+        "es": 'Grifo de lavabo'},
+    'Kondensatanschluss und Neutralisation': {
+        "en": 'Condensate connection and neutralisation', "tr": 'Yoğuşma suyu bağlantısı ve nötralizasyon',
+        "es": 'Conexión de condensados y neutralización'},
+    'Absichern und Provisorium (Notdienst)': {
+        "en": 'Make safe and temporary repair (emergency)', "tr": 'Emniyete alma ve geçici onarım (acil servis)',
+        "es": 'Asegurar y reparación provisional (urgencia)'},
+    'Armatur (Einhebelmischer)': {
+        "en": 'Tap (single-lever mixer)', "tr": 'Batarya (tek kollu)',
+        "es": 'Grifo (monomando)'},
+    'Fliesen im Anschlussbereich beiarbeiten?': {
+        "en": 'Make good the tiles around the joint?', "tr": 'Bağlantı çevresindeki fayanslar onarılsın mı?',
+        "es": '¿Se reparan los azulejos del encuentro?'},
+    'Fliesen im Anschlussbereich beiarbeiten': {
+        "en": 'Make good the tiles around the joint', "tr": 'Bağlantı çevresindeki fayansları onarma',
+        "es": 'Reparar los azulejos del encuentro'},
+    'Ablauf': {
+        "en": 'Drain', "tr": 'Gider',
+        "es": 'Desagüe'},
+    'Punktablauf': {
+        "en": 'Point drain', "tr": 'Noktasal gider',
+        "es": 'Sumidero puntual'},
+    'Duschrinne': {
+        "en": 'Shower channel', "tr": 'Duş kanalı',
+        "es": 'Canaleta de ducha'},
+    'Fliesenfläche Boden und Wand': {
+        "en": 'Tiled area, floor and walls', "tr": 'Zemin ve duvar fayans alanı',
+        "es": 'Superficie alicatada, suelo y paredes'},
+    'Fliesen durch Folgegewerk?': {
+        "en": 'Tiling by a following trade?', "tr": 'Fayans başka bir ekip tarafından mı yapılacak?',
+        "es": '¿Alicatado por otro gremio?'},
+    'Gefälleestrich herstellen': {
+        "en": 'Lay a sloped screed', "tr": 'Eğimli şap yapımı',
+        "es": 'Hacer recrecido con pendiente'},
+    'Fliesen verlegen und verfugen (Dusche)': {
+        "en": 'Lay and grout tiles (shower)', "tr": 'Fayans döşeme ve derz (duş)',
+        "es": 'Colocar y rejuntar azulejos (ducha)'},
+    'Alte Duschabtrennung ausbauen?': {
+        "en": 'Remove the old shower screen?', "tr": 'Eski duş kabini sökülsün mü?',
+        "es": '¿Desmontar la mampara antigua?'},
+    'Alte Duschabtrennung ausbauen': {
+        "en": 'Remove the old shower screen', "tr": 'Eski duş kabinini sökme',
+        "es": 'Desmontar la mampara antigua'},
+    'Duschabtrennung (Standardmaß)': {
+        "en": 'Shower screen (standard size)', "tr": 'Duş kabini (standart ölçü)',
+        "es": 'Mampara de ducha (medida estándar)'},
+    'Bis 30 l (Kleinspeicher)': {
+        "en": 'Up to 30 l (small heater)', "tr": "30 l'ye kadar (küçük termosifon)",
+        "es": 'Hasta 30 l (termo pequeño)'},
+    '50 bis 120 l': {
+        "en": '50 to 120 l', "tr": '50-120 l',
+        "es": 'De 50 a 120 l'},
+    '150 bis 200 l': {
+        "en": '150 to 200 l', "tr": '150-200 l',
+        "es": 'De 150 a 200 l'},
+    'Warmwasserspeicher': {
+        "en": 'Hot-water cylinder', "tr": 'Sıcak su deposu',
+        "es": 'Acumulador de agua caliente'},
+    'Sicherheitsgruppe und Kleinteile': {
+        "en": 'Safety set and small parts', "tr": 'Emniyet grubu ve küçük parçalar',
+        "es": 'Grupo de seguridad y piezas pequeñas'},
+    'Deckendurchführungen (Geschosse)': {
+        "en": 'Floor penetrations (storeys)', "tr": 'Döşeme geçişleri (kat)',
+        "es": 'Pasos de forjado (plantas)'},
+    'Brandschutz-Abschottung Deckendurchführung': {
+        "en": 'Fire-stopping at a floor penetration', "tr": 'Döşeme geçişinde yangın yalıtımı',
+        "es": 'Sellado cortafuegos en paso de forjado'},
+    'Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Für Eignung und Mängel beigestellter Ware wird nicht gehaftet.': {
+        "en": 'The customer supplies the product, so its price is not included. The price covers fitting plus connection and sealing material. No liability is accepted for the suitability or defects of goods the customer supplies.', "tr": 'Ürün iş sahibi tarafından temin edilir; ürün bedeli fiyata dahil değildir. Fiyat montajı ve bağlantı ile sızdırmazlık malzemesini kapsar. Müşterinin temin ettiği ürünün uygunluğu ve kusurları için sorumluluk kabul edilmez.',
+        "es": 'El cliente aporta el producto; su precio no está incluido. El precio comprende el montaje y el material de conexión y sellado. No se asume responsabilidad por la idoneidad ni los defectos de la mercancía aportada por el cliente.'},
+    'Das Wasser ist noch nicht abgestellt. Bitte schließen Sie bis zum Eintreffen den Haupt- oder Wohnungsabsperrhahn, sofern er erreichbar ist.': {
+        "en": 'The water is not yet shut off. Until we arrive, please close the main or flat stopcock if you can reach it.', "tr": 'Su henüz kapatılmadı. Ekip gelene kadar, erişilebiliyorsa lütfen ana vanayı veya daire vanasını kapatın.',
+        "es": 'El agua aún no está cortada. Hasta nuestra llegada, cierre la llave de paso general o de la vivienda si está accesible.'},
+    'Außerhalb der regulären Arbeitszeit wird die Schadensstelle abgesichert und provisorisch abgedichtet. Die Reparatur und, soweit nötig, Leckortung und Öffnen erfolgen am nächsten Werktag und sind zum regulären Stundensatz kalkuliert.': {
+        "en": 'Outside normal working hours the leak is made safe and temporarily sealed. The repair and, where needed, leak detection and opening up follow on the next working day and are priced at the normal hourly rate.', "tr": 'Normal çalışma saatleri dışında hasarlı yer emniyete alınır ve geçici olarak sızdırmaz hale getirilir. Onarım ve gerekirse kaçak tespiti ile açma bir sonraki iş gününde yapılır ve normal saat ücretiyle hesaplanır.',
+        "es": 'Fuera del horario normal se asegura el punto dañado y se sella de forma provisional. La reparación y, si hace falta, la localización de la fuga y la apertura se hacen el siguiente día laborable y se calculan a la tarifa horaria normal.'},
+    # ── end Wave C, Sanitär ──
     'Badsanierung komplett (inkl. Fliesen und Heizkörper)': {
         "en": 'Full bathroom refit (tiles and radiator included)', "tr": 'Komple banyo yenileme (fayans ve radyatör dahil)',
         "es": 'Reforma integral de baño (azulejos y radiador incl.)'},
@@ -611,21 +819,12 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Dachrinne erneuern': {
         "en": 'Renew guttering', "tr": 'Oluk yenileme',
         "es": 'Renovar canalón'},
-    'Flachdach abdichten (Bitumen 2-lagig)': {
-        "en": 'Waterproof a flat roof (two-layer bitumen)', "tr": 'Teras çatı yalıtımı (çift kat bitüm)',
-        "es": 'Impermeabilizar cubierta plana (bitumen, dos capas)'},
     'Kaminkehrung und Messung': {
         "en": 'Chimney sweep and flue test', "tr": 'Baca temizliği ve ölçümü',
         "es": 'Deshollinado y medición'},
-    'Fahrrad-Service (groß)': {
-        "en": 'Bicycle service (major)', "tr": 'Bisiklet bakımı (büyük)',
-        "es": 'Revisión de bicicleta (completa)'},
     'Fenster tauschen (Kunststoff, 2-flg)': {
         "en": 'Replace a window (uPVC, two-leaf)', "tr": 'Pencere değişimi (PVC, çift kanat)',
         "es": 'Sustituir ventana (PVC, dos hojas)'},
-    'Rollladen nachrüsten (Aufsatz, elektrisch)': {
-        "en": 'Retrofit a roller shutter (surface, electric)', "tr": 'Panjur ekleme (üstten, elektrikli)',
-        "es": 'Añadir persiana (superpuesta, eléctrica)'},
     'Isolierglasscheibe tauschen': {
         "en": 'Replace a double-glazed unit', "tr": 'Isıcam değişimi',
         "es": 'Sustituir vidrio aislante'},
@@ -650,9 +849,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Kleines Service (Öl und Filter)': {
         "en": 'Minor service (oil and filters)', "tr": 'Küçük bakım (yağ ve filtre)',
         "es": 'Revisión menor (aceite y filtros)'},
-    'Reifenwechsel (4 Räder, mit Wuchten)': {
-        "en": 'Tyre change (four wheels, balanced)', "tr": 'Lastik değişimi (4 tekerlek, balanslı)',
-        "es": 'Cambio de neumáticos (4 ruedas, equilibrado)'},
     'Alte Küche demontieren und entsorgen': {
         "en": 'Strip out and dispose of an old kitchen', "tr": 'Eski mutfak sökümü ve bertarafı',
         "es": 'Desmontar y retirar cocina antigua'},
@@ -697,6 +893,9 @@ JOB_TITLES: dict[str, dict[str, str]] = {
 # What the form asks. Shared across templates wherever the wording is.
 
 QUESTIONS: dict[str, dict[str, str]] = {
+    'Bezugsstoff wird beigestellt': {
+        "en": 'Fabric supplied by the customer', "tr": 'Döşemelik kumaş müşteri tarafından sağlanıyor',
+        "es": 'El cliente aporta la tela de tapicería'},
     'Raumhöhe': {
         "en": 'Room height', "tr": 'Tavan yüksekliği',
         "es": 'Altura del techo'},
@@ -706,9 +905,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Platz im Verteiler?': {
         "en": 'Space in the board?', "tr": 'Panoda yer var mı?',
         "es": '¿Espacio en el cuadro?'},
-    'Platz im Verteilerfeld ausreichend': {
-        "en": 'Enough space in the board', "tr": 'Pano alanı yeterli',
-        "es": 'Espacio suficiente en el cuadro'},
     'Prüfmedium': {
         "en": 'Test medium', "tr": 'Test ortamı',
         "es": 'Medio de prueba'},
@@ -718,6 +914,361 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Rasenfläche': {
         "en": 'Lawn area', "tr": 'Çim alanı',
         "es": 'Superficie de césped'},
+    # ── Garten, catalogue Wave C (questions, options, lines and notes) ──
+    'Rasen vertikutieren': {
+        "en": 'Scarify the lawn', "tr": 'Çimi havalandırma',
+        "es": 'Escarificar el césped'},
+    'Laub beseitigen (pro Einsatz)': {
+        "en": 'Clear leaves (per visit)', "tr": 'Yaprak temizliği (ziyaret başına)',
+        "es": 'Retirar hojas (por visita)'},
+    'Hecke schneiden (pro Schnitt)': {
+        "en": 'Trim a hedge (per cut)', "tr": 'Çit budama (kesim başına)',
+        "es": 'Recortar seto (por corte)'},
+    'Gabionenmauer': {
+        "en": 'Gabion wall', "tr": 'Gabion duvar',
+        "es": 'Muro de gaviones'},
+    'Mit Nachsaat und Startdünger': {
+        "en": 'With overseeding and starter fertiliser', "tr": 'Tohum takviyesi ve başlangıç gübresiyle',
+        "es": 'Con resiembra y abono inicial'},
+    'Über 10 m, Hubarbeitsbühne oder Seilklettertechnik': {
+        "en": 'Over 10 m, access platform or rope access', "tr": '10 m üzeri, platform veya halatla tırmanma',
+        "es": 'Más de 10 m, plataforma elevadora o trepa con cuerda'},
+    'Hubarbeitsbühne, ein Miettag': {
+        "en": 'Access platform, one day hire', "tr": 'Platform, bir günlük kira',
+        "es": 'Plataforma elevadora, un día de alquiler'},
+    'Bleibt als Brennholz vor Ort': {
+        "en": 'Stays on site as firewood', "tr": 'Yakacak odun olarak yerinde kalır',
+        "es": 'Se queda en la finca como leña'},
+    'Bereitschaftspauschale 24 h, November bis März': {
+        "en": '24-hour standby fee, November to March', "tr": '24 saat hazır bekleme ücreti, Kasım–Mart',
+        "es": 'Tarifa de guardia 24 h, de noviembre a marzo'},
+    'Heckenpflanze': {
+        "en": 'Hedge plant', "tr": 'Çit bitkisi',
+        "es": 'Planta de seto'},
+    'Hainbuche': {
+        "en": 'Hornbeam', "tr": 'Gürgen',
+        "es": 'Carpe'},
+    'Zypresse': {
+        "en": 'Cypress', "tr": 'Selvi',
+        "es": 'Ciprés'},
+    'Kirschlorbeer': {
+        "en": 'Cherry laurel', "tr": 'Karayemiş',
+        "es": 'Laurel cerezo'},
+    'Eibe': {
+        "en": 'Yew', "tr": 'Porsuk',
+        "es": 'Tejo'},
+    'Steuergerät und Ventilbox, montiert': {
+        "en": 'Controller and valve box, installed', "tr": 'Kontrol ünitesi ve vana kutusu, monte edilmiş',
+        "es": 'Programador y arqueta de válvulas, instalados'},
+    'Alter Belag': {
+        "en": 'Existing surface', "tr": 'Eski kaplama',
+        "es": 'Pavimento existente'},
+    'Keiner, unbefestigter Boden': {
+        "en": 'None, unpaved ground', "tr": 'Yok, kaplamasız zemin',
+        "es": 'Ninguno, terreno sin pavimentar'},
+    'Altes Pflaster oder Platten': {
+        "en": 'Old paving or slabs', "tr": 'Eski parke taşı veya plaka',
+        "es": 'Adoquín o losas antiguas'},
+    'Asphalt oder Beton': {
+        "en": 'Asphalt or concrete', "tr": 'Asfalt veya beton',
+        "es": 'Asfalto u hormigón'},
+    'Randeinfassung': {
+        "en": 'Edging', "tr": 'Kenar bordürü',
+        "es": 'Bordillo'},
+    'Neue Randsteine setzen': {
+        "en": 'Set new kerb stones', "tr": 'Yeni bordür taşları döşensin',
+        "es": 'Colocar bordillos nuevos'},
+    'Vorhanden, bleibt': {
+        "en": 'Existing, stays', "tr": 'Mevcut, kalıyor',
+        "es": 'Existente, se mantiene'},
+    'Aushub mit Minibagger': {
+        "en": 'Excavation with mini digger', "tr": 'Mini ekskavatörle kazı',
+        "es": 'Excavación con miniexcavadora'},
+    'Minibagger und Rüttelplatte': {
+        "en": 'Mini digger and plate compactor', "tr": 'Mini ekskavatör ve titreşimli plaka',
+        "es": 'Miniexcavadora y placa vibrante'},
+    'Randeinfassung setzen (ca. 0,5 lfm je m² Fläche)': {
+        "en": 'Set edging (approx. 0.5 linear m per m² of area)', "tr": 'Kenar bordürü döşeme (alanın m² başına yakl. 0,5 mtül)',
+        "es": 'Colocar bordillo (aprox. 0,5 m lineales por m² de superficie)'},
+    'Altpflaster aufnehmen und entsorgen': {
+        "en": 'Lift and dispose of old paving', "tr": 'Eski parke taşını sökme ve bertaraf',
+        "es": 'Levantar y retirar el adoquín antiguo'},
+    'Asphalt oder Beton aufbrechen und entsorgen': {
+        "en": 'Break out and dispose of asphalt or concrete', "tr": 'Asfalt veya betonu kırma ve bertaraf',
+        "es": 'Romper y retirar asfalto u hormigón'},
+    'Erdreich, wird hergestellt': {
+        "en": 'Soil, base to be built', "tr": 'Toprak, zemin hazırlanacak',
+        "es": 'Tierra, se prepara la base'},
+    'Bestehende Betonplatte': {
+        "en": 'Existing concrete slab', "tr": 'Mevcut beton plaka',
+        "es": 'Losa de hormigón existente'},
+    'Tor oder Gartentür': {
+        "en": 'Gate or garden door', "tr": 'Kapı veya bahçe kapısı',
+        "es": 'Portón o puerta de jardín'},
+    'Kein Tor': {
+        "en": 'No gate', "tr": 'Kapı yok',
+        "es": 'Sin portón'},
+    'Gartentür, einflügelig': {
+        "en": 'Garden door, single leaf', "tr": 'Bahçe kapısı, tek kanatlı',
+        "es": 'Puerta de jardín, una hoja'},
+    'Tor, zweiflügelig': {
+        "en": 'Gate, double leaf', "tr": 'Kapı, çift kanatlı',
+        "es": 'Portón, dos hojas'},
+    'Schiebetor': {
+        "en": 'Sliding gate', "tr": 'Sürgülü kapı',
+        "es": 'Portón corredero'},
+    'Gartentür einflügelig, handbetätigt': {
+        "en": 'Garden door, single leaf, manual', "tr": 'Bahçe kapısı tek kanatlı, elle',
+        "es": 'Puerta de jardín de una hoja, manual'},
+    'Tor zweiflügelig, handbetätigt': {
+        "en": 'Gate, double leaf, manual', "tr": 'Çift kanatlı kapı, elle',
+        "es": 'Portón de dos hojas, manual'},
+    'Schiebetor, handbetätigt': {
+        "en": 'Sliding gate, manual', "tr": 'Sürgülü kapı, elle',
+        "es": 'Portón corredero, manual'},
+    'Kontroll- und Spülschacht': {
+        "en": 'Inspection and flushing chamber', "tr": 'Kontrol ve yıkama bacası',
+        "es": 'Arqueta de inspección y limpieza'},
+    'Legestufen aus Betonstein': {
+        "en": 'Concrete paver steps', "tr": 'Beton taş basamaklar',
+        "es": 'Peldaños de piezas de hormigón'},
+    'Blockstufen aus Beton': {
+        "en": 'Solid concrete block steps', "tr": 'Beton blok basamaklar',
+        "es": 'Peldaños macizos de hormigón'},
+    'Stufenbreite': {
+        "en": 'Step width', "tr": 'Basamak genişliği',
+        "es": 'Ancho del peldaño'},
+    '100 bis 150 cm': {
+        "en": '100 to 150 cm', "tr": '100 ile 150 cm arası',
+        "es": 'De 100 a 150 cm'},
+    'Über 150 cm': {
+        "en": 'Over 150 cm', "tr": '150 cm üzeri',
+        "es": 'Más de 150 cm'},
+    'Anfahrt und Rüstzeit fallen je Einsatz unabhängig von der Flächengröße an; bei kleinen Flächen machen sie den Großteil des Preises aus.': {
+        "en": 'Travel and set-up time arise on every visit whatever the size of the area; on small areas they make up most of the price.', "tr": 'Yol ve hazırlık süresi alan büyüklüğünden bağımsız olarak her ziyarette oluşur; küçük alanlarda fiyatın büyük kısmını oluşturur.',
+        "es": 'El desplazamiento y la preparación se producen en cada visita, sea cual sea la superficie; en superficies pequeñas son la mayor parte del precio.'},
+    'Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Ein Miettag Hubarbeitsbühne ist kalkuliert; die Stellplatzgenehmigung ist bauseits einzuholen.': {
+        "en": 'Crown work is carried out by qualified staff using rope access or an access platform. One day of platform hire is included; the client obtains any parking permit.', "tr": 'Taçtaki işler nitelikli personel tarafından halatla tırmanma veya platformla yapılır. Bir günlük platform kirası hesaba katılmıştır; park izni müşteri tarafından alınır.',
+        "es": 'Los trabajos en copa los realiza personal cualificado con trepa o plataforma elevadora. Se incluye un día de alquiler de plataforma; el permiso de ocupación lo gestiona el cliente.'},
+    'Das Tor ist als handbetätigtes Standardtor kalkuliert; Antrieb, Sondermaße und Sonderanfertigung werden gesondert angeboten.': {
+        "en": 'The gate is priced as a standard manual gate; a motor, non-standard sizes and custom builds are quoted separately.', "tr": 'Kapı, elle çalışan standart kapı olarak hesaplanmıştır; motor, özel ölçüler ve özel imalat ayrıca teklif edilir.',
+        "es": 'El portón se calcula como portón estándar manual; motor, medidas especiales y fabricación a medida se ofertan aparte.'},
+    'Stammholz und Häckselgut verbleiben vor Ort; der Entsorgungsanteil entfällt.': {
+        "en": 'Trunk wood and chippings stay on site; the disposal share does not apply.', "tr": 'Gövde odunu ve talaş yerinde kalır; bertaraf payı düşer.',
+        "es": 'La madera del tronco y la astilla se quedan en la finca; se suprime la parte de eliminación.'},
+    'Die Fällgenehmigung liegt laut Auftraggeber vor. Auflagen aus dem Bescheid, etwa eine Ersatzpflanzung, sind nicht im Angebot enthalten.': {
+        "en": 'According to the client the felling permit has been granted. Conditions in the permit, such as replacement planting, are not included in the quote.', "tr": 'Müşteriye göre kesim izni mevcuttur. İzindeki şartlar, örneğin yerine dikim, teklife dahil değildir.',
+        "es": 'Según el cliente, el permiso de tala está concedido. Las condiciones de la resolución, como una plantación de reposición, no están incluidas en la oferta.'},
+    'Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 bzw. DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.': {
+        "en": 'An irrigation system on the drinking-water supply must be protected against backflow under ÖNORM EN 1717 / DIN EN 1717 (fluid category 5). The protection device is not included in the quote.', "tr": 'İçme suyu şebekesine bağlı sulama sistemi ÖNORM EN 1717 / DIN EN 1717 uyarınca geri akışa karşı korunmalıdır (sıvı kategorisi 5). Koruma düzeneği teklife dahil değildir.',
+        "es": 'Un sistema de riego conectado a la red de agua potable debe protegerse contra el retorno según ÖNORM EN 1717 / DIN EN 1717 (categoría de fluido 5). El dispositivo de protección no está incluido en la oferta.'},
+    'Für Brunnen- oder Zisternenwasser ist eine Pumpe bzw. ein Hauswasserwerk erforderlich; sie ist nicht im Angebot enthalten. Eine Wasseranalyse wird empfohlen: eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu.': {
+        "en": 'Well or tank water needs a pump or a domestic water unit, which is not included in the quote. A water analysis is advisable: iron-rich water stains surfaces and blocks nozzles.', "tr": 'Kuyu veya sarnıç suyu için pompa ya da hidrofor gerekir; teklife dahil değildir. Su analizi önerilir: demirli su yüzeyleri boyar ve memeleri tıkar.',
+        "es": 'El agua de pozo o aljibe requiere una bomba o un grupo de presión, que no está incluido en la oferta. Se recomienda un análisis: el agua ferruginosa mancha los pavimentos y obtura los difusores.'},
+    'Ein Sickerschacht ist nicht im Angebot enthalten und wird gesondert angeboten. Die Versickerung ist bauseits zu klären.': {
+        "en": 'A soakaway is not included in the quote and is quoted separately. The client clarifies how the water may soak away.', "tr": 'Sızdırma kuyusu teklife dahil değildir, ayrıca teklif edilir. Sızdırma imkânını müşteri netleştirir.',
+        "es": 'El pozo de infiltración no está incluido en la oferta y se oferta aparte. La infiltración la aclara el cliente.'},
+    'Das Angebot gilt für eine Drainage im Garten. Eine Dränung zum Schutz von Gebäuden erfordert eine eigene Planung und Bemessung.': {
+        "en": 'The quote covers a garden drain. Drainage protecting a building needs its own design and sizing.', "tr": 'Teklif bahçe drenajı içindir. Binaları korumaya yönelik drenaj ayrı planlama ve boyutlandırma gerektirir.',
+        "es": 'La oferta es para un drenaje de jardín. Un drenaje para proteger edificios requiere su propio proyecto y dimensionado.'},
+    'Das Angebot gilt für eine Drainage im Garten. Eine Dränung zum Schutz von Gebäuden ist nach DIN 4095 zu planen und zu bemessen.': {
+        "en": 'The quote covers a garden drain. Drainage protecting a building is designed and sized to DIN 4095.', "tr": 'Teklif bahçe drenajı içindir. Binaları korumaya yönelik drenaj DIN 4095 uyarınca planlanır ve boyutlandırılır.',
+        "es": 'La oferta es para un drenaje de jardín. Un drenaje para proteger edificios se proyecta y dimensiona según DIN 4095.'},
+    # ── end Garten, catalogue Wave C ──
+    # ── Fliesen und Boden (also Trockenbau, Abriss, Maurer, Steinmetz), catalogue Wave C ──
+    'Fußbodenheizung im Boden': {
+        "en": 'Underfloor heating in the floor', "tr": 'Zeminde yerden ısıtma',
+        "es": 'Suelo radiante en el suelo'},
+    'Davon abzudichten (Spritzwasserbereich)': {
+        "en": 'Of which to waterproof (splash zone)', "tr": 'Bunun su yalıtımı yapılacak kısmı (sıçrama bölgesi)',
+        "es": 'De ello, a impermeabilizar (zona de salpicaduras)'},
+    'Kantenprofile an Außenecken': {
+        "en": 'Edge trims on external corners', "tr": 'Dış köşelerde kenar profilleri',
+        "es": 'Perfiles de canto en esquinas exteriores'},
+    'Bohrungen und Ausschnitte': {
+        "en": 'Holes and cut-outs', "tr": 'Delikler ve kesimler',
+        "es": 'Taladros y recortes'},
+    'Fugenmaterial': {
+        "en": 'Grout type', "tr": 'Derz malzemesi',
+        "es": 'Material de junta'},
+    'Treppenform': {
+        "en": 'Shape of the stairs', "tr": 'Merdiven şekli',
+        "es": 'Forma de la escalera'},
+    'Fliesenformat': {
+        "en": 'Tile size', "tr": 'Fayans ebadı',
+        "es": 'Formato de la baldosa'},
+    'Parkettart': {
+        "en": 'Type of parquet', "tr": 'Parke türü',
+        "es": 'Tipo de parquet'},
+    'Sockelleisten ab- und wieder anbauen': {
+        "en": 'Remove and refit the skirting boards', "tr": 'Süpürgelikleri söküp yeniden takma',
+        "es": 'Desmontar y volver a montar los rodapiés'},
+    'Beplankung': {
+        "en": 'Boarding', "tr": 'Kaplama',
+        "es": 'Placado'},
+    'Oberflächengüte': {
+        "en": 'Finish level', "tr": 'Yüzey kalitesi',
+        "es": 'Nivel de acabado'},
+    'Türöffnungen': {
+        "en": 'Door openings', "tr": 'Kapı boşlukları',
+        "es": 'Huecos de puerta'},
+    'Wandart': {
+        "en": 'Type of wall', "tr": 'Duvar türü',
+        "es": 'Tipo de muro'},
+    'Wand im Spritzwasserbereich': {
+        "en": 'Wall in the splash zone', "tr": 'Sıçrama bölgesindeki duvar',
+        "es": 'Pared en zona de salpicaduras'},
+    'Bodengleiche Dusche': {
+        "en": 'Level-access shower', "tr": 'Zemin hizası duş',
+        "es": 'Ducha a ras de suelo'},
+    'Öffentlich, gewerblich oder Dampfbad': {
+        "en": 'Public, commercial or steam room', "tr": 'Umumi, ticari veya buhar odası',
+        "es": 'Público, comercial o baño de vapor'},
+    'Zementfuge': {
+        "en": 'Cement grout', "tr": 'Çimento derz',
+        "es": 'Junta de cemento'},
+    'Epoxidharzfuge': {
+        "en": 'Epoxy grout', "tr": 'Epoksi derz',
+        "es": 'Junta epoxi'},
+    'Gerade': {
+        "en": 'Straight', "tr": 'Düz',
+        "es": 'Recta'},
+    'Viertelgewendelt': {
+        "en": 'Quarter-turn', "tr": 'Çeyrek dönüşlü',
+        "es": 'Con giro de un cuarto'},
+    'Halb- oder ganz gewendelt': {
+        "en": 'Half-turn or spiral', "tr": 'Yarım dönüşlü veya döner',
+        "es": 'Con giro de media vuelta o helicoidal'},
+    'Klein, bis 15 x 15': {
+        "en": 'Small, up to 15 x 15', "tr": 'Küçük, 15 x 15’e kadar',
+        "es": 'Pequeño, hasta 15 x 15'},
+    'Mittel, 20 x 20 bis 30 x 30': {
+        "en": 'Medium, 20 x 20 to 30 x 30', "tr": 'Orta, 20 x 20 ile 30 x 30 arası',
+        "es": 'Mediano, de 20 x 20 a 30 x 30'},
+    'Groß, ab 30 x 60': {
+        "en": 'Large, from 30 x 60', "tr": 'Büyük, 30 x 60 ve üzeri',
+        "es": 'Grande, desde 30 x 60'},
+    'Am zweiten Termin': {
+        "en": 'On a second visit', "tr": 'İkinci ziyarette',
+        "es": 'En una segunda visita'},
+    'Am selben Tag, mit Schnellkleber': {
+        "en": 'The same day, with rapid-set adhesive', "tr": 'Aynı gün, hızlı priz alan yapıştırıcıyla',
+        "es": 'El mismo día, con adhesivo rápido'},
+    'Fertigparkett, oberflächenfertig': {
+        "en": 'Engineered parquet, factory-finished', "tr": 'Hazır parke, yüzeyi bitmiş',
+        "es": 'Parquet multicapa, con acabado de fábrica'},
+    'Massiv- oder Stabparkett, wird geschliffen': {
+        "en": 'Solid or strip parquet, sanded on site', "tr": 'Masif veya lamel parke, yerinde zımparalanır',
+        "es": 'Parquet macizo o de tablillas, se lija en obra'},
+    'Doppelt beplankt': {
+        "en": 'Double-boarded', "tr": 'Çift kat kaplı',
+        "es": 'Doble placa'},
+    'Einfach beplankt': {
+        "en": 'Single-boarded', "tr": 'Tek kat kaplı',
+        "es": 'Placa sencilla'},
+    'Q2, für Fliesen oder Raufaser': {
+        "en": 'Q2, for tiles or woodchip', "tr": 'Q2, fayans veya kaba duvar kağıdı için',
+        "es": 'Q2, para alicatado o papel de fibra'},
+    'Q3, für glatte Anstriche': {
+        "en": 'Q3, for smooth paint finishes', "tr": 'Q3, düz boya yüzeyleri için',
+        "es": 'Q3, para pinturas lisas'},
+    'Q4, für Streiflicht und Glanz': {
+        "en": 'Q4, for grazing light and gloss', "tr": 'Q4, yan ışık ve parlaklık için',
+        "es": 'Q4, para luz rasante y brillo'},
+    'Schwimmend, auf Dämmung': {
+        "en": 'Floating, on insulation', "tr": 'Yüzer, yalıtım üzerinde',
+        "es": 'Flotante, sobre aislamiento'},
+    'Verbundestrich, auf Beton': {
+        "en": 'Bonded screed, on concrete', "tr": 'Yapışık şap, beton üzerinde',
+        "es": 'Solera adherida, sobre hormigón'},
+    'Mauerwerk, Ziegel oder Porenbeton': {
+        "en": 'Masonry, brick or aerated concrete', "tr": 'Kagir, tuğla veya gazbeton',
+        "es": 'Fábrica, ladrillo u hormigón celular'},
+    'Gipskarton-Ständerwand': {
+        "en": 'Plasterboard stud wall', "tr": 'Alçıpan bölme duvar',
+        "es": 'Tabique de pladur'},
+    'Tragende Wand': {
+        "en": 'Load-bearing wall', "tr": 'Taşıyıcı duvar',
+        "es": 'Muro de carga'},
+    'Nichttragende Wand': {
+        "en": 'Non-load-bearing wall', "tr": 'Taşıyıcı olmayan duvar',
+        "es": 'Tabique no portante'},
+    'Mörtelbett abstemmen': {
+        "en": 'Chisel off the mortar bed', "tr": 'Harç yatağını kırma',
+        "es": 'Picar el lecho de mortero'},
+    'Silikonfugen an Wand und Einbauten': {
+        "en": 'Silicone joints at walls and fittings', "tr": 'Duvar ve donanım kenarlarında silikon derzler',
+        "es": 'Juntas de silicona en paredes y elementos'},
+    'Entkopplungsmatte verlegen': {
+        "en": 'Lay an uncoupling membrane', "tr": 'Ayırıcı membran serme',
+        "es": 'Colocar lámina de desolidarización'},
+    'Kantenprofil setzen': {
+        "en": 'Fit edge trim', "tr": 'Kenar profili takma',
+        "es": 'Colocar perfil de canto'},
+    'Bohrung oder Ausschnitt': {
+        "en": 'Hole or cut-out', "tr": 'Delik veya kesim',
+        "es": 'Taladro o recorte'},
+    'Trittstufe zuschneiden und setzen': {
+        "en": 'Cut and set the tread', "tr": 'Basamak yüzeyini kesip yerleştirme',
+        "es": 'Cortar y colocar la huella'},
+    'Setzstufe zuschneiden und setzen': {
+        "en": 'Cut and set the riser', "tr": 'Rıhtı kesip yerleştirme',
+        "es": 'Cortar y colocar la contrahuella'},
+    'Gefälleestrich herstellen': {
+        "en": 'Lay a screed to falls', "tr": 'Eğimli şap yapma',
+        "es": 'Ejecutar recrecido con pendiente'},
+    'Drainmörtel, Bettung 4-5 cm': {
+        "en": 'Drainage mortar, 4-5 cm bed', "tr": 'Drenaj harcı, 4-5 cm yatak',
+        "es": 'Mortero drenante, lecho de 4-5 cm'},
+    'Fuge, Haftschlämme bzw. Lager': {
+        "en": 'Grout, bonding slurry or pedestals', "tr": 'Derz, yapıştırma şerbeti veya takozlar',
+        "es": 'Junta, lechada de adherencia o plots'},
+    'Zweiter Termin zum Verfugen': {
+        "en": 'Second visit to grout', "tr": 'Derz için ikinci ziyaret',
+        "es": 'Segunda visita para rejuntar'},
+    'Ersatzfliese': {
+        "en": 'Replacement tile', "tr": 'Yedek fayans',
+        "es": 'Baldosa de repuesto'},
+    'Kleber und Fuge': {
+        "en": 'Adhesive and grout', "tr": 'Yapıştırıcı ve derz',
+        "es": 'Adhesivo y junta'},
+    'Fertigsockel liefern': {
+        "en": 'Supply ready-made skirting', "tr": 'Hazır süpürgelik temini',
+        "es": 'Suministrar rodapié prefabricado'},
+    'Zusatzspachtelung Q3': {
+        "en": 'Additional filling to Q3', "tr": 'Q3 için ek macun',
+        "es": 'Emplastecido adicional Q3'},
+    'Vollflächig spachteln Q4': {
+        "en": 'Full-surface skim to Q4', "tr": 'Q4 tam yüzey macun',
+        "es": 'Emplastecido total Q4'},
+    'Türöffnung mit UA-Profil': {
+        "en": 'Door opening with UA profile', "tr": 'UA profilli kapı boşluğu',
+        "es": 'Hueco de puerta con perfil UA'},
+    'Ständerwand rückbauen': {
+        "en": 'Dismantle the stud wall', "tr": 'Bölme duvarı sökme',
+        "es": 'Desmontar el tabique'},
+    'Auf Holzdielen ist eine Entkopplungsmatte enthalten. Das Befestigen oder Ersetzen schadhafter Dielen ist nicht enthalten.': {
+        "en": 'On floorboards an uncoupling membrane is included. Fixing or replacing damaged boards is not included.', "tr": 'Ahşap döşeme üzerinde ayırıcı membran dahildir. Hasarlı tahtaların sabitlenmesi veya değiştirilmesi dahil değildir.',
+        "es": 'Sobre tarima se incluye una lámina de desolidarización. Fijar o sustituir tablas dañadas no está incluido.'},
+    'Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; eine Asbestsanierung ist nicht im Angebot enthalten.': {
+        "en": 'In buildings from before 1990 the adhesive or floor covering may contain asbestos. A material analysis is required before removal; asbestos remediation is not included in the quote.', "tr": '1990 öncesi yapı elemanlarında yapıştırıcı veya zemin kaplaması asbest içerebilir. Sökümden önce malzeme analizi gerekir; asbest sanasyonu teklife dahil değildir.',
+        "es": 'En elementos anteriores a 1990 el adhesivo o el revestimiento puede contener amianto. Antes de la demolición se requiere un análisis del material; el saneamiento de amianto no está incluido en el presupuesto.'},
+    'Fliesen bzw. Bodenbelag werden beigestellt. Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung).': {
+        "en": 'The tiles or floor covering are supplied by the customer. The price covers laying and laying materials (adhesive, grout, underlay).', "tr": 'Fayans veya zemin kaplaması müşteri tarafından sağlanır. Fiyat döşeme işçiliğini ve döşeme malzemesini (yapıştırıcı, derz, yalıtım) kapsar.',
+        "es": 'Las baldosas o el revestimiento los aporta el cliente. El precio incluye la colocación y el material de colocación (adhesivo, junta, aislamiento).'},
+    'Stufenanzahl und Stufenmaße werden vor Ort aufgemessen. Abweichungen von den Angaben ändern den Preis.': {
+        "en": 'The number and size of the steps are measured on site. Differences from the details given change the price.', "tr": 'Basamak sayısı ve ölçüleri yerinde ölçülür. Verilen bilgilerden sapmalar fiyatı değiştirir.',
+        "es": 'El número y las medidas de los peldaños se miden en obra. Las diferencias respecto a lo indicado modifican el precio.'},
+    'Verbundabdichtung im Nassbereich nach DIN 18534 ist enthalten.': {
+        "en": 'Bonded waterproofing in the wet area to DIN 18534 is included.', "tr": 'Islak alanda DIN 18534’e göre yapışık su yalıtımı dahildir.',
+        "es": 'Se incluye la impermeabilización adherida en zona húmeda según DIN 18534.'},
+    'Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist enthalten.': {
+        "en": 'Bonded waterproofing in the wet area to ÖNORM B 3407 is included.', "tr": 'Islak alanda ÖNORM B 3407’ye göre yapışık su yalıtımı dahildir.',
+        "es": 'Se incluye la impermeabilización adherida en zona húmeda según ÖNORM B 3407.'},
+    'Über der Fußbodenheizung wird langsamer und von Hand abgetragen; der Mehraufwand ist berücksichtigt. Lage und Tiefe der Heizrohre sind vor Beginn bekanntzugeben.': {
+        "en": 'Above underfloor heating the removal is slower and by hand; the extra work is included. The position and depth of the heating pipes must be given before work starts.', "tr": 'Yerden ısıtmanın üzerinde söküm daha yavaş ve elle yapılır; ek iş fiyata dahildir. Isıtma borularının konumu ve derinliği başlamadan önce bildirilmelidir.',
+        "es": 'Sobre el suelo radiante se retira más despacio y a mano; el trabajo adicional está incluido. La posición y profundidad de los tubos deben comunicarse antes de empezar.'},
+    # ── end Fliesen und Boden, catalogue Wave C ──
     'Raum': {
         "en": 'Room', "tr": 'Mekan',
         "es": 'Estancia'},
@@ -754,9 +1305,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Speichergröße': {
         "en": 'Cylinder size', "tr": 'Depo hacmi',
         "es": 'Capacidad del acumulador'},
-    'Spezialwerkzeug nötig': {
-        "en": 'Special tools needed', "tr": 'Özel alet gerekli',
-        "es": 'Se necesitan herramientas especiales'},
     'Spülkasten': {
         "en": 'Cistern', "tr": 'Rezervuar',
         "es": 'Cisterna'},
@@ -1021,9 +1569,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Art': {
         "en": 'Type', "tr": 'Tür',
         "es": 'Tipo'},
-    'Art der Arbeit': {
-        "en": 'Type of work', "tr": 'İşin türü',
-        "es": 'Tipo de trabajo'},
     'Art der Armatur': {
         "en": 'Type of tap', "tr": 'Armatür türü',
         "es": 'Tipo de grifo'},
@@ -1180,9 +1725,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Entfernung Verteiler zur Wallbox': {
         "en": 'Distance from board to wallbox', "tr": "Panodan wallbox'a mesafe",
         "es": 'Distancia del cuadro al wallbox'},
-    'Entfernung zum Verteiler': {
-        "en": 'Distance to the board', "tr": 'Panoya mesafe',
-        "es": 'Distancia al cuadro'},
     'Entfernung zur nächsten Leitung': {
         "en": 'Distance to the nearest pipe', "tr": 'En yakın hatta mesafe',
         "es": 'Distancia a la tubería más cercana'},
@@ -1210,9 +1752,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Flecken': {
         "en": 'Stains', "tr": 'Lekeler',
         "es": 'Manchas'},
-    'Fliesen im Anschlussbereich erhalten?': {
-        "en": 'Tiles around the joint to be kept?', "tr": 'Bağlantı çevresindeki fayanslar kalacak mı?',
-        "es": '¿Se conservan los azulejos del encuentro?'},
     'Fläche': {
         "en": 'Area', "tr": 'Alan',
         "es": 'Superficie'},
@@ -1249,9 +1788,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Gefälle vorhanden': {
         "en": 'Fall present', "tr": 'Eğim mevcut',
         "es": 'Hay pendiente'},
-    'Gerät': {
-        "en": 'Appliance', "tr": 'Cihaz',
-        "es": 'Aparato'},
     'Gerätetyp': {
         "en": 'Appliance type', "tr": 'Cihaz tipi',
         "es": 'Tipo de aparato'},
@@ -1348,9 +1884,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Mit Setzstufe': {
         "en": 'With risers', "tr": 'Rıht dahil',
         "es": 'Con contrahuella'},
-    'Mit Tor oder Türe': {
-        "en": 'With a gate or door', "tr": 'Kapı veya bahçe kapısı dahil',
-        "es": 'Con portón o puerta'},
     'Mit Unkrautvlies und Mulch': {
         "en": 'With weed fabric and mulch', "tr": 'Yabani ot örtüsü ve malç ile',
         "es": 'Con malla antihierba y mantillo'},
@@ -1396,6 +1929,111 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Pflanzhöhe': {
         "en": 'Planting height', "tr": 'Dikim boyu',
         "es": 'Altura de plantación'},
+    # ── Wave C, family Reinigung, Umzug, Polster, Schlüssel (svc-06..svc-16) ──
+    # Questions, answers, lines and notes of this family, kept in one block.
+    '1. oder 2. Stock': {
+        "en": '1st or 2nd floor', "tr": '1. veya 2. kat',
+        "es": '1.ª o 2.ª planta'},
+    '3. oder 4. Stock': {
+        "en": '3rd or 4th floor', "tr": '3. veya 4. kat',
+        "es": '3.ª o 4.ª planta'},
+    '5. Stock oder höher': {
+        "en": '5th floor or higher', "tr": '5. kat veya üstü',
+        "es": '5.ª planta o superior'},
+    'Erdgeschoss oder mit Lift': {
+        "en": 'Ground floor or with a lift', "tr": 'Zemin kat veya asansörlü',
+        "es": 'Planta baja o con ascensor'},
+    'Auszug: Stockwerk ohne Lift': {
+        "en": 'Moving out: floor without a lift', "tr": 'Taşınılan yer: asansörsüz kat',
+        "es": 'Mudanza de salida: planta sin ascensor'},
+    'Einzug: Stockwerk ohne Lift': {
+        "en": 'Moving in: floor without a lift', "tr": 'Taşınılacak yer: asansörsüz kat',
+        "es": 'Mudanza de entrada: planta sin ascensor'},
+    'Umzugsgut': {
+        "en": 'Volume to move', "tr": 'Taşınacak eşya hacmi',
+        "es": 'Volumen de la mudanza'},
+    'Wer packt die Kartons?': {
+        "en": 'Who packs the boxes?', "tr": 'Kolileri kim paketliyor?',
+        "es": '¿Quién embala las cajas?'},
+    'Ich packe selbst': {
+        "en": 'I pack myself', "tr": 'Kendim paketliyorum',
+        "es": 'Embalo yo mismo'},
+    'Die Umzugsfirma packt ein': {
+        "en": 'The removal company packs', "tr": 'Nakliye firması paketliyor',
+        "es": 'Embala la empresa de mudanzas'},
+    'Einpacken und Kartons durch die Firma': {
+        "en": 'Packing and boxes by the company', "tr": 'Firma tarafından paketleme ve koliler',
+        "es": 'Embalaje y cajas a cargo de la empresa'},
+    'Umzugstag': {
+        "en": 'Moving day', "tr": 'Taşınma günü',
+        "es": 'Día de la mudanza'},
+    'Montag bis Freitag': {
+        "en": 'Monday to Friday', "tr": 'Pazartesiden cumaya',
+        "es": 'De lunes a viernes'},
+    'Samstag': {
+        "en": 'Saturday', "tr": 'Cumartesi',
+        "es": 'Sábado'},
+    'Sonn- oder Feiertag': {
+        "en": 'Sunday or public holiday', "tr": 'Pazar veya resmî tatil',
+        "es": 'Domingo o festivo'},
+    'Halteverbotszone': {
+        "en": 'No-parking zone', "tr": 'Park yasağı bölgesi',
+        "es": 'Zona de prohibición de aparcar'},
+    'Nicht nötig oder selbst beantragt': {
+        "en": 'Not needed, or applied for by me', "tr": 'Gerekmiyor veya kendim başvurdum',
+        "es": 'No hace falta o la solicito yo'},
+    'Die Firma beantragt sie an einer Adresse': {
+        "en": 'The company applies for it at one address', "tr": 'Firma bir adres için başvuruyor',
+        "es": 'La empresa la solicita en una dirección'},
+    'Die Firma beantragt sie an beiden Adressen': {
+        "en": 'The company applies for it at both addresses', "tr": 'Firma her iki adres için başvuruyor',
+        "es": 'La empresa la solicita en ambas direcciones'},
+    'Halteverbotszone (erste Adresse)': {
+        "en": 'No-parking zone (first address)', "tr": 'Park yasağı bölgesi (birinci adres)',
+        "es": 'Zona de prohibición de aparcar (primera dirección)'},
+    'Halteverbotszone (zweite Adresse)': {
+        "en": 'No-parking zone (second address)', "tr": 'Park yasağı bölgesi (ikinci adres)',
+        "es": 'Zona de prohibición de aparcar (segunda dirección)'},
+    'Die Halteverbotszone an den angegebenen Adressen wird beantragt und aufgestellt; die Gebühr ist enthalten.': {
+        "en": 'The no-parking zone at the addresses given is applied for and set up; the fee is included.', "tr": 'Belirtilen adreslerdeki park yasağı bölgesi için başvurulur ve tabelalar kurulur; harç dahildir.',
+        "es": 'Se solicita y se señaliza la zona de prohibición de aparcar en las direcciones indicadas; la tasa está incluida.'},
+    'Tragen ohne Aufzug ist für die angegebenen Stockwerke kalkuliert.': {
+        "en": 'Carrying without a lift is priced for the floors given.', "tr": 'Asansörsüz taşıma belirtilen katlar için hesaplanmıştır.',
+        "es": 'El acarreo sin ascensor está calculado para las plantas indicadas.'},
+    'Teppichreinigung (Sprühextraktion)': {
+        "en": 'Carpet cleaning (hot water extraction)', "tr": 'Halı temizliği (püskürtmeli ekstraksiyon)',
+        "es": 'Limpieza de moquetas (inyección-extracción)'},
+    'Teppichfläche': {
+        "en": 'Carpet area', "tr": 'Halı alanı',
+        "es": 'Superficie de moqueta'},
+    'Teppich sprühextrahieren': {
+        "en": 'Clean carpet by hot water extraction', "tr": 'Halıyı püskürtmeli ekstraksiyonla temizleme',
+        "es": 'Limpiar la moqueta por inyección-extracción'},
+    'Polstermöbelreinigung (je Sitzplatz)': {
+        "en": 'Upholstery cleaning (per seat)', "tr": 'Döşemeli mobilya temizliği (oturma yeri başına)',
+        "es": 'Limpieza de tapicerías (por plaza)'},
+    'Anzahl Sitzplätze': {
+        "en": 'Number of seats', "tr": 'Oturma yeri sayısı',
+        "es": 'Número de plazas'},
+    'Polster sprühextrahieren, je Sitzplatz': {
+        "en": 'Clean upholstery by hot water extraction, per seat', "tr": 'Döşemeyi püskürtmeli ekstraksiyonla temizleme, oturma yeri başına',
+        "es": 'Limpiar la tapicería por inyección-extracción, por plaza'},
+    'Grobreinigung (Baustaub, Mörtel- und Farbreste)': {
+        "en": 'Rough clean (building dust, mortar and paint residue)', "tr": 'Kaba temizlik (inşaat tozu, harç ve boya kalıntıları)',
+        "es": 'Limpieza gruesa (polvo de obra, restos de mortero y pintura)'},
+    'Treppenhausreinigung (Stiegenhaus, pro Besuch)': {
+        "en": 'Stairwell cleaning (per visit)', "tr": 'Merdiven boşluğu temizliği (ziyaret başına)',
+        "es": 'Limpieza de escaleras (por visita)'},
+    'Treppenhaus reinigen': {
+        "en": 'Clean the stairwell', "tr": 'Merdiven boşluğunu temizleme',
+        "es": 'Limpiar la escalera'},
+    'Preis je Besuch. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei 14-täglicher Reinigung rund das 2,2-Fache.': {
+        "en": 'Price per visit. Per month, weekly cleaning comes to about 4.3 times this, fortnightly cleaning to about 2.2 times.', "tr": 'Ziyaret başına fiyat. Aylık olarak haftalık temizlikte yaklaşık 4,3 katı, iki haftada bir temizlikte yaklaşık 2,2 katı eder.',
+        "es": 'Precio por visita. Al mes, la limpieza semanal supone unas 4,3 veces esta cifra y la quincenal unas 2,2 veces.'},
+    'Neuer Schließzylinder nach Aufbohren': {
+        "en": 'New lock cylinder after drilling out', "tr": 'Delindikten sonra yeni kilit silindiri',
+        "es": 'Bombín nuevo tras taladrar'},
+    # ── end of Wave C block: Reinigung, Umzug, Polster, Schlüssel ──
 }
 
 
@@ -1404,6 +2042,15 @@ QUESTIONS: dict[str, dict[str, str]] = {
 # What a tap on the form actually says.
 
 OPTIONS: dict[str, dict[str, str]] = {
+    'Bis 12': {
+        "en": 'Up to 12', "tr": "12'ye kadar",
+        "es": 'Hasta 12'},
+    '13 bis 24': {
+        "en": '13 to 24', "tr": '13 ile 24 arası',
+        "es": 'De 13 a 24'},
+    'Mehr als 24': {
+        "en": 'More than 24', "tr": "24'ten fazla",
+        "es": 'Más de 24'},
     'Bis 2,60 m': {
         "en": 'Up to 2.60 m', "tr": "2,60 m'ye kadar", "es": 'Hasta 2,60 m'},
     'Bis 3,20 m': {
@@ -1422,9 +2069,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Teilweise geräumt': {
         "en": 'Partly cleared', "tr": 'Kısmen boşaltılmış',
         "es": 'Parcialmente despejado'},
-    'Teppich oder Teppichboden': {
-        "en": 'Rug or fitted carpet', "tr": 'Halı veya halıfleks',
-        "es": 'Alfombra o moqueta'},
     'Teppich, geklebt': {
         "en": 'Carpet, bonded', "tr": 'Halı, yapıştırılmış',
         "es": 'Moqueta, encolada'},
@@ -1533,15 +2177,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Vorhanden, abzweigbar': {
         "en": 'Present, can be spurred off', "tr": 'Mevcut, dallandırılabilir',
         "es": 'Presente, se puede derivar'},
-    'W1-I, Wand mit Spritzwasser': {
-        "en": 'W1-I, wall with splash water', "tr": 'W1-I, sıçrama sulu duvar',
-        "es": 'W1-I, pared con salpicaduras'},
-    'W2-I, bodengleiche Dusche': {
-        "en": 'W2-I, level-access shower', "tr": 'W2-I, zemin hizası duş',
-        "es": 'W2-I, ducha a ras de suelo'},
-    'W3-I, öffentlich oder Dampfbad': {
-        "en": 'W3-I, public or steam room', "tr": 'W3-I, umumi veya buhar odası',
-        "es": 'W3-I, público o baño de vapor'},
     'WLAN': {
         "en": 'Wi-Fi', "tr": 'Wi-Fi',
         "es": 'Wi-Fi'},
@@ -1677,9 +2312,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Öl oder Hartwachs': {
         "en": 'Oil or hard wax', "tr": 'Yağ veya sert mum',
         "es": 'Aceite o cera dura'},
-    'Über 10 m, Seilklettertechnik': {
-        "en": 'Over 10 m, rope access', "tr": '10 m üzeri, halatla tırmanma',
-        "es": 'Más de 10 m, trepa con cuerda'},
     'Über 100 cm': {
         "en": 'Over 100 cm', "tr": '100 cm üzeri',
         "es": 'Más de 100 cm'},
@@ -1710,9 +2342,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Massivwand': {
         "en": 'Solid wall', "tr": 'Masif duvar',
         "es": 'Muro macizo'},
-    'Matratze': {
-        "en": 'Mattress', "tr": 'Yatak',
-        "es": 'Colchón'},
     'Mehr als 4 Geschosse': {
         "en": 'More than 4 storeys', "tr": '4 kattan fazla',
         "es": 'Más de 4 plantas'},
@@ -1755,9 +2384,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Muster, Fischgrät oder Bordüre': {
         "en": 'Pattern, herringbone or border', "tr": 'Desen, balıksırtı veya bordür',
         "es": 'Dibujo, espiga o cenefa'},
-    'Möbel und Einrichtung': {
-        "en": 'Furniture and fittings', "tr": 'Mobilya ve donanım',
-        "es": 'Muebles y equipamiento'},
     'Möbelwaschtisch mit Unterschrank': {
         "en": 'Vanity basin with unit', "tr": 'Dolaplı lavabo',
         "es": 'Lavabo con mueble'},
@@ -1794,9 +2420,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Nein / unbekannt': {
         "en": 'No / unknown', "tr": 'Hayır / bilinmiyor',
         "es": 'No / se desconoce'},
-    'Nein, Standardwerkzeug': {
-        "en": 'No, standard tools', "tr": 'Hayır, standart alet',
-        "es": 'No, herramienta estándar'},
     'Nein, muss nachgerüstet werden': {
         "en": 'No, has to be retrofitted', "tr": 'Hayır, sonradan eklenmeli',
         "es": 'No, hay que instalarlo'},
@@ -1848,9 +2471,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Nur Audio': {
         "en": 'Audio only', "tr": 'Sadece sesli',
         "es": 'Solo audio'},
-    'Nur Silikonfugen': {
-        "en": 'Silicone joints only', "tr": 'Sadece silikon derzler',
-        "es": 'Solo juntas de silicona'},
     'Nur ein WC': {
         "en": 'One WC only', "tr": 'Sadece bir klozet',
         "es": 'Solo un inodoro'},
@@ -1884,9 +2504,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Plissee oder Rollo': {
         "en": 'Pleated or roller screen', "tr": 'Plise veya stor',
         "es": 'Plisada o enrollable'},
-    'Polstermöbel': {
-        "en": 'Upholstered furniture', "tr": 'Döşemeli mobilya',
-        "es": 'Mueble tapizado'},
     'Porenbeton oder Altbauputz': {
         "en": 'Aerated block or old render', "tr": 'Gazbeton veya eski sıva',
         "es": 'Hormigón celular o revoco antiguo'},
@@ -1986,9 +2603,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Siphon öffnen und reinigen': {
         "en": 'Open and clean the trap', "tr": 'Sifonu açıp temizlemek',
         "es": 'Abrir y limpiar el sifón'},
-    'Smart Home': {
-        "en": 'Smart home', "tr": 'Akıllı ev',
-        "es": 'Domótica'},
     'Sondermaß, Zuschnitt nötig': {
         "en": 'Special size, cutting needed', "tr": 'Özel ölçü, kesim gerekli',
         "es": 'Medida especial, hay que cortar'},
@@ -2088,9 +2702,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Gastherme': {
         "en": 'Gas boiler', "tr": 'Kombi',
         "es": 'Caldera de gas'},
-    'Gehoben': {
-        "en": 'Upper spec', "tr": 'Üst seviye',
-        "es": 'Gama alta'},
     'Gehölze und Solitäre': {
         "en": 'Shrubs and specimens', "tr": 'Çalı ve soliter bitki',
         "es": 'Arbustos y ejemplares'},
@@ -2103,9 +2714,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Gerader Ansatz': {
         "en": 'Straight match', "tr": 'Düz ek',
         "es": 'Casado recto'},
-    'Gerüst oder Hebebühne': {
-        "en": 'Scaffold or platform', "tr": 'İskele veya platform',
-        "es": 'Andamio o plataforma'},
     'Gestaltung, frei stehend': {
         "en": 'Decorative, free-standing', "tr": 'Dekoratif, serbest duran',
         "es": 'Ornamental, exento'},
@@ -2169,9 +2777,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Heißwasser oder Dampf': {
         "en": 'Hot water or steam', "tr": 'Sıcak su veya buhar',
         "es": 'Agua caliente o vapor'},
-    'Herd mit Kochfeld': {
-        "en": 'Cooker with hob', "tr": 'Ocaklı fırın',
-        "es": 'Cocina con placa'},
     'Hochdruck': {
         "en": 'High pressure', "tr": 'Yüksek basınç',
         "es": 'Alta presión'},
@@ -2220,9 +2825,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Indirekt über Heizung': {
         "en": 'Indirect from the heating', "tr": 'Isıtmadan dolaylı',
         "es": 'Indirecto por la calefacción'},
-    'Induktion, mehrphasig': {
-        "en": 'Induction, multi-phase', "tr": 'İndüksiyon, çok fazlı',
-        "es": 'Inducción, multifásica'},
     'Inkl. Kochfeld, Dunstabzug, Geschirrspüler': {
         "en": 'Incl. hob, extractor, dishwasher', "tr": 'Ocak, davlumbaz, bulaşık makinesi dahil',
         "es": 'Incl. placa, campana, lavavajillas'},
@@ -2244,9 +2846,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Kabelkanal': {
         "en": 'Trunking', "tr": 'Kablo kanalı',
         "es": 'Canaleta'},
-    'Kanal, mit Absperrblase': {
-        "en": 'Drain, with stopper bag', "tr": 'Kanal, tıkaç balonlu',
-        "es": 'Saneamiento, con obturador'},
     'Kanalanschluss': {
         "en": 'Connection to the sewer', "tr": 'Kanal bağlantısı',
         "es": 'Conexión al alcantarillado'},
@@ -2283,9 +2882,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Kleiderschrank, 2 bis 3 Türen': {
         "en": 'Wardrobe, 2 to 3 doors', "tr": 'Gardırop, 2-3 kapılı',
         "es": 'Armario, 2 a 3 puertas'},
-    'Kleinreparaturen': {
-        "en": 'Small repairs', "tr": 'Küçük onarımlar',
-        "es": 'Pequeñas reparaciones'},
     'Klick, schwimmend': {
         "en": 'Click, floating', "tr": 'Tık, yüzer',
         "es": 'Clic, flotante'},
@@ -2448,9 +3044,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Alle Fugen ausfräsen': {
         "en": 'Rake out all joints', "tr": 'Tüm derzleri açmak',
         "es": 'Fresar todas las juntas'},
-    'Allgemeine Handwerksarbeiten': {
-        "en": 'General trade work', "tr": 'Genel ustalık işleri',
-        "es": 'Trabajos generales'},
     'Altbau, Leim- oder Kalkfarbe': {
         "en": 'Period building, distemper or limewash', "tr": 'Eski yapı, tutkal veya kireç boya',
         "es": 'Edificio antiguo, temple o cal'},
@@ -2499,12 +3092,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Aus der Fliese geschnitten': {
         "en": 'Cut from the tile', "tr": 'Fayanstan kesilmiş',
         "es": 'Cortado del azulejo'},
-    'Autarkes Kochfeld': {
-        "en": 'Standalone hob', "tr": 'Bağımsız ocak',
-        "es": 'Placa independiente'},
-    'Außen und Garten': {
-        "en": 'Outdoors and garden', "tr": 'Dış mekan ve bahçe',
-        "es": 'Exterior y jardín'},
     'Außenbereich': {
         "en": 'Outdoors', "tr": 'Dış mekan',
         "es": 'Exterior'},
@@ -2559,9 +3146,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Beton, neu': {
         "en": 'Concrete, new', "tr": 'Beton, yeni',
         "es": 'Hormigón, nuevo'},
-    'Betonstein': {
-        "en": 'Concrete block', "tr": 'Beton taş',
-        "es": 'Piedra de hormigón'},
     'Betontreppe, roh': {
         "en": 'Concrete stairs, bare', "tr": 'Ham beton merdiven',
         "es": 'Escalera de hormigón, en bruto'},
@@ -2610,27 +3194,18 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Blei': {
         "en": 'Lead', "tr": 'Kurşun',
         "es": 'Plomo'},
-    'Blockstufen': {
-        "en": 'Solid block steps', "tr": 'Blok basamak',
-        "es": 'Peldaños macizos'},
     'Boden': {
         "en": 'Floor', "tr": 'Zemin',
         "es": 'Suelo'},
     'Bodendecker': {
         "en": 'Ground cover', "tr": 'Yer örtücü',
         "es": 'Tapizantes'},
-    'Bohrhammer oder Kernbohrung': {
-        "en": 'Hammer drill or core drilling', "tr": 'Kırıcı delici veya karot',
-        "es": 'Martillo o perforación con corona'},
     'Brennwertgerät': {
         "en": 'Condensing boiler', "tr": 'Yoğuşmalı cihaz',
         "es": 'Caldera de condensación'},
     'Brunnen': {
         "en": 'Well', "tr": 'Kuyu',
         "es": 'Pozo'},
-    'Bussystem, verdrahtet': {
-        "en": 'Wired bus system', "tr": 'Kablolu bus sistemi',
-        "es": 'Sistema de bus cableado'},
     'Böden, Bad, Küche, Staubflächen': {
         "en": 'Floors, bathroom, kitchen, dusting', "tr": 'Zeminler, banyo, mutfak, toz alma',
         "es": 'Suelos, baño, cocina, superficies'},
@@ -2709,9 +3284,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Ein Raum': {
         "en": 'One room', "tr": 'Bir oda',
         "es": 'Una estancia'},
-    'Einbauspots': {
-        "en": 'Recessed spots', "tr": 'Gömme spot',
-        "es": 'Focos empotrados'},
     'Eine Anlage': {
         "en": 'One facility', "tr": 'Bir tesis',
         "es": 'Una instalación'},
@@ -2751,9 +3323,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'FI fällt': {
         "en": 'RCD trips', "tr": 'Kaçak akım rölesi atıyor',
         "es": 'Salta el diferencial'},
-    'Fahrzeugpolster': {
-        "en": 'Vehicle upholstery', "tr": 'Araç döşemesi',
-        "es": 'Tapicería de vehículo'},
     'Feinreinigung, bezugsfertig': {
         "en": 'Fine clean, ready to occupy', "tr": 'İnce temizlik, taşınmaya hazır',
         "es": 'Limpieza fina, listo para entrar'},
@@ -2796,6 +3365,160 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Füllventil': {
         "en": 'Fill valve', "tr": 'Dolum valfi',
         "es": 'Válvula de llenado'},
+    # ── Wave C: Montage, Küche, Tischler, Fenster, Glaser ───────────────
+    # Titles, questions, answers, quote lines and notes of this family in one
+    # block (translate() searches every table, so the kind does not matter).
+    'Vorbaurollladen (Rollbalken) nachrüsten, elektrisch': {
+        "en": 'Retrofit an external roller shutter (electric)', "tr": 'Dış panjur ekleme (elektrikli)',
+        "es": 'Añadir persiana exterior (eléctrica)'},
+    'Rollladen (Rollbalken) reparieren oder Gurt tauschen': {
+        "en": 'Repair a roller shutter or replace the strap', "tr": 'Panjur onarımı veya kayış değişimi',
+        "es": 'Reparar persiana o cambiar la cinta'},
+    'Anzahl Markisen': {
+        "en": 'Number of awnings', "tr": 'Tente sayısı',
+        "es": 'Número de toldos'},
+    'Anzahl Scheiben': {
+        "en": 'Number of panes', "tr": 'Cam sayısı',
+        "es": 'Número de cristales'},
+    'Fenstergröße': {
+        "en": 'Window size', "tr": 'Pencere boyutu',
+        "es": 'Tamaño de la ventana'},
+    'Klein, bis ca. 1 m² (z. B. Keller- oder Badfenster)': {
+        "en": 'Small, up to about 1 m² (e.g. cellar or bathroom window)',
+        "tr": 'Küçük, yaklaşık 1 m²’ye kadar (ör. bodrum veya banyo penceresi)',
+        "es": 'Pequeña, hasta aprox. 1 m² (p. ej. ventana de sótano o baño)'},
+    'Standard, ca. 1,2 × 1,3 m': {
+        "en": 'Standard, about 1.2 × 1.3 m', "tr": 'Standart, yaklaşık 1,2 × 1,3 m',
+        "es": 'Estándar, aprox. 1,2 × 1,3 m'},
+    'Groß oder Balkontür, über 2 m²': {
+        "en": 'Large or balcony door, over 2 m²', "tr": 'Büyük veya balkon kapısı, 2 m² üzeri',
+        "es": 'Grande o puerta de balcón, más de 2 m²'},
+    'Rahmenmaterial': {
+        "en": 'Frame material', "tr": 'Kasa malzemesi',
+        "es": 'Material del marco'},
+    'Holz-Alu': {
+        "en": 'Wood-aluminium', "tr": 'Ahşap-alüminyum',
+        "es": 'Madera-aluminio'},
+    'Aluminium': {
+        "en": 'Aluminium', "tr": 'Alüminyum',
+        "es": 'Aluminio'},
+    'Verglasung': {
+        "en": 'Glazing', "tr": 'Camlama',
+        "es": 'Acristalamiento'},
+    '3-fach (Standard bei neuen Fenstern)': {
+        "en": 'Triple (standard for new windows)', "tr": 'Üçlü (yeni pencerelerde standart)',
+        "es": 'Triple (estándar en ventanas nuevas)'},
+    '2-fach': {
+        "en": 'Double', "tr": 'Çift',
+        "es": 'Doble'},
+    'Neue Fensterbänke innen und außen': {
+        "en": 'New sills inside and outside', "tr": 'İç ve dış yeni denizlik',
+        "es": 'Alféizares nuevos interior y exterior'},
+    'Altes Kastenfenster (zwei Flügelebenen)': {
+        "en": 'Old box-type window (two sash layers)', "tr": 'Eski çift kanatlı kutu pencere (iki kanat katmanı)',
+        "es": 'Ventana antigua de cajón (dos hojas)'},
+    'Antrieb': {
+        "en": 'Drive', "tr": 'Tahrik',
+        "es": 'Accionamiento'},
+    'Elektrisch mit Motor': {
+        "en": 'Electric with motor', "tr": 'Motorlu, elektrikli',
+        "es": 'Eléctrico con motor'},
+    'Gurt oder Kurbel, ohne Motor': {
+        "en": 'Strap or crank, no motor', "tr": 'Kayış veya kol, motorsuz',
+        "es": 'Cinta o manivela, sin motor'},
+    'Panzer': {
+        "en": 'Slat curtain', "tr": 'Panjur lameli',
+        "es": 'Lamas'},
+    'Öffnung': {
+        "en": 'Opening', "tr": 'Açıklık',
+        "es": 'Hueco'},
+    'Fenster bis ca. 1,6 m²': {
+        "en": 'Window up to about 1.6 m²', "tr": 'Yaklaşık 1,6 m²’ye kadar pencere',
+        "es": 'Ventana hasta aprox. 1,6 m²'},
+    'Balkon- oder Terrassentür': {
+        "en": 'Balcony or patio door', "tr": 'Balkon veya teras kapısı',
+        "es": 'Puerta de balcón o terraza'},
+    'Scheibengröße': {
+        "en": 'Pane size', "tr": 'Cam boyutu',
+        "es": 'Tamaño del cristal'},
+    'Bis ca. 0,6 m²': {
+        "en": 'Up to about 0.6 m²', "tr": 'Yaklaşık 0,6 m²’ye kadar',
+        "es": 'Hasta aprox. 0,6 m²'},
+    'Ca. 1,2 m²': {
+        "en": 'About 1.2 m²', "tr": 'Yaklaşık 1,2 m²',
+        "es": 'Aprox. 1,2 m²'},
+    'Über 2 m²': {
+        "en": 'Over 2 m²', "tr": '2 m² üzeri',
+        "es": 'Más de 2 m²'},
+    'Glasaufbau': {
+        "en": 'Glass build-up', "tr": 'Cam yapısı',
+        "es": 'Composición del vidrio'},
+    '2-fach Isolierglas': {
+        "en": 'Double glazing', "tr": 'Çift ısıcam',
+        "es": 'Doble acristalamiento'},
+    '3-fach Isolierglas': {
+        "en": 'Triple glazing', "tr": 'Üçlü ısıcam',
+        "es": 'Triple acristalamiento'},
+    'Arbeitsbühne oder Gerüst nötig': {
+        "en": 'Platform or scaffold needed', "tr": 'Çalışma platformu veya iskele gerekli',
+        "es": 'Se necesita plataforma o andamio'},
+    'Schränke kommen': {
+        "en": 'Cabinets arrive', "tr": 'Dolaplar nasıl geliyor',
+        "es": 'Los muebles llegan'},
+    'Als Bausatz, müssen aufgebaut werden': {
+        "en": 'Flat-packed, need assembling', "tr": 'Demonte, kurulması gerekiyor',
+        "es": 'Desmontados, hay que montarlos'},
+    'Fertig montiert': {
+        "en": 'Ready assembled', "tr": 'Monte edilmiş',
+        "es": 'Ya montados'},
+    'Fensterelement (3-fach verglast)': {
+        "en": 'Window unit (triple glazed)', "tr": 'Pencere elemanı (üçlü cam)',
+        "es": 'Unidad de ventana (triple acristalamiento)'},
+    'Fensterbank innen und außen': {
+        "en": 'Window sills inside and outside', "tr": 'İç ve dış denizlik',
+        "es": 'Alféizares interior y exterior'},
+    'Vorbaurollladen (Kasten, Panzer, Antrieb)': {
+        "en": 'External roller shutter (box, curtain, drive)', "tr": 'Dış panjur (kutu, lamel, tahrik)',
+        "es": 'Persiana exterior (cajón, lamas, accionamiento)'},
+    'Führungsschienen und Kasten montieren': {
+        "en": 'Fit the guide rails and box', "tr": 'Kılavuz rayları ve kutuyu monte etme',
+        "es": 'Montar las guías y el cajón'},
+    'Motor anschließen und Endlagen einstellen': {
+        "en": 'Connect the motor and set the end positions', "tr": 'Motoru bağlama ve son konumları ayarlama',
+        "es": 'Conectar el motor y ajustar los finales de carrera'},
+    'Konsolen setzen und montieren (zwei Monteure)': {
+        "en": 'Fit and mount the brackets (two fitters)', "tr": 'Konsolları takıp monte etme (iki montajcı)',
+        "es": 'Colocar y montar los soportes (dos montadores)'},
+    'Motor anschließen und einstellen': {
+        "en": 'Connect and set up the motor', "tr": 'Motoru bağlama ve ayarlama',
+        "es": 'Conectar y ajustar el motor'},
+    'Isolierglas nach Maß inkl. Zuschnitt': {
+        "en": 'Made-to-measure insulating glass incl. cutting', "tr": 'Kesim dahil ölçüye göre ısıcam',
+        "es": 'Vidrio aislante a medida, corte incluido'},
+    'Bohren, dübeln, ausrichten (zwei Monteure)': {
+        "en": 'Drill, plug, align (two fitters)', "tr": 'Delme, dübelleme, hizalama (iki montajcı)',
+        "es": 'Taladrar, tacar, alinear (dos montadores)'},
+    'Markise in der gewählten Ausführung': {
+        "en": 'Awning in the chosen version', "tr": 'Seçilen modelde tente',
+        "es": 'Toldo en la versión elegida'},
+    'Alte Küche abbauen': {
+        "en": 'Take out the old kitchen', "tr": 'Eski mutfağı sökme',
+        "es": 'Desmontar la cocina antigua'},
+    'Korpusse aus dem Bausatz aufbauen': {
+        "en": 'Assemble the flat-pack carcasses', "tr": 'Demonte gövdeleri kurma',
+        "es": 'Montar los módulos desde el kit'},
+    'Ausbau und Entsorgung der alten Bauteile sind enthalten.': {
+        "en": 'Removal and disposal of the old parts are included.',
+        "tr": 'Eski parçaların sökülmesi ve bertarafı dahildir.',
+        "es": 'Se incluyen el desmontaje y la eliminación de las piezas antiguas.'},
+    'Der Motor wird an einen vorhandenen, abgesicherten Stromanschluss an geeigneter Stelle angeschlossen. Ein neuer fester 230-V-Anschluss ist Arbeit einer Elektrofachkraft und nicht enthalten.': {
+        "en": 'The motor is connected to an existing, fused power point in a suitable place. A new fixed 230 V connection is work for a qualified electrician and is not included.',
+        "tr": 'Motor, uygun bir yerdeki mevcut ve sigortalı bir elektrik bağlantısına bağlanır. Yeni bir sabit 230 V bağlantısı yetkili bir elektrikçinin işidir ve dahil değildir.',
+        "es": 'El motor se conecta a una toma eléctrica existente y protegida en un lugar adecuado. Una nueva conexión fija de 230 V es trabajo de un electricista cualificado y no está incluida.'},
+    'Der Anschluss von Elektroherd oder Kochfeld an den Drehstromanschluss (400 V) ist Arbeit einer Elektrofachkraft und nicht enthalten.': {
+        "en": 'Connecting an electric cooker or hob to the three-phase supply (400 V) is work for a qualified electrician and is not included.',
+        "tr": 'Elektrikli ocağın veya ocak tablasının üç fazlı bağlantıya (400 V) bağlanması yetkili bir elektrikçinin işidir ve dahil değildir.',
+        "es": 'La conexión de la cocina eléctrica o la placa a la toma trifásica (400 V) es trabajo de un electricista cualificado y no está incluida.'},
 }
 
 
@@ -2804,15 +3527,37 @@ OPTIONS: dict[str, dict[str, str]] = {
 # What the customer reads on the quote and the invoice.
 
 QUOTE_LINES: dict[str, dict[str, str]] = {
+    # Wave B: the night call-out fee and the per-piece disposal lines.
+    'Notdienst-Anfahrt': {
+        "en": 'Emergency call-out fee', "tr": 'Acil servis gidiş ücreti',
+        "es": 'Tarifa de desplazamiento de urgencia'},
+    'Entsorgung Altfenster': {
+        "en": 'Disposal of the old window', "tr": 'Eski pencerenin bertarafı',
+        "es": 'Eliminación de la ventana antigua'},
+    'Entsorgung Altglas': {
+        "en": 'Disposal of the old glass', "tr": 'Eski camın bertarafı',
+        "es": 'Eliminación del vidrio antiguo'},
+    'Entsorgung Alttür und Zarge': {
+        "en": 'Disposal of the old door and frame', "tr": 'Eski kapı ve kasanın bertarafı',
+        "es": 'Eliminación de la puerta y el marco antiguos'},
+    'Entsorgung Alttür': {
+        "en": 'Disposal of the old door', "tr": 'Eski kapının bertarafı',
+        "es": 'Eliminación de la puerta antigua'},
+    'Abholung und Rücklieferung (Werkstatt)': {
+        "en": 'Collection and return delivery (workshop)', "tr": 'Teslim alma ve geri teslim (atölye)',
+        "es": 'Recogida y devolución (taller)'},
+    'Absicherung (LS) im Verteiler': {
+        "en": 'Circuit breaker (MCB) in the distribution board', "tr": 'Dağıtım panosunda otomatik sigorta',
+        "es": 'Magnetotérmico en el cuadro eléctrico'},
+    'FI-Schutzschalter Typ A EV bzw. Typ B': {
+        "en": 'RCD type A EV or type B', "tr": 'Kaçak akım rölesi Tip A EV veya Tip B',
+        "es": 'Interruptor diferencial tipo A EV o tipo B'},
     'Riss öffnen und entstauben': {
         "en": 'Open out and dust off the crack', "tr": 'Çatlağı açıp tozunu alma',
         "es": 'Abrir la fisura y desempolvar'},
     'Rohinstallation Wasser/Abwasser': {
         "en": 'First-fix water and waste', "tr": 'Su/atık su kaba tesisat',
         "es": 'Instalación en bruto de agua y desagüe'},
-    'Rohinstallation und Elektro': {
-        "en": 'First fix and electrics', "tr": 'Kaba tesisat ve elektrik',
-        "es": 'Instalación en bruto y electricidad'},
     'Rohr reparieren, Dichtheitsprüfung': {
         "en": 'Repair the pipe, pressure test', "tr": 'Boru onarımı, sızdırmazlık testi',
         "es": 'Reparar la tubería y probar estanqueidad'},
@@ -2831,12 +3576,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Rohrspirale einsetzen': {
         "en": 'Run the drain auger', "tr": 'Kanal spiralini kullanma',
         "es": 'Introducir la sonda de desatasco'},
-    'Rollladenkasten und Panzer': {
-        "en": 'Shutter box and curtain', "tr": 'Panjur kutusu ve lameller',
-        "es": 'Cajón y lamas de persiana'},
-    'Räder wechseln und wuchten': {
-        "en": 'Change and balance the wheels', "tr": 'Tekerlek değişimi ve balans',
-        "es": 'Cambiar y equilibrar las ruedas'},
     'Räumen und tragen': {
         "en": 'Clear and carry', "tr": 'Boşaltma ve taşıma',
         "es": 'Vaciar y transportar'},
@@ -2909,33 +3648,21 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Spachteln Q2': {
         "en": 'Filling to Q2', "tr": 'Q2 macun',
         "es": 'Enlucido Q2'},
-    'Speicher inkl. Sicherheitsgruppe': {
-        "en": 'Cylinder incl. safety set', "tr": 'Emniyet grubu dahil depo',
-        "es": 'Acumulador incl. grupo de seguridad'},
     'Sperrgrund und Neuanstrich': {
         "en": 'Blocking primer and repaint', "tr": 'İzolasyon astarı ve yeni boya',
         "es": 'Imprimación bloqueante y repintado'},
     'Splittbettung': {
         "en": 'Grit bedding', "tr": 'Mıcır yataklama',
         "es": 'Cama de gravilla'},
-    'Sprühextraktion': {
-        "en": 'Hot water extraction', "tr": 'Püskürtmeli ekstraksiyon',
-        "es": 'Inyección-extracción'},
     'Spülventil/Füllventil tauschen': {
         "en": 'Replace flush or fill valve', "tr": 'Boşaltma/dolum valfi değişimi',
         "es": 'Sustituir válvula de descarga o llenado'},
     'Steinplatte nach Maß': {
         "en": 'Made-to-measure stone slab', "tr": 'Ölçüye göre taş plaka',
         "es": 'Losa de piedra a medida'},
-    'Stiegenhaus reinigen': {
-        "en": 'Clean the stairwell', "tr": 'Merdiven boşluğunu temizleme',
-        "es": 'Limpiar la escalera'},
     'Streuen über die Saison': {
         "en": 'Gritting through the season', "tr": 'Sezon boyunca serpme',
         "es": 'Esparcido durante la temporada'},
-    'Stufen setzen': {
-        "en": 'Set the steps', "tr": 'Basamak yerleştirme',
-        "es": 'Colocar los peldaños'},
     'Stufen setzen und ausrichten': {
         "en": 'Set and align the steps', "tr": 'Basamakları yerleştirip hizalama',
         "es": 'Colocar y alinear los peldaños'},
@@ -2951,9 +3678,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'System konfigurieren': {
         "en": 'Configure the system', "tr": 'Sistemi yapılandırma',
         "es": 'Configurar el sistema'},
-    'Systemplatte verlegen': {
-        "en": 'Lay the system panel', "tr": 'Sistem plakası döşeme',
-        "es": 'Colocar el panel del sistema'},
     'Tapete ansetzen und verlegen': {
         "en": 'Set out and hang the paper', "tr": 'Duvar kağıdını yerleştirip kaplama',
         "es": 'Replantear y colocar el papel'},
@@ -3017,9 +3741,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Unterspannbahn': {
         "en": 'Roofing underlay', "tr": 'Çatı altı membran',
         "es": 'Lámina bajo cubierta'},
-    'Ventilbox und Steuerung': {
-        "en": 'Valve box and controller', "tr": 'Vana kutusu ve kontrol',
-        "es": 'Arqueta de válvulas y programador'},
     'Verbundabdichtung': {
         "en": 'Tanking membrane', "tr": 'Kompozit su yalıtımı',
         "es": 'Impermeabilización bajo alicatado'},
@@ -3047,27 +3768,15 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Verlegeplan und Einmessen': {
         "en": 'Setting-out plan and measuring', "tr": 'Döşeme planı ve ölçüm',
         "es": 'Plano de replanteo y mediciones'},
-    'Verpacken und sichern': {
-        "en": 'Pack and secure', "tr": 'Paketleme ve sabitleme',
-        "es": 'Embalar y asegurar'},
     'Verputzen beidseitig': {
         "en": 'Render both sides', "tr": 'İki yüzü sıvama',
         "es": 'Revocar por ambas caras'},
     'Versetzen und verfugen': {
         "en": 'Set and grout', "tr": 'Yerleştirme ve derzleme',
         "es": 'Colocar y rejuntar'},
-    'Verteiler anschließen und abdrücken': {
-        "en": 'Connect and pressure-test the manifold', "tr": 'Kollektörü bağlayıp basınç testi',
-        "es": 'Conectar y probar el colector'},
-    'Verteiler montieren und verdrahten': {
-        "en": 'Fit and wire the board', "tr": 'Panoyu monte edip kablolama',
-        "es": 'Montar y cablear el cuadro'},
     'Verteiler neu': {
         "en": 'New consumer unit', "tr": 'Yeni pano',
         "es": 'Cuadro nuevo'},
-    'Verteiler, LS-Schalter, FI': {
-        "en": 'Board, breakers, RCD', "tr": 'Pano, sigorta, kaçak akım rölesi',
-        "es": 'Cuadro, magnetotérmicos, diferencial'},
     'Vertikutieren': {
         "en": 'Scarifying', "tr": 'Havalandırma',
         "es": 'Escarificado'},
@@ -3125,9 +3834,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Zuleitung verlegen': {
         "en": 'Run the supply cable', "tr": 'Besleme hattı çekme',
         "es": 'Tender la alimentación'},
-    'Zuschnitt Tritt- und Setzstufe': {
-        "en": 'Cut treads and risers', "tr": 'Basamak ve rıht kesimi',
-        "es": 'Corte de huellas y contrahuellas'},
     'Zuschnitt und Ansetzen': {
         "en": 'Cutting and setting out', "tr": 'Kesim ve yerleştirme',
         "es": 'Corte y replanteo'},
@@ -3179,9 +3885,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Graben schließen und verdichten': {
         "en": 'Backfill and compact the trench', "tr": 'Hendeği kapatıp sıkıştırma',
         "es": 'Rellenar y compactar la zanja'},
-    'Grobreinigung und Bauschutt aufnehmen': {
-        "en": 'Rough clean and remove rubble', "tr": 'Kaba temizlik ve moloz toplama',
-        "es": 'Limpieza gruesa y retirada de escombros'},
     'Grobschliff': {
         "en": 'Coarse sanding', "tr": 'Kaba zımpara',
         "es": 'Lijado grueso'},
@@ -3233,30 +3936,18 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Heizrohr verlegen': {
         "en": 'Lay the heating pipe', "tr": 'Isıtma borusu döşeme',
         "es": 'Tender el tubo de calefacción'},
-    'Holzgrundierung': {
-        "en": 'Wood primer', "tr": 'Ahşap astarı',
-        "es": 'Imprimación para madera'},
     'Holzschutzlasur': {
         "en": 'Wood preservative stain', "tr": 'Ahşap koruyucu vernik',
         "es": 'Lasur protector para madera'},
     'Häckseln und verladen': {
         "en": 'Chip and load', "tr": 'Parçalama ve yükleme',
         "es": 'Astillar y cargar'},
-    'Imprägnierung auftragen': {
-        "en": 'Apply the sealer', "tr": 'Emprenye uygulama',
-        "es": 'Aplicar el hidrofugante'},
-    'Inbetriebnahme und Anmeldung': {
-        "en": 'Commissioning and registration', "tr": 'Devreye alma ve bildirim',
-        "es": 'Puesta en marcha y alta'},
     'Inbetriebnahme und Einregulierung': {
         "en": 'Commissioning and balancing', "tr": 'Devreye alma ve ayar',
         "es": 'Puesta en marcha y equilibrado'},
     'Inbetriebnahme, Messung, Anmeldung': {
         "en": 'Commissioning, testing, registration', "tr": 'Devreye alma, ölçüm, bildirim',
         "es": 'Puesta en marcha, medición y alta'},
-    'Isolierglas nach Maß': {
-        "en": 'Made-to-measure double glazing', "tr": 'Ölçüye göre ısıcam',
-        "es": 'Vidrio aislante a medida'},
     'Kabel NYM': {
         "en": 'NYM cable', "tr": 'NYM kablo',
         "es": 'Cable NYM'},
@@ -3302,12 +3993,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Komplettdemontage inkl. Fliesen': {
         "en": 'Full strip-out incl. tiles', "tr": 'Fayans dahil komple söküm',
         "es": 'Desmontaje completo incl. azulejos'},
-    'Komplettservice': {
-        "en": 'Full service', "tr": 'Komple bakım',
-        "es": 'Revisión completa'},
-    'Konsolen setzen und montieren': {
-        "en": 'Fit and mount the brackets', "tr": 'Konsolları takıp monte etme',
-        "es": 'Colocar y montar los soportes'},
     'Konterlattung und Lattung': {
         "en": 'Counter battens and battens', "tr": 'Kontrlata ve lata',
         "es": 'Contralistones y rastreles'},
@@ -3350,9 +4035,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Lösemittel und Hochdruck': {
         "en": 'Solvent and high pressure', "tr": 'Çözücü ve yüksek basınç',
         "es": 'Disolvente y alta presión'},
-    'Markise inkl. Motor': {
-        "en": 'Awning incl. motor', "tr": 'Motor dahil tente',
-        "es": 'Toldo incl. motor'},
     'Maschinell kehren und waschen': {
         "en": 'Machine sweep and wash', "tr": 'Makineyle süpürme ve yıkama',
         "es": 'Barrido y fregado mecánico'},
@@ -3389,9 +4071,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Montage und Funktionstest': {
         "en": 'Fitting and function test', "tr": 'Montaj ve işlev testi',
         "es": 'Montaje y prueba de funcionamiento'},
-    'Montage und Inbetriebnahme': {
-        "en": 'Fitting and commissioning', "tr": 'Montaj ve devreye alma',
-        "es": 'Montaje y puesta en marcha'},
     'Montage und Verankerung': {
         "en": 'Fitting and anchoring', "tr": 'Montaj ve ankraj',
         "es": 'Montaje y anclaje'},
@@ -3410,9 +4089,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Mosaik ansetzen und verlegen': {
         "en": 'Set out and lay the mosaic', "tr": 'Mozaiği yerleştirip döşeme',
         "es": 'Replantear y colocar el mosaico'},
-    'Motor anschließen': {
-        "en": 'Connect the motor', "tr": 'Motoru bağlama',
-        "es": 'Conectar el motor'},
     'Möbel montieren': {
         "en": 'Assemble the furniture', "tr": 'Mobilya montajı',
         "es": 'Montar los muebles'},
@@ -3530,15 +4206,9 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Reinigen, schleifen, entgrauen': {
         "en": 'Clean, sand, remove greying', "tr": 'Temizleme, zımpara, grileşme giderme',
         "es": 'Limpiar, lijar, desgrisar'},
-    'Reiniger und Imprägnierung': {
-        "en": 'Cleaner and sealer', "tr": 'Temizleyici ve emprenye',
-        "es": 'Limpiador e hidrofugante'},
     'Revisionsöffnung, Diagnose': {
         "en": 'Access opening, diagnosis', "tr": 'Bakım açıklığı, teşhis',
         "es": 'Registro de acceso y diagnóstico'},
-    'Rinne und Fallrohr': {
-        "en": 'Gutter and downpipe', "tr": 'Oluk ve iniş borusu',
-        "es": 'Canalón y bajante'},
     'Rinneisen setzen und montieren': {
         "en": 'Fit and mount the gutter brackets', "tr": 'Oluk demirlerini takıp montaj',
         "es": 'Colocar y montar los ganchos'},
@@ -3560,9 +4230,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Ablauf und Gefälle herstellen': {
         "en": 'Form the waste and the fall', "tr": 'Gider ve eğim oluşturma',
         "es": 'Ejecutar desagüe y pendiente'},
-    'Absicherung und FI im Verteiler': {
-        "en": 'Protection and RCD in the board', "tr": 'Panoda sigorta ve kaçak akım rölesi',
-        "es": 'Protección y diferencial en el cuadro'},
     'Abstützung stellen': {
         "en": 'Install propping', "tr": 'Destek kurma',
         "es": 'Colocar apeos'},
@@ -3620,24 +4287,12 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Altheizkörper demontieren': {
         "en": 'Remove the old radiator', "tr": 'Eski radyatörü sökme',
         "es": 'Desmontar el radiador antiguo'},
-    'Altrinne demontieren': {
-        "en": 'Remove the old gutter', "tr": 'Eski oluğu sökme',
-        "es": 'Desmontar el canalón antiguo'},
     'Altverteiler demontieren': {
         "en": 'Strip out the old board', "tr": 'Eski panoyu sökme',
         "es": 'Desmontar el cuadro antiguo'},
     'Altwanne ausbauen': {
         "en": 'Remove the old bath', "tr": 'Eski küveti sökme',
         "es": 'Retirar la bañera antigua'},
-    'Anfahrt': {
-        "en": 'Travel to site', "tr": 'Gidiş',
-        "es": 'Desplazamiento'},
-    'Anfahrt Notdienst': {
-        "en": 'Emergency call-out travel', "tr": 'Acil servis gidişi',
-        "es": 'Desplazamiento de urgencia'},
-    'Anlage inkl. Außenstation': {
-        "en": 'System including door station', "tr": 'Dış ünite dahil sistem',
-        "es": 'Sistema incl. placa exterior'},
     'Anschließen und prüfen': {
         "en": 'Connect and test', "tr": 'Bağlama ve test',
         "es": 'Conectar y comprobar'},
@@ -3671,15 +4326,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Aufbauen und ausrichten': {
         "en": 'Assemble and align', "tr": 'Kurma ve hizalama',
         "es": 'Montar y nivelar'},
-    'Aufmaß und Planung': {
-        "en": 'Survey and planning', "tr": 'Ölçüm ve planlama',
-        "es": 'Medición y planificación'},
-    'Aufmaß vor Ort': {
-        "en": 'Site survey', "tr": 'Yerinde ölçüm',
-        "es": 'Medición in situ'},
-    'Aufstellung, Hydraulik, Elektro': {
-        "en": 'Siting, pipework, electrics', "tr": 'Yerleştirme, hidrolik, elektrik',
-        "es": 'Ubicación, hidráulica y electricidad'},
     'Aus- und Einladen': {
         "en": 'Loading and unloading', "tr": 'Yükleme ve boşaltma',
         "es": 'Carga y descarga'},
@@ -3689,9 +4335,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Aushub und Abtransport': {
         "en": 'Excavate and cart away', "tr": 'Kazı ve nakliye',
         "es": 'Excavar y retirar'},
-    'Aushub und Abtransport (Minibagger)': {
-        "en": 'Excavate and cart away (mini digger)', "tr": 'Kazı ve nakliye (mini ekskavatör)',
-        "es": 'Excavar y retirar (miniexcavadora)'},
     'Aushub und Planum': {
         "en": 'Excavation and formation level', "tr": 'Kazı ve zemin kotu',
         "es": 'Excavación y explanada'},
@@ -3701,27 +4344,18 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Auswertung und Gutachten': {
         "en": 'Assessment and report', "tr": 'Değerlendirme ve rapor',
         "es": 'Evaluación e informe'},
-    'Automaten und FI ergänzen': {
-        "en": 'Add breakers and RCD', "tr": 'Sigorta ve kaçak akım rölesi ekleme',
-        "es": 'Añadir magnetotérmicos y diferencial'},
     'Becken inkl. Technik': {
         "en": 'Pool shell including plant', "tr": 'Teknik dahil havuz',
         "es": 'Vaso incl. equipamiento'},
     'Befahrung und Aufzeichnung': {
         "en": 'Survey run and recording', "tr": 'İnceleme ve kayıt',
         "es": 'Inspección y grabación'},
-    'Befallenen Putz bzw. Anstrich entfernen': {
-        "en": 'Remove affected render or paint', "tr": 'Etkilenen sıva veya boyayı sökme',
-        "es": 'Retirar revoco o pintura afectados'},
     'Befund und Ortung': {
         "en": 'Assessment and tracing', "tr": 'Tespit ve konumlandırma',
         "es": 'Diagnóstico y localización'},
     'Befund und Protokoll': {
         "en": 'Findings and certificate', "tr": 'Bulgu ve rapor',
         "es": 'Diagnóstico e informe'},
-    'Befüllen und entlüften': {
-        "en": 'Fill and vent', "tr": 'Doldurma ve hava alma',
-        "es": 'Llenar y purgar'},
     'Behandlung': {
         "en": 'Treatment', "tr": 'Uygulama',
         "es": 'Tratamiento'},
@@ -3740,9 +4374,9 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Beschläge demontieren und montieren': {
         "en": 'Remove and refit ironmongery', "tr": 'Donanımı sökme ve takma',
         "es": 'Desmontar y montar herrajes'},
-    'Beschläge lösen und wieder montieren': {
-        "en": 'Free off and refit ironmongery', "tr": 'Donanımı sökme ve yeniden takma',
-        "es": 'Soltar y volver a montar herrajes'},
+    'Beschläge und Glas abkleben': {
+        "en": 'Mask the ironmongery and glass', "tr": 'Donanımı ve camı bantla kapatma',
+        "es": 'Enmascarar herrajes y vidrio'},
     'Bezugsstoff': {
         "en": 'Cover fabric', "tr": 'Kılıf kumaşı',
         "es": 'Tela de tapizado'},
@@ -3758,15 +4392,9 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Bodenplatte / Funkenschutz': {
         "en": 'Hearth plate / spark guard', "tr": 'Zemin plakası / kıvılcım koruma',
         "es": 'Placa de suelo / protección de chispas'},
-    'Bohren, dübeln, ausrichten': {
-        "en": 'Drill, plug, align', "tr": 'Delme, dübelleme, hizalama',
-        "es": 'Taladrar, tacar, alinear'},
     'Böden, Sanitär, Papierkorb': {
         "en": 'Floors, washrooms, bins', "tr": 'Zeminler, saniter, çöp kutusu',
         "es": 'Suelos, aseos, papeleras'},
-    'DC/AC-Verkabelung': {
-        "en": 'DC/AC wiring', "tr": 'DC/AC kablolama',
-        "es": 'Cableado CC/CA'},
     'Datenleitung verlegen': {
         "en": 'Run the data cable', "tr": 'Veri kablosu çekme',
         "es": 'Tender el cable de datos'},
@@ -3818,9 +4446,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Dose, Einsatz, Abdeckung': {
         "en": 'Box, insert, faceplate', "tr": 'Kutu, mekanizma, kapak',
         "es": 'Caja, mecanismo, embellecedor'},
-    'Drainmörtel bzw. Lager, Fuge': {
-        "en": 'Drainage mortar or pedestals, grout', "tr": 'Drenaj harcı veya takoz, derz',
-        "es": 'Mortero drenante o plots, junta'},
     'Dreimal versiegeln': {
         "en": 'Seal three times', "tr": 'Üç kat vernik',
         "es": 'Barnizar tres manos'},
@@ -3845,9 +4470,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Dämmung nach ÖNORM': {
         "en": 'Insulation to ÖNORM', "tr": "ÖNORM'a göre yalıtım",
         "es": 'Aislamiento según ÖNORM'},
-    'Dämmung verlegen': {
-        "en": 'Lay insulation', "tr": 'Yalıtım döşeme',
-        "es": 'Tender el aislamiento'},
     'Dämmung, Kleber, Gewebe, Putz': {
         "en": 'Insulation, adhesive, mesh, render', "tr": 'Yalıtım, yapıştırıcı, file, sıva',
         "es": 'Aislante, adhesivo, malla, revoco'},
@@ -3869,9 +4491,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Einsatz und Abdeckung': {
         "en": 'Mechanism and faceplate', "tr": 'Mekanizma ve kapak',
         "es": 'Mecanismo y embellecedor'},
-    'Elektroanschluss': {
-        "en": 'Electrical connection', "tr": 'Elektrik bağlantısı',
-        "es": 'Conexión eléctrica'},
     'Endmontage und Übergabe': {
         "en": 'Final fit and handover', "tr": 'Son montaj ve teslim',
         "es": 'Montaje final y entrega'},
@@ -3881,9 +4500,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Entsorgung': {
         "en": 'Disposal', "tr": 'Bertaraf',
         "es": 'Retirada'},
-    'Entsorgung Bauschutt': {
-        "en": 'Rubble disposal', "tr": 'İnşaat atığı bertarafı',
-        "es": 'Retirada de escombros'},
     'Epoxid-Grundierung': {
         "en": 'Epoxy primer', "tr": 'Epoksi astar',
         "es": 'Imprimación epoxi'},
@@ -3923,9 +4539,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Fenster beidseitig reinigen': {
         "en": 'Clean windows both sides', "tr": 'Pencereleri iki yüzden temizleme',
         "es": 'Limpiar ventanas por ambas caras'},
-    'Fensterelement': {
-        "en": 'Window unit', "tr": 'Pencere elemanı',
-        "es": 'Unidad de ventana'},
     'Fertigung': {
         "en": 'Fabrication', "tr": 'İmalat',
         "es": 'Fabricación'},
@@ -3938,15 +4551,9 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Fliese und Kleberbett entfernen': {
         "en": 'Remove tile and adhesive bed', "tr": 'Fayans ve yapıştırıcı yatağını sökme',
         "es": 'Retirar azulejo y lecho de adhesivo'},
-    'Fliese, Kleber, Fuge': {
-        "en": 'Tile, adhesive, grout', "tr": 'Fayans, yapıştırıcı, derz',
-        "es": 'Azulejo, adhesivo, junta'},
     'Fliesen abschlagen': {
         "en": 'Break off the tiles', "tr": 'Fayansları kırma',
         "es": 'Picar los azulejos'},
-    'Fliesen und Mörtelbett abschlagen': {
-        "en": 'Break off tiles and mortar bed', "tr": 'Fayans ve harç yatağını kırma',
-        "es": 'Picar azulejos y lecho de mortero'},
     'Fliesen verlegen': {
         "en": 'Lay tiles', "tr": 'Fayans döşeme',
         "es": 'Colocar azulejos'},
@@ -3994,6 +4601,102 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
 # What the pro forwards to a customer as the terms of the quote.
 
 NOTES: dict[str, dict[str, str]] = {
+    'Außenbeläge werden frostsicher und mit Gefälle ausgeführt. Abdichtung und Drainageschicht sind enthalten; der tragende Untergrund wird als normgerecht angenommen.': {
+        "en": 'Outdoor coverings are laid frost-proof and with a fall. Waterproofing and the drainage layer are included; the load-bearing base is assumed to meet the standards.', "tr": 'Dış mekân kaplamaları dona dayanıklı ve eğimli uygulanır. Su yalıtımı ve drenaj katmanı dahildir; taşıyıcı zeminin standartlara uygun olduğu varsayılır.',
+        "es": 'Los revestimientos exteriores se colocan resistentes a las heladas y con pendiente. La impermeabilización y la capa drenante están incluidas; se supone que la base portante cumple la normativa.'},
+    'Bei deutlichem Farbwechsel, besonders dunkel auf hell oder bei intensiven Farbtönen, ist ein dritter Anstrich erforderlich. Er ist im Preis berücksichtigt.': {
+        "en": 'A marked colour change, especially dark to light or with intense shades, needs a third coat. It is included in the price.', "tr": 'Belirgin renk değişiminde, özellikle koyudan açığa veya yoğun tonlarda, üçüncü kat boya gerekir. Bu fiyata dahildir.',
+        "es": 'Un cambio de color marcado, sobre todo de oscuro a claro o con tonos intensos, requiere una tercera mano. Está incluida en el precio.'},
+    'Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen. Ein üblicher Mehraufwand ist im Preis berücksichtigt; größere Reparaturen werden nach Aufwand verrechnet.': {
+        "en": 'If the last service was a long time ago, expect additional cleaning and parts. The usual extra work is included in the price; larger repairs are charged by time and material.', "tr": 'Son bakım uzun zaman önce yapıldıysa ek temizlik ve parça ihtiyacı beklenmelidir. Olağan ek iş fiyata dahildir; büyük onarımlar harcanan emek ve malzemeye göre faturalandırılır.',
+        "es": 'Si el último mantenimiento fue hace tiempo, hay que contar con limpieza y piezas adicionales. El trabajo adicional habitual está incluido en el precio; las reparaciones mayores se facturan según tiempo y material.'},
+    'Bei vollflächiger Verklebung ist der Belag bis zur Aushärtung des Klebstoffs nach Herstellerangabe nur eingeschränkt belastbar.': {
+        "en": 'With fully bonded installation, the covering can only be used with restrictions until the adhesive has cured as specified by the manufacturer.', "tr": 'Tam yüzey yapıştırmada kaplama, yapıştırıcı üreticinin belirttiği şekilde kürlenene kadar ancak sınırlı olarak kullanılabilir.',
+        "es": 'Con encolado total, el revestimiento solo admite un uso limitado hasta que el adhesivo haya fraguado según las indicaciones del fabricante.'},
+    'Das Angebot gilt für den Aufbau auf einem tragfähigen, trockenen Bestand. Rückbau und Entsorgung des alten Dachaufbaus sind nicht enthalten.': {
+        "en": 'The quote assumes building up on a sound, dry existing structure. Removal and disposal of the old roof build-up are not included.', "tr": 'Teklif, sağlam ve kuru mevcut yapı üzerine uygulama için geçerlidir. Eski çatı katmanlarının sökümü ve bertarafı dahil değildir.',
+        "es": 'La oferta parte de construir sobre una base existente firme y seca. El desmontaje y la eliminación de la antigua estructura de cubierta no están incluidos.'},
+    'Das Ausbessern rissiger oder abblätternder Stellen (lose Teile entfernen, Risse schließen, spachteln) ist im Preis berücksichtigt. Großflächige Putzschäden, Schimmel und Feuchteschäden sind nicht enthalten.': {
+        "en": 'Repairing cracked or flaking areas (removing loose material, closing cracks, filling) is included in the price. Extensive plaster damage, mould and damp damage are not included.', "tr": 'Çatlak veya dökülen yerlerin onarımı (gevşek parçaların alınması, çatlakların kapatılması, macunlama) fiyata dahildir. Geniş sıva hasarları, küf ve nem hasarları dahil değildir.',
+        "es": 'La reparación de zonas agrietadas o desconchadas (retirar partes sueltas, cerrar grietas, emplastecer) está incluida en el precio. Los daños extensos en el enlucido, el moho y los daños por humedad no están incluidos.'},
+    'Das Entfernen loser und abblätternder Altanstriche ist im Preis berücksichtigt. Schäden am Holz darunter werden nach Aufwand verrechnet.': {
+        "en": 'Removing loose and flaking old paint is included in the price. Damage to the wood underneath is charged by time and material.', "tr": 'Gevşek ve dökülen eski boyanın alınması fiyata dahildir. Altındaki ahşaptaki hasarlar harcanan emek ve malzemeye göre faturalandırılır.',
+        "es": 'La eliminación de pintura vieja suelta o desconchada está incluida en el precio. Los daños en la madera de debajo se facturan según tiempo y material.'},
+    'Das Gerüst wird bauseits gestellt; Auf- und Abbau sowie Standzeit sind nicht im Angebot enthalten.': {
+        "en": 'The scaffolding is provided by the client; erection, dismantling and hire time are not included in the quote.', "tr": 'İskele mal sahibi tarafından sağlanır; kurulumu, sökümü ve kiralama süresi teklife dahil değildir.',
+        "es": 'El andamio lo aporta la propiedad; el montaje, el desmontaje y el tiempo de alquiler no están incluidos en la oferta.'},
+    'Das Spachteln bzw. Nivellieren kleinerer Unebenheiten ist im Preis enthalten. Ein vollflächiger Ausgleich größerer Höhenunterschiede ist nicht enthalten und wird nach Aufwand verrechnet.': {
+        "en": 'Filling or levelling minor unevenness is included in the price. Full-surface levelling of larger height differences is not included and is charged by time and material.', "tr": 'Küçük pürüzlerin macunlanması veya tesviyesi fiyata dahildir. Büyük yükseklik farklarının tüm yüzeyde tesviyesi dahil değildir ve harcanan emek ve malzemeye göre faturalandırılır.',
+        "es": 'El emplastecido o nivelado de pequeñas irregularidades está incluido en el precio. La nivelación de toda la superficie con desniveles mayores no está incluida y se factura según tiempo y material.'},
+    'Der Bezugsstoff wird vom Auftraggeber beigestellt; der Materialanteil entfällt. Für Menge und Eignung des beigestellten Stoffs wird nicht gehaftet.': {
+        "en": 'The upholstery fabric is supplied by the customer; the material share is dropped. No liability is accepted for the quantity and suitability of the supplied fabric.', "tr": 'Döşemelik kumaş müşteri tarafından sağlanır; malzeme payı düşer. Sağlanan kumaşın miktarı ve uygunluğu için sorumluluk kabul edilmez.',
+        "es": 'La tela de tapicería la aporta el cliente; se suprime la parte de material. No se asume responsabilidad por la cantidad ni la idoneidad de la tela aportada.'},
+    'Der Heizkörper muss kalt sein und die Heizung während der Arbeiten und der Trocknung abgeschaltet bleiben.': {
+        "en": 'The radiator must be cold and the heating must stay off during the work and while drying.', "tr": 'Radyatör soğuk olmalı ve ısıtma, çalışma ve kuruma süresince kapalı kalmalıdır.',
+        "es": 'El radiador debe estar frío y la calefacción apagada durante el trabajo y el secado.'},
+    'Der Heizkörper wird zum Lackieren abgenommen und wieder montiert; dieser Mehraufwand ist im Preis berücksichtigt. Absperren, Entleeren und Wiederbefüllen der Heizung durch einen Installateur sind nicht enthalten.': {
+        "en": 'The radiator is taken down for painting and refitted; this extra work is included in the price. Isolating, draining and refilling the heating system by a plumber are not included.', "tr": 'Radyatör boyama için sökülür ve yeniden takılır; bu ek iş fiyata dahildir. Isıtma sisteminin bir tesisatçı tarafından kapatılması, boşaltılması ve yeniden doldurulması dahil değildir.',
+        "es": 'El radiador se desmonta para lacarlo y se vuelve a montar; este trabajo adicional está incluido en el precio. El cierre, vaciado y rellenado de la calefacción por un instalador no están incluidos.'},
+    'Diagonal-, Muster- oder versetzte Verlegung erhöht Verlegeaufwand und Verschnitt. Der Mehraufwand ist im Preis berücksichtigt; bei beigestelltem Material ist die Mehrmenge bei der Bestellung einzuplanen.': {
+        "en": 'Diagonal, patterned or offset laying increases laying time and offcuts. The extra work is included in the price; if the material is supplied by the client, allow for the extra quantity when ordering.', "tr": 'Çapraz, desenli veya kaydırmalı döşeme işçiliği ve fireyi artırır. Ek iş fiyata dahildir; malzeme mal sahibi tarafından sağlanıyorsa fazla miktar sipariş verilirken hesaba katılmalıdır.',
+        "es": 'La colocación en diagonal, con dibujo o desplazada aumenta el trabajo y los recortes. El trabajo adicional está incluido en el precio; si la propiedad aporta el material, debe prever la cantidad adicional al hacer el pedido.'},
+    'Die Anmeldung der Anlage beim Netzbetreiber ist enthalten; Zählertausch und Entgelte des Netzbetreibers sind es nicht.': {
+        "en": "Registering the system with the grid operator is included; meter replacement and the grid operator's charges are not.", "tr": 'Sistemin şebeke işletmecisine kaydı dahildir; sayaç değişimi ve şebeke işletmecisinin ücretleri dahil değildir.',
+        "es": 'El registro de la instalación ante el operador de red está incluido; el cambio de contador y las tarifas del operador de red no.'},
+    'Die Anmeldung der Ladeeinrichtung beim Netzbetreiber nach dessen technischen Anschlussbedingungen ist enthalten, eine allfällige Netzverstärkung nicht.': {
+        "en": 'Registering the charging point with the grid operator under its technical connection conditions is included; any grid reinforcement is not.', "tr": 'Şarj ünitesinin şebeke işletmecisinin teknik bağlantı koşullarına göre bildirimi dahildir; olası şebeke güçlendirmesi dahil değildir.',
+        "es": 'La notificación del punto de recarga al operador de red según sus condiciones técnicas de conexión está incluida; un posible refuerzo de la red no.'},
+    'Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten.': {
+        "en": 'The wallbox itself is not included in the price; it is supplied by the client or quoted separately.', "tr": 'Wallbox cihazının kendisi fiyata dahil değildir; mal sahibi tarafından sağlanır veya ayrıca teklif edilir.',
+        "es": 'El wallbox en sí no está incluido en el precio; lo aporta la propiedad o se presupuesta aparte.'},
+    'Eine Nachkontrolle ist nicht enthalten; sie und weitere Behandlungen werden nach Aufwand verrechnet.': {
+        "en": 'A follow-up inspection is not included; it and any further treatments are charged by time and material.', "tr": 'Kontrol ziyareti dahil değildir; bu ve ek uygulamalar harcanan emek ve malzemeye göre faturalandırılır.',
+        "es": 'No se incluye una revisión posterior; esta y los tratamientos adicionales se facturan según tiempo y material.'},
+    'Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten.': {
+        "en": 'Bonded waterproofing in wet areas to ÖNORM B 3407 / DIN 18534 is not included and is quoted separately if required.', "tr": "Islak alanlarda ÖNORM B 3407 / DIN 18534'e göre bileşik su yalıtımı dahil değildir; gerekirse ayrıca teklif edilir.",
+        "es": 'La impermeabilización adherida en zonas húmedas según ÖNORM B 3407 / DIN 18534 no está incluida y se presupuesta aparte si es necesaria.'},
+    'Fliesen- und Malerarbeiten auf der Abdichtung sind nicht Teil dieser Position und werden gesondert angeboten.': {
+        "en": 'Tiling and painting on top of the waterproofing are not part of this item and are quoted separately.', "tr": 'Su yalıtımı üzerindeki fayans ve boya işleri bu kalemin parçası değildir ve ayrıca teklif edilir.',
+        "es": 'El alicatado y la pintura sobre la impermeabilización no forman parte de esta partida y se presupuestan aparte.'},
+    'Für Formate ab 120x240 ist der zusätzliche Aufwand für Transport, Zuschnitt und Verlegung im Preis berücksichtigt.': {
+        "en": 'For formats from 120x240 upwards, the extra work for transport, cutting and laying is included in the price.', "tr": '120x240 ve üzeri formatlarda taşıma, kesim ve döşeme için ek iş fiyata dahildir.',
+        "es": 'Para formatos a partir de 120x240, el trabajo adicional de transporte, corte y colocación está incluido en el precio.'},
+    'Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Da keiner vorhanden ist, ist die Ergänzung im Preis enthalten.': {
+        "en": 'Charging points need an RCD type B or type A EV. As none is installed, adding one is included in the price.', "tr": 'Şarj üniteleri için Tip B veya Tip A EV kaçak akım rölesi gerekir. Mevcut olmadığından eklenmesi fiyata dahildir.',
+        "es": 'Los puntos de recarga requieren un diferencial tipo B o tipo A EV. Como no hay ninguno, su instalación está incluida en el precio.'},
+    'Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt; dieser Aufwand ist im Preis enthalten.': {
+        "en": 'Large formats from 60x120 upwards are laid by two people using the buttering-floating method with a levelling system; this work is included in the price.', "tr": '60x120 ve üzeri büyük formatlar, nivelman sistemiyle iki kişi tarafından kombine yöntemle döşenir; bu iş fiyata dahildir.',
+        "es": 'Los formatos grandes a partir de 60x120 se colocan entre dos personas mediante el método de doble encolado con sistema nivelador; este trabajo está incluido en el precio.'},
+    'Lieferung und Installation an den Betreiber unterliegen dem Nullsteuersatz nach § 12 Abs. 3 UStG, wenn die Anlage auf oder in der Nähe eines Wohngebäudes installiert wird; bei einer Bruttoleistung laut Marktstammdatenregister bis 30 kW (peak) gelten die Voraussetzungen als erfüllt.': {
+        "en": 'Supply and installation to the operator are subject to the zero rate under § 12(3) UStG if the system is installed on or near a residential building; for a gross output of up to 30 kW (peak) as registered in the Marktstammdatenregister, the conditions are deemed met.', "tr": "Sistem bir konut binasının üzerine veya yakınına kurulursa, işletmeciye teslim ve kurulum § 12 Abs. 3 UStG uyarınca sıfır oranlı KDV'ye tabidir; Marktstammdatenregister'e göre brüt gücü 30 kW (peak)'e kadar olan sistemlerde koşullar sağlanmış sayılır.",
+        "es": 'El suministro y la instalación al operador tributan al tipo cero según el § 12, apdo. 3 UStG si la instalación se monta sobre un edificio residencial o cerca de él; con una potencia bruta de hasta 30 kW (pico) según el Marktstammdatenregister se consideran cumplidas las condiciones.'},
+    'Nach einem Wasserschaden muss das Bauteil vor der Sanierung ausgetrocknet sein. Eine technische Trocknung ist nicht enthalten.': {
+        "en": 'After water damage, the component must be dried out before remediation. Technical drying is not included.', "tr": 'Su hasarından sonra yapı elemanı sanasyondan önce kurumuş olmalıdır. Teknik kurutma dahil değildir.',
+        "es": 'Tras un daño por agua, el elemento debe estar seco antes del saneamiento. El secado técnico no está incluido.'},
+    'Nikotin-, Ruß- und Wasserflecken schlagen durch Dispersionsfarbe durch. Der dafür nötige Isoliergrund ist im Preis berücksichtigt.': {
+        "en": 'Nicotine, soot and water stains bleed through emulsion paint. The insulating primer this needs is included in the price.', "tr": 'Nikotin, is ve su lekeleri dispersiyon boyanın içinden geçer. Bunun için gereken yalıtım astarı fiyata dahildir.',
+        "es": 'Las manchas de nicotina, hollín y agua traspasan la pintura plástica. La imprimación aislante necesaria está incluida en el precio.'},
+    'Ob Rauchwarnmelder vorgeschrieben sind und wer sie warten muss (Eigentümer oder Mieter), richtet sich nach dem Baurecht des jeweiligen Landes.': {
+        "en": 'Whether smoke alarms are required and who must maintain them (owner or tenant) depends on the building law of the respective state.', "tr": 'Duman dedektörlerinin zorunlu olup olmadığı ve bakımını kimin yapması gerektiği (mal sahibi veya kiracı), ilgili eyaletin yapı mevzuatına bağlıdır.',
+        "es": 'Si los detectores de humo son obligatorios y quién debe mantenerlos (propietario o inquilino) depende de la normativa de construcción de cada estado federado.'},
+    'Ob für den barrierefreien Umbau eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.': {
+        "en": 'Whether funding is available for the barrier-free conversion should be clarified with the responsible funding body before placing the order. Applying is not included.', "tr": 'Engelsiz dönüşüm için destek alınıp alınamayacağı, sipariş verilmeden önce yetkili destek kurumuyla netleştirilmelidir. Başvuru dahil değildir.',
+        "es": 'Si existe una ayuda para la reforma sin barreras debe aclararse con el organismo competente antes de hacer el encargo. La solicitud no está incluida.'},
+    'Förderung (Stand 12/2026, bitte prüfen): Der KfW-Zuschuss 455-B kann derzeit nicht beantragt werden; die KfW kündigt den Neustart für den Verlauf des Jahres 2027 an. Ein Antrag ist nur vor Abschluss des Auftrags möglich. Die Pflegekasse kann bis zu 4.180 € je Maßnahme bezuschussen (§ 40 Abs. 4 SGB XI). Antragstellung ist nicht enthalten.': {
+        "en": 'Funding (as of 12/2026, please check): the KfW grant 455-B cannot be applied for at present; KfW announces a restart during 2027. An application is only possible before the order is placed. The long-term care fund (Pflegekasse) can contribute up to €4,180 per measure (§ 40(4) SGB XI). Applying is not included.', "tr": "Destek (12/2026 itibarıyla, lütfen kontrol edin): KfW 455-B hibesine şu anda başvurulamıyor; KfW yeniden başlatmayı 2027 yılı içinde duyuruyor. Başvuru yalnızca sipariş verilmeden önce mümkündür. Bakım sigortası (Pflegekasse) önlem başına 4.180 €'ya kadar destek verebilir (§ 40 Abs. 4 SGB XI). Başvuru dahil değildir.",
+        "es": 'Ayudas (a 12/2026, compruébelo): la subvención 455-B de KfW no puede solicitarse actualmente; KfW anuncia su reanudación a lo largo de 2027. Solo puede solicitarse antes de cerrar el encargo. La caja de dependencia (Pflegekasse) puede subvencionar hasta 4.180 € por medida (§ 40, apdo. 4 SGB XI). La solicitud no está incluida.'},
+    'Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Die Abstimmung mit der Hausverwaltung erfolgt bauseits.': {
+        "en": "Without a working shut-off valve, the riser has to be shut off. Coordination with the property management is the client's responsibility.", "tr": 'Çalışan bir kapatma vanası yoksa kolon hattı kapatılmalıdır. Bina yönetimiyle koordinasyon mal sahibinin sorumluluğundadır.',
+        "es": 'Sin una llave de paso que funcione hay que cerrar la columna montante. La coordinación con la administración de la finca corre a cargo de la propiedad.'},
+    'Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; sie ist im Preis berücksichtigt.': {
+        "en": 'Without an existing connection box, a new supply line from the distribution board is needed; it is included in the price.', "tr": 'Mevcut bir bağlantı kutusu yoksa dağıtım panosundan yeni bir besleme hattı gerekir; bu fiyata dahildir.',
+        "es": 'Sin una caja de conexión existente se necesita una nueva línea desde el cuadro eléctrico; está incluida en el precio.'},
+    'Preis je Einsatz. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei dreimal pro Woche das 13-Fache und bei täglicher Reinigung (Montag bis Freitag) das 21,7-Fache.': {
+        "en": 'Price per visit. Per month this comes to about 4.3 times with weekly cleaning, 13 times with cleaning three times a week and 21.7 times with daily cleaning (Monday to Friday).', "tr": 'Ziyaret başına fiyat. Aylık olarak haftalık temizlikte yaklaşık 4,3 katı, haftada üç kez temizlikte 13 katı ve günlük temizlikte (pazartesiden cumaya) 21,7 katı tutar.',
+        "es": 'Precio por servicio. Al mes supone aproximadamente 4,3 veces con limpieza semanal, 13 veces con limpieza tres veces por semana y 21,7 veces con limpieza diaria (de lunes a viernes).'},
+    'Über 30 kW (peak) gilt die Vereinfachungsregel des § 12 Abs. 3 UStG nicht; ob der Nullsteuersatz anwendbar ist, ist im Einzelfall zu prüfen. Das Angebot weist den Regelsteuersatz aus.': {
+        "en": 'Above 30 kW (peak) the simplification rule of § 12(3) UStG does not apply; whether the zero rate applies must be checked case by case. The quote shows the standard VAT rate.', "tr": "30 kW (peak) üzerinde § 12 Abs. 3 UStG'nin basitleştirme kuralı uygulanmaz; sıfır oranın geçerli olup olmadığı her durumda ayrıca incelenmelidir. Teklif standart KDV oranını gösterir.",
+        "es": 'Por encima de 30 kW (pico) no se aplica la regla de simplificación del § 12, apdo. 3 UStG; si procede el tipo cero debe comprobarse caso por caso. La oferta muestra el tipo general de IVA.'},
     'Das zu montierende Element wird bauseits beigestellt und ist nicht im Preis enthalten. Der Preis umfasst Montage sowie Befestigungs- und Dichtmaterial.': {
         "en": 'The item to be fitted is supplied by the client and is not included in the price. The price covers the fitting plus fixings and sealant.', "tr": 'Monte edilecek eleman müşteri tarafından temin edilir ve fiyata dahil değildir. Fiyat, montaj ile bağlantı ve sızdırmazlık malzemesini kapsar.',
         "es": 'El elemento a montar lo aporta el cliente y no está incluido en el precio. El precio cubre el montaje y el material de fijación y sellado.'},
@@ -4015,9 +4718,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Für Schäden an Gebäuden, Leitungen und Bepflanzung im Fallbereich besteht Haftpflichtversicherung. Der Fallbereich ist vor Arbeitsbeginn zu räumen; nicht entfernte Gegenstände sind nicht gedeckt.': {
         "en": 'Damage to buildings, services and planting within the felling zone is covered by liability insurance. The felling zone must be cleared before work starts; items left in place are not covered.', "tr": 'Devrilme alanındaki binalara, hatlara ve bitkilere verilecek zararlar sorumluluk sigortası kapsamındadır. Devrilme alanı işe başlamadan önce boşaltılmalıdır; kaldırılmayan eşyalar kapsam dışıdır.',
         "es": 'Los daños a edificios, conducciones y plantaciones dentro de la zona de caída están cubiertos por el seguro de responsabilidad civil. La zona de caída debe despejarse antes de comenzar; los objetos no retirados no están cubiertos.'},
-    'Der Heizkörper muss kalt sein und die Heizung während der Arbeiten und der Trocknung abgeschaltet bleiben. Entleeren oder Abmontieren ist nicht erforderlich und nicht enthalten.': {
-        "en": 'The radiator must be cold and the heating switched off during the work and while the paint dries. Draining or removing it is neither necessary nor included.', "tr": 'Radyatör soğuk olmalı ve çalışma ile kuruma süresince ısıtma kapalı kalmalıdır. Boşaltma veya sökme gerekli değildir ve dahil değildir.',
-        "es": 'El radiador debe estar frío y la calefacción apagada durante los trabajos y el secado. No es necesario vaciarlo ni desmontarlo, y no está incluido.'},
     'Beistellung der Tapete durch den Auftraggeber ist möglich; der Materialanteil entfällt dann. Für Maßhaltigkeit, Chargengleichheit und ausreichende Menge beigestellter Ware wird nicht gehaftet.': {
         "en": 'The client may supply the wallpaper, in which case the material element falls away. No liability is accepted for the dimensional accuracy, batch consistency or sufficiency of goods supplied by the client.', "tr": 'Duvar kâğıdının müşteri tarafından temin edilmesi mümkündür; bu durumda malzeme payı düşer. Müşteri tarafından temin edilen malın ölçü doğruluğu, parti aynılığı ve miktar yeterliliği için sorumluluk kabul edilmez.',
         "es": 'El cliente puede aportar el papel pintado, en cuyo caso se descuenta la parte de material. No se asume responsabilidad por la exactitud dimensional, la homogeneidad de lote ni la cantidad suficiente del material aportado.'},
@@ -4033,9 +4733,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Anstriche vor etwa 1960 können Blei enthalten. Trockenes Schleifen ist dann unzulässig; staubarme Verfahren sind nicht im Angebot enthalten.': {
         "en": 'Paint from before about 1960 may contain lead. Dry sanding is then not permitted; low-dust methods are not included in the quote.', "tr": 'Yaklaşık 1960 öncesi boyalar kurşun içerebilir. Bu durumda kuru zımparalama yasaktır; az tozlu yöntemler teklife dahil değildir.',
         "es": 'Las pinturas anteriores a 1960 aproximadamente pueden contener plomo. En ese caso no se permite el lijado en seco; los métodos de bajo polvo no están incluidos en la oferta.'},
-    'Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Abstimmung mit der Hausverwaltung und Mehraufwand sind nicht enthalten.': {
-        "en": 'Without a working shut-off valve the riser has to be isolated. Coordination with the building management and the extra work involved are not included.', "tr": 'Çalışır durumda bir kesme vanası yoksa ana kolonun kapatılması gerekir. Bina yönetimiyle koordinasyon ve ek iş yükü dahil değildir.',
-        "es": 'Sin una llave de corte operativa hay que cerrar el montante. La coordinación con la administración de la finca y el sobrecoste no están incluidos.'},
     'Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; nicht im Angebot enthalten.': {
         "en": 'If there is no existing junction box, a new supply line from the distribution board is required; this is not included in the quote.', "tr": 'Mevcut bir bağlantı kutusu yoksa, dağıtım panosundan yeni bir besleme hattı çekilmesi gerekir; teklife dahil değildir.',
         "es": 'Si no existe caja de conexión, se requiere una nueva línea desde el cuadro eléctrico; no está incluida en la oferta.'},
@@ -4048,9 +4745,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Radikalschnitt ist zwischen 1. März und 30. September gesetzlich eingeschränkt.': {
         "en": 'Hard cutting back is legally restricted between 1 March and 30 September.', "tr": 'Radikal budama, 1 Mart ile 30 Eylül arasında yasal olarak kısıtlıdır.',
         "es": 'La poda radical está legalmente restringida entre el 1 de marzo y el 30 de septiembre.'},
-    'Rauchwarnmelderpflicht besteht in allen österreichischen Bundesländern und deutschen Ländern; Wartung obliegt je nach Landesrecht Eigentümer oder Mieter.': {
-        "en": 'Smoke alarms are mandatory in every Austrian and German state; depending on regional law, maintenance is the duty of either the owner or the tenant.', "tr": 'Duman dedektörü zorunluluğu tüm Avusturya ve Almanya eyaletlerinde geçerlidir; bakım, eyalet mevzuatına göre mülk sahibine veya kiracıya aittir.',
-        "es": 'La instalación de detectores de humo es obligatoria en todos los estados de Austria y Alemania; según la normativa autonómica, el mantenimiento corresponde al propietario o al inquilino.'},
     'Raumklima 18-24 °C und 45-65 % rel. Luftfeuchte sind bauseits sicherzustellen.': {
         "en": 'The client must ensure indoor conditions of 18-24 °C and 45-65 % relative humidity.', "tr": '18-24 °C oda sıcaklığı ve %45-65 bağıl nem koşullarının sağlanması mal sahibine aittir.',
         "es": 'La propiedad debe garantizar unas condiciones ambientales de 18-24 °C y 45-65 % de humedad relativa.'},
@@ -4063,9 +4757,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Schäden durch Fremdkörper (Feuchttücher, Hygieneartikel) sind nicht vom Angebot gedeckt.': {
         "en": 'Damage caused by foreign objects (wet wipes, sanitary products) is not covered by this quote.', "tr": 'Yabancı cisimlerin (ıslak mendil, hijyen ürünleri) yol açtığı hasarlar bu teklif kapsamında değildir.',
         "es": 'Los daños causados por cuerpos extraños (toallitas, productos de higiene) no están cubiertos por esta oferta.'},
-    'Silikonfugen sind Wartungsfugen und von der Gewährleistung ausgenommen (ÖNORM B 2207 / IVD).': {
-        "en": 'Silicone joints are maintenance joints and are excluded from the warranty (ÖNORM B 2207 / IVD).', "tr": 'Silikon derzler bakım derzidir ve garanti kapsamı dışındadır (ÖNORM B 2207 / IVD).',
-        "es": 'Las juntas de silicona son juntas de mantenimiento y quedan excluidas de la garantía (ÖNORM B 2207 / IVD).'},
     'Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Fallstrangreinigung und ggf. Kamerabefahrung werden gesondert verrechnet.': {
         "en": 'If several drains are affected, the cause usually lies in the soil stack. Cleaning the stack and, where needed, a camera survey are charged separately.', "tr": 'Birden fazla gider etkilenmişse, sorunun kaynağı genellikle ana düşey borudur. Düşey borunun temizliği ve gerekirse kamera ile inceleme ayrıca faturalandırılır.',
         "es": 'Si hay varios desagües afectados, la causa suele estar en la bajante. La limpieza de la bajante y, en su caso, la inspección con cámara se facturan aparte.'},
@@ -4075,12 +4766,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Staubschutz und tägliche Grobreinigung sind enthalten. Feinreinigung nicht enthalten.': {
         "en": 'Dust protection and daily rough cleaning are included. Final detailed cleaning is not.', "tr": 'Toz koruması ve günlük kaba temizlik dahildir. İnce temizlik dahil değildir.',
         "es": 'La protección contra el polvo y la limpieza basta diaria están incluidas. La limpieza fina no.'},
-    'Tore und Türen sind nicht im Laufmeterpreis enthalten und werden gesondert angeboten.': {
-        "en": 'Gates and doors are not covered by the price per linear metre and are quoted separately.', "tr": 'Kapılar ve bahçe kapıları metretül fiyatına dahil değildir, ayrıca teklif edilir.',
-        "es": 'Las puertas y portones no están incluidos en el precio por metro lineal y se ofertan por separado.'},
-    'Tragen ohne Aufzug ist kalkuliert; ab dem 3. Obergeschoss entsteht Mehraufwand.': {
-        "en": 'Carrying without a lift is allowed for; from the third floor upwards additional effort arises.', "tr": 'Asansörsüz taşıma hesaba katılmıştır; 3. kattan itibaren ek iş yükü doğar.',
-        "es": 'El acarreo sin ascensor está contemplado; a partir de la tercera planta se genera un sobrecoste.'},
     'Transportversicherung deckt den gesetzlichen Rahmen; Höherwertversicherung auf Wunsch.': {
         "en": 'Transport insurance covers the statutory limits; higher-value cover is available on request.', "tr": 'Nakliye sigortası yasal çerçeveyi kapsar; talep hâlinde yüksek değer sigortası yapılabilir.',
         "es": 'El seguro de transporte cubre los límites legales; a petición, se puede contratar cobertura de mayor valor.'},
@@ -4096,9 +4781,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Verschleißteile (Kette, Bremsbeläge, Züge) sind nicht enthalten.': {
         "en": 'Wear parts (chain, brake pads, cables) are not included.', "tr": 'Aşınan parçalar (zincir, fren balatası, teller) dahil değildir.',
         "es": 'Las piezas de desgaste (cadena, pastillas de freno, cables) no están incluidas.'},
-    'Verschnitt ist mit dem angegebenen Prozentsatz kalkuliert. Diagonal- oder Musterverlegung erhöht den Verschnitt.': {
-        "en": 'Wastage is calculated at the percentage stated. Diagonal or patterned laying increases wastage.', "tr": 'Fire, belirtilen yüzdeye göre hesaplanmıştır. Diyagonal veya desenli döşeme fireyi artırır.',
-        "es": 'El desperdicio está calculado con el porcentaje indicado. La colocación en diagonal o con dibujo lo incrementa.'},
     'Viele Smart-Home-Aktoren benötigen einen Neutralleiter in der Schalterdose. Fehlt er, ist eine Leitungsergänzung nötig; Mehraufwand nach Aufwand.': {
         "en": 'Many smart-home actuators need a neutral conductor in the switch box. If there is none, additional wiring is required; the extra work is charged on a time-and-materials basis.', "tr": 'Birçok akıllı ev aktüatörü, anahtar kutusunda nötr iletken gerektirir. Yoksa hat takviyesi gerekir; ek iş yükü sarf esasına göre faturalandırılır.',
         "es": 'Muchos actuadores domóticos necesitan un conductor neutro en la caja del interruptor. Si no lo hay, se requiere cableado adicional; el sobrecoste se factura según el tiempo y el material empleados.'},
@@ -4153,18 +4835,12 @@ NOTES: dict[str, dict[str, str]] = {
     'Förderungsabwicklung ist nicht enthalten.': {
         "en": 'Handling of grant applications is not included.', "tr": 'Teşvik başvurularının yürütülmesi dahil değildir.',
         "es": 'La tramitación de subvenciones no está incluida.'},
-    'Für Einsätze außerhalb der Geschäftszeiten gelten Zuschläge.': {
-        "en": 'Call-outs outside business hours are subject to surcharges.', "tr": 'Mesai saatleri dışındaki müdahalelerde ek ücret uygulanır.',
-        "es": 'Las intervenciones fuera del horario comercial están sujetas a recargos.'},
-    'Für Ladeeinrichtungen ist ein FI Typ B bzw. Typ A EV erforderlich. Ist keiner vorhanden, wird er ergänzt und gesondert verrechnet.': {
-        "en": 'Charging equipment requires a type B or type A EV residual-current device. If none is present, one is added and charged separately.', "tr": 'Şarj üniteleri için tip B ya da tip A EV kaçak akım rölesi gereklidir. Mevcut değilse eklenir ve ayrıca faturalandırılır.',
-        "es": 'Los puntos de recarga requieren un diferencial de tipo B o de tipo A EV. Si no existe, se instala y se factura aparte.'},
+    'Notdienst-Stundensatz (Nacht, Sonn- und Feiertag) ist in den Positionen enthalten.': {
+        "en": 'The emergency hourly rate (night, Sundays and public holidays) is included in the line items.', "tr": 'Acil servis saat ücreti (gece, pazar ve resmî tatil) kalemlere dahildir.',
+        "es": 'La tarifa horaria de urgencia (noche, domingos y festivos) está incluida en las partidas.'},
     'Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt.': {
         "en": 'For a sale or letting, the certificate is issued as of the handover date.', "tr": 'Satış veya kiralama için rapor, devir tarihi esas alınarak düzenlenir.',
         "es": 'En caso de venta o alquiler, el certificado se emite con fecha de la entrega.'},
-    'Für barrierefreie Umbauten bestehen Förderungen (AT: Länder/Pflegefonds, DE: KfW 455-B, Pflegekasse). Antragstellung ist nicht enthalten.': {
-        "en": 'Grants are available for accessibility conversions (Austria: provincial funds and the care fund; Germany: KfW 455-B and the long-term care insurance fund). Filing the application is not included.', "tr": 'Engelsiz dönüşümler için teşvikler mevcuttur (AT: eyaletler/bakım fonu, DE: KfW 455-B, bakım sigortası). Başvurunun yapılması dahil değildir.',
-        "es": 'Existen ayudas para reformas de accesibilidad (Austria: fondos de los estados y fondo de dependencia; Alemania: KfW 455-B y caja de dependencia). La presentación de la solicitud no está incluida.'},
     'Für diese Arbeiten ist ein Gerüst erforderlich; es ist nicht im Angebot enthalten.': {
         "en": 'Scaffolding is required for this work; it is not included in the quote.', "tr": 'Bu işler için iskele gereklidir; teklife dahil değildir.',
         "es": 'Estos trabajos requieren andamio, que no está incluido en la oferta.'},
@@ -4183,15 +4859,9 @@ NOTES: dict[str, dict[str, str]] = {
     'Geprüfte Geräte erhalten eine Prüfplakette mit Datum der nächsten Prüfung.': {
         "en": 'Tested appliances receive a test label showing the date of the next inspection.', "tr": 'Test edilen cihazlara, bir sonraki muayene tarihini gösteren bir test etiketi yapıştırılır.',
         "es": 'Los aparatos revisados reciben una etiqueta de control con la fecha de la próxima revisión.'},
-    'Gerüst ist nicht im Angebot enthalten und wird bauseits beigestellt.': {
-        "en": 'Scaffolding is not included in the quote and is provided by the client.', "tr": 'İskele teklife dahil değildir ve mal sahibi tarafından sağlanır.',
-        "es": 'El andamio no está incluido en la oferta y lo aporta la propiedad.'},
     'Grenzabstände und Zustimmung des Nachbarn sind bauseits zu klären.': {
         "en": "Boundary distances and the neighbour's consent must be settled by the client.", "tr": 'Sınır mesafeleri ve komşunun onayı mal sahibi tarafından açıklığa kavuşturulmalıdır.',
         "es": 'Las distancias a linderos y el consentimiento del vecino debe gestionarlos la propiedad.'},
-    'Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt. Ab 120x240 steigt der Aufwand nochmals deutlich und wird gesondert bewertet.': {
-        "en": 'Large formats from 60x120 upwards are laid by two people using the buttering-floating method with a levelling system. From 120x240 the effort rises considerably again and is assessed separately.', "tr": "60x120 ve üzeri büyük formatlar, nivelman sistemiyle iki kişi tarafından kombine yöntemle döşenir. 120x240'tan itibaren iş yükü bir kez daha belirgin şekilde artar ve ayrıca değerlendirilir.",
-        "es": 'Los formatos grandes a partir de 60x120 se colocan entre dos personas mediante el método de doble encolado con sistema nivelador. A partir de 120x240 el esfuerzo aumenta notablemente de nuevo y se valora por separado.'},
     'Halteverbotszonen sind bauseits zu beantragen; Kosten nicht enthalten.': {
         "en": 'No-parking zones must be applied for by the client; the cost is not included.', "tr": 'Park yasağı bölgeleri mal sahibi tarafından talep edilmelidir; masraflar dahil değildir.',
         "es": 'Las zonas de prohibición de estacionamiento debe solicitarlas la propiedad; su coste no está incluido.'},
@@ -4201,9 +4871,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Hydraulischer Abgleich ist nicht enthalten und wird gesondert angeboten.': {
         "en": 'Hydronic balancing is not included and is quoted separately.', "tr": 'Hidrolik denge ayarı dahil değildir ve ayrıca teklif edilir.',
         "es": 'El equilibrado hidráulico no está incluido y se oferta por separado.'},
-    'Im Rahmen eines Wartungsvertrags gelten reduzierte Sätze und ein bevorzugter Termin.': {
-        "en": 'Under a maintenance contract, reduced rates and priority scheduling apply.', "tr": 'Bakım sözleşmesi kapsamında indirimli fiyatlar ve öncelikli randevu geçerlidir.',
-        "es": 'Con un contrato de mantenimiento se aplican tarifas reducidas y cita preferente.'},
     'Im Verteiler ist kein Platz frei. Erweiterung oder Tausch wird gesondert angeboten.': {
         "en": 'There is no free space in the distribution board. Extending or replacing it is quoted separately.', "tr": 'Dağıtım panosunda boş yer yoktur. Genişletme veya değişim ayrıca teklif edilir.',
         "es": 'No hay espacio libre en el cuadro eléctrico. Su ampliación o sustitución se oferta por separado.'},
@@ -4219,9 +4886,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Laboranalysen und Materialprüfungen werden gesondert verrechnet.': {
         "en": 'Laboratory analyses and material tests are charged separately.', "tr": 'Laboratuvar analizleri ve malzeme testleri ayrıca faturalandırılır.',
         "es": 'Los análisis de laboratorio y los ensayos de materiales se facturan aparte.'},
-    'Ladeeinrichtungen sind beim Netzbetreiber zu melden, ab 11 kW genehmigungspflichtig. Die Meldung ist enthalten, eine allfällige Netzverstärkung nicht.': {
-        "en": 'Charging equipment must be registered with the grid operator, and from 11 kW upwards requires approval. Registration is included; any grid reinforcement is not.', "tr": 'Şarj üniteleri şebeke işletmecisine bildirilmelidir; 11 kW üzeri izne tabidir. Bildirim dahildir, olası şebeke güçlendirmesi dahil değildir.',
-        "es": 'Los puntos de recarga deben comunicarse a la distribuidora eléctrica y, a partir de 11 kW, requieren autorización. La comunicación está incluida; un eventual refuerzo de red no.'},
     'Leistung ist behördlich vorgeschrieben; Intervalle richten sich nach der Landesverordnung.': {
         "en": 'This service is required by law; the intervals follow the applicable regional regulation.', "tr": 'Bu hizmet yasal olarak zorunludur; aralıklar ilgili eyalet yönetmeliğine göre belirlenir.',
         "es": 'Esta prestación es obligatoria por ley; los intervalos se rigen por la normativa autonómica aplicable.'},
@@ -4237,9 +4901,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Neue Fugenmasse trocknet farblich anders auf als die gealterte Bestandsfuge. Teilerneuerungen bleiben sichtbar.': {
         "en": 'Fresh grout dries to a different shade than aged existing grout. Partial renewals stay visible.', "tr": 'Yeni derz dolgusu, yaşlanmış mevcut derzden farklı bir tonda kurur. Kısmi yenilemeler görünür kalır.',
         "es": 'La lechada nueva seca con un tono distinto al de la junta existente envejecida. Las renovaciones parciales seguirán siendo visibles.'},
-    'Nikotin-, Ruß- und Wasserflecken schlagen durch Dispersionsfarbe durch. Ein Isoliergrund ist erforderlich und wird gesondert ausgewiesen.': {
-        "en": 'Nicotine, soot and water stains bleed through emulsion paint. A stain-blocking primer is required and is shown as a separate item.', "tr": 'Nikotin, is ve su lekeleri dispersiyon boyanın altından vurur. Yalıtım astarı gereklidir ve ayrı kalem olarak gösterilir.',
-        "es": 'Las manchas de nicotina, hollín y agua traspasan la pintura plástica. Se requiere una imprimación aislante, que se indica como partida aparte.'},
     'Ohne Ersatzfliesen aus derselben Charge ist ein exakt gleicher Farbton und Kaliber nicht erreichbar. Ein sichtbarer Unterschied ist kein Mangel.': {
         "en": 'Without replacement tiles from the same batch, an exact match in shade and calibre cannot be achieved. A visible difference is not a defect.', "tr": 'Aynı partiden yedek fayans olmadan tam olarak aynı renk tonu ve kalibre elde edilemez. Görünür bir fark kusur sayılmaz.',
         "es": 'Sin azulejos de repuesto del mismo lote no es posible lograr un tono y un calibre idénticos. Una diferencia visible no constituye un defecto.'},
@@ -4318,9 +4979,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Eine Anwachsgarantie setzt die vereinbarte Bewässerung und Pflege voraus und ist nur mit Pflegevertrag möglich.': {
         "en": 'An establishment guarantee depends on the agreed watering and care and is only available with a maintenance contract.', "tr": 'Tutma garantisi, üzerinde anlaşılan sulama ve bakımın yapılmasına bağlıdır ve yalnızca bakım sözleşmesiyle mümkündür.',
         "es": 'La garantía de arraigo exige el riego y los cuidados acordados y solo es posible con un contrato de mantenimiento.'},
-    'Eine Nachkontrolle ist im Preis enthalten; weitere Behandlungen nach Aufwand.': {
-        "en": 'One follow-up inspection is included in the price; any further treatments are charged on a time-and-materials basis.', "tr": 'Bir kez sonradan kontrol fiyata dahildir; ilave uygulamalar sarf esasına göre faturalandırılır.',
-        "es": 'Una revisión de control está incluida en el precio; los tratamientos adicionales se facturan según el tiempo y el material empleados.'},
     'Eine neue Steuerleitung ist erforderlich und gesondert kalkuliert.': {
         "en": 'A new control cable is required and is costed separately.', "tr": 'Yeni bir kumanda hattı gereklidir ve ayrıca hesaplanmıştır.',
         "es": 'Se requiere una nueva línea de control, presupuestada por separado.'},
@@ -4399,18 +5057,12 @@ NOTES: dict[str, dict[str, str]] = {
     'Angebot gilt für vom Boden bzw. Innenraum erreichbare Flächen.': {
         "en": 'The quote covers surfaces reachable from the ground or from inside.', "tr": 'Teklif yerden veya iç mekandan erişilebilen yüzeyler içindir.',
         "es": 'La oferta cubre las superficies accesibles desde el suelo o desde el interior.'},
-    'Anmeldung beim Netzbetreiber und Zählertausch sind nicht im Angebot enthalten.': {
-        "en": 'Registration with the network operator and any meter change are not included.', "tr": 'Şebeke işletmecisine bildirim ve sayaç değişimi dahil değildir.',
-        "es": 'El alta ante la distribuidora y el cambio de contador no están incluidos.'},
     'Anstriche vor etwa 1960 können Blei enthalten. Trockenes Schleifen ist dann unzulässig; staubarme Verfahren sind nicht im Angebot enthalten.': {
         "en": 'Coatings from before about 1960 may contain lead. Dry sanding is then prohibited; low-dust methods are not included in the quote.', "tr": 'Yaklaşık 1960 öncesi boyalar kurşun içerebilir. Bu durumda kuru zımpara yasaktır; az tozlu yöntemler teklife dahil değildir.',
         "es": 'Las pinturas anteriores a 1960 pueden contener plomo. El lijado en seco queda prohibido; los métodos de bajo polvo no están incluidos.'},
     'Arbeiten am Steigstrang erfordern Abstimmung mit Hausverwaltung und Miteigentümern sowie eine Wasserabschaltung.': {
         "en": 'Work on the riser requires agreement with the managing agent and co-owners, and a water shut-off.', "tr": 'Kolon üzerindeki işler yönetim ve kat maliklerinin onayını ve su kesintisini gerektirir.',
         "es": 'Trabajar en el montante exige acuerdo con la administración y los copropietarios, y corte de agua.'},
-    'Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Bühnenmiete und Stellplatzgenehmigung sind gesondert zu bewerten.': {
-        "en": 'Crown work is carried out by qualified staff using rope access or an access platform. Platform hire and parking permits are assessed separately.', "tr": 'Taçtaki işler nitelikli personel tarafından halatla tırmanma veya platformla yapılır. Platform kirası ve park izni ayrıca değerlendirilir.',
-        "es": 'Los trabajos en copa los realiza personal cualificado con trepa o plataforma. El alquiler de la plataforma y el permiso de ocupación se valoran aparte.'},
     'Aufbau nicht einsehbar. Bei Dickbett-Verlegung entsteht Mehraufwand, der nach tatsächlichem Aufwand verrechnet wird.': {
         "en": 'The build-up cannot be seen. A thick-bed installation causes extra work, charged on time and material.', "tr": 'Katman görünmüyor. Kalın yataklı döşemede oluşan ek iş harcamaya göre faturalanır.',
         "es": 'No se ve el sistema constructivo. Una colocación en capa gruesa genera trabajo adicional, facturado por administración.'},
@@ -4444,21 +5096,12 @@ NOTES: dict[str, dict[str, str]] = {
     'Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten.': {
         "en": 'In elements from before 1990 the adhesive or covering may contain asbestos. A material analysis is required before removal; work to TRGS 519 is not included.', "tr": '1990 öncesi yapı elemanlarında yapıştırıcı veya kaplama asbest içerebilir. Sökümden önce malzeme analizi gerekir; TRGS 519 kapsamındaki işler dahil değildir.',
         "es": 'En elementos anteriores a 1990 el adhesivo o el revestimiento pueden contener amianto. Antes del desmontaje se requiere un análisis; los trabajos según TRGS 519 no están incluidos.'},
-    'Bei Brunnen- oder Zisternenwasser ist eine Wasseranalyse zu empfehlen; eisenhaltiges Wasser verfärbt Beläge und setzt Düsen zu.': {
-        "en": 'With well or tank water a water analysis is advisable; iron-rich water stains surfaces and blocks nozzles.', "tr": 'Kuyu veya sarnıç suyunda su analizi önerilir; demirli su yüzeyleri boyar ve memeleri tıkar.',
-        "es": 'Con agua de pozo o aljibe conviene un análisis; el agua ferruginosa mancha los pavimentos y obtura los difusores.'},
     'Bei Fußbodenheizung ist ein Aufheiz- bzw. Funktionsheizprotokoll erforderlich und vor Verlegebeginn vorzulegen. Erstellung ist nicht enthalten.': {
         "en": 'With underfloor heating a commissioning heat-up record is required and must be produced before laying starts. Producing it is not included.', "tr": 'Yerden ısıtmada ısıtma/işletme protokolü gerekir ve döşemeden önce sunulmalıdır. Hazırlanması dahil değildir.',
         "es": 'Con suelo radiante se exige un protocolo de puesta en marcha, a presentar antes de iniciar la colocación. Su emisión no está incluida.'},
     'Bei beengtem Fallraum wird der Baum in Stücken abgetragen und abgeseilt. Der Mehraufwand gegenüber einer Fällung im Ganzen wird nach tatsächlichem Aufwand verrechnet.': {
         "en": 'Where the fall zone is confined the tree is taken down in sections and lowered. The extra over a single fell is charged on time and material.', "tr": 'Devrilme alanı darsa ağaç parçalar halinde indirilir. Tek parça kesime göre ek iş harcamaya göre faturalanır.',
         "es": 'Si la zona de caída es reducida, el árbol se desmonta por tramos y se desciende. El sobrecoste frente a la tala entera se factura por administración.'},
-    'Bei deutlichem Farbwechsel, besonders dunkel auf hell oder bei intensiven Farbtönen, ist ein dritter Anstrich erforderlich. Dieser ist im Grundpreis nicht enthalten und wird gesondert ausgewiesen.': {
-        "en": 'A marked change of colour — especially dark to light, or strong shades — needs a third coat. That is not in the base price and is shown separately.', "tr": 'Belirgin renk değişiminde, özellikle koyudan açığa veya yoğun tonlarda, üçüncü kat gerekir. Bu temel fiyata dahil değildir ve ayrı gösterilir.',
-        "es": 'Un cambio de color marcado —sobre todo de oscuro a claro o con tonos intensos— requiere una tercera mano. No está en el precio base y se indica aparte.'},
-    'Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen.': {
-        "en": 'If the last service was some time ago, expect extra cleaning and parts.', "tr": 'Son bakım üzerinden uzun süre geçtiyse ek temizlik ve parça beklenmelidir.',
-        "es": 'Si el último mantenimiento fue hace tiempo, cabe esperar más limpieza y piezas.'},
     'Bei mehreren Ladepunkten oder begrenztem Hausanschluss ist ein Lastmanagement erforderlich.': {
         "en": 'With several charge points, or a limited supply, load management is required.', "tr": 'Birden fazla şarj noktası veya sınırlı bağlantıda yük yönetimi gerekir.',
         "es": 'Con varios puntos de recarga o una acometida limitada se requiere gestión de carga.'},
@@ -4519,6 +5162,123 @@ NOTES: dict[str, dict[str, str]] = {
     'Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung). Fliesen bzw. Bodenbelag sind nicht enthalten und werden gesondert verrechnet.': {
         "en": 'The price covers laying and laying materials (adhesive, grout, underlay). Tiles or floor covering are not included and are charged separately.', "tr": 'Fiyat döşeme ve döşeme malzemesini (yapıştırıcı, derz, şilte) kapsar. Fayans veya zemin kaplaması dahil değildir, ayrıca faturalanır.',
         "es": 'El precio cubre la colocación y el material de colocación (adhesivo, junta, aislante). Los azulejos o el pavimento no están incluidos y se facturan aparte.'},
+    # ── Elektrik (catalogue Wave C) ─────────────────────────────────────
+    # Every new German string of the elektrik family in one block: job title,
+    # questions, options, quote lines and notes (translate() reads all tables).
+    'Einbauspots setzen (Decke)': {
+        "en": 'Fit recessed spotlights (ceiling)', "tr": 'Tavana gömme spot montajı',
+        "es": 'Colocar focos empotrados (techo)'},
+    'Altinstallation zurückbauen?': {
+        "en": 'Remove the old installation?', "tr": 'Eski tesisat sökülsün mü?',
+        "es": '¿Desmontar la instalación antigua?'},
+    'Anzahl Spots': {
+        "en": 'Number of spotlights', "tr": 'Spot sayısı',
+        "es": 'Número de focos'},
+    'Deckenausschnitte': {
+        "en": 'Ceiling cut-outs', "tr": 'Tavan delikleri',
+        "es": 'Huecos en el techo'},
+    'Dimmer setzen?': {
+        "en": 'Fit a dimmer?', "tr": 'Dimmer takılsın mı?',
+        "es": '¿Instalar un regulador?'},
+    'FI-Schutzschalter 30 mA vorhanden?': {
+        "en": '30 mA RCD present?', "tr": '30 mA kaçak akım rölesi var mı?',
+        "es": '¿Hay diferencial de 30 mA?'},
+    'Leitungslänge je Steckdose': {
+        "en": 'Cable length per socket', "tr": 'Priz başına kablo uzunluğu',
+        "es": 'Longitud de cable por toma'},
+    'Wallbox mitliefern?': {
+        "en": 'Supply the wallbox too?', "tr": 'Wallbox da temin edilsin mi?',
+        "es": '¿Suministrar también el wallbox?'},
+    'Überspannungsschutz einbauen?': {
+        "en": 'Fit surge protection?', "tr": 'Aşırı gerilim koruması takılsın mı?',
+        "es": '¿Instalar protección contra sobretensiones?'},
+    'Ein Anschluss (Herd mit Kochfeld)': {
+        "en": 'One connection (cooker with hob)', "tr": 'Tek bağlantı (ocaklı fırın)',
+        "es": 'Una conexión (cocina con placa)'},
+    'Einfach': {
+        "en": 'Basic', "tr": 'Basit',
+        "es": 'Básico'},
+    'Gehoben / Smart Home': {
+        "en": 'High-end / smart home', "tr": 'Üst seviye / akıllı ev',
+        "es": 'Alto / domótica'},
+    'Neu bohren (Gipskarton oder Holz)': {
+        "en": 'Drill new (plasterboard or wood)', "tr": 'Yeni delik (alçıpan veya ahşap)',
+        "es": 'Perforar nuevos (pladur o madera)'},
+    'Vorhanden, Spots werden getauscht': {
+        "en": 'Existing, the spotlights are replaced', "tr": 'Mevcut, spotlar değiştiriliyor',
+        "es": 'Existentes, se cambian los focos'},
+    'Zwei Anschlüsse (Kochfeld und Backrohr getrennt)': {
+        "en": 'Two connections (separate hob and oven)', "tr": 'İki bağlantı (ayrı ocak ve fırın)',
+        "es": 'Dos conexiones (placa y horno por separado)'},
+    'Altinstallation stilllegen und zurückbauen': {
+        "en": 'Decommission and remove the old installation', "tr": 'Eski tesisatı devre dışı bırakma ve sökme',
+        "es": 'Desconectar y desmontar la instalación antigua'},
+    'Außenstation setzen und anschließen': {
+        "en": 'Fit and connect the outdoor station', "tr": 'Dış ünite montajı ve bağlantısı',
+        "es": 'Colocar y conectar la placa exterior'},
+    'Deckenausschnitt bohren (Dosensäge)': {
+        "en": 'Cut the ceiling opening (hole saw)', "tr": 'Tavan deliği açma (delik testeresi)',
+        "es": 'Perforar el hueco en el techo (corona)'},
+    'Dimmer setzen': {
+        "en": 'Fit a dimmer', "tr": 'Dimmer montajı',
+        "es": 'Instalar un regulador'},
+    'FI-Schutzschalter 30 mA ergänzen': {
+        "en": 'Add a 30 mA RCD', "tr": '30 mA kaçak akım rölesi ekleme',
+        "es": 'Añadir un diferencial de 30 mA'},
+    'FI-Schutzschalter nachrüsten': {
+        "en": 'Retrofit an RCD', "tr": 'Kaçak akım rölesi sonradan takma',
+        "es": 'Instalar un diferencial a posteriori'},
+    'Inbetriebnahme und Funktionsprüfung': {
+        "en": 'Commissioning and function test', "tr": 'Devreye alma ve fonksiyon testi',
+        "es": 'Puesta en marcha y prueba de funcionamiento'},
+    'Innenstation je Partei': {
+        "en": 'Indoor station per household', "tr": 'Daire başına iç ünite',
+        "es": 'Monitor interior por vivienda'},
+    'Kabelkanal bzw. Leerrohr': {
+        "en": 'Cable trunking or conduit', "tr": 'Kablo kanalı veya boş boru',
+        "es": 'Canaleta o tubo corrugado'},
+    'Leitungsschutzschalter je Stromkreis, verdrahten': {
+        "en": 'Circuit breaker per circuit, wired', "tr": 'Devre başına sigorta, kablolama',
+        "es": 'Magnetotérmico por circuito, cableado'},
+    'Leitungsschutzschalter setzen und verdrahten': {
+        "en": 'Fit and wire circuit breakers', "tr": 'Sigorta montajı ve kablolaması',
+        "es": 'Colocar y cablear magnetotérmicos'},
+    'Neutralleiter zur Schalterdose ergänzen': {
+        "en": 'Add a neutral wire to the switch box', "tr": 'Anahtar kutusuna nötr hat ekleme',
+        "es": 'Añadir neutro a la caja del interruptor'},
+    'Schlitz fräsen und schließen': {
+        "en": 'Cut and close the chase', "tr": 'Kanal açma ve kapatma',
+        "es": 'Abrir y cerrar la roza'},
+    'Spot einsetzen, verdrahten und anschließen': {
+        "en": 'Insert, wire and connect the spotlight', "tr": 'Spotu takma, kablolama ve bağlama',
+        "es": 'Colocar, cablear y conectar el foco'},
+    'Verteiler erweitern (Unterverteiler)': {
+        "en": 'Extend the distribution board (sub-board)', "tr": 'Dağıtım panosunu genişletme (ara pano)',
+        "es": 'Ampliar el cuadro (subcuadro)'},
+    'Verteiler setzen, FI-Schutzschalter und Klemmen': {
+        "en": 'Fit the distribution board, RCDs and terminals', "tr": 'Dağıtım panosu, kaçak akım rölesi ve klemens montajı',
+        "es": 'Colocar el cuadro, diferenciales y bornes'},
+    'Wallbox (Gerät) 11 kW liefern': {
+        "en": 'Supply the wallbox (unit) 11 kW', "tr": 'Wallbox (cihaz) 11 kW temini',
+        "es": 'Suministro del wallbox (equipo) 11 kW'},
+    'Zentrale bzw. Gateway einrichten': {
+        "en": 'Set up the hub or gateway', "tr": 'Merkez ünite veya ağ geçidi kurulumu',
+        "es": 'Configurar la central o pasarela'},
+    'Zuleitung 5×2,5 mm² mit LS 3-polig vom Verteiler': {
+        "en": 'Supply cable 5×2.5 mm² with 3-pole breaker from the board', "tr": 'Panodan 3 kutuplu sigortalı 5×2,5 mm² besleme hattı',
+        "es": 'Línea de 5×2,5 mm² con magnetotérmico tripolar desde el cuadro'},
+    'Zuleitung 5×6 mm² verlegen': {
+        "en": 'Lay the 5×6 mm² supply cable', "tr": '5×6 mm² besleme hattı çekme',
+        "es": 'Tender la línea de 5×6 mm²'},
+    'Überspannungsschutz Typ 1+2': {
+        "en": 'Surge protection type 1+2', "tr": 'Tip 1+2 aşırı gerilim koruması',
+        "es": 'Protección contra sobretensiones tipo 1+2'},
+    'Ein FI-Schutzschalter ist nicht vorhanden oder nicht bekannt. Die Nachrüstung ist im Preis enthalten und entfällt, wenn ein geeigneter FI vorhanden ist.': {
+        "en": 'There is no RCD, or it is not known whether there is one. Fitting one is included in the price and drops out if a suitable RCD is present.', "tr": 'Kaçak akım rölesi yok veya bilinmiyor. Takılması fiyata dahildir; uygun bir röle varsa düşülür.',
+        "es": 'No hay diferencial o no se sabe si lo hay. Su instalación está incluida en el precio y se descuenta si ya existe uno adecuado.'},
+    'Leuchten, Spots und Leuchtmittel sind nicht enthalten und werden bauseits beigestellt.': {
+        "en": 'Light fittings, spotlights and bulbs are not included and are supplied by the customer.', "tr": 'Armatürler, spotlar ve ampuller dahil değildir; müşteri tarafından temin edilir.',
+        "es": 'Las luminarias, los focos y las bombillas no están incluidos y los aporta el cliente.'},
 }
 
 
@@ -4534,6 +5294,26 @@ NOTES: dict[str, dict[str, str]] = {
 # to repeat.
 
 ESTIMATE_STRINGS: dict[str, dict[str, str]] = {
+    # Wave B: lines and notes the estimator and the multi-position merge write.
+    'Mindesteinsatz': {
+        "en": 'Minimum call-out charge', "tr": 'Asgari servis ücreti',
+        "es": 'Cargo mínimo por servicio'},
+    'Notdienst-Anfahrt': {
+        "en": 'Emergency call-out travel', "tr": 'Acil servis yol ücreti',
+        "es": 'Desplazamiento de urgencia'},
+    'Container (Stellung, Miete und Abholung)': {
+        "en": 'Skip (delivery, hire and collection)', "tr": 'Konteyner (getirme, kira ve alma)',
+        "es": 'Contenedor (entrega, alquiler y recogida)'},
+    'Entsorgung nach Gewicht': {
+        "en": 'Disposal by weight', "tr": 'Ağırlığa göre bertaraf',
+        "es": 'Retirada de residuos por peso'},
+    ' (weitere Position, 25 %)': {
+        "en": ' (further item, 25 %)', "tr": ' (ek kalem, %25)',
+        "es": ' (partida adicional, 25 %)'},
+    'Abend- und Samstagszuschlag ist in den Positionen enthalten.': {
+        "en": 'The evening and Saturday surcharge is included in the items.',
+        "tr": 'Akşam ve cumartesi zammı kalemlere dahildir.',
+        "es": 'El recargo de tarde y sábado está incluido en las partidas.'},
     'Anfahrt, Einrichten und Schutzmaßnahmen': {
         "en": 'Travel, set-up and protective measures', "tr": 'Yol, hazırlık ve koruma önlemleri',
         "es": 'Desplazamiento, preparación y medidas de protección'},
@@ -4587,6 +5367,1422 @@ ESTIMATE_STRINGS: dict[str, dict[str, str]] = {
         "en": 'Material', "tr": 'Malzeme',
         "es": 'Material'},
 }
+
+# ── Wave C: Dach, Heizung, Solar & more ─────────────────────────────────
+#
+# The rows for the forms, positions and notes of the Dach, Heizung, Solar,
+# Metallbau, Gerüst, Kfz, Fahrrad, Gutachter and Rauchfangkehrer templates
+# (catalogue Wave C). One block, merged into the tables above, so a family's
+# translations can be reviewed in one place.
+_GEBAEUDE_WAVE_C: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Flachdach sanieren (Bitumen 2-lagig)': {
+            "en": 'Flat roof renewal (bitumen, two layers)', "tr": 'Düz çatı yenileme (bitüm, iki kat)',
+            "es": 'Renovación de cubierta plana (betún, dos capas)'},
+        'Räder- oder Reifenwechsel (4 Räder)': {
+            "en": 'Wheel or tyre change (4 wheels)', "tr": 'Jant veya lastik değişimi (4 tekerlek)',
+            "es": 'Cambio de ruedas o neumáticos (4 ruedas)'},
+        'Fahrrad-Inspektion': {
+            "en": 'Bicycle inspection', "tr": 'Bisiklet bakımı',
+            "es": 'Revisión de bicicleta'},
+    },
+    "QUESTIONS": {
+        'Neue Deckung': {"en": 'New roof covering', "tr": 'Yeni çatı kaplaması', "es": 'Nueva cubrición'},
+        'Dachform': {"en": 'Roof shape', "tr": 'Çatı biçimi', "es": 'Forma de la cubierta'},
+        'Alte Deckung': {"en": 'Old roof covering', "tr": 'Eski çatı kaplaması', "es": 'Cubrición antigua'},
+        'Fallrohre': {"en": 'Downpipes', "tr": 'Yağmur iniş boruları', "es": 'Bajantes'},
+        'Standrohr und Anschluss an die Grundleitung erneuern': {
+            "en": 'Renew the downpipe shoe and connection to the drain',
+            "tr": 'Dip borusunu ve kanal bağlantısını yenile',
+            "es": 'Renovar el tubo de pie y la conexión al colector'},
+        'Randabschluss (Attika)': {"en": 'Roof edge (parapet)', "tr": 'Çatı kenarı (parapet)',
+                                   "es": 'Remate de borde (peto)'},
+        'Dachgully und Notüberlauf erneuern': {
+            "en": 'Renew roof outlet and emergency overflow',
+            "tr": 'Çatı süzgecini ve taşma ağzını yenile',
+            "es": 'Renovar sumidero y rebosadero de emergencia'},
+        'Neuer Heizkörper': {"en": 'New radiator', "tr": 'Yeni radyatör', "es": 'Radiador nuevo'},
+        'Anschluss': {"en": 'Connection', "tr": 'Bağlantı', "es": 'Conexión'},
+        'Thermostatventil': {"en": 'Thermostatic valve', "tr": 'Termostatik vana',
+                             "es": 'Válvula termostática'},
+        'Alter Heizkörper': {"en": 'Old radiator', "tr": 'Eski radyatör', "es": 'Radiador antiguo'},
+        'Verlegeabstand': {"en": 'Pipe spacing', "tr": 'Boru aralığı', "es": 'Separación de tubos'},
+        'Wärmeabgabe im Haus': {"en": 'Heat emitters in the house', "tr": 'Evdeki ısı yayıcılar',
+                                "es": 'Emisores de calor en la vivienda'},
+        'Heizleistung': {"en": 'Heating output', "tr": 'Isıtma gücü', "es": 'Potencia calorífica'},
+        'Altanlage': {"en": 'Existing system', "tr": 'Mevcut sistem', "es": 'Instalación existente'},
+        'Zählerschrank muss ertüchtigt werden': {
+            "en": 'Meter cabinet needs upgrading', "tr": 'Sayaç panosu güçlendirilmeli',
+            "es": 'Hay que adecuar el cuadro de contadores'},
+        'Boden vor dem Ofen': {"en": 'Floor in front of the stove', "tr": 'Sobanın önündeki zemin',
+                               "es": 'Suelo delante de la estufa'},
+        'Ofen zum Aufstellort': {"en": 'Getting the stove into place', "tr": 'Sobanın yerine taşınması',
+                                 "es": 'Llevar la estufa a su sitio'},
+        'Anschluss am Kamin': {"en": 'Connection to the chimney', "tr": 'Bacaya bağlantı',
+                               "es": 'Conexión a la chimenea'},
+        'Rauchrohr': {"en": 'Flue pipe', "tr": 'Duman borusu', "es": 'Tubo de humos'},
+        'Dacheindeckung': {"en": 'Roof covering', "tr": 'Çatı kaplaması', "es": 'Cubrición del tejado'},
+        'Zählerschrank muss erneuert werden': {
+            "en": 'Meter cabinet needs replacing', "tr": 'Sayaç panosu yenilenmeli',
+            "es": 'Hay que renovar el cuadro de contadores'},
+        'Befestigung': {"en": 'Fixing', "tr": 'Sabitleme', "es": 'Fijación'},
+        'Netz oder Plane': {"en": 'Net or sheeting', "tr": 'File veya branda', "es": 'Red o lona'},
+        'Standzeit': {"en": 'Hire period', "tr": 'Kiralama süresi', "es": 'Tiempo de montaje'},
+        'Fahrzeugklasse': {"en": 'Vehicle class', "tr": 'Araç sınıfı', "es": 'Categoría del vehículo'},
+        'Leistung': {"en": 'Service', "tr": 'Hizmet', "es": 'Servicio'},
+        'RDKS-Sensoren anlernen': {"en": 'Program TPMS sensors', "tr": 'TPMS sensörlerini tanıt',
+                                   "es": 'Programar sensores TPMS'},
+        'E-Bike (Software, Motor und Akku prüfen)': {
+            "en": 'E-bike (check software, motor and battery)',
+            "tr": 'E-bisiklet (yazılım, motor ve akü kontrolü)',
+            "es": 'Bicicleta eléctrica (revisar software, motor y batería)'},
+    },
+    "OPTIONS": {
+        'Tondachziegel (Falzziegel)': {"en": 'Clay tiles (interlocking)', "tr": 'Kil kiremit (geçmeli)',
+                                       "es": 'Teja cerámica (de encaje)'},
+        'Betondachstein': {"en": 'Concrete tiles', "tr": 'Beton kiremit', "es": 'Teja de hormigón'},
+        'Biberschwanz': {"en": 'Plain tiles (beaver tail)', "tr": 'Kunduz kuyruğu kiremit',
+                         "es": 'Teja plana (cola de castor)'},
+        'Schiefer': {"en": 'Slate', "tr": 'Arduvaz', "es": 'Pizarra'},
+        'Satteldach oder Pultdach': {"en": 'Gable or mono-pitch roof', "tr": 'Beşik veya tek eğimli çatı',
+                                     "es": 'Cubierta a dos aguas o a un agua'},
+        'Walmdach, Gauben oder Kehlen': {"en": 'Hip roof, dormers or valleys',
+                                         "tr": 'Kırma çatı, çatı penceresi veya dere',
+                                         "es": 'Cubierta a cuatro aguas, buhardillas o limahoyas'},
+        'Ziegel oder Betonstein': {"en": 'Clay or concrete tiles', "tr": 'Kil veya beton kiremit',
+                                   "es": 'Teja cerámica o de hormigón'},
+        'Faserzementplatten (vor 1990)': {"en": 'Fibre-cement sheets (before 1990)',
+                                          "tr": 'Lifli çimento levhalar (1990 öncesi)',
+                                          "es": 'Placas de fibrocemento (anteriores a 1990)'},
+        'Fallrohre werden mit erneuert': {"en": 'Downpipes are renewed too',
+                                          "tr": 'İniş boruları da yenilenir',
+                                          "es": 'También se renuevan las bajantes'},
+        'Nur die Rinne, Fallrohre bleiben': {"en": 'Gutter only, downpipes stay',
+                                             "tr": 'Sadece oluk, iniş boruları kalır',
+                                             "es": 'Solo el canalón, las bajantes se quedan'},
+        'Titanzink': {"en": 'Titanium zinc', "tr": 'Titanyum çinko', "es": 'Zinc titanio'},
+        'Altaufbau entfernen, neu dämmen und abdichten': {
+            "en": 'Remove old build-up, insulate and waterproof anew',
+            "tr": 'Eski katmanları sök, yeniden yalıt ve su yalıtımı yap',
+            "es": 'Retirar el paquete antiguo, aislar e impermeabilizar de nuevo'},
+        'Neue Dämmung und Abdichtung auf den Bestand': {
+            "en": 'New insulation and waterproofing on the existing roof',
+            "tr": 'Mevcut çatı üzerine yeni yalıtım ve su yalıtımı',
+            "es": 'Nuevo aislamiento e impermeabilización sobre lo existente'},
+        'Nur neue Abdichtung auf den Bestand': {
+            "en": 'New waterproofing only, on the existing roof',
+            "tr": 'Sadece mevcut çatı üzerine yeni su yalıtımı',
+            "es": 'Solo nueva impermeabilización sobre lo existente'},
+        'Bestehender Randabschluss bleibt': {"en": 'Existing roof edge stays',
+                                             "tr": 'Mevcut çatı kenarı kalır',
+                                             "es": 'Se mantiene el remate existente'},
+        'Attika-Abdeckung aus Blech erneuern': {"en": 'Renew metal parapet capping',
+                                                "tr": 'Metal parapet kapağını yenile',
+                                                "es": 'Renovar la albardilla metálica del peto'},
+        'Flachheizkörper Typ 22 (Standard)': {"en": 'Panel radiator type 22 (standard)',
+                                              "tr": 'Panel radyatör tip 22 (standart)',
+                                              "es": 'Radiador de panel tipo 22 (estándar)'},
+        'Flachheizkörper Typ 11 (einlagig)': {"en": 'Panel radiator type 11 (single)',
+                                              "tr": 'Panel radyatör tip 11 (tek panel)',
+                                              "es": 'Radiador de panel tipo 11 (simple)'},
+        'Flachheizkörper Typ 33 (dreilagig)': {"en": 'Panel radiator type 33 (triple)',
+                                               "tr": 'Panel radyatör tip 33 (üç panel)',
+                                               "es": 'Radiador de panel tipo 33 (triple)'},
+        'Badheizkörper': {"en": 'Bathroom radiator', "tr": 'Banyo radyatörü', "es": 'Radiador de baño'},
+        'Designheizkörper': {"en": 'Designer radiator', "tr": 'Dekoratif radyatör',
+                             "es": 'Radiador de diseño'},
+        'Anschlussmaß passt': {"en": 'Connection spacing fits', "tr": 'Bağlantı ölçüsü uyuyor',
+                               "es": 'La distancia de conexión coincide'},
+        'Anschluss muss angepasst werden': {"en": 'Connection needs adapting',
+                                            "tr": 'Bağlantının uyarlanması gerekiyor',
+                                            "es": 'Hay que adaptar la conexión'},
+        'Neues voreinstellbares Ventil': {"en": 'New pre-settable valve', "tr": 'Yeni ön ayarlı vana',
+                                          "es": 'Válvula nueva preajustable'},
+        'Vorhandenes Ventil bleibt': {"en": 'Existing valve stays', "tr": 'Mevcut vana kalır',
+                                      "es": 'Se mantiene la válvula existente'},
+        'Stahl-Flachheizkörper': {"en": 'Steel panel radiator', "tr": 'Çelik panel radyatör',
+                                  "es": 'Radiador de panel de acero'},
+        'Gussradiator (schwer)': {"en": 'Cast-iron radiator (heavy)', "tr": 'Döküm radyatör (ağır)',
+                                  "es": 'Radiador de fundición (pesado)'},
+        'Rohboden, alter Estrich ist schon entfernt': {
+            "en": 'Bare slab, old screed already removed',
+            "tr": 'Kaba zemin, eski şap zaten sökülmüş',
+            "es": 'Forjado desnudo, solera antigua ya retirada'},
+        'Belag und alter Estrich müssen erst entfernt werden': {
+            "en": 'Floor covering and old screed must be removed first',
+            "tr": 'Önce kaplama ve eski şap sökülmeli',
+            "es": 'Primero hay que retirar el pavimento y la solera antigua'},
+        'Standard (etwa 15 cm)': {"en": 'Standard (about 15 cm)', "tr": 'Standart (yaklaşık 15 cm)',
+                                  "es": 'Estándar (unos 15 cm)'},
+        'Eng (etwa 10 cm, Bad oder Altbau)': {"en": 'Close (about 10 cm, bathroom or old building)',
+                                              "tr": 'Sık (yaklaşık 10 cm, banyo veya eski bina)',
+                                              "es": 'Junta (unos 10 cm, baño o edificio antiguo)'},
+        'Noppenplatte': {"en": 'Studded panel', "tr": 'Kabaralı plaka', "es": 'Placa de tetones'},
+        'Tackersystem': {"en": 'Tacker system', "tr": 'Zımbalı sistem', "es": 'Sistema de grapado'},
+        'Trockensystem mit Wärmeleitblechen': {"en": 'Dry system with heat-conducting plates',
+                                               "tr": 'Isı iletim saclı kuru sistem',
+                                               "es": 'Sistema seco con chapas difusoras'},
+        'Heizkörper (höhere Vorlauftemperatur)': {"en": 'Radiators (higher flow temperature)',
+                                                  "tr": 'Radyatörler (yüksek gidiş sıcaklığı)',
+                                                  "es": 'Radiadores (mayor temperatura de impulsión)'},
+        'Fußbodenheizung (Niedertemperatur)': {"en": 'Underfloor heating (low temperature)',
+                                               "tr": 'Yerden ısıtma (düşük sıcaklık)',
+                                               "es": 'Suelo radiante (baja temperatura)'},
+        '9 bis 12 kW (Einfamilienhaus)': {"en": '9 to 12 kW (detached house)',
+                                          "tr": '9 ila 12 kW (müstakil ev)',
+                                          "es": '9 a 12 kW (vivienda unifamiliar)'},
+        'Bis 8 kW': {"en": 'Up to 8 kW', "tr": '8 kW’a kadar', "es": 'Hasta 8 kW'},
+        '13 bis 16 kW': {"en": '13 to 16 kW', "tr": '13 ila 16 kW', "es": '13 a 16 kW'},
+        'Gas- oder Ölkessel ohne Tank': {"en": 'Gas or oil boiler without tank',
+                                         "tr": 'Tanksız gaz veya yağ kazanı',
+                                         "es": 'Caldera de gas o gasóleo sin depósito'},
+        'Ölkessel mit Tank': {"en": 'Oil boiler with tank', "tr": 'Tanklı yağ kazanı',
+                              "es": 'Caldera de gasóleo con depósito'},
+        'Keine Altanlage (Neubau)': {"en": 'No existing system (new build)',
+                                     "tr": 'Mevcut sistem yok (yeni bina)',
+                                     "es": 'Sin instalación existente (obra nueva)'},
+        'Brennbar (Holz, Laminat, Teppich)': {"en": 'Combustible (wood, laminate, carpet)',
+                                              "tr": 'Yanıcı (ahşap, laminat, halı)',
+                                              "es": 'Combustible (madera, laminado, moqueta)'},
+        'Nicht brennbar (Fliesen, Stein)': {"en": 'Non-combustible (tiles, stone)',
+                                            "tr": 'Yanmaz (fayans, taş)',
+                                            "es": 'No combustible (baldosa, piedra)'},
+        'Wird von uns hingetragen und aufgestellt': {"en": 'We carry it in and set it up',
+                                                     "tr": 'Biz taşır ve kurarız',
+                                                     "es": 'La llevamos e instalamos nosotros'},
+        'Steht bereits am Aufstellort': {"en": 'Already in place', "tr": 'Zaten yerinde duruyor',
+                                         "es": 'Ya está en su sitio'},
+        'Anschlussöffnung mit Wandfutter vorhanden': {"en": 'Opening with wall sleeve already there',
+                                                      "tr": 'Duvar kovanlı bağlantı açıklığı mevcut',
+                                                      "es": 'Ya hay abertura con manguito de pared'},
+        'Kamin muss angebohrt werden, neues Wandfutter': {
+            "en": 'Chimney must be drilled, new wall sleeve',
+            "tr": 'Baca delinmeli, yeni duvar kovanı',
+            "es": 'Hay que perforar la chimenea, manguito nuevo'},
+        'Kurz und gerade': {"en": 'Short and straight', "tr": 'Kısa ve düz', "es": 'Corto y recto'},
+        'Länger oder mit Bögen': {"en": 'Longer or with bends', "tr": 'Daha uzun veya dirsekli',
+                                  "es": 'Más largo o con codos'},
+        'Blech- oder Trapezdach': {"en": 'Metal or trapezoidal sheet roof', "tr": 'Sac veya trapez çatı',
+                                   "es": 'Cubierta de chapa o chapa grecada'},
+        'Biber, Schiefer oder Faserzement': {"en": 'Plain tiles, slate or fibre cement',
+                                             "tr": 'Kunduz kuyruğu, arduvaz veya lifli çimento',
+                                             "es": 'Teja plana, pizarra o fibrocemento'},
+        'Stahl feuerverzinkt': {"en": 'Hot-dip galvanised steel', "tr": 'Sıcak daldırma galvanizli çelik',
+                                "es": 'Acero galvanizado en caliente'},
+        'Edelstahl': {"en": 'Stainless steel', "tr": 'Paslanmaz çelik', "es": 'Acero inoxidable'},
+        'Edelstahl mit Glasfüllung': {"en": 'Stainless steel with glass infill',
+                                      "tr": 'Cam dolgulu paslanmaz çelik',
+                                      "es": 'Acero inoxidable con relleno de vidrio'},
+        'Von oben aufgesetzt': {"en": 'Top-mounted', "tr": 'Üstten monte', "es": 'Anclado por arriba'},
+        'Seitlich an der Deckenstirn': {"en": 'Side-mounted on the slab edge',
+                                        "tr": 'Döşeme alnına yandan', "es": 'Lateral en el canto del forjado'},
+        'Durch eine Wärmedämmung (Spezialanker)': {"en": 'Through insulation (special anchors)',
+                                                   "tr": 'Isı yalıtımı içinden (özel ankraj)',
+                                                   "es": 'A través del aislamiento (anclajes especiales)'},
+        '4 Wochen (im Preis)': {"en": '4 weeks (included)', "tr": '4 hafta (fiyata dahil)',
+                                "es": '4 semanas (incluidas)'},
+        '6 Wochen': {"en": '6 weeks', "tr": '6 hafta', "es": '6 semanas'},
+        '8 Wochen': {"en": '8 weeks', "tr": '8 hafta', "es": '8 semanas'},
+        '12 Wochen': {"en": '12 weeks', "tr": '12 hafta', "es": '12 semanas'},
+        'Ein Schadensbild': {"en": 'One type of damage', "tr": 'Tek hasar türü', "es": 'Un tipo de daño'},
+        'Mehrere Schadensbilder oder ganzes Gebäude': {
+            "en": 'Several types of damage or the whole building',
+            "tr": 'Birden fazla hasar türü veya tüm bina',
+            "es": 'Varios tipos de daño o todo el edificio'},
+        'Kompakt- und Mittelklasse': {"en": 'Compact and mid-size', "tr": 'Kompakt ve orta sınıf',
+                                      "es": 'Compacto y gama media'},
+        'Kleinwagen': {"en": 'Small car', "tr": 'Küçük otomobil', "es": 'Utilitario'},
+        'SUV, Transporter oder Sonderöl': {"en": 'SUV, van or special oil',
+                                           "tr": 'SUV, kamyonet veya özel yağ',
+                                           "es": 'SUV, furgoneta o aceite especial'},
+        'Räderwechsel (Kompletträder umstecken)': {"en": 'Wheel change (swap complete wheels)',
+                                                   "tr": 'Jant değişimi (komple tekerlekleri değiştir)',
+                                                   "es": 'Cambio de ruedas (ruedas completas)'},
+        'Reifenwechsel (Reifen auf die Felgen montieren und wuchten)': {
+            "en": 'Tyre change (mount tyres on rims and balance)',
+            "tr": 'Lastik değişimi (lastikleri jantlara tak ve balans yap)',
+            "es": 'Cambio de neumáticos (montar en llanta y equilibrar)'},
+        'Standard-Inspektion': {"en": 'Standard inspection', "tr": 'Standart bakım',
+                                "es": 'Revisión estándar'},
+        'Große Inspektion (Lager und Naben zerlegen und fetten)': {
+            "en": 'Major inspection (strip and grease bearings and hubs)',
+            "tr": 'Büyük bakım (rulman ve göbekleri sök ve yağla)',
+            "es": 'Revisión completa (desmontar y engrasar rodamientos y bujes)'},
+    },
+    "QUOTE_LINES": {
+        'First, Grat und Ortgang (anteilig je m²)': {
+            "en": 'Ridge, hip and verge (pro rata per m²)', "tr": 'Mahya, kırma ve saçak kenarı (m² başına oransal)',
+            "es": 'Cumbrera, limatesa y borde lateral (proporcional por m²)'},
+        'Altrinne und Fallrohre demontieren': {"en": 'Remove old gutter and downpipes',
+                                               "tr": 'Eski oluğu ve iniş borularını sök',
+                                               "es": 'Desmontar canalón y bajantes antiguos'},
+        'Rinne mit Haken, Stutzen und Endböden': {"en": 'Gutter with hangers, outlets and end caps',
+                                                  "tr": 'Askı, ağız ve kapaklarıyla oluk',
+                                                  "es": 'Canalón con ganchos, embocaduras y tapas'},
+        'Fallrohr montieren (etwa 1 m je m Rinne)': {"en": 'Fit downpipe (about 1 m per m of gutter)',
+                                                     "tr": 'İniş borusu montajı (oluk metresi başına yaklaşık 1 m)',
+                                                     "es": 'Montar bajante (aprox. 1 m por m de canalón)'},
+        'Altabdichtung abtragen und entsorgen': {"en": 'Strip and dispose of old waterproofing',
+                                                 "tr": 'Eski su yalıtımını sök ve bertaraf et',
+                                                 "es": 'Retirar y eliminar la impermeabilización antigua'},
+        'Untergrund vorbereiten, Voranstrich': {"en": 'Prepare substrate, primer',
+                                                "tr": 'Zemini hazırla, astar', "es": 'Preparar el soporte, imprimación'},
+        'Dampfsperre': {"en": 'Vapour barrier', "tr": 'Buhar kesici', "es": 'Barrera de vapor'},
+        'Gefälledämmung verlegen': {"en": 'Lay tapered insulation', "tr": 'Eğimli yalıtım döşe',
+                                    "es": 'Colocar aislamiento con pendiente'},
+        'Anfahrt': {"en": 'Travel', "tr": 'Yol', "es": 'Desplazamiento'},
+        'Anfahrt, Anlage entleeren, wieder befüllen und entlüften': {
+            "en": 'Travel, drain, refill and bleed the system',
+            "tr": 'Yol, tesisatı boşalt, yeniden doldur ve havasını al',
+            "es": 'Desplazamiento, vaciar, rellenar y purgar la instalación'},
+        'Systemplatte und Randdämmstreifen verlegen': {"en": 'Lay system panel and edge insulation strip',
+                                                       "tr": 'Sistem plakası ve kenar yalıtım şeridini döşe',
+                                                       "es": 'Colocar placa de sistema y banda perimetral'},
+        'Heizkreisverteiler, Stellantriebe und Druckprobe (anteilig je m²)': {
+            "en": 'Manifold, actuators and pressure test (pro rata per m²)',
+            "tr": 'Kollektör, aktüatörler ve basınç testi (m² başına oransal)',
+            "es": 'Colector, actuadores y prueba de presión (proporcional por m²)'},
+        'Fundament, Kondensatablauf und Wanddurchführung': {
+            "en": 'Base, condensate drain and wall penetration',
+            "tr": 'Temel, yoğuşma suyu tahliyesi ve duvar geçişi',
+            "es": 'Bancada, desagüe de condensados y paso de muro'},
+        'Aufstellung, Hydraulik und Elektroanschluss': {
+            "en": 'Installation, hydraulics and electrical connection',
+            "tr": 'Kurulum, hidrolik ve elektrik bağlantısı',
+            "es": 'Instalación, hidráulica y conexión eléctrica'},
+        'Hydraulischer Abgleich': {"en": 'Hydraulic balancing', "tr": 'Hidrolik dengeleme',
+                                   "es": 'Equilibrado hidráulico'},
+        'Ofen anliefern, tragen und aufstellen': {"en": 'Deliver, carry in and set up the stove',
+                                                  "tr": 'Sobayı getir, taşı ve kur',
+                                                  "es": 'Entregar, subir e instalar la estufa'},
+        'DC-Verkabelung': {"en": 'DC wiring', "tr": 'DC kablolama', "es": 'Cableado de CC'},
+        'Fixkosten je Anlage: AC-Anschluss, Inbetriebnahme, Anmeldung (ohne Netzbetreiber-Entgelte)': {
+            "en": 'Fixed cost per system: AC connection, commissioning, registration (grid operator fees excluded)',
+            "tr": 'Sistem başına sabit maliyet: AC bağlantısı, devreye alma, kayıt (şebeke işletmecisi ücretleri hariç)',
+            "es": 'Coste fijo por instalación: conexión de CA, puesta en marcha, alta (sin tasas de la distribuidora)'},
+        'Anfahrt und Unterlagen sichten': {"en": 'Travel and reviewing documents',
+                                           "tr": 'Yol ve belgelerin incelenmesi',
+                                           "es": 'Desplazamiento y revisión de documentos'},
+        'Anfahrt, Aufmaß vor Ort und Einrichten': {"en": 'Travel, on-site measuring and setting up',
+                                                   "tr": 'Yol, yerinde ölçü ve hazırlık',
+                                                   "es": 'Desplazamiento, medición in situ y preparación'},
+        'Transport und Anfahrt': {"en": 'Transport and travel', "tr": 'Nakliye ve yol',
+                                  "es": 'Transporte y desplazamiento'},
+        'Fahrzeugannahme und Dokumentation': {"en": 'Vehicle check-in and documentation',
+                                              "tr": 'Araç kabulü ve kayıt',
+                                              "es": 'Recepción del vehículo y documentación'},
+        'Räder umstecken und Luftdruck prüfen': {"en": 'Swap wheels and check tyre pressure',
+                                                 "tr": 'Tekerlekleri değiştir ve lastik basıncını kontrol et',
+                                                 "es": 'Cambiar ruedas y comprobar la presión'},
+        'Fahrradannahme und Probefahrt': {"en": 'Bike check-in and test ride',
+                                          "tr": 'Bisiklet kabulü ve test sürüşü',
+                                          "es": 'Recepción de la bici y prueba'},
+        'Inspektion: Schaltung, Bremsen und Lager einstellen': {
+            "en": 'Inspection: adjust gears, brakes and bearings',
+            "tr": 'Bakım: vites, fren ve rulman ayarı',
+            "es": 'Revisión: ajustar cambio, frenos y rodamientos'},
+    },
+    "NOTES": {
+        'Abnahme und Bescheinigung durch den Schornsteinfeger sind nicht enthalten.': {
+            "en": 'Acceptance and certification by the chimney sweep are not included.',
+            "tr": 'Baca temizleyicisinin kabulü ve belgesi dahil değildir.',
+            "es": 'La inspección y el certificado del deshollinador no están incluidos.'},
+        'Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen und Entsorgen der Altdeckung sind nicht enthalten; sie erfolgen durch einen dafür zugelassenen Fachbetrieb.': {
+            "en": 'Fibre-cement sheets from before 1990 may contain asbestos. Removing and disposing of the old covering is not included; it is done by a specialist firm licensed for it.',
+            "tr": '1990 öncesine ait lifli çimento levhalar asbest içerebilir. Eski kaplamanın sökülmesi ve bertarafı dahil değildir; bu iş için yetkili bir uzman firma tarafından yapılır.',
+            "es": 'Las placas de fibrocemento anteriores a 1990 pueden contener amianto. La retirada y eliminación de la cubrición antigua no están incluidas; las realiza una empresa especializada autorizada.'},
+        'Entleeren, Reinigen und Entsorgen des Öltanks sind nicht enthalten und werden gesondert angeboten.': {
+            "en": 'Emptying, cleaning and disposing of the oil tank are not included and are quoted separately.',
+            "tr": 'Yağ tankının boşaltılması, temizlenmesi ve bertarafı dahil değildir; ayrıca teklif edilir.',
+            "es": 'El vaciado, la limpieza y la eliminación del depósito de gasóleo no están incluidos y se presupuestan aparte.'},
+        'Das Entfernen von Bodenbelag und altem Estrich ist im Preis berücksichtigt.': {
+            "en": 'Removing the floor covering and old screed is included in the price.',
+            "tr": 'Zemin kaplaması ve eski şapın sökülmesi fiyata dahildir.',
+            "es": 'La retirada del pavimento y de la solera antigua está incluida en el precio.'},
+    },
+}
+for _name, _rows in _GEBAEUDE_WAVE_C.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave C row duplicates an existing row"
+    _table.update(_rows)
+
+# ── Wave D words (agent "words"): per-country labels and notes, and what a
+# lead form asks a customer (buyer questions, photo requests). One block,
+# merged into the tables below like the Wave C blocks. ─────────────────────
+_WORDS_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Fensterbrett Naturstein tauschen': {
+            "en": 'Replace a natural stone sill', "tr": 'Doğal taş denizlik değişimi',
+            "es": 'Sustituir alféizar de piedra natural'},
+        'Vorbau-Rollbalken nachrüsten, elektrisch': {
+            "en": 'Retrofit an external roller shutter (electric)', "tr": 'Dış panjur ekleme (elektrikli)',
+            "es": 'Añadir persiana exterior (eléctrica)'},
+        'Vorbaurollladen nachrüsten, elektrisch': {
+            "en": 'Retrofit an external roller shutter (electric)', "tr": 'Dış panjur ekleme (elektrikli)',
+            "es": 'Añadir persiana exterior (eléctrica)'},
+        'Rollbalken reparieren oder Gurt tauschen': {
+            "en": 'Repair a roller shutter or replace the strap', "tr": 'Panjur onarımı veya kayış değişimi',
+            "es": 'Reparar persiana o cambiar la cinta'},
+        'Rollladen reparieren oder Gurt tauschen': {
+            "en": 'Repair a roller shutter or replace the strap', "tr": 'Panjur onarımı veya kayış değişimi',
+            "es": 'Reparar persiana o cambiar la cinta'},
+        'Stiegenhausreinigung (pro Besuch)': {
+            "en": 'Stairwell cleaning (per visit)', "tr": 'Merdiven boşluğu temizliği (ziyaret başına)',
+            "es": 'Limpieza de escaleras (por visita)'},
+        'Treppenhausreinigung (pro Besuch)': {
+            "en": 'Stairwell cleaning (per visit)', "tr": 'Merdiven boşluğu temizliği (ziyaret başına)',
+            "es": 'Limpieza de escaleras (por visita)'},
+        'Kleine Inspektion (Öl und Filter)': {
+            "en": 'Minor service (oil and filters)', "tr": 'Küçük bakım (yağ ve filtre)',
+            "es": 'Revisión menor (aceite y filtros)'},
+        'Boiler tauschen (Warmwasserspeicher)': {
+            "en": 'Replace a hot water cylinder', "tr": 'Termosifon değişimi',
+            "es": 'Sustituir acumulador de agua caliente'},
+        'Wartung Gastherme (jährlich)': {
+            "en": 'Gas boiler service (annual)', "tr": 'Gaz kombi bakımı (yıllık)',
+            "es": 'Mantenimiento de caldera de gas (anual)'},
+        'E-Check / Wiederholungsprüfung': {
+            "en": 'Electrical safety check (periodic inspection)', "tr": 'Elektrik kontrolü (periyodik muayene)',
+            "es": 'Revisión eléctrica (inspección periódica)'},
+        'Schornstein kehren und messen': {
+            "en": 'Chimney sweep and flue test', "tr": 'Baca temizliği ve ölçümü',
+            "es": 'Deshollinado y medición'},
+    },
+    "QUOTE_LINES": {
+        'Sesselleisten demontieren': {
+            "en": 'Remove the skirting', "tr": 'Süpürgelikleri sökme', "es": 'Retirar los rodapiés'},
+        'Sesselleisten montieren': {
+            "en": 'Fit the skirting', "tr": 'Süpürgelik montajı', "es": 'Colocar los rodapiés'},
+        'Sesselleisten ab- und wieder anbauen': {
+            "en": 'Remove and refit the skirting boards', "tr": 'Süpürgelikleri söküp yeniden takma',
+            "es": 'Desmontar y volver a montar los rodapiés'},
+        'Pölzung stellen': {
+            "en": 'Install propping', "tr": 'Destek kurma', "es": 'Colocar apeos'},
+        'Altes Fensterbrett entfernen': {
+            "en": 'Remove the old sill', "tr": 'Eski denizliği sökme', "es": 'Retirar el alféizar antiguo'},
+        'Fensterbrett innen und Fensterbank außen': {
+            "en": 'Window sills inside and outside', "tr": 'İç ve dış denizlik',
+            "es": 'Alféizares interior y exterior'},
+        'Vorbau-Rollbalken (Kasten, Panzer, Antrieb)': {
+            "en": 'External roller shutter (box, curtain, drive)', "tr": 'Dış panjur (kutu, lamel, tahrik)',
+            "es": 'Persiana exterior (cajón, lamas, accionamiento)'},
+        'Stiegenhaus reinigen': {
+            "en": 'Clean the stairwell', "tr": 'Merdiven boşluğunu temizleme', "es": 'Limpiar la escalera'},
+        'Boiler (Warmwasserspeicher)': {
+            "en": 'Hot-water cylinder', "tr": 'Sıcak su deposu', "es": 'Acumulador de agua caliente'},
+        'Rohrdämmung': {
+            "en": 'Pipe insulation', "tr": 'Boru yalıtımı', "es": 'Aislamiento de tuberías'},
+        'Messungen nach OVE E 8101': {
+            "en": 'Tests to OVE E 8101', "tr": "OVE E 8101'e göre ölçümler", "es": 'Mediciones según OVE E 8101'},
+        'Messungen nach DIN VDE 0105-100': {
+            "en": 'Tests to DIN VDE 0105-100', "tr": "DIN VDE 0105-100'e göre ölçümler",
+            "es": 'Mediciones según DIN VDE 0105-100'},
+        'Messung, Prüfprotokoll, Übergabe': {
+            "en": 'Measurement, test report, handover', "tr": 'Ölçüm, muayene raporu, teslim',
+            "es": 'Medición, informe de inspección y entrega'},
+        'Befallsermittlung und Ortung': {
+            "en": 'Infestation assessment and tracing', "tr": 'İstila tespiti ve konumlandırma',
+            "es": 'Evaluación de la plaga y localización'},
+    },
+    "QUESTIONS": {
+        # Per-country question labels.
+        'Neues Fensterbrett innen und Fensterbank außen': {
+            "en": 'New sills inside and outside', "tr": 'İç ve dış yeni denizlik',
+            "es": 'Alféizares nuevos interior y exterior'},
+        'Rollbalkenkasten': {
+            "en": 'Shutter box', "tr": 'Panjur kutusu', "es": 'Cajón de persiana'},
+        'Barrierefrei nach DIN 18040-2?': {
+            "en": 'Step-free to DIN 18040-2?', "tr": "DIN 18040-2'ye göre erişilebilir mi?",
+            "es": '¿Accesible según DIN 18040-2?'},
+        # Buyer questions: asked of a customer, not of the pro.
+        'Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)': {
+            "en": 'Roughly how many square metres of wall are there? (room perimeter times room height)',
+            "tr": 'Yaklaşık kaç metrekare duvar var? (oda çevresi çarpı oda yüksekliği)',
+            "es": '¿Cuántos metros cuadrados de pared hay, aproximadamente? (perímetro de la habitación por su altura)'},
+        'Wie groß ist die Wohnung (m² Wohnfläche)?': {
+            "en": 'How big is the flat (m² of living space)?', "tr": 'Daire ne kadar büyük (m² yaşam alanı)?',
+            "es": '¿Qué tamaño tiene la vivienda (m² de superficie útil)?'},
+        'Wie viele Quadratmeter Boden sind es ungefähr?': {
+            "en": 'Roughly how many square metres of floor are there?', "tr": 'Yaklaşık kaç metrekare zemin var?',
+            "es": '¿Cuántos metros cuadrados de suelo hay, aproximadamente?'},
+        'Wohnt während der Arbeiten jemand in der Wohnung?': {
+            "en": 'Will anyone be living in the flat during the work?', "tr": 'Çalışmalar sırasında dairede oturan biri olacak mı?',
+            "es": '¿Vivirá alguien en la vivienda durante las obras?'},
+        'In welchem Stock ist es, und gibt es einen Lift?': {
+            "en": 'Which floor is it on, and is there a lift?', "tr": 'Kaçıncı katta ve asansör var mı?',
+            "es": '¿En qué planta está y hay ascensor?'},
+        'Stehen noch Möbel im Raum?': {
+            "en": 'Is there still furniture in the room?', "tr": 'Odada hâlâ mobilya var mı?',
+            "es": '¿Sigue habiendo muebles en la habitación?'},
+        'Besorgen Sie das Material (Fliesen oder Bodenbelag) selbst?': {
+            "en": 'Will you buy the material (tiles or floor covering) yourself?',
+            "tr": 'Malzemeyi (fayans veya zemin kaplaması) kendiniz mi alacaksınız?',
+            "es": '¿Comprará usted mismo el material (baldosas o pavimento)?'},
+        'Besorgen Sie das neue Produkt selbst?': {
+            "en": 'Will you buy the new product yourself?', "tr": 'Yeni ürünü kendiniz mi alacaksınız?',
+            "es": '¿Comprará usted mismo el producto nuevo?'},
+        'Was liegt jetzt am Boden?': {
+            "en": 'What is on the floor now?', "tr": 'Zeminde şu an ne var?', "es": '¿Qué hay ahora en el suelo?'},
+        'In welchem Raum?': {
+            "en": 'In which room?', "tr": 'Hangi odada?', "es": '¿En qué habitación?'},
+        'In welchem Jahr wurde das Haus ungefähr gebaut?': {
+            "en": 'Roughly what year was the building built?', "tr": 'Bina yaklaşık hangi yılda inşa edildi?',
+            "es": '¿En qué año, aproximadamente, se construyó el edificio?'},
+        'Wann soll jemand kommen?': {
+            "en": 'When should someone come?', "tr": 'Biri ne zaman gelmeli?', "es": '¿Cuándo debe venir alguien?'},
+        'Wie viele Sicherungen hat der Sicherungskasten ungefähr?': {
+            "en": 'Roughly how many fuses or breakers does the fuse box have?',
+            "tr": 'Sigorta kutusunda yaklaşık kaç sigorta var?',
+            "es": '¿Cuántos fusibles o automáticos tiene el cuadro, aproximadamente?'},
+        'Wie sehen die Wände jetzt aus?': {
+            "en": 'What do the walls look like now?', "tr": 'Duvarlar şu an nasıl görünüyor?',
+            "es": '¿Cómo están ahora las paredes?'},
+        'Wie hoch sind die Räume?': {
+            "en": 'How high are the rooms?', "tr": 'Odaların yüksekliği ne kadar?', "es": '¿Qué altura tienen las habitaciones?'},
+        'Soll eine deutlich andere Farbe als bisher an die Wände?': {
+            "en": 'Should the walls get a clearly different colour from now?',
+            "tr": 'Duvarlara şimdikinden belirgin şekilde farklı bir renk mi sürülecek?',
+            "es": '¿Se pintarán las paredes de un color claramente distinto del actual?'},
+        'Wie viele Quadratmeter Fassade sind es ungefähr?': {
+            "en": 'Roughly how many square metres of façade are there?', "tr": 'Yaklaşık kaç metrekare cephe var?',
+            "es": '¿Cuántos metros cuadrados de fachada hay, aproximadamente?'},
+        'Wie viele Geschosse hat das Haus?': {
+            "en": 'How many storeys does the building have?', "tr": 'Bina kaç katlı?', "es": '¿Cuántas plantas tiene el edificio?'},
+        'Färbt die Fassade ab, wenn Sie mit der Hand darüberstreichen?': {
+            "en": 'Does the façade leave a powder on your hand when you rub it?',
+            "tr": 'Cepheye elinizi sürdüğünüzde elinize boya geçiyor mu?',
+            "es": '¿Mancha la fachada la mano al pasarla por encima?'},
+        'Wie groß ist die befallene Fläche ungefähr (m²)?': {
+            "en": 'Roughly how large is the affected area (m²)?', "tr": 'Etkilenen alan yaklaşık ne kadar büyük (m²)?',
+            "es": '¿Qué tamaño tiene, aproximadamente, la superficie afectada (m²)?'},
+        'Gab es einen Wasserschaden?': {
+            "en": 'Has there been water damage?', "tr": 'Su hasarı oldu mu?', "es": '¿Ha habido daños por agua?'},
+        'Was soll gereinigt werden?': {
+            "en": 'What should be cleaned?', "tr": 'Neler temizlenmeli?', "es": '¿Qué hay que limpiar?'},
+        'Wie stark ist die Wohnung verschmutzt?': {
+            "en": 'How dirty is the flat?', "tr": 'Daire ne kadar kirli?', "es": '¿Qué grado de suciedad tiene la vivienda?'},
+        'Wie viele Quadratmeter Wand sollen gefliest werden?': {
+            "en": 'How many square metres of wall are to be tiled?', "tr": 'Kaç metrekare duvar fayansla kaplanacak?',
+            "es": '¿Cuántos metros cuadrados de pared hay que alicatar?'},
+        'Wie viele Meter Silikonfuge sind es ungefähr?': {
+            "en": 'Roughly how many metres of silicone joint are there?', "tr": 'Yaklaşık kaç metre silikon derz var?',
+            "es": '¿Cuántos metros de junta de silicona hay, aproximadamente?'},
+        'Ist die Fuge schwarz oder schimmelig?': {
+            "en": 'Is the joint black or mouldy?', "tr": 'Derz kararmış veya küflü mü?', "es": '¿Está la junta negra o con moho?'},
+        'Gibt es eine Fußbodenheizung?': {
+            "en": 'Is there underfloor heating?', "tr": 'Yerden ısıtma var mı?', "es": '¿Hay calefacción por suelo radiante?'},
+        'Wie stark ist der Boden abgenutzt?': {
+            "en": 'How worn is the floor?', "tr": 'Zemin ne kadar aşınmış?', "es": '¿Qué desgaste tiene el suelo?'},
+        'Wie viele Steckdosen sollen dazukommen?': {
+            "en": 'How many sockets should be added?', "tr": 'Kaç priz eklenmeli?', "es": '¿Cuántos enchufes hay que añadir?'},
+        'Woraus ist die Wand?': {
+            "en": 'What is the wall made of?', "tr": 'Duvar neden yapılmış?', "es": '¿De qué es la pared?'},
+        'Was ist passiert?': {
+            "en": 'What happened?', "tr": 'Ne oldu?', "es": '¿Qué ha pasado?'},
+        'Um welches Objekt geht es?': {
+            "en": 'What kind of property is it?', "tr": 'Söz konusu mülk ne?', "es": '¿De qué tipo de inmueble se trata?'},
+        'Wofür brauchen Sie die Prüfung?': {
+            "en": 'What do you need the inspection for?', "tr": 'Muayeneye ne için ihtiyacınız var?',
+            "es": '¿Para qué necesita la inspección?'},
+        'Wie viele Meter sind es vom Sicherungskasten bis zum Stellplatz?': {
+            "en": 'How many metres is it from the fuse box to the parking space?',
+            "tr": 'Sigorta kutusundan park yerine kaç metre var?',
+            "es": '¿Cuántos metros hay desde el cuadro eléctrico hasta la plaza de aparcamiento?'},
+        'Wo soll das Kabel laufen?': {
+            "en": 'Where should the cable run?', "tr": 'Kablo nereden geçmeli?', "es": '¿Por dónde debe ir el cable?'},
+        'Sollen wir die Wallbox mitbringen?': {
+            "en": 'Should we bring the wallbox?', "tr": 'Wallbox cihazını biz mi getirelim?', "es": '¿Llevamos nosotros el wallbox?'},
+        'Wie alt ist die Elektrik?': {
+            "en": 'How old is the wiring?', "tr": 'Elektrik tesisatı ne kadar eski?', "es": '¿Qué antigüedad tiene la instalación eléctrica?'},
+        'Wie viele Armaturen sollen getauscht werden?': {
+            "en": 'How many taps should be replaced?', "tr": 'Kaç batarya değiştirilmeli?', "es": '¿Cuántos grifos hay que cambiar?'},
+        'Welche Armatur?': {
+            "en": 'Which tap?', "tr": 'Hangi batarya?', "es": '¿Qué grifo?'},
+        'Laufen auch andere Abflüsse schlecht ab?': {
+            "en": 'Are other drains slow too?', "tr": 'Başka giderler de yavaş mı akıyor?', "es": '¿Desaguan mal también otros desagües?'},
+        'Was für ein WC haben Sie jetzt?': {
+            "en": 'What kind of toilet do you have now?', "tr": 'Şu an nasıl bir klozetiniz var?', "es": '¿Qué tipo de inodoro tiene ahora?'},
+        'Wo ist der Spülkasten?': {
+            "en": 'Where is the cistern?', "tr": 'Rezervuar nerede?', "es": '¿Dónde está la cisterna?'},
+        'Wie viele Liter fasst der Speicher? (steht am Typenschild)': {
+            "en": 'How many litres does the cylinder hold? (shown on the rating plate)',
+            "tr": 'Depo kaç litre? (etiket plakasında yazar)', "es": '¿Cuántos litros tiene el acumulador? (figura en la placa de características)'},
+        'Wie wird das Wasser erwärmt?': {
+            "en": 'How is the water heated?', "tr": 'Su nasıl ısıtılıyor?', "es": '¿Cómo se calienta el agua?'},
+        'Hängt der Speicher an der Wand oder steht er am Boden?': {
+            "en": 'Is the cylinder wall-hung or floor-standing?', "tr": 'Depo duvara mı asılı, yoksa yerde mi duruyor?',
+            "es": '¿El acumulador está colgado en la pared o apoyado en el suelo?'},
+        'Was für ein Gerät haben Sie?': {
+            "en": 'What kind of appliance do you have?', "tr": 'Nasıl bir cihazınız var?', "es": '¿Qué tipo de aparato tiene?'},
+        'Wann war die letzte Wartung?': {
+            "en": 'When was it last serviced?', "tr": 'Son bakım ne zaman yapıldı?', "es": '¿Cuándo fue el último mantenimiento?'},
+        'Soll die Dusche barrierefrei sein?': {
+            "en": 'Should the shower be step-free?', "tr": 'Duş engelsiz mi olmalı?', "es": '¿Debe la ducha ser accesible?'},
+        'Wie groß ist das Bad (m²)?': {
+            "en": 'How big is the bathroom (m²)?', "tr": 'Banyo ne kadar büyük (m²)?', "es": '¿Qué tamaño tiene el baño (m²)?'},
+        'Gibt es ein zweites Bad oder WC?': {
+            "en": 'Is there a second bathroom or toilet?', "tr": 'İkinci bir banyo veya tuvalet var mı?',
+            "es": '¿Hay un segundo baño o aseo?'},
+        'Wie groß ist die Rasenfläche ungefähr (m²)?': {
+            "en": 'Roughly how large is the lawn (m²)?', "tr": 'Çim alan yaklaşık ne kadar büyük (m²)?',
+            "es": '¿Qué tamaño tiene el césped, aproximadamente (m²)?'},
+        'Wie oft soll gemäht werden?': {
+            "en": 'How often should it be mown?', "tr": 'Ne sıklıkla biçilmeli?', "es": '¿Con qué frecuencia hay que cortarlo?'},
+        'Wie hoch ist das Gras jetzt?': {
+            "en": 'How long is the grass now?', "tr": 'Çimler şu an ne kadar uzun?', "es": '¿Qué altura tiene ahora la hierba?'},
+        'Wie lang ist die Hecke (Meter)?': {
+            "en": 'How long is the hedge (metres)?', "tr": 'Çit ne kadar uzun (metre)?', "es": '¿Qué longitud tiene el seto (metros)?'},
+        'Wie hoch ist die Hecke?': {
+            "en": 'How tall is the hedge?', "tr": 'Çit ne kadar yüksek?', "es": '¿Qué altura tiene el seto?'},
+        'Sollen wir den Schnitt mitnehmen?': {
+            "en": 'Should we take the cuttings away?', "tr": 'Kesilen dalları biz mi götürelim?', "es": '¿Nos llevamos los restos de poda?'},
+        'Wie viele Quadratmeter sollen gepflastert werden?': {
+            "en": 'How many square metres are to be paved?', "tr": 'Kaç metrekare döşenecek?', "es": '¿Cuántos metros cuadrados hay que pavimentar?'},
+        'Wofür wird die Fläche genutzt?': {
+            "en": 'What is the area used for?', "tr": 'Alan ne için kullanılıyor?', "es": '¿Para qué se usa la superficie?'},
+        'Was ist jetzt dort?': {
+            "en": 'What is there now?', "tr": 'Şu an orada ne var?', "es": '¿Qué hay ahora ahí?'},
+        'Wie viele Meter Dachrinne sind es ungefähr?': {
+            "en": 'Roughly how many metres of gutter are there?', "tr": 'Yaklaşık kaç metre oluk var?',
+            "es": '¿Cuántos metros de canalón hay, aproximadamente?'},
+        'Aus welchem Material soll die neue Rinne sein?': {
+            "en": 'What material should the new gutter be?', "tr": 'Yeni oluk hangi malzemeden olmalı?',
+            "es": '¿De qué material debe ser el canalón nuevo?'},
+        'Sollen auch die Fallrohre erneuert werden?': {
+            "en": 'Should the downpipes be replaced too?', "tr": 'Yağmur iniş boruları da yenilenmeli mi?',
+            "es": '¿Hay que cambiar también las bajantes?'},
+        'Wie viele Fenster sollen getauscht werden?': {
+            "en": 'How many windows should be replaced?', "tr": 'Kaç pencere değiştirilmeli?', "es": '¿Cuántas ventanas hay que cambiar?'},
+        'Wie groß sind die Fenster?': {
+            "en": 'How big are the windows?', "tr": 'Pencereler ne kadar büyük?', "es": '¿Qué tamaño tienen las ventanas?'},
+        'Welches Material soll der neue Rahmen haben?': {
+            "en": 'What material should the new frame be?', "tr": 'Yeni kasa hangi malzemeden olmalı?',
+            "es": '¿De qué material debe ser el marco nuevo?'},
+        'Heizen Sie jetzt mit Heizkörpern oder mit Fußbodenheizung?': {
+            "en": 'Do you heat with radiators or underfloor heating now?',
+            "tr": 'Şu an radyatörle mi yoksa yerden ısıtmayla mı ısınıyorsunuz?',
+            "es": '¿Calienta ahora con radiadores o con suelo radiante?'},
+        'Was für eine Heizung haben Sie jetzt?': {
+            "en": 'What heating do you have now?', "tr": 'Şu an nasıl bir ısıtma sisteminiz var?',
+            "es": '¿Qué calefacción tiene ahora?'},
+        # Photo requests.
+        'Den ganzen Raum, von der Tür aus fotografiert': {
+            "en": 'The whole room, taken from the door', "tr": 'Kapıdan çekilmiş, odanın tamamı',
+            "es": 'La habitación entera, fotografiada desde la puerta'},
+        'Jeden Raum einmal, von der Tür aus fotografiert': {
+            "en": 'Each room once, taken from the door', "tr": 'Her oda bir kez, kapıdan çekilmiş',
+            "es": 'Cada habitación una vez, fotografiada desde la puerta'},
+        'Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)': {
+            "en": 'Close-ups of any damage (cracks, stains, flaking paint)',
+            "tr": 'Hasarların yakından görüntüsü (çatlak, leke, kabaran boya)',
+            "es": 'Los daños de cerca (grietas, manchas, pintura desconchada)'},
+        'Den Boden, ganzer Raum': {
+            "en": 'The floor, whole room', "tr": 'Zemin, odanın tamamı', "es": 'El suelo, la habitación entera'},
+        'Türschwellen und Übergänge zu anderen Räumen': {
+            "en": 'Door thresholds and transitions to other rooms', "tr": 'Kapı eşikleri ve diğer odalara geçişler',
+            "es": 'Umbrales de puertas y transiciones a otras habitaciones'},
+        'Den geöffneten Sicherungskasten': {
+            "en": 'The fuse box, opened', "tr": 'Açık sigorta kutusu', "es": 'El cuadro eléctrico, abierto'},
+        'Das Typenschild des Geräts': {
+            "en": "The appliance's rating plate", "tr": 'Cihazın etiket plakası', "es": 'La placa de características del aparato'},
+        'Das ganze Gerät mit den Anschlüssen': {
+            "en": 'The whole appliance with its connections', "tr": 'Bağlantılarıyla birlikte cihazın tamamı',
+            "es": 'El aparato entero con sus conexiones'},
+        'Das ganze Bad, von der Tür aus fotografiert': {
+            "en": 'The whole bathroom, taken from the door', "tr": 'Kapıdan çekilmiş, banyonun tamamı',
+            "es": 'El baño entero, fotografiado desde la puerta'},
+        'Den Weg von der Straße oder vom Tor zum Garten': {
+            "en": 'The way from the street or gate to the garden', "tr": 'Sokaktan veya kapıdan bahçeye giden yol',
+            "es": 'El camino desde la calle o la puerta hasta el jardín'},
+        'Jede Hausseite ganz, aus etwas Abstand': {
+            "en": 'Each side of the building in full, from a little distance',
+            "tr": 'Binanın her cephesi tamamen, biraz uzaktan', "es": 'Cada lado del edificio entero, desde cierta distancia'},
+        'Die Oberfläche aus der Nähe, mit Schäden': {
+            "en": 'The surface close up, with any damage', "tr": 'Yüzeyin yakından görüntüsü, hasarlarla birlikte',
+            "es": 'La superficie de cerca, con los daños'},
+        'Den Schimmel aus der Nähe': {
+            "en": 'The mould close up', "tr": 'Küfün yakından görüntüsü', "es": 'El moho de cerca'},
+        'Die ganze Wand mit dem Befall, mit Fenster oder Ecke': {
+            "en": 'The whole affected wall, with the window or corner', "tr": 'Küflü duvarın tamamı, pencere veya köşeyle birlikte',
+            "es": 'La pared afectada entera, con la ventana o la esquina'},
+        'Küche und Bad, je ein Foto': {
+            "en": 'Kitchen and bathroom, one photo each', "tr": 'Mutfak ve banyo, birer fotoğraf',
+            "es": 'Cocina y baño, una foto de cada uno'},
+        'Die Wände, die gefliest werden sollen': {
+            "en": 'The walls to be tiled', "tr": 'Fayans döşenecek duvarlar', "es": 'Las paredes que hay que alicatar'},
+        'Armaturen und Anschlüsse an diesen Wänden': {
+            "en": 'Taps and connections on those walls', "tr": 'Bu duvarlardaki bataryalar ve bağlantılar',
+            "es": 'Los grifos y las conexiones de esas paredes'},
+        'Die Fugen aus der Nähe': {
+            "en": 'The joints close up', "tr": 'Derzlerin yakından görüntüsü', "es": 'Las juntas de cerca'},
+        'Den ganzen Bereich (Dusche, Wanne oder Küche)': {
+            "en": 'The whole area (shower, bath or kitchen)', "tr": 'Alanın tamamı (duş, küvet veya mutfak)',
+            "es": 'La zona entera (ducha, bañera o cocina)'},
+        'Abgenutzte Stellen aus der Nähe': {
+            "en": 'Worn spots close up', "tr": 'Aşınmış yerlerin yakından görüntüsü', "es": 'Las zonas desgastadas de cerca'},
+        'Die Stelle, an die die Steckdose kommen soll': {
+            "en": 'The spot where the socket should go', "tr": 'Prizin takılacağı yer', "es": 'El lugar donde debe ir el enchufe'},
+        'Den Stellplatz und die Wand, an die die Wallbox soll': {
+            "en": 'The parking space and the wall for the wallbox', "tr": "Park yeri ve wallbox'ın takılacağı duvar",
+            "es": 'La plaza de aparcamiento y la pared donde irá el wallbox'},
+        'Die Wand rund um den Sicherungskasten': {
+            "en": 'The wall around the fuse box', "tr": 'Sigorta kutusunun çevresindeki duvar',
+            "es": 'La pared alrededor del cuadro eléctrico'},
+        'Die Armatur und die Anschlüsse darunter': {
+            "en": 'The tap and the connections underneath', "tr": 'Batarya ve altındaki bağlantılar',
+            "es": 'El grifo y las conexiones de debajo'},
+        'Den Abfluss und den Siphon darunter': {
+            "en": 'The drain and the trap underneath', "tr": 'Gider ve altındaki sifon', "es": 'El desagüe y el sifón de debajo'},
+        'Das WC und den Raum': {
+            "en": 'The toilet and the room', "tr": 'Klozet ve oda', "es": 'El inodoro y la estancia'},
+        'Den Spülkasten oder die Drückerplatte': {
+            "en": 'The cistern or the flush plate', "tr": 'Rezervuar veya basma paneli', "es": 'La cisterna o el pulsador'},
+        'Die Wanne mit der Wand dahinter': {
+            "en": 'The bath with the wall behind it', "tr": 'Küvet ve arkasındaki duvar', "es": 'La bañera con la pared de detrás'},
+        'Jede Wand des Bads einzeln': {
+            "en": 'Each bathroom wall separately', "tr": 'Banyonun her duvarı ayrı ayrı', "es": 'Cada pared del baño por separado'},
+        'Den Rasen im Ganzen': {
+            "en": 'The whole lawn', "tr": 'Çimin tamamı', "es": 'El césped entero'},
+        'Die ganze Hecke von beiden Seiten': {
+            "en": 'The whole hedge from both sides', "tr": 'Çitin tamamı, iki taraftan', "es": 'El seto entero por ambos lados'},
+        'Die ganze Fläche': {
+            "en": 'The whole area', "tr": 'Alanın tamamı', "es": 'La superficie entera'},
+        'Die Rinne und die Fallrohre von unten': {
+            "en": 'The gutter and downpipes from below', "tr": 'Oluk ve iniş boruları, aşağıdan', "es": 'El canalón y las bajantes desde abajo'},
+        'Die Hausseite mit der Rinne, ganz im Bild': {
+            "en": 'The side of the building with the gutter, fully in frame',
+            "tr": 'Oluğun bulunduğu bina cephesi, tamamı kadrajda', "es": 'El lado del edificio con el canalón, entero en la foto'},
+        'Jedes Fenster von innen, ganz im Bild': {
+            "en": 'Each window from inside, fully in frame', "tr": 'Her pencere içeriden, tamamı kadrajda',
+            "es": 'Cada ventana desde dentro, entera en la foto'},
+        'Ein Fenster von außen': {
+            "en": 'One window from outside', "tr": 'Bir pencere dışarıdan', "es": 'Una ventana desde fuera'},
+        'Den Heizraum mit der alten Heizung': {
+            "en": 'The boiler room with the old heating', "tr": 'Eski ısıtma sistemiyle birlikte kazan dairesi',
+            "es": 'La sala de calderas con la calefacción antigua'},
+        'Die Außenwand, an der das Außengerät stehen könnte': {
+            "en": 'The outside wall where the outdoor unit could stand', "tr": 'Dış ünitenin konabileceği dış duvar',
+            "es": 'La pared exterior donde podría ir la unidad exterior'},
+    },
+    "OPTIONS": {
+        'Neubau, noch nicht bezogen': {
+            "en": 'New build, not yet moved in', "tr": 'Yeni bina, henüz taşınılmadı', "es": 'Obra nueva, aún sin ocupar'},
+        'Nein, die Wohnung ist leer': {
+            "en": 'No, the flat is empty', "tr": 'Hayır, daire boş', "es": 'No, la vivienda está vacía'},
+        'Ja, sie ist bewohnt': {
+            "en": 'Yes, it is lived in', "tr": 'Evet, oturuluyor', "es": 'Sí, está habitada'},
+        'Ja, ein bewohnter Altbau': {
+            "en": 'Yes, an occupied old building', "tr": 'Evet, oturulan eski bir bina', "es": 'Sí, un edificio antiguo habitado'},
+        'Ohne Lift, über eine enge Treppe': {
+            "en": 'No lift, up a narrow staircase', "tr": 'Asansörsüz, dar bir merdivenle', "es": 'Sin ascensor, por una escalera estrecha'},
+        'Nein, der Raum ist leer': {
+            "en": 'No, the room is empty', "tr": 'Hayır, oda boş', "es": 'No, la habitación está vacía'},
+        'Teilweise': {
+            "en": 'Partly', "tr": 'Kısmen', "es": 'En parte'},
+        'Ja, voll eingerichtet': {
+            "en": 'Yes, fully furnished', "tr": 'Evet, tamamen eşyalı', "es": 'Sí, totalmente amueblada'},
+        'Estrich oder Beton, eben': {
+            "en": 'Screed or concrete, level', "tr": 'Şap veya beton, düz', "es": 'Solera o hormigón, nivelado'},
+        'Alte Fliesen': {
+            "en": 'Old tiles', "tr": 'Eski fayanslar', "es": 'Baldosas antiguas'},
+        'Weiß ich nicht': {
+            "en": "I don't know", "tr": 'Bilmiyorum', "es": 'No lo sé'},
+        'Gestrichen und intakt': {
+            "en": 'Painted and sound', "tr": 'Boyalı ve sağlam', "es": 'Pintadas y en buen estado'},
+        'Raufasertapete': {
+            "en": 'Woodchip wallpaper', "tr": 'Raufaser duvar kâğıdı', "es": 'Papel pintado de fibra gruesa'},
+        'Risse oder abblätternde Farbe': {
+            "en": 'Cracks or flaking paint', "tr": 'Çatlak veya kabaran boya', "es": 'Grietas o pintura desconchada'},
+        'Alte Farbe, die beim Darüberwischen abfärbt': {
+            "en": 'Old paint that rubs off when you wipe it', "tr": 'Üzerine sürünce el boyayan eski boya',
+            "es": 'Pintura antigua que mancha al pasar la mano'},
+        'Neue Gipskartonwand': {
+            "en": 'New plasterboard wall', "tr": 'Yeni alçıpan duvar', "es": 'Pared nueva de placa de yeso'},
+        'Ja, ich besorge es selbst': {
+            "en": "Yes, I'll buy it myself", "tr": 'Evet, kendim alacağım', "es": 'Sí, lo compro yo'},
+        'Nein, bitte mitbringen': {
+            "en": 'No, please bring it', "tr": 'Hayır, lütfen getirin', "es": 'No, tráiganlo ustedes'},
+        'Ja, sie färbt ab': {
+            "en": 'Yes, it rubs off', "tr": 'Evet, ele boya geçiyor', "es": 'Sí, mancha'},
+        'Ja, einen Wasserschaden': {
+            "en": 'Yes, water damage', "tr": 'Evet, su hasarı', "es": 'Sí, daños por agua'},
+        'Nein oder weiß ich nicht': {
+            "en": "No, or I don't know", "tr": 'Hayır veya bilmiyorum', "es": 'No, o no lo sé'},
+        'Gipskarton, klingt hohl': {
+            "en": 'Plasterboard, sounds hollow', "tr": 'Alçıpan, boş ses veriyor', "es": 'Placa de yeso, suena hueca'},
+        'Der FI-Schalter springt heraus': {
+            "en": 'The RCD keeps tripping', "tr": 'Kaçak akım rölesi atıyor', "es": 'Salta el diferencial'},
+        'Ein Raum hat keinen Strom': {
+            "en": 'One room has no power', "tr": 'Bir odada elektrik yok', "es": 'Una habitación no tiene corriente'},
+        'Mehrere Steckdosen oder Lampen gehen nicht': {
+            "en": 'Several sockets or lights do not work', "tr": 'Birkaç priz veya lamba çalışmıyor',
+            "es": 'Varios enchufes o lámparas no funcionan'},
+        'Das Licht flackert': {
+            "en": 'The light flickers', "tr": 'Işık titriyor', "es": 'La luz parpadea'},
+        'An einem Werktag': {
+            "en": 'On a working day', "tr": 'Bir iş gününde', "es": 'Un día laborable'},
+        'Sofort, auch nachts oder am Sonntag': {
+            "en": 'Right away, even at night or on a Sunday', "tr": 'Hemen, gece veya pazar günü de olsa',
+            "es": 'Ya mismo, aunque sea de noche o en domingo'},
+        'Sichtbar an der Wand': {
+            "en": 'Visible on the wall', "tr": 'Duvarın üzerinde, görünür', "es": 'Visible sobre la pared'},
+        'Unter der Erde, zu einer getrennten Garage': {
+            "en": 'Underground, to a separate garage', "tr": 'Yer altından, ayrı bir garaja', "es": 'Bajo tierra, hasta un garaje separado'},
+        'Neuer, mit FI-Schalter': {
+            "en": 'Newer, with an RCD', "tr": 'Daha yeni, kaçak akım rölesi var', "es": 'Más nueva, con diferencial'},
+        'Älter, Steckdosen mit Schutzkontakt': {
+            "en": 'Older, sockets with an earth contact', "tr": 'Daha eski, prizler topraklı', "es": 'Más antigua, enchufes con toma de tierra'},
+        'Sehr alt, Steckdosen ohne Schutzkontakt': {
+            "en": 'Very old, sockets without an earth contact', "tr": 'Çok eski, prizler topraksız', "es": 'Muy antigua, enchufes sin toma de tierra'},
+        'Am Waschbecken': {
+            "en": 'At the washbasin', "tr": 'Lavaboda', "es": 'En el lavabo'},
+        'In der Küche': {
+            "en": 'In the kitchen', "tr": 'Mutfakta', "es": 'En la cocina'},
+        'Dusche oder Wanne, sichtbar an der Wand': {
+            "en": 'Shower or bath, mounted on the wall', "tr": 'Duş veya küvet, duvar üstü', "es": 'Ducha o bañera, vista sobre la pared'},
+        'Dusche oder Wanne, in die Wand eingebaut': {
+            "en": 'Shower or bath, built into the wall', "tr": 'Duş veya küvet, ankastre', "es": 'Ducha o bañera, empotrada en la pared'},
+        'Nein, nur das WC': {
+            "en": 'No, only the toilet', "tr": 'Hayır, sadece klozet', "es": 'No, solo el inodoro'},
+        'Ja, auch andere Abflüsse': {
+            "en": 'Yes, other drains too', "tr": 'Evet, başka giderler de', "es": 'Sí, también otros desagües'},
+        'Es hängt an der Wand': {
+            "en": 'It is wall-hung', "tr": 'Duvara asılı', "es": 'Está colgado en la pared'},
+        'Es steht am Boden': {
+            "en": 'It stands on the floor', "tr": 'Yerde duruyor', "es": 'Está apoyado en el suelo'},
+        'Es steht am Boden und soll an die Wand': {
+            "en": 'It stands on the floor and should be wall-hung', "tr": 'Yerde duruyor, duvara asılmalı',
+            "es": 'Está en el suelo y debe ir colgado'},
+        'Sichtbar über dem WC': {
+            "en": 'Visible above the toilet', "tr": 'Klozetin üstünde, görünür', "es": 'Visible encima del inodoro'},
+        'An der Wand': {
+            "en": 'On the wall', "tr": 'Duvarda', "es": 'En la pared'},
+        'Am Boden': {
+            "en": 'On the floor', "tr": 'Yerde', "es": 'En el suelo'},
+        'Ja, bitte mitnehmen': {
+            "en": 'Yes, please take them away', "tr": 'Evet, lütfen götürün', "es": 'Sí, llévenselos'},
+        'Nein, er bleibt bei mir': {
+            "en": 'No, I will keep them', "tr": 'Hayır, bende kalsın', "es": 'No, me los quedo'},
+        'Nein, nur die Rinne': {
+            "en": 'No, only the gutter', "tr": 'Hayır, sadece oluk', "es": 'No, solo el canalón'},
+    },
+    "NOTES": {
+        'Eine Prüfung der Elektroanlage (E-Check) ist nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen.': {
+            "en": 'An inspection of the electrical installation (E-Check) is not included. Existing wiring is assumed to meet current standards.',
+            "tr": 'Elektrik tesisatı muayenesi (E-Check) dahil değildir. Mevcut hatların standartlara uygun olduğu varsayılmaktadır.',
+            "es": 'No se incluye la revisión de la instalación eléctrica (E-Check). Se presupone que el cableado existente cumple la norma.'},
+        'Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach ÖNORM H 7500 wird empfohlen.': {
+            "en": 'The quote is based on an approximate sizing. A heat load calculation to ÖNORM H 7500 is recommended.',
+            "tr": "Teklif kaba bir hesaba dayanır. ÖNORM H 7500'e göre ısı yükü hesabı önerilir.",
+            "es": 'La oferta se basa en un dimensionado aproximado. Se recomienda un cálculo de carga térmica según ÖNORM H 7500.'},
+        'Angebot basiert auf überschlägiger Auslegung. Eine Heizlastberechnung nach DIN EN 12831 wird empfohlen.': {
+            "en": 'The quote is based on an approximate sizing. A heat load calculation to DIN EN 12831 is recommended.',
+            "tr": "Teklif kaba bir hesaba dayanır. DIN EN 12831'e göre ısı yükü hesabı önerilir.",
+            "es": 'La oferta se basa en un dimensionado aproximado. Se recomienda un cálculo de carga térmica según DIN EN 12831.'},
+        'Ausführung nach ÖNORM B 5371 (Geländerhöhe, Öffnungsweiten).': {
+            "en": 'Executed to ÖNORM B 5371 (balustrade height, opening widths).',
+            "tr": "ÖNORM B 5371'e göre uygulanır (korkuluk yüksekliği, açıklık genişlikleri).",
+            "es": 'Ejecución según ÖNORM B 5371 (altura de barandilla, anchos de paso).'},
+        'Ausführung nach DIN 18065 (Geländerhöhe, Öffnungsweiten).': {
+            "en": 'Executed to DIN 18065 (balustrade height, opening widths).',
+            "tr": "DIN 18065'e göre uygulanır (korkuluk yüksekliği, açıklık genişlikleri).",
+            "es": 'Ejecución según DIN 18065 (altura de barandilla, anchos de paso).'},
+        'Leistung ist gesetzlich vorgeschrieben; die Intervalle richten sich nach der Kehr- und Überprüfungsordnung (KÜO) und dem Feuerstättenbescheid.': {
+            "en": 'This service is required by law; the intervals follow the Kehr- und Überprüfungsordnung (KÜO) and the Feuerstättenbescheid.',
+            "tr": 'Bu hizmet yasal olarak zorunludur; aralıklar Kehr- und Überprüfungsordnung (KÜO) ve Feuerstättenbescheid uyarınca belirlenir.',
+            "es": 'Esta prestación es obligatoria por ley; los intervalos se rigen por la Kehr- und Überprüfungsordnung (KÜO) y el Feuerstättenbescheid.'},
+        'Silikonfugen sind Wartungsfugen und unterliegen nicht der Gewährleistung üblicher Verfugungsarbeiten.': {
+            "en": 'Silicone joints are maintenance joints and are not covered by the warranty for ordinary grouting work.',
+            "tr": 'Silikon derzler bakım derzidir ve olağan derz işlerinin garantisi kapsamında değildir.',
+            "es": 'Las juntas de silicona son juntas de mantenimiento y no están cubiertas por la garantía de los trabajos de rejuntado habituales.'},
+        'Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine etwaige Netzverstärkung nicht.': {
+            "en": 'Charging points must be notified to the grid operator before commissioning (§ 19(2) NAV); prior approval is only needed above a total rated power of 12 kVA per installation. The notification is included; any grid reinforcement is not.',
+            "tr": "Şarj üniteleri devreye alınmadan önce şebeke işletmecisine bildirilmelidir (§ 19 Abs. 2 NAV); önceden onay ancak tesis başına toplam anma gücü 12 kVA'yı aşarsa gerekir. Bildirim dahildir; olası şebeke güçlendirmesi dahil değildir.",
+            "es": 'Los puntos de recarga deben notificarse al operador de red antes de su puesta en servicio (§ 19, apdo. 2 NAV); la autorización previa solo es necesaria si la potencia nominal total supera 12 kVA por instalación. La notificación está incluida; un posible refuerzo de la red no.'},
+        'Das Prüfprotokoll dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten.': {
+            "en": 'The test report documents the condition as found. Remedying any defects is not included.',
+            "tr": 'Muayene raporu mevcut durumu belgeler. Tespit edilen eksiklerin giderilmesi dahil değildir.',
+            "es": 'El informe de inspección documenta el estado actual. La subsanación de los defectos detectados no está incluida.'},
+        'Prüfintervalle richten sich nach der Nutzung (Wohnung meist 10 Jahre, Gewerbe kürzer).': {
+            "en": 'Inspection intervals depend on use (usually ten years for dwellings, shorter for commercial premises).',
+            "tr": 'Muayene aralıkları kullanıma göre belirlenir (konutlarda genellikle 10 yıl, ticari yerlerde daha kısa).',
+            "es": 'Los intervalos de revisión dependen del uso (en viviendas, por lo general diez años; en locales comerciales, menos).'},
+        'Für Verkauf oder Vermietung wird das Prüfprotokoll auf den Übergabestichtag ausgestellt.': {
+            "en": 'For a sale or letting, the test report is issued as of the handover date.',
+            "tr": 'Satış veya kiralama için muayene raporu, devir tarihi esas alınarak düzenlenir.',
+            "es": 'En caso de venta o alquiler, el informe de inspección se emite con fecha de la entrega.'},
+        'Sockelausbildung, Laibungen, Rollbalkenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt.': {
+            "en": 'The plinth detail, reveals, roller-shutter boxes, window sills and the roof junction have to be assessed separately. They govern the building physics of the system and are only allowed for as a lump sum here.',
+            "tr": 'Sokel detayı, pervaz yüzeyleri, panjur kutuları, denizlikler ve çatı bağlantısı ayrıca değerlendirilmelidir. Bunlar sistemin yapı fiziğini belirler ve burada yalnızca götürü olarak dikkate alınmıştır.',
+            "es": 'El detalle de zócalo, las mochetas, las cajas de persiana, los vierteaguas y el encuentro con la cubierta deben valorarse por separado. Determinan la física constructiva del sistema y aquí solo se consideran a tanto alzado.'},
+        'In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Asbestsanierung sind nicht im Angebot enthalten.': {
+            "en": 'In buildings from before 1990, wall and ceiling build-ups, pipe lagging, ducts and fire-stopping may contain asbestos. If suspect material is found on opening up, work stops and a material analysis is commissioned. The analysis and any asbestos removal are not included in the quote.',
+            "tr": '1990 öncesi binalarda duvar ve tavan katmanları, boru yalıtımları, şaftlar ve yangın durdurucular asbest içerebilir. Açma sırasında şüpheli malzemeye rastlanırsa işler durdurulur ve malzeme analizi yaptırılır. Analiz ve asbest sökümü teklife dahil değildir.',
+            "es": 'En edificios anteriores a 1990, los trasdosados de paredes y techos, los aislamientos de tuberías, los patinillos y los sellados cortafuegos pueden contener amianto. Si al abrir se encuentra material sospechoso, se interrumpen los trabajos y se encarga un análisis del material. El análisis y la retirada del amianto no están incluidos en la oferta.'},
+        'Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist nicht enthalten und wird bei Bedarf gesondert angeboten.': {
+            "en": 'Bonded waterproofing in wet areas to ÖNORM B 3407 is not included and is quoted separately if required.',
+            "tr": "Islak alanlarda ÖNORM B 3407'ye göre bileşik su yalıtımı dahil değildir; gerekirse ayrıca teklif edilir.",
+            "es": 'La impermeabilización adherida en zonas húmedas según ÖNORM B 3407 no está incluida y se presupuesta aparte si es necesaria.'},
+        'Eine Verbundabdichtung im Nassbereich nach DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten.': {
+            "en": 'Bonded waterproofing in wet areas to DIN 18534 is not included and is quoted separately if required.',
+            "tr": "Islak alanlarda DIN 18534'e göre bileşik su yalıtımı dahil değildir; gerekirse ayrıca teklif edilir.",
+            "es": 'La impermeabilización adherida en zonas húmedas según DIN 18534 no está incluida y se presupuesta aparte si es necesaria.'},
+        'Eine Bewässerungsanlage am Trinkwassernetz ist nach ÖNORM EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.': {
+            "en": 'An irrigation system on the drinking-water supply must be protected against backflow under ÖNORM EN 1717 (fluid category 5). The protection device is not included in the quote.',
+            "tr": 'İçme suyu şebekesine bağlı sulama sistemi ÖNORM EN 1717 uyarınca geri akışa karşı korunmalıdır (sıvı kategorisi 5). Koruma düzeneği teklife dahil değildir.',
+            "es": 'Un sistema de riego conectado a la red de agua potable debe protegerse contra el retorno según ÖNORM EN 1717 (categoría de fluido 5). El dispositivo de protección no está incluido en la oferta.'},
+        'Eine Bewässerungsanlage am Trinkwassernetz ist nach DIN EN 1717 gegen Rückfließen abzusichern (Flüssigkeitskategorie 5). Die Sicherungseinrichtung ist nicht im Angebot enthalten.': {
+            "en": 'An irrigation system on the drinking-water supply must be protected against backflow under DIN EN 1717 (fluid category 5). The protection device is not included in the quote.',
+            "tr": 'İçme suyu şebekesine bağlı sulama sistemi DIN EN 1717 uyarınca geri akışa karşı korunmalıdır (sıvı kategorisi 5). Koruma düzeneği teklife dahil değildir.',
+            "es": 'Un sistema de riego conectado a la red de agua potable debe protegerse contra el retorno según DIN EN 1717 (categoría de fluido 5). El dispositivo de protección no está incluido en la oferta.'},
+    },
+}
+for _name, _rows in _WORDS_WAVE_D.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave D words row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave D words ──
+
+
+# ── Wave D Heizung/Klima ────────────────────────────────────────────────
+#
+# The rows for the seven new templates of catalogue Wave D (Split-Klimaanlage,
+# Klimawartung, Heizungsausfall, Entlüften, Thermostatventile, hydraulischer
+# Abgleich, Boiler entkalken; tools/catalogue/heizung_klima.py). A German
+# string that is a question label and a quote line at once is listed once.
+_HEIZUNG_KLIMA_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Split-Klimaanlage montieren': {
+            "en": 'Install a split air conditioner', "tr": 'Split klima montajı',
+            "es": 'Instalar un aire acondicionado split'},
+        'Klimaanlage warten': {
+            "en": 'Air conditioner service', "tr": 'Klima bakımı',
+            "es": 'Mantenimiento del aire acondicionado'},
+        'Heizungsausfall: Notdienst und Störungssuche': {
+            "en": 'Heating breakdown: emergency call-out and fault finding',
+            "tr": 'Kalorifer arızası: acil servis ve arıza tespiti',
+            "es": 'Avería de calefacción: urgencia y localización de la avería'},
+        'Heizung entlüften und Anlagencheck': {
+            "en": 'Bleed the heating and check the system',
+            "tr": 'Kaloriferin havasını alma ve tesisat kontrolü',
+            "es": 'Purgar la calefacción y revisar la instalación'},
+        'Thermostatventile tauschen': {
+            "en": 'Replace thermostatic valves', "tr": 'Termostatik vanaları değiştirme',
+            "es": 'Cambiar válvulas termostáticas'},
+        'Boiler entkalken': {
+            "en": 'Descale the hot-water cylinder', "tr": 'Termosifonun kirecini temizleme',
+            "es": 'Descalcificar el termo'},
+    },
+    "QUESTIONS": {
+        'Gerät mitliefern?': {
+            "en": 'Supply the unit?', "tr": 'Cihaz da temin edilsin mi?',
+            "es": '¿Suministrar el equipo?'},
+        'Leitungslänge über 5 m hinaus': {
+            "en": 'Pipe length beyond 5 m', "tr": '5 m üzerindeki hat uzunluğu',
+            "es": 'Longitud de línea por encima de 5 m'},
+        'Außengerät': {
+            "en": 'Outdoor unit', "tr": 'Dış ünite', "es": 'Unidad exterior'},
+        'Zweiter Wanddurchbruch nötig': {
+            "en": 'Second wall opening needed', "tr": 'İkinci duvar delme gerekli',
+            "es": 'Se necesita una segunda perforación del muro'},
+        'Kondensatpumpe nötig (kein natürliches Gefälle)': {
+            "en": 'Condensate pump needed (no natural fall)',
+            "tr": 'Yoğuşma suyu pompası gerekli (doğal eğim yok)',
+            "es": 'Se necesita bomba de condensados (sin pendiente natural)'},
+        'Tiefenreinigung des Innengeräts (Lüfterwalze ausgebaut)': {
+            "en": 'Deep clean of the indoor unit (fan drum removed)',
+            "tr": 'İç ünitenin derin temizliği (fan silindiri sökülür)',
+            "es": 'Limpieza a fondo de la unidad interior (turbina desmontada)'},
+        'Dichtheitsprüfung des Kältekreises mit Protokoll': {
+            "en": 'Leak test of the refrigerant circuit with report',
+            "tr": 'Soğutucu devresinin raporlu sızdırmazlık testi',
+            "es": 'Prueba de estanqueidad del circuito frigorífico con acta'},
+        'Reparatur vor Ort': {
+            "en": 'Repair on site', "tr": 'Yerinde onarım', "es": 'Reparación in situ'},
+        'Heizungswasser nachfüllen und Druck einstellen': {
+            "en": 'Top up the heating water and set the pressure',
+            "tr": 'Kalorifer suyunu tamamlama ve basıncı ayarlama',
+            "es": 'Rellenar el agua de calefacción y ajustar la presión'},
+        'Vordruck des Ausdehnungsgefäßes einstellen': {
+            "en": 'Set the expansion vessel pre-pressure',
+            "tr": 'Genleşme tankının ön basıncını ayarlama',
+            "es": 'Ajustar la presión previa del vaso de expansión'},
+        'Thermostatkopf': {
+            "en": 'Thermostat head', "tr": 'Termostat başlığı', "es": 'Cabezal termostático'},
+        'Rücklaufverschraubung mittauschen': {
+            "en": 'Also replace the return-pipe union',
+            "tr": 'Dönüş rakorunu da değiştirme',
+            "es": 'Cambiar también el racor de retorno'},
+        'Berechnungsverfahren': {
+            "en": 'Calculation method', "tr": 'Hesaplama yöntemi', "es": 'Método de cálculo'},
+        'Thermostatventile': {
+            "en": 'Thermostatic valves', "tr": 'Termostatik vanalar',
+            "es": 'Válvulas termostáticas'},
+        'Heizungspumpe': {
+            "en": 'Heating pump', "tr": 'Kalorifer pompası', "es": 'Bomba de calefacción'},
+        'Schutzanode tauschen': {
+            "en": 'Replace the sacrificial anode', "tr": 'Koruyucu anodu değiştirme',
+            "es": 'Cambiar el ánodo de sacrificio'},
+        'Sicherheitsgruppe erneuern': {
+            "en": 'Renew the safety valve group', "tr": 'Emniyet grubunu yenileme',
+            "es": 'Renovar el grupo de seguridad'},
+    },
+    "OPTIONS": {
+        'Am Boden auf Gummipuffern': {
+            "en": 'On the ground on rubber feet', "tr": 'Zeminde kauçuk takozlar üzerinde',
+            "es": 'En el suelo sobre tacos de goma'},
+        'An einer Wandkonsole': {
+            "en": 'On a wall bracket', "tr": 'Duvar konsolunda', "es": 'En una ménsula mural'},
+        'Störung finden, zurücksetzen, entlüften': {
+            "en": 'Find the fault, reset, bleed', "tr": 'Arızayı bul, sıfırla, havasını al',
+            "es": 'Localizar la avería, reiniciar, purgar'},
+        'Zünd- oder Ionisationselektrode tauschen': {
+            "en": 'Replace the ignition or ionisation electrode',
+            "tr": 'Ateşleme veya iyonizasyon elektrodunu değiştirme',
+            "es": 'Cambiar el electrodo de encendido o de ionización'},
+        'Umwälzpumpe tauschen': {
+            "en": 'Replace the circulation pump', "tr": 'Sirkülasyon pompasını değiştirme',
+            "es": 'Cambiar la bomba de circulación'},
+        'Ausdehnungsgefäß tauschen': {
+            "en": 'Replace the expansion vessel', "tr": 'Genleşme tankını değiştirme',
+            "es": 'Cambiar el vaso de expansión'},
+        'Ventilunterteil und Thermostatkopf': {
+            "en": 'Valve body and thermostat head', "tr": 'Vana gövdesi ve termostat başlığı',
+            "es": 'Cuerpo de válvula y cabezal termostático'},
+        'Nur Thermostatkopf': {
+            "en": 'Thermostat head only', "tr": 'Yalnızca termostat başlığı',
+            "es": 'Solo el cabezal termostático'},
+        'Programmierbar': {
+            "en": 'Programmable', "tr": 'Programlanabilir', "es": 'Programable'},
+        'Smart (App-gesteuert)': {
+            "en": 'Smart (app-controlled)', "tr": 'Akıllı (uygulama ile kontrol)',
+            "es": 'Inteligente (controlado por app)'},
+        'Verfahren A (vereinfacht)': {
+            "en": 'Method A (simplified)', "tr": 'A yöntemi (basitleştirilmiş)',
+            "es": 'Método A (simplificado)'},
+        'Verfahren B (raumweise Heizlast, für die Förderung)': {
+            "en": 'Method B (room-by-room heat load, for the subsidy)',
+            "tr": 'B yöntemi (oda bazında ısı yükü, teşvik için)',
+            "es": 'Método B (carga térmica por estancia, para la subvención)'},
+        'Voreinstellbare Ventile vorhanden': {
+            "en": 'Pre-settable valves already fitted', "tr": 'Ön ayarlı vanalar mevcut',
+            "es": 'Ya hay válvulas preajustables'},
+        'Ventile müssen getauscht werden': {
+            "en": 'Valves must be replaced', "tr": 'Vanaların değiştirilmesi gerekiyor',
+            "es": 'Hay que cambiar las válvulas'},
+        'Vorhandene Pumpe bleibt': {
+            "en": 'Existing pump stays', "tr": 'Mevcut pompa kalır',
+            "es": 'Se mantiene la bomba existente'},
+        'Neue Hocheffizienzpumpe': {
+            "en": 'New high-efficiency pump', "tr": 'Yeni yüksek verimli pompa',
+            "es": 'Nueva bomba de alta eficiencia'},
+        'Bis 100 Liter': {
+            "en": 'Up to 100 litres', "tr": '100 litreye kadar', "es": 'Hasta 100 litros'},
+        'Über 100 Liter': {
+            "en": 'Over 100 litres', "tr": '100 litre üzeri', "es": 'Más de 100 litros'},
+    },
+    "QUOTE_LINES": {
+        'Innengerät montieren': {
+            "en": 'Mount the indoor unit', "tr": 'İç üniteyi monte etme',
+            "es": 'Montar la unidad interior'},
+        'Außengerät aufstellen': {
+            "en": 'Set up the outdoor unit', "tr": 'Dış üniteyi yerleştirme',
+            "es": 'Colocar la unidad exterior'},
+        'Kältemittel-, Kondensat- und Steuerleitung bis 5 m mit Kabelkanal': {
+            "en": 'Refrigerant, condensate and control lines up to 5 m with trunking',
+            "tr": '5 m’ye kadar soğutucu, yoğuşma ve kumanda hattı, kablo kanalıyla',
+            "es": 'Líneas frigorífica, de condensados y de control hasta 5 m con canaleta'},
+        'Wanddurchbruch Ø 50 mm bis 40 cm': {
+            "en": 'Wall opening Ø 50 mm up to 40 cm', "tr": 'Duvar delme Ø 50 mm, 40 cm’ye kadar',
+            "es": 'Perforación del muro Ø 50 mm hasta 40 cm'},
+        'Vakuum, Dichtheitsprüfung und Inbetriebnahme': {
+            "en": 'Vacuum, leak test and commissioning',
+            "tr": 'Vakum, sızdırmazlık testi ve devreye alma',
+            "es": 'Vacío, prueba de estanqueidad y puesta en marcha'},
+        'Split-Klimagerät (Innen- und Außengerät)': {
+            "en": 'Split air-conditioning unit (indoor and outdoor unit)',
+            "tr": 'Split klima cihazı (iç ve dış ünite)',
+            "es": 'Equipo de aire acondicionado split (unidad interior y exterior)'},
+        'Leitungen über 5 m hinaus': {
+            "en": 'Lines beyond 5 m', "tr": '5 m üzerindeki hatlar',
+            "es": 'Líneas por encima de 5 m'},
+        'Wandkonsole für das Außengerät': {
+            "en": 'Wall bracket for the outdoor unit', "tr": 'Dış ünite için duvar konsolu',
+            "es": 'Ménsula mural para la unidad exterior'},
+        'Zweiter Wanddurchbruch': {
+            "en": 'Second wall opening', "tr": 'İkinci duvar delme',
+            "es": 'Segunda perforación del muro'},
+        'Kondensatpumpe einbauen': {
+            "en": 'Fit a condensate pump', "tr": 'Yoğuşma suyu pompası takma',
+            "es": 'Instalar una bomba de condensados'},
+        'Filter, Verdampfer und Kondensatablauf reinigen, Funktionsprüfung': {
+            "en": 'Clean filters, evaporator and condensate drain, function test',
+            "tr": 'Filtre, evaporatör ve yoğuşma tahliyesini temizleme, fonksiyon testi',
+            "es": 'Limpiar filtros, evaporador y desagüe de condensados, prueba de funcionamiento'},
+        'Störungssuche an Heizung oder Therme': {
+            "en": 'Fault finding on the heating or boiler',
+            "tr": 'Kalorifer veya kombide arıza tespiti',
+            "es": 'Localización de averías en la calefacción o caldera'},
+        'Anlagendruck, Ausdehnungsgefäß und Regelung prüfen': {
+            "en": 'Check system pressure, expansion vessel and controls',
+            "tr": 'Tesisat basıncını, genleşme tankını ve kontrolü denetleme',
+            "es": 'Comprobar la presión, el vaso de expansión y la regulación'},
+        'Heizkörper entlüften': {
+            "en": 'Bleed the radiators', "tr": 'Radyatörlerin havasını alma',
+            "es": 'Purgar los radiadores'},
+        'Anlage entleeren, wieder befüllen und entlüften': {
+            "en": 'Drain, refill and bleed the system',
+            "tr": 'Tesisatı boşaltma, yeniden doldurma ve havasını alma',
+            "es": 'Vaciar, rellenar y purgar la instalación'},
+        'Thermostatventil (Unterteil) tauschen': {
+            "en": 'Replace the thermostatic valve (body)',
+            "tr": 'Termostatik vanayı (gövde) değiştirme',
+            "es": 'Cambiar la válvula termostática (cuerpo)'},
+        'Thermostatkopf montieren und einstellen': {
+            "en": 'Fit and set the thermostat head', "tr": 'Termostat başlığını takma ve ayarlama',
+            "es": 'Montar y ajustar el cabezal termostático'},
+        'Rücklaufverschraubung tauschen': {
+            "en": 'Replace the return-pipe union', "tr": 'Dönüş rakorunu değiştirme',
+            "es": 'Cambiar el racor de retorno'},
+        'Bestandsaufnahme, Heizlast und Berechnung (Verfahren A)': {
+            "en": 'Survey, heat load and calculation (method A)',
+            "tr": 'Mevcut durum tespiti, ısı yükü ve hesaplama (A yöntemi)',
+            "es": 'Inventario, carga térmica y cálculo (método A)'},
+        'Ventile voreinstellen, Pumpe und Heizkurve einregulieren': {
+            "en": 'Pre-set valves, adjust pump and heating curve',
+            "tr": 'Vanaları ön ayarlama, pompa ve ısıtma eğrisini ayarlama',
+            "es": 'Preajustar válvulas, regular bomba y curva de calefacción'},
+        'Raumweise Heizlastberechnung (Verfahren B)': {
+            "en": 'Room-by-room heat load calculation (method B)',
+            "tr": 'Oda bazında ısı yükü hesabı (B yöntemi)',
+            "es": 'Cálculo de carga térmica por estancia (método B)'},
+        'Voreinstellbares Thermostatventil tauschen': {
+            "en": 'Replace with a pre-settable thermostatic valve',
+            "tr": 'Ön ayarlı termostatik vana ile değiştirme',
+            "es": 'Cambiar por una válvula termostática preajustable'},
+        'Hocheffizienzpumpe einbauen': {
+            "en": 'Fit a high-efficiency pump', "tr": 'Yüksek verimli pompa takma',
+            "es": 'Instalar una bomba de alta eficiencia'},
+        'Speicher entleeren, Flansch öffnen, entkalken und befüllen': {
+            "en": 'Drain the cylinder, open the flange, descale and refill',
+            "tr": 'Depoyu boşaltma, flanşı açma, kireç temizleme ve doldurma',
+            "es": 'Vaciar el depósito, abrir la brida, descalcificar y rellenar'},
+        'Flanschdichtung und Entkalkungsmittel': {
+            "en": 'Flange gasket and descaler', "tr": 'Flanş contası ve kireç çözücü',
+            "es": 'Junta de brida y descalcificador'},
+    },
+    "NOTES": {
+        'Kältemittel-, Kondensat- und Steuerleitung bis 5 m und ein Wanddurchbruch bis 40 cm Wandstärke sind enthalten; Mehrlängen werden je Meter verrechnet.': {
+            "en": 'Refrigerant, condensate and control lines up to 5 m and one wall opening up to 40 cm wall thickness are included; extra length is charged per metre.',
+            "tr": '5 m’ye kadar soğutucu, yoğuşma ve kumanda hattı ile 40 cm duvar kalınlığına kadar bir duvar delme dahildir; ek uzunluk metre başına ücretlendirilir.',
+            "es": 'Se incluyen las líneas frigorífica, de condensados y de control hasta 5 m y una perforación de muro de hasta 40 cm de espesor; la longitud adicional se cobra por metro.'},
+        'Die elektrische Zuleitung mit eigener Absicherung bis zum Außengerät ist bauseits herzustellen und nicht enthalten.': {
+            "en": 'The power supply cable with its own circuit protection up to the outdoor unit is to be provided by the client and is not included.',
+            "tr": 'Dış üniteye kadar ayrı sigortalı elektrik besleme hattı müşteri tarafından sağlanmalıdır ve dahil değildir.',
+            "es": 'La línea de alimentación eléctrica con protección propia hasta la unidad exterior corre a cargo del cliente y no está incluida.'},
+        'Das Klimagerät stellt der Auftraggeber bei; es ist nicht im Preis enthalten.': {
+            "en": 'The client supplies the air-conditioning unit; it is not included in the price.',
+            "tr": 'Klima cihazını müşteri temin eder; fiyata dahil değildir.',
+            "es": 'El cliente aporta el equipo de aire acondicionado; no está incluido en el precio.'},
+        'Größere Ersatzteile wie Steuerplatine oder Wärmetauscher sind nicht enthalten und werden nach Befund angeboten.': {
+            "en": 'Major spare parts such as a control board or heat exchanger are not included and are quoted after diagnosis.',
+            "tr": 'Kontrol kartı veya ısı eşanjörü gibi büyük yedek parçalar dahil değildir; tespitten sonra teklif edilir.',
+            "es": 'Las piezas de recambio mayores, como la placa de control o el intercambiador de calor, no están incluidas y se presupuestan tras el diagnóstico.'},
+        'Ob eine Förderung möglich ist, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären; die Antragstellung ist nicht enthalten.': {
+            "en": 'Whether a subsidy is available must be clarified with the responsible funding body before the order is placed; the application is not included.',
+            "tr": 'Teşvik alınıp alınamayacağı sipariş öncesinde yetkili teşvik kurumuyla netleştirilmelidir; başvuru dahil değildir.',
+            "es": 'Si procede una subvención debe aclararse con el organismo competente antes del encargo; la solicitud no está incluida.'},
+        'Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten.': {
+            "en": 'Subsidy under BEG EM (guideline of 17.07.2026, valid from 21.07.2026): hydraulic balancing by method B is funded as heating optimisation at 15 %, or 20 % with an individual renovation roadmap (iSFP), in buildings with at most five dwellings and from 300 € of eligible costs (gross). The heating must be more than two years old, and an oil or gas heating at most twenty years old. The application must be made before the project starts; the application itself is not included.',
+            "tr": 'BEG EM kapsamında teşvik (17.07.2026 tarihli yönerge, 21.07.2026’dan itibaren geçerli): B yöntemiyle hidrolik dengeleme, ısıtma optimizasyonu olarak %15, bireysel yenileme yol haritasıyla (iSFP) %20 oranında desteklenir; en fazla beş konutlu binalarda ve en az 300 € (brüt) uygun maliyetle. Isıtma sistemi iki yıldan eski, petrol veya gazlı sistem en fazla yirmi yaşında olmalıdır. Başvuru proje başlamadan önce yapılmalıdır; başvuru işlemi dahil değildir.',
+            "es": 'Subvención según BEG EM (directiva del 17.07.2026, vigente desde el 21.07.2026): el equilibrado hidráulico por el método B se subvenciona como optimización de la calefacción con un 15 %, o un 20 % con hoja de ruta de renovación individual (iSFP), en edificios de como máximo cinco viviendas y a partir de 300 € de costes subvencionables (brutos). La calefacción debe tener más de dos años y, si es de gasóleo o gas, como máximo veinte. La solicitud debe presentarse antes de iniciar el proyecto; la tramitación no está incluida.'},
+    },
+}
+for _name, _rows in _HEIZUNG_KLIMA_WAVE_D.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave D Heizung/Klima row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave D Heizung/Klima ──
+
+
+# ── Wave D new jobs ─────────────────────────────────────────────────────
+#
+# The rows for the catalogue Wave D "new jobs" agent: Dachfenster, Haustür,
+# Garagentor, Trockenbau ceiling and lining, Zählerschrank, the forms that put
+# Trockenbau, Maurer, Abriss, Tischler and Umzug on the picker, and their
+# trade names. One block, merged into the tables above like Wave C's.
+_NEWBUILD_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
+    "JOB_TITLES": {
+        'Dachfenster tauschen oder einbauen': {
+            "en": 'Replace or fit a roof window', "tr": 'Çatı penceresi değişimi veya montajı',
+            "es": 'Cambiar o instalar una ventana de tejado'},
+        'Decke abhängen (Gipskarton)': {
+            "en": 'Suspended ceiling (plasterboard)', "tr": 'Asma tavan (alçıpan)',
+            "es": 'Falso techo (placa de yeso)'},
+        'Garagentor tauschen (Sektionaltor, inkl. Tor)': {
+            "en": 'Replace a garage door (sectional, door included)',
+            "tr": 'Garaj kapısı değişimi (seksiyonel, kapı dahil)',
+            "es": 'Cambiar la puerta de garaje (seccional, puerta incluida)'},
+        'Haustür tauschen (Kunststoff, inkl. Tür)': {
+            "en": 'Replace a front door (uPVC, door included)',
+            "tr": 'Dış kapı değişimi (PVC, kapı dahil)',
+            "es": 'Cambiar la puerta de entrada (PVC, puerta incluida)'},
+        'Vorsatzschale (Gipskarton, gedämmt)': {
+            "en": 'Wall lining (plasterboard, insulated)', "tr": 'Duvar giydirme (alçıpan, yalıtımlı)',
+            "es": 'Trasdosado (placa de yeso, aislado)'},
+        'Zählerschrank erneuern (Einfamilienhaus)': {
+            "en": 'Renew the meter cabinet (detached house)',
+            "tr": 'Sayaç panosu yenileme (müstakil ev)',
+            "es": 'Renovar el armario de contadores (vivienda unifamiliar)'},
+    },
+    "QUESTIONS": {
+        'Abhängehöhe': {"en": 'Suspension depth', "tr": 'Asma yüksekliği', "es": 'Altura de cuelgue'},
+        'Alte Fensterbank ausbauen': {"en": 'Remove the old sill', "tr": 'Eski denizlik sökülsün',
+                                      "es": 'Retirar el alféizar antiguo'},
+        'Altes Tor ausbauen und entsorgen': {"en": 'Remove and dispose of the old door',
+                                             "tr": 'Eski kapı sökülüp bertaraf edilsin',
+                                             "es": 'Desmontar y eliminar la puerta antigua'},
+        'Besenreine Übergabe': {"en": 'Handed over swept clean', "tr": 'Süpürülmüş teslim',
+                                "es": 'Entrega barrida'},
+        'Breite der Öffnung': {"en": 'Width of the opening', "tr": 'Açıklık genişliği',
+                               "es": 'Anchura de la abertura'},
+        'Dachschräge': {"en": 'Sloping ceiling', "tr": 'Çatı eğimi', "es": 'Techo abuhardillado'},
+        'Dämmung': {"en": 'Insulation', "tr": 'Yalıtım', "es": 'Aislamiento'},
+        'Elektrischer Antrieb': {"en": 'Electric drive', "tr": 'Elektrikli motor',
+                                 "es": 'Accionamiento eléctrico'},
+        'Estrichdicke': {"en": 'Screed thickness', "tr": 'Şap kalınlığı', "es": 'Espesor de la solera'},
+        'Feuchtraum (imprägnierte Platten)': {"en": 'Wet room (moisture-resistant boards)',
+                                              "tr": 'Islak hacim (neme dayanıklı levha)',
+                                              "es": 'Zona húmeda (placas hidrófugas)'},
+        'Fußbodenheizung im Estrich': {"en": 'Underfloor heating in the screed',
+                                       "tr": 'Şapta yerden ısıtma',
+                                       "es": 'Suelo radiante en la solera'},
+        'Innenverkleidung': {"en": 'Inner lining', "tr": 'İç kaplama', "es": 'Revestimiento interior'},
+        'Schloss': {"en": 'Lock', "tr": 'Kilit', "es": 'Cerradura'},
+        'Seitenteil oder Oberlicht': {"en": 'Side panel or fanlight', "tr": 'Yan panel veya üst pencere',
+                                      "es": 'Panel lateral o montante'},
+        'Tiefe': {"en": 'Depth', "tr": 'Derinlik', "es": 'Profundidad'},
+        'Torart': {"en": 'Door type', "tr": 'Kapı tipi', "es": 'Tipo de puerta'},
+        'Verputzen': {"en": 'Plastering', "tr": 'Sıva', "es": 'Enlucido'},
+        'Verwertbare Möbel und Geräte': {"en": 'Furniture and appliances worth reselling',
+                                         "tr": 'Değerlendirilebilir mobilya ve cihazlar',
+                                         "es": 'Muebles y aparatos aprovechables'},
+        'Wanddicke': {"en": 'Wall thickness', "tr": 'Duvar kalınlığı', "es": 'Espesor del muro'},
+        'Weitere Zählerplätze': {"en": 'Additional meter places', "tr": 'Ek sayaç yerleri',
+                                 "es": 'Plazas de contador adicionales'},
+    },
+    "OPTIONS": {
+        '11,5 cm': {"en": '11.5 cm', "tr": '11,5 cm', "es": '11,5 cm'},
+        '12 bis 25 cm': {"en": '12 to 25 cm', "tr": '12 ile 25 cm arası', "es": 'De 12 a 25 cm'},
+        '17,5 cm': {"en": '17.5 cm', "tr": '17,5 cm', "es": '17,5 cm'},
+        '2-Sitzer': {"en": 'Two-seater', "tr": 'İkili koltuk', "es": 'Sofá de dos plazas'},
+        '24 cm': {"en": '24 cm', "tr": '24 cm', "es": '24 cm'},
+        '3-Sitzer': {"en": 'Three-seater', "tr": 'Üçlü koltuk', "es": 'Sofá de tres plazas'},
+        '5 bis 8 cm': {"en": '5 to 8 cm', "tr": '5 ile 8 cm arası', "es": 'De 5 a 8 cm'},
+        'Basic, Dekorplatte': {"en": 'Basic, decor board', "tr": 'Temel, dekor levha',
+                               "es": 'Básico, tablero decorativo'},
+        'Beidseitig verputzen': {"en": 'Plaster both sides', "tr": 'İki yüz sıva',
+                                 "es": 'Enlucir por ambas caras'},
+        'Bis 100 cm, Noniusabhänger': {"en": 'Up to 100 cm, adjustable hangers',
+                                       "tr": '100 cm’ye kadar, ayarlı askı',
+                                       "es": 'Hasta 100 cm, cuelgues regulables'},
+        'Bis 12 cm': {"en": 'Up to 12 cm', "tr": '12 cm’ye kadar', "es": 'Hasta 12 cm'},
+        'Bis 12,5 cm, Direktabhänger': {"en": 'Up to 12.5 cm, direct hangers',
+                                        "tr": '12,5 cm’ye kadar, doğrudan askı',
+                                        "es": 'Hasta 12,5 cm, cuelgues directos'},
+        'Bis 25 cm': {"en": 'Up to 25 cm', "tr": '25 cm’ye kadar', "es": 'Hasta 25 cm'},
+        'Bis 5 cm': {"en": 'Up to 5 cm', "tr": '5 cm’ye kadar', "es": 'Hasta 5 cm'},
+        'Bleibt, wird angeschlossen': {"en": 'Stays, is connected', "tr": 'Kalır, bağlantısı yapılır',
+                                       "es": 'Se mantiene y se conecta'},
+        'Breit, bis 2,5 m': {"en": 'Wide, up to 2.5 m', "tr": 'Geniş, 2,5 m’ye kadar',
+                             "es": 'Ancha, hasta 2,5 m'},
+        'CPL oder Dekor': {"en": 'CPL or decor foil', "tr": 'CPL veya dekor', "es": 'CPL o decorativo'},
+        'Echtholz furniert': {"en": 'Real wood veneer', "tr": 'Doğal ahşap kaplama',
+                              "es": 'Chapa de madera natural'},
+        'Ecksofa oder Wohnlandschaft': {"en": 'Corner sofa or sectional', "tr": 'Köşe koltuk veya modüler takım',
+                                        "es": 'Sofá rinconera o modular'},
+        'Einige, werden angerechnet': {"en": 'Some, credited against the price',
+                                       "tr": 'Bazıları, fiyattan düşülür',
+                                       "es": 'Algunos, se descuentan del precio'},
+        'Einlagig': {"en": 'Single layer', "tr": 'Tek kat', "es": 'Una capa'},
+        'Elektronisches Schloss oder Türöffner': {"en": 'Electronic lock or door opener',
+                                                  "tr": 'Elektronik kilit veya kapı otomatiği',
+                                                  "es": 'Cerradura electrónica o abrepuertas'},
+        'Fingerprint oder Motorschloss': {"en": 'Fingerprint or motor lock',
+                                          "tr": 'Parmak izi veya motorlu kilit',
+                                          "es": 'Huella dactilar o cerradura motorizada'},
+        'Groß, etwa 114 x 140 cm': {"en": 'Large, about 114 x 140 cm', "tr": 'Büyük, yaklaşık 114 x 140 cm',
+                                    "es": 'Grande, aprox. 114 x 140 cm'},
+        'Keine nennenswerten': {"en": 'None worth mentioning', "tr": 'Kayda değer yok',
+                                "es": 'Ninguno destacable'},
+        'Klein, etwa 55 x 78 cm': {"en": 'Small, about 55 x 78 cm', "tr": 'Küçük, yaklaşık 55 x 78 cm',
+                                   "es": 'Pequeña, aprox. 55 x 78 cm'},
+        'Mehrfachverriegelung mit Zylinder': {"en": 'Multi-point lock with cylinder',
+                                              "tr": 'Silindirli çok noktalı kilit',
+                                              "es": 'Cierre multipunto con bombín'},
+        'Neueinbau, neue Öffnung im Dach': {"en": 'New fit, new opening in the roof',
+                                            "tr": 'Yeni montaj, çatıda yeni açıklık',
+                                            "es": 'Nueva instalación, nueva abertura en el tejado'},
+        'Ohne Putz, Folgegewerk': {"en": 'No plaster, next trade does it',
+                                   "tr": 'Sıvasız, sonraki ekip yapar',
+                                   "es": 'Sin enlucido, lo hace otro gremio'},
+        'Premium, Furnier oder Lack': {"en": 'Premium, veneer or lacquer', "tr": 'Premium, kaplama veya lake',
+                                       "es": 'Premium, chapa o lacado'},
+        'Q2, für Raufaser oder Strukturputz': {"en": 'Q2, for woodchip or textured plaster',
+                                               "tr": 'Q2, kaba duvar kağıdı veya dekoratif sıva için',
+                                               "es": 'Q2, para papel de fibra o revoco texturizado'},
+        'Rolltor': {"en": 'Roller door', "tr": 'Sarmal kapı', "es": 'Puerta enrollable'},
+        'Schwingtor': {"en": 'Up-and-over door', "tr": 'Devirmeli kapı', "es": 'Puerta basculante'},
+        'Sektionaltor': {"en": 'Sectional door', "tr": 'Seksiyonel kapı', "es": 'Puerta seccional'},
+        'Sondermaß oder Altbauöffnung': {"en": 'Custom size or period-building opening',
+                                         "tr": 'Özel ölçü veya eski bina açıklığı',
+                                         "es": 'Medida especial o hueco de edificio antiguo'},
+        'Standard, etwa 78 x 118 cm': {"en": 'Standard, about 78 x 118 cm',
+                                       "tr": 'Standart, yaklaşık 78 x 118 cm',
+                                       "es": 'Estándar, aprox. 78 x 118 cm'},
+        'Standardmaß': {"en": 'Standard size', "tr": 'Standart ölçü', "es": 'Medida estándar'},
+        'Tausch im bestehenden Ausschnitt': {"en": 'Swap in the existing opening',
+                                             "tr": 'Mevcut açıklıkta değişim',
+                                             "es": 'Cambio en el hueco existente'},
+        'Türbreite, bis 1 m': {"en": 'Door width, up to 1 m', "tr": 'Kapı genişliği, 1 m’ye kadar',
+                               "es": 'Ancho de puerta, hasta 1 m'},
+        'Weißlack': {"en": 'White lacquer', "tr": 'Beyaz lake', "es": 'Lacado blanco'},
+        'Wird erneuert (Dämmung, Dampfbremse, Verkleidung)': {
+            "en": 'Renewed (insulation, vapour barrier, lining)',
+            "tr": 'Yenilenir (yalıtım, buhar kesici, kaplama)',
+            "es": 'Se renueva (aislamiento, barrera de vapor, revestimiento)'},
+        'Zweilagig': {"en": 'Two layers', "tr": 'İki kat', "es": 'Dos capas'},
+        'Über 25 cm': {"en": 'Over 25 cm', "tr": '25 cm üzeri', "es": 'Más de 25 cm'},
+        'Über 8 cm': {"en": 'Over 8 cm', "tr": '8 cm üzeri', "es": 'Más de 8 cm'},
+    },
+    "QUOTE_LINES": {
+        'Alte Haustür samt Zarge ausbauen': {
+            "en": 'Remove the old front door with its frame', "tr": 'Eski dış kapının kasasıyla sökülmesi',
+            "es": 'Desmontar la puerta de entrada antigua con su marco'},
+        'Alten Zählerschrank demontieren': {
+            "en": 'Remove the old meter cabinet', "tr": 'Eski sayaç panosunun sökülmesi',
+            "es": 'Desmontar el armario de contadores antiguo'},
+        'Altes Dachfenster ausbauen': {
+            "en": 'Remove the old roof window', "tr": 'Eski çatı penceresinin sökülmesi',
+            "es": 'Desmontar la ventana de tejado antigua'},
+        'Altes Tor demontieren': {
+            "en": 'Remove the old door', "tr": 'Eski kapının sökülmesi',
+            "es": 'Desmontar la puerta antigua'},
+        'Antrieb montieren und einstellen': {
+            "en": 'Fit and adjust the drive', "tr": 'Motorun montajı ve ayarı',
+            "es": 'Montar y ajustar el motor'},
+        'Besenreine Übergabe': {
+            "en": 'Swept-clean handover', "tr": 'Süpürülmüş teslim',
+            "es": 'Entrega barrida'},
+        'Dachfenster mit Eindeckrahmen': {
+            "en": 'Roof window with flashing kit', "tr": 'Çatı penceresi ve izolasyon çerçevesi',
+            "es": 'Ventana de tejado con cerco de estanqueidad'},
+        'Dachöffnung herstellen, Sparren auswechseln': {
+            "en": 'Cut the roof opening, trim the rafters', "tr": 'Çatı açıklığı açma, mertek değiştirme',
+            "es": 'Abrir el hueco en el tejado y cambiar cabios'},
+        'Dämmung, Dampfbremse und Innenfutter': {
+            "en": 'Insulation, vapour barrier and inner lining',
+            "tr": 'Yalıtım, buhar kesici ve iç kaplama',
+            "es": 'Aislamiento, barrera de vapor y revestimiento interior'},
+        'Einsetzen, Eindeckrahmen, Anschluss Dampfbremse': {
+            "en": 'Set in, flashing kit, vapour barrier connection',
+            "tr": 'Yerleştirme, izolasyon çerçevesi, buhar kesici bağlantısı',
+            "es": 'Colocación, cerco de estanqueidad, unión de barrera de vapor'},
+        'Elektrischer Antrieb': {
+            "en": 'Electric drive', "tr": 'Elektrikli motor', "es": 'Accionamiento eléctrico'},
+        'Elektronisches Schloss': {
+            "en": 'Electronic lock', "tr": 'Elektronik kilit', "es": 'Cerradura electrónica'},
+        'Entsorgung Alttor': {
+            "en": 'Disposal of the old door', "tr": 'Eski kapının bertarafı',
+            "es": 'Eliminación de la puerta antigua'},
+        'Fingerprint- oder Motorschloss': {
+            "en": 'Fingerprint or motor lock', "tr": 'Parmak izi veya motorlu kilit',
+            "es": 'Cerradura de huella o motorizada'},
+        'Gipskarton beplanken': {
+            "en": 'Board with plasterboard', "tr": 'Alçıpan kaplama',
+            "es": 'Revestir con placa de yeso'},
+        'Gipskarton beplanken (Decke)': {
+            "en": 'Board with plasterboard (ceiling)', "tr": 'Alçıpan kaplama (tavan)',
+            "es": 'Revestir con placa de yeso (techo)'},
+        'Haustür Kunststoff mit Zarge und Beschlag': {
+            "en": 'uPVC front door with frame and hardware', "tr": 'Kasalı ve donanımlı PVC dış kapı',
+            "es": 'Puerta de entrada de PVC con marco y herrajes'},
+        'Prüfung, Protokoll und Anmeldung beim Netzbetreiber': {
+            "en": 'Testing, report and registration with the grid operator',
+            "tr": 'Test, protokol ve şebeke işletmecisine bildirim',
+            "es": 'Pruebas, acta y alta ante la distribuidora'},
+        'Seitenteil oder Oberlicht': {
+            "en": 'Side panel or fanlight', "tr": 'Yan panel veya üst pencere',
+            "es": 'Panel lateral o montante'},
+        'Sektionaltor mit Zarge und Beschlag': {
+            "en": 'Sectional door with frame and hardware', "tr": 'Kasalı ve donanımlı seksiyonel kapı',
+            "es": 'Puerta seccional con marco y herrajes'},
+        'Setzen, Hauptleitungen und Stromkreise umklemmen': {
+            "en": 'Set in, reconnect mains and circuits',
+            "tr": 'Yerleştirme, ana hat ve devrelerin yeniden bağlanması',
+            "es": 'Colocar y reconectar acometida y circuitos'},
+        'Setzen, verankern, abdichten': {
+            "en": 'Set, anchor, seal', "tr": 'Yerleştirme, sabitleme, sızdırmazlık',
+            "es": 'Colocar, anclar, sellar'},
+        'Tor montieren und einstellen (zwei Monteure)': {
+            "en": 'Fit and adjust the door (two fitters)', "tr": 'Kapı montajı ve ayarı (iki montajcı)',
+            "es": 'Montar y ajustar la puerta (dos montadores)'},
+        'Unterkonstruktion (CW/UW-Profile)': {
+            "en": 'Substructure (CW/UW studs)', "tr": 'Alt konstrüksiyon (CW/UW profil)',
+            "es": 'Subestructura (perfiles CW/UW)'},
+        'Unterkonstruktion mit Abhängern': {
+            "en": 'Substructure with hangers', "tr": 'Askılı alt konstrüksiyon',
+            "es": 'Subestructura con cuelgues'},
+        'Weiterer Zählerplatz': {
+            "en": 'Additional meter place', "tr": 'Ek sayaç yeri',
+            "es": 'Plaza de contador adicional'},
+        'Zweite Lage beplanken': {
+            "en": 'Board the second layer', "tr": 'İkinci kat kaplama',
+            "es": 'Colocar la segunda capa'},
+        'Zählerschrank mit Zählerplatz und Verteilerfeld': {
+            "en": 'Meter cabinet with meter place and distribution section',
+            "tr": 'Sayaç yeri ve dağıtım bölümlü sayaç panosu',
+            "es": 'Armario de contadores con plaza de contador y zona de distribución'},
+    },
+    "ESTIMATE_STRINGS": {
+        'Abriss': {"en": 'Demolition', "tr": 'Yıkım', "es": 'Demolición'},
+        'Maurer': {"en": 'Masonry', "tr": 'Duvarcılık', "es": 'Albañilería'},
+        'Tischler': {"en": 'Joinery', "tr": 'Marangoz', "es": 'Carpintería'},
+        'Trockenbau': {"en": 'Drywall', "tr": 'Alçıpan', "es": 'Pladur'},
+        'Umzug': {"en": 'Removals', "tr": 'Nakliyat', "es": 'Mudanzas'},
+    },
+}
+for _name, _rows in _NEWBUILD_WAVE_D.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave D new-jobs row duplicates an existing row"
+    _table.update(_rows)
+
+
+# ── Wave D, agent "upsell & recurring" (E24, E25): optional positions and
+# the reworded Wartungsvertrag note (tools/catalogue/recur.py). ──────────
+_RECUR_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
+    "QUOTE_LINES": {
+        'Wurzelstock fräsen bzw. entfernen': {
+            "en": 'Grind out or remove the tree stump', "tr": 'Kütüğü frezeleme veya sökme',
+            "es": 'Triturar o retirar el tocón'},
+        'Hydraulischer Abgleich (Verfahren B, raumweise)': {
+            "en": 'Hydraulic balancing (method B, room by room)',
+            "tr": 'Hidrolik dengeleme (B yöntemi, oda oda)',
+            "es": 'Equilibrado hidráulico (procedimiento B, por estancias)'},
+    },
+    "NOTES": {
+        'Diese Leistung kann als Wartungsvertrag mit festen Terminen vereinbart werden.': {
+            "en": 'This service can be agreed as a maintenance contract with fixed dates.',
+            "tr": 'Bu hizmet, sabit randevulu bir bakım sözleşmesi olarak kararlaştırılabilir.',
+            "es": 'Este servicio puede acordarse como contrato de mantenimiento con citas fijas.'},
+    },
+}
+for _name, _rows in _RECUR_WAVE_D.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave D (recur) row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave D, upsell & recurring ──
+
 
 # Every table in this module, in the order a lookup should try them. Split by
 # what they describe rather than merged, so a translator can be handed one

@@ -124,7 +124,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
             "maler.holzfenster_streichen",
         ]),
         ("sanieren", "Sanieren und beschichten", [
-            "maler.schimmelsanierung", "maler.bodenbeschichtung",
+            "maler.schimmelsanierung", "maler.schimmel_putz",
+            "maler.bodenbeschichtung",
         ]),
         ("fassade", "Fassade streichen und dämmen", [
             "maler.fassade_reinigen", "maler.fassade", "maler.holzschutz",
@@ -178,6 +179,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
         ("waerme", "Wärme und Warmwasser", [
             "sanitaer.therme_tausch", "sanitaer.therme_wartung",
+            # Wave D: the Austrian word for the hot-water cylinder.
+            "boiler.entkalken",
         ]),
         ("bad", "Bad und Leitungen erneuern", [
             "sanitaer.wanne_zu_dusche", "sanitaer.bad_basis",
@@ -197,12 +200,14 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
             "elektrik.aussensteckdose", "elektrik.datendose",
         ]),
         ("licht", "Licht und Geräteanschlüsse", [
-            "elektrik.leuchte_montieren", "elektrik.rauchmelder",
-            "elektrik.herdanschluss", "elektrik.smarthome",
+            "elektrik.leuchte_montieren", "elektrik.einbauspots",
+            "elektrik.rauchmelder", "elektrik.herdanschluss", "elektrik.smarthome",
         ]),
         ("leitungen", "Leitungen und Verteiler", [
             "elektrik.leitung_verlegen", "elektrik.verteiler_klein",
             "elektrik.verteiler", "elektrik.wohnung_neuinstallation",
+            # Wave D (DE only: the AT list drops it, no Austrian band).
+            "elektrik.zaehlerschrank",
         ]),
         ("nachruesten", "Nachrüsten", [
             "elektrik.wallbox", "elektrik.gegensprechanlage",
@@ -264,7 +269,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("innen", "Wohnung, Büro, Innenräume", [
             "reinigung.grundreinigung", "reinigung.bauendreinigung",
             "reinigung.unterhalt_buero", "reinigung.polster",
-            "reinigung.schaedlinge",
+            "reinigung.polstermoebel", "reinigung.schaedlinge",
         ]),
         ("gebaeude", "Gebäude und Außenflächen", [
             "reinigung.fenster", "reinigung.hausbetreuung",
@@ -302,23 +307,45 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("beschattung", "Rollladen und Beschattung", [
             "fenster.rolladen", "fenster.markise",
         ]),
+        # Wave D: the two doors of the house the Fensterbauer fits.
+        ("tueren", "Haustür und Garagentor", [
+            "haustuer.tausch", "garagentor.tausch",
+        ]),
     ],
 
     "dach": [
         ("flaeche", "Dachfläche", [
             "dach.ziegel_umdecken", "dach.flachdach",
         ]),
-        ("anschluesse", "Rinne und Kamin", [
-            "dach.rinne", "dach.kaminkehren",
+        # The chimney sweep left Dach for a trade of its own (geb-07).
+        ("anschluesse", "Dachrinne", [
+            "dach.rinne",
+        ]),
+        # Wave D: a window in the roof, not the roof surface.
+        ("fenster", "Dachfenster", [
+            "dachfenster.einbau",
         ]),
     ],
 
+    # Wave D: the winter and autumn calls first (the heating is off, the
+    # radiators gurgle), then the source, then the room; the hydraulic
+    # balance and the valves together, because one is usually quoted with
+    # the other; Klima last, a second kind of work the same firm does.
     "heizung": [
+        ("stoerung", "Störung und Service", [
+            "heizung.notdienst_ausfall", "heizung.entlueften_check",
+        ]),
         ("erzeugen", "Wärme erzeugen", [
             "heizung.waermepumpe", "heizung.kaminofen",
         ]),
         ("abgeben", "Wärme abgeben", [
             "heizung.heizkoerper", "heizung.fussbodenheizung",
+        ]),
+        ("optimieren", "Anlage optimieren", [
+            "heizung.hydraulischer_abgleich", "heizung.thermostatventile",
+        ]),
+        ("klima", "Klimaanlage", [
+            "klima.split_montage", "klima.wartung",
         ]),
     ],
 
@@ -333,12 +360,16 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
     ],
 
-    "tischler": [
-        ("nach_mass", "Nach Maß gefertigt", [
-            "tischler.innentuer", "tischler.einbauschrank",
+    # Tischler has no sections since Wave D: `tischler.moebelmontage` went
+    # into `montage.stunde` (mon-10), and two templates are a flat list.
+
+    # Wave D: Trockenbau goes on the picker with three templates.
+    "trockenbau": [
+        ("wand", "Wände", [
+            "trockenbau.staenderwand", "trockenbau.vorsatzschale",
         ]),
-        ("montieren", "Kaufmöbel montieren", [
-            "tischler.moebelmontage",
+        ("decke", "Decken", [
+            "trockenbau.decke_abhaengen",
         ]),
     ],
 }
@@ -441,24 +472,34 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
 
     "dach.flaeche": {"en": "The roof surface", "tr": "Çatı yüzeyi",
                      "es": "La superficie de cubierta"},
-    "dach.anschluesse": {"en": "Gutters and chimney", "tr": "Oluk ve baca",
-                         "es": "Canalones y chimenea"},
+    "dach.anschluesse": {"en": "Gutters", "tr": "Yağmur oluğu",
+                         "es": "Canalones"},
 
     "heizung.erzeugen": {"en": "Producing heat", "tr": "Isı üretmek",
                          "es": "Producir calor"},
     "heizung.abgeben": {"en": "Emitting heat", "tr": "Isı vermek",
                         "es": "Emitir calor"},
+    # Wave D, Heizung und Klima.
+    "heizung.stoerung": {"en": "Faults and servicing", "tr": "Arıza ve servis",
+                         "es": "Averías y mantenimiento"},
+    "heizung.optimieren": {"en": "Optimising the system", "tr": "Tesisatı iyileştirmek",
+                           "es": "Optimizar la instalación"},
+    "heizung.klima": {"en": "Air conditioning", "tr": "Klima", "es": "Aire acondicionado"},
 
     "maurer.wand": {"en": "Opening and closing walls", "tr": "Duvar açmak ve örmek",
                     "es": "Abrir y cerrar muros"},
     "maurer.naturstein": {"en": "Natural stone", "tr": "Doğal taş",
                           "es": "Piedra natural"},
 
-    "tischler.nach_mass": {"en": "Made to measure", "tr": "Ölçüye göre üretim",
-                           "es": "Fabricado a medida"},
-    "tischler.montieren": {"en": "Fitting bought furniture",
-                           "tr": "Hazır mobilya montajı",
-                           "es": "Montar muebles comprados"},
+
+    # Wave D new jobs.
+    "fenster.tueren": {"en": "Front door and garage door",
+                       "tr": "Dış kapı ve garaj kapısı",
+                       "es": "Puerta de entrada y puerta de garaje"},
+    "dach.fenster": {"en": "Roof windows", "tr": "Çatı pencereleri",
+                     "es": "Ventanas de tejado"},
+    "trockenbau.wand": {"en": "Walls", "tr": "Duvarlar", "es": "Paredes"},
+    "trockenbau.decke": {"en": "Ceilings", "tr": "Tavanlar", "es": "Techos"},
 }
 
 # One line under a section heading naming what is in it, because a heading on
@@ -610,9 +651,9 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "de": "Eindeckung und Abdichtung", "en": "Covering and waterproofing",
         "tr": "Kaplama ve su yalıtımı", "es": "Cubrición e impermeabilización"},
     "dach.anschluesse": {
-        "de": "Was Wasser und Rauch ableitet",
-        "en": "What carries water and smoke away",
-        "tr": "Suyu ve dumanı uzaklaştıranlar", "es": "Lo que evacua agua y humo"},
+        "de": "Was das Regenwasser ableitet",
+        "en": "What carries the rainwater away",
+        "tr": "Yağmur suyunu uzaklaştıranlar", "es": "Lo que evacua el agua de lluvia"},
 
     "heizung.erzeugen": {
         "de": "Die Quelle im Haus", "en": "The source in the building",
@@ -620,6 +661,22 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
     "heizung.abgeben": {
         "de": "Was im Raum warm wird", "en": "What gets warm in the room",
         "tr": "Odada ısınan kısım", "es": "Lo que se calienta en la estancia"},
+    # Wave D, Heizung und Klima.
+    "heizung.stoerung": {
+        "de": "Heizung aus, Heizkörper bleiben kalt",
+        "en": "Heating off, radiators stay cold",
+        "tr": "Kalorifer kapalı, radyatörler soğuk",
+        "es": "Calefacción apagada, radiadores fríos"},
+    "heizung.optimieren": {
+        "de": "Gleichmäßig warm mit weniger Energie",
+        "en": "Even warmth with less energy",
+        "tr": "Daha az enerjiyle eşit ısınma",
+        "es": "Calor uniforme con menos energía"},
+    "heizung.klima": {
+        "de": "Split-Geräte einbauen und warten",
+        "en": "Fitting and servicing split units",
+        "tr": "Split klima montajı ve bakımı",
+        "es": "Instalar y mantener equipos split"},
 
     "maurer.wand": {
         "de": "Tragend oder nicht — immer Besichtigung",
@@ -630,12 +687,22 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "de": "Zuschnitt und Versatz", "en": "Cut and set",
         "tr": "Kesim ve yerine koyma", "es": "Corte y colocación"},
 
-    "tischler.nach_mass": {
-        "de": "Gefertigt und montiert", "en": "Built and fitted",
-        "tr": "Üretilir ve monte edilir", "es": "Fabricado y montado"},
-    "tischler.montieren": {
-        "de": "Nach Aufwand", "en": "By the hour",
-        "tr": "Saat başı", "es": "Por horas"},
+
+    # Wave D new jobs.
+    "fenster.tueren": {
+        "de": "Mit Tür oder Tor, Ausbau inklusive",
+        "en": "Door or gate supplied, removal included",
+        "tr": "Kapı dahil, eskisinin sökümü dahil",
+        "es": "Con puerta, desmontaje incluido"},
+    "dach.fenster": {
+        "de": "Tausch oder neue Öffnung", "en": "Swap or a new opening",
+        "tr": "Değişim veya yeni açıklık", "es": "Cambio o nueva abertura"},
+    "trockenbau.wand": {
+        "de": "Neue Wand oder Vorsatzschale", "en": "A new wall or a lining",
+        "tr": "Yeni duvar veya giydirme", "es": "Tabique nuevo o trasdosado"},
+    "trockenbau.decke": {
+        "de": "Abgehängt in Gipskarton", "en": "Suspended plasterboard",
+        "tr": "Asma alçıpan tavan", "es": "Falso techo de pladur"},
 }
 
 # ── Zones ───────────────────────────────────────────────────────────────
@@ -894,9 +961,11 @@ FIELD_HELP: dict[str, str] = {
     "tueren_kuerzen": "Erzeugt einen Hinweis im Angebot — der Preis ändert sich nicht.",
     "absperrventil": "Ohne funktionierendes Ventil kommt das Abstellen des Strangs dazu.",
     "feuchte": "Aufsteigende Feuchte verlangt eine Sperrgrundierung — Arbeit und Material sind enthalten.",
-    "fi_vorhanden": "Ohne FI entspricht die Anlage nicht dem Stand der Technik. Kommt als Hinweis ins Angebot.",
+    # Elektrik, Wave C: the FI and the extra board are priced positions now.
+    "fi_vorhanden": "Ohne FI entspricht die Anlage nicht dem Stand der Technik. Fehlt er, ist die Nachrüstung im Preis.",
     "platz": "Ohne Platz im Verteiler wird ein größerer nötig — das wird gesondert angeboten.",
-    "verteiler_platz": "Ohne Platz im Verteiler wird ein größerer nötig — das wird gesondert angeboten.",
+    "verteiler_platz": "Ohne Platz im Verteiler kommt ein Unterverteiler dazu. Eingerechnet.",
+    "deckenhoehe": "Über 3 m braucht es ein Gerüst oder eine Arbeitsbühne. Kommt als Hinweis ins Angebot.",
 }
 
 # The same lines in the other three languages. Keyed identically.
@@ -997,15 +1066,29 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
     "feuchte": {"en": "Rising damp calls for a barrier primer — labour and material are included.",
                "tr": "Yükselen nem bariyer astarı ister — işçilik ve malzeme dahil.",
                "es": "La humedad por capilaridad exige una imprimación barrera: mano de obra y material incluidos."},
-    "fi_vorhanden": {"en": "Without an RCD the installation is not to current standard. Noted on the quote.",
-                     "tr": "Kaçak akım rölesi yoksa tesisat güncel standarda uygun değildir. Teklife not edilir.",
-                     "es": "Sin diferencial la instalación no cumple la norma actual. Se anota."},
+    "fi_vorhanden": {"en": "Without an RCD the installation is not to current standard. If there is none, fitting one is in the price.",
+                     "tr": "Kaçak akım rölesi yoksa tesisat güncel standarda uygun değildir. Yoksa, takılması fiyata dahildir.",
+                     "es": "Sin diferencial la instalación no cumple la norma actual. Si falta, su instalación está incluida en el precio."},
     "platz": {"en": "Without room in the board a larger one is needed — quoted separately.",
               "tr": "Panoda yer yoksa daha büyüğü gerekir — ayrıca teklif edilir.",
               "es": "Sin espacio en el cuadro hace falta uno mayor: se presupuesta aparte."},
-    "verteiler_platz": {"en": "Without room in the board a larger one is needed — quoted separately.",
-                        "tr": "Panoda yer yoksa daha büyüğü gerekir — ayrıca teklif edilir.",
-                        "es": "Sin espacio en el cuadro hace falta uno mayor: se presupuesta aparte."},
+    "verteiler_platz": {"en": "Without room in the board a sub-distribution board is added. Priced.",
+                        "tr": "Panoda yer yoksa bir ara dağıtım panosu eklenir. Fiyata dahil.",
+                        "es": "Sin espacio en el cuadro se añade un subcuadro. Incluido en el precio."},
+    "deckenhoehe": {"en": "Above 3 m a scaffold or work platform is needed. Noted on the quote.",
+                    "tr": "3 m üzerinde iskele veya çalışma platformu gerekir. Teklife not edilir.",
+                    "es": "Por encima de 3 m hace falta un andamio o una plataforma. Se anota en el presupuesto."},
+    # Wave C, Maler. The German is the catalogue's own `help_de` on these
+    # questions (tools/catalogue/maler_deep.py, extra_forms.py).
+    "wandflaeche": {"en": "Wall area, not floor area: room perimeter × room height. How windows and doors are counted is set by DIN 18363 (DE), ÖNORM B 2230-1 (AT) or your contract.",
+                    "tr": "Zemin değil duvar alanı: oda çevresi × oda yüksekliği. Pencere ve kapıların nasıl sayılacağını DIN 18363 (DE), ÖNORM B 2230-1 (AT) veya sözleşmeniz belirler.",
+                    "es": "Superficie de pared, no de suelo: perímetro × altura de la habitación. Cómo se cuentan ventanas y puertas lo fijan la DIN 18363 (DE), la ÖNORM B 2230-1 (AT) o su contrato."},
+    "baulaenge": {"en": "From 1 m in length there is considerably more surface to lacquer.",
+                  "tr": "1 m uzunluktan itibaren boyanacak yüzey belirgin biçimde artar.",
+                  "es": "A partir de 1 m de largo hay bastante más superficie que lacar."},
+    "bauteil": {"en": "For a fence, count the visible area of one side (length × height).",
+                "tr": "Çitte bir yüzün görünen alanı sayılır (uzunluk × yükseklik).",
+                "es": "En una valla cuenta la superficie vista de una cara (largo × alto)."},
 }
 
 # What `affects` means, in words. The estimator already classifies every
@@ -1043,9 +1126,13 @@ FIELD_HELP_NOT_QTY: dict[str, str] = {
 QTY_HELP: dict[str, dict[str, str]] = {
     "typical": {
         "de": "Typisch {lo}–{hi} {unit}",
-        "en": "Unknown buried services mean digging carefully. That is priced; chasing and making good are not.",
-        "tr": "Bilinmeyen yeraltı hatları dikkatli kazı demek. Bu hesapta; kırım ve sıva değil.",
-        "es": "Conducciones enterradas desconocidas obligan a excavar con cuidado. Eso está calculado; rozar y repasar no.",
+        # E21: these three were a field-help sentence about buried services,
+        # pasted into the wrong row — every English, Turkish and Spanish
+        # quantity field said it instead of the typical size. The parity test
+        # in tests/test_catalogue_data_fixes.py keeps the placeholders in step.
+        "en": "Typically {lo}–{hi} {unit}",
+        "tr": "Genellikle {lo}–{hi} {unit}",
+        "es": "Normalmente {lo}–{hi} {unit}",
     },
     "whole": {
         "de": "Preis gilt je {unit}",
@@ -1142,6 +1229,21 @@ AXIS_HELP_I18N: dict[str, dict[str, str]] = {
         "tr": "Sahada lift ve alet duvarı yoktur — bu zaman demektir.",
         "es": "A domicilio no hay elevador ni panel de herramientas: eso cuesta tiempo.",
     },
+    "condition.elektro": {
+        "en": "Occupied means moving furniture, covering up, and switching the power off only briefly.",
+        "tr": "Oturuluyor demek: mobilyaları çekmek, örtmek, elektriği yalnızca kısa süre kesmek.",
+        "es": "Ocupado significa apartar muebles, cubrir y cortar la corriente solo brevemente.",
+    },
+    "condition.fuellgrad": {
+        "en": "The more tightly packed, the more is carried and sorted piece by piece.",
+        "tr": "Ne kadar sıkışık doluysa, o kadar çok şey tek tek taşınır ve ayrılır.",
+        "es": "Cuanto más abarrotado, más se carga y se clasifica pieza a pieza.",
+    },
+    "access.dach": {
+        "en": "The steeper and more complex the roof, the slower the work. Scaffolding and fall protection are quoted separately.",
+        "tr": "Çatı ne kadar dik ve girift olursa iş o kadar yavaşlar. İskele ve düşme koruması ayrıca teklif edilir.",
+        "es": "Cuanto más empinado y complejo es el tejado, más lento es el trabajo. El andamio y la protección anticaídas se presupuestan aparte.",
+    },
 }
 
 
@@ -1185,7 +1287,13 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
     # which just added 40 % to the quote was only for the record.
     effect = PRICE_EFFECT.get(q.get("affects"), "note")
     if effect in ("note", "scope") and (q.get("uplift") or q.get("material_uplift")
-                                        or q.get("drops") or q.get("drops_disposal")):
+                                        or q.get("drops") or q.get("drops_disposal")
+                                        or q.get("notdienst")
+                                        # Wave C: an answer that adds a line, or a
+                                        # number that sets a line's quantity.
+                                        or q.get("adds") or q.get("scales")
+                                        # Wave D (gar-12): the tonnage.
+                                        or q.get("debris_uplift")):
         effect = "scope"
     elif effect == "scope":
         effect = "note"
@@ -1243,6 +1351,10 @@ def localise_estimate(est: dict, lang: str = "de") -> dict:
                      "description_de": ln.get("description"),
                      "description": _line_text(ln.get("description") or "", lang)}
                     for ln in est.get("lines") or []]
+    # Wave D (E24): the optional positions, translated the same way.
+    out["optional_lines"] = [{**ln, "description_de": ln.get("description"),
+                              "description": _line_text(ln.get("description") or "", lang)}
+                             for ln in est.get("optional_lines") or []]
 
     # Not a line — a sentence on the debris panel. Translated all the same:
     # "3 m³ Mulde" sitting under an English heading is the kind of half-language
@@ -1259,3 +1371,96 @@ def localise_estimate(est: dict, lang: str = "de") -> dict:
     # that is six paragraphs long and find nothing.
     out["assumptions"] = "\n".join(_BULLET + n["text"] for n in notes)
     return out
+
+
+# ── Sources on the card (catalogue Wave D, eng-16) ───────────────────────
+def card_sources(job: dict, country: str | None = None) -> list[dict]:
+    """The pages behind this job's band, as the card lists them under
+    "Quellen": the pro's own country first, then the other country's, then
+    pages cited without a figure for this job. Each keeps its URL, the figure
+    as the page gives it (net, gross or unstated: `vat`), the unit, the date
+    and the country.
+
+    The figure stays in German whatever the interface language: it is a
+    quotation from a German-language page, not catalogue wording."""
+    def rank(s):
+        if not s.get("figure"):
+            return 2
+        return 0 if s.get("country") in (country, "AT+DE") else 1
+
+    return [{k: s.get(k, "") for k in ("url", "figure", "unit", "as_of", "vat", "country")}
+            for s in sorted(job.get("sources") or [], key=rank)
+            if isinstance(s, dict) and s.get("url")]
+
+
+# ── Wave D words: the customer's words (cov-12, cov-17) ─────────────────
+#
+# The search the picker and `/api/estimate/jobs?q=` share, and the lead
+# form a buyer-facing page can render. The JavaScript twin of `fold` and
+# `search_match` is `searchJobs` in frontend/src/pages/pro/estimateCardLogic.js;
+# both fold the same way so a query finds the same jobs on either side.
+
+_FOLD_MAP = str.maketrans({"ß": "ss", "ä": "a", "ö": "o", "ü": "u"})
+
+
+def fold(text: str) -> str:
+    """Lower case without accents or umlauts, and with the typed-out umlaut
+    ("ae", "oe", "ue") read as the letter: "Kueche", "Küche" and "kuche" are
+    one word. Applied to both sides of a match, so the odd false fold
+    ("Dauer" -> "daur") folds identically and still matches itself."""
+    import unicodedata
+    s = (text or "").lower().translate(_FOLD_MAP)
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+    for a, b in (("ae", "a"), ("oe", "o"), ("ue", "u")):
+        s = s.replace(a, b)
+    return s
+
+
+def search_match(query: str, words: list[str]) -> bool:
+    """Every word of `query` appears in at least one of `words`, folded."""
+    hay = " | ".join(fold(w) for w in words if w)
+    needles = [w for w in fold(query).replace(",", " ").split() if w]
+    return bool(needles) and all(n in hay for n in needles)
+
+
+def job_aliases(job: dict, country: str) -> list[str]:
+    """What else a job is called: the customer's words for `country` first,
+    then the other country's words and its labels."""
+    other = "DE" if country == "AT" else "AT"
+    own = job.get(f"aliases_de_{country.lower()}") or []
+    theirs = job.get(f"aliases_de_{other.lower()}") or []
+    labels = [job["label_de"], *(job.get("label_de_country") or {}).values()]
+    out: list[str] = []
+    for w in [*own, *theirs, *labels]:
+        if w and w not in out:
+            out.append(w)
+    return out
+
+
+def search_words(job: dict, lang: str = "de") -> list[str]:
+    """Every word a pro or a customer could find this job by."""
+    labels = [job["label_de"], *(job.get("label_de_country") or {}).values()]
+    return [*labels, job["key"],
+            *(catalogue_i18n.translate(lbl, lang) for lbl in labels),
+            *(job.get("aliases_de_at") or []), *(job.get("aliases_de_de") or [])]
+
+
+def lead_form(job: dict, lang: str = "de", country: str = "AT") -> dict:
+    """The buyer questions and photo requests of one job, in `lang`.
+
+    German stays beside every translation (`label_de`), as on the estimate:
+    the answers are what a quote is later written from."""
+    t = catalogue_i18n.translate
+    label = (job.get("label_de_country") or {}).get(country) or job["label_de"]
+    return {
+        "label_de": label,
+        "label": t(label, lang),
+        "buyer_questions": [{
+            **q,
+            "label": t(q["label_de"], lang),
+            **({"options": [{"value": v, "label_de": lbl, "label": t(lbl, lang)}
+                            for v, lbl in q["options"]]} if q.get("options") else {}),
+        } for q in job.get("buyer_questions") or []],
+        "photo_requests": [{"label_de": p, "label": t(p, lang)}
+                           for p in job.get("photo_requests") or []],
+    }

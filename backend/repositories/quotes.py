@@ -24,7 +24,7 @@ import asyncpg
 from db import pg
 from repositories import customers as customers_repo
 from repositories import rates as rates_repo
-from services import tax_rules
+from services import kva_terms, tax_rules
 
 logger = logging.getLogger(__name__)
 
@@ -40,12 +40,18 @@ LINE_FIELDS = {
     # (migration 082). Learning divides it back out; without it an accepted
     # Altbau price would be learned as the standard rate.
     "uplift",
+    # The catalogue job and trade the estimator priced the line from
+    # (migration 085). The PDF prints a multi-trade quote by Titel from them.
+    "job_key", "trade",
 }
 QUOTE_FIELDS = {
     "title", "intro", "assumptions", "valid_until", "discount_pct",
     "template_id", "ai_sources", "ai_confidence",
     # Migration 051: "unverbindlich, vorbehaltlich Besichtigung".
     "subject_to_site_visit",
+    # Migration 080: Kostenvoranschlag verbindlich / unverbindlich / not
+    # stated (NULL). Clause per country in services/kva_terms.py.
+    "kva_binding",
 }
 TIERS = ("basic", "standard", "premium")
 
@@ -81,12 +87,33 @@ async def _tax_context(pro_id: str, customer_id: Optional[str]) -> tax_rules.Tax
     )
 
 
+def normalise_option(line: dict) -> dict:
+    """An optional line is outside the total until the customer chooses it.
+
+    Every write of quote lines comes from the business — creating, editing,
+    revising, re-addressing a draft — and all of them happen before the
+    customer has accepted anything; the customer's own choice is written by
+    `accept` alone. So an optional line is stored deselected, and any other
+    line selected.
+
+    The editor's "Optional" tick set `is_optional` and left `is_selected` at
+    its default of true (dsk-06), so the line stayed in the net and gross the
+    `recalc_quote_totals` trigger sums (`is_selected or not is_optional`),
+    printed in the PDF as an ordinary position rather than under "Optional –
+    nicht im Gesamtbetrag enthalten", and came pre-ticked on the portal.
+    """
+    line["is_optional"] = bool(line.get("is_optional") or False)
+    line["is_selected"] = not line["is_optional"]
+    return line
+
+
 async def _insert_lines(con, quote_id: str, lines: list[dict],
                         ctx: tax_rules.TaxContext) -> None:
     for i, raw in enumerate(lines, start=1):
         line = {k: v for k, v in raw.items() if k in LINE_FIELDS}
         line.setdefault("position", i)
         line.setdefault("kind", "labor")
+        normalise_option(line)
         treatment = tax_rules.resolve_treatment(ctx, requested=line.get("tax_treatment"))
         line["tax_treatment"] = treatment
         if treatment in tax_rules.ZERO_RATED or "vat_rate" not in line:
@@ -177,6 +204,11 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
     if q:
         q["lines"] = await pg.fetch(
             "select * from quote_lines where quote_id = $1 order by position", quote_id)
+        # The sentence the PDF and the customer's page print, so the editor
+        # shows the pro exactly what they are committing to.
+        q["kva_clause"] = kva_terms.clause(
+            await pg.fetchval("select invoice_country from pro_profiles where id = $1", pro_id),
+            q.get("kva_binding"), bool(q.get("subject_to_site_visit")))
     return q
 
 
@@ -223,7 +255,13 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "order by case tier when 'basic' then 0 when 'standard' then 1 else 2 end",
         job["id"])
     has_contract = any(q["status"] == "accepted" for q in quotes)
+    # The country whose rule the Kostenvoranschlag clause follows: the
+    # business's own, as on the PDF.
+    country = await pg.fetchval(
+        "select invoice_country from pro_profiles where id = $1", job["pro_id"])
     for q in quotes:
+        q["kva_clause"] = kva_terms.clause(country, q.get("kva_binding"),
+                                           bool(q.get("subject_to_site_visit")))
         q["lines"] = await pg.fetch(
             "select * from quote_lines where quote_id = $1 order by position", q["id"])
         # Sent before the job had its accepted quote: it can no longer be
@@ -423,7 +461,7 @@ async def readdress_for_job(pro_id: str, job_id: str, customer_id: str) -> None:
 
 
 # What a draft's header may be changed to. Lines have their own PUT.
-DRAFT_HEADER = {"valid_until", "subject_to_site_visit"}
+DRAFT_HEADER = {"valid_until", "subject_to_site_visit", "kva_binding"}
 
 
 async def update_draft(pro_id: str, quote_id: str, data: dict) -> dict:
@@ -448,6 +486,22 @@ async def update_draft(pro_id: str, quote_id: str, data: dict) -> dict:
         raise ValueError("Das Gültigkeitsdatum des Angebots liegt in der Vergangenheit.")
     if "subject_to_site_visit" in payload and payload["subject_to_site_visit"] is None:
         payload.pop("subject_to_site_visit")
+    if "kva_binding" in payload and payload["kva_binding"] is None:
+        payload.pop("kva_binding")
+    # A price that waits for a site visit is not one the business can stand
+    # behind yet. Switching the reservation on makes the quote unverbindlich;
+    # asking for "verbindlich" while it is on is refused rather than printed
+    # as two sentences that contradict each other.
+    if payload.get("subject_to_site_visit"):
+        payload["kva_binding"] = False
+    elif payload.get("kva_binding"):
+        site = payload.get("subject_to_site_visit")
+        if site is None:
+            site = await pg.fetchval(
+                "select subject_to_site_visit from quotes where id = $1", quote_id)
+        if site:
+            raise ValueError("Ein Angebot unter Vorbehalt einer Besichtigung kann nicht "
+                             "verbindlich sein. Bitte zuerst den Vorbehalt entfernen.")
     if payload:
         sql, args = pg.build_update("quotes", payload, "id = $1 and pro_id = $2",
                                     [quote_id, pro_id])
@@ -512,7 +566,7 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
         return await get(pro_id, str(pending))
 
     for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id",
-              "subject_to_site_visit"):
+              "subject_to_site_visit", "kva_binding"):
         payload.setdefault(k, old.get(k))
     payload.update({
         "pro_id": pro_id, "job_id": old["job_id"], "customer_id": old["customer_id"],

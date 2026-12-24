@@ -1,6 +1,8 @@
 import sys; sys.path.insert(0, '.')
 import axes
+import economics
 import pricing
+import sources
 from extra_forms import EXTRA_FORMS
 from schema import validate_questions
 from maler_deep import MALER_DEEP
@@ -10,10 +12,12 @@ from trades import ALL as CORE
 from wide1 import BAUEN, TISCHLER, KUECHE
 from wide2 import FENSTER, DACH
 from wide3 import (HEIZUNG, UMZUG, REINIGUNG, POLSTER, SOLAR, MONTAGE,
-                   GUTACHTER, REINIGUNG_FORMS, MONTAGE_FORMS)
+                   GUTACHTER, REINIGUNG_FORMS, MONTAGE_FORMS, UMZUG_FORMS)
 from wide4 import FAHRZEUGE
 from sanitaer_deep import SANITAER_DEEP
 from elektrik_deep import ELEKTRIK_DEEP
+from heizung_klima import HEIZUNG_KLIMA, BOILER
+import newbuild
 
 # Groups the core file predates the group/segment fields; tag them here so the
 # catalogue lines up with business_directory."group" for prospect matching.
@@ -31,7 +35,9 @@ for j in CORE:
 
 ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKTRIK_DEEP + BAUEN + TISCHLER + KUECHE + FENSTER +
             DACH + HEIZUNG + UMZUG + REINIGUNG + POLSTER + SOLAR + MONTAGE +
-            GUTACHTER + FAHRZEUGE)
+            GUTACHTER + FAHRZEUGE + HEIZUNG_KLIMA + BOILER
+            # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
+            + newbuild.NEW_JOBS)
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
@@ -55,7 +61,7 @@ assert not _own, f"condition/access belong to the axis, not the job: {_own}"
 # trades actually ask. One of them — the lockout — lives in `wide1.py` under
 # Bauen & Renovieren, which is the other reason this loop runs over every job
 # rather than over the two buckets.
-_FORMS = {**REINIGUNG_FORMS, **MONTAGE_FORMS}
+_FORMS = {**REINIGUNG_FORMS, **MONTAGE_FORMS, **UMZUG_FORMS}
 for j in ALL_JOBS:
     if j.key in _FORMS:
         assert not j.guided_form, f"{j.key} already has a form"
@@ -76,6 +82,12 @@ for j in ALL_JOBS:
 _unplaced = sorted(set(EXTRA_FORMS) - {j.key for j in ALL_JOBS})
 assert not _unplaced, f"extra forms for jobs that do not exist: {_unplaced}"
 
+# Catalogue Wave D (`newbuild.py`): the forms, operations and sources that
+# put five hidden trades on the picker, and the jobs folded into others
+# (mon-10). Before the answer prices, so `pricing.apply` copies these
+# questions like every other; their keys are their own (asserted there).
+newbuild.apply(ALL_JOBS)
+
 # What each answer costs. Assigned centrally for the same reason the axes are:
 # the tables are worth more when the whole trade can be read down one column
 # than when each number sits beside the job it happens to belong to.
@@ -83,6 +95,29 @@ _unused = pricing.apply(ALL_JOBS)
 assert not _unused, (
     "pricing entries that matched no question — a renamed question stops being "
     f"priced silently: {_unused}")
+
+# Rate classes, travel, disposal and the Notdienst call-out (Wave B). After
+# the answer prices, because a folded disposal must not leave a question
+# dropping a tonnage that is no longer there.
+economics.apply(ALL_JOBS)
+
+# A job with no condition (or access) axis carries no hidden default uplift
+# any more; its fitted price is kept by folding that uplift into its own
+# hours once, here, after every operation is in place (see `axes.py`).
+NONE_AXIS_FOLDED = axes.fold_none_axis_uplift(ALL_JOBS)
+
+# Wave D (E24, E25): optional upsell positions and recurrence, after the fold
+# so their sourced hours are not folded again. See `recur.py`.
+import recur  # noqa: E402
+recur.apply(ALL_JOBS)
+# The structured sources (Wave D, E17): every job's pages, figures, dates and
+# VAT, kept in one table so the whole catalogue's evidence can be read and
+# checked in one place (see `sources.py`; export.py derives confidence from it).
+sources.apply(ALL_JOBS)
+# Wave D (int-08): German bands re-derived from German sources, where found.
+# Bands and sources only; see `de_bands.py`.
+import de_bands  # noqa: E402
+de_bands.apply(ALL_JOBS)
 
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every

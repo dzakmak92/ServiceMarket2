@@ -36,13 +36,17 @@ from db import pg
 from repositories import estimates as estimates_repo
 from repositories import jobs as jobs_repo
 from repositories import quotes as quotes_repo
+from repositories import rates as rates_repo
 from routes._pro import require_pro_id
 from services import calibration as calib
 from services import catalogue_ui
 from services import trades
 from services import catalogue_i18n
 from services import estimate_breakdown
+from services import estimate_merge
 from services import estimator
+from services import price_index
+from services import region as region_mod
 from services import tax_rules
 
 logger = logging.getLogger(__name__)
@@ -75,6 +79,10 @@ class EstimateIn(BaseModel):
     # five-figure quote — and rejected as a range error rather than clamped
     # silently.
     hourly_rate: Optional[float] = Field(default=None, gt=0, le=1000)
+    # The region the work is in (rates-06): AT-1 … AT-9 (Bundesland, ISO
+    # 3166-2) or DE-0 … DE-9 (first postcode digit). Absent: the business's
+    # own postcode decides. Scales the catalogue hourly rate only.
+    region: Optional[str] = Field(default=None, pattern=region_mod.REGION_PATTERN)
     # Per-position quantity corrections, keyed by rate key. See
     # `estimator.estimate`.
     qty_overrides: dict[str, float] = Field(default_factory=dict)
@@ -119,6 +127,13 @@ class EstimateToQuoteIn(EstimateIn):
     # receive and what both sides are held to. It defaults to German, so a pro
     # who never touches it produces exactly the document they produced before.
     lang: str = Field(default="de", pattern="^(de|en|tr|es)$")
+    # Verbindlicher Kostenvoranschlag? Unverbindlich unless the pro says so:
+    # see `_validity` and services/kva_terms.py.
+    kva_binding: bool = False
+    # Wave D (E24): the optional positions (`optional_lines`, by rate key)
+    # the pro ticked. They go on the quote as "Auf Wunsch" positions, outside
+    # the total until the customer picks them; the rest are left off.
+    optional_on: list[str] = Field(default_factory=list, max_length=20)
 
 
 class PositionIn(BaseModel):
@@ -149,6 +164,24 @@ class PositionIn(BaseModel):
     # painting is keen and the scaffolding is not — and a document-level
     # figure cannot say that.
     discount_pct: float = Field(default=0, ge=0, le=100)
+    # Wave D (E24): optional positions ticked on the card, by rate key.
+    optional_on: list[str] = Field(default_factory=list, max_length=20)
+
+
+def _picked_optional(result: dict, keys: list[str], discount_pct: float = 0) -> list[dict]:
+    """The estimate's optional positions the pro ticked, as quote lines:
+    `is_optional`, not selected, so the quote shows them under "Auf Wunsch
+    zusätzlich beauftragbar" and leaves them out of the total until the
+    customer picks them (quote_pdf, PMPublicStatusPage)."""
+    want = set(keys or ())
+    out = []
+    for ln in result.get("optional_lines") or []:
+        if ln.get("rate_key") in want:
+            row = {**ln, "is_optional": True, "is_selected": False}
+            if discount_pct:
+                row["discount_pct"] = discount_pct
+            out.append(row)
+    return out
 
 
 class MultiQuoteIn(BaseModel):
@@ -163,12 +196,55 @@ class MultiQuoteIn(BaseModel):
     """
     positions: list[PositionIn] = Field(min_length=1, max_length=40)
     country: Optional[str] = Field(default=None, pattern=COUNTRY_PATTERN)
+    region: Optional[str] = Field(default=None, pattern=region_mod.REGION_PATTERN)
     use_own_rates: bool = True
     use_calibration: bool = True
     job_id: Optional[str] = None
     customer_id: Optional[str] = None
     title: Optional[str] = None
     lang: str = Field(default="de", pattern="^(de|en|tr|es)$")
+    kva_binding: bool = False
+    # The net the calculator showed for these positions, before Nachlass
+    # (what `lines_net` below reports). When given, the quote is written only
+    # if the positions still come to it — see `price_mismatch`.
+    expected_lines_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
+
+
+# Whole cents on both sides (each line to the cent, as the document prints
+# it), so anything beyond float noise is a different price.
+PRICE_TOLERANCE = 0.005
+
+
+def price_mismatch(expected: Optional[float], lines: list[dict]) -> Optional[dict]:
+    """Why the quote must not be written, or None.
+
+    The calculator prices on screen with `/api/estimate` and this endpoint
+    prices the same positions again. They agree when the screen is current —
+    but a figure left over from a failed request (offline) or an older answer
+    that landed last showed one amount while the quote was created at another,
+    +30 % and ×4 in the field study (ph-01, acc-01). The calculator now sends
+    the figure it showed; a different one is refused with both amounts, and
+    nothing is created, so the pro sees the new price before any document
+    carries it.
+    """
+    if expected is None:
+        return None
+    # Optional positions (Wave D recur, "Auf Wunsch zusätzlich
+    # beauftragbar") are outside the total the screen shows and the quote
+    # sums (`is_selected or not is_optional`), so outside this check too —
+    # else every quote with a ticked Wurzelstock was refused as changed.
+    actual = round(estimator.printed_net(
+        [ln for ln in lines if not ln.get("is_optional") or ln.get("is_selected")]), 2)
+    if abs(actual - float(expected)) <= PRICE_TOLERANCE:
+        return None
+    return {
+        "code": "price_changed",
+        "message": ("Der Preis hat sich seit der Anzeige geändert "
+                    f"({actual:.2f} statt {float(expected):.2f} EUR netto). "
+                    "Es wurde kein Angebot erstellt."),
+        "expected": round(float(expected), 2),
+        "actual": actual,
+    }
 
 
 async def _country_for(pro_id: str) -> str:
@@ -180,6 +256,19 @@ async def _country_for(pro_id: str) -> str:
     """
     c = await pg.fetchval("select invoice_country from pro_profiles where id = $1", pro_id)
     return c if c in ("AT", "DE") else "AT"
+
+
+async def _region_for(pro_id: str, country: str, asked: Optional[str] = None) -> Optional[str]:
+    """The region an estimate is priced in (rates-06).
+
+    The one the request names, if it belongs to the estimate's country; else
+    the business's own postcode from the profile, read for that country; else
+    none (factor 1.0, the national catalogue rate)."""
+    if region_mod.valid(asked, country):
+        return asked
+    plz = await pg.fetchval(
+        "select business_postal_code from pro_profiles where id = $1", pro_id)
+    return region_mod.region_for(country, plz)
 
 
 async def _own_vat(pro_id: str) -> dict[str, Any]:
@@ -212,9 +301,25 @@ async def _own_vat(pro_id: str) -> dict[str, Any]:
     }
 
 
-async def _rates_for(pro_id: str) -> dict[str, float]:
-    rows = await pg.fetch("select key, amount from pro_rates where pro_id = $1", pro_id)
-    return {r["key"]: float(r["amount"]) for r in rows}
+def _job_vat(own: dict[str, Any], result: dict) -> dict[str, Any]:
+    """The business's VAT, corrected for a job that is taxed differently.
+
+    Only one case today: a German PV installation at 0 % (§ 12 Abs. 3 UStG),
+    which the estimator marks as `vat_treatment = "zero"`. A Kleinunternehmer
+    charges nothing anyway and keeps its own label. The catalogue-wide figure
+    in `/catalogue` stays the business's standard rate; this one is per
+    estimate, so the card can show the price the customer will pay.
+    """
+    if (result.get("vat_treatment") == "zero" and own.get("treatment") == "standard"
+            and own.get("country") == "DE"):
+        return {**own, "rate": 0.0, "treatment": "zero", "basis": "§ 12 Abs. 3 UStG"}
+    return own
+
+
+async def _rates_for(pro_id: str) -> dict[str, dict]:
+    """The rate card with each rate's unit, so the estimator can refuse one
+    that does not match the line it would price."""
+    return await rates_repo.for_pro(pro_id)
 
 
 async def _calibration_for(pro_id: str, job_key: str, use: bool) -> Optional[dict]:
@@ -239,7 +344,8 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
     rates = await _rates_for(pro_id) if body.use_own_rates else {}
     cal = await _calibration_for(pro_id, body.job_key, body.use_calibration)
     kw = {"country": country, "tier": tier or body.tier, "rates": rates,
-          "calibration": cal}
+          "calibration": cal,
+          "region": await _region_for(pro_id, country, body.region)}
     if body.hourly_rate:
         kw["hourly"] = (body.hourly_rate, body.hourly_rate)
     # In `kw`, not passed separately, so the breakdown below runs with the same
@@ -253,13 +359,24 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
     result = estimator.estimate(body.job_key, body.answers, **kw)
     if cal:
         result["calibration_note"] = calib.explain(cal)
+    own = await _own_vat(pro_id)
+    result["vat"] = _job_vat(own, result)
+    if result.get("vat_treatment") == "zero" and own.get("country") != "DE":
+        # The German zero rate is for a German invoice. A business invoicing
+        # from Austria that prices a job at German rates keeps its own
+        # treatment; the quote resolves it against the customer.
+        result["vat_treatment"] = None
+        for ln in result.get("lines") or []:
+            if ln.get("tax_treatment") == "zero":
+                ln.pop("tax_treatment")
 
     # How it adds up, and what the other options would cost. Computed by
     # running the estimator again rather than by re-deriving its arithmetic —
     # a breakdown that models the pricing separately drifts from it. Eight
     # extra runs at 0.044 ms each.
     try:
-        survey = estimator.survey(body.job_key)
+        # In the country's words, like the estimate it explains (Wave D).
+        survey = estimator.survey(body.job_key, country)
         result["breakdown"] = estimate_breakdown.build(
             body.job_key, body.answers, result.get("answers_applied") or [],
             survey.get("form") or [], **kw)
@@ -270,18 +387,37 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
     return result
 
 
+def _stamp_job(result: dict) -> dict:
+    """Every line of `result` learns the catalogue job and trade it came from
+    (migration 085): the quote PDF prints a multi-trade quote by Titel from
+    them (E23), and the price index reads the job from them (migration 086)."""
+    job = result.get("job") or {}
+    for ln in result.get("lines") or []:
+        ln.setdefault("job_key", job.get("key"))
+        ln.setdefault("trade", job.get("trade"))
+    return result
+
+
 # How long an estimator-made quote stays acceptable unless the pro changes
 # it. A quote with no date stayed acceptable for ever; 30 days is the usual
 # term for trade quotes here, and it is editable on the draft.
 QUOTE_VALID_DAYS = 30
 
 
-def _validity(site_visit: bool) -> dict:
-    """A validity date for every estimator quote, and the "unverbindlich,
+def _validity(site_visit: bool, binding: bool = False) -> dict:
+    """A validity date for every estimator quote, the "unverbindlich,
     vorbehaltlich Besichtigung" flag where the catalogue says the price cannot
-    be known before seeing the site (migration 051)."""
+    be known before seeing the site (migration 051), and whether the
+    Kostenvoranschlag is binding (migration 080).
+
+    Always stated on an estimator quote. In Austria a Kostenvoranschlag the
+    contract rests on is binding unless the opposite is stated expressly
+    (§ 5 Abs. 2 KSchG), and these prices come from a few answers given at a
+    distance — so the default is unverbindlich, and a site-visit template is
+    never binding."""
     return {"valid_until": date.today() + timedelta(days=QUOTE_VALID_DAYS),
-            "subject_to_site_visit": bool(site_visit)}
+            "subject_to_site_visit": bool(site_visit),
+            "kva_binding": bool(binding) and not site_visit}
 
 
 async def _new_job(pro_id: str, data: dict) -> dict:
@@ -329,13 +465,39 @@ async def get_catalogue(lang: str = Query(default="de", pattern="^(de|en|tr|es)$
     first screen — read *Maler · Fliesen · Sanitär* under an English heading.
     """
     pro_id = await require_pro_id(user)
-    out = estimator.meta(lang)
+    # Counted for the pro's invoicing country, like `/jobs` lists them: a job
+    # priced for one country only is not on offer in the other (Wave D).
+    out = estimator.meta(lang, country=await _country_for(pro_id))
     # Only the calculators the admin switched on for this pro. `enabled_trades`
     # also carries `folierung`, which is not a catalogue trade.
     enabled = await trades.enabled_for(pro_id)
     out["trades"] = [t for t in out["trades"] if t["key"] in enabled]
     out["enabled_trades"] = enabled
+    # The trades chosen at onboarding (or later in Settings), in the order
+    # they were chosen (E22, eng-12): the card lists these first and opens on
+    # the first; the rest sit behind "Weitere Gewerke". Empty when the profile
+    # names none, and then the list is shown as before.
+    cats = await pg.fetchval("select service_categories from pro_profiles where id = $1", pro_id)
+    shown = {t["key"] for t in out["trades"]}
+    out["chosen_trades"] = [t for t in trades.chosen(cats) if t in shown]
     out["vat"] = await _own_vat(pro_id)
+    # "Mein Stundensatz" on the card is prefilled from Settings (E12, eng-07):
+    # the hourly rate the pro typed there never reached an estimate before.
+    hourly = await pg.fetchval("select hourly_rate from pro_profiles where id = $1", pro_id)
+    out["hourly_rate"] = float(hourly) if hourly and float(hourly) > 0 else None
+    # "Ihr Satz vs. Markt" (rates-15): the catalogue's hourly band per rate
+    # class for this business's country and region, with source and date.
+    country = out["vat"]["country"]
+    out["market_rates"] = estimator.market_rates(country, await _region_for(pro_id, country))
+    # Wave D (cov-17): what a lead form can ask a customer and what to have
+    # them photograph, per job, for the jobs this pro can price. Each
+    # question names the form key its answer goes to (`maps_to`), so the
+    # answers post straight to /api/estimate as `answers`.
+    out["lead_forms"] = {
+        j["key"]: catalogue_ui.lead_form(j, lang, country)
+        for j in estimator.jobs()
+        if j.get("buyer_questions")
+        and (j["trade"] not in trades.ALL_TRADES or j["trade"] in enabled)}
     return out
 
 
@@ -352,30 +514,50 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
     enabled = await trades.enabled_for(pro_id)
     if trade and trade not in enabled:
         raise HTTPException(403, "Diese Kalkulation ist für dein Konto nicht freigeschaltet.")
-    found = [j for j in estimator.jobs(trade=trade, group=group)
+    # `country` also drops a job priced for one country only (Wave D).
+    found = [j for j in estimator.jobs(trade=trade, group=group, country=country)
              if j["trade"] not in trades.ALL_TRADES or j["trade"] in enabled]
     if q:
         # Searched against both languages: a Turkish-speaking pro types what
         # the screen showed them, and the screen showed them the translation.
-        needle = q.strip().lower()
+        # And against the customer's words (Wave D, cov-12): "Wasserhahn
+        # tropft", "E-Check", "Sicherungskasten" — umlauts and accents folded,
+        # every word of the query somewhere in the job's words.
         found = [j for j in found
-                 if needle in j["label_de"].lower() or needle in j["key"].lower()
-                 or needle in catalogue_i18n.translate(j["label_de"], lang).lower()]
+                 if catalogue_ui.search_match(q, catalogue_ui.search_words(j, lang))]
     rows = [{
-        "key": j["key"], "trade": j["trade"], "label_de": j["label_de"],
-        "label": catalogue_i18n.translate(j["label_de"], lang),
+        "key": j["key"], "trade": j["trade"],
+        # In the country's own word (Wave D): "Rollbalken" in Austria,
+        # "Rollladen" in Germany.
+        "label_de": estimator.label_for(j, country),
+        "label": catalogue_i18n.translate(estimator.label_for(j, country), lang),
+        # What else the job is called, for the picker's search: the
+        # customer's words for this country first, then the other country's
+        # words and label. Search words only, never printed.
+        "aliases": catalogue_ui.job_aliases(j, country),
         "unit": j["unit"], "group": j["group"], "segment": j["segment"],
-        "typical_size": j["typical_size"], "confidence": j["confidence"],
+        "typical_size": j["typical_size"],
+        # In the pro's country: a DE band without a German source is "low"
+        # there whatever the job declares (int-08). The card shows
+        # "Richtwert – bitte prüfen" on low and lists the sources (eng-16).
+        "confidence": estimator.confidence_for(j, country),
+        "sources": catalogue_ui.card_sources(j, country),
         "site_visit_required": j["site_visit_required"],
-        "quote_mode": j["quote_mode"],
         "emergency_capable": j["emergency_capable"],
         "question_count": len(j["guided_form"]),
         # What the trade charges for this, per unit or as a total. The list
         # showed `typical_size` and nothing else, so a row read "25–90 m2" —
         # a size where a pro scanning for work worth doing expects a price.
-        "market_band": list(j["market_band_at"] if country == "AT" else j["market_band_de"]),
+        "market_band": estimator.net_band(j, country),
         "band_basis": j["band_basis"],
+        # Whose hourly rate prices it, so the card can show that rate's
+        # market band beside "Mein Stundensatz" (rates-15).
+        "rate_trade": estimator.rate_trade(j),
     } for j in found]
+    # A country's own word can move a row ("Boiler tauschen" in Austria sits
+    # under B, not under W): re-sorted the way `estimator.jobs` sorts, on the
+    # label the pro reads.
+    rows.sort(key=lambda r: r["label_de"].translate(estimator._FOLD).lower())
 
     # How to chunk the list, when there is enough of it to be worth chunking.
     # `group` cannot do this — every Maler template carries the same group,
@@ -399,9 +581,13 @@ async def job_survey(job_key: str, lang: str = Query(default="de", pattern="^(de
     question actually does to it rather than from how it is declared, so the
     label cannot go stale the next time a question is priced or unpriced.
     """
-    await trades.require_job(await require_pro_id(user), job_key)
+    pro_id = await require_pro_id(user)
+    await trades.require_job(pro_id, job_key)
     try:
-        out = dict(estimator.survey(job_key))
+        # The country decides which wording a note that cites a rule uses
+        # (`de_country` in the catalogue) — the same invoicing country the
+        # estimate itself is computed against.
+        out = dict(estimator.survey(job_key, await _country_for(pro_id)))
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
     out["form"] = [catalogue_ui.decorate_question(q, lang) for q in out.get("form") or []]
@@ -434,9 +620,34 @@ async def compute(body: EstimateIn, lang: str = LANG_QUERY,
     """
     pro_id = await require_pro_id(user)
     try:
-        return catalogue_ui.localise_estimate(await _estimate(pro_id, body), lang)
+        out = catalogue_ui.localise_estimate(await _estimate(pro_id, body), lang)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
+    out = dict(out)
+    out["market"] = await _market_for(pro_id, body.country, out.get("lines") or [])
+    return out
+
+
+async def _market_for(pro_id: str, country: Optional[str], lines: list[dict]) -> dict:
+    """The pooled price index for these lines (migration 086, cov-11).
+
+    Rolling twelve months, the business's own PLZ-2 region first, then the
+    country. Only cells with n >= 5 from at least three businesses exist at
+    all, so whatever comes back may be shown. Never fails the estimate: the
+    index is a hint beside the price, not part of it.
+    """
+    try:
+        row = await pg.fetchrow(
+            "select invoice_country, business_postal_code from pro_profiles where id = $1",
+            pro_id)
+        row = row or {}
+        own = row.get("invoice_country")
+        return await price_index.lookup(country or (own if own in ("AT", "DE") else "AT"),
+                                        row.get("business_postal_code"),
+                                        [ln.get("rate_key") for ln in lines])
+    except Exception:  # noqa: BLE001 — a hint must not cost the estimate
+        logger.exception("price index lookup failed")
+        return {}
 
 
 @router.post("/compare")
@@ -528,10 +739,21 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     pro_id = await require_pro_id(user)
     tiers = ("basic", "standard", "premium") if body.all_tiers else (body.tier,)
     try:
-        results = {t: catalogue_ui.localise_estimate(
-            await _estimate(pro_id, body, tier=t), body.lang) for t in tiers}
+        results = {t: _stamp_job(catalogue_ui.localise_estimate(
+            await _estimate(pro_id, body, tier=t), body.lang)) for t in tiers}
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
+
+    # cov-08: three tiers only where they differ. For 145 of the jobs the
+    # three are the same positions at the same price, and three identical
+    # options are not a choice.
+    if body.all_tiers and not estimator.survey(body.job_key).get("tiers_differ"):
+        raise HTTPException(400, "Für diese Leistung unterscheiden sich Basis, Standard "
+                                 "und Premium nicht; bitte ein Angebot ohne Varianten anlegen.")
+    # Wave D (E24): ticked optional positions, after the priced ones.
+    if body.optional_on:
+        for r in results.values():
+            r["lines"] = list(r["lines"]) + _picked_optional(r, body.optional_on)
 
     ref = results[tiers[-1]]
     # The job title too. `label_de` is still on the payload, so falling back to
@@ -556,7 +778,8 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     fields = {
         "title": body.title or job_title,
         "assumptions": ref["assumptions"] or None,
-        **_validity(any(r["job"].get("site_visit_required") for r in results.values())),
+        **_validity(any(r["job"].get("site_visit_required") for r in results.values()),
+                    body.kva_binding),
         # Confidence travels with the document. A quote built from a `low`
         # entry should not look identical to one built from a corroborated
         # band once it is sitting in a list a week later. The column is
@@ -631,12 +854,14 @@ async def multi_position_quote(body: MultiQuoteIn,
 
     country = body.country or await _country_for(pro_id)
     rates = await _rates_for(pro_id) if body.use_own_rates else {}
+    region = await _region_for(pro_id, country, body.region)
 
     results = []
     for pos in body.positions:
         await trades.require_job(pro_id, pos.job_key)
         cal = await _calibration_for(pro_id, pos.job_key, body.use_calibration)
-        kw = {"country": country, "tier": pos.tier, "rates": rates, "calibration": cal}
+        kw = {"country": country, "tier": pos.tier, "rates": rates, "calibration": cal,
+              "region": region}
         if pos.hourly_rate:
             kw["hourly"] = (pos.hourly_rate, pos.hourly_rate)
         if pos.qty_overrides:
@@ -648,9 +873,9 @@ async def multi_position_quote(body: MultiQuoteIn,
         except LookupError as exc:
             raise HTTPException(404, f"{pos.job_key}: {exc}") from exc
 
-    localised = [catalogue_ui.localise_estimate(r, body.lang) for r in results]
+    localised = [_stamp_job(catalogue_ui.localise_estimate(r, body.lang)) for r in results]
 
-    lines = []
+    parts = []
     for pos, r in zip(body.positions, localised):
         if pos.excluded:
             drop = set(pos.excluded)
@@ -661,12 +886,34 @@ async def multi_position_quote(body: MultiQuoteIn,
         if pos.discount_pct:
             for ln in r["lines"]:
                 ln["discount_pct"] = pos.discount_pct
-        lines.extend(r["lines"])
+        # Copies: the merge edits quantities and descriptions, and in German
+        # `r` is the estimate itself, whose snapshot is stored below as the
+        # prediction for this position on its own.
+        parts.append({"result": r, "lines": [dict(ln) for ln in r["lines"]],
+                      "excluded": pos.excluded})
+    # One visit, charged once: the setup merged per trade (E7), one
+    # Mindesteinsatz per trade (E6), one container and one Notdienst-Anfahrt
+    # per quote (E11, E2). See services/estimate_merge.py; the card applies
+    # the same rules to the total it shows above this button.
+    lines, merged = estimate_merge.quote_lines(
+        parts,
+        suffix=catalogue_i18n.translate(estimator.SETUP_MERGE_SUFFIX, body.lang),
+        min_label=catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, body.lang))
+    # Wave D (E24): the optional positions the pro ticked, after everything
+    # priced — after the merge, which must not count them (they are not in
+    # the price until the customer picks one).
+    for pos, r in zip(body.positions, localised):
+        lines += _picked_optional(r, pos.optional_on, pos.discount_pct)
     # `position` is 1..n within each estimate, so concatenating produces six
     # lines numbered 1 and the quote renders them in whatever order the
     # database returns. Renumbered across the whole document.
     for i, ln in enumerate(lines, start=1):
         ln["position"] = i
+
+    # Before anything is written — not even the lead job.
+    refused = price_mismatch(body.expected_lines_net, lines)
+    if refused:
+        raise HTTPException(409, refused)
 
     seen: set[str] = set()
     assumptions = []
@@ -702,7 +949,8 @@ async def multi_position_quote(body: MultiQuoteIn,
             pro_id, job_id, lines=lines, tier=body.positions[0].tier,
             title=title,
             assumptions="\n".join(assumptions) or None,
-            **_validity(any(r["job"].get("site_visit_required") for r in localised)),
+            **_validity(any(r["job"].get("site_visit_required") for r in localised),
+                        body.kva_binding),
             ai_confidence=worst,
             ai_sources=[f"estimation_catalogue/{estimator.catalogue()['version']}"]
                        + [r["job"]["key"] for r in localised])]
@@ -729,5 +977,8 @@ async def multi_position_quote(body: MultiQuoteIn,
     total = [round(sum(r["total_net"][0] for r in localised), 2),
              round(sum(r["total_net"][1] for r in localised), 2)]
     return {"quotes": created, "positions": localised, "total_net": total,
+            # As the document totals it (each line to the cent), before Nachlass.
+            "lines_net": estimator.printed_net(lines),
+            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")},
             "estimate_ids": estimate_ids, "job_id": job_id,
             "job_created": created_job is not None}

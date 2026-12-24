@@ -433,7 +433,9 @@ with TestClient(entry.app) as c:
     m = r.json() if r.status_code < 400 else {}
     keys = [x["key"] for x in (m.get("trades") or [])]
     check(keys == ["maler", "fliesen", "elektrik", "sanitaer", "garten",
-                   "montage", "reinigung", "boden", "fenster", "dach", "heizung"],
+                   "montage", "reinigung", "boden", "fenster", "dach", "heizung",
+                   # Catalogue Wave D (inn-01, svc-17, mon-10).
+                   "trockenbau", "maurer", "abriss", "tischler", "umzug"],
           f"in the order the product chose, not alphabetical ({keys})")
     check(all(x.get("label") and x.get("count") for x in m.get("trades") or []),
           "each with a label and a count, so a tile can be built from it")

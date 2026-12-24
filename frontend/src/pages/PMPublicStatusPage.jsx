@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur, fmtDateLong as fmtDate } from '../utils/money';
+import { groupTitles, oz } from '../utils/quoteTitles';
 import {
   Loader2, AlertCircle, CheckCircle2, Clock, BookOpen, ShieldCheck,
   FileSignature, Receipt, Hammer, MapPin, Mail, Phone, Check, X, FileDown,
@@ -539,7 +540,13 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
   });
-  const lineRow = (l, opt) => (
+  /* A quote from two or more trades, by Titel, as on its PDF (E23). */
+  const titles = groupTitles(fixed, (l) => l.trade);
+  const titleName = (trade) => {
+    const name = t(`qt_title_${trade}`);
+    return name === `qt_title_${trade}` ? trade : name;
+  };
+  const lineRow = (l, opt, num) => (
     <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
       {opt && open ? (
         <label className="flex items-start gap-2 min-w-0 cursor-pointer">
@@ -556,6 +563,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
         </label>
       ) : (
         <span className="text-ink min-w-0">
+          {num && <span className="text-ink-muted tabular-nums mr-1.5">{num}</span>}
           {l.description}
           <span className="block text-[11px] text-ink-muted">
             {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
@@ -596,7 +604,17 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
         </div>
       </div>
 
-      {q.subject_to_site_visit && (
+      {/* Verbindlich or not, in the words the PDF prints (the clause comes
+          from the server, services/kva_terms.py, in the language of the
+          contract). A quote made before that existed has no clause and keeps
+          the site-visit sentence it always had. */}
+      {q.kva_clause ? (
+        <p className={`text-xs rounded-[10px] p-2.5 mb-3 ${q.kva_clause.binding
+             ? 'text-ink-soft bg-navy/[.05]' : 'text-amber-deep bg-amber/10'}`}
+           data-testid={q.kva_clause.binding ? 'portal-quote-binding' : 'portal-quote-nonbinding'}>
+          <b>{q.kva_clause.label}:</b> {q.kva_clause.text}
+        </p>
+      ) : q.subject_to_site_visit && (
         <p className="text-xs text-amber-deep bg-amber/10 rounded-[10px] p-2.5 mb-3" data-testid="portal-quote-nonbinding">
           {t('cp_portal_nonbinding')}
         </p>
@@ -604,11 +622,25 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
 
       {q.intro && <p className="text-sm text-ink-soft mb-3">{q.intro}</p>}
 
-      {fixed.length > 0 && (
+      {fixed.length > 0 && !titles && (
         <ul className="divide-y divide-sm-border border-y border-sm-border mb-3">
           {fixed.map((l) => lineRow(l, false))}
         </ul>
       )}
+      {titles && titles.map((g) => (
+        <div key={g.trade} className="mb-3" data-testid={`portal-titel-${g.trade}`}>
+          <p className="flex items-baseline justify-between gap-3 text-[10px] uppercase font-bold
+                        text-ink-muted tracking-wider">
+            <span>{g.n} · {titleName(g.trade)}</span>
+            <span className="tabular-nums normal-case tracking-normal text-[12px] text-ink">
+              {fmtEur(g.items.reduce((n, l) => n + Number(l.net_amount || 0), 0))}
+            </span>
+          </p>
+          <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
+            {g.items.map((l, i) => lineRow(l, false, oz(g.n, i + 1)))}
+          </ul>
+        </div>
+      ))}
 
       {shownOptional.length > 0 && (
         <div className="mb-3" data-testid={`portal-optional-${q.id}`}>

@@ -48,26 +48,27 @@ check(all(v in cat["notes"] for j in JOBS for q in j["guided_form"]
       "no note_if references a note that does not exist")
 
 print("\n── every job lands inside its published market band ──")
-band_fails = []
+# What the quote sends — `lines_net` without the per-visit Mindesteinsatz
+# top-up — per unit, at the size the app opens with (E10 / int-09). The range
+# midpoint used to be checked instead and sat about 7 % above the positions,
+# so these four were "in band" while quoting below it. Moving their floors or
+# coefficients is the data branch's job (Wave B, int-09); this list may only
+# shrink. A job missing here that is not in it fails the test.
+# fliesen.fugen_sanieren AT left the list in Wave C (fl-04): its band is now
+# the sourced 25-60 EUR/m² (skylinebau 25-55 netto) and the job lands in it;
+# montage.kueche DE and montage.markise AT/DE left it in the same wave (the
+# Montage/Fenster family re-coefficiented them). The list is now empty.
+KNOWN_BAND_MISSES: set = set()
+band_fails, band_known = [], []
 for j in JOBS:
     for country in ("AT", "DE"):
-        band = j["market_band_at"] if country == "AT" else j["market_band_de"]
-        if not band:
+        r = E.band_check(j["key"], country)
+        if r is None or r["ok"]:
             continue
-        # A "total" band is quoted per piece — one window, one WC — so it is
-        # checked at qty 1. A per-unit band is a published average over a
-        # typical job where the contractor's setup is already amortised, so it
-        # is checked at the large end of typical.
-        qty = 1.0 if j["band_basis"] == "total" else j["typical_size"][1]
-        r = E.estimate(j["key"], {"qty": qty}, country=country)
-        mid = sum(r["per_unit"]) / 2
-        if not band[0] <= mid <= band[1]:
-            band_fails.append(f"{j['key']} {country}: {mid:.0f} vs {band}")
-# Zero, not "at most one". The catalogue carried a standing maler.fassade DE
-# failure until the band was restated net of scaffolding — the estimate had
-# been right all along and the published band was measuring a different scope.
-# A tolerance here would have let that keep hiding.
-check(not band_fails, f"{len(band_fails)} band miss(es): {band_fails or 'none'}")
+        msg = f"{j['key']} {country}: {r['value']:.0f} vs {r['band']}"
+        (band_known if (j["key"], country) in KNOWN_BAND_MISSES else band_fails).append(msg)
+print(f"  ..   known, left to the data branch: {band_known}")
+check(not band_fails, f"{len(band_fails)} new band miss(es): {band_fails or 'none'}")
 
 print("\n── the positions add up to the total ──")
 sum_fails = []
@@ -177,9 +178,14 @@ prov = E.estimate("maler.wohnung_komplett",
                   {"wohnflaeche": 85, "untergrund": "altbau_leimfarbe",
                    "farbwechsel": True, "condition": "altbau_bewohnt",
                    "access": "enge_treppe", "moebel": "voll"})
+# `moebel` is not among them: in a flat answered "Altbau, bewohnt" the
+# occupancy uplift already prices the furniture (pricing.py `uplift_void_if`),
+# so "Voll möbliert" adds nothing there and is reported as recorded only.
 check(set(prov["answers_applied"]) ==
-      {"wohnflaeche", "condition", "access", "untergrund", "farbwechsel", "moebel"},
+      {"wohnflaeche", "condition", "access", "untergrund", "farbwechsel"},
       f"priced answers reported: {prov['answers_applied']}")
+check("moebel" in prov["answers_recorded"],
+      "furniture in an occupied flat is recorded, not charged twice")
 check(not (set(prov["answers_applied"]) & set(prov["answers_recorded"])),
       "no answer is claimed both ways")
 
@@ -242,7 +248,28 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "leitungsortung", "lack_demontage", "netzanmeldung", "stueckfaellung",
           "oeffnung_wand", "raeumpflicht_uebertragung", "grossformat_zweiter_mann",
           "anlage_entleeren", "kein_lift", "transport_werkstatt",
-          "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk"}
+          "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk",
+          # Prices "Abdichtung und Drainage" as its own position.
+          "terrasse_abdichtung",
+          # Printed for the big-tree answers, which add a day of
+          # Hubarbeitsbühne (garten Wave C); note_claims checks the line.
+          "skt_erforderlich",
+          # Wave C: windows, panes and doors carry a per-piece "Entsorgung"
+          # position (economics.PER_PIECE_DISPOSAL); note_claims checks it.
+          "altbauteil_entsorgung",
+          # Printed by the heated-floor answer on tile removal, which carries
+          # +15-30 % on the labour (Wave C, fl-08); note_claims checks it.
+          "fbh_rohre_schonend",
+          # Wave C: printed only for the answer that adds the Halteverbot
+          # fee line (note_claims checks it in every answer state).
+          "halteverbot_enthalten",
+          # Wave D: the Klima montage prices the 5 m of lines and the one
+          # wall opening as its own positions; note_claims checks the line.
+          "klima_leitung_5m"}
+# This list only covers the plainest wording. The full check — every scope
+# note against the priced lines, in every answer state — is
+# tools/catalogue/note_claims.py, run by the export and by
+# tests/test_catalogue_note_claims.py.
 overclaim = [k for k, n in cat["notes"].items()
              if INCLUSION.search(n["de"]) and k not in HONEST]
 check(not overclaim, f"no note promises unpriced work: {overclaim}")
@@ -258,8 +285,13 @@ DENIES = ("noch nicht", "ändert sich nicht", "not yet", "does not change",
 stale = []
 for j in JOBS:
     for q in E.survey(j["key"])["form"]:
+        # `notdienst`: the time asked for is priced through the Notdienst
+        # factor (Wave B, E2), not an uplift on the question.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      # `adds`: the answer brings in a priced line; `scales`: a
+                      # number sets a line's quantity (Wave C, garten / elektrik).
+                      or q.get("adds") or q.get("scales"))
         if not priced:
             continue
         for lang in ("de", "en", "tr", "es"):
@@ -273,8 +305,13 @@ check(not stale,
 mislabelled = []
 for j in JOBS:
     for q in E.survey(j["key"])["form"]:
+        # `notdienst`: the time asked for is priced through the Notdienst
+        # factor (Wave B, E2), not an uplift on the question.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst")
+                      # `adds`: the answer brings in a priced line; `scales`: a
+                      # number sets a line's quantity (Wave C, garten / elektrik).
+                      or q.get("adds") or q.get("scales"))
         effect = U.decorate_question(q)["price_effect"]
         if priced and effect == "note":
             mislabelled.append(f"{j['key']}/{q['key']}: priced but labelled a note")
@@ -284,8 +321,8 @@ check(not mislabelled,
       f"price_effect follows the money ({len(mislabelled)}): {mislabelled[:3]}")
 
 print("\n── the pro's own rate wins ──")
-own = E.estimate(key, {"qty": 60}, rates={"maler.anstrich2": 9.5})
-line = next(l for l in own["lines"] if l["rate_key"] == "maler.anstrich2")
+own = E.estimate(key, {"qty": 60}, rates={"maler.innenanstrich.anstrich2": 9.5})
+line = next(l for l in own["lines"] if l["rate_key"] == "maler.innenanstrich.anstrich2")
 # A learned rate is a base rate: the answers' uplift rides on top of it, as on
 # the catalogue figure (calc-01).
 check(line["unit_price"] == round(9.5 * line["uplift"], 2) and line["rate_source"] == "pro",
@@ -516,7 +553,9 @@ check(E.resolve_qty_detail(_job, {"qty": 0})[1] == "typical_size",
       "and so does zero")
 check(E.resolve_qty_detail(_job, {"qty": "abc"})[1] == "typical_size",
       "and so does a word")
-check(E.estimate("elektrik.schalter_tauschen", {})["qty_source"] == "unit_job",
+# Herdanschluss, not schalter_tauschen: the switch swap is priced per piece
+# since catalogue Wave C (E5), so an unanswered count is its typical size.
+check(E.estimate("elektrik.herdanschluss", {})["qty_source"] == "unit_job",
       "a per-job price is not attributed to an answer nobody gave")
 check(E.resolve_qty(_job, None) == _typ,
       "resolve_qty(job, None) falls back instead of raising")

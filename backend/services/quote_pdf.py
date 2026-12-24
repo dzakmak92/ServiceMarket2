@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
+from services import kva_terms, quote_titles, tax_rules
 from services.units import label_de
 
 logger = logging.getLogger(__name__)
@@ -296,8 +297,12 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
         facts.append(["Datum", _date(quote["created_at"])])
     if quote.get("valid_until"):
         facts.append(["Gültig bis", _date(quote["valid_until"])])
+    kva = kva_terms.clause(pro.get("invoice_country"), quote.get("kva_binding"),
+                           bool(quote.get("subject_to_site_visit")))
     if quote.get("subject_to_site_visit"):
         facts.append(["Art", "Unverbindlich, vorbehaltlich Besichtigung"])
+    elif kva:
+        facts.append(["Art", kva["label"]])
     if quote.get("tier") and quote.get("tier") != "standard":
         facts.append(["Variante", TIER_LABELS.get(quote["tier"], quote["tier"])])
     if quote.get("version") and int(quote["version"]) > 1:
@@ -393,9 +398,40 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             d += f"<br/><font size=7.6 color='{MUTED}'>{' · '.join(extra)}</font>"
         return d
 
+    # A multi-trade quote prints by Titel (E23): one heading per Gewerk, OZ
+    # numbers 1.1, 1.2, 2.1 and a subtotal per Titel, then a Zusammenstellung
+    # of the Titel with the Arbeit / Material sums. Single-trade and
+    # hand-written quotes keep the grouping by kind below.
+    titled = quote_titles.group(main)
+    if titled:
+        widths[0] = 13 * mm
+        widths[1] -= 3 * mm
     pos = 0
-    multi = len(kinds) > 1
-    for k in kinds:
+    multi = len(kinds) > 1 and not titled
+    sub_label = st("sl", fontSize=8, leading=10, textColor=C(MUTED), alignment=2)
+    for t in titled or []:
+        rows.append([Paragraph(f"<b>{t['n']}</b>", sect),
+                     Paragraph(_esc(t["label"]).upper(), sect), "", "", ""])
+        r = len(rows) - 1
+        style += [("SPAN", (1, r), (-1, r)), ("TOPPADDING", (0, r), (-1, r), 8),
+                  ("BOTTOMPADDING", (0, r), (-1, r), 2)]
+        sub = Decimal("0")
+        for i, ln in enumerate(t["lines"], start=1):
+            pos += 1
+            eff, amt = amount_of(ln)
+            sub += amt
+            rows.append([quote_titles.oz(t["n"], i), Paragraph(desc_of(ln), cell),
+                         Paragraph(f"{_qty(eff)} {_esc(label_de(ln.get('unit')))}", cell_r),
+                         Paragraph(_eur(ln.get("unit_price")), cell_r),
+                         Paragraph(_eur(amt), cell_r)])
+            if pos % 2 == 0:
+                style.append(("BACKGROUND", (0, len(rows) - 1), (-1, len(rows) - 1), C(ZEBRA)))
+        t["net"] = sub
+        rows.append(["", Paragraph(f"Summe Titel {t['n']} {_esc(t['label'])}", sub_label),
+                     "", "", Paragraph(_eur(sub), cell_b)])
+        r = len(rows) - 1
+        style += [("SPAN", (1, r), (3, r)), ("LINEABOVE", (1, r), (-1, r), 0.5, C(RULE))]
+    for k in (kinds if not titled else []):
         group = [l for l in main if (l.get("kind") or "other") == k]
         if multi:
             rows.append(["", Paragraph(KIND_LABELS.get(k, k).upper(), sect), "", "", ""])
@@ -414,12 +450,42 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             if pos % 2 == 0:
                 style.append(("BACKGROUND", (0, len(rows) - 1), (-1, len(rows) - 1), C(ZEBRA)))
         if multi:
-            rows.append(["", Paragraph(f"Summe {KIND_LABELS.get(k, k)}", st("sl", fontSize=8, leading=10, textColor=C(MUTED), alignment=2)),
+            rows.append(["", Paragraph(f"Summe {KIND_LABELS.get(k, k)}", sub_label),
                          "", "", Paragraph(_eur(sub), cell_b)])
             r = len(rows) - 1
             style += [("SPAN", (1, r), (3, r)), ("LINEABOVE", (1, r), (-1, r), 0.5, C(RULE))]
     el.append(Table(rows, colWidths=widths, repeatRows=1, style=TableStyle(style)))
     el.append(Spacer(1, 4 * mm))
+
+    # ── Zusammenstellung (Titel quotes only) ─────────────────────────────
+    #
+    # The Titel subtotals once more, then what of it is Arbeit and Material
+    # (the split a customer needs for § 35a EStG and asks about anyway). The
+    # totals below are unchanged: they come from the stored quote figures.
+    if titled:
+        srows: list[list[Any]] = [[Paragraph("ZUSAMMENSTELLUNG", head), "", ""]]
+        sstyle: list[Any] = [("SPAN", (0, 0), (-1, 0)),
+                             ("LINEBELOW", (0, 0), (-1, 0), 0.6, C(RULE)),
+                             ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                             ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                             ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                             ("TOPPADDING", (0, 0), (-1, -1), 2.6),
+                             ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6)]
+        for t in titled:
+            srows.append([Paragraph(f"Titel {t['n']}", cell), Paragraph(_esc(t["label"]), cell),
+                          Paragraph(_eur(t["net"]), cell_r)])
+        first_kind = len(srows)
+        for k in kinds:
+            amt = sum((amount_of(l)[1] for l in main if (l.get("kind") or "other") == k),
+                      Decimal("0"))
+            srows.append(["", Paragraph(f"davon {KIND_LABELS.get(k, k)}", sub_label),
+                          Paragraph(_eur(amt), st("sv", fontSize=8, leading=10,
+                                                  textColor=C(MUTED), alignment=2))])
+        if len(srows) > first_kind:
+            sstyle.append(("LINEABOVE", (0, first_kind), (-1, first_kind), 0.5, C(RULE)))
+        el.append(KeepTogether([Table(srows, colWidths=[16 * mm, TW - 16 * mm - 30 * mm, 30 * mm],
+                                      style=TableStyle(sstyle)),
+                                Spacer(1, 4 * mm)]))
 
     # ── totals ───────────────────────────────────────────────────────────
     #
@@ -454,6 +520,21 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     else:
         el.append(tot)
 
+    # ── § 35a EStG (E26) ─────────────────────────────────────────────────
+    # A German household deducts 20 % of the labour share from its income
+    # tax; at the quote stage that is a reason to sign. Only on a German
+    # business's quote to a German private customer, from the same lines the
+    # invoice splits (tax_rules.quote_credit_35a / split_35a). Not on AT, not
+    # to a business, not to nobody.
+    supplier = quote.get("invoice_country") or pro.get("invoice_country") or "AT"
+    if tax_rules.show_35a_on_quote(supplier, customer):
+        credit = tax_rules.quote_credit_35a(lines, quote.get("discount_pct"))
+        if credit["credit"] > 0:
+            el.append(Spacer(1, 2.5 * mm))
+            el.append(Paragraph(_esc(tax_rules.line_35a(credit)),
+                                st("t35a", fontSize=8, leading=10.5, textColor=C(INK),
+                                   alignment=2)))
+
     # ── optional positions ───────────────────────────────────────────────
     if opts:
         el.append(Spacer(1, 7 * mm))
@@ -479,12 +560,11 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     el.append(Spacer(1, 8 * mm))
     cond = []
     # First, and in bold: to a consumer a Kostenvoranschlag is binding unless
-    # the opposite is stated expressly (AT § 5 Abs. 2 KSchG). Set for
-    # templates the catalogue marks as needing a site visit (migration 051).
-    if quote.get("subject_to_site_visit"):
-        cond.append("<b>Unverbindlicher Kostenvoranschlag:</b> Für die Richtigkeit wird keine "
-                    "Gewähr übernommen. Der Preis steht unter dem Vorbehalt einer "
-                    "Besichtigung vor Ort und wird danach bestätigt.")
+    # the opposite is stated expressly (AT § 5 Abs. 2 KSchG). The pro chooses
+    # per quote (migration 080); a site-visit template (migration 051) is
+    # always unverbindlich. Wording and sources: services/kva_terms.py.
+    if kva:
+        cond.append(f"<b>{_esc(kva['label'])}:</b> {_esc(kva['text'])}")
     if quote.get("valid_until"):
         cond.append(f"Dieses Angebot gilt bis <b>{_date(quote['valid_until'])}</b>.")
     cond.append("Ausführung nach Terminvereinbarung.")

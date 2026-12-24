@@ -57,8 +57,8 @@ print("\n── the estimator consumes what is learned ──")
 from services import estimator as E  # noqa: E402
 
 base = E.estimate("maler.innenanstrich", {"qty": 60})
-own = E.estimate("maler.innenanstrich", {"qty": 60}, rates={"maler.anstrich2": 9.00})
-line = next(l for l in own["lines"] if l["rate_key"] == "maler.anstrich2")
+own = E.estimate("maler.innenanstrich", {"qty": 60}, rates={"maler.innenanstrich.anstrich2": 9.00})
+line = next(l for l in own["lines"] if l["rate_key"] == "maler.innenanstrich.anstrich2")
 check(line["unit_price"] == round(9.00 * line["uplift"], 2),
       "a learned rate replaces the catalogue default, the answers' uplift on top")
 check(line["rate_source"] == "pro", "and is labelled as the business's own")

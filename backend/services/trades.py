@@ -27,6 +27,34 @@ LABELS = {**estimator.TRADE_LABELS, FOLIERUNG: "Folierung"}
 _JOB_TRADE: dict[str, str] = {}
 
 
+# The marketplace category words `pro_profiles.service_categories` holds,
+# onto catalogue trades. The onboarding step writes the first sixteen
+# (routes/auth_routes.py TRADE_TO_CATEGORY, checked against this in
+# tests/test_trade_order.py); the rest are older words the frontend reads the
+# same way (frontend/src/utils/trade.js ALIAS). `carpentry` and `moving` were
+# read as Montage until Tischler and Umzug went on the picker (Wave D).
+CATEGORY_TO_TRADE = {
+    "painting": "maler", "tiling": "fliesen", "electrical": "elektrik",
+    "plumbing": "sanitaer", "gardening": "garten", "home_cleaning": "reinigung",
+    "handyman": "montage", "flooring": "boden", "windows": "fenster",
+    "roofing": "dach", "hvac": "heizung",
+    "drywall": "trockenbau", "masonry": "maurer", "demolition": "abriss",
+    "carpentry": "tischler", "moving": "umzug",
+    "cleaning": "reinigung", "locksmith": "montage", "appliance_repair": "montage",
+}
+
+
+def chosen(service_categories: Optional[list[str]]) -> list[str]:
+    """The catalogue trades a profile says the business works in, in the
+    order it chose them, each once. Catalogue keys are accepted as they are."""
+    out: list[str] = []
+    for c in service_categories or []:
+        t = CATEGORY_TO_TRADE.get(c, c)
+        if t in estimator.OFFERED_TRADES and t not in out:
+            out.append(t)
+    return out
+
+
 def effective(stored: Optional[list[str]]) -> list[str]:
     """The enabled trades in display order, from the stored column value."""
     chosen = DEFAULT_TRADES if stored is None else stored

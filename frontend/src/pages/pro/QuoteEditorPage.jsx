@@ -6,9 +6,10 @@ import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtEur0, fmtNum, fmtDate } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
+import { groupTitles, oz } from '../../utils/quoteTitles';
 import {
   ArrowLeft, Loader2, Plus, Trash2, Save, FileDown, Check, Ban,
-  AlertCircle, CalendarPlus, Pencil,
+  AlertCircle, CalendarPlus, Pencil, Repeat,
 } from 'lucide-react';
 
 
@@ -100,18 +101,39 @@ export default function QuoteEditorPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  /* E25: a won quote for maintenance work (Thermenwartung, Kaminkehrung,
+     Rasenmähen …) offers the recurring contract it implies. Asked only once
+     the quote is accepted; the Wartungsverträge screen opens pre-filled. */
+  const [contractOffer, setContractOffer] = useState(false);
+  const won = quote?.status === 'accepted';
+  useEffect(() => {
+    if (!won || !quoteId) { setContractOffer(false); return undefined; }
+    let live = true;
+    api.get('/api/recurring/suggest', { params: { quote_id: quoteId } })
+      .then(({ data }) => { if (live) setContractOffer((data.suggestions || []).length > 0); })
+      .catch(() => { if (live) setContractOffer(false); });
+    return () => { live = false; };
+  }, [won, quoteId]);
+
   const setLine = (i, k, v) => {
-    setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, [k]: v } : l)));
+    /* "Optional" takes the line out of the total (dsk-06). It only set
+       `is_optional`, and every line already carries `is_selected: true`, so
+       the ticked line stayed in the sum, printed as a normal position and was
+       pre-ticked on the portal. An optional line is an offer the customer
+       chooses on acceptance, so it starts deselected; unticking puts it back
+       into the price. The server applies the same rule on save. */
+    const patch = k === 'is_optional' ? { is_optional: !!v, is_selected: !v } : { [k]: v };
+    setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
     setDirty(true);
   };
 
   // A new line lands in the section it was added from, and opens straight
   // away — it has no description yet, so there is nothing to read and every
   // reason to be typing.
-  const addLine = (kind) => {
+  const addLine = (kind, trade) => {
     setLines((ls) => {
       setEditing(ls.length);
-      return [...ls, { ...BLANK_LINE, kind }];
+      return [...ls, { ...BLANK_LINE, kind, ...(trade ? { trade } : {}) }];
     });
     setDirty(true);
   };
@@ -134,12 +156,30 @@ export default function QuoteEditorPage() {
   /* The sections, in KINDS order, carrying the indices into `lines` so an edit
      still writes to the right row. Only kinds with lines get a section: an
      empty "MATERIAL — € 0,00" heading is a subtotal of nothing. */
-  const sections = useMemo(() => KINDS
-    .map((kind) => ({
-      kind,
-      rows: lines.map((l, i) => [l, i]).filter(([l]) => (l.kind || 'labor') === kind),
-    }))
-    .filter((s) => s.rows.length), [lines]);
+  /* A quote from two or more trades reads by Titel instead (E23), as its PDF
+     does: one heading per Gewerk, OZ numbers 1.1, 1.2 …, a subtotal each.
+     utils/quoteTitles.js holds the rule; a line added here joins the Titel
+     it was added from. */
+  const sections = useMemo(() => {
+    const pairs = lines.map((l, i) => [l, i]);
+    const titles = groupTitles(pairs, ([l]) => l.trade);
+    if (titles) {
+      return titles.map((g) => {
+        const name = t(`qt_title_${g.trade}`);
+        return {
+          key: `titel-${g.trade}`, kind: 'labor', trade: g.trade, n: g.n,
+          label: `${g.n} · ${name === `qt_title_${g.trade}` ? g.trade : name}`,
+          rows: g.items,
+        };
+      });
+    }
+    return KINDS
+      .map((kind) => ({
+        key: kind, kind, label: t(kind),
+        rows: pairs.filter(([l]) => (l.kind || 'labor') === kind),
+      }))
+      .filter((sec) => sec.rows.length);
+  }, [lines, t]);
 
   const payload = () => lines
     .filter((l) => (l.description || '').trim())
@@ -154,7 +194,8 @@ export default function QuoteEditorPage() {
       waste_factor: Number(l.waste_factor) || 0,
       discount_pct: Number(l.discount_pct) || 0,
       is_optional: !!l.is_optional,
-      is_selected: l.is_optional ? !!l.is_selected : true,
+      // Never pre-selected by the business: the customer chooses (dsk-06).
+      is_selected: !l.is_optional,
       // Carried through untouched. It is the join back to the business's own
       // rates, so dropping it on an edit would mean accepting the quote taught
       // the estimator nothing — silently, and only for quotes that were edited.
@@ -162,6 +203,10 @@ export default function QuoteEditorPage() {
       // The surcharge factor the estimator priced this line with. Same reason:
       // without it an accepted Altbau price would be learned as the normal one.
       uplift: Number(l.uplift) > 0 ? Number(l.uplift) : undefined,
+      // The catalogue job and Gewerk (migration 085): the Titel of a
+      // multi-trade quote, on this screen and on its PDF.
+      job_key: l.job_key || undefined,
+      trade: l.trade || undefined,
     }));
 
   const run = async (what, fn) => {
@@ -310,20 +355,23 @@ export default function QuoteEditorPage() {
             deliberate act on one row. */}
         <div data-testid="quote-editor-lines">
           {sections.map((sec) => (
-            <div key={sec.kind}>
+            <div key={sec.key}>
               <div className="flex items-baseline justify-between px-1 mt-4 mb-1.5">
                 <span className="text-[10px] font-extrabold uppercase tracking-[.12em]
-                                 text-ink-muted">{t(sec.kind)}</span>
+                                 text-ink-muted"
+                      data-testid={sec.trade ? `quote-editor-titel-${sec.trade}` : undefined}>
+                  {sec.label}
+                </span>
                 {/* The subtotal is why the grouping is worth having: "wie viel
                     davon ist Material" is a question with an answer now. */}
                 <span className="text-[13px] font-bold text-ink tabular-nums"
-                      data-testid={`quote-editor-subtotal-${sec.kind}`}>
+                      data-testid={`quote-editor-subtotal-${sec.trade || sec.kind}`}>
                   {fmtEur(sec.rows.reduce((s, [l]) => s + lineNet(l), 0))}
                 </span>
               </div>
 
               <div className="card !p-0 overflow-hidden">
-                {sec.rows.map(([l, i]) => {
+                {sec.rows.map(([l, i], row) => {
                   const open = editing === i;
                   return (
                     <div key={l.id || i} data-testid="quote-editor-line"
@@ -331,6 +379,11 @@ export default function QuoteEditorPage() {
                       <div className="flex items-start gap-2.5 px-3.5 py-3">
                         <div className="min-w-0 flex-1">
                           <div className="text-[14px] font-bold text-ink leading-snug">
+                            {sec.n && (
+                              <span className="text-ink-muted tabular-nums mr-1.5">
+                                {oz(sec.n, row + 1)}
+                              </span>
+                            )}
                             {(l.description || '').trim() || t('description')}
                           </div>
                           {/* How the amount was arrived at, in the notation a
@@ -345,14 +398,24 @@ export default function QuoteEditorPage() {
                               && ` · −${fmtNum(l.discount_pct, 0)} %`}
                           </div>
                           {l.is_optional && (
-                            <div className="text-[11px] font-bold text-amber-text mt-0.5">
+                            <div className="text-[11px] font-bold text-amber-text mt-0.5"
+                                 data-testid={`quote-editor-optional-${i}`}>
                               {t('quote_line_optional')}
+                              <span className="block font-semibold text-ink-muted">
+                                {t('quote_line_optional_hint')}
+                              </span>
                             </div>
                           )}
                         </div>
-                        <div className="text-[14px] font-bold text-ink tabular-nums shrink-0
-                                        pt-0.5">
-                          {fmtEur(lineNet(l))}
+                        {/* An optional line's own price, outside the total:
+                            "+ 120,00" in grey rather than 0,00, which read as
+                            a line that costs nothing. */}
+                        <div className={`text-[14px] font-bold tabular-nums shrink-0 pt-0.5
+                                         ${l.is_optional && !l.is_selected ? 'text-ink-muted' : 'text-ink'}`}>
+                          {l.is_optional && !l.is_selected
+                            ? `+ ${fmtEur(Number(l.qty || 0) * (1 + Number(l.waste_factor || 0))
+                                * Number(l.unit_price || 0) * (1 - Number(l.discount_pct || 0) / 100))}`
+                            : fmtEur(lineNet(l))}
                         </div>
                         {editable && (
                           <button type="button"
@@ -449,6 +512,7 @@ export default function QuoteEditorPage() {
                           <div className="flex items-center justify-between gap-3 pt-0.5">
                             <label className="flex items-center gap-2 text-xs text-ink-muted">
                               <input type="checkbox" checked={!!l.is_optional}
+                                     data-testid={`quote-editor-optional-toggle-${i}`}
                                      onChange={(e) => setLine(i, 'is_optional', e.target.checked)} />
                               {t('quote_line_optional')}
                             </label>
@@ -473,8 +537,8 @@ export default function QuoteEditorPage() {
 
                 {editable && (
                   <button type="button"
-                          data-testid={`quote-editor-add-${sec.kind}`}
-                          onClick={() => addLine(sec.kind)}
+                          data-testid={`quote-editor-add-${sec.trade || sec.kind}`}
+                          onClick={() => addLine(sec.kind, sec.trade)}
                           className="w-full min-h-[42px] text-[13px] font-bold text-teal
                                      border-t border-sm-border flex items-center
                                      justify-center gap-1.5">
@@ -531,6 +595,13 @@ export default function QuoteEditorPage() {
                     data-testid="quote-editor-convert">
               {quote.status === 'accepted' ? <CalendarPlus size={14} /> : <Check size={14} />}
               {quote.status === 'accepted' ? t('conv_cta_plain') : t('conv_cta_accept')}
+            </button>
+          )}
+          {contractOffer && (
+            <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
+                    onClick={() => navigate(`/recurring?from_quote=${quoteId}`)}
+                    data-testid="quote-editor-make-contract">
+              <Repeat size={14} />{t('quote_make_contract')}
             </button>
           )}
           {['draft', 'sent', 'viewed', 'negotiating'].includes(quote.status) && (
@@ -626,12 +697,14 @@ function QuoteTerms({ quote, t, onSaved, onError }) {
       onSaved(data);
     } catch (e) { onError(e); } finally { setSaving(false); }
   };
+  const kva = quote.kva_clause;
   if (!draft) {
-    if (!quote.valid_until && !quote.subject_to_site_visit) return null;
+    if (!quote.valid_until && !quote.subject_to_site_visit && !kva) return null;
     return (
       <p className="text-xs text-ink-muted mt-3" data-testid="quote-terms">
         {[quote.valid_until && `${t('valid_until')} ${fmtDate(quote.valid_until)}`,
-          quote.subject_to_site_visit && t('cp_q_nonbinding')].filter(Boolean).join(' · ')}
+          quote.subject_to_site_visit ? t('cp_q_nonbinding') : kva?.label]
+          .filter(Boolean).join(' · ')}
       </p>
     );
   }
@@ -653,6 +726,30 @@ function QuoteTerms({ quote, t, onSaved, onError }) {
                data-testid="quote-site-visit" />
         <span className="text-ink">{t('cp_q_nonbinding')}</span>
       </label>
+      {/* Verbindlicher Kostenvoranschlag or not (migration 080). Locked to
+          unverbindlich while the site-visit reservation is on. */}
+      <div role="radiogroup" aria-label={t('est_kva_label')}
+           className="flex items-center gap-1.5" data-testid="quote-kva">
+        <span className="text-ink-muted">{t('est_kva_label')}</span>
+        {[[false, 'est_kva_nonbinding'], [true, 'est_kva_binding']].map(([v, k]) => (
+          <button key={k} type="button" role="radio"
+                  aria-checked={quote.kva_binding === v}
+                  disabled={saving || (v && !!quote.subject_to_site_visit)}
+                  onClick={() => patch({ kva_binding: v })}
+                  data-testid={`quote-kva-${v ? 'binding' : 'nonbinding'}`}
+                  className={`rounded-full border px-2.5 py-1 text-[12px] font-bold
+                              disabled:opacity-50
+                              ${quote.kva_binding === v ? 'border-navy bg-navy/[.08] text-ink'
+                                                        : 'border-sm-border text-ink-muted'}`}>
+            {t(k)}
+          </button>
+        ))}
+      </div>
+      {kva && (
+        <p className="basis-full text-[11.5px] text-ink-soft" data-testid="quote-kva-clause">
+          <b>{kva.label}:</b> {kva.text}
+        </p>
+      )}
     </div>
   );
 }
