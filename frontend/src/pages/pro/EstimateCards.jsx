@@ -9,7 +9,8 @@ import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
          priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField,
          needsCheck, sourceRows,
          marketRows, asOfLabel, regionNote,
-         optionalOffers, credit35a } from './estimateCardLogic';
+         optionalOffers, credit35a,
+         marketBand } from './estimateCardLogic';
 
 /* 20 and 19 print without a decimal; a rate that is not whole keeps one. */
 const fmtPct = (n) => (Number.isInteger(n) ? String(n) : String(n).replace('.', ','));
@@ -325,6 +326,21 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                                tabular-nums">{fmtEur(sum)}</em>
               </p>
               )}
+              {/* The pooled price index (cov-11): what customers accepted
+                  for this position, P25–P75, only where at least five quotes
+                  from three businesses stand behind it. */}
+              {!fixed && (() => {
+                const mb = marketBand(ln, est.market?.[ln.rate_key]);
+                if (!mb) return null;
+                return (
+                  <p className="mt-1 text-[9.5px] leading-snug text-ink-muted"
+                     data-testid={`estimate-line-market-${tid}-${ln.rate_key}`}>
+                    {t('est_market', { n: mb.n, lo: fmtEur(mb.lo), hi: fmtEur(mb.hi) })}
+                    {' · '}
+                    {mb.region ? t('est_market_region', { r: mb.region }) : t('est_market_country')}
+                  </p>
+                );
+              })()}
               {(moved.has(ln.rate_key) || own !== undefined) && (
                 <p className="mt-1 flex items-center gap-2 text-[9.5px] font-bold text-amber-text">
                   {/* Just "your figure" — not "the catalogue said N". The

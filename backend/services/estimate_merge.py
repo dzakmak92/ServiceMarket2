@@ -138,6 +138,8 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
             "waste_factor": 0.0, "is_optional": False, "is_selected": True,
             "uplift": 1.0, "rate_key": t["key"], "rate_source": "catalogue",
             "line_role": E.ROLE_MIN_CALLOUT,
+            # Under the Titel of the trade it tops up (E23, migration 085).
+            "trade": (positions[t["last"]]["result"].get("job") or {}).get("trade"),
         })
         tops.append({"trade": trade, "amount": round(amount, 2),
                      "floor": round(t["floor"], 2)})

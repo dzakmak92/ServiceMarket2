@@ -45,6 +45,7 @@ from services import catalogue_i18n
 from services import estimate_breakdown
 from services import estimate_merge
 from services import estimator
+from services import price_index
 from services import region as region_mod
 from services import tax_rules
 
@@ -386,6 +387,17 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
     return result
 
 
+def _stamp_job(result: dict) -> dict:
+    """Every line of `result` learns the catalogue job and trade it came from
+    (migration 085): the quote PDF prints a multi-trade quote by Titel from
+    them (E23), and the price index reads the job from them (migration 086)."""
+    job = result.get("job") or {}
+    for ln in result.get("lines") or []:
+        ln.setdefault("job_key", job.get("key"))
+        ln.setdefault("trade", job.get("trade"))
+    return result
+
+
 # How long an estimator-made quote stays acceptable unless the pro changes
 # it. A quote with no date stayed acceptable for ever; 30 days is the usual
 # term for trade quotes here, and it is editable on the draft.
@@ -461,6 +473,13 @@ async def get_catalogue(lang: str = Query(default="de", pattern="^(de|en|tr|es)$
     enabled = await trades.enabled_for(pro_id)
     out["trades"] = [t for t in out["trades"] if t["key"] in enabled]
     out["enabled_trades"] = enabled
+    # The trades chosen at onboarding (or later in Settings), in the order
+    # they were chosen (E22, eng-12): the card lists these first and opens on
+    # the first; the rest sit behind "Weitere Gewerke". Empty when the profile
+    # names none, and then the list is shown as before.
+    cats = await pg.fetchval("select service_categories from pro_profiles where id = $1", pro_id)
+    shown = {t["key"] for t in out["trades"]}
+    out["chosen_trades"] = [t for t in trades.chosen(cats) if t in shown]
     out["vat"] = await _own_vat(pro_id)
     # "Mein Stundensatz" on the card is prefilled from Settings (E12, eng-07):
     # the hourly rate the pro typed there never reached an estimate before.
@@ -601,9 +620,34 @@ async def compute(body: EstimateIn, lang: str = LANG_QUERY,
     """
     pro_id = await require_pro_id(user)
     try:
-        return catalogue_ui.localise_estimate(await _estimate(pro_id, body), lang)
+        out = catalogue_ui.localise_estimate(await _estimate(pro_id, body), lang)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
+    out = dict(out)
+    out["market"] = await _market_for(pro_id, body.country, out.get("lines") or [])
+    return out
+
+
+async def _market_for(pro_id: str, country: Optional[str], lines: list[dict]) -> dict:
+    """The pooled price index for these lines (migration 086, cov-11).
+
+    Rolling twelve months, the business's own PLZ-2 region first, then the
+    country. Only cells with n >= 5 from at least three businesses exist at
+    all, so whatever comes back may be shown. Never fails the estimate: the
+    index is a hint beside the price, not part of it.
+    """
+    try:
+        row = await pg.fetchrow(
+            "select invoice_country, business_postal_code from pro_profiles where id = $1",
+            pro_id)
+        row = row or {}
+        own = row.get("invoice_country")
+        return await price_index.lookup(country or (own if own in ("AT", "DE") else "AT"),
+                                        row.get("business_postal_code"),
+                                        [ln.get("rate_key") for ln in lines])
+    except Exception:  # noqa: BLE001 — a hint must not cost the estimate
+        logger.exception("price index lookup failed")
+        return {}
 
 
 @router.post("/compare")
@@ -695,8 +739,8 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     pro_id = await require_pro_id(user)
     tiers = ("basic", "standard", "premium") if body.all_tiers else (body.tier,)
     try:
-        results = {t: catalogue_ui.localise_estimate(
-            await _estimate(pro_id, body, tier=t), body.lang) for t in tiers}
+        results = {t: _stamp_job(catalogue_ui.localise_estimate(
+            await _estimate(pro_id, body, tier=t), body.lang)) for t in tiers}
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
 
@@ -829,7 +873,7 @@ async def multi_position_quote(body: MultiQuoteIn,
         except LookupError as exc:
             raise HTTPException(404, f"{pos.job_key}: {exc}") from exc
 
-    localised = [catalogue_ui.localise_estimate(r, body.lang) for r in results]
+    localised = [_stamp_job(catalogue_ui.localise_estimate(r, body.lang)) for r in results]
 
     parts = []
     for pos, r in zip(body.positions, localised):

@@ -40,6 +40,9 @@ LINE_FIELDS = {
     # (migration 082). Learning divides it back out; without it an accepted
     # Altbau price would be learned as the standard rate.
     "uplift",
+    # The catalogue job and trade the estimator priced the line from
+    # (migration 085). The PDF prints a multi-trade quote by Titel from them.
+    "job_key", "trade",
 }
 QUOTE_FIELDS = {
     "title", "intro", "assumptions", "valid_until", "discount_pct",

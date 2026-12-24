@@ -17,7 +17,8 @@ const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         retargetPerUnit, fmtField, needsCheck, sourceRows, fmtAsOf,
         marketRows, asOfLabel, regionNote,
         foldText, searchJobs,
-        optionalOffers, credit35a, CAP_35A } = await import(
+        optionalOffers, credit35a, CAP_35A,
+        marketBand } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
@@ -373,6 +374,14 @@ const c2 = credit35a([{ lines: [lab], pct: 10, rate: 19 }]);
 ok(Math.abs(c2.credit - 107.1) < 0.001, `after a 10 % Nachlass (${c2.credit})`);
 const big = credit35a([{ lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19 }]);
 ok(big.credit === CAP_35A, 'capped at 1.200 €');
+console.log('\n── market values from the price index ──');
+const cell = { p25: 10, median: 12, p75: 14, n: 7, unit: 'm2', region: '11' };
+const mb = marketBand({ unit: 'm²', uplift: 1.2 }, cell);
+ok(mb && mb.lo === 12 && mb.mid === 14.4 && mb.hi === 16.8 && mb.n === 7,
+   'the base band is put back on the line\'s uplift');
+ok(marketBand({ unit: 'm2' }, { ...cell, n: 4 }) === null, 'fewer than five quotes: nothing shown');
+ok(marketBand({ unit: 'Stk' }, cell) === null, 'another unit: nothing shown');
+ok(marketBand({ unit: 'm2' }, undefined) === null, 'no cell: nothing shown');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
