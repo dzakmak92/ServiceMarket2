@@ -410,16 +410,81 @@ PRICING: dict[str, dict] = {
                           material={"keine": (-0.20, -0.12), "mehrere": (0.25, 0.50)}),
     "zeitfenster": _u(uplift={"tagsueber": (0.10, 0.20), "nacht": (0.15, 0.35)}),
 
+    # ══ Fenster & Glaser (Wave C: mon-04, mon-06, mon-07) ══════════════
+    #
+    # Unlike the reasoned uplifts above, these are read off the sources in
+    # wide2.py (SRC_FENSTER, SRC_ROLLLADEN, SRC_GLAS); a source without a VAT
+    # statement is taken as gross and converted at 20 %. Material uplifts
+    # act on all the job's material, so a source's EUR difference is divided
+    # by the default material mid: fenster.tausch 465 EUR (element 400 +
+    # Einbau 45 + Laibung 20; the Fensterbank is an answer, not a default).
+
+    # daibau.at 2026 project ranges (VAT unstated): Kellerfenster 60x80
+    # 405-675 against 1 Fenster 90x120 540-900, -25 % of the window price;
+    # three doors 1500x2100/900x2150 1,890-3,150, 630-1,050 each, +17 %.
+    # About -224 and +152 EUR of the 896 EUR default, on 465 EUR material.
+    "fenster.tausch/groesse": _u(material={"klein": (-0.53, -0.43),
+                                           "gross": (0.27, 0.39)}),
+    # clean-invoice (Stand 23.12.2026, VAT unstated) per window incl. Ein- und
+    # Ausbau, over Kunststoff 600-1,000: Holz 750-1,200 (+150..200), Alu
+    # 1,000-1,600 (+400..600), Holz-Alu 1,100-1,700 (+500..700). Net at /1.2
+    # and over 465 EUR material. daibau's +30 / +60 / up to +100 % points the
+    # same way on the whole window price.
+    "fenster.tausch/rahmen": _u(material={"holz": (0.27, 0.36),
+                                          "alu": (0.72, 1.08),
+                                          "holz_alu": (0.90, 1.25)}),
+    # clean-invoice: 3-fach costs 80-150 more per window than 2-fach
+    # (67-125 net).
+    "fenster.tausch/verglasung": _u(material={"zweifach": (-0.27, -0.14)}),
+    # daibau.at 2026: "Tausch Doppelfenster, 1x" 1,080-1,800 against "1
+    # Fenster 90x120" 540-900, twice the price. Mid about +800 EUR on 896:
+    # labour (two frames out, a deeper Laibung) +150 %, material (a deeper
+    # frame or Verbreiterung) +80 %.
+    "fenster.tausch/kastenfenster": _u(uplift={"True": (1.20, 1.80)},
+                                       material={"True": (0.60, 1.00)}),
+
+    # clean-invoice: Vorbaurollladen 200-500 plus Motor 150-350, so the motor
+    # is 41-43 % of a motorised unit; the manual one also loses the hookup.
+    "fenster.rolladen/antrieb": _u(material={"gurt": (-0.43, -0.41)},
+                                   drops={"gurt": ["elektro"]}),
+    # aroundhome 16.05.2025: PVC from 200, Alu from 230 (+15 %).
+    "fenster.rolladen/panzer": _u(material={"alu": (0.15, 0.15)}),
+    # meister-job 09/2026: Panzer PVC 20-50 EUR/m². A balcony door adds about
+    # 0.7 m² of curtain, 14-35 EUR on the 310 EUR element mid.
+    "fenster.rolladen/groesse": _u(material={"tuer": (0.05, 0.11)}),
+
+    # The same awning as `montage.markise`, supplied as well as fitted; the
+    # answers are priced as there (`breite`, `befestigung`, `motor` below).
+    "fenster.markise/bauart": _u(
+        uplift={"kassette": (0.15, 0.30), "senkrecht": (-0.15, -0.08)},
+        material={"kassette": (0.25, 0.50), "senkrecht": (-0.20, -0.10)}),
+
+    # The generic `befestigung` puts +15-35 % on all material, which on a
+    # supplied awning is the awning itself (+565 EUR for WDVS). Here only the
+    # hours move; the WDVS consoles have no source yet (mon-13), so they are
+    # not priced as a line.
+    "fenster.markise/befestigung": _u(uplift={"wdvs": (0.25, 0.50),
+                                              "sparren": (0.15, 0.35)}),
+
+    # trustlocal (02.09.2026, net): 2-fach 95-140 EUR/m², 3-fach 140-220, plus
+    # 35 Zuschnitt. Against 150-210 for 1.2 m²: 0.5 m² is 82-105 (-50..-45 %),
+    # 2.2 m² is 244-343 (+60..+66 %), 3-fach at 1.2 m² is 203-299 (+35..+42 %).
+    "glaser.scheibe/groesse": _u(material={"klein": (-0.50, -0.45),
+                                           "gross": (0.60, 0.66)}),
+    "glaser.scheibe/glasart": _u(material={"dreifach": (0.35, 0.42)}),
+
     # ══ Montage ═════════════════════════════════════════════════════════
 
-    "werkzeug": _u(uplift={"bohrhammer": (0.10, 0.20), "buehne": (0.30, 0.60)}),
     "form": _u(uplift={"winkel": (0.15, 0.30), "u_form": (0.25, 0.50),
                        "insel": (0.40, 0.80)}),
     "geraete": _u(uplift={"keine": (-0.20, -0.12), "voll": (0.25, 0.50)},
                   material={"keine": (-0.30, -0.20), "voll": (0.10, 0.25)}),
     "arbeitsplatte": _u(uplift={"holz": (0.20, 0.45), "stein": (0.10, 0.30)},
                         material={"holz": (0.10, 0.30)}),
-    "altkueche": _u(uplift={"True": (0.35, 0.70)}),
+    # mon-12: "Alte Küche muss zuerst raus" now brings in the `abbau`
+    # operation (gated in wide3.py) instead of an hours uplift; a kitchen
+    # delivered assembled skips the carcass assembly.
+    "montage.kueche/lieferzustand": _u(drops={"montiert": ["aufbau"]}),
     "montage.fliegengitter/bauart": _u(
         uplift={"drehrahmen": (0.45, 0.90), "plissee": (0.30, 0.60)},
         material={"drehrahmen": (0.60, 1.20), "plissee": (0.40, 0.85)}),
@@ -436,9 +501,12 @@ PRICING: dict[str, dict] = {
                  material={"bis_300": (-0.20, -0.12), "ueber_500": (0.25, 0.50)}),
     "befestigung": _u(uplift={"wdvs": (0.25, 0.50), "sparren": (0.15, 0.35)},
                       material={"wdvs": (0.15, 0.35)}),
-    "motor": _u(uplift={"False": (-0.15, -0.08)}, material={"False": (-0.25, -0.15)}),
+    "motor": _u(uplift={"False": (-0.15, -0.08)}, material={"False": (-0.25, -0.15)},
+                drops={"False": ["elektro"]}),
+    # mon-16: hours by size on the 1.2-2.5 h mittel base, klein 0.4-0.8 h
+    # (clean-invoice Kommode 30-70 gross) and gross 3-5 h.
     "montage.moebel/groesse": _u(
-        uplift={"klein": (-0.35, -0.25), "gross": (0.45, 0.90)}),
+        uplift={"klein": (-0.68, -0.66), "gross": (1.00, 1.50)}),
     "wandbefestigung": _u(uplift={"False": (-0.10, -0.05)}),
     "montage.regal/wand": _u(
         uplift={"hohlwand": (0.10, 0.25), "porenbeton": (0.05, 0.18)},
@@ -452,8 +520,11 @@ PRICING: dict[str, dict] = {
     "fehler": _u(
         uplift={"wickler": (0.25, 0.50), "welle": (0.60, 1.20),
                 "panzer": (0.80, 1.50), "motor": (0.70, 1.40)},
-        material={"wickler": (0.30, 0.70), "welle": (0.80, 1.60),
-                  "panzer": (1.20, 2.40), "motor": (1.20, 2.40)}),
+        # On the 8-20 EUR belt base since mon-16 (was 10-45): the first three
+        # keep their old EUR amounts (x1.96); a tubular motor is 90-200 EUR
+        # absolute (meister-job 09/2026: Motor 100-160, up to 200).
+        material={"wickler": (0.59, 1.37), "welle": (1.57, 3.14),
+                  "panzer": (2.36, 4.71), "motor": (9.00, 9.50)}),
     "zugang_kasten": _u(uplift={"aussen": (0.15, 0.35), "zugeputzt": (0.60, 1.20)}),
     "montage.schliesszylinder/art": _u(
         uplift={"sicherheit": (0.05, 0.15), "knauf": (0.00, 0.10),

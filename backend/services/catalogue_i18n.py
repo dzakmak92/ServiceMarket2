@@ -516,9 +516,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Regal oder Hängeschrank montieren': {
         "en": 'Fit shelving or a wall unit', "tr": 'Raf veya asma dolap montajı',
         "es": 'Montar estantería o mueble alto'},
-    'Rollladen reparieren oder Gurt tauschen': {
-        "en": 'Repair a roller shutter or replace the strap', "tr": 'Panjur onarımı veya kayış değişimi',
-        "es": 'Reparar persiana o cambiar la cinta'},
     'Schließzylinder tauschen': {
         "en": 'Replace a lock cylinder', "tr": 'Kilit göbeği değişimi',
         "es": 'Sustituir el bombín'},
@@ -657,9 +654,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Fenster tauschen (Kunststoff, 2-flg)': {
         "en": 'Replace a window (uPVC, two-leaf)', "tr": 'Pencere değişimi (PVC, çift kanat)',
         "es": 'Sustituir ventana (PVC, dos hojas)'},
-    'Rollladen nachrüsten (Aufsatz, elektrisch)': {
-        "en": 'Retrofit a roller shutter (surface, electric)', "tr": 'Panjur ekleme (üstten, elektrikli)',
-        "es": 'Añadir persiana (superpuesta, eléctrica)'},
     'Isolierglasscheibe tauschen': {
         "en": 'Replace a double-glazed unit', "tr": 'Isıcam değişimi',
         "es": 'Sustituir vidrio aislante'},
@@ -791,9 +785,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Speichergröße': {
         "en": 'Cylinder size', "tr": 'Depo hacmi',
         "es": 'Capacidad del acumulador'},
-    'Spezialwerkzeug nötig': {
-        "en": 'Special tools needed', "tr": 'Özel alet gerekli',
-        "es": 'Se necesitan herramientas especiales'},
     'Spülkasten': {
         "en": 'Cistern', "tr": 'Rezervuar',
         "es": 'Cisterna'},
@@ -1058,9 +1049,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Art': {
         "en": 'Type', "tr": 'Tür',
         "es": 'Tipo'},
-    'Art der Arbeit': {
-        "en": 'Type of work', "tr": 'İşin türü',
-        "es": 'Tipo de trabajo'},
     'Art der Armatur': {
         "en": 'Type of tap', "tr": 'Armatür türü',
         "es": 'Tipo de grifo'},
@@ -1801,9 +1789,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Muster, Fischgrät oder Bordüre': {
         "en": 'Pattern, herringbone or border', "tr": 'Desen, balıksırtı veya bordür',
         "es": 'Dibujo, espiga o cenefa'},
-    'Möbel und Einrichtung': {
-        "en": 'Furniture and fittings', "tr": 'Mobilya ve donanım',
-        "es": 'Muebles y equipamiento'},
     'Möbelwaschtisch mit Unterschrank': {
         "en": 'Vanity basin with unit', "tr": 'Dolaplı lavabo',
         "es": 'Lavabo con mueble'},
@@ -1840,9 +1825,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Nein / unbekannt': {
         "en": 'No / unknown', "tr": 'Hayır / bilinmiyor',
         "es": 'No / se desconoce'},
-    'Nein, Standardwerkzeug': {
-        "en": 'No, standard tools', "tr": 'Hayır, standart alet',
-        "es": 'No, herramienta estándar'},
     'Nein, muss nachgerüstet werden': {
         "en": 'No, has to be retrofitted', "tr": 'Hayır, sonradan eklenmeli',
         "es": 'No, hay que instalarlo'},
@@ -2149,9 +2131,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Gerader Ansatz': {
         "en": 'Straight match', "tr": 'Düz ek',
         "es": 'Casado recto'},
-    'Gerüst oder Hebebühne': {
-        "en": 'Scaffold or platform', "tr": 'İskele veya platform',
-        "es": 'Andamio o plataforma'},
     'Gestaltung, frei stehend': {
         "en": 'Decorative, free-standing', "tr": 'Dekoratif, serbest duran',
         "es": 'Ornamental, exento'},
@@ -2329,9 +2308,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Kleiderschrank, 2 bis 3 Türen': {
         "en": 'Wardrobe, 2 to 3 doors', "tr": 'Gardırop, 2-3 kapılı',
         "es": 'Armario, 2 a 3 puertas'},
-    'Kleinreparaturen': {
-        "en": 'Small repairs', "tr": 'Küçük onarımlar',
-        "es": 'Pequeñas reparaciones'},
     'Klick, schwimmend': {
         "en": 'Click, floating', "tr": 'Tık, yüzer',
         "es": 'Clic, flotante'},
@@ -2494,9 +2470,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Alle Fugen ausfräsen': {
         "en": 'Rake out all joints', "tr": 'Tüm derzleri açmak',
         "es": 'Fresar todas las juntas'},
-    'Allgemeine Handwerksarbeiten': {
-        "en": 'General trade work', "tr": 'Genel ustalık işleri',
-        "es": 'Trabajos generales'},
     'Altbau, Leim- oder Kalkfarbe': {
         "en": 'Period building, distemper or limewash', "tr": 'Eski yapı, tutkal veya kireç boya',
         "es": 'Edificio antiguo, temple o cal'},
@@ -2548,9 +2521,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Autarkes Kochfeld': {
         "en": 'Standalone hob', "tr": 'Bağımsız ocak',
         "es": 'Placa independiente'},
-    'Außen und Garten': {
-        "en": 'Outdoors and garden', "tr": 'Dış mekan ve bahçe',
-        "es": 'Exterior y jardín'},
     'Außenbereich': {
         "en": 'Outdoors', "tr": 'Dış mekan',
         "es": 'Exterior'},
@@ -2665,9 +2635,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Bodendecker': {
         "en": 'Ground cover', "tr": 'Yer örtücü',
         "es": 'Tapizantes'},
-    'Bohrhammer oder Kernbohrung': {
-        "en": 'Hammer drill or core drilling', "tr": 'Kırıcı delici veya karot',
-        "es": 'Martillo o perforación con corona'},
     'Brennwertgerät': {
         "en": 'Condensing boiler', "tr": 'Yoğuşmalı cihaz',
         "es": 'Caldera de condensación'},
@@ -2842,6 +2809,160 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Füllventil': {
         "en": 'Fill valve', "tr": 'Dolum valfi',
         "es": 'Válvula de llenado'},
+    # ── Wave C: Montage, Küche, Tischler, Fenster, Glaser ───────────────
+    # Titles, questions, answers, quote lines and notes of this family in one
+    # block (translate() searches every table, so the kind does not matter).
+    'Vorbaurollladen (Rollbalken) nachrüsten, elektrisch': {
+        "en": 'Retrofit an external roller shutter (electric)', "tr": 'Dış panjur ekleme (elektrikli)',
+        "es": 'Añadir persiana exterior (eléctrica)'},
+    'Rollladen (Rollbalken) reparieren oder Gurt tauschen': {
+        "en": 'Repair a roller shutter or replace the strap', "tr": 'Panjur onarımı veya kayış değişimi',
+        "es": 'Reparar persiana o cambiar la cinta'},
+    'Anzahl Markisen': {
+        "en": 'Number of awnings', "tr": 'Tente sayısı',
+        "es": 'Número de toldos'},
+    'Anzahl Scheiben': {
+        "en": 'Number of panes', "tr": 'Cam sayısı',
+        "es": 'Número de cristales'},
+    'Fenstergröße': {
+        "en": 'Window size', "tr": 'Pencere boyutu',
+        "es": 'Tamaño de la ventana'},
+    'Klein, bis ca. 1 m² (z. B. Keller- oder Badfenster)': {
+        "en": 'Small, up to about 1 m² (e.g. cellar or bathroom window)',
+        "tr": 'Küçük, yaklaşık 1 m²’ye kadar (ör. bodrum veya banyo penceresi)',
+        "es": 'Pequeña, hasta aprox. 1 m² (p. ej. ventana de sótano o baño)'},
+    'Standard, ca. 1,2 × 1,3 m': {
+        "en": 'Standard, about 1.2 × 1.3 m', "tr": 'Standart, yaklaşık 1,2 × 1,3 m',
+        "es": 'Estándar, aprox. 1,2 × 1,3 m'},
+    'Groß oder Balkontür, über 2 m²': {
+        "en": 'Large or balcony door, over 2 m²', "tr": 'Büyük veya balkon kapısı, 2 m² üzeri',
+        "es": 'Grande o puerta de balcón, más de 2 m²'},
+    'Rahmenmaterial': {
+        "en": 'Frame material', "tr": 'Kasa malzemesi',
+        "es": 'Material del marco'},
+    'Holz-Alu': {
+        "en": 'Wood-aluminium', "tr": 'Ahşap-alüminyum',
+        "es": 'Madera-aluminio'},
+    'Aluminium': {
+        "en": 'Aluminium', "tr": 'Alüminyum',
+        "es": 'Aluminio'},
+    'Verglasung': {
+        "en": 'Glazing', "tr": 'Camlama',
+        "es": 'Acristalamiento'},
+    '3-fach (Standard bei neuen Fenstern)': {
+        "en": 'Triple (standard for new windows)', "tr": 'Üçlü (yeni pencerelerde standart)',
+        "es": 'Triple (estándar en ventanas nuevas)'},
+    '2-fach': {
+        "en": 'Double', "tr": 'Çift',
+        "es": 'Doble'},
+    'Neue Fensterbänke innen und außen': {
+        "en": 'New sills inside and outside', "tr": 'İç ve dış yeni denizlik',
+        "es": 'Alféizares nuevos interior y exterior'},
+    'Altes Kastenfenster (zwei Flügelebenen)': {
+        "en": 'Old box-type window (two sash layers)', "tr": 'Eski çift kanatlı kutu pencere (iki kanat katmanı)',
+        "es": 'Ventana antigua de cajón (dos hojas)'},
+    'Antrieb': {
+        "en": 'Drive', "tr": 'Tahrik',
+        "es": 'Accionamiento'},
+    'Elektrisch mit Motor': {
+        "en": 'Electric with motor', "tr": 'Motorlu, elektrikli',
+        "es": 'Eléctrico con motor'},
+    'Gurt oder Kurbel, ohne Motor': {
+        "en": 'Strap or crank, no motor', "tr": 'Kayış veya kol, motorsuz',
+        "es": 'Cinta o manivela, sin motor'},
+    'Panzer': {
+        "en": 'Slat curtain', "tr": 'Panjur lameli',
+        "es": 'Lamas'},
+    'Öffnung': {
+        "en": 'Opening', "tr": 'Açıklık',
+        "es": 'Hueco'},
+    'Fenster bis ca. 1,6 m²': {
+        "en": 'Window up to about 1.6 m²', "tr": 'Yaklaşık 1,6 m²’ye kadar pencere',
+        "es": 'Ventana hasta aprox. 1,6 m²'},
+    'Balkon- oder Terrassentür': {
+        "en": 'Balcony or patio door', "tr": 'Balkon veya teras kapısı',
+        "es": 'Puerta de balcón o terraza'},
+    'Scheibengröße': {
+        "en": 'Pane size', "tr": 'Cam boyutu',
+        "es": 'Tamaño del cristal'},
+    'Bis ca. 0,6 m²': {
+        "en": 'Up to about 0.6 m²', "tr": 'Yaklaşık 0,6 m²’ye kadar',
+        "es": 'Hasta aprox. 0,6 m²'},
+    'Ca. 1,2 m²': {
+        "en": 'About 1.2 m²', "tr": 'Yaklaşık 1,2 m²',
+        "es": 'Aprox. 1,2 m²'},
+    'Über 2 m²': {
+        "en": 'Over 2 m²', "tr": '2 m² üzeri',
+        "es": 'Más de 2 m²'},
+    'Glasaufbau': {
+        "en": 'Glass build-up', "tr": 'Cam yapısı',
+        "es": 'Composición del vidrio'},
+    '2-fach Isolierglas': {
+        "en": 'Double glazing', "tr": 'Çift ısıcam',
+        "es": 'Doble acristalamiento'},
+    '3-fach Isolierglas': {
+        "en": 'Triple glazing', "tr": 'Üçlü ısıcam',
+        "es": 'Triple acristalamiento'},
+    'Arbeitsbühne oder Gerüst nötig': {
+        "en": 'Platform or scaffold needed', "tr": 'Çalışma platformu veya iskele gerekli',
+        "es": 'Se necesita plataforma o andamio'},
+    'Schränke kommen': {
+        "en": 'Cabinets arrive', "tr": 'Dolaplar nasıl geliyor',
+        "es": 'Los muebles llegan'},
+    'Als Bausatz, müssen aufgebaut werden': {
+        "en": 'Flat-packed, need assembling', "tr": 'Demonte, kurulması gerekiyor',
+        "es": 'Desmontados, hay que montarlos'},
+    'Fertig montiert': {
+        "en": 'Ready assembled', "tr": 'Monte edilmiş',
+        "es": 'Ya montados'},
+    'Fensterelement (3-fach verglast)': {
+        "en": 'Window unit (triple glazed)', "tr": 'Pencere elemanı (üçlü cam)',
+        "es": 'Unidad de ventana (triple acristalamiento)'},
+    'Fensterbank innen und außen': {
+        "en": 'Window sills inside and outside', "tr": 'İç ve dış denizlik',
+        "es": 'Alféizares interior y exterior'},
+    'Vorbaurollladen (Kasten, Panzer, Antrieb)': {
+        "en": 'External roller shutter (box, curtain, drive)', "tr": 'Dış panjur (kutu, lamel, tahrik)',
+        "es": 'Persiana exterior (cajón, lamas, accionamiento)'},
+    'Führungsschienen und Kasten montieren': {
+        "en": 'Fit the guide rails and box', "tr": 'Kılavuz rayları ve kutuyu monte etme',
+        "es": 'Montar las guías y el cajón'},
+    'Motor anschließen und Endlagen einstellen': {
+        "en": 'Connect the motor and set the end positions', "tr": 'Motoru bağlama ve son konumları ayarlama',
+        "es": 'Conectar el motor y ajustar los finales de carrera'},
+    'Konsolen setzen und montieren (zwei Monteure)': {
+        "en": 'Fit and mount the brackets (two fitters)', "tr": 'Konsolları takıp monte etme (iki montajcı)',
+        "es": 'Colocar y montar los soportes (dos montadores)'},
+    'Motor anschließen und einstellen': {
+        "en": 'Connect and set up the motor', "tr": 'Motoru bağlama ve ayarlama',
+        "es": 'Conectar y ajustar el motor'},
+    'Isolierglas nach Maß inkl. Zuschnitt': {
+        "en": 'Made-to-measure insulating glass incl. cutting', "tr": 'Kesim dahil ölçüye göre ısıcam',
+        "es": 'Vidrio aislante a medida, corte incluido'},
+    'Bohren, dübeln, ausrichten (zwei Monteure)': {
+        "en": 'Drill, plug, align (two fitters)', "tr": 'Delme, dübelleme, hizalama (iki montajcı)',
+        "es": 'Taladrar, tacar, alinear (dos montadores)'},
+    'Markise in der gewählten Ausführung': {
+        "en": 'Awning in the chosen version', "tr": 'Seçilen modelde tente',
+        "es": 'Toldo en la versión elegida'},
+    'Alte Küche abbauen': {
+        "en": 'Take out the old kitchen', "tr": 'Eski mutfağı sökme',
+        "es": 'Desmontar la cocina antigua'},
+    'Korpusse aus dem Bausatz aufbauen': {
+        "en": 'Assemble the flat-pack carcasses', "tr": 'Demonte gövdeleri kurma',
+        "es": 'Montar los módulos desde el kit'},
+    'Ausbau und Entsorgung der alten Bauteile sind enthalten.': {
+        "en": 'Removal and disposal of the old parts are included.',
+        "tr": 'Eski parçaların sökülmesi ve bertarafı dahildir.',
+        "es": 'Se incluyen el desmontaje y la eliminación de las piezas antiguas.'},
+    'Der Motor wird an einen vorhandenen, abgesicherten Stromanschluss an geeigneter Stelle angeschlossen. Ein neuer fester 230-V-Anschluss ist Arbeit einer Elektrofachkraft und nicht enthalten.': {
+        "en": 'The motor is connected to an existing, fused power point in a suitable place. A new fixed 230 V connection is work for a qualified electrician and is not included.',
+        "tr": 'Motor, uygun bir yerdeki mevcut ve sigortalı bir elektrik bağlantısına bağlanır. Yeni bir sabit 230 V bağlantısı yetkili bir elektrikçinin işidir ve dahil değildir.',
+        "es": 'El motor se conecta a una toma eléctrica existente y protegida en un lugar adecuado. Una nueva conexión fija de 230 V es trabajo de un electricista cualificado y no está incluida.'},
+    'Der Anschluss von Elektroherd oder Kochfeld an den Drehstromanschluss (400 V) ist Arbeit einer Elektrofachkraft und nicht enthalten.': {
+        "en": 'Connecting an electric cooker or hob to the three-phase supply (400 V) is work for a qualified electrician and is not included.',
+        "tr": 'Elektrikli ocağın veya ocak tablasının üç fazlı bağlantıya (400 V) bağlanması yetkili bir elektrikçinin işidir ve dahil değildir.',
+        "es": 'La conexión de la cocina eléctrica o la placa a la toma trifásica (400 V) es trabajo de un electricista cualificado y no está incluida.'},
 }
 
 
@@ -2902,9 +3023,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Rohrspirale einsetzen': {
         "en": 'Run the drain auger', "tr": 'Kanal spiralini kullanma',
         "es": 'Introducir la sonda de desatasco'},
-    'Rollladenkasten und Panzer': {
-        "en": 'Shutter box and curtain', "tr": 'Panjur kutusu ve lameller',
-        "es": 'Cajón y lamas de persiana'},
     'Räder wechseln und wuchten': {
         "en": 'Change and balance the wheels', "tr": 'Tekerlek değişimi ve balans',
         "es": 'Cambiar y equilibrar las ruedas'},
@@ -3325,9 +3443,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Inbetriebnahme, Messung, Anmeldung': {
         "en": 'Commissioning, testing, registration', "tr": 'Devreye alma, ölçüm, bildirim',
         "es": 'Puesta en marcha, medición y alta'},
-    'Isolierglas nach Maß': {
-        "en": 'Made-to-measure double glazing', "tr": 'Ölçüye göre ısıcam',
-        "es": 'Vidrio aislante a medida'},
     'Kabel NYM': {
         "en": 'NYM cable', "tr": 'NYM kablo',
         "es": 'Cable NYM'},
@@ -3376,9 +3491,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Komplettservice': {
         "en": 'Full service', "tr": 'Komple bakım',
         "es": 'Revisión completa'},
-    'Konsolen setzen und montieren': {
-        "en": 'Fit and mount the brackets', "tr": 'Konsolları takıp monte etme',
-        "es": 'Colocar y montar los soportes'},
     'Konterlattung und Lattung': {
         "en": 'Counter battens and battens', "tr": 'Kontrlata ve lata',
         "es": 'Contralistones y rastreles'},
@@ -3421,9 +3533,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Lösemittel und Hochdruck': {
         "en": 'Solvent and high pressure', "tr": 'Çözücü ve yüksek basınç',
         "es": 'Disolvente y alta presión'},
-    'Markise inkl. Motor': {
-        "en": 'Awning incl. motor', "tr": 'Motor dahil tente',
-        "es": 'Toldo incl. motor'},
     'Maschinell kehren und waschen': {
         "en": 'Machine sweep and wash', "tr": 'Makineyle süpürme ve yıkama',
         "es": 'Barrido y fregado mecánico'},
@@ -3481,9 +3590,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Mosaik ansetzen und verlegen': {
         "en": 'Set out and lay the mosaic', "tr": 'Mozaiği yerleştirip döşeme',
         "es": 'Replantear y colocar el mosaico'},
-    'Motor anschließen': {
-        "en": 'Connect the motor', "tr": 'Motoru bağlama',
-        "es": 'Conectar el motor'},
     'Möbel montieren': {
         "en": 'Assemble the furniture', "tr": 'Mobilya montajı',
         "es": 'Montar los muebles'},
@@ -3733,9 +3839,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Aufbauen und ausrichten': {
         "en": 'Assemble and align', "tr": 'Kurma ve hizalama',
         "es": 'Montar y nivelar'},
-    'Aufmaß und Planung': {
-        "en": 'Survey and planning', "tr": 'Ölçüm ve planlama',
-        "es": 'Medición y planificación'},
     'Aufmaß vor Ort': {
         "en": 'Site survey', "tr": 'Yerinde ölçüm',
         "es": 'Medición in situ'},
@@ -3820,9 +3923,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Bodenplatte / Funkenschutz': {
         "en": 'Hearth plate / spark guard', "tr": 'Zemin plakası / kıvılcım koruma',
         "es": 'Placa de suelo / protección de chispas'},
-    'Bohren, dübeln, ausrichten': {
-        "en": 'Drill, plug, align', "tr": 'Delme, dübelleme, hizalama',
-        "es": 'Taladrar, tacar, alinear'},
     'Böden, Sanitär, Papierkorb': {
         "en": 'Floors, washrooms, bins', "tr": 'Zeminler, saniter, çöp kutusu',
         "es": 'Suelos, aseos, papeleras'},
@@ -3931,9 +4031,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Einsatz und Abdeckung': {
         "en": 'Mechanism and faceplate', "tr": 'Mekanizma ve kapak',
         "es": 'Mecanismo y embellecedor'},
-    'Elektroanschluss': {
-        "en": 'Electrical connection', "tr": 'Elektrik bağlantısı',
-        "es": 'Conexión eléctrica'},
     'Endmontage und Übergabe': {
         "en": 'Final fit and handover', "tr": 'Son montaj ve teslim',
         "es": 'Montaje final y entrega'},
@@ -3985,9 +4082,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Fenster beidseitig reinigen': {
         "en": 'Clean windows both sides', "tr": 'Pencereleri iki yüzden temizleme',
         "es": 'Limpiar ventanas por ambas caras'},
-    'Fensterelement': {
-        "en": 'Window unit', "tr": 'Pencere elemanı',
-        "es": 'Unidad de ventana'},
     'Fertigung': {
         "en": 'Fabrication', "tr": 'İmalat',
         "es": 'Fabricación'},

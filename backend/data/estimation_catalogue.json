@@ -1425,6 +1425,18 @@
     "asbest_bauteile_vor_1990": {
       "severity": "critical",
       "de": "In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."
+    },
+    "altbauteil_entsorgung": {
+      "severity": "low",
+      "de": "Ausbau und Entsorgung der alten Bauteile sind enthalten."
+    },
+    "elektro_festanschluss": {
+      "severity": "medium",
+      "de": "Der Motor wird an einen vorhandenen, abgesicherten Stromanschluss an geeigneter Stelle angeschlossen. Ein neuer fester 230-V-Anschluss ist Arbeit einer Elektrofachkraft und nicht enthalten."
+    },
+    "herd_elektrofachkraft": {
+      "severity": "medium",
+      "de": "Der Anschluss von Elektroherd oder Kochfeld an den Drehstromanschluss (400 V) ist Arbeit einer Elektrofachkraft und nicht enthalten."
     }
   },
   "jobs": [
@@ -24791,7 +24803,10 @@
         900
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com Tür einbauen (02/2026, brutto): CPL komplett 250-450, furniert 400-700, gesamt 350-760; Tischler 50-70 EUR/h",
+        "energiesparhaus.at Forum (10/2023, AT): Tür und Zarge ca. 400-1.000, Einbau ca. 150 je Tür"
+      ],
       "confidence": "medium",
       "group": "Möbel & Einrichtung",
       "segment": "Tischler & Schreiner",
@@ -24803,13 +24818,13 @@
       "guided_form": [],
       "note_keys": [
         "aufmass_vor_fertigung",
-        "altgeraet_entsorgung",
+        "altbauteil_entsorgung",
         "element_enthalten"
       ],
-      "labour_variance": 2.7,
+      "labour_variance": 2.57,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.12,
+      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "demontage",
@@ -24817,8 +24832,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            1.5
+            0.4,
+            0.8
           ],
           "material_per_unit": [
             0.0,
@@ -24886,8 +24901,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2.0,
-            3.5
+            1.2,
+            2.0
           ],
           "material_per_unit": [
             0.0,
@@ -24909,8 +24924,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            0.8
+            0.2,
+            0.4
           ],
           "material_per_unit": [
             8,
@@ -24934,8 +24949,8 @@
       "label_de": "Einbauschrank nach Maß",
       "unit": "lfm",
       "setup_hours": [
-        1.5,
-        3.0
+        3.5,
+        7.0
       ],
       "typical_size": [
         2,
@@ -24950,7 +24965,9 @@
         1700
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com Einbauschrank (Lexikon, 02/2026, brutto): Basic 500-1.000 EUR/lfm, Standard 1.000-1.800, Premium 1.800-3.000"
+      ],
       "confidence": "low",
       "group": "Möbel & Einrichtung",
       "segment": "Tischler & Schreiner",
@@ -24964,34 +24981,11 @@
         "aufmass_vor_fertigung",
         "untergrund_eben"
       ],
-      "labour_variance": 2.82,
+      "labour_variance": 2.8,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.07,
+      "small_job_premium": 1.15,
       "operations": [
-        {
-          "key": "aufmass",
-          "label_de": "Aufmaß und Planung",
-          "unit": "lfm",
-          "kind": "labor",
-          "hours_per_unit": [
-            0.4,
-            0.9
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
         {
           "key": "korpus",
           "label_de": "Korpus und Fronten",
@@ -25086,7 +25080,10 @@
         90
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com Möbelmontage (11.02.2026, DE, netto): Monteur 35-55 EUR/h",
+        "clean-invoice.com Handwerker-Stundenlohn 2026 (23.12.2026, brutto): Tischler 55-85 EUR/h"
+      ],
       "confidence": "medium",
       "group": "Möbel & Einrichtung",
       "segment": "Tischler & Schreiner",
@@ -25151,7 +25148,10 @@
         450
       ],
       "band_basis": "per_unit",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com Küche montieren (02-03/2026, brutto): freier Monteur 150-250 EUR/lfm, Küchenstudio 200-350; Wasseranschluss 80-200, Strom 60-150",
+        "IKEA AT Küchenmontage (2026, brutto): 99 EUR je METOD-Korpus inkl. Arbeitsplatte und IKEA-Geräte"
+      ],
       "confidence": "medium",
       "group": "Küche",
       "segment": "Küchenbau",
@@ -25166,10 +25166,10 @@
         "wand_lot",
         "element_bauseits"
       ],
-      "labour_variance": 3.04,
+      "labour_variance": 3.01,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.13,
+      "small_job_premium": 1.16,
       "operations": [
         {
           "key": "unterschraenke",
@@ -25177,8 +25177,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.75,
-            1.3
+            0.53,
+            0.93
           ],
           "material_per_unit": [
             0.0,
@@ -25200,8 +25200,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.55,
-            1.0
+            0.39,
+            0.71
           ],
           "material_per_unit": [
             0.0,
@@ -25223,8 +25223,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.65,
-            1.2
+            0.46,
+            0.86
           ],
           "material_per_unit": [
             60,
@@ -25246,8 +25246,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.3,
-            0.7
+            0.21,
+            0.5
           ],
           "material_per_unit": [
             0.0,
@@ -25287,8 +25287,10 @@
         140
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "low",
+      "sources": [
+        "clean-invoice.com Küche montieren (02-03/2026, brutto): Abbau und Entsorgung 120-150 EUR/lfm (100-126 netto)"
+      ],
+      "confidence": "medium",
       "group": "Küche",
       "segment": "Küchenbau",
       "messy": true,
@@ -25328,29 +25330,6 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
-        },
-        {
-          "key": "entsorgung",
-          "label_de": "Entsorgung",
-          "unit": "lfm",
-          "kind": "disposal",
-          "hours_per_unit": [
-            0.0,
-            0.0
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
         }
       ]
     },
@@ -25368,15 +25347,20 @@
         8
       ],
       "market_band_at": [
-        650,
-        1500
+        450,
+        950
       ],
       "market_band_de": [
-        680,
-        1600
+        450,
+        950
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "daibau.at/baukostenrechner/fenster (2026, MwSt. nicht angegeben): Kunststoff 200-350 EUR/m²; Holz +30 %, Holz-Alu +60 %, Alu bis +100 %; 1 Fenster 90x120 540-900, Kellerfenster 60x80 405-675, 10 Fenster Feldkirch 5.400-9.000",
+        "clean-invoice.com/wissen/allgemein/fenster-austauschen-kosten (Stand 23.12.2026, MwSt. nicht angegeben): Kunststoff 3-fach 600-1.000 je Fenster inkl. Aus- und Einbau; 3-fach +80-150 gegenüber 2-fach; Fensterbank innen und außen 40-100",
+        "Saarland Energieberatung, Fachinformation Fenstertausch (09/2025, brutto): 2-fach Kunststoff 400-700, 3-fach 600-1.000 inkl. Einbau",
+        "aroundhome.de Fenster austauschen (29.09.2025, brutto): Element 270-630, Einbau 100-200, Demontage 50-100, Entsorgung 20-30"
+      ],
       "confidence": "medium",
       "group": "Fenster & Türen",
       "segment": "Türen- & Fensterbau",
@@ -25385,16 +25369,189 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Fenster",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "groesse",
+          "label_de": "Fenstergröße",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Klein, bis ca. 1 m² (z. B. Keller- oder Badfenster)"
+            ],
+            [
+              "standard",
+              "Standard, ca. 1,2 × 1,3 m"
+            ],
+            [
+              "gross",
+              "Groß oder Balkontür, über 2 m²"
+            ]
+          ],
+          "affects": "variant",
+          "default": "standard",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "klein": [
+              -0.53,
+              -0.43
+            ],
+            "gross": [
+              0.27,
+              0.39
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "rahmen",
+          "label_de": "Rahmenmaterial",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunststoff",
+              "Kunststoff"
+            ],
+            [
+              "holz",
+              "Holz"
+            ],
+            [
+              "holz_alu",
+              "Holz-Alu"
+            ],
+            [
+              "alu",
+              "Aluminium"
+            ]
+          ],
+          "affects": "variant",
+          "default": "kunststoff",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "holz": [
+              0.27,
+              0.36
+            ],
+            "alu": [
+              0.72,
+              1.08
+            ],
+            "holz_alu": [
+              0.9,
+              1.25
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "verglasung",
+          "label_de": "Verglasung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "dreifach",
+              "3-fach (Standard bei neuen Fenstern)"
+            ],
+            [
+              "zweifach",
+              "2-fach"
+            ]
+          ],
+          "affects": "variant",
+          "default": "dreifach",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "zweifach": [
+              -0.27,
+              -0.14
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fensterbank",
+          "label_de": "Neue Fensterbänke innen und außen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "fensterbank"
+            ]
+          }
+        },
+        {
+          "key": "kastenfenster",
+          "label_de": "Altes Kastenfenster (zwei Flügelebenen)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              1.2,
+              1.8
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              0.6,
+              1.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "aufmass_vor_fertigung",
         "laibung_nacharbeit",
-        "altgeraet_entsorgung"
+        "altbauteil_entsorgung",
+        "element_enthalten"
       ],
-      "labour_variance": 2.52,
+      "labour_variance": 2.57,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.1,
+      "small_job_premium": 1.15,
       "operations": [
         {
           "key": "ausbau",
@@ -25402,8 +25559,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            1.8
+            0.6,
+            1.2
           ],
           "material_per_unit": [
             0.0,
@@ -25444,7 +25601,7 @@
         },
         {
           "key": "element",
-          "label_de": "Fensterelement",
+          "label_de": "Fensterelement (3-fach verglast)",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -25452,8 +25609,8 @@
             0.0
           ],
           "material_per_unit": [
-            380,
-            800
+            250,
+            550
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -25471,12 +25628,12 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2.5,
-            4.5
+            1.8,
+            3.0
           ],
           "material_per_unit": [
-            35,
-            80
+            30,
+            60
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -25494,12 +25651,12 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            2.0
+            0.5,
+            1.2
           ],
           "material_per_unit": [
-            15,
-            40
+            10,
+            30
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -25510,13 +25667,37 @@
           "optional": false,
           "tier_min": "standard",
           "note_keys": []
+        },
+        {
+          "key": "fensterbank",
+          "label_de": "Fensterbank innen und außen",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            33,
+            84
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "only_if": "answer:fensterbank=True"
         }
       ]
     },
     {
       "key": "fenster.rolladen",
       "trade": "fenster",
-      "label_de": "Rollladen nachrüsten (Aufsatz, elektrisch)",
+      "label_de": "Vorbaurollladen (Rollbalken) nachrüsten, elektrisch",
       "unit": "Stk",
       "setup_hours": [
         0.8,
@@ -25527,16 +25708,20 @@
         6
       ],
       "market_band_at": [
-        420,
-        950
+        290,
+        720
       ],
       "market_band_de": [
-        450,
-        1000
+        290,
+        720
       ],
       "band_basis": "total",
-      "sources": [],
-      "confidence": "low",
+      "sources": [
+        "aroundhome.de Aufsatzrollladen (16.05.2025, brutto): Nachrüstung 250-650 je einfachem Fenster inkl. Montage; elektrisch ab 350 (PVC) bzw. 630; PVC ab 200, Alu ab 230; Aufsatzkasten nur mit Fenstertausch, Nachrüstung als Vorbaurollladen",
+        "clean-invoice.com/wissen/allgemein/fenster-austauschen-kosten (Stand 23.12.2026, MwSt. nicht angegeben): Vorbaurollladen 200-500, Rollladenmotor 150-350",
+        "meister-job Rollladen reparieren (09/2026, MyHammer-Daten, brutto): Panzer PVC 20-50 EUR/m², Alu 40-80 EUR/m²"
+      ],
+      "confidence": "medium",
       "group": "Fenster & Türen",
       "segment": "Rolladenbau",
       "messy": true,
@@ -25544,18 +25729,128 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
-      "note_keys": [
-        "stromanschluss_bauseits"
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Rollläden",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "antrieb",
+          "label_de": "Antrieb",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "motor",
+              "Elektrisch mit Motor"
+            ],
+            [
+              "gurt",
+              "Gurt oder Kurbel, ohne Motor"
+            ]
+          ],
+          "affects": "variant",
+          "default": "motor",
+          "note_if": {
+            "motor": "elektro_festanschluss"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "gurt": [
+              -0.43,
+              -0.41
+            ]
+          },
+          "drops": {
+            "gurt": [
+              "elektro"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "panzer",
+          "label_de": "Panzer",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kunststoff",
+              "Kunststoff"
+            ],
+            [
+              "alu",
+              "Aluminium"
+            ]
+          ],
+          "affects": "variant",
+          "default": "kunststoff",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "alu": [
+              0.15,
+              0.15
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "groesse",
+          "label_de": "Öffnung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fenster",
+              "Fenster bis ca. 1,6 m²"
+            ],
+            [
+              "tuer",
+              "Balkon- oder Terrassentür"
+            ]
+          ],
+          "affects": "variant",
+          "default": "fenster",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "tuer": [
+              0.05,
+              0.11
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
       ],
-      "labour_variance": 2.6,
+      "note_keys": [
+        "aufmass_vor_fertigung",
+        "element_enthalten"
+      ],
+      "labour_variance": 2.4,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.15,
+      "small_job_premium": 1.2,
       "operations": [
         {
           "key": "element",
-          "label_de": "Rollladenkasten und Panzer",
+          "label_de": "Vorbaurollladen (Kasten, Panzer, Antrieb)",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -25563,8 +25858,8 @@
             0.0
           ],
           "material_per_unit": [
-            230,
-            520
+            200,
+            420
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -25578,12 +25873,12 @@
         },
         {
           "key": "montage",
-          "label_de": "Montage",
+          "label_de": "Führungsschienen und Kasten montieren",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2.0,
-            3.5
+            1.2,
+            2.0
           ],
           "material_per_unit": [
             0.0,
@@ -25601,12 +25896,12 @@
         },
         {
           "key": "elektro",
-          "label_de": "Motor anschließen",
+          "label_de": "Motor anschließen und Endlagen einstellen",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.2
+            0.4,
+            0.8
           ],
           "material_per_unit": [
             0.0,
@@ -25646,7 +25941,10 @@
         4000
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "meister-job Markise anbringen (09/2026, brutto): Montage 300-800 pauschal; Elektriker-Anschluss ca. 125; Gelenkarm Material 300-1.800, Fachhandel ab ca. 1.540; Kassette 700-4.500",
+        "toom Gelenkarm-Markise montieren (2026, brutto): ab 349 bis 300x200, ohne Anfahrt und ohne Motor"
+      ],
       "confidence": "low",
       "group": "Fenster & Türen",
       "segment": "Sonnenschutz & Markisen",
@@ -25655,20 +25953,196 @@
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Markisen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "bauart",
+          "label_de": "Bauart",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gelenkarm",
+              "Gelenkarmmarkise"
+            ],
+            [
+              "kassette",
+              "Kassettenmarkise"
+            ],
+            [
+              "senkrecht",
+              "Senkrecht- oder Fallarmmarkise"
+            ]
+          ],
+          "affects": "variant",
+          "default": "gelenkarm",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "kassette": [
+              0.15,
+              0.3
+            ],
+            "senkrecht": [
+              -0.15,
+              -0.08
+            ]
+          },
+          "material_uplift": {
+            "kassette": [
+              0.25,
+              0.5
+            ],
+            "senkrecht": [
+              -0.2,
+              -0.1
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "breite",
+          "label_de": "Breite",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_300",
+              "Bis 3 m"
+            ],
+            [
+              "bis_500",
+              "3 bis 5 m"
+            ],
+            [
+              "ueber_500",
+              "Über 5 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_500",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "bis_300": [
+              -0.2,
+              -0.12
+            ],
+            "ueber_500": [
+              0.25,
+              0.5
+            ]
+          },
+          "material_uplift": {
+            "bis_300": [
+              -0.2,
+              -0.12
+            ],
+            "ueber_500": [
+              0.25,
+              0.5
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "befestigung",
+          "label_de": "Befestigungsgrund",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "massiv",
+              "Massivwand"
+            ],
+            [
+              "wdvs",
+              "Wand mit Wärmedämmung"
+            ],
+            [
+              "sparren",
+              "Dachsparren oder Balkonplatte"
+            ]
+          ],
+          "affects": "variant",
+          "default": "massiv",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "wdvs": [
+              0.25,
+              0.5
+            ],
+            "sparren": [
+              0.15,
+              0.35
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "motor",
+          "label_de": "Mit Motor und Funk",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {
+            "True": "elektro_festanschluss"
+          },
+          "help_de": "",
+          "uplift": {
+            "False": [
+              -0.15,
+              -0.08
+            ]
+          },
+          "material_uplift": {
+            "False": [
+              -0.25,
+              -0.15
+            ]
+          },
+          "drops": {
+            "False": [
+              "elektro"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "untergrund_tragfaehig",
         "windklasse",
         "element_enthalten"
       ],
-      "labour_variance": 2.94,
+      "labour_variance": 2.86,
       "site_visit_required": true,
       "quote_mode": "regie",
       "small_job_premium": 1.04,
       "operations": [
         {
           "key": "markise",
-          "label_de": "Markise inkl. Motor",
+          "label_de": "Markise in der gewählten Ausführung",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -25691,12 +26165,12 @@
         },
         {
           "key": "montage",
-          "label_de": "Konsolen setzen und montieren",
+          "label_de": "Konsolen setzen und montieren (zwei Monteure)",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            3.0,
-            5.5
+            4.0,
+            6.0
           ],
           "material_per_unit": [
             0.0,
@@ -25714,7 +26188,7 @@
         },
         {
           "key": "elektro",
-          "label_de": "Elektroanschluss",
+          "label_de": "Motor anschließen und einstellen",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
@@ -25743,8 +26217,8 @@
       "label_de": "Isolierglasscheibe tauschen",
       "unit": "Stk",
       "setup_hours": [
-        0.6,
-        1.2
+        0.5,
+        0.8
       ],
       "typical_size": [
         1,
@@ -25755,28 +26229,114 @@
         700
       ],
       "market_band_de": [
-        270,
-        750
+        175,
+        360
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "trustlocal.de Glaser-Kosten (aktualisiert 02.09.2026, netto): Glaser 45-75 EUR/h; 2-fach Isolierglas 95-140 EUR/m², 3-fach 140-220; Standardfenster 80x120 175-360; Beispiel 1,2 m² 2-fach 314 netto (Glas 144, Zuschnitt 35, 1,5 h x 60, Anfahrt 25, Entsorgung 20)",
+        "AK Wien, Erhebung Handwerkerkosten 2026 (brutto): Glaser Facharbeiter Ø 106,09 EUR/h (84-143,40), um 20 Uhr Ø 166,24"
+      ],
       "confidence": "medium",
       "group": "Fenster & Türen",
       "segment": "Glaser",
-      "messy": true,
-      "emergency_capable": false,
+      "messy": false,
+      "emergency_capable": true,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "rate_trade": "glaser",
-      "guided_form": [],
-      "note_keys": [
-        "aufmass_vor_fertigung"
+      "guided_form": [
+        {
+          "key": "anzahl",
+          "label_de": "Anzahl Scheiben",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "groesse",
+          "label_de": "Scheibengröße",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Bis ca. 0,6 m²"
+            ],
+            [
+              "mittel",
+              "Ca. 1,2 m²"
+            ],
+            [
+              "gross",
+              "Über 2 m²"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mittel",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "klein": [
+              -0.5,
+              -0.45
+            ],
+            "gross": [
+              0.6,
+              0.66
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "glasart",
+          "label_de": "Glasaufbau",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zweifach",
+              "2-fach Isolierglas"
+            ],
+            [
+              "dreifach",
+              "3-fach Isolierglas"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zweifach",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "dreifach": [
+              0.35,
+              0.42
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        }
       ],
-      "labour_variance": 3.04,
+      "note_keys": [
+        "aufmass_vor_fertigung",
+        "altbauteil_entsorgung"
+      ],
+      "labour_variance": 1.93,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.23,
+      "small_job_premium": 1.14,
       "operations": [
         {
           "key": "ausbau",
@@ -25784,8 +26344,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            1.0
+            0.3,
+            0.6
           ],
           "material_per_unit": [
             0.0,
@@ -25826,7 +26386,7 @@
         },
         {
           "key": "scheibe",
-          "label_de": "Isolierglas nach Maß",
+          "label_de": "Isolierglas nach Maß inkl. Zuschnitt",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -25834,8 +26394,8 @@
             0.0
           ],
           "material_per_unit": [
-            120,
-            340
+            150,
+            210
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -25853,8 +26413,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            1.6
+            0.6,
+            1.0
           ],
           "material_per_unit": [
             0.0,
@@ -25869,6 +26429,37 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "notdienst_anfahrt",
+          "label_de": "Notdienst-Anfahrt",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "fee_net": {
+            "AT": [
+              70,
+              100
+            ]
+          },
+          "only_if": "notdienst"
         }
       ]
     },
@@ -28973,8 +29564,11 @@
         85
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "high",
+      "sources": [
+        "clean-invoice.com Möbelmontage (11.02.2026, DE, netto): Monteur 35-55 EUR/h",
+        "meister-job Möbelmontage (09/2026, brutto): Monteur 45-75 EUR/h, Anfahrt 18-90"
+      ],
+      "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
@@ -28999,72 +29593,18 @@
           "drops_disposal": {}
         },
         {
-          "key": "taetigkeit",
-          "label_de": "Art der Arbeit",
-          "type": "choice",
+          "key": "buehne",
+          "label_de": "Arbeitsbühne oder Gerüst nötig",
+          "type": "bool",
           "unit": "",
-          "options": [
-            [
-              "allgemein",
-              "Allgemeine Handwerksarbeiten"
-            ],
-            [
-              "moebel",
-              "Möbel und Einrichtung"
-            ],
-            [
-              "reparatur",
-              "Kleinreparaturen"
-            ],
-            [
-              "aussen",
-              "Außen und Garten"
-            ]
-          ],
+          "options": [],
           "affects": "note",
-          "default": "allgemein",
-          "note_if": {},
+          "default": false,
+          "note_if": {
+            "True": "arbeitsbuehne"
+          },
           "help_de": "",
           "uplift": {},
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
-        },
-        {
-          "key": "werkzeug",
-          "label_de": "Spezialwerkzeug nötig",
-          "type": "choice",
-          "unit": "",
-          "options": [
-            [
-              "nein",
-              "Nein, Standardwerkzeug"
-            ],
-            [
-              "bohrhammer",
-              "Bohrhammer oder Kernbohrung"
-            ],
-            [
-              "buehne",
-              "Gerüst oder Hebebühne"
-            ]
-          ],
-          "affects": "variant",
-          "default": "nein",
-          "note_if": {
-            "buehne": "arbeitsbuehne"
-          },
-          "help_de": "",
-          "uplift": {
-            "bohrhammer": [
-              0.1,
-              0.2
-            ],
-            "buehne": [
-              0.3,
-              0.6
-            ]
-          },
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
@@ -29125,8 +29665,11 @@
         340
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "low",
+      "sources": [
+        "clean-invoice.com Küche montieren (02-03/2026, brutto): freier Monteur 150-250 EUR/lfm, Küchenstudio 200-350, Abbau und Entsorgung 120-150 EUR/lfm",
+        "IKEA AT Küchenmontage (2026, brutto): 99 EUR je METOD-Korpus"
+      ],
+      "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
@@ -29217,7 +29760,8 @@
           "affects": "variant",
           "default": "standard",
           "note_if": {
-            "voll": "e_befund"
+            "standard": "herd_elektrofachkraft",
+            "voll": "herd_elektrofachkraft"
           },
           "help_de": "",
           "uplift": {
@@ -29293,27 +29837,104 @@
           "options": [],
           "affects": "variant",
           "default": false,
-          "note_if": {},
-          "help_de": "",
-          "uplift": {
-            "True": [
-              0.35,
-              0.7
-            ]
+          "note_if": {
+            "True": "abtransport"
           },
+          "help_de": "",
+          "uplift": {},
           "material_uplift": {},
           "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "abbau"
+            ]
+          }
+        },
+        {
+          "key": "lieferzustand",
+          "label_de": "Schränke kommen",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bausatz",
+              "Als Bausatz, müssen aufgebaut werden"
+            ],
+            [
+              "montiert",
+              "Fertig montiert"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bausatz",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "montiert": [
+              "aufbau"
+            ]
+          },
           "drops_disposal": {}
         }
       ],
       "note_keys": [
         "element_bauseits"
       ],
-      "labour_variance": 3.43,
+      "labour_variance": 3.28,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.07,
+      "small_job_premium": 1.04,
       "operations": [
+        {
+          "key": "abbau",
+          "label_de": "Alte Küche abbauen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.1
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            55,
+            110
+          ],
+          "debris_type": "sperrmuell",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "only_if": "answer:altkueche=True"
+        },
+        {
+          "key": "aufbau",
+          "label_de": "Korpusse aus dem Bausatz aufbauen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
         {
           "key": "montage",
           "label_de": "Korpusse setzen und ausrichten",
@@ -29384,8 +30005,11 @@
         180
       ],
       "band_basis": "total",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "hausjournal.net Fliegengitter (16.02.2022, veraltet): 250-700 montiert je Fenster, Spannrahmen 120-250, Drehrahmen Tür 400-700",
+        "energiesparhaus.at Forum (06/2021, veraltet): Warema Spannrahmen 280 + 15 Montage"
+      ],
+      "confidence": "low",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
@@ -29537,19 +30161,22 @@
         3
       ],
       "market_band_at": [
-        240,
-        620
+        120,
+        300
       ],
       "market_band_de": [
-        260,
-        660
+        125,
+        280
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com Tür einbauen (02/2026, brutto): nur Montage 120-200 je Tür, mit Demontage und Entsorgung 150-280",
+        "toom Innentür einbauen (2026, brutto): ab 139 je Tür, ab 4 Türen, ohne Anfahrt und Demontage"
+      ],
       "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
-      "messy": true,
+      "messy": false,
       "emergency_capable": false,
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
@@ -29679,12 +30306,13 @@
         }
       ],
       "note_keys": [
-        "element_bauseits"
+        "element_bauseits",
+        "altbauteil_entsorgung"
       ],
-      "labour_variance": 3.27,
+      "labour_variance": 3.0,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.16,
+      "small_job_premium": 1.09,
       "operations": [
         {
           "key": "demontage",
@@ -29692,8 +30320,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            1
+            0.3,
+            0.6
           ],
           "material_per_unit": [
             0.0,
@@ -29738,8 +30366,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.5,
-            3
+            1.0,
+            1.8
           ],
           "material_per_unit": [
             25,
@@ -29779,8 +30407,11 @@
         750
       ],
       "band_basis": "total",
-      "sources": [],
-      "confidence": "low",
+      "sources": [
+        "meister-job Markise anbringen (09/2026, brutto): Montage 300-800 pauschal (252-672 netto); Elektriker-Anschluss ca. 125",
+        "toom Gelenkarm-Markise montieren (2026, brutto): ab 349 bis 300x200, ohne Anfahrt und ohne Motor"
+      ],
+      "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
       "messy": false,
@@ -29933,7 +30564,9 @@
           "options": [],
           "affects": "variant",
           "default": true,
-          "note_if": {},
+          "note_if": {
+            "True": "elektro_festanschluss"
+          },
           "help_de": "",
           "uplift": {
             "False": [
@@ -29954,19 +30587,19 @@
       "note_keys": [
         "element_bauseits"
       ],
-      "labour_variance": 3.8,
+      "labour_variance": 2.81,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.05,
+      "small_job_premium": 1.04,
       "operations": [
         {
           "key": "montage",
-          "label_de": "Bohren, dübeln, ausrichten",
+          "label_de": "Bohren, dübeln, ausrichten (zwei Monteure)",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            2,
-            4.5
+            4.0,
+            6.0
           ],
           "material_per_unit": [
             20,
@@ -30006,7 +30639,10 @@
         240
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com Möbelmontage (11.02.2026, DE): PAX 2 m 80-150, Kommode 30-70, Regal 25-60, Wandmontage 30-80; Monteur 35-55 EUR/h netto",
+        "meister-job Möbelmontage (09/2026, brutto): PAX 80-200, Kommode 30-60"
+      ],
       "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
@@ -30056,12 +30692,12 @@
           "help_de": "",
           "uplift": {
             "klein": [
-              -0.35,
-              -0.25
+              -0.68,
+              -0.66
             ],
             "gross": [
-              0.45,
-              0.9
+              1.0,
+              1.5
             ]
           },
           "material_uplift": {},
@@ -30090,7 +30726,7 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 4.52,
+      "labour_variance": 3.82,
       "site_visit_required": false,
       "quote_mode": "fixed",
       "small_job_premium": 1.11,
@@ -30101,7 +30737,7 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1,
+            1.2,
             2.5
           ],
           "material_per_unit": [
@@ -30134,15 +30770,17 @@
         5
       ],
       "market_band_at": [
-        55,
-        165
+        21,
+        67
       ],
       "market_band_de": [
-        60,
-        175
+        21,
+        67
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "clean-invoice.com Möbelmontage (11.02.2026, DE): Regal 25-60, Wandmontage (Hängeschrank, TV) 30-80"
+      ],
       "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
@@ -30263,11 +30901,13 @@
           "drops_disposal": {}
         }
       ],
-      "note_keys": [],
-      "labour_variance": 5.03,
+      "note_keys": [
+        "leitungsortung"
+      ],
+      "labour_variance": 4.53,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.16,
+      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "montage",
@@ -30275,8 +30915,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.4,
-            1.2
+            0.3,
+            0.8
           ],
           "material_per_unit": [
             5,
@@ -30297,7 +30937,7 @@
     {
       "key": "montage.rollladen",
       "trade": "montage",
-      "label_de": "Rollladen reparieren oder Gurt tauschen",
+      "label_de": "Rollladen (Rollbalken) reparieren oder Gurt tauschen",
       "unit": "Stk",
       "setup_hours": [
         0.2,
@@ -30308,15 +30948,17 @@
         4
       ],
       "market_band_at": [
-        110,
-        320
+        57,
+        175
       ],
       "market_band_de": [
-        120,
-        340
+        57,
+        175
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "meister-job Rollladen reparieren (09/2026, MyHammer-Daten, brutto): Gurt Arbeit 40-80 + Gurt 8-20, Anfahrt 20-30; Standardreparatur 150-210; Motor 100-160 (bis 200); Panzer PVC 20-50 EUR/m²"
+      ],
       "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
@@ -30392,20 +31034,20 @@
           },
           "material_uplift": {
             "wickler": [
-              0.3,
-              0.7
+              0.59,
+              1.37
             ],
             "welle": [
-              0.8,
-              1.6
+              1.57,
+              3.14
             ],
             "panzer": [
-              1.2,
-              2.4
+              2.36,
+              4.71
             ],
             "motor": [
-              1.2,
-              2.4
+              9.0,
+              9.5
             ]
           },
           "drops": {},
@@ -30452,10 +31094,10 @@
         }
       ],
       "note_keys": [],
-      "labour_variance": 4.84,
+      "labour_variance": 3.83,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.19,
       "operations": [
         {
           "key": "reparatur",
@@ -30463,12 +31105,12 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            2.2
+            0.5,
+            1.2
           ],
           "material_per_unit": [
-            10,
-            45
+            8,
+            20
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -30504,7 +31146,9 @@
         220
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "ADAC Türschloss wechseln (28.10.2026, brutto): einfacher Profilzylinder inkl. Einbau 60-120, höhere Sicherheit 130-250, Arbeit 30-80"
+      ],
       "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
@@ -30661,7 +31305,10 @@
         250
       ],
       "band_basis": "total",
-      "sources": [],
+      "sources": [
+        "MediaMarkt AT Lieferung & Montage (2026, brutto): TV Deluxe mit Wandmontage 179 = 59 Lieferung + 120 Service, ohne Halterung",
+        "clean-invoice.com Möbelmontage (11.02.2026, DE): Wandmontage (Hängeschrank, TV) 30-80"
+      ],
       "confidence": "medium",
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",

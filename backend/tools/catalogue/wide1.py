@@ -88,24 +88,34 @@ TISCHLER = [
       unit="Stk", setup_hours=(0.6, 1.2), typical_size=(1, 5),
       market_band_at=(380, 850), market_band_de=(400, 900), band_basis="total",
       confidence="medium",
-      note_keys=["aufmass_vor_fertigung", "altgeraet_entsorgung",
+      sources=["clean-invoice.com Tür einbauen (02/2026, brutto): CPL komplett "
+               "250-450, furniert 400-700, gesamt 350-760; Tischler 50-70 EUR/h",
+               "energiesparhaus.at Forum (10/2023, AT): Tür und Zarge ca. "
+               "400-1.000, Einbau ca. 150 je Tür"],
+      # mon-10/mon-15: 1-2 h of fitting per door, not 4-8. Demontage 0.4-0.8,
+      # Montage 1.2-2.0, Anschluss 0.2-0.4 (the review's figures); default
+      # about 531 EUR net AT (clean-invoice complete 294-639 net).
+      note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung",
                  "element_enthalten"],
       operations=[
-          Op("demontage", "Alte Tür und Zarge ausbauen", "Stk", (0.8, 1.5),
+          Op("demontage", "Alte Tür und Zarge ausbauen", "Stk", (0.4, 0.8),
              debris_kg_per_unit=(30, 55)),
           Op("tuerblatt", "Türblatt und Zarge", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(180, 420)),
-          Op("montage", "Zarge setzen, Tür einhängen, justieren", "Stk", (2.0, 3.5)),
-          Op("anschluss", "Anschlussfugen schließen", "Stk", (0.4, 0.8),
+          Op("montage", "Zarge setzen, Tür einhängen, justieren", "Stk", (1.2, 2.0)),
+          Op("anschluss", "Anschlussfugen schließen", "Stk", (0.2, 0.4),
              material_per_unit=(8, 18)),
       ]),
     J(key="tischler.einbauschrank", trade="tischler", group="Möbel & Einrichtung",
       segment="Tischler & Schreiner", label_de="Einbauschrank nach Maß", unit="lfm",
-      setup_hours=(1.5, 3.0), typical_size=(2, 6),
+      # mon-14/mon-10: Aufmaß und Planung is once per job, 2-4 h, so it sits
+      # in the setup (1.5-3.0 + 2-4 h) rather than at 0.4-0.9 h per lfm.
+      setup_hours=(3.5, 7.0), typical_size=(2, 6),
       market_band_at=(650, 1600), market_band_de=(700, 1700), confidence="low",
+      sources=["clean-invoice.com Einbauschrank (Lexikon, 02/2026, brutto): Basic "
+               "500-1.000 EUR/lfm, Standard 1.000-1.800, Premium 1.800-3.000"],
       note_keys=["aufmass_vor_fertigung", "untergrund_eben"],
       operations=[
-          Op("aufmass", "Aufmaß und Planung", "lfm", (0.4, 0.9)),
           Op("korpus", "Korpus und Fronten", "lfm", (0.0, 0.0), kind="material",
              material_per_unit=(320, 800), waste_factor=0.06),
           Op("fertigung", "Fertigung", "lfm", (2.5, 5.0)),
@@ -115,6 +125,10 @@ TISCHLER = [
       segment="Tischler & Schreiner", label_de="Möbelmontage (Kaufmöbel)", unit="h",
       setup_hours=(0.5, 1.0), typical_size=(2, 8),
       market_band_at=(50, 85), market_band_de=(50, 90), confidence="medium",
+      sources=["clean-invoice.com Möbelmontage (11.02.2026, DE, netto): Monteur "
+               "35-55 EUR/h",
+               "clean-invoice.com Handwerker-Stundenlohn 2026 (23.12.2026, "
+               "brutto): Tischler 55-85 EUR/h"],
       note_keys=["montageanleitung_bauseits"],
       operations=[Op("montage", "Möbel montieren", "h", (1.0, 1.0))]),
 ]
@@ -125,22 +139,33 @@ KUECHE = [
       label_de="Küche montieren inkl. Arbeitsplatte (Möbel bauseits)", unit="lfm",
       setup_hours=(1.5, 3.0), typical_size=(3, 8),
       market_band_at=(190, 420), market_band_de=(200, 450), confidence="medium",
+      sources=["clean-invoice.com Küche montieren (02-03/2026, brutto): freier "
+               "Monteur 150-250 EUR/lfm, Küchenstudio 200-350; Wasseranschluss "
+               "80-200, Strom 60-150",
+               "IKEA AT Küchenmontage (2026, brutto): 99 EUR je METOD-Korpus inkl. "
+               "Arbeitsplatte und IKEA-Geräte"],
       note_keys=["anschluesse_vorhanden", "wand_lot", "element_bauseits"],
+      # mon-10: labour 1.6-3.0 h/lfm in all (was 2.25-4.2), each operation
+      # scaled by the same 0.71; default about 274 EUR/lfm AT (Küchenstudio
+      # 200-350 gross, 168-294 net).
       operations=[
-          Op("unterschraenke", "Unterschränke stellen und ausrichten", "lfm", (0.75, 1.30)),
-          Op("oberschraenke", "Oberschränke montieren", "lfm", (0.55, 1.00)),
-          Op("arbeitsplatte", "Arbeitsplatte zuschneiden und montieren", "lfm", (0.65, 1.20),
+          Op("unterschraenke", "Unterschränke stellen und ausrichten", "lfm", (0.53, 0.93)),
+          Op("oberschraenke", "Oberschränke montieren", "lfm", (0.39, 0.71)),
+          Op("arbeitsplatte", "Arbeitsplatte zuschneiden und montieren", "lfm", (0.46, 0.86),
              material_per_unit=(60, 160), waste_factor=0.08),
-          Op("anschluss", "Geräte anschließen (E/Wasser)", "lfm", (0.30, 0.70)),
+          Op("anschluss", "Geräte anschließen (E/Wasser)", "lfm", (0.21, 0.50)),
       ]),
     J(key="kueche.demontage", trade="kueche", group="Küche", segment="Küchenbau",
       label_de="Alte Küche demontieren und entsorgen", unit="lfm",
       setup_hours=(0.8, 1.5), typical_size=(3, 8),
-      market_band_at=(55, 130), market_band_de=(58, 140), confidence="low",
+      market_band_at=(55, 130), market_band_de=(58, 140), confidence="medium",
+      sources=["clean-invoice.com Küche montieren (02-03/2026, brutto): Abbau "
+               "und Entsorgung 120-150 EUR/lfm (100-126 netto)"],
       note_keys=["abtransport", "altgeraet_entsorgung"],
+      # mon-19: the "Entsorgung" operation (kind disposal, all zero) never
+      # produced a position; the Sperrmüll is priced on `demontage`.
       operations=[
           Op("demontage", "Küche demontieren", "lfm", (0.6, 1.1),
              debris_kg_per_unit=(55, 110), debris_type="sperrmuell"),
-          Op("entsorgung", "Entsorgung", "lfm", (0.0, 0.0), kind="disposal"),
       ]),
 ]

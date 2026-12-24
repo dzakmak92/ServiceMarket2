@@ -725,6 +725,28 @@ def _notdienst_fee_priced(job: dict, country: str, want_tier: int,
     return False
 
 
+def answer_gate(op: dict) -> Optional[tuple[str, str]]:
+    """(question key, answer) for an operation priced only on that answer,
+    from `only_if: "answer:<question>=<value>"`; None for any other op."""
+    oi = op.get("only_if") or ""
+    if not isinstance(oi, str) or not oi.startswith("answer:"):
+        return None
+    key, _, value = oi[len("answer:"):].partition("=")
+    return key, value
+
+
+def _gate_open(gate: tuple[str, str], answers: dict) -> bool:
+    """Whether the answers given open an `answer_gate`. A yes/no answer is
+    read with `as_bool`, so True, "True" and "ja" all open a "True" gate."""
+    key, value = gate
+    if key not in answers:
+        return False
+    given = answers[key]
+    if value in ("True", "False"):
+        return str(as_bool(given)) == value
+    return str(given) == value
+
+
 def _fee_for(op: dict, country: str) -> Optional[tuple[float, float]]:
     """An operation's fixed fee in `country`, net, or None (`fee_net`)."""
     fee = (op.get("fee_net") or {}).get(country)
@@ -964,6 +986,16 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # they said was not there.
         if op["key"] in dropped:
             continue
+        # An operation that only one answer brings in (Wave C, mon-12):
+        # `only_if: "answer:<question>=<value>"`. "Alte Küche muss zuerst
+        # raus" adds the tear-out and its Sperrmüll; every other answer, and
+        # no answer at all, leaves it out, so the default prices without it.
+        gate = answer_gate(op)
+        if gate is not None:
+            if not _gate_open(gate, answers):
+                continue
+            if gate[0] not in priced_answers:
+                priced_answers.append(gate[0])
 
         # A fixed fee per quote (`fee_net`, e.g. the Notdienst-Anfahrt): one
         # line at qty 1, never x the job's quantity, and only when its

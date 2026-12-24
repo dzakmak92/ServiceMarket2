@@ -1,4 +1,4 @@
-from schema import JobType as J, Operation as Op
+from schema import JobType as J, Operation as Op, Question as Q
 
 # ══ Garten & Außenbereich (454) ═══════════════════════════════════════
 GARTEN = [
@@ -79,58 +79,201 @@ GARTEN = [
 ]
 
 # ══ Fenster & Türen (287) ═════════════════════════════════════════════
+#
+# Wave C (mon-03, mon-04, mon-06, mon-07, mon-17): re-coefficiented to the
+# market sources below and given guided forms. Gross figures are converted at
+# 20 % (AT) / 19 % (DE); a source that does not state its VAT is treated as
+# gross, which is the conservative reading for a consumer guide. What each
+# answer costs, and where that comes from, is in `pricing.py` under
+# "Fenster & Glaser".
+SRC_FENSTER = [
+    "daibau.at/baukostenrechner/fenster (2026, MwSt. nicht angegeben): "
+    "Kunststoff 200-350 EUR/m²; Holz +30 %, Holz-Alu +60 %, Alu bis +100 %; "
+    "1 Fenster 90x120 540-900, Kellerfenster 60x80 405-675, 10 Fenster "
+    "Feldkirch 5.400-9.000",
+    "clean-invoice.com/wissen/allgemein/fenster-austauschen-kosten (Stand "
+    "23.12.2026, MwSt. nicht angegeben): Kunststoff 3-fach 600-1.000 je "
+    "Fenster inkl. Aus- und Einbau; 3-fach +80-150 gegenüber 2-fach; "
+    "Fensterbank innen und außen 40-100",
+    "Saarland Energieberatung, Fachinformation Fenstertausch (09/2025, brutto): "
+    "2-fach Kunststoff 400-700, 3-fach 600-1.000 inkl. Einbau",
+    "aroundhome.de Fenster austauschen (29.09.2025, brutto): Element 270-630, "
+    "Einbau 100-200, Demontage 50-100, Entsorgung 20-30",
+]
+SRC_ROLLLADEN = [
+    "aroundhome.de Aufsatzrollladen (16.05.2025, brutto): Nachrüstung 250-650 je "
+    "einfachem Fenster inkl. Montage; elektrisch ab 350 (PVC) bzw. 630; PVC ab "
+    "200, Alu ab 230; Aufsatzkasten nur mit Fenstertausch, Nachrüstung als "
+    "Vorbaurollladen",
+    "clean-invoice.com/wissen/allgemein/fenster-austauschen-kosten (Stand "
+    "23.12.2026, MwSt. nicht angegeben): Vorbaurollladen 200-500, Rollladenmotor "
+    "150-350",
+    "meister-job Rollladen reparieren (09/2026, MyHammer-Daten, brutto): Panzer "
+    "PVC 20-50 EUR/m², Alu 40-80 EUR/m²",
+]
+SRC_MARKISE = [
+    "meister-job Markise anbringen (09/2026, brutto): Montage 300-800 pauschal; "
+    "Elektriker-Anschluss ca. 125; Gelenkarm Material 300-1.800, Fachhandel ab "
+    "ca. 1.540; Kassette 700-4.500",
+    "toom Gelenkarm-Markise montieren (2026, brutto): ab 349 bis 300x200, ohne "
+    "Anfahrt und ohne Motor",
+]
+SRC_GLAS = [
+    "trustlocal.de Glaser-Kosten (aktualisiert 02.09.2026, netto): Glaser 45-75 "
+    "EUR/h; 2-fach Isolierglas 95-140 EUR/m², 3-fach 140-220; Standardfenster "
+    "80x120 175-360; Beispiel 1,2 m² 2-fach 314 netto (Glas 144, Zuschnitt 35, "
+    "1,5 h x 60, Anfahrt 25, Entsorgung 20)",
+    "AK Wien, Erhebung Handwerkerkosten 2026 (brutto): Glaser Facharbeiter Ø "
+    "106,09 EUR/h (84-143,40), um 20 Uhr Ø 166,24",
+]
+
 FENSTER = [
+    # 0.6-1.2 h Ausbau, 1.8-3.0 h Einbau, 0.5-1.2 h Laibung and an element of
+    # 250-550 (3-fach) are the review's figures (mon-03); the Fensterbank,
+    # on request, is clean-invoice's 40-100 per window (innen + außen) at
+    # net. Default AT about 896 EUR net per window at 1 piece, inside the
+    # review's target 800-950 and band 450-950.
     J(key="fenster.tausch", trade="fenster", group="Fenster & Türen",
       segment="Türen- & Fensterbau", label_de="Fenster tauschen (Kunststoff, 2-flg)",
       unit="Stk", setup_hours=(1.0, 2.0), typical_size=(1, 8),
-      market_band_at=(650, 1500), market_band_de=(680, 1600), band_basis="total",
-      confidence="medium", note_keys=["aufmass_vor_fertigung", "laibung_nacharbeit",
-                                      "altgeraet_entsorgung"],
+      market_band_at=(450, 950), market_band_de=(450, 950), band_basis="total",
+      confidence="medium", sources=SRC_FENSTER,
+      note_keys=["aufmass_vor_fertigung", "laibung_nacharbeit",
+                 "altbauteil_entsorgung", "element_enthalten"],
       operations=[
-          Op("ausbau", "Altfenster ausbauen", "Stk", (1.0, 1.8),
+          Op("ausbau", "Altfenster ausbauen", "Stk", (0.6, 1.2),
              debris_kg_per_unit=(35, 70)),
-          Op("element", "Fensterelement", "Stk", (0.0, 0.0), kind="material",
-             material_per_unit=(380, 800)),
-          Op("einbau", "Einbau, Befestigung, Abdichtung (RAL)", "Stk", (2.5, 4.5),
-             material_per_unit=(35, 80)),
-          Op("laibung", "Laibungen nacharbeiten", "Stk", (1.0, 2.0),
-             material_per_unit=(15, 40), tier_min="standard"),
+          Op("element", "Fensterelement (3-fach verglast)", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(250, 550)),
+          Op("einbau", "Einbau, Befestigung, Abdichtung (RAL)", "Stk", (1.8, 3.0),
+             material_per_unit=(30, 60)),
+          Op("laibung", "Laibungen nacharbeiten", "Stk", (0.5, 1.2),
+             material_per_unit=(10, 30), tier_min="standard"),
+          # Priced only on "Ja": clean-invoice lists it beside the window
+          # price, not in it.
+          Op("fensterbank", "Fensterbank innen und außen", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(33, 84),
+             only_if="answer:fensterbank=True"),
+      ],
+      guided_form=[
+          Q("anzahl", "Anzahl Fenster", "number", unit="Stk", affects="qty", default=1),
+          Q("groesse", "Fenstergröße", "choice", affects="variant",
+            options=[("klein", "Klein, bis ca. 1 m² (z. B. Keller- oder Badfenster)"),
+                     ("standard", "Standard, ca. 1,2 × 1,3 m"),
+                     ("gross", "Groß oder Balkontür, über 2 m²")],
+            default="standard"),
+          Q("rahmen", "Rahmenmaterial", "choice", affects="variant",
+            options=[("kunststoff", "Kunststoff"), ("holz", "Holz"),
+                     ("holz_alu", "Holz-Alu"), ("alu", "Aluminium")],
+            default="kunststoff"),
+          Q("verglasung", "Verglasung", "choice", affects="variant",
+            options=[("dreifach", "3-fach (Standard bei neuen Fenstern)"),
+                     ("zweifach", "2-fach")],
+            default="dreifach"),
+          Q("fensterbank", "Neue Fensterbänke innen und außen", "bool",
+            affects="variant", default=False),
+          Q("kastenfenster", "Altes Kastenfenster (zwei Flügelebenen)", "bool",
+            affects="variant", default=False),
       ]),
+    # Renamed from "Aufsatz" (mon-06): an Aufsatzkasten goes in with a new
+    # window; on an existing one the retrofit is a Vorbaurollladen. Element
+    # 200-420, Montage 1.2-2.0 h, Motor 0.4-0.8 h are the review's figures.
+    # The segment keeps its spelling "Rolladenbau": it is the key the
+    # business_directory uses (prospect_categories.OSM_SEGMENT), not a label.
+    # Band: aroundhome electric from 350 gross (292 net) to clean-invoice
+    # Vorbaurollladen 500 + Motor 350 (714 net).
     J(key="fenster.rolladen", trade="fenster", group="Fenster & Türen",
-      segment="Rolladenbau", label_de="Rollladen nachrüsten (Aufsatz, elektrisch)",
+      segment="Rolladenbau",
+      label_de="Vorbaurollladen (Rollbalken) nachrüsten, elektrisch",
       unit="Stk", setup_hours=(0.8, 1.5), typical_size=(1, 6),
-      market_band_at=(420, 950), market_band_de=(450, 1000), band_basis="total",
-      confidence="low", note_keys=["stromanschluss_bauseits"],
+      market_band_at=(290, 720), market_band_de=(290, 720), band_basis="total",
+      confidence="medium", sources=SRC_ROLLLADEN,
+      note_keys=["aufmass_vor_fertigung", "element_enthalten"],
       operations=[
-          Op("element", "Rollladenkasten und Panzer", "Stk", (0.0, 0.0),
-             kind="material", material_per_unit=(230, 520)),
-          Op("montage", "Montage", "Stk", (2.0, 3.5)),
-          Op("elektro", "Motor anschließen", "Stk", (0.6, 1.2)),
+          Op("element", "Vorbaurollladen (Kasten, Panzer, Antrieb)", "Stk",
+             (0.0, 0.0), kind="material", material_per_unit=(200, 420)),
+          Op("montage", "Führungsschienen und Kasten montieren", "Stk", (1.2, 2.0)),
+          Op("elektro", "Motor anschließen und Endlagen einstellen", "Stk", (0.4, 0.8)),
+      ],
+      guided_form=[
+          Q("anzahl", "Anzahl Rollläden", "number", unit="Stk", affects="qty", default=1),
+          Q("antrieb", "Antrieb", "choice", affects="variant",
+            options=[("motor", "Elektrisch mit Motor"),
+                     ("gurt", "Gurt oder Kurbel, ohne Motor")],
+            default="motor", note_if={"motor": "elektro_festanschluss"}),
+          Q("panzer", "Panzer", "choice", affects="variant",
+            options=[("kunststoff", "Kunststoff"), ("alu", "Aluminium")],
+            default="kunststoff"),
+          Q("groesse", "Öffnung", "choice", affects="variant",
+            options=[("fenster", "Fenster bis ca. 1,6 m²"),
+                     ("tuer", "Balkon- oder Terrassentür")],
+            default="fenster"),
       ]),
+    # Market fit (mon-13 for the montage twin): only the hours change, to two
+    # fitters at 2-3 h each, the review's "floor of 2 × 2 h".
     J(key="fenster.markise", trade="fenster", group="Fenster & Türen",
       segment="Sonnenschutz & Markisen",
       label_de="Gelenkarmmarkise liefern und montieren",
       unit="Stk", setup_hours=(1.0, 1.8), typical_size=(1, 2),
       market_band_at=(1400, 3800), market_band_de=(1500, 4000), band_basis="total",
-      confidence="low",
+      confidence="low", sources=SRC_MARKISE,
       note_keys=["untergrund_tragfaehig", "windklasse", "element_enthalten"],
       operations=[
-          Op("markise", "Markise inkl. Motor", "Stk", (0.0, 0.0), kind="material",
+          Op("markise", "Markise in der gewählten Ausführung", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(900, 2600)),
-          Op("montage", "Konsolen setzen und montieren", "Stk", (3.0, 5.5)),
-          Op("elektro", "Elektroanschluss", "Stk", (0.6, 1.2)),
+          Op("montage", "Konsolen setzen und montieren (zwei Monteure)", "Stk",
+             (4.0, 6.0)),
+          Op("elektro", "Motor anschließen und einstellen", "Stk", (0.6, 1.2)),
+      ],
+      guided_form=[
+          Q("anzahl", "Anzahl Markisen", "number", unit="Stk", affects="qty", default=1),
+          Q("bauart", "Bauart", "choice", affects="variant",
+            options=[("gelenkarm", "Gelenkarmmarkise"),
+                     ("kassette", "Kassettenmarkise"),
+                     ("senkrecht", "Senkrecht- oder Fallarmmarkise")],
+            default="gelenkarm"),
+          Q("breite", "Breite", "choice", affects="variant",
+            options=[("bis_300", "Bis 3 m"), ("bis_500", "3 bis 5 m"),
+                     ("ueber_500", "Über 5 m")],
+            default="bis_500"),
+          Q("befestigung", "Befestigungsgrund", "choice", affects="variant",
+            options=[("massiv", "Massivwand"),
+                     ("wdvs", "Wand mit Wärmedämmung"),
+                     ("sparren", "Dachsparren oder Balkonplatte")],
+            default="massiv"),
+          Q("motor", "Mit Motor und Funk", "bool", affects="variant", default=True,
+            note_if={True: "elektro_festanschluss"}),
       ]),
+    # mon-07: the Glaser rate (economics.RATE_TRADE, AK Wien 2026), no
+    # protection setup for a pane swap, and a Notdienst call-out, because
+    # Glasbruch is the classic one. Setup 0.5-0.8, Ausbau 0.3-0.6, Einbau
+    # 0.6-1.0 h; glass for 1.2 m² 2-fach from trustlocal: 95-140 EUR/m² + 35
+    # Zuschnitt = 149-203. Default AT about 342 EUR net (target 330-380),
+    # DE about 311 (trustlocal's example 314).
     J(key="glaser.scheibe", trade="fenster", group="Fenster & Türen",
       segment="Glaser", label_de="Isolierglasscheibe tauschen", unit="Stk",
-      setup_hours=(0.6, 1.2), typical_size=(1, 4),
-      market_band_at=(260, 700), market_band_de=(270, 750), band_basis="total",
-      confidence="medium", note_keys=["aufmass_vor_fertigung"],
+      setup_hours=(0.5, 0.8), typical_size=(1, 4), messy=False,
+      emergency_capable=True,
+      market_band_at=(260, 700), market_band_de=(175, 360), band_basis="total",
+      confidence="medium", sources=SRC_GLAS,
+      note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung"],
       operations=[
-          Op("ausbau", "Altglas ausbauen", "Stk", (0.5, 1.0),
+          Op("ausbau", "Altglas ausbauen", "Stk", (0.3, 0.6),
              debris_kg_per_unit=(18, 40)),
-          Op("scheibe", "Isolierglas nach Maß", "Stk", (0.0, 0.0), kind="material",
-             material_per_unit=(120, 340)),
-          Op("einbau", "Verglasen und verklotzen", "Stk", (0.8, 1.6)),
+          Op("scheibe", "Isolierglas nach Maß inkl. Zuschnitt", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(150, 210)),
+          Op("einbau", "Verglasen und verklotzen", "Stk", (0.6, 1.0)),
+      ],
+      guided_form=[
+          Q("anzahl", "Anzahl Scheiben", "number", unit="Stk", affects="qty", default=1),
+          Q("groesse", "Scheibengröße", "choice", affects="variant",
+            options=[("klein", "Bis ca. 0,6 m²"), ("mittel", "Ca. 1,2 m²"),
+                     ("gross", "Über 2 m²")],
+            default="mittel"),
+          Q("glasart", "Glasaufbau", "choice", affects="variant",
+            options=[("zweifach", "2-fach Isolierglas"),
+                     ("dreifach", "3-fach Isolierglas")],
+            default="zweifach"),
       ]),
 ]
 

@@ -154,17 +154,13 @@ MONTAGE_FORMS = {
     "montage.stunde": [
         Q("stunden", "Geschätzte Stunden", "number", unit="h", affects="qty",
           default=4),
-        Q("taetigkeit", "Art der Arbeit", "choice", affects="note",
-          options=[("allgemein", "Allgemeine Handwerksarbeiten"),
-                   ("moebel", "Möbel und Einrichtung"),
-                   ("reparatur", "Kleinreparaturen"),
-                   ("aussen", "Außen und Garten")],
-          default="allgemein"),
-        Q("werkzeug", "Spezialwerkzeug nötig", "choice", affects="variant",
-          options=[("nein", "Nein, Standardwerkzeug"),
-                   ("bohrhammer", "Bohrhammer oder Kernbohrung"),
-                   ("buehne", "Gerüst oder Hebebühne")],
-          default="nein", note_if={"buehne": "arbeitsbuehne"}),
+        # mon-11: "Art der Arbeit" priced nothing and printed nothing, and
+        # "Gerüst oder Hebebühne" put +30-60 % on every Regie hour while its
+        # note said the Bühne was not included. A Regie hour is billed as
+        # worked, so the question is now what it always was on the quote: a
+        # term (nur Hinweis), that the platform is not in the price.
+        Q("buehne", "Arbeitsbühne oder Gerüst nötig", "bool", affects="note",
+          default=False, note_if={True: "arbeitsbuehne"}),
     ],
     "montage.kueche": [
         Q("laenge", "Küchenzeile gesamt", "number", unit="lfm", affects="qty",
@@ -176,14 +172,26 @@ MONTAGE_FORMS = {
         Q("geraete", "Elektrogeräte", "choice", affects="variant",
           options=[("keine", "Keine"), ("standard", "Standardgeräte einbauen"),
                    ("voll", "Inkl. Kochfeld, Dunstabzug, Geschirrspüler")],
-          default="standard", note_if={"voll": "e_befund"}),
+          default="standard",
+          # mon-12: who connects a 400 V cooker, not an E-Befund.
+          note_if={"standard": "herd_elektrofachkraft",
+                   "voll": "herd_elektrofachkraft"}),
         Q("arbeitsplatte", "Arbeitsplatte", "choice", affects="variant",
           options=[("laminat", "Laminat, werkseitig zugeschnitten"),
                    ("holz", "Massivholz, vor Ort anpassen"),
                    ("stein", "Naturstein oder Keramik, bauseits aufgemessen")],
           default="laminat"),
+        # mon-12: "Ja" brings in the tear-out with its Sperrmüll (the `abbau`
+        # operation is gated on it) instead of +35-70 % on the fitting hours
+        # and no disposal.
         Q("altkueche", "Alte Küche muss zuerst raus", "bool", affects="variant",
-          default=False),
+          default=False, note_if={True: "abtransport"}),
+        # IKEA AT prices the fit per METOD carcass because assembly time
+        # follows the carcasses; a kitchen delivered assembled skips it.
+        Q("lieferzustand", "Schränke kommen", "choice", affects="variant",
+          options=[("bausatz", "Als Bausatz, müssen aufgebaut werden"),
+                   ("montiert", "Fertig montiert")],
+          default="bausatz"),
     ],
     "montage.fliegengitter": [
         Q("anzahl", "Anzahl", "number", unit="Stk", affects="qty", default=3),
@@ -220,7 +228,8 @@ MONTAGE_FORMS = {
                    ("wdvs", "Wand mit Wärmedämmung"),
                    ("sparren", "Dachsparren oder Balkonplatte")],
           default="massiv", note_if={"wdvs": "untergrund_tragfaehig"}),
-        Q("motor", "Mit Motor und Funk", "bool", affects="variant", default=True),
+        Q("motor", "Mit Motor und Funk", "bool", affects="variant", default=True,
+          note_if={True: "elektro_festanschluss"}),
     ],
     "montage.moebel": [
         Q("anzahl", "Anzahl Möbelstücke", "number", unit="Stk", affects="qty",
@@ -529,7 +538,12 @@ MONTAGE = [
       segment="Montageservice & Allroundhandwerker",
       label_de="Allround-Handwerker (Regiestunde)", unit="h",
       setup_hours=(0.4, 0.8), typical_size=(2, 8),
-      market_band_at=(45, 80), market_band_de=(45, 85), confidence="high",
+      # "high" claimed with no source (mon-17); one DE source opened, none AT.
+      market_band_at=(45, 80), market_band_de=(45, 85), confidence="medium",
+      sources=["clean-invoice.com Möbelmontage (11.02.2026, DE, netto): Monteur "
+               "35-55 EUR/h",
+               "meister-job Möbelmontage (09/2026, brutto): Monteur 45-75 EUR/h, "
+               "Anfahrt 18-90"],
       note_keys=["regie_abrechnung"],
       operations=[Op("arbeit", "Handwerkerleistung nach Aufwand", "h", (1.0, 1.0))]),
     J(key="montage.kueche", messy=False, trade="montage", group="Montage & Allround",
@@ -537,8 +551,23 @@ MONTAGE = [
       label_de="Einbauküche montieren (Möbel und Arbeitsplatte bauseits)",
       unit="lfm", setup_hours=(0.5, 1), typical_size=(3, 8),
       market_band_at=(130, 320), market_band_de=(140, 340),
-      confidence="low", note_keys=["element_bauseits"],
+      confidence="medium",
+      sources=["clean-invoice.com Küche montieren (02-03/2026, brutto): freier "
+               "Monteur 150-250 EUR/lfm, Küchenstudio 200-350, Abbau und "
+               "Entsorgung 120-150 EUR/lfm",
+               "IKEA AT Küchenmontage (2026, brutto): 99 EUR je METOD-Korpus"],
+      note_keys=["element_bauseits"],
+      # mon-12: the carcasses arrive flat-packed by default (1.2-2.0 h/lfm,
+      # the review's figure; IKEA charges the fit per carcass), and the old
+      # kitchen's tear-out is kueche.demontage's 0.6-1.1 h/lfm with 55-110
+      # kg/lfm of Sperrmüll, priced only on "Alte Küche muss zuerst raus".
+      # Default about 193 EUR/lfm AT, 196 DE (126-210 net from clean-invoice;
+      # IKEA AT about 210-250 net).
       operations=[
+          Op("abbau", "Alte Küche abbauen", "lfm", (0.6, 1.1),
+             debris_kg_per_unit=(55, 110), debris_type="sperrmuell",
+             only_if="answer:altkueche=True"),
+          Op("aufbau", "Korpusse aus dem Bausatz aufbauen", "lfm", (1.2, 2.0)),
           Op("montage", "Korpusse setzen und ausrichten", "lfm", (0.9, 1.6)),
           Op("anschluss", "Arbeitsplatte und Anschlüsse", "lfm", (0.4, 0.9),
              material_per_unit=(12, 35)),
@@ -546,8 +575,16 @@ MONTAGE = [
     J(key="montage.fliegengitter", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker", label_de="Fliegengitter montieren",
       unit="Stk", setup_hours=(0.15, 0.3), typical_size=(1, 6),
+      # mon-09 is open: the only anchors are from 2021/2022, so the
+      # made-to-measure and Drehrahmen prices are not re-set from them, and
+      # the job says how far to trust it.
       market_band_at=(55, 170), market_band_de=(60, 180), band_basis="total",
-      confidence="medium", note_keys=[],
+      confidence="low",
+      sources=["hausjournal.net Fliegengitter (16.02.2022, veraltet): 250-700 "
+               "montiert je Fenster, Spannrahmen 120-250, Drehrahmen Tür 400-700",
+               "energiesparhaus.at Forum (06/2021, veraltet): Warema Spannrahmen "
+               "280 + 15 Montage"],
+      note_keys=[],
       operations=[
           Op("montage", "Rahmen anpassen und einsetzen", "Stk", (0.4, 1),
              material_per_unit=(18, 55)),
@@ -555,13 +592,21 @@ MONTAGE = [
     J(key="montage.innentuer", trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
       label_de="Innentür montieren (Tür wird beigestellt)", unit="Stk",
-      setup_hours=(0.3, 0.5), typical_size=(1, 3),
-      market_band_at=(240, 620), market_band_de=(260, 660), band_basis="total",
-      confidence="medium", note_keys=["element_bauseits"],
+      setup_hours=(0.3, 0.5), typical_size=(1, 3), messy=False,
+      # mon-15: Einbau 1.0-1.8, Demontage 0.3-0.6, no protection setup;
+      # band AT 120-300, DE 125-280 from clean-invoice 02/2026 (brutto):
+      # Montage only 120-200 per door, with Demontage and Entsorgung 150-280.
+      market_band_at=(120, 300), market_band_de=(125, 280), band_basis="total",
+      confidence="medium",
+      sources=["clean-invoice.com Tür einbauen (02/2026, brutto): nur Montage "
+               "120-200 je Tür, mit Demontage und Entsorgung 150-280",
+               "toom Innentür einbauen (2026, brutto): ab 139 je Tür, ab 4 Türen, "
+               "ohne Anfahrt und Demontage"],
+      note_keys=["element_bauseits", "altbauteil_entsorgung"],
       operations=[
-          Op("demontage", "Alte Tür ausbauen", "Stk", (0.5, 1),
+          Op("demontage", "Alte Tür ausbauen", "Stk", (0.3, 0.6),
              debris_kg_per_unit=(18, 35), debris_type="bauschutt"),
-          Op("einbau", "Zarge setzen und Blatt einhängen", "Stk", (1.5, 3),
+          Op("einbau", "Zarge setzen und Blatt einhängen", "Stk", (1.0, 1.8),
              material_per_unit=(25, 70)),
       ]),
     J(key="montage.markise", messy=False, trade="montage", group="Montage & Allround",
@@ -569,43 +614,74 @@ MONTAGE = [
       label_de="Markise montieren (Markise wird beigestellt)",
       unit="Stk", setup_hours=(0.4, 0.7), typical_size=(1, 1),
       market_band_at=(250, 700), market_band_de=(265, 750), band_basis="total",
-      confidence="low", note_keys=["element_bauseits"],
+      confidence="medium",
+      sources=["meister-job Markise anbringen (09/2026, brutto): Montage 300-800 "
+               "pauschal (252-672 netto); Elektriker-Anschluss ca. 125",
+               "toom Gelenkarm-Markise montieren (2026, brutto): ab 349 bis "
+               "300x200, ohne Anfahrt und ohne Motor"],
+      note_keys=["element_bauseits"],
+      # mon-13: an awning is a two-person lift, so at least 2 x 2 h.
       operations=[
-          Op("montage", "Bohren, dübeln, ausrichten", "Stk", (2, 4.5),
-             material_per_unit=(20, 60)),
+          Op("montage", "Bohren, dübeln, ausrichten (zwei Monteure)", "Stk",
+             (4.0, 6.0), material_per_unit=(20, 60)),
       ]),
     J(key="montage.moebel", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
       label_de="Möbel montieren (Schrank, Kommode)", unit="Stk",
       setup_hours=(0.2, 0.4), typical_size=(1, 3),
       market_band_at=(70, 220), market_band_de=(75, 240), band_basis="total",
-      confidence="medium", note_keys=[],
-      operations=[Op("aufbau", "Aufbauen und ausrichten", "Stk", (1, 2.5))]),
+      confidence="medium",
+      sources=["clean-invoice.com Möbelmontage (11.02.2026, DE): PAX 2 m 80-150, "
+               "Kommode 30-70, Regal 25-60, Wandmontage 30-80; Monteur 35-55 "
+               "EUR/h netto",
+               "meister-job Möbelmontage (09/2026, brutto): PAX 80-200, Kommode "
+               "30-60"],
+      note_keys=[],
+      # mon-16: hours by size, klein 0.4-0.8, mittel 1.2-2.5, gross 3-5 h
+      # (the size answers in pricing.py move the mittel base to the others).
+      operations=[Op("aufbau", "Aufbauen und ausrichten", "Stk", (1.2, 2.5))]),
     J(key="montage.regal", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
       label_de="Regal oder Hängeschrank montieren", unit="Stk",
       setup_hours=(0.15, 0.3), typical_size=(1, 5),
-      market_band_at=(55, 165), market_band_de=(60, 175), band_basis="total",
-      confidence="medium", note_keys=[],
+      # mon-16: 0.3-0.8 h; the band is clean-invoice's Regal 25-60 and
+      # Wandmontage 30-80 (gross), 21-67 net.
+      market_band_at=(21, 67), market_band_de=(21, 67), band_basis="total",
+      confidence="medium",
+      sources=["clean-invoice.com Möbelmontage (11.02.2026, DE): Regal 25-60, "
+               "Wandmontage (Hängeschrank, TV) 30-80"],
+      note_keys=["leitungsortung"],
       operations=[
-          Op("montage", "Ausrichten, bohren, befestigen", "Stk", (0.4, 1.2),
+          Op("montage", "Ausrichten, bohren, befestigen", "Stk", (0.3, 0.8),
              material_per_unit=(5, 20)),
       ]),
     J(key="montage.rollladen", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
-      label_de="Rollladen reparieren oder Gurt tauschen", unit="Stk",
+      label_de="Rollladen (Rollbalken) reparieren oder Gurt tauschen", unit="Stk",
       setup_hours=(0.2, 0.4), typical_size=(1, 4),
-      market_band_at=(110, 320), market_band_de=(120, 340), band_basis="total",
-      confidence="medium", note_keys=[],
+      # mon-16: a belt swap is 0.5-1.2 h and an 8-20 EUR belt; the band runs
+      # from meister-job's belt swap 68 gross to its standard repair 210
+      # gross, 57-175 net. The fault answers carry the rest (pricing.py).
+      market_band_at=(57, 175), market_band_de=(57, 175), band_basis="total",
+      confidence="medium",
+      sources=["meister-job Rollladen reparieren (09/2026, MyHammer-Daten, "
+               "brutto): Gurt Arbeit 40-80 + Gurt 8-20, Anfahrt 20-30; "
+               "Standardreparatur 150-210; Motor 100-160 (bis 200); Panzer PVC "
+               "20-50 EUR/m²"],
+      note_keys=[],
       operations=[
-          Op("reparatur", "Fehler suchen und beheben", "Stk", (0.8, 2.2),
-             material_per_unit=(10, 45)),
+          Op("reparatur", "Fehler suchen und beheben", "Stk", (0.5, 1.2),
+             material_per_unit=(8, 20)),
       ]),
     J(key="montage.schliesszylinder", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker", label_de="Schließzylinder tauschen",
       unit="Stk", setup_hours=(0.15, 0.3), typical_size=(1, 3),
       market_band_at=(75, 210), market_band_de=(80, 220), band_basis="total",
-      confidence="medium", note_keys=[],
+      confidence="medium",
+      sources=["ADAC Türschloss wechseln (28.10.2026, brutto): einfacher "
+               "Profilzylinder inkl. Einbau 60-120, höhere Sicherheit 130-250, "
+               "Arbeit 30-80"],
+      note_keys=[],
       operations=[
           Op("tausch", "Zylinder ausmessen und tauschen", "Stk", (0.3, 0.8),
              material_per_unit=(25, 80)),
@@ -615,7 +691,12 @@ MONTAGE = [
       label_de="TV-Wandhalterung montieren", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(90, 240), market_band_de=(95, 250), band_basis="total",
-      confidence="medium", note_keys=["untergrund_tragfaehig", "leitungsortung"],
+      confidence="medium",
+      sources=["MediaMarkt AT Lieferung & Montage (2026, brutto): TV Deluxe mit "
+               "Wandmontage 179 = 59 Lieferung + 120 Service, ohne Halterung",
+               "clean-invoice.com Möbelmontage (11.02.2026, DE): Wandmontage "
+               "(Hängeschrank, TV) 30-80"],
+      note_keys=["untergrund_tragfaehig", "leitungsortung"],
       operations=[
           Op("montage", "Halterung dübeln und ausrichten", "Stk", (1.0, 2.0),
              material_per_unit=(15, 45)),

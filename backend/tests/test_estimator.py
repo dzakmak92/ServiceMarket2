@@ -55,8 +55,7 @@ print("\n── every job lands inside its published market band ──")
 # coefficients is the data branch's job (Wave B, int-09); this list may only
 # shrink. A job missing here that is not in it fails the test.
 KNOWN_BAND_MISSES = {
-    ("fliesen.fugen_sanieren", "AT"), ("montage.kueche", "DE"),
-    ("montage.markise", "AT"), ("montage.markise", "DE"),
+    ("fliesen.fugen_sanieren", "AT"),
 }
 band_fails, band_known = [], []
 for j in JOBS:
@@ -249,7 +248,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "anlage_entleeren", "kein_lift", "transport_werkstatt",
           "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk",
           # Prices "Abdichtung und Drainage" as its own position.
-          "terrasse_abdichtung"}
+          "terrasse_abdichtung",
+          # Wave C: windows, panes and doors carry a per-piece "Entsorgung"
+          # position (economics.PER_PIECE_DISPOSAL); note_claims checks it.
+          "altbauteil_entsorgung"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by
@@ -271,8 +273,11 @@ for j in JOBS:
     for q in E.survey(j["key"])["form"]:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
+        # `adds`: an answer that brings in an operation (Wave C, only_if
+        # "answer:q=v") moves the price as much as one that drops one.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("adds")
+                      or q.get("notdienst"))
         if not priced:
             continue
         for lang in ("de", "en", "tr", "es"):
@@ -288,8 +293,11 @@ for j in JOBS:
     for q in E.survey(j["key"])["form"]:
         # `notdienst`: the time asked for is priced through the Notdienst
         # factor (Wave B, E2), not an uplift on the question.
+        # `adds`: an answer that brings in an operation (Wave C, only_if
+        # "answer:q=v") moves the price as much as one that drops one.
         priced = bool(q.get("uplift") or q.get("material_uplift")
-                      or q.get("drops") or q.get("drops_disposal") or q.get("notdienst"))
+                      or q.get("drops") or q.get("drops_disposal") or q.get("adds")
+                      or q.get("notdienst"))
         effect = U.decorate_question(q)["price_effect"]
         if priced and effect == "note":
             mislabelled.append(f"{j['key']}/{q['key']}: priced but labelled a note")

@@ -411,6 +411,18 @@ NOTES = {
   "pv_ust_pruefen": {"severity":"high","de":"Über 30 kW (peak) gilt die Vereinfachungsregel des § 12 Abs. 3 UStG nicht; ob der Nullsteuersatz anwendbar ist, ist im Einzelfall zu prüfen. Das Angebot weist den Regelsteuersatz aus."},
 
   "asbest_bauteile_vor_1990": {"severity":"critical","de":"In Gebäuden vor 1990 können Wand- und Deckenaufbauten, Rohrisolierungen, Schächte und Brandabschottungen asbesthaltig sein. Wird beim Öffnen Verdachtsmaterial angetroffen, werden die Arbeiten unterbrochen und eine Materialanalyse veranlasst. Analyse und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."},
+  # ── Wave C: Montage, Küche, Tischler, Fenster, Glaser (mon-06, mon-12,
+  # mon-13, mon-20) ─────────────────────────────────────────────────────
+  # `altgeraet_entsorgung` speaks of an appliance; a window, a door or a pane
+  # is a building part.
+  "altbauteil_entsorgung": {"severity":"low","de":"Ausbau und Entsorgung der alten Bauteile sind enthalten."},
+  # Motorised shutters and awnings: the fitter plugs the motor into what is
+  # there; a new fixed connection is the electrician's job, priced by them
+  # (meister-job Markise 09/2026: Elektriker-Anschluss about 125 gross).
+  "elektro_festanschluss": {"severity":"medium","de":"Der Motor wird an einen vorhandenen, abgesicherten Stromanschluss an geeigneter Stelle angeschlossen. Ein neuer fester 230-V-Anschluss ist Arbeit einer Elektrofachkraft und nicht enthalten."},
+  # Replaces `e_befund` on the kitchen fit: the point is not an inspection of
+  # the installation but who connects a 400 V cooker.
+  "herd_elektrofachkraft": {"severity":"medium","de":"Der Anschluss von Elektroherd oder Kochfeld an den Drehstromanschluss (400 V) ist Arbeit einer Elektrofachkraft und nicht enthalten."},
 }
 
 # ── Notes belong to the job they describe ────────────────────────────────
@@ -495,6 +507,18 @@ out = {"version": 1, "countries": ["AT","DE"],
        "labour_variance_note": LABOUR_VARIANCE_NOTE,
        "notes": NOTES, "jobs": []}
 
+def _adds(job, q):
+    """{answer: [operation keys]} for the operations gated on `q`."""
+    out = {}
+    for o in job.operations:
+        oi = o.only_if or ""
+        if oi.startswith("answer:"):
+            k, _, v = oi[len("answer:"):].partition("=")
+            if k == q.key:
+                out.setdefault(v, []).append(o.key)
+    return out
+
+
 for j in JOBS:
     q = sum(j.typical_size)/2
     r = estimate(j, q, country="AT")
@@ -528,6 +552,9 @@ for j in JOBS:
             "drops_disposal": {str(k): v for k, v in q.drops_disposal.items()},
             # Written only where set, so the other questions stay byte-stable.
             **({"uplift_void_if": q.uplift_void_if} if q.uplift_void_if else {}),
+            # The operations an answer brings in (`only_if="answer:q=v"`,
+            # Wave C), so the form can say the question moves the price.
+            **({"adds": _adds(j, q)} if _adds(j, q) else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
         "labour_variance": round(spread, 2),
