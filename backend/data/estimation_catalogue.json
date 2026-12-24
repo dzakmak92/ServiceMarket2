@@ -662,7 +662,10 @@
   "notes": {
     "asbest_vor_1990": {
       "severity": "critical",
-      "de": "Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."
+      "de": "Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten.",
+      "de_country": {
+        "AT": "Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; eine Asbestsanierung ist nicht im Angebot enthalten."
+      }
     },
     "statik_nicht_tragend": {
       "severity": "critical",
@@ -686,7 +689,11 @@
     },
     "abdichtung_nassbereich": {
       "severity": "high",
-      "de": "Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist enthalten."
+      "de": "Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist enthalten.",
+      "de_country": {
+        "AT": "Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist enthalten.",
+        "DE": "Verbundabdichtung im Nassbereich nach DIN 18534 ist enthalten."
+      }
     },
     "untergrund_tragfaehig": {
       "severity": "medium",
@@ -1269,6 +1276,22 @@
     "fugenfarbe_abweichung": {
       "severity": "low",
       "de": "Neue Fugenmasse trocknet farblich anders auf als die gealterte Bestandsfuge. Teilerneuerungen bleiben sichtbar."
+    },
+    "belag_beigestellt": {
+      "severity": "medium",
+      "de": "Fliesen bzw. Bodenbelag werden beigestellt. Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung)."
+    },
+    "entkopplung_enthalten": {
+      "severity": "medium",
+      "de": "Auf Holzdielen ist eine Entkopplungsmatte enthalten. Das Befestigen oder Ersetzen schadhafter Dielen ist nicht enthalten."
+    },
+    "fbh_rohre_schonend": {
+      "severity": "high",
+      "de": "Über der Fußbodenheizung wird langsamer und von Hand abgetragen; der Mehraufwand ist berücksichtigt. Lage und Tiefe der Heizrohre sind vor Beginn bekanntzugeben."
+    },
+    "treppe_aufmass": {
+      "severity": "medium",
+      "de": "Stufenanzahl und Stufenmaße werden vor Ort aufgemessen. Abweichungen von den Angaben ändern den Preis."
     },
     "baumschutz_satzung": {
       "severity": "critical",
@@ -6447,9 +6470,11 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm",
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm",
+        "trustlocal.de/kosten/fliesenleger-kosten (11/2026, DE, USt nicht angegeben): einfach 50-60, Grossformat 70-80, Mosaik 80-120, Treppe 90-150 EUR/m2, Abdichtung 20-40 EUR/m2, Sockel 10-20 EUR/lfm",
+        "hausjournal.net/fliesen-entfernen-kosten (02/2022, DE): 15 m2 geklebt 37, Moertelbett 64 EUR/m2 inkl. Anfahrt und Entsorgung"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -6476,18 +6501,23 @@
           "drops_disposal": {}
         },
         {
-          "key": "fussbodenheizung",
-          "label_de": "Fußbodenheizung vorhanden",
+          "key": "fbh_rohre",
+          "label_de": "Fußbodenheizung im Boden",
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": false,
           "note_if": {
-            "True": "fbh_aufheizprotokoll"
+            "True": "fbh_rohre_schonend"
           },
           "help_de": "",
-          "uplift": {},
+          "uplift": {
+            "True": [
+              0.15,
+              0.3
+            ]
+          },
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
@@ -6531,7 +6561,6 @@
         }
       ],
       "note_keys": [
-        "asbest_vor_1990",
         "staub"
       ],
       "labour_variance": 2.9,
@@ -6584,29 +6613,6 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
-        },
-        {
-          "key": "entsorgung",
-          "label_de": "Entsorgung Bauschutt",
-          "unit": "m2",
-          "kind": "disposal",
-          "hours_per_unit": [
-            0,
-            0
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
         }
       ]
     },
@@ -6624,18 +6630,18 @@
         25
       ],
       "market_band_at": [
-        25,
+        35,
         55
       ],
       "market_band_de": [
-        25,
+        35,
         58
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "hausjournal.net/fliesen-entfernen-kosten (02/2022, DE): 15 m2 geklebt 37, Moertelbett 64 EUR/m2 inkl. Anfahrt und Entsorgung",
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -6675,14 +6681,14 @@
             "dickbett": [
               0.3,
               0.55
-            ],
-            "duennbett": [
-              -0.2,
-              -0.12
             ]
           },
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "duennbett": [
+              "moertelbett"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -6701,27 +6707,30 @@
           "drops_disposal": {}
         },
         {
-          "key": "fussbodenheizung",
-          "label_de": "Fußbodenheizung vorhanden",
+          "key": "fbh_rohre",
+          "label_de": "Fußbodenheizung im Boden",
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": false,
           "note_if": {
-            "True": "fbh_aufheizprotokoll"
+            "True": "fbh_rohre_schonend"
           },
           "help_de": "",
-          "uplift": {},
+          "uplift": {
+            "True": [
+              0.15,
+              0.3
+            ]
+          },
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
         }
       ],
       "note_keys": [
-        "asbest_vor_1990",
-        "staub",
-        "dickbett_mehraufwand"
+        "staub"
       ],
       "labour_variance": 3.05,
       "site_visit_required": true,
@@ -6730,12 +6739,12 @@
       "operations": [
         {
           "key": "abschlagen",
-          "label_de": "Fliesen und Mörtelbett abschlagen",
+          "label_de": "Fliesen abschlagen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.34,
-            0.58
+            0.16,
+            0.27
           ],
           "material_per_unit": [
             0.0,
@@ -6743,8 +6752,31 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            45,
-            75
+            20,
+            26
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "moertelbett",
+          "label_de": "Mörtelbett abstemmen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.18,
+            0.31
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            25,
+            49
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -6759,29 +6791,6 @@
           "hours_per_unit": [
             0.08,
             0.16
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
-        {
-          "key": "entsorgung",
-          "label_de": "Entsorgung Bauschutt",
-          "unit": "m2",
-          "kind": "disposal",
-          "hours_per_unit": [
-            0,
-            0
           ],
           "material_per_unit": [
             0.0,
@@ -6822,11 +6831,12 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm",
+        "clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm",
+        "trustlocal.de/kosten/fliesenleger-kosten (11/2026, DE, USt nicht angegeben): einfach 50-60, Grossformat 70-80, Mosaik 80-120, Treppe 90-150 EUR/m2, Abdichtung 20-40 EUR/m2, Sockel 10-20 EUR/lfm",
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2"
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "group": "Boden & Fliesen",
       "segment": "Fliesenleger",
       "messy": true,
@@ -6867,7 +6877,7 @@
           "note_if": {
             "estrich_neu": "restfeuchte_messung",
             "fliesen_bestand": "aufbauhoehe",
-            "holzdielen": "untergrund_eben",
+            "holzdielen": "entkopplung_enthalten",
             "unbekannt": "untergrund_eben"
           },
           "help_de": "",
@@ -6880,10 +6890,6 @@
               0.1,
               0.2
             ],
-            "holzdielen": [
-              0.25,
-              0.45
-            ],
             "unbekannt": [
               0.05,
               0.15
@@ -6893,14 +6899,15 @@
             "fliesen_bestand": [
               0.05,
               0.15
-            ],
-            "holzdielen": [
-              0.15,
-              0.35
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "holzdielen": [
+              "entkopplung"
+            ]
+          }
         },
         {
           "key": "verlegeart",
@@ -6977,7 +6984,6 @@
           "affects": "variant",
           "default": "wohnraum",
           "note_if": {
-            "bad": "abdichtung_nicht_enthalten",
             "aussen": "frostsicher_aussen"
           },
           "help_de": "",
@@ -6997,7 +7003,12 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "bad": [
+              "abdichtung"
+            ]
+          }
         },
         {
           "key": "fussbodenheizung",
@@ -7042,7 +7053,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -7053,13 +7064,12 @@
         }
       ],
       "note_keys": [
-        "untergrund_eben",
-        "belag_nicht_enthalten"
+        "untergrund_eben"
       ],
-      "labour_variance": 2.53,
+      "labour_variance": 2.56,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.27,
+      "small_job_premium": 1.38,
       "operations": [
         {
           "key": "grundierung",
@@ -7109,7 +7119,7 @@
         },
         {
           "key": "verfugen",
-          "label_de": "Verfugen und Silikon",
+          "label_de": "Verfugen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
@@ -7131,6 +7141,30 @@
           "note_keys": []
         },
         {
+          "key": "silikon",
+          "label_de": "Silikonfugen an Wand und Einbauten",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.8,
+            1.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
+        },
+        {
           "key": "kleber",
           "label_de": "Kleber und Fugenmasse",
           "unit": "m2",
@@ -7150,6 +7184,54 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abdichtung",
+          "label_de": "Verbundabdichtung Nassbereich",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            8.0,
+            14.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [
+            "abdichtung_nassbereich"
+          ]
+        },
+        {
+          "key": "entkopplung",
+          "label_de": "Entkopplungsmatte verlegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.15
+          ],
+          "material_per_unit": [
+            12.0,
+            20.0
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         }
@@ -7178,11 +7260,12 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm",
+        "toom.de Wandfliesen verlegen (2026, DE, inkl. MwSt): ab 63 EUR/m2 brutto = 52,94 netto, Duennbett bis 30x30 ab 10 m2, ohne Material",
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm"
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "group": "Boden & Fliesen",
       "segment": "Fliesenleger",
       "messy": true,
@@ -7319,18 +7402,11 @@
             [
               "bad",
               "Bad oder Dusche"
-            ],
-            [
-              "aussen",
-              "Außenbereich"
             ]
           ],
           "affects": "variant",
           "default": "wohnraum",
-          "note_if": {
-            "bad": "abdichtung_nassbereich",
-            "aussen": "frostsicher_aussen"
-          },
+          "note_if": {},
           "help_de": "",
           "uplift": {
             "kueche": [
@@ -7340,15 +7416,65 @@
             "bad": [
               0.1,
               0.2
-            ],
-            "aussen": [
-              0.12,
-              0.25
             ]
           },
           "material_uplift": {},
           "drops": {},
           "drops_disposal": {}
+        },
+        {
+          "key": "abdichtung_m2",
+          "label_de": "Davon abzudichten (Spritzwasserbereich)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "sizes": [
+            "abdichtung"
+          ]
+        },
+        {
+          "key": "kantenprofil_lfm",
+          "label_de": "Kantenprofile an Außenecken",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "sizes": [
+            "kantenprofil"
+          ]
+        },
+        {
+          "key": "bohrungen",
+          "label_de": "Bohrungen und Ausschnitte",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "sizes": [
+            "bohrungen"
+          ]
         },
         {
           "key": "belag_bauseits",
@@ -7359,7 +7485,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -7369,38 +7495,12 @@
           "drops_disposal": {}
         }
       ],
-      "note_keys": [
-        "abdichtung_nassbereich",
-        "belag_nicht_enthalten"
-      ],
-      "labour_variance": 2.51,
+      "note_keys": [],
+      "labour_variance": 2.54,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.2,
+      "small_job_premium": 1.34,
       "operations": [
-        {
-          "key": "abdichtung",
-          "label_de": "Verbundabdichtung Nassbereich",
-          "unit": "m2",
-          "kind": "labor",
-          "hours_per_unit": [
-            0.1,
-            0.18
-          ],
-          "material_per_unit": [
-            3.0,
-            5.5
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
         {
           "key": "verlegen",
           "label_de": "Wandfliesen verlegen",
@@ -7426,7 +7526,7 @@
         },
         {
           "key": "verfugen",
-          "label_de": "Verfugen und Silikon",
+          "label_de": "Verfugen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
@@ -7446,6 +7546,30 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "silikon",
+          "label_de": "Silikonfugen an Wand und Einbauten",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.8,
+            1.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
         },
         {
           "key": "kleber",
@@ -7469,6 +7593,80 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "abdichtung",
+          "label_de": "Verbundabdichtung Nassbereich",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            8.0,
+            12.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [
+            "abdichtung_nassbereich"
+          ],
+          "qty_rule": "answer:abdichtung_m2"
+        },
+        {
+          "key": "kantenprofil",
+          "label_de": "Kantenprofil setzen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.13,
+            0.36
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "answer:kantenprofil_lfm"
+        },
+        {
+          "key": "bohrungen",
+          "label_de": "Bohrung oder Ausschnitt",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.55
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "answer:bohrungen"
         }
       ]
     },
@@ -7495,9 +7693,10 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm",
+        "trustlocal.de/kosten/fliesenleger-kosten (11/2026, DE, USt nicht angegeben): einfach 50-60, Grossformat 70-80, Mosaik 80-120, Treppe 90-150 EUR/m2, Abdichtung 20-40 EUR/m2, Sockel 10-20 EUR/lfm",
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -7553,6 +7752,35 @@
           "drops_disposal": {}
         },
         {
+          "key": "wand_boden",
+          "label_de": "Fläche",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "boden",
+              "Boden"
+            ],
+            [
+              "wand",
+              "Wand"
+            ]
+          ],
+          "affects": "variant",
+          "default": "boden",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "wand": [
+              0.2,
+              0.35
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "untergrund",
           "label_de": "Untergrund",
           "type": "choice",
@@ -7584,7 +7812,7 @@
           "note_if": {
             "estrich_neu": "restfeuchte_messung",
             "fliesen_bestand": "aufbauhoehe",
-            "holzdielen": "ausgleich_teilweise",
+            "holzdielen": "entkopplung_enthalten",
             "unbekannt": "ausgleich_teilweise"
           },
           "help_de": "",
@@ -7597,10 +7825,6 @@
               0.1,
               0.2
             ],
-            "holzdielen": [
-              0.25,
-              0.45
-            ],
             "unbekannt": [
               0.05,
               0.15
@@ -7610,14 +7834,15 @@
             "fliesen_bestand": [
               0.05,
               0.15
-            ],
-            "holzdielen": [
-              0.15,
-              0.35
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "holzdielen": [
+              "entkopplung"
+            ]
+          }
         },
         {
           "key": "raum",
@@ -7645,7 +7870,6 @@
           "affects": "variant",
           "default": "wohnraum",
           "note_if": {
-            "bad": "abdichtung_nicht_enthalten",
             "aussen": "frostsicher_aussen"
           },
           "help_de": "",
@@ -7665,7 +7889,12 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "bad": [
+              "abdichtung"
+            ]
+          }
         },
         {
           "key": "fussbodenheizung",
@@ -7693,7 +7922,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -7705,13 +7934,12 @@
       ],
       "note_keys": [
         "ausgleich_teilweise",
-        "grossformat_zweiter_mann",
-        "belag_nicht_enthalten"
+        "grossformat_zweiter_mann"
       ],
-      "labour_variance": 2.57,
+      "labour_variance": 2.59,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.15,
+      "small_job_premium": 1.21,
       "operations": [
         {
           "key": "nivellieren",
@@ -7784,7 +8012,7 @@
         },
         {
           "key": "verfugen",
-          "label_de": "Verfugen und Silikon",
+          "label_de": "Verfugen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
@@ -7806,6 +8034,30 @@
           "note_keys": []
         },
         {
+          "key": "silikon",
+          "label_de": "Silikonfugen an Wand und Einbauten",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.8,
+            1.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
+        },
+        {
           "key": "kleber",
           "label_de": "Fließbettkleber, Fuge, Nivellierkeile",
           "unit": "m2",
@@ -7825,6 +8077,54 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abdichtung",
+          "label_de": "Verbundabdichtung Nassbereich",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            8.0,
+            14.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [
+            "abdichtung_nassbereich"
+          ]
+        },
+        {
+          "key": "entkopplung",
+          "label_de": "Entkopplungsmatte verlegen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.15
+          ],
+          "material_per_unit": [
+            12.0,
+            20.0
+          ],
+          "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         }
@@ -7853,9 +8153,10 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm",
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm",
+        "trustlocal.de/kosten/fliesenleger-kosten (11/2026, DE, USt nicht angegeben): einfach 50-60, Grossformat 70-80, Mosaik 80-120, Treppe 90-150 EUR/m2, Abdichtung 20-40 EUR/m2, Sockel 10-20 EUR/lfm"
       ],
       "confidence": "low",
       "group": "Boden & Fliesen",
@@ -7954,7 +8255,6 @@
           "affects": "variant",
           "default": "wohnraum",
           "note_if": {
-            "bad": "abdichtung_nicht_enthalten",
             "aussen": "frostsicher_aussen"
           },
           "help_de": "",
@@ -7974,6 +8274,45 @@
           },
           "material_uplift": {},
           "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "bad": [
+              "abdichtung"
+            ]
+          }
+        },
+        {
+          "key": "fuge",
+          "label_de": "Fugenmaterial",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zement",
+              "Zementfuge"
+            ],
+            [
+              "epoxid",
+              "Epoxidharzfuge"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zement",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "epoxid": [
+              0.25,
+              0.4
+            ]
+          },
+          "material_uplift": {
+            "epoxid": [
+              1.0,
+              1.5
+            ]
+          },
+          "drops": {},
           "drops_disposal": {}
         },
         {
@@ -7985,7 +8324,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -7995,9 +8334,7 @@
           "drops_disposal": {}
         }
       ],
-      "note_keys": [
-        "belag_nicht_enthalten"
-      ],
+      "note_keys": [],
       "labour_variance": 2.83,
       "site_visit_required": false,
       "quote_mode": "fixed",
@@ -8094,6 +8431,31 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "abdichtung",
+          "label_de": "Verbundabdichtung Nassbereich",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            8.0,
+            14.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [
+            "abdichtung_nassbereich"
+          ]
         }
       ]
     },
@@ -8120,9 +8482,8 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "trustlocal.de/kosten/fliesenleger-kosten (11/2026, DE, USt nicht angegeben): einfach 50-60, Grossformat 70-80, Mosaik 80-120, Treppe 90-150 EUR/m2, Abdichtung 20-40 EUR/m2, Sockel 10-20 EUR/lfm",
+        "hausjournal.net/treppe-fliesen-kosten (12/2021, DE): gerade Treppe 15 Stufen Arbeit 550 EUR (ca. 37 EUR/Stufe)"
       ],
       "confidence": "low",
       "group": "Boden & Fliesen",
@@ -8149,6 +8510,43 @@
           "drops_disposal": {}
         },
         {
+          "key": "treppenform",
+          "label_de": "Treppenform",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerade"
+            ],
+            [
+              "viertel",
+              "Viertelgewendelt"
+            ],
+            [
+              "gewendelt",
+              "Halb- oder ganz gewendelt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "gerade",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "viertel": [
+              0.25,
+              0.4
+            ],
+            "gewendelt": [
+              0.5,
+              0.9
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "setzstufe",
           "label_de": "Mit Setzstufe",
           "type": "bool",
@@ -8158,19 +8556,18 @@
           "default": true,
           "note_if": {},
           "help_de": "",
-          "uplift": {
-            "False": [
-              -0.3,
-              -0.2
-            ]
-          },
+          "uplift": {},
           "material_uplift": {
             "False": [
               -0.25,
               -0.15
             ]
           },
-          "drops": {},
+          "drops": {
+            "False": [
+              "setz"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -8244,7 +8641,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -8255,22 +8652,21 @@
         }
       ],
       "note_keys": [
-        "aufmass_vor_fertigung",
-        "belag_nicht_enthalten"
+        "treppe_aufmass"
       ],
-      "labour_variance": 2.78,
+      "labour_variance": 2.76,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.29,
+      "small_job_premium": 1.37,
       "operations": [
         {
-          "key": "zuschnitt",
-          "label_de": "Zuschnitt Tritt- und Setzstufe",
+          "key": "tritt",
+          "label_de": "Trittstufe zuschneiden und setzen",
           "unit": "Stufe",
           "kind": "labor",
           "hours_per_unit": [
-            0.35,
-            0.6
+            0.45,
+            0.8
           ],
           "material_per_unit": [
             0.0,
@@ -8287,13 +8683,13 @@
           "note_keys": []
         },
         {
-          "key": "setzen",
-          "label_de": "Stufen setzen",
+          "key": "setz",
+          "label_de": "Setzstufe zuschneiden und setzen",
           "unit": "Stufe",
           "kind": "labor",
           "hours_per_unit": [
-            0.55,
-            0.95
+            0.2,
+            0.35
           ],
           "material_per_unit": [
             0.0,
@@ -8316,7 +8712,7 @@
           "kind": "labor",
           "hours_per_unit": [
             0.15,
-            0.28
+            0.25
           ],
           "material_per_unit": [
             0.0,
@@ -8380,9 +8776,9 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "hornbach.de / obi.de Suchtreffer (2026, brutto): Baumit Drainmoertel 12,65 EUR, PCI Pavifix DM 19,85 EUR je 25 kg; Sopro ca. 16 kg/m2 je cm Bettdicke",
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm"
       ],
       "confidence": "low",
       "group": "Boden & Fliesen",
@@ -8418,8 +8814,8 @@
           "help_de": "",
           "uplift": {
             "stelzlager": [
-              -0.15,
-              -0.08
+              -0.2,
+              -0.12
             ],
             "splitt": [
               -0.05,
@@ -8432,7 +8828,16 @@
               0.25
             ]
           },
-          "drops": {},
+          "drops": {
+            "stelzlager": [
+              "abdichten",
+              "drainmoertel"
+            ],
+            "splitt": [
+              "abdichten",
+              "drainmoertel"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -8441,16 +8846,21 @@
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": true,
           "note_if": {
-            "False": "gefaelle"
+            "True": "gefaelle"
           },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "False": [
+              "gefaelle"
+            ]
+          }
         },
         {
           "key": "belag_bauseits",
@@ -8461,7 +8871,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -8472,15 +8882,12 @@
         }
       ],
       "note_keys": [
-        "terrasse_abdichtung",
-        "gefaelle",
-        "witterung",
-        "belag_nicht_enthalten"
+        "witterung"
       ],
-      "labour_variance": 2.64,
+      "labour_variance": 2.6,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.16,
+      "small_job_premium": 1.13,
       "operations": [
         {
           "key": "pruefen",
@@ -8506,6 +8913,29 @@
           "note_keys": []
         },
         {
+          "key": "gefaelle",
+          "label_de": "Gefälleestrich herstellen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            8.0,
+            14.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
           "key": "abdichten",
           "label_de": "Abdichtung und Drainage",
           "unit": "m2",
@@ -8526,7 +8956,9 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [
+            "terrasse_abdichtung"
+          ]
         },
         {
           "key": "verlegen",
@@ -8575,8 +9007,31 @@
           "note_keys": []
         },
         {
+          "key": "drainmoertel",
+          "label_de": "Drainmörtel, Bettung 4-5 cm",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            11.0,
+            27.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
           "key": "mat",
-          "label_de": "Drainmörtel bzw. Lager, Fuge",
+          "label_de": "Fuge, Haftschlämme bzw. Lager",
           "unit": "m2",
           "kind": "material",
           "hours_per_unit": [
@@ -8622,9 +9077,10 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "trustlocal.de/kosten/fliesenleger-kosten (11/2026, DE, USt nicht angegeben): einfach 50-60, Grossformat 70-80, Mosaik 80-120, Treppe 90-150 EUR/m2, Abdichtung 20-40 EUR/m2, Sockel 10-20 EUR/lfm",
+        "clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm",
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -8643,15 +9099,15 @@
           "options": [
             [
               "w1",
-              "W1-I, Wand mit Spritzwasser"
+              "Wand im Spritzwasserbereich"
             ],
             [
               "w2",
-              "W2-I, bodengleiche Dusche"
+              "Bodengleiche Dusche"
             ],
             [
               "w3",
-              "W3-I, öffentlich oder Dampfbad"
+              "Öffentlich, gewerblich oder Dampfbad"
             ]
           ],
           "affects": "variant",
@@ -8744,10 +9200,10 @@
         "abdichtung_nassbereich",
         "belag_folgt"
       ],
-      "labour_variance": 2.72,
+      "labour_variance": 2.75,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.54,
+      "small_job_premium": 1.99,
       "operations": [
         {
           "key": "vorbereiten",
@@ -8775,15 +9231,15 @@
         {
           "key": "dichtband",
           "label_de": "Dichtbänder, Ecken und Manschetten",
-          "unit": "m2",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.08,
-            0.15
+            0.1,
+            0.2
           ],
           "material_per_unit": [
-            2.5,
-            5.0
+            3.3,
+            6.6
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -8793,7 +9249,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_rule": "sqrt:2.5"
         },
         {
           "key": "abdichten",
@@ -8857,18 +9314,17 @@
         20
       ],
       "market_band_at": [
-        18,
-        40
+        25,
+        60
       ],
       "market_band_de": [
-        18,
-        45
+        30,
+        70
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "meister-job.de/was-kosten-fliesen-verfugen (Stand 02.09.2026, DE, USt nicht angegeben): Entfernen und Neuverfugen 30-116 EUR/m2, 10 m2 Bad ca. 768 EUR"
       ],
       "confidence": "low",
       "group": "Boden & Fliesen",
@@ -8886,10 +9342,6 @@
           "unit": "",
           "options": [
             [
-              "nur_silikon",
-              "Nur Silikonfugen"
-            ],
-            [
               "teilweise",
               "Schadhafte Fugen"
             ],
@@ -8903,13 +9355,46 @@
           "note_if": {},
           "help_de": "",
           "uplift": {
-            "nur_silikon": [
-              -0.45,
-              -0.3
-            ],
             "teilweise": [
               -0.25,
               -0.15
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fliesenformat",
+          "label_de": "Fliesenformat",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Klein, bis 15 x 15"
+            ],
+            [
+              "mittel",
+              "Mittel, 20 x 20 bis 30 x 30"
+            ],
+            [
+              "gross",
+              "Groß, ab 30 x 60"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mittel",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "klein": [
+              0.5,
+              0.95
+            ],
+            "gross": [
+              -0.28,
+              -0.2
             ]
           },
           "material_uplift": {},
@@ -9100,8 +9585,8 @@
       "label_de": "Silikonfugen erneuern",
       "unit": "lfm",
       "setup_hours": [
-        0.4,
-        0.7
+        0.75,
+        0.95
       ],
       "typical_size": [
         4,
@@ -9117,9 +9602,9 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "meister-job.de/was-kosten-silikonfugen-erneuern (09/2026, DE, Beispiel brutto): Mindestpauschale 120-250 EUR, Anfahrt 30-60 EUR",
+        "clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -9151,14 +9636,24 @@
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": false,
           "note_if": {
             "True": "schimmel_ursache_extra"
           },
           "help_de": "",
-          "uplift": {},
-          "material_uplift": {},
+          "uplift": {
+            "True": [
+              0.1,
+              0.2
+            ]
+          },
+          "material_uplift": {
+            "True": [
+              0.3,
+              0.3
+            ]
+          },
           "drops": {},
           "drops_disposal": {}
         },
@@ -9211,10 +9706,10 @@
       "note_keys": [
         "silikon_wartungsfuge"
       ],
-      "labour_variance": 3.05,
+      "labour_variance": 2.81,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.42,
+      "small_job_premium": 1.61,
       "operations": [
         {
           "key": "entfernen",
@@ -9316,8 +9811,8 @@
       "label_de": "Einzelne Fliesen ersetzen",
       "unit": "Stk",
       "setup_hours": [
-        0.45,
-        0.75
+        0.95,
+        1.25
       ],
       "typical_size": [
         1,
@@ -9333,9 +9828,8 @@
       ],
       "band_basis": "total",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "herold.at Blog fliesenleger-wien (06/2021, AT): einzelne Fliesen 100-200 EUR gesamt",
+        "meister-job.de/was-kosten-fliesen-verfugen (Stand 02.09.2026, DE, USt nicht angegeben): Entfernen und Neuverfugen 30-116 EUR/m2, 10 m2 Bad ca. 768 EUR"
       ],
       "confidence": "low",
       "group": "Boden & Fliesen",
@@ -9367,7 +9861,7 @@
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": false,
           "note_if": {
             "False": "fliesen_ersatz_farbton"
@@ -9375,7 +9869,39 @@
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "True": [
+              "fliese"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "termine",
+          "label_de": "Verfugen",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zweiter_termin",
+              "Am zweiten Termin"
+            ],
+            [
+              "schnellkleber",
+              "Am selben Tag, mit Schnellkleber"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zweiter_termin",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "schnellkleber": [
+              "zweiter_termin"
+            ]
+          },
           "drops_disposal": {}
         },
         {
@@ -9394,40 +9920,15 @@
           "drops_disposal": {}
         }
       ],
-      "note_keys": [
-        "fliesen_ersatz_farbton"
-      ],
-      "labour_variance": 3.13,
+      "note_keys": [],
+      "labour_variance": 2.72,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.33,
+      "small_job_premium": 2.26,
       "operations": [
         {
           "key": "entfernen",
           "label_de": "Fliese und Kleberbett entfernen",
-          "unit": "Stk",
-          "kind": "labor",
-          "hours_per_unit": [
-            0.25,
-            0.5
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
-        },
-        {
-          "key": "untergrund",
-          "label_de": "Untergrund vorbereiten",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
@@ -9449,13 +9950,13 @@
           "note_keys": []
         },
         {
-          "key": "setzen",
-          "label_de": "Neue Fliese setzen und verfugen",
+          "key": "untergrund",
+          "label_de": "Untergrund vorbereiten",
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            0.25,
-            0.5
+            0.1,
+            0.2
           ],
           "material_per_unit": [
             0.0,
@@ -9472,8 +9973,55 @@
           "note_keys": []
         },
         {
-          "key": "mat",
-          "label_de": "Fliese, Kleber, Fuge",
+          "key": "setzen",
+          "label_de": "Neue Fliese setzen und verfugen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "zweiter_termin",
+          "label_de": "Zweiter Termin zum Verfugen",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "one"
+        },
+        {
+          "key": "fliese",
+          "label_de": "Ersatzfliese",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -9481,8 +10029,31 @@
             0
           ],
           "material_per_unit": [
-            8.0,
-            25.0
+            6.0,
+            20.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Kleber und Fuge",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            2.0,
+            4.0
           ],
           "waste_factor": 0.1,
           "debris_kg_per_unit": [
@@ -9514,14 +10085,15 @@
         20
       ],
       "market_band_de": [
-        9,
-        22
+        7,
+        16
       ],
       "band_basis": "per_unit",
       "sources": [
-        "fixbuddy.at/was-kostet-fliesen-verlegen",
-        "fliesenlegung.de",
-        "daibau.at/baukostenrechner/fliesenlegerarbeiten"
+        "fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm",
+        "skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung 38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon 8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung 25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, Stelzlager-Terrasse 85-150 EUR/m2",
+        "clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm",
+        "trustlocal.de/kosten/fliesenleger-kosten (11/2026, DE, USt nicht angegeben): einfach 50-60, Grossformat 70-80, Mosaik 80-120, Treppe 90-150 EUR/m2, Abdichtung 20-40 EUR/m2, Sockel 10-20 EUR/lfm"
       ],
       "confidence": "low",
       "group": "Boden & Fliesen",
@@ -9556,7 +10128,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -9599,26 +10171,25 @@
             ]
           },
           "material_uplift": {
-            "fertig": [
-              0.15,
-              0.4
-            ],
             "hohlkehle": [
               0.1,
               0.3
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "fertig": [
+              "fertigsockel"
+            ]
+          }
         }
       ],
-      "note_keys": [
-        "belag_nicht_enthalten"
-      ],
-      "labour_variance": 2.96,
+      "note_keys": [],
+      "labour_variance": 2.84,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.63,
+      "small_job_premium": 1.7,
       "operations": [
         {
           "key": "zuschnitt",
@@ -9626,8 +10197,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.08,
-            0.15
+            0.07,
+            0.12
           ],
           "material_per_unit": [
             0.0,
@@ -9663,6 +10234,29 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fertigsockel",
+          "label_de": "Fertigsockel liefern",
+          "unit": "lfm",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            3.0,
+            10.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -9714,8 +10308,8 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/bodenbelaege",
-        "my-hammer.at/bodenleger"
+        "hausjournal.net/teppichboden-entfernen-kosten (2022, DE): lose 2-5, geklebt 10-15, Kleberreste abschleifen 5-15, Entsorgung 3-9 EUR/m2",
+        "aroundhome.de/bodenverlegung/preise-kosten (29.09.2026, DE): Klick-Vinyl 12-25, Parkett schwimmend 18-35, verklebt 25-50, Teppich verklebt 10-20, Altbelag 5-25 EUR/m2"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -9751,14 +10345,36 @@
           ],
           "affects": "variant",
           "default": "laminat_klick",
-          "note_if": {
-            "pvc_geklebt": "asbest_vor_1990"
-          },
+          "note_if": {},
           "help_de": "",
-          "uplift": {},
+          "uplift": {
+            "teppich_geklebt": [
+              0.25,
+              0.5
+            ],
+            "pvc_geklebt": [
+              0.4,
+              0.8
+            ],
+            "parkett_geklebt": [
+              1.0,
+              1.6
+            ]
+          },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "teppich_geklebt": [
+              "kleberreste"
+            ],
+            "pvc_geklebt": [
+              "kleberreste"
+            ],
+            "parkett_geklebt": [
+              "kleberreste"
+            ]
+          }
         },
         {
           "key": "baujahr",
@@ -9777,13 +10393,12 @@
         }
       ],
       "note_keys": [
-        "asbest_vor_1990",
         "staub"
       ],
-      "labour_variance": 3.85,
+      "labour_variance": 4.06,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.3,
+      "small_job_premium": 1.81,
       "operations": [
         {
           "key": "entfernen",
@@ -9791,8 +10406,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.06,
-            0.13
+            0.04,
+            0.1
           ],
           "material_per_unit": [
             0.0,
@@ -9827,18 +10442,18 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
         {
           "key": "leisten",
           "label_de": "Sockelleisten demontieren",
-          "unit": "m2",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.02,
-            0.05
+            0.03,
+            0.07
           ],
           "material_per_unit": [
             0.0,
@@ -9852,7 +10467,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
         }
       ]
     },
@@ -9879,8 +10495,8 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/bodenbelaege",
-        "my-hammer.at/bodenleger"
+        "daibau.at/baukostenrechner/vinylbodenbelaege (2026, AT): Verlegung 10-30, Wien 10,80-18 EUR/m2; Spachtelmasse 3 mm 10-20, 5-10 mm 20-36 EUR/m2 inkl. Material",
+        "aroundhome.de/bodenverlegung/preise-kosten (29.09.2026, DE): Klick-Vinyl 12-25, Parkett schwimmend 18-35, verklebt 25-50, Teppich verklebt 10-20, Altbelag 5-25 EUR/m2"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -10012,10 +10628,10 @@
       "note_keys": [
         "ausgleich_trocknung"
       ],
-      "labour_variance": 2.75,
+      "labour_variance": 2.66,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.26,
+      "small_job_premium": 1.31,
       "operations": [
         {
           "key": "grundierung",
@@ -10046,8 +10662,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.1,
-            0.2
+            0.06,
+            0.12
           ],
           "material_per_unit": [
             5.0,
@@ -10088,8 +10704,8 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/bodenbelaege",
-        "my-hammer.at/bodenleger"
+        "daibau.at/baukostenrechner/laminatboden (2026, AT, USt nicht angegeben): Verlegen 20-40 EUR/m2, Sockelleisten 8-16 EUR/lfm",
+        "aroundhome.de/bodenverlegung/laminat-verlegen-kosten (04.12.2026, DE): Verlegen 15-35 EUR/m2, Sockelleisten Montage 5-7 + Material 8-15 EUR/lfm"
       ],
       "confidence": "high",
       "group": "Boden & Fliesen",
@@ -10246,7 +10862,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -10258,13 +10874,12 @@
       ],
       "note_keys": [
         "untergrund_eben",
-        "dehnungsfuge",
-        "belag_nicht_enthalten"
+        "dehnungsfuge"
       ],
-      "labour_variance": 2.65,
+      "labour_variance": 2.69,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.2,
+      "small_job_premium": 1.54,
       "operations": [
         {
           "key": "unterlage",
@@ -10315,17 +10930,17 @@
         {
           "key": "leisten",
           "label_de": "Sockelleisten montieren",
-          "unit": "m2",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
             0.06,
             0.1
           ],
           "material_per_unit": [
-            2.5,
-            4.5
+            3.0,
+            6.0
           ],
-          "waste_factor": 0.0,
+          "waste_factor": 0.08,
           "debris_kg_per_unit": [
             0.0,
             0.0
@@ -10333,7 +10948,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
         }
       ]
     },
@@ -10360,8 +10976,8 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/bodenbelaege",
-        "my-hammer.at/bodenleger"
+        "daibau.at/baukostenrechner/vinylbodenbelaege (2026, AT): Verlegung 10-30, Wien 10,80-18 EUR/m2; Spachtelmasse 3 mm 10-20, 5-10 mm 20-36 EUR/m2 inkl. Material",
+        "aroundhome.de/bodenverlegung/preise-kosten (29.09.2026, DE): Klick-Vinyl 12-25, Parkett schwimmend 18-35, verklebt 25-50, Teppich verklebt 10-20, Altbelag 5-25 EUR/m2"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -10439,9 +11055,10 @@
           "default": "estrich_alt",
           "note_if": {
             "estrich_neu": "restfeuchte_messung",
-            "fliesen_bestand": "aufbauhoehe",
+            "fliesen_bestand": "ausgleich_teilweise",
             "holzdielen": "ausgleich_teilweise",
-            "unbekannt": "ausgleich_teilweise"
+            "unbekannt": "ausgleich_teilweise",
+            "estrich_alt": "untergrund_eben"
           },
           "help_de": "",
           "uplift": {
@@ -10460,7 +11077,18 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "fliesen_bestand": [
+              "spachteln"
+            ],
+            "holzdielen": [
+              "spachteln"
+            ],
+            "unbekannt": [
+              "spachteln"
+            ]
+          }
         },
         {
           "key": "fussbodenheizung",
@@ -10505,7 +11133,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -10516,14 +11144,12 @@
         }
       ],
       "note_keys": [
-        "ausgleich_teilweise",
-        "belag_nicht_enthalten",
         "raumklima"
       ],
-      "labour_variance": 2.66,
+      "labour_variance": 2.77,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.18,
+      "small_job_premium": 1.67,
       "operations": [
         {
           "key": "spachteln",
@@ -10544,7 +11170,7 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -10574,17 +11200,17 @@
         {
           "key": "leisten",
           "label_de": "Sockelleisten montieren",
-          "unit": "m2",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
             0.06,
             0.1
           ],
           "material_per_unit": [
-            2.5,
-            4.5
+            3.0,
+            6.0
           ],
-          "waste_factor": 0.0,
+          "waste_factor": 0.08,
           "debris_kg_per_unit": [
             0.0,
             0.0
@@ -10592,7 +11218,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
         }
       ]
     },
@@ -10619,10 +11246,11 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/bodenbelaege",
-        "my-hammer.at/bodenleger"
+        "daibau.at/baukostenrechner/parkettverlegung (2026, AT): 30-45 EUR/m2 inkl. Sockelleisten",
+        "daibau.at/baukostenrechner/parkett (2026, AT, USt nicht angegeben): Schleifen und 3x lackieren 25-35, 4x wasserbasiert 28-38 EUR/m2; AT-Projekte 27-52,5 EUR/m2; Bodenleisten Montage 2,40-3,60 EUR/lfm",
+        "aroundhome.de/bodenverlegung/preise-kosten (29.09.2026, DE): Klick-Vinyl 12-25, Parkett schwimmend 18-35, verklebt 25-50, Teppich verklebt 10-20, Altbelag 5-25 EUR/m2"
       ],
-      "confidence": "high",
+      "confidence": "medium",
       "group": "Boden & Fliesen",
       "segment": "Bodenleger",
       "messy": true,
@@ -10631,6 +11259,35 @@
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
+        {
+          "key": "parkettart",
+          "label_de": "Parkettart",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fertig",
+              "Fertigparkett, oberflächenfertig"
+            ],
+            [
+              "massiv",
+              "Massiv- oder Stabparkett, wird geschliffen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "fertig",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "massiv": [
+              "schleifen"
+            ]
+          }
+        },
         {
           "key": "untergrund",
           "label_de": "Untergrund",
@@ -10777,7 +11434,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -10789,13 +11446,12 @@
       ],
       "note_keys": [
         "ausgleich_teilweise",
-        "raumklima",
-        "belag_nicht_enthalten"
+        "raumklima"
       ],
-      "labour_variance": 2.56,
+      "labour_variance": 2.5,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.11,
+      "small_job_premium": 1.3,
       "operations": [
         {
           "key": "spachteln",
@@ -10849,8 +11505,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.12,
-            0.22
+            0.25,
+            0.4
           ],
           "material_per_unit": [
             2.5,
@@ -10862,9 +11518,33 @@
             0.0
           ],
           "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "standard",
+          "optional": true,
+          "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "leisten",
+          "label_de": "Sockelleisten montieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.1
+          ],
+          "material_per_unit": [
+            3.0,
+            6.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
         }
       ]
     },
@@ -10891,8 +11571,8 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/bodenbelaege",
-        "my-hammer.at/bodenleger"
+        "daibau.at/baukostenrechner/parkett (2026, AT, USt nicht angegeben): Schleifen und 3x lackieren 25-35, 4x wasserbasiert 28-38 EUR/m2; AT-Projekte 27-52,5 EUR/m2; Bodenleisten Montage 2,40-3,60 EUR/lfm",
+        "aroundhome.de/bodenverlegung/parkett-verlegen-kosten (04.12.2026, DE): Schleifen und Lack 25-55 EUR/m2, Sockelleisten 7-20 EUR/lfm"
       ],
       "confidence": "medium",
       "group": "Boden & Fliesen",
@@ -10977,6 +11657,26 @@
           "drops_disposal": {}
         },
         {
+          "key": "sockelleisten",
+          "label_de": "Sockelleisten ab- und wieder anbauen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "leisten"
+            ]
+          }
+        },
+        {
           "key": "baujahr",
           "label_de": "Baujahr",
           "type": "number",
@@ -10985,7 +11685,7 @@
           "affects": "note",
           "default": null,
           "note_if": {},
-          "help_de": "Vor 1990 kann der Kleber Asbest enthalten.",
+          "help_de": "Vor 1960 kann alter Lack Blei enthalten — dann kommt ein Hinweis ins Angebot.",
           "uplift": {},
           "material_uplift": {},
           "drops": {},
@@ -10997,10 +11697,10 @@
         "trocknung_nutzung",
         "schleifen_restdicke"
       ],
-      "labour_variance": 2.83,
+      "labour_variance": 2.69,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.17,
+      "small_job_premium": 1.23,
       "operations": [
         {
           "key": "vorbereiten",
@@ -11008,8 +11708,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.05,
-            0.1
+            0.04,
+            0.08
           ],
           "material_per_unit": [
             0.0,
@@ -11031,8 +11731,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.1,
-            0.18
+            0.08,
+            0.14
           ],
           "material_per_unit": [
             0.0,
@@ -11054,8 +11754,8 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.14,
-            0.24
+            0.08,
+            0.14
           ],
           "material_per_unit": [
             0.0,
@@ -11077,12 +11777,12 @@
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
-            0.16,
-            0.28
+            0.1,
+            0.18
           ],
           "material_per_unit": [
-            4.0,
-            8.0
+            5.0,
+            9.0
           ],
           "waste_factor": 0.08,
           "debris_kg_per_unit": [
@@ -11093,6 +11793,30 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "leisten",
+          "label_de": "Sockelleisten ab- und wieder anbauen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.09,
+            0.17
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
         }
       ]
     },
@@ -11119,8 +11843,8 @@
       ],
       "band_basis": "per_unit",
       "sources": [
-        "daibau.at/baukostenrechner/bodenbelaege",
-        "my-hammer.at/bodenleger"
+        "daibau.at/baukostenrechner/teppichboden (2026, AT): Verlegen 20-35 EUR/m2",
+        "aroundhome.de/bodenverlegung/preise-kosten (29.09.2026, DE): Klick-Vinyl 12-25, Parkett schwimmend 18-35, verklebt 25-50, Teppich verklebt 10-20, Altbelag 5-25 EUR/m2"
       ],
       "confidence": "low",
       "group": "Boden & Fliesen",
@@ -11245,7 +11969,7 @@
           "affects": "note",
           "default": true,
           "note_if": {
-            "True": "belag_nicht_enthalten",
+            "True": "belag_beigestellt",
             "False": "belag_nicht_enthalten"
           },
           "help_de": "",
@@ -11256,13 +11980,12 @@
         }
       ],
       "note_keys": [
-        "untergrund_eben",
-        "belag_nicht_enthalten"
+        "untergrund_eben"
       ],
-      "labour_variance": 2.72,
+      "labour_variance": 2.76,
       "site_visit_required": false,
       "quote_mode": "fixed",
-      "small_job_premium": 1.17,
+      "small_job_premium": 1.45,
       "operations": [
         {
           "key": "vorbereiten",
@@ -11313,17 +12036,17 @@
         {
           "key": "leisten",
           "label_de": "Sockelleisten montieren",
-          "unit": "m2",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
             0.06,
             0.1
           ],
           "material_per_unit": [
-            2.5,
-            4.5
+            3.0,
+            6.0
           ],
-          "waste_factor": 0.0,
+          "waste_factor": 0.08,
           "debris_kg_per_unit": [
             0.0,
             0.0
@@ -11331,7 +12054,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_rule": "sqrt:4"
         }
       ]
     },
@@ -18007,8 +18731,11 @@
         90
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "daibau.at/baukostenrechner/trockenbau (18.06.2026, AT, USt nicht angegeben): Ständerwand 12,5 cm gedämmt 49-75, Doppelständer 63-104 EUR/m2, Abbruch Trennwand 10-20 EUR/m2",
+        "clean-invoice.com/wissen/allgemein/trockenbau-kosten-pro-qm (22.03.2026, DE, brutto): Wand mit Dämmung 65-95, doppelt +20-30 %, Q3 +8-12, Q4 +15-25 EUR/m2, Türausschnitt +80-150 EUR"
+      ],
+      "confidence": "low",
       "group": "Trockenbau & Verputzen",
       "segment": "Trockenbauer",
       "messy": true,
@@ -18016,7 +18743,97 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "beplankung",
+          "label_de": "Beplankung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "doppelt",
+              "Doppelt beplankt"
+            ],
+            [
+              "einfach",
+              "Einfach beplankt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "doppelt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "einfach": [
+              -0.23,
+              -0.17
+            ]
+          },
+          "material_uplift": {
+            "einfach": [
+              -0.23,
+              -0.17
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "qstufe",
+          "label_de": "Oberflächengüte",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "q2",
+              "Q2, für Fliesen oder Raufaser"
+            ],
+            [
+              "q3",
+              "Q3, für glatte Anstriche"
+            ],
+            [
+              "q4",
+              "Q4, für Streiflicht und Glanz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "q2",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "q3": [
+              "q3"
+            ],
+            "q4": [
+              "q3",
+              "q4"
+            ]
+          }
+        },
+        {
+          "key": "tueroeffnungen",
+          "label_de": "Türöffnungen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "sizes": [
+            "tueroeffnung"
+          ]
+        }
+      ],
       "note_keys": [
         "statik_nicht_tragend"
       ],
@@ -18116,6 +18933,76 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "q3",
+          "label_de": "Zusatzspachtelung Q3",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.18
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "q4",
+          "label_de": "Vollflächig spachteln Q4",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.25
+          ],
+          "material_per_unit": [
+            1.0,
+            2.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "tueroeffnung",
+          "label_de": "Türöffnung mit UA-Profil",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.4,
+            2.4
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_rule": "answer:tueroeffnungen"
         }
       ]
     },
@@ -18141,8 +19028,11 @@
         48
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "sanier.de/bodenbelag/estrich/estrich-entfernen-und-entsorgen (21.07.2025, DE): 40 bis 80 EUR/m2 inkl. Entsorgung",
+        "clean-invoice.com/gewerke/estrichleger (2025, DE): Estrichdemontage 15-30 EUR/m2"
+      ],
+      "confidence": "low",
       "group": "Abriss & Entsorgung",
       "segment": "Abrissunternehmen",
       "messy": true,
@@ -18150,7 +19040,37 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "estrichart",
+          "label_de": "Estrich",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schwimmend",
+              "Schwimmend, auf Dämmung"
+            ],
+            [
+              "verbund",
+              "Verbundestrich, auf Beton"
+            ]
+          ],
+          "affects": "variant",
+          "default": "schwimmend",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "verbund": [
+              0.5,
+              1.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
         "asbest_vor_1990",
         "staub",
@@ -18187,29 +19107,6 @@
             "type": "bauschutt",
             "container": "skip_7_10m3"
           }
-        },
-        {
-          "key": "entsorgung",
-          "label_de": "Entsorgung Bauschutt",
-          "unit": "m2",
-          "kind": "disposal",
-          "hours_per_unit": [
-            0.0,
-            0.0
-          ],
-          "material_per_unit": [
-            0.0,
-            0.0
-          ],
-          "waste_factor": 0.0,
-          "debris_kg_per_unit": [
-            0.0,
-            0.0
-          ],
-          "debris_type": "bauschutt",
-          "optional": false,
-          "tier_min": "basic",
-          "note_keys": []
         }
       ]
     },
@@ -18235,8 +19132,11 @@
         75
       ],
       "band_basis": "per_unit",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "schwaebisch-hall.de, BKI-Tabelle (02/2026, DE, USt nicht angegeben): nichttragende Innenwand Mauerwerk abbrechen und entsorgen 58, Metallständerwand 40 EUR/m2",
+        "daibau.at/baukostenrechner/trockenbau (18.06.2026, AT, USt nicht angegeben): Ständerwand 12,5 cm gedämmt 49-75, Doppelständer 63-104 EUR/m2, Abbruch Trennwand 10-20 EUR/m2"
+      ],
+      "confidence": "low",
       "group": "Abriss & Entsorgung",
       "segment": "Abrissunternehmen",
       "messy": true,
@@ -18244,7 +19144,41 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "wandart",
+          "label_de": "Wandart",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "mauerwerk",
+              "Mauerwerk, Ziegel oder Porenbeton"
+            ],
+            [
+              "staenderwand",
+              "Gipskarton-Ständerwand"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mauerwerk",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "staenderwand": [
+              "abbruch"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "staenderwand": [
+              "rueckbau_gk"
+            ]
+          }
+        }
+      ],
       "note_keys": [
         "statik_nicht_tragend",
         "asbest_vor_1990",
@@ -18279,13 +19213,13 @@
           "note_keys": []
         },
         {
-          "key": "entsorgung",
-          "label_de": "Entsorgung Bauschutt",
+          "key": "rueckbau_gk",
+          "label_de": "Ständerwand rückbauen",
           "unit": "m2",
-          "kind": "disposal",
+          "kind": "labor",
           "hours_per_unit": [
-            0.0,
-            0.0
+            0.15,
+            0.25
           ],
           "material_per_unit": [
             0.0,
@@ -18293,11 +19227,11 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.0,
-            0.0
+            25,
+            35
           ],
-          "debris_type": "bauschutt",
-          "optional": false,
+          "debris_type": "baumischabfall",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         }
@@ -24563,8 +25497,10 @@
         2800
       ],
       "band_basis": "total",
-      "sources": [],
-      "confidence": "medium",
+      "sources": [
+        "sanier.de/ratgeber/wanddurchbruch-kosten (27.10.2025, DE, netto): Statiker ab 350 EUR, Stahlsturz ca. 200 EUR, Arbeit nichttragend ab 80, tragend ab 400 EUR/m2"
+      ],
+      "confidence": "low",
       "group": "Bauen & Renovieren",
       "segment": "Maurer & Betonbau",
       "messy": true,
@@ -24572,9 +25508,45 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "guided_form": [],
+      "guided_form": [
+        {
+          "key": "wand",
+          "label_de": "Wand",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "tragend",
+              "Tragende Wand"
+            ],
+            [
+              "nichttragend",
+              "Nichttragende Wand"
+            ]
+          ],
+          "affects": "variant",
+          "default": "tragend",
+          "note_if": {
+            "tragend": "statik_pflicht",
+            "nichttragend": "statik_nicht_tragend"
+          },
+          "help_de": "",
+          "uplift": {
+            "nichttragend": [
+              -0.45,
+              -0.3
+            ]
+          },
+          "material_uplift": {},
+          "drops": {
+            "nichttragend": [
+              "statik"
+            ]
+          },
+          "drops_disposal": {}
+        }
+      ],
       "note_keys": [
-        "statik_pflicht",
         "staub",
         "abtransport"
       ],
@@ -25155,25 +26127,27 @@
       "key": "steinmetz.fensterbank",
       "trade": "maurer",
       "label_de": "Fensterbank Naturstein tauschen",
-      "unit": "Stk",
+      "unit": "lfm",
       "setup_hours": [
-        0.8,
-        1.5
+        0.5,
+        0.8
       ],
       "typical_size": [
-        1,
+        1.5,
         6
       ],
       "market_band_at": [
-        180,
-        450
+        60,
+        140
       ],
       "market_band_de": [
-        190,
-        480
+        60,
+        140
       ],
-      "band_basis": "total",
-      "sources": [],
+      "band_basis": "per_unit",
+      "sources": [
+        "meister-job.de/was-kosten-fensterbank-austauschen (02.09.2026, DE): Naturstein 17-50 EUR/lfm Material, Montage 21-45, Demontage und Entsorgung 20-25 EUR/lfm"
+      ],
       "confidence": "low",
       "group": "Bauen & Renovieren",
       "segment": "Steinmetz",
@@ -25186,19 +26160,19 @@
       "note_keys": [
         "aufmass_vor_fertigung"
       ],
-      "labour_variance": 3.04,
+      "labour_variance": 2.96,
       "site_visit_required": true,
       "quote_mode": "regie",
-      "small_job_premium": 1.27,
+      "small_job_premium": 1.42,
       "operations": [
         {
           "key": "demontage",
           "label_de": "Alte Bank entfernen",
-          "unit": "Stk",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.5,
-            1.0
+            0.28,
+            0.35
           ],
           "material_per_unit": [
             0.0,
@@ -25206,8 +26180,8 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            25,
-            60
+            15,
+            25
           ],
           "debris_type": "bauschutt",
           "optional": false,
@@ -25217,15 +26191,15 @@
         {
           "key": "platte",
           "label_de": "Steinplatte nach Maß",
-          "unit": "Stk",
+          "unit": "lfm",
           "kind": "material",
           "hours_per_unit": [
             0.0,
             0.0
           ],
           "material_per_unit": [
-            90,
-            240
+            17,
+            50
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -25240,11 +26214,11 @@
         {
           "key": "montage",
           "label_de": "Versetzen und verfugen",
-          "unit": "Stk",
+          "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            1.0,
-            2.0
+            0.33,
+            0.71
           ],
           "material_per_unit": [
             0.0,

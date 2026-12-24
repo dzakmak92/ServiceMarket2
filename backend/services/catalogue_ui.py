@@ -1205,7 +1205,8 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
     effect = PRICE_EFFECT.get(q.get("affects"), "note")
     if effect in ("note", "scope") and (q.get("uplift") or q.get("material_uplift")
                                         or q.get("drops") or q.get("drops_disposal")
-                                        or q.get("adds") or q.get("notdienst")):
+                                        or q.get("adds") or q.get("sizes")
+                                        or q.get("notdienst")):
         effect = "scope"
     elif effect == "scope":
         effect = "note"

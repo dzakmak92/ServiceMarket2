@@ -1,6 +1,7 @@
 """Estimator + band validation harness."""
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
-                    DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE)
+                    DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE,
+                    op_qty)
 
 MAX_UPLIFT = 3.0   # keep in step with services/estimator.py
 
@@ -68,25 +69,35 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
     lines = []
     containers = set()
     for op in job.operations:
-        if order[op.tier_min] > want or op.optional or op.key in dropped:
+        # An optional operation an answer adds (`adds`) is priced once added;
+        # not added, it is in `dropped` already.
+        added_opt = op.optional and any(op.key in v for q in job.guided_form
+                                        for v in q.adds.values())
+        if (order[op.tier_min] > want or (op.optional and not added_opt)
+                or op.key in dropped):
             continue
         # A fee that only applies out of hours (the Notdienst-Anfahrt) is not
         # part of the weekday price the bands describe.
         if op.only_if:
             continue
+        # Wave C: a position with its own quantity (`qty_rule`; mirrors
+        # `services/estimator.py`).
+        oq = op_qty(op, qty, answers or {}, job.guided_form)
+        if oq <= 0:
+            continue
         # Travel and offsite work take the same time whatever the site is like
         # (contract §4): no condition, access or answer uplift.
         ul, uh = (1.0, 1.0) if op.uplift_exempt else (up_lo, up_hi)
-        wl = qty * op.hours_per_unit[0] * ul
-        wh = qty * op.hours_per_unit[1] * uh
+        wl = oq * op.hours_per_unit[0] * ul
+        wh = oq * op.hours_per_unit[1] * uh
         if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):
             containers.add(op.container)
-        ml = qty * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
-        mh = qty * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
+        ml = oq * op.material_per_unit[0] * (1 + op.waste_factor) * mf_lo
+        mh = oq * op.material_per_unit[1] * (1 + op.waste_factor) * mf_hi
         work_lo += wl; work_hi += wh; mat_lo += ml; mat_hi += mh
         d_lo, d_hi = ((0.0, 0.0) if op.key in no_disposal
-                      else (qty * op.debris_kg_per_unit[0],
-                            qty * op.debris_kg_per_unit[1]))
+                      else (oq * op.debris_kg_per_unit[0],
+                            oq * op.debris_kg_per_unit[1]))
         debris_lo += d_lo; debris_hi += d_hi
         rate = DISPOSAL_PER_T[country].get(op.debris_type,
                                            DISPOSAL_PER_T[country]["bauschutt"])

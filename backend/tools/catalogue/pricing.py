@@ -143,14 +143,19 @@ PRICING: dict[str, dict] = {
 
     # ══ Fliesen und Boden ═══════════════════════════════════════════════
 
+    # fl-07: floorboards price an Entkopplungsmatte as a position of its own
+    # (`entkopplung`, `requires`), which is what this +25-45 % / +15-35 %
+    # stood in for; kept as well it would count the mat twice.
     "fliesen.verlegen_boden/untergrund": _u(
         uplift={"estrich_neu": (0.00, 0.05), "fliesen_bestand": (0.10, 0.20),
-                "holzdielen": (0.25, 0.45), "unbekannt": (0.05, 0.15)},
-        material={"fliesen_bestand": (0.05, 0.15), "holzdielen": (0.15, 0.35)}),
+                "unbekannt": (0.05, 0.15)},
+        material={"fliesen_bestand": (0.05, 0.15)},
+        adds={"holzdielen": ["entkopplung"]}),
     "fliesen.grossformat/untergrund": _u(
         uplift={"estrich_neu": (0.00, 0.05), "fliesen_bestand": (0.10, 0.20),
-                "holzdielen": (0.25, 0.45), "unbekannt": (0.05, 0.15)},
-        material={"fliesen_bestand": (0.05, 0.15), "holzdielen": (0.15, 0.35)}),
+                "unbekannt": (0.05, 0.15)},
+        material={"fliesen_bestand": (0.05, 0.15)},
+        adds={"holzdielen": ["entkopplung"]}),
     # The wall, mosaic and wet-area list. Plasterboard in a wet room needs a
     # board change or a full seal, and tiling onto tile needs a bonding primer.
     "fliesen.verlegen_wand/untergrund": _u(
@@ -173,9 +178,12 @@ PRICING: dict[str, dict] = {
     "boden.laminat/untergrund": _u(
         uplift={"fliesen_bestand": (0.05, 0.12), "holzdielen": (0.15, 0.30),
                 "unbekannt": (0.05, 0.15)}),
+    # inn-03: the Spachtel position is what these three answers add.
     "boden.vinyl/untergrund": _u(
         uplift={"fliesen_bestand": (0.08, 0.18), "holzdielen": (0.20, 0.40),
-                "unbekannt": (0.05, 0.15)}),
+                "unbekannt": (0.05, 0.15)},
+        adds={"fliesen_bestand": ["spachteln"], "holzdielen": ["spachteln"],
+              "unbekannt": ["spachteln"]}),
     "boden.parkett/untergrund": _u(
         uplift={"fliesen_bestand": (0.10, 0.22), "holzdielen": (0.20, 0.40),
                 "unbekannt": (0.05, 0.15)}),
@@ -203,7 +211,9 @@ PRICING: dict[str, dict] = {
                        "aussen": (0.12, 0.25)}),
     "format": _u(uplift={"100x100": (0.05, 0.12), "120x240": (0.25, 0.45)},
                  material={"120x240": (0.10, 0.20)}),
-    "bett": _u(uplift={"dickbett": (0.30, 0.55), "duennbett": (-0.20, -0.12)}),
+    # fl-05: "Dünnbett" removes the mortar-bed position and its debris
+    # instead of discounting the Dickbett hours by a percentage.
+    "bett": _u(uplift={"dickbett": (0.30, 0.55)}, drops={"duennbett": ["moertelbett"]}),
     "zustand_belag": _u(uplift={"leicht": (-0.18, -0.10), "lack_alt": (0.20, 0.40)}),
     "oberflaeche": _u(uplift={"oel": (0.08, 0.18)}, material={"oel": (0.10, 0.25)}),
     # Default is the thinnest pour, so both other answers add.
@@ -212,11 +222,78 @@ PRICING: dict[str, dict] = {
         material={"bis_15": (0.35, 0.70), "ueber_15": (0.90, 1.80)}),
     "beanspruchung": _u(uplift={"w1": (-0.15, -0.08), "w3": (0.25, 0.45)},
                         material={"w1": (-0.15, -0.08), "w3": (0.20, 0.40)}),
-    "umfang": _u(uplift={"nur_silikon": (-0.45, -0.30), "teilweise": (-0.25, -0.15)}),
-    "setzstufe": _u(uplift={"False": (-0.30, -0.20)},
+    # fl-04: "nur Silikon" is `fliesen.silikonfugen`, not an answer here.
+    "umfang": _u(uplift={"teilweise": (-0.25, -0.15)}),
+    # The riser is a position of its own now (fl-10); no riser drops it.
+    "setzstufe": _u(drops={"False": ["setz"]},
                     material={"False": (-0.25, -0.15)}),
-    "aufbau": _u(uplift={"stelzlager": (-0.15, -0.08), "splitt": (-0.05, 0.00)},
-                 material={"stelzlager": (0.10, 0.25)}),
+    # fl-03: neither Stelzlager nor Splitt has a bonded Abdichtung or a
+    # Drainmörtel bed. Pedestal laying is -30-40 % labour (no mortar, no
+    # slurry, no grout; review): dropping `abdichten` is about -20 % of the
+    # labour, the uplift the rest. 4-5 pedestals per m² keep the +10-25 %.
+    "aufbau": _u(uplift={"stelzlager": (-0.20, -0.12), "splitt": (-0.05, 0.00)},
+                 material={"stelzlager": (0.10, 0.25)},
+                 drops={"stelzlager": ["abdichten", "drainmoertel"],
+                        "splitt": ["abdichten", "drainmoertel"]}),
+    # ── Wave C, Fliesen und Boden ─────────────────────────────────────
+    # A wall job offers no outdoor answer (fl-02); same uplifts otherwise.
+    "fliesen.verlegen_wand/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20)}),
+    # fl-01: a bathroom floor adds the Verbundabdichtung (REPORT 4.2);
+    # the uplifts are those of the shared `raum` entry.
+    "fliesen.verlegen_boden/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20),
+                                              "aussen": (0.12, 0.25)},
+                                      adds={"bad": ["abdichtung"]}),
+    "fliesen.grossformat/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20),
+                                           "aussen": (0.12, 0.25)},
+                                   adds={"bad": ["abdichtung"]}),
+    "fliesen.mosaik/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20),
+                                      "aussen": (0.12, 0.25)},
+                              adds={"bad": ["abdichtung"]}),
+    # fl-03: no fall means building one (REPORT 4.2).
+    "fliesen.terrasse/gefaelle_vorhanden": _u(adds={"False": ["gefaelle"]}),
+    # inn-02: Massivparkett is sanded and sealed after laying.
+    "boden.parkett/parkettart": _u(adds={"massiv": ["schleifen"]}),
+    "boden.parkett_schleifen/sockelleisten": _u(adds={"True": ["leisten"]}),
+    # fl-08: chiselling round heating pipes, by hand and slower (review).
+    "fbh_rohre": _u(uplift={"True": (0.15, 0.30)}),
+    # fl-04: joint length per m² is about 13 lfm at 15x15 and 5 at 30x60. The
+    # review's +60-120 % / -25-35 % on ausfräsen and verfugen, which are
+    # about 80 % of this job's labour, applied to all of it.
+    "fliesen.fugen_sanieren/fliesenformat": _u(
+        uplift={"klein": (0.50, 0.95), "gross": (-0.28, -0.20)}),
+    # fl-12: fungicide pre-treatment and drying (review).
+    "fliesen.silikonfugen/schimmel": _u(uplift={"True": (0.10, 0.20)},
+                                        material={"True": (0.30, 0.30)}),
+    # fl-09: a customer's own tile is not charged; a rapid-set adhesive
+    # grouts on the day and saves the second visit.
+    "ersatz_vorhanden": _u(drops={"True": ["fliese"]}),
+    "termine": _u(drops={"schnellkleber": ["zweiter_termin"]}),
+    # fl-10: hausjournal 2021 has a curved stair at 3.7x a straight one; the
+    # review's spread per shape.
+    "treppenform": _u(uplift={"viertel": (0.25, 0.40), "gewendelt": (0.50, 0.90)}),
+    # Grossformat on a wall: supports and a Saugheber (review, +20-35 %).
+    "fliesen.grossformat/wand_boden": _u(uplift={"wand": (0.20, 0.35)}),
+    # Epoxidharzfuge (skylinebau +22-45 EUR/m²): see fliesen.mosaik.
+    "fliesen.mosaik/fuge": _u(uplift={"epoxid": (0.25, 0.40)},
+                              material={"epoxid": (1.00, 1.50)}),
+    # inn-04: restated against click laminate, the default. Kleberreste is a
+    # position the glued answers add (`requires` on the operation).
+    # Hidden trades (inn-10..13).
+    "trockenbau.staenderwand/beplankung": _u(uplift={"einfach": (-0.23, -0.17)},
+                                             material={"einfach": (-0.23, -0.17)}),
+    "abriss.estrich/estrichart": _u(uplift={"verbund": (0.50, 1.00)}),
+    "abriss.nichttragende_wand/wandart": _u(drops={"staenderwand": ["abbruch"]},
+                                            adds={"staenderwand": ["rueckbau_gk"]}),
+    "trockenbau.staenderwand/qstufe": _u(adds={"q3": ["q3"], "q4": ["q3", "q4"]}),
+    # sanier.de 27.10.2025 (netto): nichttragend ab 80, tragend ab 400 EUR/m²
+    # labour. No shoring on a non-bearing wall, and less breaking.
+    "maurer.durchbruch/wand": _u(uplift={"nichttragend": (-0.45, -0.30)},
+                                 drops={"nichttragend": ["statik"]}),
+    "boden.belag_entfernen/belagsart": _u(
+        uplift={"teppich_geklebt": (0.25, 0.50), "pvc_geklebt": (0.40, 0.80),
+                "parkett_geklebt": (1.00, 1.60)},
+        adds={"teppich_geklebt": ["kleberreste"], "pvc_geklebt": ["kleberreste"],
+              "parkett_geklebt": ["kleberreste"]}),
 
     # ══ Garten ══════════════════════════════════════════════════════════
 
@@ -605,9 +682,12 @@ PRICING: dict[str, dict] = {
     "maler.risse_sanieren/breite": _u(
         uplift={"bis_3": (0.25, 0.50), "ueber_3": (0.60, 1.20)},
         material={"bis_3": (0.20, 0.45), "ueber_3": (0.50, 1.10)}),
+    # fl-15: a Fertigsockel is a line of its own (3-10 EUR/lfm) that the
+    # answer adds; it replaced the +15-40 % on the adhesive that stood for it.
     "fliesen.sockelleisten/art": _u(
         uplift={"fertig": (-0.25, -0.15), "hohlkehle": (0.20, 0.45)},
-        material={"fertig": (0.15, 0.40), "hohlkehle": (0.10, 0.30)}),
+        material={"hohlkehle": (0.10, 0.30)},
+        adds={"fertig": ["fertigsockel"]}),
     "fugenbreite": _u(uplift={"breit": (0.10, 0.25)}),
     "wand_boden": _u(uplift={"wand": (0.15, 0.35), "beides": (0.10, 0.25)}),
 }

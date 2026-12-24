@@ -246,13 +246,45 @@ ELEKTRIK = [
 ]
 
 # ── Trockenbau & Abriss ───────────────────────────────────────────────
+# Wave C (inn-09..13, inn-18). These trades are not offered in the app yet
+# (estimator.OFFERED_TRADES); the forms are here so that they are not empty
+# when they are. Sources as the review opened them (catalogue/innenausbau).
+SRC_TB = ["daibau.at/baukostenrechner/trockenbau (18.06.2026, AT, USt nicht angegeben): "
+          "Ständerwand 12,5 cm gedämmt 49-75, Doppelständer 63-104 EUR/m2, Abbruch "
+          "Trennwand 10-20 EUR/m2",
+          "clean-invoice.com/wissen/allgemein/trockenbau-kosten-pro-qm (22.03.2026, DE, "
+          "brutto): Wand mit Dämmung 65-95, doppelt +20-30 %, Q3 +8-12, Q4 +15-25 EUR/m2, "
+          "Türausschnitt +80-150 EUR"]
+SRC_ABBRUCH_WAND = ["schwaebisch-hall.de, BKI-Tabelle (02/2026, DE, USt nicht angegeben): "
+                    "nichttragende Innenwand Mauerwerk abbrechen und entsorgen 58, "
+                    "Metallständerwand 40 EUR/m2", SRC_TB[0]]
+SRC_ESTRICH = ["sanier.de/bodenbelag/estrich/estrich-entfernen-und-entsorgen (21.07.2025, DE): "
+               "40 bis 80 EUR/m2 inkl. Entsorgung",
+               "clean-invoice.com/gewerke/estrichleger (2025, DE): Estrichdemontage 15-30 EUR/m2"]
 TROCKENBAU = [
     JobType(
         key="trockenbau.staenderwand", trade="trockenbau",
         label_de="Ständerwand (doppelt beplankt)", unit="m2",
         setup_hours=(1.0, 1.8), typical_size=(8, 30),
         market_band_at=(45, 85), market_band_de=(45, 90),
+        confidence="low", sources=SRC_TB,
         note_keys=["statik_nicht_tragend"],
+        guided_form=[
+            # inn-13: single boarding is the cheaper wall; the default stays
+            # double (clean-invoice: doppelt +20-30 %).
+            Q("beplankung", "Beplankung", "choice", affects="variant",
+              options=[("doppelt", "Doppelt beplankt"), ("einfach", "Einfach beplankt")],
+              default="doppelt"),
+            # Q3 +8-12, Q4 +15-25 EUR/m² brutto (clean-invoice) as extra
+            # Spachtel hours at the Trockenbau rate.
+            Q("qstufe", "Oberflächengüte", "choice", affects="variant",
+              options=[("q2", "Q2, für Fliesen oder Raufaser"),
+                       ("q3", "Q3, für glatte Anstriche"),
+                       ("q4", "Q4, für Streiflicht und Glanz")],
+              default="q2"),
+            Q("tueroeffnungen", "Türöffnungen", "number", unit="Stk",
+              affects="variant", default=0),
+        ],
         operations=[
             Op("staender", "Ständerwerk stellen", "m2", (0.20, 0.35),
                material_per_unit=(6.00, 10.00)),
@@ -262,6 +294,12 @@ TROCKENBAU = [
                material_per_unit=(8.00, 13.00), waste_factor=0.08),
             Op("spachteln", "Spachteln Q2", "m2", (0.10, 0.17),
                material_per_unit=(1.20, 2.20)),
+            Op("q3", "Zusatzspachtelung Q3", "m2", (0.12, 0.18), optional=True),
+            Op("q4", "Vollflächig spachteln Q4", "m2", (0.12, 0.25),
+               material_per_unit=(1.00, 2.00), optional=True),
+            # +80-150 EUR brutto (clean-invoice) = 67-126 net, as hours.
+            Op("tueroeffnung", "Türöffnung mit UA-Profil", "Stk", (1.4, 2.4),
+               qty_rule="answer:tueroeffnungen"),
         ],
     ),
 ]
@@ -271,12 +309,22 @@ ABRISS = [
         label_de="Estrich entfernen", unit="m2",
         setup_hours=(1.5, 2.5), typical_size=(15, 60),
         market_band_at=(20, 45), market_band_de=(20, 48),
+        confidence="low", sources=SRC_ESTRICH,
         note_keys=["asbest_vor_1990", "staub", "abtransport"],
+        guided_form=[
+            # inn-11: a bonded screed has to be chiselled off the slab, a
+            # floating one lifts off its insulation (review: +50-100 %).
+            Q("estrichart", "Estrich", "choice", affects="variant",
+              options=[("schwimmend", "Schwimmend, auf Dämmung"),
+                       ("verbund", "Verbundestrich, auf Beton")],
+              default="schwimmend"),
+        ],
         operations=[
             # 5-7 cm cement screed at ~2,000 kg/m3 = 100-140 kg/m2.
+            # inn-18: the zero `entsorgung` operation produced no line; the
+            # disposal is the debris above.
             Op("abbruch", "Estrich abbrechen", "m2", (0.28, 0.50),
                debris_kg_per_unit=(100, 145)),
-            Op("entsorgung", "Entsorgung Bauschutt", "m2", (0.0, 0.0), kind="disposal"),
         ],
     ),
     JobType(
@@ -284,12 +332,23 @@ ABRISS = [
         label_de="Nichttragende Wand abbrechen", unit="m2",
         setup_hours=(1.2, 2.2), typical_size=(6, 25),
         market_band_at=(30, 70), market_band_de=(30, 75),
+        confidence="low", sources=SRC_ABBRUCH_WAND,
         note_keys=["statik_nicht_tragend", "asbest_vor_1990", "staub"],
+        guided_form=[
+            # inn-10: a plasterboard wall weighs 25-35 kg/m², not 140-175, and
+            # comes down in a fraction of the time (BKI 40 vs 58 EUR/m²).
+            Q("wandart", "Wandart", "choice", affects="variant",
+              options=[("mauerwerk", "Mauerwerk, Ziegel oder Porenbeton"),
+                       ("staenderwand", "Gipskarton-Ständerwand")],
+              default="mauerwerk"),
+        ],
         operations=[
             # 10-12 cm brick/block at ~1,400 kg/m3 = 140-170 kg/m2.
             Op("abbruch", "Wand abbrechen", "m2", (0.35, 0.65),
                debris_kg_per_unit=(140, 175)),
-            Op("entsorgung", "Entsorgung Bauschutt", "m2", (0.0, 0.0), kind="disposal"),
+            Op("rueckbau_gk", "Ständerwand rückbauen", "m2", (0.15, 0.25),
+               debris_kg_per_unit=(25, 35), debris_type="baumischabfall",
+               optional=True),
         ],
     ),
 ]

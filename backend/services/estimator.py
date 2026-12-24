@@ -111,6 +111,18 @@ ASBEST_BY_JOB: dict[str, str] = {
     "sanitaer.waschtisch": "asbest_bauteile_vor_1990",
 }
 
+# Wave C (fl-08, inn-04): the jobs that take up an old tile bed or a glued
+# floor carried `asbest_vor_1990` on every estimate, so the year they ask
+# changed nothing. The note now stays unless the year given is 1990 or later
+# — an unanswered year still prints it — and on `boden.belag_entfernen` only
+# for the glued coverings (a click laminate has no adhesive to test).
+ASBEST_UNLESS_NEWER: dict[str, Optional[tuple]] = {
+    "fliesen.entfernen_duennbett": None,
+    "fliesen.entfernen_dickbett": None,
+    "boden.belag_entfernen": ("belagsart", {"teppich_geklebt", "pvc_geklebt",
+                                            "parkett_geklebt"}),
+}
+
 # Sanding or burning back old paint. `bleifarbe_vor_1960` was written for this
 # and then never attached to anything — the only note in the catalogue that no
 # answer could reach.
@@ -800,6 +812,30 @@ def resolve_qty(job: dict, answers: Optional[dict] = None) -> float:
     return resolve_qty_detail(job, answers)[0]
 
 
+def _answer_or_default(job: dict, key: str, answers: Optional[dict]):
+    if answers and key in answers and answers[key] is not None:
+        return answers[key]
+    q = next((q for q in job.get("guided_form") or [] if q["key"] == key), None)
+    return q.get("default") if q else None
+
+
+def _op_qty(job: dict, op: dict, qty: float, answers: Optional[dict]) -> float:
+    """The quantity one position is priced at (`qty_rule`, see the catalogue
+    schema): the job's own, k x its square root (a room's edge in lfm from its
+    floor area), the number given for a question, or once per job."""
+    rule = op.get("qty_rule") or ""
+    if not rule:
+        return qty
+    if rule == "one":
+        return 1.0
+    if rule.startswith("sqrt:"):
+        return round(float(rule[5:]) * max(qty, 0.0) ** 0.5, 1)
+    if rule.startswith("answer:"):
+        v = parse_number(_answer_or_default(job, rule[7:], answers))
+        return max(v, 0.0) if v is not None else 0.0
+    return qty
+
+
 def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT",
              tier: str = "standard", hourly: Optional[tuple[float, float]] = None,
              rates: Optional[dict] = None,
@@ -990,7 +1026,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # have gone on passing while the app quoted something else. The
         # shipped catalogue has no optional operations today, which is exactly
         # why the drift was invisible.
-        if op.get("optional"):
+        # Unless an answer orders it (`adds`, Wave C): then it is priced like
+        # any other operation (the same rule as the service family's branch).
+        if op.get("optional") and op["key"] not in added:
             continue
         # An answer can remove an operation outright. "Belag wird beigestellt"
         # means the customer is buying the tiles, "Grünschnitt verbleibt vor
@@ -999,6 +1037,15 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # they said was not there.
         if op["key"] in inactive:
             continue
+        # Wave C (Fliesen/Boden): a position measured in its own quantity —
+        # the Sockelleisten in lfm on a floor priced per m², the Kantenprofil
+        # in the lfm the customer gave (`qty_rule`).
+        op_q = _op_qty(job, op, qty, answers)
+        if op_q <= 0:
+            continue
+        if (op.get("qty_rule") or "").startswith("answer:"):
+            if op["qty_rule"][7:] not in priced_answers:
+                priced_answers.append(op["qty_rule"][7:])
 
         # A fixed fee per quote (`fee_net`, e.g. the Notdienst-Anfahrt): one
         # line at qty 1, never x the job's quantity, and only when its
@@ -1028,22 +1075,22 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         exempt = bool(op.get("uplift_exempt"))
         op_lo, op_hi = (1.0, 1.0) if exempt else (up_lo, up_hi)
 
-        w_lo, w_hi = qty * hpu[0] * op_lo, qty * hpu[1] * op_hi
+        w_lo, w_hi = op_q * hpu[0] * op_lo, op_q * hpu[1] * op_hi
         work[0] += w_lo
         work[1] += w_hi
         if exempt:
             work_exempt[0] += w_lo
             work_exempt[1] += w_hi
         # Waste applies to material only. Nobody buys 8% more labour.
-        material[0] += qty * mpu[0] * (1 + waste) * mat_lo
-        material[1] += qty * mpu[1] * (1 + waste) * mat_hi
+        material[0] += op_q * mpu[0] * (1 + waste) * mat_lo
+        material[1] += op_q * mpu[1] * (1 + waste) * mat_hi
 
         # Green waste that stays on site, spoil that stays on the plot: the
         # work of gathering it still happens, the tip fee does not. The note
         # attached to these answers has always said "der Entsorgungsanteil
         # entfällt"; until now only the note said it.
         d_lo, d_hi = ((0.0, 0.0) if op["key"] in no_disposal
-                      else (qty * dpu[0], qty * dpu[1]))
+                      else (op_q * dpu[0], op_q * dpu[1]))
         debris_kg[0] += d_lo
         debris_kg[1] += d_hi
         # Not all debris costs the same to be rid of: excavated soil is a
@@ -1095,7 +1142,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             # on top of the base, on the catalogue's rate and the pro's alike.
             lab_up = 1.0 if exempt else (up_lo + up_hi) / 2 * notdienst
             _line(kind=kind if kind != "material" else "labor",
-                  description=op["label_de"], qty=qty, unit=op["unit"],
+                  description=op["label_de"], qty=op_q, unit=op["unit"],
                   unit_price=(own * lab_up if own is not None
                               else _mid(hpu) * lab_up * h_mid),
                   uplift=lab_up, rate_key=rk,
@@ -1108,7 +1155,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             _line(kind="material",
                   description=op["label_de"] if not has_labour
                   else f"{op['label_de']} — Material",
-                  qty=qty, unit=op["unit"],
+                  qty=op_q, unit=op["unit"],
                   # Same rule as labour: the uplift rides in the unit price, so
                   # the positions the pro sends add up to the total the app
                   # showed them — on an own rate as on the catalogue's.
@@ -1533,6 +1580,11 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
             keys.append("bleifarbe_vor_1960")
         if baujahr < 1970 and job["trade"] == "sanitaer":
             keys.append("bleirohre_vor_1970")
+
+    if job["key"] in ASBEST_UNLESS_NEWER and not (baujahr and baujahr >= 1990):
+        only = ASBEST_UNLESS_NEWER[job["key"]]
+        if only is None or str(_answer_or_default(job, only[0], answers)) in only[1]:
+            keys.append("asbest_vor_1990")
 
     # The note says the Notdienst rate is in the positions, so it is attached
     # exactly when it is — whatever else asked for it (a job's standing

@@ -61,6 +61,38 @@ class Operation:
     # The skip this operation's debris goes into, a key of CONTAINER_FEE; the
     # engine prices the container once per quote (contract §3).
     container: str = ""
+    # Wave C (Fliesen/Boden): the quantity of this position when it is not the job's own.
+    #   ""             the job quantity (every operation until now)
+    #   "sqrt:<k>"     k x the square root of the job quantity — a room's
+    #                  edge from its floor area (k = 4 for a square room), for
+    #                  Sockelleisten and Silikon per lfm on a job priced per m²
+    #   "answer:<key>" the number the customer gave for that question (its
+    #                  default unanswered); 0 prices no line
+    #   "one"          once per job — a second visit, not one per tile
+    qty_rule: str = ""
+
+
+def op_qty(op, qty: float, answers: dict, form) -> float:
+    """The quantity one operation is priced at (`Operation.qty_rule`).
+
+    Kept in step with `services/estimator.py::_op_qty`.
+    """
+    rule = op.qty_rule or ""
+    if not rule:
+        return qty
+    if rule == "one":
+        return 1.0
+    if rule.startswith("sqrt:"):
+        return round(float(rule[5:]) * max(qty, 0.0) ** 0.5, 1)
+    if rule.startswith("answer:"):
+        key = rule[7:]
+        q = next((q for q in form if q.key == key), None)
+        val = (answers or {}).get(key, q.default if q is not None else None)
+        try:
+            return max(float(val), 0.0)
+        except (TypeError, ValueError):
+            return 0.0
+    raise ValueError(f"unknown qty_rule {rule!r}")
 
 
 @dataclass
@@ -221,6 +253,21 @@ def validate_questions(jobs) -> None:
                     if op is not None and not any(op.debris_kg_per_unit):
                         problems.append(
                             f"{j.key}/{q.key}: drops_disposal names {k!r}, which produces no debris")
+    # Wave C: a position with its own quantity (`Operation.qty_rule`) must
+    # name a number question the job asks, and one that opens at 0 — the
+    # market band was validated without the position.
+    for j in jobs:
+        form = {q.key: q for q in j.guided_form}
+        for o in j.operations:
+            rule = o.qty_rule or ""
+            if rule.startswith("answer:"):
+                q = form.get(rule[7:])
+                if q is None or q.type != "number":
+                    problems.append(f"{j.key}/{o.key}: qty_rule names no number question")
+                elif q.default not in (0, None):
+                    problems.append(f"{j.key}/{o.key}: qty_rule {rule} must open at 0")
+            elif rule and rule != "one" and not rule.startswith("sqrt:"):
+                problems.append(f"{j.key}/{o.key}: unknown qty_rule {rule!r}")
     assert not problems, "question guardrails:\n  " + "\n  ".join(problems)
 
 

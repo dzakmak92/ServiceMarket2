@@ -91,7 +91,9 @@ def test_the_claims_check_catches_an_unpriced_inclusion():
 
 
 def test_the_claims_check_catches_an_exclusion_that_is_priced():
-    job = replace(JOBS["fliesen.verlegen_wand"], note_keys=["abdichtung_nicht_enthalten"])
+    # Wave C (fl-02): the wall job no longer prices a whole-wall Abdichtung
+    # by default, so the waterproofing job itself is the one that does.
+    job = replace(JOBS["fliesen.abdichtung"], note_keys=["abdichtung_nicht_enthalten"])
     problems = note_claims.check([job], CAT["notes"])
     assert any("abdichtung_nicht_enthalten" in p for p in problems)
 
@@ -101,12 +103,20 @@ def test_a_new_scope_note_without_a_claim_fails():
     assert problems and "no entry" in problems[0]
 
 
-def test_bathroom_tiling_does_not_promise_the_waterproofing_it_does_not_price():
+def test_bathroom_tiling_promises_only_the_waterproofing_it_prices():
+    # Wave C (fl-01/fl-02) replaced "nicht enthalten" with the position: a
+    # bathroom floor prices the Verbundabdichtung, and the wall prices the
+    # area the customer gives, none by default.
     r = E.estimate("fliesen.verlegen_boden", {"qty": 8, "raum": "bad"})
-    assert "abdichtung_nicht_enthalten" in notes(r)
-    assert "abdichtung_nassbereich" not in notes(r)
-    assert "abdichtung" not in labels(r).lower()
+    assert "abdichtung_nassbereich" in notes(r) and "abdichtung" in labels(r).lower()
+    assert "abdichtung_nicht_enthalten" not in notes(r)
+    wohn = E.estimate("fliesen.verlegen_boden", {"qty": 8})
+    assert "abdichtung_nassbereich" not in notes(wohn)
+    assert "abdichtung" not in labels(wohn).lower()
     wand = E.estimate("fliesen.verlegen_wand", {"qty": 8, "raum": "bad"})
+    assert "abdichtung_nassbereich" not in notes(wand)
+    assert "abdichtung" not in labels(wand).lower()
+    wand = E.estimate("fliesen.verlegen_wand", {"qty": 8, "raum": "bad", "abdichtung_m2": 3})
     assert "abdichtung_nassbereich" in notes(wand) and "abdichtung" in labels(wand).lower()
 
 

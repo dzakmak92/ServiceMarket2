@@ -29,6 +29,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional
 
+from schema import op_qty
+
 # Words that make a note a statement about what the price contains.
 SCOPE_WORDS = re.compile(r"enthalten|kalkuliert|im Preis|berücksichtigt|entfällt|inbegriffen")
 
@@ -114,6 +116,9 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "gruenschnitt_verbleibt": Claim(priced=True, debris=False),
     "stoff_bauseits_moeglich": Claim(drop_offered=True),
     "tapete_bauseits_moeglich": Claim(drop_offered=True),
+    # Wave C, Fliesen und Boden.
+    "entkopplung_enthalten": Claim(needs=r"[Ee]ntkoppl"),
+    "fbh_rohre_schonend": Claim(priced=True),
 
     # ── what is not included ─────────────────────────────────────────
     "abdichtung_nicht_enthalten": Claim(forbids=r"[Aa]bdicht"),
@@ -185,6 +190,8 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "kein_lift": N("carrying is in the labour hours and the access uplift."),
     "genehmigung_bau": N("an authority's permit, never a priced line."),
     "halteverbot": N("an authority's fee, never a priced line."),
+    "belag_beigestellt": N("names who supplies the covering; the material lines "
+                           "are consumables (Kleber, Fuge), never the covering."),
     "belag_nicht_enthalten": N("the material lines are consumables (Kleber, Fuge); "
                                "the covering itself is never a line."),
     "element_bauseits": N("the element is never a line on these jobs; the "
@@ -266,8 +273,11 @@ def check(jobs, notes: dict) -> list[str]:
             dropped |= {k for q in job.guided_form for v in q.adds.values()
                         for k in v} - added
             active = [op for op in job.operations
-                      if not op.optional and op.key not in dropped
-                      and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]]
+                      if (not op.optional or op.key in added) and op.key not in dropped
+                      and TIER_RANK.get(op.tier_min, 0) <= TIER_RANK["standard"]
+                      # Wave C: a position sized by an answer that opens at 0
+                      # is priced only once a number is given (`qty_rule`).
+                      and op_qty(op, 1.0, answers, job.guided_form) > 0]
             for k, source in _printed(job, answers, active).items():
                 c = NOTE_CLAIMS.get(k)
                 if c is None or c.neutral:
