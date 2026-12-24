@@ -287,6 +287,27 @@ def drop_same_site(lines: list[dict]) -> tuple[list[dict], float]:
     return keep, round(E.printed_net(gone), 2)
 
 
+def same_site_lines(parts: list[dict], **kw) -> tuple[list[dict], float]:
+    """A Nachtrag's lines on a site the crew is already on, and the net that
+    saves against the full merge. `parts` as for `merge` (not yet merged;
+    left untouched), `kw` as for `quote_lines`.
+
+    Without an Ausführungszeit this is `drop_same_site` on the merged lines.
+    With one (Wave E P03, rule 4), the surcharge is a share of the labour
+    actually done, so the positions are merged again without the setup, the
+    Mindesteinsatz and the Notdienst-Anfahrt; otherwise the Nachtrag would
+    carry a Samstag surcharge on a setup it does not charge."""
+    def copy(drop=()):
+        return [{**p, "lines": [dict(ln) for ln in p["lines"]
+                                if ln.get("line_role") not in drop]} for p in parts]
+    full, _ = quote_lines(copy(), **kw)
+    if not (kw.get("work_time") or {}).get("pct"):
+        return drop_same_site(full)
+    lines, _ = quote_lines(copy(SAME_SITE_DROP), **kw)
+    lines, _ = drop_same_site(lines)
+    return lines, round(E.printed_net(full) - E.printed_net(lines), 2)
+
+
 def line_rate_trade(ln: dict) -> str:
     """The rate trade a stored line belongs to: from its catalogue job
     (migration 085 stamps job_key), else from a trade-wide rate key

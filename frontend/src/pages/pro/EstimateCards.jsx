@@ -1607,7 +1607,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                         market = null,
                                         initialPicked = null, initialMeta = null,
                                         onPickedChange, priceNotice = null, reprice = 0,
-                                       match = null, quoteLabel = null, allJobs = null, trade = '',
+                                       match = null, quoteLabel = null, levers = true,
+                                       allJobs = null, trade = '',
                                        tradeLabels = null, addRequest = null }) {
   const { t } = useLang();
   /* "Mein Stundensatz" (E12, eng-07). Prefilled from Settings and sent with
@@ -2142,10 +2143,10 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   /* Only offered when the positions span two trades or more; one trade
      already shares its setup and minimum. */
   const multiTrade = new Set(chosen.map(([, p]) => tradeOf(p.est))).size > 1;
-  const oneVisitOn = oneVisit && multiTrade;
+  const oneVisitOn = levers && oneVisit && multiTrade;
   /* Wave E P03 (calc_tool-10): the Ausführungszeit, only with a % typed. */
   const wtPct = workTime ? parseDecimal(String(workTime.pct ?? '')) : null;
-  const workTimeOn = workTime && wtPct != null && wtPct > 0 && wtPct <= 200
+  const workTimeOn = levers && workTime && wtPct != null && wtPct > 0 && wtPct <= 200
     ? { slot: workTime.slot, pct: wtPct } : null;
   const merged = mergeQuote(chosen.map(([, p]) => ({ est: p.est, excluded: p.excluded })),
                             { oneVisit: oneVisitOn, workTime: workTimeOn });
@@ -2597,7 +2598,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                 {t('est_kva_visit')}
               </span>
             )}
-            {multiTrade && (
+            {levers && multiTrade && (
               <button type="button" aria-pressed={oneVisitOn}
                       onClick={() => setOneVisit((v) => !v)}
                       title={t('est_one_visit_hint')}
@@ -2615,6 +2616,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
               normal hours. The % is the pro's; for evening and Sunday the
               trade's out-of-hours factor is suggested. It becomes its own
               line on the labour (estimate_merge, rule 4). */}
+          {levers && (
           <div role="radiogroup" aria-label={t('est_work_time')}
                data-testid="estimate-work-time"
                className="mb-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
@@ -2653,6 +2655,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
               </span>
             )}
           </div>
+          )}
           <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[9.5px] text-ink-muted">

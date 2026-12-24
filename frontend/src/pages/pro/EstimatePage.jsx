@@ -696,21 +696,25 @@ export default function EstimatePage() {
 
   /** Wave E P02: the positions onto an existing draft, or as a Nachtrag.
       The same price check as a new quote (price_changed). */
-  const createTargeted = async (positions, expected) => {
+  const createTargeted = async (positions, expected, { oneVisit = false, workTime = null } = {}) => {
     setCreating(true); setError(''); setNotice(''); setPriceNotice('');
     try {
       if (intoQuote) {
         await api.post(`/api/estimate/quote/${intoQuote}/append`, {
           positions, lang, expected_lines_net: expected });
       } else {
+        /* The bar's "Ein Termin" and Ausführungszeit (Wave E P03) price the
+           Nachtrag too, or the server's total would not be the bar's. */
         await api.post('/api/estimate/change-order', {
           positions, lang, job_id: targetJob, same_site: sameSite,
+          one_visit: !!oneVisit, work_time: workTime || null,
           expected_lines_net: expected });
       }
       if (estDraftId.current) removeDraft(estDraftId.current);
-      clearCurrentDraft(trade);
+      clearCurrentDraft();
       estDraftId.current = null;
       reported.current = false;
+      rememberRecent(positions.map((p) => p.job_key));
       selRef.current = { positions: [], total: 0, unpriced: 0 };
       toast.success(t(intoQuote ? 'est_into_done' : 'est_nachtrag_done'));
       navigate(intoQuote ? `/quotes/${intoQuote}` : `/projects/${targetJob}?tab=billing`);
@@ -739,7 +743,9 @@ export default function EstimatePage() {
   const createMultiQuote = async (positions, { then = 'confirm', who, ask = true,
                                               binding = false, expected = null,
                                               oneVisit = false, workTime = null } = {}) => {
-    if ((intoQuote || nachtrag) && then !== 'home') return createTargeted(positions, expected);
+    if ((intoQuote || nachtrag) && then !== 'home') {
+      return createTargeted(positions, expected, { oneVisit, workTime });
+    }
     /* Ask who it is for before the quote exists. Without a customer the PDF
        opens "Guten Tag," with no address, and the invoice drawn from it
        later has no recipient. Going on without one stays possible — a quote
@@ -1145,6 +1151,10 @@ export default function EstimatePage() {
                                         addRequest={addRequest}
                                         lang={lang} quoting={creating}
                                         onQuote={createMultiQuote}
+                                        /* Appending to a draft merges with lines the
+                                           bar cannot see: no one-visit or
+                                           Ausführungszeit lever there. */
+                                        levers={!intoQuote}
                                         quoteLabel={intoQuote ? t('est_into_cta')
                                           : nachtrag ? t('est_nachtrag_cta') : null}
                                         key={restoreToken}

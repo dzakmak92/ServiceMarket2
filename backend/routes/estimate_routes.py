@@ -1259,7 +1259,9 @@ async def append_to_quote(quote_id: str, body: AppendIn,
     lines, merged = estimate_merge.append_lines(
         existing, parts, counts=quote_model.counts, **_merge_kw(body.lang))
     for pos, r in zip(body.positions, localised):
-        lines += _picked_optional(r, pos.optional_on, pos.discount_pct)
+        extra = _picked_optional(r, pos.optional_on, pos.discount_pct)
+        apply_position_text(extra, pos.label, None)  # Wave E P01, as the multi quote
+        lines += extra
     for i, ln in enumerate(lines, start=1):
         ln["position"] = i
     try:
@@ -1270,7 +1272,13 @@ async def append_to_quote(quote_id: str, body: AppendIn,
         raise HTTPException(409, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
-    for r in results:
+    for pos, r in zip(body.positions, results):
+        # Wave E P01: label and Aufmaß ride on the snapshot, so the quote PDF
+        # prints the Aufmaßblatt of an appended position too.
+        if pos.label:
+            r["position_label"] = _clean_label(pos.label)
+        if pos.aufmass and pos.aufmass.rows:
+            r["aufmass"] = pos.aufmass.model_dump()
         try:
             await estimates_repo.save(
                 pro_id, r, job_id=str(q["job_id"]), quote_id=quote_id,
@@ -1293,6 +1301,10 @@ class ChangeOrderEstimateIn(AppendIn):
     title: Optional[str] = Field(default=None, max_length=200)
     description: Optional[str] = Field(default=None, max_length=2000)
     same_site: bool = True
+    # Wave E P03, as on MultiQuoteIn: the bar applies them to the Nachtrag's
+    # total, so the price check has to as well.
+    one_visit: bool = False
+    work_time: Optional[WorkTimeIn] = None
 
 
 @router.post("/change-order", status_code=201)
@@ -1301,13 +1313,18 @@ async def change_order_from_estimate(body: ChangeOrderEstimateIn,
     from repositories import pm as pm_repo
     pro_id = await require_pro_id(user)
     results, localised, parts = await _price_positions(pro_id, body)
-    lines, merged = estimate_merge.quote_lines(parts, **_merge_kw(body.lang))
+    kw = {**_merge_kw(body.lang), "one_visit": body.one_visit,
+          "work_time": body.work_time.model_dump() if body.work_time else None,
+          "lang": body.lang}
+    # Untouched copies: the merge edits lines in place.
+    fresh = [{**p, "lines": [dict(ln) for ln in p["lines"]]} for p in parts]
+    lines, merged = estimate_merge.quote_lines(parts, **kw)
     refused = price_mismatch(body.expected_lines_net, lines)
     if refused:
         raise HTTPException(409, refused)
     cut = 0.0
     if body.same_site:
-        lines, cut = estimate_merge.drop_same_site(lines)
+        lines, cut = estimate_merge.same_site_lines(fresh, **kw)
     if not lines or estimator.printed_net(lines) <= 0:
         raise HTTPException(422, "Ein Nachtrag braucht einen Betrag über 0 €.")
     ref = localised[0]
