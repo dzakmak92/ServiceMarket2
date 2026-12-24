@@ -39,7 +39,8 @@ def test_default_lands_in_its_band(job, country):
     if r is None:
         # Wave D: the Zählerschrank is priced for Germany only (no Austrian
         # source); its AT band is empty on purpose, not by omission.
-        assert job == "elektrik.zaehlerschrank" and country == "AT"
+        # Wave E P09b: the same for the PV-Anlagencheck.
+        assert job in ("elektrik.zaehlerschrank", "elektrik.pv_check") and country == "AT"
         return
     assert r["ok"], r
 

@@ -254,7 +254,16 @@ GEBAEUDE_FORMS: dict[str, list] = {
         # the typical 10 kWp the job's material is ≈7,000 EUR, so +21..71 %.
         Q("pv_zaehler", "Zählerschrank muss erneuert werden", "bool",
           affects="variant", default=False,
-          material_uplift={"True": (0.21, 0.71)}),
+          material_uplift={"True": (0.21, 0.71)},
+          # Wave E P09b: scoped to the three material lines it was fitted on,
+          # so it does not also scale the battery (`pv_speicher_kwh`). The
+          # same lines as before, so no price moves.
+          material_uplift_ops={"True": ["montage_system", "module", "dc_ac"]}),
+        # Wave E P09b (elektrik-01): the battery with the new system, priced
+        # per kWh on the `speicher` line (wide3.py). Default 0: no battery,
+        # as the band was checked.
+        Q("pv_speicher_kwh", "Batteriespeicher dazu (kWh, 0 = ohne)", "number",
+          unit="kWh", affects="variant", default=0),
     ],
 
     # ══ Metallbau (hidden trade) ════════════════════════════════════════

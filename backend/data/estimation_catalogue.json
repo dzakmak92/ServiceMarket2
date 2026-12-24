@@ -2082,6 +2082,7 @@
     "gutachter.bauschaden",
     "heizung.fussbodenheizung",
     "heizung.kaminofen",
+    "heizung.solarthermie",
     "heizung.waermepumpe",
     "kueche.demontage",
     "kueche.montage",
@@ -2101,6 +2102,7 @@
     "reinigung.graffiti",
     "sanitaer.rohrbruch",
     "solar.pv_dach",
+    "solar.speicher_nachruesten",
     "steinmetz.fensterbank",
     "tischler.einbauschrank",
     "tischler.innentuer",
@@ -3122,6 +3124,58 @@
       "de_country": {
         "DE": "Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."
       }
+    },
+    "speicher_zaehlerschrank": {
+      "severity": "medium",
+      "de": "Reicht der vorhandene Zählerschrank für den Speicher nicht aus, wird seine Erneuerung gesondert angeboten."
+    },
+    "netzbetreiber_entgelte_speicher": {
+      "severity": "medium",
+      "de": "Entgelte und Auflagen des Netzbetreibers gehören nicht zu diesem Angebot."
+    },
+    "speicher_notstrom_gesondert": {
+      "severity": "medium",
+      "de": "Für Not- oder Ersatzstrom sind eine Umschalteinrichtung und zusätzliche Verdrahtung nötig; sie werden nach Besichtigung gesondert angeboten."
+    },
+    "pv_reinigung_ohne_chemie": {
+      "severity": "low",
+      "de": "Gereinigt wird mit aufbereitetem Wasser und weicher Bürste, ohne Reinigungsmittel."
+    },
+    "pv_reinigung_intervall_schraeg": {
+      "severity": "low",
+      "de": "Richtwert für die nächste Reinigung: auf einem Schrägdach ab 20° in einem Wohngebiet alle 3 bis 6 Jahre."
+    },
+    "pv_reinigung_intervall_flach": {
+      "severity": "low",
+      "de": "Richtwert für die nächste Reinigung: auf einem Flachdach oder flach geneigten Dach alle 1 bis 3 Jahre."
+    },
+    "pv_reinigung_intervall_belastet": {
+      "severity": "low",
+      "de": "Richtwert für die nächste Reinigung: in der Nähe von Industrie, Hauptstraßen oder Bahnlinien alle 1 bis 2 Jahre, bei Tierhaltung in der Nähe häufiger."
+    },
+    "pv_check_reparatur_gesondert": {
+      "severity": "medium",
+      "de": "Mängel, die bei der Prüfung gefunden werden, werden nach Befund gesondert angeboten."
+    },
+    "pv_check_ertrag": {
+      "severity": "low",
+      "de": "Bei Ertragsverlust oder nach einem Unwetter wird zuerst gemessen; Ursache und Behebung stehen erst danach fest."
+    },
+    "solarthermie_heizung_bestand": {
+      "severity": "medium",
+      "de": "Die vorhandene Heizung und Warmwasserbereitung werden als funktionsfähig angenommen; Anpassungen daran werden nach Aufwand verrechnet."
+    },
+    "lueftung_elektro_bauseits": {
+      "severity": "high",
+      "de": "Der Stromanschluss der Lüftungsgeräte durch eine Elektrofachkraft gehört nicht zu diesem Angebot."
+    },
+    "klima_heizen": {
+      "severity": "low",
+      "de": "Zum Heizen wird ein Gerät mit Heizfunktion (Luft-Luft-Wärmepumpe) eingesetzt. Ob dafür eine Förderung möglich ist, ist vor Auftragserteilung bei der Förderstelle zu klären."
+    },
+    "klima_kaeltemittel_undicht": {
+      "severity": "medium",
+      "de": "Fehlt Kältemittel, ist der Kältekreis meist undicht; eine Dichtheitsprüfung wird empfohlen."
     }
   },
   "jobs": [
@@ -43772,6 +43826,14 @@
           "as_of": "2026-07",
           "vat": "net",
           "country": "AT+DE"
+        },
+        {
+          "url": "https://www.adac.de/rund-ums-haus/energie/versorgung/pv-stromspeicher",
+          "figure": "Speicher-Hardware 300–420 €/kWh",
+          "unit": "kWh",
+          "as_of": "2026-12-03",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "medium",
@@ -43785,11 +43847,11 @@
       },
       "band_vat": {
         "AT": "unknown",
-        "DE": "net"
+        "DE": "unknown"
       },
       "band_as_of": {
         "AT": "2026-07",
-        "DE": "2026-11-03"
+        "DE": "2026-12-03"
       },
       "group": "Erneuerbare Energien",
       "segment": "Solarteur",
@@ -43798,6 +43860,26 @@
       "condition_axis": "umfeld",
       "access_axis": "dach",
       "vat_treatment_de": "pv_zero",
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 24,
+        "price_from_quote": false,
+        "service_job": "elektrik.pv_check",
+        "first_after_months": 24,
+        "basis_de": "Erste Wartung 24 Monate nach dem Einbau; danach: Prüfung nach DIN EN 62446-1 alle zwei bis vier Jahre (grünes.haus, 2026); Vorschlag 24 Monate, bitte anpassen"
+      },
+      "cross_sell": [
+        {
+          "job_key": "elektrik.pv_check",
+          "reason_de": "Regelmäßiger Anlagencheck der neuen PV-Anlage.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "solar.pv_reinigung",
+          "reason_de": "Die Module später reinigen lassen.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "pv_dachart",
@@ -43854,7 +43936,32 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "True": [
+              "montage_system",
+              "module",
+              "dc_ac"
+            ]
+          }
+        },
+        {
+          "key": "pv_speicher_kwh",
+          "label_de": "Batteriespeicher dazu (kWh, 0 = ohne)",
+          "type": "number",
+          "unit": "kWh",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "speicher"
+          ]
         }
       ],
       "note_keys": [
@@ -43966,15 +44073,44 @@
               4800
             ]
           }
+        },
+        {
+          "key": "speicher",
+          "label_de": "Batteriespeicher",
+          "unit": "kWh",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.4
+          ],
+          "material_per_unit": [
+            300,
+            420
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "pv_speicher_kwh"
         }
       ],
       "aliases_de_at": [
         "Photovoltaik",
-        "Solaranlage Strom"
+        "Solaranlage Strom",
+        "PV-Anlage mit Speicher",
+        "Photovoltaik mit Speicher"
       ],
       "aliases_de_de": [
         "Photovoltaik",
-        "Solaranlage Strom"
+        "Solaranlage Strom",
+        "PV-Anlage mit Speicher",
+        "Photovoltaik mit Speicher"
       ]
     },
     {
@@ -46964,6 +47100,22 @@
           "as_of": "2026-06-30",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klimaanlagen",
+          "figure": "Multisplit-Klimaanlage 1.500–5.500 € (2–4 Innengeräte), Montage 1.200–2.500 €, gesamt 2.700–8.000 €; je zusätzliches Innengerät 300–500 €",
+          "unit": "Stk",
+          "as_of": "2025-11-21",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.adac.de/rund-ums-haus/wohnen/haushalt/klimaanlage-mit-einbau-kosten/",
+          "figure": "Multisplit (2–4 Innengeräte) circa 4.000–8.000 €",
+          "unit": "Stk",
+          "as_of": "2026-06-30",
+          "vat": "unknown",
+          "country": "DE"
         }
       ],
       "confidence": "medium",
@@ -47023,7 +47175,8 @@
           "drops_disposal": {},
           "adds": {
             "True": [
-              "geraet"
+              "geraet",
+              "geraet_weitere"
             ]
           }
         },
@@ -47113,6 +47266,42 @@
               "kondensatpumpe"
             ]
           }
+        },
+        {
+          "key": "kl_weitere",
+          "label_de": "Weitere Innengeräte (Multisplit)",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "innen_weitere",
+            "geraet_weitere"
+          ]
+        },
+        {
+          "key": "kl_heizen",
+          "label_de": "Soll die Anlage auch heizen?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "klima_heizen"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -47351,6 +47540,54 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "innen_weitere",
+          "label_de": "Weiteres Innengerät montieren, Leitungen und Wanddurchbruch",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.6,
+            3.6
+          ],
+          "material_per_unit": [
+            40,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "kl_weitere"
+        },
+        {
+          "key": "geraet_weitere",
+          "label_de": "Weiteres Innengerät (Multisplit, Mehrpreis Gerät)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            400,
+            1200
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "kl_weitere"
         }
       ],
       "aliases_de_at": [
@@ -47358,14 +47595,62 @@
         "Klimaanlage montieren",
         "Klimagerät einbauen",
         "Split-Klima installieren",
-        "Klima nachrüsten"
+        "Klima nachrüsten",
+        "Multisplit Klimaanlage",
+        "Klimaanlage für mehrere Räume"
       ],
       "aliases_de_de": [
         "Klimaanlage einbauen",
         "Klimaanlage montieren",
         "Klimagerät einbauen",
         "Split-Klima installieren",
-        "Klima nachrüsten"
+        "Klima nachrüsten",
+        "Multisplit Klimaanlage",
+        "Klimaanlage für mehrere Räume"
+      ],
+      "buyer_questions": [
+        {
+          "key": "kl_weitere",
+          "maps_to": "kl_weitere",
+          "label_de": "Wie viele Räume sollen zusätzlich ein Innengerät bekommen? (0, wenn es nur ein Raum ist)",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "kl_geraet",
+          "maps_to": "kl_geraet",
+          "label_de": "Sollen wir das Klimagerät mitbringen? (Nein, wenn Sie es selbst kaufen)",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "kl_aussen",
+          "maps_to": "kl_aussen",
+          "label_de": "Wo soll das Außengerät hin?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "boden",
+              "Auf den Boden, z. B. Terrasse oder Garten"
+            ],
+            [
+              "wand",
+              "An die Hauswand"
+            ]
+          ]
+        },
+        {
+          "key": "kl_heizen",
+          "maps_to": "kl_heizen",
+          "label_de": "Soll die Anlage im Winter auch heizen?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die Wand innen, an die das Innengerät soll",
+        "Den Platz für das Außengerät von außen"
       ]
     },
     {
@@ -47422,6 +47707,14 @@
           "as_of": "2026-10-05",
           "vat": "unknown",
           "country": "DE"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klimaanlagen",
+          "figure": "Kältemittel nachfüllen (Split 3,5 kW) 100–200 €",
+          "unit": "Stk",
+          "as_of": "2025-11-21",
+          "vat": "unknown",
+          "country": "AT"
         }
       ],
       "confidence": "medium",
@@ -47505,6 +47798,24 @@
               "dichtheit"
             ]
           }
+        },
+        {
+          "key": "kw_nachfuellen",
+          "label_de": "Geräte, bei denen Kältemittel nachgefüllt wird",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "kaeltemittel"
+          ]
         }
       ],
       "note_keys": [],
@@ -47555,19 +47866,69 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "kaeltemittel",
+          "label_de": "Kältemittel nachfüllen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            30,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [
+            "klima_kaeltemittel_undicht"
+          ],
+          "qty_from": "kw_nachfuellen"
         }
       ],
       "aliases_de_at": [
         "Klimaanlage warten",
         "Klimaanlage reinigen",
         "Klimaservice",
-        "Klima desinfizieren"
+        "Klima desinfizieren",
+        "Kältemittel nachfüllen",
+        "Klimaanlage nachfüllen"
       ],
       "aliases_de_de": [
         "Klimaanlage warten",
         "Klimaanlage reinigen",
         "Klimaservice",
-        "Klima desinfizieren"
+        "Klima desinfizieren",
+        "Kältemittel nachfüllen",
+        "Klimaanlage nachfüllen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie viele Innengeräte sollen gewartet werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "kw_tief",
+          "maps_to": "kw_tief",
+          "label_de": "Soll das Innengerät gründlich tiefengereinigt werden (z. B. weil es muffig riecht)?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Das Innengerät",
+        "Das Außengerät mit dem Typenschild"
       ]
     },
     {
@@ -50899,6 +51260,1437 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ]
+    },
+    {
+      "key": "solar.speicher_nachruesten",
+      "trade": "solar",
+      "label_de": "PV-Batteriespeicher nachrüsten",
+      "unit": "kWh",
+      "setup_hours": [
+        2.0,
+        3.0
+      ],
+      "typical_size": [
+        5,
+        15
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        400,
+        650
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.adac.de/rund-ums-haus/energie/versorgung/pv-stromspeicher",
+          "figure": "Komplettpaket mit Wechselrichter und Elektriker 400–650 €/kWh; Hardware 300–420 €/kWh; 5–10 kWh inkl. Montage 2.500–6.500 €; 10 kWh nur Gerät 3.100–4.200, inkl. Wechselrichter 4.000–5.200 €; Montage und Installation EFH ca. 1.000–3.000 €",
+          "unit": "kWh",
+          "as_of": "2026-12-03",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://42watt.de/magazin/pv-speicher-nachruesten",
+          "figure": "Speicher ab 5 kWh rund 300–700 €/kWh (Verbraucherzentrale, Stand 02.07.2026); Montage EFH 1.000–3.000 € (ADAC); Umbau auf Eigenverbrauch ab 200 €, mit neuem Zählerschrank bis etwa 2.000 €; keine Umsatzsteuer auf Lieferung und Installation",
+          "unit": "kWh",
+          "as_of": "2026-12-23",
+          "vat": "net",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.infina.at/ratgeber/photovoltaik-kosten-foerderung/",
+          "figure": "Speicher zu einer 5-kWp-Anlage ca. 5.000–10.000 € zusätzlich; seit 01.04.2025 wieder 20 % USt auf PV-Anlagen",
+          "unit": "psch",
+          "as_of": "2026-02-19",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-02-19",
+        "DE": "2026-12-23"
+      },
+      "group": "Erneuerbare Energien",
+      "segment": "Solarteur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": "pv_zero",
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 24,
+        "price_from_quote": false,
+        "service_job": "elektrik.pv_check",
+        "first_after_months": 24,
+        "basis_de": "Erste Wartung 24 Monate nach dem Einbau; danach: Prüfung nach DIN EN 62446-1 alle zwei bis vier Jahre (grünes.haus, 2026); Vorschlag 24 Monate, bitte anpassen"
+      },
+      "cross_sell": [
+        {
+          "job_key": "elektrik.zaehlerschrank",
+          "reason_de": "Wenn der Zählerschrank für den Speicher nicht ausreicht.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "elektrik.pv_check",
+          "reason_de": "Anlagencheck der PV-Anlage samt Speicher.",
+          "answers_preset": {
+            "pc_speicher": true
+          }
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "sp_wr",
+          "label_de": "Wechselrichter für den Speicher",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neu",
+              "Neuer Batterie- oder Hybridwechselrichter"
+            ],
+            [
+              "vorhanden",
+              "Speicherfähiger Hybridwechselrichter ist vorhanden"
+            ]
+          ],
+          "affects": "variant",
+          "default": "neu",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "vorhanden": [
+              "wechselrichter"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "sp_volleinspeiser",
+          "label_de": "Anlage speist bisher voll ein (Umbau auf Eigenverbrauch)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "umbau_eigenverbrauch"
+            ]
+          }
+        },
+        {
+          "key": "sp_notstrom",
+          "label_de": "Not- oder Ersatzstrom gewünscht",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ohne",
+              "Nein"
+            ],
+            [
+              "notstrom",
+              "Notstrom-Steckdose am Speicher"
+            ],
+            [
+              "ersatzstrom",
+              "Ersatzstrom für das ganze Haus"
+            ]
+          ],
+          "affects": "note",
+          "default": "ohne",
+          "note_if": {
+            "notstrom": "speicher_notstrom_gesondert",
+            "ersatzstrom": "speicher_notstrom_gesondert"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "speicher_zaehlerschrank",
+        "netzbetreiber_entgelte_speicher"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "speicher",
+          "label_de": "Batteriespeicher (Batteriemodule und Batteriemanagement)",
+          "unit": "kWh",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            300,
+            420
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "wechselrichter",
+          "label_de": "Batterie- bzw. Hybridwechselrichter",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            900,
+            1000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "montage",
+          "label_de": "Speicher aufstellen, AC-/DC-Anschluss, Leitungen und Schutzorgane",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            6.0,
+            10.0
+          ],
+          "material_per_unit": [
+            150,
+            350
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "inbetriebnahme",
+          "label_de": "Inbetriebnahme, Energiemanagement einrichten, Einweisung",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "umbau_eigenverbrauch",
+          "label_de": "Umbau von Volleinspeisung auf Eigenverbrauch",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.5,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Stromspeicher",
+        "Batteriespeicher",
+        "PV-Speicher",
+        "Solarspeicher",
+        "Speicher nachrüsten",
+        "Stromspeicher nachrüsten"
+      ],
+      "aliases_de_de": [
+        "Stromspeicher",
+        "Batteriespeicher",
+        "PV-Speicher",
+        "Solarspeicher",
+        "Speicher nachrüsten",
+        "Stromspeicher nachrüsten"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie groß soll der Speicher werden (kWh)?",
+          "type": "number",
+          "unit": "kWh"
+        },
+        {
+          "key": "sp_wr",
+          "maps_to": "sp_wr",
+          "label_de": "Hat Ihre Anlage schon einen speicherfähigen Hybridwechselrichter?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "neu",
+              "Nein oder weiß ich nicht"
+            ],
+            [
+              "vorhanden",
+              "Ja"
+            ]
+          ]
+        },
+        {
+          "key": "sp_volleinspeiser",
+          "maps_to": "sp_volleinspeiser",
+          "label_de": "Speist Ihre Anlage bisher den ganzen Strom ins Netz ein?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "sp_notstrom",
+          "maps_to": "sp_notstrom",
+          "label_de": "Möchten Sie bei einem Stromausfall Strom aus dem Speicher nutzen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ohne",
+              "Nein"
+            ],
+            [
+              "notstrom",
+              "Notstrom-Steckdose am Speicher"
+            ],
+            [
+              "ersatzstrom",
+              "Ersatzstrom für das ganze Haus"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Wechselrichter mit dem Typenschild",
+        "Den geöffneten Zählerschrank",
+        "Den Raum, in dem der Speicher stehen soll"
+      ]
+    },
+    {
+      "key": "solar.pv_reinigung",
+      "trade": "solar",
+      "label_de": "PV-Anlage reinigen",
+      "unit": "kWp",
+      "setup_hours": [
+        1.0,
+        2.0
+      ],
+      "typical_size": [
+        5,
+        15
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        8.4,
+        50
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://42watt.de/magazin/pv-reinigen",
+          "figure": "10–30 € je kWp; 10-kWp-Anlage komplett 100–300 € (Mittel 150); Mindestauftragswert häufig 200–500 €; Thermografie-/Drohnencheck 50–150 € extra; Schrägdach alle 3–6 Jahre, Flachdach alle 1–3 Jahre",
+          "unit": "kWp",
+          "as_of": "2026-12-23",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://priwatt.de/blog/taubenschutz-pv-anlage/",
+          "figure": "Basis-Gittersystem EFH: Material 400–600, Montage 300–500, gesamt 700–1.100 €",
+          "unit": "psch",
+          "as_of": "2026-11-19",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12-23",
+        "DE": "2026-12-23"
+      },
+      "group": "Erneuerbare Energien",
+      "segment": "Solarteur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "verschmutzung",
+      "access_axis": "dach",
+      "vat_treatment_de": null,
+      "setup_label_de": "Anfahrt, Sicherung und Aufbau der Reinigungsanlage",
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 36,
+        "price_from_quote": true,
+        "cadence_from": {
+          "pr_lage": {
+            "schraeg": {
+              "cadence": "every_n_months",
+              "interval_months": 36
+            },
+            "flach": {
+              "cadence": "every_n_months",
+              "interval_months": 12
+            },
+            "belastet": {
+              "cadence": "every_n_months",
+              "interval_months": 12
+            }
+          }
+        },
+        "basis_de": "Schrägdach alle 3 bis 6 Jahre, Flachdach alle 1 bis 3 Jahre, an Straße, Bahn oder Industrie alle 1 bis 2 Jahre (42watt.de, 23.12.2026); Vorschlag, bitte anpassen"
+      },
+      "cross_sell": [
+        {
+          "job_key": "elektrik.pv_check",
+          "reason_de": "Beim Reinigungstermin gleich die Anlage prüfen lassen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "pr_lage",
+          "label_de": "Dach und Umgebung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schraeg",
+              "Schrägdach ab 20°, Wohngebiet"
+            ],
+            [
+              "flach",
+              "Flachdach oder flach geneigt (unter 15°)"
+            ],
+            [
+              "belastet",
+              "Nähe Industrie, Hauptstraße, Bahn oder Landwirtschaft"
+            ]
+          ],
+          "affects": "note",
+          "default": "schraeg",
+          "note_if": {
+            "schraeg": "pv_reinigung_intervall_schraeg",
+            "flach": "pv_reinigung_intervall_flach",
+            "belastet": "pv_reinigung_intervall_belastet"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "pv_reinigung_ohne_chemie"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "reinigung",
+          "label_de": "Module mit Reinstwasser und weicher Bürste reinigen",
+          "unit": "kWp",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.16
+          ],
+          "material_per_unit": [
+            0.5,
+            1.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "taubenschutz",
+          "label_de": "Taubenschutz-Gitter rund um das Modulfeld montieren",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.1,
+            6.9
+          ],
+          "material_per_unit": [
+            400,
+            600
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once"
+        },
+        {
+          "key": "thermografie",
+          "label_de": "Thermografie- bzw. Drohnencheck der Module",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.7,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Photovoltaik reinigen",
+        "PV-Anlage reinigen",
+        "Solaranlage reinigen",
+        "Solarmodule reinigen",
+        "Taubenschutz PV"
+      ],
+      "aliases_de_de": [
+        "Photovoltaik reinigen",
+        "PV-Anlage reinigen",
+        "Solaranlage reinigen",
+        "Solarmodule reinigen",
+        "Taubenschutz PV"
+      ],
+      "buyer_questions": [
+        {
+          "key": "qty",
+          "maps_to": "qty",
+          "label_de": "Wie groß ist Ihre PV-Anlage (kWp)? Das steht auf dem Datenblatt oder der Rechnung.",
+          "type": "number",
+          "unit": "kWp"
+        },
+        {
+          "key": "pr_lage",
+          "maps_to": "pr_lage",
+          "label_de": "Wo liegt die Anlage?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schraeg",
+              "Schrägdach ab 20°, Wohngebiet"
+            ],
+            [
+              "flach",
+              "Flachdach oder flach geneigt (unter 15°)"
+            ],
+            [
+              "belastet",
+              "Nähe Industrie, Hauptstraße, Bahn oder Landwirtschaft"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Module auf dem Dach, vom Boden aus",
+        "Eine verschmutzte Stelle aus der Nähe, falls möglich"
+      ]
+    },
+    {
+      "key": "elektrik.pv_check",
+      "trade": "elektrik",
+      "label_de": "PV-Anlage prüfen (Anlagencheck)",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        210,
+        300
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://42watt.de/magazin/pv-speicher-nachruesten",
+          "figure": "Anlagencheck (Verbraucherzentrale): Sicherheits- und Leistungsprüfung rund 250–300 €",
+          "unit": "Stk",
+          "as_of": "2026-12-23",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://gruenes.haus/wartung-pv-anlage/",
+          "figure": "Wartung 100–300 € pro Jahr, etwa 20–25 € je kWp, ohne Reinigung; Prüfung nach DIN EN 62446-1 alle zwei bis vier Jahre",
+          "unit": "Stk",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-12-23",
+        "DE": "2026-12-23"
+      },
+      "group": "Elektrik",
+      "segment": "Elektriker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 24,
+        "price_from_quote": true,
+        "basis_de": "Prüfung nach DIN EN 62446-1 alle zwei bis vier Jahre (grünes.haus, 2026); Vorschlag 24 Monate, bitte anpassen"
+      },
+      "guided_form": [
+        {
+          "key": "pc_anlass",
+          "label_de": "Anlass der Prüfung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "regelmaessig",
+              "Regelmäßige Prüfung"
+            ],
+            [
+              "ertrag",
+              "Die Anlage bringt weniger Ertrag"
+            ],
+            [
+              "sturm",
+              "Nach Sturm, Hagel oder Schnee"
+            ]
+          ],
+          "affects": "note",
+          "default": "regelmaessig",
+          "note_if": {
+            "ertrag": "pv_check_ertrag",
+            "sturm": "pv_check_ertrag"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "pc_speicher",
+          "label_de": "Batteriespeicher mitprüfen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "speicher"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "pv_check_reparatur_gesondert"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "pruefung",
+          "label_de": "Sicht- und Funktionsprüfung, Isolations- und Strangmessung nach DIN EN 62446-1",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.4,
+            1.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "protokoll",
+          "label_de": "Prüfprotokoll mit Messwerten",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "speicher",
+          "label_de": "Batteriespeicher und Schutzeinrichtungen prüfen",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "PV-Wartung",
+        "Photovoltaik Wartung",
+        "PV-Anlage prüfen",
+        "PV Anlagencheck"
+      ],
+      "aliases_de_de": [
+        "PV-Wartung",
+        "Photovoltaik Wartung",
+        "PV-Anlage prüfen",
+        "PV Anlagencheck"
+      ],
+      "buyer_questions": [
+        {
+          "key": "pc_anlass",
+          "maps_to": "pc_anlass",
+          "label_de": "Warum soll die Anlage geprüft werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "regelmaessig",
+              "Regelmäßige Prüfung"
+            ],
+            [
+              "ertrag",
+              "Die Anlage bringt weniger Ertrag"
+            ],
+            [
+              "sturm",
+              "Nach Sturm, Hagel oder Schnee"
+            ]
+          ]
+        },
+        {
+          "key": "pc_speicher",
+          "maps_to": "pc_speicher",
+          "label_de": "Gehört ein Batteriespeicher zur Anlage?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Wechselrichter mit Typenschild und Anzeige",
+        "Die Module auf dem Dach, vom Boden aus"
+      ]
+    },
+    {
+      "key": "heizung.solarthermie",
+      "trade": "heizung",
+      "label_de": "Solarthermie-Anlage einbauen",
+      "unit": "Stk",
+      "setup_hours": [
+        1.5,
+        2.5
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        4167,
+        7000
+      ],
+      "market_band_de": [
+        2521,
+        6000
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.adac.de/rund-ums-haus/energie/versorgung/solarthermie-kosten-foerderung/",
+          "figure": "Warmwasser 3.000–6.000 €, Heizungsunterstützung 7.000–10.000 €, Warmwasser und Heizung 7.000–17.000 €; Flachkollektor 250–600, Röhrenkollektor 350–800 €/m²; 1,5 m² (Heizung 3 m²) je Person",
+          "unit": "Stk",
+          "as_of": "2026-07-22",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.schwaebisch-hall.de/kosten-bauen-sanieren/kosten-haustechnik/kosten-solarthermie.html",
+          "figure": "Warmwasser 4.000–6.000 €, Heizungsunterstützung 8.000–12.000 € inklusive Einbau; Flachkollektor 250–600, Röhrenkollektor 350–800 €/m²",
+          "unit": "Stk",
+          "as_of": "2026-08-17",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.herold.at/blog/solarthermie-solaranlage-preise/",
+          "figure": "Warmwasser EFH 5.000–7.000 €, Heizungsunterstützung 9.000–12.000 €; Flachkollektor ab ca. 250–300 €/m²",
+          "unit": "Stk",
+          "as_of": "2021-08-03",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2021-08-03",
+        "DE": "2026-08-17"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "umfeld",
+      "access_axis": "dach",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "st_zweck": {
+          "heizung": {
+            "AT": [
+              7500,
+              12000
+            ],
+            "DE": [
+              5882,
+              12000
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "st_zweck",
+          "label_de": "Wofür soll die Anlage arbeiten?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "warmwasser",
+              "Nur Warmwasser"
+            ],
+            [
+              "heizung",
+              "Warmwasser und Heizungsunterstützung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "warmwasser",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "heizung": [
+              "speicher"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "heizung": [
+              "kollektoren_heizung",
+              "kombispeicher",
+              "einbindung"
+            ]
+          }
+        },
+        {
+          "key": "st_m2",
+          "label_de": "Kollektorfläche für das Warmwasser (Richtwert 1,5 m² je Person)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 6,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "kollektoren",
+            "kollektoren_heizung"
+          ]
+        },
+        {
+          "key": "st_kollektor",
+          "label_de": "Kollektorart",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "flach",
+              "Flachkollektor"
+            ],
+            [
+              "roehre",
+              "Vakuumröhrenkollektor"
+            ]
+          ],
+          "affects": "variant",
+          "default": "flach",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "roehre": [
+              0.3,
+              0.5
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "roehre": [
+              "kollektoren",
+              "kollektoren_heizung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "solarthermie_heizung_bestand",
+        "statik_dach",
+        "geruest_erforderlich",
+        "foerderung"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "kollektoren",
+          "label_de": "Kollektoren auf dem Dach montieren",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.9
+          ],
+          "material_per_unit": [
+            250,
+            600
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "st_m2"
+        },
+        {
+          "key": "kollektoren_heizung",
+          "label_de": "Zusätzliche Kollektorfläche für die Heizungsunterstützung",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.9
+          ],
+          "material_per_unit": [
+            250,
+            600
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "st_m2"
+        },
+        {
+          "key": "speicher",
+          "label_de": "Solarspeicher (bivalent) mit Solarstation und Regelung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            5.0
+          ],
+          "material_per_unit": [
+            600,
+            1000
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "kombispeicher",
+          "label_de": "Kombi- bzw. Pufferspeicher mit Solarstation und Regelung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            5.0,
+            7.0
+          ],
+          "material_per_unit": [
+            1500,
+            2500
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "leitungen",
+          "label_de": "Solarleitungen gedämmt vom Dach zum Speicher, Dachdurchführung",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            5.0
+          ],
+          "material_per_unit": [
+            150,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "einbindung",
+          "label_de": "Einbindung in die Heizung und Regelung",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            6.0
+          ],
+          "material_per_unit": [
+            150,
+            300
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "inbetriebnahme",
+          "label_de": "Befüllen mit Solarflüssigkeit, Entlüften, Inbetriebnahme",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            40,
+            80
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Solarthermie",
+        "Solaranlage für Warmwasser",
+        "Solarkollektoren",
+        "thermische Solaranlage"
+      ],
+      "aliases_de_de": [
+        "Solarthermie",
+        "Solaranlage für Warmwasser",
+        "Solarkollektoren",
+        "thermische Solaranlage"
+      ],
+      "buyer_questions": [
+        {
+          "key": "st_zweck",
+          "maps_to": "st_zweck",
+          "label_de": "Soll die Anlage nur Warmwasser liefern oder auch die Heizung unterstützen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "warmwasser",
+              "Nur Warmwasser"
+            ],
+            [
+              "heizung",
+              "Warmwasser und Heizungsunterstützung"
+            ]
+          ]
+        },
+        {
+          "key": "access",
+          "maps_to": "access",
+          "label_de": "Wie steil ist das Dach?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_oder_lift",
+              "Normal geneigt"
+            ],
+            [
+              "og_ohne_lift",
+              "Steil"
+            ],
+            [
+              "enge_treppe",
+              "Sehr steil oder mit vielen Gauben"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Dachfläche, auf die die Kollektoren sollen",
+        "Den Heizraum mit dem Warmwasserspeicher"
+      ]
+    },
+    {
+      "key": "lueftung.dezentral",
+      "trade": "heizung",
+      "label_de": "Dezentrale Wohnraumlüftung einbauen",
+      "unit": "Stk",
+      "setup_hours": [
+        1.0,
+        2.0
+      ],
+      "typical_size": [
+        2,
+        8
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.co2online.de/energie-sparen/heizenergie-sparen/lueften-lueftungsanlagen-fenster/wohnraumlueftung/",
+          "figure": "Dezentrale Anlage EFH 2.500–6.800 € inkl. Einbau (Tabelle), ca. 2.500–7.000 € (Text); Wartung 150–350 € pro Jahr",
+          "unit": "psch",
+          "as_of": "2026-07-23",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://schwaebisch-hall.de/kosten-bauen-sanieren/kosten-haustechnik/kosten-lueftungsanlage.html",
+          "figure": "BKI: dezentrales Abluftgerät Altbau ca. 495 €, Gerät mit Wärmerückgewinnung Altbau ca. 4.300 € je Stück (netto)",
+          "unit": "Stk",
+          "as_of": "2026",
+          "vat": "net",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-07-23",
+        "DE": "2026-07-23"
+      },
+      "group": "Heizung",
+      "segment": "Lüftungstechnik",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "wohnung",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "hidden": true,
+      "guided_form": [],
+      "note_keys": [
+        "lueftung_elektro_bauseits"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "kernbohrung",
+          "label_de": "Kernbohrung durch die Außenwand",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.5
+          ],
+          "material_per_unit": [
+            10,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            10,
+            25
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geraet",
+          "label_de": "Lüftungsgerät mit Wärmerückgewinnung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            400,
+            900
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Gerät einsetzen, abdichten, Innenblende und Außenhaube montieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.5
+          ],
+          "material_per_unit": [
+            15,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "dezentrale Lüftung",
+        "Wohnraumlüftung",
+        "Lüftungsanlage",
+        "Pendellüfter"
+      ],
+      "aliases_de_de": [
+        "dezentrale Lüftung",
+        "Wohnraumlüftung",
+        "Lüftungsanlage",
+        "Pendellüfter"
       ]
     }
   ],

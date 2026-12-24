@@ -839,6 +839,77 @@ JOB_SOURCES["montage.stunde"] = JOB_SOURCES["montage.stunde"] + [
     c("hilfy", "Allrounder erste Stunde 49 €, jede weitere angefangene 15 Min 12 €; "
                "Anfahrt 39 € innerhalb Wien", "h")]
 
+# Wave E P09b (solar_gold.py, heizung_klima.py klima.*): pages opened
+# 24.12.2026, figures as the page states them. 42watt states that no USt is
+# charged on the supply and installation of a PV battery (§ 12 Abs. 3 UStG),
+# so its battery figures are net; its Anlagencheck figure is not a supply and
+# is read as VAT unknown (a second id for the same page).
+PAGES.update({
+    "p9_adac_speicher": ("https://www.adac.de/rund-ums-haus/energie/versorgung/pv-stromspeicher", "2026-12-03", "unknown", "DE"),
+    "p9_42w_speicher": ("https://42watt.de/magazin/pv-speicher-nachruesten", "2026-12-23", "net", "DE"),
+    "p9_42w_check": ("https://42watt.de/magazin/pv-speicher-nachruesten", "2026-12-23", "unknown", "DE"),
+    "p9_42w_reinigen": ("https://42watt.de/magazin/pv-reinigen", "2026-12-23", "unknown", "DE"),
+    "p9_priwatt_tauben": ("https://priwatt.de/blog/taubenschutz-pv-anlage/", "2026-11-19", "unknown", "DE"),
+    "p9_gruenes_wartung": ("https://gruenes.haus/wartung-pv-anlage/", "2026", "unknown", "DE"),
+    "p9_adac_solarthermie": ("https://www.adac.de/rund-ums-haus/energie/versorgung/solarthermie-kosten-foerderung/", "2026-07-22", "unknown", "DE"),
+    "p9_sh_solarthermie": ("https://www.schwaebisch-hall.de/kosten-bauen-sanieren/kosten-haustechnik/kosten-solarthermie.html", "2026-08-17", "unknown", "DE"),
+    "p9_herold_solarthermie": ("https://www.herold.at/blog/solarthermie-solaranlage-preise/", "2021-08-03", "unknown", "AT"),
+    "p9_co2online_kwl": ("https://www.co2online.de/energie-sparen/heizenergie-sparen/lueften-lueftungsanlagen-fenster/wohnraumlueftung/", "2026-07-23", "unknown", "DE"),
+    "p9_sh_lueftung": ("https://schwaebisch-hall.de/kosten-bauen-sanieren/kosten-haustechnik/kosten-lueftungsanlage.html", "2026", "net", "DE"),
+})
+JOB_SOURCES.update({
+    "solar.speicher_nachruesten": [
+        c("p9_adac_speicher", "Komplettpaket mit Wechselrichter und Elektriker 400–650 €/kWh; "
+                              "Hardware 300–420 €/kWh; 5–10 kWh inkl. Montage 2.500–6.500 €; "
+                              "10 kWh nur Gerät 3.100–4.200, inkl. Wechselrichter 4.000–5.200 €; "
+                              "Montage und Installation EFH ca. 1.000–3.000 €", "kWh"),
+        c("p9_42w_speicher", "Speicher ab 5 kWh rund 300–700 €/kWh (Verbraucherzentrale, Stand "
+                             "02.07.2026); Montage EFH 1.000–3.000 € (ADAC); Umbau auf "
+                             "Eigenverbrauch ab 200 €, mit neuem Zählerschrank bis etwa 2.000 €; "
+                             "keine Umsatzsteuer auf Lieferung und Installation", "kWh"),
+        c("infina_pv", "Speicher zu einer 5-kWp-Anlage ca. 5.000–10.000 € zusätzlich; seit "
+                       "01.04.2025 wieder 20 % USt auf PV-Anlagen", "psch"),
+    ],
+    "solar.pv_reinigung": [
+        c("p9_42w_reinigen", "10–30 € je kWp; 10-kWp-Anlage komplett 100–300 € (Mittel 150); "
+                             "Mindestauftragswert häufig 200–500 €; Thermografie-/Drohnencheck "
+                             "50–150 € extra; Schrägdach alle 3–6 Jahre, Flachdach alle 1–3 Jahre", "kWp"),
+        c("p9_priwatt_tauben", "Basis-Gittersystem EFH: Material 400–600, Montage 300–500, "
+                               "gesamt 700–1.100 €", "psch"),
+    ],
+    "elektrik.pv_check": [
+        c("p9_42w_check", "Anlagencheck (Verbraucherzentrale): Sicherheits- und Leistungsprüfung "
+                          "rund 250–300 €", "Stk"),
+        c("p9_gruenes_wartung", "Wartung 100–300 € pro Jahr, etwa 20–25 € je kWp, ohne Reinigung; "
+                                "Prüfung nach DIN EN 62446-1 alle zwei bis vier Jahre", "Stk"),
+    ],
+    "heizung.solarthermie": [
+        c("p9_adac_solarthermie", "Warmwasser 3.000–6.000 €, Heizungsunterstützung 7.000–10.000 €, "
+                                  "Warmwasser und Heizung 7.000–17.000 €; Flachkollektor 250–600, "
+                                  "Röhrenkollektor 350–800 €/m²; 1,5 m² (Heizung 3 m²) je Person", "Stk"),
+        c("p9_sh_solarthermie", "Warmwasser 4.000–6.000 €, Heizungsunterstützung 8.000–12.000 € "
+                                "inklusive Einbau; Flachkollektor 250–600, Röhrenkollektor 350–800 €/m²", "Stk"),
+        c("p9_herold_solarthermie", "Warmwasser EFH 5.000–7.000 €, Heizungsunterstützung "
+                                    "9.000–12.000 €; Flachkollektor ab ca. 250–300 €/m²", "Stk"),
+    ],
+    "lueftung.dezentral": [
+        c("p9_co2online_kwl", "Dezentrale Anlage EFH 2.500–6.800 € inkl. Einbau (Tabelle), "
+                              "ca. 2.500–7.000 € (Text); Wartung 150–350 € pro Jahr", "psch"),
+        c("p9_sh_lueftung", "BKI: dezentrales Abluftgerät Altbau ca. 495 €, Gerät mit "
+                            "Wärmerückgewinnung Altbau ca. 4.300 € je Stück (netto)", "Stk"),
+    ],
+})
+JOB_SOURCES["solar.pv_dach"] = JOB_SOURCES["solar.pv_dach"] + [
+    c("p9_adac_speicher", "Speicher-Hardware 300–420 €/kWh", "kWh")]
+JOB_SOURCES["klima.split_montage"] = JOB_SOURCES["klima.split_montage"] + [
+    c("hk_daibau_klima", "Multisplit-Klimaanlage 1.500–5.500 € (2–4 Innengeräte), Montage "
+                         "1.200–2.500 €, gesamt 2.700–8.000 €; je zusätzliches Innengerät "
+                         "300–500 €", "Stk"),
+    c("hk_adac_klima", "Multisplit (2–4 Innengeräte) circa 4.000–8.000 €", "Stk")]
+JOB_SOURCES["klima.wartung"] = JOB_SOURCES["klima.wartung"] + [
+    c("hk_daibau_klima", "Kältemittel nachfüllen (Split 3,5 kW) 100–200 €", "Stk")]
+# ── end Wave E P09b ──
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.

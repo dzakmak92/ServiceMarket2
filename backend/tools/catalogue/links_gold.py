@@ -109,6 +109,15 @@ CROSS_SELL = {
     "boden.belag_entfernen": [
         _x("boden.vinyl", "Nach dem Entfernen einen neuen Belag verlegen."),
         _x("boden.laminat", "Nach dem Entfernen einen neuen Belag verlegen.")],
+    # Wave E P09b
+    "solar.pv_dach": [
+        _x("elektrik.pv_check", "Regelmäßiger Anlagencheck der neuen PV-Anlage."),
+        _x("solar.pv_reinigung", "Die Module später reinigen lassen.")],
+    "solar.speicher_nachruesten": [
+        _x("elektrik.zaehlerschrank", "Wenn der Zählerschrank für den Speicher nicht ausreicht."),
+        _x("elektrik.pv_check", "Anlagencheck der PV-Anlage samt Speicher.", pc_speicher=True)],
+    "solar.pv_reinigung": [
+        _x("elektrik.pv_check", "Beim Reinigungstermin gleich die Anlage prüfen lassen.")],
 }
 
 # ── Note targets ────────────────────────────────────────────────────────

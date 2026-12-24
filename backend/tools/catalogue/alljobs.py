@@ -38,6 +38,10 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             GUTACHTER + FAHRZEUGE + HEIZUNG_KLIMA + BOILER
             # Catalogue Wave D: new jobs (cov-01); see `newbuild.py`.
             + newbuild.NEW_JOBS)
+# Wave E P09b: PV-Speicher, PV-Reinigung, PV-Anlagencheck, Solarthermie and
+# the hidden dezentrale Lüftung (see `solar_gold.py`).
+import solar_gold  # noqa: E402
+ALL_JOBS = ALL_JOBS + solar_gold.NEW_JOBS
 
 # Condition and access are not written into the job definitions. They are the
 # two questions every job is asked, so they are assigned in one place — see
