@@ -1146,6 +1146,21 @@ AXIS_HELP_I18N: dict[str, dict[str, str]] = {
         "tr": "Sahada lift ve alet duvarı yoktur — bu zaman demektir.",
         "es": "A domicilio no hay elevador ni panel de herramientas: eso cuesta tiempo.",
     },
+    "condition.elektro": {
+        "en": "Occupied means moving furniture, covering up, and switching the power off only briefly.",
+        "tr": "Oturuluyor demek: mobilyaları çekmek, örtmek, elektriği yalnızca kısa süre kesmek.",
+        "es": "Ocupado significa apartar muebles, cubrir y cortar la corriente solo brevemente.",
+    },
+    "condition.fuellgrad": {
+        "en": "The more tightly packed, the more is carried and sorted piece by piece.",
+        "tr": "Ne kadar sıkışık doluysa, o kadar çok şey tek tek taşınır ve ayrılır.",
+        "es": "Cuanto más abarrotado, más se carga y se clasifica pieza a pieza.",
+    },
+    "access.dach": {
+        "en": "The steeper and more complex the roof, the slower the work. Scaffolding and fall protection are quoted separately.",
+        "tr": "Çatı ne kadar dik ve girift olursa iş o kadar yavaşlar. İskele ve düşme koruması ayrıca teklif edilir.",
+        "es": "Cuanto más empinado y complejo es el tejado, más lento es el trabajo. El andamio y la protección anticaídas se presupuestan aparte.",
+    },
 }
 
 
