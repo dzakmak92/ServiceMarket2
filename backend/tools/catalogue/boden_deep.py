@@ -51,52 +51,9 @@ S_FL, S_BO = "Fliesenleger", "Bodenleger"
 # baukostenrechner/fliesenlegerarbeiten answer 404, fliesenlegung.de is an
 # affiliate page. The Boden jobs cited daibau.at/baukostenrechner/bodenbelaege,
 # an index page with no price on it, and my-hammer.at, which answers 403. The
-# pages below are the ones the catalogue review (catalogue/fliesen/jobs.md,
-# catalogue/innenausbau/jobs.md) actually opened; each string says what the
-# page states, when, and whether it is net or gross.
-FIXBUDDY = ("fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen (Preise 06/2026, USt nicht "
-            "angegeben): Boden 35-60, Wand 40-65, Mosaik 60-100, Verbundabdichtung 8-15, "
-            "Entfernen inkl. Entsorgung 15-30 EUR/m2, Verfugen 8-15 EUR/m2, Sockel 8-15 EUR/lfm")
-SKYLINE = ("skylinebau.com/fliesen-verlegen-wien (Stand 10/2026, netto, Wien, Arbeit): "
-           "Wand 55-95, Boden 65-110, Grossformat 85-150, Mosaik 95-180, Verbundabdichtung "
-           "38-55 EUR/m2, Dichtband 12-28 EUR/lfm, Entkopplungsmatte 18-38 EUR/m2, Silikon "
-           "8-18 EUR/lfm, Kantenprofil 8-22 EUR/lfm, Bohrung 12-35 EUR/Stk, Fugensanierung "
-           "25-55 EUR/m2, Fliesensockel 14-32 EUR/lfm, Epoxidfuge +22-45 EUR/m2, "
-           "Stelzlager-Terrasse 85-150 EUR/m2")
-CLEANINV_FL = ("clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten (02/2026, DE, USt "
-               "nicht angegeben): 30x30 35-50, XXL 55-80, Mosaik 60-100, Abdichtung 15-25 "
-               "EUR/m2, Silikon 5-17 EUR/lfm, Sockel 4-7 EUR/lfm")
-TRUSTLOCAL_FL = ("trustlocal.de/kosten/fliesenleger-kosten (11/2026, DE, USt nicht angegeben): "
-                 "einfach 50-60, Grossformat 70-80, Mosaik 80-120, Treppe 90-150 EUR/m2, "
-                 "Abdichtung 20-40 EUR/m2, Sockel 10-20 EUR/lfm")
-TOOM = ("toom.de Wandfliesen verlegen (2026, DE, inkl. MwSt): ab 63 EUR/m2 brutto = "
-        "52,94 netto, Duennbett bis 30x30 ab 10 m2, ohne Material")
-HAUSJOURNAL_FL = ("hausjournal.net/fliesen-entfernen-kosten (02/2022, DE): 15 m2 geklebt 37, "
-                  "Moertelbett 64 EUR/m2 inkl. Anfahrt und Entsorgung")
-MEISTERJOB_FUGEN = ("meister-job.de/was-kosten-fliesen-verfugen (Stand 02.09.2026, DE, USt nicht "
-                    "angegeben): Entfernen und Neuverfugen 30-116 EUR/m2, 10 m2 Bad ca. 768 EUR")
-MEISTERJOB_SILIKON = ("meister-job.de/was-kosten-silikonfugen-erneuern (09/2026, DE, Beispiel "
-                      "brutto): Mindestpauschale 120-250 EUR, Anfahrt 30-60 EUR")
-HEROLD_FL = "herold.at Blog fliesenleger-wien (06/2021, AT): einzelne Fliesen 100-200 EUR gesamt"
-DRAIN = ("hornbach.de / obi.de Suchtreffer (2026, brutto): Baumit Drainmoertel 12,65 EUR, "
-         "PCI Pavifix DM 19,85 EUR je 25 kg; Sopro ca. 16 kg/m2 je cm Bettdicke")
-DAIBAU_LAMINAT = ("daibau.at/baukostenrechner/laminatboden (2026, AT, USt nicht angegeben): "
-                  "Verlegen 20-40 EUR/m2, Sockelleisten 8-16 EUR/lfm")
-AROUNDHOME_LAMINAT = ("aroundhome.de/bodenverlegung/laminat-verlegen-kosten (04.12.2026, DE): "
-                      "Verlegen 15-35 EUR/m2, Sockelleisten Montage 5-7 + Material 8-15 EUR/lfm")
-AROUNDHOME_BODEN = ("aroundhome.de/bodenverlegung/preise-kosten (29.09.2026, DE): Klick-Vinyl "
-                    "12-25, Parkett schwimmend 18-35, verklebt 25-50, Teppich verklebt 10-20, "
-                    "Altbelag 5-25 EUR/m2")
-DAIBAU_VINYL = ("daibau.at/baukostenrechner/vinylbodenbelaege (2026, AT): Verlegung 10-30, "
-                "Wien 10,80-18 EUR/m2; Spachtelmasse 3 mm 10-20, 5-10 mm 20-36 EUR/m2 inkl. Material")
-DAIBAU_PARKETT = ("daibau.at/baukostenrechner/parkett (2026, AT, USt nicht angegeben): Schleifen "
-                  "und 3x lackieren 25-35, 4x wasserbasiert 28-38 EUR/m2; AT-Projekte 27-52,5 "
-                  "EUR/m2; Bodenleisten Montage 2,40-3,60 EUR/lfm")
-DAIBAU_PARKETTVERLEGUNG = ("daibau.at/baukostenrechner/parkettverlegung (2026, AT): 30-45 EUR/m2 "
-                           "inkl. Sockelleisten")
-DAIBAU_TEPPICH = "daibau.at/baukostenrechner/teppichboden (2026, AT): Verlegen 20-35 EUR/m2"
-HAUSJOURNAL_TEPPICH = ("hausjournal.net/teppichboden-entfernen-kosten (2022, DE): lose 2-5, "
-                       "geklebt 10-15, Kleberreste abschleifen 5-15, Entsorgung 3-9 EUR/m2")
+# pages in `sources.py` are the ones the catalogue review (catalogue/fliesen/
+# jobs.md, catalogue/innenausbau/jobs.md) actually opened; each entry says
+# what the page states, when, and whether it is net or gross.
 
 # The single most valuable question in the group: it decides whether anything
 # has to happen before the first plank or tile goes down.
@@ -253,8 +210,7 @@ BODEN_DEEP = [
       label_de="Fliesen entfernen (Dünnbett)", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(6, 30),
       market_band_at=(15, 30), market_band_de=(15, 32),
-      confidence="medium", sources=[FIXBUDDY, SKYLINE, CLEANINV_FL, TRUSTLOCAL_FL,
-                                    HAUSJOURNAL_FL],
+      confidence="medium",
       note_keys=["staub"],
       guided_form=[Q_BAUJAHR, Q_FBH_ABBRUCH],
       operations=[
@@ -272,7 +228,7 @@ BODEN_DEEP = [
       label_de="Fliesen entfernen (Dickbett, Altbau)", unit="m2",
       setup_hours=(1.2, 2.2), typical_size=(6, 25),
       market_band_at=(35, 55), market_band_de=(35, 58),
-      confidence="medium", sources=[HAUSJOURNAL_FL, SKYLINE, FIXBUDDY],
+      confidence="medium",
       note_keys=["staub"],
       guided_form=[
           Q("bett", "Verlegeart des Bestands", "choice", affects="variant",
@@ -299,7 +255,7 @@ BODEN_DEEP = [
       setup_hours=(1.2, 2.0), typical_size=(8, 40),
       market_band_at=(35, 60), market_band_de=(35, 65),
       # fl-14: "high" rested on three sources that serve no figure.
-      confidence="medium", sources=[FIXBUDDY, CLEANINV_FL, TRUSTLOCAL_FL, SKYLINE],
+      confidence="medium",
       note_keys=["untergrund_eben"],
       guided_form=[Q_UNTERGRUND_FLIESE, Q_VERLEGEART, Q_RAUM, Q_FBH, Q_TUEREN,
                    Q_BELAG_BAUSEITS],
@@ -325,7 +281,7 @@ BODEN_DEEP = [
       label_de="Wandfliesen verlegen", unit="m2",
       setup_hours=(1.2, 2.0), typical_size=(8, 30),
       market_band_at=(40, 70), market_band_de=(40, 75),
-      confidence="medium", sources=[FIXBUDDY, TOOM, SKYLINE, CLEANINV_FL],
+      confidence="medium",
       note_keys=[],
       guided_form=[Q_UNTERGRUND_WAND, Q_VERLEGEART, Q_RAUM_WAND,
                    Q("abdichtung_m2", "Davon abzudichten (Spritzwasserbereich)", "number",
@@ -352,7 +308,7 @@ BODEN_DEEP = [
       label_de="Großformatfliesen verlegen (ab 60x120)", unit="m2",
       setup_hours=(1.5, 2.5), typical_size=(10, 45),
       market_band_at=(55, 100), market_band_de=(55, 110),
-      confidence="medium", sources=[SKYLINE, CLEANINV_FL, TRUSTLOCAL_FL, FIXBUDDY],
+      confidence="medium",
       # Two people, a levelling system and the buttering-floating method. It is
       # the same trade doing a materially different job, and quoting it at the
       # 30x60 rate is how a tiler loses a day.
@@ -383,7 +339,7 @@ BODEN_DEEP = [
       label_de="Mosaik verlegen", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(2, 12),
       market_band_at=(70, 140), market_band_de=(70, 150),
-      confidence="low", sources=[FIXBUDDY, SKYLINE, CLEANINV_FL, TRUSTLOCAL_FL],
+      confidence="low",
       note_keys=[],
       guided_form=[Q_UNTERGRUND_WAND, Q_RAUM,
                    # Epoxy grout, common in shower mosaics: skylinebau +22-45
@@ -419,9 +375,7 @@ BODEN_DEEP = [
       # step — a call-out price, roughly double the per-step rate anyone quotes
       # for a run of fourteen.
       market_band_at=(70, 160), market_band_de=(70, 170),
-      confidence="low", sources=[TRUSTLOCAL_FL,
-                                 "hausjournal.net/treppe-fliesen-kosten (12/2021, DE): "
-                                 "gerade Treppe 15 Stufen Arbeit 550 EUR (ca. 37 EUR/Stufe)"],
+      confidence="low",
       note_keys=["treppe_aufmass"],
       guided_form=[
           Q("stufen", "Anzahl Stufen", "number", unit="Stufe", affects="qty", default=14),
@@ -450,7 +404,7 @@ BODEN_DEEP = [
       label_de="Terrasse fliesen (frostsicher)", unit="m2",
       setup_hours=(2.0, 3.5), typical_size=(10, 35),
       market_band_at=(60, 120), market_band_de=(60, 130),
-      confidence="low", sources=[SKYLINE, DRAIN, FIXBUDDY],
+      confidence="low",
       note_keys=["witterung"],
       guided_form=[
           Q("aufbau", "Aufbau", "choice", affects="variant",
@@ -489,7 +443,7 @@ BODEN_DEEP = [
       label_de="Verbundabdichtung Nassbereich", unit="m2",
       setup_hours=(0.8, 1.5), typical_size=(4, 18),
       market_band_at=(22, 45), market_band_de=(22, 48),
-      confidence="medium", sources=[SKYLINE, TRUSTLOCAL_FL, CLEANINV_FL, FIXBUDDY],
+      confidence="medium",
       # ÖNORM B 3407 / DIN 18534. The one line a bathroom quote cannot omit
       # and the one most often left out to win the job.
       note_keys=["abdichtung_nassbereich", "belag_folgt"],
@@ -516,7 +470,7 @@ BODEN_DEEP = [
       label_de="Fugen erneuern", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(4, 20),
       market_band_at=(25, 60), market_band_de=(30, 70),
-      confidence="low", sources=[SKYLINE, MEISTERJOB_FUGEN],
+      confidence="low",
       note_keys=["staub", "fugenfarbe_abweichung"],
       guided_form=[
           Q("umfang", "Umfang", "choice", affects="variant",
@@ -548,7 +502,7 @@ BODEN_DEEP = [
       label_de="Silikonfugen erneuern", unit="lfm",
       setup_hours=(0.75, 0.95), typical_size=(4, 20),
       market_band_at=(8, 18), market_band_de=(8, 20),
-      confidence="medium", sources=[SKYLINE, MEISTERJOB_SILIKON, CLEANINV_FL],
+      confidence="medium",
       # The recurring maintenance job of the trade: a wet-room silicone joint
       # is a wear part with a 3-5 year life, not a defect.
       note_keys=["silikon_wartungsfuge"],
@@ -576,7 +530,7 @@ BODEN_DEEP = [
       # Genuinely a call-out: one to four tiles, where the travel and setup are
       # most of the price. This is the case a `total` band describes correctly.
       market_band_at=(60, 180), market_band_de=(60, 190),
-      confidence="low", sources=[HEROLD_FL, MEISTERJOB_FUGEN],
+      confidence="low",
       note_keys=[],
       guided_form=[
           Q("anzahl", "Anzahl Fliesen", "number", unit="Stk", affects="qty", default=1),
@@ -606,7 +560,7 @@ BODEN_DEEP = [
       label_de="Fliesensockel setzen", unit="lfm",
       setup_hours=(0.6, 1.2), typical_size=(8, 40),
       market_band_at=(9, 20), market_band_de=(7, 16),
-      confidence="low", sources=[FIXBUDDY, SKYLINE, CLEANINV_FL, TRUSTLOCAL_FL],
+      confidence="low",
       note_keys=[],
       guided_form=[
           Q("laenge", "Länge", "number", unit="lfm", affects="qty", default=20),
@@ -631,7 +585,7 @@ BODEN_DEEP = [
       label_de="Alten Bodenbelag entfernen", unit="m2",
       setup_hours=(0.6, 1.2), typical_size=(15, 60),
       market_band_at=(6, 16), market_band_de=(6, 18),
-      confidence="medium", sources=[HAUSJOURNAL_TEPPICH, AROUNDHOME_BODEN],
+      confidence="medium",
       note_keys=["staub"],
       guided_form=[
           Q("belagsart", "Bisheriger Belag", "choice", affects="variant",
@@ -656,7 +610,7 @@ BODEN_DEEP = [
       label_de="Untergrund spachteln und ausgleichen", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(15, 60),
       market_band_at=(12, 28), market_band_de=(12, 30),
-      confidence="medium", sources=[DAIBAU_VINYL, AROUNDHOME_BODEN],
+      confidence="medium",
       note_keys=["ausgleich_trocknung"],
       guided_form=[
           Q("hoehe", "Ausgleichshöhe", "choice", affects="variant",
@@ -674,7 +628,7 @@ BODEN_DEEP = [
       label_de="Laminat verlegen", unit="m2",
       setup_hours=(0.8, 1.5), typical_size=(15, 60),
       market_band_at=(15, 30), market_band_de=(15, 32),
-      confidence="high", sources=[DAIBAU_LAMINAT, AROUNDHOME_LAMINAT],
+      confidence="medium",
       note_keys=["untergrund_eben", "dehnungsfuge"],
       guided_form=[Q_UNTERGRUND, Q_VERLEGEART, Q_FBH, Q_TUEREN,
                    Q_BELAG_BAUSEITS],
@@ -692,7 +646,7 @@ BODEN_DEEP = [
       label_de="Vinyl oder Designbelag verlegen", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(15, 55),
       market_band_at=(18, 38), market_band_de=(18, 40),
-      confidence="medium", sources=[DAIBAU_VINYL, AROUNDHOME_BODEN],
+      confidence="medium",
       note_keys=["raumklima"],
       guided_form=[
           Q("verlegung", "Verlegung", "choice", affects="variant",
@@ -716,8 +670,7 @@ BODEN_DEEP = [
       label_de="Parkett verlegen (verklebt)", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(15, 60),
       market_band_at=(30, 60), market_band_de=(32, 65),
-      confidence="medium", sources=[DAIBAU_PARKETTVERLEGUNG, DAIBAU_PARKETT,
-                                    AROUNDHOME_BODEN],
+      confidence="medium",
       note_keys=["ausgleich_teilweise", "raumklima"],
       guided_form=[
           Q("parkettart", "Parkettart", "choice", affects="variant",
@@ -743,10 +696,7 @@ BODEN_DEEP = [
       label_de="Parkett oder Dielen abschleifen und versiegeln", unit="m2",
       setup_hours=(1.5, 2.5), typical_size=(15, 60),
       market_band_at=(25, 50), market_band_de=(25, 55),
-      confidence="medium", sources=[DAIBAU_PARKETT,
-                                    "aroundhome.de/bodenverlegung/parkett-verlegen-kosten "
-                                    "(04.12.2026, DE): Schleifen und Lack 25-55 EUR/m2, "
-                                    "Sockelleisten 7-20 EUR/lfm"],
+      confidence="medium",
       note_keys=["staub", "trocknung_nutzung", "schleifen_restdicke"],
       guided_form=[
           Q("zustand_belag", "Zustand", "choice", affects="variant",
@@ -776,7 +726,7 @@ BODEN_DEEP = [
       label_de="Teppichboden verlegen", unit="m2",
       setup_hours=(0.8, 1.5), typical_size=(15, 60),
       market_band_at=(14, 32), market_band_de=(14, 35),
-      confidence="low", sources=[DAIBAU_TEPPICH, AROUNDHOME_BODEN],
+      confidence="low",
       note_keys=["untergrund_eben"],
       guided_form=[
           Q("verlegung", "Verlegung", "choice", affects="variant",

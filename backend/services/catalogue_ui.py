@@ -1300,3 +1300,23 @@ def localise_estimate(est: dict, lang: str = "de") -> dict:
     # that is six paragraphs long and find nothing.
     out["assumptions"] = "\n".join(_BULLET + n["text"] for n in notes)
     return out
+
+
+# ── Sources on the card (catalogue Wave D, eng-16) ───────────────────────
+def card_sources(job: dict, country: str | None = None) -> list[dict]:
+    """The pages behind this job's band, as the card lists them under
+    "Quellen": the pro's own country first, then the other country's, then
+    pages cited without a figure for this job. Each keeps its URL, the figure
+    as the page gives it (net, gross or unstated: `vat`), the unit, the date
+    and the country.
+
+    The figure stays in German whatever the interface language: it is a
+    quotation from a German-language page, not catalogue wording."""
+    def rank(s):
+        if not s.get("figure"):
+            return 2
+        return 0 if s.get("country") in (country, "AT+DE") else 1
+
+    return [{k: s.get(k, "") for k in ("url", "figure", "unit", "as_of", "vat", "country")}
+            for s in sorted(job.get("sources") or [], key=rank)
+            if isinstance(s, dict) and s.get("url")]

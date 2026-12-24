@@ -409,7 +409,12 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
         "key": j["key"], "trade": j["trade"], "label_de": j["label_de"],
         "label": catalogue_i18n.translate(j["label_de"], lang),
         "unit": j["unit"], "group": j["group"], "segment": j["segment"],
-        "typical_size": j["typical_size"], "confidence": j["confidence"],
+        "typical_size": j["typical_size"],
+        # In the pro's country: a DE band without a German source is "low"
+        # there whatever the job declares (int-08). The card shows
+        # "Richtwert – bitte prüfen" on low and lists the sources (eng-16).
+        "confidence": estimator.confidence_for(j, country),
+        "sources": catalogue_ui.card_sources(j, country),
         "site_visit_required": j["site_visit_required"],
         "quote_mode": j["quote_mode"],
         "emergency_capable": j["emergency_capable"],
@@ -417,7 +422,7 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
         # What the trade charges for this, per unit or as a total. The list
         # showed `typical_size` and nothing else, so a row read "25–90 m2" —
         # a size where a pro scanning for work worth doing expects a price.
-        "market_band": list(j["market_band_at"] if country == "AT" else j["market_band_de"]),
+        "market_band": estimator.net_band(j, country),
         "band_basis": j["band_basis"],
     } for j in found]
 

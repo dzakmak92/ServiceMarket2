@@ -13,14 +13,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
 const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
-        printedCents } = await import(
+        printedCents, needsCheck, sourceRows, fmtAsOf } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
 const backend = join(here, '..', '..', '..', '..', 'backend');
 const dump = execFileSync('python3', ['-c', `
 import json, sys
 sys.path.insert(0, ${JSON.stringify(backend)})
-from services import estimator as E, estimate_breakdown as B
+from services import estimator as E, estimate_breakdown as B, catalogue_ui as U
 out = []
 for j in E.jobs():
     s = E.survey(j["key"])
@@ -34,7 +34,10 @@ for j in E.jobs():
     for c in ("AT", "DE"):
         r = E.estimate(j["key"], full, country=c)
         r["breakdown"] = B.build(j["key"], full, r["answers_applied"], form, country=c)
-        out.append({"key": j["key"], "country": c, "form": form, "est": r})
+        # The /api/estimate/jobs row the card is drawn from (eng-16).
+        row = {"confidence": E.confidence_for(j, c), "sources": U.card_sources(j, c),
+               "declared": j["confidence"]}
+        out.append({"key": j["key"], "country": c, "form": form, "est": r, "row": row})
 print(json.dumps(out))
 `], { maxBuffer: 256 * 1024 * 1024 }).toString();
 const cases = JSON.parse(dump);
@@ -64,6 +67,33 @@ for (const { key, country, form, est } of cases) {
     ok(est.band_basis === 'per_unit', `${key} ${country}: untouched default is over a per-piece band (${b.value.toFixed(2)} vs ${b.band})`);
   }
 }
+
+console.log('\n── Richtwert and Quellen (eng-16) ──');
+const rank = { low: 0, medium: 1, high: 2 };
+let lows = 0;
+for (const { key, country, row, est } of cases) {
+  const rows = sourceRows(row);
+  ok(rows.length === row.sources.length, `${key} ${country}: every source is listed`);
+  ok(rows.every((r) => r.host && !r.host.startsWith('http') && r.url.startsWith('https://')),
+     `${key} ${country}: every source has a site name and an https link`);
+  ok(rows.every((r) => !r.figure || r.asOf), `${key} ${country}: a figure always carries its date`);
+  const firstBare = rows.findIndex((r) => !r.figure);
+  ok(firstBare < 0 || rows.slice(firstBare).every((r) => !r.figure),
+     `${key} ${country}: pages without a figure come last`);
+  ok(rank[row.confidence] <= rank[row.declared], `${key} ${country}: country confidence never above the declared one`);
+  ok(est.job.confidence === row.confidence, `${key} ${country}: the estimate carries the same confidence as the row`);
+  const ownFigures = new Set(row.sources.filter((s) => s.figure && (s.country === country || s.country === 'AT+DE')).map((s) => s.url));
+  if (!ownFigures.size) ok(needsCheck(row), `${key} ${country}: no ${country} figure, so the card says Richtwert`);
+  if (needsCheck(row)) lows++;
+}
+ok(lows > 0, `some offered jobs are marked Richtwert (${lows} job/country pairs)`);
+ok(needsCheck({ confidence: 'low' }) && !needsCheck({ confidence: 'medium' }) && !needsCheck(undefined),
+   'only low is a Richtwert');
+ok(fmtAsOf('2026-06-08') === '08.06.2026' && fmtAsOf('2026-09') === '09/2026'
+   && fmtAsOf('2027') === '2027' && fmtAsOf('') === '' && fmtAsOf('Juni') === '',
+   'dates print as 08.06.2026, 09/2026, 2027');
+ok(sourceRows({ sources: [{ url: 'https://www.daibau.at/x', figure: '5-8', as_of: '2026' }] })[0].host === 'daibau.at',
+   'the site name drops www.');
 
 console.log('\n── like with like ──');
 const six = { market_band: [35, 95], band_basis: 'total', qty: 6 };

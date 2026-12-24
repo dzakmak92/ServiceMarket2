@@ -575,6 +575,17 @@ for j in ALL_JOBS:
                             f"size {j.typical_size}")
 assert not _qty_out, "quantity defaults outside the typical size:\n  " + "\n  ".join(_qty_out)
 
+# Wave D (int-20, E17, E18): the integrity review's rules as hard asserts —
+# rate-key units, answer tables and defaults, dead questions, the shape of
+# every source, confidence no higher than the sources earn, and every band
+# holding at the size the app opens on with gross bands taken net. See
+# harness.py; its allow-lists may only shrink.
+import harness  # noqa: E402
+import sources as _sources  # noqa: E402
+_harness = harness.run(ALL_JOBS)
+assert not _harness, "catalogue harness:\n" + "\n".join(
+    f"  [{rule}] {p}" for rule, ps in _harness.items() for p in ps)
+
 out = {"version": 1, "countries": ["AT","DE"],
        "modifiers": {"condition_uplift": COND_UPLIFT, "condition_setup_add": COND_SETUP_ADD,
                      "access_uplift": ACCESS_UPLIFT,
@@ -610,7 +621,14 @@ for j in JOBS:
         "setup_hours": j.setup_hours, "typical_size": j.typical_size,
         "market_band_at": j.market_band_at, "market_band_de": j.market_band_de,
         "band_basis": j.band_basis, "sources": j.sources,
-        "confidence": j.confidence, "group": j.group, "segment": j.segment,
+        "confidence": j.confidence,
+        # Wave D (E17, int-08, E18): what each country's sources earn (the
+        # declared confidence, capped), which country's sources back each
+        # band ("none" = no figure for either), the VAT the band is in and
+        # the date of its newest figure. Derived in sources.py.
+        "confidence_by_country": _sources.confidence_by_country(j),
+        **_sources.band_meta(j),
+        "group": j.group, "segment": j.segment,
         "messy": j.messy, "emergency_capable": j.emergency_capable,
         "condition_axis": j.condition_axis, "access_axis": j.access_axis,
         "vat_treatment_de": j.vat_de or None,
@@ -686,6 +704,12 @@ for j in out["jobs"]: conf[j["confidence"]]=conf.get(j["confidence"],0)+1
 print(f"\nsite visit required: {len(regie)}/{len(out['jobs'])} "
       f"({100*len(regie)//len(out['jobs'])}%)")
 print("confidence:", conf)
+for _c in ("AT", "DE"):
+    _cc = {}
+    for j in out["jobs"]:
+        _v = j["confidence_by_country"][_c]
+        _cc[_v] = _cc.get(_v, 0) + 1
+    print(f"confidence {_c}:", _cc)
 groups={}
 for j in out["jobs"]: groups[j["group"]]=groups.get(j["group"],0)+1
 print("groups covered:", len(groups))

@@ -7,8 +7,9 @@ about it leaves the pro carrying a risk they did not price.
 Catalogue Wave C (elektrik). Coefficients re-set from the catalogue review
 (catalogue/elektrik/jobs.md, REPORT 4.2) at the Wave B rates, AT 68-115 and
 DE 62-112 EUR/h net. Gross sources are converted at 20 % (AT) and 19 % (DE).
-The sources below were opened by the review (dates as read); the figure each
-job is calibrated on is in the comment above it. fixbuddy.at/was-kostet-
+The sources were opened by the review (dates as read) and are listed per job,
+with their figures, in `sources.py`; the figure each job is calibrated on is
+in the comment above it. fixbuddy.at/was-kostet-
 elektriker (404 in Dec 2026) and daibau.at (404) are no longer cited
 (elek-18).
 """
@@ -16,48 +17,6 @@ from schema import JobType as J, Operation as Op, Question as Q
 
 G, S = "Elektrik", "Elektriker"
 
-SOURCES = {
-    # Wien, one firm's fixed-price list, incl. 20 % USt: Std 118, Anfahrt 69,
-    # Steckdose 89 (weitere 59), Leuchte 69 (weitere 49), LED-Spot 39,
-    # Dimmer/BWM 99, Herd 129, E-Befund 249/329/429 (EFH 590-890),
-    # Sicherungsautomat 79, FI nachrüsten 189, Verteiler teilweise 490-890,
-    # Sicherungskasten Wohnung 1,290-2,490, Wallbox 990-1,490, UP-Neuinstallation
-    # 120-180 EUR/m².
-    "EK": "elektroklar.at/kosten (Preise 2026, inkl. 20 % USt, Wien)",
-    # Elektriker Facharbeiter 92.78-158.00 gross, Ø 121.76 (101.47 net);
-    # Anfahrt eigener Bezirk Ø 78.37 gross (65.31 net).
-    "AKW": "wien.arbeiterkammer.at Handwerkerkosten 2026 (Erhebung 10/2026, inkl. MwSt)",
-    # E-Befund 269 gross for up to 4 Endstromkreise, +19.90 per further one.
-    "EZ": "elektro-zentrum.at/e-befunde (2026, inkl. 20 % USt)",
-    # E-Check / Überprüfung 150-300 EUR pauschal netto; Elektriker 68-115 net.
-    "WF": "werkflow.at/elektriker-kosten (2026, netto)",
-    # Installation EFH 500-3,000; <5 m 500-800; 10-20 m 800-1,500; old board
-    # or >30 m 1,500-3,000+; device 300-2,000 (VAT not stated).
-    "ADAC": "adac.de wallbox-kosten (18.11.2026)",
-    # NYM-J 5x6 mm² 6.99 EUR/m incl. 19 % = 5.87 net.
-    "ES": "elektrikshop.de/nym-j-5x6.html (2026, inkl. 19 % MwSt)",
-    # Altbau incl. Rückbau 60-150 EUR/m², Neubau 50-100 (VAT not stated).
-    "ENBW": "enbw.com Ratgeber Elektrik im Haus erneuern (11.02.2026)",
-    # UV 12 TE incl. Montage 500-900, 24 TE 1,000-1,800; Steckdose UP 80-150.
-    "CI": "clean-invoice.com/wissen/allgemein/elektroinstallation-kosten (2026)",
-    # Per device: 10 Geräte 6-8, 100 Geräte 3-5, 500+ 2-4 EUR.
-    "CIP": "clean-invoice.com/elektropruefung/kosten-und-kalkulation-elektropruefung (11.02.2026)",
-    # Incl. MwSt: Steckdose 50-80 (100-150 with Leitung), Schalter 40-70,
-    # Deckenlampe 60-120, Einbauleuchte 100-200, Herd 80-150, FI 150-300,
-    # Sicherungskasten 800-2,000, Wallbox 500-1,500, Smart Home 300-800.
-    "AG": "auftragsglueck.de/ratgeber/elektriker-kosten (12/2026, inkl. MwSt)",
-    # NRW vendor: Rauchmelder ab 209, LAN ab 119/Dose, Herd 169, Smart Home ab
-    # 669, Gegensprechanlage ab 339/399 (VAT not stated).
-    "AB": "alboush-elektro.de/preise (2026)",
-    # Innung coupon, brutto: E-Check ≤3 Räume 80, ≤6 Räume/EFH 150; 20
-    # ortsveränderliche Geräte 65; Montage Rauchmelder 65.
-    "LPZ": "Leipziger Stadtwerke / Elektro-Innung Gutschein EV44 2026 (brutto)",
-    # EFH 300-1,000; MFH 4 WE without camera from 500 (VAT not stated).
-    "HJT": "hausjournal.net/tuersprechanlage-preise (09.11.2022)",
-    # UP 48.20 EUR/lfm incl. Anfahrt and Dose; AP 27.38 EUR/lfm.
-    "HJS": "hausjournal.net/steckdosen-verlegen-kosten (22.02.2022)",
-}
-_S = SOURCES
 
 Q_BAUJAHR = Q("baujahr", "Baujahr", "number", unit="Jahr", affects="note",
               help_de="Vor 1965: oft ohne Schutzleiter. Vor 1990: kein FI.")
@@ -83,7 +42,6 @@ ELEKTRIK_DEEP = [
       setup_hours=(0.5, 0.9), typical_size=(1, 1),
       market_band_at=(140, 380), market_band_de=(150, 400), band_basis="total",
       confidence="medium", emergency_capable=True,
-      sources=[_S["AKW"], _S["EK"], _S["AB"]],
       note_keys=["e_befund", "folgearbeiten_nach_aufwand"],
       guided_form=[
           Q("symptom", "Symptom", "choice", affects="variant",
@@ -111,7 +69,7 @@ ELEKTRIK_DEEP = [
       label_de="E-Befund / Anlagenüberprüfung", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(150, 350), market_band_de=(160, 380), band_basis="total",
-      confidence="medium", sources=[_S["EZ"], _S["EK"], _S["WF"], _S["LPZ"]],
+      confidence="medium",
       note_keys=["befund_maengel_extra", "befund_intervall"],
       guided_form=[
           Q("objekt", "Objekt", "choice", affects="variant",
@@ -145,7 +103,7 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Prüfung ortsveränderlicher Geräte", unit="Stk",
       setup_hours=(0.4, 0.7), typical_size=(10, 60),
       market_band_at=(4, 12), market_band_de=(4, 12), confidence="medium",
-      sources=[_S["CIP"], _S["LPZ"]], note_keys=["befund_intervall", "pruefplakette"],
+      note_keys=["befund_intervall", "pruefplakette"],
       guided_form=[Q("anzahl", "Anzahl Geräte", "number", unit="Stk", default=25,
                      affects="qty")],
       operations=[Op("pruefung", "Prüfung und Kennzeichnung", "Stk", (0.03, 0.06)),
@@ -159,7 +117,7 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Schalter oder Steckdose tauschen", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 8),
       market_band_at=(45, 120), market_band_de=(40, 110), band_basis="per_unit",
-      confidence="medium", sources=[_S["EK"], _S["AG"]], note_keys=["e_befund"],
+      confidence="medium", note_keys=["e_befund"],
       guided_form=[Q("anzahl", "Anzahl", "number", unit="Stk", default=1, affects="qty"),
                    Q_ALTANLAGE],
       operations=[Op("tausch", "Einsatz tauschen und prüfen", "Stk", (0.25, 0.45)),
@@ -176,7 +134,7 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Leuchte montieren", unit="Stk",
       setup_hours=(0.4, 1.0), typical_size=(1, 6),
       market_band_at=(55, 160), market_band_de=(58, 170), band_basis="per_unit",
-      confidence="medium", sources=[_S["EK"], _S["AG"]],
+      confidence="medium",
       note_keys=["untergrund_tragfaehig", "leuchte_bauseits"],
       guided_form=[Q("art", "Art", "choice", affects="variant",
                      options=[("deckenleuchte", "Deckenleuchte"),
@@ -199,7 +157,7 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Einbauspots setzen (Decke)", unit="Stk",
       setup_hours=(0.4, 0.7), typical_size=(2, 12),
       market_band_at=(32, 90), market_band_de=(32, 90), band_basis="per_unit",
-      confidence="low", sources=[_S["EK"], _S["AG"]],
+      confidence="low",
       note_keys=["e_befund", "leuchte_bauseits"],
       guided_form=[
           Q("anzahl", "Anzahl Spots", "number", unit="Stk", default=6, affects="qty"),
@@ -224,7 +182,7 @@ ELEKTRIK_DEEP = [
       label_de="Rauchwarnmelder montieren", unit="Stk",
       setup_hours=(0.18, 0.32), typical_size=(2, 8),
       market_band_at=(35, 95), market_band_de=(38, 100), band_basis="per_unit",
-      confidence="medium", sources=[_S["LPZ"], _S["AB"]], note_keys=["rauchmelder_pflicht"],
+      confidence="medium", note_keys=["rauchmelder_pflicht"],
       guided_form=[Q("anzahl", "Anzahl Räume", "number", unit="Stk", default=3,
                      affects="qty"),
                    Q("vernetzt", "Funkvernetzt?", "bool", affects="variant",
@@ -244,7 +202,7 @@ ELEKTRIK_DEEP = [
       label_de="Außensteckdose setzen (IP44)", unit="Stk",
       setup_hours=(0.4, 0.8), typical_size=(1, 3),
       market_band_at=(180, 450), market_band_de=(190, 480), band_basis="total",
-      confidence="low", sources=[_S["EK"], _S["HJS"]], note_keys=["e_befund"],
+      confidence="low", note_keys=["e_befund"],
       # The penetration is its own operation (`durchfuehrung`), so answering
       # "no" removes that operation; it used to carry a 20-45 % uplift on the
       # default answer instead, which priced the hole twice and left it in
@@ -274,7 +232,7 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Herd- oder Kochfeldanschluss", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(90, 260), market_band_de=(95, 280), band_basis="total",
-      confidence="medium", sources=[_S["EK"], _S["AG"], _S["AB"]],
+      confidence="medium",
       note_keys=["e_befund", "anschluss_konzessioniert"],
       guided_form=[Q("vorhanden", "Herdanschlussdose vorhanden?", "bool",
                      affects="variant", default=True,
@@ -295,7 +253,7 @@ ELEKTRIK_DEEP = [
       label_de="Netzwerkdose setzen (Cat 6a)", unit="Stk",
       setup_hours=(0.3, 0.55), typical_size=(1, 8),
       market_band_at=(120, 320), market_band_de=(130, 340), band_basis="per_unit",
-      confidence="low", sources=[_S["AB"], _S["CI"]], note_keys=["messprotokoll_netzwerk"],
+      confidence="low", note_keys=["messprotokoll_netzwerk"],
       guided_form=[Q("anzahl", "Anzahl Dosen", "number", unit="Stk", default=2,
                      affects="qty"),
                    Q("laenge", "Durchschnittliche Leitungslänge", "number", unit="lfm",
@@ -324,7 +282,7 @@ ELEKTRIK_DEEP = [
       label_de="Wallbox installieren (11 kW)", unit="Stk",
       setup_hours=(0.6, 1.2), typical_size=(1, 1),
       market_band_at=(500, 1500), market_band_de=(550, 1600), band_basis="total",
-      confidence="medium", sources=[_S["ADAC"], _S["EK"], _S["ES"]],
+      confidence="medium",
       note_keys=["netzbetreiber_meldung", "foerderung", "lastmanagement"],
       guided_form=[
           Q("entfernung", "Entfernung Verteiler zur Wallbox", "number", unit="lfm",
@@ -372,7 +330,7 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Verteiler erweitern (einzelne Stromkreise)", unit="Stk",
       setup_hours=(0.5, 1.0), typical_size=(1, 1),
       market_band_at=(220, 650), market_band_de=(240, 700), band_basis="total",
-      confidence="medium", sources=[_S["EK"], _S["AG"]], note_keys=["abschaltung", "e_befund"],
+      confidence="medium", note_keys=["abschaltung", "e_befund"],
       guided_form=[Q("stromkreise", "Neue Stromkreise", "number", unit="Stk",
                      default=2, affects="variant"),
                    Q("platz", "Platz im Verteiler?", "bool", affects="note",
@@ -394,7 +352,6 @@ ELEKTRIK_DEEP = [
       market_band_at=(85, 180), market_band_de=(90, 190), confidence="medium",
       # No `e_befund` ("Elektrobefund … nicht enthalten"): the job ends with
       # its own "Messung, Befund, Übergabe" position.
-      sources=[_S["EK"], _S["ENBW"], _S["CI"], _S["AG"]],
       note_keys=["staub", "koordination_gewerke", "abschaltung"],
       guided_form=[
           Q("wohnflaeche", "Wohnfläche", "number", unit="m2", default=75, affects="qty"),
@@ -434,7 +391,7 @@ ELEKTRIK_DEEP = [
       label_de="Smart-Home-Nachrüstung (Schalter/Jalousie)", unit="Stk",
       setup_hours=(0.5, 1.0), typical_size=(3, 15),
       market_band_at=(110, 300), market_band_de=(120, 320), band_basis="per_unit",
-      confidence="low", sources=[_S["AG"], _S["AB"]], note_keys=["system_bindung"],
+      confidence="low", note_keys=["system_bindung"],
       guided_form=[Q("anzahl", "Anzahl Punkte", "number", unit="Stk", default=6,
                      affects="qty"),
                    Q("neutral", "Neutralleiter in der Dose vorhanden?", "choice",
@@ -464,7 +421,7 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Gegensprech-/Videoanlage tauschen", unit="Stk",
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
       market_band_at=(450, 1400), market_band_de=(480, 1500), band_basis="total",
-      confidence="low", sources=[_S["HJT"], _S["AB"]], note_keys=["bestandsleitung_nutzbar"],
+      confidence="low", note_keys=["bestandsleitung_nutzbar"],
       guided_form=[Q("parteien", "Anzahl Parteien", "number", unit="Stk", default=1,
                      affects="variant",
                      help_de="Je Partei eine Innenstation; die Außenstation ist eine."),

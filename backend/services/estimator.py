@@ -62,7 +62,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
 
-from services import answer_match, catalogue_i18n, op_quantity
+from services import answer_match, catalogue_i18n, op_quantity, tax_rules
 
 logger = logging.getLogger(__name__)
 
@@ -1431,7 +1431,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         "job": {
             "key": job["key"], "label_de": job["label_de"], "unit": job["unit"],
             "trade": job["trade"], "group": job["group"], "segment": job["segment"],
-            "confidence": job["confidence"],
+            "confidence": confidence_for(job, country),
             "site_visit_required": job["site_visit_required"],
             "quote_mode": job["quote_mode"],
             # `small_job_premium` is no longer echoed (mal-13): it is a
@@ -1515,7 +1515,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # live reference into the process-wide catalogue: one `r["market_band"][0] = 999`
         # anywhere and every later estimate for that job carried it, for the
         # life of the process.
-        "market_band": list(job["market_band_at"] if country == "AT" else job["market_band_de"]),
+        "market_band": net_band(job, country),
         "band_basis": job["band_basis"],
         "lines": lines,
         "notes": notes,
@@ -1524,6 +1524,32 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # 0 % in this country whatever the business's standard rate is.
         "vat_treatment": vat_treatment,
     }
+
+
+def confidence_for(job: dict, country: Optional[str] = None) -> str:
+    """How far this job's band can be trusted in `country` (E17, int-08):
+    the declared confidence, capped by what that country's own sources earn
+    (`confidence_by_country`, derived in tools/catalogue/sources.py). A DE
+    band backed only by Austrian pages is "low" in Germany. Without a
+    country, the declared one."""
+    by = job.get("confidence_by_country") or {}
+    return by.get(country) or job["confidence"]
+
+
+def net_band(job: dict, country: str = "AT") -> Optional[list]:
+    """The job's market band in `country`, net (E18). Every figure it is held
+    against is net, so a band recorded as gross (`band_vat`, written by
+    export.py) is divided by the country's standard rate (tax_rules.RATES).
+    The catalogue's bands are net or of unstated VAT today; this keeps the
+    check honest for one that is not. A new list each call: the result is
+    handed to callers who may change it."""
+    band = job["market_band_at"] if country == "AT" else job["market_band_de"]
+    if not band:
+        return None
+    if (job.get("band_vat") or {}).get(country) == "gross":
+        f = 1 + tax_rules.RATES[country]["standard"] / 100
+        return [round(band[0] / f, 2), round(band[1] / f, 2)]
+    return list(band)
 
 
 def app_open_qty(job: dict) -> float:
@@ -1548,7 +1574,7 @@ def band_check(job_key: str, country: str = "AT") -> Optional[dict]:
     job = get_job(job_key)
     if not job:
         raise LookupError(f"Unknown job type: {job_key}")
-    band = job["market_band_at"] if country == "AT" else job["market_band_de"]
+    band = net_band(job, country)
     if not band:
         return None
     qty = app_open_qty(job)
@@ -1842,10 +1868,11 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
         key=lambda t: TIER_ORDER.get(t, 0))
 
     return {
-        "job": {k: job[k] for k in (
+        "job": {**{k: job[k] for k in (
             "key", "trade", "label_de", "unit", "group", "segment", "confidence",
             "typical_size", "band_basis", "site_visit_required", "quote_mode",
             "messy", "emergency_capable")},
+            "confidence": confidence_for(job, country)},
         "tiers_differ": len(tiers_present) > 1,
         "tiers_present": tiers_present,
         "form": form,

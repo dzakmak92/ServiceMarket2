@@ -23,8 +23,6 @@ FAHRZEUGE = [
       setup_hours=(0.2, 0.4), typical_size=(1, 1),
       market_band_at=(120, 320), market_band_de=(130, 340), band_basis="total",
       confidence="low",
-      sources=["ooe.arbeiterkammer.at Werkstätten-Preise (23.09.2026): Mechaniker-"
-               "Stundensatz Ø 139 EUR (50-225.90), VAT not stated, AT"],
       note_keys=["aw_modellabhaengig", "altoel_entsorgung"],
       guided_form=GF["kfz.service_klein"],
       operations=[
@@ -45,8 +43,6 @@ FAHRZEUGE = [
       setup_label_de="Fahrzeugannahme und Dokumentation",
       market_band_at=(50, 120), market_band_de=(55, 130), band_basis="total",
       confidence="medium",
-      sources=["adac.de/…/kosten-radwechsel (30.10.2026): Räderwechsel in der Werkstatt "
-               "ca. 100 EUR und mehr; RDKS anlernen 20-50 EUR, DE"],
       note_keys=["rdks_sensoren"],
       guided_form=GF["kfz.reifenwechsel"],
       operations=[Op("wechsel", "Räder umstecken und Luftdruck prüfen", "Stk", (0.3, 0.5))]),
@@ -65,11 +61,6 @@ FAHRZEUGE = [
       setup_hours=(0.1, 0.2), typical_size=(1, 1),
       market_band_at=(51, 126), market_band_de=(51, 126), band_basis="total",
       confidence="low",
-      sources=["stuttgarter-zeitung.de Preisvergleich Fahrradinspektion (Canyon-Erhebung "
-               "März/April 2026): Standardinspektion Ø 82.35 EUR, 49.30-114.30, ohne "
-               "Material, gross, DE",
-               "bike-magazin.de Leitfaden zur Fahrrad-Reparatur (31.10.2025): Ø 85 EUR/h, "
-               "max. ca. 120, DE"],
       note_keys=["verschleissteile_extra"],
       guided_form=GF["fahrrad.service"],
       operations=[

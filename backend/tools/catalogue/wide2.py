@@ -82,51 +82,11 @@ GARTEN = [
 # ══ Fenster & Türen (287) ═════════════════════════════════════════════
 #
 # Wave C (mon-03, mon-04, mon-06, mon-07, mon-17): re-coefficiented to the
-# market sources below and given guided forms. Gross figures are converted at
+# market sources (`sources.py`) and given guided forms. Gross figures are converted at
 # 20 % (AT) / 19 % (DE); a source that does not state its VAT is treated as
 # gross, which is the conservative reading for a consumer guide. What each
 # answer costs, and where that comes from, is in `pricing.py` under
 # "Fenster & Glaser".
-SRC_FENSTER = [
-    "daibau.at/baukostenrechner/fenster (2026, MwSt. nicht angegeben): "
-    "Kunststoff 200-350 EUR/m²; Holz +30 %, Holz-Alu +60 %, Alu bis +100 %; "
-    "1 Fenster 90x120 540-900, Kellerfenster 60x80 405-675, 10 Fenster "
-    "Feldkirch 5.400-9.000",
-    "clean-invoice.com/wissen/allgemein/fenster-austauschen-kosten (Stand "
-    "23.12.2026, MwSt. nicht angegeben): Kunststoff 3-fach 600-1.000 je "
-    "Fenster inkl. Aus- und Einbau; 3-fach +80-150 gegenüber 2-fach; "
-    "Fensterbank innen und außen 40-100",
-    "Saarland Energieberatung, Fachinformation Fenstertausch (09/2025, brutto): "
-    "2-fach Kunststoff 400-700, 3-fach 600-1.000 inkl. Einbau",
-    "aroundhome.de Fenster austauschen (29.09.2025, brutto): Element 270-630, "
-    "Einbau 100-200, Demontage 50-100, Entsorgung 20-30",
-]
-SRC_ROLLLADEN = [
-    "aroundhome.de Aufsatzrollladen (16.05.2025, brutto): Nachrüstung 250-650 je "
-    "einfachem Fenster inkl. Montage; elektrisch ab 350 (PVC) bzw. 630; PVC ab "
-    "200, Alu ab 230; Aufsatzkasten nur mit Fenstertausch, Nachrüstung als "
-    "Vorbaurollladen",
-    "clean-invoice.com/wissen/allgemein/fenster-austauschen-kosten (Stand "
-    "23.12.2026, MwSt. nicht angegeben): Vorbaurollladen 200-500, Rollladenmotor "
-    "150-350",
-    "meister-job Rollladen reparieren (09/2026, MyHammer-Daten, brutto): Panzer "
-    "PVC 20-50 EUR/m², Alu 40-80 EUR/m²",
-]
-SRC_MARKISE = [
-    "meister-job Markise anbringen (09/2026, brutto): Montage 300-800 pauschal; "
-    "Elektriker-Anschluss ca. 125; Gelenkarm Material 300-1.800, Fachhandel ab "
-    "ca. 1.540; Kassette 700-4.500",
-    "toom Gelenkarm-Markise montieren (2026, brutto): ab 349 bis 300x200, ohne "
-    "Anfahrt und ohne Motor",
-]
-SRC_GLAS = [
-    "trustlocal.de Glaser-Kosten (aktualisiert 02.09.2026, netto): Glaser 45-75 "
-    "EUR/h; 2-fach Isolierglas 95-140 EUR/m², 3-fach 140-220; Standardfenster "
-    "80x120 175-360; Beispiel 1,2 m² 2-fach 314 netto (Glas 144, Zuschnitt 35, "
-    "1,5 h x 60, Anfahrt 25, Entsorgung 20)",
-    "AK Wien, Erhebung Handwerkerkosten 2026 (brutto): Glaser Facharbeiter Ø "
-    "106,09 EUR/h (84-143,40), um 20 Uhr Ø 166,24",
-]
 
 FENSTER = [
     # 0.6-1.2 h Ausbau, 1.8-3.0 h Einbau, 0.5-1.2 h Laibung and an element of
@@ -138,7 +98,7 @@ FENSTER = [
       segment="Türen- & Fensterbau", label_de="Fenster tauschen (Kunststoff, 2-flg)",
       unit="Stk", setup_hours=(1.0, 2.0), typical_size=(1, 8),
       market_band_at=(450, 950), market_band_de=(450, 950), band_basis="total",
-      confidence="medium", sources=SRC_FENSTER,
+      confidence="medium",
       note_keys=["aufmass_vor_fertigung", "laibung_nacharbeit",
                  "altbauteil_entsorgung", "element_enthalten"],
       operations=[
@@ -187,7 +147,7 @@ FENSTER = [
       label_de="Vorbaurollladen (Rollbalken) nachrüsten, elektrisch",
       unit="Stk", setup_hours=(0.8, 1.5), typical_size=(1, 6),
       market_band_at=(290, 720), market_band_de=(290, 720), band_basis="total",
-      confidence="medium", sources=SRC_ROLLLADEN,
+      confidence="medium",
       note_keys=["aufmass_vor_fertigung", "element_enthalten"],
       operations=[
           Op("element", "Vorbaurollladen (Kasten, Panzer, Antrieb)", "Stk",
@@ -216,7 +176,7 @@ FENSTER = [
       label_de="Gelenkarmmarkise liefern und montieren",
       unit="Stk", setup_hours=(1.0, 1.8), typical_size=(1, 2),
       market_band_at=(1400, 3800), market_band_de=(1500, 4000), band_basis="total",
-      confidence="low", sources=SRC_MARKISE,
+      confidence="low",
       note_keys=["untergrund_tragfaehig", "windklasse", "element_enthalten"],
       operations=[
           Op("markise", "Markise in der gewählten Ausführung", "Stk", (0.0, 0.0), kind="material",
@@ -255,7 +215,7 @@ FENSTER = [
       setup_hours=(0.5, 0.8), typical_size=(1, 4), messy=False,
       emergency_capable=True,
       market_band_at=(260, 700), market_band_de=(175, 360), band_basis="total",
-      confidence="medium", sources=SRC_GLAS,
+      confidence="medium",
       note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung"],
       operations=[
           Op("ausbau", "Altglas ausbauen", "Stk", (0.3, 0.6),
@@ -294,11 +254,6 @@ DACH = [
       unit="m2", setup_hours=(3.0, 6.0), typical_size=(80, 250),
       # Review band (jobs.md §1) around the BKI net mean of 130.
       market_band_at=(90, 160), market_band_de=(95, 170), confidence="medium",
-      sources=["BKI Q3/2026 via schwaebisch-hall.de/ratgeber/…/dachsanierung-kosten.html: "
-               "Abbruch 57 + Lattung 26 + Unterspann 14 + Falzziegel 58 = 155 EUR/m² gross "
-               "(≈130 net), DE",
-               "infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Dach neu eindecken "
-               "ca. 130 EUR/m², AT, VAT not stated"],
       # `abtransport` comes from the Altdeckung answer now: a fibre-cement
       # roof is not carted away by this job. `asbest_vor_1990` spoke of floor
       # adhesive; the fibre-cement answer says what is true of a roof.
@@ -327,10 +282,6 @@ DACH = [
       # Review band (jobs.md §2): BKI net ≈113 + 14 Abbruch per m of gutter;
       # infina ≈120 EUR/lfm incl. Montage.
       market_band_at=(70, 140), market_band_de=(75, 150), confidence="medium",
-      sources=["BKI Q3/2026 via schwaebisch-hall.de: Entwässerung horizontal 135, vertikal "
-               "125, Abbruch 17 EUR/m gross, DE",
-               "infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Dachrinne 10 m inkl. "
-               "Montage ab ca. 1.200 EUR, AT"],
       note_keys=["geruest_erforderlich", "witterung"],
       guided_form=GF["dach.rinne"],
       operations=[
@@ -355,8 +306,6 @@ DACH = [
       # Band per the review (REPORT 4.2): mit Dämmung 100-160 EUR/m²; nur
       # Abdichtung 45-80 is reached by the `fd_umfang` answer.
       market_band_at=(100, 160), market_band_de=(100, 160), confidence="medium",
-      sources=["infina.at/ratgeber/dachsanierung-kosten (06.08.2026): Flachdach-Abdichtung "
-               "ca. 60 EUR/m², mit Dämmung ca. 120 EUR/m², AT, VAT not stated"],
       # geb-06: what is removed and carted away depends on the Umfang answer;
       # its notes (`abtransport` / `rueckbau_nicht_enthalten`) come from it.
       note_keys=["gefaelle", "witterung"],
@@ -389,11 +338,6 @@ DACH = [
       # i.e. gross): Gas-Brennwert 30-70, Öl 100-180, Kaminofen 80-150 EUR.
       market_band_at=(45, 120), market_band_de=(50, 130), band_basis="total",
       confidence="medium",
-      sources=["Kehrtarif Wien 2026, LGBl. für Wien Nr. 66/2025 (ris.bka.gv.at): "
-               "Mindestjahrestarif 79.77 EUR incl. USt; Meister 16.49, Geselle 12.91 EUR "
-               "je ¼ h incl. USt, AT (Wien)",
-               "42watt.de/magazin/schornsteinfeger-kosten (22.12.2026): Gas-Brennwert 30-70, "
-               "Öl 100-180, Kaminofen 80-150 EUR/Jahr, DE"],
       note_keys=["behoerdlich_vorgeschrieben"],
       setup_label_de="Anfahrt",
       operations=[Op("kehrung", "Kehrung und Abgasmessung", "Stk", (0.4, 0.9))]),

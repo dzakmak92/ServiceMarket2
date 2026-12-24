@@ -2,6 +2,7 @@ import sys; sys.path.insert(0, '.')
 import axes
 import economics
 import pricing
+import sources
 from extra_forms import EXTRA_FORMS
 from schema import validate_questions
 from maler_deep import MALER_DEEP
@@ -94,6 +95,11 @@ economics.apply(ALL_JOBS)
 # any more; its fitted price is kept by folding that uplift into its own
 # hours once, here, after every operation is in place (see `axes.py`).
 NONE_AXIS_FOLDED = axes.fold_none_axis_uplift(ALL_JOBS)
+
+# The structured sources (Wave D, E17): every job's pages, figures, dates and
+# VAT, kept in one table so the whole catalogue's evidence can be read and
+# checked in one place (see `sources.py`; export.py derives confidence from it).
+sources.apply(ALL_JOBS)
 
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every

@@ -78,6 +78,44 @@ export function bandReading(est, net) {
   return { value, band, perPiece, verdict };
 }
 
+/* ── How far the band can be trusted (catalogue Wave D, eng-16) ──────────
+
+   `confidence` on a /api/estimate/jobs row is the job's, capped by what the
+   pro's own country's sources earn: "low" means no page with a figure for
+   this work backs the band there. The card says so — "Richtwert – bitte
+   prüfen" — instead of drawing a green "im Band" that looks as sure as a
+   corroborated one. */
+
+/** Whether the card marks this job's band as a guide value to check. */
+export const needsCheck = (job) => job?.confidence === 'low';
+
+/** A source's date as people write it: 08.06.2026, 06/2026, 2026. */
+export function fmtAsOf(asOf) {
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(asOf || '');
+  if (!m) return '';
+  if (m[3]) return `${m[3]}.${m[2]}.${m[1]}`;
+  if (m[2]) return `${m[2]}/${m[1]}`;
+  return m[1];
+}
+
+/**
+ * The "Quellen" rows: each page's site name, the figure it gives for this
+ * work as written there, its unit and its date. The server orders them (the
+ * pro's country first, pages without a figure last); this keeps that order.
+ */
+export function sourceRows(job) {
+  return (job?.sources || []).filter((s) => s && s.url).map((s) => {
+    let host = s.url;
+    try {
+      host = new URL(s.url).hostname.replace(/^www\./, '');
+    } catch (e) {
+      /* not a URL the browser can parse: show it as it is */
+    }
+    return { url: s.url, host, figure: s.figure || '', unit: s.unit || '',
+             asOf: fmtAsOf(s.as_of), country: s.country || '' };
+  });
+}
+
 /* ── Wave B: one visit, charged once ─────────────────────────────────────
 
    The estimator marks what a line is (`line_role`): the setup line, the
