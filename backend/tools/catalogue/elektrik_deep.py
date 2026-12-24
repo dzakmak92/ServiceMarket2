@@ -217,7 +217,7 @@ ELEKTRIK_DEEP = [
                   # 9-28 EUR times the Dimmer surcharge (+40-90 %). elektroklar
                   # prices a Dimmer 30 EUR gross above a switch.
                   Op("dimmer", "Dimmer setzen", "Stk", (0.25, 0.45),
-                     material_per_unit=(12.6, 53.2), per_job=True, optional=True)]),
+                     material_per_unit=(12.6, 53.2), qty_from="once", optional=True)]),
 
     # Per piece (E5). The AT legal note is in export.py (elek-12).
     J(key="elektrik.rauchmelder", trade="elektrik", group=G, segment=S, messy=False,
@@ -260,11 +260,11 @@ ELEKTRIK_DEEP = [
       operations=[Op("durchfuehrung", "Wanddurchführung herstellen", "Stk", (0.5, 1.0),
                      debris_kg_per_unit=(3, 10)),
                   Op("leitung", "Zuleitung verlegen", "lfm", (0.08, 0.15),
-                     material_per_unit=(2, 4), qty_from="entfernung"),
+                     material_per_unit=(2, 4), qty_from="each:entfernung"),
                   Op("dose", "Dose setzen und anschließen", "Stk", (0.4, 0.8),
                      material_per_unit=(22, 55)),
                   Op("fi", "FI-Schutzschalter 30 mA ergänzen", "Stk", (0.5, 0.5),
-                     material_per_unit=(40, 60), per_job=True, optional=True)]),
+                     material_per_unit=(40, 60), qty_from="once", optional=True)]),
 
     # elek-16: "keine Dose vorhanden" printed "nicht im Angebot enthalten" and
     # priced the same 154 EUR. It now adds the review's Zuleitung position
@@ -302,11 +302,11 @@ ELEKTRIK_DEEP = [
                      default=12, affects="variant",
                      help_de="Je Dose, vom Verteiler oder Patchfeld bis zur Dose.")],
       operations=[Op("schlitz", "Schlitz fräsen und schließen", "lfm", (0.02, 0.04),
-                     qty_from="laenge"),
+                     qty_from="each:laenge"),
                   Op("leitung", "Datenleitung verlegen", "lfm", (0.02, 0.04),
-                     material_per_unit=(1.2, 2.5), qty_from="laenge"),
+                     material_per_unit=(1.2, 2.5), qty_from="each:laenge"),
                   Op("kanal", "Kabelkanal bzw. Leerrohr", "lfm", (0.0, 0.0), kind="material",
-                     material_per_unit=(1.50, 4.00), qty_from="laenge", optional=True),
+                     material_per_unit=(1.50, 4.00), qty_from="each:laenge", optional=True),
                   Op("dose", "Dose setzen und auflegen", "Stk", (0.30, 0.45),
                      material_per_unit=(15, 35)),
                   Op("messung", "Messung und Protokoll", "Stk", (0.1, 0.2))]),
@@ -344,7 +344,7 @@ ELEKTRIK_DEEP = [
           Q("liefern", "Wallbox mitliefern?", "bool", affects="variant",
             default=False, note_if={False: "wallbox_bauseits"})],
       operations=[Op("zuleitung", "Zuleitung 5×6 mm² verlegen", "lfm", (0.12, 0.20),
-                     material_per_unit=(7, 9), qty_from="entfernung"),
+                     material_per_unit=(7, 9), qty_from="each:entfernung"),
                   # Split from one "Absicherung und FI" line with 0.8-1.6 h and
                   # 120-280 EUR, unchanged in sum when the FI is needed.
                   Op("absicherung", "Absicherung (LS) im Verteiler", "Stk", (0.5, 1.0),
@@ -380,7 +380,7 @@ ELEKTRIK_DEEP = [
       operations=[Op("fi", "FI-Schutzschalter nachrüsten", "Stk", (1.0, 1.5),
                      material_per_unit=(45, 110)),
                   Op("montage", "Leitungsschutzschalter setzen und verdrahten", "Stk",
-                     (0.3, 0.5), material_per_unit=(8, 25), qty_from="stromkreise"),
+                     (0.3, 0.5), material_per_unit=(8, 25), qty_from="each:stromkreise"),
                   Op("pruefung", "Prüfung und Beschriftung", "Stk", (0.4, 0.7))]),
 
     # elek-05. Labour x0.75 since Wave B. Wave C: the option labels were one
@@ -416,7 +416,7 @@ ELEKTRIK_DEEP = [
                   Op("verteiler", "Verteiler neu", "m2", (0.045, 0.09),
                      material_per_unit=(6, 14)),
                   Op("uess", "Überspannungsschutz Typ 1+2", "Stk", (0.0, 0.0),
-                     kind="material", material_per_unit=(150, 300), per_job=True),
+                     kind="material", material_per_unit=(150, 300), qty_from="once"),
                   Op("geraete", "Schalter, Steckdosen, Auslässe", "m2", (0.105, 0.195),
                      material_per_unit=(9, 22)),
                   Op("verschliessen", "Schlitze verschließen", "m2", (0.105, 0.195),
@@ -443,7 +443,7 @@ ELEKTRIK_DEEP = [
                      default="unbekannt",
                      note_if={"unbekannt": "neutralleiter_noetig"})],
       operations=[Op("gateway", "Zentrale bzw. Gateway einrichten", "Stk", (0.5, 1.0),
-                     material_per_unit=(80, 250), per_job=True),
+                     material_per_unit=(80, 250), qty_from="once"),
                   Op("montage", "Aktoren setzen und einlernen", "Stk", (0.38, 0.75)),
                   Op("neutralleiter", "Neutralleiter zur Schalterdose ergänzen", "Stk",
                      (0.3, 0.6), optional=True),
@@ -477,7 +477,7 @@ ELEKTRIK_DEEP = [
                   Op("aussenstation", "Außenstation setzen und anschließen", "Stk",
                      (1.0, 2.0), material_per_unit=(150, 600)),
                   Op("innenstation", "Innenstation je Partei", "Stk", (0.4, 0.8),
-                     material_per_unit=(60, 250), qty_from="parteien"),
+                     material_per_unit=(60, 250), qty_from="each:parteien"),
                   Op("inbetriebnahme", "Inbetriebnahme und Funktionsprüfung", "Stk",
                      (0.5, 1.0))]),
 ]

@@ -898,6 +898,200 @@ QUESTIONS: dict[str, dict[str, str]] = {
         "en": 'The quote covers a garden drain. Drainage protecting a building is designed and sized to DIN 4095.', "tr": 'Teklif bahçe drenajı içindir. Binaları korumaya yönelik drenaj DIN 4095 uyarınca planlanır ve boyutlandırılır.',
         "es": 'La oferta es para un drenaje de jardín. Un drenaje para proteger edificios se proyecta y dimensiona según DIN 4095.'},
     # ── end Garten, catalogue Wave C ──
+    # ── Fliesen und Boden (also Trockenbau, Abriss, Maurer, Steinmetz), catalogue Wave C ──
+    'Fußbodenheizung im Boden': {
+        "en": 'Underfloor heating in the floor', "tr": 'Zeminde yerden ısıtma',
+        "es": 'Suelo radiante en el suelo'},
+    'Davon abzudichten (Spritzwasserbereich)': {
+        "en": 'Of which to waterproof (splash zone)', "tr": 'Bunun su yalıtımı yapılacak kısmı (sıçrama bölgesi)',
+        "es": 'De ello, a impermeabilizar (zona de salpicaduras)'},
+    'Kantenprofile an Außenecken': {
+        "en": 'Edge trims on external corners', "tr": 'Dış köşelerde kenar profilleri',
+        "es": 'Perfiles de canto en esquinas exteriores'},
+    'Bohrungen und Ausschnitte': {
+        "en": 'Holes and cut-outs', "tr": 'Delikler ve kesimler',
+        "es": 'Taladros y recortes'},
+    'Fugenmaterial': {
+        "en": 'Grout type', "tr": 'Derz malzemesi',
+        "es": 'Material de junta'},
+    'Treppenform': {
+        "en": 'Shape of the stairs', "tr": 'Merdiven şekli',
+        "es": 'Forma de la escalera'},
+    'Fliesenformat': {
+        "en": 'Tile size', "tr": 'Fayans ebadı',
+        "es": 'Formato de la baldosa'},
+    'Parkettart': {
+        "en": 'Type of parquet', "tr": 'Parke türü',
+        "es": 'Tipo de parquet'},
+    'Sockelleisten ab- und wieder anbauen': {
+        "en": 'Remove and refit the skirting boards', "tr": 'Süpürgelikleri söküp yeniden takma',
+        "es": 'Desmontar y volver a montar los rodapiés'},
+    'Beplankung': {
+        "en": 'Boarding', "tr": 'Kaplama',
+        "es": 'Placado'},
+    'Oberflächengüte': {
+        "en": 'Finish level', "tr": 'Yüzey kalitesi',
+        "es": 'Nivel de acabado'},
+    'Türöffnungen': {
+        "en": 'Door openings', "tr": 'Kapı boşlukları',
+        "es": 'Huecos de puerta'},
+    'Wandart': {
+        "en": 'Type of wall', "tr": 'Duvar türü',
+        "es": 'Tipo de muro'},
+    'Wand im Spritzwasserbereich': {
+        "en": 'Wall in the splash zone', "tr": 'Sıçrama bölgesindeki duvar',
+        "es": 'Pared en zona de salpicaduras'},
+    'Bodengleiche Dusche': {
+        "en": 'Level-access shower', "tr": 'Zemin hizası duş',
+        "es": 'Ducha a ras de suelo'},
+    'Öffentlich, gewerblich oder Dampfbad': {
+        "en": 'Public, commercial or steam room', "tr": 'Umumi, ticari veya buhar odası',
+        "es": 'Público, comercial o baño de vapor'},
+    'Zementfuge': {
+        "en": 'Cement grout', "tr": 'Çimento derz',
+        "es": 'Junta de cemento'},
+    'Epoxidharzfuge': {
+        "en": 'Epoxy grout', "tr": 'Epoksi derz',
+        "es": 'Junta epoxi'},
+    'Gerade': {
+        "en": 'Straight', "tr": 'Düz',
+        "es": 'Recta'},
+    'Viertelgewendelt': {
+        "en": 'Quarter-turn', "tr": 'Çeyrek dönüşlü',
+        "es": 'Con giro de un cuarto'},
+    'Halb- oder ganz gewendelt': {
+        "en": 'Half-turn or spiral', "tr": 'Yarım dönüşlü veya döner',
+        "es": 'Con giro de media vuelta o helicoidal'},
+    'Klein, bis 15 x 15': {
+        "en": 'Small, up to 15 x 15', "tr": 'Küçük, 15 x 15’e kadar',
+        "es": 'Pequeño, hasta 15 x 15'},
+    'Mittel, 20 x 20 bis 30 x 30': {
+        "en": 'Medium, 20 x 20 to 30 x 30', "tr": 'Orta, 20 x 20 ile 30 x 30 arası',
+        "es": 'Mediano, de 20 x 20 a 30 x 30'},
+    'Groß, ab 30 x 60': {
+        "en": 'Large, from 30 x 60', "tr": 'Büyük, 30 x 60 ve üzeri',
+        "es": 'Grande, desde 30 x 60'},
+    'Am zweiten Termin': {
+        "en": 'On a second visit', "tr": 'İkinci ziyarette',
+        "es": 'En una segunda visita'},
+    'Am selben Tag, mit Schnellkleber': {
+        "en": 'The same day, with rapid-set adhesive', "tr": 'Aynı gün, hızlı priz alan yapıştırıcıyla',
+        "es": 'El mismo día, con adhesivo rápido'},
+    'Fertigparkett, oberflächenfertig': {
+        "en": 'Engineered parquet, factory-finished', "tr": 'Hazır parke, yüzeyi bitmiş',
+        "es": 'Parquet multicapa, con acabado de fábrica'},
+    'Massiv- oder Stabparkett, wird geschliffen': {
+        "en": 'Solid or strip parquet, sanded on site', "tr": 'Masif veya lamel parke, yerinde zımparalanır',
+        "es": 'Parquet macizo o de tablillas, se lija en obra'},
+    'Doppelt beplankt': {
+        "en": 'Double-boarded', "tr": 'Çift kat kaplı',
+        "es": 'Doble placa'},
+    'Einfach beplankt': {
+        "en": 'Single-boarded', "tr": 'Tek kat kaplı',
+        "es": 'Placa sencilla'},
+    'Q2, für Fliesen oder Raufaser': {
+        "en": 'Q2, for tiles or woodchip', "tr": 'Q2, fayans veya kaba duvar kağıdı için',
+        "es": 'Q2, para alicatado o papel de fibra'},
+    'Q3, für glatte Anstriche': {
+        "en": 'Q3, for smooth paint finishes', "tr": 'Q3, düz boya yüzeyleri için',
+        "es": 'Q3, para pinturas lisas'},
+    'Q4, für Streiflicht und Glanz': {
+        "en": 'Q4, for grazing light and gloss', "tr": 'Q4, yan ışık ve parlaklık için',
+        "es": 'Q4, para luz rasante y brillo'},
+    'Schwimmend, auf Dämmung': {
+        "en": 'Floating, on insulation', "tr": 'Yüzer, yalıtım üzerinde',
+        "es": 'Flotante, sobre aislamiento'},
+    'Verbundestrich, auf Beton': {
+        "en": 'Bonded screed, on concrete', "tr": 'Yapışık şap, beton üzerinde',
+        "es": 'Solera adherida, sobre hormigón'},
+    'Mauerwerk, Ziegel oder Porenbeton': {
+        "en": 'Masonry, brick or aerated concrete', "tr": 'Kagir, tuğla veya gazbeton',
+        "es": 'Fábrica, ladrillo u hormigón celular'},
+    'Gipskarton-Ständerwand': {
+        "en": 'Plasterboard stud wall', "tr": 'Alçıpan bölme duvar',
+        "es": 'Tabique de pladur'},
+    'Tragende Wand': {
+        "en": 'Load-bearing wall', "tr": 'Taşıyıcı duvar',
+        "es": 'Muro de carga'},
+    'Nichttragende Wand': {
+        "en": 'Non-load-bearing wall', "tr": 'Taşıyıcı olmayan duvar',
+        "es": 'Tabique no portante'},
+    'Mörtelbett abstemmen': {
+        "en": 'Chisel off the mortar bed', "tr": 'Harç yatağını kırma',
+        "es": 'Picar el lecho de mortero'},
+    'Silikonfugen an Wand und Einbauten': {
+        "en": 'Silicone joints at walls and fittings', "tr": 'Duvar ve donanım kenarlarında silikon derzler',
+        "es": 'Juntas de silicona en paredes y elementos'},
+    'Entkopplungsmatte verlegen': {
+        "en": 'Lay an uncoupling membrane', "tr": 'Ayırıcı membran serme',
+        "es": 'Colocar lámina de desolidarización'},
+    'Kantenprofil setzen': {
+        "en": 'Fit edge trim', "tr": 'Kenar profili takma',
+        "es": 'Colocar perfil de canto'},
+    'Bohrung oder Ausschnitt': {
+        "en": 'Hole or cut-out', "tr": 'Delik veya kesim',
+        "es": 'Taladro o recorte'},
+    'Trittstufe zuschneiden und setzen': {
+        "en": 'Cut and set the tread', "tr": 'Basamak yüzeyini kesip yerleştirme',
+        "es": 'Cortar y colocar la huella'},
+    'Setzstufe zuschneiden und setzen': {
+        "en": 'Cut and set the riser', "tr": 'Rıhtı kesip yerleştirme',
+        "es": 'Cortar y colocar la contrahuella'},
+    'Gefälleestrich herstellen': {
+        "en": 'Lay a screed to falls', "tr": 'Eğimli şap yapma',
+        "es": 'Ejecutar recrecido con pendiente'},
+    'Drainmörtel, Bettung 4-5 cm': {
+        "en": 'Drainage mortar, 4-5 cm bed', "tr": 'Drenaj harcı, 4-5 cm yatak',
+        "es": 'Mortero drenante, lecho de 4-5 cm'},
+    'Fuge, Haftschlämme bzw. Lager': {
+        "en": 'Grout, bonding slurry or pedestals', "tr": 'Derz, yapıştırma şerbeti veya takozlar',
+        "es": 'Junta, lechada de adherencia o plots'},
+    'Zweiter Termin zum Verfugen': {
+        "en": 'Second visit to grout', "tr": 'Derz için ikinci ziyaret',
+        "es": 'Segunda visita para rejuntar'},
+    'Ersatzfliese': {
+        "en": 'Replacement tile', "tr": 'Yedek fayans',
+        "es": 'Baldosa de repuesto'},
+    'Kleber und Fuge': {
+        "en": 'Adhesive and grout', "tr": 'Yapıştırıcı ve derz',
+        "es": 'Adhesivo y junta'},
+    'Fertigsockel liefern': {
+        "en": 'Supply ready-made skirting', "tr": 'Hazır süpürgelik temini',
+        "es": 'Suministrar rodapié prefabricado'},
+    'Zusatzspachtelung Q3': {
+        "en": 'Additional filling to Q3', "tr": 'Q3 için ek macun',
+        "es": 'Emplastecido adicional Q3'},
+    'Vollflächig spachteln Q4': {
+        "en": 'Full-surface skim to Q4', "tr": 'Q4 tam yüzey macun',
+        "es": 'Emplastecido total Q4'},
+    'Türöffnung mit UA-Profil': {
+        "en": 'Door opening with UA profile', "tr": 'UA profilli kapı boşluğu',
+        "es": 'Hueco de puerta con perfil UA'},
+    'Ständerwand rückbauen': {
+        "en": 'Dismantle the stud wall', "tr": 'Bölme duvarı sökme',
+        "es": 'Desmontar el tabique'},
+    'Auf Holzdielen ist eine Entkopplungsmatte enthalten. Das Befestigen oder Ersetzen schadhafter Dielen ist nicht enthalten.': {
+        "en": 'On floorboards an uncoupling membrane is included. Fixing or replacing damaged boards is not included.', "tr": 'Ahşap döşeme üzerinde ayırıcı membran dahildir. Hasarlı tahtaların sabitlenmesi veya değiştirilmesi dahil değildir.',
+        "es": 'Sobre tarima se incluye una lámina de desolidarización. Fijar o sustituir tablas dañadas no está incluido.'},
+    'Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; eine Asbestsanierung ist nicht im Angebot enthalten.': {
+        "en": 'In buildings from before 1990 the adhesive or floor covering may contain asbestos. A material analysis is required before removal; asbestos remediation is not included in the quote.', "tr": '1990 öncesi yapı elemanlarında yapıştırıcı veya zemin kaplaması asbest içerebilir. Sökümden önce malzeme analizi gerekir; asbest sanasyonu teklife dahil değildir.',
+        "es": 'En elementos anteriores a 1990 el adhesivo o el revestimiento puede contener amianto. Antes de la demolición se requiere un análisis del material; el saneamiento de amianto no está incluido en el presupuesto.'},
+    'Fliesen bzw. Bodenbelag werden beigestellt. Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung).': {
+        "en": 'The tiles or floor covering are supplied by the customer. The price covers laying and laying materials (adhesive, grout, underlay).', "tr": 'Fayans veya zemin kaplaması müşteri tarafından sağlanır. Fiyat döşeme işçiliğini ve döşeme malzemesini (yapıştırıcı, derz, yalıtım) kapsar.',
+        "es": 'Las baldosas o el revestimiento los aporta el cliente. El precio incluye la colocación y el material de colocación (adhesivo, junta, aislamiento).'},
+    'Stufenanzahl und Stufenmaße werden vor Ort aufgemessen. Abweichungen von den Angaben ändern den Preis.': {
+        "en": 'The number and size of the steps are measured on site. Differences from the details given change the price.', "tr": 'Basamak sayısı ve ölçüleri yerinde ölçülür. Verilen bilgilerden sapmalar fiyatı değiştirir.',
+        "es": 'El número y las medidas de los peldaños se miden en obra. Las diferencias respecto a lo indicado modifican el precio.'},
+    'Verbundabdichtung im Nassbereich nach DIN 18534 ist enthalten.': {
+        "en": 'Bonded waterproofing in the wet area to DIN 18534 is included.', "tr": 'Islak alanda DIN 18534’e göre yapışık su yalıtımı dahildir.',
+        "es": 'Se incluye la impermeabilización adherida en zona húmeda según DIN 18534.'},
+    'Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist enthalten.': {
+        "en": 'Bonded waterproofing in the wet area to ÖNORM B 3407 is included.', "tr": 'Islak alanda ÖNORM B 3407’ye göre yapışık su yalıtımı dahildir.',
+        "es": 'Se incluye la impermeabilización adherida en zona húmeda según ÖNORM B 3407.'},
+    'Über der Fußbodenheizung wird langsamer und von Hand abgetragen; der Mehraufwand ist berücksichtigt. Lage und Tiefe der Heizrohre sind vor Beginn bekanntzugeben.': {
+        "en": 'Above underfloor heating the removal is slower and by hand; the extra work is included. The position and depth of the heating pipes must be given before work starts.', "tr": 'Yerden ısıtmanın üzerinde söküm daha yavaş ve elle yapılır; ek iş fiyata dahildir. Isıtma borularının konumu ve derinliği başlamadan önce bildirilmelidir.',
+        "es": 'Sobre el suelo radiante se retira más despacio y a mano; el trabajo adicional está incluido. La posición y profundidad de los tubos deben comunicarse antes de empezar.'},
+    # ── end Fliesen und Boden, catalogue Wave C ──
     'Raum': {
         "en": 'Room', "tr": 'Mekan',
         "es": 'Estancia'},
@@ -1707,15 +1901,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Vorhanden, abzweigbar': {
         "en": 'Present, can be spurred off', "tr": 'Mevcut, dallandırılabilir',
         "es": 'Presente, se puede derivar'},
-    'W1-I, Wand mit Spritzwasser': {
-        "en": 'W1-I, wall with splash water', "tr": 'W1-I, sıçrama sulu duvar',
-        "es": 'W1-I, pared con salpicaduras'},
-    'W2-I, bodengleiche Dusche': {
-        "en": 'W2-I, level-access shower', "tr": 'W2-I, zemin hizası duş',
-        "es": 'W2-I, ducha a ras de suelo'},
-    'W3-I, öffentlich oder Dampfbad': {
-        "en": 'W3-I, public or steam room', "tr": 'W3-I, umumi veya buhar odası',
-        "es": 'W3-I, público o baño de vapor'},
     'WLAN': {
         "en": 'Wi-Fi', "tr": 'Wi-Fi',
         "es": 'Wi-Fi'},
@@ -2013,9 +2198,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Nur Audio': {
         "en": 'Audio only', "tr": 'Sadece sesli',
         "es": 'Solo audio'},
-    'Nur Silikonfugen': {
-        "en": 'Silicone joints only', "tr": 'Sadece silikon derzler',
-        "es": 'Solo juntas de silicona'},
     'Nur ein WC': {
         "en": 'One WC only', "tr": 'Sadece bir klozet',
         "es": 'Solo un inodoro'},
@@ -3232,9 +3414,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Streuen über die Saison': {
         "en": 'Gritting through the season', "tr": 'Sezon boyunca serpme',
         "es": 'Esparcido durante la temporada'},
-    'Stufen setzen': {
-        "en": 'Set the steps', "tr": 'Basamak yerleştirme',
-        "es": 'Colocar los peldaños'},
     'Stufen setzen und ausrichten': {
         "en": 'Set and align the steps', "tr": 'Basamakları yerleştirip hizalama',
         "es": 'Colocar y alinear los peldaños'},
@@ -3415,9 +3594,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Zuleitung verlegen': {
         "en": 'Run the supply cable', "tr": 'Besleme hattı çekme',
         "es": 'Tender la alimentación'},
-    'Zuschnitt Tritt- und Setzstufe': {
-        "en": 'Cut treads and risers', "tr": 'Basamak ve rıht kesimi',
-        "es": 'Corte de huellas y contrahuellas'},
     'Zuschnitt und Ansetzen': {
         "en": 'Cutting and setting out', "tr": 'Kesim ve yerleştirme',
         "es": 'Corte y replanteo'},
@@ -4069,9 +4245,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Dose, Einsatz, Abdeckung': {
         "en": 'Box, insert, faceplate', "tr": 'Kutu, mekanizma, kapak',
         "es": 'Caja, mecanismo, embellecedor'},
-    'Drainmörtel bzw. Lager, Fuge': {
-        "en": 'Drainage mortar or pedestals, grout', "tr": 'Drenaj harcı veya takoz, derz',
-        "es": 'Mortero drenante o plots, junta'},
     'Dreimal versiegeln': {
         "en": 'Seal three times', "tr": 'Üç kat vernik',
         "es": 'Barnizar tres manos'},
@@ -4129,9 +4302,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Entsorgung': {
         "en": 'Disposal', "tr": 'Bertaraf',
         "es": 'Retirada'},
-    'Entsorgung Bauschutt': {
-        "en": 'Rubble disposal', "tr": 'İnşaat atığı bertarafı',
-        "es": 'Retirada de escombros'},
     'Epoxid-Grundierung': {
         "en": 'Epoxy primer', "tr": 'Epoksi astar',
         "es": 'Imprimación epoxi'},
@@ -4183,15 +4353,9 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Fliese und Kleberbett entfernen': {
         "en": 'Remove tile and adhesive bed', "tr": 'Fayans ve yapıştırıcı yatağını sökme',
         "es": 'Retirar azulejo y lecho de adhesivo'},
-    'Fliese, Kleber, Fuge': {
-        "en": 'Tile, adhesive, grout', "tr": 'Fayans, yapıştırıcı, derz',
-        "es": 'Azulejo, adhesivo, junta'},
     'Fliesen abschlagen': {
         "en": 'Break off the tiles', "tr": 'Fayansları kırma',
         "es": 'Picar los azulejos'},
-    'Fliesen und Mörtelbett abschlagen': {
-        "en": 'Break off tiles and mortar bed', "tr": 'Fayans ve harç yatağını kırma',
-        "es": 'Picar azulejos y lecho de mortero'},
     'Fliesen verlegen': {
         "en": 'Lay tiles', "tr": 'Fayans döşeme',
         "es": 'Colocar azulejos'},

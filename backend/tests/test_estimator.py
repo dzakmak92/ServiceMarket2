@@ -54,9 +54,11 @@ print("\n── every job lands inside its published market band ──")
 # so these four were "in band" while quoting below it. Moving their floors or
 # coefficients is the data branch's job (Wave B, int-09); this list may only
 # shrink. A job missing here that is not in it fails the test.
-KNOWN_BAND_MISSES = {
-    ("fliesen.fugen_sanieren", "AT"),
-}
+# fliesen.fugen_sanieren AT left the list in Wave C (fl-04): its band is now
+# the sourced 25-60 EUR/m² (skylinebau 25-55 netto) and the job lands in it;
+# montage.kueche DE and montage.markise AT/DE left it in the same wave (the
+# Montage/Fenster family re-coefficiented them). The list is now empty.
+KNOWN_BAND_MISSES: set = set()
 band_fails, band_known = [], []
 for j in JOBS:
     for country in ("AT", "DE"):
@@ -254,7 +256,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "skt_erforderlich",
           # Wave C: windows, panes and doors carry a per-piece "Entsorgung"
           # position (economics.PER_PIECE_DISPOSAL); note_claims checks it.
-          "altbauteil_entsorgung"}
+          "altbauteil_entsorgung",
+          # Printed by the heated-floor answer on tile removal, which carries
+          # +15-30 % on the labour (Wave C, fl-08); note_claims checks it.
+          "fbh_rohre_schonend"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by

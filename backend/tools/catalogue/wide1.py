@@ -1,12 +1,24 @@
-from schema import JobType as J, Operation as Op
+from schema import JobType as J, Operation as Op, Question as Q
 
 # ══ Bauen & Renovieren (1,224 businesses — largest building group) ════
 BAUEN = [
+    # inn-12: tragend vs nichttragend is the driver (sanier.de 27.10.2025,
+    # netto: labour from 80 EUR/m² non-bearing, from 400 bearing; example
+    # 2 m² bearing 1,350 EUR without Statiker and disposal). AT says Pölzung.
     J(key="maurer.durchbruch", trade="maurer", group="Bauen & Renovieren",
       segment="Maurer & Betonbau", label_de="Wanddurchbruch mit Sturz", unit="Stk",
       setup_hours=(1.5, 2.5), typical_size=(1, 1),
       market_band_at=(900, 2600), market_band_de=(950, 2800), band_basis="total",
-      confidence="medium", note_keys=["statik_pflicht", "staub", "abtransport"],
+      confidence="low", sources=["sanier.de/ratgeber/wanddurchbruch-kosten (27.10.2025, "
+                                 "DE, netto): Statiker ab 350 EUR, Stahlsturz ca. 200 EUR, "
+                                 "Arbeit nichttragend ab 80, tragend ab 400 EUR/m2"],
+      note_keys=["staub", "abtransport"],
+      guided_form=[
+          Q("wand", "Wand", "choice", affects="variant",
+            options=[("tragend", "Tragende Wand"), ("nichttragend", "Nichttragende Wand")],
+            default="tragend",
+            note_if={"tragend": "statik_pflicht", "nichttragend": "statik_nicht_tragend"}),
+      ],
       operations=[
           Op("statik", "Abstützung stellen", "Stk", (1.5, 3.0)),
           Op("durchbruch", "Durchbruch herstellen", "Stk", (4.0, 8.0),
@@ -66,17 +78,26 @@ BAUEN = [
       operations=[
           Op("oeffnung", "Tür zerstörungsfrei öffnen", "Stk", (0.7, 1.7)),
       ]),
+    # inn-07: 406 EUR for one bank was labour at 2-3x the market. Per lfm
+    # now, from meister-job.de (02.09.2026, DE, Beispiel brutto): Naturstein
+    # innen 17-50 EUR/lfm material, Montage 21-45, Demontage und Entsorgung
+    # 20-25 EUR/lfm; two 1.5 m banks about 320 EUR brutto, 90 EUR/lfm net.
+    # Hours are those figures at the Maurer mid rate. 1.5 m stone of 3 cm at
+    # 25 cm depth is about 20 kg/lfm.
     J(key="steinmetz.fensterbank", trade="maurer", group="Bauen & Renovieren",
-      segment="Steinmetz", label_de="Fensterbank Naturstein tauschen", unit="Stk",
-      setup_hours=(0.8, 1.5), typical_size=(1, 6),
-      market_band_at=(180, 450), market_band_de=(190, 480), band_basis="total",
-      confidence="low", note_keys=["aufmass_vor_fertigung"],
+      segment="Steinmetz", label_de="Fensterbank Naturstein tauschen", unit="lfm",
+      setup_hours=(0.5, 0.8), typical_size=(1.5, 6),
+      market_band_at=(60, 140), market_band_de=(60, 140),
+      confidence="low", sources=["meister-job.de/was-kosten-fensterbank-austauschen "
+                                 "(02.09.2026, DE): Naturstein 17-50 EUR/lfm Material, "
+                                 "Montage 21-45, Demontage und Entsorgung 20-25 EUR/lfm"],
+      note_keys=["aufmass_vor_fertigung"],
       operations=[
-          Op("demontage", "Alte Bank entfernen", "Stk", (0.5, 1.0),
-             debris_kg_per_unit=(25, 60)),
-          Op("platte", "Steinplatte nach Maß", "Stk", (0.0, 0.0), kind="material",
-             material_per_unit=(90, 240)),
-          Op("montage", "Versetzen und verfugen", "Stk", (1.0, 2.0)),
+          Op("demontage", "Alte Bank entfernen", "lfm", (0.28, 0.35),
+             debris_kg_per_unit=(15, 25)),
+          Op("platte", "Steinplatte nach Maß", "lfm", (0.0, 0.0), kind="material",
+             material_per_unit=(17, 50)),
+          Op("montage", "Versetzen und verfugen", "lfm", (0.33, 0.71)),
       ]),
 ]
 

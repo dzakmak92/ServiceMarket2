@@ -3,6 +3,7 @@ from dataclasses import asdict
 from alljobs import ALL_JOBS
 from axes import CONDITION_AXES, ACCESS_AXES
 from engine import estimate
+from services.op_quantity import source_question
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     HOURLY_NOTDIENST, DISPOSAL_PER_T, NOTDIENST_FACTORS,
                     MIN_CALLOUT_NET, CONTAINER_FEE)
@@ -74,13 +75,20 @@ LABOUR_VARIANCE_NOTE = ("share of price that is variable labour; high values "
                         "converge fastest once pro_rates has real data")
 
 NOTES = {
-  "asbest_vor_1990": {"severity":"critical","de":"Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."},
+  # inn-15: TRGS 519 is a German rule; the Austrian quote says the same
+  # thing without citing it.
+  "asbest_vor_1990": {"severity":"critical","de":"Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; Arbeiten nach TRGS 519 sind nicht im Angebot enthalten.",
+                      "de_country":{"AT":"Bei Bauteilen vor 1990 kann der Kleber bzw. Bodenbelag Asbest enthalten. Vor Abbruch ist eine Materialanalyse erforderlich; eine Asbestsanierung ist nicht im Angebot enthalten."}},
   "statik_nicht_tragend": {"severity":"critical","de":"Angebot gilt für nichttragende Bauteile. Die Tragfähigkeit ist bauseits bzw. durch einen Statiker zu bestätigen."},
   "e_befund": {"severity":"high","de":"Elektrobefund bzw. Anlagenprüfung nicht enthalten. Bestehende Leitungen werden als normgerecht angenommen."},
   "rauchfangkehrer": {"severity":"high","de":"Behördliche Abnahme und Rauchfangkehrer-Befund sind nicht enthalten."},
   "gasleitung_normgerecht": {"severity":"high","de":"Bestehende Gasleitung, Abgasführung und Elektroanschluss werden als normgerecht und weiterverwendbar angenommen."},
   "dickbett_mehraufwand": {"severity":"high","de":"Aufbau nicht einsehbar. Bei Dickbett-Verlegung entsteht Mehraufwand, der nach tatsächlichem Aufwand verrechnet wird."},
-  "abdichtung_nassbereich": {"severity":"high","de":"Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist enthalten."},
+  # fl-11: each country's quote names its own standard (AT ÖNORM B 3407,
+  # DE DIN 18534); `de` keeps both for a quote without a country.
+  "abdichtung_nassbereich": {"severity":"high","de":"Verbundabdichtung im Nassbereich nach ÖNORM B 3407 / DIN 18534 ist enthalten.",
+                             "de_country":{"AT":"Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist enthalten.",
+                                           "DE":"Verbundabdichtung im Nassbereich nach DIN 18534 ist enthalten."}},
   "untergrund_tragfaehig": {"severity":"medium","de":"Angebot gilt für tragfähigen, trockenen Untergrund. Risse, Schimmel oder nicht tragfähige Altanstriche sind nicht enthalten."},
   "untergrund_eben": {"severity":"medium","de":"Untergrund wird als eben und tragfähig angenommen. Ausgleichsarbeiten sind nicht enthalten."},
   "altbau_untergrund": {"severity":"medium","de":"Bei Altbauten ist der Untergrund oft nicht lot- und fluchtgerecht. Ausgleich nach Aufwand."},
@@ -295,6 +303,18 @@ NOTES = {
   "schleifen_restdicke": {"severity":"medium","de":"Abschleifen setzt eine ausreichende Nutzschicht voraus. Bei zu geringer Restdicke oder durchgeschliffenen Stellen ist eine Sanierung nicht möglich; die Prüfung erfolgt vor Ort."},
   "fliesen_ersatz_farbton": {"severity":"medium","de":"Ohne Ersatzfliesen aus derselben Charge ist ein exakt gleicher Farbton und Kaliber nicht erreichbar. Ein sichtbarer Unterschied ist kein Mangel."},
   "fugenfarbe_abweichung": {"severity":"low","de":"Neue Fugenmasse trocknet farblich anders auf als die gealterte Bestandsfuge. Teilerneuerungen bleiben sichtbar."},
+  # ── Wave C, Fliesen und Boden ────────────────────────────────────────
+  # E15/calc-09: "Belag wird beigestellt" printed the same note on both
+  # answers. The default answer now says who supplies the covering.
+  "belag_beigestellt": {"severity":"medium","de":"Fliesen bzw. Bodenbelag werden beigestellt. Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung)."},
+  # fl-07: tiles on floorboards price an Entkopplungsmatte.
+  "entkopplung_enthalten": {"severity":"medium","de":"Auf Holzdielen ist eine Entkopplungsmatte enthalten. Das Befestigen oder Ersetzen schadhafter Dielen ist nicht enthalten."},
+  # fl-08: the Aufheizprotokoll is a laying document; taking tiles off a
+  # heated floor is slower work round the pipes, and that is priced.
+  "fbh_rohre_schonend": {"severity":"high","de":"Über der Fußbodenheizung wird langsamer und von Hand abgetragen; der Mehraufwand ist berücksichtigt. Lage und Tiefe der Heizrohre sind vor Beginn bekanntzugeben."},
+  # fl-10: "Fertigung erst nach Aufmaß" was written for made-to-measure
+  # windows and stairs, not for tiles cut on site.
+  "treppe_aufmass": {"severity":"medium","de":"Stufenanzahl und Stufenmaße werden vor Ort aufgemessen. Abweichungen von den Angaben ändern den Preis."},
   # ── Garten & Außenbereich ────────────────────────────────────────────
   "baumschutz_satzung": {"severity":"critical","de":"Fällungen und starke Rückschnitte sind vielerorts genehmigungspflichtig (AT: Baumschutzgesetze der Länder und Gemeinden, DE: kommunale Baumschutzsatzungen). Die Genehmigung ist bauseits einzuholen und muss vor Arbeitsbeginn vorliegen."},
   # Since Wave C the answer that prints this also prices one day of lift.
@@ -536,6 +556,11 @@ out = {"version": 1, "countries": ["AT","DE"],
        "labour_variance_note": LABOUR_VARIANCE_NOTE,
        "notes": NOTES, "jobs": []}
 
+def _scales(job, key):
+    """Operations whose quantity is read from the answer to `key` (`qty_from`)."""
+    return [o.key for o in job.operations if source_question(o.qty_from) == key]
+
+
 for j in JOBS:
     q = sum(j.typical_size)/2
     r = estimate(j, q, country="AT")
@@ -569,13 +594,13 @@ for j in JOBS:
             "drops_disposal": {str(k): v for k, v in q.drops_disposal.items()},
             # Written only where set, so the other questions stay byte-stable.
             **({"uplift_void_if": q.uplift_void_if} if q.uplift_void_if else {}),
-            # Wave C (elektrik): the operations this answer adds, and the
-            # operations whose quantity this number sets — both written only
-            # where set. `scales` is derived here so the screen can tell a
-            # cable length that prices metres from one that is only noted.
+            # Wave C: the operations this answer adds, and the operations
+            # whose quantity this number sets (`qty_from`) — both written only
+            # where set. `scales` is derived here, the one marker the card
+            # reads (`catalogue_ui.decorate_question`), so the screen can tell
+            # a cable length that prices metres from one that is only noted.
             **({"adds": {str(k): v for k, v in q.adds.items()}} if q.adds else {}),
-            **({"scales": [o.key for o in j.operations if o.qty_from == q.key]}
-               if any(o.qty_from == q.key for o in j.operations) else {}),
+            **({"scales": _scales(j, q.key)} if _scales(j, q.key) else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
         "labour_variance": round(spread, 2),
@@ -595,8 +620,7 @@ for j in JOBS:
             **({"uplift_exempt": True} if o.uplift_exempt else {}),
             **({"fee_net": o.fee_net} if o.fee_net else {}),
             **({"only_if": o.only_if} if o.only_if else {}),
-            # Wave C (elektrik), written only where set.
-            **({"per_job": True} if o.per_job else {}),
+            # Wave C, written only where set (`services/op_quantity.py`).
             **({"qty_from": o.qty_from} if o.qty_from else {}),
             **({"disposal": {"type": o.debris_type, "container": o.container}}
                if o.container else {}),

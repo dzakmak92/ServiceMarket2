@@ -22,8 +22,17 @@ Design rules, learned from v0 and v1:
     Dickbett is 4,500 kg in 4.1 m3, so the container is chosen by weight and
     disposal is billed per tonne.
 """
+import pathlib
+import sys
 from dataclasses import dataclass, field
 from typing import Optional
+
+# The operation-quantity arithmetic is shared with the app's estimator, so the
+# generator loads it from `backend/services/` rather than keeping a copy.
+_BACKEND = str(pathlib.Path(__file__).resolve().parents[2])
+if _BACKEND not in sys.path:
+    sys.path.append(_BACKEND)
+from services import op_quantity as _opq  # noqa: E402
 
 Range = tuple[float, float]
 
@@ -61,16 +70,34 @@ class Operation:
     # The skip this operation's debris goes into, a key of CONTAINER_FEE; the
     # engine prices the container once per quote (contract §3).
     container: str = ""
-    # Wave C (elektrik). Done once per job however large the quantity: the
-    # gateway of a smart-home retrofit, the FI in front of three outdoor
-    # sockets. Priced at quantity 1 instead of the job's quantity.
-    per_job: bool = False
-    # Wave C (elektrik). The key of a number question whose answer is this
-    # operation's quantity per unit of the job: the metres of cable to a
-    # wallbox, the circuits of a new board. Unanswered, the question's
-    # default applies — the same answer the band was checked at. The job
-    # keeps one quantity axis; this is a second, for one operation.
+    # Wave C: where this operation's quantity comes from, when it is not the
+    # job's own. One field for what elektrik (`per_job`, `qty_from` per
+    # socket), Fliesen/Boden (`qty_rule`) and Sanitär (`qty_from`) each named
+    # on their own branch; `services/op_quantity.py` is the one place that
+    # reads it, and documents the values:
+    #   ""             the job's quantity
+    #   "once"         once per job — the FI in front of three outdoor
+    #                  sockets, a pressure test on a riser priced per lfm
+    #   "sqrt:<k>"     k x the square root of the job's quantity, a room's
+    #                  edge from its floor area (k = 4 for a square room)
+    #   "<key>"        the answer to that number question (its default while
+    #                  unanswered): the lfm of Kantenprofil, the floors crossed
+    #   "each:<key>"   the job's quantity times that answer: metres of cable
+    #                  per socket on a job priced per socket
     qty_from: str = ""
+
+
+def op_qty(job, op, qty: float, answers: Optional[dict] = None) -> float:
+    """The quantity `op` is priced at on `job` — `services.op_quantity.op_qty`
+    with the answer and default looked up on the generator's dataclasses.
+    The harness (`engine.py`), the disposal economics, `note_claims` and the
+    export all call this, and the estimator calls the same core."""
+    key = _opq.source_question(op.qty_from)
+    if key is None:
+        return _opq.op_qty(op.qty_from, qty)
+    q = next((x for x in job.guided_form if x.key == key), None)
+    return _opq.op_qty(op.qty_from, qty, (answers or {}).get(key),
+                       q.default if q is not None else None)
 
 
 @dataclass
@@ -237,21 +264,15 @@ def validate_questions(jobs) -> None:
                     if op is not None and not any(op.debris_kg_per_unit):
                         problems.append(
                             f"{j.key}/{q.key}: drops_disposal names {k!r}, which produces no debris")
-        # A second quantity has to come from a number the form asks, with a
-        # default, or the operation is priced at nothing until somebody
-        # types a figure the band was never checked at.
+        # A second quantity (`Operation.qty_from`) has to come from a number
+        # question the job asks, with a default of 0 or more — one rule for
+        # every family, see `services/op_quantity.rule_problem`.
         by_key = {q.key: q for q in j.guided_form}
         for o in j.operations:
-            if not o.qty_from:
-                continue
-            src = by_key.get(o.qty_from)
-            if src is None or src.type != "number":
-                problems.append(f"{j.key}/{o.key}: qty_from {o.qty_from!r} is not a number question")
-            elif not isinstance(src.default, (int, float)) or src.default <= 0:
-                problems.append(f"{j.key}/{o.key}: qty_from {o.qty_from!r} has no positive default")
-            elif src.affects == "qty":
-                problems.append(f"{j.key}/{o.key}: {o.qty_from!r} drives an operation, so it is "
-                                f"not the job's quantity (affects='variant')")
+            src = _opq.source_question(o.qty_from)
+            problem = _opq.rule_problem(o.qty_from, by_key.get(src) if src else None)
+            if problem:
+                problems.append(f"{j.key}/{o.key}: {problem}")
     assert not problems, "question guardrails:\n  " + "\n  ".join(problems)
 
 

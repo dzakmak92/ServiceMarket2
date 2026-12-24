@@ -62,7 +62,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
 
-from services import catalogue_i18n
+from services import catalogue_i18n, op_quantity
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +109,18 @@ ASBEST_BY_JOB: dict[str, str] = {
     "sanitaer.bad_basis": "asbest_bauteile_vor_1990",
     "sanitaer.wc_tauschen": "asbest_bauteile_vor_1990",
     "sanitaer.waschtisch": "asbest_bauteile_vor_1990",
+}
+
+# Wave C (fl-08, inn-04): the jobs that take up an old tile bed or a glued
+# floor carried `asbest_vor_1990` on every estimate, so the year they ask
+# changed nothing. The note now stays unless the year given is 1990 or later
+# — an unanswered year still prints it — and on `boden.belag_entfernen` only
+# for the glued coverings (a click laminate has no adhesive to test).
+ASBEST_UNLESS_NEWER: dict[str, Optional[tuple]] = {
+    "fliesen.entfernen_duennbett": None,
+    "fliesen.entfernen_dickbett": None,
+    "boden.belag_entfernen": ("belagsart", {"teppich_geklebt", "pvc_geklebt",
+                                            "parkett_geklebt"}),
 }
 
 # Sanding or burning back old paint. `bleifarbe_vor_1960` was written for this
@@ -240,24 +252,27 @@ def _variant_effects(job: dict, answers: dict,
 
 
 def op_qty(job: dict, op: dict, qty: float, answers: Optional[dict]) -> float:
-    """The quantity one operation is priced at (Wave C, elektrik).
+    """The quantity one operation is priced at (`qty_from`, catalogue Wave C).
 
-    The job's quantity, except where the catalogue says otherwise: an
-    operation done once per job (`per_job`) is priced once however many
-    sockets or smart-home points there are, and one whose quantity is a
-    second number on the form (`qty_from`: the metres to the wallbox, the
-    circuits on the board) is priced at that number — at the question's
-    default while it is unanswered, which is what the band was checked at.
+    The job's quantity unless the operation says otherwise: once per job, k x
+    the square root of the job's quantity, or a second number on the form —
+    at the question's default while it is unanswered, which is what the band
+    was checked at. The arithmetic is `services.op_quantity.op_qty`, the one
+    implementation the generator, its harness and its checks use too.
     """
-    n = 1.0 if op.get("per_job") else qty
-    src = op.get("qty_from")
-    if src:
-        v = parse_number((answers or {}).get(src))
-        if v is None or v < 0:
-            q = next((x for x in job.get("guided_form") or [] if x["key"] == src), {})
-            v = parse_number(q.get("default"))
-        n *= max(v or 0.0, 0.0)
-    return n
+    rule = op.get("qty_from") or ""
+    key = op_quantity.source_question(rule)
+    if key is None:
+        return op_quantity.op_qty(rule, qty)
+    q = next((x for x in job.get("guided_form") or [] if x["key"] == key), {})
+    return op_quantity.op_qty(rule, qty, (answers or {}).get(key), q.get("default"),
+                              parse=parse_number)
+
+
+def qty_from_keys(job: dict) -> set:
+    """The number questions an operation of this job takes its quantity from."""
+    return {k for o in job["operations"]
+            if (k := op_quantity.source_question(o.get("qty_from")))}
 
 
 def _added_operations(job: dict, answers: dict) -> tuple[set, set, list]:
@@ -821,6 +836,13 @@ def resolve_qty(job: dict, answers: Optional[dict] = None) -> float:
     return resolve_qty_detail(job, answers)[0]
 
 
+def _answer_or_default(job: dict, key: str, answers: Optional[dict]):
+    if answers and key in answers and answers[key] is not None:
+        return answers[key]
+    q = next((q for q in job.get("guided_form") or [] if q["key"] == key), None)
+    return q.get("default") if q else None
+
+
 def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT",
              tier: str = "standard", hourly: Optional[tuple[float, float]] = None,
              rates: Optional[dict] = None,
@@ -908,13 +930,13 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # `dropped` stays the answers' removals, which is what the result reports.
     inactive = dropped | (gated - added)
     priced_answers = priced_answers + [k for k in adds_priced if k not in priced_answers]
-    # A number that sets an operation's quantity (`qty_from`, Wave C,
-    # elektrik) moved the money when it was answered, so it is reported as
-    # applied rather than recorded.
-    priced_answers += sorted({op["qty_from"] for op in job["operations"]
-                              if op.get("qty_from") and op["qty_from"] in answers
-                              and op["key"] not in inactive
-                              and op["qty_from"] not in priced_answers})
+    # A number that sets an operation's quantity (`qty_from`, Wave C) moved
+    # the money when it was answered, so it is reported as applied rather
+    # than recorded.
+    priced_answers += sorted({k for op in job["operations"]
+                              if (k := op_quantity.source_question(op.get("qty_from")))
+                              and k in answers and op["key"] not in inactive
+                              and k not in priced_answers})
 
     # Additive, never multiplicative. Stacking multipliers produced a 5.7x
     # worst case in v0 that no customer would have signed. The variant uplifts
@@ -1566,6 +1588,11 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
             keys.append("bleifarbe_vor_1960")
         if baujahr < 1970 and job["trade"] == "sanitaer":
             keys.append("bleirohre_vor_1970")
+
+    if job["key"] in ASBEST_UNLESS_NEWER and not (baujahr and baujahr >= 1990):
+        only = ASBEST_UNLESS_NEWER[job["key"]]
+        if only is None or str(_answer_or_default(job, only[0], answers)) in only[1]:
+            keys.append("asbest_vor_1990")
 
     # The note says the Notdienst rate is in the positions, so it is attached
     # exactly when it is — whatever else asked for it (a job's standing

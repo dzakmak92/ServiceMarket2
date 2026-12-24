@@ -1,6 +1,7 @@
 """Estimator + band validation harness."""
 from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
-                    DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE)
+                    DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE,
+                    op_qty)
 
 MAX_UPLIFT = 3.0   # keep in step with services/estimator.py
 
@@ -44,24 +45,6 @@ def _variant(job, answers, shared=None):
     return up, mat, dropped, no_disposal, added
 
 
-def op_qty(job, op, qty, answers=None):
-    """The quantity an operation is priced at. Mirrors `estimator.op_qty`:
-    1 for a `per_job` operation, times the number answer named by
-    `qty_from` (its default when unanswered)."""
-    n = 1.0 if op.per_job else qty
-    if op.qty_from:
-        q = next(x for x in job.guided_form if x.key == op.qty_from)
-        v = (answers or {}).get(op.qty_from)
-        try:
-            v = float(v)
-        except (TypeError, ValueError):
-            v = None
-        if v is None or v < 0:
-            v = float(q.default)
-        n *= v
-    return n
-
-
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
              access="eg_oder_lift", tier="standard", hourly=None, answers=None):
     order = {"basic": 0, "standard": 1, "premium": 2}
@@ -95,10 +78,14 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
         # part of the weekday price the bands describe.
         if op.only_if:
             continue
+        # Wave C: a position with its own quantity (`qty_from`), from the
+        # same `op_qty` the estimator prices with.
+        oq = op_qty(job, op, qty, answers)
+        if oq <= 0:
+            continue
         # Travel and offsite work take the same time whatever the site is like
         # (contract §4): no condition, access or answer uplift.
         ul, uh = (1.0, 1.0) if op.uplift_exempt else (up_lo, up_hi)
-        oq = op_qty(job, op, qty, answers)
         wl = oq * op.hours_per_unit[0] * ul
         wh = oq * op.hours_per_unit[1] * uh
         if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):

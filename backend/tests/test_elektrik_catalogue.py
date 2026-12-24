@@ -1,5 +1,5 @@
 """Elektrik, catalogue Wave C: sourced bands, per-job and per-circuit
-positions (`per_job`, `qty_from`), answers that add a position (`adds`).
+positions (`qty_from`: "once", "each:<key>"), answers that add a position (`adds`).
 
 Run with pytest. Pure catalogue and estimator arithmetic, no database.
 """
@@ -260,5 +260,5 @@ def test_qty_from_must_name_a_number_question_with_a_default():
         schema.validate_questions([bad])
     bad = copy.deepcopy(job)
     next(q for q in bad.guided_form if q.key == "entfernung").affects = "qty"
-    with pytest.raises(AssertionError, match="drives an operation"):
+    with pytest.raises(AssertionError, match="is the job.s quantity"):
         schema.validate_questions([bad])
