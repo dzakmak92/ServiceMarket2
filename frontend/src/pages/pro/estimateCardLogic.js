@@ -485,3 +485,42 @@ export function searchJobs(jobs, query) {
   });
   return scored.sort((a, b) => a.rank - b.rank || a.i - b.i).map((s) => s.j);
 }
+
+/* ── Wave D: optional positions and § 35a ────────────────────────────────
+
+   `optional_lines` (E24) are positions the catalogue offers on top — a
+   Wurzelstock, a hydraulischer Abgleich — priced but outside every total
+   above: `positionLines` and `mergeQuote` read `lines` only. Ticked, they go
+   on the quote as "Auf Wunsch" positions the customer can pick. */
+
+/** The optional positions of an estimate and whether each is ticked. */
+export function optionalOffers(est, on) {
+  const picked = new Set(on || []);
+  return (est?.optional_lines || []).map((ln) => ({
+    ...ln, on: picked.has(ln.rate_key), net: r2(lineNet(ln)),
+  }));
+}
+
+/* § 35a EStG (E26): 20 % of the labour and travel cost incl. USt, at most
+   1.200 € a year (Abs. 3, Handwerkerleistungen; gesetze-im-internet.de, read
+   24.12.2026) — the same lines and cap as backend tax_rules.quote_credit_35a. */
+export const CAP_35A = 1200;
+const KINDS_35A = new Set(['labor', 'travel']);
+
+/**
+ * The household's § 35a figure for the positions on the bar.
+ * `parts` is `[{ lines, pct, rate }]`: each position's lines as merged, its
+ * Nachlass in per cent and its VAT rate in per cent.
+ */
+export function credit35a(parts) {
+  let labour = 0;
+  (parts || []).forEach((p) => {
+    const keep = 1 - (Number(p.pct) || 0) / 100;
+    const gross = 1 + (Number(p.rate) || 0) / 100;
+    (p.lines || []).forEach((ln) => {
+      if (KINDS_35A.has(ln.kind)) labour += (printedCents(ln) / 100) * keep * gross;
+    });
+  });
+  labour = r2(labour);
+  return { labour, credit: Math.min(r2(labour * 0.2), CAP_35A) };
+}

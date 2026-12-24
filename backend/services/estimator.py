@@ -551,6 +551,62 @@ def rate_key_index() -> dict:
     return out
 
 
+def _optional_lines(job: dict, country: str, want_tier: int, added: set,
+                    inactive: set, qty: float, answers: dict, rates: dict, cat: dict,
+                    h_mid: float, notdienst: float, up: tuple, mat: tuple,
+                    cal: float) -> list[dict]:
+    """The optional operations no answer added, as unticked positions (E24).
+
+    The same arithmetic as a priced line in `estimate` — the catalogue mid
+    rate (or the operation's own trade rate, or the business's own rate for
+    the key), the answers' uplift unless `uplift_exempt`, the Notdienst
+    factor, the business's speed — and nothing that is per quote: the
+    catalogue gives an optional operation no debris, fee or container
+    (tools/catalogue/recur.py checks it). Labour and material are separate
+    lines, as everywhere else.
+    """
+    out: list[dict] = []
+    for op in job["operations"]:
+        if not op.get("optional") or op["key"] in added or op["key"] in inactive:
+            continue
+        if TIER_ORDER.get(op.get("tier_min", "basic"), 0) > want_tier:
+            continue
+        oq = op_qty(job, op, qty, answers)
+        if oq <= 0:
+            continue
+        hpu = _rng(op["hours_per_unit"])
+        mpu = _rng(op["material_per_unit"])
+        exempt = bool(op.get("uplift_exempt"))
+        op_rate = _op_trade_rate(cat, country, op)
+        nd = 1.0 if (exempt or op.get("weekday_rate")) else notdienst
+        rk = rate_key(job, op)
+        base = {"is_optional": True, "is_selected": False, "qty": round(float(oq), 2),
+                "unit": op["unit"], "rate_source": "catalogue", "optional_op": op["key"]}
+        if any(hpu):
+            lab_up = 1.0 if exempt else (up[0] + up[1]) / 2 * nd
+            own = _own_rate(rates, rk, op["unit"], [])
+            price = (own * lab_up if own is not None
+                     else _mid(hpu) * lab_up * (op_rate if op_rate is not None else h_mid))
+            out.append({**base, "kind": op["kind"] if op["kind"] in ("labor", "travel") else "labor",
+                        "description": op["label_de"], "waste_factor": 0.0,
+                        "unit_price": round(price * cal, 2), "uplift": round(lab_up * cal, 4),
+                        "rate_key": rk, "rate_source": "pro" if own is not None else "catalogue"})
+        if any(mpu):
+            mk = rk if not any(hpu) else f"{rk}.material"
+            mat_up = (mat[0] + mat[1]) / 2
+            own = _own_rate(rates, mk, op["unit"], [])
+            out.append({**base, "kind": "material",
+                        "description": op["label_de"] if not any(hpu)
+                        else f"{op['label_de']} — Material",
+                        "waste_factor": float(op.get("waste_factor") or 0),
+                        "unit_price": round((own if own is not None else _mid(mpu)) * mat_up, 2),
+                        "uplift": round(mat_up, 4), "rate_key": mk,
+                        "rate_source": "pro" if own is not None else "catalogue"})
+    for i, ln in enumerate(out, start=1):
+        ln["position"] = i
+    return out
+
+
 def _own_rate(rates: dict, key: str, unit: str, refused: list) -> Optional[float]:
     """The business's own base rate for `key`, if it may price a line in `unit`.
 
@@ -1459,6 +1515,18 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     for ln in lines:
         ln["uplift"] = round(ln["uplift"], 4)
 
+    # ── Wave D (E24): optional positions, outside the price ──
+    #
+    # An `optional` operation no answer added is not in the price (above) but
+    # is a position the pro can offer: "wird gesondert angeboten" with a
+    # number on it. Priced like any line — same rate, own rate, uplift and
+    # speed — and returned apart, unticked (`is_selected` False), so nothing
+    # that sums `lines` (the total, the band, the card, the merge) sees it.
+    # The card ticks it into the quote as an "Auf Wunsch" position.
+    optional_lines = _optional_lines(job, country, want_tier, added, inactive, qty,
+                                     answers, rates, cat, h_mid, notdienst,
+                                     (up_lo, up_hi), (mat_lo, mat_hi), cal)
+
     # ── VAT that follows from the job, not from the business ──
     #
     # A German PV installation for the operator of a system on or near a
@@ -1475,7 +1543,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         if qty <= PV_ZERO_MAX_KWP:
             vat_treatment = "zero"
             vat_note = "nullsteuersatz_pv"
-            for ln in lines:
+            for ln in lines + optional_lines:
                 ln["tax_treatment"] = "zero"
         else:
             vat_note = "pv_ust_pruefen"
@@ -1582,6 +1650,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         "market_band": net_band(job, country),
         "band_basis": job["band_basis"],
         "lines": lines,
+        # Wave D (E24): positions the pro may offer on top, not in any total.
+        "optional_lines": optional_lines,
         "notes": notes,
         "assumptions": assumptions_text(notes),
         # None: the business's own treatment applies. "zero": this job is

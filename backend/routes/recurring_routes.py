@@ -8,6 +8,7 @@ recurrence exists.
 from __future__ import annotations
 
 import hmac
+import json
 import logging
 import os
 from datetime import date, time, timedelta
@@ -17,13 +18,17 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from auth import get_current_user
+from db import pg
 from repositories import recurring as repo
 from routes._pro import require_pro_id
-from services import local_time
+from services import estimator, local_time
 
 router = APIRouter(prefix="/recurring", tags=["recurring"])
 
-CADENCE = "^(weekly|fortnightly|monthly|quarterly|seasonal|on_demand)$"
+# yearly and every_n_months: migration 084 (E25) — a Thermenwartung comes back
+# once a year, and every_n_months carries its n in `interval_months`.
+CADENCE = ("^(weekly|fortnightly|monthly|quarterly|seasonal|on_demand"
+           "|yearly|every_n_months)$")
 BILLING = "^(per_visit|monthly|quarterly)$"
 
 # Twelve months is the furthest a visit is worth materialising. Beyond that
@@ -46,6 +51,8 @@ class ContractIn(BaseModel):
     # Local wall-clock time and length of each visit; the calendar needs both.
     visit_time: Optional[time] = None
     visit_minutes: Optional[int] = Field(default=None, ge=15, le=720)
+    # Months between visits, for cadence every_n_months only (084).
+    interval_months: Optional[int] = Field(default=None, ge=1, le=60)
 
 
 class ContractPatch(BaseModel):
@@ -60,6 +67,16 @@ class ContractPatch(BaseModel):
     active: Optional[bool] = None
     visit_time: Optional[time] = None
     visit_minutes: Optional[int] = Field(default=None, ge=15, le=720)
+    interval_months: Optional[int] = Field(default=None, ge=1, le=60)
+
+
+def _check_interval(cadence: Optional[str], interval: Optional[int]) -> None:
+    """every_n_months needs its n; no other cadence takes one (the check
+    in migration 084 refuses both, so say it in words first)."""
+    if cadence == "every_n_months" and not interval:
+        raise HTTPException(400, "every_n_months needs interval_months")
+    if cadence != "every_n_months" and interval:
+        raise HTTPException(400, "interval_months is only for every_n_months")
 
 
 @router.get("")
@@ -77,6 +94,7 @@ async def create_contract(body: ContractIn, user: dict = Depends(get_current_use
         # Without it the visit day is whatever weekday starts_on happens to
         # fall on, which is rarely what was agreed.
         raise HTTPException(400, "weekly and fortnightly contracts need a weekday")
+    _check_interval(body.cadence, body.interval_months)
     row = await repo.create(pro_id, body.model_dump(exclude_none=True))
     # The visits exist the moment the contract does. Before, nothing appeared
     # until the pro found and pressed "generate", although the page promised
@@ -110,6 +128,47 @@ async def top_up(request: Request):
     return await repo.top_up_all()
 
 
+@router.get("/suggest")
+async def suggest_contract(quote_id: str = Query(...), user: dict = Depends(get_current_user)):
+    """A Wartungsvertrag pre-filled from an accepted quote (E25, cov-09).
+
+    Creates nothing. One suggestion per recurring job on the quote (the
+    catalogue's `recurrence`, read from the estimate snapshots stored with
+    the quote, else from its `ai_sources`); the Wartungsverträge screen opens
+    with it and the pro saves it with POST /recurring as any other contract.
+    """
+    from services import recurring_offer
+    from repositories import quotes as quotes_repo
+    pro_id = await require_pro_id(user)
+    quote = await quotes_repo.get(pro_id, quote_id)
+    if not quote:
+        raise HTTPException(404, "Quote not found")
+    if quote.get("status") != "accepted":
+        # Offered once the customer has said yes, not before.
+        return {"quote_id": quote_id, "status": quote.get("status"), "suggestions": []}
+    rows = await pg.fetch(
+        "select job_key, answers, lines from job_estimates "
+        "where quote_id = $1 and pro_id = $2 order by created_at", quote_id, pro_id)
+    positions = []
+    for r in rows:
+        answers = r["answers"]
+        if isinstance(answers, str):
+            answers = json.loads(answers or "{}")
+        lines = r["lines"]
+        if isinstance(lines, str):
+            lines = json.loads(lines or "[]")
+        positions.append({"job_key": r["job_key"], "answers": answers or {},
+                          "net": estimator.printed_net(lines or [])})
+    if not positions:
+        positions = [{"job_key": k, "answers": {}, "net": None}
+                     for k in (quote.get("ai_sources") or [])
+                     if estimator.get_job(k)]
+    country = await repo.pro_country(pro_id)
+    return {"quote_id": quote_id, "status": quote.get("status"),
+            "suggestions": recurring_offer.suggest(dict(quote), positions,
+                                                   today=local_time.today(country))}
+
+
 @router.get("/{contract_id}")
 async def get_contract(contract_id: str, user: dict = Depends(get_current_user)):
     row = await repo.get(await require_pro_id(user), contract_id)
@@ -133,6 +192,10 @@ async def patch_contract(contract_id: str, body: ContractPatch,
     if patch.get("cadence", previous["cadence"]) in ("weekly", "fortnightly") \
             and patch.get("weekday", previous["weekday"]) is None:
         raise HTTPException(400, "weekly and fortnightly contracts need a weekday")
+    # A new cadence brings its own n (or none); otherwise the stored one stands.
+    _check_interval(patch.get("cadence", previous["cadence"]),
+                    patch.get("interval_months",
+                              None if "cadence" in patch else previous.get("interval_months")))
     row = await repo.update(pro_id, contract_id, patch)
     if not row:
         raise HTTPException(404, "Contract not found")

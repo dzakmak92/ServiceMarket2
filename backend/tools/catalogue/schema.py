@@ -405,10 +405,6 @@ class JobType:
     # (`sources.band_meta`). Declared where the band was converted from gross
     # figures to net when it was set, which the sources alone cannot show.
     band_vat: dict = field(default_factory=dict)
-    # Wave D (E25 hook, data only): how often the job usually comes round
-    # again, in German words ("jährlich"), with its source beside the job.
-    # Nothing reads it yet; empty means no cadence is known.
-    recurrence_hint: str = ""
     # Wave D (mon-10, cov-01). Not on the picker although its trade is: a
     # job folded into another (`superseded_by` names the one that replaced
     # it) or one without a sourced band yet. It stays in the file and
@@ -416,6 +412,12 @@ class JobType:
     # old key goes on pricing and reprinting; only `estimator.jobs()` skips it.
     hidden: bool = False
     superseded_by: str = ""
+    # Wave D (E25, cov-09/gar-21): how this job recurs, for the
+    # "Wartungsvertrag anlegen" offer after a quote is accepted. Assigned in
+    # `recur.py`, not here; empty means the job is a one-off. Keys: cadence
+    # (a `recurring_contracts.cadence`), interval_months (every_n_months
+    # only), price_from_quote, follow_ups, basis_de, season (gar-21).
+    recurrence: dict = field(default_factory=dict)
 
 
 # Condition and access are shared across trades: a painter and a tiler are

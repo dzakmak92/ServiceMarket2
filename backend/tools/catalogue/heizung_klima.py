@@ -227,7 +227,8 @@ HEIZUNG_KLIMA = [
       market_band_at=(167, 500), market_band_de=(84, 250), band_basis="per_unit",
       confidence="medium",
       sources=[SRC_DAIBAU_KLIMA, SRC_ADAC_KLIMA, SRC_CI_KLIMA, SRC_AROUNDHOME_KLIMA],
-      recurrence_hint="jährlich",   # ADAC 30.06.2026: "einmal im Jahr"
+      # How often it comes back: recur.RECURRENCE (yearly, ADAC 30.06.2026
+      # "einmal im Jahr"); the Wave D merge folded the text hint into it.
       guided_form=[
           # Reasoned: aroundhome's 200-400 against ADAC's 100-200 per visit
           # is about double for the service that strips the indoor unit.
@@ -428,7 +429,8 @@ BOILER = [
       market_band_at=(138, 271), market_band_de=(84, 250), band_basis="total",
       confidence="low",
       sources=[SRC_AK_WIEN_2026, SRC_HAUSJOURNAL_BOILER, SRC_MJ_BOILER],
-      recurrence_hint="alle 2 bis 4 Jahre",   # megabad.com 09.11.2026
+      # How often it comes back: recur.RECURRENCE (every 24 months, from
+      # "alle 2 bis 4 Jahre", megabad.com 09.11.2026); folded in the merge.
       guided_form=[
           # hausjournal: über 100 l 150-400 against unter 100 l 100-250,
           # midpoints +57 %.

@@ -149,3 +149,31 @@ def test_labels_do_not_move_prices(key, monkeypatch):
         assert _money(with_labels) == _money(without), (key, country)
         assert with_labels["lines_net_before_minimum"] == pytest.approx(
             _gen(key, country), rel=0.005)
+
+
+# ── optional lines: priced, apart, outside every total ───────────────────
+OPTIONAL = sorted({k for k, j in APP.items()
+                   for o in j["operations"] if o.get("optional")})
+
+
+def test_there_are_optional_upsells():
+    assert {"garten.baumfaellung", "sanitaer.therme_tausch", "heizung.heizkoerper"} <= set(OPTIONAL)
+
+
+@pytest.mark.parametrize("key", OPTIONAL)
+@pytest.mark.parametrize("country", ("AT", "DE"))
+def test_optional_lines_stay_outside_the_totals(key, country):
+    if not (APP[key]["market_band_at"] if country == "AT" else APP[key]["market_band_de"]):
+        pytest.skip("no band in this country")
+    qty = E.app_open_qty(APP[key])
+    est = E.estimate(key, {"qty": qty}, country=country)
+    priced = {ln["rate_key"] for ln in est["lines"]}
+    for ln in est.get("optional_lines") or []:
+        assert ln["rate_key"] not in priced
+        assert ln["qty"] * ln["unit_price"] > 0
+    # The engine skips an optional operation no answer adds; the app keeps it
+    # out of lines_net_before_minimum. Same figure.
+    assert est["lines_net_before_minimum"] == pytest.approx(_gen(key, country), rel=0.005)
+    assert est["lines_net"] >= est["lines_net_before_minimum"]
+    assert not any(ln.get("rate_key") in {o["rate_key"] for o in est.get("optional_lines") or []}
+                   for ln in est["lines"])

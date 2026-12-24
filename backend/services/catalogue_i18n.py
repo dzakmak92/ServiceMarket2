@@ -4871,9 +4871,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Hydraulischer Abgleich ist nicht enthalten und wird gesondert angeboten.': {
         "en": 'Hydronic balancing is not included and is quoted separately.', "tr": 'Hidrolik denge ayarı dahil değildir ve ayrıca teklif edilir.',
         "es": 'El equilibrado hidráulico no está incluido y se oferta por separado.'},
-    'Im Rahmen eines Wartungsvertrags gelten reduzierte Sätze und ein bevorzugter Termin.': {
-        "en": 'Under a maintenance contract, reduced rates and priority scheduling apply.', "tr": 'Bakım sözleşmesi kapsamında indirimli fiyatlar ve öncelikli randevu geçerlidir.',
-        "es": 'Con un contrato de mantenimiento se aplican tarifas reducidas y cita preferente.'},
     'Im Verteiler ist kein Platz frei. Erweiterung oder Tausch wird gesondert angeboten.': {
         "en": 'There is no free space in the distribution board. Extending or replacing it is quoted separately.', "tr": 'Dağıtım panosunda boş yer yoktur. Genişletme veya değişim ayrıca teklif edilir.',
         "es": 'No hay espacio libre en el cuadro eléctrico. Su ampliación o sustitución se oferta por separado.'},
@@ -6759,6 +6756,32 @@ for _name, _rows in _NEWBUILD_WAVE_D.items():
     _table = globals()[_name]
     assert not set(_rows) & set(_table), "Wave D new-jobs row duplicates an existing row"
     _table.update(_rows)
+
+
+# ── Wave D, agent "upsell & recurring" (E24, E25): optional positions and
+# the reworded Wartungsvertrag note (tools/catalogue/recur.py). ──────────
+_RECUR_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
+    "QUOTE_LINES": {
+        'Wurzelstock fräsen bzw. entfernen': {
+            "en": 'Grind out or remove the tree stump', "tr": 'Kütüğü frezeleme veya sökme',
+            "es": 'Triturar o retirar el tocón'},
+        'Hydraulischer Abgleich (Verfahren B, raumweise)': {
+            "en": 'Hydraulic balancing (method B, room by room)',
+            "tr": 'Hidrolik dengeleme (B yöntemi, oda oda)',
+            "es": 'Equilibrado hidráulico (procedimiento B, por estancias)'},
+    },
+    "NOTES": {
+        'Diese Leistung kann als Wartungsvertrag mit festen Terminen vereinbart werden.': {
+            "en": 'This service can be agreed as a maintenance contract with fixed dates.',
+            "tr": 'Bu hizmet, sabit randevulu bir bakım sözleşmesi olarak kararlaştırılabilir.',
+            "es": 'Este servicio puede acordarse como contrato de mantenimiento con citas fijas.'},
+    },
+}
+for _name, _rows in _RECUR_WAVE_D.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Wave D (recur) row duplicates an existing row"
+    _table.update(_rows)
+# ── end Wave D, upsell & recurring ──
 
 
 # Every table in this module, in the order a lookup should try them. Split by

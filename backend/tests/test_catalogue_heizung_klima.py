@@ -110,7 +110,9 @@ def test_service_per_unit_and_deep_clean():
     line = next(ln for ln in leak["lines"]
                 if ln["description"] == "Dichtheitsprüfung des Kältekreises mit Protokoll")
     assert line["qty"] == 2
-    assert E.get_job("klima.wartung")["recurrence_hint"] == "jährlich"
+    # The text hint was folded into the structured recurrence (Wave D merge).
+    rec = E.get_job("klima.wartung")["recurrence"]
+    assert rec["cadence"] == "yearly" and "ADAC" in rec["basis_de"]
 
 
 # ── Heizungsausfall: Notdienst ───────────────────────────────────────────
@@ -225,7 +227,9 @@ def test_boiler_size_anode_and_safety_group():
     assert 70 <= anode <= 150          # hausjournal Opferanode 70-150
     group = E.estimate("boiler.entkalken", {"be_sicherheit": True}, country="DE")
     assert "Sicherheitsgruppe erneuern" in labels(group)
-    assert E.get_job("boiler.entkalken")["recurrence_hint"] == "alle 2 bis 4 Jahre"
+    rec = E.get_job("boiler.entkalken")["recurrence"]
+    assert rec["cadence"] == "every_n_months" and rec["interval_months"] == 24
+    assert "2 bis 4 Jahre" in rec["basis_de"]
 
 
 # ── every new job: questions, sources, sections ──────────────────────────

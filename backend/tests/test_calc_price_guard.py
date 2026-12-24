@@ -70,6 +70,20 @@ def test_one_cent_is_a_different_price():
     assert price_mismatch(shown - 0.01, lines) is not None
 
 
+def test_ticked_optional_positions_do_not_count_as_a_new_price():
+    """Wave D merge: a ticked "Auf Wunsch" position (recur's optional_on)
+    rides along on the quote outside the total, so the figure on screen —
+    which never included it — still matches."""
+    est = E.estimate("garten.baumfaellung", {}, country="AT")
+    assert est["optional_lines"]
+    shown = round(E.printed_net(est["lines"]), 2)
+    extra = [{**ln, "is_optional": True, "is_selected": False} for ln in est["optional_lines"]]
+    assert price_mismatch(shown, est["lines"] + extra) is None
+    # A selected optional line is in the total, so it would be a new price.
+    chosen = [{**extra[0], "is_selected": True}]
+    assert price_mismatch(shown, est["lines"] + chosen) is not None
+
+
 def test_optional_lines_are_stored_deselected():
     # What the editor sent before the fix: optional, and still selected.
     line = normalise_option({"is_optional": True, "is_selected": True})

@@ -23,7 +23,18 @@ from services import local_time
 # Winterdienst is triggered by snow, not by the calendar, and inventing dates
 # for it would fill the planner with visits nobody will make.
 AUTOMATIC = {"weekly": 7, "fortnightly": 14}
-MONTHLY_STEP = {"monthly": 1, "quarterly": 3}
+MONTHLY_STEP = {"monthly": 1, "quarterly": 3, "yearly": 12}
+# Migration 084 (E25): the step is the contract's own `interval_months`.
+EVERY_N = "every_n_months"
+
+
+def month_step(contract: dict) -> Optional[int]:
+    """Months between visits, or None for a cadence that is not monthly."""
+    cadence = contract.get("cadence")
+    if cadence == EVERY_N:
+        n = contract.get("interval_months")
+        return int(n) if n and int(n) > 0 else None
+    return MONTHLY_STEP.get(cadence)
 
 
 def _add_months(d: date, months: int) -> date:
@@ -71,12 +82,12 @@ def visit_dates(contract: dict, until: date, *, start_from: Optional[date] = Non
             out.append(cursor)
             cursor += delta
 
-    elif cadence in MONTHLY_STEP:
+    elif month_step(contract):
         # Every date is measured from the anchor, never from the previous
         # visit. Stepping month by month makes clamping stick: a contract
         # starting on the 31st clamps to 28 February and then stays on the
         # 28th for the rest of the year instead of returning to the 31st.
-        months = MONTHLY_STEP[cadence]
+        months = month_step(contract)
         n = 0
         while True:
             visit = _add_months(cursor, n * months)
@@ -133,6 +144,10 @@ async def update(pro_id: str, contract_id: str, data: dict) -> Optional[dict]:
     payload = {k: v for k, v in data.items() if v is not None}
     if not payload:
         return await get(pro_id, contract_id)
+    # Migration 084: only every_n_months carries a month count, so leaving it
+    # clears it in the same statement (the check allows no other order).
+    if payload.get("cadence") and payload["cadence"] != EVERY_N:
+        payload["interval_months"] = None
     await ownership.require(pro_id, **ownership.changed(
         await get(pro_id, contract_id), customer_id=payload.get("customer_id")))
     sql, args = pg.build_update("recurring_contracts", payload,
@@ -152,7 +167,7 @@ HORIZON_DAYS = 90
 
 # Changing any of these can move or remove visits that already exist.
 SCHEDULE_FIELDS = {"cadence", "weekday", "starts_on", "ends_on", "active",
-                   "visit_time", "visit_minutes"}
+                   "visit_time", "visit_minutes", "interval_months"}
 
 # A generated visit nobody has done anything with yet. Only these may be moved
 # or removed when the contract changes: a visit that was started, finished,
@@ -306,7 +321,7 @@ async def top_up_all(days: int = HORIZON_DAYS) -> dict:
         "join customers cu on cu.id = c.customer_id and cu.pro_id = c.pro_id "
         "and cu.deleted_at is null "
         "where c.active and c.cadence = any($1::text[])",
-        list(AUTOMATIC) + list(MONTHLY_STEP))
+        list(AUTOMATIC) + list(MONTHLY_STEP) + [EVERY_N])
     created = failed = 0
     for r in rows:
         try:

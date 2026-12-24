@@ -2325,7 +2325,7 @@
     },
     "wartungsvertrag": {
       "severity": "low",
-      "de": "Im Rahmen eines Wartungsvertrags gelten reduzierte Sätze und ein bevorzugter Termin."
+      "de": "Diese Leistung kann als Wartungsvertrag mit festen Terminen vereinbart werden."
     },
     "foerderung_barrierefrei": {
       "severity": "low",
@@ -16626,6 +16626,35 @@
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
       "rate_trade": "garten_pflege",
+      "recurrence": {
+        "cadence": "fortnightly",
+        "price_from_quote": true,
+        "cadence_from": {
+          "haeufigkeit": {
+            "einmalig": null,
+            "14_taegig": "fortnightly",
+            "woechentlich": "weekly"
+          }
+        },
+        "basis_de": "Häufigkeit laut Angebot; Saison April bis Oktober (Vorschlag, bitte anpassen)",
+        "season_months": [
+          4,
+          10
+        ],
+        "season": {
+          "visits": 14,
+          "billing": "monthly",
+          "example_de": "Beispiel lokali.at (07.12.2026): 400 m² Rasen, 14 Einsätze je Saison, rund 630 € (USt. nicht angegeben)",
+          "source": {
+            "url": "https://lokali.at/at/ratgeber/gartenpflege-kosten-oesterreich",
+            "figure": "400 m², 14 Einsätze, ca. 630 € je Saison",
+            "unit": "Saison",
+            "as_of": "2026-12-07",
+            "vat": "unknown",
+            "country": "AT"
+          }
+        }
+      },
       "guided_form": [
         {
           "key": "flaeche",
@@ -17902,6 +17931,14 @@
       "sources": [
         {
           "url": "https://www.daibau.at/baukostenrechner/hochbau",
+          "figure": "Baumstumpf entfernen 120-200 €/Stk (Wurzelstock fräsen 1-3 €/cm)",
+          "unit": "Stk",
+          "as_of": "2026",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/hochbau",
           "figure": "Fällung ab 12 m 250-600 je Baum ohne Wurzel und Entsorgung; Lustenau 15 m 270-450",
           "unit": "Stk",
           "as_of": "2026",
@@ -18221,6 +18258,30 @@
               430
             ]
           }
+        },
+        {
+          "key": "wurzelstock",
+          "label_de": "Wurzelstock fräsen bzw. entfernen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.2,
+            3.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true
         }
       ],
       "aliases_de_at": [
@@ -18295,6 +18356,16 @@
       "access_axis": "grundstueck",
       "vat_treatment_de": null,
       "rate_trade": "garten_pflege",
+      "recurrence": {
+        "cadence": "on_demand",
+        "price_from_quote": false,
+        "billing": "monthly",
+        "season_months": [
+          11,
+          3
+        ],
+        "basis_de": "Saison November bis März, monatlich verrechnet (daibau.at 2026)"
+      },
       "guided_form": [
         {
           "key": "flaeche",
@@ -23017,6 +23088,14 @@
       "band_basis": "total",
       "sources": [
         {
+          "url": "https://clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten",
+          "figure": "hydraulischer Abgleich Verfahren B 500-1.200 € (EFH)",
+          "unit": "psch",
+          "as_of": "2026-04",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
           "url": "https://reduco.ai/blog/heizung/gastherme-austauschen-kosten-2026",
           "figure": "Gasetagenheizung 1:1 3.500-5.000, Abgasanlage 600-2.500",
           "unit": "psch",
@@ -23291,6 +23370,31 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "hydraulischer_abgleich",
+          "label_de": "Hydraulischer Abgleich (Verfahren B, raumweise)",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.6,
+            11.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once"
         }
       ],
       "aliases_de_at": [
@@ -29136,6 +29240,14 @@
       "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": true,
+        "follow_ups": [
+          "dach.kaminkehren"
+        ],
+        "basis_de": "Thermenwartung jährlich (Wartungsvertrag laut Herstellerpreisliste)"
+      },
       "guided_form": [
         {
           "key": "typ",
@@ -31736,6 +31848,11 @@
       "condition_axis": "elektro",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "basis_de": "Jährliche Funktionsprüfung der Rauchwarnmelder; Preis je Termin bitte selbst festlegen"
+      },
       "guided_form": [
         {
           "key": "anzahl",
@@ -38664,6 +38781,11 @@
       "access_axis": "none",
       "vat_treatment_de": null,
       "setup_label_de": "Anfahrt",
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": true,
+        "basis_de": "Jahrestarif (Kehrtarif Wien 2026; DE: Kosten je Jahr)"
+      },
       "guided_form": [],
       "note_keys": [
         "behoerdlich_vorgeschrieben"
@@ -38718,6 +38840,14 @@
       ],
       "band_basis": "per_unit",
       "sources": [
+        {
+          "url": "https://clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten",
+          "figure": "hydraulischer Abgleich Verfahren B 500-1.200 € (EFH)",
+          "unit": "psch",
+          "as_of": "2026-04",
+          "vat": "gross",
+          "country": "DE"
+        },
         {
           "url": "https://www.clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten",
           "figure": "Typ 22 inkl. Montage 350-650; Montage allein 150-310 (1,5-2,5 h)",
@@ -38983,6 +39113,31 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "hydraulischer_abgleich",
+          "label_de": "Hydraulischer Abgleich (Verfahren B, raumweise)",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.6,
+            11.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once"
         }
       ],
       "aliases_de_at": [
@@ -40861,6 +41016,12 @@
       "condition_axis": "verschmutzung",
       "access_axis": "hoehe",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 6,
+        "price_from_quote": true,
+        "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren"
+      },
       "guided_form": [
         {
           "key": "anzahl",
@@ -41080,6 +41241,11 @@
       "condition_axis": "verschmutzung",
       "access_axis": "none",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "weekly",
+        "price_from_quote": true,
+        "basis_de": "Wöchentliche Reinigung (Marktbeispiel trustlocal.de 2026)"
+      },
       "guided_form": [
         {
           "key": "geschosse",
@@ -42550,6 +42716,12 @@
       "condition_axis": "verschmutzung",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "weekly",
+        "price_from_quote": true,
+        "billing": "monthly",
+        "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren; Marktpreise je m² und Monat (meister-job.de 2026)"
+      },
       "guided_form": [
         {
           "key": "flaeche",
@@ -46646,7 +46818,11 @@
       "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "recurrence_hint": "jährlich",
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": true,
+        "basis_de": "Wartung einmal im Jahr (ADAC, 30.06.2026)"
+      },
       "guided_form": [
         {
           "key": "kw_tief",
@@ -48059,7 +48235,12 @@
       "condition_axis": "none",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
-      "recurrence_hint": "alle 2 bis 4 Jahre",
+      "recurrence": {
+        "cadence": "every_n_months",
+        "interval_months": 24,
+        "price_from_quote": true,
+        "basis_de": "Alle 2 bis 4 Jahre, je nach Wasserhärte (megabad.com, 09.11.2026); Vorschlag 24 Monate, bitte anpassen"
+      },
       "guided_form": [
         {
           "key": "be_groesse",

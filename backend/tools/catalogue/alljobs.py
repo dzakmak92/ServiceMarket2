@@ -106,6 +106,10 @@ economics.apply(ALL_JOBS)
 # hours once, here, after every operation is in place (see `axes.py`).
 NONE_AXIS_FOLDED = axes.fold_none_axis_uplift(ALL_JOBS)
 
+# Wave D (E24, E25): optional upsell positions and recurrence, after the fold
+# so their sourced hours are not folded again. See `recur.py`.
+import recur  # noqa: E402
+recur.apply(ALL_JOBS)
 # The structured sources (Wave D, E17): every job's pages, figures, dates and
 # VAT, kept in one table so the whole catalogue's evidence can be read and
 # checked in one place (see `sources.py`; export.py derives confidence from it).

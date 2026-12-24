@@ -1351,6 +1351,10 @@ def localise_estimate(est: dict, lang: str = "de") -> dict:
                      "description_de": ln.get("description"),
                      "description": _line_text(ln.get("description") or "", lang)}
                     for ln in est.get("lines") or []]
+    # Wave D (E24): the optional positions, translated the same way.
+    out["optional_lines"] = [{**ln, "description_de": ln.get("description"),
+                              "description": _line_text(ln.get("description") or "", lang)}
+                             for ln in est.get("optional_lines") or []]
 
     # Not a line — a sentence on the debris panel. Translated all the same:
     # "3 m³ Mulde" sitting under an English heading is the kind of half-language
