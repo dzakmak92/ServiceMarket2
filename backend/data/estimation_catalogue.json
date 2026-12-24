@@ -50009,6 +50009,13 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": false,
+        "service_job": "garagentor.service",
+        "first_after_months": 12,
+        "basis_de": "Erste Wartung 12 Monate nach dem Einbau; danach: Garagentor-Wartung jährlich (clean-invoice 2026)"
+      },
       "guided_form": [
         {
           "key": "gt_bauart",
@@ -51916,6 +51923,11 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": true,
+        "basis_de": "Fensterwartung alle 1–2 Jahre (aroundhome 2025)"
+      },
       "guided_form": [
         {
           "key": "anzahl",
@@ -52471,6 +52483,23 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "recurrence": {
+        "cadence": "yearly",
+        "price_from_quote": true,
+        "basis_de": "Garagentor-Wartung jährlich (clean-invoice 2026)",
+        "contract_discount": {
+          "pct": 30,
+          "source": {
+            "url": "https://www.clean-invoice.com/wissen/allgemein/garagentor-wartung-pflege",
+            "figure": "Wartung 80–150 €; Wartungsvertrag 60–100 € pro Jahr",
+            "unit": "Stk",
+            "as_of": "2026-03-17",
+            "vat": "unknown",
+            "country": "DE"
+          },
+          "basis_de": "Im Wartungsvertrag rund 30 % unter der Einzelwartung (clean-invoice 2026: 60–100 € pro Jahr statt 80–150 €)"
+        }
+      },
       "guided_form": [
         {
           "key": "gs_pruefung",
