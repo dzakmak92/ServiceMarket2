@@ -27,3 +27,28 @@ def test_chosen_keeps_the_order_and_drops_unknowns():
     assert trades.chosen(None) == [] and trades.chosen([]) == []
     # Catalogue keys (an import, an older client) are read as they are.
     assert trades.chosen(["fliesen", "handyman"]) == ["fliesen", "montage"]
+
+
+def test_frontend_pro_trades_match_the_offered_trades():
+    """frontend/src/utils/trade.js PRO_TRADES (onboarding and settings) offers
+    every catalogue trade on the picker — the five newbuild put there too —
+    with the category onboarding writes for it and its template count, and
+    TradeMark draws each (Wave D merge)."""
+    import re
+    from routes.auth_routes import TRADE_TO_CATEGORY
+    root = Path(__file__).resolve().parents[2] / "frontend" / "src"
+    src = (root / "utils" / "trade.js").read_text()
+    rows = re.findall(r"\{ cat: '(\w+)', key: '(\w+)', n: (\d+) \}", src)
+    keys = [k for _, k, _ in rows if k != "sonstiges"]
+    assert sorted(keys) == sorted(estimator.OFFERED_TRADES) and len(set(keys)) == len(keys)
+    counts = {}
+    for j in estimator.jobs(country="AT"):
+        counts[j["trade"]] = counts.get(j["trade"], 0) + 1
+    for cat, key, n in rows:
+        assert TRADE_TO_CATEGORY[key] == cat, key
+        if key != "sonstiges":
+            assert trades.chosen([cat]) == [key], cat
+            assert int(n) == counts[key], (key, n, counts[key])
+    marks = (root / "components" / "TradeMark.jsx").read_text()
+    for key in keys:
+        assert re.search(rf"^  {key}: ", marks, re.M), key

@@ -93,6 +93,56 @@ const PATHS = {
       <path d="M10 7v17M16 7v17M22 7v17M8 24v3M24 24v3" />
     </>
   ),
+  /* The five trades on the picker since catalogue Wave D, drawn the same way
+     (32 px box, stroke 2, checked at 19 px). */
+  /* A plasterboard on its stud, with the screw heads that tell it from a
+     window or a radiator. */
+  trockenbau: (
+    <>
+      <rect x="5" y="4" width="22" height="24" rx="1.5" />
+      <path d="M16 4v24" />
+      <circle cx="10.5" cy="9" r="1" />
+      <circle cx="10.5" cy="23" r="1" />
+      <circle cx="21.5" cy="9" r="1" />
+      <circle cx="21.5" cy="23" r="1" />
+    </>
+  ),
+  /* Bricks in a running bond, each its own block — the gaps, not lines
+     across one board, are what tells it from the Boden planks. */
+  maurer: (
+    <>
+      <rect x="3" y="6" width="12" height="6" rx="1" />
+      <rect x="17" y="6" width="12" height="6" rx="1" />
+      <rect x="3" y="14" width="5" height="6" rx="1" />
+      <rect x="10" y="14" width="12" height="6" rx="1" />
+      <rect x="24" y="14" width="5" height="6" rx="1" />
+      <rect x="3" y="22" width="12" height="6" rx="1" />
+      <rect x="17" y="22" width="12" height="6" rx="1" />
+    </>
+  ),
+  /* A sledgehammer. */
+  abriss: (
+    <>
+      <path d="M17 4l11 11-4.5 4.5-11-11z" />
+      <path d="M15.2 12.8 4 24l4 4 11.2-11.2" />
+    </>
+  ),
+  /* The end grain of a log: rings read as wood at any size. */
+  tischler: (
+    <>
+      <circle cx="16" cy="16" r="12" />
+      <circle cx="16" cy="16" r="7" />
+      <circle cx="16" cy="16" r="2.5" />
+    </>
+  ),
+  /* A taped moving box. */
+  umzug: (
+    <>
+      <path d="M4 10 16 4l12 6v13l-12 6-12-6z" />
+      <path d="M4 10l12 6 12-6M16 16v13" />
+      <path d="M10 7l12 6" />
+    </>
+  ),
   /* Work without a calculator: three dots, the shape every phone uses for
      "more". */
   sonstiges: (
