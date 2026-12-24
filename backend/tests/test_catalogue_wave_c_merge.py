@@ -44,7 +44,9 @@ BEFORE_AT = {
 
 def test_the_axis_none_jobs_are_the_ones_measured():
     assert set(BEFORE_AT) <= set(NO_COND)
-    assert len(NO_COND) == 23 and len(NO_ACC) == 7
+    # Wave D added seven service templates without a condition axis
+    # (Heizung und Klima, axes.FITTED_WITHOUT_HIDDEN_UPLIFT).
+    assert len(NO_COND) == 23 + 7 and len(NO_ACC) == 7
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))
@@ -84,7 +86,11 @@ def test_the_fold_reached_exactly_the_jobs_without_an_axis():
     folded = set(alljobs.NONE_AXIS_FOLDED)
     # The access default (eg_oder_lift) costs 0, so a job whose only missing
     # axis is access has nothing to fold; a condition-"none" job always has.
-    expected = {j.key for j in alljobs.ALL_JOBS if j.condition_axis == "none"}
+    # Jobs added after the merge were fitted without the hidden uplift and
+    # have nothing to fold (Wave D, axes.FITTED_WITHOUT_HIDDEN_UPLIFT).
+    import axes
+    expected = {j.key for j in alljobs.ALL_JOBS if j.condition_axis == "none"
+                and j.key not in axes.FITTED_WITHOUT_HIDDEN_UPLIFT}
     assert folded == expected
 
 

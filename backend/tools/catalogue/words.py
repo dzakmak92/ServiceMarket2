@@ -230,6 +230,31 @@ ALIASES = {
     "reinigung.polstermoebel": {"both": ["Sofa reinigen", "Couch reinigen"]},
     "sanitaer.dichtheitspruefung": {"both": ["Druckprobe"]},
     "glaser.scheibe": {"both": ["Glas tauschen", "Scheibe kaputt", "Fensterscheibe tauschen"]},
+    # Heizung und Klima (Wave D newheat): held in a separate pending table
+    # until those jobs existed; moved here in the Wave D merge.
+    "klima.split_montage": {"both": ["Klimaanlage einbauen", "Klimaanlage montieren",
+                                     "Klimagerät einbauen", "Split-Klima installieren",
+                                     "Klima nachrüsten"]},
+    "klima.wartung": {"both": ["Klimaanlage warten", "Klimaanlage reinigen", "Klimaservice",
+                               "Klima desinfizieren"]},
+    "heizung.notdienst_ausfall": {"both": ["Heizung geht nicht", "Heizung ausgefallen",
+                                           "Heizung kalt", "Therme geht nicht", "Therme Störung",
+                                           "Heizungsnotdienst",
+                                           "kein Warmwasser und keine Heizung"]},
+    "heizung.entlueften_check": {"both": ["Heizkörper entlüften", "Heizung entlüften",
+                                          "Heizung gluckert", "Heizkörper wird nicht warm",
+                                          "Heizungsdruck zu niedrig", "Heizungscheck"]},
+    "heizung.thermostatventile": {"both": ["Thermostat tauschen", "Thermostatkopf wechseln",
+                                           "Heizungsventil tauschen",
+                                           "smarte Thermostate einbauen"]},
+    "heizung.hydraulischer_abgleich": {"both": ["hydraulischer Abgleich",
+                                                "Heizung einregulieren",
+                                                "Heizkörper ungleich warm",
+                                                "Abgleich für Förderung"]},
+    "boiler.entkalken": {"AT": ["Boiler entkalken", "Boilerservice", "Boiler verkalkt",
+                                "Warmwasserspeicher entkalken"],
+                         "DE": ["Warmwasserspeicher entkalken", "Speicher entkalken",
+                                "Opferanode tauschen"]},
 }
 
 # ── What a customer is asked ─────────────────────────────────────────────
@@ -281,35 +306,6 @@ P_PLATE = "Das Typenschild des Geräts"
 P_DEVICE = "Das ganze Gerät mit den Anschlüssen"
 P_BATH = "Das ganze Bad, von der Tür aus fotografiert"
 P_GARDEN_WAY = "Den Weg von der Straße oder vom Tor zum Garten"
-
-# Aliases for jobs the Wave D Heizung/Klima branch adds: kept apart so `validate` does not demand the job
-# here, and applied by `aliases` only once the job exists — after the merge
-# they work with no further change.
-PENDING_ALIASES = {
-    "klima.split_montage": {"both": ["Klimaanlage einbauen", "Klimaanlage montieren",
-                                     "Klimagerät einbauen", "Split-Klima installieren",
-                                     "Klima nachrüsten"]},
-    "klima.wartung": {"both": ["Klimaanlage warten", "Klimaanlage reinigen", "Klimaservice",
-                               "Klima desinfizieren"]},
-    "heizung.notdienst_ausfall": {"both": ["Heizung geht nicht", "Heizung ausgefallen",
-                                           "Heizung kalt", "Therme geht nicht", "Therme Störung",
-                                           "Heizungsnotdienst",
-                                           "kein Warmwasser und keine Heizung"]},
-    "heizung.entlueften_check": {"both": ["Heizkörper entlüften", "Heizung entlüften",
-                                          "Heizung gluckert", "Heizkörper wird nicht warm",
-                                          "Heizungsdruck zu niedrig", "Heizungscheck"]},
-    "heizung.thermostatventile": {"both": ["Thermostat tauschen", "Thermostatkopf wechseln",
-                                           "Heizungsventil tauschen",
-                                           "smarte Thermostate einbauen"]},
-    "heizung.hydraulischer_abgleich": {"both": ["hydraulischer Abgleich",
-                                                "Heizung einregulieren",
-                                                "Heizkörper ungleich warm",
-                                                "Abgleich für Förderung"]},
-    "boiler.entkalken": {"AT": ["Boiler entkalken", "Boilerservice", "Boiler verkalkt",
-                                "Warmwasserspeicher entkalken"],
-                         "DE": ["Warmwasserspeicher entkalken", "Speicher entkalken",
-                                "Opferanode tauschen"]},
-}
 
 # A question: (maps_to, label_de, [(value, label_de or None)] or None).
 # `maps_to` is a key of the job's own form, "qty" on a job whose quantity
@@ -565,7 +561,7 @@ def label_country(job_key: str, where: str) -> dict:
 
 def aliases(job_key: str) -> tuple[list, list]:
     """(aliases_de_at, aliases_de_de) for one job."""
-    row = ALIASES.get(job_key) or PENDING_ALIASES.get(job_key) or {}
+    row = ALIASES.get(job_key) or {}
     both = list(row.get("both") or [])
     return both + list(row.get("AT") or []), both + list(row.get("DE") or [])
 
@@ -627,8 +623,6 @@ def validate(jobs) -> None:
     for jk in ALIASES:
         if jk not in by_key:
             problems.append(f"ALIASES: no job {jk}")
-        if jk in PENDING_ALIASES:
-            problems.append(f"ALIASES: {jk} is in PENDING_ALIASES too")
     for jk, rows in BUYER_QUESTIONS.items():
         j = by_key.get(jk)
         if j is None:

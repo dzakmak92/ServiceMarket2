@@ -206,6 +206,23 @@ PAGES = {
     "adac_radwechsel": ("https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/reifen/kosten-radwechsel/", "2026-10-30", "unknown", "DE"),
     "stz_fahrrad": ("https://www.stuttgarter-zeitung.de/lokales/stuttgart/preisvergleich-so-viel-kostet-die-fahrradinspektion-in-stuttgart-79232064.html", "2026-04", "gross", "DE"),
     "bike_mag": ("https://www.bike-magazin.de/werkstatt/werkzeug/leitfaden-zur-fahrrad-reparatur-was-darf-ein-service-kosten/", "2025-10-31", "unknown", "DE"),
+    # Heizung und Klima (Wave D newheat, heizung_klima.py; pages opened 24.12.2026, figures as that module quotes them)
+    'hk_daibau_klima': ('https://www.daibau.at/baukostenrechner/klimaanlagen', '2025-11-21', 'unknown', 'AT'),
+    'hk_viessmann_klima_lb': ('https://a.storyblok.com/f/279935/x/f7656a7969/leistungsbeschreibung_klima_montagen.pdf', '2026-06', 'gross', 'AT'),
+    'hk_ah_klima': ('https://www.aroundhome.de/klimaanlage/preise-kosten/', '2026-10-05', 'unknown', 'DE'),
+    'hk_ci_klima': ('https://www.clean-invoice.com/kaelte-klima/kosten-und-kalkulation-kaelte-klima', '2026-02-11', 'unknown', 'DE'),
+    'hk_adac_klima': ('https://www.adac.de/rund-ums-haus/wohnen/haushalt/klimaanlage-mit-einbau-kosten/', '2026-06-30', 'unknown', 'DE'),
+    'hk_akwien_handwerker_2026': ('https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf', '2026-11', 'gross', 'AT'),
+    'hk_adac_notdienst': ('https://www.adac.de/der-adac/ueber-uns-se/zuhause/heizung-notdienst-kosten/', '2026-10', 'unknown', 'DE'),
+    'hk_ci_heizungswartung': ('https://www.clean-invoice.com/wissen/allgemein/heizungswartung-kosten', '2026-02-13', 'unknown', 'DE'),
+    'hk_reduco_reparatur': ('https://reduco.ai/blog/heizung/heizung-kaputt-reparieren-oder-tauschen', '2026-09-07', 'unknown', 'DE'),
+    'hk_ista_check': ('https://www.ista.com/de/blog/vermieten-verwalten/heizungscheck-pflichten-fristen-und-tipps-fuer-eigentuemer-und-vermieter/', '2025-10-02', 'unknown', 'DE'),
+    'hk_ci_heizkoerper': ('https://www.clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten', '2026-07-21', 'gross', 'DE'),
+    'hk_vz_abgleich': ('https://www.verbraucherzentrale.de/wissen/energie/heizen-und-warmwasser/hydraulischer-abgleich-macht-ihre-heizung-effizienter-30110', '2025-11-10', 'unknown', 'DE'),
+    'hk_enpal_thermostat': ('https://www.enpal.de/waermepumpe/thermostat-wechseln', '2026-02-02', 'unknown', 'DE'),
+    'hk_co2online_abgleich': ('https://www.co2online.de/energie-sparen/heizenergie-sparen/hydraulischer-abgleich/hydraulischer-abgleich-kosten-amortisationszeit/', '2026-03-03', 'unknown', 'DE'),
+    'hk_beg_em_2026': ('https://www.energiewechsel.de/KAENEF/Redaktion/DE/PDF-Anlagen/BEG/beg-richtlinien-juli-2026/20260720-beg-einzelmassnahmen.pdf', '2026-07-21', 'gross', 'DE'),
+    'hk_hj_boiler': ('https://www.hausjournal.net/warmwasserspeicher-entkalken-kosten', '2021-11-26', 'unknown', 'DE'),
 }
 
 
@@ -730,6 +747,46 @@ JOB_SOURCES = {
     "fahrrad.service": [
         c("stz_fahrrad", "Standardinspektion Ø 82,35 (49,30-114,30), ohne Material", "psch"),
         c("bike_mag", "Ø 85 je h, max. ca. 120", "h")],
+    # Heizung und Klima (Wave D newheat, heizung_klima.py; pages opened 24.12.2026, figures as that module quotes them)
+    "klima.split_montage": [
+        c('hk_daibau_klima', 'Split mit Montage 1.550–4.500 €; Montage 1.200–2.500 € (bis 5 m Leitungen, 1 Wanddurchbruch); Gerät 350–1.800 €; jeder weitere Meter 80–120 €/m; Wartung 200–500 €/kpl', 'Stk'),
+        c('hk_viessmann_klima_lb', 'Viessmann Ges.m.b.H Leistungsbeschreibung Split-Klimaanlagen: Single-Split pauschal 2.960 € (Leitungen bis 5 m, 1 Wandbohrung bis 40 cm); Kältemittelleitung je weiterem Meter 110 €; Kondensatpumpe 289 €; zusätzliche Wandbohrung 148 €; Wandkonsole 240 €', 'Stk'),
+        c('hk_ah_klima', 'Single-Split inkl. Montage 2.100–3.500 €; Einbau ca. 1.500 €; Wartung ca. 200–400 € alle zwei Jahre', 'Stk'),
+        c('hk_ci_klima', 'Beispiel 3,5 kW: Gerät 1.200 €, Montage + Leitungen (5 m) 800 €, Kernbohrung 120 €, Elektrik + Inbetriebnahme 300 €; Kältemittelleitung 15–25 €/lfm; Wanddurchbruch 80–150 €; Wartung 120–250 € jährlich', 'Stk'),
+        c('hk_adac_klima', 'Monosplit inkl. Montage 2.000–5.000 €; Wartung 100–200 € je Termin, einmal im Jahr', 'Stk'),
+    ],
+    "klima.wartung": [
+        c('hk_daibau_klima', 'Split mit Montage 1.550–4.500 €; Montage 1.200–2.500 € (bis 5 m Leitungen, 1 Wanddurchbruch); Gerät 350–1.800 €; jeder weitere Meter 80–120 €/m; Wartung 200–500 €/kpl', 'Stk'),
+        c('hk_adac_klima', 'Monosplit inkl. Montage 2.000–5.000 €; Wartung 100–200 € je Termin, einmal im Jahr', 'Stk'),
+        c('hk_ci_klima', 'Beispiel 3,5 kW: Gerät 1.200 €, Montage + Leitungen (5 m) 800 €, Kernbohrung 120 €, Elektrik + Inbetriebnahme 300 €; Kältemittelleitung 15–25 €/lfm; Wanddurchbruch 80–150 €; Wartung 120–250 € jährlich', 'Stk'),
+        c('hk_ah_klima', 'Single-Split inkl. Montage 2.100–3.500 €; Einbau ca. 1.500 €; Wartung ca. 200–400 € alle zwei Jahre', 'Stk'),
+    ],
+    "heizung.notdienst_ausfall": [
+        c('hk_akwien_handwerker_2026', 'Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €', 'h'),
+        c('hk_adac_notdienst', 'Heizungsmonteur Basisstundensatz 60–100 €/h; Abend bis +50 %, Nacht, Samstagabend, Sonn- und Feiertag bis +100 %', 'h'),
+        c('hk_ci_heizungswartung', 'Notdienst am Wochenende ohne Vertrag schnell 300–500 €', 'psch'),
+        c('hk_reduco_reparatur', 'Zünd-/Ionisationselektrode 150–300 €; Umwälzpumpe 300–500 €; Ausdehnungsgefäß 200–400 € (Reparatur inkl. Anfahrt und Arbeit)', 'Stk'),
+    ],
+    "heizung.entlueften_check": [
+        c('hk_akwien_handwerker_2026', 'Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €', 'h'),
+        c('hk_ista_check', 'Heizungscheck zwischen 100 und 180 €', 'psch'),
+        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk'),
+    ],
+    "heizung.thermostatventile": [
+        c('hk_vz_abgleich', 'EFH mit 10 Heizkörpern: Grundpaket 750–1.200 € (Heizlast Verfahren A 300–450, Berechnung 250–400, Ventileinstellung je 20–35); Verfahren B zzgl. 400–600; Ventiltausch zzgl. 50–100 € pro Heizkörper; Hocheffizienzpumpe zzgl. 350–550', 'Stk'),
+        c('hk_enpal_thermostat', 'Ventilwechsel 80–150 € pro Heizkörper (Material + Arbeit)', 'Stk'),
+        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk'),
+    ],
+    "heizung.hydraulischer_abgleich": [
+        c('hk_vz_abgleich', 'EFH mit 10 Heizkörpern: Grundpaket 750–1.200 € (Heizlast Verfahren A 300–450, Berechnung 250–400, Ventileinstellung je 20–35); Verfahren B zzgl. 400–600; Ventiltausch zzgl. 50–100 € pro Heizkörper; Hocheffizienzpumpe zzgl. 350–550', 'Stk'),
+        c('hk_co2online_abgleich', 'EFH etwa 925 € (650–1.250) inkl. Thermostatventile; Pumpe im Schnitt 400 € brutto', 'psch'),
+        c('hk_beg_em_2026', 'BEG EM vom 17.07.2026, in Kraft 21.07.2026: Heizungsoptimierung 15 % (+5 % iSFP), höchstens 5 Wohneinheiten, Mindestinvestition 300 € brutto, Verfahren B', '%'),
+    ],
+    "boiler.entkalken": [
+        c('hk_akwien_handwerker_2026', 'Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €', 'h'),
+        c('hk_hj_boiler', 'Entkalken Speicher unter 100 l 100–250 €, über 100 l 150–400 €; Opferanode 70–150 €; Beispiel 80 l: Anfahrt 45 + Entkalken 180 = 225 €', 'Stk'),
+        c('mj_boiler', '80-l-Tausch: Sicherheitsgruppe und Kleinteile 100 €', 'Stk'),
+    ],
 }
 
 # Where a band was converted from gross figures to net when it was set, the
@@ -780,6 +837,12 @@ BAND_VAT_DECLARED = {
     "trockenbau.staenderwand": {"DE": "net"}, # band 45-90; page 65-95 gross ≈ 55-80 net
     "sanitaer.therme_wartung": {"DE": "net"}, # band 175-300; Brötje 310/365 gross = 260/307 net
     "montage.tv_wandhalterung": {"AT": "net"},  # band 90-240; MediaMarkt 120 gross = 100 net
+    # Heizung und Klima (Wave D newheat, heizung_klima.py): the AT bands are
+    # the AK Wien 2026 gross hourly and Anfahrt averages divided by 1.2, as
+    # the comment beside each band shows.
+    "heizung.notdienst_ausfall": {"AT": "net"},  # (123.56 + 42.15) / 1.2 = 138 to 337
+    "heizung.entlueften_check": {"AT": "net"},   # 123.56 / 1.2 = 103 to (173.69 + 104.40) / 1.2
+    "boiler.entkalken": {"AT": "net"},           # 138 to (2 x 123.56 + 42.15) / 1.2 + ≤ 30
 }
 
 

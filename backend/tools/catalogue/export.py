@@ -548,6 +548,24 @@ NOTES = {
   # Replaces `e_befund` on the kitchen fit: the point is not an inspection of
   # the installation but who connects a 400 V cooker.
   "herd_elektrofachkraft": {"severity":"medium","de":"Der Anschluss von Elektroherd oder Kochfeld an den Drehstromanschluss (400 V) ist Arbeit einer Elektrofachkraft und nicht enthalten."},
+
+  # ── Wave D, Heizung und Klima (heizung_klima.py) ─────────────────────
+  # The Viessmann AT price list (06/2026) and daibau (21.11.2025) both
+  # include 5 m of lines and one wall opening up to 40 cm in the montage,
+  # and Viessmann leaves the supply cable to the outdoor unit to the
+  # customer's electrician.
+  "klima_leitung_5m": {"severity":"medium","de":"Kältemittel-, Kondensat- und Steuerleitung bis 5 m und ein Wanddurchbruch bis 40 cm Wandstärke sind enthalten; Mehrlängen werden je Meter verrechnet."},
+  "klima_elektro_bauseits": {"severity":"high","de":"Die elektrische Zuleitung mit eigener Absicherung bis zum Außengerät ist bauseits herzustellen und nicht enthalten."},
+  "klima_geraet_bauseits": {"severity":"medium","de":"Das Klimagerät stellt der Auftraggeber bei; es ist nicht im Preis enthalten."},
+  "heizung_teile_nach_befund": {"severity":"medium","de":"Größere Ersatzteile wie Steuerplatine oder Wärmetauscher sind nicht enthalten und werden nach Befund angeboten."},
+  # DE: BEG EM, Förderrichtlinie vom 17.07.2026 (in Kraft 21.07.2026, opened
+  # 24.12.2026): Nr. 5.4 a / 8.4.1 d Heizungsoptimierung 15 %, iSFP-Bonus
+  # 5 %; höchstens fünf Wohneinheiten; Mindestinvestition 300 EUR brutto
+  # (Nr. 5); Anlage älter als zwei, fossil höchstens zwanzig Jahre, Verfahren
+  # B (Anlage TMA Nr. 4.1); Antrag vor Vorhabenbeginn (Nr. 9.2.1). AT: no
+  # programme checked, so the general sentence.
+  "foerderung_abgleich": {"severity":"low","de":"Ob eine Förderung möglich ist, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären; die Antragstellung ist nicht enthalten.",
+                          "de_country":{"DE":"Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."}},
 }
 
 # ── Notes belong to the job they describe ────────────────────────────────
@@ -701,6 +719,8 @@ for j in JOBS:
         **({"rate_trade": j.rate_trade} if j.rate_trade else {}),
         # geb-18: written only where set; the estimator's default otherwise.
         **({"setup_label_de": j.setup_label_de} if j.setup_label_de else {}),
+        # Wave D (E25 hook): written only where set.
+        **({"recurrence_hint": j.recurrence_hint} if j.recurrence_hint else {}),
         "guided_form": [{
             "key": q.key, "label_de": q.label_de, "type": q.type, "unit": q.unit,
             **_country_labels(j, f"q:{q.key}"),

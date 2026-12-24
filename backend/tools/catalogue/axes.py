@@ -358,6 +358,27 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # Its own `aushub` and `leitungen` questions carry the ground; what the
     # condition axis measures here is what has to be cleared and reinstated.
     "garten.pool":                 ("flaeche", "grundstueck"),
+
+    # ── Wave D, Heizung und Klima: service calls and small installs ──
+    # Same rule as the service jobs above: an occupied flat does not slow a
+    # boiler descale or a radiator bleed; carrying (the outdoor unit, the
+    # pump) still depends on the stairs.
+    "klima.split_montage":         ("none", "gebaeude"),
+    "klima.wartung":               ("none", "gebaeude"),
+    "heizung.notdienst_ausfall":   ("none", "gebaeude"),
+    "heizung.entlueften_check":    ("none", "gebaeude"),
+    "heizung.thermostatventile":   ("none", "gebaeude"),
+    "heizung.hydraulischer_abgleich": ("none", "gebaeude"),
+    "boiler.entkalken":            ("none", "gebaeude"),
+}
+
+# Jobs added after the Wave C merge were fitted to their bands with no hidden
+# condition uplift in the price, so there is nothing to fold into their hours
+# (`fold_none_axis_uplift` below). Wave D, Heizung und Klima.
+FITTED_WITHOUT_HIDDEN_UPLIFT = {
+    "klima.split_montage", "klima.wartung", "heizung.notdienst_ausfall",
+    "heizung.entlueften_check", "heizung.thermostatventile",
+    "heizung.hydraulischer_abgleich", "boiler.entkalken",
 }
 
 
@@ -414,6 +435,8 @@ def fold_none_axis_uplift(jobs) -> list[str]:
     from schema import COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT
     folded = []
     for j in jobs:
+        if j.key in FITTED_WITHOUT_HIDDEN_UPLIFT:
+            continue
         no_cond = j.condition_axis == "none"
         no_acc = j.access_axis == "none"
         up = 0.0

@@ -2853,6 +2853,29 @@
     "herd_elektrofachkraft": {
       "severity": "medium",
       "de": "Der Anschluss von Elektroherd oder Kochfeld an den Drehstromanschluss (400 V) ist Arbeit einer Elektrofachkraft und nicht enthalten."
+    },
+    "klima_leitung_5m": {
+      "severity": "medium",
+      "de": "Kältemittel-, Kondensat- und Steuerleitung bis 5 m und ein Wanddurchbruch bis 40 cm Wandstärke sind enthalten; Mehrlängen werden je Meter verrechnet."
+    },
+    "klima_elektro_bauseits": {
+      "severity": "high",
+      "de": "Die elektrische Zuleitung mit eigener Absicherung bis zum Außengerät ist bauseits herzustellen und nicht enthalten."
+    },
+    "klima_geraet_bauseits": {
+      "severity": "medium",
+      "de": "Das Klimagerät stellt der Auftraggeber bei; es ist nicht im Preis enthalten."
+    },
+    "heizung_teile_nach_befund": {
+      "severity": "medium",
+      "de": "Größere Ersatzteile wie Steuerplatine oder Wärmetauscher sind nicht enthalten und werden nach Befund angeboten."
+    },
+    "foerderung_abgleich": {
+      "severity": "low",
+      "de": "Ob eine Förderung möglich ist, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären; die Antragstellung ist nicht enthalten.",
+      "de_country": {
+        "DE": "Förderung nach BEG EM (Richtlinie vom 17.07.2026, gültig ab 21.07.2026): Der hydraulische Abgleich nach Verfahren B wird als Heizungsoptimierung mit 15 % gefördert, mit individuellem Sanierungsfahrplan mit 20 %, in Gebäuden mit höchstens fünf Wohneinheiten und ab 300 € förderfähigen Kosten (brutto). Die Heizung muss älter als zwei Jahre sein, eine Öl- oder Gasheizung höchstens zwanzig Jahre alt. Der Antrag ist vor Vorhabenbeginn zu stellen; die Antragstellung ist nicht enthalten."
+      }
     }
   },
   "jobs": [
@@ -45922,6 +45945,2152 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ]
+    },
+    {
+      "key": "klima.split_montage",
+      "trade": "heizung",
+      "label_de": "Split-Klimaanlage montieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.6,
+        1.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        1000,
+        2500
+      ],
+      "market_band_de": [
+        976,
+        1800
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klimaanlagen",
+          "figure": "Split mit Montage 1.550–4.500 €; Montage 1.200–2.500 € (bis 5 m Leitungen, 1 Wanddurchbruch); Gerät 350–1.800 €; jeder weitere Meter 80–120 €/m; Wartung 200–500 €/kpl",
+          "unit": "Stk",
+          "as_of": "2025-11-21",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://a.storyblok.com/f/279935/x/f7656a7969/leistungsbeschreibung_klima_montagen.pdf",
+          "figure": "Viessmann Ges.m.b.H Leistungsbeschreibung Split-Klimaanlagen: Single-Split pauschal 2.960 € (Leitungen bis 5 m, 1 Wandbohrung bis 40 cm); Kältemittelleitung je weiterem Meter 110 €; Kondensatpumpe 289 €; zusätzliche Wandbohrung 148 €; Wandkonsole 240 €",
+          "unit": "Stk",
+          "as_of": "2026-06",
+          "vat": "gross",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.aroundhome.de/klimaanlage/preise-kosten/",
+          "figure": "Single-Split inkl. Montage 2.100–3.500 €; Einbau ca. 1.500 €; Wartung ca. 200–400 € alle zwei Jahre",
+          "unit": "Stk",
+          "as_of": "2026-10-05",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/kaelte-klima/kosten-und-kalkulation-kaelte-klima",
+          "figure": "Beispiel 3,5 kW: Gerät 1.200 €, Montage + Leitungen (5 m) 800 €, Kernbohrung 120 €, Elektrik + Inbetriebnahme 300 €; Kältemittelleitung 15–25 €/lfm; Wanddurchbruch 80–150 €; Wartung 120–250 € jährlich",
+          "unit": "Stk",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.adac.de/rund-ums-haus/wohnen/haushalt/klimaanlage-mit-einbau-kosten/",
+          "figure": "Monosplit inkl. Montage 2.000–5.000 €; Wartung 100–200 € je Termin, einmal im Jahr",
+          "unit": "Stk",
+          "as_of": "2026-06-30",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-06",
+        "DE": "2026-10-05"
+      },
+      "group": "Heizung",
+      "segment": "Klimatechnik",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "kl_geraet",
+          "label_de": "Gerät mitliefern?",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "False": "klima_geraet_bauseits"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "geraet"
+            ]
+          }
+        },
+        {
+          "key": "kl_mehrmeter",
+          "label_de": "Leitungslänge über 5 m hinaus",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "mehrmeter"
+          ]
+        },
+        {
+          "key": "kl_aussen",
+          "label_de": "Außengerät",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "boden",
+              "Am Boden auf Gummipuffern"
+            ],
+            [
+              "wand",
+              "An einer Wandkonsole"
+            ]
+          ],
+          "affects": "variant",
+          "default": "boden",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "wand": [
+              "wandkonsole"
+            ]
+          }
+        },
+        {
+          "key": "kl_wand2",
+          "label_de": "Zweiter Wanddurchbruch nötig",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "wanddurchbruch2"
+            ]
+          }
+        },
+        {
+          "key": "kl_pumpe",
+          "label_de": "Kondensatpumpe nötig (kein natürliches Gefälle)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "kondensatpumpe"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "klima_leitung_5m",
+        "klima_elektro_bauseits"
+      ],
+      "labour_variance": 2.42,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 1.03,
+      "operations": [
+        {
+          "key": "montage_innen",
+          "label_de": "Innengerät montieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            3.0
+          ],
+          "material_per_unit": [
+            20,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage_aussen",
+          "label_de": "Außengerät aufstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            30,
+            60
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "leitungen",
+          "label_de": "Kältemittel-, Kondensat- und Steuerleitung bis 5 m mit Kabelkanal",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            3.0
+          ],
+          "material_per_unit": [
+            120,
+            220
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "wanddurchbruch",
+          "label_de": "Wanddurchbruch Ø 50 mm bis 40 cm",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "inbetriebnahme",
+          "label_de": "Vakuum, Dichtheitsprüfung und Inbetriebnahme",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geraet",
+          "label_de": "Split-Klimagerät (Innen- und Außengerät)",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            350,
+            1800
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mehrmeter",
+          "label_de": "Leitungen über 5 m hinaus",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.7
+          ],
+          "material_per_unit": [
+            15,
+            25
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "kl_mehrmeter"
+        },
+        {
+          "key": "wandkonsole",
+          "label_de": "Wandkonsole für das Außengerät",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.0
+          ],
+          "material_per_unit": [
+            100,
+            140
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "wanddurchbruch2",
+          "label_de": "Zweiter Wanddurchbruch",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.4
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kondensatpumpe",
+          "label_de": "Kondensatpumpe einbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            120,
+            160
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Klimaanlage einbauen",
+        "Klimaanlage montieren",
+        "Klimagerät einbauen",
+        "Split-Klima installieren",
+        "Klima nachrüsten"
+      ],
+      "aliases_de_de": [
+        "Klimaanlage einbauen",
+        "Klimaanlage montieren",
+        "Klimagerät einbauen",
+        "Split-Klima installieren",
+        "Klima nachrüsten"
+      ]
+    },
+    {
+      "key": "klima.wartung",
+      "trade": "heizung",
+      "label_de": "Klimaanlage warten",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        4
+      ],
+      "market_band_at": [
+        167,
+        500
+      ],
+      "market_band_de": [
+        84,
+        250
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/klimaanlagen",
+          "figure": "Split mit Montage 1.550–4.500 €; Montage 1.200–2.500 € (bis 5 m Leitungen, 1 Wanddurchbruch); Gerät 350–1.800 €; jeder weitere Meter 80–120 €/m; Wartung 200–500 €/kpl",
+          "unit": "Stk",
+          "as_of": "2025-11-21",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.adac.de/rund-ums-haus/wohnen/haushalt/klimaanlage-mit-einbau-kosten/",
+          "figure": "Monosplit inkl. Montage 2.000–5.000 €; Wartung 100–200 € je Termin, einmal im Jahr",
+          "unit": "Stk",
+          "as_of": "2026-06-30",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/kaelte-klima/kosten-und-kalkulation-kaelte-klima",
+          "figure": "Beispiel 3,5 kW: Gerät 1.200 €, Montage + Leitungen (5 m) 800 €, Kernbohrung 120 €, Elektrik + Inbetriebnahme 300 €; Kältemittelleitung 15–25 €/lfm; Wanddurchbruch 80–150 €; Wartung 120–250 € jährlich",
+          "unit": "Stk",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.aroundhome.de/klimaanlage/preise-kosten/",
+          "figure": "Single-Split inkl. Montage 2.100–3.500 €; Einbau ca. 1.500 €; Wartung ca. 200–400 € alle zwei Jahre",
+          "unit": "Stk",
+          "as_of": "2026-10-05",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2025-11-21",
+        "DE": "2026-10-05"
+      },
+      "group": "Heizung",
+      "segment": "Klimatechnik",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence_hint": "jährlich",
+      "guided_form": [
+        {
+          "key": "kw_tief",
+          "label_de": "Tiefenreinigung des Innengeräts (Lüfterwalze ausgebaut)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.5,
+              0.9
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kw_dichtheit",
+          "label_de": "Dichtheitsprüfung des Kältekreises mit Protokoll",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "dichtheit"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "labour_variance": 2.42,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 1.33,
+      "operations": [
+        {
+          "key": "wartung",
+          "label_de": "Filter, Verdampfer und Kondensatablauf reinigen, Funktionsprüfung",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            1.8
+          ],
+          "material_per_unit": [
+            10,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dichtheit",
+          "label_de": "Dichtheitsprüfung des Kältekreises mit Protokoll",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Klimaanlage warten",
+        "Klimaanlage reinigen",
+        "Klimaservice",
+        "Klima desinfizieren"
+      ],
+      "aliases_de_de": [
+        "Klimaanlage warten",
+        "Klimaanlage reinigen",
+        "Klimaservice",
+        "Klima desinfizieren"
+      ]
+    },
+    {
+      "key": "heizung.notdienst_ausfall",
+      "trade": "heizung",
+      "label_de": "Heizungsausfall: Notdienst und Störungssuche",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.7
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        138,
+        340
+      ],
+      "market_band_de": [
+        120,
+        330
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "figure": "Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €",
+          "unit": "h",
+          "as_of": "2026-11",
+          "vat": "gross",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.adac.de/der-adac/ueber-uns-se/zuhause/heizung-notdienst-kosten/",
+          "figure": "Heizungsmonteur Basisstundensatz 60–100 €/h; Abend bis +50 %, Nacht, Samstagabend, Sonn- und Feiertag bis +100 %",
+          "unit": "h",
+          "as_of": "2026-10",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/heizungswartung-kosten",
+          "figure": "Notdienst am Wochenende ohne Vertrag schnell 300–500 €",
+          "unit": "psch",
+          "as_of": "2026-02-13",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://reduco.ai/blog/heizung/heizung-kaputt-reparieren-oder-tauschen",
+          "figure": "Zünd-/Ionisationselektrode 150–300 €; Umwälzpumpe 300–500 €; Ausdehnungsgefäß 200–400 € (Reparatur inkl. Anfahrt und Arbeit)",
+          "unit": "Stk",
+          "as_of": "2026-09-07",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-11",
+        "DE": "2026-10"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": false,
+      "emergency_capable": true,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "setup_label_de": "Anfahrt",
+      "guided_form": [
+        {
+          "key": "zeit",
+          "label_de": "Einsatzzeit",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "regulaer",
+              "Werktag 7-17 Uhr"
+            ],
+            [
+              "abend",
+              "Abend/Samstag"
+            ],
+            [
+              "nacht_sonntag",
+              "Nacht oder Sonn-/Feiertag"
+            ]
+          ],
+          "affects": "variant",
+          "default": "regulaer",
+          "note_if": {
+            "nacht_sonntag": "nacht_zuschlag"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hn_reparatur",
+          "label_de": "Reparatur vor Ort",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "keine",
+              "Störung finden, zurücksetzen, entlüften"
+            ],
+            [
+              "elektrode",
+              "Zünd- oder Ionisationselektrode tauschen"
+            ],
+            [
+              "pumpe",
+              "Umwälzpumpe tauschen"
+            ],
+            [
+              "ausdehnung",
+              "Ausdehnungsgefäß tauschen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "keine",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "elektrode": [
+              "elektrode"
+            ],
+            "pumpe": [
+              "pumpe"
+            ],
+            "ausdehnung": [
+              "ausdehnungsgefaess"
+            ]
+          }
+        },
+        {
+          "key": "hn_nachfuellen",
+          "label_de": "Heizungswasser nachfüllen und Druck einstellen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "nachfuellen"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "heizung_teile_nach_befund"
+      ],
+      "labour_variance": 2.57,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 1.17,
+      "operations": [
+        {
+          "key": "stoerungssuche",
+          "label_de": "Störungssuche an Heizung oder Therme",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kleinmaterial",
+          "label_de": "Kleinmaterial",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "elektrode",
+          "label_de": "Zünd- oder Ionisationselektrode tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            20,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "pumpe",
+          "label_de": "Umwälzpumpe tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            120,
+            200
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "ausdehnungsgefaess",
+          "label_de": "Ausdehnungsgefäß tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.0
+          ],
+          "material_per_unit": [
+            60,
+            100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "nachfuellen",
+          "label_de": "Heizungswasser nachfüllen und Druck einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "notdienst_anfahrt",
+          "label_de": "Notdienst-Anfahrt",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "fee_net": {
+            "AT": [
+              70,
+              100
+            ]
+          },
+          "only_if": "notdienst"
+        }
+      ],
+      "aliases_de_at": [
+        "Heizung geht nicht",
+        "Heizung ausgefallen",
+        "Heizung kalt",
+        "Therme geht nicht",
+        "Therme Störung",
+        "Heizungsnotdienst",
+        "kein Warmwasser und keine Heizung"
+      ],
+      "aliases_de_de": [
+        "Heizung geht nicht",
+        "Heizung ausgefallen",
+        "Heizung kalt",
+        "Therme geht nicht",
+        "Therme Störung",
+        "Heizungsnotdienst",
+        "kein Warmwasser und keine Heizung"
+      ]
+    },
+    {
+      "key": "heizung.entlueften_check",
+      "trade": "heizung",
+      "label_de": "Heizung entlüften und Anlagencheck",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        103,
+        232
+      ],
+      "market_band_de": [
+        84,
+        180
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "figure": "Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €",
+          "unit": "h",
+          "as_of": "2026-11",
+          "vat": "gross",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.ista.com/de/blog/vermieten-verwalten/heizungscheck-pflichten-fristen-und-tipps-fuer-eigentuemer-und-vermieter/",
+          "figure": "Heizungscheck zwischen 100 und 180 €",
+          "unit": "psch",
+          "as_of": "2025-10-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten",
+          "figure": "Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.",
+          "unit": "Stk",
+          "as_of": "2026-07-21",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-11",
+        "DE": "2026-07-21"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "setup_label_de": "Anfahrt",
+      "guided_form": [
+        {
+          "key": "he_heizkoerper",
+          "label_de": "Anzahl Heizkörper",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 8,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "entlueften"
+          ]
+        },
+        {
+          "key": "he_nachfuellen",
+          "label_de": "Heizungswasser nachfüllen und Druck einstellen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "nachfuellen"
+            ]
+          }
+        },
+        {
+          "key": "he_ausdehnung",
+          "label_de": "Vordruck des Ausdehnungsgefäßes einstellen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "ausdehnung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "labour_variance": 2.74,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 1.54,
+      "operations": [
+        {
+          "key": "check",
+          "label_de": "Anlagendruck, Ausdehnungsgefäß und Regelung prüfen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "entlueften",
+          "label_de": "Heizkörper entlüften",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "he_heizkoerper"
+        },
+        {
+          "key": "kleinmaterial",
+          "label_de": "Kleinmaterial",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            3,
+            8
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "nachfuellen",
+          "label_de": "Heizungswasser nachfüllen und Druck einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "ausdehnung",
+          "label_de": "Vordruck des Ausdehnungsgefäßes einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Heizkörper entlüften",
+        "Heizung entlüften",
+        "Heizung gluckert",
+        "Heizkörper wird nicht warm",
+        "Heizungsdruck zu niedrig",
+        "Heizungscheck"
+      ],
+      "aliases_de_de": [
+        "Heizkörper entlüften",
+        "Heizung entlüften",
+        "Heizung gluckert",
+        "Heizkörper wird nicht warm",
+        "Heizungsdruck zu niedrig",
+        "Heizungscheck"
+      ]
+    },
+    {
+      "key": "heizung.thermostatventile",
+      "trade": "heizung",
+      "label_de": "Thermostatventile tauschen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        2,
+        10
+      ],
+      "market_band_at": [
+        42,
+        194
+      ],
+      "market_band_de": [
+        42,
+        150
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.verbraucherzentrale.de/wissen/energie/heizen-und-warmwasser/hydraulischer-abgleich-macht-ihre-heizung-effizienter-30110",
+          "figure": "EFH mit 10 Heizkörpern: Grundpaket 750–1.200 € (Heizlast Verfahren A 300–450, Berechnung 250–400, Ventileinstellung je 20–35); Verfahren B zzgl. 400–600; Ventiltausch zzgl. 50–100 € pro Heizkörper; Hocheffizienzpumpe zzgl. 350–550",
+          "unit": "Stk",
+          "as_of": "2025-11-10",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.enpal.de/waermepumpe/thermostat-wechseln",
+          "figure": "Ventilwechsel 80–150 € pro Heizkörper (Material + Arbeit)",
+          "unit": "Stk",
+          "as_of": "2026-02-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/heizkoerper-tauschen-kosten",
+          "figure": "Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.",
+          "unit": "Stk",
+          "as_of": "2026-07-21",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-07-21",
+        "DE": "2026-07-21"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "tv_umfang",
+          "label_de": "Umfang",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ventil",
+              "Ventilunterteil und Thermostatkopf"
+            ],
+            [
+              "kopf",
+              "Nur Thermostatkopf"
+            ]
+          ],
+          "affects": "variant",
+          "default": "ventil",
+          "note_if": {
+            "ventil": "anlage_entleeren"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kopf": [
+              "entleeren",
+              "ventil"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "tv_kopf",
+          "label_de": "Thermostatkopf",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "manuell",
+              "Manuell"
+            ],
+            [
+              "programmierbar",
+              "Programmierbar"
+            ],
+            [
+              "smart",
+              "Smart (App-gesteuert)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "manuell",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "programmierbar": [
+              0.3,
+              0.65
+            ],
+            "smart": [
+              0.8,
+              1.5
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tv_verschraubung",
+          "label_de": "Rücklaufverschraubung mittauschen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "verschraubung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "labour_variance": 2.61,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 1.74,
+      "operations": [
+        {
+          "key": "entleeren",
+          "label_de": "Anlage entleeren, wieder befüllen und entlüften",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "ventil",
+          "label_de": "Thermostatventil (Unterteil) tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            15,
+            35
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kopf",
+          "label_de": "Thermostatkopf montieren und einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.2
+          ],
+          "material_per_unit": [
+            8,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "verschraubung",
+          "label_de": "Rücklaufverschraubung tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.3
+          ],
+          "material_per_unit": [
+            8,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Thermostat tauschen",
+        "Thermostatkopf wechseln",
+        "Heizungsventil tauschen",
+        "smarte Thermostate einbauen"
+      ],
+      "aliases_de_de": [
+        "Thermostat tauschen",
+        "Thermostatkopf wechseln",
+        "Heizungsventil tauschen",
+        "smarte Thermostate einbauen"
+      ]
+    },
+    {
+      "key": "heizung.hydraulischer_abgleich",
+      "trade": "heizung",
+      "label_de": "Hydraulischer Abgleich",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        4,
+        16
+      ],
+      "market_band_at": [
+        55,
+        161
+      ],
+      "market_band_de": [
+        55,
+        125
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.verbraucherzentrale.de/wissen/energie/heizen-und-warmwasser/hydraulischer-abgleich-macht-ihre-heizung-effizienter-30110",
+          "figure": "EFH mit 10 Heizkörpern: Grundpaket 750–1.200 € (Heizlast Verfahren A 300–450, Berechnung 250–400, Ventileinstellung je 20–35); Verfahren B zzgl. 400–600; Ventiltausch zzgl. 50–100 € pro Heizkörper; Hocheffizienzpumpe zzgl. 350–550",
+          "unit": "Stk",
+          "as_of": "2025-11-10",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.co2online.de/energie-sparen/heizenergie-sparen/hydraulischer-abgleich/hydraulischer-abgleich-kosten-amortisationszeit/",
+          "figure": "EFH etwa 925 € (650–1.250) inkl. Thermostatventile; Pumpe im Schnitt 400 € brutto",
+          "unit": "psch",
+          "as_of": "2026-03-03",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.energiewechsel.de/KAENEF/Redaktion/DE/PDF-Anlagen/BEG/beg-richtlinien-juli-2026/20260720-beg-einzelmassnahmen.pdf",
+          "figure": "BEG EM vom 17.07.2026, in Kraft 21.07.2026: Heizungsoptimierung 15 % (+5 % iSFP), höchstens 5 Wohneinheiten, Mindestinvestition 300 € brutto, Verfahren B",
+          "unit": "%",
+          "as_of": "2026-07-21",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-07-21",
+        "DE": "2026-07-21"
+      },
+      "group": "Heizung",
+      "segment": "Heizungsinstallateur",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "ha_verfahren",
+          "label_de": "Berechnungsverfahren",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "a",
+              "Verfahren A (vereinfacht)"
+            ],
+            [
+              "b",
+              "Verfahren B (raumweise Heizlast, für die Förderung)"
+            ]
+          ],
+          "affects": "variant",
+          "default": "a",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "b": [
+              "verfahren_b"
+            ]
+          }
+        },
+        {
+          "key": "ha_ventile",
+          "label_de": "Thermostatventile",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "vorhanden",
+              "Voreinstellbare Ventile vorhanden"
+            ],
+            [
+              "tauschen",
+              "Ventile müssen getauscht werden"
+            ]
+          ],
+          "affects": "variant",
+          "default": "vorhanden",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "tauschen": [
+              "entleeren",
+              "ventiltausch"
+            ]
+          }
+        },
+        {
+          "key": "ha_pumpe",
+          "label_de": "Heizungspumpe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bestand",
+              "Vorhandene Pumpe bleibt"
+            ],
+            [
+              "neu",
+              "Neue Hocheffizienzpumpe"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bestand",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "neu": [
+              "pumpe"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "foerderung_abgleich"
+      ],
+      "labour_variance": 2.64,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 4.26,
+      "operations": [
+        {
+          "key": "berechnung",
+          "label_de": "Bestandsaufnahme, Heizlast und Berechnung (Verfahren A)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            5.5,
+            8.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "einstellen",
+          "label_de": "Ventile voreinstellen, Pumpe und Heizkurve einregulieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.35
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "verfahren_b",
+          "label_de": "Raumweise Heizlastberechnung (Verfahren B)",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.5,
+            6.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "entleeren",
+          "label_de": "Anlage entleeren, wieder befüllen und entlüften",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "ventiltausch",
+          "label_de": "Voreinstellbares Thermostatventil tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            25,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "pumpe",
+          "label_de": "Hocheffizienzpumpe einbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.5
+          ],
+          "material_per_unit": [
+            200,
+            320
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "hydraulischer Abgleich",
+        "Heizung einregulieren",
+        "Heizkörper ungleich warm",
+        "Abgleich für Förderung"
+      ],
+      "aliases_de_de": [
+        "hydraulischer Abgleich",
+        "Heizung einregulieren",
+        "Heizkörper ungleich warm",
+        "Abgleich für Förderung"
+      ]
+    },
+    {
+      "key": "boiler.entkalken",
+      "trade": "sanitaer",
+      "label_de": "Boiler entkalken",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        138,
+        271
+      ],
+      "market_band_de": [
+        84,
+        250
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "figure": "Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €",
+          "unit": "h",
+          "as_of": "2026-11",
+          "vat": "gross",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.hausjournal.net/warmwasserspeicher-entkalken-kosten",
+          "figure": "Entkalken Speicher unter 100 l 100–250 €, über 100 l 150–400 €; Opferanode 70–150 €; Beispiel 80 l: Anfahrt 45 + Entkalken 180 = 225 €",
+          "unit": "Stk",
+          "as_of": "2021-11-26",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-boiler-installieren/",
+          "figure": "80-l-Tausch: Sicherheitsgruppe und Kleinteile 100 €",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-11",
+        "DE": "2026-09-02"
+      },
+      "group": "Sanitär",
+      "segment": "Sanitär- / Klempner",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "recurrence_hint": "alle 2 bis 4 Jahre",
+      "guided_form": [
+        {
+          "key": "be_groesse",
+          "label_de": "Speichergröße",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_100",
+              "Bis 100 Liter"
+            ],
+            [
+              "ueber_100",
+              "Über 100 Liter"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_100",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "ueber_100": [
+              0.4,
+              0.7
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "be_anode",
+          "label_de": "Schutzanode tauschen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "anode"
+            ]
+          }
+        },
+        {
+          "key": "be_sicherheit",
+          "label_de": "Sicherheitsgruppe erneuern",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "sicherheitsgruppe"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "labour_variance": 2.47,
+      "site_visit_required": false,
+      "quote_mode": "fixed",
+      "small_job_premium": 1.16,
+      "operations": [
+        {
+          "key": "entkalken",
+          "label_de": "Speicher entleeren, Flansch öffnen, entkalken und befüllen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            1.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dichtung",
+          "label_de": "Flanschdichtung und Entkalkungsmittel",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            35
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anode",
+          "label_de": "Schutzanode tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            40,
+            90
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "sicherheitsgruppe",
+          "label_de": "Sicherheitsgruppe erneuern",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.6
+          ],
+          "material_per_unit": [
+            60,
+            100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Boiler entkalken",
+        "Boilerservice",
+        "Boiler verkalkt",
+        "Warmwasserspeicher entkalken"
+      ],
+      "aliases_de_de": [
+        "Warmwasserspeicher entkalken",
+        "Speicher entkalken",
+        "Opferanode tauschen"
       ]
     }
   ]

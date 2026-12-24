@@ -398,6 +398,10 @@ class JobType:
     # (`sources.band_meta`). Declared where the band was converted from gross
     # figures to net when it was set, which the sources alone cannot show.
     band_vat: dict = field(default_factory=dict)
+    # Wave D (E25 hook, data only): how often the job usually comes round
+    # again, in German words ("jährlich"), with its source beside the job.
+    # Nothing reads it yet; empty means no cadence is known.
+    recurrence_hint: str = ""
 
 
 # Condition and access are shared across trades: a painter and a tiler are

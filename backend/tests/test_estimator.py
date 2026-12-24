@@ -262,7 +262,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "fbh_rohre_schonend",
           # Wave C: printed only for the answer that adds the Halteverbot
           # fee line (note_claims checks it in every answer state).
-          "halteverbot_enthalten"}
+          "halteverbot_enthalten",
+          # Wave D: the Klima montage prices the 5 m of lines and the one
+          # wall opening as its own positions; note_claims checks the line.
+          "klima_leitung_5m"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by
