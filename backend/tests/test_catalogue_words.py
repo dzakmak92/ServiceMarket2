@@ -110,7 +110,8 @@ def test_silicone_note_cites_no_norm():
 # ── search ──────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("query,job", [
-    ("wasserhahn tropft", "sanitaer.armatur"),
+    # Wave E P08-data-sanitaer: a dripping tap is repaired, not swapped.
+    ("wasserhahn tropft", "sanitaer.armatur_reparatur"),
     ("E-Check", "elektrik.e_befund"),
     ("e befund", "elektrik.e_befund"),
     ("sicherungskasten", "elektrik.verteiler"),
@@ -143,7 +144,25 @@ LEAD_JOBS = [k for k, j in JOBS.items() if j.get("buyer_questions")]
 
 
 def test_thirty_jobs_have_a_lead_form():
-    assert len(LEAD_JOBS) == 30
+    # Wave E P06: every Maler job (20 more) has its lead form now.
+    # Wave E P07: plus the seven new floor jobs.
+    # Wave E P08-data-sanitaer: sixteen new Sanitär jobs with a lead form.
+    # Wave E P09a: six new heat jobs and the stove.
+    # Wave E P09b: + the two Klima jobs and four Solar/Solarthermie jobs.
+    # Wave E P10: 13 new Elektrik jobs and the Rauchmelder bring their own.
+    # Wave E P11: the 16 new jobs of fenster_gold.py and montage_gold.py.
+    # Wave E P12-data-dach-bau: plus the lead forms of its 31 new jobs.
+    import bau_gold
+    import dach_gold
+    p12 = {j.key for j in dach_gold.NEW_JOBS + bau_gold.NEW_JOBS}
+    # Wave E P13-data-garten: sixteen new garden jobs with their lead form.
+    # Wave E P14-data-service: Entrümpelung, Umzug and the seven offered
+    # service templates of tools/catalogue/service_gold.py.
+    # Wave E merge: the Gerüst, the PV roof and the Bauschadengutachten,
+    # on the picker with their trades.
+    assert (len([k for k in LEAD_JOBS if k not in p12])
+            == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16 + 16 + 2 + 7 + 3)
+    assert p12 <= set(LEAD_JOBS)
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 
 

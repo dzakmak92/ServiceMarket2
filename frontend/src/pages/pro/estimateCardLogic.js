@@ -237,8 +237,49 @@ export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
  * `parts` is `[{ est, excluded }]` in quote order. Returns each position's
  * net after the merge (before its Nachlass), the trade top-ups, and what the
  * merge took off, so the bar can show it.
+ *
+ * `oneVisit` ("Ein Termin, ein Betrieb", Wave E P03, opt-in): rules 2 and 3
+ * count the whole quote as one trade — one setup whole, the others at 25 %,
+ * and one top-up to the highest minimum of the trades present, under that
+ * trade's key. `estimate_merge.merge(one_visit=True)` on the server.
  */
-export function mergeQuote(parts) {
+export const ONE_VISIT = '*';
+
+/* ── Wave E P03: Ausführungszeit (calc_tool-10, maler-20) ────────────────
+   Rule 4 of `estimate_merge.merge`: `workTime = { slot, pct }` adds, per
+   trade (one for the quote with oneVisit), pct % of that trade's labour lines
+   as printed, before Nachlass; not on fees, the container, the
+   Notdienst-Anfahrt or the Mindesteinsatz, and not on a Notdienst position. */
+export const WORK_TIME_SLOTS = ['samstag', 'abend', 'sonntag', 'eil'];
+const NOT_LABOUR = [ROLE.minCallout, ROLE.container, ROLE.notdienstFee, ROLE.fee];
+
+/** pct % of `baseCents`, whole cents, half up — `estimate_merge.work_time_cents`. */
+export function workTimeCents(baseCents, pct) {
+  const p = Math.round(Number(pct) * 100);
+  return Math.floor((Math.round(baseCents) * p + 5000) / 10000);
+}
+
+/** The card's suggested % for a slot: the catalogue's out-of-hours factor for
+ *  evening and Sunday (the position's `notdienst_factors`, mid, as a %), and
+ *  nothing for Saturday and rush work, which the pro sets. */
+export function workTimeSuggestion(est, slot) {
+  const f = est?.work_time_factors?.[slot];
+  if (!Array.isArray(f) || f.length < 2) return null;
+  const mid = (Number(f[0]) + Number(f[1])) / 2;
+  return mid > 1 ? Math.round((mid - 1) * 100) : null;
+}
+
+/** A material line's sell price from the business's Einkaufspreis and
+ *  Aufschlag %, to the cent — `estimator._apply_ek`. */
+export function sellFromEk(ek, pct) {
+  const e = Number(ek);
+  const p = Math.min(Math.max(Number(pct) || 0, 0), 500);
+  if (!Number.isFinite(e) || e < 0) return null;
+  return r2(e * (1 + p / 100));
+}
+
+export function mergeQuote(parts, { oneVisit = false, workTime = null } = {}) {
+  const groupOf = (est) => (oneVisit ? ONE_VISIT : tradeOf(est));
   const pos = (parts || []).map((p) => {
     const out = new Set(p.excluded || []);
     return { est: p.est, excluded: p.excluded || [],
@@ -266,7 +307,7 @@ export function mergeQuote(parts) {
   const byTrade = new Map();
   pos.forEach((p) => p.lines.forEach((ln) => {
     if (ln.line_role !== ROLE.setup) return;
-    const t = tradeOf(p.est);
+    const t = groupOf(p.est);
     if (!byTrade.has(t)) byTrade.set(t, []);
     byTrade.get(t).push(ln);
   }));
@@ -286,21 +327,53 @@ export function mergeQuote(parts) {
 
   const trades = new Map();
   pos.forEach((p, i) => {
-    const t = tradeOf(p.est);
-    if (!trades.has(t)) trades.set(t, { floor: null, refused: false, last: i, net: 0 });
+    const t = groupOf(p.est);
+    if (!trades.has(t)) {
+      trades.set(t, { floor: null, refused: false, last: i, net: 0, trade: tradeOf(p.est) });
+    }
     const s = trades.get(t);
     s.last = i;
     if (p.excluded.includes(minKey(p.est))) s.refused = true;
     p.lines = p.lines.filter((ln) => ln.line_role !== ROLE.minCallout);
     s.net += printed(p.lines);
     const floor = p.est?.min_callout_net;
-    if (floor !== null && floor !== undefined) s.floor = Math.max(s.floor || 0, Number(floor));
+    if (floor !== null && floor !== undefined) {
+      // One visit: the trade with the highest minimum names the top-up.
+      if (s.floor === null || Number(floor) > s.floor) s.trade = tradeOf(p.est);
+      s.floor = Math.max(s.floor || 0, Number(floor));
+    }
   });
   const extras = [];
   trades.forEach((s, trade) => {
     if (s.refused || s.floor === null || s.net >= s.floor - 0.005) return;
-    extras.push({ trade, after: s.last, amount: r2(s.floor - s.net), floor: s.floor });
+    extras.push({ trade: oneVisit ? s.trade : trade, after: s.last,
+                  amount: r2(s.floor - s.net), floor: s.floor });
   });
+
+  // 4. Ausführungszeit (Wave E P03).
+  const slot = workTime?.slot;
+  const pct = Number(workTime?.pct) || 0;
+  if (WORK_TIME_SLOTS.includes(slot) && pct > 0) {
+    const groups = new Map();
+    pos.forEach((p, i) => {
+      const g0 = groupOf(p.est);
+      if (!groups.has(g0)) groups.set(g0, { base: 0, last: i, trade: tradeOf(p.est) });
+      const g = groups.get(g0);
+      g.last = i;
+      g.trade = p.est?.job?.trade || tradeOf(p.est);
+      if (Number(p.est?.notdienst_factor || 1) > 1) return;
+      p.lines.forEach((ln) => {
+        if (ln.kind === 'labor' && !NOT_LABOUR.includes(ln.line_role)) g.base += printedCents(ln);
+      });
+    });
+    groups.forEach((g) => {
+      const cents = workTimeCents(g.base, pct);
+      if (cents > 0) {
+        extras.push({ trade: g.trade, after: g.last, amount: cents / 100, workTime: slot,
+                      pct, base: g.base / 100 });
+      }
+    });
+  }
 
   const positions = pos.map((p) => ({ lines: p.lines, net: printed(p.lines) }));
   return {
@@ -337,7 +410,9 @@ export function stableKey(v) {
  *  itself, so changing them needs no new estimate. */
 export function priceKey(p, hourly, lang) {
   return stableKey([p?.answers || {}, p?.qtyOverrides || {}, p?.rateEdits || {},
-                    hourly ?? null, lang || 'de']);
+                    hourly ?? null, lang || 'de',
+                    // Wave E P03: the rate classes and Einkaufspreise.
+                    p?.crew || {}, p?.ekEdits || {}]);
 }
 
 /**
@@ -494,8 +569,14 @@ export function searchJobs(jobs, query) {
     const hay = [...labels, ...(j.aliases || []).map(foldText), foldText(j.key)].join(' | ');
     if (!words.every((w) => hay.includes(w))) return;
     const lab = labels.join(' | ');
+    /* Wave E P04 (innenausbau-11): a query of two or more words that stands
+       as one phrase in a label or alias ranks next ("Wand entfernen" finds
+       the Wand-abbrechen job before the mould job holding both words).
+       backend catalogue_ui.search_rank ranks the same way. */
+    const phrase = words.length > 1
+      && [...labels, ...(j.aliases || []).map(foldText)].some((w) => w.includes(whole));
     const rank = labels.some((l) => l.startsWith(whole)) ? 0
-      : words.every((w) => lab.includes(w)) ? 1 : 2;
+      : phrase ? 1 : words.every((w) => lab.includes(w)) ? 2 : 3;
     scored.push({ j, rank, i });
   });
   return scored.sort((a, b) => a.rank - b.rank || a.i - b.i).map((s) => s.j);
@@ -518,24 +599,215 @@ export function optionalOffers(est, on) {
 
 /* § 35a EStG (E26): 20 % of the labour and travel cost incl. USt, at most
    1.200 € a year (Abs. 3, Handwerkerleistungen; gesetze-im-internet.de, read
-   24.12.2026) — the same lines and cap as backend tax_rules.quote_credit_35a. */
+   24.12.2026) — the same lines and cap as backend tax_rules.quote_credit_35a.
+   Wave E P04 (buyer_vu-04): a job whose catalogue class is "haushaltsnah"
+   (Gartenpflege, Reinigung, Winterdienst; BMF-Schreiben 9.11.2016 Anlage 1)
+   counts under Abs. 2, at most 4.000 €; "none" does not count. The two caps
+   are separate amounts, so a mixed quote gets both. */
 export const CAP_35A = 1200;
+export const CAP_35A_HAUSHALTSNAH = 4000;
+const CAPS_35A = { handwerker: CAP_35A, haushaltsnah: CAP_35A_HAUSHALTSNAH };
 const KINDS_35A = new Set(['labor', 'travel']);
 
 /**
  * The household's § 35a figure for the positions on the bar.
- * `parts` is `[{ lines, pct, rate }]`: each position's lines as merged, its
- * Nachlass in per cent and its VAT rate in per cent.
+ * `parts` is `[{ lines, pct, rate, cls }]`: each position's lines as merged,
+ * its Nachlass in per cent, its VAT rate in per cent and its job's § 35a
+ * class (missing = "handwerker"). `cap` is the sum of the caps reached for.
  */
 export function credit35a(parts) {
-  let labour = 0;
+  const byClass = {};
   (parts || []).forEach((p) => {
+    const cls = p.cls || 'handwerker';
+    if (!(cls in CAPS_35A)) return;
     const keep = 1 - (Number(p.pct) || 0) / 100;
     const gross = 1 + (Number(p.rate) || 0) / 100;
     (p.lines || []).forEach((ln) => {
-      if (KINDS_35A.has(ln.kind)) labour += (printedCents(ln) / 100) * keep * gross;
+      if (KINDS_35A.has(ln.kind)) {
+        byClass[cls] = (byClass[cls] || 0) + (printedCents(ln) / 100) * keep * gross;
+      }
     });
   });
-  labour = r2(labour);
-  return { labour, credit: Math.min(r2(labour * 0.2), CAP_35A) };
+  let labour = 0;
+  let credit = 0;
+  let cap = 0;
+  Object.entries(byClass).forEach(([cls, l]) => {
+    const lab = r2(l);
+    labour += lab;
+    credit += Math.min(r2(lab * 0.2), CAPS_35A[cls]);
+    cap += CAPS_35A[cls];
+  });
+  return { labour: r2(labour), credit: r2(credit), cap: cap || CAP_35A };
 }
+
+/* ── Wave E P01: one calculation, several positions of one template ───────
+   (calc_tool-01). The cards were keyed by template, so two rooms of one job
+   could not have different answers: a 40 m² room over 3,20 m with a colour
+   change and a 35 m² standard room were one 75 m² card, 13–20 % off either
+   way. A position is now an *instance* of a template, `${job_key}#${n}`. */
+
+export const INST_SEP = '#';
+
+/** The template an instance id belongs to (a bare template key is its own). */
+export const jobOfInst = (id) => String(id || '').split(INST_SEP)[0];
+
+/** The instance number, 1 for a bare key. */
+export function instNo(id) {
+  const n = Number(String(id || '').split(INST_SEP)[1]);
+  return Number.isInteger(n) && n > 0 ? n : 1;
+}
+
+export const instId = (jobKey, n = 1) => `${jobKey}${INST_SEP}${n}`;
+
+/** The instances of one template in `picked`, first one first. */
+export function instancesOf(picked, jobKey) {
+  return Object.keys(picked || {}).filter((k) => jobOfInst(k) === jobKey)
+    .sort((a, b) => instNo(a) - instNo(b));
+}
+
+/** The next free instance id of a template. */
+export function nextInst(picked, jobKey) {
+  const used = instancesOf(picked, jobKey).map(instNo);
+  return instId(jobKey, (used.length ? Math.max(...used) : 0) + 1);
+}
+
+/** A draft written before instances (keys were template keys) as instances. */
+export function normalizePicked(picked) {
+  const out = {};
+  Object.entries(picked || {}).forEach(([k, v]) => {
+    out[k.includes(INST_SEP) ? k : instId(k, 1)] = v;
+  });
+  return out;
+}
+
+/** The trades the positions on the bar belong to, in first-seen order. */
+export function tradesOf(ids, jobByKey) {
+  const out = [];
+  (ids || []).forEach((id) => {
+    const t = jobByKey.get(jobOfInst(id))?.trade;
+    if (t && !out.includes(t)) out.push(t);
+  });
+  return out;
+}
+
+/** A label is one line of at most 60 characters (PositionIn.label). */
+export const LABEL_MAX = 60;
+export const cleanLabel = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, LABEL_MAX);
+
+/* ── Wave E P01: Aufmaß (calc_tool-03) ─────────────────────────────────────
+   The same arithmetic as backend/services/aufmass.py, which the test runs
+   side by side. Abzug von Öffnungen nach VOB/C (Einzelgröße "über" wird
+   abgezogen, "bis" übermessen), https://www.bauprofessor.de/aufmassregeln-
+   nach-vob-c/ (Stand 27.09.2023, gelesen 24.12.2026): DIN 18363 Maler und
+   DIN 18366 Tapezierer 2,50 m², DIN 18352 Fliesen 0,1 m². Other trades: the
+   page names no figure, so every opening comes off unless the pro sets one. */
+export const AUFMASS_THRESHOLD = { maler: 2.5, fliesen: 0.1 };
+export const AUFMASS_BASES = ['boden', 'wand', 'decke', 'umfang'];
+const BASIS_UNIT = { boden: 'm2', decke: 'm2', wand: 'm2', umfang: 'lfm' };
+
+const aNum = (v) => {
+  if (v === null || v === undefined || typeof v === 'boolean') return 0;
+  const x = typeof v === 'string' ? Number(v.replace(',', '.')) : Number(v);
+  return Number.isFinite(x) && x > 0 ? x : 0;
+};
+
+/** Half up, the same in JavaScript and Python (aufmass.round_to). */
+export const roundTo = (x, places) => {
+  const f = 10 ** places;
+  return Math.floor(x * f + 0.5 + 1e-9) / f;
+};
+
+export const thresholdFor = (trade) => AUFMASS_THRESHOLD[trade] ?? 0;
+
+/** One room: floor, edge, wall gross/net, what came off. */
+export function aufmassRow(row, threshold) {
+  const l = aNum(row?.l); const b = aNum(row?.b); const h = aNum(row?.h);
+  const area = aNum(row?.area);
+  let floor = 0; let perim = 0; let square = false;
+  if (l && b) { floor = l * b; perim = 2 * (l + b); }
+  else if (area) { floor = area; perim = 4 * Math.sqrt(area); square = true; }
+  const wall = perim * h;
+  let deducted = 0; let doors = 0;
+  (row?.openings || []).forEach((op) => {
+    const ob = aNum(op?.b); const oh = aNum(op?.h);
+    const n = Math.trunc(aNum(op?.n)) || 1;
+    if (ob * oh > threshold) deducted += n * ob * oh;
+    if (op?.kind === 'tuer') doors += n * ob;
+  });
+  return { floor, perimeter: perim, edge: Math.max(perim - doors, 0), wall_gross: wall,
+           deducted: Math.min(deducted, wall), wall_net: Math.max(wall - deducted, 0), square };
+}
+
+/** The Aufmaß's sums and the quantity it gives the position. */
+export function aufmassTotals(aufmass, trade) {
+  const basis = AUFMASS_BASES.includes(aufmass?.basis) ? aufmass.basis : 'boden';
+  const given = aufmass?.threshold;
+  const thr = given === null || given === undefined || given === '' ? thresholdFor(trade) : aNum(given);
+  const rows = (aufmass?.rows || []).map((r) => aufmassRow(r, thr));
+  const sum = (k) => rows.reduce((n, r) => n + r[k], 0);
+  const out = {
+    basis, threshold: thr, rows,
+    floor: roundTo(sum('floor'), 2), ceiling: roundTo(sum('floor'), 2),
+    perimeter: roundTo(sum('perimeter'), 1), edge: roundTo(sum('edge'), 1),
+    wall_gross: roundTo(sum('wall_gross'), 2), deducted: roundTo(sum('deducted'), 2),
+    wall_net: roundTo(sum('wall_net'), 2),
+  };
+  out.qty = { boden: out.floor, decke: out.ceiling, wand: out.wall_net, umfang: out.edge }[basis];
+  out.unit = BASIS_UNIT[basis];
+  return out;
+}
+
+/** Which measure becomes the position's quantity, as a first guess the pro
+ *  can change: a length job is the edge; walls for the painter's and tiler's
+ *  wall jobs; the ceiling where the template says so; the floor otherwise. */
+export function defaultBasis(job, qtyLabel = '') {
+  const key = String(job?.key || '');
+  const label = String(qtyLabel || '').toLowerCase();
+  if (job?.unit === 'lfm') return 'umfang';
+  if (/decke/.test(key) || /decke/.test(label)) return 'decke';
+  if (/wand/.test(label) || /wand|vorsatzschale/.test(key)) return 'wand';
+  if (job?.trade === 'maler' && !/boden|fassade|wdvs|holz/.test(key)) return 'wand';
+  return 'boden';
+}
+
+/** The positions an Aufmaß sets besides the quantity: every operation priced
+ *  at the edge of one square room (`qty_from = "sqrt:4"`, Sockelleisten,
+ *  Silikonfugen), labour and material, at the measured edge. */
+export function edgeOverrides(operations, edge) {
+  const out = {};
+  if (!(edge > 0)) return out;
+  (operations || []).forEach((op) => {
+    if (op?.qty_from !== 'sqrt:4' || !op.rate_key) return;
+    out[op.rate_key] = edge;
+    out[`${op.rate_key}.material`] = edge;
+  });
+  return out;
+}
+
+/** Does an m² or lfm card get an Aufmaß? */
+export const hasAufmass = (job) => job?.unit === 'm2' || job?.unit === 'lfm';
+
+/** The Aufmaß as `PositionIn.aufmass` takes it: numbers, within the API's
+ *  bounds, rooms without a measure left out; null when nothing is measured. */
+export function aufmassForApi(a) {
+  const n = (v, max) => { const x = aNum(v); return x ? Math.min(x, max) : null; };
+  const rows = (a?.rows || []).slice(0, 60).map((r) => ({
+    name: cleanLabel(r?.name),
+    l: n(r?.l, 1000), b: n(r?.b, 1000), h: n(r?.h, 100), area: n(r?.area, 100000),
+    openings: (r?.openings || []).slice(0, 30).map((o) => ({
+      kind: ['tuer', 'fenster', 'sonstige'].includes(o?.kind) ? o.kind : 'fenster',
+      b: n(o?.b, 100), h: n(o?.h, 100),
+      n: Math.min(99, Math.max(1, Math.trunc(aNum(o?.n)) || 1)),
+    })),
+  })).filter((r) => (r.l && r.b) || r.area);
+  if (!rows.length) return null;
+  const given = a?.threshold;
+  return {
+    basis: AUFMASS_BASES.includes(a?.basis) ? a.basis : 'boden',
+    threshold: given === null || given === undefined || given === '' ? null : Math.min(aNum(given), 100),
+    rows,
+  };
+}
+
+/** A figure as the German fields write it: 53,7 rather than 53.7. */
+export const deNum = (x) => String(x).replace('.', ',');

@@ -108,6 +108,8 @@ TRADE_TO_CATEGORY = {
     # trades had no calculator; they now name their own trade.
     "trockenbau": "drywall", "maurer": "masonry", "abriss": "demolition",
     "tischler": "carpentry", "umzug": "moving",
+    # On the picker since catalogue Wave E.
+    "geruest": "scaffolding", "solar": "solar", "gutachter": "surveying",
     # Work the catalogue has no calculator for. It is a profile entry only:
     # the estimator never offers a trade it cannot price, so quotes for this
     # work are written by hand.

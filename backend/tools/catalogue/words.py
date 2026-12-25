@@ -257,6 +257,29 @@ ALIASES = {
                                 "Opferanode tauschen"]},
 }
 
+# Wave E P04 (innenausbau-11, dach_fassade-19): words customers search for
+# that found nothing, or found the wrong job ("Wand entfernen" found the mould
+# job). Only words that failed `search_match` before; AT/DE wording from the
+# measured search demand (DEMAND.md: "Rauchfangkehrer" AT, "Schornsteinfeger"
+# DE). Merged onto rows that already exist, never replacing them.
+_P04_ALIASES = {
+    "abriss.nichttragende_wand": {"both": ["Wand entfernen", "Zwischenwand entfernen",
+                                           "Wand abreißen"]},
+    "maurer.durchbruch": {"both": ["Wand durchbrechen", "Türdurchbruch"]},
+    "solar.pv_dach": {"both": ["Photovoltaik", "Solaranlage Strom"]},
+    "dach.kaminkehren": {"both": ["Kaminkehrer"], "AT": ["Rauchfangkehrer"],
+                         "DE": ["Schornsteinfeger"]},
+    "maler.wdvs": {"both": ["Vollwärmeschutz", "Fassadendämmung", "Fassade dämmen"]},
+    "garten.sichtschutz": {"both": ["Sichtschutzzaun"]},
+    "umzug.wohnung": {"both": ["Umzugsfirma", "Umzugsunternehmen", "Umzugshelfer"],
+                      "AT": ["Übersiedlung"]},
+}
+for _k, _row in _P04_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
 # ── What a customer is asked ─────────────────────────────────────────────
 #
 # Shared wording, so a sentence asked on eight jobs is translated once.
@@ -550,6 +573,1574 @@ PHOTO_REQUESTS = {
     "heizung.waermepumpe": ["Den Heizraum mit der alten Heizung",
                             "Die Außenwand, an der das Außengerät stehen könnte"],
 }
+
+# Wave E P06-data-maler-geruest (maler-19, maler-03/-04/-11, DEMAND.md):
+# customer words for the Maler jobs that had none, the lead form of every
+# Maler job, and the Austrian "Stiegenhaus". Search words follow the
+# measured demand (cat-e/search/volumes.tsv: "Fassadenreinigung",
+# "Garagenboden beschichten", "Epoxidharzboden", "Holzschutz", "Zaun
+# lasieren", "Wände spachteln", "Geländer", "Mikrozement").
+LABELS[("maler.treppenhaus", "job")] = {"AT": "Stiegenhaus streichen"}
+LABELS[("maler.treppenhaus", "q:th_tueren")] = {"AT": "Wohnungstüren stiegenhausseitig lackieren"}
+_P06_ALIASES = {
+    "maler.fassade_reinigen": {"both": ["Fassadenreinigung", "Algen an der Fassade"]},
+    "maler.bodenbeschichtung": {"both": ["Garagenboden beschichten", "Epoxidharzboden",
+                                         "Kellerboden streichen"]},
+    "maler.holzschutz": {"both": ["Holzschutz", "Zaun lasieren", "Gartenzaun streichen",
+                                  "Holzfassade streichen", "Terrasse ölen"]},
+    "maler.spachteln_q3": {"both": ["Wände spachteln", "Wand glatt spachteln"]},
+    "maler.spachteln_q4": {"both": ["Streiflicht spachteln", "Wände spachteln Q4"]},
+    "maler.designtapete": {"both": ["Vliestapete", "Fototapete", "Mustertapete"]},
+    "maler.schimmel_putz": {"both": ["Schimmel im Putz", "Putz erneuern Schimmel"]},
+    "maler.strukturputz": {"both": ["Reibeputz innen", "Dekorputz", "Spachteltechnik"]},
+    "maler.treppenhaus": {"AT": ["Stiegenhaus streichen", "Stiegenhaus ausmalen"],
+                          "DE": ["Treppenhaus renovieren", "Hausflur streichen"]},
+    "maler.metall_lackieren": {"both": ["Geländer streichen", "Geländer lackieren",
+                                        "Metallzaun streichen", "Garagentor streichen"]},
+    "maler.dachuntersicht": {"both": ["Dachvorsprung streichen", "Dachüberstand streichen"]},
+    "maler.mikrozement": {"both": ["Microzement", "Fugenlose Wand", "Fugenloser Boden",
+                                   "Betonoptik Boden"]},
+}
+for _k, _row in _P06_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
+Q_CEILING_M2 = "Wie viele Quadratmeter Decke sind es ungefähr?"
+Q_AREA_M2 = "Wie viele Quadratmeter sind es ungefähr?"
+Q_COUNT_DOORS = "Wie viele Türen sind es?"
+Q_SCAFFOLD = "Braucht es ein Gerüst?"
+O_SCAFFOLD = [("noetig", "Ja, bitte mitbringen"), ("bauseits", "Ist schon vorhanden"),
+              ("nicht_noetig", "Nein, eine Leiter reicht")]
+P_FACADE = "Jede Hausseite ganz, aus etwas Abstand"
+P_SURFACE = "Die Oberfläche aus der Nähe"
+P_WOOD = "Das Holz aus der Nähe, mit verwitterten Stellen"
+BUYER_QUESTIONS.update({
+    "maler.decke": [
+        ("qty", Q_CEILING_M2, None),
+        ("untergrund", "Wie sieht die Decke jetzt aus?",
+         [("putz_gestrichen", None), ("raufaser", None), ("schadhaft", None),
+          ("altbau_leimfarbe", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+        ("stuck", "Gibt es Stuck an der Decke?", None),
+    ],
+    "maler.spachteln_q3": [
+        ("qty", Q_WALL_M2, None),
+        ("untergrund", "Wie sehen die Wände jetzt aus?", O_WALL),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.spachteln_q4": [
+        ("qty", Q_WALL_M2, None),
+        ("untergrund", "Wie sehen die Wände jetzt aus?", O_WALL),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.tapete_entfernen": [
+        ("qty", Q_WALL_M2, None),
+        ("tapetenart", "Welche Tapete ist an der Wand?",
+         [("raufaser_1x", None), ("raufaser_mehrfach", None), ("vlies", None),
+          ("papier_alt", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.tapezieren": [
+        ("qty", Q_WALL_M2, None),
+        ("tapete_typ", "Welche Tapete soll an die Wand?",
+         [("raufaser", None), ("raufaser_vlies", None), ("glasfaser", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.designtapete": [
+        ("qty", Q_WALL_M2, None),
+        ("tapete_typ", "Welche Tapete soll an die Wand?",
+         [("vlies_uni", None), ("muster", None), ("design_foto", None)]),
+        ("material_bauseits", "Haben Sie die Tapete schon gekauft?", None),
+    ],
+    "maler.tuer_lackieren": [
+        ("anzahl", Q_COUNT_DOORS, None),
+        ("altlack", "Wie sieht der Lack jetzt aus?",
+         [("intakt", None), ("abblaetternd", None), ("furnier_roh", None)]),
+        ("tuerart", "Wie sieht das Türblatt aus?", [("glatt", None), ("kassette_glas", None)]),
+    ],
+    "maler.heizkoerper_lackieren": [
+        ("anzahl", "Wie viele Heizkörper sind es?", None),
+        ("typ", "Was für Heizkörper sind es?",
+         [("flach", None), ("rippen", None), ("guss_alt", None)]),
+    ],
+    "maler.holzfenster_streichen": [
+        ("anzahl", "Wie viele Fenster sind es?", None),
+        ("zustand_holz", "Wie sieht das Holz jetzt aus?",
+         [("gut", None), ("verwittert", None), ("schaeden", None)]),
+        ("seiten", "Sollen die Fenster innen, außen oder beidseitig gestrichen werden?",
+         [("beidseitig", None), ("nur_aussen", None), ("nur_innen", None)]),
+    ],
+    "maler.schimmel_putz": [
+        ("flaeche", "Wie groß ist die befallene Fläche ungefähr (m²)?", None),
+        ("ursache", "Gab es einen Wasserschaden?",
+         [("wasserschaden", "Ja, einen Wasserschaden"), ("unbekannt", "Nein oder weiß ich nicht")]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.strukturputz": [
+        ("qty", Q_WALL_M2, None),
+        ("art", "Welche Oberfläche wünschen Sie?",
+         [("rollputz", None), ("reibeputz", None), ("spachtel_dekor", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.risse_sanieren": [
+        ("laenge", "Wie viele Meter Risse sind es zusammen ungefähr?", None),
+        ("breite", "Wie breit sind die Risse?", [("bis_1", None), ("bis_3", None),
+                                                 ("ueber_3", None)]),
+    ],
+    "maler.fassade_reinigen": [
+        ("qty", "Wie viele Quadratmeter Fassade sind es ungefähr?", None),
+        ("verschmutzung", "Was ist auf der Fassade?",
+         [("staub", None), ("algen", None), ("graffiti", None)]),
+        ("geruest", Q_SCAFFOLD, [("noetig", None), ("bauseits", None), ("nicht_noetig", None)]),
+    ],
+    "maler.wdvs": [
+        ("qty", "Wie viele Quadratmeter Fassade sollen gedämmt werden?", None),
+        ("daemmstoff", "Welcher Dämmstoff soll es sein?",
+         [("eps", None), ("mineralwolle", None), ("holzfaser", None)]),
+        ("geruest", Q_SCAFFOLD, O_SCAFFOLD),
+    ],
+    "maler.holzschutz": [
+        ("qty", Q_AREA_M2, None),
+        ("bauteil", "Was soll behandelt werden?",
+         [("zaun", None), ("fassade", None), ("carport", None), ("terrassendielen", None)]),
+        ("zustand_holz", "Wie sieht das Holz jetzt aus?",
+         [("neu", None), ("lasiert_intakt", None), ("vergraut", None)]),
+    ],
+    "maler.bodenbeschichtung": [
+        ("qty", Q_FLOOR_M2, None),
+        ("untergrund_boden", "Was ist jetzt am Boden?",
+         [("beton_neu", None), ("beton_alt", None), ("estrich", None), ("beschichtet", None)]),
+        ("bb_system", "Welche Beschichtung soll es sein?",
+         [("epoxid", None), ("betonfarbe", None)]),
+    ],
+    "maler.treppenhaus": [
+        ("th_flaeche", "Wie viele Quadratmeter Wand und Decke sind es ungefähr?", None),
+        ("untergrund", "Wie sehen die Wände jetzt aus?", O_WALL),
+        ("th_handlauf", "Wie viele Meter Handlauf sollen lackiert werden?", None),
+    ],
+    "maler.metall_lackieren": [
+        ("ml_flaeche", Q_AREA_M2, None),
+        ("ml_bauteil", "Was soll lackiert werden?", [("gelaender", None), ("zaun", None)]),
+        ("ml_zustand", "Wie sieht das Metall jetzt aus?", [("leicht", None), ("stark", None)]),
+    ],
+    "maler.dachuntersicht": [
+        ("du_flaeche", "Wie viele Quadratmeter Untersicht sind es ungefähr?", None),
+        ("du_material", "Woraus ist die Untersicht?", [("holz_lasur", None), ("putz_beton", None)]),
+        ("geruest", Q_SCAFFOLD, O_SCAFFOLD),
+    ],
+    "maler.mikrozement": [
+        ("mz_flaeche", Q_AREA_M2, None),
+        ("mz_bereich", "Wo soll der Mikrozement hin?",
+         [("boden", None), ("wand", None), ("nassbereich", None)]),
+        ("mz_untergrund", "Was ist jetzt dort?",
+         [("estrich_putz", None), ("fliesen", None), ("gipskarton", None)]),
+    ],
+})
+# The façade now prices the scaffold it needs: the customer says which.
+BUYER_QUESTIONS["maler.fassade"] = BUYER_QUESTIONS["maler.fassade"] + [
+    ("geruest", Q_SCAFFOLD, O_SCAFFOLD)]
+PHOTO_REQUESTS.update({
+    "maler.decke": [P_ROOM, "Die Decke im Ganzen, mit Schäden aus der Nähe"],
+    "maler.spachteln_q3": [P_ROOM, P_DAMAGE],
+    "maler.spachteln_q4": [P_ROOM, P_DAMAGE],
+    "maler.tapete_entfernen": [P_ROOM, "Die Tapete aus der Nähe, an einer Ecke angehoben"],
+    "maler.tapezieren": [P_ROOM, P_DAMAGE],
+    "maler.designtapete": [P_ROOM, "Die Wand, die tapeziert werden soll"],
+    "maler.tuer_lackieren": ["Jede Tür ganz, von beiden Seiten", P_SURFACE],
+    "maler.heizkoerper_lackieren": ["Jeden Heizkörper ganz", P_SURFACE],
+    "maler.holzfenster_streichen": ["Jedes Fenster von innen, ganz im Bild", P_WOOD],
+    "maler.schimmel_putz": ["Den Schimmel aus der Nähe",
+                            "Die ganze Wand mit dem Befall, mit Fenster oder Ecke"],
+    "maler.strukturputz": [P_ROOM, P_DAMAGE],
+    "maler.risse_sanieren": ["Die Risse aus der Nähe, mit einem Maßstab daneben",
+                             "Die ganze Wand mit den Rissen"],
+    "maler.fassade_reinigen": [P_FACADE, P_SURFACE],
+    "maler.wdvs": [P_FACADE, "Sockel, Fenster und Dachrand aus der Nähe"],
+    "maler.holzschutz": ["Die ganze Fläche", P_WOOD],
+    "maler.bodenbeschichtung": [P_FLOOR, P_SURFACE],
+    "maler.treppenhaus": ["Das Treppenhaus von unten und von oben",
+                          "Handlauf und Wände aus der Nähe"],
+    "maler.metall_lackieren": ["Das ganze Bauteil", "Rostige Stellen aus der Nähe"],
+    "maler.dachuntersicht": ["Die Untersicht von unten, ganz im Bild", P_FACADE],
+    "maler.mikrozement": ["Die ganze Fläche", P_SURFACE],
+})
+
+# Wave E P07-data-boden-fliesen (fliesen_boden-16, the new floor jobs) ──
+#
+# Words customers search for (DEMAND.md: "Estrich verlegen", "Treppe
+# renovieren", "Balkon sanieren", "Balkonabdichtung", "Parkett ölen",
+# "Dusche abdichten", "Fliesen entfernen", "Fliesen auf Fliesen" ...), merged
+# onto existing rows like the P04 block; the lead form and photos of the new
+# jobs; the Austrian "Sesselleisten" on the new skirting job.
+_P07_ALIASES = {
+    "fliesen.verlegen_wand": {"both": ["Küchenrückwand fliesen", "Fliesenspiegel"]},
+    "fliesen.verlegen_boden": {"both": ["Fliesen auf Fliesen"]},
+    "fliesen.abdichtung": {"both": ["Dusche abdichten", "Bad abdichten"]},
+    "fliesen.entfernen_duennbett": {"both": ["Fliesen entfernen", "Fliesen abschlagen"]},
+    "fliesen.einzelne_ersetzen": {"both": ["Fliesen austauschen"]},
+    "fliesen.treppe": {"both": ["Treppenstufen fliesen"]},
+    "fliesen.terrasse": {"both": ["Terrassenfliesen verlegen", "Terrassenplatten verlegen"]},
+    "fliesen.grossformat": {"both": ["Großformatfliesen", "XXL-Fliesen"]},
+    "fliesen.mosaik": {"both": ["Mosaikfliesen"]},
+    "fliesen.fugen_sanieren": {"both": ["Fugen erneuern", "Fliesenfugen sanieren"]},
+    "abriss.estrich": {"both": ["Estrich raus", "Estrich entfernen", "Estrich herausreißen"]},
+    "boden.parkett": {"both": ["Klickparkett", "Fischgrätparkett", "Massivholzdielen"]},
+    "estrich.verlegen": {"both": ["Estrich legen", "Estrichleger", "Fließestrich"]},
+    "boden.treppe_renovieren": {"both": ["Treppe renovieren", "Holztreppe abschleifen",
+                                         "Treppe abschleifen", "Treppenstufen erneuern"]},
+    "fliesen.balkon_sanierung": {"both": ["Balkonsanierung", "Balkonabdichtung",
+                                          "Balkon abdichten"]},
+    "fliesen.naturstein": {"both": ["Natursteinfliesen", "Marmorboden verlegen",
+                                    "Granitfliesen"]},
+    "boden.linoleum": {"both": ["Linoleumboden", "Linoleum legen"]},
+    "boden.parkett_auffrischen": {"both": ["Parkett ölen", "Parkett nachölen", "Parkettpflege"]},
+    "boden.sockelleisten": {"both": ["Fußleisten montieren"], "AT": ["Sesselleisten"]},
+}
+for _k, _row in _P07_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+_P07_BUYER = {
+    "estrich.verlegen": [
+        ("qty", "Wie viele Quadratmeter Estrich sind es ungefähr?", None),
+        ("es_fbh", "Kommt der Estrich auf eine Fußbodenheizung?", None),
+        ("es_daemmung", "Soll darunter gedämmt werden?",
+         [("keine", None), ("trittschall", None), ("waerme", None)]),
+    ],
+    "boden.treppe_renovieren": [
+        ("tr_stufen", "Wie viele Stufen hat die Treppe?", None),
+        ("tr_methode", "Was soll mit der Treppe passieren?",
+         [("schleifen", None), ("renovierungsstufen", None), ("massivholz", None)]),
+        ("tr_form", "Ist die Treppe gerade oder gewendelt?", [("gerade", None), ("gewendelt", None)]),
+    ],
+    "fliesen.balkon_sanierung": [
+        ("qty", "Wie groß ist der Balkon (m²)?", None),
+        ("bs_belag", "Welcher Belag soll auf den Balkon?",
+         [("fliesen", None), ("wpc", None), ("beschichtung", None)]),
+        ("bs_beton", "Ist der Beton unter dem Belag beschädigt?", None),
+    ],
+    "fliesen.naturstein": [
+        ("qty", Q_FLOOR_M2, None),
+        ("ns_abdichtung", "Ist es im Bad oder in der Dusche?", None),
+        ("belag_bauseits", Q_SUPPLY_FLOOR, None),
+    ],
+    "boden.linoleum": [
+        ("qty", Q_FLOOR_M2, None),
+        ("ln_art", "Bahnenware oder Klick-Linoleum?", [("bahnen", None), ("klick", None)]),
+        ("belag_bauseits", Q_SUPPLY_FLOOR, None),
+    ],
+    "boden.parkett_auffrischen": [
+        ("qty", Q_FLOOR_M2, None),
+        ("pa_oberflaeche", "Ist das Parkett geölt oder lackiert?",
+         [("geoelt", None), ("lackiert", None)]),
+        ("bo_moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "boden.sockelleisten": [
+        ("qty", "Wie viele Meter Sockelleiste sind es ungefähr?", None),
+        ("sl_alt", "Müssen alte Leisten entfernt werden?", None),
+        ("sl_bauseits", "Besorgen Sie die Leisten selbst?", None),
+    ],
+}
+_P07_PHOTOS = {
+    "estrich.verlegen": [P_FLOOR, "Den Rohboden mit Leitungen oder Fußbodenheizung"],
+    "boden.treppe_renovieren": ["Die ganze Treppe von unten", "Eine Stufe aus der Nähe"],
+    "fliesen.balkon_sanierung": ["Den ganzen Balkon", "Schäden am Belag oder an der Unterseite"],
+    "fliesen.naturstein": [P_FLOOR, P_THRESHOLD],
+    "boden.linoleum": [P_FLOOR, P_THRESHOLD],
+    "boden.parkett_auffrischen": [P_FLOOR, "Abgenutzte Stellen aus der Nähe"],
+    "boden.sockelleisten": [P_FLOOR, "Eine Ecke mit den alten Leisten"],
+}
+assert not (set(_P07_BUYER) | set(_P07_PHOTOS)) & (set(BUYER_QUESTIONS) | set(PHOTO_REQUESTS))
+BUYER_QUESTIONS.update(_P07_BUYER)
+PHOTO_REQUESTS.update(_P07_PHOTOS)
+_P07_LABELS = {
+    ("boden.sockelleisten", "job"): {"AT": "Sesselleisten montieren (Holz oder MDF)"},
+    ("boden.sockelleisten", "op:montage"): {"AT": "Sesselleisten zuschneiden und montieren"},
+    ("boden.sockelleisten", "op:leiste"): {"AT": "Sesselleiste mit Ecken und Befestigung"},
+    ("boden.sockelleisten", "op:demontage"): {"AT": "Alte Sesselleisten demontieren"},
+    ("boden.linoleum", "op:leisten"): {"AT": "Sesselleisten montieren"},
+}
+assert not set(_P07_LABELS) & set(LABELS)
+LABELS.update(_P07_LABELS)
+
+# Wave E P08-data-sanitaer: words, buyer questions and photos of the new
+# Sanitär jobs (sanitaer_gold_a.py, sanitaer_gold_b.py). AT/DE wording from
+# the measured search demand (DEMAND.md: "Installateur" AT, "Klempner" DE).
+# "Wasserhahn tropft" moves from the tap swap to the tap repair.
+_P08_ALIASES = {
+    "sanitaer.hebeanlage": {"both": ["Hebeanlage", "Hebeanlage einbauen", "Fäkalienhebeanlage",
+                                     "Abwasserhebeanlage", "Hebeanlage tauschen"]},
+    "sanitaer.hebeanlage_wartung": {"both": ["Hebeanlage warten", "Hebeanlage Wartung",
+                                             "Wartung Fäkalienhebeanlage"]},
+    "sanitaer.rueckstausicherung": {"both": ["Rückstauklappe", "Rückstausicherung",
+                                             "Rückstauklappe einbauen", "Rückstauverschluss",
+                                             "Kellerablauf Rückstauklappe"]},
+    "sanitaer.rueckstau_wartung": {"both": ["Rückstauklappe warten", "Rückstausicherung Wartung",
+                                            "Rückstauklappe reinigen"]},
+    "sanitaer.enthaertung": {"both": ["Enthärtungsanlage", "Wasserenthärtungsanlage",
+                                      "Entkalkungsanlage", "Enthärtungsanlage einbauen",
+                                      "Wasser enthärten"]},
+    "sanitaer.enthaertung_wartung": {"both": ["Enthärtungsanlage warten",
+                                              "Enthärtungsanlage Wartung",
+                                              "Wartung Entkalkungsanlage"]},
+    "sanitaer.legionellenpruefung": {"both": ["Legionellenprüfung", "Legionellen", "Legionellentest",
+                                              "Trinkwasseruntersuchung", "Trinkwasseranalyse"]},
+    "sanitaer.leckortung": {"both": ["Leckortung", "Leckage finden", "Leck orten",
+                                     "Wasserleck finden", "Rohrbruch orten", "Leckageortung"]},
+    "sanitaer.durchlauferhitzer": {"both": ["Durchlauferhitzer", "Durchlauferhitzer tauschen",
+                                            "Durchlauferhitzer installieren",
+                                            "Durchlauferhitzer einbauen"]},
+    "sanitaer.eckventil": {"both": ["Eckventil tauschen", "Eckventil undicht", "Eckventil tropft"]},
+    "sanitaer.siphon": {"both": ["Siphon tauschen", "Siphon undicht", "Geruchsverschluss tauschen"]},
+    "sanitaer.armatur_reparatur": {"both": ["Wasserhahn tropft", "Armatur reparieren",
+                                            "Wasserhahn reparieren", "Armatur undicht"]},
+    "sanitaer.bidet": {"both": ["Bidet montieren", "Bidet tauschen", "Bidet einbauen"]},
+    "sanitaer.kuechenanschluss": {"both": ["Spüle anschließen", "Küchenspüle tauschen",
+                                           "Küchenarmatur tauschen", "Spülbecken anschließen"]},
+    "sanitaer.duschwanne_tausch": {"both": ["Duschwanne tauschen", "Duschtasse tauschen",
+                                            "Duschwanne erneuern"],
+                                   "AT": ["Duschtasse erneuern"]},
+    "sanitaer.gaeste_wc": {"both": ["Gäste-WC renovieren", "Gäste-WC sanieren",
+                                    "Gästetoilette renovieren", "Gäste WC erneuern"]},
+}
+for _k, _row in _P08_ALIASES.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+# The tap repair has its own job now; the tap swap keeps "Wasserhahn tauschen".
+ALIASES["sanitaer.armatur"]["both"].remove("Wasserhahn tropft")
+# sanitaer-09 (DE): the lead ban makes the Strang renewal a search of its own.
+ALIASES["sanitaer.steigleitung"]["DE"] = [*ALIASES["sanitaer.steigleitung"]["DE"],
+                                          "Bleileitung austauschen", "Bleirohre tauschen"]
+# heizung-20: a Brauchwasserwärmepumpe is one of the boiler's answers
+# (`energie` = "waermepumpe"); the customer's words for it lead there.
+ALIASES["sanitaer.boiler"]["both"] = [*ALIASES["sanitaer.boiler"]["both"],
+                                      "Brauchwasserwärmepumpe", "Warmwasser-Wärmepumpe"]
+
+_P08_BUYER = {
+    "sanitaer.hebeanlage": [
+        ("hb_typ", "Was soll die Anlage abpumpen?",
+         [("faekalien", "Auch das Abwasser eines WCs"),
+          ("schmutzwasser", "Nur Waschmaschine, Dusche oder Waschbecken")]),
+        ("hb_alt", "Ist schon eine alte Hebeanlage da, die raus muss?", None),
+        ("hb_schacht", "Soll die Anlage außen in einen Schacht?", None),
+    ],
+    "sanitaer.hebeanlage_wartung": [
+        ("hw_objekt", "In welchem Gebäude steht die Anlage?",
+         [("efh", None), ("mfh", None), ("gewerbe", None)]),
+        ("hw_letzte", "Wann wurde die Anlage zuletzt gewartet?",
+         [("unter_2j", None), ("ueber_2j", None)]),
+        ("qty", "Wie viele Hebeanlagen sollen gewartet werden?", None),
+    ],
+    "sanitaer.rueckstausicherung": [
+        ("rs_art", "Kommt im Keller auch das Abwasser eines WCs an?",
+         [("mechanisch", "Nein, nur Bodenablauf, Dusche oder Waschmaschine"),
+          ("elektrisch", "Ja, auch von einem WC")]),
+        ("rs_boden", "Fehlt ein Kellerablauf, sodass der Boden geöffnet werden muss?", None),
+        ("qty", "Wie viele Abläufe sollen gesichert werden?", None),
+    ],
+    "sanitaer.rueckstau_wartung": [
+        ("rw_letzte", "Wann wurde die Rückstausicherung zuletzt gewartet?",
+         [("unter_2j", None), ("ueber_2j", None)]),
+        ("qty", "Wie viele Rückstausicherungen sollen gewartet werden?", None),
+    ],
+    "sanitaer.enthaertung": [
+        ("en_liefert", "Haben Sie die Anlage schon gekauft?",
+         [("kunde", "Ja, sie ist schon da"), ("installateur", "Nein, bitte mitbringen")]),
+        ("access", "Wo soll die Anlage hin, und wie kommt man hin?", O_FLOOR),
+    ],
+    "sanitaer.enthaertung_wartung": [
+        ("ew_letzte", "Wann wurde die Anlage zuletzt gewartet?",
+         [("unter_2j", None), ("ueber_2j", None)]),
+        ("qty", "Wie viele Anlagen sollen gewartet werden?", None),
+    ],
+    "sanitaer.legionellenpruefung": [
+        ("lg_objekt", "Wie wird das Gebäude genutzt?",
+         [("wohnen", None), ("gewerbe", None)]),
+        ("lg_stellen", "Wie viele Proben sind vorgesehen (Anzahl Probenahmestellen)?", None),
+        ("lg_befund", "Wurde bei der letzten Prüfung der Maßnahmenwert überschritten?", None),
+    ],
+    "sanitaer.leckortung": [
+        ("lo_bericht", "Brauchen Sie einen schriftlichen Bericht für die Versicherung?", None),
+        ("lo_verfahren", "Wissen Sie schon, welches Verfahren eingesetzt werden soll?",
+         [("waermebild", None), ("tracergas", None), ("akustik", None)]),
+    ],
+    "sanitaer.durchlauferhitzer": [
+        ("dh_leistung", "Wofür ist das Gerät?",
+         [("klein", "Nur für ein Waschbecken"), ("kompakt", "Kleines Gerät, etwa 11 kW"),
+          ("komfort", "Für Dusche oder Bad, 21 bis 27 kW")]),
+        ("dh_neu", "Hängt dort heute noch kein Durchlauferhitzer?", None),
+        ("dh_liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT),
+    ],
+    "sanitaer.eckventil": [
+        ("qty", "Wie viele Eckventile sollen getauscht werden?", None),
+        ("ev_absperr", "Lässt sich das Wasser in der Wohnung absperren?", None),
+    ],
+    "sanitaer.siphon": [
+        ("qty", "Wie viele Siphons sollen getauscht werden?", None),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.armatur_reparatur": [
+        ("qty", "Wie viele Armaturen tropfen oder sind undicht?", None),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.bidet": [
+        ("bi_liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.kuechenanschluss": [
+        ("ka_liefert", "Besorgen Sie Spüle und Armatur selbst?", O_SUPPLY_PRODUCT),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.duschwanne_tausch": [
+        ("dw_liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT),
+        ("condition", Q_OCCUPIED, O_OCCUPIED),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "sanitaer.gaeste_wc": [
+        ("gw_umfang", "Was soll erneuert werden?",
+         [("teil", "WC, Waschbecken und die Fliesen am Waschbecken"),
+          ("komplett", "Alles, auch alle Fliesen und ein Wand-WC")]),
+        ("condition", Q_OCCUPIED, O_OCCUPIED),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+}
+_P08_PHOTOS = {
+    "sanitaer.hebeanlage": ["Den Aufstellort im Keller mit Zulauf und Abfluss", P_PLATE],
+    "sanitaer.hebeanlage_wartung": [P_DEVICE, P_PLATE],
+    "sanitaer.rueckstausicherung": ["Den Kellerablauf bzw. den Bodenablauf von oben",
+                                    "Den Raum, in dem der Ablauf liegt"],
+    "sanitaer.rueckstau_wartung": ["Die Rückstausicherung mit geöffnetem Deckel"],
+    "sanitaer.enthaertung": ["Die Wasserleitung beim Wasserzähler bzw. Hauswasseranschluss"],
+    "sanitaer.enthaertung_wartung": [P_DEVICE, P_PLATE],
+    "sanitaer.legionellenpruefung": ["Den Warmwasserspeicher mit Typenschild (Literangabe)"],
+    "sanitaer.leckortung": ["Die feuchte Stelle bzw. den Wasserfleck",
+                            "Den Wasserzähler, wenn er sich bei geschlossenen Hähnen dreht"],
+    "sanitaer.durchlauferhitzer": [P_DEVICE, P_PLATE],
+    "sanitaer.eckventil": ["Das Eckventil unter dem Waschbecken bzw. hinter dem WC"],
+    "sanitaer.siphon": ["Den Siphon unter dem Becken"],
+    "sanitaer.armatur_reparatur": ["Die Armatur von vorne, mit dem Markennamen falls sichtbar"],
+    "sanitaer.bidet": ["Den Platz für das Bidet mit den Anschlüssen"],
+    "sanitaer.kuechenanschluss": ["Den Unterschrank der Spüle mit den Anschlüssen geöffnet"],
+    "sanitaer.duschwanne_tausch": ["Die Dusche mit der Wanne und den Fliesen ringsum"],
+    "sanitaer.gaeste_wc": [P_ROOM],
+}
+for _k in _P08_BUYER:
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update(_P08_BUYER)
+PHOTO_REQUESTS.update(_P08_PHOTOS)
+
+
+# Wave E P09a (heizung_gold.py, heizung-18): the new heat jobs, the heat
+# pump's source and meter, and the stove's lead form. Words from the
+# measured demand (DEMAND.md: "Pelletsheizung", "Öltank entsorgen",
+# "Wärmepumpe Wartung", "Schornstein sanieren"; AT "Rauchfang", DE
+# "Schornstein").
+_P09A_ALIASES = {
+    "heizung.wartung": {"both": ["Wärmepumpe Wartung", "Wartung Wärmepumpe",
+                                 "Ölheizung Wartung", "Pelletheizung Wartung"],
+                        "AT": ["Wärmepumpe Service", "Pelletskessel Service",
+                               "Ölkessel Service"],
+                        "DE": ["Heizungswartung Öl", "Pelletkessel Wartung"]},
+    "heizung.oeltank_entsorgen": {"both": ["Öltank entsorgen", "Öltank ausbauen",
+                                           "Heizöltank entfernen", "Öltank reinigen"]},
+    "heizung.pelletheizung": {"both": ["Pelletsheizung", "Pelletheizung",
+                                       "Pelletkessel einbauen"],
+                              "AT": ["Pelletskessel"]},
+    "heizung.kamin_sanieren": {"both": ["Kamin sanieren", "Schornstein sanieren",
+                                        "Edelstahlrohr in Kamin einziehen"],
+                               "AT": ["Rauchfang sanieren"],
+                               "DE": ["Abgasleitung einziehen"]},
+    "heizung.fbh_fraesen": {"both": ["Fußbodenheizung fräsen", "Fußbodenheizung einfräsen",
+                                     "Fußbodenheizung ohne neuen Estrich"]},
+    "heizung.heizungspruefung": {"both": ["Heizungscheck", "Heizungsprüfung",
+                                          "Heizungsoptimierung"],
+                                 "DE": ["Heizungsprüfung 60b"]},
+    "heizung.waermepumpe": {"both": ["Erdwärmepumpe", "Sole-Wasser-Wärmepumpe",
+                                     "Grundwasserwärmepumpe"]},
+}
+for _k, _row in _P09A_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+BUYER_QUESTIONS.update({
+    "heizung.wartung": [
+        ("hw_typ", "Was für eine Heizung haben Sie?",
+         [("waermepumpe", None), ("oel", None), ("pellet", None)]),
+        ("hw_letzte", "Wann war die letzte Wartung?",
+         [("unter_2j", None), ("ueber_2j", None)]),
+    ],
+    "heizung.oeltank_entsorgen": [
+        ("ot_typ", "Was für ein Tank ist es?",
+         [("kunststoff", None), ("stahl", None), ("erdtank", None)]),
+        ("ot_restoel", "Wie viel Heizöl ist noch im Tank (in 1.000 Litern, aufgerundet)?",
+         None),
+    ],
+    "heizung.pelletheizung": [
+        ("pe_altanlage", "Was für eine Heizung haben Sie jetzt?",
+         [("kessel", None), ("oeltank", None), ("keine", None)]),
+        ("pe_leistung", "Wie groß ist das Haus?",
+         [("bis_15", "Einfamilienhaus"), ("bis_25", "Großes Haus oder Zweifamilienhaus")]),
+    ],
+    "heizung.kamin_sanieren": [
+        ("ks_laenge", "Wie hoch ist der Kamin ungefähr (Meter vom Heizraum bis über das Dach)?",
+         None),
+        ("ks_material", "Was soll an den Kamin angeschlossen werden?",
+         [("edelstahl", "Holz-, Pellet- oder Ölheizung"),
+          ("kunststoff", "Gas- oder Öl-Brennwertgerät")]),
+    ],
+    "heizung.fbh_fraesen": [
+        ("ff_flaeche", "Wie viele Quadratmeter sollen beheizt werden?", None),
+        ("ff_belag", "Muss der jetzige Bodenbelag vorher entfernt werden?", None),
+    ],
+    "heizung.heizungspruefung": [
+        ("hp_anlage", "Wie groß ist die Heizungsanlage?",
+         [("klein", None), ("gross", None)]),
+        ("hp_optimierung", "Sollen die Einstellungen gleich beim Termin optimiert werden?",
+         None),
+    ],
+    "heizung.kaminofen": [
+        ("ko_boden", "Was für ein Boden ist vor dem Ofen?",
+         [("brennbar", None), ("fest", None)]),
+        ("ko_anschluss", "Gibt es am Kamin schon eine Anschlussöffnung?",
+         [("vorhanden", "Ja"), ("neu", "Nein, der Kamin muss angebohrt werden")]),
+        ("ko_aufstellort", "Steht der Ofen schon an seinem Platz?",
+         [("tragen", "Nein, er muss hingetragen werden"), ("vorort", "Ja")]),
+    ],
+})
+BUYER_QUESTIONS["heizung.waermepumpe"] = BUYER_QUESTIONS["heizung.waermepumpe"] + [
+    ("wp_quelle", "Welche Wärmequelle ist geplant?",
+     [("luft", None), ("sole_bohrung", None), ("sole_kollektor", None), ("wasser", None)]),
+    ("wp_zaehler", "Muss der Zählerschrank erweitert werden (kein Platz für einen weiteren "
+                   "Zähler)?", None),
+]
+PHOTO_REQUESTS.update({
+    "heizung.wartung": [P_PLATE, P_DEVICE],
+    "heizung.oeltank_entsorgen": ["Den Tank und den Raum, in dem er steht",
+                                  "Den Weg vom Tank nach draußen"],
+    "heizung.pelletheizung": ["Den Heizraum mit der alten Heizung",
+                              "Den Raum, in dem die Pellets lagern sollen"],
+    "heizung.kamin_sanieren": ["Den Kaminanschluss im Heizraum",
+                               "Den Kamin über dem Dach"],
+    "heizung.fbh_fraesen": [P_FLOOR, "Den Heizkreisverteiler oder die Heizung"],
+    "heizung.heizungspruefung": ["Den Heizraum mit Kessel und Pumpe", P_PLATE],
+    "heizung.kaminofen": ["Den Platz für den Ofen mit dem Kamin",
+                          "Den Boden vor dem Ofenplatz"],
+})
+
+# ── Wave E P09b ──────────────────────────────────────────────────────────
+# Solar, Solarthermie, PV service and Klima (solar_gold.py, heizung_klima.py).
+# Words from the measured demand (DEMAND.md): "Stromspeicher" and
+# "Batteriespeicher" in both countries, "Solarthermie", "Photovoltaik
+# reinigen", "Wohnraumlüftung dezentral". Merged onto existing rows.
+_P09B_ALIASES = {
+    "solar.speicher_nachruesten": {"both": ["Stromspeicher", "Batteriespeicher", "PV-Speicher",
+                                            "Solarspeicher", "Speicher nachrüsten",
+                                            "Stromspeicher nachrüsten"]},
+    "solar.pv_reinigung": {"both": ["Photovoltaik reinigen", "PV-Anlage reinigen",
+                                    "Solaranlage reinigen", "Solarmodule reinigen",
+                                    "Taubenschutz PV"]},
+    "elektrik.pv_check": {"both": ["PV-Wartung", "Photovoltaik Wartung", "PV-Anlage prüfen",
+                                   "PV Anlagencheck"]},
+    "heizung.solarthermie": {"both": ["Solarthermie", "Solaranlage für Warmwasser",
+                                      "Solarkollektoren", "thermische Solaranlage"]},
+    "lueftung.dezentral": {"both": ["dezentrale Lüftung", "Wohnraumlüftung", "Lüftungsanlage",
+                                    "Pendellüfter"]},
+    "klima.split_montage": {"both": ["Multisplit Klimaanlage", "Klimaanlage für mehrere Räume"]},
+    "klima.wartung": {"both": ["Kältemittel nachfüllen", "Klimaanlage nachfüllen"]},
+    "solar.pv_dach": {"both": ["PV-Anlage mit Speicher", "Photovoltaik mit Speicher"]},
+}
+for _k, _row in _P09B_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
+BUYER_QUESTIONS.update({
+    "klima.split_montage": [
+        ("kl_weitere", "Wie viele Räume sollen zusätzlich ein Innengerät bekommen? "
+                       "(0, wenn es nur ein Raum ist)", None),
+        ("kl_geraet", "Sollen wir das Klimagerät mitbringen? (Nein, wenn Sie es selbst kaufen)",
+         None),
+        ("kl_aussen", "Wo soll das Außengerät hin?",
+         [("boden", "Auf den Boden, z. B. Terrasse oder Garten"), ("wand", "An die Hauswand")]),
+        ("kl_heizen", "Soll die Anlage im Winter auch heizen?", None),
+    ],
+    "klima.wartung": [
+        ("qty", "Wie viele Innengeräte sollen gewartet werden?", None),
+        ("kw_tief", "Soll das Innengerät gründlich tiefengereinigt werden (z. B. weil es muffig riecht)?",
+         None),
+    ],
+    "solar.speicher_nachruesten": [
+        ("qty", "Wie groß soll der Speicher werden (kWh)?", None),
+        ("sp_wr", "Hat Ihre Anlage schon einen speicherfähigen Hybridwechselrichter?",
+         [("neu", "Nein oder weiß ich nicht"), ("vorhanden", "Ja")]),
+        ("sp_volleinspeiser", "Speist Ihre Anlage bisher den ganzen Strom ins Netz ein?", None),
+        ("sp_notstrom", "Möchten Sie bei einem Stromausfall Strom aus dem Speicher nutzen?",
+         [("ohne", None), ("notstrom", None), ("ersatzstrom", None)]),
+    ],
+    "solar.pv_reinigung": [
+        ("qty", "Wie groß ist Ihre PV-Anlage (kWp)? Das steht auf dem Datenblatt oder der Rechnung.",
+         None),
+        ("pr_lage", "Wo liegt die Anlage?", [("schraeg", None), ("flach", None), ("belastet", None)]),
+    ],
+    "elektrik.pv_check": [
+        ("pc_anlass", "Warum soll die Anlage geprüft werden?",
+         [("regelmaessig", None), ("ertrag", None), ("sturm", None)]),
+        ("pc_speicher", "Gehört ein Batteriespeicher zur Anlage?", None),
+    ],
+    "heizung.solarthermie": [
+        ("st_zweck", "Soll die Anlage nur Warmwasser liefern oder auch die Heizung unterstützen?",
+         [("warmwasser", None), ("heizung", None)]),
+        ("access", "Wie steil ist das Dach?",
+         [("eg_oder_lift", "Normal geneigt"), ("og_ohne_lift", "Steil"),
+          ("enge_treppe", "Sehr steil oder mit vielen Gauben")]),
+    ],
+})
+PHOTO_REQUESTS.update({
+    "klima.split_montage": ["Die Wand innen, an die das Innengerät soll",
+                            "Den Platz für das Außengerät von außen"],
+    "klima.wartung": ["Das Innengerät", "Das Außengerät mit dem Typenschild"],
+    "solar.speicher_nachruesten": ["Den Wechselrichter mit dem Typenschild",
+                                   "Den geöffneten Zählerschrank",
+                                   "Den Raum, in dem der Speicher stehen soll"],
+    "solar.pv_reinigung": ["Die Module auf dem Dach, vom Boden aus",
+                           "Eine verschmutzte Stelle aus der Nähe, falls möglich"],
+    "elektrik.pv_check": ["Den Wechselrichter mit Typenschild und Anzeige",
+                          "Die Module auf dem Dach, vom Boden aus"],
+    "heizung.solarthermie": ["Die Dachfläche, auf die die Kollektoren sollen",
+                             "Den Heizraum mit dem Warmwasserspeicher"],
+})
+# ── end Wave E P09b ──
+
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# Words customers search for (DEMAND.md: Infrarotheizung DE 90,500 / AT
+# 8,100, FI nachrüsten 33,100 / 2,900, Alarmanlage 8,100 / 1,000,
+# Einbruchschutz 9,100 / 910, Videoüberwachung 6,600 / 720, Blitzschutz
+# 4,400 / 880, SAT-Anlage 2,900 / 320, Elektro-Notdienst AT 1,550) and the
+# lead forms of the new Elektrik jobs (elektrik_gold.py). Merged onto rows
+# that exist, never replacing them.
+_P10_ALIASES = {
+    "elektrik.geraete_zuleitung": {"both": ["Starkstromanschluss", "Stromanschluss Klimaanlage",
+                                            "Elektroanschluss Wärmepumpe"]},
+    "elektrik.raum_neu_verkabeln": {"both": ["Zimmer neu verkabeln", "Raum neu verkabeln",
+                                             "Elektrik Zimmer erneuern"]},
+    "elektrik.blitzschutz": {"both": ["Blitzschutz", "Blitzableiter", "Blitzschutzanlage"]},
+    "elektrik.blitzschutz_pruefung": {"both": ["Blitzschutzprüfung", "Blitzschutz prüfen"]},
+    "elektrik.videoueberwachung": {"both": ["Videoüberwachung", "Überwachungskamera",
+                                            "Kamera montieren"]},
+    "elektrik.alarmanlage": {"both": ["Alarmanlage", "Alarmanlage installieren",
+                                      "Einbruchschutz"]},
+    "elektrik.sat_anlage": {"both": ["SAT-Anlage", "Satellitenschüssel montieren",
+                                     "Satschüssel"]},
+    "elektrik.neubau_haus": {"both": ["Elektroinstallation Neubau", "Elektrik Neubau",
+                                      "Hausinstallation Neubau"]},
+    "elektrik.nachtspeicher_demontage": {"both": ["Nachtspeicher entsorgen",
+                                                  "Nachtspeicherofen ausbauen",
+                                                  "Nachtspeicherheizung entfernen"]},
+    "elektrik.infrarotheizung": {"both": ["Infrarotheizung", "Infrarotheizung montieren",
+                                          "Infrarotpaneel"]},
+    "elektrik.ueberspannungsschutz": {"both": ["Überspannungsschutz",
+                                               "Überspannungsschutz nachrüsten"]},
+    "elektrik.rauchmelder_wartung": {"both": ["Rauchmelder Wartung", "Rauchmelder prüfen"]},
+    "elektrik.balkonkraftwerk": {"both": ["Balkonkraftwerk anschließen", "Wieland-Steckdose",
+                                          "Einspeisesteckdose", "Steckdose Balkonkraftwerk"]},
+    "elektrik.verteiler_klein": {"both": ["FI nachrüsten", "FI-Schalter nachrüsten"]},
+    "elektrik.herdanschluss": {"both": ["Geschirrspüler anschließen", "Backofen anschließen"]},
+    "elektrik.rauchmelder": {"both": ["Rauchmelder montieren", "Rauchmelder installieren"]},
+    "elektrik.stoerungssuche": {"both": ["Elektro-Notdienst", "Elektriker Notdienst"]},
+    "elektrik.leuchte_montieren": {"both": ["Außenleuchte montieren"]},
+}
+for _k, _row in _P10_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+_P10_BUYER = {
+    "elektrik.geraete_zuleitung": [
+        ("gz_laenge", "Wie viele Meter sind es vom Sicherungskasten bis zum Gerät?", None),
+        ("gz_durchbruch", "Muss die Leitung durch eine Außenwand?", None),
+    ],
+    "elektrik.raum_neu_verkabeln": [
+        ("rn_dosen", "Wie viele Steckdosen, Schalter und Lampenauslässe soll der Raum haben?",
+         None),
+        ("rn_flaeche", "Wie groß ist der Raum (m²)?", None),
+        ("rn_rueckbau", "Sollen die alten Leitungen entfernt werden?", None),
+    ],
+    "elektrik.blitzschutz": [
+        ("bs_anlass", "Steht das Haus schon, oder ist es ein Neubau?",
+         [("nachruestung", "Das Haus steht schon"), ("neubau", "Neubau")]),
+        ("bs_innen", "Gibt es im Sicherungskasten schon einen Überspannungsschutz?",
+         [("ja", "Nein oder weiß nicht"), ("vorhanden", "Ja")]),
+    ],
+    "elektrik.blitzschutz_pruefung": [
+        ("qty", "Wie viele Gebäude haben eine Blitzschutzanlage?", None),
+        ("bp_art", "Welche Prüfung brauchen Sie?",
+         [("detailliert", "Prüfung mit Messung"), ("sicht", "Nur eine Sichtprüfung")]),
+    ],
+    "elektrik.videoueberwachung": [
+        ("anzahl", "Wie viele Kameras sollen es sein?", None),
+        ("vu_ort", "Wo sollen die Kameras hängen?",
+         [("aussen", "Außen am Haus"), ("innen", "Innen")]),
+        ("vu_liefern", "Sollen wir die Kameras mitbringen?", None),
+    ],
+    "elektrik.alarmanlage": [
+        ("al_system", "Soll die Anlage per Funk arbeiten oder verkabelt werden?",
+         [("funk", None), ("kabel", None)]),
+        ("al_melder", "Wie viele Türen, Fenster und Räume sollen gesichert werden?", None),
+        ("al_aussensirene", "Soll außen eine Sirene hängen?", None),
+    ],
+    "elektrik.sat_anlage": [
+        ("sat_ort", "Wo soll die Schüssel hin?", [("dach", None), ("wand", None)]),
+        ("sat_teilnehmer", "An wie viele Fernseher soll sie angeschlossen werden?",
+         [("bis_4", "Bis zu 4"), ("mehr", "Mehr als 4")]),
+    ],
+    "elektrik.neubau_haus": [
+        ("wohnflaeche", "Wie groß wird die Wohnfläche (m²)?", None),
+        ("nb_ausstattung", "Welche Ausstattung planen Sie?",
+         [("basic", None), ("standard", None), ("premium", None)]),
+        ("nb_wallbox", "Soll eine Wallbox vorbereitet werden?", None),
+    ],
+    "elektrik.nachtspeicher_demontage": [
+        ("anzahl", "Wie viele Nachtspeicheröfen sollen raus?", None),
+        ("ns_asbest", "Steht auf dem Typenschild, dass das Gerät asbestfrei ist?",
+         [("nein", "Ja, asbestfrei"), ("ja", "Nein, es ist asbesthaltig"),
+          ("unbekannt", "Weiß nicht")]),
+    ],
+    "elektrik.infrarotheizung": [
+        ("anzahl", "Wie viele Heizpaneele sollen montiert werden?", None),
+        ("ir_anschluss", "Gibt es dort Steckdosen, oder soll fest angeschlossen werden?",
+         [("stecker", "Steckdose vorhanden"), ("fest", "Fest anschließen")]),
+        ("ir_liefern", "Sollen wir die Paneele mitbringen?", None),
+    ],
+    "elektrik.ueberspannungsschutz": [
+        ("qty", "Wie viele Sicherungskästen sollen einen Überspannungsschutz bekommen?", None),
+        ("ue_platz", "Ist im Sicherungskasten noch Platz frei?", None),
+    ],
+    "elektrik.rauchmelder_wartung": [
+        ("anzahl", "Wie viele Rauchmelder sind es?", None),
+        ("condition", Q_OCCUPIED, O_OCCUPIED),
+    ],
+    "elektrik.balkonkraftwerk": [
+        ("bk_stecker", "Wie viel Modulleistung hat Ihr Balkonkraftwerk?",
+         [("schuko", "Bis 960 Wp"), ("wieland", "Mehr als 960 Wp")]),
+        ("bk_entfernung", "Wie viele Meter sind es vom Sicherungskasten bis zum Balkon?", None),
+        ("bk_module", "Wie viele Module sollen wir mitmontieren?", None),
+    ],
+    "elektrik.rauchmelder": [
+        ("anzahl", "In wie vielen Räumen sollen Melder hängen?", None),
+        ("rm_versorgung", "Mit Batterie oder fest angeschlossen?",
+         [("batterie", "Mit Batterie"), ("230v", "Fest an 230 V")]),
+        ("vernetzt", "Sollen die Melder per Funk vernetzt sein?", None),
+    ],
+}
+_P10_PHOTOS = {
+    "elektrik.geraete_zuleitung": [P_PANEL, "Die Stelle, an der das Gerät angeschlossen wird"],
+    "elektrik.raum_neu_verkabeln": [P_ROOM, P_PANEL],
+    "elektrik.blitzschutz": ["Das ganze Haus mit Dach, von außen", P_PANEL],
+    "elektrik.blitzschutz_pruefung": ["Die Blitzschutzanlage am Dach",
+                                      "Den letzten Prüfbericht, falls vorhanden"],
+    "elektrik.videoueberwachung": ["Die Hausseiten bzw. Räume, die überwacht werden sollen",
+                                   "Die Stelle, an der Router oder Rekorder stehen"],
+    "elektrik.alarmanlage": ["Eingangstür und gut erreichbare Fenster",
+                             "Den Grundriss, falls vorhanden"],
+    "elektrik.sat_anlage": ["Dach oder Wand, an die die Schüssel soll",
+                            "Die Stelle, an der die Leitungen ins Haus gehen"],
+    "elektrik.neubau_haus": ["Den Grundriss bzw. Einreichplan", "Den Rohbau, falls er schon steht"],
+    "elektrik.nachtspeicher_demontage": [P_PLATE, P_DEVICE],
+    "elektrik.infrarotheizung": [P_ROOMS, P_PANEL],
+    "elektrik.ueberspannungsschutz": [P_PANEL, "Den Zählerschrank"],
+    "elektrik.rauchmelder_wartung": ["Einen der Melder aus der Nähe, mit Typenschild"],
+    "elektrik.balkonkraftwerk": ["Den Balkon bzw. die Wand, an die die Steckdose soll", P_PANEL],
+    "elektrik.rauchmelder": ["Die Decken der Räume, in die Melder sollen"],
+}
+assert not (set(_P10_BUYER) | set(_P10_PHOTOS)) & (set(BUYER_QUESTIONS) | set(PHOTO_REQUESTS))
+BUYER_QUESTIONS.update(_P10_BUYER)
+PHOTO_REQUESTS.update(_P10_PHOTOS)
+# elektrik-05: the evening slot on the Notdienst lead form.
+_zeit = next(r for r in BUYER_QUESTIONS["elektrik.stoerungssuche"] if r[0] == "zeit")
+_zeit[2].insert(1, ("abend", "Am Abend oder am Samstag"))
+# ── end Wave E P10-data-elektrik ──
+
+
+# Wave E P11-data-fenster-montage ─────────────────────────────────────────
+# The new Fenster and Montage jobs (fenster_gold.py, montage_gold.py) and
+# the words customers use for the existing door and gate jobs. DEMAND.md:
+# Germans write "Rolladen" with one l more often than "Rollladen", and
+# "Rollbalken" is searched in Austria only; "Türstock" is the Austrian
+# "Zarge". Merged onto existing rows, never replacing them.
+_P11_LABELS = {
+    ("fenster.rollladen_motorisieren", "job"): {"AT": "Rollbalken auf Motor umrüsten"},
+    ("fenster.rollladen_motorisieren", "q:anzahl"): {"AT": "Anzahl Rollbalken"},
+}
+_P11_ALIASES = {
+    "fenster.raffstore": {"both": ["Raffstore", "Außenjalousie", "Raffstore nachrüsten"],
+                          "AT": ["Raffstores"], "DE": ["Außenjalousien", "Raffstoren"]},
+    "fenster.hebeschiebetuer": {"both": ["Hebeschiebetür", "Schiebetür Terrasse",
+                                         "Terrassentür Schiebetür"]},
+    "fenster.wartung": {"both": ["Fenster einstellen", "Fensterservice", "Fenster warten",
+                                 "Fenster schließt nicht", "Balkontür einstellen",
+                                 "Fensterdichtung tauschen"]},
+    "fenster.rollladen_motorisieren": {"AT": ["Rollbalken Motor", "Rollbalken elektrisch"],
+                                       "DE": ["Rolladen Motor", "Rollladenmotor nachrüsten",
+                                              "Rolladen elektrisch"]},
+    "garagentor.service": {"both": ["Garagentor Wartung", "Garagentor Feder",
+                                    "Garagentor reparieren"]},
+    "fenster.sicherheitstuer": {"both": ["Sicherheitstür", "Wohnungstür einbruchsicher"],
+                                "AT": ["Sicherheitstüre", "Panzertür"]},
+    "fenster.markise_bespannen": {"both": ["Markise bespannen", "Markisenstoff tauschen",
+                                           "Markisentuch"]},
+    "barrierefrei.treppenlift": {"both": ["Treppenlift", "Sitzlift", "Plattformlift"]},
+    "barrierefrei.haltegriffe": {"both": ["Haltegriff", "Haltegriffe Bad", "Stützgriff WC"]},
+    "barrierefrei.rampe": {"both": ["Rollstuhlrampe", "Rampe Rollator", "Schwellenrampe"]},
+    "barrierefrei.tuerverbreiterung": {"both": ["Tür verbreitern", "Türöffnung vergrößern",
+                                                "Tür barrierefrei"]},
+    "montage.einbruchschutz": {"both": ["Einbruchschutz", "Einbruchschutz nachrüsten",
+                                        "Pilzkopfverriegelung", "Fenstersicherung",
+                                        "Panzerriegel"]},
+    "montage.arbeitsplatte_tauschen": {"both": ["Arbeitsplatte tauschen", "Küchenarbeitsplatte",
+                                                "Arbeitsplatte montieren"]},
+    "montage.kuechenfronten_tauschen": {"both": ["Küchenfronten tauschen", "Küchentüren tauschen",
+                                                 "neue Küchenfronten"]},
+    "montage.gardinen_sonnenschutz": {"both": ["Gardinenstange montieren", "Vorhangschiene",
+                                               "Gardinen aufhängen"]},
+    "montage.katzennetz": {"both": ["Katzennetz", "Katzennetz Balkon", "Katzenschutznetz"]},
+    "haustuer.tausch": {"both": ["Haustür tauschen", "neue Haustür", "Eingangstür"],
+                        "AT": ["Haustür mit Türstock tauschen"]},
+    "garagentor.tausch": {"both": ["Garagentor tauschen", "neues Garagentor", "Sektionaltor"]},
+    "montage.innentuer": {"AT": ["Türstock tauschen"], "DE": ["Türzarge tauschen"]},
+    "tischler.innentuer": {"both": ["Innentür tauschen"], "DE": ["Schreiner Innentür"]},
+    "glaser.scheibe": {"both": ["Glaserei", "Sicherheitsglas", "Scheibe eingeschlagen"]},
+    "fenster.rolladen": {"DE": ["Rolladen nachrüsten"]},
+    "montage.rollladen": {"DE": ["Rolladen reparieren", "Rolladengurt gerissen"]},
+}
+_P11_BUYER_QUESTIONS = {
+    "fenster.raffstore": [
+        ("anzahl", "Für wie viele Fenster?", None),
+        ("rs_antrieb", "Wie soll der Raffstore bedient werden?",
+         [("motor", None), ("kurbel", None), ("sensor", None), ("smart", None)]),
+        ("rs_groesse", "Wie groß sind die Fenster?", [("standard", None), ("gross", None)]),
+    ],
+    "fenster.hebeschiebetuer": [
+        ("hs_material", "Aus welchem Material soll die Tür sein?",
+         [("kunststoff", None), ("alu", None), ("holz", None), ("holz_alu", None)]),
+        ("hs_breite", "Wie breit ist die Öffnung?", [("bis_3m", None), ("bis_4m", None)]),
+        ("hs_alttuer", "Soll die alte Terrassentür ausgebaut werden?", None),
+    ],
+    "fenster.wartung": [
+        ("anzahl", "Wie viele Fenster und Fenstertüren sind es?", None),
+        ("fw_dichtung", "Sind Dichtungen spröde oder zieht es?", None),
+    ],
+    "fenster.rollladen_motorisieren": [
+        ("anzahl", "Wie viele Rollläden sollen einen Motor bekommen?", None),
+        ("rm_steuerung", "Wie möchten Sie den Rollladen bedienen?",
+         [("schalter", None), ("funk", None), ("zeitschaltuhr", None)]),
+        ("rm_strom", "Gibt es neben dem Fenster eine Steckdose oder einen Stromanschluss?", None),
+    ],
+    "garagentor.service": [
+        ("gs_reparatur", "Gibt es einen bekannten Mangel?",
+         [("keiner", None), ("federn", None), ("dichtungen", None), ("antrieb", None)]),
+        ("gs_pruefung", "Brauchen Sie ein Prüfprotokoll?", None),
+    ],
+    "fenster.sicherheitstuer": [
+        ("st_klasse", "Welche Widerstandsklasse wünschen Sie?", [("wk3", None), ("wk4", None)]),
+        ("st_altbau", "Ist es eine zweiflügelige Altbautür?", None),
+        ("access", Q_FLOOR, O_FLOOR),
+    ],
+    "fenster.markise_bespannen": [
+        ("mb_groesse", "Wie breit ist die Markise?",
+         [("klein", None), ("mittel", None), ("gross", None)]),
+        ("mb_tuch", "Welche Tuchqualität wünschen Sie?", [("standard", None), ("premium", None)]),
+    ],
+    "barrierefrei.treppenlift": [
+        ("tl_art", "Welche Art von Lift brauchen Sie?",
+         [("sitzlift", None), ("stehlift", None), ("plattformlift", None)]),
+        ("tl_verlauf", "Ist die Treppe gerade oder hat sie eine Kurve?",
+         [("gerade", None), ("kurvig", None)]),
+    ],
+    "barrierefrei.haltegriffe": [
+        ("anzahl", "Wie viele Griffe sollen montiert werden?", None),
+        ("hg_art", "Welche Griffe brauchen Sie?",
+         [("gerade", None), ("winkel", None), ("stuetzklapp", None)]),
+        ("hg_wand", "An welcher Wand sollen die Griffe sitzen?",
+         [("massiv", None), ("vorwand", None)]),
+    ],
+    "barrierefrei.rampe": [
+        ("rp_art", "Wofür brauchen Sie die Rampe?", [("mobil", None), ("schwelle", None)]),
+        ("rp_hoehe", "Wie hoch ist die Stufe oder Schwelle?",
+         [("bis_20", None), ("ueber_20", None)]),
+    ],
+    "barrierefrei.tuerverbreiterung": [
+        ("tv_wand", "Ist die Wand tragend?", [("nein", None), ("weiss_nicht", None)]),
+        ("condition", Q_OCCUPIED, O_OCCUPIED),
+    ],
+    "montage.einbruchschutz": [
+        ("anzahl", "Wie viele Fenster oder Türen sollen gesichert werden?", None),
+        ("eb_massnahme", "Was soll nachgerüstet werden?",
+         [("pilzkopf", None), ("griff", None), ("zusatzschloss", None), ("panzerriegel", None)]),
+    ],
+    "montage.arbeitsplatte_tauschen": [
+        ("qty", "Wie viele Meter Arbeitsplatte sind es ungefähr?", None),
+        ("ap_material", "Aus welchem Material soll die neue Platte sein?",
+         [("schichtstoff", None), ("massivholz", None)]),
+        ("ap_bauseits", "Haben Sie die Platte schon gekauft?", None),
+    ],
+    "montage.kuechenfronten_tauschen": [
+        ("anzahl", "Wie viele Türen und Schubladen hat die Küche?", None),
+        ("kf_material", "Welche Fronten wünschen Sie?",
+         [("melamin", None), ("folie", None), ("lack", None), ("furnier", None),
+          ("massiv", None)]),
+        ("kf_griffe", "Sollen auch neue Griffe montiert werden?", None),
+    ],
+    "montage.gardinen_sonnenschutz": [
+        ("anzahl", "An wie vielen Fenstern?", None),
+        ("gs_mitliefern", "Soll die Stange oder Schiene mitgebracht werden?", None),
+        ("gs_decke", "Wird an der Wand oder an der Decke montiert?",
+         [("wand", None), ("decke", None)]),
+    ],
+    "montage.katzennetz": [
+        ("kn_groesse", "Wie breit ist der Balkon?", [("bis_5m", None), ("bis_10m", None)]),
+        ("kn_klemm", "Ist die Fassade gedämmt oder ist Bohren nicht erlaubt?", None),
+    ],
+}
+_P11_PHOTOS = {
+    "fenster.raffstore": ["Jedes Fenster von außen, ganz im Bild", "Den Sturz über dem Fenster"],
+    "fenster.hebeschiebetuer": ["Die jetzige Terrassentür von innen und von außen"],
+    "fenster.wartung": ["Ein Fenster offen, mit dem Beschlag im Bild"],
+    "fenster.rollladen_motorisieren": ["Den geöffneten Rollladenkasten",
+                                       "Den Gurt und die Wand daneben"],
+    "garagentor.service": ["Das Tor von innen, mit Federn und Antrieb"],
+    "fenster.sicherheitstuer": ["Die Tür von außen, ganz im Bild",
+                                "Den Türstock bzw. die Zarge aus der Nähe"],
+    "fenster.markise_bespannen": ["Die ausgefahrene Markise", "Das Typenschild der Markise"],
+    "barrierefrei.treppenlift": ["Die ganze Treppe von unten", "Die Treppe von oben"],
+    "barrierefrei.haltegriffe": ["Die Wand, an die die Griffe kommen"],
+    "barrierefrei.rampe": ["Die Stufe oder Schwelle mit einem Zollstock daneben"],
+    "barrierefrei.tuerverbreiterung": ["Die Tür von beiden Seiten, ganz im Bild"],
+    "montage.einbruchschutz": ["Ein Fenster offen, mit dem Beschlag im Bild",
+                               "Die Tür mit dem Schloss"],
+    "montage.arbeitsplatte_tauschen": ["Die ganze Küchenzeile", "Spüle und Kochfeld"],
+    "montage.kuechenfronten_tauschen": ["Die ganze Küche", "Eine Tür offen, mit dem Scharnier"],
+    "montage.gardinen_sonnenschutz": ["Das Fenster mit der Wand darüber"],
+    "montage.katzennetz": ["Den ganzen Balkon", "Die Balkondecke und die Brüstung"],
+}
+for _k, _row in _P11_LABELS.items():
+    assert _k not in LABELS, _k
+    LABELS[_k] = _row
+for _k, _row in _P11_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+for _k in _P11_BUYER_QUESTIONS:
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update(_P11_BUYER_QUESTIONS)
+PHOTO_REQUESTS.update(_P11_PHOTOS)
+
+# Wave E P12-data-dach-bau: the words, lead-form questions and photos of
+# the new Dach, Überdachung, Dämmung, Keller, Putz, Beton, Abbruch, Asbest,
+# Steinmetz and iSFP jobs. AT/DE wording from the measured search demand
+# (DEMAND.md: "Terrassenüberdachung", "Vordach", "Pergola", "Carport",
+# "Dachgaube", "Dachbegrünung"; AT "Spengler", "Rauchfang", DE "Klempner").
+_P12_ALIASES = {
+    "dach.rinne_reinigen": {"both": ["Dachrinne reinigen", "Rinne reinigen",
+                                     "Dachrinnenreinigung", "Regenrinne reinigen"],
+                            "AT": ["Spengler Rinne reinigen"]},
+    "dach.reparatur": {"both": ["Dach undicht", "Dachziegel kaputt", "Sturmschaden Dach",
+                                "Dachreparatur", "Dach reparieren"]},
+    "dach.wartung": {"both": ["Dachwartung", "Dach kontrollieren", "Dachinspektion"]},
+    "dach.reinigung": {"both": ["Dach reinigen", "Dachreinigung", "Moos vom Dach entfernen",
+                                "Dach beschichten"]},
+    "dach.schneefang": {"both": ["Schneefanggitter", "Schneefang nachrüsten"],
+                        "AT": ["Schneerechen", "Schneestopper"]},
+    "dach.begruenung": {"both": ["Dachbegrünung", "Gründach", "Flachdach begrünen",
+                                 "Garagendach begrünen"]},
+    "ueberdachung.terrassendach": {"both": ["Terrassenüberdachung", "Terrassendach",
+                                            "Überdachung Terrasse", "Glasdach Terrasse"]},
+    "ueberdachung.carport": {"both": ["Carport", "Carport bauen", "Doppelcarport",
+                                      "Autounterstand"]},
+    "ueberdachung.lamellenpergola": {"both": ["Pergola", "Lamellendach", "Lamellenpergola",
+                                              "bioklimatische Pergola"]},
+    "montage.ueberdachung_bausatz": {"both": ["Carport Bausatz aufbauen",
+                                              "Terrassenüberdachung montieren lassen",
+                                              "Pergola aufbauen"]},
+    "vordach.montage": {"both": ["Vordach", "Vordach Haustür", "Glasvordach",
+                                 "Vordach montieren"]},
+    "dach.gaube": {"both": ["Dachgaube", "Gaube einbauen", "Schleppgaube"]},
+    "daemmung.oberste_geschossdecke": {"both": ["oberste Geschossdecke dämmen",
+                                                "Dachboden dämmen", "Speicher dämmen"],
+                                       "AT": ["Dachboden isolieren"]},
+    "daemmung.kellerdecke": {"both": ["Kellerdecke dämmen", "Kellerdeckendämmung"],
+                             "AT": ["Kellerdecke isolieren"]},
+    "daemmung.kerndaemmung": {"both": ["Kerndämmung", "Einblasdämmung", "Hohlwand dämmen"]},
+    "daemmung.zwischensparren": {"both": ["Zwischensparrendämmung", "Dachschräge dämmen",
+                                          "Dach von innen dämmen", "Dachgeschoss ausbauen"],
+                                 "AT": ["Dachschräge isolieren"]},
+    "maurer.horizontalsperre": {"both": ["Horizontalsperre", "aufsteigende Feuchtigkeit",
+                                         "feuchte Wände", "nasse Mauer"]},
+    "maurer.kellerabdichtung_innen": {"both": ["Keller abdichten", "feuchter Keller",
+                                               "Kellerwand abdichten innen"]},
+    "maurer.kellerabdichtung_aussen": {"both": ["Keller von außen abdichten",
+                                                "Kellerabdichtung außen", "Keller aufgraben"]},
+    "putz.innenputz": {"both": ["Wand verputzen", "Innenputz", "Wände verputzen",
+                                "Gipsputz"]},
+    "putz.fassade_verputzen": {"both": ["Fassade verputzen", "Außenputz", "Hausputz erneuern"],
+                               "AT": ["Fassade neu verputzen"]},
+    "beton.kernbohrung": {"both": ["Kernbohrung", "Loch in Betonwand bohren",
+                                   "Wanddurchbruch Dunstabzug"]},
+    "beton.bodenplatte": {"both": ["Bodenplatte", "Fundament Gartenhaus", "Betonplatte gießen"]},
+    "abriss.entkernung": {"both": ["Entkernung", "Wohnung entkernen", "Haus entkernen"]},
+    "abriss.gebaeude": {"both": ["Garage abreißen", "Gartenhaus abreißen",
+                                 "Nebengebäude abreißen"]},
+    "asbest.probe_analyse": {"both": ["Asbest Probe", "Asbesttest", "Asbest prüfen lassen"]},
+    "asbest.sanierung_boden": {"both": ["Asbest entfernen", "Floor-Flex-Platten entfernen",
+                                        "Asbestsanierung"]},
+    "steinmetz.grabmal_neu": {"both": ["Grabstein", "Grabstein kaufen", "Grabmal"]},
+    "steinmetz.nachbeschriftung": {"both": ["Grabstein nachbeschriften", "Nachbeschriftung",
+                                            "Grabinschrift"]},
+    "steinmetz.grabmal_abbau": {"both": ["Grabstein entfernen", "Grabauflösung",
+                                         "Grabmal abbauen"]},
+    "gutachter.energieberatung_isfp": {"both": ["Energieberatung", "Sanierungsfahrplan"],
+                                       "DE": ["iSFP"]},
+}
+for _k, _row in _P12_ALIASES.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+
+_P12_OPTS_DACHNEIGUNG = [("eg_oder_lift", None), ("og_ohne_lift", None), ("enge_treppe", None)]
+_P12_BUYER = {
+    "dach.rinne_reinigen": [
+        ("qty", "Wie viele Meter Dachrinne sind es ungefähr?", None),
+        ("rr_verschmutzung", "Wie stark ist die Rinne verschmutzt?",
+         [("leicht", None), ("mittel", None), ("stark", None)]),
+        ("rr_fallrohre", "Wie viele Fallrohre sollen mitgereinigt werden?", None),
+    ],
+    "dach.reparatur": [
+        ("dr_art", "Was ist am Dach kaputt?",
+         [("ziegel", None), ("undicht", None), ("sturm", None)]),
+        ("zeit", Q_WHEN, [("regulaer", "An einem Werktag"),
+                          ("nacht_sonntag", "Sofort, auch nachts oder am Sonntag")]),
+    ],
+    "dach.wartung": [
+        ("dw_dachart", "Ist es ein Steildach oder ein Flachdach?",
+         [("steildach", None), ("flachdach", None)]),
+        ("dw_umfang", "Sollen kleine Schäden gleich behoben werden?",
+         [("sicht", "Nein, nur prüfen"), ("kleinreparatur", "Ja, gleich mit reparieren")]),
+    ],
+    "dach.reinigung": [
+        ("qty", "Wie groß ist die Dachfläche ungefähr (m²)?", None),
+        ("dre_art", "Was soll gemacht werden?",
+         [("einfach", None), ("moos", None), ("impraegnierung", None),
+          ("beschichtung", None)]),
+        ("access", "Wie steil ist das Dach?", _P12_OPTS_DACHNEIGUNG),
+    ],
+    "dach.schneefang": [
+        ("sf_laenge", "Wie viele Meter Schneefanggitter brauchen Sie?", None),
+        ("access", "Wie steil ist das Dach?", _P12_OPTS_DACHNEIGUNG),
+    ],
+    "dach.begruenung": [
+        ("gb_flaeche", "Wie groß ist die Dachfläche (m²)?", None),
+        ("gb_art", "Welche Begrünung wünschen Sie?", [("extensiv", None), ("intensiv", None)]),
+    ],
+    "ueberdachung.terrassendach": [
+        ("tu_flaeche", "Wie groß soll die Überdachung werden (m²)?", None),
+        ("tu_material", "Welche Ausführung wünschen Sie?",
+         [("alu_glas", None), ("alu_stegplatte", None), ("holz_stegplatte", None),
+          ("holz_glas", None), ("alu_lamelle", None)]),
+        ("tu_bauart", "Wird die Überdachung an der Hauswand befestigt?",
+         [("wand", "Ja, an der Hauswand"), ("freistehend", "Nein, freistehend")]),
+    ],
+    "ueberdachung.carport": [
+        ("cp_typ", "Welchen Carport wünschen Sie?",
+         [("einzel_holz", None), ("einzel_alu", None), ("doppel_holz", None),
+          ("doppel_alu", None), ("abstellraum", None)]),
+        ("cp_fundament", "Gibt es schon ein Fundament?",
+         [("vorhanden", "Ja, oder ich lasse es selbst machen"),
+          ("punkt", "Nein, bitte Punktfundamente"), ("platte", "Nein, bitte eine Bodenplatte")]),
+    ],
+    "ueberdachung.lamellenpergola": [
+        ("lp_groesse", "Wie groß soll die Pergola werden?", [("3x3", None), ("3x4", None)]),
+        ("lp_motor", "Sollen sich die Lamellen per Motor drehen?", None),
+    ],
+    "montage.ueberdachung_bausatz": [
+        ("mb_art", "Was soll aufgebaut werden?",
+         [("terrassendach", None), ("carport", None), ("pergola", None)]),
+        ("access", "Wie kommt man mit dem Material zum Aufstellort?",
+         [("eg_oder_lift", None), ("og_ohne_lift", None), ("enge_treppe", None)]),
+    ],
+    "vordach.montage": [
+        ("vd_material", "Welches Vordach wünschen Sie?",
+         [("glas", None), ("edelstahl_glas", None), ("holz", None), ("alu", None)]),
+        ("vd_wdvs", "Ist die Fassade gedämmt (Vollwärmeschutz)?", None),
+    ],
+    "dach.gaube": [
+        ("dg_art", "Welche Gaube wünschen Sie?",
+         [("schlepp", None), ("satteldach", None), ("fertig", None)]),
+        ("access", "Wie steil ist das Dach?", _P12_OPTS_DACHNEIGUNG),
+    ],
+    "daemmung.oberste_geschossdecke": [
+        ("og_flaeche", "Wie groß ist der Dachboden (m²)?", None),
+        ("og_ausfuehrung", "Soll der Dachboden danach begehbar sein?",
+         [("nicht_begehbar", "Nein"), ("begehbar", "Ja, als Abstellfläche"),
+          ("einblasen", "Bitte einblasen (Holzbalkendecke)")]),
+    ],
+    "daemmung.kellerdecke": [
+        ("kd_flaeche", "Wie groß ist die Kellerdecke (m²)?", None),
+        ("kd_material", "Haben Sie einen Wunsch beim Dämmstoff?",
+         [("eps", None), ("mineralwolle", None), ("holzfaser", None)]),
+    ],
+    "daemmung.kerndaemmung": [
+        ("kdm_flaeche", "Wie groß ist die Außenwandfläche ungefähr (m²)?", None),
+        ("access", "Kommt man an die Fassade vom Boden aus heran?",
+         [("eg_oder_lift", None), ("og_ohne_lift", None), ("enge_treppe", None)]),
+    ],
+    "daemmung.zwischensparren": [
+        ("zs_flaeche", "Wie viele Quadratmeter Dachschräge sind es ungefähr?", None),
+        ("zs_verfahren", "Ist die Dachschräge innen schon verkleidet und soll das bleiben?",
+         [("matten", "Nein, bitte neu verkleiden"), ("einblasen", "Ja, bitte einblasen")]),
+    ],
+    "maurer.horizontalsperre": [
+        ("hs_laenge", "Wie viele Meter Wand sind feucht?", None),
+        ("hs_wand", "Woraus ist die Mauer?", [("ziegel", None), ("bruchstein", None)]),
+    ],
+    "maurer.kellerabdichtung_innen": [
+        ("ki_flaeche", "Wie viele Quadratmeter Kellerwand sind feucht?", None),
+        ("ki_altputz", "Ist auf der Wand alter Putz, der abbröckelt?", None),
+    ],
+    "maurer.kellerabdichtung_aussen": [
+        ("ka_laenge", "Wie viele Meter Kellerwand sollen außen abgedichtet werden?", None),
+        ("access", "Kommt ein Bagger bis an die Hauswand?",
+         [("eg_oder_lift", None), ("og_ohne_lift", None), ("enge_treppe", None)]),
+    ],
+    "putz.innenputz": [
+        ("ip_flaeche", Q_WALL_M2, None),
+        ("ip_putzart", "Welchen Putz wünschen Sie?",
+         [("gips", None), ("kalkzement", None), ("lehm", None)]),
+        ("ip_altputz", "Muss alter Putz vorher abgeschlagen werden?", None),
+    ],
+    "putz.fassade_verputzen": [
+        ("fp_flaeche", "Wie groß ist die Fassadenfläche ungefähr (m²)?", None),
+        ("fp_umfang", "Was soll gemacht werden?",
+         [("komplett", None), ("nur_oberputz", None), ("abschlagen", None)]),
+    ],
+    "beton.kernbohrung": [
+        ("kb_durchmesser", "Wie groß soll das Loch sein?",
+         [("d100", None), ("d150", None), ("d200", None)]),
+        ("kb_ueberkopf", "Soll in die Decke gebohrt werden?", None),
+    ],
+    "beton.bodenplatte": [
+        ("bp_flaeche", "Wie groß soll die Bodenplatte werden (m²)?", None),
+        ("bp_daemmung", "Soll die Platte gedämmt werden (z. B. für ein beheiztes Gartenhaus)?",
+         [("unbedaemmt", "Nein"), ("gedaemmt", "Ja")]),
+    ],
+    "abriss.entkernung": [
+        ("en_flaeche", Q_FLAT_M2, None),
+        ("en_umfang", "Soll auch der Putz runter?",
+         [("ausbau", "Nein, nur Einbauten und Beläge"), ("mit_putz", "Ja, bis aufs Mauerwerk")]),
+    ],
+    "abriss.gebaeude": [
+        ("ag_fundament", "Wie viele Quadratmeter Boden- oder Fundamentplatte sollen mit weg?",
+         None),
+        ("ag_asbest", "Wie viele Quadratmeter des Dachs sind aus Wellplatten (vor 1990)?", None),
+    ],
+    "asbest.probe_analyse": [
+        ("qty", "Wie viele Stellen sollen geprüft werden?", None),
+        ("ap_material", "Was soll auf Asbest geprüft werden?",
+         [("boden", None), ("bauteil", None)]),
+    ],
+    "asbest.sanierung_boden": [
+        ("ab_flaeche", "Wie viele Quadratmeter Boden sind es?", None),
+        ("ab_kleber", "Ist unter dem Belag schwarzer Kleber?", None),
+    ],
+    "steinmetz.grabmal_neu": [
+        ("gm_art", "Für welches Grab ist der Stein?",
+         [("einzel", None), ("doppel", None), ("urne", None)]),
+        ("gm_buchstaben", "Wie viele Buchstaben soll die Inschrift ungefähr haben?", None),
+        ("gm_einfassung", "Wünschen Sie auch eine Grabeinfassung?", None),
+    ],
+    "steinmetz.nachbeschriftung": [
+        ("nb_buchstaben", "Wie viele Buchstaben und Zahlen kommen dazu?", None),
+        ("nb_aufarbeitung", "Soll der Stein dabei gereinigt und aufgearbeitet werden?", None),
+    ],
+    "steinmetz.grabmal_abbau": [
+        ("qty", "Wie viele Grabsteine sollen abgebaut werden?", None),
+        ("ga_einfassung", "Gibt es eine Einfassung oder Abdeckplatten?", None),
+    ],
+    "gutachter.energieberatung_isfp": [
+        ("qty", "Für wie viele Gebäude?", None),
+        ("is_objekt", "Um welches Gebäude geht es?",
+         [("efh_einfach", None), ("efh_standard", None), ("efh_komplex", None),
+          ("mfh_klein", None)]),
+    ],
+}
+_P12_PHOTOS = {
+    "dach.rinne_reinigen": ["Die Rinne vom Boden aus, mit Fallrohr",
+                            "Die Bäume in der Nähe des Daches"],
+    "dach.reparatur": ["Die Schadstelle, so nah wie möglich",
+                       "Das ganze Dach von unten", "Feuchte Stellen innen, falls vorhanden"],
+    "dach.wartung": ["Das ganze Dach von unten, jede Seite"],
+    "dach.reinigung": ["Das ganze Dach von unten, jede Seite",
+                       "Den Bewuchs aus der Nähe"],
+    "dach.schneefang": ["Die Dachseite über dem Eingang oder Gehweg"],
+    "dach.begruenung": ["Das Flachdach von oben", "Den Dachrand und den Abfluss"],
+    "ueberdachung.terrassendach": ["Die Terrasse mit der Hauswand dahinter",
+                                   "Die Hauswand dort, wo das Dach befestigt wird"],
+    "ueberdachung.carport": ["Den Stellplatz, ganz im Bild",
+                             "Den Boden am Stellplatz aus der Nähe"],
+    "ueberdachung.lamellenpergola": ["Den geplanten Platz, ganz im Bild",
+                                     "Den Boden am Aufstellort"],
+    "montage.ueberdachung_bausatz": ["Den Bausatz bzw. das Datenblatt",
+                                     "Den Aufstellort, ganz im Bild"],
+    "vordach.montage": ["Die Haustür mit der Wand darüber",
+                        "Die Fassade über der Tür aus der Nähe"],
+    "dach.gaube": ["Die Dachseite, auf der die Gaube entstehen soll",
+                   "Den Dachraum innen an dieser Stelle"],
+    "daemmung.oberste_geschossdecke": ["Den Dachboden, ganz im Bild",
+                                       "Den Boden des Dachbodens aus der Nähe"],
+    "daemmung.kellerdecke": ["Die Kellerdecke mit Leitungen und Lampen"],
+    "daemmung.kerndaemmung": ["Jede Hausseite ganz, aus etwas Abstand",
+                              "Die Fassade aus der Nähe"],
+    "daemmung.zwischensparren": ["Die Dachschräge innen, ganz im Bild",
+                                 "Einen offenen Sparren, falls sichtbar"],
+    "maurer.horizontalsperre": ["Die feuchte Wand mit dem Feuchterand",
+                                "Den Sockel außen an derselben Stelle"],
+    "maurer.kellerabdichtung_innen": ["Die feuchte Kellerwand, ganz im Bild",
+                                      "Die feuchten Stellen aus der Nähe"],
+    "maurer.kellerabdichtung_aussen": ["Die Hausseite mit dem feuchten Keller, außen",
+                                       "Was am Boden vor der Wand liegt (Pflaster, Beet)"],
+    "putz.innenputz": [P_ROOM, "Die Wand aus der Nähe"],
+    "putz.fassade_verputzen": ["Jede Hausseite ganz, aus etwas Abstand",
+                               "Den alten Putz aus der Nähe, mit Schäden"],
+    "beton.kernbohrung": ["Die Stelle, an der gebohrt wird", "Die Wand oder Decke im Ganzen"],
+    "beton.bodenplatte": ["Den Platz für die Bodenplatte, ganz im Bild",
+                          "Den Weg von der Straße zum Platz"],
+    "abriss.entkernung": [P_ROOMS, "Bad und Küche, je ein Foto"],
+    "abriss.gebaeude": ["Das Gebäude von allen Seiten", "Das Dach aus der Nähe",
+                        "Die Zufahrt zum Gebäude"],
+    "asbest.probe_analyse": ["Das Verdachtsmaterial aus der Nähe"],
+    "asbest.sanierung_boden": ["Den Boden im ganzen Raum",
+                               "Eine Ecke, an der der Belag lose ist"],
+    "steinmetz.grabmal_neu": ["Die Grabstelle, ganz im Bild"],
+    "steinmetz.nachbeschriftung": ["Den ganzen Grabstein mit der Inschrift",
+                                   "Die Schrift aus der Nähe"],
+    "steinmetz.grabmal_abbau": ["Das ganze Grab mit Stein und Einfassung"],
+    "gutachter.energieberatung_isfp": ["Das Haus von außen, jede Seite",
+                                       "Den Heizraum mit der Heizung"],
+}
+for _k in _P12_BUYER:
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update(_P12_BUYER)
+PHOTO_REQUESTS.update(_P12_PHOTOS)
+# end Wave E P12-data-dach-bau
+
+# Wave E P13-data-garten: the customer's words, lead form and photos for the
+# new garden jobs (`garten_gold.py`), and the gate words on the fence.
+_P13_ALIASES = {
+    "garten.stubbenfraesen": {"both": ["Baumstumpf fräsen", "Wurzelstock fräsen",
+                                       "Wurzelstock entfernen", "Baumstumpf entfernen"],
+                              "DE": ["Stubben fräsen"]},
+    "garten.hecke_roden": {"both": ["Hecke entfernen", "Hecke roden",
+                                    "Hecke ausgraben", "Thujenhecke entfernen"]},
+    "garten.maehroboter_installation": {"both": ["Mähroboter installieren",
+                                                 "Mähroboter Begrenzungsdraht verlegen",
+                                                 "Rasenroboter installieren"]},
+    "garten.zisterne": {"both": ["Zisterne einbauen", "Regenwassertank einbauen",
+                                 "Regenwasserzisterne", "Erdtank einbauen"]},
+    "garten.stuetzmauer": {"both": ["Stützmauer bauen", "Hangmauer", "Mauer am Hang"]},
+    "garten.teich": {"both": ["Teich anlegen", "Gartenteich bauen", "Folienteich anlegen"],
+                     "AT": ["Biotop anlegen"]},
+    "garten.pflaster_reinigung": {"both": ["Pflaster reinigen", "Terrasse reinigen",
+                                           "Einfahrt reinigen", "Pflastersteine reinigen"]},
+    "garten.erdarbeiten_regie": {"both": ["Minibagger mit Fahrer", "Baggerarbeiten",
+                                          "Bagger mit Fahrer mieten", "Erdarbeiten Garten"]},
+    "garten.gruenschnitt_abholung": {"both": ["Grünschnitt abholen", "Grünschnitt entsorgen",
+                                              "Gartenabfälle abholen"]},
+    "garten.garten_roden": {"both": ["Garten roden", "Verwilderten Garten herrichten",
+                                     "Garten entrümpeln", "Garten freischneiden"]},
+    "garten.kiesweg": {"both": ["Kiesweg anlegen", "Gartenweg Kies", "Schotterweg anlegen"]},
+    "garten.gartenhaus": {"both": ["Gartenhaus aufbauen", "Gartenhaus montieren",
+                                   "Gartenhaus Fundament"],
+                          "AT": ["Gartenhütte aufbauen"]},
+    "garten.baum_pflanzen": {"both": ["Baum pflanzen", "Bäume pflanzen lassen",
+                                      "Obstbaum pflanzen"]},
+    "garten.strauchschnitt": {"both": ["Sträucher schneiden", "Strauchschnitt",
+                                       "Büsche schneiden"]},
+    "garten.kunstrasen": {"both": ["Kunstrasen verlegen", "Kunstrasen Garten"]},
+    "garten.beetpflege": {"both": ["Beetpflege", "Beete pflegen", "Unkraut jäten lassen"]},
+    "garten.zaun": {"both": ["Gartentor", "Gartentor setzen", "Schiebetor",
+                             "Gartentor mit Antrieb", "Holzzaun", "Maschendrahtzaun"]},
+}
+_P13_BUYER_QUESTIONS = {
+    "garten.stubbenfraesen": [
+        ("anzahl", "Wie viele Baumstümpfe sollen weg?", None),
+        ("sf_durchmesser", "Wie dick ist der Stamm ungefähr?",
+         [("bis_30", None), ("30_50", None), ("50_80", None), ("ueber_80", None)]),
+        ("access", "Kann eine kleine Maschine bis zum Baumstumpf fahren?", None),
+    ],
+    "garten.hecke_roden": [
+        ("laenge", "Wie lang ist die Hecke (Meter)?", None),
+        ("hr_wurzeln", "Sollen auch die Wurzeln heraus?",
+         [("fraesen", "Ja, mit Wurzeln"), ("bleiben", "Nein, nur oberirdisch")]),
+    ],
+    "garten.maehroboter_installation": [
+        ("mr_flaeche", "Wie groß ist der Rasen?", [("bis_400", None), ("bis_800", None)]),
+        ("mr_geraet", "Haben Sie den Mähroboter schon?",
+         [("vorhanden", "Ja"), ("liefern", "Nein, bitte mitbringen")]),
+    ],
+    "garten.zisterne": [
+        ("zi_volumen", "Wie groß soll der Tank sein?",
+         [("3000", None), ("5000", None), ("8000", None)]),
+        ("zi_pumpe", "Wofür soll das Regenwasser genutzt werden?",
+         [("garten", "Nur für den Garten"), ("hauswasserwerk", "Auch für WC oder Waschmaschine")]),
+        ("access", "Kann ein Minibagger bis zur Stelle fahren?", None),
+    ],
+    "garten.stuetzmauer": [
+        ("flaeche", "Wie lang und wie hoch soll die Mauer werden (m²)?", None),
+        ("sm_hoehe", "Wie hoch wird die Mauer?", [("bis_1m", None), ("ueber_1m", None)]),
+        ("access", "Kann ein Minibagger bis zur Stelle fahren?", None),
+    ],
+    "garten.teich": [
+        ("flaeche", "Wie groß soll der Teich werden (m²)?", None),
+        ("te_pumpe", "Soll eine Pumpe dazu?", [("mit", "Ja"), ("ohne", "Nein")]),
+    ],
+    "garten.pflaster_reinigung": [
+        ("flaeche", "Wie viele Quadratmeter sollen gereinigt werden?", None),
+        ("pr_versiegeln", "Soll die Fläche danach versiegelt werden?", None),
+        ("condition", "Wie stark ist die Fläche verschmutzt?", None),
+    ],
+    "garten.erdarbeiten_regie": [
+        ("stunden", "Wie viele Stunden brauchen Sie den Bagger ungefähr?", None),
+        ("leitungen", "Wissen Sie, ob dort Leitungen im Boden liegen?",
+         [("keine", None), ("bekannt", None), ("unbekannt", None)]),
+    ],
+    "garten.gruenschnitt_abholung": [
+        ("gs_menge", "Wie viel Grünschnitt ist es ungefähr (m³)?", None),
+        ("access", "Wie kommt man mit dem Fahrzeug zum Grünschnitt?", None),
+    ],
+    "garten.garten_roden": [
+        ("flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("condition", "Wie stark ist der Garten verwildert?", None),
+    ],
+    "garten.kiesweg": [
+        ("flaeche", "Wie viele Quadratmeter soll der Weg haben?", None),
+        ("kw_kante", "Wie viele Meter Randeinfassung braucht der Weg?", None),
+    ],
+    "garten.gartenhaus": [
+        ("gh_fundament", "Gibt es schon ein Fundament?",
+         [("neu", "Nein, bitte mit herstellen"), ("vorhanden", "Ja")]),
+        ("gh_strom", "Soll Strom ins Gartenhaus?", None),
+    ],
+    "garten.baum_pflanzen": [
+        ("anzahl", "Wie viele Bäume sollen gepflanzt werden?", None),
+        ("bp_groesse", "Wie groß sollen die Bäume sein?",
+         [("klein", None), ("mittel", None), ("gross", None)]),
+        ("bp_pflanzware", "Haben Sie die Bäume schon?",
+         [("bauseits", "Ja"), ("liefern", "Nein, bitte mitbringen")]),
+    ],
+    "garten.strauchschnitt": [
+        ("anzahl", "Wie viele Sträucher sollen geschnitten werden?", None),
+        ("st_hoehe", "Wie hoch sind die Sträucher?",
+         [("bis_200", None), ("bis_300", None), ("ueber_300", None)]),
+    ],
+    "garten.kunstrasen": [
+        ("flaeche", "Wie viele Quadratmeter Kunstrasen?", None),
+        ("kr_unterbau", "Was ist jetzt dort?",
+         [("neu", "Erde oder Wiese"), ("vorhanden", "Eine ebene, befestigte Fläche")]),
+    ],
+    "garten.beetpflege": [
+        ("flaeche", "Wie groß sind die Beete zusammen (m²)?", None),
+        ("condition", "Wie sehen die Beete jetzt aus?", None),
+    ],
+}
+_P13_PHOTOS = {
+    "garten.stubbenfraesen": ["Jeden Baumstumpf mit einem Zollstock daneben", P_GARDEN_WAY],
+    "garten.hecke_roden": ["Die ganze Hecke", P_GARDEN_WAY],
+    "garten.maehroboter_installation": ["Den Rasen im Ganzen"],
+    "garten.zisterne": ["Die Stelle, an der der Tank in den Boden soll", P_GARDEN_WAY],
+    "garten.stuetzmauer": ["Den Hang, an dem die Mauer stehen soll", P_GARDEN_WAY],
+    "garten.teich": ["Die Stelle, an der der Teich entstehen soll", P_GARDEN_WAY],
+    "garten.pflaster_reinigung": ["Die ganze Fläche", "Eine verschmutzte Stelle aus der Nähe"],
+    "garten.erdarbeiten_regie": ["Die Stelle, an der gegraben werden soll", P_GARDEN_WAY],
+    "garten.gruenschnitt_abholung": ["Den Grünschnitt-Haufen", P_GARDEN_WAY],
+    "garten.garten_roden": ["Den Garten im Ganzen", P_GARDEN_WAY],
+    "garten.kiesweg": ["Den Verlauf des Wegs"],
+    "garten.gartenhaus": ["Die Stelle, an der das Gartenhaus stehen soll",
+                          "Den Bausatz bzw. das Datenblatt des Gartenhauses"],
+    "garten.baum_pflanzen": ["Die Stelle, an der der Baum stehen soll"],
+    "garten.strauchschnitt": ["Die Sträucher im Ganzen"],
+    "garten.kunstrasen": ["Die ganze Fläche"],
+    "garten.beetpflege": ["Die Beete im Ganzen"],
+}
+for _k, _row in _P13_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+for _k in _P13_BUYER_QUESTIONS:
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update(_P13_BUYER_QUESTIONS)
+PHOTO_REQUESTS.update(_P13_PHOTOS)
+
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Critic: the rug washed off site (`reinigung.teppichwaesche`) takes the words
+# for "Teppich reinigen"; the fitted carpet cleaned where it lies
+# (`reinigung.polster`) keeps only words with "Teppichboden", so one search
+# no longer returns both. Customer words from DEMAND.md and
+# search/service/volumes_note.txt (AT "Verlassenschaft", "Hausbetreuung";
+# DE "Hausmeisterservice", "Halteverbotszone").
+ALIASES["reinigung.polster"] = {"both": ["Teppichbodenreinigung",
+                                         "Teppichboden shampoonieren"],
+                                "DE": ["Auslegwarenreinigung"]}
+ALIASES.update({
+    "hausmeister.pauschale_we": {"both": ["Hausmeister", "Hausmeisterdienst"],
+                                 "DE": ["Hausmeisterservice"]},
+    "reinigung.haushalt_regelmaessig": {"both": ["Putzfrau", "Putzhilfe", "Haushaltshilfe",
+                                                 "Reinigungskraft"]},
+    "schaedlinge.wespennest": {"both": ["Wespen entfernen", "Wespennest", "Hornissennest"]},
+    "umzug.klavier": {"both": ["Klavier transportieren", "Flügel transportieren"]},
+    "umzug.einlagerung": {"both": ["Möbel einlagern", "Einlagerung", "Lagerraum"]},
+    "umzug.helfer_kleintransport": {"both": ["Möbelpacker", "Tragehilfe",
+                                             "Umzugshelfer stundenweise"]},
+    "reinigung.teppichwaesche": {"both": ["Teppichreinigung", "Teppich waschen",
+                                          "Teppich reinigen", "Orientteppich reinigen"]},
+})
+for _k, _row in {
+    "umzug.entruempelung": {"both": ["Haushaltsauflösung", "Wohnungsauflösung",
+                                     "Wohnungsräumung", "Sperrmüll abholen",
+                                     "Kellerentrümpelung"],
+                            "AT": ["Verlassenschaft räumen"]},
+    "umzug.wohnung": {"both": ["Möbellift"], "DE": ["Halteverbotszone"]},
+    "reinigung.polstermoebel": {"both": ["Polsterreinigung", "Matratze reinigen",
+                                         "Matratzenreinigung"]},
+    "reinigung.fenster": {"both": ["Wintergarten reinigen", "Glasdach reinigen"]},
+}.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
+_FLOORS_ALT = [("eg_lift", None), ("1_2", None), ("3_4", None), ("ab_5", None),
+               ("moebellift", None)]
+BUYER_QUESTIONS.update({
+    "umzug.entruempelung": [
+        ("ue_wohnflaeche", "Wie groß ist die Wohnfläche ungefähr (m²)?", None),
+        ("condition", "Wie voll sind die Räume?",
+         [("neubau", None), ("renovierung_leer", None), ("renovierung_bewohnt", None),
+          ("altbau_bewohnt", None)]),
+        ("ue_objekt", "Was soll geräumt werden?",
+         [("wohnung", None), ("haus", None), ("keller", None)]),
+        ("access", "Wie kommt man zu den Räumen?",
+         [("eg_oder_lift", None), ("og_ohne_lift", None), ("enge_treppe", None)]),
+    ],
+    "umzug.wohnung": [
+        ("volumen", "Wie viel Umzugsgut ungefähr (m³)?", None),
+        ("stockwerk_auszug", "In welchem Stock liegt die alte Wohnung?", _FLOORS_ALT),
+        ("stockwerk_einzug", "In welchem Stock liegt die neue Wohnung?", _FLOORS_ALT),
+        ("halteverbot", "Soll die Firma die Halteverbotszone beantragen?",
+         [("keine", None), ("eine", None), ("beide", None)]),
+    ],
+    "hausmeister.pauschale_we": [
+        ("hm_wohneinheiten", "Wie viele Wohnungen hat das Haus?", None),
+        ("hm_aussen", "Sollen auch Garten und Winterdienst übernommen werden?", None),
+    ],
+    "reinigung.haushalt_regelmaessig": [
+        ("hr_stunden", "Wie viele Stunden je Termin?", None),
+        ("hr_rhythmus", "Wie oft soll geputzt werden?",
+         [("woechentlich", None), ("vierzehntaegig", None)]),
+    ],
+    "schaedlinge.wespennest": [
+        ("wn_lage", "Wo hängt das Nest?",
+         [("frei", None), ("rollladen", None), ("dach", None), ("geruest", None)]),
+        ("wn_art", "Sind es Wespen oder Hornissen?",
+         [("wespen", None), ("hornissen", None), ("unbekannt", None)]),
+    ],
+    "umzug.klavier": [
+        ("kl_art", "Welches Instrument?",
+         [("pianino", None), ("stutzfluegel", None), ("konzertfluegel", None)]),
+        ("kl_etagen", "Wie viele Stockwerke ohne Lift, beide Adressen zusammen?", None),
+        ("kl_stimmen", "Soll das Instrument danach gestimmt werden?", None),
+    ],
+    "umzug.einlagerung": [
+        ("qty", "Wie viel Lagerfläche brauchen Sie (m²), falls bekannt?", None),
+        ("el_wohnflaeche", "Wie groß ist die Wohnung, deren Möbel eingelagert werden (m²)?",
+         None),
+    ],
+    "umzug.helfer_kleintransport": [
+        ("kh_stunden", "Wie viele Helferstunden ungefähr?", None),
+        ("kh_fahrzeug", "Brauchen Sie auch ein Fahrzeug?",
+         [("ohne", None), ("transporter", None)]),
+    ],
+    "reinigung.teppichwaesche": [
+        ("tw_flaeche", "Wie groß ist der Teppich (m²)?", None),
+        ("tw_art", "Was für ein Teppich ist es?",
+         [("maschine", None), ("hand", None), ("seide", None)]),
+    ],
+})
+PHOTO_REQUESTS.update({
+    "umzug.entruempelung": ["Jeder Raum mit seinem Inhalt",
+                            "Keller oder Dachboden, falls dabei",
+                            "Hauseingang und Treppenhaus"],
+    "umzug.wohnung": ["Die vollsten Räume, je ein Foto",
+                      "Treppenhaus und Hauseingang an der alten Adresse"],
+    "hausmeister.pauschale_we": ["Das Haus von außen", "Treppenhaus und Eingangsbereich"],
+    "reinigung.haushalt_regelmaessig": ["Die Wohnung, ein Foto je Raum"],
+    "schaedlinge.wespennest": ["Das Nest aus sicherem Abstand",
+                               "Die Stelle am Haus, ganz im Bild"],
+    "umzug.klavier": ["Das Instrument von vorne und von der Seite",
+                      "Treppenhaus oder Zugang an beiden Adressen"],
+    "umzug.einlagerung": ["Die Möbel, die eingelagert werden"],
+    "umzug.helfer_kleintransport": ["Was getragen werden soll", "Treppenhaus und Zugang"],
+    "reinigung.teppichwaesche": ["Der ganze Teppich von oben",
+                                 "Flecken oder Schäden aus der Nähe"],
+})
+# ── end Wave E P14-data-service ──
+
+# ── Wave E merge: the three trades now offered ─────────────────────────────
+# An offered job needs a German customer word and a lead form (harness
+# "offered job: German alias and lead form"). Words from the measured demand
+# (cat-e/search/volumes.tsv: "Gerüst mieten", "Bausachverständiger").
+for _k, _row in {
+    "geruest.standard": {"both": ["Gerüst mieten", "Baugerüst", "Fassadengerüst", "Gerüstbau"]},
+    "gutachter.bauschaden": {"both": ["Bausachverständiger", "Baugutachter",
+                                      "Gutachter Bauschaden"]},
+}.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+for _k in ("geruest.standard", "solar.pv_dach", "gutachter.bauschaden"):
+    assert _k not in BUYER_QUESTIONS and _k not in PHOTO_REQUESTS, _k
+BUYER_QUESTIONS.update({
+    "geruest.standard": [
+        ("qty", "Wie viele Quadratmeter Fassade sollen eingerüstet werden?", None),
+        ("gr_standzeit", "Wie lange wird das Gerüst gebraucht?",
+         [("w4", None), ("w6", None), ("w8", None), ("w12", None)]),
+        ("gr_netz", "Braucht das Gerüst ein Netz oder eine Plane?", None),
+    ],
+    "solar.pv_dach": [
+        ("qty", "Wie groß soll die Anlage werden (kWp)?", None),
+        ("pv_dachart", "Womit ist das Dach gedeckt?",
+         [("ziegel", None), ("blech", None), ("klein", None)]),
+        ("pv_speicher_kwh", "Soll ein Batteriespeicher dazu? Wenn ja, wie groß (kWh, 0 = ohne)?",
+         None),
+        ("pv_zaehler", "Muss der Zählerschrank erneuert werden?", None),
+    ],
+    "gutachter.bauschaden": [
+        ("ga_umfang", "Geht es um einen Schaden oder um mehrere bzw. das ganze Gebäude?",
+         [("einzeln", None), ("mehrere", None)]),
+        ("qty", "Für wie viele Gebäude oder Wohnungen?", None),
+    ],
+})
+PHOTO_REQUESTS.update({
+    "geruest.standard": ["Die Fassade, die eingerüstet werden soll, ganz im Bild",
+                         "Den Boden vor der Fassade (Zufahrt, Garten oder Gehweg)"],
+    "solar.pv_dach": ["Die Dachfläche, auf die die Module sollen",
+                      "Den geöffneten Zählerschrank"],
+    "gutachter.bauschaden": ["Den Schaden aus der Nähe",
+                             "Den Raum oder die Fassade mit dem Schaden im Überblick"],
+})
+# ── end Wave E merge ──
 
 COUNTRIES = ("AT", "DE")
 

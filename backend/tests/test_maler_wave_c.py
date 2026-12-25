@@ -29,6 +29,11 @@ def test_every_maler_job_opens_inside_its_band(job_key, country):
     """Acceptance of the re-fit: the positions sent, per unit, at the size
     the app opens with and default answers, lie in the sourced band."""
     b = E.band_check(job_key, country)
+    # Wave E P06: a new job sourced in one country only has no band (and is
+    # not offered) in the other.
+    if b is None and job_key in {"maler.mikrozement", "maler.metall_lackieren",
+                                 "maler.dachuntersicht"}:
+        return
     assert b["ok"], b
 
 

@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
-from services import kva_terms, quote_titles, tax_rules
+from services import kva_terms, quote_model, quote_titles, tax_rules
 from services.units import label_de
 
 logger = logging.getLogger(__name__)
@@ -70,15 +70,19 @@ def totals_rows(quote: dict, lines: list) -> list[list[Any]]:
 
     Optional positions are excluded from the subtotal for the same reason
     they are excluded from the total: they are not part of the offer unless
-    the customer selects them.
+    the customer selects them. So are alternatives not chosen and
+    Bedarfspositionen (Wave E P02, quote_model.counts).
+
+    A Pauschal quote calls its net "Pauschalpreis netto"; a Regie quote's
+    total is an estimate and says so.
     """
     disc_pct = _d(quote.get("discount_pct"))
     net = _d(quote.get("net_total"))
+    mode = quote_model.mode_of(quote)
     rows: list[list[Any]] = []
     if disc_pct and disc_pct < Decimal("100"):
         subtotal = sum(
-            (_d(l.get("net_amount")) for l in lines
-             if not (l.get("is_optional") and not l.get("is_selected"))),
+            (_d(l.get("net_amount")) for l in lines if quote_model.counts(l)),
             Decimal("0"))
         if not subtotal:
             subtotal = (net / (Decimal("1") - disc_pct / Decimal("100"))
@@ -86,10 +90,11 @@ def totals_rows(quote: dict, lines: list) -> list[list[Any]]:
         rows.append(["Zwischensumme", _eur(subtotal)])
         rows.append([f"Rabatt {_pct(disc_pct)} %",
                      "-" + _eur(subtotal - net)])
-    rows.append(["Nettobetrag", _eur(net)])
+    rows.append(["Pauschalpreis netto" if mode == "pauschal" else "Nettobetrag", _eur(net)])
     if _d(quote.get("vat_total")):
         rows.append(["USt.", _eur(quote.get("vat_total"))])
-    rows.append(["Gesamtbetrag", _eur(quote.get("gross_total"))])
+    rows.append(["Gesamt (geschätzt)" if mode == "regie" else "Gesamtbetrag",
+                 _eur(quote.get("gross_total"))])
     return rows
 
 
@@ -152,6 +157,28 @@ def _pct(v: Any) -> str:
 
 def _date(v: Any) -> str:
     return v.strftime("%d.%m.%Y") if v else ""
+
+
+def _key(ln: dict) -> str:
+    return str(ln.get("id") or id(ln))
+
+
+def kleinunternehmer_note(country: str) -> str:
+    """The Kleinunternehmer sentence for the business's country, as its
+    invoices print it (tax_rules.legal_note)."""
+    return tax_rules.legal_note("kleinunternehmer", country) or ""
+
+
+def alt_note(ln: dict, lines: list, printed_no: dict) -> str:
+    """'Alternativ zu Pos. 3 (statt Wandfliese 30×60)' for an alternative
+    that is not chosen: it names the line of its group that is in the price."""
+    chosen = next((l for l in lines if l.get("alt_group") == ln.get("alt_group")
+                   and l.get("is_selected")), None)
+    if not chosen:
+        return "Alternativposition"
+    no = printed_no.get(_key(chosen))
+    desc = str(chosen.get("description") or "")[:60]
+    return f"Alternativ zu Pos. {no} (statt {desc})" if no else f"Alternativ (statt {desc})"
 
 
 def _initials(name: str) -> str:
@@ -355,12 +382,16 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             amt -= amt * _d(ln.get("discount_pct")) / Decimal("100")
         return eff, amt
 
-    def is_opt(ln) -> bool:
-        return bool(ln.get("is_optional") and not ln.get("is_selected"))
-
+    # What is in the price, and the three kinds of line that are printed but
+    # are not (Wave E P02): optional add-ons, alternatives not chosen,
+    # Bedarfspositionen. quote_model.counts is the trigger's rule.
+    mode = quote_model.mode_of(quote)
     order = ["labor", "material", "travel", "other"]
-    main = [l for l in lines if not is_opt(l)]
-    opts = [l for l in lines if is_opt(l)]
+    main = [l for l in lines if quote_model.counts(l)]
+    opts = [l for l in lines if quote_model.is_offered_option(l)]
+    alts = [l for l in lines if l.get("alt_group") and not l.get("is_selected")]
+    conts = [l for l in lines if l.get("contingent")]
+    printed_no: dict[str, str] = {}
     kinds = [k for k in order if any((l.get("kind") or "other") == k for l in main)]
     kinds += sorted({(l.get("kind") or "other") for l in main} - set(order))
 
@@ -394,9 +425,31 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
         # customer saw qty x price and a smaller total with no reason given.
         if _d(ln.get("discount_pct")):
             extra.append(f"abzgl. {_pct(ln['discount_pct'])} % Rabatt")
+        # Regie (Wave E P02): a quantity marked as estimated, and material
+        # billed by what is used.
+        # Only an hour line is billed by the Stundennachweis
+        # (quote_model.regie_invoice_lines); any other estimated quantity just
+        # says that it is one.
+        hourly = quote_model.is_hour_line(ln)
+        if ln.get("estimated") or (mode == "regie" and hourly):
+            extra.append("Menge geschätzt, Abrechnung nach Stundennachweis"
+                         if hourly else "Menge geschätzt")
+        elif mode == "regie" and (ln.get("kind") or "") == "material":
+            extra.append("Abrechnung nach Verbrauch")
         if extra:
             d += f"<br/><font size=7.6 color='{MUTED}'>{' · '.join(extra)}</font>"
         return d
+
+    def price_cells(ln, amt) -> list[Any]:
+        # A Pauschal quote is a scope list and one price (calc_tool-14): the
+        # positions say what is done, not what each costs.
+        if mode == "pauschal":
+            return ["", ""]
+        return [Paragraph(_eur(ln.get("unit_price")), cell_r), Paragraph(_eur(amt), cell_r)]
+
+    if mode == "pauschal":
+        rows[0][3] = ""
+        rows[0][4] = ""
 
     # A multi-trade quote prints by Titel (E23): one heading per Gewerk, OZ
     # numbers 1.1, 1.2, 2.1 and a subtotal per Titel, then a Zusammenstellung
@@ -420,13 +473,15 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             pos += 1
             eff, amt = amount_of(ln)
             sub += amt
+            printed_no[_key(ln)] = quote_titles.oz(t["n"], i)
             rows.append([quote_titles.oz(t["n"], i), Paragraph(desc_of(ln), cell),
                          Paragraph(f"{_qty(eff)} {_esc(label_de(ln.get('unit')))}", cell_r),
-                         Paragraph(_eur(ln.get("unit_price")), cell_r),
-                         Paragraph(_eur(amt), cell_r)])
+                         *price_cells(ln, amt)])
             if pos % 2 == 0:
                 style.append(("BACKGROUND", (0, len(rows) - 1), (-1, len(rows) - 1), C(ZEBRA)))
         t["net"] = sub
+        if mode == "pauschal":
+            continue
         rows.append(["", Paragraph(f"Summe Titel {t['n']} {_esc(t['label'])}", sub_label),
                      "", "", Paragraph(_eur(sub), cell_b)])
         r = len(rows) - 1
@@ -443,13 +498,13 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             pos += 1
             eff, amt = amount_of(ln)
             sub += amt
+            printed_no[_key(ln)] = str(pos)
             rows.append([str(pos), Paragraph(desc_of(ln), cell),
                          Paragraph(f"{_qty(eff)} {_esc(label_de(ln.get('unit')))}", cell_r),
-                         Paragraph(_eur(ln.get("unit_price")), cell_r),
-                         Paragraph(_eur(amt), cell_r)])
+                         *price_cells(ln, amt)])
             if pos % 2 == 0:
                 style.append(("BACKGROUND", (0, len(rows) - 1), (-1, len(rows) - 1), C(ZEBRA)))
-        if multi:
+        if multi and mode != "pauschal":
             rows.append(["", Paragraph(f"Summe {KIND_LABELS.get(k, k)}", sub_label),
                          "", "", Paragraph(_eur(sub), cell_b)])
             r = len(rows) - 1
@@ -462,7 +517,7 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     # The Titel subtotals once more, then what of it is Arbeit and Material
     # (the split a customer needs for § 35a EStG and asks about anyway). The
     # totals below are unchanged: they come from the stored quote figures.
-    if titled:
+    if titled and mode != "pauschal":
         srows: list[list[Any]] = [[Paragraph("ZUSAMMENSTELLUNG", head), "", ""]]
         sstyle: list[Any] = [("SPAN", (0, 0), (-1, 0)),
                              ("LINEBELOW", (0, 0), (-1, 0), 0.6, C(RULE)),
@@ -500,7 +555,7 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             k = f"USt. {_pct(next(iter(rates)))} %"
         shown.append([Paragraph(k, st("tk", fontSize=9, leading=12, alignment=2, textColor=C(MUTED))),
                       Paragraph(v, st("tv", fontSize=9, leading=12, alignment=2))])
-    shown[-1] = [Paragraph("Gesamtbetrag", st("gk", fontName=BOLD, fontSize=10.5, leading=13, alignment=2, textColor=colors.white)),
+    shown[-1] = [Paragraph(trows[-1][0], st("gk", fontName=BOLD, fontSize=10.5, leading=13, alignment=2, textColor=colors.white)),
                  Paragraph(trows[-1][1], st("gv", fontName=BOLD, fontSize=12, leading=14, alignment=2, textColor=colors.white))]
     tot = Table(shown, colWidths=[46 * mm, 32 * mm], hAlign="RIGHT",
                 style=TableStyle([
@@ -513,12 +568,28 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
                     ("RIGHTPADDING", (0, 0), (-1, -1), 6),
                     ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                 ]))
+    # The Kleinunternehmer sentence of the business's own country, the one
+    # its invoices carry (tax_rules.legal_note): § 6 Abs. 1 Z 27 UStG in
+    # Austria, § 19 UStG in Germany. This printed the Austrian statute on
+    # every German Kleinunternehmer's quote (Wave E critic).
+    supplier = quote.get("invoice_country") or pro.get("invoice_country") or "AT"
     if quote.get("is_kleinunternehmer") or pro.get("is_kleinunternehmer"):
         el.append(KeepTogether([tot, Spacer(1, 1.5 * mm), Paragraph(
-            "Umsatzsteuerbefreit – Kleinunternehmer gem. § 6 Abs. 1 Z 27 UStG.",
+            _esc(kleinunternehmer_note(supplier)),
             st("ku", fontSize=7.6, leading=10, textColor=C(MUTED), alignment=2))]))
     else:
         el.append(tot)
+
+    # Pauschal: what the one price is made of, for § 35a and because the
+    # customer asks (calc_tool-14). The positions above carry no prices.
+    if mode == "pauschal":
+        split = quote_model.kind_split(main)
+        parts = [f"{KIND_LABELS.get(k, k)} {_eur(split[k])}" for k in order if split.get(k)]
+        if parts:
+            el.append(Spacer(1, 2 * mm))
+            el.append(Paragraph(
+                _esc("Im Pauschalpreis enthalten (netto, vor Rabatt): " + ", ".join(parts) + "."),
+                st("psplit", fontSize=8, leading=10.5, textColor=C(MUTED), alignment=2)))
 
     # ── § 35a EStG (E26) ─────────────────────────────────────────────────
     # A German household deducts 20 % of the labour share from its income
@@ -526,8 +597,9 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     # business's quote to a German private customer, from the same lines the
     # invoice splits (tax_rules.quote_credit_35a / split_35a). Not on AT, not
     # to a business, not to nobody.
-    supplier = quote.get("invoice_country") or pro.get("invoice_country") or "AT"
-    if tax_rules.show_35a_on_quote(supplier, customer):
+    # Not when the contract waits for a Förderzusage: § 35a Abs. 3 Satz 2
+    # EStG excludes öffentlich geförderte Maßnahmen (buyer_vu-01).
+    if tax_rules.show_35a_on_quote(supplier, customer) and not quote.get("subject_to_funding"):
         credit = tax_rules.quote_credit_35a(lines, quote.get("discount_pct"))
         if credit["credit"] > 0:
             el.append(Spacer(1, 2.5 * mm))
@@ -556,6 +628,61 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
         el.append(Table(orows, colWidths=widths, style=TableStyle(ostyle)))
         el.append(Paragraph(f"Auf Wunsch zusätzlich beauftragbar, zusammen {_eur(opt_sum)} netto.", small))
 
+    def side_table(heading: str, prefix: str, items: list, note, gp) -> None:
+        trs = [[Paragraph(heading, head), "", "", "", ""]]
+        tst: list[Any] = [("SPAN", (0, 0), (-1, 0)), ("LINEBELOW", (0, 0), (-1, 0), 0.6, C(RULE)),
+                          ("FONTNAME", (0, 0), (-1, -1), REG), ("FONTSIZE", (0, 0), (-1, -1), 8.8),
+                          ("TEXTCOLOR", (0, 0), (-1, -1), C(MUTED)),
+                          ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                          ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                          ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]
+        for n, ln in enumerate(items, start=1):
+            eff, amt = amount_of(ln)
+            d = desc_of(ln) + f"<br/><font size=7.6 color='{MUTED}'>{_esc(note(ln))}</font>"
+            trs.append([f"{prefix}{n}", Paragraph(d, cell),
+                        Paragraph(f"{_qty(eff)} {_esc(label_de(ln.get('unit')))}", cell_r),
+                        Paragraph(_eur(ln.get("unit_price")), cell_r),
+                        Paragraph(gp(amt), cell_r)])
+        el.append(Spacer(1, 7 * mm))
+        el.append(Table(trs, colWidths=widths, style=TableStyle(tst)))
+
+    # ── Alternativpositionen (calc_tool-05) ──────────────────────────────
+    # Offered instead of a position above, priced in full, not in the total.
+    if alts:
+        side_table("ALTERNATIVPOSITIONEN – NICHT IM GESAMTBETRAG ENTHALTEN", "A", alts,
+                   lambda ln: alt_note(ln, lines, printed_no), _eur)
+        el.append(Paragraph("Statt der genannten Position beauftragbar; der Gesamtbetrag "
+                            "ändert sich dann um die Differenz.", small))
+
+    # ── Bedarfspositionen (calc_tool-06) ─────────────────────────────────
+    # The unit price is binding; the work is done, and billed by the actual
+    # quantity, only if it turns out to be needed. Never in the total.
+    if conts:
+        side_table("BEDARFSPOSITIONEN – NUR BEI BEDARF, NICHT IM GESAMTBETRAG ENTHALTEN", "B",
+                   conts, lambda ln: "Ausführung nur nach Bedarf und Rücksprache",
+                   lambda amt: "nur EP")
+        el.append(Paragraph("Die Einheitspreise der Bedarfspositionen gelten verbindlich; "
+                            "berechnet wird die tatsächlich ausgeführte Menge.", small))
+
+    # ── Zahlungsplan (calc_tool-12) ──────────────────────────────────────
+    plan = quote_model.plan_rows(quote) if quote.get("payment_plan") else []
+    if plan:
+        prow = [[Paragraph("ZAHLUNGSPLAN", head), "", ""]]
+        for lbl, when, amt in plan:
+            prow.append([Paragraph(_esc(lbl), cell), Paragraph(_esc(when), cell),
+                         Paragraph(_eur(amt), cell_r)])
+        el.append(Spacer(1, 6 * mm))
+        el.append(KeepTogether([Table(
+            prow, colWidths=[TW - 40 * mm - 30 * mm, 40 * mm, 30 * mm],
+            style=TableStyle([("SPAN", (0, 0), (-1, 0)),
+                              ("LINEBELOW", (0, 0), (-1, 0), 0.6, C(RULE)),
+                              ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                              ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                              ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                              ("TOPPADDING", (0, 0), (-1, -1), 2.6),
+                              ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6)])),
+            Paragraph("Beträge brutto, bezogen auf den Gesamtbetrag.", small)]))
+
     # ── conditions and assumptions ───────────────────────────────────────
     el.append(Spacer(1, 8 * mm))
     cond = []
@@ -565,11 +692,24 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     # always unverbindlich. Wording and sources: services/kva_terms.py.
     if kva:
         cond.append(f"<b>{_esc(kva['label'])}:</b> {_esc(kva['text'])}")
+    # The Förderklausel, in bold like the KVA clause: without it, signing is
+    # a schädlicher Vorhabenbeginn for KfW 458 (buyer_vu-01).
+    funding = quote_model.funding_clause(quote, supplier)
+    if funding:
+        cond.append(f"<b>Förderklausel:</b> {_esc(funding)}")
+    if mode == "pauschal":
+        cond.append(_esc(quote_model.PAUSCHAL_CLAUSE))
+    elif mode == "regie":
+        cond.append(_esc(quote_model.REGIE_CLAUSE))
     if quote.get("valid_until"):
         cond.append(f"Dieses Angebot gilt bis <b>{_date(quote['valid_until'])}</b>.")
-    cond.append("Ausführung nach Terminvereinbarung.")
+    if quote.get("execution_period"):
+        cond.append(f"Ausführungszeitraum: {_esc(str(quote['execution_period']).strip().rstrip('.'))}.")
+    else:
+        cond.append("Ausführung nach Terminvereinbarung.")
     days = pro.get("payment_terms_days") or 14
-    cond.append(f"Zahlung innerhalb von {days} Tagen nach Rechnungserhalt ohne Abzug.")
+    # "ohne Abzug" unless the quote carries a Skonto (calc_tool-11).
+    cond.append(_esc(quote_model.payment_sentence(quote, days)))
     left = [Paragraph("KONDITIONEN", label), Spacer(1, 1.6 * mm)]
     left += [Paragraph(f"• {c}", st("c", fontSize=8.4, leading=11.6)) for c in cond]
     right: list[Any] = []
@@ -577,6 +717,13 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
         right = [Paragraph("ANNAHMEN UND VORBEHALTE", label), Spacer(1, 1.6 * mm)]
         right += [Paragraph(f"• {_esc(a.strip().lstrip('-•').strip())}", st("a", fontSize=8.4, leading=11.6))
                   for a in str(quote["assumptions"]).splitlines() if a.strip()]
+    # Ausschlüsse (calc_tool-15): what the price does not include.
+    if quote.get("exclusions"):
+        if right:
+            right.append(Spacer(1, 3 * mm))
+        right += [Paragraph("NICHT IM ANGEBOT ENTHALTEN", label), Spacer(1, 1.6 * mm)]
+        right += [Paragraph(f"• {_esc(a.strip().lstrip('-•').strip())}", st("x", fontSize=8.4, leading=11.6))
+                  for a in str(quote["exclusions"]).splitlines() if a.strip()]
     el.append(Table([[left, right]], colWidths=[TW / 2, TW / 2],
                     style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
                                       ("LEFTPADDING", (0, 0), (-1, -1), 0),
@@ -626,6 +773,63 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     if pro.get("invoice_footer"):
         closing += [Spacer(1, 3 * mm), Paragraph(_esc(pro["invoice_footer"]), small)]
     el.append(KeepTogether([acc] + closing))
+
+    # ── Wave E P01 (calc_tool-03): Aufmaßblatt ───────────────────────────
+    # The rooms a position's quantity was measured from, one table per
+    # position, as an annex after the offer. Stored with the position's
+    # snapshot (job_estimates.aufmass, migration 087); summed by
+    # services/aufmass.py, the same arithmetic the calculator used.
+    sheets = [s for s in (quote.get("aufmass_sheets") or []) if s.get("rows")]
+    if sheets:
+        from reportlab.platypus import PageBreak
+        from services import aufmass as aufmass_mod
+
+        def m(v, places=2) -> str:
+            return f"{float(v):,.{places}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+        el.append(PageBreak())
+        el.append(Paragraph("Aufmaßblatt", subject))
+        el.append(Paragraph(f"Anlage zu Angebot {_esc(number)}", small))
+        basis_label = {"boden": "Bodenfläche", "decke": "Deckenfläche",
+                       "wand": "Wandfläche abzgl. Öffnungen", "umfang": "Umfang abzgl. Türen"}
+        for sh in sheets:
+            res = aufmass_mod.totals(sh, sh.get("trade"))
+            head_txt = " · ".join(x for x in (sh.get("label"), sh.get("job_label")) if x)
+            el.append(Spacer(1, 5 * mm))
+            el.append(Paragraph(f"<b>{_esc(head_txt)}</b>", body))
+            arows: list[list[Any]] = [[Paragraph(h, head) for h in
+                                       ("RAUM", "L × B × H (m)", "BODEN m²", "UMFANG m",
+                                        "WAND m²", "ABZUG m²")]]
+            for raw, r in zip(sh.get("rows") or [], res["rows"]):
+                dims = " × ".join(m(raw.get(k)) for k in ("l", "b", "h") if raw.get(k))
+                if r["square"]:
+                    dims = f"{m(raw.get('area'))} m² (quadratisch)" + (
+                        f" × {m(raw.get('h'))}" if raw.get("h") else "")
+                arows.append([Paragraph(_esc(raw.get("name") or "–"), cell), Paragraph(dims, cell),
+                              Paragraph(m(r["floor"]), cell_r), Paragraph(m(r["perimeter"], 2), cell_r),
+                              Paragraph(m(r["wall_gross"]), cell_r), Paragraph(m(r["deducted"]), cell_r)])
+            arows.append([Paragraph("<b>Summe</b>", cell), "",
+                          Paragraph(f"<b>{m(res['floor'])}</b>", cell_r),
+                          Paragraph(f"<b>{m(res['perimeter'], 1)}</b>", cell_r),
+                          Paragraph(f"<b>{m(res['wall_gross'])}</b>", cell_r),
+                          Paragraph(f"<b>{m(res['deducted'])}</b>", cell_r)])
+            el.append(Table(arows, colWidths=[38 * mm, TW - 38 * mm - 4 * 24 * mm] + [24 * mm] * 4,
+                            repeatRows=1, style=TableStyle([
+                                ("LINEBELOW", (0, 0), (-1, 0), 0.6, C(RULE)),
+                                ("LINEABOVE", (0, -1), (-1, -1), 0.6, C(RULE)),
+                                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                                ("RIGHTPADDING", (0, 0), (-1, -1), 3)])))
+            unit = "m" if res["unit"] == "lfm" else "m²"
+            dec = 1 if res["unit"] == "lfm" else 2
+            text = (f"Menge der Position: {basis_label.get(res['basis'], '')} "
+                    f"{m(res['qty'], dec)} {unit}")
+            if res["basis"] == "wand":
+                text += (f" (Öffnungen über {m(res['threshold'])} m² abgezogen)"
+                         if res["threshold"] else " (alle Öffnungen abgezogen)")
+            if res["edge"] != res["perimeter"]:
+                text += f" · Umfang abzgl. Türen {m(res['edge'], 1)} m"
+            el.append(Paragraph(_esc(text), small))
 
     doc.build(el, canvasmaker=Paged)
     return buf.getvalue()

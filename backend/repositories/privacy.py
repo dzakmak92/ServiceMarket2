@@ -157,6 +157,10 @@ EXPORT_BY_PRO = [
     ("rates", "select * from pro_rates where pro_id = $1"),
     ("rate_samples", "select * from pro_rate_samples where pro_id = $1"),
     ("estimates", "select * from job_estimates where pro_id = $1"),
+    # Wave E P01 (migration 087): calculator drafts and saved packages.
+    ("calc_drafts", "select id, kind, title, payload, created_at, updated_at "
+                    "from calc_drafts where pro_id = $1"),
+    ("calc_packages", "select * from calc_packages where pro_id = $1"),
     ("calibration", "select * from pro_calibration where pro_id = $1"),
     ("accountant_shares", "select id, label, year, created_at, revoked_at "
                           "from accountant_shares where pro_id = $1"),
@@ -575,6 +579,8 @@ PURGE_BY_PRO = [
     "delete from pro_rates where pro_id = $1",
     "delete from pro_calibration where pro_id = $1",
     "delete from job_estimates where pro_id = $1",
+    "delete from calc_drafts where pro_id = $1",       # Wave E P01
+    "delete from calc_packages where pro_id = $1",     # Wave E P01
     "delete from accountant_shares where pro_id = $1",
     "delete from project_templates where pro_id = $1",
     "delete from quote_templates where pro_id = $1",

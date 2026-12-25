@@ -340,7 +340,9 @@ async def create_draft(pro_id: str, *, job_id: Optional[str] = None,
     allowed = {"service_date_start", "service_date_end", "due_date",
                "payment_terms_days", "note", "storno_of_id", "corrects_id",
                # Carried from the accepted quote by draft_invoice_from_job.
-               "discount_pct"}
+               "discount_pct",
+               # Wave E P02 (migration 088): the accepted quote's Skonto.
+               "skonto_pct", "skonto_days"}
     payload: dict[str, Any] = {k: v for k, v in fields.items() if k in allowed and v is not None}
     payload.update({
         "pro_id": pro_id, "job_id": job_id, "customer_id": customer_id,

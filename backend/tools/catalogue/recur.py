@@ -162,8 +162,358 @@ RECURRENCE = {
                     "bitte selbst festlegen"},
 }
 
+# Wave E P06-data-maler-geruest (maler-12, garten-14): weathered wood comes
+# back. hausjournal.net "Holz lasieren" (30.04.2022, opened 24.12.2026): a
+# Dünnschichtlasur is "etwa alle drei Jahre erneuert". clean-invoice.com
+# "Oberflächenbehandlung Holz" (Stand 16.02.2026): Öl außen "alle 1–2
+# Jahre", so oiled decking is offered yearly.
+RECURRENCE["maler.holzschutz"] = {
+    "cadence": "every_n_months", "interval_months": 36, "price_from_quote": True,
+    "cadence_from": {"bauteil": {"terrassendielen": "yearly"}},
+    "basis_de": "Lasur etwa alle drei Jahre (hausjournal.net, 2022); geölte Terrassendielen "
+                "alle 1 bis 2 Jahre (clean-invoice.com, 2026), Vorschlag jährlich",
+    "source": {"url": "https://www.hausjournal.net/holz-lasieren",
+               "figure": "Dünnschichtlasur etwa alle drei Jahre erneuern",
+               "unit": "Jahre", "as_of": "2022-04-30", "vat": "unknown", "country": "DE"}}
+
+# Wave E P09b (elektrik-20, service-05, bundles_upsell-09): the PV service
+# jobs. 42watt.de "PV reinigen" (23.12.2026): Schrägdach ab 20° "alle 3 bis 6
+# Jahre", Flachdach unter 15° "alle 1 bis 3 Jahre", Industrie/Hauptstraße/
+# Bahn "alle 1 bis 2 Jahre". grünes.haus "Wartung PV-Anlage" (2026): "Alle
+# zwei bis vier Jahre ... Prüfung nach DIN EN 62446-1". The shorter end is
+# the suggestion, as for the boiler above; the pro changes it.
+RECURRENCE.update({
+    "solar.pv_reinigung": {
+        "cadence": "every_n_months", "interval_months": 36, "price_from_quote": True,
+        "cadence_from": {"pr_lage": {
+            "schraeg": {"cadence": "every_n_months", "interval_months": 36},
+            "flach": {"cadence": "every_n_months", "interval_months": 12},
+            "belastet": {"cadence": "every_n_months", "interval_months": 12}}},
+        "basis_de": "Schrägdach alle 3 bis 6 Jahre, Flachdach alle 1 bis 3 Jahre, an Straße, "
+                    "Bahn oder Industrie alle 1 bis 2 Jahre (42watt.de, 23.12.2026); "
+                    "Vorschlag, bitte anpassen"},
+    "elektrik.pv_check": {
+        "cadence": "every_n_months", "interval_months": 24, "price_from_quote": True,
+        "basis_de": "Prüfung nach DIN EN 62446-1 alle zwei bis vier Jahre (grünes.haus, 2026); "
+                    "Vorschlag 24 Monate, bitte anpassen"},
+})
+# ── end Wave E P09b ──
+
+# ── Wave E P14-data-service (service_gold.py) ───────────────────────────
+RECURRENCE.update({
+    "hausmeister.pauschale_we": {
+        # clean-invoice.com (11.2.2026) prices it "je Wohneinheit und Monat".
+        "cadence": "monthly", "price_from_quote": True, "billing": "monthly",
+        "basis_de": "Monatliche Pauschale je Wohneinheit (clean-invoice.com 2026)"},
+    "reinigung.haushalt_regelmaessig": {
+        # trustlocal.de (11.12.2026): "regelmäßige Wohnungsreinigung … pro
+        # Einsatz"; how often is the customer's answer.
+        "cadence": "weekly", "price_from_quote": True,
+        "cadence_from": {"hr_rhythmus": {"woechentlich": "weekly",
+                                         "vierzehntaegig": "fortnightly"}},
+        "basis_de": "Rhythmus laut Auftrag, Preis je Termin (trustlocal.de 2026)"},
+    "umzug.einlagerung": {
+        # hausjournal.net (22.3.2023) prices storage "je m² und Monat".
+        "cadence": "monthly", "price_from_quote": True, "billing": "monthly",
+        "basis_de": "Monatliche Lagermiete je m² Lagerfläche (hausjournal.net 2023)"},
+})
+# The staircase is cleaned per visit and sold by the month (its note
+# `treppenhaus_monatlich`; hausjournal.net: "8 Parteien, 14-täglich 88,50 je
+# Monat"): billed monthly like the office cleaning, the price per visit kept.
+RECURRENCE["reinigung.hausbetreuung"] = {**RECURRENCE["reinigung.hausbetreuung"],
+                                         "billing": "monthly"}
+# ── end Wave E P14-data-service ──
+
 CADENCES = {"weekly", "fortnightly", "monthly", "quarterly", "seasonal", "on_demand",
             "yearly", "every_n_months"}
+
+# Wave E P04 ─────────────────────────────────────────────────────────────
+#
+# bundles_upsell-04: an installation starts its maintenance. The install job
+# names the job that prices each later visit (`service_job`) and when the
+# first one is due (`first_after_months`); `/recurring/suggest` prices that
+# visit with `estimate(service_job)` instead of copying the installation's
+# price. Cadence, discount and basis come from the service job's own entry.
+# Only pairs whose two jobs exist today; the data packages add the rest
+# (Wärmepumpe, PV, ...) when their service jobs land.
+INSTALL_SERVICE = {
+    "sanitaer.therme_tausch": {"service_job": "sanitaer.therme_wartung", "first_after_months": 12},
+    "klima.split_montage": {"service_job": "klima.wartung", "first_after_months": 12},
+    "sanitaer.boiler": {"service_job": "boiler.entkalken", "first_after_months": 24},
+    "heizung.kaminofen": {"service_job": "dach.kaminkehren", "first_after_months": 12},
+    # Wave E P09b: a new PV system or battery starts its Anlagencheck.
+    "solar.pv_dach": {"service_job": "elektrik.pv_check", "first_after_months": 24},
+    "solar.speicher_nachruesten": {"service_job": "elektrik.pv_check", "first_after_months": 24},
+}
+
+# bundles_upsell-07: what a maintenance contract costs against a single
+# visit, from a price list that states both. `pct` off the single price, the
+# pro edits it in the form.
+#  · Brötje "Preisübersicht Wartungspauschalen (Stand 04/2026)", opened
+#    24.12.2026, all prices inkl. MwSt.: Gas-Heizwerttherme 310,00 €
+#    "Pauschale Wartungsvertrag", 365,00 € "Pauschale einmalige Wartung"
+#    -> 1 - 310/365 = 15.1 %, taken as 15 %. DE.
+#  · Mitterhuemer "Wartungsvertrag Klimaanlage 2026", opened 24.12.2026:
+#    "ab € 205,00 Pauschalbetrag für Einzelwartung, inkl. MWSt.", "ab
+#    € 185,00 Pauschalbetrag für Sammelwartung" im Wartungsvertrag
+#    -> 1 - 185/205 = 9.8 %, taken as 10 %. AT.
+SRC_BROETJE_VERTRAG = {
+    "url": "https://edge.sitecorecloud.io/bdrthermea1-platform-production-864a/media/Project/Broetje/Broetje/PDF/Service/Wartung/Preisuebersicht-Wartung-04-26.pdf",
+    "figure": "Gas-Heizwerttherme 310 € im Wartungsvertrag, 365 € einmalige Wartung",
+    "unit": "psch", "as_of": "2026-04", "vat": "gross", "country": "DE"}
+SRC_MITTERHUEMER_VERTRAG = {
+    "url": "https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag_Klimaanlage_2026-latest.pdf",
+    "figure": "Klimaanlage ab 185 € im Wartungsvertrag (Sammelwartung), ab 205 € Einzelwartung",
+    "unit": "psch", "as_of": "2026-03", "vat": "gross", "country": "AT"}
+CONTRACT_DISCOUNT = {
+    "sanitaer.therme_wartung": {"pct": 15, "source": SRC_BROETJE_VERTRAG,
+                                "basis_de": "Im Wartungsvertrag rund 15 % unter der Einzelwartung "
+                                            "(Brötje Preisübersicht 04/2026: 310 € statt 365 €)"},
+    "klima.wartung": {"pct": 10, "source": SRC_MITTERHUEMER_VERTRAG,
+                      "basis_de": "Im Wartungsvertrag rund 10 % unter der Einzelwartung "
+                                  "(Mitterhuemer 2026: ab 185 € statt ab 205 €)"},
+}
+
+# bundles_upsell-12: a cadence that depends on the answer may carry its own
+# interval. A table value is then {"cadence": "every_n_months",
+# "interval_months": n} instead of a bare cadence. FORUM VERLAG "Prüffristen
+# nach DGUV V3" (14.04.2023, opened 24.12.2026): ortsveränderliche
+# Betriebsmittel "sollten alle 6 Monate, auf Baustellen alle 3 Monate" geprüft
+# werden; at a Fehlerquote under 2 % the interval may grow to one year
+# (Baustellen, Werkstätten) or two years (Büros). Ortsfeste Anlagen: 4 Jahre.
+# German rules; in Austria the pro sets the interval (basis_de says so).
+SRC_DGUV_FRISTEN = {
+    "url": "https://forum-verlag.com/fachwissen/elektrosicherheit-und-elektrotechnik/prueffristen-nach-dguv-v3/",
+    "figure": "ortsveränderlich 6 Monate (Baustelle 3), bis 1 bzw. 2 Jahre bei Fehlerquote < 2 %; ortsfest 4 Jahre",
+    "unit": "Monate", "as_of": "2023-04-14", "vat": "unknown", "country": "DE"}
+_EVERY = lambda n: {"cadence": "every_n_months", "interval_months": n}  # noqa: E731
+INTERVAL_RECURRENCE = {
+    "elektrik.geraetepruefung": {
+        "cadence": "every_n_months", "interval_months": 6, "price_from_quote": True,
+        "cadence_from": {"geraeteart": {"buero": _EVERY(6), "werkstatt": _EVERY(6),
+                                        "baustelle": _EVERY(3)}},
+        "basis_de": "DGUV Vorschrift 3 (DE): alle 6 Monate, Baustellengeräte alle 3 Monate; "
+                    "bei einer Fehlerquote unter 2 % bis 1 Jahr (Werkstatt) bzw. 2 Jahre (Büro). "
+                    "In Österreich bitte nach eigener Vorgabe anpassen.",
+        "source": SRC_DGUV_FRISTEN},
+    "elektrik.e_befund": {
+        "cadence": "every_n_months", "interval_months": 48, "price_from_quote": True,
+        "cadence_from": {"objekt": {"gewerbe": _EVERY(48), "wohnung": None, "haus": None}},
+        "basis_de": "Ortsfeste Anlagen in Betrieben nach DGUV Vorschrift 3 (DE) alle 4 Jahre; "
+                    "für Wohnungen kein fester Vertrag. In Österreich bitte anpassen.",
+        "source": SRC_DGUV_FRISTEN},
+}
+
+
+# Wave E P07-data-boden-fliesen (fliesen_boden-15, -12). Silicone joints are
+# Wartungsfugen and parquet oil wants re-oiling, but no page opened gives a
+# fixed interval (COMMON: no hard-coded 36 months). So the series is "on
+# demand": the pro sets the date, the price comes from the quote.
+for _k, _basis in {
+    "fliesen.silikonfugen": "Silikonfugen sind Wartungsfugen. Ein fester Turnus ist nicht "
+                            "belegt; Intervall nach Sichtprüfung bitte selbst festlegen.",
+    "boden.parkett_auffrischen": "Geölte Böden brauchen regelmäßig Nachpflege. Ein fester Turnus "
+                                 "ist nicht belegt; Intervall bitte selbst festlegen.",
+}.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = {"cadence": "on_demand", "price_from_quote": True, "basis_de": _basis}
+
+
+# Wave E P08-data-sanitaer: the Wartung of the new plant (sanitaer_gold_b.py)
+# and the installation that starts it. Intervals as the pages state them:
+# hausjournal.net "Hebeanlage Wartung" (23.09.2024): DIN EN 12056-4,
+# Einfamilienhaus jährlich, Mehrfamilienhaus alle sechs Monate, Gewerbe
+# vierteljährlich; Erftverband Rückstauhandbuch (Stand 11/2020): nach DIN EN
+# 13564 zweimal pro Jahr; clean-invoice Enthärtungsanlage (30.03.2026):
+# Wartung alle 1-2 Jahre (yearly taken); TÜV NORD Trinkwasserhygiene:
+# Wohngebäude mindestens alle drei Jahre, gewerblich mindestens jährlich.
+import sanitaer_gold_b as _p08b  # noqa: E402
+INTERVAL_RECURRENCE.update({
+    "sanitaer.hebeanlage_wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "cadence_from": {"hw_objekt": {"efh": "yearly", "mfh": _EVERY(6), "gewerbe": _EVERY(3)}},
+        "basis_de": "DIN EN 12056-4 laut hausjournal.net (09/2024): Einfamilienhaus jährlich, "
+                    "Mehrfamilienhaus halbjährlich, Gewerbe vierteljährlich (bitte prüfen)",
+        "source": _p08b.HJ_HEBE_WARTUNG},
+    "sanitaer.rueckstau_wartung": {
+        **_EVERY(6), "price_from_quote": True,
+        "basis_de": "DIN EN 13564: zweimal im Jahr (Erftverband, Rückstauhandbuch, Stand 11/2020)",
+        "source": _p08b.ERFT_RUECKSTAU},
+    "sanitaer.enthaertung_wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Wartung alle 1 bis 2 Jahre (clean-invoice, 03/2026); jährlich vorgeschlagen",
+        "source": _p08b.CI_ENTH},
+    "sanitaer.legionellenpruefung": {
+        **_EVERY(36), "price_from_quote": True,
+        "cadence_from": {"lg_objekt": {"wohnen": _EVERY(36), "gewerbe": _EVERY(12)}},
+        "basis_de": "Trinkwasserverordnung laut TÜV NORD: Wohngebäude mindestens alle drei "
+                    "Jahre, gewerblich oder öffentlich mindestens jährlich (bitte prüfen)",
+        "source": _p08b.TUEV_LEGIO},
+})
+INSTALL_SERVICE.update({
+    "sanitaer.hebeanlage": {"service_job": "sanitaer.hebeanlage_wartung", "first_after_months": 12},
+    "sanitaer.rueckstausicherung": {"service_job": "sanitaer.rueckstau_wartung",
+                                    "first_after_months": 6},
+    "sanitaer.enthaertung": {"service_job": "sanitaer.enthaertung_wartung",
+                             "first_after_months": 12},
+})
+
+# Wave E P09a (heizung_gold.py, heizung-10) ───────────────────────────────
+# The heat pump, oil and pellet service recurs yearly: co2online
+# "Heizungswartung" (05.05.2026) "Eine Heizung sollte einmal im Jahr gewartet
+# werden"; Mitterhuemer prices the heat pump service per year. A new heat
+# pump starts it (priced at the service job's default, Wärmepumpe); a pellet
+# boiler starts the chimney sweep, like the stove (its own service is offered
+# beside it, links_gold.CROSS_SELL). Contract: Mitterhuemer
+# "Wartungsvereinbarung Wärmepumpe 2026" (V6 vom 10.03.26, opened
+# 24.12.2026, inkl. MWSt.): "Einzelwartung ab € 320,00", im Vertrag
+# "Sammelwartung ab € 285,00" -> 1 - 285/320 = 10.9 %, taken as 10 %. AT.
+RECURRENCE["heizung.wartung"] = {
+    "cadence": "yearly", "price_from_quote": True,
+    "basis_de": "Heizungswartung einmal im Jahr (co2online 05/2026; "
+                "Herstellerpreisliste Wärmepumpe 2026)"}
+INSTALL_SERVICE.update({
+    "heizung.waermepumpe": {"service_job": "heizung.wartung", "first_after_months": 12},
+    "heizung.pelletheizung": {"service_job": "dach.kaminkehren", "first_after_months": 12},
+})
+SRC_MITTERHUEMER_WP_VERTRAG = {
+    "url": "https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag-Abo_Waermepumpe_2026-latest.pdf",
+    "figure": "Wärmepumpe ab 285 € im Wartungsvertrag (Sammelwartung), ab 320 € Einzelwartung",
+    "unit": "psch", "as_of": "2026-03-10", "vat": "gross", "country": "AT"}
+CONTRACT_DISCOUNT["heizung.wartung"] = {
+    "pct": 10, "source": SRC_MITTERHUEMER_WP_VERTRAG,
+    "basis_de": "Im Wartungsvertrag rund 10 % unter der Einzelwartung "
+                "(Mitterhuemer Wärmepumpe 2026: ab 285 € statt ab 320 €)"}
+
+
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# handwerker_klein-11, bundles_upsell-18, elektrik-19: the yearly detector
+# check is its own job now (`elektrik.rauchmelder_wartung`), priced from its
+# quote, and the installation starts it (INSTALL_SERVICE) instead of
+# recurring itself at no price. Verbraucherzentrale "Rauchmelder
+# austauschen" (30.03.2026): check "mindestens einmal im Jahr", replace
+# "spätestens nach 10 Jahren" — the replacement is the service job's
+# unticked "Melder tauschen" line and its follow-up, since one job carries
+# one cadence. DE basis; Austrian duties differ by Land, so no AT claim.
+# elektrik-09: VDE "Blitzschutz" (Stand 28.01.2021), Schutzklasse III:
+# detaillierte Prüfung alle 4 Jahre, Sichtprüfung alle 2 Jahre.
+RECURRENCE.pop("elektrik.rauchmelder")
+RECURRENCE["elektrik.rauchmelder_wartung"] = {
+    "cadence": "yearly", "price_from_quote": True,
+    "follow_ups": ["elektrik.rauchmelder"],
+    "basis_de": "Funktionsprüfung mindestens einmal im Jahr, Tausch spätestens nach 10 Jahren "
+                "(Verbraucherzentrale, 30.03.2026). Wer prüfen muss, regelt das Land; in "
+                "Österreich bitte anpassen."}
+RECURRENCE["elektrik.blitzschutz_pruefung"] = {
+    "cadence": "every_n_months", "interval_months": 48, "price_from_quote": True,
+    "basis_de": "Schutzklasse III: detaillierte Prüfung alle 4 Jahre, Sichtprüfung alle 2 Jahre "
+                "(VDE, Stand 28.01.2021); bitte prüfen."}
+INSTALL_SERVICE["elektrik.rauchmelder"] = {"service_job": "elektrik.rauchmelder_wartung",
+                                           "first_after_months": 12}
+INSTALL_SERVICE["elektrik.blitzschutz"] = {"service_job": "elektrik.blitzschutz_pruefung",
+                                           "first_after_months": 48}
+# ── end Wave E P10-data-elektrik ──
+
+
+# Wave E P11-data-fenster-montage (fenster_tueren-05/-09): the two
+# maintenance jobs of fenster_gold.py. aroundhome (27.08.2025): Fenster
+# warten "alle 1–2 Jahre"; clean-invoice (17.03.2026): Garagentor Wartung
+# 80–150 € once, Wartungsvertrag 60–100 € a year — mids 80 against 115, about
+# 30 % below the single visit.
+_P11_RECURRENCE = {
+    "fenster.wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Fensterwartung alle 1–2 Jahre (aroundhome 2025)"},
+    "garagentor.service": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Garagentor-Wartung jährlich (clean-invoice 2026)"},
+}
+_P11_CI_GT_VERTRAG = {
+    "url": "https://www.clean-invoice.com/wissen/allgemein/garagentor-wartung-pflege",
+    "figure": "Wartung 80–150 €; Wartungsvertrag 60–100 € pro Jahr", "unit": "Stk",
+    "as_of": "2026-03-17", "vat": "unknown", "country": "DE"}
+for _k, _v in _P11_RECURRENCE.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+assert "garagentor.service" not in CONTRACT_DISCOUNT
+CONTRACT_DISCOUNT["garagentor.service"] = {
+    "pct": 30, "source": _P11_CI_GT_VERTRAG,
+    "basis_de": "Im Wartungsvertrag rund 30 % unter der Einzelwartung "
+                "(clean-invoice 2026: 60–100 € pro Jahr statt 80–150 €)"}
+assert "garagentor.tausch" not in INSTALL_SERVICE
+INSTALL_SERVICE["garagentor.tausch"] = {"service_job": "garagentor.service",
+                                        "first_after_months": 12}
+
+
+# Wave E P13-data-garten (garten-04): recurrence for the garden upkeep that
+# had none. No page states how often a hedge, the leaves or a bed are done
+# or in which months, so every cadence and month below is a suggestion for
+# the pro to change and says so ("Vorschlag"); clean-invoice Gartenpflege
+# (05.03.2026) gives "1-2x pro Jahr" for Vertikutieren and no months.
+_P13_RECURRENCE = {
+    "garten.hecke_schnitt": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr, bitte mit dem Kunden vereinbaren"},
+    "garten.laub": {
+        "cadence": "seasonal", "price_from_quote": True, "season_months": [10, 11],
+        "basis_de": "Vorschlag: Oktober und November, bitte mit dem Kunden vereinbaren"},
+    "garten.vertikutieren": {
+        "cadence": "yearly", "price_from_quote": True, "season_months": [3, 4],
+        "basis_de": "1- bis 2-mal im Jahr (clean-invoice 2026); Monate März und April "
+                    "als Vorschlag, bitte anpassen"},
+    "garten.beetpflege": {
+        "cadence": "monthly", "price_from_quote": True, "season_months": [4, 10],
+        "basis_de": "Vorschlag: monatlich von April bis Oktober, bitte mit dem Kunden vereinbaren"},
+}
+for _k, _v in _P13_RECURRENCE.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+
+
+def _p04_recurrence(by_key, problems) -> dict:
+    """The Wave E P04 rows, merged into RECURRENCE by `apply`."""
+    out = {k: dict(v) for k, v in INTERVAL_RECURRENCE.items()}
+    for key, disc in CONTRACT_DISCOUNT.items():
+        if not 0 < disc["pct"] < 50:
+            problems.append(f"{key}: contract discount {disc['pct']} %")
+        out[key] = {**RECURRENCE.get(key, {}), **out.get(key, {}), "contract_discount": dict(disc)}
+    for key, link in INSTALL_SERVICE.items():
+        svc = {**RECURRENCE.get(link["service_job"], {}), **out.get(link["service_job"], {})}
+        if not svc:
+            problems.append(f"{key}: service job {link['service_job']!r} does not recur")
+            continue
+        if key in RECURRENCE:
+            problems.append(f"{key}: an installation already recurs on its own")
+        out[key] = {"cadence": svc["cadence"], "interval_months": svc.get("interval_months"),
+                    "price_from_quote": False, **link,
+                    "basis_de": f"Erste Wartung {link['first_after_months']} Monate nach dem "
+                                f"Einbau; danach: {svc.get('basis_de', '')}"}
+        if out[key]["interval_months"] is None:
+            del out[key]["interval_months"]
+    return out
+
+
+# Wave E P12-data-dach-bau ───────────────────────────────────────────────
+# dach_fassade-07/-10: the gutter is cleaned once a year in late autumn
+# after the leaves are down, twice under many trees (meister-job.de
+# Dachrinnenreinigung, 02.09.2026); a new gutter starts that cycle. The roof
+# inspection is yearly, a flat roof twice a year (clean-invoice Dachwartung,
+# 05.03.2026).
+RECURRENCE.update({
+    "dach.rinne_reinigen": {
+        "cadence": "yearly", "price_from_quote": True, "season_months": [10, 11],
+        "basis_de": "1× jährlich im Spätherbst nach dem Laubfall, bei großem Baumbestand 2× "
+                    "(meister-job.de, 02.09.2026)"},
+    "dach.wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "cadence_from": {"dw_dachart": {"steildach": "yearly", "flachdach": _EVERY(6)}},
+        "basis_de": "Einfamilienhaus 1× jährlich, Flachdach 2× jährlich "
+                    "(clean-invoice.com, 05.03.2026)"},
+})
+INSTALL_SERVICE.update({
+    "dach.rinne": {"service_job": "dach.rinne_reinigen", "first_after_months": 12},
+})
+# end Wave E P12-data-dach-bau
 
 
 def apply(jobs) -> None:
@@ -191,7 +541,10 @@ def apply(jobs) -> None:
         src = OPTIONAL_SOURCES.get(key)
         if src and src not in job.sources:
             job.sources.append(src)
-    for key, rec in RECURRENCE.items():
+    unknown = sorted((set(INSTALL_SERVICE) | set(CONTRACT_DISCOUNT) | set(INTERVAL_RECURRENCE)
+                      | {v["service_job"] for v in INSTALL_SERVICE.values()}) - set(by_key))
+    assert not unknown, f"recur.py (Wave E P04) names jobs that do not exist: {unknown}"
+    for key, rec in {**RECURRENCE, **_p04_recurrence(by_key, problems)}.items():
         if rec["cadence"] not in CADENCES:
             problems.append(f"{key}: cadence {rec['cadence']!r}")
         if rec["cadence"] == "every_n_months" and not rec.get("interval_months"):
@@ -201,8 +554,13 @@ def apply(jobs) -> None:
             offered = {v for v, _ in question.options} if question else set()
             if not question or set(table) - offered:
                 problems.append(f"{key}: cadence_from {q!r} does not match the form")
-            if any(c is not None and c not in CADENCES for c in table.values()):
+            if any(c is not None and (c if isinstance(c, str) else c.get("cadence"))
+                   not in CADENCES for c in table.values()):
                 problems.append(f"{key}: cadence_from names an unknown cadence")
+            # Wave E P04 (bundles_upsell-12): {"cadence", "interval_months"}.
+            if any(isinstance(c, dict) and c.get("cadence") == "every_n_months"
+                   and not c.get("interval_months") for c in table.values()):
+                problems.append(f"{key}: cadence_from every_n_months needs interval_months")
         for f in rec.get("follow_ups") or []:
             if f not in by_key:
                 problems.append(f"{key}: follow-up {f!r} is not a job")

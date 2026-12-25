@@ -182,6 +182,11 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "restfeuchte_messung": Claim(forbids=r"CM-Messung|Restfeuchte"),
     "fbh_aufheizprotokoll": Claim(forbids=r"Aufheiz"),
     "tuerblatt_kuerzen": Claim(forbids=r"Türblatt|[Tt]üren kürzen", unpriced=True),
+    # Wave E P07-data-boden-fliesen (boden_gold.py).
+    "tuerblatt_kuerzen_enthalten": Claim(needs=r"Türblatt"),
+    "belag_enthalten": Claim(needs=r"^belag$", material=True, waste=True),
+    "moebel_boden": Claim(forbids=r"Möbel", unpriced=True),
+    "naturstein_impraegnierung": Claim(forbids=r"Imprägn"),
     "wasseranschluss_bauseits": Claim(forbids=r"Druckerhöh"),
     "bodenaustausch_moeglich": Claim(forbids=r"Bodenaustausch"),
     "stubben_extra": Claim(forbids=r"Wurzel|Stubben|Stock"),
@@ -228,7 +233,56 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "klima_geraet_bauseits": Claim(forbids=r"Klimagerät"),
     "heizung_teile_nach_befund": Claim(forbids=r"Platine|Wärmetauscher"),
     "foerderung_abgleich": Claim(forbids=r"Förder|Antrag"),
+    # Wave E P06-data-maler-geruest
+    "geruest_enthalten": Claim(needs=r"[Gg]erüst"),
+    "stuck_besichtigung": Claim(forbids=r"[Ss]tuck"),
+    "fassade_risse_enthalten": Claim(needs=r"[Rr]iss", forbids=r"[Pp]utzabplatz|putz_ausbessern"),
+    "fassade_ausbesserung_enthalten": Claim(needs=r"[Pp]utzabplatz"),
+    "fassade_putz_besichtigung": Claim(forbids=r"[Pp]utzabplatz|[Pp]utzsanier|[Rr]iss"),
+    "metall_rost": Claim(forbids=r"[Bb]lank|[Ss]trahl", unpriced=True),
+    "mikrozement_fliesen": Claim(forbids=r"[Ff]liese"),
+    # Wave E P11-data-fenster-montage
+    "foerderung_sicherheitstuer": Claim(forbids=r"Förder|Antrag"),
+    # Wave E P13-data-garten
+    "maehroboter_geraet": Claim(forbids=r"^geraet$|Mähroboter \(Gerät\)"),
+    "stuetzmauer_statik": Claim(forbids=r"Statik"),
+    "gartenhaus_bausatz": Claim(forbids=r"^bausatz$|Bausatz liefern"),
+    "gartenhaus_strom": Claim(forbids=r"Strom|Elektr"),
+    "tor_antrieb": Claim(priced=True, needs=r"[Aa]ntrieb", forbids=r"Stromanschluss"),
 }
+
+# Wave E P08-data-sanitaer: the scope notes of sanitaer_gold_b.py.
+_P08_CLAIMS = {
+    "hebeanlage_wartung": Claim(forbids=r"[Ww]artung"),
+    "erdarbeiten_bauseits": Claim(forbids=r"Aushub|Erdarbeit|Verfüll"),
+    "rueckstau_wartung": Claim(forbids=r"[Ww]artung"),
+    "rueckstau_boden": Claim(forbids=r"Fliesen|Belag"),
+    "salz_betrieb": Claim(forbids=r"[Ss]alz"),
+    "leckortung_oeffnen": Claim(forbids=r"[Öö]ffnen|Reparatur|reparatur"),
+    "kueche_ausschnitt": Claim(forbids=r"Ausschnitt|Arbeitsplatte"),
+    "duschwanne_fliesen": Claim(forbids=r"Fliesen"),
+}
+assert not set(_P08_CLAIMS) & set(NOTE_CLAIMS)
+NOTE_CLAIMS.update(_P08_CLAIMS)
+
+# Wave E P12-data-dach-bau: the scope notes of the new jobs, and the
+# Faserzement note, which now says the asbestos removal is priced.
+NOTE_CLAIMS.update({
+    "folgeschaeden_dach": Claim(forbids=r"Dämmung|Innenraum"),
+    "ueberdachung_genehmigung": Claim(forbids=r"Genehmigung|Antrag|Bewilligung"),
+    "fundament_bauseits": Claim(forbids=r"[Ff]undament"),
+    "gruendach_statik": Claim(forbids=r"[Ss]tati"),
+    "gaube_extras": Claim(forbids=r"Fenster|Innenausbau|Genehmigung"),
+    "feuchte_ursache": Claim(forbids=r"[Gg]utachten"),
+    "bodenplatte_baugrund": Claim(forbids=r"[Gg]utachten"),
+    "abbruch_anzeige": Claim(forbids=r"Anzeige|Genehmigung"),
+    "asbest_labor_nach_aufwand": Claim(forbids=r"Labor"),
+    "grabmal_genehmigung": Claim(forbids=r"Genehmigung|Gebühr"),
+    "isfp_foerderung": Claim(forbids=r"Antrag|Förder"),
+    "statik_enthalten": Claim(needs=r"Statiker"),
+    "faserzement_altdeckung": Claim(needs=r"[Aa]sbest", debris=True),
+})
+# end Wave E P12-data-dach-bau
 
 
 @dataclass(frozen=True)

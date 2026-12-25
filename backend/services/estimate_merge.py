@@ -22,6 +22,28 @@ The rules, applied in this order to the positions as the pro left them
      fall below its minimum. A pro who unticked the Mindesteinsatz on any
      position of the trade has said no to it for the trade.
 
+**Ein Termin, ein Betrieb** (Wave E P03, handwerker_klein-03), opt-in per
+quote and never the default: when one business does every position in one
+visit — a handyman's shelf, TV bracket, silicone joint and lamp — rule 2
+merges setup across trades (dearest whole, every further one at 25 %) and
+rule 3 keeps one top-up for the whole quote, to the highest minimum of the
+trades present. Off, the rules above apply per trade exactly as before. It is
+not switched on for anyone: Elektro and Sanitär connection work needs its own
+licensed Fachbetrieb (AT GewO/ETG, DE Installateurverzeichnis), and only the
+pro knows whether they are that business.
+
+  4. **Ausführungszeit** (Wave E P03, calc_tool-10, maler-20), only when the
+     pro picks one: planned work on a Saturday, in the evening, on a Sunday
+     or as a rush job. One "Zuschlag" line per trade (one for the quote with
+     Ein Termin, ein Betrieb) of `pct` % of that trade's labour lines as
+     printed, before any Nachlass, after its last position. Fees, the
+     container, the Notdienst-Anfahrt and the Mindesteinsatz are not labour
+     and carry none; a Notdienst position is priced out of hours already and
+     carries none either. The minimum of rule 3 is the weekday minimum and is
+     reached without the surcharge. The % is the pro's: the card suggests the
+     catalogue's out-of-hours factor for evening and Sunday and nothing for
+     Saturday and rush work, which no source prices as planned work.
+
 `frontend/src/pages/pro/estimateCardLogic.js` (`mergeQuote`) applies the same
 rules to the card total, and its test compares the two on real estimates, so
 the figure above the button is the figure on the document.
@@ -54,8 +76,39 @@ def _trade(result: dict) -> str:
     return job.get("rate_trade") or job.get("trade") or ""
 
 
+# Wave E P03 (rule 4): the surcharge line's label per Ausführungszeit slot,
+# and the words after its %. German; catalogue_i18n translates them.
+WORK_TIME_LABELS = {
+    "samstag": "Zuschlag Samstagsarbeit",
+    "abend": "Zuschlag Abendarbeit",
+    "sonntag": "Zuschlag Sonn- und Feiertagsarbeit",
+    "eil": "Eilzuschlag",
+}
+WORK_TIME_ON = "auf die Arbeitsleistung"
+ROLE_WORK_TIME = "work_time"
+# Not labour by the hour, so never surcharged (rule 4).
+_NOT_LABOUR = (E.ROLE_MIN_CALLOUT, E.ROLE_CONTAINER, E.ROLE_NOTDIENST_FEE, E.ROLE_FEE)
+
+
+def work_time_cents(base_cents: int, pct: float) -> int:
+    """`pct` % of `base_cents`, in whole cents, half up. Integer arithmetic
+    on hundredths of a per cent, so the card (`workTimeCents`) agrees."""
+    return (int(base_cents) * int(round(float(pct) * 100)) + 5000) // 10000
+
+
+def _pct_text(pct: float, lang: str) -> str:
+    txt = f"{float(pct):g}"
+    return txt if lang == "en" else txt.replace(".", ",")
+
+
+# The trade key every position shares when the quote is one visit by one
+# business (`one_visit`). Not a trade: nothing is priced or learned under it.
+ONE_VISIT = "*"
+
+
 def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
-          min_label: str = E.MIN_CALLOUT_LABEL) -> dict[str, Any]:
+          min_label: str = E.MIN_CALLOUT_LABEL, one_visit: bool = False,
+          work_time: Optional[dict] = None, lang: str = "de") -> dict[str, Any]:
     """Apply the three rules to `positions` and return what changed.
 
     `positions` is a list of `{"result": estimate, "lines": [...],
@@ -67,7 +120,16 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
     Returns `{"extra": {position_index: [lines]}, "setup_cut": eur,
     "dropped": eur, "min_callout": [{trade, amount, floor}]}`. The extra
     lines belong after the last position of their trade.
+
+    `one_visit` ("Ein Termin, ein Betrieb", opt-in): rules 2 and 3 treat the
+    quote as one trade. The top-up keeps the rate key and Titel of the trade
+    whose minimum is the highest, so it still reads as that trade's floor and
+    is never learned (`estimator.never_learned`).
+
+    `work_time` (`{"slot", "pct"}`, rule 4) adds the Ausführungszeit
+    surcharge; the report's `work_time` lists it per trade.
     """
+    group_of = (lambda r: ONE_VISIT) if one_visit else _trade
     # 1. once per quote
     dropped = 0.0
     for role in ONCE_PER_QUOTE:
@@ -88,7 +150,7 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
     for p in positions:
         for ln in p["lines"]:
             if ln.get("line_role") == E.ROLE_SETUP:
-                by_trade.setdefault(_trade(p["result"]), []).append(ln)
+                by_trade.setdefault(group_of(p["result"]), []).append(ln)
     for group in by_trade.values():
         if len(group) < 2:
             continue
@@ -108,11 +170,13 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
     trades: dict[str, dict] = {}
     for i, p in enumerate(positions):
         r = p["result"]
-        t = trades.setdefault(_trade(r), {"floor": None, "refused": False,
-                                          "last": i, "key": None, "net": 0.0})
+        t = trades.setdefault(group_of(r), {"floor": None, "refused": False,
+                                            "last": i, "key": None, "net": 0.0,
+                                            "at": i})
         t["last"] = i
         key = f"{_trade(r)}.mindesteinsatz"
-        t["key"] = key
+        if t["key"] is None:
+            t["key"] = key
         if key in set(p.get("excluded") or ()):
             t["refused"] = True
         p["lines"] = [ln for ln in p["lines"]
@@ -122,6 +186,10 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
         t["net"] += E.printed_net(p["lines"])
         floor = r.get("min_callout_net")
         if floor is not None:
+            if t["floor"] is None or float(floor) > t["floor"]:
+                # The trade whose minimum this is names the top-up (one
+                # visit); per trade it is the same trade either way.
+                t["key"], t["at"] = key, i
             t["floor"] = max(t["floor"] or 0.0, float(floor))
 
     extra: dict[int, list[dict]] = {}
@@ -139,13 +207,49 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
             "uplift": 1.0, "rate_key": t["key"], "rate_source": "catalogue",
             "line_role": E.ROLE_MIN_CALLOUT,
             # Under the Titel of the trade it tops up (E23, migration 085).
-            "trade": (positions[t["last"]]["result"].get("job") or {}).get("trade"),
+            "trade": (positions[t["at"] if one_visit else t["last"]]["result"]
+                      .get("job") or {}).get("trade"),
         })
-        tops.append({"trade": trade, "amount": round(amount, 2),
-                     "floor": round(t["floor"], 2)})
+        tops.append({"trade": trade if not one_visit else t["key"].rpartition(".")[0],
+                     "amount": round(amount, 2), "floor": round(t["floor"], 2)})
+
+    # 4. Ausführungszeit (Wave E P03): pct % of each trade's labour.
+    surcharges = []
+    slot = (work_time or {}).get("slot")
+    pct = float((work_time or {}).get("pct") or 0)
+    if slot in WORK_TIME_LABELS and pct > 0:
+        from services import catalogue_i18n  # the merge itself stays import-light
+        label = (f"{catalogue_i18n.translate(WORK_TIME_LABELS[slot], lang)} "
+                 f"({_pct_text(pct, lang)} % {catalogue_i18n.translate(WORK_TIME_ON, lang)})")
+        groups: dict[str, dict] = {}
+        for i, p in enumerate(positions):
+            g = groups.setdefault(group_of(p["result"]), {"base": 0, "last": i})
+            g["last"] = i
+            if float(p["result"].get("notdienst_factor") or 1.0) > 1.0:
+                continue
+            g["base"] += sum(E.printed_cents(ln) for ln in p["lines"]
+                             if ln.get("kind") == "labor"
+                             and ln.get("line_role") not in _NOT_LABOUR)
+        for g in groups.values():
+            cents = work_time_cents(g["base"], pct)
+            if cents <= 0:
+                continue
+            trade = (positions[g["last"]]["result"].get("job") or {}).get("trade")
+            extra.setdefault(g["last"], []).append({
+                "kind": "labor", "description": label,
+                "description_de": f"{WORK_TIME_LABELS[slot]} ({_pct_text(pct, 'de')} % "
+                                  f"{WORK_TIME_ON})",
+                "qty": 1, "unit": "psch", "unit_price": cents / 100,
+                "waste_factor": 0.0, "is_optional": False, "is_selected": True,
+                "uplift": 1.0, "rate_key": None, "rate_source": "catalogue",
+                "line_role": ROLE_WORK_TIME, "trade": trade,
+            })
+            surcharges.append({"trade": trade, "slot": slot, "pct": pct,
+                               "base": g["base"] / 100, "amount": cents / 100})
 
     return {"extra": extra, "setup_cut": round(setup_cut, 2),
-            "dropped": round(dropped, 2), "min_callout": tops}
+            "dropped": round(dropped, 2), "min_callout": tops, "one_visit": bool(one_visit),
+            "work_time": surcharges}
 
 
 def quote_lines(positions: list[dict], **kw) -> tuple[list[dict], dict]:
@@ -162,3 +266,122 @@ def net_of(positions: list[dict]) -> Optional[float]:
     """The pre-discount net of merged positions (for tests and reports)."""
     lines, _ = quote_lines(positions)
     return round(sum(line_net(ln) for ln in lines), 2)
+
+
+# Wave E P02 (calc_tool-17, calc_tool-13) ─────────────────────────────────
+# "Aus Kalkulation hinzufügen": positions priced on the estimate screen are
+# appended to a draft that already has lines, and the three rules above run
+# over the old and the new lines together, so the drive the draft already
+# charges is not charged again. "Auf derselben Baustelle" for a Nachtrag: the
+# crew is on site, so the setup, the Mindesteinsatz and the Notdienst-Anfahrt
+# are not charged at all.
+
+SAME_SITE_DROP = (E.ROLE_SETUP, E.ROLE_MIN_CALLOUT, E.ROLE_NOTDIENST_FEE)
+
+
+def drop_same_site(lines: list[dict]) -> tuple[list[dict], float]:
+    """The lines without what a visit to a site the crew is already on does
+    not cost, and the net dropped (to the cent, as printed)."""
+    keep = [ln for ln in lines if ln.get("line_role") not in SAME_SITE_DROP]
+    gone = [ln for ln in lines if ln.get("line_role") in SAME_SITE_DROP]
+    return keep, round(E.printed_net(gone), 2)
+
+
+def same_site_lines(parts: list[dict], **kw) -> tuple[list[dict], float]:
+    """A Nachtrag's lines on a site the crew is already on, and the net that
+    saves against the full merge. `parts` as for `merge` (not yet merged;
+    left untouched), `kw` as for `quote_lines`.
+
+    Without an Ausführungszeit this is `drop_same_site` on the merged lines.
+    With one (Wave E P03, rule 4), the surcharge is a share of the labour
+    actually done, so the positions are merged again without the setup, the
+    Mindesteinsatz and the Notdienst-Anfahrt; otherwise the Nachtrag would
+    carry a Samstag surcharge on a setup it does not charge."""
+    def copy(drop=()):
+        return [{**p, "lines": [dict(ln) for ln in p["lines"]
+                                if ln.get("line_role") not in drop]} for p in parts]
+    full, _ = quote_lines(copy(), **kw)
+    if not (kw.get("work_time") or {}).get("pct"):
+        return drop_same_site(full)
+    lines, _ = quote_lines(copy(SAME_SITE_DROP), **kw)
+    lines, _ = drop_same_site(lines)
+    return lines, round(E.printed_net(full) - E.printed_net(lines), 2)
+
+
+def line_rate_trade(ln: dict) -> str:
+    """The rate trade a stored line belongs to: from its catalogue job
+    (migration 085 stamps job_key), else from a trade-wide rate key
+    (`<trade>.stundensatz` / `.mindesteinsatz` / `.entsorgung`), else its
+    trade column."""
+    job = E.get_job(ln.get("job_key") or "") if ln.get("job_key") else None
+    if job:
+        return E.rate_trade(job)
+    rk = str(ln.get("rate_key") or "")
+    for tail in (".stundensatz", ".mindesteinsatz", ".entsorgung"):
+        if rk.endswith(tail):
+            return rk[: -len(tail)]
+    return str(ln.get("trade") or "")
+
+
+def stored_role(ln: dict, suffixes: tuple[str, ...] = (E.SETUP_MERGE_SUFFIX,)) -> str | None:
+    """The merge role of a line read back from a quote (quote_lines has no
+    line_role column; the rate keys say it). A setup line that was already
+    cut to its 25 % share is no longer a setup line for the rules: cutting it
+    again would charge 6.25 %."""
+    rk = str(ln.get("rate_key") or "")
+    if rk.endswith(".stundensatz") and E.norm_unit(ln.get("unit")) == "h":
+        desc = str(ln.get("description") or "")
+        return None if any(desc.endswith(s) for s in suffixes) else E.ROLE_SETUP
+    if rk.endswith(".mindesteinsatz"):
+        return E.ROLE_MIN_CALLOUT
+    if rk.startswith("container."):
+        return E.ROLE_CONTAINER
+    if rk.endswith(".notdienst_anfahrt"):
+        return E.ROLE_NOTDIENST_FEE
+    return None
+
+
+def append_lines(existing: list[dict], parts: list[dict], *,
+                 counts=lambda ln: True, suffix: str = E.SETUP_MERGE_SUFFIX,
+                 min_label: str = E.MIN_CALLOUT_LABEL) -> tuple[list[dict], dict]:
+    """`existing` (a draft's lines, in order) followed by the new positions
+    `parts` (as for `merge`, not yet merged), with the three rules applied
+    across both.
+
+    The draft's lines that count towards its total become one pseudo
+    position per rate trade; a trade whose lines carry a Mindesteinsatz
+    top-up keeps the minimum that top-up met (its lines with it come to the
+    floor exactly). Lines that are not in the total (options, alternatives
+    not chosen, Bedarfspositionen) take no part and keep their place. The
+    existing lines keep their order, the new ones follow, and a top-up goes
+    after the last line of its trade.
+    """
+    sfx = tuple({suffix, E.SETUP_MERGE_SUFFIX})
+    pseudo: dict[str, dict] = {}
+    for ln in existing:
+        if not counts(ln):
+            continue
+        rt = line_rate_trade(ln)
+        p = pseudo.setdefault(rt, {"result": {"job": {"trade": rt, "rate_trade": rt}},
+                                   "lines": [], "excluded": []})
+        role = stored_role(ln, sfx)
+        if role:
+            ln["line_role"] = role
+        p["lines"].append(ln)
+    for rt, p in pseudo.items():
+        if any(ln.get("line_role") == E.ROLE_MIN_CALLOUT for ln in p["lines"]):
+            p["result"]["min_callout_net"] = E.printed_net(p["lines"])
+    olds = list(pseudo.values())
+    positions = olds + parts
+    report = merge(positions, suffix=suffix, min_label=min_label)
+    kept = {id(ln) for p in positions for ln in p["lines"]}
+    out = [ln for ln in existing if id(ln) in kept or not counts(ln)]
+    for p in parts:
+        out.extend(p["lines"])
+    for i, extra in sorted(report["extra"].items()):
+        for top in extra:
+            rt = _trade(positions[i]["result"])
+            at = max((k for k, ln in enumerate(out) if line_rate_trade(ln) == rt
+                      and counts(ln)), default=len(out) - 1)
+            out.insert(at + 1, top)
+    return out, report

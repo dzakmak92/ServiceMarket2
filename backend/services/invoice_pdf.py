@@ -303,6 +303,11 @@ def render_invoice_pdf(invoice: dict) -> bytes:
 
     if invoice.get("due_date"):
         meta.append(f"<b>Fällig am:</b> {invoice['due_date'].strftime('%d.%m.%Y')}")
+    # Wave E P02: the Skonto carried from the accepted quote (migration 088).
+    from services.quote_model import invoice_skonto
+    sk = invoice_skonto(invoice)
+    if sk:
+        meta.append(f"<b>Skonto:</b> {_pct(sk[0])} % bei Zahlung bis {sk[1].strftime('%d.%m.%Y')}")
     # Both when both are set: either satisfies § 14 Abs. 4 Nr. 2 UStG (DE),
     # and a customer's bookkeeper looks for whichever they expect.
     if pro.get("vat_id"):

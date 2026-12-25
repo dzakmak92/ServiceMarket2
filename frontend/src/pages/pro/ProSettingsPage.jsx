@@ -7,6 +7,7 @@ import api, { apiBase, formatError } from '../../api/client';
 import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
 import PriceIndexSetting from '../../components/pro/PriceIndexSetting';
+import SkontoSetting from '../../components/pro/SkontoSetting';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel, PILOT } from '../../utils/tier';
@@ -755,6 +756,9 @@ export default function ProSettingsPage() {
                       data-testid="invoice-footer-input"
                     />
                   </div>
+
+                  {/* Default Skonto for new quotes (Wave E P02). Saved on its own. */}
+                  <SkontoSetting />
 
                   {/* ─── White-label: logo + template ─── */}
                   <WhiteLabelSection t={t} proProfile={proProfile} reload={fetchProProfile} />

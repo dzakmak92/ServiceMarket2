@@ -188,6 +188,9 @@ GEBAEUDE_FORMS: dict[str, list] = {
                    ("fbh", "Fußbodenheizung (Niedertemperatur)")],
           default="heizkoerper",
           material_uplift={"fbh": (-0.35, -0.20)},
+          # Wave E P09a: the unit is what is cheaper, not the Fundament or the
+          # installation material.
+          material_uplift_ops={"fbh": ["geraet"]},
           help_de="Heizkörper brauchen eine höhere Vorlauftemperatur und meist ein größeres Gerät."),
         # Reasoned: the unit is two thirds of the material; a size step
         # moves its price by roughly 10-25 %.
@@ -197,6 +200,7 @@ GEBAEUDE_FORMS: dict[str, list] = {
                    ("gross", "13 bis 16 kW")],
           default="mittel",
           material_uplift={"klein": (-0.15, -0.05), "gross": (0.10, 0.25)},
+          material_uplift_ops={"klein": ["geraet"], "gross": ["geraet"]},
           help_de="Richtwert bis zur Heizlastberechnung."),
         Q("wp_altanlage", "Altanlage", "choice", affects="variant",
           options=[("kessel", "Gas- oder Ölkessel ohne Tank"),
@@ -205,12 +209,68 @@ GEBAEUDE_FORMS: dict[str, list] = {
           default="kessel",
           note_if={"oeltank": "oeltank_nicht_enthalten"},
           drops={"keine": ["demontage"]}),
-        # 42watt.de "Photovoltaik Kosten" (11/2026): Zählerschrank 1,500-5,000
-        # EUR. The same cabinet work a heat pump's meter needs; on this job's
-        # ≈16,850 EUR of material that is +9..30 %.
+        # Wave E P09a (elektrik-03, heizung-01): was a material uplift of
+        # +9..30 % on every material line (+1,089..+11,880 EUR, read off a PV
+        # Zählerschrank price). Now the work itself: enpal.de "Wärmepumpe
+        # Kosten" (14.12.2026, VAT not stated) "Zählerschrank/Zählerplatz
+        # 500-2.500 €", at the electrician's rate (op `zaehlerplatz`).
         Q("wp_zaehler", "Zählerschrank muss ertüchtigt werden", "bool",
-          affects="variant", default=False,
-          material_uplift={"True": (0.09, 0.30)}),
+          affects="variant", default=False, adds={"True": ["zaehlerplatz"]}),
+        # Wave E P09a (elektrik-03): enpal "Elektrische Anpassungen 300-
+        # 1.200 €", split out of the installation line so that a customer's
+        # own electrician can take it.
+        Q("wp_elektro", "Elektroanschluss der Wärmepumpe", "choice", affects="variant",
+          options=[("wir", "Durch uns, inklusive Elektriker"),
+                   ("kunde", "Durch den eigenen Elektriker des Auftraggebers")],
+          default="wir", drops={"kunde": ["elektro_wp"]}),
+        # Wave E P09a (heizung-04): the heat source. Ground and water need no
+        # outdoor Fundament but a borehole, a collector field or two wells,
+        # and the brine or well circuit into the house.
+        #  · Tiefenbohrung: daibau.at Wärmepumpen (19.12.2025, gross) 50-120
+        #    €/m; enpal 50-80 €/m → 45-100 €/m net (op `bohrung`, per metre).
+        #  · Flächenkollektor: daibau 200 m² 6.700-12.000 € (gross) → 28-60
+        #    €/m² (op `kollektor`).
+        #  · Wasser-Wasser: daibau "zwei 60 m tiefe Brunnen 6.000-14.000 €"
+        #    (gross) → 5,000-14,000 (op `brunnen`).
+        #  · The circuit lines into the house are reasoned (8-14 h, 800-1,800
+        #    EUR for brine; 6-10 h, 600-1,400 EUR for a well pump circuit).
+        # Bands per answer (heizung.waermepumpe.band_by_answer): enpal
+        # Erdwärme 35.000-57.000, Wasser-Wasser 42.000-68.000 (DE, VAT not
+        # stated); daibau Sole-Wasser 18.000-49.000, Wasser-Wasser 18.000-
+        # 45.000 (AT, gross).
+        Q("wp_quelle", "Wärmequelle", "choice", affects="variant",
+          options=[("luft", "Luft (Außengerät)"),
+                   ("sole_bohrung", "Erdwärme mit Tiefenbohrung"),
+                   ("sole_kollektor", "Erdwärme mit Flächenkollektor"),
+                   ("wasser", "Grundwasser (Brunnen)")],
+          default="luft",
+          drops={"sole_bohrung": ["fundament"], "sole_kollektor": ["fundament"],
+                 "wasser": ["fundament"]},
+          adds={"sole_bohrung": ["bohrung", "sole_anbindung"],
+                "sole_kollektor": ["kollektor", "sole_anbindung"],
+                "wasser": ["brunnen", "brunnen_anbindung"]},
+          help_de="Bohrung und Brunnen brauchen in der Regel eine behördliche Genehmigung."),
+        Q("wp_bohrtiefe", "Bohrmeter gesamt (bei Tiefenbohrung)", "number", unit="m",
+          affects="variant", default=100),
+        Q("wp_kollektor", "Kollektorfläche (bei Flächenkollektor)", "number", unit="m2",
+          affects="variant", default=200),
+        # Wave E P09a (heizung-02): what test.de and the VZ found missing
+        # from most offers. Heizlast: the VZ's Verfahren B "zzgl. 400-600 €"
+        # (the same hours as `heizung.hydraulischer_abgleich`). Heizkörper:
+        # clean-invoice Typ 22 inkl. Montage 350-650 € gross per radiator.
+        # Puffer: enpal "Anpassung Heizkreis (Pufferspeicher, Hydraulik)
+        # 1.000-3.000 €". The Warmwasserspeicher is split out of the unit
+        # line at the same total (reasoned 1,500-2,500 of it).
+        Q("wp_heizlast", "Raumweise Heizlastberechnung mitbeauftragen", "bool",
+          affects="variant", default=False, adds={"True": ["heizlast"]}),
+        Q("wp_heizkoerper", "Heizkörper, die gegen größere getauscht werden", "number",
+          unit="Stk", affects="variant", default=0),
+        Q("wp_puffer", "Pufferspeicher einbauen", "bool", affects="variant",
+          default=False, adds={"True": ["puffer"]}),
+        Q("wp_warmwasser", "Warmwasserspeicher", "choice", affects="variant",
+          options=[("neu", "Neuer Warmwasserspeicher"),
+                   ("bestand", "Vorhandener Speicher bleibt oder eigene Lösung")],
+          default="neu", drops={"bestand": ["speicher"]}),
     ],
 
     "heizung.kaminofen": [
@@ -232,11 +292,15 @@ GEBAEUDE_FORMS: dict[str, list] = {
           options=[("vorhanden", "Anschlussöffnung mit Wandfutter vorhanden"),
                    ("neu", "Kamin muss angebohrt werden, neues Wandfutter")],
           default="vorhanden",
-          uplift={"neu": (0.15, 0.30)}, material_uplift={"neu": (0.10, 0.25)}),
+          uplift={"neu": (0.15, 0.30)}, material_uplift={"neu": (0.10, 0.25)},
+          # Wave E P09a: the Wandfutter is connection material, not the
+          # Bodenplatte in front of the stove.
+          material_uplift_ops={"neu": ["anschluss"]}),
         Q("ko_rohr", "Rauchrohr", "choice", affects="variant",
           options=[("kurz", "Kurz und gerade"), ("lang", "Länger oder mit Bögen")],
           default="kurz",
-          uplift={"lang": (0.10, 0.25)}, material_uplift={"lang": (0.15, 0.35)}),
+          uplift={"lang": (0.10, 0.25)}, material_uplift={"lang": (0.15, 0.35)},
+          material_uplift_ops={"lang": ["anschluss"]}),
     ],
 
     # ══ Solar (hidden trade) ════════════════════════════════════════════
@@ -254,7 +318,16 @@ GEBAEUDE_FORMS: dict[str, list] = {
         # the typical 10 kWp the job's material is ≈7,000 EUR, so +21..71 %.
         Q("pv_zaehler", "Zählerschrank muss erneuert werden", "bool",
           affects="variant", default=False,
-          material_uplift={"True": (0.21, 0.71)}),
+          material_uplift={"True": (0.21, 0.71)},
+          # Wave E P09b: scoped to the three material lines it was fitted on,
+          # so it does not also scale the battery (`pv_speicher_kwh`). The
+          # same lines as before, so no price moves.
+          material_uplift_ops={"True": ["montage_system", "module", "dc_ac"]}),
+        # Wave E P09b (elektrik-01): the battery with the new system, priced
+        # per kWh on the `speicher` line (wide3.py). Default 0: no battery,
+        # as the band was checked.
+        Q("pv_speicher_kwh", "Batteriespeicher dazu (kWh, 0 = ohne)", "number",
+          unit="kWh", affects="variant", default=0),
     ],
 
     # ══ Metallbau (hidden trade) ════════════════════════════════════════

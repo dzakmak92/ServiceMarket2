@@ -48,8 +48,12 @@ ELEKTRIK_DEEP = [
             options=[("fi_faellt", "FI fällt"), ("kein_strom", "Kein Strom in einem Raum"),
                      ("teilausfall", "Teilausfall"), ("flackern", "Flackern")],
             default="fi_faellt"),
+          # Wave E P10 (elektrik-05): the evening and Saturday slot the
+          # engine prices (NOTDIENST_FACTORS_BY_TRADE AT elektrik, P03), with
+          # the Sanitär jobs' labels. Structure only; the DE fit is P05's.
           Q("zeit", "Einsatzzeit", "choice", affects="variant",
-            options=[("regulaer", "Werktag"), ("nacht_sonntag", "Nacht/Sonntag")],
+            options=[("regulaer", "Werktag 7-17 Uhr"), ("abend", "Abend/Samstag"),
+                     ("nacht_sonntag", "Nacht oder Sonn-/Feiertag")],
             default="regulaer", note_if={"nacht_sonntag": "nacht_zuschlag"}),
           Q_ALTANLAGE],
       # No "Anfahrt" operation (elek-15): the setup line is the Anfahrt,
@@ -141,10 +145,37 @@ ELEKTRIK_DEEP = [
                      options=[("deckenleuchte", "Deckenleuchte"),
                               ("haengeleuchte", "Hängeleuchte")], default="deckenleuchte"),
                    Q("anzahl", "Anzahl", "number", unit="Stk", default=1, affects="qty"),
-                   Q_HOEHE],
+                   Q_HOEHE,
+                   # Wave E P10 (elektrik-14): outside, a new feed and a
+                   # motion detector. The feed as `aussensteckdose.leitung`
+                   # (0.08-0.15 h, 2-4 EUR per lfm, per Leuchte) and its wall
+                   # penetration as `aussensteckdose.durchfuehrung`. The
+                   # detector from elektroklar.at (2026, inkl. USt): "Dimmer
+                   # oder Bewegungsmelder einbauen 99 €" against "Lampe ...
+                   # montieren 69 €", the 30 EUR gross = 25 net between them
+                   # as 0.15-0.30 h and 5-15 EUR of material (stated).
+                   Q("lm_ort", "Montageort", "choice", affects="variant",
+                     options=[("innen", "Innen"), ("aussen", "Außen an der Fassade")],
+                     default="innen", note_if={"aussen": "leuchte_aussen"}),
+                   Q("lm_zuleitung", "Anschluss an der Stelle vorhanden?", "bool",
+                     affects="variant", default=True,
+                     adds={False: ["zuleitung"]}),
+                   Q("lm_entfernung", "Leitungslänge je Leuchte, wenn kein Anschluss da ist",
+                     "number", unit="lfm", default=5, affects="variant"),
+                   Q("lm_durchbruch", "Wanddurchführung nötig?", "bool", affects="variant",
+                     default=False, adds={True: ["durchfuehrung"]},
+                     note_if={True: "mauerdurchbruch"}),
+                   Q("lm_bewegungsmelder", "Mit Bewegungsmelder?", "bool", affects="variant",
+                     default=False, adds={True: ["bewegungsmelder"]})],
       operations=[Op("montage", "Montieren und anschließen", "Stk", (0.3, 0.5)),
                   Op("material", "Kleinmaterial", "Stk", (0.0, 0.0), kind="material",
-                     material_per_unit=(5, 18))]),
+                     material_per_unit=(5, 18)),
+                  Op("zuleitung", "Zuleitung verlegen", "lfm", (0.08, 0.15),
+                     material_per_unit=(2, 4), qty_from="each:lm_entfernung", optional=True),
+                  Op("durchfuehrung", "Wanddurchführung herstellen", "Stk", (0.5, 1.0),
+                     debris_kg_per_unit=(3, 10), optional=True),
+                  Op("bewegungsmelder", "Bewegungsmelder setzen und einstellen", "Stk",
+                     (0.15, 0.30), material_per_unit=(5, 15), optional=True)]),
 
     # New in Wave C (elek-13, REPORT 4.2 "new job einbauspots"). Review: per
     # spot 0.2-0.35 h and 3-8 EUR Kleinmaterial, incl. the Bohrung — split
@@ -179,18 +210,37 @@ ELEKTRIK_DEEP = [
                      material_per_unit=(12.6, 53.2), qty_from="once", optional=True)]),
 
     # Per piece (E5). The AT legal note is in export.py (elek-12).
+    # Wave E P10 (handwerker_klein-10): a battery detector is screwed to the
+    # ceiling, which is Montage work. It is priced at the Montage rate, with
+    # the Montage Mindesteinsatz (AT 85-95 instead of 150-170): one detector
+    # was 160 EUR net. Material 10-25 (smartzone.de, 19.10.2026: detectors
+    # "ab etwa 10 €", Ei650 20, Hekatron 25); the Funk-vernetzt detector keeps
+    # the old 18-55 through its answer (pricing.py). The 230-V detector adds
+    # the connection at the Elektrik rate (`rate_trade` on the line), as
+    # `leuchte_montieren.montage` (0.3-0.5 h). The band's low end follows the
+    # Montage rate: 35 -> 25 AT, 38 -> 25 DE (at the app-open five detectors
+    # the default is 28-33 net each before the Mindesteinsatz; stated).
     J(key="elektrik.rauchmelder", trade="elektrik", group=G, segment=S, messy=False,
-      label_de="Rauchwarnmelder montieren", unit="Stk",
+      label_de="Rauchwarnmelder montieren", unit="Stk", rate_trade="montage",
       setup_hours=(0.18, 0.32), typical_size=(2, 8),
-      market_band_at=(35, 95), market_band_de=(38, 100), band_basis="per_unit",
+      market_band_at=(25, 95), market_band_de=(25, 100), band_basis="per_unit",
       confidence="medium", note_keys=["rauchmelder_pflicht"],
       guided_form=[Q("anzahl", "Anzahl Räume", "number", unit="Stk", default=3,
                      affects="qty"),
                    Q("vernetzt", "Funkvernetzt?", "bool", affects="variant",
-                     default=False)],
+                     default=False),
+                   Q("rm_versorgung", "Stromversorgung", "choice", affects="variant",
+                     options=[("batterie", "Batterie (10-Jahres-Batterie)"),
+                              ("230v", "230 V, fest angeschlossen")],
+                     default="batterie", adds={"230v": ["anschluss_230v"]},
+                     material_uplift={"230v": (0.80, 1.20)},
+                     material_uplift_ops={"230v": ["melder"]},
+                     note_if={"230v": "rauchmelder_230v"})],
       operations=[Op("montage", "Montage und Funktionstest", "Stk", (0.14, 0.26)),
                   Op("melder", "Rauchwarnmelder", "Stk", (0.0, 0.0), kind="material",
-                     material_per_unit=(18, 55))]),
+                     material_per_unit=(10, 25)),
+                  Op("anschluss_230v", "230-V-Anschluss des Melders (Elektrofachkraft)", "Stk",
+                     (0.3, 0.5), rate_trade="elektrik", optional=True)]),
 
     # elek-03 / calc-10. The distance to the board was recorded and priced
     # nothing; it is now the metres of the Zuleitung, 0.08-0.15 h and 2-4 EUR
@@ -230,7 +280,9 @@ ELEKTRIK_DEEP = [
     # (1.5-3 h, 60-150 EUR incl. LS 3-polig). Default 165 net at elektroklar
     # (Herd 129 + Anfahrt 69 gross); auftragsglueck 80-150 gross; alboush 169.
     J(key="elektrik.herdanschluss", trade="elektrik", group=G, segment=S,
-      messy=False, label_de="Herd- oder Kochfeldanschluss", unit="Stk",
+      # Wave E P10 (elektrik-21): Geschirrspüler und Waschmaschine are an
+      # answer of `geraet` now (elektrik_gold.apply, pricing.py).
+      messy=False, label_de="Herd, Kochfeld oder Geschirrspüler anschließen", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(90, 260), market_band_de=(95, 280), band_basis="total",
       confidence="medium",
@@ -280,7 +332,7 @@ ELEKTRIK_DEEP = [
     # elektroklar 11 kW ohne Gerät 990-1,490 gross = 825-1,242 net.
     # Confidence "medium", not "high" (int-07, elek-18).
     J(key="elektrik.wallbox", trade="elektrik", group=G, segment=S,
-      label_de="Wallbox installieren (11 kW)", unit="Stk",
+      label_de="Wallbox installieren (11 oder 22 kW)", unit="Stk",
       setup_hours=(0.6, 1.2), typical_size=(1, 1),
       market_band_at=(500, 1500), market_band_de=(550, 1600), band_basis="total",
       confidence="medium",
@@ -301,7 +353,26 @@ ELEKTRIK_DEEP = [
           Q("fi_vorhanden", "FI Typ A/B vorhanden?", "bool", affects="variant",
             default=False, note_if={False: "fi_typ_b"}),
           Q("liefern", "Wallbox mitliefern?", "bool", affects="variant",
-            default=False, note_if={False: "wallbox_bauseits"})],
+            default=False, note_if={False: "wallbox_bauseits"}),
+          # Wave E P10 (elektrik-04). ADAC (18.11.2026, VAT not stated):
+          # "Standfüße oder Montagestelen ... zwischen 400 und 1000 Euro",
+          # the Stele line; Mehrfamilienhaus/Tiefgarage 1,045-5,200 (a 2022
+          # sample cited in the 2026 article), the band for that answer;
+          # an old Zählerschrank is the "hoher Aufwand" case, offered as its
+          # own job (note target). 22 kW: no page prices the larger cable,
+          # so the answer prints the Netzbetreiber's consent and no price.
+          Q("wb_montage", "Montage", "choice", affects="variant",
+            options=[("wand", "An der Wand"), ("stele", "Auf einer Stele bzw. einem Standfuß")],
+            default="wand", adds={"stele": ["stele"]}),
+          Q("wb_leistung", "Ladeleistung", "choice", affects="note",
+            options=[("11", "11 kW"), ("22", "22 kW")], default="11",
+            note_if={"22": "wallbox_22kw"}),
+          Q("wb_objekt", "Gebäude", "choice", affects="note",
+            options=[("efh", "Einfamilien- oder Reihenhaus"),
+                     ("mfh", "Mehrparteienhaus oder Tiefgarage")],
+            default="efh", note_if={"mfh": "wallbox_mfh"}),
+          Q("wb_zaehlerschrank_alt", "Zählerschrank älter als etwa 30 Jahre?", "bool",
+            affects="note", default=False, note_if={True: "zaehlerschrank_alt"})],
       operations=[Op("zuleitung", "Zuleitung 5×6 mm² verlegen", "lfm", (0.12, 0.20),
                      material_per_unit=(7, 9), qty_from="each:entfernung"),
                   # Split from one "Absicherung und FI" line with 0.8-1.6 h and
@@ -316,7 +387,18 @@ ELEKTRIK_DEEP = [
                   Op("geraet", "Wallbox (Gerät) 11 kW liefern", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(450, 900), optional=True),
                   Op("inbetriebnahme", "Inbetriebnahme, Messung, Anmeldung", "Stk",
-                     (0.8, 1.5))]),
+                     (0.8, 1.5)),
+                  Op("stele", "Montagestele bzw. Standfuß", "Stk", (0.0, 0.0),
+                     kind="material", material_per_unit=(400, 1000), optional=True),
+                  # elektroklar.at (2026, inkl. USt): "Wallbox-Check vor Ort
+                  # (Machbarkeit und Angebot) 69 €, bei Auftrag
+                  # gutgeschrieben" = 57.50 net, Anfahrt included: an unticked
+                  # line of 0.63 h at the AT mid rate, outside every uplift.
+                  Op("vorab_check", "Wallbox-Check vor Ort (Machbarkeit und Angebot)", "Stk",
+                     (0.63, 0.63), qty_from="once", uplift_exempt=True, optional=True),
+                  # elektrik-18: unticked, as on `verteiler_klein`.
+                  Op("uess", "Überspannungsschutz Typ 1+2", "Stk", (0.5, 0.5),
+                     material_per_unit=(120, 300), qty_from="once", optional=True)]),
 
     # ── Verteiler und Sanierung ──────────────────────────────────────
     # elek-06. Every new circuit carried FI-level time and material (0.8-1.6
@@ -334,13 +416,24 @@ ELEKTRIK_DEEP = [
       confidence="medium", note_keys=["abschaltung", "e_befund"],
       guided_form=[Q("stromkreise", "Neue Stromkreise", "number", unit="Stk",
                      default=2, affects="variant"),
+                   # Wave E P10 (elektrik-12): "nur FI nachrüsten" is a job
+                   # of its own size. Structure only; the FI price fit is P05's.
+                   Q("vk_arbeit", "Arbeit", "choice", affects="variant",
+                     options=[("stromkreise", "Neue Stromkreise setzen"),
+                              ("nur_fi", "Nur FI-Schutzschalter nachrüsten")],
+                     default="stromkreise", drops={"nur_fi": ["montage"]}),
                    Q("platz", "Platz im Verteiler?", "bool", affects="note",
                      default=True, note_if={False: "verteiler_erweiterung"})],
       operations=[Op("fi", "FI-Schutzschalter nachrüsten", "Stk", (1.0, 1.5),
                      material_per_unit=(45, 110)),
                   Op("montage", "Leitungsschutzschalter setzen und verdrahten", "Stk",
                      (0.3, 0.5), material_per_unit=(8, 25), qty_from="each:stromkreise"),
-                  Op("pruefung", "Prüfung und Beschriftung", "Stk", (0.4, 0.7))]),
+                  Op("pruefung", "Prüfung und Beschriftung", "Stk", (0.4, 0.7)),
+                  # Wave E P10 (elektrik-18): unticked, as `verteiler.uess`
+                  # (0.5 h); material 120-300, the top only raised against
+                  # online retail prices (elektrik_gold.UEBERSPANNUNGSSCHUTZ).
+                  Op("uess", "Überspannungsschutz Typ 1+2", "Stk", (0.5, 0.5),
+                     material_per_unit=(120, 300), qty_from="once", optional=True)]),
 
     # elek-05. Labour x0.75 since Wave B. Wave C: the option labels were one
     # step off (the default read "Gehoben"); ÜSS once per job (review:
@@ -361,7 +454,22 @@ ELEKTRIK_DEEP = [
             options=[("basic", "Einfach"), ("standard", "Standard"),
                      ("premium", "Gehoben / Smart Home")], default="standard"),
           Q("rueckbau", "Altinstallation zurückbauen?", "bool", affects="variant",
-            default=False)],
+            default=False),
+          # Wave E P10 (elektrik-16): `leitung_verlegen/untergrund`'s ranges
+          # (pricing.py), scoped to the chase and its closing (P03).
+          Q("wn_untergrund", "Wandaufbau", "choice", affects="variant",
+            options=[("gipskarton", "Gipskarton"), ("ziegel", "Ziegel"),
+                     ("beton", "Beton")],
+            default="ziegel",
+            uplift={"gipskarton": (-0.25, -0.15), "beton": (0.35, 0.70)},
+            uplift_ops={"gipskarton": ["schlitze", "verschliessen"],
+                        "beton": ["schlitze", "verschliessen"]}),
+          # In a Kabelkanal nobody cuts a chase; how many metres of Kanal a
+          # flat takes has no source, so it is measured and the note says so.
+          Q("wn_verlegung", "Verlegung", "choice", affects="variant",
+            options=[("unterputz", "Unterputz"), ("kanal", "Aufputz im Kabelkanal")],
+            default="unterputz", drops={"kanal": ["schlitze", "verschliessen"]},
+            note_if={"kanal": "kanal_nach_aufmass"})],
       # elek-05: labour x0.75, giving about 120-130 EUR/m² (elektroklar 2026:
       # 120-180 EUR/m² gross; EnBW 02/2026 Altbau 60-150). At the sourced AT
       # Elektrik rate (68-115) the old hours priced 184 EUR/m² against 85-180.
@@ -422,6 +530,8 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Gegensprech-/Videoanlage tauschen", unit="Stk",
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
       market_band_at=(450, 1400), market_band_de=(480, 1500), band_basis="total",
+      # Wave E P10 (elektrik-21): the repair's band (elektroklar, see gs_umfang).
+      band_by_answer={"gs_umfang": {"reparatur": {"AT": (131, 216), "DE": None}}},
       confidence="low", note_keys=["bestandsleitung_nutzbar"],
       guided_form=[Q("parteien", "Anzahl Parteien", "number", unit="Stk", default=1,
                      affects="variant",
@@ -429,7 +539,18 @@ ELEKTRIK_DEEP = [
                    Q("leitung", "Bestandsleitung nutzbar?", "choice", affects="note",
                      options=[("ja", "Ja"), ("nein", "Nein"), ("unbekannt", "Unbekannt")],
                      default="unbekannt", note_if={"nein": "neue_leitung_noetig",
-                                                   "unbekannt": "bestandsleitung_nutzbar"})],
+                                                   "unbekannt": "bestandsleitung_nutzbar"}),
+                   # Wave E P10 (elektrik-21). elektroklar.at (2026, inkl.
+                   # USt): "Klingel oder Gegensprechanlage reparieren 89 bis
+                   # 189 €" plus the Anfahrt 69 once = 131-216 net, the band
+                   # for the answer. The repair line is that range less the
+                   # setup at the AT mid rate (stated, confidence low).
+                   Q("gs_umfang", "Umfang", "choice", affects="variant",
+                     options=[("tausch", "Anlage tauschen"), ("reparatur", "Anlage reparieren")],
+                     default="tausch",
+                     drops={"reparatur": ["demontage", "aussenstation", "innenstation",
+                                          "inbetriebnahme"]},
+                     adds={"reparatur": ["reparatur"]})],
       operations=[Op("demontage", "Altanlage demontieren", "Stk", (0.5, 1.0),
                      debris_kg_per_unit=(3, 8), debris_type="metall"),
                   Op("aussenstation", "Außenstation setzen und anschließen", "Stk",
@@ -437,5 +558,7 @@ ELEKTRIK_DEEP = [
                   Op("innenstation", "Innenstation je Partei", "Stk", (0.4, 0.8),
                      material_per_unit=(60, 250), qty_from="each:parteien"),
                   Op("inbetriebnahme", "Inbetriebnahme und Funktionsprüfung", "Stk",
-                     (0.5, 1.0))]),
+                     (0.5, 1.0)),
+                  Op("reparatur", "Fehlersuche, Reparatur und Funktionsprüfung", "Stk",
+                     (0.5, 1.0), material_per_unit=(10, 30), optional=True)]),
 ]

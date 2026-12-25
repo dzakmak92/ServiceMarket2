@@ -285,6 +285,9 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # "Holzfassade oder Zaun lasieren" — a fence has no storeys and is not
     # broom-clean. It is reached from the ground, which is what `hoehe` says.
     "maler.holzschutz":            ("umfeld", "hoehe"),
+    # Wave E P06-data-maler-geruest: outside work reached from the ground, a ladder or a lift.
+    "maler.metall_lackieren":      ("umfeld", "hoehe"),
+    "maler.dachuntersicht":        ("umfeld", "hoehe"),
 
     # ── Fliesen: one of them is outdoors on the ground ──
     "fliesen.terrasse":            ("flaeche", "grundstueck"),
@@ -370,7 +373,37 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     "heizung.thermostatventile":   ("none", "gebaeude"),
     "heizung.hydraulischer_abgleich": ("none", "gebaeude"),
     "boiler.entkalken":            ("none", "gebaeude"),
+    # Wave E P09b: the battery is set in the cellar, garage or utility room
+    # (the solar trade has no building axis); the PV check is a measurement at the inverter and the
+    # strings; the cleaning is the cleaning trade's dirt on the roof's
+    # access; Solarthermie is roof work like the solar trade.
+    "solar.speicher_nachruesten":  ("none", "none"),
+    "elektrik.pv_check":           ("none", "none"),
+    "solar.pv_reinigung":          ("verschmutzung", "dach"),
+    "heizung.solarthermie":        ("umfeld", "dach"),
 }
+
+# Wave E P12-data-dach-bau: outside work is slowed by what is round the
+# building and by how high it is, not by an occupied flat; a grave has
+# neither axis (the default uplift is folded into its hours, the price is
+# the same).
+JOB_AXES.update({
+    "dach.rinne_reinigen":          ("umfeld", "hoehe"),
+    "putz.fassade_verputzen":       ("umfeld", "hoehe"),
+    "daemmung.kerndaemmung":        ("umfeld", "hoehe"),
+    "vordach.montage":              ("umfeld", "hoehe"),
+    "ueberdachung.terrassendach":   ("umfeld", "grundstueck"),
+    "ueberdachung.carport":         ("umfeld", "grundstueck"),
+    "ueberdachung.lamellenpergola": ("umfeld", "grundstueck"),
+    "montage.ueberdachung_bausatz": ("umfeld", "grundstueck"),
+    "maurer.kellerabdichtung_aussen": ("umfeld", "grundstueck"),
+    "beton.bodenplatte":            ("umfeld", "grundstueck"),
+    "abriss.gebaeude":              ("umfeld", "grundstueck"),
+    "steinmetz.grabmal_neu":        ("none", "none"),
+    "steinmetz.nachbeschriftung":   ("none", "none"),
+    "steinmetz.grabmal_abbau":      ("none", "none"),
+})
+# end Wave E P12-data-dach-bau
 
 # Jobs added after the Wave C merge were fitted to their bands with no hidden
 # condition uplift in the price, so there is nothing to fold into their hours
@@ -379,7 +412,66 @@ FITTED_WITHOUT_HIDDEN_UPLIFT = {
     "klima.split_montage", "klima.wartung", "heizung.notdienst_ausfall",
     "heizung.entlueften_check", "heizung.thermostatventile",
     "heizung.hydraulischer_abgleich", "boiler.entkalken",
+    # Wave E P03 (handwerker_klein-02): a Regiestunde is priced per hour
+    # ordered, so its quantity is the time itself; folding the old default
+    # uplift in billed 1.185 h for every hour (55.10 against a 46.50 rate).
+    "montage.stunde",
+    # Wave E P09b: fitted to their bands with no hidden uplift.
+    "solar.speicher_nachruesten", "elektrik.pv_check",
 }
+# Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
+# flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
+JOB_AXES.update({
+    "heizung.wartung":            ("none", "gebaeude"),
+    "heizung.oeltank_entsorgen":  ("none", "gebaeude"),
+    "heizung.heizungspruefung":   ("none", "gebaeude"),
+})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= {
+    "heizung.wartung", "heizung.oeltank_entsorgen", "heizung.heizungspruefung"}
+
+# Wave E P08-data-sanitaer: the service and plant-room jobs of
+# sanitaer_gold_b.py are not slowed by an occupied flat (as the drains and
+# the Thermenwartung above), and their hours were fitted to their bands with
+# no hidden condition uplift, so there is nothing to fold.
+_P08_SERVICE = (
+    "sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung", "sanitaer.rueckstausicherung",
+    "sanitaer.rueckstau_wartung", "sanitaer.enthaertung", "sanitaer.enthaertung_wartung",
+    "sanitaer.legionellenpruefung", "sanitaer.leckortung", "sanitaer.durchlauferhitzer",
+    # sanitaer_gold_a.py: a valve, a trap or a tap seal, as the tap swap above.
+    "sanitaer.eckventil", "sanitaer.siphon", "sanitaer.armatur_reparatur",
+)
+JOB_AXES.update({k: ("none", "gebaeude") for k in _P08_SERVICE})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_P08_SERVICE)
+
+# ── Wave E P14-data-service (service_gold.py) ───────────────────────────
+# A monthly flat rate, an hour of cleaning or carrying sold by the hour, a
+# piano, a rented storage area, a wasp nest and the hidden backlog jobs: the
+# building's condition does not slow any of them, and where the access
+# matters (the nest's place, the piano's floors) the job asks it itself. The
+# rug is washed off site: its dirt matters, the stairs do not.
+JOB_AXES.update({
+    "hausmeister.pauschale_we":        ("none", "none"),
+    "reinigung.haushalt_regelmaessig": ("none", "none"),
+    "schaedlinge.wespennest":          ("none", "none"),
+    "umzug.klavier":                   ("none", "none"),
+    "umzug.einlagerung":               ("none", "none"),
+    "umzug.helfer_kleintransport":     ("none", "none"),
+    "reinigung.teppichwaesche":        ("verschmutzung", "none"),
+    "reinigung.sonderreinigung":       ("none", "none"),
+    "schaedlinge.taubenabwehr":        ("none", "none"),
+    "gastro.fettabscheider_wartung":   ("none", "none"),
+    "brandschutz.feuerloescher_wartung": ("none", "none"),
+    "reinigung.hartboden_grund":       ("none", "none"),
+})
+# Fitted to their bands with no hidden uplift (service_gold.py).
+FITTED_WITHOUT_HIDDEN_UPLIFT |= {
+    k for k, v in JOB_AXES.items() if v == ("none", "none") and k in (
+        "hausmeister.pauschale_we", "reinigung.haushalt_regelmaessig",
+        "schaedlinge.wespennest", "umzug.klavier", "umzug.einlagerung",
+        "umzug.helfer_kleintransport", "reinigung.sonderreinigung",
+        "schaedlinge.taubenabwehr", "gastro.fettabscheider_wartung",
+        "brandschutz.feuerloescher_wartung", "reinigung.hartboden_grund")}
+# ── end Wave E P14-data-service ──
 
 
 def axes_for(job) -> tuple[str, str]:

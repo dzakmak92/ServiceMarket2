@@ -404,6 +404,34 @@ class PriceIndexIn(BaseModel):
     opt_in: bool
 
 
+class SkontoIn(BaseModel):
+    """The business's default Skonto (Wave E P02, calc_tool-11). Both null
+    switches it off. New quotes start with it; each quote can override it."""
+    model_config = ConfigDict(extra="forbid")
+    skonto_pct: Optional[float] = Field(default=None, gt=0, lt=100)
+    skonto_days: Optional[int] = Field(default=None, ge=1, le=180)
+
+
+@router.get("/pro/skonto")
+async def get_skonto(user: dict = Depends(get_current_user)):
+    row = await pg.fetchrow(
+        "select skonto_pct, skonto_days from pro_profiles where id = $1",
+        await require_pro_id(user))
+    return {"skonto_pct": (row or {}).get("skonto_pct"),
+            "skonto_days": (row or {}).get("skonto_days")}
+
+
+@router.put("/pro/skonto")
+async def set_skonto(body: SkontoIn, user: dict = Depends(get_current_user)):
+    if (body.skonto_pct is None) != (body.skonto_days is None):
+        raise HTTPException(400, "Skonto braucht einen Prozentsatz und eine Frist in Tagen.")
+    row = await pg.fetchrow(
+        "update pro_profiles set skonto_pct = $2, skonto_days = $3 where id = $1 "
+        "returning skonto_pct, skonto_days",
+        await require_pro_id(user), body.skonto_pct, body.skonto_days)
+    return {"skonto_pct": row["skonto_pct"], "skonto_days": row["skonto_days"]}
+
+
 @router.get("/pro/price-index")
 async def get_price_index_opt_in(user: dict = Depends(get_current_user)):
     """Whether this business contributes to the pooled price index (086)."""

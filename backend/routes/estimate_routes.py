@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, timedelta
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -45,6 +45,7 @@ from services import catalogue_i18n
 from services import estimate_breakdown
 from services import estimate_merge
 from services import estimator
+from services import estimate_links, estimate_package  # Wave E P04
 from services import price_index
 from services import region as region_mod
 from services import tax_rules
@@ -60,6 +61,34 @@ COUNTRY_PATTERN = "^(AT|DE)$"
 # words. These are the words' intended weight, not a measurement: "low" means
 # a placeholder nobody has checked with a practising pro yet.
 CONFIDENCE_SCORE = {"high": 0.850, "medium": 0.600, "low": 0.350}
+
+
+# ── Wave E P03: rate class, Einkaufspreis, Ausführungszeit ──────────────
+CrewClass = Literal["facharbeiter", "helfer"]
+
+
+class EkPrice(BaseModel):
+    """The business's net Einkaufspreis per unit and its Aufschlag in %.
+    No Aufschlag: the country's suggestion (`estimator.markup_pct`), else 0."""
+    ek: float = Field(ge=0, le=1_000_000)
+    markup_pct: Optional[float] = Field(default=None, ge=0, le=500)
+
+
+class WorkTimeIn(BaseModel):
+    """When planned work happens, and the surcharge on its labour in %
+    (estimate_merge, rule 4). The pro sets the %; the card suggests one."""
+    slot: Literal["samstag", "abend", "sonntag", "eil"]
+    pct: float = Field(gt=0, le=200)
+
+
+def _crew_ek_kw(body) -> dict:
+    """The estimator keywords for a position's rate classes and EKs."""
+    kw: dict = {}
+    if body.crew:
+        kw["crew"] = dict(body.crew)
+    if body.ek_prices:
+        kw["ek_prices"] = {k: v.model_dump() for k, v in body.ek_prices.items()}
+    return kw
 
 
 class EstimateIn(BaseModel):
@@ -90,6 +119,19 @@ class EstimateIn(BaseModel):
     # on purpose: this is what a position costs on this job, not what the
     # business charges from now on.
     rate_overrides: dict[str, float] = Field(default_factory=dict)
+    # Wave E P03 (calc_tool-08, -04): the rate class of a labour line and the
+    # Einkaufspreis of a material line, by rate key (`estimator.estimate`).
+    crew: dict[str, CrewClass] = Field(default_factory=dict, max_length=60)
+    ek_prices: dict[str, EkPrice] = Field(default_factory=dict, max_length=60)
+    # Wave E P04 (heizung-06): when the customer expects to apply for a
+    # subsidy. KfW steps its rates down every half-year, so the range is
+    # computed for this date; absent, today.
+    application_date: Optional[date] = None
+    # Wave E P04: what the customer told the lead form (`auftraggeber`,
+    # `baujahr_gebaeude`) and, where known, the KfW facts (selbstnutzer, zve,
+    # kind, tauscht_fossil, isfp, wohneinheiten). Narrows the subsidy range;
+    # never changes the price.
+    applicant: dict[str, Any] = Field(default_factory=dict)
 
 
 class SaveEstimateIn(EstimateIn):
@@ -136,6 +178,40 @@ class EstimateToQuoteIn(EstimateIn):
     optional_on: list[str] = Field(default_factory=list, max_length=20)
 
 
+# Wave E P01 (calc_tool-03): das Aufmaß einer Position, Raum für Raum. Die
+# Menge rechnet der Rechner daraus selbst (estimateCardLogic.aufmassTotals);
+# hier wird es nur geprüft, mit dem Schnappschuss der Position gespeichert und
+# als Aufmaßblatt an das Angebot gehängt (services/aufmass.py).
+class AufmassOpeningIn(BaseModel):
+    kind: str = Field(default="fenster", pattern="^(tuer|fenster|sonstige)$")
+    b: Optional[float] = Field(default=None, ge=0, le=100)
+    h: Optional[float] = Field(default=None, ge=0, le=100)
+    n: int = Field(default=1, ge=1, le=99)
+
+
+class AufmassRowIn(BaseModel):
+    name: str = Field(default="", max_length=60)
+    l: Optional[float] = Field(default=None, ge=0, le=1000)
+    b: Optional[float] = Field(default=None, ge=0, le=1000)
+    h: Optional[float] = Field(default=None, ge=0, le=100)
+    area: Optional[float] = Field(default=None, ge=0, le=100_000)
+    openings: list[AufmassOpeningIn] = Field(default_factory=list, max_length=30)
+
+
+class AufmassIn(BaseModel):
+    basis: str = Field(default="boden", pattern="^(boden|decke|wand|umfang)$")
+    threshold: Optional[float] = Field(default=None, ge=0, le=100)
+    rows: list[AufmassRowIn] = Field(default_factory=list, max_length=60)
+
+
+def _clean_label(v: Optional[str]) -> Optional[str]:
+    """One line, single spaces, at most 60 characters; empty is none."""
+    if v is None:
+        return None
+    s = " ".join(str(v).split())[:60]
+    return s or None
+
+
 class PositionIn(BaseModel):
     """One line of a multi-position quote: a job type and its answers.
 
@@ -151,6 +227,9 @@ class PositionIn(BaseModel):
     hourly_rate: Optional[float] = Field(default=None, gt=0, le=1000)
     qty_overrides: dict[str, float] = Field(default_factory=dict)
     rate_overrides: dict[str, float] = Field(default_factory=dict)
+    # Wave E P03: as on EstimateIn.
+    crew: dict[str, CrewClass] = Field(default_factory=dict, max_length=60)
+    ek_prices: dict[str, EkPrice] = Field(default_factory=dict, max_length=60)
     # Positions the pro unticked. They are dropped from the quote rather than
     # written as unselected lines: "leave the paste washing out" means the
     # customer should not be reading about paste washing, and a line stored
@@ -166,6 +245,32 @@ class PositionIn(BaseModel):
     discount_pct: float = Field(default=0, ge=0, le=100)
     # Wave D (E24): optional positions ticked on the card, by rate key.
     optional_on: list[str] = Field(default_factory=list, max_length=20)
+    # Wave E P01 (calc_tool-01): which room or part this position is, when
+    # the same template is on the quote twice ("Bad", "Kinderzimmer"). Put
+    # in front of every line the position writes.
+    label: Optional[str] = Field(default=None, max_length=60)
+    # Wave E P01 (calc_tool-15): the pro's remark on this position. Printed
+    # under its first work line (`quote_lines.detail`).
+    note: Optional[str] = Field(default=None, max_length=500)
+    # Wave E P01 (calc_tool-03): the rooms the quantity was measured from.
+    aufmass: Optional[AufmassIn] = None
+
+
+def apply_position_text(lines: list[dict], label: Optional[str],
+                        note: Optional[str]) -> None:
+    """The position's label before every line description, and its note as
+    the detail of its first work line (the setup line is shared out across
+    positions by the merge, so a remark there would read as the drive's)."""
+    label = _clean_label(label)
+    if label:
+        for ln in lines:
+            ln["description"] = f"{label}: {ln['description']}"
+    note = (note or "").strip()
+    if note and lines:
+        work = [ln for ln in lines if ln.get("line_role") not in
+                (estimator.ROLE_SETUP, estimator.ROLE_MIN_CALLOUT)]
+        target = (work or lines)[0]
+        target["detail"] = f"{target['detail']}\n{note}" if target.get("detail") else note
 
 
 def _picked_optional(result: dict, keys: list[str], discount_pct: float = 0) -> list[dict]:
@@ -208,6 +313,17 @@ class MultiQuoteIn(BaseModel):
     # (what `lines_net` below reports). When given, the quote is written only
     # if the positions still come to it — see `price_mismatch`.
     expected_lines_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
+    # Wave E P03 (handwerker_klein-03): "Ein Termin, ein Betrieb" — one setup
+    # and one Mindesteinsatz for the whole quote, across trades. Opt-in, off
+    # by default (services/estimate_merge.py says why).
+    one_visit: bool = False
+    # Wave E P03 (calc_tool-10, maler-20): planned work outside normal hours,
+    # a surcharge on the labour the pro sets (estimate_merge, rule 4).
+    work_time: Optional[WorkTimeIn] = None
+    # Wave E P02 (calc_tool-11): a document discount (Rabatt auf das ganze
+    # Angebot), as QuoteIn has always had. Not part of expected_lines_net,
+    # which is the net before any Nachlass.
+    discount_pct: float = Field(default=0, ge=0, le=100)
 
 
 # Whole cents on both sides (each line to the cent, as the document prints
@@ -233,8 +349,8 @@ def price_mismatch(expected: Optional[float], lines: list[dict]) -> Optional[dic
     # beauftragbar") are outside the total the screen shows and the quote
     # sums (`is_selected or not is_optional`), so outside this check too —
     # else every quote with a ticked Wurzelstock was refused as changed.
-    actual = round(estimator.printed_net(
-        [ln for ln in lines if not ln.get("is_optional") or ln.get("is_selected")]), 2)
+    from services.quote_model import counts
+    actual = round(estimator.printed_net([ln for ln in lines if counts(ln)]), 2)
     if abs(actual - float(expected)) <= PRICE_TOLERANCE:
         return None
     return {
@@ -356,6 +472,7 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
         kw["qty_overrides"] = body.qty_overrides
     if body.rate_overrides:
         kw["rate_overrides"] = body.rate_overrides
+    kw.update(_crew_ek_kw(body))
     result = estimator.estimate(body.job_key, body.answers, **kw)
     if cal:
         result["calibration_note"] = calib.explain(cal)
@@ -523,8 +640,11 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
         # And against the customer's words (Wave D, cov-12): "Wasserhahn
         # tropft", "E-Check", "Sicherungskasten" — umlauts and accents folded,
         # every word of the query somewhere in the job's words.
-        found = [j for j in found
-                 if catalogue_ui.search_match(q, catalogue_ui.search_words(j, lang))]
+        # Wave E P04 (innenausbau-11): best match first, a whole phrase in
+        # an alias ahead of the words scattered over another job.
+        ranked = [(r, i, j) for i, j in enumerate(found)
+                  if (r := catalogue_ui.search_rank(q, j, lang)) is not None]
+        found = [j for _r, _i, j in sorted(ranked, key=lambda t: (t[0], t[1]))]
     rows = [{
         "key": j["key"], "trade": j["trade"],
         # In the country's own word (Wave D): "Rollbalken" in Austria,
@@ -625,7 +745,73 @@ async def compute(body: EstimateIn, lang: str = LANG_QUERY,
         raise HTTPException(404, str(exc)) from exc
     out = dict(out)
     out["market"] = await _market_for(pro_id, body.country, out.get("lines") or [])
-    return out
+    # Wave E P04: § 35a class, "Passt dazu", note targets and subsidies —
+    # beside the price, never in it (services/estimate_links.py).
+    applicant = {**body.applicant, **catalogue_ui.customer_from_answers(body.applicant)}
+    return estimate_links.decorate(out, lang=lang, application_date=body.application_date,
+                                   applicant=applicant)
+
+
+class PackageIn(BaseModel):
+    key: str
+    inputs: dict[str, Any] = Field(default_factory=dict)
+    country: Optional[str] = Field(default=None, pattern=COUNTRY_PATTERN)
+    include_optional: list[str] = Field(default_factory=list)
+
+
+@router.get("/packages")
+async def list_packages(lang: str = Query(default="de", pattern="^(de|en|tr|es)$"),
+                        user: dict = Depends(get_current_user)):
+    """Wave E P04 (bundles_upsell-03): the packages of existing jobs, with
+    their inputs and positions, for a picker or a lead form."""
+    await require_pro_id(user)
+    t = catalogue_i18n.translate
+    return {"packages": [{
+        "key": k, "label_de": b["label_de"], "label": t(b["label_de"], lang),
+        "aliases_de": b.get("aliases_de") or [], "unit": b.get("unit"),
+        "inputs": [{**i, "label": t(i["label_de"], lang)} for i in b.get("inputs") or []],
+        "positions": [{"job_key": p["job_key"], "optional": p["optional"]}
+                      for p in b["positions"]],
+    } for k, b in estimate_package.bundles().items()]}
+
+
+@router.post("/package")
+async def price_package(body: PackageIn, user: dict = Depends(get_current_user)):
+    """One package priced as a multi-position quote would price it: each
+    position estimated, then merged (setup per trade, one container, one
+    Mindesteinsatz per trade). Creates nothing."""
+    pro_id = await require_pro_id(user)
+    b = estimate_package.bundles().get(body.key)
+    if not b:
+        raise HTTPException(404, "Unknown package")
+    for pos in b["positions"]:
+        await trades.require_job(pro_id, pos["job_key"])
+    country = body.country or await _country_for(pro_id)
+    return estimate_package.estimate_package(
+        body.key, body.inputs, country=country, include_optional=body.include_optional,
+        region=await _region_for(pro_id, country, None))
+
+
+@router.post("/versions")
+async def compare_versions(body: EstimateIn, lang: str = LANG_QUERY,
+                           user: dict = Depends(get_current_user)):
+    """Wave E P04 (bundles_upsell-08): Gut / Besser / Best from the job's
+    `version_axis` — the same answers three times, with only the version
+    answer changed. 404 for a job without one."""
+    pro_id = await require_pro_id(user)
+    job = estimator.get_job(body.job_key)
+    axis = (job or {}).get("version_axis")
+    if not axis:
+        raise HTTPException(404, "This job has no versions")
+    out = []
+    for v in axis["versions"]:
+        one = body.model_copy(update={"answers": {**body.answers, axis["question"]: v["value"]}})
+        est = catalogue_ui.localise_estimate(await _estimate(pro_id, one), lang)
+        out.append({**v, "name": catalogue_i18n.translate(v["name_de"], lang),
+                    "spec": catalogue_i18n.translate(v["spec_de"], lang),
+                    "lines_net": est["lines_net"], "total_net": est["total_net"],
+                    "estimate": est})
+    return {"job_key": body.job_key, "question": axis["question"], "versions": out}
 
 
 async def _market_for(pro_id: str, country: Optional[str], lines: list[dict]) -> dict:
@@ -826,6 +1012,57 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
             "job_id": job_id, "job_created": created_job is not None}
 
 
+async def _price_positions(pro_id: str, body) -> tuple[list, list, list]:
+    """Each position of `body` (MultiQuoteIn or a subclass) estimated on its
+    own, localised, with the pro's unticked lines and position discounts
+    applied: (results, localised, parts). `parts` is what estimate_merge
+    takes. Shared by the multi quote, "Aus Kalkulation hinzufügen" and the
+    priced Nachtrag (Wave E P02), so all three price exactly alike."""
+    country = body.country or await _country_for(pro_id)
+    rates = await _rates_for(pro_id) if body.use_own_rates else {}
+    region = await _region_for(pro_id, country, body.region)
+
+    results = []
+    for pos in body.positions:
+        await trades.require_job(pro_id, pos.job_key)
+        cal = await _calibration_for(pro_id, pos.job_key, body.use_calibration)
+        kw = {"country": country, "tier": pos.tier, "rates": rates, "calibration": cal,
+              "region": region}
+        if pos.hourly_rate:
+            kw["hourly"] = (pos.hourly_rate, pos.hourly_rate)
+        if pos.qty_overrides:
+            kw["qty_overrides"] = pos.qty_overrides
+        if pos.rate_overrides:
+            kw["rate_overrides"] = pos.rate_overrides
+        kw.update(_crew_ek_kw(pos))
+        try:
+            results.append(estimator.estimate(pos.job_key, pos.answers, **kw))
+        except LookupError as exc:
+            raise HTTPException(404, f"{pos.job_key}: {exc}") from exc
+
+    localised = [_stamp_job(catalogue_ui.localise_estimate(r, body.lang)) for r in results]
+
+    parts = []
+    for pos, r in zip(body.positions, localised):
+        if pos.excluded:
+            drop = set(pos.excluded)
+            r["lines"] = [ln for ln in r["lines"] if ln.get("rate_key") not in drop]
+        # Stamped on every line the position produced. `_insert_lines` passes
+        # it straight through to `quote_lines.discount_pct`, which the quote
+        # PDF prints against the line and the invoice applies before tax.
+        if pos.discount_pct:
+            for ln in r["lines"]:
+                ln["discount_pct"] = pos.discount_pct
+        # Copies: the merge edits quantities and descriptions, and in German
+        # `r` is the estimate itself, whose snapshot is stored below as the
+        # prediction for this position on its own.
+        copies = [dict(ln) for ln in r["lines"]]
+        # Wave E P01: "Bad: Wandfliesen verlegen", and the pro's remark.
+        apply_position_text(copies, pos.label, pos.note)
+        parts.append({"result": r, "lines": copies, "excluded": pos.excluded})
+    return results, localised, parts
+
+
 @router.post("/quote/multi", status_code=201)
 async def multi_position_quote(body: MultiQuoteIn,
                                user: dict = Depends(get_current_user)):
@@ -852,45 +1089,7 @@ async def multi_position_quote(body: MultiQuoteIn,
     if not body.positions:
         raise HTTPException(400, "at least one position is required")
 
-    country = body.country or await _country_for(pro_id)
-    rates = await _rates_for(pro_id) if body.use_own_rates else {}
-    region = await _region_for(pro_id, country, body.region)
-
-    results = []
-    for pos in body.positions:
-        await trades.require_job(pro_id, pos.job_key)
-        cal = await _calibration_for(pro_id, pos.job_key, body.use_calibration)
-        kw = {"country": country, "tier": pos.tier, "rates": rates, "calibration": cal,
-              "region": region}
-        if pos.hourly_rate:
-            kw["hourly"] = (pos.hourly_rate, pos.hourly_rate)
-        if pos.qty_overrides:
-            kw["qty_overrides"] = pos.qty_overrides
-        if pos.rate_overrides:
-            kw["rate_overrides"] = pos.rate_overrides
-        try:
-            results.append(estimator.estimate(pos.job_key, pos.answers, **kw))
-        except LookupError as exc:
-            raise HTTPException(404, f"{pos.job_key}: {exc}") from exc
-
-    localised = [_stamp_job(catalogue_ui.localise_estimate(r, body.lang)) for r in results]
-
-    parts = []
-    for pos, r in zip(body.positions, localised):
-        if pos.excluded:
-            drop = set(pos.excluded)
-            r["lines"] = [ln for ln in r["lines"] if ln.get("rate_key") not in drop]
-        # Stamped on every line the position produced. `_insert_lines` passes
-        # it straight through to `quote_lines.discount_pct`, which the quote
-        # PDF prints against the line and the invoice applies before tax.
-        if pos.discount_pct:
-            for ln in r["lines"]:
-                ln["discount_pct"] = pos.discount_pct
-        # Copies: the merge edits quantities and descriptions, and in German
-        # `r` is the estimate itself, whose snapshot is stored below as the
-        # prediction for this position on its own.
-        parts.append({"result": r, "lines": [dict(ln) for ln in r["lines"]],
-                      "excluded": pos.excluded})
+    results, localised, parts = await _price_positions(pro_id, body)
     # One visit, charged once: the setup merged per trade (E7), one
     # Mindesteinsatz per trade (E6), one container and one Notdienst-Anfahrt
     # per quote (E11, E2). See services/estimate_merge.py; the card applies
@@ -898,12 +1097,17 @@ async def multi_position_quote(body: MultiQuoteIn,
     lines, merged = estimate_merge.quote_lines(
         parts,
         suffix=catalogue_i18n.translate(estimator.SETUP_MERGE_SUFFIX, body.lang),
-        min_label=catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, body.lang))
+        min_label=catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, body.lang),
+        one_visit=body.one_visit,
+        work_time=(body.work_time.model_dump() if body.work_time else None),
+        lang=body.lang)
     # Wave D (E24): the optional positions the pro ticked, after everything
     # priced — after the merge, which must not count them (they are not in
     # the price until the customer picks one).
     for pos, r in zip(body.positions, localised):
-        lines += _picked_optional(r, pos.optional_on, pos.discount_pct)
+        extra = _picked_optional(r, pos.optional_on, pos.discount_pct)
+        apply_position_text(extra, pos.label, None)
+        lines += extra
     # `position` is 1..n within each estimate, so concatenating produces six
     # lines numbered 1 and the quote renders them in whatever order the
     # database returns. Renumbered across the whole document.
@@ -947,7 +1151,7 @@ async def multi_position_quote(body: MultiQuoteIn,
     try:
         created = [await quotes_repo.create(
             pro_id, job_id, lines=lines, tier=body.positions[0].tier,
-            title=title,
+            title=title, discount_pct=body.discount_pct,
             assumptions="\n".join(assumptions) or None,
             **_validity(any(r["job"].get("site_visit_required") for r in localised),
                         body.kva_binding),
@@ -964,7 +1168,13 @@ async def multi_position_quote(body: MultiQuoteIn,
     # merged document would make six job types indistinguishable and teach the
     # calibration nothing.
     estimate_ids = []
-    for r in results:
+    for pos, r in zip(body.positions, results):
+        # Wave E P01: the position's label and Aufmaß travel with its
+        # snapshot; the quote PDF prints the Aufmaßblatt from there.
+        if pos.label:
+            r["position_label"] = _clean_label(pos.label)
+        if pos.aufmass and pos.aufmass.rows:
+            r["aufmass"] = pos.aufmass.model_dump()
         try:
             row = await estimates_repo.save(
                 pro_id, r, job_id=job_id, quote_id=str(created[0]["id"]),
@@ -979,6 +1189,165 @@ async def multi_position_quote(body: MultiQuoteIn,
     return {"quotes": created, "positions": localised, "total_net": total,
             # As the document totals it (each line to the cent), before Nachlass.
             "lines_net": estimator.printed_net(lines),
-            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")},
+            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout",
+                                              "work_time")},
             "estimate_ids": estimate_ids, "job_id": job_id,
             "job_created": created_job is not None}
+
+
+# ── Wave E P02: append to a draft, price a Nachtrag ──────────────────────
+
+class AppendIn(BaseModel):
+    """"Aus Kalkulation hinzufügen" (calc_tool-17): positions priced on the
+    estimate screen, appended to a draft quote. Pricing as MultiQuoteIn."""
+    positions: list[PositionIn] = Field(min_length=1, max_length=40)
+    country: Optional[str] = Field(default=None, pattern=COUNTRY_PATTERN)
+    region: Optional[str] = Field(default=None, pattern=region_mod.REGION_PATTERN)
+    use_own_rates: bool = True
+    use_calibration: bool = True
+    lang: str = Field(default="de", pattern="^(de|en|tr|es)$")
+    # The net the calculator showed for the new positions (before Nachlass,
+    # before the merge with the draft's lines), as on MultiQuoteIn.
+    expected_lines_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
+
+
+def _merge_kw(lang: str) -> dict:
+    return {"suffix": catalogue_i18n.translate(estimator.SETUP_MERGE_SUFFIX, lang),
+            "min_label": catalogue_i18n.translate(estimator.MIN_CALLOUT_LABEL, lang)}
+
+
+def _new_assumptions(localised: list[dict], have: Optional[str]) -> Optional[str]:
+    """The draft's assumptions with the new positions' ones added, each once."""
+    out = [a for a in (have or "").split("\n") if a]
+    seen = set(out)
+    for r in localised:
+        for note in (r["assumptions"] or "").split("\n"):
+            if note and note not in seen:
+                seen.add(note)
+                out.append(note)
+    return "\n".join(out) or None
+
+
+@router.post("/quote/{quote_id}/append")
+async def append_to_quote(quote_id: str, body: AppendIn,
+                          user: dict = Depends(get_current_user)):
+    """Price positions and append them to a draft (calc_tool-17).
+
+    The draft's own lines and the new ones go through the same three merge
+    rules as a multi quote (services/estimate_merge.append_lines): one
+    container and one Notdienst-Anfahrt per quote, the setup charged once per
+    trade (the dearest whole, every further one at 25 %), one Mindesteinsatz
+    per trade. A draft only; a sent quote is changed by a new version."""
+    from services import quote_model
+    pro_id = await require_pro_id(user)
+    q = await quotes_repo.get(pro_id, quote_id)
+    if not q:
+        raise HTTPException(404, "Quote not found")
+    if q["status"] != "draft":
+        raise HTTPException(409, "Nur ein Entwurf kann ergänzt werden. Änderungen an einem "
+                                 "versendeten Angebot bitte als neue Version speichern.")
+    results, localised, parts = await _price_positions(pro_id, body)
+    # What the card showed: the new positions merged among themselves.
+    probe, _ = estimate_merge.quote_lines(
+        [{**p, "lines": [dict(ln) for ln in p["lines"]]} for p in parts], **_merge_kw(body.lang))
+    refused = price_mismatch(body.expected_lines_net, probe)
+    if refused:
+        raise HTTPException(409, refused)
+
+    existing = [tax_rules.carried_line(dict(ln)) for ln in q["lines"]]
+    before = estimator.printed_net([ln for ln in existing if quote_model.counts(ln)])
+    lines, merged = estimate_merge.append_lines(
+        existing, parts, counts=quote_model.counts, **_merge_kw(body.lang))
+    for pos, r in zip(body.positions, localised):
+        extra = _picked_optional(r, pos.optional_on, pos.discount_pct)
+        apply_position_text(extra, pos.label, None)  # Wave E P01, as the multi quote
+        lines += extra
+    for i, ln in enumerate(lines, start=1):
+        ln["position"] = i
+    try:
+        await quotes_repo.replace_lines(pro_id, quote_id, lines)
+        out = await quotes_repo.update_draft(pro_id, quote_id, {
+            "assumptions": _new_assumptions(localised, q.get("assumptions"))})
+    except PermissionError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    for pos, r in zip(body.positions, results):
+        # Wave E P01: label and Aufmaß ride on the snapshot, so the quote PDF
+        # prints the Aufmaßblatt of an appended position too.
+        if pos.label:
+            r["position_label"] = _clean_label(pos.label)
+        if pos.aufmass and pos.aufmass.rows:
+            r["aufmass"] = pos.aufmass.model_dump()
+        try:
+            await estimates_repo.save(
+                pro_id, r, job_id=str(q["job_id"]), quote_id=quote_id,
+                calibration_applied=(r.get("calibration") or {}).get("hours_factor"))
+        except Exception as exc:  # noqa: BLE001 — the quote is the deliverable
+            logger.error("estimate snapshot not stored for quote %s (%s): %s",
+                         quote_id, r["job"]["key"], exc)
+    after = estimator.printed_net([ln for ln in lines if quote_model.counts(ln)])
+    return {"quote": out, "added_net": round(after - before, 2),
+            "lines_net": estimator.printed_net(probe),
+            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")}}
+
+
+class ChangeOrderEstimateIn(AppendIn):
+    """"Nachtrag kalkulieren" (calc_tool-13): positions priced like a multi
+    quote, written as a Nachtrag on a job with its positions (migration
+    089). `same_site`: the crew is already on this Baustelle, so the setup,
+    the Mindesteinsatz and the Notdienst-Anfahrt are not charged again."""
+    job_id: str
+    title: Optional[str] = Field(default=None, max_length=200)
+    description: Optional[str] = Field(default=None, max_length=2000)
+    same_site: bool = True
+    # Wave E P03, as on MultiQuoteIn: the bar applies them to the Nachtrag's
+    # total, so the price check has to as well.
+    one_visit: bool = False
+    work_time: Optional[WorkTimeIn] = None
+
+
+@router.post("/change-order", status_code=201)
+async def change_order_from_estimate(body: ChangeOrderEstimateIn,
+                                     user: dict = Depends(get_current_user)):
+    from repositories import pm as pm_repo
+    pro_id = await require_pro_id(user)
+    results, localised, parts = await _price_positions(pro_id, body)
+    kw = {**_merge_kw(body.lang), "one_visit": body.one_visit,
+          "work_time": body.work_time.model_dump() if body.work_time else None,
+          "lang": body.lang}
+    # Untouched copies: the merge edits lines in place.
+    fresh = [{**p, "lines": [dict(ln) for ln in p["lines"]]} for p in parts]
+    lines, merged = estimate_merge.quote_lines(parts, **kw)
+    refused = price_mismatch(body.expected_lines_net, lines)
+    if refused:
+        raise HTTPException(409, refused)
+    cut = 0.0
+    if body.same_site:
+        lines, cut = estimate_merge.same_site_lines(fresh, **kw)
+    if not lines or estimator.printed_net(lines) <= 0:
+        raise HTTPException(422, "Ein Nachtrag braucht einen Betrag über 0 €.")
+    ref = localised[0]
+    title = body.title or (ref["job"].get("label") or ref["job"]["label_de"])
+    if len(localised) > 1 and not body.title:
+        title = f"{title} + {len(localised) - 1}"
+    by_kind: dict[str, float] = {}
+    for ln in lines:
+        by_kind[ln["kind"]] = by_kind.get(ln["kind"], 0.0) + estimate_merge.line_net(ln)
+    # The portal shows the description, and the decision hash covers it: the
+    # customer approves the positions, not only a total.
+    breakdown = "\n".join(
+        f"{float(ln['qty']):g} {ln['unit']} {ln['description']} à {float(ln['unit_price']):.2f} EUR"
+        for ln in lines)
+    try:
+        co = await pm_repo.create_priced_change_order(pro_id, body.job_id, {
+            "title": title,
+            "description": "\n".join(filter(None, [body.description, breakdown])),
+            "kind": max(by_kind, key=by_kind.get),
+        }, lines)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return {"change_order": co, "same_site_cut": cut,
+            "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")}}

@@ -88,6 +88,14 @@ class MissingData(ValueError):
         super().__init__("Für diese E-Rechnung fehlen: " + ", ".join(missing) + ".")
 
 
+def _skonto_note(inv: dict) -> str:
+    """" Bei Zahlung bis … abzüglich 2 % Skonto." or "" (no Skonto: the note
+    is exactly what it always was)."""
+    from services.quote_model import invoice_skonto_sentence
+    s = invoice_skonto_sentence(inv)
+    return f" {s}" if s else ""
+
+
 def _d(v: Any) -> Decimal:
     return Decimal(str(v if v is not None else 0))
 
@@ -226,6 +234,8 @@ def model(inv: dict, *, contact: Optional[dict] = None) -> dict:
         "type_code": type_code,
         "issue_date": _iso(inv.get("issue_date")),
         "due_date": _iso(inv.get("due_date")),
+        # Wave E P02: the Skonto sentence, appended to the payment terms.
+        "skonto_note": _skonto_note(inv),
         "service_start": _iso(inv.get("service_date_start")),
         "service_end": _iso(inv.get("service_date_end")) or _iso(inv.get("service_date_start")),
         "currency": inv.get("currency") or "EUR",
@@ -392,8 +402,8 @@ def xrechnung_ubl(m: dict) -> bytes:
         _c(pm, "PaymentMeansCode", "1")
     if not credit:
         terms = _a(root, "PaymentTerms")
-        _c(terms, "Note", f"Zahlbar bis {m['due_date']} ohne Abzug." if m["due_date"]
-           else "Zahlbar sofort ohne Abzug.")
+        _c(terms, "Note", (f"Zahlbar bis {m['due_date']} ohne Abzug." if m["due_date"]
+           else "Zahlbar sofort ohne Abzug.") + m.get("skonto_note", ""))
     t = m["totals"]
     tt = _a(root, "TaxTotal")
     _c(tt, "TaxAmount", _amt(t["vat"]), currencyID=cur)
@@ -543,8 +553,8 @@ def cii(m: dict) -> bytes:
         _cii_date(bp, "EndDateTime", m["service_end"])
     if not m["credit"]:
         terms = _r_(st, "SpecifiedTradePaymentTerms")
-        _r_(terms, "Description", f"Zahlbar bis {m['due_date']} ohne Abzug."
-            if m["due_date"] else "Zahlbar sofort ohne Abzug.")
+        _r_(terms, "Description", (f"Zahlbar bis {m['due_date']} ohne Abzug."
+            if m["due_date"] else "Zahlbar sofort ohne Abzug.") + m.get("skonto_note", ""))
         if m["due_date"]:
             _cii_date(terms, "DueDateDateTime", m["due_date"])
     t = m["totals"]
