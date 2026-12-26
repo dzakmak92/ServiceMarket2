@@ -1,14 +1,23 @@
 """Which calculators (Gewerke) a pro may use.
 
-The admin switches them per pro, according to the trade licence
-(Gewerbeschein). Stored on `pro_profiles.enabled_trades`:
+A business sees only the catalogue of its own trade (owner's rule, Dec
+2026): a painter never sees the electrician's catalogue. Stored on
+`pro_profiles.enabled_trades`:
 
-* NULL  — never set by an admin: every offered catalogue trade, no
-          Folierung. Widening OFFERED_TRADES widens this default too.
+* NULL  — not chosen yet: no catalogue at all. The business picks its
+          trade once — at onboarding, or later once in Settings
+          (POST /api/profile/trades/initial).
 * array — exactly these, in any order; an empty array means none.
 
+After the first choice only an admin changes it, normally by approving a
+`trade_change_requests` row with the business's Gewerbeschein (migration
+091, routes/profile_routes.py and routes/admin_routes.py).
+
+Before migration 091 a NULL meant "every offered trade", and onboarding
+never set the column, so every business saw every catalogue.
+
 Folierung is not a catalogue trade (it has its own calculator in the
-frontend), so it only ever appears here.
+frontend), so it only ever appears here, and only an admin switches it on.
 """
 from __future__ import annotations
 
@@ -57,9 +66,63 @@ def chosen(service_categories: Optional[list[str]]) -> list[str]:
 
 
 def effective(stored: Optional[list[str]]) -> list[str]:
-    """The enabled trades in display order, from the stored column value."""
-    chosen = DEFAULT_TRADES if stored is None else stored
-    return [t for t in ALL_TRADES if t in chosen]
+    """The enabled trades in display order, from the stored column value.
+    NULL (not chosen yet) is none."""
+    return [t for t in ALL_TRADES if t in (stored or ())]
+
+
+# The marketplace word each catalogue trade is written as in
+# `service_categories`: the first category that maps onto it, so the same
+# words onboarding writes (routes/auth_routes.py TRADE_TO_CATEGORY, checked
+# in tests/test_trade_lock.py).
+TRADE_CATEGORY: dict[str, str] = {}
+for _cat, _trade in CATEGORY_TO_TRADE.items():
+    TRADE_CATEGORY.setdefault(_trade, _cat)
+
+
+def catalogue_trade(category: str) -> Optional[str]:
+    """The offered catalogue trade a `service_categories` word stands for,
+    or None for a word that names no calculator ("other", old words)."""
+    t = CATEGORY_TO_TRADE.get(category, category)
+    return t if t in estimator.OFFERED_TRADES else None
+
+
+def categories_for(enabled: list[str], existing: Optional[list[str]]) -> list[str]:
+    """`service_categories` once the enabled trades are `enabled`: one word
+    per enabled catalogue trade, in the order the profile already had them
+    (new ones after), then the words that name no calculator, kept as they
+    were."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for c in existing or []:
+        t = catalogue_trade(c)
+        if t and t in enabled and t not in seen:
+            out.append(c)
+            seen.add(t)
+    for t in enabled:
+        if t in estimator.OFFERED_TRADES and t not in seen:
+            out.append(TRADE_CATEGORY.get(t, t))
+            seen.add(t)
+    out += [c for c in existing or [] if catalogue_trade(c) is None and c not in out]
+    return out
+
+
+def check_categories(requested: list[str], enabled: list[str]) -> None:
+    """403 when a profile edit names a catalogue trade the business is not
+    enabled for. Removing one, reordering and the words that name no
+    calculator stay free; adding a trade is a request with a Gewerbeschein."""
+    extra = sorted({t for c in requested or []
+                    if (t := catalogue_trade(c)) and t not in enabled})
+    if extra:
+        raise HTTPException(
+            403, "Ein weiteres Gewerk wird mit Gewerbeschein beantragt und vom "
+                 "Admin freigegeben (Einstellungen › Gewerk). "
+                 f"Nicht freigeschaltet: {', '.join(LABELS.get(t, t) for t in extra)}.")
+
+
+async def stored_for(pro_id: str) -> Optional[list[str]]:
+    """The raw column: None means the business has not chosen yet."""
+    return await pg.fetchval("select enabled_trades from pro_profiles where id = $1", pro_id)
 
 
 def clean(requested: list[str]) -> list[str]:
@@ -71,8 +134,16 @@ def clean(requested: list[str]) -> list[str]:
 
 
 async def enabled_for(pro_id: str) -> list[str]:
-    stored = await pg.fetchval("select enabled_trades from pro_profiles where id = $1", pro_id)
-    return effective(stored)
+    return effective(await stored_for(pro_id))
+
+
+def job_allowed(job_key: Optional[str], enabled: list[str]) -> bool:
+    """Whether a job may be shown to a business with these trades. Jobs filed
+    under a trade that is not on offer at all are the catalogue's business."""
+    if not job_key:
+        return False
+    t = trade_of(job_key)
+    return t not in ALL_TRADES or t in enabled
 
 
 def trade_of(job_key: str) -> Optional[str]:

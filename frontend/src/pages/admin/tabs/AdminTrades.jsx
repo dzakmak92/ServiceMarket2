@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Loader2, Search } from 'lucide-react';
+import { Check, FileText, Loader2, Search, X } from 'lucide-react';
 import api from '../../../api/client';
 import AdminPagination from '../../../components/admin/AdminPagination';
 
@@ -8,8 +8,11 @@ import AdminPagination from '../../../components/admin/AdminPagination';
  *
  * Eine Zeile je Profi, acht Schalter (die sieben Gewerke des Katalogs und
  * Folierung). Ein Tipp speichert sofort; was der Profi sieht, ändert sich
- * beim nächsten Laden der Kalkulation. „Standard“ heißt: nie geändert, also
- * die sieben Gewerke ohne Folierung.
+ * beim nächsten Laden der Kalkulation. „Nicht gewählt“ heißt: der Betrieb hat
+ * noch kein Gewerk festgelegt und sieht keinen Katalog (Migration 091).
+ *
+ * Darüber die Anträge: ein Betrieb ändert sein Gewerk nur mit Gewerbeschein,
+ * der Admin sieht das Dokument und gibt frei oder lehnt ab.
  */
 const LICENCE = { verified: 'geprüft', pending: 'in Prüfung', rejected: 'abgelehnt', missing: 'fehlt', none: 'fehlt' };
 
@@ -68,6 +71,7 @@ export default function AdminTrades({ flash }) {
 
   return (
     <div className="space-y-4" data-testid="admin-trades">
+      <TradeRequests flash={flash} onDecided={load} />
       <div className="admin-panel">
         <h2 className="font-headings font-bold text-ink text-base">Kalkulationen freischalten</h2>
         <p className="text-xs text-ink-muted mt-1 max-w-2xl">
@@ -104,7 +108,7 @@ export default function AdminTrades({ flash }) {
                       </p>
                       <p className="text-[11px] text-ink-muted mt-0.5 flex items-center gap-1.5">
                         <span>{on.length} von {catalog.trades.length} an</span>
-                        {!pro.trades_custom && <span className="rounded-full bg-cream-deep px-1.5 py-[1px] font-semibold">Standard</span>}
+                        {!pro.trades_custom && <span className="rounded-full bg-cream-deep px-1.5 py-[1px] font-semibold">Nicht gewählt</span>}
                         {pro.licence_status && <span>· Gewerbeschein: {LICENCE[pro.licence_status] || pro.licence_status}</span>}
                         {busy === pro.id && <Loader2 size={11} className="animate-spin text-teal" />}
                       </p>
@@ -132,6 +136,117 @@ export default function AdminTrades({ flash }) {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+
+/* Anträge auf ein anderes oder weiteres Gewerk, mit Gewerbeschein. */
+function TradeRequests({ flash, onDecided }) {
+  const [status, setStatus] = useState('pending');
+  const [rows, setRows] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(null);
+  const [notes, setNotes] = useState({});
+
+  const load = useCallback(async () => {
+    try {
+      const { data } = await api.get(`/api/admin/trade-requests?status=${status}`);
+      setRows(data.requests || []);
+      setFailed(false);
+    } catch { setFailed(true); }
+  }, [status]);
+  useEffect(() => { setRows(null); load(); }, [load]);
+
+  const decide = async (r, approve) => {
+    if (!approve && !(notes[r.id] || '').trim()) {
+      flash?.('Bitte eine Begründung für die Ablehnung eintragen');
+      return;
+    }
+    setBusy(r.id);
+    try {
+      await api.post(`/api/admin/trade-requests/${r.id}/decide`, { approve, note: notes[r.id] || null });
+      flash?.(approve ? 'Gewerk freigegeben' : 'Antrag abgelehnt');
+      await load();
+      onDecided?.();
+    } catch {
+      flash?.('Entscheidung fehlgeschlagen');
+    } finally { setBusy(null); }
+  };
+
+  const names = (r, list) => list.map((k) => r.labels?.[k] || k).join(', ') || '—';
+  const STATUS = { pending: 'Offen', approved: 'Freigegeben', declined: 'Abgelehnt', withdrawn: 'Zurückgezogen' };
+
+  return (
+    <div className="admin-panel" data-testid="admin-trade-requests">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-headings font-bold text-ink text-base">Anträge auf Gewerk-Änderung</h2>
+        <div className="flex gap-1" role="tablist">
+          {['pending', 'approved', 'declined', 'all'].map((s) => (
+            <button key={s} type="button" role="tab" aria-selected={status === s} onClick={() => setStatus(s)}
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold ${status === s ? 'bg-ink text-paper' : 'border border-sm-border text-ink-muted'}`}>
+              {s === 'all' ? 'Alle' : STATUS[s]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="text-xs text-ink-muted mt-1 max-w-2xl">
+        Erst den Gewerbeschein öffnen und prüfen, ob er die beantragten Gewerke abdeckt. Freigeben setzt die Gewerke
+        des Betriebs auf die beantragte Liste; der Betrieb wird benachrichtigt.
+      </p>
+      {failed ? (
+        <p className="text-sm text-red-text py-4 text-center">Die Anträge konnten nicht geladen werden.</p>
+      ) : rows === null ? (
+        <div className="flex justify-center py-6"><Loader2 size={20} className="text-teal animate-spin" /></div>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-ink-muted py-4 text-center">Keine Anträge.</p>
+      ) : (
+        <ul className="divide-y divide-sm-border mt-2">
+          {rows.map((r) => (
+            <li key={r.id} className="py-3 grid gap-2 md:grid-cols-[minmax(0,260px)_1fr_auto] md:items-start"
+                data-testid={`admin-trade-request-${r.id}`}>
+              <div className="min-w-0">
+                <p className="font-bold text-ink text-sm truncate">{r.business_name || r.user_name}</p>
+                <p className="text-xs text-ink-muted truncate">{r.user_email}</p>
+                <p className="text-[11px] text-ink-muted mt-0.5">
+                  {new Date(r.created_at).toLocaleDateString('de-AT')} · {STATUS[r.status] || r.status}
+                </p>
+              </div>
+              <div className="text-sm min-w-0">
+                <p><span className="text-ink-muted">Bisher:</span> {names(r, r.current_trades)}</p>
+                <p><span className="text-ink-muted">Beantragt:</span> <b>{names(r, r.requested_trades)}</b></p>
+                {r.note && <p className="text-xs text-ink-soft mt-1">„{r.note}“</p>}
+                {r.decision_note && <p className="text-xs text-ink-soft mt-1">Entscheidung: {r.decision_note}</p>}
+                {r.licence_url ? (
+                  <a href={r.licence_url} target="_blank" rel="noreferrer"
+                     className="inline-flex items-center gap-1 text-xs font-bold text-teal mt-1">
+                    <FileText size={12} aria-hidden="true" /> Gewerbeschein öffnen
+                  </a>
+                ) : <p className="text-xs text-red-text mt-1">Gewerbeschein nicht abrufbar</p>}
+              </div>
+              {r.status === 'pending' && (
+                <div className="flex flex-col gap-1.5 md:w-56">
+                  <input value={notes[r.id] || ''} onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
+                         placeholder="Begründung (bei Ablehnung)" aria-label="Begründung"
+                         className="rounded-lg border border-sm-border bg-paper px-2 py-1 text-xs" />
+                  <div className="flex gap-1.5">
+                    <button type="button" disabled={busy === r.id} onClick={() => decide(r, true)}
+                            data-testid={`admin-trade-approve-${r.id}`}
+                            className="flex-1 inline-flex items-center justify-center gap-1 rounded-full bg-teal text-paper px-2.5 py-1.5 text-xs font-bold">
+                      {busy === r.id ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />} Freigeben
+                    </button>
+                    <button type="button" disabled={busy === r.id} onClick={() => decide(r, false)}
+                            data-testid={`admin-trade-decline-${r.id}`}
+                            className="flex-1 inline-flex items-center justify-center gap-1 rounded-full border border-sm-border text-ink px-2.5 py-1.5 text-xs font-bold">
+                      <X size={12} /> Ablehnen
+                    </button>
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

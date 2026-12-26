@@ -8,6 +8,7 @@ import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
 import PriceIndexSetting from '../../components/pro/PriceIndexSetting';
 import SkontoSetting from '../../components/pro/SkontoSetting';
+import TradeLockCard from '../../components/pro/TradeLockCard';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel, PILOT } from '../../utils/tier';
@@ -495,13 +496,17 @@ export default function ProSettingsPage() {
 
               {tab === 'services_areas' && (
                 <>
+                  {/* The trade decides which catalogue the business sees: chosen
+                      once, changed only with the Gewerbeschein and an admin's
+                      approval (migration 091). Only "Sonstiges" and old
+                      marketplace words stay free to switch here. */}
+                  <TradeLockCard t={t} onChanged={fetchProProfile} />
+
                   <div className="card-lg">
-                    <h2 className="font-headings font-bold text-ink text-lg mb-4">{t('settings_services')}</h2>
+                    <h2 className="font-headings font-bold text-ink text-lg mb-1">{t('settings_services')}</h2>
+                    <p className="text-xs text-ink-muted mb-3">{t('trade_lock_other_hint')}</p>
                     <div className="flex flex-wrap gap-2">
-                      {/* Old marketplace categories still on a profile stay
-                          visible, so they can be switched off. */}
-                      {[...PRO_TRADES.map((x) => x.cat),
-                        ...selectedCats.filter((c) => !TRADE_KEY[c])].map((cat) => (
+                      {['other', ...selectedCats.filter((c) => !TRADE_KEY[c] && c !== 'other')].map((cat) => (
                         <button
                           key={cat}
                           onClick={() => toggleCat(cat)}

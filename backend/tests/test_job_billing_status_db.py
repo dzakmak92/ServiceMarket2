@@ -48,6 +48,10 @@ MIGRATION = ROOT / "db" / "migrations" / "079_job_status_follows_invoices.sql"
 CO_ZERO = ("Ein Nachtrag braucht einen Betrag über 0 €. Bitte tragen Sie den "
            "Nettobetrag ein (z. B. 450,50).")
 
+# Onboarding with every catalogue trade: the trade lock (migration 091)
+# would otherwise give a new test business no catalogue at all.
+ALL_TRADES = ["painting", "tiling", "electrical", "plumbing", "gardening", "home_cleaning", "handyman", "flooring", "windows", "roofing", "hvac", "drywall", "masonry", "demolition", "carpentry", "moving", "scaffolding", "solar", "surveying"]
+
 fails: list[str] = []
 
 
@@ -81,6 +85,8 @@ def pro(c: TestClient) -> None:
     r = c.post("/api/auth/login", json={"email": email, "password": "Passwort123!"})
     c.headers["Authorization"] = "Bearer " + r.cookies["access_token"]
     r = c.post("/api/auth/onboarding", json={
+        # Every catalogue: these tests price across trades (migration 091).
+        "trades": ALL_TRADES,
         "country": "AT", "address": "Probeweg 5", "postal_code": "1100",
         "city": "Wien", "contact_person": "Billing Test", "company_name": "Probe Bau"})
     assert r.status_code in (200, 201), r.text

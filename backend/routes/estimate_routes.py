@@ -748,8 +748,25 @@ async def compute(body: EstimateIn, lang: str = LANG_QUERY,
     # Wave E P04: § 35a class, "Passt dazu", note targets and subsidies —
     # beside the price, never in it (services/estimate_links.py).
     applicant = {**body.applicant, **catalogue_ui.customer_from_answers(body.applicant)}
-    return estimate_links.decorate(out, lang=lang, application_date=body.application_date,
-                                   applicant=applicant)
+    out = estimate_links.decorate(out, lang=lang, application_date=body.application_date,
+                                  applicant=applicant)
+    return _own_trades_only(out, await trades.enabled_for(pro_id))
+
+
+def _own_trades_only(out: dict, enabled: list[str]) -> dict:
+    """"Passt dazu" and a note's "Dafür gibt es …" link point only at jobs of
+    the business's own trades (migration 091): a painter is not offered the
+    electrician's Steckdosen job, because it could not calculate it."""
+    out["cross_sell"] = [c for c in out.get("cross_sell") or []
+                         if trades.job_allowed(c.get("job_key"), enabled)]
+    notes = []
+    for n in out.get("notes") or []:
+        if n.get("target_job_key") and not trades.job_allowed(n["target_job_key"], enabled):
+            n = {k: v for k, v in n.items()
+                 if k not in ("target_job_key", "target_label_de", "target_label")}
+        notes.append(n)
+    out["notes"] = notes
+    return out
 
 
 class PackageIn(BaseModel):
@@ -764,15 +781,19 @@ async def list_packages(lang: str = Query(default="de", pattern="^(de|en|tr|es)$
                         user: dict = Depends(get_current_user)):
     """Wave E P04 (bundles_upsell-03): the packages of existing jobs, with
     their inputs and positions, for a picker or a lead form."""
-    await require_pro_id(user)
+    pro_id = await require_pro_id(user)
+    enabled = await trades.enabled_for(pro_id)
     t = catalogue_i18n.translate
+    # Only packages whose every position is of the business's own trades: a
+    # package with one foreign position would 403 when priced (migration 091).
     return {"packages": [{
         "key": k, "label_de": b["label_de"], "label": t(b["label_de"], lang),
         "aliases_de": b.get("aliases_de") or [], "unit": b.get("unit"),
         "inputs": [{**i, "label": t(i["label_de"], lang)} for i in b.get("inputs") or []],
         "positions": [{"job_key": p["job_key"], "optional": p["optional"]}
                       for p in b["positions"]],
-    } for k, b in estimate_package.bundles().items()]}
+    } for k, b in estimate_package.bundles().items()
+        if all(trades.job_allowed(p["job_key"], enabled) for p in b["positions"])]}
 
 
 @router.post("/package")

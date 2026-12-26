@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+import asyncpg
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 import re
 
@@ -213,6 +214,12 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
     data = {k: v for k, v in body.model_dump(exclude_none=True).items() if k in EDITABLE}
     if not data:
         return await _payload(pro_id)
+    if "service_categories" in data:
+        # The profile may not claim a trade the business is not enabled for
+        # (migration 091). Before the first choice there is nothing to
+        # compare with, so Settings sends the choice through /trades/initial.
+        stored = await trades.stored_for(pro_id)
+        trades.check_categories(data["service_categories"], trades.effective(stored))
 
     cols = list(data)
     sets = ", ".join(f"{c} = ${i}" for i, c in enumerate(cols, start=2))
@@ -514,3 +521,120 @@ async def clear_rate(key: str, user: dict = Depends(get_current_user)):
             "relearned": await pg.fetchval(
                 "select amount from pro_rates where pro_id = $1 and key = $2",
                 pro_id, key)}
+
+
+# ── Gewerk: chosen once, changed only with Gewerbeschein and admin approval ──
+# Migration 091. A business sees only the catalogue of its own trade; the
+# trade is set at onboarding (or once here, if onboarding named none), and
+# every later change is a request an admin decides.
+
+class InitialTradesIn(BaseModel):
+    trades: list[str] = Field(min_length=1, max_length=25)
+
+
+class TradeRequestIn(BaseModel):
+    # The complete list the business wants afterwards, not a delta.
+    trades: list[str] = Field(min_length=1, max_length=25)
+    licence_ref: str = Field(min_length=1, max_length=500)
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
+def _catalogue_trades(requested: list[str]) -> list[str]:
+    """Offered catalogue trades only, in display order. Folierung is not
+    requested here; an admin switches it on."""
+    from services import estimator
+    unknown = sorted(set(requested) - set(estimator.OFFERED_TRADES))
+    if unknown:
+        raise HTTPException(422, f"Unbekanntes Gewerk: {', '.join(unknown)}")
+    return [t for t in estimator.OFFERED_TRADES if t in requested]
+
+
+def _request_out(r) -> dict:
+    d = dict(r)
+    d["id"] = str(d["id"])
+    d.pop("pro_id", None)
+    d.pop("decided_by", None)
+    d.pop("licence_ref", None)
+    return d
+
+
+@router.get("/trades")
+async def my_trades(user: dict = Depends(get_current_user)):
+    """The business's trades, whether they are chosen yet, and its requests."""
+    from services import estimator
+    pro_id = await require_pro_id(user)
+    stored = await trades.stored_for(pro_id)
+    rows = await pg.fetch(
+        "select * from trade_change_requests where pro_id = $1 "
+        "order by created_at desc limit 10", pro_id)
+    reqs = [_request_out(r) for r in rows]
+    return {
+        "enabled": trades.effective(stored),
+        "chosen": stored is not None,
+        "offered": [{"key": k, "label": trades.LABELS.get(k, k)} for k in estimator.OFFERED_TRADES],
+        "pending": next((r for r in reqs if r["status"] == "pending"), None),
+        "requests": reqs,
+    }
+
+
+@router.post("/trades/initial")
+async def choose_trades(body: InitialTradesIn, user: dict = Depends(get_current_user)):
+    """The first choice, for a business that never named a trade. Once."""
+    pro_id = await require_pro_id(user)
+    chosen = _catalogue_trades(body.trades)
+    if not chosen:
+        raise HTTPException(422, "Bitte mindestens ein Gewerk wählen.")
+    cats = await pg.fetchval("select service_categories from pro_profiles where id = $1", pro_id)
+    done = await pg.fetchval(
+        "update pro_profiles set enabled_trades = $2, service_categories = $3, updated_at = now() "
+        "where id = $1 and enabled_trades is null returning id",
+        pro_id, chosen, trades.categories_for(chosen, cats))
+    if not done:
+        raise HTTPException(409, "Ihr Gewerk ist bereits festgelegt. Eine Änderung beantragen "
+                                 "Sie mit Ihrem Gewerbeschein.")
+    return await my_trades(user)
+
+
+@router.post("/trade-requests", status_code=201)
+async def request_trade_change(body: TradeRequestIn, user: dict = Depends(get_current_user)):
+    """Change or add a trade: with the Gewerbeschein, decided by an admin."""
+    pro_id = await require_pro_id(user)
+    stored = await trades.stored_for(pro_id)
+    if stored is None:
+        raise HTTPException(409, "Sie haben noch kein Gewerk gewählt. Die erste Wahl braucht "
+                                 "keinen Antrag.")
+    wanted = _catalogue_trades(body.trades)
+    current = [t for t in trades.effective(stored) if t != trades.FOLIERUNG]
+    if wanted == current:
+        raise HTTPException(422, "Das sind bereits Ihre Gewerke.")
+    ref = body.licence_ref.strip()
+    # Only a file this business uploaded to the documents bucket, as for the
+    # documents in Settings: otherwise a request could point at anyone's file.
+    try:
+        storage.normalize_ref(ref, pro_id=pro_id, buckets=(storage.BUCKET_DOCUMENTS,))
+    except storage.InvalidRef:
+        raise HTTPException(400, "Ungültiger Gewerbeschein")
+    if await storage.exists(*storage.parse_ref(ref)) is False:
+        raise HTTPException(400, "Ungültiger Gewerbeschein")
+    note = (body.note or "").strip() or None
+    try:
+        row = await pg.fetchrow(
+            "insert into trade_change_requests (pro_id, current_trades, requested_trades, "
+            "licence_ref, note) values ($1, $2, $3, $4, $5) returning *",
+            pro_id, current, wanted, ref, note)
+    except asyncpg.UniqueViolationError:
+        raise HTTPException(409, "Es gibt bereits einen offenen Antrag. Bitte warten Sie auf "
+                                 "die Entscheidung oder ziehen Sie ihn zurück.")
+    return _request_out(row)
+
+
+@router.delete("/trade-requests/{request_id}")
+async def withdraw_trade_request(request_id: str, user: dict = Depends(get_current_user)):
+    pro_id = await require_pro_id(user)
+    row = await pg.fetchrow(
+        "update trade_change_requests set status = 'withdrawn', decided_at = now() "
+        "where id::text = $1 and pro_id = $2 and status = 'pending' returning *",
+        request_id, pro_id)
+    if not row:
+        raise HTTPException(404, "Kein offener Antrag")
+    return _request_out(row)

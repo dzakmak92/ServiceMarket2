@@ -24,7 +24,8 @@ async def list_trades(_: dict = Depends(require_admin)):
     """The switchable calculators, in display order, with the default set."""
     return {
         "trades": [{"key": k, "label": trades.LABELS.get(k, k)} for k in trades.ALL_TRADES],
-        "default": list(trades.DEFAULT_TRADES),
+        # Nothing until the business chooses its trade (migration 091).
+        "default": [],
     }
 
 
@@ -120,13 +121,106 @@ class TradesIn(BaseModel):
 async def set_trades(user_id: str, body: TradesIn, _: dict = Depends(require_admin)):
     """Switch a pro's calculators. Takes the full list of enabled trades."""
     chosen = trades.clean(body.trades)
+    cats = await pg.fetchval(
+        "select service_categories from pro_profiles where user_id::text = $1", user_id)
+    # The profile's categories follow, so the public profile never names a
+    # trade the business cannot calculate (migration 091).
     done = await pg.fetchval(
-        "update pro_profiles set enabled_trades = $2, updated_at = now() "
+        "update pro_profiles set enabled_trades = $2, service_categories = $3, updated_at = now() "
         "where user_id::text = $1 returning id::text",
-        user_id, chosen)
+        user_id, chosen, trades.categories_for(chosen, cats))
     if not done:
         raise HTTPException(404, "Pro profile not found")
     return {"enabled_trades": chosen, "trades_custom": True}
+
+
+# ── Trade change requests (migration 091) ─────────────────────────────
+# A business changes or adds a trade only with its Gewerbeschein; the admin
+# reads the document here and approves or declines.
+
+@router.get("/trade-requests")
+async def trade_requests(status: str = Query(default="pending",
+                                             pattern="^(pending|approved|declined|withdrawn|all)$"),
+                         _: dict = Depends(require_admin)):
+    """Requests, oldest open first (newest first for decided ones)."""
+    order = "r.created_at" if status == "pending" else "r.created_at desc"
+    cond = "" if status == "all" else "and r.status = $1"
+    args = [] if status == "all" else [status]
+    rows = await pg.fetch(
+        f"""
+        select r.*, p.business_name, p.licence_status, u.name as user_name,
+               u.email::text as user_email, u.id::text as user_id
+          from trade_change_requests r
+          join pro_profiles p on p.id = r.pro_id
+          join users u on u.id = p.user_id
+         where u.deleted_at is null {cond}
+         order by {order}
+         limit 200
+        """, *args)
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["id"] = str(d["id"])
+        d["pro_id"] = str(d["pro_id"])
+        d["decided_by"] = str(d["decided_by"]) if d.get("decided_by") else None
+        d["licence_url"] = await _signed(d.pop("licence_ref"))
+        d["labels"] = {k: trades.LABELS.get(k, k)
+                       for k in {*d["current_trades"], *d["requested_trades"]}}
+        out.append(d)
+    return {"requests": out, "pending": await pg.fetchval(
+        "select count(*) from trade_change_requests where status = 'pending'")}
+
+
+class TradeDecisionIn(BaseModel):
+    approve: bool
+    note: Optional[str] = None
+
+
+@router.post("/trade-requests/{request_id}/decide")
+async def decide_trade_request(request_id: str, body: TradeDecisionIn,
+                               admin: dict = Depends(require_admin)):
+    """Approve: the business's trades become the requested list (Folierung
+    stays as it was) and the profile's categories follow. Decline: nothing
+    changes but the request. Either way the business is told."""
+    from services.notify import notify_pro
+    note = (body.note or "").strip()[:1000] or None
+    admin_id = str(admin.get("id") or admin.get("_id") or "") or None
+    async with pg.transaction() as con:
+        req = await con.fetchrow(
+            "select * from trade_change_requests where id::text = $1 for update", request_id)
+        if not req:
+            raise HTTPException(404, "Antrag nicht gefunden")
+        if req["status"] != "pending":
+            raise HTTPException(409, "Über diesen Antrag ist bereits entschieden")
+        if body.approve:
+            prof = await con.fetchrow(
+                "select enabled_trades, service_categories from pro_profiles where id = $1 for update",
+                req["pro_id"])
+            keep_fol = trades.FOLIERUNG in (prof["enabled_trades"] or [])
+            new = trades.clean([*req["requested_trades"], *([trades.FOLIERUNG] if keep_fol else [])])
+            await con.execute(
+                "update pro_profiles set enabled_trades = $2, service_categories = $3, "
+                "updated_at = now() where id = $1",
+                req["pro_id"], new, trades.categories_for(new, prof["service_categories"]))
+        row = await con.fetchrow(
+            "update trade_change_requests set status = $2, decided_by = $3::uuid, "
+            "decision_note = $4, decided_at = now() where id = $1 returning *",
+            req["id"], "approved" if body.approve else "declined", admin_id, note)
+    names = ", ".join(trades.LABELS.get(t, t) for t in row["requested_trades"])
+    if body.approve:
+        title, text = "Gewerk freigegeben", f"Ihr Antrag ist freigegeben. Ihre Gewerke: {names}."
+    else:
+        title = "Gewerk-Antrag abgelehnt"
+        text = "Ihr Antrag auf die Gewerke " + names + " wurde abgelehnt." + (
+            f" Begründung: {note}" if note else "")
+    await notify_pro(str(row["pro_id"]), kind="trade_request", title=title, body=text,
+                     link_to="/settings?tab=services_areas")
+    d = dict(row)
+    d["id"] = str(d["id"])
+    d["pro_id"] = str(d["pro_id"])
+    d["decided_by"] = admin_id
+    d.pop("licence_ref", None)
+    return d
 
 
 # ── Document verification ──────────────────────────────────────────────
