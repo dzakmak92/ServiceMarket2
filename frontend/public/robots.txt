@@ -1,0 +1,5 @@
+# The owner's tools and every API answer stay out of search engines.
+User-agent: *
+Disallow: /api/
+Disallow: /prospector
+Disallow: /admin
