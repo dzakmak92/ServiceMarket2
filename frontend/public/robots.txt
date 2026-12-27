@@ -3,3 +3,4 @@ User-agent: *
 Disallow: /api/
 Disallow: /prospector
 Disallow: /admin
+Disallow: /owner

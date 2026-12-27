@@ -90,6 +90,7 @@ def _build_app():
         from routes.invoice_routes import router as invoice_router
         from routes.job_routes import router as job_router
         from routes.notification_routes import router as notification_router
+        from routes.owner_catalog_routes import router as owner_catalog_router
         from routes.privacy_pg_routes import (me_router as privacy_me_router,
                                               router as privacy_router)
         from routes.profile_routes import router as profile_router
@@ -124,7 +125,7 @@ def _build_app():
                   upload_portal_router, prospector_router, prospector_chat_router,
                   prospector_public_router,
                   feedback_router, feedback_admin_router, notification_router,
-                  calc_router):
+                  calc_router, owner_catalog_router):
             app.include_router(r, prefix="/api")
 
         from fastapi.responses import JSONResponse
