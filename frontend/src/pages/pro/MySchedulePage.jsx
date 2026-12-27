@@ -130,7 +130,7 @@ export default function MySchedulePage() {
             <div className="min-w-0 flex-1">
               <p className="text-[13px] text-ink-muted" data-testid="schedule-subtitle">{t('k3_sub')}</p>
               <h1 className="text-[26px] leading-tight font-headings font-bold text-ink flex items-center gap-2">
-                {t('nav_schedule')}
+                {t('side_calendar')}
               </h1>
             </div>
             <div className="flex self-start sm:self-auto bg-cream-deep rounded-[11px] p-[3px] gap-[3px]" data-testid="schedule-switch">
