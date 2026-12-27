@@ -152,6 +152,14 @@ async def appointments(day: Optional[str] = Query(default=None),
                        # because a calendar that grows a row in one month and
                        # loses it the next makes everything under it jump.
                        days: int = Query(default=1, ge=1, le=45),
+                       # Opt-in: also return appointments that began before
+                       # the window and are still running inside it. The
+                       # three-week board draws a Baustelle as one bar from
+                       # its first to its last day, so a job that started
+                       # last week has to come back too. Off by default — the
+                       # day, week and month views place an appointment on
+                       # the day it starts and would draw it there.
+                       span: bool = False,
                        user: dict = Depends(get_current_user)):
     """The pro's own appointments — jobs with a scheduled_start.
 
@@ -178,6 +186,7 @@ async def appointments(day: Optional[str] = Query(default=None),
                j.title,
                j.status,
                j.urgency,
+               j.category,
                -- A project stage and a one-visit job look identical on a
                -- calendar without this, and they are not the same commitment:
                -- one is the whole work, the other is a slice of it.
@@ -204,11 +213,13 @@ async def appointments(day: Optional[str] = Query(default=None),
            and j.deleted_at is null
            and j.status not in ('closed', 'cancelled')
            and j.scheduled_start is not null
-           and j.scheduled_start >= $2
+           and (case when $4
+                     then coalesce(j.scheduled_end, j.scheduled_start) >= $2
+                     else j.scheduled_start >= $2 end)
            and j.scheduled_start <  $2 + ($3 || ' days')::interval
          order by j.scheduled_start
         """,
-        pro_id, from_day, str(days),
+        pro_id, from_day, str(days), span,
     )
     return {"appointments": rows}
 

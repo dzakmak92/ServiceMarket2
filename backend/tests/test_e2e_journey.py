@@ -369,6 +369,27 @@ with TestClient(entry.app) as c:
         check(all("customer_phone" in a for a in appts),
               "every row carries the phone the SMS would go to")
 
+        # A Baustelle that began yesterday and runs until tomorrow. The day
+        # view places an appointment on the day it starts, so it must not see
+        # it today; the three-week board asks with `span` and must.
+        y = (date.today() - timedelta(days=1)).isoformat()
+        tm = (date.today() + timedelta(days=1)).isoformat()
+        r = c.patch(f"/api/jobs/{job_id}/schedule",
+                    json={"scheduled_start": f"{y}T08:00:00", "scheduled_end": f"{tm}T16:00:00"})
+        check(ok(r), f"a job can span three days ({r.status_code})")
+        r = c.get(f"/api/jobs/appointments?day={today}")
+        check(ok(r) and not any(a["id"] == job_id for a in r.json()["appointments"]),
+              "without span, a job that began yesterday is not on today")
+        r = c.get(f"/api/jobs/appointments?day={today}&span=true")
+        check(ok(r) and any(a["id"] == job_id for a in r.json()["appointments"]),
+              "with span, the board sees the job still running today")
+        r = c.get(f"/api/jobs/appointments?day={(date.today() + timedelta(days=2)).isoformat()}&span=true")
+        check(ok(r) and not any(a["id"] == job_id for a in r.json()["appointments"]),
+              "and not on the day after it ended")
+        r = c.patch(f"/api/jobs/{job_id}/schedule",
+                    json={"scheduled_start": f"{today}T08:00:00", "scheduled_end": f"{today}T11:00:00"})
+        check(ok(r), f"and back to a morning ({r.status_code})")
+
     if appts:
         jid = appts[0]["id"]
         base = appts[0]["scheduled_start"][:10]
