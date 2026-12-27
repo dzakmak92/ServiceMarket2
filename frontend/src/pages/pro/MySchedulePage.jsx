@@ -5,6 +5,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import DayScheduleView from './DayScheduleView';
 import WeekScheduleView from './WeekScheduleView';
 import MonthScheduleView from './MonthScheduleView';
+import ThreeWeekView from './kalender/ThreeWeekView';
+import useMinWidth from '../../hooks/useMinWidth';
 import { dateLocale, dayKey } from '../../utils/schedule';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -37,7 +39,11 @@ const startOfWeek = (d) => {
 };
 const startOfMonth = (d) => { const x = startOfDay(d); x.setDate(1); return x; };
 
-const VIEWS = ['day', 'week', 'month'];
+const VIEWS = ['day', 'week', 'month', '3w'];
+
+/* The three-week board needs a desk: on a phone the calendar opens on the day
+   as it always has, and the board is one tap away on the switch. */
+const DESK = 1024;
 
 /** A YYYY-MM-DD from the query string as a *local* midnight.
  *  `new Date('2026-08-27')` parses as UTC, which is the previous day
@@ -55,7 +61,8 @@ export default function MySchedulePage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
 
-  const view = VIEWS.includes(params.get('view')) ? params.get('view') : 'day';
+  const desk = useMinWidth(DESK);
+  const view = VIEWS.includes(params.get('view')) ? params.get('view') : (desk ? '3w' : 'day');
   const date = useMemo(() => parseDate(params.get('date')) || startOfDay(new Date()),
     [params]);
 
@@ -77,7 +84,7 @@ export default function MySchedulePage() {
   const shift = (n, unit) => {
     const x = new Date(date);
     if (unit === 'day') x.setDate(x.getDate() + n);
-    if (unit === 'week') x.setDate(x.getDate() + n * 7);
+    if (unit === 'week' || unit === '3w') x.setDate(x.getDate() + n * 7);
     /* Clamp to the last day of the shorter month rather than letting
        31 January + 1 month roll into March. */
     if (unit === 'month') {
@@ -95,7 +102,7 @@ export default function MySchedulePage() {
   const monthStart = startOfMonth(date);
 
   const isNow = view === 'day' ? dayKey(date) === dayKey(today)
-    : view === 'week' ? weekStart.getTime() === startOfWeek(today).getTime()
+    : (view === 'week' || view === '3w') ? weekStart.getTime() === startOfWeek(today).getTime()
       : monthStart.getTime() === startOfMonth(today).getTime();
 
   const subtitle = view === 'day'
@@ -111,6 +118,46 @@ export default function MySchedulePage() {
       ? monthStart.toLocaleDateString(loc, { month: 'long', year: 'numeric' })
       : `${weekStart.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} – `
         + `${weekEnd.toLocaleDateString(loc, { day: 'numeric', month: 'short' })}`;
+
+  /* The board: its own wide page, the switch at the top right as in the
+     design, and the paging inside the board's own toolbar. The other three
+     views keep the column they were built for. */
+  if (view === '3w') {
+    return (
+      <div className="min-h-screen bg-cream pb-24 md:pb-12" data-testid="pm-schedule-page">
+        <div className="page-container py-6 !max-w-[1480px]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end mb-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] text-ink-muted" data-testid="schedule-subtitle">{t('k3_sub')}</p>
+              <h1 className="text-[26px] leading-tight font-headings font-bold text-ink flex items-center gap-2">
+                {t('nav_schedule')}
+              </h1>
+            </div>
+            <div className="flex self-start sm:self-auto bg-cream-deep rounded-[11px] p-[3px] gap-[3px]" data-testid="schedule-switch">
+              {VIEWS.map((k) => (
+                <button key={k} type="button" onClick={() => setView(k)}
+                        className={`min-h-[38px] px-3.5 rounded-[9px] font-semibold text-[13px] transition-colors
+                          ${view === k ? 'bg-paper text-teal shadow-sm' : 'text-ink-muted hover:text-ink'}`}
+                        data-testid={`schedule-switch-${k}`} aria-pressed={view === k}>
+                  {t(`sched_${k}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <ThreeWeekView
+            weekStart={weekStart}
+            isNow={isNow}
+            onShift={(n) => shift(n, 'week')}
+            onToday={() => setDate(today)}
+            onPickDate={(d) => setDate(d)}
+            onOpenDay={(d) => go({ view: 'day', date: d })}
+            t={t}
+            lang={loc}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-cream pb-24 md:pb-12" data-testid="pm-schedule-page">
