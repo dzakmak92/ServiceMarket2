@@ -216,7 +216,10 @@ def _turnstile_site_key() -> Optional[str]:
 async def _price(ctx: _Ctx, job: dict, answers: dict, lang: str) -> dict:
     """The estimator's answer for this business, reduced to what the public
     may see, plus the raw result for the lead. Never raises: a job the
-    estimator cannot price reads `price_available: false`."""
+    estimator cannot price reads `price_available: false`, and so does a
+    range past the plausibility cap (cp.PRICE_CAP_GROSS): a figure like
+    that is no estimate a visitor should be shown ("Preis nach
+    Besichtigung"; the enquiry stays possible)."""
     p = await ctx.profile()
     hourly = p.get("hourly_rate")
     hourly = float(hourly) if hourly is not None and 0 < float(hourly) <= 1000 else None
@@ -228,6 +231,8 @@ async def _price(ctx: _Ctx, job: dict, answers: dict, lang: str) -> dict:
         return {"result": None, "range": None, "vat": None, "includes": []}
     vat = result.get("vat") or {"rate": 0, "treatment": "standard"}
     rng = cp.gross_range(result.get("total_net"), vat.get("rate") or 0)
+    if not cp.plausible(rng):
+        return {"result": result, "range": None, "vat": vat, "includes": [], "implausible": True}
     shown = catalogue_ui.localise_estimate(result, lang)
     return {"result": result, "range": rng, "vat": vat, "includes": cp.includes(shown.get("lines"))}
 
@@ -332,7 +337,7 @@ async def estimate(public_key: str, request: Request, lang: str = "de"):
             "low_gross": rng[0] if rng else None,
             "high_gross": rng[1] if rng else None,
             "currency": "EUR",
-            "vat_note": cp.vat_note(priced["vat"], lang) if priced["vat"] else None,
+            "vat_note": cp.vat_note(priced["vat"], lang) if priced["vat"] and rng else None,
             "includes": priced["includes"] if rng else [],
             "validity_note": cp.validity_note(lang),
             "site_visit_required": bool(job.get("site_visit_required")),
@@ -408,6 +413,8 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
                 "vat_rate": (priced["vat"] or {}).get("rate"),
                 "vat_treatment": (priced["vat"] or {}).get("treatment"),
                 "shown": shown, "shown_price_known": shown is not None,
+                "implausible": bool(priced.get("implausible")),
+                "site_visit_required": bool(job.get("site_visit_required")),
             },
             "consent": {"given": True, "version": cp.CONSENT_VERSION,
                         "text": cp.consent_text(name, lang),

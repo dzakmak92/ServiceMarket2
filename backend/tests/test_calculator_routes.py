@@ -174,6 +174,29 @@ def test_includes_carries_no_prices():
         assert ln["rate_key"] not in blob
 
 
+def test_includes_name_a_position_once():
+    # The façade: "Fenster, Türen und Boden abdecken" and its "— Material"
+    # line are one entry.
+    r = estimator.estimate("maler.fassade", {}, country="AT")
+    inc = cp.includes(r["lines"])
+    assert len(inc) == len({x.split(" — ")[0].casefold() for x in inc})
+    assert sum(x.startswith("Fenster, Türen und Boden abdecken") for x in inc) == 1
+
+
+def test_plausibility_cap():
+    assert cp.plausible((100, 900)) and cp.plausible((40_000, cp.PRICE_CAP_GROSS))
+    assert not cp.plausible((40_000, cp.PRICE_CAP_GROSS + 10)) and not cp.plausible(None)
+
+
+def test_consent_text_names_the_policy_once_and_one_full_stop():
+    de = cp.consent_text("Elektro Strom e.U.", "de")
+    assert "e.U.." not in de and "im Auftrag von Elektro Strom e.U. Mehr" in de
+    assert de.count("Datenschutzerklärung") == 1 and de.endswith("Datenschutzerklärung.")
+    en = cp.consent_text("Malerei Muster", "en")
+    assert "on behalf of Malerei Muster. More" in en and en.count("privacy policy") == 1
+    assert cp.sentence_end("A. B.") == "A. B." and cp.sentence_end("Muster") == "Muster."
+
+
 # ── estimate_ref ───────────────────────────────────────────────────────
 def test_estimate_ref_binds_everything():
     h = cp.answers_hash({"wandflaeche": 80})
@@ -496,6 +519,20 @@ def test_estimate_simple_request(world):
     inv = _post(world, M, "estimate", {"job_key": "maler.innenanstrich",
                                        "answers": {"wandflaeche": 80, "untergrund": "gold"}})
     assert inv.status_code == 422 and inv.json()["field"] == "untergrund"
+
+
+def test_estimate_past_the_cap_is_price_after_a_visit(world):
+    # 100 000 m² of wall: no "estimate" a visitor should see.
+    r = _post(world, M, "estimate", {"job_key": "maler.innenanstrich",
+                                     "answers": {"wandflaeche": 100_000, "untergrund": "raufaser"}})
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["price_available"] is False and j["low_gross"] is None and j["high_gross"] is None
+    assert j["estimate_ref"] is None and j["includes"] == [] and j["vat_note"] is None
+    # A façade is priced, but flagged: the widget shows it as a rough guide.
+    f = _post(world, M, "estimate", {"job_key": "maler.fassade", "answers": {"qty": 120}})
+    assert f.status_code == 200, f.text
+    assert f.json()["price_available"] is True and f.json()["site_visit_required"] is True
 
 
 def test_estimate_honeypot(world):

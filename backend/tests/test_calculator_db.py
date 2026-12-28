@@ -210,6 +210,10 @@ with TestClient(entry.app) as c:
     check("rate_key" not in r.text and "unit_price" not in r.text, "no unit prices or rate keys")
     r = pub_post(c, key_m, "estimate", {"job_key": el_key, "answers": {}}, ORIGIN_M)
     check(r.status_code == 404, "the Maler key cannot price an Elektrik job")
+    r = pub_post(c, key_m, "estimate", {"job_key": "maler.innenanstrich",
+                                        "answers": {**answers, "wandflaeche": 100_000}}, ORIGIN_M)
+    check(r.status_code == 200 and r.json()["price_available"] is False and r.json()["high_gross"] is None
+          and r.json()["estimate_ref"] is None, f"100 000 m²: past the cap, price after a visit ({r.text[:160]})")
 
     print("\n── enquiry → lead ──")
     sub1 = sid()

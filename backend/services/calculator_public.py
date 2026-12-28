@@ -36,6 +36,10 @@ MAX_ORIGINS = 10
 MAX_BODY_BYTES = 16 * 1024
 NUMBER_MAX = 100_000
 REF_TTL_S = 24 * 3600
+# Above this gross figure the widget shows no range ("Preis nach
+# Besichtigung"): a five-figure-plus amount from a few website answers is a
+# typo or a project, not an estimate.
+PRICE_CAP_GROSS = 50_000
 SUBMISSION_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 PUBLIC_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{24}$")
 LANGS = ("de", "en", "tr", "es")
@@ -67,10 +71,15 @@ def consent_text(business: str, lang: str) -> str:
     if lang == "de":
         return (f"Ich bin einverstanden, dass {name} meine Angaben und Kontaktdaten erhält, "
                 f"um meine Anfrage zu beantworten. ServiceMarket verarbeitet die Daten dabei "
-                f"im Auftrag von {name}. Mehr dazu in der Datenschutzerklärung.")
+                f"im Auftrag von {sentence_end(name)} Mehr dazu in der Datenschutzerklärung.")
     return (f"I agree that {name} receives my details and contact data to answer my "
-            f"enquiry. ServiceMarket processes the data on behalf of {name}. More in the "
-            f"privacy policy.")
+            f"enquiry. ServiceMarket processes the data on behalf of {sentence_end(name)} "
+            f"More in the privacy policy.")
+
+
+def sentence_end(name: str) -> str:
+    """A name closing a sentence: one full stop, also for "Strom e.U."."""
+    return name if name.endswith(".") else name + "."
 
 
 # ── Which jobs a calculator offers ─────────────────────────────────────
@@ -338,6 +347,12 @@ def gross_range(total_net, vat_rate_pct: float) -> Optional[tuple[int, int]]:
     return low, max(high, low + 10)
 
 
+def plausible(rng: Optional[tuple[int, int]]) -> bool:
+    """Whether a gross range may be shown to a visitor: present, and its
+    upper end within PRICE_CAP_GROSS."""
+    return rng is not None and rng[1] <= PRICE_CAP_GROSS
+
+
 def vat_note(vat: dict, lang: str) -> str:
     rate = float(vat.get("rate") or 0)
     shown = f"{rate:g}".replace(".", ",") if lang == "de" else f"{rate:g}"
@@ -354,11 +369,15 @@ def includes(lines: list[dict], limit: int = 12) -> list[str]:
     """What the price covers, as position names only (no quantities from
     the rate card, no prices, no rate keys)."""
     out: list[str] = []
+    seen: set[str] = set()
     for ln in lines or []:
         if ln.get("is_optional") or ln.get("is_selected") is False:
             continue
         d = " ".join(str(ln.get("description") or "").split())
-        if d and d not in out:
+        # "X — Material" is the material of position X: one entry for both.
+        base = re.split(r"\s+[—–-]\s+", d, maxsplit=1)[0].casefold()
+        if d and base not in seen:
+            seen.add(base)
             out.append(d[:160])
         if len(out) >= limit:
             break

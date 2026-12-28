@@ -211,6 +211,9 @@ async def inquiry(job_id: str, user: dict = Depends(get_current_user)):
             "shown": est.get("shown"), "shown_price_known": bool(est.get("shown")),
             "recomputed": est.get("recomputed"),
             "price_available": est.get("price_available"),
+            # A job the catalogue prices only after a site visit: any range
+            # is a rough guide (older leads: from the catalogue).
+            "site_visit_required": _site_visit(est, p.get("job_key") or (estimate_row or {}).get("job_key")),
             "vat_rate": est.get("vat_rate"),
             # For "Kalkulieren": open the calculator with this job and these
             # answers (estimator keys), attached to this job.
@@ -236,6 +239,13 @@ async def mark_seen(job_id: str, user: dict = Depends(get_current_user)):
 
 class DeclineIn(BaseModel):
     reason: Optional[str] = Field(default=None, max_length=500)
+
+
+def _site_visit(est: dict, job_key: Optional[str]) -> bool:
+    if "site_visit_required" in est:
+        return bool(est["site_visit_required"])
+    job = estimator.get_job(job_key) if job_key else None
+    return bool(job and job.get("site_visit_required"))
 
 
 def _not_a_lead(what: str) -> HTTPException:
