@@ -395,7 +395,9 @@ export default function HeuteDesk({ jobs, t, act }) {
   const waits = useMemo(() => {
     const out = [];
     const c = side.counts || {};
-    if (c.leads) out.push({ key: 'leads', icon: Inbox, title: t('h2_w_leads'), meta: t('h2_w_leads_m', { n: c.leads }), b: t('h2_w_leads_b'), to: '/estimate' });
+    /* To the inbox, where each enquiry has its Kalkulieren (it pointed at an
+       empty calculator, with no enquiry attached). */
+    if (c.leads) out.push({ key: 'leads', icon: Inbox, title: t('h2_w_leads'), meta: t('h2_w_leads_m', { n: c.leads }), b: t('anf_h2_open'), to: '/anfragen' });
     const openQ = side.quotes.filter((q) => OPENQ.includes(q.status));
     if (openQ.length) {
       const oldest = openQ.reduce((m, q) => Math.min(m, +new Date(q.sent_at || q.created_at)), Date.now());

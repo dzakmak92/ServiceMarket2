@@ -93,6 +93,7 @@ export default function Header() {
   // shipping them.
   const moreLinks = user?.role === 'tradesperson'
     ? [
+        { to: '/anfragen', label: t('side_requests') },
         { to: '/leads/new', label: t('nav_capture_lead') },
         { to: '/customers', label: t('nav_customers') },
         { to: '/quotes', label: t('nav_quotes') },

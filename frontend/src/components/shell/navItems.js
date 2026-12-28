@@ -5,17 +5,18 @@ import {
 
 /* The sidebar's menu, in the design's order, mapped onto the app's routes.
 
-   `match` decides which entry is lit for the page on screen. Anfragen has no
-   list of its own yet, so it opens the enquiry form (/leads/new), the same
-   place "Erfassen" and the phone's "Neu" open. Aufträge is /auftraege
-   (pages/pro/AuftraegePage.jsx); the old /projects?mode=simple still lights
-   it. `badge` names the key of /api/jobs/counts the entry shows. */
+   `match` decides which entry is lit for the page on screen. Anfragen is the
+   inbox (/anfragen, pages/pro/anfragen/); the capture form /leads/new lights
+   it too. Aufträge is /auftraege (pages/pro/AuftraegePage.jsx); the old
+   /projects?mode=simple still lights it. `badge` names the key of
+   /api/jobs/counts the entry shows; `anfragen_new` is the unopened leads
+   from /api/jobs/leads/counts (AppSidebar). */
 const q = (search, key) => new URLSearchParams(search).get(key);
 
 export const MAIN = [
   { key: 'heute', to: '/', icon: Sun, label: 'side_today', match: (p) => p === '/' },
-  { key: 'anfragen', to: '/leads/new', icon: Inbox, label: 'side_requests', badge: 'leads', act: true,
-    match: (p) => p.startsWith('/leads') },
+  { key: 'anfragen', to: '/anfragen', icon: Inbox, label: 'side_requests', badge: 'anfragen_new', act: true,
+    badgeTitle: 'anf_n_new', match: (p) => p === '/anfragen' || p.startsWith('/anfragen/') || p.startsWith('/leads') },
   { key: 'kalkulation', to: '/estimate', icon: Calculator, label: 'side_calc', match: (p) => p.startsWith('/estimate') },
   { key: 'angebote', to: '/quotes', icon: FileText, label: 'side_quotes', badge: 'angebot',
     match: (p) => p.startsWith('/quotes') },

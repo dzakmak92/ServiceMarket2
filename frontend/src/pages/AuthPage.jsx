@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { Hammer, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { POLICY_VERSION } from './legal/policyVersion';
 import api from '../api/client';
+import { nextFrom } from '../utils/authNext';
 
 export default function AuthPage() {
   const [mode, setMode] = useState('login'); // login | register
@@ -22,6 +23,10 @@ export default function AuthPage() {
   const { login, register, formatError } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
+  /* Where the visitor was going before the sign-in (an e-mailed
+     /anfragen/<id>, an expired session): back there afterwards. */
+  const location = useLocation();
+  const [next] = useState(() => nextFrom(location.state, location.search));
 
   /* A Prospector invite (/auth?invite=…): open on sign-up with the
      business's e-mail filled in; the token links the new account to it. */
@@ -65,7 +70,7 @@ export default function AuthPage() {
       if (!user.onboarding_complete) {
         navigate('/onboarding');
       } else {
-        navigate('/');
+        navigate(next || '/', { replace: !!next });
       }
     } catch (e) {
       setError(formatError(e));
