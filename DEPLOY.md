@@ -56,6 +56,7 @@ a supported state.
 | `SITE_BUILDER_BUDGET_USD` | number | `8` | Spending cap per website build |
 | `SITE_BUILDER_MAX_MINUTES` | minutes | `120` (at least 15) | Time cap per website build |
 | `CLAUDE_ROUTINE_URL` / `CLAUDE_ROUTINE_TOKEN` | routine fire URL and token | — | Prospector website chat (`services/site_builder_chat.py`). The misspelling `CLOUDE_…` is accepted too |
+| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | a Cloudflare Turnstile key pair | — | Anfragen-Rechner (`routes/site_open_routes.py`): with **both** set, a website enquiry needs a Turnstile token. The widget runs on the businesses' own domains, so the site key must allow those hostnames (or any hostname). Unset, enquiries are still protected by the honeypot and the rate limit |
 | `VERCEL_ENV`, `VERCEL_REGION` | *(set by Vercel)* | — | Production detection, and the region `/api/health` reports |
 
 **The frontend build**
@@ -77,9 +78,9 @@ a supported state.
 | `SCRIPT_TEST_TIMEOUT` | `backend/tests/conftest.py` | Seconds per script-style test under pytest (default 900) |
 
 **Not read by any code** — safe to delete from the Vercel project if they are
-set: `TURNSTILE_SECRET_KEY` and `REACT_APP_TURNSTILE_SITE_KEY` (the challenge
-was removed from onboarding; `services/turnstile.py` is not called by any
-route), and every `LLM_*` variable (nothing reads them).
+set: `REACT_APP_TURNSTILE_SITE_KEY` (the challenge was removed from
+onboarding; `TURNSTILE_SECRET_KEY` is read again, by the Anfragen-Rechner, see
+above), and every `LLM_*` variable (nothing reads them).
 
 If the password contains `@ / # ? : % & +`, percent-encode it — it sits
 between `:` and `@` in a URL and an unencoded `@` truncates the hostname.

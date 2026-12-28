@@ -798,6 +798,15 @@ async def purge_due(*, limit: int = 50) -> dict:
                         share_token = null, sub_token = null, updated_at = now()
                      where pro_id = $1
                     """, str(pro_id))
+                # Anfragen-Rechner (migration 093): the widget goes with the
+                # account, and a kept job keeps no copy of the enquiry's
+                # contact data or answers.
+                if await con.fetchval("select to_regclass('website_calculators') is not null"):
+                    await con.execute(
+                        "delete from website_calculators where pro_id = $1", str(pro_id))
+                    await con.execute(
+                        "update jobs set lead_payload = null, lead_decline_reason = null "
+                        "where pro_id = $1", str(pro_id))
                 # The decision trail of a kept job stays as evidence of what
                 # was agreed; the address and browser it came from do not.
                 if await con.fetchval("select to_regclass('customer_decisions') is not null"):
