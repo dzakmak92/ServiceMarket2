@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   AlertCircle, ArrowLeft, Calculator, Check, CheckCircle2, Circle, Copy, ExternalLink, Globe,
-  KeyRound, Loader2, Palette, Plus, RefreshCw, ShieldCheck, Trash2, X,
+  KeyRound, Loader2, Palette, Phone, Plus, RefreshCw, ShieldCheck, Trash2, X,
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -20,26 +20,44 @@ import { useLang } from '../../contexts/LangContext';
  *
  * API: GET/PUT /api/calculator, POST /api/calculator/rotate-key (see the
  * backend's routes/calculator_routes.py). The server is the judge of what
- * blocks switching on (`missing`: trades, privacy_url, allowed_origins); the
- * page mirrors it live so each missing item is explained where it is fixed.
+ * blocks switching on (`missing`: trades, no_jobs, privacy_url,
+ * allowed_origins); the page mirrors it live so each missing item is
+ * explained where it is fixed.
+ *
+ * "Kontakt für Besucher" is the only e-mail / phone the widget and the
+ * snippet show. Until the Betrieb has saved it once, the fields hold the
+ * profile's details as a suggestion; nothing is published before a save.
  */
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
+const PHONE = /^[0-9+()\-/. ]{5,40}$/;
 const WIDGET_PATH = '/widget/anfragen.js';
 
 /* The draft holds only the fields saved with the "Speichern" bar. Websites
    and the on/off switch save at once: a website typed in and then forgotten
    in an unsaved draft would be the classic "it does not work on my site". */
-const draftOf = (d) => ({
+/* `savedOf` is what is stored; `draftOf` is what the form starts with: the
+   same, except that a visitor contact never saved yet starts as the
+   profile's suggestion (so the save bar shows it is not published yet). */
+const savedOf = (d) => ({
   headline: d.headline || '',
   privacy_url: d.privacy_url || '',
   accent: d.accent || '',
   allJobs: !(d.job_keys && d.job_keys.length),
   job_keys: d.job_keys || [],
+  contact_email: d.contact_email || '',
+  contact_phone: d.contact_phone || '',
+});
+const draftOf = (d) => (d.contact_saved ? savedOf(d) : {
+  ...savedOf(d),
+  contact_email: d.contact_suggestion?.email || '',
+  contact_phone: d.contact_suggestion?.phone || '',
 });
 
 const sameDraft = (a, b) => a.headline === b.headline && a.privacy_url === b.privacy_url
   && a.accent === b.accent && a.allJobs === b.allJobs
+  && a.contact_email.trim() === b.contact_email.trim() && a.contact_phone.trim() === b.contact_phone.trim()
   && (a.allJobs || (a.job_keys.length === b.job_keys.length && a.job_keys.every((k) => b.job_keys.includes(k))));
 
 /* www and non-www are stored as two origins and shown as one website. */
@@ -136,12 +154,15 @@ export default function AnfragenRechnerPage() {
   const [confirmRotate, setConfirmRotate] = useState(false);
   const [rotating, setRotating] = useState(false);
   const [nonce, setNonce] = useState(0);
+  const [contactTouched, setContactTouched] = useState(false);
   const siteInput = useRef(null);
   const privacyInput = useRef(null);
+  const jobsBox = useRef(null);
 
   const apply = useCallback((d) => {
     setData(d);
     setDraft(draftOf(d));
+    setContactTouched(false);
     setNonce((n) => n + 1);
   }, []);
 
@@ -156,17 +177,31 @@ export default function AnfragenRechnerPage() {
   }, [lang, apply]);
   useEffect(() => { load(); }, [load]);
 
-  const saved = useMemo(() => (data ? draftOf(data) : null), [data]);
+  const saved = useMemo(() => (data ? savedOf(data) : null), [data]);
   const dirty = !!(draft && saved && !sameDraft(draft, saved));
   const jobsInvalid = !!(draft && !draft.allJobs && draft.job_keys.length === 0);
   const accentInvalid = !!(draft && draft.accent && !HEX.test(draft.accent.trim()));
+  const emailInvalid = !!(draft && draft.contact_email.trim() && !EMAIL.test(draft.contact_email.trim()));
+  const phoneInvalid = !!(draft && draft.contact_phone.trim()
+    && (!PHONE.test(draft.contact_phone.trim()) || draft.contact_phone.replace(/\D/g, '').length < 5));
+  const contactInvalid = emailInvalid || phoneInvalid;
+  const blocked = jobsInvalid || accentInvalid || contactInvalid;
+  /* The suggestion is on screen but not published yet. */
+  const contactPending = !!(data && !data.contact_saved && draft
+    && (draft.contact_email.trim() || draft.contact_phone.trim()));
 
   /* What still blocks switching on, live: the server's trades flag, the
-     websites as saved, and the privacy URL as typed. */
+     Leistungen as ticked, the websites as saved, and the privacy URL as
+     typed. */
   const missing = useMemo(() => {
     if (!data || !draft) return [];
     const m = [];
     if (!data.trades_set) m.push('trades');
+    else {
+      const offered = new Set((data.available_jobs || []).map((j) => j.key));
+      const chosen = draft.allJobs ? [...offered] : draft.job_keys.filter((k) => offered.has(k));
+      if (!chosen.length) m.push('no_jobs');
+    }
     if (!(data.allowed_origins || []).length) m.push('allowed_origins');
     if (!draft.privacy_url.trim()) m.push('privacy_url');
     return m;
@@ -175,11 +210,18 @@ export default function AnfragenRechnerPage() {
   // "Bitte zuerst …" goes once nothing is missing any more.
   useEffect(() => { if (!missing.length) setSwitchNote(''); }, [missing.length]);
 
-  const payloadFromDraft = () => ({
+  /* `withContact`: the visitor contact is published only by a save the
+     Betrieb makes on purpose — the save bar, or the switch after they
+     edited the contact themselves; never the untouched suggestion. */
+  const payloadFromDraft = (withContact = true) => ({
     headline: draft.headline.trim() || null,
     privacy_url: draft.privacy_url.trim() || null,
     accent: draft.accent.trim() ? (draft.accent.trim().startsWith('#') ? draft.accent.trim() : `#${draft.accent.trim()}`) : null,
     job_keys: draft.allJobs ? [] : draft.job_keys,
+    ...(withContact ? {
+      contact_email: draft.contact_email.trim() || null,
+      contact_phone: draft.contact_phone.trim() || null,
+    } : {}),
   });
 
   const put = async (body) => {
@@ -189,7 +231,7 @@ export default function AnfragenRechnerPage() {
   };
 
   const save = async () => {
-    if (jobsInvalid || accentInvalid) return;
+    if (blocked) return;
     setSaving(true); setSaveError('');
     try {
       await put(payloadFromDraft());
@@ -202,6 +244,11 @@ export default function AnfragenRechnerPage() {
   const focusMissing = (what) => {
     if (what === 'allowed_origins') { siteInput.current?.focus(); siteInput.current?.scrollIntoView({ block: 'center' }); }
     if (what === 'privacy_url') { privacyInput.current?.focus(); privacyInput.current?.scrollIntoView({ block: 'center' }); }
+    if (what === 'no_jobs') {
+      const box = jobsBox.current;
+      box?.scrollIntoView({ block: 'start' });
+      box?.querySelector('input')?.focus({ preventScroll: true });
+    }
   };
 
   const toggle = async () => {
@@ -216,7 +263,9 @@ export default function AnfragenRechnerPage() {
     setToggling(true);
     try {
       // Unsaved text goes with it, so "on" is never switched on a stale privacy URL.
-      const body = dirty && !jobsInvalid && !accentInvalid ? { ...payloadFromDraft(), enabled: next } : { enabled: next };
+      const body = dirty && !blocked
+        ? { ...payloadFromDraft(contactTouched || !!data.contact_saved), enabled: next }
+        : { enabled: next };
       await put(body);
       toast.success(next ? t('rch_switched_on') : t('rch_switched_off'));
     } catch (e) {
@@ -328,8 +377,14 @@ export default function AnfragenRechnerPage() {
     trades: { text: t('rch_need_trades'), action: <Link to="/settings?tab=services_areas" className="font-semibold text-teal underline">{t('rch_need_trades_link')}</Link> },
     allowed_origins: { text: t('rch_need_sites'), action: <button type="button" className="font-semibold text-teal underline" onClick={() => focusMissing('allowed_origins')}>{t('rch_fix')}</button> },
     privacy_url: { text: t('rch_need_privacy'), action: <button type="button" className="font-semibold text-teal underline" onClick={() => focusMissing('privacy_url')}>{t('rch_fix')}</button> },
+    no_jobs: allJobs.length
+      ? { text: t('rch_need_jobs'), action: <button type="button" className="font-semibold text-teal underline" onClick={() => focusMissing('no_jobs')} data-testid="ar-fix-jobs">{t('rch_need_jobs_link')}</button> }
+      : { text: t('rch_need_jobs_none'), action: <Link to="/settings?tab=services_areas" className="font-semibold text-teal underline">{t('rch_need_trades_link')}</Link> },
   };
-  const checklist = ['trades', 'allowed_origins', 'privacy_url'];
+  const checklist = ['trades', 'no_jobs', 'allowed_origins', 'privacy_url'];
+  // "no_jobs" is open whenever there is no trade either: nothing is on offer.
+  const isOpen = (k) => missing.includes(k) || (k === 'no_jobs' && missing.includes('trades'));
+  const brokenWhileOn = data.enabled && (data.missing || []).length > 0;
   const accentShown = HEX.test(draft.accent.trim()) ? (draft.accent.trim().startsWith('#') ? draft.accent.trim() : `#${draft.accent.trim()}`) : '#1e405a';
 
   return (
@@ -359,12 +414,17 @@ export default function AnfragenRechnerPage() {
                 <AlertCircle size={16} className="shrink-0 mt-0.5" />{switchNote}
               </p>
             )}
-            {!data.enabled && (
+            {brokenWhileOn && (
+              <p role="alert" className="mt-3 text-sm text-red-text flex items-start gap-2" data-testid="ar-on-broken">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />{t('rch_on_but_missing')}
+              </p>
+            )}
+            {(!data.enabled || brokenWhileOn) && (
               <div id="ar-checklist" className="mt-4" data-testid="ar-checklist">
                 <p className="text-sm font-semibold text-ink mb-2">{missing.length ? t('rch_needs_title') : t('rch_ready')}</p>
                 <ul className="space-y-2">
                   {checklist.map((k) => {
-                    const done = !missing.includes(k);
+                    const done = !isOpen(k);
                     return (
                       <li key={k} className="flex items-start gap-2.5 text-sm" data-testid={`ar-need-${k}`}>
                         {done
@@ -420,6 +480,12 @@ export default function AnfragenRechnerPage() {
 
           {/* 3 · Leistungen */}
           <Section id="ar-jobs" icon={Check} title={t('rch_jobs_title')} hint={t('rch_jobs_hint')} testid="ar-jobs">
+            <div ref={jobsBox} className="scroll-mt-24">
+            {data.trades_set && allJobs.length > 0 && missing.includes('no_jobs') && !jobsInvalid && (
+              <p role="alert" className="text-sm text-red-text mb-3 flex items-start gap-2" data-testid="ar-jobs-stale">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />{t('rch_jobs_stale')}
+              </p>
+            )}
             {!data.trades_set || allJobs.length === 0 ? (
               <p className="text-sm text-ink-muted">
                 {t('rch_jobs_no_trades')}{' '}
@@ -481,6 +547,7 @@ export default function AnfragenRechnerPage() {
                 )}
               </fieldset>
             )}
+            </div>
           </Section>
 
           {/* 4 · Text, privacy, colour */}
@@ -531,7 +598,40 @@ export default function AnfragenRechnerPage() {
             </div>
           </Section>
 
-          {/* 5 · Snippet */}
+          {/* 5 · Contact for visitors */}
+          <Section id="ar-contact" icon={Phone} title={t('rch_contact_title')} hint={t('rch_contact_hint')} testid="ar-contact">
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="ar-contact-email" className="block text-sm font-semibold text-ink mb-1">{t('rch_contact_email')}</label>
+                <input id="ar-contact-email" className="input" type="email" inputMode="email" autoComplete="off" spellCheck={false}
+                       autoCapitalize="off" value={draft.contact_email} maxLength={200}
+                       onChange={(e) => { setD({ contact_email: e.target.value }); setContactTouched(true); }}
+                       placeholder={t('rch_contact_email_ph')} aria-invalid={emailInvalid}
+                       aria-describedby={emailInvalid ? 'ar-contact-email-err' : 'ar-contact-state'} data-testid="ar-contact-email" />
+                {emailInvalid && <p id="ar-contact-email-err" className="text-xs text-red-text mt-1">{t('rch_contact_email_invalid')}</p>}
+              </div>
+              <div>
+                <label htmlFor="ar-contact-phone" className="block text-sm font-semibold text-ink mb-1">{t('rch_contact_phone')}</label>
+                <input id="ar-contact-phone" className="input" type="tel" inputMode="tel" autoComplete="off"
+                       value={draft.contact_phone} maxLength={40}
+                       onChange={(e) => { setD({ contact_phone: e.target.value }); setContactTouched(true); }}
+                       placeholder={t('rch_contact_phone_ph')} aria-invalid={phoneInvalid}
+                       aria-describedby={phoneInvalid ? 'ar-contact-phone-err' : 'ar-contact-state'} data-testid="ar-contact-phone" />
+                {phoneInvalid && <p id="ar-contact-phone-err" className="text-xs text-red-text mt-1">{t('rch_contact_phone_invalid')}</p>}
+              </div>
+            </div>
+            <p id="ar-contact-state" data-testid="ar-contact-state"
+               className={`text-xs mt-3 flex items-start gap-1.5 ${contactPending ? 'text-amber-text' : 'text-ink-muted'}`}>
+              {contactPending && <AlertCircle size={13} className="shrink-0 mt-0.5" />}
+              {contactPending
+                ? t(contactTouched ? 'rch_contact_unsaved' : 'rch_contact_suggested')
+                : !draft.contact_email.trim() && !draft.contact_phone.trim()
+                  ? t('rch_contact_none')
+                  : t('rch_contact_shown')}
+            </p>
+          </Section>
+
+          {/* 6 · Snippet */}
           <Section id="ar-embed" icon={Copy} title={t('rch_embed_title')} testid="ar-embed">
             <ol className="list-decimal pl-5 space-y-1 text-sm text-ink mb-3">
               <li>{t('rch_embed_step1')}</li>
@@ -550,7 +650,7 @@ export default function AnfragenRechnerPage() {
             </div>
           </Section>
 
-          {/* 6 · Preview */}
+          {/* 7 · Preview */}
           <Section id="ar-preview" icon={Calculator} title={t('rch_preview_title')} hint={data.enabled ? t('rch_preview_hint') : null} testid="ar-preview">
             {data.enabled ? (
               <>
@@ -569,7 +669,7 @@ export default function AnfragenRechnerPage() {
             )}
           </Section>
 
-          {/* 7 · Key */}
+          {/* 8 · Key */}
           <Section id="ar-key" icon={KeyRound} title={t('rch_key_title')} hint={t('rch_key_hint')} testid="ar-key">
             <p className="font-mono text-sm text-ink break-all rounded-[12px] bg-cream-soft border border-sm-border px-3.5 py-2.5"
                data-testid="ar-key-value">{data.public_key}</p>
@@ -595,7 +695,7 @@ export default function AnfragenRechnerPage() {
             )}
           </Section>
         </div>
-        {/* Save bar for the draft fields (Leistungen, text, colour, privacy URL). */}
+        {/* Save bar for the draft fields (Leistungen, text, colour, privacy URL, visitor contact). */}
         {dirty && (
           <div className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30 border-t border-sm-border bg-paper/95 backdrop-blur
                           shadow-[0_-3px_14px_rgba(26,58,82,.07)]
@@ -603,12 +703,15 @@ export default function AnfragenRechnerPage() {
                data-testid="ar-savebar">
             <div className="px-4 py-3 flex flex-wrap items-center gap-2">
               <p className="text-sm text-ink font-semibold mr-auto">
-                {saveError ? <span role="alert" className="text-red-text">{saveError}</span> : t('rch_unsaved')}
+                {saveError ? <span role="alert" className="text-red-text">{saveError}</span>
+                  : t(contactPending && sameDraft({ ...draft, contact_email: '', contact_phone: '' }, saved) ? 'rch_unsaved_contact' : 'rch_unsaved')}
               </p>
-              <button type="button" className="btn-secondary" onClick={() => { setDraft(draftOf(data)); setSaveError(''); }} disabled={saving}>
+              {/* Discarding drops an unsaved suggestion too: nothing is published. */}
+              <button type="button" className="btn-secondary"
+                      onClick={() => { setDraft(savedOf(data)); setContactTouched(false); setSaveError(''); }} disabled={saving}>
                 {t('rch_discard')}
               </button>
-              <button type="button" className="btn-primary" onClick={save} disabled={saving || jobsInvalid || accentInvalid} data-testid="ar-save">
+              <button type="button" className="btn-primary" onClick={save} disabled={saving || blocked} data-testid="ar-save">
                 {saving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}{saving ? t('rch_saving') : t('rch_save')}
               </button>
             </div>
