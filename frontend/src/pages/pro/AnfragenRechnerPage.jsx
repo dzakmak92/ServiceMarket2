@@ -37,9 +37,10 @@ const WIDGET_PATH = '/widget/anfragen.js';
 /* The draft holds only the fields saved with the "Speichern" bar. Websites
    and the on/off switch save at once: a website typed in and then forgotten
    in an unsaved draft would be the classic "it does not work on my site". */
-/* `savedOf` is what is stored; `draftOf` is what the form starts with: the
-   same, except that a visitor contact never saved yet starts as the
-   profile's suggestion (so the save bar shows it is not published yet). */
+/* `savedOf` is what is stored and what the form starts with. A visitor
+   contact never saved yet starts EMPTY: the profile's e-mail and phone are
+   only offered next to the fields ("Vorschlag übernehmen"), so saving any
+   other setting can never publish them by accident. */
 const savedOf = (d) => ({
   headline: d.headline || '',
   privacy_url: d.privacy_url || '',
@@ -49,11 +50,7 @@ const savedOf = (d) => ({
   contact_email: d.contact_email || '',
   contact_phone: d.contact_phone || '',
 });
-const draftOf = (d) => (d.contact_saved ? savedOf(d) : {
-  ...savedOf(d),
-  contact_email: d.contact_suggestion?.email || '',
-  contact_phone: d.contact_suggestion?.phone || '',
-});
+const draftOf = (d) => savedOf(d);
 
 const sameDraft = (a, b) => a.headline === b.headline && a.privacy_url === b.privacy_url
   && a.accent === b.accent && a.allJobs === b.allJobs
@@ -187,8 +184,12 @@ export default function AnfragenRechnerPage() {
   const contactInvalid = emailInvalid || phoneInvalid;
   const blocked = jobsInvalid || accentInvalid || contactInvalid;
   /* The suggestion is on screen but not published yet. */
-  const contactPending = !!(data && !data.contact_saved && draft
+  const contactPending = !!(data && !data.contact_saved && draft && contactTouched
     && (draft.contact_email.trim() || draft.contact_phone.trim()));
+  const suggestion = data?.contact_suggestion || {};
+  const canAdopt = !!(data && !data.contact_saved && !contactTouched && draft
+    && !draft.contact_email.trim() && !draft.contact_phone.trim()
+    && (suggestion.email || suggestion.phone));
 
   /* What still blocks switching on, live: the server's trades flag, the
      Leistungen as ticked, the websites as saved, and the privacy URL as
@@ -234,7 +235,7 @@ export default function AnfragenRechnerPage() {
     if (blocked) return;
     setSaving(true); setSaveError('');
     try {
-      await put(payloadFromDraft());
+      await put(payloadFromDraft(contactTouched || !!data.contact_saved));
       toast.success(t('rch_saved'));
     } catch (e) {
       setSaveError(formatError(e));
@@ -620,6 +621,18 @@ export default function AnfragenRechnerPage() {
                 {phoneInvalid && <p id="ar-contact-phone-err" className="text-xs text-red-text mt-1">{t('rch_contact_phone_invalid')}</p>}
               </div>
             </div>
+            {canAdopt && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-muted" data-testid="ar-contact-offer">
+                <span>{t('rch_contact_offer')} {[suggestion.email, suggestion.phone].filter(Boolean).join(' · ')}</span>
+                <button type="button" className="btn-secondary !h-8 !px-3 !text-xs" data-testid="ar-contact-adopt"
+                        onClick={() => {
+                          setD({ contact_email: suggestion.email || '', contact_phone: suggestion.phone || '' });
+                          setContactTouched(true);
+                        }}>
+                  {t('rch_contact_adopt')}
+                </button>
+              </div>
+            )}
             <p id="ar-contact-state" data-testid="ar-contact-state"
                className={`text-xs mt-3 flex items-start gap-1.5 ${contactPending ? 'text-amber-text' : 'text-ink-muted'}`}>
               {contactPending && <AlertCircle size={13} className="shrink-0 mt-0.5" />}
