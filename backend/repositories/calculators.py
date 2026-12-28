@@ -55,25 +55,74 @@ async def rotate(pro_id: str) -> dict:
 
 
 # ── Rate limit ─────────────────────────────────────────────────────────
+# A limit is (max hits, window in seconds, per address?). The per-address
+# ones are counted for the calculator + kind + address hash, the others for
+# the calculator + kind across all addresses.
+Limit = tuple[int, int, bool]
+
+
+class RateLimited(Exception):
+    """Over a limit. `wait`: seconds until the oldest counted hit leaves the
+    window."""
+
+    def __init__(self, wait: float):
+        super().__init__("rate limited")
+        self.wait = wait
+
+
+_COUNT_SQL = (
+    "select count(*) as n, "
+    "       extract(epoch from (min(created_at) + make_interval(secs => $3) - now())) as wait "
+    "  from calculator_hits "
+    " where calculator_id = $1 and kind = $2 "
+    "   and created_at > now() - make_interval(secs => $3) "
+    "   and ($4::text is null or ip_hash = $4)")
+
+
 async def hits_since(calculator_id: str, kind: str, seconds: int,
-                     ip_hash: Optional[str] = None) -> tuple[int, Optional[float]]:
-    """(count, seconds until the oldest counted hit leaves the window)."""
-    row = await pg.fetchrow(
-        "select count(*) as n, "
-        "       extract(epoch from (min(created_at) + make_interval(secs => $3) - now())) as wait "
-        "  from calculator_hits "
-        " where calculator_id = $1 and kind = $2 "
-        "   and created_at > now() - make_interval(secs => $3) "
-        "   and ($4::text is null or ip_hash = $4)",
-        calculator_id, kind, float(seconds), ip_hash)
+                     ip_hash: Optional[str] = None, con=None) -> tuple[int, Optional[float]]:
+    """(count, seconds until the oldest counted hit leaves the window).
+    Without `con` a plain read: a cheap early refusal, not the limit itself
+    (that is take_hit)."""
+    args = (calculator_id, kind, float(seconds), ip_hash)
+    row = await (con.fetchrow(_COUNT_SQL, *args) if con is not None else pg.fetchrow(_COUNT_SQL, *args))
     wait = row["wait"]
     return int(row["n"]), (float(wait) if wait is not None else None)
 
 
-async def record_hit(calculator_id: str, kind: str, ip_hash: str) -> None:
-    await pg.execute(
+def lock_key(calculator_id: str, kind: str, ip_hash: str) -> str:
+    return f"rechner-hit:{calculator_id}:{kind}:{ip_hash}"
+
+
+async def _take(con, calculator_id: str, kind: str, ip_hash: str, limits: list[Limit]) -> None:
+    # Held to the end of the transaction: the next request from the same
+    # address on the same calculator counts only after this one committed
+    # (or rolled back), so N parallel requests cannot all pass the count.
+    await con.execute("select pg_advisory_xact_lock(hashtextextended($1, 0))",
+                      lock_key(calculator_id, kind, ip_hash))
+    for limit, window, per_address in limits:
+        n, wait = await hits_since(calculator_id, kind, window,
+                                   ip_hash if per_address else None, con=con)
+        if n >= limit:
+            raise RateLimited(wait if wait and wait > 0 else float(window))
+    await con.execute(
         "insert into calculator_hits (calculator_id, kind, ip_hash) values ($1, $2, $3)",
         calculator_id, kind, ip_hash)
+
+
+async def take_hit(calculator_id: str, kind: str, ip_hash: str, limits: list[Limit],
+                   con=None) -> None:
+    """Check every limit and record the hit, atomically. Raises RateLimited
+    (and records nothing) when a limit is reached.
+
+    With `con` it runs inside the caller's transaction, so the hit commits
+    or rolls back with what it stands for (an enquiry: its lead); without,
+    in a transaction of its own."""
+    if con is not None:
+        await _take(con, calculator_id, kind, ip_hash, limits)
+        return
+    async with pg.transaction() as c:
+        await _take(c, calculator_id, kind, ip_hash, limits)
 
 
 async def purge_hits(days: int = 2) -> int:

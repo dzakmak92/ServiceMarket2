@@ -16,8 +16,11 @@
 --    request, so a key stored here never widens it.
 -- 2. calculator_hits: the DB-backed rate limit (serverless: no memory).
 --    Only a salted SHA-256 of the client address is stored, never the
---    address. Rows older than 2 days are deleted by the daily
---    /api/me/purge-due run.
+--    address (an IPv6 client counts by its /64 network). One row per
+--    accepted request: an enquiry's row is written in the same transaction
+--    as its lead, under an advisory lock per calculator + kind + address,
+--    so parallel requests cannot all slip under the limit. Rows older than
+--    2 days are deleted by the daily /api/me/purge-due run.
 -- 3. jobs gains the lead inbox fields: lead_payload (answers, shown and
 --    recomputed range, consent record, contact as typed; jsonb because the
 --    answers are per job type), lead_seen_at ("neu" until the Betrieb opens

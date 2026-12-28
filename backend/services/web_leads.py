@@ -9,30 +9,49 @@
   with answers, ranges and the consent record (no IP);
 * a job_estimates row with the server-computed estimate (source 'web');
 * the widget's `submission_id` on the job, unique per business, so a
-  resubmit finds the same job instead of making a second one.
+  resubmit finds the same job instead of making a second one;
+* a short random `reference` ("A-7KQ2MX") in lead_payload: what the visitor
+  is told. Never the job number, which would tell anyone how many jobs the
+  business has;
+* the rate-limit hit (calculator_hits), under its advisory lock, so the
+  limit counts accepted enquiries only and parallel requests cannot all
+  slip under it.
 
 The notification is sent by the caller after the commit.
 """
 from __future__ import annotations
 
 import json
+import secrets
 from datetime import datetime, timezone
 from typing import Any, Optional
 
 import asyncpg
 
 from db import pg
+from repositories import calculators as calc_repo
 from repositories import customers as customers_repo
+
+# No 0/O, 1/I/L: read out over the phone without a mix-up.
+REFERENCE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+REFERENCE_LEN = 6
 
 
 class DuplicateSubmission(Exception):
     """The submission_id is already on a job of this business."""
 
 
+def new_reference() -> str:
+    """"A-" and 6 random characters: what the visitor is told."""
+    return "A-" + "".join(secrets.choice(REFERENCE_ALPHABET) for _ in range(REFERENCE_LEN))
+
+
 async def existing_reference(pro_id: str, submission_id: str) -> Optional[dict]:
-    return await pg.fetchrow(
-        "select id::text as id, job_number from jobs "
+    """The lead an earlier send of this submission made: {id, reference}."""
+    row = await pg.fetchrow(
+        "select id::text as id, lead_payload ->> 'reference' as reference from jobs "
         "where pro_id = $1 and lead_submission_id = $2", pro_id, submission_id)
+    return row
 
 
 async def merge_suggestion(pro_id: str, contact: dict, country: str) -> Optional[dict]:
@@ -70,13 +89,19 @@ def _estimate_row(pro_id: str, job_id: str, est: dict) -> dict:
 async def create(*, pro_id: str, calculator_id: str, submission_id: str, country: str,
                  job: dict, job_label_de: str, contact: dict, customer_type: str,
                  payload: dict, suggestion: Optional[dict],
-                 estimate: Optional[dict]) -> dict:
-    """Write the lead. Returns {job_id, job_number, customer_id, estimate_id}.
-    Raises DuplicateSubmission when the submission_id already exists."""
+                 estimate: Optional[dict], rate: Optional[dict] = None) -> dict:
+    """Write the lead. Returns {job_id, job_number, reference, customer_id,
+    estimate_id}. Raises DuplicateSubmission when the submission_id already
+    exists, calculators.RateLimited when `rate` ({ip_hash, limits}) is
+    reached — both with nothing written."""
     now = datetime.now(timezone.utc)
     title = f"{job_label_de} – {contact['name']}"[:200]
+    reference = new_reference()
     try:
         async with pg.transaction() as con:
+            if rate:
+                await calc_repo.take_hit(calculator_id, "inquiry", rate["ip_hash"],
+                                         rate["limits"], con=con)
             cust = await con.fetchrow(
                 "insert into customers (pro_id, type, name, email, phone, address, "
                 "postal_code, city, country) "
@@ -85,7 +110,7 @@ async def create(*, pro_id: str, calculator_id: str, submission_id: str, country
                 contact.get("phone"), contact.get("street"), contact.get("zip"),
                 contact.get("city"), country)
             customer_id = str(cust["id"])
-            body = {**payload, "customer_created_id": customer_id,
+            body = {**payload, "reference": reference, "customer_created_id": customer_id,
                     "merge_suggestion": suggestion, "received_at": now.isoformat()}
             if isinstance(body.get("consent"), dict):
                 body["consent"] = {**body["consent"], "at": now.isoformat()}
@@ -120,7 +145,7 @@ async def create(*, pro_id: str, calculator_id: str, submission_id: str, country
         await customers_repo.refresh_rollups(customer_id)
     except Exception:  # noqa: BLE001 — a rollup is derived; the lead is written
         pass
-    return {"job_id": row["id"], "job_number": row["job_number"],
+    return {"job_id": row["id"], "job_number": row["job_number"], "reference": reference,
             "customer_id": customer_id, "estimate_id": estimate_id}
 
 

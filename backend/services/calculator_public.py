@@ -413,11 +413,30 @@ def read_ref(secret: str, token: Any, *, calculator_id: str, job_key: str, ahash
 
 
 # ── Client address ─────────────────────────────────────────────────────
+def rate_subject(ip: Optional[str]) -> str:
+    """What the rate limit counts for an address: an IPv4 address itself;
+    for IPv6 its /64 network, because one connection usually holds a whole
+    /64 and could otherwise take a fresh address for every request. An
+    IPv4-mapped IPv6 address counts as the IPv4 address."""
+    if not ip:
+        return "unknown"
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return "unknown"
+    if addr.version == 6:
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{addr}/64", strict=False))
+    return str(addr)
+
+
 def ip_hash(secret: str, ip: Optional[str]) -> str:
-    """Salted SHA-256 of the client address (HMAC with a key derived from the
-    server secret). The address itself is never stored."""
+    """Salted SHA-256 of the client address — of its /64 for IPv6 (HMAC with
+    a key derived from the server secret). The address itself is never
+    stored."""
     key = hmac.new(secret.encode("utf-8"), b"rechner-ip-v1", hashlib.sha256).digest()
-    return hmac.new(key, (ip or "unknown").encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.new(key, rate_subject(ip).encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def client_ip(headers, fallback: Optional[str]) -> Optional[str]:

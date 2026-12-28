@@ -26,9 +26,18 @@ which range the visitor saw; it is bound to calculator, job, answers and a
 24 h expiry and is ignored ("shown price unknown") if any of those differ.
 
 **Abuse.** Honeypot `website`, a DB-backed rate limit per key and salted
-address hash (estimate 30 / 10 min; inquiry 5 / hour per address and 50 /
-day per key), and Turnstile on the enquiry when TURNSTILE_SITE_KEY and
-TURNSTILE_SECRET_KEY are both set.
+address hash (an IPv6 client by its /64), and Turnstile on the enquiry when
+TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are both set. Estimate: 30 / 10
+min per address. Enquiry: 5 / hour per address and 100 / day per key, both
+counting ACCEPTED enquiries only — the hit is written in the lead's own
+transaction under an advisory lock (repositories/calculators.take_hit), so
+parallel requests cannot all pass the count, and refused or invalid sends
+cost nobody a slot. At the daily cap the visitor gets 429 `rate_limited`
+and the widget shows the Betrieb's contact instead.
+
+**Contact shown to visitors** is only what the Betrieb saved as "Kontakt für
+Besucher" (website_calculators.contact_email / contact_phone); never the
+login e-mail or the user's phone.
 """
 from __future__ import annotations
 
@@ -54,7 +63,7 @@ router = APIRouter(prefix="/site-open/{public_key}", tags=["site-open"])
 
 ESTIMATE_LIMIT = (30, 600)           # per key + address, 10 minutes
 INQUIRY_IP_LIMIT = (5, 3600)         # per key + address, 1 hour
-INQUIRY_KEY_LIMIT = (50, 86400)      # per key, 1 day
+INQUIRY_KEY_LIMIT = (100, 86400)     # per key, 1 day, accepted enquiries only
 
 BASE_HEADERS = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Vary": "Origin"}
 
@@ -164,15 +173,32 @@ def _ip_hash(request: Request) -> str:
     return cp.ip_hash(get_jwt_secret(), ip)
 
 
-async def _limit(ctx: _Ctx, kind: str, limit: tuple[int, int], ip_hash: Optional[str]) -> None:
+def _rate_limited(wait: Optional[float], window: int) -> PublicError:
+    secs = max(1, int(math.ceil(wait or window)))
+    err = PublicError(429, "rate_limited",
+                      "Zu viele Anfragen in kurzer Zeit. Bitte etwas später erneut versuchen.",
+                      retry_after=secs)
+    err.headers = {"Retry-After": str(secs)}
+    return err
+
+
+async def _precheck(ctx: _Ctx, kind: str, limit: tuple[int, int], ip_hash: Optional[str]) -> None:
+    """A cheap early refusal before any work. Not the limit itself: two
+    parallel requests can both pass here; take_hit decides atomically."""
     n, wait = await repo.hits_since(ctx.calculator_id, kind, limit[1], ip_hash)
     if n >= limit[0]:
-        secs = max(1, int(math.ceil(wait or limit[1])))
-        err = PublicError(429, "rate_limited",
-                          "Zu viele Anfragen in kurzer Zeit. Bitte etwas später erneut versuchen.",
-                          retry_after=secs)
-        err.headers = {"Retry-After": str(secs)}
-        raise err
+        raise _rate_limited(wait, limit[1])
+
+
+def _limits(*pairs: tuple[tuple[int, int], bool]) -> list[tuple[int, int, bool]]:
+    return [(lim[0], lim[1], per_address) for lim, per_address in pairs]
+
+
+def public_contact(calc: dict) -> dict:
+    """What a visitor may see of how to reach the Betrieb: only what it
+    saved as "Kontakt für Besucher". Never the login e-mail."""
+    return {"email": (calc.get("contact_email") or "").strip() or None,
+            "phone": (calc.get("contact_phone") or "").strip() or None}
 
 
 def _read_answers(qs, raw):
@@ -283,12 +309,16 @@ async def estimate(public_key: str, request: Request, lang: str = "de"):
         if body.get("website"):
             raise PublicError(400, "spam", "Die Anfrage ist nicht lesbar.")
         iph = _ip_hash(request)
-        await _limit(ctx, "estimate", ESTIMATE_LIMIT, iph)
+        await _precheck(ctx, "estimate", ESTIMATE_LIMIT, iph)
         job = await ctx.job(body.get("job_key"))
         country = await ctx.country()
         qs = cp.questions(job, country, lang)
         clean, est_answers, _cust = _read_answers(qs, body.get("answers"))
-        await repo.record_hit(ctx.calculator_id, "estimate", iph)
+        try:
+            await repo.take_hit(ctx.calculator_id, "estimate", iph,
+                                _limits((ESTIMATE_LIMIT, True)))
+        except repo.RateLimited as e:
+            raise _rate_limited(e.wait, ESTIMATE_LIMIT[1]) from None
         priced = await _price(ctx, job, est_answers, lang)
         rng = priced["range"]
         ref = None
@@ -314,8 +344,9 @@ async def estimate(public_key: str, request: Request, lang: str = "de"):
 async def inquiry(public_key: str, request: Request, lang: str = "de"):
     """`{submission_id, job_key, answers, estimate_ref?, name, email?, phone?,
     street?, zip?, city?, message?, consent:true, turnstile_token?,
-    website:""}` → `{ok:true, reference}` (the job number). The same
-    submission_id again returns the same reference and writes nothing."""
+    website:""}` → `{ok:true, reference}` ("A-" + 6 random characters,
+    never the job number). The same submission_id again returns the same
+    reference and writes nothing."""
     lang = cp.lang_of(lang)
 
     async def run(ctx: _Ctx):
@@ -329,11 +360,11 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
                               field="submission_id")
         done = await web_leads.existing_reference(ctx.pro_id, sid)
         if done:
-            return {"ok": True, "reference": done["job_number"]}
+            return {"ok": True, "reference": done["reference"]}
 
         iph = _ip_hash(request)
-        await _limit(ctx, "inquiry", INQUIRY_IP_LIMIT, iph)
-        await _limit(ctx, "inquiry", INQUIRY_KEY_LIMIT, None)
+        await _precheck(ctx, "inquiry", INQUIRY_IP_LIMIT, iph)
+        await _precheck(ctx, "inquiry", INQUIRY_KEY_LIMIT, None)
 
         job = await ctx.job(body.get("job_key"))
         country = await ctx.country()
@@ -351,8 +382,6 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
             if not isinstance(token, str) or not await verify_turnstile_token(token, ip):
                 raise PublicError(400, "captcha_failed",
                                   "Die Sicherheitsprüfung ist fehlgeschlagen. Bitte erneut versuchen.")
-
-        await repo.record_hit(ctx.calculator_id, "inquiry", iph)
 
         # Always priced here, from this business's own rates (R2).
         priced = await _price(ctx, job, est_answers, "de")
@@ -389,13 +418,17 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
                 pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
                 country=country, job=job, job_label_de=label_de, contact=contact,
                 customer_type=cp.customer_type(cust_answers), payload=payload,
-                suggestion=suggestion, estimate=priced["result"])
+                suggestion=suggestion, estimate=priced["result"],
+                rate={"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
+                                                        (INQUIRY_KEY_LIMIT, False))})
         except web_leads.DuplicateSubmission:
             done = await web_leads.existing_reference(ctx.pro_id, sid)
-            return {"ok": True, "reference": done["job_number"] if done else None}
+            return {"ok": True, "reference": done["reference"] if done else None}
+        except repo.RateLimited as e:
+            raise _rate_limited(e.wait, INQUIRY_IP_LIMIT[1]) from None
         # consent.at and received_at are stamped in web_leads.create, inside the transaction.
         await _notify(ctx.pro_id, created, label_de, contact, rng)
-        return {"ok": True, "reference": created["job_number"]}
+        return {"ok": True, "reference": created["reference"]}
     return await _handle(public_key, request, run, need_enabled_always=True)
 
 
@@ -405,7 +438,8 @@ async def _notify(pro_id: str, created: dict, label: str, contact: dict, rng) ->
     city = contact.get("city")
     title = f"Neue Anfrage über Ihre Website: {label}" + (f", {city}" if city else "")
     body = (f"{contact['name']} hat über den Anfragen-Rechner auf Ihrer Website "
-            f"eine Anfrage gesendet ({created['job_number']}).")
+            f"eine Anfrage gesendet ({created['job_number']}, Referenz des Kunden "
+            f"{created['reference']}).")
     if rng:
         body += f"\nGezeigte Schätzung: {eur(rng[0])} – {eur(rng[1])} brutto."
     try:
