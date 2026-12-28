@@ -81,13 +81,14 @@
      "name": "Website",
      "price": 49,
      "unit": "pro Monat",
-     "term": "12 Monate, Preis 24 Monate fest",
+     "term": "12 Monate Mindestlaufzeit, danach monatlich mit 1 Monat Kündigungsfrist; Preis 24 Monate fest",
      "setup": 0,
      "setup_note": "Erstellung gratis bei 12 Monaten Laufzeit, sonst 490 € einmalig",
      "includes": [
       "Website aus der persönlichen Demo-Seite, bis 5 Unterseiten",
       "Hosting, SSL, eigene Domain (auf den Namen des Betriebs)",
       "Impressum und Datenschutzerklärung",
+      "Kontaktformular, das an den Betrieb mailt",
       "30 Minuten Änderungen pro Monat"
      ],
      "anchor": "Website-Abos 59–77 € (unten) bis 75–130 € (typisch), z. B. HEROLD AT ab 77 €; Einmalbau 490–1.000 € (unten)",
@@ -135,7 +136,7 @@
      "name": "Solo Plus",
      "price": 99,
      "unit": "pro Monat",
-     "term": "12 Monate, Preis 24 Monate fest",
+     "term": "12 Monate Mindestlaufzeit, danach monatlich mit 1 Monat Kündigungsfrist; Preis 24 Monate fest",
      "saving": "Software Solo (39 €) + Website (49 €) = 88 € – der Anfragen-Rechner ist nur im Plus enthalten",
      "includes": [
       "Software „Solo“",
@@ -152,7 +153,7 @@
      "name": "Team Plus",
      "price": 129,
      "unit": "pro Monat",
-     "term": "12 Monate, Preis 24 Monate fest",
+     "term": "12 Monate Mindestlaufzeit, danach monatlich mit 1 Monat Kündigungsfrist; Preis 24 Monate fest",
      "recommended": true,
      "saving": "Software Team (69 €) + Website (49 €) = 118 € – der Anfragen-Rechner ist nur im Plus enthalten",
      "includes": [
@@ -231,6 +232,18 @@
       "E-Mail-Einträge erhalten"
      ],
      "anchor": "Domain 10–20 €/Jahr; Umzug meist Stundenaufwand",
+     "status": "Dienstleistung"
+    },
+    {
+     "key": "aenderung_stunde",
+     "name": "Website-Änderungen über 30 Minuten",
+     "price": 70,
+     "unit": "pro Stunde netto",
+     "term": "abgerechnet in 15-Minuten-Schritten, nur nach Zustimmung des Kunden",
+     "includes": [
+      "Änderungen an Website-Texten, Bildern und Seiten über die 30 Minuten im Monat hinaus"
+     ],
+     "anchor": "Vorschlag aus Marktrecherche 28.12.2026: Webdesign meist 60–80 € netto pro Stunde (DE), 60–100 € (AT)",
      "status": "Dienstleistung"
     }
    ]
