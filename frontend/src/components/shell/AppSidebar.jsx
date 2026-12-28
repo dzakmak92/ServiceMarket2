@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BarChart3, ChevronRight, CreditCard, Globe, Hammer, LayoutGrid, Lock, LogOut, MessageSquare,
+  AppWindow, BarChart3, ChevronRight, CreditCard, Globe, Hammer, LayoutGrid, Lock, LogOut, MessageSquare,
   MoreHorizontal, Percent, Plus, Settings,
 } from 'lucide-react';
 import api from '../../api/client';
@@ -164,6 +164,7 @@ export default function AppSidebar() {
                 <Link to="/dashboard" role="menuitem"><BarChart3 size={16} />{t('side_reports')}</Link>
                 <Link to="/tax" role="menuitem"><Percent size={16} />{t('side_tax')}</Link>
                 <Link to="/billing" role="menuitem"><CreditCard size={16} />{t('side_plan')}</Link>
+                <Link to="/settings/anfragen-rechner" role="menuitem" data-testid="side-rechner"><AppWindow size={16} />{t('side_rechner')}</Link>
               </>
             )}
             <Link to="/feedback" role="menuitem"><MessageSquare size={16} />{t('side_feedback')}</Link>

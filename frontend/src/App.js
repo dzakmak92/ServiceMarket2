@@ -90,6 +90,7 @@ const MyInvoicesPage = lazyPage(() => import("./pages/pro/MyInvoicesPage"));
 const RecurringPage = lazyPage(() => import("./pages/pro/RecurringPage"));
 const MySchedulePage = lazyPage(() => import("./pages/pro/MySchedulePage"));
 const ProSettingsPage = lazyPage(() => import("./pages/pro/ProSettingsPage"));
+const AnfragenRechnerPage = lazyPage(() => import("./pages/pro/AnfragenRechnerPage"));
 const CustomerDetailPage = lazyPage(() => import("./pages/pro/CustomerDetailPage"));
 const AuftraegePage = lazyPage(() => import("./pages/pro/AuftraegePage"));
 const OwnerCatalogPage = lazyPage(() => import("./pages/owner/OwnerCatalogPage"), { preload: false });
@@ -463,6 +464,15 @@ function AppShell() {
           element={
             <ProtectedRoute>
               <ProSettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        {/* Anfragen-Rechner: the business's website calculator (pro only). */}
+        <Route
+          path="/settings/anfragen-rechner"
+          element={
+            <ProtectedRoute roles={["tradesperson"]}>
+              <AnfragenRechnerPage />
             </ProtectedRoute>
           }
         />
