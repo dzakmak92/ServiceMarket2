@@ -13,7 +13,8 @@ from typing import Any, Optional
 from db import pg
 
 COLUMNS = ("id, pro_id, public_key, enabled, allowed_origins, job_keys, headline, "
-           "privacy_url, accent, created_at, updated_at")
+           "privacy_url, accent, contact_email, contact_phone, contact_saved_at, "
+           "created_at, updated_at")
 
 
 def new_key() -> str:

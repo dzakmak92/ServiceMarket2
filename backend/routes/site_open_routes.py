@@ -94,7 +94,7 @@ class _Ctx:
         if self._profile is None:
             self._profile = await pg.fetchrow(
                 "select p.business_name, p.business_city, p.invoice_country, p.hourly_rate, "
-                "       p.enabled_trades, u.name, u.email::text as email, u.phone "
+                "       p.enabled_trades, u.name "
                 "  from pro_profiles p join users u on u.id = p.user_id "
                 " where p.id = $1", self.pro_id) or {}
         return self._profile
@@ -255,9 +255,10 @@ async def config(public_key: str, request: Request, lang: str = "de"):
         elif not jobs:
             reason = "no_jobs"
         name = await ctx.business_name()
+        contact = public_contact(ctx.calc)
         return {
-            "business": {"name": name, "phone": p.get("phone") or None,
-                         "email": p.get("email") or None, "city": p.get("business_city") or None},
+            "business": {"name": name, "phone": contact["phone"],
+                         "email": contact["email"], "city": p.get("business_city") or None},
             "headline": ctx.calc.get("headline"),
             "accent": ctx.calc.get("accent"),
             "privacy_url": ctx.calc.get("privacy_url"),

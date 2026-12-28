@@ -13,7 +13,12 @@
 --    old embed answer 404). `allowed_origins` are normalised origins
 --    (`https://host[:port]`), at most 10. `job_keys` empty means every job
 --    of the business's enabled trades; the trade lock is re-checked on every
---    request, so a key stored here never widens it.
+--    request, so a key stored here never widens it. `contact_email` /
+--    `contact_phone` are what the widget and the embed snippet show a
+--    visitor ("Kontakt für Besucher"): only what the Betrieb saved here,
+--    never the login e-mail or the user's phone. Empty = not shown.
+--    `contact_saved_at` tells "never saved" (the settings page suggests the
+--    profile's details) from "saved empty on purpose".
 -- 2. calculator_hits: the DB-backed rate limit (serverless: no memory).
 --    Only a salted SHA-256 of the client address is stored, never the
 --    address (an IPv6 client counts by its /64 network). One row per
@@ -66,6 +71,23 @@ begin
   end if;
 end $$;
 
+alter table website_calculators add column if not exists contact_email text;
+alter table website_calculators add column if not exists contact_phone text;
+alter table website_calculators add column if not exists contact_saved_at timestamptz;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'website_calculators_contact_email_chk') then
+    alter table website_calculators add constraint website_calculators_contact_email_chk
+      check (contact_email is null
+             or (char_length(contact_email) <= 200 and contact_email ~ '^[^@[:space:]]+@[^@[:space:]]+$'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'website_calculators_contact_phone_chk') then
+    alter table website_calculators add constraint website_calculators_contact_phone_chk
+      check (contact_phone is null or char_length(contact_phone) <= 40);
+  end if;
+end $$;
+
 comment on table website_calculators is
   'Anfragen-Rechner: the website widget of one business (public key, allowed origins, job selection, privacy URL). Migration 093.';
 
@@ -80,6 +102,11 @@ create index if not exists calculator_hits_lookup_idx
   on calculator_hits (calculator_id, kind, created_at);
 create index if not exists calculator_hits_created_idx
   on calculator_hits (created_at);
+
+comment on column website_calculators.contact_email is
+  'E-mail the widget and the embed snippet show visitors. Only what the Betrieb saved; never the login e-mail. Null = not shown (migration 093).';
+comment on column website_calculators.contact_phone is
+  'Phone the widget and the embed snippet show visitors. Only what the Betrieb saved. Null = not shown (migration 093).';
 
 comment on table calculator_hits is
   'Rate limit of the Anfragen-Rechner. ip_hash is a salted SHA-256, never the address. Purged after 2 days (migration 093).';

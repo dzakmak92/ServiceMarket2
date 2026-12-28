@@ -497,20 +497,31 @@ def normalise_origin(raw: Any) -> str:
     return f"{scheme}://{host}"
 
 
+def _is_address(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host.strip("[]"))
+        return True
+    except ValueError:
+        return False
+
+
 def with_www_twin(origins: list[str]) -> list[str]:
-    """Each origin and its www / non-www twin (R5), de-duplicated, in order.
-    Not for addresses or localhost, and not for deeper subdomains."""
+    """Each origin and its www / non-www twin (R5), de-duplicated, in order:
+    any host name without "www." also gets "www." in front (meinbetrieb.co.at
+    → www.meinbetrieb.co.at, shop.example.at → www.shop.example.at), a
+    "www." host also gets the name without it. Not for addresses and not
+    for localhost."""
     out: list[str] = []
     for o in origins:
         u = urlsplit(o)
         host = u.hostname or ""
         port = f":{u.port}" if u.port else ""
         twins = [o]
-        is_name = host != "localhost" and not re.fullmatch(r"[0-9.]+|\[?[0-9a-f:]+\]?", host)
-        if is_name:
+        if host and host != "localhost" and not host.endswith(".localhost") and not _is_address(host):
             if host.startswith("www."):
-                twins.append(f"{u.scheme}://{host[4:]}{port}")
-            elif host.count(".") == 1:
+                if host.count(".") >= 2:            # "www.at" alone is not a www twin
+                    twins.append(f"{u.scheme}://{host[4:]}{port}")
+            else:
                 twins.append(f"{u.scheme}://www.{host}{port}")
         for t in twins:
             if t not in out:
@@ -549,6 +560,15 @@ _EMAIL = re.compile(r"^[^@\s<>\"',;]+@[^@\s<>\"',;]+\.[^@\s<>\"',;]{2,}$")
 _PHONE = re.compile(r"^[0-9+()\-/. ]{5,40}$")
 CONTACT_LIMITS = {"name": 120, "email": 200, "phone": 40, "street": 200, "zip": 12,
                   "city": 100, "message": 3000}
+
+
+def is_email(v: str) -> bool:
+    return bool(v) and len(v) <= CONTACT_LIMITS["email"] and bool(_EMAIL.match(v))
+
+
+def is_phone(v: str) -> bool:
+    return (bool(v) and len(v) <= CONTACT_LIMITS["phone"] and bool(_PHONE.match(v))
+            and sum(c.isdigit() for c in v) >= 5)
 
 
 def read_contact(body: dict) -> dict:
