@@ -1,12 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Inbox, Loader2, Plus, RefreshCw } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ChevronDown, Inbox, Loader2, Plus, RefreshCw } from 'lucide-react';
 import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
 import { Chips, GroupHead, Tag, Btn, LINE, useWide } from '../arbeit/ui';
 import AnfrageAkte from './AnfrageAkte';
 import {
   LEADS_EVENT, filterOf, groupLeads, sourceBadge, receivedAt,
+  PAGE, appendPage, hasMore, reloadSize, marksSeen, AUTO_OPENED,
 } from './anfragenLogic';
 import { ageText, rangeText } from './format';
 
@@ -19,48 +20,83 @@ import { ageText, rangeText } from './format';
  * on the right, as on Aufträge. Phone: the list; a row opens the Akte as a
  * page of its own (/anfragen/:id) with a way back.
  *
- * Read from GET /api/jobs/leads (routes/lead_routes.py). The tab lives in
+ * Read from GET /api/jobs/leads (routes/lead_routes.py), PAGE rows at a
+ * time with "Weitere laden" (limit/offset) until `total`. The tab lives in
  * the address (?filter=new|open|declined), so back and reload keep it.
+ *
+ * "Neu" goes only when the Betrieb opens an enquiry on purpose (a row, a
+ * deep link, the notification): the row a desk opens by itself carries
+ * AUTO_OPENED in the navigation state and stays new.
  */
 export default function AnfragenPage() {
   const { t } = useLang();
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const wide = useWide();
   const [params, setParams] = useSearchParams();
   const filter = filterOf(params.get('filter'));
   const [leads, setLeads] = useState([]);
+  const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState({ new: 0, open: 0, declined: 0 });
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [more, setMore] = useState('idle');          // idle | loading | failed
+  const onHand = useRef(0);
   /* Which tab the rows on hand belong to: right after a tab change the old
      tab's rows are still there for one render, and the first row of those
      must not be opened beside the new tab. */
   const [listFor, setListFor] = useState(null);
 
-  const load = useCallback(async () => {
+  /* `keep`: a reload after a change asks for as many rows as were on hand,
+     so the enquiry that was open does not drop off the list. */
+  const load = useCallback(async (keep = false) => {
     try {
-      const { data } = await api.get('/api/jobs/leads', { params: { filter, limit: 200 } });
-      setLeads(data?.leads || []);
+      const limit = keep ? reloadSize(onHand.current) : PAGE;
+      const { data } = await api.get('/api/jobs/leads', { params: { filter, limit, offset: 0 } });
+      const rows = data?.leads || [];
+      onHand.current = rows.length;
+      setLeads(rows);
+      setTotal(data?.total ?? rows.length);
       setCounts(data?.counts || { new: 0, open: 0, declined: 0 });
       setListFor(filter);
       setFailed(false);
+      setMore('idle');
     } catch {
       setFailed(true);
     } finally {
       setLoading(false);
     }
   }, [filter]);
-  useEffect(() => { setLoading(true); load(); }, [load]);
+  useEffect(() => { setLoading(true); onHand.current = 0; load(); }, [load]);
+
+  const loadMore = async () => {
+    if (more === 'loading') return;
+    setMore('loading');
+    try {
+      const { data } = await api.get('/api/jobs/leads', { params: { filter, limit: PAGE, offset: leads.length } });
+      setLeads((cur) => {
+        const next = appendPage(cur, data?.leads || []);
+        onHand.current = next.length;
+        return next;
+      });
+      setTotal(data?.total ?? total);
+      if (data?.counts) setCounts(data.counts);
+      setMore('idle');
+    } catch {
+      setMore('failed');
+    }
+  };
 
   const qs = filter === 'open' ? '' : `?filter=${filter}`;
   const hrefOf = (leadId) => `/anfragen/${leadId}${qs}`;
 
   /* First visit on a desk: open the newest enquiry of the tab, so the right
-     half is never empty. Kept in the address, as on Aufträge. */
+     half is never empty. Kept in the address, as on Aufträge — but marked as
+     opened by the page, not by the Betrieb, so it stays "neu". */
   useEffect(() => {
     if (!wide || loading || id || !leads.length || listFor !== filter) return;
-    navigate(hrefOf(leads[0].id), { replace: true });
+    navigate(hrefOf(leads[0].id), { replace: true, state: { [AUTO_OPENED]: true } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wide, loading, id, leads, listFor, filter]);
 
@@ -84,9 +120,13 @@ export default function AnfragenPage() {
   /* Declined or merged: the list is read again; a declined enquiry leaves
      the open tabs. */
   const onChanged = useCallback(() => {
-    load();
+    load(true);
     window.dispatchEvent(new Event(LEADS_EVENT));
   }, [load]);
+
+  /* Clicking the row that is already open (auto-opened) clears the state:
+     that counts as opening it. */
+  const marks = (lead) => marksSeen(lead, location.state);
 
   const groups = useMemo(() => groupLeads(leads), [leads]);
 
@@ -100,7 +140,8 @@ export default function AnfragenPage() {
             <ArrowLeft size={17} aria-hidden="true" />{t('anf_back')}
           </Link>
           <div className="bg-paper rounded-xl mt-1" style={{ border: `1px solid ${LINE}` }}>
-            <AnfrageAkte key={id} jobId={id} t={t} onSeen={onSeen} onChanged={onChanged} backTo={`/anfragen${qs}`} />
+            <AnfrageAkte key={id} jobId={id} t={t} onSeen={onSeen} onChanged={onChanged} backTo={`/anfragen${qs}`}
+                         marksSeen={marks} />
           </div>
         </div>
       </div>
@@ -138,6 +179,22 @@ export default function AnfragenPage() {
           ))}
         </div>
       ))}
+      {!loading && !failed && listFor === filter && hasMore(leads, total) && (
+        <div className="px-4 py-3 grid justify-items-center gap-1.5" style={{ borderTop: `1px solid ${LINE}` }}
+             data-testid="anf-more-box">
+          <button type="button" onClick={loadMore} disabled={more === 'loading'} data-testid="anf-more"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper disabled:opacity-60"
+                  style={{ border: '1px solid #9c8866' }}>
+            {more === 'loading'
+              ? <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              : <ChevronDown size={14} aria-hidden="true" />}
+            {t('anf_more')}
+          </button>
+          <p className="text-[12px] text-ink-muted" aria-live="polite">
+            {more === 'failed' ? t('anf_more_failed') : t('anf_more_count', { n: leads.length, m: total })}
+          </p>
+        </div>
+      )}
       {!loading && !failed && (
         <p className="mt-auto px-4 py-3 text-[12px] text-ink-muted" style={{ borderTop: `1px solid ${LINE}` }}>
           {t(filter === 'declined' ? 'anf_foot_declined' : 'anf_foot')}
@@ -166,7 +223,8 @@ export default function AnfragenPage() {
             </div>
             <div className="min-w-0">
               {id
-                ? <AnfrageAkte key={id} jobId={id} t={t} onSeen={onSeen} onChanged={onChanged} backTo={`/anfragen${qs}`} />
+                ? <AnfrageAkte key={id} jobId={id} t={t} onSeen={onSeen} onChanged={onChanged} backTo={`/anfragen${qs}`}
+                               marksSeen={marks} />
                 : !loading && (
                   <div className="p-10 text-center text-ink-muted" data-testid="anf-akte-none">
                     <Inbox size={28} className="mx-auto mb-2 opacity-60" aria-hidden="true" />

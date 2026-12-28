@@ -27,10 +27,12 @@ const hostOf = (origin) => {
  * moves that take it on — Kalkulieren (the calculator opened with the same
  * Leistung and answers, attached to this job), Ablehnen (with a reason),
  * Kunde zusammenführen when it looks like an existing customer, and the full
- * job page. Read from GET /api/jobs/{id}/inquiry; opening it marks the lead
- * seen (POST /seen), once.
+ * job page. Read from GET /api/jobs/{id}/inquiry. Opening it on purpose
+ * marks the lead seen (POST /seen), once: `marksSeen(lead)` says whether
+ * this visit counts (the row a desk opens by itself does not, until the
+ * Betrieb clicks it).
  */
-export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo }) {
+export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marksSeen }) {
   const [a, setA] = useState(null);
   const [failed, setFailed] = useState(null);
   const [dialog, setDialog] = useState(null);       // 'decline' | 'merge'
@@ -49,19 +51,24 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo }) {
   }, [jobId]);
 
   useEffect(() => {
-    let live = true;
     seenSent.current = false;
     setA(null);
-    load().then((data) => {
-      if (!live || !data || !data.is_new || seenSent.current) return;
-      seenSent.current = true;
-      api.post(`/api/jobs/${jobId}/seen`)
-        .then(() => { if (live) setA((cur) => (cur ? { ...cur, is_new: false } : cur)); onSeen?.(jobId); })
-        .catch(() => { seenSent.current = false; });
-    });
+    load();
+  }, [jobId, load]);
+
+  /* Seen: once the Akte is on screen AND the visit counts as opening it.
+     Re-checked when the visit changes (the auto-opened row clicked). */
+  const counts = !!(a && a.id === jobId && (marksSeen ? marksSeen(a) : a.is_new));
+  useEffect(() => {
+    if (!counts || seenSent.current) return undefined;
+    let live = true;
+    seenSent.current = true;
+    api.post(`/api/jobs/${jobId}/seen`)
+      .then(() => { if (live) setA((cur) => (cur ? { ...cur, is_new: false } : cur)); onSeen?.(jobId); })
+      .catch(() => { seenSent.current = false; });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jobId]);
+  }, [counts, jobId]);
 
   if (failed) {
     return (
@@ -128,6 +135,10 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo }) {
               ? t('anf_origin_web', { d: dt(when) })
               : t('anf_origin_other', { s: t(badge.key), d: dt(when) })}
             {site && <> · <span className="whitespace-nowrap">{site}</span></>}
+            {a.reference && (
+              <> · <span className="whitespace-nowrap" data-testid="anf-akte-reference"
+                         title={t('anf_reference_hint')}>{t('anf_reference', { r: a.reference })}</span></>
+            )}
             {when && <span className="text-ink-muted"> · {ageText(when, t)}</span>}
           </p>
         </div>

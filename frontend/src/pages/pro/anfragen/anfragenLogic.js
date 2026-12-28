@@ -28,6 +28,39 @@ export function sourceBadge(lead) {
   return { key: `source_${s}`, tone };
 }
 
+/* ── Paging ──────────────────────────────────────────────────────────
+   The list is read PAGE rows at a time ("Weitere laden"), up to the API's
+   200 per request. */
+export const PAGE = 50;
+export const MAX_PAGE = 200;
+
+/** The next page appended to the rows on hand. A lead that came in between
+ *  two reads shifts the offsets, so a row may come twice: kept once, where
+ *  it first stood. */
+export function appendPage(rows, page) {
+  const seen = new Set((rows || []).map((l) => l.id));
+  return [...(rows || []), ...(page || []).filter((l) => l && !seen.has(l.id) && seen.add(l.id))];
+}
+
+/** Whether "Weitere laden" is offered: fewer rows on hand than the total. */
+export const hasMore = (rows, total) => (rows || []).length < (Number(total) || 0);
+
+/** How many rows a fresh read of the list asks for: at least a page, and as
+ *  many as were on hand, so a reload after a change keeps what was opened. */
+export const reloadSize = (onHand) => Math.min(MAX_PAGE, Math.max(PAGE, Number(onHand) || 0));
+
+/* ── Neu / gesehen ─────────────────────────────────────────────────────
+   An enquiry loses its "neu" only when the Betrieb opened it on purpose:
+   a click or tap on its row, a deep link, the notification. The first row
+   a desk opens on its own, so the right half is not empty, stays new. */
+export const AUTO_OPENED = 'anfAutoOpened';
+
+/** Whether opening this Akte marks the lead seen. `navState` is the
+ *  router's location.state of the visit. */
+export function marksSeen(lead, navState) {
+  return !!(lead && lead.is_new && !(navState && navState[AUTO_OPENED]));
+}
+
 /** When the enquiry came in: captured, else created. */
 export const receivedAt = (lead) => lead?.lead_captured_at || lead?.created_at || null;
 

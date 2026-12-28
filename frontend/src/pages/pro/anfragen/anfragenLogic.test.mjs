@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   sourceBadge, ageOf, groupLeads, priceState, canPrefill, matchKeys, addressLine,
   telHref, mailHref, anfDraftId, anfrageDraft, grossRange, filterOf, receivedAt,
+  appendPage, hasMore, reloadSize, PAGE, MAX_PAGE, marksSeen, AUTO_OPENED,
 } from './anfragenLogic.js';
 
 let n = 0;
@@ -149,6 +150,27 @@ ok('gross range: the website calculator rounding', () => {
   assert.equal(grossRange([0, 0], 20), null);
   assert.equal(grossRange(null, 20), null);
   assert.equal(grossRange(['x', 5], 20), null);
+});
+
+ok('paging: appended once, "more" while short of the total, reload keeps what was on hand', () => {
+  const a = [{ id: '1' }, { id: '2' }];
+  assert.deepEqual(appendPage(a, [{ id: '2' }, { id: '3' }]).map((l) => l.id), ['1', '2', '3']);
+  assert.deepEqual(appendPage([], [{ id: 'x' }, { id: 'x' }]).map((l) => l.id), ['x']);
+  assert.deepEqual(appendPage(null, null), []);
+  assert.equal(hasMore(a, 3), true);
+  assert.equal(hasMore(a, 2), false);
+  assert.equal(hasMore([], undefined), false);
+  assert.equal(reloadSize(0), PAGE);
+  assert.equal(reloadSize(120), 120);
+  assert.equal(reloadSize(900), MAX_PAGE);
+});
+
+ok('only an explicit open marks a lead seen, not the row a desk opens by itself', () => {
+  assert.equal(marksSeen({ is_new: true }, null), true);                  // click, deep link, notification
+  assert.equal(marksSeen({ is_new: true }, { [AUTO_OPENED]: true }), false);
+  assert.equal(marksSeen({ is_new: true }, { other: 1 }), true);
+  assert.equal(marksSeen({ is_new: false }, null), false);
+  assert.equal(marksSeen(null, null), false);
 });
 
 console.log(`${n} passed`);
