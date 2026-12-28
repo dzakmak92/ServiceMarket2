@@ -8,6 +8,8 @@
  * Optional attributes on the div:
  *   data-lang="en"          English instead of German
  *   data-api="https://…"    API origin (default: the origin this script was loaded from)
+ *   data-name / data-tel / data-mail   the Betrieb's public contact, shown when the
+ *                           widget cannot load (put into the snippet by the app)
  *
  * Everything renders inside a Shadow DOM, so the host page's CSS cannot reach
  * the widget and the widget's CSS cannot reach the page. Requests are CORS
@@ -568,7 +570,16 @@
     var cfg = this.state.config;
     if (cfg && cfg.business) return cfg.business;
     var c = cacheGet(this.key);
-    return (c && c.business) || {};
+    if (c && c.business && c.business.name) return c.business;
+    // Last resort: the contact the Betrieb put into the snippet itself, so a
+    // visitor is never left without a way to reach the Betrieb.
+    var h = this.host;
+    var snip = {
+      name: (h.getAttribute('data-name') || '').trim() || null,
+      phone: (h.getAttribute('data-tel') || '').trim() || null,
+      email: (h.getAttribute('data-mail') || '').trim() || null
+    };
+    return (snip.name || snip.phone || snip.email) ? snip : {};
   };
 
   Widget.prototype.bizName = function () {

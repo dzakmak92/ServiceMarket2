@@ -11,6 +11,7 @@ through routes/lead_routes.py.
 """
 from __future__ import annotations
 
+import html
 import os
 import re
 from typing import Any, Optional
@@ -19,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from auth import get_current_user
+from db import pg
 from repositories import calculators as repo
 from routes._pro import require_pro_id
 from routes.estimate_routes import _country_for
@@ -37,9 +39,29 @@ def app_url() -> str:
     return (os.environ.get("FRONTEND_URL") or DEFAULT_APP_URL).rstrip("/")
 
 
-def embed_snippet(public_key: str) -> str:
-    return (f'<div data-sm-rechner="{public_key}"></div>\n'
+def embed_snippet(public_key: str, contact: Optional[dict] = None) -> str:
+    """The two lines a Betrieb pastes into its website.
+
+    The Betrieb's name, phone and e-mail travel in the snippet itself, so a
+    visitor still sees how to reach the Betrieb when the widget cannot load its
+    settings (website not on the allowed list, key rotated, network down).
+    Those are the details the Betrieb already shows publicly on its own site.
+    """
+    attrs = [f'data-sm-rechner="{html.escape(public_key, quote=True)}"']
+    for attr, field in (("data-name", "name"), ("data-tel", "phone"), ("data-mail", "email")):
+        v = ((contact or {}).get(field) or "").strip()
+        if v:
+            attrs.append(f'{attr}="{html.escape(v[:120], quote=True)}"')
+    return (f'<div {" ".join(attrs)}></div>\n'
             f'<script src="{app_url()}/widget/anfragen.js" async></script>')
+
+
+async def _public_contact(pro_id: str) -> dict:
+    p = await pg.fetchrow(
+        "select p.business_name, u.name, u.email::text as email, u.phone "
+        "  from pro_profiles p join users u on u.id = p.user_id where p.id = $1", pro_id) or {}
+    name = (p.get("business_name") or "").strip() or (p.get("name") or "").strip()
+    return {"name": name, "phone": p.get("phone"), "email": p.get("email")}
 
 
 def _missing(row: dict, enabled_trades: list[str]) -> list[str]:
@@ -66,7 +88,7 @@ async def _shape(pro_id: str, row: dict, lang: str = "de") -> dict:
         "headline": row.get("headline"),
         "privacy_url": row.get("privacy_url"),
         "accent": row.get("accent"),
-        "embed_snippet": embed_snippet(row["public_key"]),
+        "embed_snippet": embed_snippet(row["public_key"], await _public_contact(pro_id)),
         "script_url": f"{app_url()}/widget/anfragen.js",
         "available_jobs": [{"key": j["key"], "label": cp.job_label(j, country, lang),
                             "trade": j["trade"], "trade_label": cp.trade_label(j["trade"], lang)}
