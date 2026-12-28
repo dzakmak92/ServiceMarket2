@@ -11,8 +11,10 @@ through 093:
 from __future__ import annotations
 
 import importlib.util
+import asyncio
 import json
 import os
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -99,6 +101,11 @@ def q1(sql, *a):
     return c.portal.call(pg.fetchrow, sql, *a)
 
 
+def by_ref(pro_id, ref):
+    """The lead behind the reference the visitor was told."""
+    return q1("select * from jobs where pro_id = $1 and lead_payload ->> 'reference' = $2", pro_id, ref)
+
+
 def payload(job_id):
     v = q1("select lead_payload from jobs where id = $1", job_id)["lead_payload"]
     return json.loads(v) if isinstance(v, str) else v
@@ -116,6 +123,11 @@ with TestClient(entry.app) as c:
     check(set(s["missing"]) == {"privacy_url", "allowed_origins"}, f"missing listed ({s['missing']})")
     check(f'data-sm-rechner="{s["public_key"]}"' in s["embed_snippet"]
           and "https://app.rechner.test/widget/anfragen.js" in s["embed_snippet"], "embed snippet")
+    check('data-name="Betrieb maler"' in s["embed_snippet"] and "data-mail" not in s["embed_snippet"]
+          and "data-tel" not in s["embed_snippet"] and maler not in s["embed_snippet"],
+          "the snippet carries the name, never the login e-mail before a visitor contact is saved")
+    check(s["contact_saved"] is False and s["contact_email"] is None
+          and s["contact_suggestion"]["email"] == maler, "the login e-mail is only a suggestion")
     key_m = s["public_key"]
     check(c.get("/api/calculator").json()["public_key"] == key_m, "a second GET keeps the key")
 
@@ -136,6 +148,15 @@ with TestClient(entry.app) as c:
     s = r.json()
     check(s["allowed_origins"] == [f"https://{SITE_M}", ORIGIN_M], f"www twin stored ({s['allowed_origins']})")
     check(s["accent"] == "#11ff66" and s["missing"] == [], "accent normalised, nothing missing")
+    r = c.put("/api/calculator", json={"contact_email": "kein-mail"})
+    check(r.status_code == 422 and r.json()["detail"]["code"] == "invalid_contact_email", "bad visitor e-mail: 422")
+    r = c.put("/api/calculator", json={"contact_email": " Anfragen@Maler-A.test ", "contact_phone": "+43 1 234 56"})
+    s = r.json()
+    check(r.status_code == 200 and s["contact_saved"] and s["contact_email"] == "anfragen@maler-a.test"
+          and 'data-mail="anfragen@maler-a.test"' in s["embed_snippet"]
+          and 'data-tel="+43 1 234 56"' in s["embed_snippet"], "the saved visitor contact goes into the snippet")
+    r = c.put("/api/calculator", json={"job_keys": ["maler.innenanstrich"]})
+    check(r.status_code == 200 and r.json()["missing"] == [], "a selection with an offered job")
     r = c.put("/api/calculator", json={"allowed_origins": []})
     check(r.status_code == 422, "removing the last website from a running calculator: 422")
     maler_pro = q1("select p.id::text as id, p.user_id::text as uid from pro_profiles p join users u "
@@ -148,6 +169,7 @@ with TestClient(entry.app) as c:
     key_e = s_e["public_key"]
     check(key_e != key_m and {j["trade"] for j in s_e["available_jobs"]} == {"elektrik"},
           "own key, own trade")
+    check(s_e["contact_saved"] is False and elek not in s_e["embed_snippet"], "nothing published unsaved")
     elek_pro = q1("select p.id::text as id from pro_profiles p join users u on u.id = p.user_id "
                   "where u.email = $1", elek)
     c.cookies.clear()
@@ -161,11 +183,17 @@ with TestClient(entry.app) as c:
     check(cfg["business"]["name"] == "Betrieb maler" and cfg["available"]
           and {j["trade"] for j in cfg["jobs"]} == {"maler"}, "Maler's name and jobs only")
     check(maler_pro["id"] not in r.text, "no business id in the answer")
+    check(cfg["business"]["email"] == "anfragen@maler-a.test" and cfg["business"]["phone"] == "+43 1 234 56"
+          and maler not in r.text, "config: only the saved visitor contact, never the login e-mail")
     r = pub_get(c, key_m, "config", f"https://{SITE_E}")
     check(r.status_code == 403 and "access-control-allow-origin" not in r.headers,
           "the Elektriker's site on the Maler's key: 403")
     r = pub_get(c, key_e, "config", ORIGIN_M)
     check(r.status_code == 403, "the Maler's site on the Elektriker's key: 403")
+    r = pub_get(c, key_e, "config", ORIGIN_E)
+    check(r.status_code == 200 and r.json()["business"]["email"] is None
+          and r.json()["business"]["phone"] is None and elek not in r.text,
+          "no visitor contact saved: none shown, and never the login e-mail")
     r = pub_get(c, key_m, "jobs/maler.innenanstrich?lang=en", ORIGIN_M)
     check(r.status_code == 200 and any(x["required"] for x in r.json()["questions"]), "questions")
     r = pub_get(c, key_m, f"jobs/{el_key}", ORIGIN_M)
@@ -195,10 +223,13 @@ with TestClient(entry.app) as c:
     r = pub_post(c, key_m, "inquiry", {**body1, "email": None, "phone": None}, ORIGIN_M)
     check(r.status_code == 422 and r.json()["code"] == "contact_required", "no e-mail or phone: 422")
     r = pub_post(c, key_m, "inquiry", body1, ORIGIN_M)
-    check(r.status_code == 200 and r.json()["ok"] and r.json()["reference"].startswith("A-"),
-          f"accepted ({r.status_code} {r.text[:200]})")
+    check(r.status_code == 200 and r.json()["ok"]
+          and re.fullmatch(r"A-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}", r.json()["reference"] or ""),
+          f"accepted with a short random reference ({r.status_code} {r.text[:200]})")
     ref1 = r.json()["reference"]
-    job1 = q1("select * from jobs where pro_id = $1 and job_number = $2", maler_pro["id"], ref1)
+    job1 = by_ref(maler_pro["id"], ref1)
+    check(job1 is not None and job1["job_number"] != ref1 and job1["job_number"] not in r.text,
+          "the reference is not the job number, and the job number is not in the answer")
     check(job1 is not None and job1["status"] == "lead" and job1["source"] == "web", "a lead from the web")
     calc_m = c.portal.call(calc_repo.by_key, key_m)
     check(job1["source_ref"] == f"rechner:{calc_m['id']}", "source_ref names the calculator")
@@ -235,15 +266,14 @@ with TestClient(entry.app) as c:
     r = pub_post(c, key_m, "inquiry", {**body1, "submission_id": sid(), "estimate_ref": forged,
                                        "email": "bert@kunde.example", "name": "Bert"}, ORIGIN_M,
                  ip="198.51.100.2")
-    jb = q1("select id from jobs where pro_id = $1 and job_number = $2", maler_pro["id"], r.json()["reference"])
+    jb = by_ref(maler_pro["id"], r.json()["reference"])
     pb = payload(jb["id"])
     check(pb["estimate"]["shown_price_known"] is False and pb["estimate"]["recomputed"],
           "a tampered ref: shown price unknown, recomputed range stored")
     r = pub_post(c, key_m, "inquiry", {**body1, "submission_id": sid(), "answers": {**answers, "wandflaeche": 200},
                                        "email": "carl@kunde.example", "name": "Carl"}, ORIGIN_M,
                  ip="198.51.100.2")
-    pc = payload(q1("select id from jobs where pro_id = $1 and job_number = $2",
-                    maler_pro["id"], r.json()["reference"])["id"])
+    pc = payload(by_ref(maler_pro["id"], r.json()["reference"])["id"])
     check(pc["estimate"]["shown_price_known"] is False, "other answers than the ref's: not believed")
     # A ref from the Maler on the Elektriker's calculator.
     r = pub_post(c, key_e, "inquiry", {"submission_id": sid(), "job_key": el_key, "answers": {},
@@ -252,7 +282,7 @@ with TestClient(entry.app) as c:
                  ip="198.51.100.3")
     check(r.status_code in (200, 422), f"Elektriker enquiry ({r.status_code} {r.text[:160]})")
     if r.status_code == 200:
-        je = q1("select * from jobs where job_number = $1 and pro_id = $2", r.json()["reference"], elek_pro["id"])
+        je = by_ref(elek_pro["id"], r.json()["reference"])
         check(je is not None and payload(je["id"])["estimate"]["shown_price_known"] is False,
               "the Maler's ref is not believed on the Elektriker's key")
         check(je["category"] == "elektrik", "the Elektriker's lead is an Elektrik job")
@@ -260,7 +290,7 @@ with TestClient(entry.app) as c:
     print("\n── an existing customer is suggested, never merged ──")
     r = pub_post(c, key_m, "inquiry", {**body1, "submission_id": sid(), "estimate_ref": None,
                                        "message": "Noch eine Frage"}, ORIGIN_M, ip="198.51.100.4")
-    job2 = q1("select * from jobs where pro_id = $1 and job_number = $2", maler_pro["id"], r.json()["reference"])
+    job2 = by_ref(maler_pro["id"], r.json()["reference"])
     check(job2["customer_id"] != job1["customer_id"], "a second record, not the first customer")
     check(str(job2["lead_merge_customer_id"]) == str(job1["customer_id"]), "the first customer is the suggestion")
 
@@ -269,6 +299,38 @@ with TestClient(entry.app) as c:
                                             "email": f"r{i}@kunde.example"}, ORIGIN_M,
                       ip="198.51.100.9").status_code for i in range(6)]
     check(codes[:5] == [200] * 5 and codes[5] == 429, f"5 enquiries per hour per address ({codes})")
+
+    print("\n── rate limit under parallel requests ──")
+    # 20 enquiries from one address at the same time: the check and the
+    # record are one step (advisory lock + count + insert in the lead's own
+    # transaction), so no more than 5 become leads.
+    os.environ["DB_ACQUIRE_TIMEOUT"] = "120"
+    n_leads_before = q1("select count(*) as n from jobs where pro_id = $1", maler_pro["id"])["n"]
+
+    async def burst():
+        import httpx
+        transport = httpx.ASGITransport(app=entry.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
+            async def one(i):
+                r = await ac.post(f"/api/site-open/{key_m}/inquiry", content=json.dumps(
+                    {**body1, "submission_id": sid(), "name": f"P{i}", "email": f"p{i}@kunde.example",
+                     "estimate_ref": None}),
+                    headers={"Origin": ORIGIN_M, "Content-Type": "text/plain;charset=UTF-8",
+                             "X-Forwarded-For": "2001:db8:77:1::" + format(i + 1, "x")})
+                return r.status_code, r.json().get("code")
+            return await asyncio.gather(*(one(i) for i in range(20)))
+
+    res = c.portal.call(burst)
+    ok = [x for x in res if x[0] == 200]
+    limited = [x for x in res if x[0] == 429 and x[1] == "rate_limited"]
+    n_leads_after = q1("select count(*) as n from jobs where pro_id = $1", maler_pro["id"])["n"]
+    check(len(ok) == 5 and len(limited) == 15 and n_leads_after - n_leads_before == 5,
+          f"20 parallel enquiries from one /64: 5 leads, 15 × 429 ({sorted(res)}, "
+          f"{n_leads_after - n_leads_before} leads)")
+    hits = q1("select count(*) as n from calculator_hits where calculator_id = $1 and kind = 'inquiry'",
+              calc_m["id"])["n"]
+    web_leads_n = q1("select count(*) as n from jobs where source_ref = $1", f"rechner:{calc_m['id']}")["n"]
+    check(hits == web_leads_n, f"one hit per accepted enquiry, none for refused ones ({hits} / {web_leads_n})")
 
     print("\n── the inbox ──")
     login(c, maler)
@@ -306,6 +368,73 @@ with TestClient(entry.app) as c:
           "it left the open list for the declined one")
     check(c.post(f"/api/jobs/{job2['id']}/decline", json={}).status_code == 409, "declining twice: 409")
 
+    print("\n── paging ──")
+    total_open = c.get("/api/jobs/leads?filter=open").json()["total"]
+    p1 = c.get("/api/jobs/leads?filter=open&limit=2&offset=0").json()
+    p2 = c.get("/api/jobs/leads?filter=open&limit=2&offset=2").json()
+    ids1, ids2 = [x["id"] for x in p1["leads"]], [x["id"] for x in p2["leads"]]
+    check(total_open >= 4 and p1["total"] == total_open and len(ids1) == 2 and len(ids2) == 2
+          and not set(ids1) & set(ids2), f"limit/offset pages do not overlap ({total_open})")
+    everything = []
+    off = 0
+    while True:
+        pg_ = c.get(f"/api/jobs/leads?filter=open&limit=3&offset={off}").json()["leads"]
+        if not pg_:
+            break
+        everything += [x["id"] for x in pg_]
+        off += 3
+    check(len(everything) == total_open == len(set(everything)), "paging through reaches every lead once")
+    check(c.get("/api/jobs/leads?filter=open&offset=-1").status_code == 422, "a negative offset: 422")
+    row1 = next(x for x in c.get("/api/jobs/leads?filter=open&limit=200").json()["leads"]
+                if x["id"] == str(job1["id"]))
+    check(row1["reference"] == ref1, "the row carries the visitor's reference")
+
+    print("\n── declining a website enquiry ──")
+    r = pub_post(c, key_m, "inquiry", {**body1, "submission_id": sid(), "name": "Dora Decline",
+                                       "email": "dora@kunde.example", "phone": None,
+                                       "estimate_ref": None}, ORIGIN_M, ip="198.51.100.31")
+    jd = by_ref(maler_pro["id"], r.json()["reference"])
+    cust_d = str(jd["customer_id"])
+    r = c.post(f"/api/jobs/{jd['id']}/decline", json={"reason": "Zu weit weg"})
+    after_d = q1("select status::text as status, lead_declined_at, lead_decline_reason, customer_id "
+                 "from jobs where id = $1", jd["id"])
+    check(r.status_code == 200 and after_d["status"] == "cancelled" and after_d["lead_declined_at"]
+          and after_d["lead_decline_reason"] == "Zu weit weg", "cancelled and stamped together")
+    check(after_d["customer_id"] is None
+          and q1("select 1 as x from customers where id = $1", cust_d) is None,
+          "the customer record the enquiry created is deleted")
+    check(r.json()["customer"]["name"] == "Dora Decline", "the declined row still names the person")
+    inq_d = c.get(f"/api/jobs/{jd['id']}/inquiry").json()
+    check(inq_d["contact"]["email"] == "dora@kunde.example" and inq_d["declined_at"],
+          "the Akte keeps what the visitor typed")
+    # A web lead whose customer is used elsewhere keeps it.
+    r = pub_post(c, key_m, "inquiry", {**body1, "submission_id": sid(), "name": "Emil Keep",
+                                       "email": "emil@kunde.example", "estimate_ref": None},
+                 ORIGIN_M, ip="198.51.100.32")
+    jk = by_ref(maler_pro["id"], r.json()["reference"])
+    other = c.post("/api/jobs", json={"title": "Zweiter Auftrag", "customer_id": str(jk["customer_id"])})
+    check(other.status_code < 400, f"a second job for the same customer ({other.status_code} {other.text[:120]})")
+    r = c.post(f"/api/jobs/{jk['id']}/decline", json={})
+    check(r.status_code == 200 and str(q1("select customer_id from jobs where id = $1", jk["id"])["customer_id"])
+          == str(jk["customer_id"]) and q1("select 1 as x from customers where id = $1", jk["customer_id"]),
+          "a customer used elsewhere is kept, and the lead keeps it")
+
+    print("\n── a customer who already got a quote is not merged ──")
+    r = pub_post(c, key_m, "inquiry", {**body1, "submission_id": sid(), "estimate_ref": None,
+                                       "message": "Dritte Anfrage"}, ORIGIN_M, ip="198.51.100.33")
+    jq = by_ref(maler_pro["id"], r.json()["reference"])
+    inq_q = c.get(f"/api/jobs/{jq['id']}/inquiry").json()
+    check(inq_q["merge_suggestion"] is not None and inq_q["customer_locked"] is False, "suggested at first")
+    c.portal.call(pg.execute, "insert into quotes (pro_id, job_id, customer_id, status, quote_number) "
+                  "values ($1, $2, $3, 'sent', $4)", maler_pro["id"], jq["id"], jq["customer_id"],
+                  f"T-{PID}")
+    inq_q = c.get(f"/api/jobs/{jq['id']}/inquiry").json()
+    check(inq_q["merge_suggestion"] is None and inq_q["customer_locked"] is True,
+          "after a sent quote the suggestion is gone")
+    r = c.post(f"/api/jobs/{jq['id']}/merge-customer", json={"customer_id": str(job1["customer_id"])})
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "customer_locked"
+          and "Angebot" in r.json()["detail"]["message"], f"merging anyway: 409 with the reason ({r.status_code})")
+
     print("\n── isolation in the inbox ──")
     login(c, elek)
     mine = {x["id"] for x in c.get("/api/jobs/leads?filter=open").json()["leads"]}
@@ -314,6 +443,9 @@ with TestClient(entry.app) as c:
     check(c.post(f"/api/jobs/{job1['id']}/seen").status_code == 404, "nor markable")
     check(c.post(f"/api/jobs/{job1['id']}/merge-customer",
                  json={"customer_id": str(job1["customer_id"])}).status_code == 404, "nor mergeable")
+    check(c.post(f"/api/jobs/{job1['id']}/decline", json={}).status_code == 404, "nor declinable")
+    mine_all = [x["id"] for x in c.get("/api/jobs/leads?filter=open&limit=200&offset=0").json()["leads"]]
+    check(str(job1["id"]) not in mine_all, "paging never reaches another business's leads")
 
     print("\n── switched off and rotated keys ──")
     s_e2 = c.post("/api/calculator/rotate-key").json()
@@ -334,6 +466,21 @@ with TestClient(entry.app) as c:
                  ip="198.51.100.20")
     check(r.status_code == 404, "and nothing is priced")
     c.portal.call(pg.execute, "update pro_profiles set enabled_trades = '{maler}' where id = $1", maler_pro["id"])
+
+    print("\n── switching on needs an offered trade and an offered job ──")
+    login(c, maler)
+    c.portal.call(pg.execute, "update pro_profiles set enabled_trades = '{folierung}' where id = $1", maler_pro["id"])
+    s = c.get("/api/calculator").json()
+    check("trades" in s["missing"], f"a trade the calculator cannot offer is no trade ({s['missing']})")
+    r = c.put("/api/calculator", json={"enabled": True})
+    check(r.status_code == 422 and "trades" in r.json()["detail"]["missing"], "and cannot be switched on")
+    c.portal.call(pg.execute, "update pro_profiles set enabled_trades = '{elektrik}' where id = $1", maler_pro["id"])
+    s = c.get("/api/calculator").json()
+    check(s["missing"] == ["no_jobs"], f"a selection with no job on offer: no_jobs ({s['missing']})")
+    r = c.put("/api/calculator", json={"enabled": True})
+    check(r.status_code == 422 and r.json()["detail"]["missing"] == ["no_jobs"], "no_jobs blocks switching on")
+    c.portal.call(pg.execute, "update pro_profiles set enabled_trades = '{maler}' where id = $1", maler_pro["id"])
+    check(c.get("/api/calculator").json()["missing"] == [], "the Maler's trade back: nothing missing")
 
     print("\n── purge ──")
     c.portal.call(pg.execute, "insert into calculator_hits (calculator_id, kind, ip_hash, created_at) "
