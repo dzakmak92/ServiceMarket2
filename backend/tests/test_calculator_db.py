@@ -439,6 +439,34 @@ with TestClient(entry.app) as c:
     check(r.status_code == 409 and r.json()["detail"]["code"] == "customer_locked"
           and "Angebot" in r.json()["detail"]["message"], f"merging anyway: 409 with the reason ({r.status_code})")
 
+    print("\n── a sent quote moves the enquiry on ──")
+    r = pub_post(c, key_m, "inquiry", {**body1, "submission_id": sid(), "name": "Quirin Quote",
+                                       "email": "quirin@kunde.example", "estimate_ref": None},
+                 ORIGIN_M, ip="198.51.100.34")
+    jqq = by_ref(maler_pro["id"], r.json()["reference"])
+    r = c.post("/api/quotes", json={"job_id": str(jqq["id"]), "title": "Innenanstrich",
+                                    "lines": [{"description": "Wände streichen", "quantity": 80,
+                                               "unit": "m²", "unit_price": 12}]})
+    check(r.status_code == 201, f"a draft quote on the lead ({r.status_code} {r.text[:160]})")
+    qid = r.json()["id"]
+    open_ids = {x["id"] for x in c.get("/api/jobs/leads?filter=open&limit=200").json()["leads"]}
+    check(str(jqq["id"]) in open_ids and q1("select status::text as s from jobs where id = $1", jqq["id"])["s"] == "lead",
+          "a draft leaves it a lead, under Offen")
+    r = c.post(f"/api/quotes/{qid}/send")
+    check(r.status_code == 200, f"sent ({r.status_code} {r.text[:160]})")
+    check(q1("select status::text as s from jobs where id = $1", jqq["id"])["s"] == "quoted",
+          "sending moves the job from lead to quoted")
+    open_ids = {x["id"] for x in c.get("/api/jobs/leads?filter=open&limit=200").json()["leads"]}
+    check(str(jqq["id"]) not in open_ids, "and it leaves the open enquiries")
+    # A job further along is not set back.
+    jacc = c.post("/api/jobs", json={"title": "Schon beauftragt", "customer_id": str(jqq["customer_id"])}).json()
+    c.portal.call(pg.execute, "update jobs set status = 'accepted' where id = $1", jacc["id"])
+    r = c.post("/api/quotes", json={"job_id": jacc["id"], "lines": [{"description": "Mehr", "quantity": 1,
+                                                                    "unit": "Stk", "unit_price": 50}]})
+    c.post(f"/api/quotes/{r.json()['id']}/send")
+    check(q1("select status::text as s from jobs where id = $1", jacc["id"])["s"] == "accepted",
+          "a job past lead keeps its status when a quote is sent")
+
     print("\n── isolation in the inbox ──")
     login(c, elek)
     mine = {x["id"] for x in c.get("/api/jobs/leads?filter=open").json()["leads"]}

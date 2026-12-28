@@ -24,6 +24,7 @@ import asyncpg
 
 from db import pg
 from repositories import customers as customers_repo
+from repositories import jobs as jobs_repo
 from repositories import rates as rates_repo
 from services import kva_terms, quote_model, tax_rules
 
@@ -722,6 +723,9 @@ async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
 
     Sending version N+1 is also what retires N: from now on the customer's
     link shows only the new one, and a "yes" to N is refused as stale.
+
+    A job still in `lead` becomes `quoted` in the same transaction, so the
+    enquiry leaves the inbox's open list once it has its Angebot.
     """
     async with pg.transaction() as con:
         q = await con.fetchrow(
@@ -769,6 +773,7 @@ async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
             "where id = $1", quote_id)
         await con.execute("select assign_quote_number($1)", quote_id)
         out = await con.fetchrow("select * from quotes where id = $1", quote_id)
+        await jobs_repo.lead_quoted(con, out["job_id"])
     return dict(out)
 
 
