@@ -1,0 +1,53 @@
+import {
+  Sun, Inbox, Calculator, FileText, ClipboardList, Layers, Repeat, Receipt, Users,
+  CalendarDays, Target, BookOpen, ShieldCheck,
+} from 'lucide-react';
+
+/* The sidebar's menu, in the design's order, mapped onto the app's routes.
+
+   `match` decides which entry is lit for the page on screen. Anfragen has no
+   list of its own yet, so it opens the enquiry form (/leads/new), the same
+   place "Erfassen" and the phone's "Neu" open. Aufträge is /auftraege
+   (pages/pro/AuftraegePage.jsx); the old /projects?mode=simple still lights
+   it. `badge` names the key of /api/jobs/counts the entry shows. */
+const q = (search, key) => new URLSearchParams(search).get(key);
+
+export const MAIN = [
+  { key: 'heute', to: '/', icon: Sun, label: 'side_today', match: (p) => p === '/' },
+  { key: 'anfragen', to: '/leads/new', icon: Inbox, label: 'side_requests', badge: 'leads', act: true,
+    match: (p) => p.startsWith('/leads') },
+  { key: 'kalkulation', to: '/estimate', icon: Calculator, label: 'side_calc', match: (p) => p.startsWith('/estimate') },
+  { key: 'angebote', to: '/quotes', icon: FileText, label: 'side_quotes', badge: 'angebot',
+    match: (p) => p.startsWith('/quotes') },
+  { key: 'auftraege', to: '/auftraege', icon: ClipboardList, label: 'side_jobs', badge: 'auftrag',
+    match: (p, s) => p.startsWith('/auftraege') || (p === '/projects' && q(s, 'mode') === 'simple') },
+  { key: 'projekte', to: '/projects?mode=project', icon: Layers, label: 'side_projects', badge: 'projekt',
+    match: (p, s) => (p.startsWith('/projects') && !(p === '/projects' && q(s, 'mode') === 'simple'))
+      || p.startsWith('/invoice-from-project') },
+  { key: 'wartung', to: '/recurring', icon: Repeat, label: 'side_maintenance', badge: 'wartung',
+    match: (p) => p.startsWith('/recurring') },
+  { key: 'rechnungen', to: '/my-invoices', icon: Receipt, label: 'side_invoices', badge: 'overdue', bad: true,
+    match: (p) => p.startsWith('/my-invoices') || p.startsWith('/invoices') || p.startsWith('/overdue')
+      || /^\/jobs\/[^/]+\/invoice/.test(p) },
+  { key: 'kunden', to: '/customers', icon: Users, label: 'side_customers', match: (p) => p.startsWith('/customers') },
+  { key: 'kalender', to: '/schedule', icon: CalendarDays, label: 'side_calendar', match: (p) => p.startsWith('/schedule') },
+];
+
+/* Kampagnen is in the design but has no route yet, so it is left out. */
+export const OWNER = [
+  { key: 'prospector', to: '/prospector', icon: Target, label: 'side_prospector', match: (p) => p.startsWith('/prospector') },
+  { key: 'katalog', to: '/owner/katalog', icon: BookOpen, label: 'side_catalog', match: (p) => p.startsWith('/owner/katalog') },
+  { key: 'admin', to: '/admin', icon: ShieldCheck, label: 'side_admin', match: (p) => p.startsWith('/admin') },
+];
+
+/* Page titles for the top bar, for the pages that are not in the menu. */
+export const EXTRA_TITLES = [
+  { match: (p) => p.startsWith('/settings'), label: 'side_settings' },
+  { match: (p) => p.startsWith('/tools'), label: 'side_tools' },
+  { match: (p) => p.startsWith('/dashboard'), label: 'side_reports' },
+  { match: (p) => p.startsWith('/tax'), label: 'side_tax' },
+  { match: (p) => p.startsWith('/billing'), label: 'side_plan' },
+  { match: (p) => p.startsWith('/feedback'), label: 'side_feedback' },
+];
+
+export const isOwner = (user) => !!user && (user.role === 'admin' || !!user.is_admin);

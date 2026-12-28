@@ -448,37 +448,68 @@ def split_35a(lines: list, discount_pct=0) -> dict:
 # …, höchstens jedoch um 1 200 Euro", not for "öffentlich geförderte
 # Maßnahmen"; Abs. 2 haushaltsnahe Dienstleistungen 20 %, höchstens 4 000
 # Euro; Abs. 5: only Arbeitskosten, a Rechnung, and payment to the
-# provider's account. The quote states the Handwerker cap for every job: which
-# jobs count as haushaltsnahe Dienstleistungen (BMF-Schreiben, Anlage 1) was
-# not checked against a source, and the lower cap can only understate.
+# provider's account. Wave E P04 (buyer_vu-04): which jobs are haushaltsnahe
+# Dienstleistungen is now read from the catalogue (`tax_35a_class`, set in
+# tools/catalogue/links_gold.py from BMF-Schreiben 9.11.2016, Anlage 1); a
+# job it does not name keeps the Handwerker cap, which can only understate.
 RATE_35A = Decimal("0.20")
 CAP_35A_HANDWERKER = Decimal("1200")
 CAP_35A_HAUSHALTSNAH = Decimal("4000")
 
 
-def quote_credit_35a(lines: list, discount_pct=0) -> dict:
+def quote_credit_35a(lines: list, discount_pct=0, classes: Optional[dict] = None) -> dict:
     """The § 35a figure a quote can promise a German household (E26).
 
-    `lines` are quote lines (`net_amount`, `vat_rate`, `kind`, and the
-    optional flags); an optional position the customer has not picked is not
-    part of the price, so not of the claim either. Returns the labour share
-    incl. USt (`labour_gross`), 20 % of it capped at the Handwerker maximum
-    (`credit`), and the cap. Reuses `split_35a`, so the quote and the invoice
-    count the same lines.
+    `lines` are quote lines (`net_amount`, `vat_rate`, `kind`, `job_key` and
+    the optional flags); an optional position the customer has not picked is
+    not part of the price, so not of the claim either. Reuses `split_35a`, so
+    the quote and the invoice count the same lines.
+
+    Wave E P04 (buyer_vu-04): each line counts under its job's class —
+    "haushaltsnah" (Abs. 2, at most 4,000 EUR) or "handwerker" (Abs. 3, at
+    most 1,200 EUR); a job of class "none" does not count. The two caps are
+    separate amounts in the law, so a quote with both gets both. `classes`
+    maps job_key -> class; without it the catalogue's `tax_35a_class` is
+    read, and a line without a job counts as Handwerkerleistung (the lower
+    cap, which can only understate). Returns `labour_gross`, `credit`, `cap`
+    (of the classes present) and `parts` per class.
     """
     from decimal import ROUND_HALF_UP
-    picked = []
+
+    from services.quote_model import counts
+    if classes is None:
+        from services import estimator  # lazy: estimator imports this module
+        classes = {}
+        for l in lines or []:
+            k = l.get("job_key")
+            if k and k not in classes:
+                classes[k] = (estimator.get_job(k) or {}).get("tax_35a_class") or "handwerker"
+    picked: dict[str, list] = {"haushaltsnah": [], "handwerker": []}
     for l in lines or []:
-        if l.get("is_optional") and not l.get("is_selected"):
+        # Not chosen, not part of the price: an optional add-on, an
+        # alternative that was not picked, a Bedarfsposition (Wave E P02).
+        if not counts(l):
+            continue
+        cls = classes.get(l.get("job_key")) or "handwerker"
+        if cls not in picked:
             continue
         net = Decimal(str(l.get("net_amount") or 0))
         vat = (net * Decimal(str(l.get("vat_rate") or 0)) / Decimal(100)).quantize(
             Decimal("0.01"), ROUND_HALF_UP)
-        picked.append({"kind": l.get("kind"), "net_amount": net, "vat_amount": vat})
-    labour = split_35a(picked, discount_pct)["deductible_gross"]
-    credit = min((labour * RATE_35A).quantize(Decimal("0.01"), ROUND_HALF_UP),
-                 CAP_35A_HANDWERKER)
-    return {"labour_gross": labour, "credit": credit, "cap": CAP_35A_HANDWERKER}
+        picked[cls].append({"kind": l.get("kind"), "net_amount": net, "vat_amount": vat})
+    parts = []
+    for cls, cap in (("haushaltsnah", CAP_35A_HAUSHALTSNAH), ("handwerker", CAP_35A_HANDWERKER)):
+        labour = split_35a(picked[cls], discount_pct)["deductible_gross"]
+        if labour <= 0:
+            continue
+        credit = min((labour * RATE_35A).quantize(Decimal("0.01"), ROUND_HALF_UP), cap)
+        parts.append({"class": cls, "labour_gross": labour, "credit": credit, "cap": cap})
+    if not parts:
+        return {"labour_gross": Decimal(0), "credit": Decimal(0), "cap": CAP_35A_HANDWERKER,
+                "parts": []}
+    return {"labour_gross": sum((p["labour_gross"] for p in parts), Decimal(0)),
+            "credit": sum((p["credit"] for p in parts), Decimal(0)),
+            "cap": sum((p["cap"] for p in parts), Decimal(0)), "parts": parts}
 
 
 def show_35a_on_quote(supplier_country: str, customer: Optional[dict]) -> bool:
@@ -498,14 +529,28 @@ def show_35a_on_quote(supplier_country: str, customer: Optional[dict]) -> bool:
     return is_35a_eligible(ctx)
 
 
+_CLASS_35A_DE = {"haushaltsnah": "haushaltsnahe Dienstleistungen",
+                 "handwerker": "Handwerkerleistungen"}
+
+
 def line_35a(credit: dict) -> str:
-    """The sentence under the quote total."""
+    """The sentence under the quote total, with the cap of each class the
+    quote's labour falls under (Wave E P04, buyer_vu-04)."""
     def eur(v):
         return f"{Decimal(v):,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
-    return (f"Steuerermäßigung nach § 35a EStG: ca. {eur(credit['credit'])} "
-            f"(20 % der Arbeits- und Fahrtkosten inkl. USt von {eur(credit['labour_gross'])}, "
-            f"höchstens {eur(credit['cap'])} im Jahr). Voraussetzung: Rechnung und Zahlung "
-            f"auf unser Konto; nicht bei öffentlich geförderten Maßnahmen.")
+    parts = credit.get("parts") or [{"class": "handwerker", **credit}]
+    tail = ("Voraussetzung: Rechnung und Zahlung auf unser Konto; nicht bei öffentlich "
+            "geförderten Maßnahmen.")
+    if len(parts) == 1:
+        p = parts[0]
+        return (f"Steuerermäßigung nach § 35a EStG: ca. {eur(p['credit'])} "
+                f"(20 % der Arbeits- und Fahrtkosten inkl. USt von {eur(p['labour_gross'])}, "
+                f"höchstens {eur(p['cap'])} im Jahr für {_CLASS_35A_DE[p['class']]}). {tail}")
+    each = "; ".join(
+        f"{_CLASS_35A_DE[p['class']]} ca. {eur(p['credit'])} (20 % von "
+        f"{eur(p['labour_gross'])}, höchstens {eur(p['cap'])} im Jahr)" for p in parts)
+    return (f"Steuerermäßigung nach § 35a EStG: ca. {eur(credit['credit'])} — {each}. "
+            f"Gerechnet aus den Arbeits- und Fahrtkosten inkl. USt. {tail}")
 
 
 def note_35a() -> str:

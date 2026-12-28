@@ -40,13 +40,35 @@ BEFORE_AT = {
     "reinigung.schaedlinge": 215.81, "montage.stunde": 60.68,
     "montage.moebel": 115.89, "gutachter.bauschaden": 1236.6,
 }
+# Wave E P03 (handwerker_klein-02): the Regiestunde is no longer folded
+# (axes.FITTED_WITHOUT_HIDDEN_UPLIFT), so it bills 1.0 h per hour ordered.
+BEFORE_AT["montage.stunde"] = 52.08
+# Wave E P05 (service-14): the Türöffnung's AT hours fitted to AK Wien's
+# Werktag-zugefallen mean (133.22 gross / 1.2 = 111).
+BEFORE_AT["schluessel.tueroeffnung"] = 111.18
 
 
 def test_the_axis_none_jobs_are_the_ones_measured():
     assert set(BEFORE_AT) <= set(NO_COND)
     # Wave D added seven service templates without a condition axis
     # (Heizung und Klima, axes.FITTED_WITHOUT_HIDDEN_UPLIFT).
-    assert len(NO_COND) == 23 + 7 and len(NO_ACC) == 7
+    # Wave E P08-data-sanitaer: twelve Sanitär service, repair and
+    # plant-room jobs (sanitaer_gold_a/_b.py, axes._P08_SERVICE).
+    # Wave E P09a: three more (Wartung, Öltank, Heizungsprüfung).
+    # Wave E P09b: + the battery retrofit and the PV-Anlagencheck.
+    # Wave E P12: the three Grabmal jobs (axes.JOB_AXES) and the two
+    # Gutachter jobs (asbestos sampling, iSFP) have neither axis.
+    # Wave E P13: the Minibagger hour (garten.erdarbeiten_regie), priced per
+    # hour ordered, has neither (fitted without the hidden uplift; its hour
+    # line is uplift-exempt).
+    p12 = {"steinmetz.grabmal_neu", "steinmetz.nachbeschriftung", "steinmetz.grabmal_abbau",
+           "asbest.probe_analyse", "gutachter.energieberatung_isfp"}
+    assert p12 <= set(NO_COND) and p12 <= set(NO_ACC)
+    # Wave E P14-data-service added eleven service templates without one
+    # (tools/catalogue/service_gold.py; Teppichwäsche keeps the soiling axis)
+    # and twelve without an access axis.
+    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11
+            and len(NO_ACC) == 7 + 2 + len(p12) + 1 + 12)
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

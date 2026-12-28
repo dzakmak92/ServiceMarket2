@@ -38,6 +38,10 @@ import asyncpg  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 MIGRATION = ROOT / "db" / "migrations" / "084_recurring_yearly_cadence.sql"
+# Onboarding with every catalogue trade: the trade lock (migration 091)
+# would otherwise give a new test business no catalogue at all.
+ALL_TRADES = ["painting", "tiling", "electrical", "plumbing", "gardening", "home_cleaning", "handyman", "flooring", "windows", "roofing", "hvac", "drywall", "masonry", "demolition", "carpentry", "moving", "scaffolding", "solar", "surveying"]
+
 fails: list[str] = []
 
 
@@ -118,6 +122,8 @@ def pro_login(c: TestClient) -> None:
     r = c.post("/api/auth/login", json={"email": email, "password": "Passwort123!"})
     c.headers["Authorization"] = "Bearer " + r.cookies["access_token"]
     r = c.post("/api/auth/onboarding", json={
+        # Every catalogue: these tests price across trades (migration 091).
+        "trades": ALL_TRADES,
         "country": "AT", "address": "Probeweg 5", "postal_code": "1100",
         "city": "Wien", "contact_person": "Recur Test", "company_name": "Probe Installateur"})
     assert r.status_code in (200, 201), r.text
@@ -147,8 +153,11 @@ def accept_to_contract(c: TestClient) -> None:
     s = sug[0]
     check(s["cadence"] == "yearly" and s["customer_id"] == cust,
           f"yearly, for the quote's customer ({s['cadence']})")
-    check(abs(s["price_per_visit"] - float(q["net_total"])) < 0.01,
-          f"priced at the accepted net ({s['price_per_visit']} vs {q['net_total']})")
+    check(abs(s["price_single"] - float(q["net_total"])) < 0.01,
+          f"one visit at the accepted net ({s['price_single']} vs {q['net_total']})")
+    # Wave E P04 (bundles_upsell-07): in the contract 15 % below (Brötje 04/2026).
+    check(abs(s["price_per_visit"] - round(float(q["net_total"]) * 0.85, 2)) < 0.01,
+          f"the contract price is 15 % below ({s['price_per_visit']})")
     check(date.fromisoformat(s["starts_on"]) > date.today(), f"starts next year ({s['starts_on']})")
     check([f["job_key"] for f in s["follow_ups"]] == ["dach.kaminkehren"],
           "Kaminkehrung offered alongside")

@@ -143,6 +143,32 @@ const PATHS = {
       <path d="M10 7l12 6" />
     </>
   ),
+  /* The three trades on the picker since catalogue Wave E, drawn the same
+     way. A scaffold bay: two standards, three decks and the diagonal brace
+     that tells it from the Heizung radiator's upright fins. */
+  geruest: (
+    <>
+      <path d="M7 4v24M25 4v24" />
+      <path d="M7 9h18M7 18.5h18M4 28h24" />
+      <path d="M7 18.5 25 9" />
+    </>
+  ),
+  /* A tilted PV module on its stand: the grid reads as cells at 19 px. */
+  solar: (
+    <>
+      <path d="M9 6h19l-5 15H4z" />
+      <path d="M6.5 13.5h19M15.5 6l-5 15M22 6l-5 15" />
+      <path d="M14 21v6M9 27h10" />
+    </>
+  ),
+  /* A magnifying glass with a tick: the survey that checks. */
+  gutachter: (
+    <>
+      <circle cx="13.5" cy="13.5" r="9" />
+      <path d="M20 20l8 8" />
+      <path d="M9.5 13.5l3 3 5-5.5" />
+    </>
+  ),
   /* Work without a calculator: three dots, the shape every phone uses for
      "more". */
   sonstiges: (

@@ -237,9 +237,13 @@ def test_boiler_size_anode_and_safety_group():
 @pytest.mark.parametrize("key", NEW)
 def test_every_new_job_asks_three_to_five_price_drivers(key):
     job = E.get_job(key)
-    own = [q for q in job["guided_form"] if q["affects"] not in ("qty", "condition", "access")]
+    # Wave E P09b: a question that only prints a note (`affects="note"`,
+    # klima.split_montage's "auch heizen?") is not a price driver; the
+    # Multisplit question takes the split montage to seven drivers.
+    own = [q for q in job["guided_form"]
+           if q["affects"] not in ("qty", "condition", "access", "note")]
     qty_asked = job["unit"] != "psch"
-    assert 3 <= len(own) + qty_asked <= 6
+    assert 3 <= len(own) + qty_asked <= (7 if key == "klima.split_montage" else 6)
     for q in own:
         alts = ([o[0] for o in q["options"]] if q["type"] == "choice"
                 else [q["default"] + 2] if q["type"] == "number" else [True, False])

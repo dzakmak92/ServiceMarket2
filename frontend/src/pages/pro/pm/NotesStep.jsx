@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, Plus, Send } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Calculator, Loader2, Plus, Send } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import { fmtEur, moneyLocale } from '../../../utils/money';
 import { parseDecimal } from '../../../utils/number';
@@ -241,6 +242,11 @@ export default function NotesStep({ jobId, t, onCount }) {
                   testid="job-co-save" />
           </div>
           {err && <p className="text-[12px] text-red-text mt-2" role="alert" data-testid="job-co-error">{err}</p>}
+          {/* Wave E P02 (calc_tool-13): or priced from the catalogue. */}
+          <Link to={`/estimate?job=${jobId}&nachtrag=1`} data-testid="job-co-estimate"
+                className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-teal">
+            <Calculator size={13} /> {t('pm_co_estimate')}
+          </Link>
         </div>
       )}
 

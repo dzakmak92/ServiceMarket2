@@ -915,6 +915,40 @@ PRICING: dict[str, dict] = {
     "wand_boden": _u(uplift={"wand": (0.15, 0.35), "beides": (0.10, 0.25)}),
 }
 
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# handwerker_klein-10: the battery detector's material is 10-25 now
+# (elektrik_deep.py); a Funk-vernetzt detector keeps the old 18-55, which
+# is 10-25 x (2.0-2.2). `vernetzt` is asked by `elektrik.rauchmelder` only.
+assert "vernetzt" in PRICING
+PRICING["vernetzt"] = _u(uplift={"True": (0.10, 0.25)}, material={"True": (1.00, 1.20)})
+# elektrik-21: elektroklar.at (2026, inkl. USt) "Waschmaschine oder
+# Geschirrspüler elektrisch anschließen 89 €" against "Herd oder Kochfeld
+# anschließen 129 €": the connection at 0.69 of the Herd's, -27..-35 %.
+PRICING["elektrik.herdanschluss/geraet"]["uplift"]["spueler"] = (-0.35, -0.27)
+PRICING["elektrik.herdanschluss/geraet"]["material_uplift"]["spueler"] = (-0.35, -0.27)
+# ── end Wave E P10-data-elektrik ──
+
+
+# Wave E P08-data-sanitaer (sanitaer-01): the Stand-WC to wall-hung
+# conversion adds its Vorwand lines (sanitaer_gold_a.WC_VORWAND_OPS, daibau.at
+# and clean-invoice figures there) instead of 60-110 % on the hours and
+# 50-100 % on all material, which also scaled the ceramic away when the
+# customer supplied it. "stand" keeps its discount.
+import sanitaer_gold_a as _p08a  # noqa: E402
+PRICING["montageart"] = _u(uplift={"stand": (-0.15, -0.08)},
+                           adds={"umbau_wandhaengend": list(_p08a.WC_VORWAND_ADDS)})
+
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Umzug (wide3.py UMZUG): "Über einen Möbellift" on either floor question
+# carries no carrying surcharge and orders that address's lift line; "Ich
+# packe selbst, Kartons von der Firma" orders the packing-material flat
+# rate. Added to the entries above, which keep every answer they priced.
+PRICING["stockwerk_auszug"]["adds"] = {"moebellift": ["moebellift_auszug"]}
+PRICING["stockwerk_einzug"]["adds"] = {"moebellift": ["moebellift_einzug"]}
+PRICING["einpacken"]["adds"] = {**PRICING["einpacken"]["adds"],
+                                "selbst_material": ["packmaterial"]}
+# ── end Wave E P14-data-service ──
+
 
 def apply(jobs) -> list:
     """Attach the tables above to the questions they name.

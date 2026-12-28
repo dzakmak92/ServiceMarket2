@@ -202,11 +202,83 @@ def bands_hold(jobs):
     out = []
     for j in jobs:
         for c in ("AT", "DE"):
-            r = engine.band_check(j, c)
-            # None: no band in this country (Wave D newbuild: the German
-            # Zählerschrank is not offered in Austria).
-            if r is not None and not r["ok"]:
-                out.append(f"{j.key} {c}: {r['value']} per {j.unit} at {r['qty']} outside {r['band']}")
+            # Wave E P03: and every band an answer selects (`band_by_answer`),
+            # at that answer. No band in this country: no check (Wave D
+            # newbuild: the German Zählerschrank is not offered in Austria).
+            for r in engine.band_checks(j, c):
+                if not r["ok"]:
+                    at = "".join(f" {k}={v}" for k, v in (r.get("answers") or {}).items())
+                    out.append(f"{j.key} {c}{at}: {r['value']} per {j.unit} at {r['qty']} "
+                               f"outside {r['band']}")
+    return out
+
+
+# Wave E P03 (fenster_tueren-01): a question whose answers carry a
+# material_uplift on a job with two or more material operations, without
+# saying which of them it scales (Question.material_uplift_ops). Unscoped,
+# "Aluminium" or "groß" multiplies the Entsorgung, the fixing material and the
+# Fensterbank along with the window. These are the questions that did so when
+# the scope arrived; the data packages scope them (an answer that really does
+# scale every material line lists them all) and take them off this list.
+UNSCOPED_MATERIAL_UPLIFT = {
+    "boden.ausgleich/hoehe",
+    "boden.teppich/verlegung", "dach.flachdach/fd_attika",
+    "dach.flachdach/fd_gully", "dach.rinne/ri_material", "dach.rinne/ri_standrohr",
+    "dach.ziegel_umdecken/dz_deckung",
+    "elektrik.aussensteckdose/montageort", "elektrik.datendose/patchfeld",
+    "elektrik.gegensprechanlage/leitung", "elektrik.gegensprechanlage/video",
+    "elektrik.herdanschluss/geraet", "elektrik.wallbox/verlegung",
+    "elektrik.wohnung_neuinstallation/ausstattung",
+    "fliesen.abdichtung/beanspruchung",
+    "fliesen.abdichtung/untergrund",
+    "fliesen.sockelleisten/art", "fliesen.terrasse/aufbau",
+    "garten.beet_anlegen/bepflanzung",
+    "garten.hecke_pflanzen/art", "garten.hecke_pflanzen/hoehe",
+    "garten.mauer_gabione/funktion", "garten.pflaster/belastung", "garten.pool/groesse",
+    "garten.pool/technik", "garten.sichtschutz/hoehe", "garten.sichtschutz/material",
+    "garten.terrasse_holz/material", "garten.terrasse_holz/unterkonstruktion",
+    "garten.treppe_aussen/breite", "garten.treppe_aussen/material", "garten.zaun/hoehe",
+    "heizung.fussbodenheizung/fbh_abstand", "heizung.fussbodenheizung/fbh_system",
+    "heizung.kaminofen/ko_anschluss", "heizung.kaminofen/ko_rohr",
+    "heizung.thermostatventile/tv_kopf", "heizung.waermepumpe/wp_abgabe",
+    "heizung.waermepumpe/wp_leistung", "heizung.waermepumpe/wp_zaehler",
+    "maler.schimmel_putz/umfang_gross",
+    "maurer.durchbruch/md_breite", "maurer.wand_mauern/mw_dicke",
+    "sanitaer.armatur/art", "sanitaer.bad_basis/leitungen",
+    "sanitaer.badewanne_tausch/verkleidung", "sanitaer.badewanne_tausch/wanne_typ",
+    "sanitaer.boiler/energie", "sanitaer.boiler/liter", "sanitaer.boiler/montage",
+    "sanitaer.duschkabine/bauart", "sanitaer.duschkabine/glas",
+    "sanitaer.steigleitung/verlegung", "sanitaer.therme_tausch/abgas",
+    "sanitaer.wanne_zu_dusche/ablauf_art", "sanitaer.wanne_zu_dusche/aufbauhoehe",
+    "sanitaer.waschmaschinenanschluss/abfluss", "sanitaer.waschtisch/anschluesse",
+    "sanitaer.waschtisch/typ",
+    "sanitaer.wc_tauschen/spuelkasten",
+    "trockenbau.decke_abhaengen/tbd_hoehe", "trockenbau.staenderwand/beplankung",
+    "trockenbau.vorsatzschale/tbv_feuchtraum",
+}
+# Wave E P09a: the heat pump's unit size and emitter answers name the unit
+# line, the Zählerschrank is a line of its own, and the stove's connection
+# answers name the connection line.
+UNSCOPED_MATERIAL_UPLIFT = UNSCOPED_MATERIAL_UPLIFT - {
+    "heizung.waermepumpe/wp_abgabe", "heizung.waermepumpe/wp_leistung",
+    "heizung.waermepumpe/wp_zaehler", "heizung.kaminofen/ko_anschluss",
+    "heizung.kaminofen/ko_rohr"}
+
+
+def material_uplift_scoped(jobs):
+    """A material uplift on a job with several material lines names the
+    operations it applies to (`Question.material_uplift_ops`)."""
+    found = set()
+    for j in jobs:
+        if sum(1 for o in j.operations if any(o.material_per_unit)) < 2:
+            continue
+        for q in j.guided_form:
+            if q.material_uplift and not q.material_uplift_ops:
+                found.add(f"{j.key}/{q.key}")
+    out = [f"{k}: material_uplift without material_uplift_ops (scope it to the "
+           "product operation)" for k in sorted(found - UNSCOPED_MATERIAL_UPLIFT)]
+    out += [f"{k}: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"
+            for k in sorted(UNSCOPED_MATERIAL_UPLIFT - found)]
     return out
 
 
@@ -220,9 +292,139 @@ RULES = {
     "derived confidence": confidence_earned,
     "band VAT declared": band_vat_declared,
     "band at app-open size": bands_hold,
+    "material uplift scoped": material_uplift_scoped,
 }
+
+
+# Wave E P04 (maler-02, dach_fassade-19) ───────────────────────────────────
+#
+# Every offered job (trade in OFFERED_TRADES, not hidden) is found by at
+# least one German customer word (`aliases_de_de`, words.py) and has a lead
+# form of at least two buyer questions (VortexUnit). Most offered jobs have
+# neither yet; the data packages add them. So this rule reports: a job that
+# is NOT on the lists below and still offends fails the build (a new job
+# must bring its words), and a listed job that no longer offends is printed
+# by `stale_job_words` for its package to take off the list. The lists may
+# only shrink.
+WORDS_ALLOW_NO_DE_ALIAS = frozenset({
+    "boden.ausgleich", "dachfenster.einbau", "elektrik.leitung_verlegen",
+    "elektrik.smarthome", "elektrik.zaehlerschrank",
+    "fenster.markise", "fliesen.entfernen_dickbett",
+    "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
+    "garten.hecke_pflanzen", "garten.mauer_gabione", "garten.pool", "garten.rasen_neu",
+    "garten.treppe_aussen", "garten.vertikutieren",
+    "maurer.wand_mauern",
+    "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage", "sanitaer.bad_basis",
+    "steinmetz.fensterbank", "tischler.einbauschrank",
+    "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
+})
+WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
+    "abriss.estrich", "abriss.nichttragende_wand", "boden.ausgleich",
+    "boden.belag_entfernen", "boden.parkett", "boden.teppich", "boiler.entkalken",
+    "dach.flachdach", "dach.ziegel_umdecken", "dachfenster.einbau",
+    "elektrik.aussensteckdose", "elektrik.datendose", "elektrik.einbauspots",
+    "elektrik.gegensprechanlage", "elektrik.geraetepruefung", "elektrik.herdanschluss",
+    "elektrik.leitung_verlegen", "elektrik.leuchte_montieren",
+    "elektrik.schalter_tauschen", "elektrik.smarthome", "elektrik.verteiler_klein",
+    "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank", "fenster.markise",
+    "fenster.rolladen", "fliesen.abdichtung", "fliesen.einzelne_ersetzen",
+    "fliesen.entfernen_dickbett", "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren",
+    "fliesen.grossformat", "fliesen.mosaik", "fliesen.sockelleisten", "fliesen.terrasse",
+    "fliesen.treppe", "garagentor.tausch", "garten.baumfaellung", "garten.baumschnitt",
+    "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
+    "garten.hecke_pflanzen", "garten.laub", "garten.mauer_gabione", "garten.pool",
+    "garten.rasen_neu", "garten.rollrasen", "garten.sichtschutz", "garten.terrasse_holz",
+    "garten.treppe_aussen", "garten.vertikutieren", "garten.winterdienst", "garten.zaun",
+    "glaser.scheibe", "haustuer.tausch", "heizung.entlueften_check",
+    "heizung.fussbodenheizung", "heizung.heizkoerper", "heizung.hydraulischer_abgleich",
+    "heizung.kaminofen", "heizung.notdienst_ausfall", "heizung.thermostatventile",
+    "maurer.durchbruch", "maurer.wand_mauern",
+    "montage.fliegengitter", "montage.innentuer", "montage.kueche", "montage.markise",
+    "montage.moebel", "montage.regal", "montage.rollladen", "montage.schliesszylinder",
+    "montage.stunde", "montage.tv_wandhalterung", "reinigung.bauendreinigung",
+    "reinigung.fenster", "reinigung.graffiti", "reinigung.hausbetreuung",
+    "reinigung.polster", "reinigung.polstermoebel", "reinigung.schaedlinge",
+    "reinigung.tiefgarage", "reinigung.unterhalt_buero", "sanitaer.bad_basis",
+    "sanitaer.badewanne_tausch", "sanitaer.dichtheitspruefung", "sanitaer.duschkabine",
+    "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt", "sanitaer.rohrbruch",
+    "sanitaer.spuelkasten", "sanitaer.steigleitung", "sanitaer.therme_tausch",
+    "sanitaer.waschmaschinenanschluss", "sanitaer.waschtisch", "schluessel.tueroeffnung",
+    "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
+    "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
+})
+# Wave E P09a: the stove has its lead form now (words.py).
+WORDS_ALLOW_FEW_BUYER_QUESTIONS = WORDS_ALLOW_FEW_BUYER_QUESTIONS - {"heizung.kaminofen"}
+
+
+def _offered_jobs(jobs):
+    return [j for j in jobs if j.trade in _E.OFFERED_TRADES and not j.hidden]
+
+
+def job_words(jobs):
+    """New offered jobs without a German alias or a two-question lead form."""
+    import words
+    out = []
+    for j in _offered_jobs(jobs):
+        if not words.aliases(j.key)[1] and j.key not in WORDS_ALLOW_NO_DE_ALIAS:
+            out.append(f"{j.key}: no German customer word (words.ALIASES)")
+        if (len(words.BUYER_QUESTIONS.get(j.key) or []) < 2
+                and j.key not in WORDS_ALLOW_FEW_BUYER_QUESTIONS):
+            out.append(f"{j.key}: fewer than 2 buyer questions (words.BUYER_QUESTIONS)")
+    return out
+
+
+def stale_job_words(jobs):
+    """Listed jobs that no longer offend (reported, not failed)."""
+    import words
+    by_key = {j.key: j for j in _offered_jobs(jobs)}
+    out = [f"{k}: has a German alias now, take it off WORDS_ALLOW_NO_DE_ALIAS"
+           for k in sorted(WORDS_ALLOW_NO_DE_ALIAS)
+           if k not in by_key or words.aliases(k)[1]]
+    out += [f"{k}: has a lead form now, take it off WORDS_ALLOW_FEW_BUYER_QUESTIONS"
+            for k in sorted(WORDS_ALLOW_FEW_BUYER_QUESTIONS)
+            if k not in by_key or len(words.BUYER_QUESTIONS.get(k) or []) >= 2]
+    return out
+
+
+RULES["offered job: German alias and lead form"] = job_words
 
 
 def run(jobs):
     """{rule: [problems]} for every rule that found something."""
     return {name: p for name, fn in RULES.items() if (p := fn(jobs))}
+
+
+# Wave E P05-data-de-fit (critic addition): a source older than 24 months or
+# with no `as_of` at all is a WARNING, not a failure — the export prints it
+# (`harness (warning): ...`) and goes on. An old figure is not wrong, but it
+# is a price of its day: `price_index.factor` says what it is worth now (and
+# `de_fit.py` fits its bands to the indexed figure), or that it cannot be
+# indexed because it predates the official series.
+import price_index as _PI  # noqa: E402
+
+STALE_MONTHS = 24
+
+
+def stale_sources(jobs, today=None):
+    """[warning] for every cited source with no date or older than
+    STALE_MONTHS on `today` ("YYYY-MM-DD", default the date of the run)."""
+    if today is None:
+        import datetime
+        today = datetime.date.today().isoformat()
+    out = []
+    for j in jobs:
+        for s in j.sources:
+            if not isinstance(s, dict):
+                continue
+            if not s.get("as_of"):
+                out.append(f"{j.key}: {s.get('url')} has no as_of")
+                continue
+            age = _PI.age_months(s["as_of"], today)
+            if age is not None and age > STALE_MONTHS:
+                f = _PI.factor(s.get("country", ""), s["as_of"])
+                idx = (f"x{f:.3f} by the {s['country']} building price index" if f
+                       else "older than the official price index series, not indexable")
+                out.append(f"{j.key}: {s.get('url')} is {age} months old "
+                           f"(as_of {s['as_of']}; {idx})")
+    return out
+# end Wave E P05-data-de-fit

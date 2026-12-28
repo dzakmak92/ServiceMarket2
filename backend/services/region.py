@@ -83,3 +83,12 @@ def label(cat: dict, country: str, region: Optional[str]) -> Optional[str]:
     row = (((cat.get("region_factors") or {}).get("factors") or {})
            .get(country) or {}).get(region or "")
     return row.get("label_de") if row else None
+
+
+def note(cat: dict, country: str) -> Optional[str]:
+    """Wave E P05 (buyer_vu-16): the catalogue's sentence for a country whose
+    prices are not regional (`region_factors.note_de`, DE today), else None."""
+    block = cat.get("region_factors") or {}
+    if ((block.get("factors") or {}).get(country)):
+        return None
+    return (block.get("note_de") or {}).get(country)

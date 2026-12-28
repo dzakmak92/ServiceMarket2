@@ -16,7 +16,15 @@ FITTED = {
     "elektrik.e_befund": (0.65, (100, 250)),
     "fliesen.grossformat": (0.82, (55, 80)),
     "fliesen.mosaik": (0.78, (60, 120)),
+    # Wave E P06 (maler-01, geb-14): meister-job.de 5-9 EUR/m² incl. four weeks.
+    "geruest.standard": (0.85, (5, 9)),
 }
+# Wave E P05-data-de-fit: the override layer's factors (tools/catalogue/
+# de_fit.py; tests/test_de_fit.py checks each against its sources).
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools", "catalogue"))
+import de_fit  # noqa: E402
+
+P05_FACTORS = {r["job"]: r["hours_factor"] for r in de_fit.FITS if r.get("hours_factor")}
 
 
 def _job(key):
@@ -25,9 +33,11 @@ def _job(key):
 
 def test_factor_exported_only_where_set():
     with_factor = {j["key"] for j in CAT["jobs"] if j.get("hours_factor")}
-    assert with_factor == set(FITTED)
+    assert with_factor == set(FITTED) | set(P05_FACTORS)
     for key, (f, _) in FITTED.items():
         assert _job(key)["hours_factor"] == {"DE": f}
+    for key, f in P05_FACTORS.items():
+        assert _job(key)["hours_factor"] == f
 
 
 def test_de_default_inside_german_sources_and_band():

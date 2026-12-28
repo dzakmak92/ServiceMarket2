@@ -191,6 +191,11 @@ class Question:
     # quantity — True when it is at least x (Wave C, mal-07: "mehr als 0,5 m²
     # befallen" was a separate tap that disagreed with the area typed above
     # it). The estimator sets it; the survey leaves it off the form.
+    # Wave E P14-data-service: {"qty_from_area": {condition answer: factor}}
+    # runs the other way: a number (the Wohnfläche) that sets the job's
+    # quantity, times the factor for the condition answer ("*" where the job
+    # has no condition axis), when no quantity was given. Asked on the lead
+    # form; the pro's card keeps the quantity field.
     derive: dict = field(default_factory=dict)
     # Wave D (gar-12): {answer: Range}, an ADDITIVE share on the debris of
     # every operation of the job, in its own pool (the labour `uplift` never
@@ -198,6 +203,16 @@ class Question:
     # a pool over 8 x 4 m nearly twice the spoil. Floor at -1.0 (no debris);
     # the default answer carries none, like every other answer table.
     debris_uplift: dict = field(default_factory=dict)
+    # Wave E P03 (fenster_tueren-01, elektrik-16): {answer: [op key]}, the
+    # operations an answer's `material_uplift` / `uplift` applies to. Unset,
+    # the answer's range goes into the job-wide pool as before and reaches
+    # every material (or labour) line: "Aluminium" made the Entsorgung and
+    # the Fensterbank of a window 2.23x dearer, "Beton" would make the
+    # Verteiler dearer as well as the chase. Set, the range is added to the
+    # named operations only, on top of the shared pool, and is clamped at
+    # MAX_UPLIFT per operation. Mechanism only: the data packages set it.
+    material_uplift_ops: dict = field(default_factory=dict)
+    uplift_ops: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -276,6 +291,27 @@ def validate_questions(jobs) -> None:
                                 f"{j.key}/{q.key}: {name} names {k!r}, which the job has not got")
                 if q.default is not None and _get(table, q.default):
                     problems.append(f"{j.key}/{q.key}: the default answer {name}")
+            # Wave E P03: an ops scope names an answer that carries the range
+            # it scopes, and operations of this job that have what it scales
+            # (material for `material_uplift_ops`, hours for `uplift_ops`).
+            for name, table, ranges, attr in (
+                    ("material_uplift_ops", q.material_uplift_ops, q.material_uplift,
+                     "material_per_unit"),
+                    ("uplift_ops", q.uplift_ops, q.uplift, "hours_per_unit")):
+                for answer, keys in table.items():
+                    if _get(ranges, answer) is None:
+                        problems.append(f"{j.key}/{q.key}: {name}[{answer!r}] scopes an answer "
+                                        f"with no {name[:-4]}")
+                    if not keys:
+                        problems.append(f"{j.key}/{q.key}: {name}[{answer!r}] names no operation")
+                    for k in keys:
+                        op = next((o for o in j.operations if o.key == k), None)
+                        if op is None:
+                            problems.append(f"{j.key}/{q.key}: {name} names {k!r}, "
+                                            "which the job has not got")
+                        elif not any(getattr(op, attr)):
+                            problems.append(f"{j.key}/{q.key}: {name} names {k!r}, "
+                                            f"which has no {attr}")
             # `adds` (one rule for every family, see Question.adds): the
             # loop above checks the answer is offered, the operation exists
             # and the default adds nothing. An added operation need not be
@@ -306,6 +342,26 @@ def validate_questions(jobs) -> None:
                     if op is not None and not any(op.debris_kg_per_unit):
                         problems.append(
                             f"{j.key}/{q.key}: drops_disposal names {k!r}, which produces no debris")
+        # Wave E P03: a band per answer names a question this job asks, an
+        # answer it offers other than the default (the default's band is the
+        # job's own), and countries with a low-to-high range or None.
+        for qk, table in (j.band_by_answer or {}).items():
+            q = next((x for x in j.guided_form if x.key == qk), None)
+            if q is None:
+                problems.append(f"{j.key}: band_by_answer names {qk!r}, which it does not ask")
+                continue
+            offered = {str(v) for v, _ in q.options} or {"True", "False"}
+            for answer, bands in table.items():
+                if str(answer) not in offered:
+                    problems.append(f"{j.key}/{qk}: band_by_answer for unoffered {answer!r}")
+                if str(answer) == str(q.default):
+                    problems.append(f"{j.key}/{qk}: band_by_answer for the default {answer!r}")
+                for c, rng in (bands or {}).items():
+                    if c not in ("AT", "DE"):
+                        problems.append(f"{j.key}/{qk}: band_by_answer country {c!r}")
+                    elif rng is not None and not (len(rng) == 2 and 0 <= rng[0] <= rng[1]):
+                        problems.append(f"{j.key}/{qk}: band_by_answer[{answer!r}][{c}] "
+                                        f"is not a low-to-high range")
         # A second quantity (`Operation.qty_from`) has to come from a number
         # question the job asks, with a default of 0 or more — one rule for
         # every family, see `services/op_quantity.rule_problem`.
@@ -424,6 +480,25 @@ class JobType:
     # (a `recurring_contracts.cadence`), interval_months (every_n_months
     # only), price_from_quote, follow_ups, basis_de, season (gar-21).
     recurrence: dict = field(default_factory=dict)
+    # Wave E P03 (maler-18, sanitaer-19 use it): {question key: {answer:
+    # {"AT": Range | None, "DE": Range | None}}}, the market band that holds
+    # when that answer is given, in the same basis and VAT as the job's own
+    # band. A Strukturputz in Kratzputz and a Bad of 10 m² are other prices
+    # than the default, and one band cannot check both. The first question
+    # (in this order) whose answer is given picks the band; otherwise the
+    # job's own band. Checked by the harness at the app-open size with that
+    # one answer given. Empty: the job's own band only, as before.
+    band_by_answer: dict = field(default_factory=dict)
+    # Wave E P04 — assigned in `links_gold.py`, written only where set.
+    # tax_35a_class: "haushaltsnah" (§ 35a Abs. 2, cap 4,000 EUR),
+    # "handwerker" (Abs. 3, cap 1,200 EUR; also the meaning of empty) or
+    # "none" (not a household service). cross_sell: [{job_key, reason_de,
+    # answers_preset}], "Passt dazu" at estimate time. version_axis:
+    # {question, versions: [{value, name_de, spec_de}]}, Gut/Besser/Best
+    # from one real answer instead of the inert tier switch.
+    tax_35a_class: str = ""
+    cross_sell: list = field(default_factory=list)
+    version_axis: dict = field(default_factory=dict)
 
 
 # Condition and access are shared across trades: a painter and a tiler are
@@ -550,6 +625,61 @@ NOTDIENST_FACTORS = {
     "DE": {"abend": (1.25, 1.5), "nacht_sonntag": (1.5, 2.0)},
 }
 
+# Wave E P03 (elektrik-05): the same factors for one trade, where a source
+# prices that trade's out-of-hours work apart from the SHK survey above. The
+# estimator reads [country][rate trade][slot] first, then the table above.
+#  · AT elektrik: elektroklar.at/kosten (2026, gross incl. 20 % USt; the
+#    ratio is VAT-neutral; opened by the elektrik-05 verifier). Grundpreis
+#    inkl. Anfahrt, Fehlersuche, erste 30 Min Mo-Fr 7-17 149, Mo-Fr 17-22 and
+#    Sa 199, So/Feiertag 239, Nacht 22-7 279; je weitere halbe Stunde 45 /
+#    55 / 55 / 65 / 75. abend 1.22-1.34 = 55/45 and 199/149; nacht_sonntag
+#    1.44-1.87 = 65/45 (Sunday half hour) to 279/149 (night base). One Wien
+#    firm: the AK Wien Handwerkerkosten 2026 survey prices Elektriker only
+#    "an Werktagen (zu Betriebszeiten)" (Stand 10/2026), so it cannot be
+#    cross-checked there — bitte prüfen when a second source is found.
+#  · DE: no Elektriker out-of-hours tariff opened; the shared row applies.
+NOTDIENST_FACTORS_BY_TRADE = {
+    "AT": {"elektrik": {"abend": (1.22, 1.34), "nacht_sonntag": (1.44, 1.87)}},
+    "DE": {},
+}
+
+# Wave E P03 (calc_tool-08): the hourly price of a Facharbeiter and of a
+# Helfer in one trade, EUR net, read only as their RATIO: a labour line the
+# pro gives to a Helfer is priced at its own rate x helfer / facharbeiter, so
+# the pro's own Stundensatz and the region factor carry through. No line is a
+# Helfer line unless the pro says so; the catalogue prices exactly as before.
+#  · AT elektrik, sanitaer, maler: AK Wien Handwerkerkosten 2026 (pdf opened
+#    24.12.2026; "Alle Preise sind Bruttopreise (inklusive Mehrwertsteuer)",
+#    here / 1.2). Weekday Ø "Stundensatz Facharbeiter" and "Facharbeiter und
+#    Helfer" (Installateure: "Monteur", "Monteur und Helfer"); the Helfer is
+#    the difference of the two. Elektriker 121.76 / 185.11 (Stand 10/2026):
+#    101.47 / 52.79. Installateure Gas-Wasser 123.56 / 181.15 (8/2026):
+#    102.97 / 47.99. Maler 81.70 / 143.62 (11/2026): 68.08 / 51.60.
+#  · AT heizung: WKO OÖ Musterstundensatzkalkulation 2026 Sanitär-, Heizungs-
+#    und Lüftungstechniker (März 2026, pdf opened 24.12.2026), "Verkaufspreis
+#    netto" Monteur 87.56, Helfer 76.55 (Partie 164.11). A full-cost model,
+#    not a market survey, so its Helfer is dearer relative to the Monteur
+#    than AK Wien's; heizung has no AK row of its own.
+#  · DE: no chamber or Innung figure for a Helfer opened. None.
+CREW_RATES = {
+    "AT": {"elektrik": {"facharbeiter": 101.47, "helfer": 52.79},
+           "sanitaer": {"facharbeiter": 102.97, "helfer": 47.99},
+           "maler": {"facharbeiter": 68.08, "helfer": 51.60},
+           "heizung": {"facharbeiter": 87.56, "helfer": 76.55}},
+    "DE": {},
+}
+
+# Wave E P03 (calc_tool-04): the Aufschlag a business puts on its own
+# Einkaufspreis, in %, as the card's suggestion when the pro types an EK.
+# Never printed; the pro changes it per line.
+#  · AT: WKO OÖ Musterstundensatzkalkulation 2026 (above): "Es gibt einen
+#    Materialaufschlag (25 %) und einen Aufschlag bei Fremdleistungen (15 %)."
+#  · DE: no source opened. No suggestion; the pro types the Aufschlag.
+MARKUP_PCT = {
+    "AT": {"material": 25, "fremdleistung": 15},
+    "DE": {},
+}
+
 # Mindesteinsatz per visit, EUR net, by trade (rates-12, eng-09). Only where a
 # source gives a figure; a trade that is not listed has no minimum.
 #  · AT elektrik 150-170: AK Wien 2026 Elektriker Anfahrt Ø 65.31 net + 1 h
@@ -567,11 +697,26 @@ NOTDIENST_FACTORS = {
 #      = 66.48 net. Wien only; the other Länder set their own tariffs.
 #    - DE geruest 1,200: meister-job.de "Was kostet ein Baugerüst" (02.09.2026)
 #      "Mindestpreis ca. 1.200 €" (worked example net) (geb-14).
+#  · Wave E P03 (handwerker_klein-01), rate trade montage only (not
+#    schluessel: AK Wien anchors the Türöffnung; not tischler):
+#    - AT montage 85-95: hilfy.at (Wien, page undated, opened 24.12.2026 by
+#      the finding's verifier) "Allrounder erste Stunde 49 €", "Anfahrt 39 €
+#      innerhalb Wien", "Alle Preise sind Nettopreise plus 20% USt." = 88 net
+#      per visit, Wien.
+#    - DE montage 80-95: clean-invoice.com Fensterbau (Stand 14.07.2026,
+#      "Alle Preise netto") "Bei Service-Einsätzen meist Anfahrtspauschale
+#      30-60 €" plus one hour at the DE montage rate 35-60 = 65-120 net; the
+#      mid of that span, as the verifier corrected it (not the MyHammer
+#      profile, whose VAT is not stated).
 MIN_CALLOUT_NET = {
     "AT": {"elektrik": (150, 170), "sanitaer": (138, 140), "garten_pflege": (50, 50),
-           "rauchfangkehrer": (66.48, 66.48)},
+           "rauchfangkehrer": (66.48, 66.48),
+           # Wave E P03
+           "montage": (85, 95)},
     "DE": {"elektrik": (67.23, 100.84), "sanitaer": (58.82, 84.03),
-           "maler": (126.05, 168.07), "geruest": (1200, 1200)},
+           "maler": (126.05, 168.07), "geruest": (1200, 1200),
+           # Wave E P03
+           "montage": (80, 95)},
 }
 
 # EUR per tonne, by material. Bauschutt is the reference; the others differ by
@@ -598,6 +743,13 @@ DISPOSAL_PER_T = {
            "baumischabfall": (268, 268), "altholz_a4": (100, 204),
            "altholz_a2_a3": (75, 102)},
 }
+# Wave E P12-data-dach-bau (dach_fassade-01): Asbestzement to the Deponie.
+# rechner-portal.de Asbest-entsorgen-Rechner (23.11.2026, opened by the
+# finding's verifier): Deponie 180 €/t inkl. MwSt. = 151.26 net (DE). No
+# Austrian page was opened that states a tip price, so AT carries the German
+# figure (bitte prüfen) rather than falling back to the Bauschutt rate.
+DISPOSAL_PER_T["DE"]["asbestzement"] = (151.26, 151.26)
+DISPOSAL_PER_T["AT"]["asbestzement"] = (151.26, 151.26)
 
 # What a skip costs on top of the tonnage, per quote (rates-10). DE: KAEV
 # Entgeltordnung 2026, Absetzcontainer 7-10 m³ 148.36 EUR per container (net,

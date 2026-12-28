@@ -123,11 +123,14 @@ def test_bathroom_tiling_promises_only_the_waterproofing_it_prices():
 def test_scaffold_note_follows_the_answer():
     noetig = E.estimate("maler.fassade", {"qty": 150, "geruest": "noetig"})
     bauseits = E.estimate("maler.fassade", {"qty": 150, "geruest": "bauseits"})
-    assert "geruest_erforderlich" in notes(noetig)
+    # Wave E P06 (maler-01): the scaffold is priced now, and the note says so.
+    assert "geruest_enthalten" in notes(noetig)
+    assert "geruest_erforderlich" not in notes(noetig)
     assert "geruest_nicht_enthalten" not in notes(noetig)
     assert "geruest_nicht_enthalten" in notes(bauseits)
+    assert "geruest_enthalten" not in notes(bauseits)
     # Unanswered = the default "noetig", noted as such.
-    assert "geruest_erforderlich" in notes(E.estimate("maler.fassade", {"qty": 150}))
+    assert "geruest_enthalten" in notes(E.estimate("maler.fassade", {"qty": 150}))
 
 
 def test_painter_surcharges_are_called_included():

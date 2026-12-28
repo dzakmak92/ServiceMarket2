@@ -23,6 +23,18 @@ UNHIDDEN = ["trockenbau", "maurer", "abriss", "tischler", "umzug"]
 UNHIDDEN_JOBS = [j["key"] for j in E.jobs(include_hidden=True)
                  if j["trade"] in UNHIDDEN and not j.get("hidden")]
 
+# Wave E P12-data-dach-bau: a job priced for one country only has no band in
+# the other and is not offered there (`estimator.jobs(country=...)`, as the
+# Wave D Zählerschrank); the two asbestos jobs have no band at all.
+import bau_gold as _p12_bau  # noqa: E402
+import dach_gold as _p12_dach  # noqa: E402
+P12_JOBS = {j.key for j in _p12_dach.NEW_JOBS + _p12_bau.NEW_JOBS}
+
+
+def _p12_unpriced(key, country):
+    job = E.get_job(key)
+    return key in P12_JOBS and not job["market_band_" + country.lower()]
+
 # Each job's band at the default answers, as the brief asks: AT and DE.
 BANDS = {
     "dachfenster.einbau": ((900, 1500), (800, 1500)),
@@ -30,7 +42,8 @@ BANDS = {
     "garagentor.tausch": ((1450, 2700), (1450, 2700)),
     "trockenbau.decke_abhaengen": ((42, 76), (50, 90)),
     "trockenbau.vorsatzschale": ((49.5, 71.5), (40, 70)),
-    "elektrik.zaehlerschrank": (None, (1500, 2500)),
+    # Wave E P05: the DE top follows the VZ RLP median (solar.red, 2,966).
+    "elektrik.zaehlerschrank": (None, (1500, 2966)),
 }
 
 # The price drivers each job asks (beyond condition and access), by key.
@@ -41,6 +54,8 @@ DRIVERS = {
     "trockenbau.decke_abhaengen": ["tbd_hoehe", "tbd_daemmung", "tbd_qstufe"],
     "trockenbau.vorsatzschale": ["tbv_daemmung", "tbv_lagen", "tbv_feuchtraum", "tbv_qstufe"],
     "elektrik.zaehlerschrank": ["zs_zusatz", "zs_uess"],
+    # Wave E P11-data-fenster-montage (montage_gold.py), trade maurer.
+    "barrierefrei.tuerverbreiterung": ["tv_schwelle", "tv_tuer"],
     "trockenbau.staenderwand": ["beplankung", "qstufe", "tueroeffnungen"],
     "abriss.estrich": ["estrichart", "ae_dicke", "ae_fbh"],
     "abriss.nichttragende_wand": ["wandart", "an_dicke"],
@@ -52,7 +67,33 @@ DRIVERS = {
     "umzug.wohnung": ["einpacken", "stockwerk_auszug", "umzugstag", "halteverbot"],
     "umzug.entruempelung": ["ue_wert", "ue_besenrein"],
     "polster.sofa": ["stoff_bauseits", "ps_groesse"],
+    # Wave E P12-data-dach-bau. Where a job asks one priced question of its
+    # own, its quantity is the second driver.
+    "daemmung.oberste_geschossdecke": ["og_ausfuehrung", "og_bodentreppe"],
+    "daemmung.kellerdecke": ["kd_material", "kd_leitungen"],
+    "daemmung.kerndaemmung": ["kdm_fassade", "kdm_flaeche"],
+    "daemmung.zwischensparren": ["zs_verfahren", "zs_material", "zs_aufdopplung"],
+    "putz.innenputz": ["ip_putzart", "ip_altputz"],
+    "putz.fassade_verputzen": ["fp_umfang", "fp_sockel"],
+    "maurer.horizontalsperre": ["hs_dicke", "hs_laenge"],
+    "maurer.kellerabdichtung_innen": ["ki_altputz", "ki_flaeche"],
+    "maurer.kellerabdichtung_aussen": ["ka_daemmung", "ka_drainage"],
+    "beton.kernbohrung": ["kb_durchmesser", "kb_stahlbeton", "kb_ueberkopf"],
+    "beton.bodenplatte": ["bp_daemmung", "bp_flaeche"],
+    "abriss.entkernung": ["en_umfang", "en_flaeche"],
+    "abriss.gebaeude": ["ag_fundament", "ag_asbest"],
+    "asbest.sanierung_boden": ["ab_kleber", "ab_flaeche"],
+    "steinmetz.grabmal_neu": ["gm_art", "gm_buchstaben", "gm_einfassung"],
+    "steinmetz.nachbeschriftung": ["nb_aufarbeitung", "nb_buchstaben"],
+    "steinmetz.grabmal_abbau": ["ga_einfassung", "ga_entsorgen"],
 }
+# Wave E P14-data-service: the new Umzug answers and the piano job. Storage
+# and the helper hour are one sourced unit rate each (m² a month, helper
+# hour): the quantity is their driver, and DE is the only band they have.
+DRIVERS["umzug.wohnung"] += ["wm_moebel_stk", "wm_klavier", "wm_versicherung"]
+DRIVERS["umzug.entruempelung"] += ["ue_halteverbot"]
+DRIVERS["umzug.klavier"] = ["kl_art", "kl_etagen", "kl_stimmen", "kl_versicherung"]
+ONE_RATE_DE_ONLY = {"umzug.einlagerung", "umzug.helfer_kleintransport"}
 
 
 def _defaults(job):
@@ -89,8 +130,10 @@ def test_new_job_is_offered_with_its_bands(job_key):
 @pytest.mark.parametrize("country", ["AT", "DE"])
 def test_default_answers_land_in_the_band(job_key, country):
     r = E.band_check(job_key, country)
-    if job_key == "elektrik.zaehlerschrank" and country == "AT":
+    if job_key in {"elektrik.zaehlerschrank"} | ONE_RATE_DE_ONLY and country == "AT":
         assert r is None   # priced for Germany only, on purpose
+        return
+    if r is None and _p12_unpriced(job_key, country):
         return
     assert r and r["ok"], r
 
@@ -121,7 +164,7 @@ def test_every_driver_moves_the_price(job_key):
 
 def test_every_offered_job_of_an_unhidden_trade_has_two_drivers_and_a_source():
     for key in UNHIDDEN_JOBS:
-        assert len(DRIVERS.get(key, [])) >= 2, key
+        assert len(DRIVERS.get(key, [])) >= 2 or key in ONE_RATE_DE_ONLY, key
         assert E.get_job(key)["sources"], key
 
 
@@ -222,9 +265,55 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     at = {j["key"] for j in E.jobs(country="AT")}
     de = {j["key"] for j in E.jobs(country="DE")}
     assert "elektrik.zaehlerschrank" in de and "elektrik.zaehlerschrank" not in at
-    assert de - at == {"elektrik.zaehlerschrank"}
+    # Wave E: jobs with a band in one country only, one line per package.
+    de_only = {"elektrik.zaehlerschrank"}
+    at_only = set()
+    # P06: Mikrozement has a German source and band only, and Metall
+    # lackieren and the Dachuntersicht an Austrian one only.
+    de_only |= {"maler.mikrozement"}
+    at_only |= {"maler.metall_lackieren", "maler.dachuntersicht"}
+    # P07: four floor jobs have German sources only (boden_gold.py).
+    de_only |= {"boden.treppe_renovieren", "fliesen.balkon_sanierung",
+                "boden.linoleum", "boden.parkett_auffrischen"}
+    # P08-data-sanitaer: Sanitär jobs only a German page prices, and the
+    # small Austrian jobs only daibau.at prices.
+    de_only |= {"sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung",
+                "sanitaer.rueckstausicherung", "sanitaer.rueckstau_wartung",
+                "sanitaer.enthaertung", "sanitaer.enthaertung_wartung",
+                "sanitaer.legionellenpruefung", "sanitaer.durchlauferhitzer",
+                "sanitaer.gaeste_wc"}
+    at_only |= {"sanitaer.eckventil", "sanitaer.siphon", "sanitaer.armatur_reparatur",
+                "sanitaer.bidet", "sanitaer.kuechenanschluss"}
+    # P09a: three heat jobs with a German page only.
+    de_only |= {"heizung.pelletheizung", "heizung.fbh_fraesen", "heizung.heizungspruefung"}
+    # P09b: the PV-Anlagencheck is priced for Germany only, and so are the
+    # battery retrofit and the PV cleaning, on offer since the merge put the
+    # solar trade on the picker.
+    de_only |= {"elektrik.pv_check", "solar.speicher_nachruesten", "solar.pv_reinigung"}
+    # P10: four more Elektrik jobs have a German price and no Austrian one
+    # (elektrik_gold.py), and are offered in Germany only.
+    de_only |= {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",
+                "elektrik.neubau_haus", "elektrik.nachtspeicher_demontage"}
+    # P12: its jobs priced from German pages only (no Austrian figure).
+    de_only |= {k for k in P12_JOBS if _p12_unpriced(k, "AT")
+                and not _p12_unpriced(k, "DE")} & de
+    # P13-data-garten: garden jobs priced from one country's pages.
+    de_only |= {"garten.hecke_roden", "garten.maehroboter_installation",
+                "garten.pflaster_reinigung", "garten.erdarbeiten_regie", "garten.garten_roden",
+                "garten.kiesweg", "garten.gartenhaus", "garten.beetpflege"}
+    at_only |= {"garten.stuetzmauer", "garten.teich", "garten.baum_pflanzen",
+                "garten.strauchschnitt", "garten.kunstrasen"}
+    # P14-data-service: four service templates with only a DE source.
+    de_only |= {"hausmeister.pauschale_we", "reinigung.haushalt_regelmaessig",
+                "umzug.einlagerung", "umzug.helfer_kleintransport"}
+    assert de - at == de_only
+    assert at - de - P12_JOBS == at_only
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}
-    assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + 1
+    assert count["DE"]["elektrik"] == count["AT"]["elektrik"] + len(
+        {k for k in de_only if k.startswith("elektrik.")})
+    assert count["DE"]["garten"] == count["AT"]["garten"] + len(
+        {k for k in de_only if k.startswith("garten.")}) - len(
+        {k for k in at_only if k.startswith("garten.")})
     assert E.meta(country="AT")["job_count"] == len(at)
     # An Austrian estimate of it still answers, with no band to compare.
     assert E.estimate("elektrik.zaehlerschrank", {}, country="AT")["market_band"] is None

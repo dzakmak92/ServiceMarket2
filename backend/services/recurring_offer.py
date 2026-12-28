@@ -26,11 +26,54 @@ def cadence_for(rec: dict, answers: Optional[dict]) -> Optional[str]:
 
     `cadence_from` maps a frequency question's answers to cadences ("Häufigkeit:
     wöchentlich" on a mowing quote); without an answer, the job's default."""
+    return schedule_for(rec, answers)[0]
+
+
+def schedule_for(rec: dict, answers: Optional[dict]) -> tuple[Optional[str], Optional[int]]:
+    """(cadence, interval_months) the quoted answers imply (Wave E P04,
+    bundles_upsell-12): a `cadence_from` value may be a bare cadence or
+    {"cadence": "every_n_months", "interval_months": n}, so a Baustellen-
+    Geräteprüfung comes back every 3 months and an office one every 6."""
     for q, table in (rec.get("cadence_from") or {}).items():
         given = (answers or {}).get(q)
         if given is not None and str(given) in table:
-            return table[str(given)]
-    return rec.get("cadence")
+            hit = table[str(given)]
+            if isinstance(hit, dict):
+                return hit.get("cadence"), hit.get("interval_months")
+            return hit, rec.get("interval_months") if hit == "every_n_months" else None
+    cadence = rec.get("cadence")
+    return cadence, rec.get("interval_months") if cadence == "every_n_months" else None
+
+
+def service_qty(installed: dict, answers: Optional[dict], service: dict) -> float:
+    """How many units the visit services: as many as were installed when the
+    two jobs count the same unit (two split units, two Klima-Wartungen),
+    else what the service job opens on."""
+    if installed.get("unit") == service.get("unit"):
+        try:
+            return max(1.0, float(estimator.resolve_qty(installed, answers or {})))
+        except (TypeError, ValueError):
+            pass
+    return estimator.app_open_qty(service)
+
+
+def service_price(service_job: str, country: str, qty: Optional[float] = None) -> Optional[float]:
+    """What one visit of `service_job` costs at the catalogue's rates in
+    `country`, at its default answers: the net the quote would print (the
+    Mindesteinsatz included, a visit is a call-out of its own)."""
+    try:
+        r = estimator.estimate(service_job, {"qty": qty} if qty else {}, country=country)
+    except LookupError:
+        return None
+    return round(float(r["lines_net"]), 2) or None
+
+
+def contract_price(single: Optional[float], rec: dict) -> Optional[float]:
+    """The single-visit price less the sourced contract discount, or None."""
+    disc = (rec.get("contract_discount") or {}).get("pct")
+    if not single or not disc:
+        return None
+    return round(single * (1 - float(disc) / 100.0), 2)
 
 
 def next_visit(cadence: str, interval_months: Optional[int], after: date) -> Optional[date]:
@@ -67,12 +110,21 @@ def _months_spanned(a: date, b: date) -> int:
     return (b.year - a.year) * 12 + (b.month - a.month) + 1
 
 
-def suggest(quote: dict, positions: list[dict], *, today: date) -> list[dict]:
+def suggest(quote: dict, positions: list[dict], *, today: date,
+            country: str = "AT") -> list[dict]:
     """One pre-filled contract per recurring job on the quote.
 
     `positions` are `{"job_key", "answers", "net"}` — the estimate snapshots
     stored with the quote, `net` what that position came to. `quote` is the
-    quote row (customer, net total, decided_at, status)."""
+    quote row (customer, net total, decided_at, status).
+
+    Wave E P04: an installation that names a `service_job` (Gastherme ->
+    Thermenwartung) is offered that job's contract, its visit priced with
+    `estimate(service_job)` in `country` and first due `first_after_months`
+    after acceptance. Where the service job carries a sourced
+    `contract_discount`, `price_single` is one visit on its own and
+    `price_contract` the same visit in the contract; the form opens on the
+    contract price (`price_per_visit`)."""
     out = []
     single = len(positions) == 1
     decided = quote.get("decided_at")
@@ -83,16 +135,33 @@ def suggest(quote: dict, positions: list[dict], *, today: date) -> list[dict]:
         rec = (job or {}).get("recurrence") or {}
         if not rec:
             continue
-        cadence = cadence_for(rec, p.get("answers"))
+        svc_key = rec.get("service_job")
+        svc = estimator.get_job(svc_key) if svc_key else None
+        if svc_key and not svc:
+            continue
+        # The contract is the service job's: its cadence, discount and basis.
+        own = (svc or {}).get("recurrence") or rec
+        cadence, n = schedule_for(own if svc else rec, None if svc else p.get("answers"))
         if not cadence:
             continue
-        n = rec.get("interval_months") if cadence == "every_n_months" else None
         price = None
-        if rec.get("price_from_quote"):
+        if svc:
+            price = service_price(svc_key, country, service_qty(job, p.get("answers"), svc))
+        elif rec.get("price_from_quote"):
             price = float(quote.get("net_total") if single and quote.get("net_total") is not None
                           else p.get("net") or 0) or None
+        price_single = price
+        price_contract = contract_price(price_single, own)
+        if price_contract is not None:
+            price = price_contract
         ends_on = None
-        if rec.get("season_months"):
+        if svc:
+            # The first Wartung of a new appliance, not one period after
+            # an installation visit; offered late, the next date to come.
+            starts_on = _add_months(base, int(rec.get("first_after_months") or 12))
+            while starts_on < today:
+                starts_on = next_visit(cadence, n, starts_on) or today
+        elif rec.get("season_months"):
             starts_on, ends_on = _season_window(rec["season_months"], max(base, today))
         else:
             # One period after the visit just quoted; a contract offered
@@ -100,9 +169,15 @@ def suggest(quote: dict, positions: list[dict], *, today: date) -> list[dict]:
             starts_on = next_visit(cadence, n, base) or max(base, today)
             while starts_on < today:
                 starts_on = next_visit(cadence, n, starts_on) or today
+        shown = svc or job
         item = {
-            "job_key": job["key"], "label_de": job["label_de"],
-            "title": f"Wartungsvertrag: {job['label_de']}",
+            "job_key": shown["key"], "label_de": shown["label_de"],
+            "title": f"Wartungsvertrag: {shown['label_de']}",
+            # Wave E P04: the installation this contract follows, if any.
+            "installed_job_key": job["key"] if svc else None,
+            "price_single": round(price_single, 2) if price_single else None,
+            "price_contract": price_contract,
+            "contract_discount": own.get("contract_discount") if price_contract else None,
             "customer_id": str(quote["customer_id"]) if quote.get("customer_id") else None,
             "cadence": cadence, "interval_months": n,
             "weekday": starts_on.weekday() if cadence in DAYS else None,
@@ -110,9 +185,9 @@ def suggest(quote: dict, positions: list[dict], *, today: date) -> list[dict]:
             "billing": rec.get("billing") or (rec.get("season") or {}).get("billing") or "per_visit",
             "starts_on": starts_on.isoformat(),
             "ends_on": ends_on.isoformat() if ends_on else None,
-            "basis_de": rec.get("basis_de") or "",
+            "basis_de": (rec.get("basis_de") if svc else own.get("basis_de")) or "",
             "follow_ups": [{"job_key": k, "label_de": (estimator.get_job(k) or {}).get("label_de", k)}
-                           for k in rec.get("follow_ups") or []],
+                           for k in own.get("follow_ups") or []],
         }
         season = rec.get("season")
         # The sourced season is a fortnightly one (14 visits); another

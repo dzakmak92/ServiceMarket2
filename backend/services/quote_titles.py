@@ -40,6 +40,10 @@ TITLE_LABELS_DE = {
     "abriss": "Abbrucharbeiten",
     "tischler": "Tischlerarbeiten",
     "umzug": "Umzugs- und Räumungsarbeiten",
+    # On the picker since Wave E (merge).
+    "geruest": "Gerüstarbeiten",
+    "solar": "Photovoltaikanlage",
+    "gutachter": "Gutachterleistungen",
 }
 
 

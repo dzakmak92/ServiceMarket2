@@ -45,7 +45,12 @@ export default function PMProjectDetailPage() {
   const navigate = useNavigate();
   const { t } = useLang();
   const [project, setProject] = useState(null);
-  const [tab, setTab] = useState('overview');
+  /* `?tab=billing` opens a tab directly (the priced Nachtrag, Wave E P02,
+     comes back here). */
+  const [tab, setTab] = useState(() => {
+    const want = new URLSearchParams(window.location.search).get('tab');
+    return TABS.some((x) => x.key === want) ? want : 'overview';
+  });
   const [loading, setLoading] = useState(true);
   const [exportOpen, setExportOpen] = useState(false);
   /* Only for a `simple` job: the project tools are hidden until asked for,

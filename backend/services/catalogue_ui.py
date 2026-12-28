@@ -57,6 +57,8 @@ labels it explains, so the sentence and the options cannot drift apart.
 """
 from __future__ import annotations
 
+from typing import Optional
+
 from services import catalogue_i18n
 
 # ── Sections, zones and cross-listings ──────────────────────────────────
@@ -115,6 +117,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
         ("streichen", "Streichen", [
             "maler.innenanstrich", "maler.decke", "maler.wohnung_komplett",
+            "maler.treppenhaus",  # Wave E P06-data-maler-geruest
         ]),
         ("wandbelag", "Tapezieren und verputzen", [
             "maler.tapezieren", "maler.designtapete", "maler.strukturputz",
@@ -122,14 +125,17 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("lackieren", "Lackieren", [
             "maler.tuer_lackieren", "maler.heizkoerper_lackieren",
             "maler.holzfenster_streichen",
+            "maler.metall_lackieren",  # Wave E P06-data-maler-geruest
         ]),
         ("sanieren", "Sanieren und beschichten", [
             "maler.schimmelsanierung", "maler.schimmel_putz",
             "maler.bodenbeschichtung",
+            "maler.mikrozement",  # Wave E P06-data-maler-geruest
         ]),
         ("fassade", "Fassade streichen und dämmen", [
             "maler.fassade_reinigen", "maler.fassade", "maler.holzschutz",
             "maler.wdvs",
+            "maler.dachuntersicht",  # Wave E P06-data-maler-geruest
         ]),
     ],
 
@@ -215,6 +221,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("pruefen", "Prüfen und Störungssuche", [
             "elektrik.stoerungssuche", "elektrik.e_befund",
             "elektrik.geraetepruefung",
+            # Wave E P09b (DE only, like the Zählerschrank).
+            "elektrik.pv_check",
         ]),
     ],
 
@@ -229,9 +237,11 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("verlegen", "Verlegen", [
             "fliesen.verlegen_boden", "fliesen.verlegen_wand",
             "fliesen.grossformat", "fliesen.mosaik",
+            "fliesen.naturstein",  # Wave E P07
         ]),
-        ("sonder", "Treppen, Terrassen, Sockel", [
+        ("sonder", "Treppen, Balkone, Terrassen, Sockel", [
             "fliesen.treppe", "fliesen.terrasse", "fliesen.sockelleisten",
+            "fliesen.balkon_sanierung",  # Wave E P07
         ]),
         ("reparatur", "Fugen und Reparatur", [
             "fliesen.fugen_sanieren", "fliesen.silikonfugen",
@@ -291,12 +301,15 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
     "boden": [
         ("untergrund", "Untergrund vorbereiten", [
             "boden.belag_entfernen", "boden.ausgleich",
+            "estrich.verlegen",  # Wave E P07
         ]),
         ("verlegen", "Neuen Belag verlegen", [
             "boden.laminat", "boden.vinyl", "boden.parkett", "boden.teppich",
+            "boden.linoleum", "boden.sockelleisten",  # Wave E P07
         ]),
         ("aufarbeiten", "Vorhandenen Boden aufarbeiten", [
             "boden.parkett_schleifen",
+            "boden.parkett_auffrischen", "boden.treppe_renovieren",  # Wave E P07
         ]),
     ],
 
@@ -337,6 +350,8 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
         ("erzeugen", "Wärme erzeugen", [
             "heizung.waermepumpe", "heizung.kaminofen",
+            # Wave E P09b
+            "heizung.solarthermie",
         ]),
         ("abgeben", "Wärme abgeben", [
             "heizung.heizkoerper", "heizung.fussbodenheizung",
@@ -373,6 +388,16 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
         ]),
     ],
 }
+
+# Wave E P09a (tools/catalogue/heizung_gold.py): the new heat jobs, in the
+# sections that already exist.
+for _sid, _keys in (
+        ("stoerung", ["heizung.wartung"]),
+        ("erzeugen", ["heizung.pelletheizung", "heizung.oeltank_entsorgen",
+                      "heizung.kamin_sanieren"]),
+        ("abgeben", ["heizung.fbh_fraesen"]),
+        ("optimieren", ["heizung.heizungspruefung"])):
+    next(sec for sec in SECTIONS["heizung"] if sec[0] == _sid)[2].extend(_keys)
 
 # The heading each section gets in the other three languages. German is in
 # SECTIONS above because that is the catalogue's own language; these are the
@@ -435,9 +460,9 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
     "fliesen.vorbereiten": {"en": "Removing and sealing",
                             "tr": "Sökme ve su yalıtımı", "es": "Retirar e impermeabilizar"},
     "fliesen.verlegen": {"en": "Laying", "tr": "Döşeme", "es": "Colocación"},
-    "fliesen.sonder": {"en": "Stairs, terraces, skirting",
-                       "tr": "Merdiven, teras, süpürgelik",
-                       "es": "Escaleras, terrazas, rodapiés"},
+    "fliesen.sonder": {"en": "Stairs, balconies, terraces, skirting",
+                       "tr": "Merdiven, balkon, teras, süpürgelik",
+                       "es": "Escaleras, balcones, terrazas, rodapiés"},
     "fliesen.reparatur": {"en": "Grout and repairs", "tr": "Derz ve onarım",
                           "es": "Juntas y reparación"},
 
@@ -625,18 +650,19 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "es": "Envolvente y zonas comunes"},
 
     "boden.untergrund": {
-        "de": "Alter Belag raus, Fläche eben", "en": "Old covering out, surface level",
-        "tr": "Eski kaplama çıkar, zemin düzlenir",
-        "es": "Fuera lo viejo, superficie a nivel"},
+        "de": "Alter Belag raus, Estrich, Fläche eben",
+        "en": "Old covering out, screed, surface level",
+        "tr": "Eski kaplama çıkar, şap, zemin düzlenir",
+        "es": "Fuera lo viejo, solera, superficie a nivel"},
     "boden.verlegen": {
-        "de": "Laminat, Vinyl, Parkett, Teppich",
-        "en": "Laminate, vinyl, parquet, carpet",
-        "tr": "Laminat, vinil, parke, halı",
-        "es": "Laminado, vinilo, parqué, moqueta"},
+        "de": "Laminat, Vinyl, Parkett, Teppich, Linoleum, Leisten",
+        "en": "Laminate, vinyl, parquet, carpet, linoleum, skirting",
+        "tr": "Laminat, vinil, parke, halı, linolyum, süpürgelik",
+        "es": "Laminado, vinilo, parqué, moqueta, linóleo, rodapiés"},
     "boden.aufarbeiten": {
-        "de": "Schleifen statt tauschen", "en": "Sanding instead of replacing",
-        "tr": "Değiştirmek yerine zımparalamak",
-        "es": "Lijar en lugar de sustituir"},
+        "de": "Aufarbeiten statt tauschen", "en": "Refinishing instead of replacing",
+        "tr": "Değiştirmek yerine yenilemek",
+        "es": "Renovar en lugar de sustituir"},
 
     "fenster.tauschen": {
         "de": "Der Rahmen oder nur die Scheibe", "en": "The frame, or just the pane",
@@ -705,8 +731,144 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "tr": "Asma alçıpan tavan", "es": "Falso techo de pladur"},
 }
 
+# ── Wave E P12-data-dach-bau ─────────────────────────────────────────
+# The new Dach, Überdachung, Dämmung, Keller, Beton, Putz and Grabmal
+# templates, each in a group of its own kind of work; the groups that exist
+# keep their place and their templates.
+def _p12_sections():
+    def _sec(trade, key):
+        return next(s for s in SECTIONS[trade] if s[0] == key)
+    _sec("dach", "flaeche")[2].extend(["dach.reparatur", "dach.begruenung"])
+    _sec("dach", "anschluesse")[2].append("dach.rinne_reinigen")
+    dach = SECTIONS["dach"]
+    dach.insert(1, ("pflege", "Wartung und Reinigung", ["dach.wartung", "dach.reinigung"]))
+    dach.insert(dach.index(_sec("dach", "anschluesse")) + 1,
+                ("aufbauten", "Gaube und Schneefang", ["dach.gaube", "dach.schneefang"]))
+    dach.append(("ueberdachung", "Überdachung und Carport", [
+        "ueberdachung.terrassendach", "ueberdachung.carport",
+        "ueberdachung.lamellenpergola"]))
+    SECTIONS["montage"].insert(len(SECTIONS["montage"]) - 1, (
+        "aussen", "Vordach und Überdachung", ["vordach.montage",
+                                              "montage.ueberdachung_bausatz"]))
+    maurer = SECTIONS["maurer"]
+    maurer.insert(1, ("keller", "Feuchte und Abdichtung", [
+        "maurer.horizontalsperre", "maurer.kellerabdichtung_innen",
+        "maurer.kellerabdichtung_aussen"]))
+    maurer.insert(2, ("beton", "Bohren, betonieren, verputzen", [
+        "beton.kernbohrung", "beton.bodenplatte", "putz.fassade_verputzen"]))
+    maurer.append(("grabmal", "Grabmal", [
+        "steinmetz.grabmal_neu", "steinmetz.nachbeschriftung", "steinmetz.grabmal_abbau"]))
+    SECTIONS["trockenbau"].extend([
+        ("daemmung", "Dämmen", [
+            "daemmung.oberste_geschossdecke", "daemmung.kellerdecke",
+            "daemmung.zwischensparren", "daemmung.kerndaemmung"]),
+        ("putz", "Verputzen", ["putz.innenputz"]),
+    ])
+
+
+_p12_sections()
+_P12_LABELS = {
+    "dach.pflege": {"en": "Servicing and cleaning", "tr": "Bakım ve temizlik",
+                    "es": "Mantenimiento y limpieza"},
+    "dach.aufbauten": {"en": "Dormer and snow guards", "tr": "Çatı penceresi ve kar tutucu",
+                       "es": "Buhardilla y paranieves"},
+    "dach.ueberdachung": {"en": "Patio roof and carport", "tr": "Teras çatısı ve carport",
+                          "es": "Techo de terraza y carport"},
+    "montage.aussen": {"en": "Door canopy and patio roof", "tr": "Saçak ve teras çatısı",
+                       "es": "Marquesina y techo de terraza"},
+    "maurer.keller": {"en": "Damp and waterproofing", "tr": "Nem ve su yalıtımı",
+                      "es": "Humedad e impermeabilización"},
+    "maurer.beton": {"en": "Drilling, concreting, rendering", "tr": "Delme, beton, sıva",
+                     "es": "Perforar, hormigonar, revocar"},
+    "maurer.grabmal": {"en": "Grave monuments", "tr": "Mezar anıtı", "es": "Monumentos funerarios"},
+    "trockenbau.daemmung": {"en": "Insulating", "tr": "Yalıtım", "es": "Aislar"},
+    "trockenbau.putz": {"en": "Plastering", "tr": "Sıva", "es": "Enlucir"},
+}
+_P12_SUBS = {
+    "dach.pflege": {"de": "Prüfen, reinigen, beschichten", "en": "Inspect, clean, coat",
+                    "tr": "Kontrol, temizlik, kaplama", "es": "Revisar, limpiar, recubrir"},
+    "dach.aufbauten": {"de": "Was auf das Dach dazukommt", "en": "What is added to the roof",
+                       "tr": "Çatıya eklenenler", "es": "Lo que se añade al tejado"},
+    "dach.ueberdachung": {"de": "Terrasse, Stellplatz, Pergola", "en": "Patio, parking space, pergola",
+                          "tr": "Teras, park yeri, pergola", "es": "Terraza, plaza de aparcamiento, pérgola"},
+    "montage.aussen": {"de": "Am Haus und im Garten", "en": "On the house and in the garden",
+                       "tr": "Evde ve bahçede", "es": "En la casa y en el jardín"},
+    "maurer.keller": {"de": "Ursache klären, dann abdichten", "en": "Find the cause, then seal",
+                      "tr": "Önce nedeni bul, sonra yalıt", "es": "Aclarar la causa y luego impermeabilizar"},
+    "maurer.beton": {"de": "Kernbohrung, Bodenplatte, Fassadenputz",
+                     "en": "Core drilling, base slab, facade render",
+                     "tr": "Karot, zemin plakası, cephe sıvası",
+                     "es": "Perforación, losa, revoco de fachada"},
+    "maurer.grabmal": {"de": "Aufstellen, beschriften, abbauen", "en": "Set, inscribe, remove",
+                       "tr": "Dikme, yazı, sökme", "es": "Colocar, inscribir, desmontar"},
+    "trockenbau.daemmung": {"de": "Decke, Dachschräge, Hohlwand",
+                            "en": "Ceiling, sloping roof, cavity wall",
+                            "tr": "Tavan, eğimli çatı, boşluklu duvar",
+                            "es": "Techo, buhardilla, muro de cámara"},
+    "trockenbau.putz": {"de": "Innenwände", "en": "Interior walls", "tr": "İç duvarlar",
+                        "es": "Paredes interiores"},
+}
+assert not set(_P12_LABELS) & set(SECTION_LABELS) and not set(_P12_SUBS) & set(SECTION_SUBS)
+SECTION_LABELS.update(_P12_LABELS)
+SECTION_SUBS.update(_P12_SUBS)
+# ── end Wave E P12-data-dach-bau ──
+
+
 # ── Zones ───────────────────────────────────────────────────────────────
 #
+# Wave E P11-data-fenster-montage: the new Fenster, Montage and barrier-
+# free jobs (tools/catalogue/fenster_gold.py, montage_gold.py) placed into
+# the sections above, and three new sections with their headings.
+def _p11_place(trade: str, section: str, keys: list[str], title: str = "") -> None:
+    rows = SECTIONS[trade]
+    for i, (k, t, have) in enumerate(rows):
+        if k == section:
+            rows[i] = (k, t, [*have, *keys])
+            return
+    assert title, f"{trade}.{section}: a new section needs its heading"
+    rows.append((section, title, list(keys)))
+
+
+_p11_place("fenster", "tauschen", ["fenster.hebeschiebetuer"])
+_p11_place("fenster", "beschattung", ["fenster.raffstore", "fenster.rollladen_motorisieren",
+                                      "fenster.markise_bespannen"])
+_p11_place("fenster", "tueren", ["fenster.sicherheitstuer"])
+_p11_place("fenster", "wartung", ["fenster.wartung", "garagentor.service"],
+           "Wartung und Einstellen")
+_p11_place("montage", "tueren", ["montage.einbruchschutz"])
+_p11_place("montage", "fenster", ["montage.gardinen_sonnenschutz", "montage.katzennetz"])
+_p11_place("montage", "kueche", ["montage.arbeitsplatte_tauschen",
+                                 "montage.kuechenfronten_tauschen"], "Küche erneuern")
+_p11_place("montage", "barrierefrei", ["barrierefrei.treppenlift", "barrierefrei.haltegriffe",
+                                       "barrierefrei.rampe"], "Barrierefrei wohnen")
+_p11_place("maurer", "wand", ["barrierefrei.tuerverbreiterung"])
+SECTION_LABELS.update({
+    "fenster.wartung": {"en": "Servicing and adjusting", "tr": "Bakım ve ayar",
+                        "es": "Mantenimiento y ajuste"},
+    "montage.kueche": {"en": "Renewing the kitchen", "tr": "Mutfağı yenilemek",
+                       "es": "Renovar la cocina"},
+    "montage.barrierefrei": {"en": "Accessible living", "tr": "Engelsiz yaşam",
+                             "es": "Vivienda accesible"},
+})
+SECTION_SUBS.update({
+    "fenster.wartung": {
+        "de": "Fenster, Türen und Tore in Schuss halten",
+        "en": "Keeping windows, doors and gates in order",
+        "tr": "Pencere, kapı ve kapıları bakımlı tutmak",
+        "es": "Mantener ventanas, puertas y portones en buen estado"},
+    "montage.kueche": {
+        "de": "Arbeitsplatte und Fronten, inklusive Material",
+        "en": "Worktop and fronts, material included",
+        "tr": "Tezgah ve kapaklar, malzeme dahil",
+        "es": "Encimera y frentes, material incluido"},
+    "montage.barrierefrei": {
+        "de": "Treppenlift, Haltegriffe, Rampen",
+        "en": "Stairlifts, grab bars, ramps",
+        "tr": "Merdiven asansörü, tutunma barları, rampalar",
+        "es": "Salvaescaleras, asideros, rampas"},
+})
+
+
 # The band above the sections, one colour each. Listed in the order the zones
 # appear, with the section keys they contain — which must be contiguous in
 # SECTIONS, because a zone drawn twice down the page is two bands of one
@@ -767,6 +929,33 @@ ZONES: dict[str, list[tuple[str, dict[str, str], list[str]]]] = {
     ],
 }
 
+# Wave E P10-data-elektrik: the new Elektrik jobs (tools/catalogue/
+# elektrik_gold.py), each in the existing section it is looked for in.
+_P10_SECTIONS = {
+    "dosen": ["elektrik.balkonkraftwerk"],
+    "licht": ["elektrik.geraete_zuleitung", "elektrik.infrarotheizung"],
+    "leitungen": ["elektrik.raum_neu_verkabeln", "elektrik.neubau_haus"],
+    "nachruesten": ["elektrik.ueberspannungsschutz", "elektrik.blitzschutz",
+                    "elektrik.nachtspeicher_demontage"],
+    "pruefen": ["elektrik.rauchmelder_wartung", "elektrik.blitzschutz_pruefung"],
+}
+for _key, _label, _jobs in SECTIONS["elektrik"]:
+    _jobs.extend(_P10_SECTIONS.pop(_key, []))
+assert not _P10_SECTIONS, "Wave E P10: a section key is not in SECTIONS"
+# Alarm, cameras and the dish: a section of their own, after Nachrüsten.
+_at = [k for k, _l, _j in SECTIONS["elektrik"]].index("nachruesten") + 1
+SECTIONS["elektrik"].insert(_at, ("sicherheit", "Sicherheit und Empfang", [
+    "elektrik.alarmanlage", "elektrik.videoueberwachung", "elektrik.sat_anlage"]))
+SECTION_LABELS["elektrik.sicherheit"] = {"en": "Security and reception",
+                                         "tr": "Güvenlik ve uydu yayını",
+                                         "es": "Seguridad y recepción"}
+SECTION_SUBS["elektrik.sicherheit"] = {
+    "de": "Alarm, Kameras und Schüssel", "en": "Alarm, cameras and dish",
+    "tr": "Alarm, kameralar ve çanak", "es": "Alarma, cámaras y antena"}
+_anlage = next(z for z in ZONES["elektrik"] if z[0] == "anlage")[2]
+_anlage.insert(_anlage.index("nachruesten") + 1, "sicherheit")
+# ── end Wave E P10-data-elektrik ──
+
 # Templates that honestly belong in two groups, and are shown in both.
 #
 # The bar for an entry here is that filing it in one place only would make it
@@ -815,6 +1004,143 @@ CROSS_LISTED: dict[str, dict[str, list[str]]] = {
     },
 }
 
+# Wave E P08-data-sanitaer: the new Sanitär jobs (tools/catalogue/
+# sanitaer_gold_a.py, sanitaer_gold_b.py) in the sections they belong to. A
+# leak search and the small repairs are the first call about a leak; the
+# plant in the basement and the fixtures fitted beside the bathroom get a
+# section each, because "Einzelnes Gerät tauschen" would hold thirteen; a
+# water test is a documented check.
+_P08_SECTIONS = {
+    "leck": ["sanitaer.leckortung", "sanitaer.armatur_reparatur", "sanitaer.eckventil",
+             "sanitaer.siphon"],
+    "waerme": ["sanitaer.durchlauferhitzer"],
+    "bad": ["sanitaer.gaeste_wc"],
+    "pruefen": ["sanitaer.legionellenpruefung"],
+}
+for _sec, _keys in _P08_SECTIONS.items():
+    _row = next(r for r in SECTIONS["sanitaer"] if r[0] == _sec)
+    assert not set(_keys) & set(_row[2]), _sec
+    _row[2].extend(_keys)
+_P08_NEW_SECTIONS = [
+    ("anschliessen", "Spüle, Bidet und Duschwanne", [
+        "sanitaer.kuechenanschluss", "sanitaer.bidet", "sanitaer.duschwanne_tausch"]),
+    ("haustechnik", "Hebeanlage, Rückstau und Enthärtung", [
+        "sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung", "sanitaer.rueckstausicherung",
+        "sanitaer.rueckstau_wartung", "sanitaer.enthaertung", "sanitaer.enthaertung_wartung"]),
+]
+_at = [r[0] for r in SECTIONS["sanitaer"]].index("geraet") + 1
+SECTIONS["sanitaer"][_at:_at] = _P08_NEW_SECTIONS
+SECTION_LABELS.update({
+    "sanitaer.anschliessen": {"en": "Sink, bidet and shower tray",
+                              "tr": "Evye, bide ve duş teknesi",
+                              "es": "Fregadero, bidé y plato de ducha"},
+    "sanitaer.haustechnik": {"en": "Lifting unit, backflow and water softening",
+                             "tr": "Pompa istasyonu, geri akış ve su yumuşatma",
+                             "es": "Estación elevadora, reflujo y descalcificación"},
+})
+SECTION_SUBS.update({
+    "sanitaer.anschliessen": {
+        "de": "Küchenspüle, Bidet, Duschwanne",
+        "en": "Kitchen sink, bidet, shower tray",
+        "tr": "Mutfak evyesi, bide, duş teknesi",
+        "es": "Fregadero, bidé, plato de ducha"},
+    "sanitaer.haustechnik": {
+        "de": "Einbauen und warten, im Keller",
+        "en": "Installing and servicing, in the basement",
+        "tr": "Montaj ve bakım, bodrumda",
+        "es": "Instalar y mantener, en el sótano"},
+})
+_geplant = next(z for z in ZONES["sanitaer"] if z[0] == "geplant")[2]
+_geplant[_geplant.index("geraet") + 1:_geplant.index("geraet") + 1] = ["anschliessen",
+                                                                       "haustechnik"]
+
+
+# Wave E P13-data-garten: the new garden jobs (tools/catalogue/garten_gold.py)
+# placed into the garden sections, and two new project sections with their
+# headings, at the end of the "Anlegen und bauen" zone.
+def _p13_place(section: str, keys: list[str], title: str = "") -> None:
+    rows = SECTIONS["garten"]
+    for i, (k, t, have) in enumerate(rows):
+        if k == section:
+            rows[i] = (k, t, [*have, *keys])
+            return
+    assert title, f"garten.{section}: a new section needs its heading"
+    rows.append((section, title, list(keys)))
+    zone = next(z for z in ZONES["garten"] if z[0] == "projekt")
+    zone[2].append(section)
+
+
+_p13_place("pflege_flaechen", ["garten.beetpflege", "garten.pflaster_reinigung"])
+_p13_place("schneiden", ["garten.strauchschnitt"])
+_p13_place("baeume", ["garten.stubbenfraesen", "garten.baum_pflanzen"])
+_p13_place("anlegen", ["garten.kunstrasen", "garten.teich", "garten.maehroboter_installation"])
+_p13_place("wege", ["garten.kiesweg"])
+_p13_place("grenzen", ["garten.stuetzmauer"])
+_p13_place("wasser", ["garten.zisterne"])
+_p13_place("raeumen", ["garten.garten_roden", "garten.hecke_roden",
+                       "garten.gruenschnitt_abholung", "garten.erdarbeiten_regie"],
+           "Roden, Erdarbeiten, Abtransport")
+_p13_place("bauen", ["garten.gartenhaus"], "Gartenhaus")
+SECTION_LABELS.update({
+    "garten.raeumen": {"en": "Clearing, earthworks, removal", "tr": "Temizleme, hafriyat, nakliye",
+                       "es": "Desbroce, movimiento de tierras, retirada"},
+    "garten.bauen": {"en": "Garden shed", "tr": "Bahçe kulübesi", "es": "Caseta de jardín"},
+})
+SECTION_SUBS.update({
+    "garten.raeumen": {
+        "de": "Verwildertes weg, Boden bewegen",
+        "en": "Clearing overgrowth, moving soil",
+        "tr": "Yabani bitkileri temizlemek, toprak taşımak",
+        "es": "Quitar maleza, mover tierra"},
+    "garten.bauen": {
+        "de": "Fundament und Aufbau",
+        "en": "Base and assembly",
+        "tr": "Temel ve montaj",
+        "es": "Cimentación y montaje"},
+})
+
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Four new Reinigung templates would put nine in "Innen". The textiles and
+# the pests get their own groups inside the same zone; the Hausmeister
+# contract sits with the staircase it usually comes with.
+SECTIONS["reinigung"] = [
+    ("innen", "Wohnung, Büro, Innenräume", [
+        "reinigung.grundreinigung", "reinigung.haushalt_regelmaessig",
+        "reinigung.bauendreinigung", "reinigung.unterhalt_buero",
+    ]),
+    ("textil", "Teppiche und Polster", [
+        "reinigung.polster", "reinigung.teppichwaesche", "reinigung.polstermoebel",
+    ]),
+    ("schaedlinge", "Schädlinge", [
+        "reinigung.schaedlinge", "schaedlinge.wespennest",
+    ]),
+    ("gebaeude", "Gebäude und Außenflächen", [
+        "reinigung.fenster", "reinigung.hausbetreuung", "hausmeister.pauschale_we",
+        "reinigung.graffiti", "reinigung.tiefgarage",
+    ]),
+]
+SECTION_LABELS.update({
+    "reinigung.textil": {"en": "Rugs and upholstery", "tr": "Halı ve döşeme",
+                         "es": "Alfombras y tapicería"},
+    "reinigung.schaedlinge": {"en": "Pests", "tr": "Haşereler", "es": "Plagas"},
+})
+SECTION_SUBS.update({
+    "reinigung.textil": {
+        "de": "Teppichboden vor Ort, Teppich in die Wäsche, Sofa und Matratze",
+        "en": "Fitted carpet on site, rugs to the wash, sofas and mattresses",
+        "tr": "Yerinde halıfleks, yıkamaya halı, kanepe ve yatak",
+        "es": "Moqueta in situ, alfombras al lavado, sofás y colchones"},
+    "reinigung.schaedlinge": {
+        "de": "Befall in der Wohnung, Wespen am Haus",
+        "en": "Infestations indoors, wasps on the building",
+        "tr": "Evde haşere, binada eşek arısı",
+        "es": "Plagas en la vivienda, avispas en el edificio"},
+})
+ZONES["reinigung"] = [
+    (ZONES["reinigung"][0][0], ZONES["reinigung"][0][1], ["innen", "textil", "schaedlinge"]),
+    *ZONES["reinigung"][1:],
+]
+# ── end Wave E P14-data-service ──
 
 def sections_for(trade: str, job_keys: list[str]) -> list[dict] | None:
     """The section layout for one trade, or None when a flat list is right.
@@ -958,7 +1284,8 @@ FIELD_HELP: dict[str, str] = {
     "fussbodenheizung": "Erzeugt einen Hinweis im Angebot — der Preis ändert sich nicht.",
     "geruest": "Wird vermerkt. Ein Gerüst wird gesondert angeboten.",
     "altanlage": "Eine klassische Nullung ohne Schutzleiter bedeutet Mehrarbeit an jedem Punkt. Eingerechnet.",
-    "tueren_kuerzen": "Erzeugt einen Hinweis im Angebot — der Preis ändert sich nicht.",
+    # Wave E P07: the door is a priced line now (boden_gold.py).
+    "tueren_kuerzen": "Mit Ja kommt das Kürzen der Türblätter als eigene Position ins Angebot.",
     "absperrventil": "Ohne funktionierendes Ventil kommt das Abstellen des Strangs dazu.",
     "feuchte": "Aufsteigende Feuchte verlangt eine Sperrgrundierung — Arbeit und Material sind enthalten.",
     # Elektrik, Wave C: the FI and the extra board are priced positions now.
@@ -1057,9 +1384,9 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
     "altanlage": {"en": "A classic unearthed installation means extra work at every point. Priced.",
                  "tr": "Topraklamasız klasik tesisat her noktada ek iş demek. Hesapta.",
                  "es": "Una instalación clásica sin toma de tierra da trabajo extra en cada punto. Calculado."},
-    "tueren_kuerzen": {"en": "Adds a note to the quote — the price does not change.",
-                       "tr": "Teklife not ekler — fiyat değişmez.",
-                       "es": "Añade un aviso al presupuesto; el precio no cambia."},
+    "tueren_kuerzen": {"en": "Yes adds shortening the door leaves to the quote as a line of its own.",
+                       "tr": "Evet seçilirse kapı kanatlarının kısaltılması teklife ayrı kalem olarak eklenir.",
+                       "es": "Con «sí», el recorte de las hojas de puerta se añade al presupuesto como partida propia."},
     "absperrventil": {"en": "Without a working valve, shutting off the riser is added.",
                       "tr": "Çalışan vana yoksa kolonun kapatılması eklenir.",
                       "es": "Sin llave de corte funcional se añade cerrar el montante."},
@@ -1423,6 +1750,30 @@ def search_match(query: str, words: list[str]) -> bool:
     return bool(needles) and all(n in hay for n in needles)
 
 
+def search_rank(query: str, job: dict, lang: str = "de") -> Optional[int]:
+    """Where `job` ranks for `query`, or None when it does not match (Wave E
+    P04, innenausbau-11): 0 a label starts with the query; 1 a query of two
+    or more words stands as one phrase in a label or an alias ("Wand
+    entfernen" -> the Wand-abbrechen job, not the mould job that happens to
+    hold both words); 2 every word in a label; 3 the rest. `searchJobs` in
+    estimateCardLogic.js ranks the same way."""
+    if not search_match(query, search_words(job, lang)):
+        return None
+    needles = [w for w in fold(query).replace(",", " ").split() if w]
+    whole = " ".join(needles)
+    raw = [job["label_de"], *(job.get("label_de_country") or {}).values()]
+    labels = [fold(x) for x in [*raw, *(catalogue_i18n.translate(x, lang) for x in raw)] if x]
+    aliases = [fold(x) for x in [*(job.get("aliases_de_at") or []),
+                                 *(job.get("aliases_de_de") or [])] if x]
+    if any(lbl.startswith(whole) for lbl in labels):
+        return 0
+    if len(needles) > 1 and any(whole in w for w in [*labels, *aliases]):
+        return 1
+    if all(any(n in lbl for lbl in labels) for n in needles):
+        return 2
+    return 3
+
+
 def job_aliases(job: dict, country: str) -> list[str]:
     """What else a job is called: the customer's words for `country` first,
     then the other country's words and its labels."""
@@ -1445,22 +1796,83 @@ def search_words(job: dict, lang: str = "de") -> list[str]:
             *(job.get("aliases_de_at") or []), *(job.get("aliases_de_de") or [])]
 
 
+# Wave E P04 (buyer_vu-05): two questions every lead form asks first, about
+# the customer rather than the job. Who orders decides gross or net, § 35a
+# and § 35c, the KfW bonuses (only for the owner who lives there) and the
+# Austrian Kesseltausch (private households); the building's age decides
+# asbestos and lead notes. The answers go to the customer record, not to
+# the estimate: `maps_to` "customer.type" (the `customer_type` enum,
+# private / business) and "customer.baujahr"; on a job that asks the
+# year itself the second goes straight to its "baujahr" answer.
+Q_AUFTRAGGEBER = "Für wen ist der Auftrag?"
+Q_BAUJAHR_GEBAEUDE = "Wann wurde das Gebäude ungefähr gebaut?"
+AUFTRAGGEBER = [
+    # value, label, customer.type, lives there itself (KfW bonuses, § 35c)
+    ("eigentuemer_selbst", "Ich bin Eigentümer und wohne selbst dort", "private", True),
+    ("mieter", "Ich wohne dort zur Miete", "private", False),
+    ("vermieter", "Ich vermiete die Wohnung oder das Haus", "private", False),
+    ("hausverwaltung", "Hausverwaltung oder Eigentümergemeinschaft", "business", False),
+    ("gewerbe", "Firma, Büro oder Geschäft", "business", False),
+    ("gastro", "Gastronomie oder Hotel", "business", False),
+]
+
+
+def global_questions(job: dict, lang: str = "de") -> list[dict]:
+    """The customer questions that open every lead form, in `lang`. The
+    year is left out where the job's own form already asks it."""
+    t = catalogue_i18n.translate
+    out = [{
+        "key": "auftraggeber", "maps_to": "customer.type", "scope": "customer",
+        "label_de": Q_AUFTRAGGEBER, "label": t(Q_AUFTRAGGEBER, lang),
+        "type": "choice", "unit": "",
+        "options": [{"value": v, "label_de": lbl, "label": t(lbl, lang),
+                     "customer_type": ctype, "selbstnutzer": own}
+                    for v, lbl, ctype, own in AUFTRAGGEBER],
+    }]
+    if not any(q.get("maps_to") == "baujahr" for q in job.get("buyer_questions") or []):
+        has_own = any(q["key"] == "baujahr" for q in job.get("guided_form") or [])
+        out.append({
+            "key": "baujahr_gebaeude", "scope": "customer",
+            "maps_to": "baujahr" if has_own else "customer.baujahr",
+            "label_de": Q_BAUJAHR_GEBAEUDE, "label": t(Q_BAUJAHR_GEBAEUDE, lang),
+            "type": "number", "unit": "Jahr"})
+    return out
+
+
+def customer_from_answers(answers: dict) -> dict:
+    """What the two global answers say about the customer: `type` for the
+    customer record (private / business), `auftraggeber`, `selbstnutzer`
+    and `baujahr` where given. Unknown answers are left out."""
+    out: dict = {}
+    row = next((r for r in AUFTRAGGEBER if r[0] == (answers or {}).get("auftraggeber")), None)
+    if row:
+        out.update({"auftraggeber": row[0], "type": row[2], "selbstnutzer": row[3]})
+    try:
+        year = int(float((answers or {}).get("baujahr_gebaeude")))
+    except (TypeError, ValueError):
+        year = None
+    if year and 1000 <= year <= 2100:
+        out["baujahr"] = year
+    return out
+
+
 def lead_form(job: dict, lang: str = "de", country: str = "AT") -> dict:
     """The buyer questions and photo requests of one job, in `lang`.
 
     German stays beside every translation (`label_de`), as on the estimate:
-    the answers are what a quote is later written from."""
+    the answers are what a quote is later written from. Wave E P04: the
+    customer questions (`global_questions`) come first."""
     t = catalogue_i18n.translate
     label = (job.get("label_de_country") or {}).get(country) or job["label_de"]
     return {
         "label_de": label,
         "label": t(label, lang),
-        "buyer_questions": [{
+        "buyer_questions": [*global_questions(job, lang), *[{
             **q,
             "label": t(q["label_de"], lang),
             **({"options": [{"value": v, "label_de": lbl, "label": t(lbl, lang)}
                             for v, lbl in q["options"]]} if q.get("options") else {}),
-        } for q in job.get("buyer_questions") or []],
+        } for q in job.get("buyer_questions") or []]],
         "photo_requests": [{"label_de": p, "label": t(p, lang)}
                            for p in job.get("photo_requests") or []],
     }

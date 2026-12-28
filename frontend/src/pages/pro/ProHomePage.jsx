@@ -8,6 +8,8 @@ import useJobAction from '../../hooks/useJobAction';
 import SkeletonList from '../../components/motion/SkeletonList';
 import { SKINS } from '../../components/pro/JobOverview';
 import { WeekStrip, DayPanel, DayCard, EmptyDay } from '../../components/pro/HomeDay';
+import useMinWidth from '../../hooks/useMinWidth';
+import HeuteDesk from './heute/HeuteDesk';
 
 /**
  * Startseite, design D1 (H1c base, only the chosen day framed).
@@ -52,6 +54,9 @@ export default function ProHomePage() {
 
   useEffect(() => { load(); }, [load]);
   const act = useJobAction({ t, onChanged: () => load() });
+  /* On a desk, Heute is the design's two-column page (heute/HeuteDesk); the
+     phone keeps the layout below, unchanged. */
+  const desk = useMinWidth(1024);
 
   /* The week, Monday first, each day with its appointments in time order. */
   const week = useMemo(() => {
@@ -92,6 +97,8 @@ export default function ProHomePage() {
       </div>
     );
   }
+
+  if (desk) return <HeuteDesk jobs={jobs} t={t} act={act} />;
 
   const name = profile?.business_name || user?.name || '';
   const day = week[sel];

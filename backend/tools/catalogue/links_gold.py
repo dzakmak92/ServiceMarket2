@@ -1,0 +1,457 @@
+"""Wave E P04: the links between jobs, and what a buyer reads.
+
+Five small tables, each a fact about a job or a note rather than a price.
+Nothing here changes an hour, a rate or a band: the before/after band check
+over every job in AT and DE is unchanged by this module.
+
+**§ 35a class per job (buyer_vu-04).** BMF-Schreiben vom 9. November 2016
+(IV C 8 - S 2296-b/07/10003 :008, BStBl I 2016, 1213), Anlage 1 "Beispielhafte
+Aufzählung begünstigter und nicht begünstigter haushaltsnaher
+Dienstleistungen und Handwerkerleistungen", read 24.12.2026 from the letter's
+PDF (steuerschroeder.de mirror of the BMF document; the BMF server answered
+503). The columns name the class:
+  · haushaltsnahe Dienstleistung (§ 35a Abs. 2, at most 4,000 EUR):
+    "Gartenpflegearbeiten (z. B. Rasen mähen, Hecken schneiden)",
+    "Laubentfernung", "Winterdienst", "Hausarbeiten, wie Reinigen, Fenster
+    putzen", "Hausreinigung", "Hausmeister, Hauswart", "Pflege" of
+    Bodenbeläge (z. B. Teppichboden) and of Gegenstände im Haushalt.
+  · Handwerkerleistung (Abs. 3, at most 1,200 EUR): Gartengestaltung,
+    Pflasterarbeiten, Außenanlagen (Wege, Zäune), Graffitibeseitigung,
+    Schornsteinfeger, Dachrinnenreinigung, Modernisierung — each "Kosten der
+    erstmaligen Anlage im Rahmen einer Neubaumaßnahme" and material excluded.
+  · nicht begünstigt: "Kfz. – s. Reparatur" (repairs outside the
+    household), "Haushaltsauflösung", work outside a Haushalt (Rdnr. 1).
+Only jobs that are one of those named examples get a class; everything else
+stays "handwerker", the lower cap, which can only understate. Umzug,
+Schädlingsbekämpfung and Entsorgung are "Abgrenzung im Einzelfall" in the
+letter, so they stay at the lower cap too. Material never counts (the
+quote counts only labour and travel lines, tax_rules.KINDS_35A). The letter
+was amended on 1.9.2021 (BStBl I 2021, 1494) for Straßenreinigung and
+Winterdienst on public ground; that change was not re-read here, and the
+Winterdienst row above is the one inside the household.
+
+**Cross-sell (market_at-11).** "Passt dazu" pairs between jobs that both
+exist, with the reason a pro would give. No prices, no answers that move a
+price: `answers_preset` only pre-fills a size the two jobs share.
+
+**Note targets (market_at-11).** A note that says "wird gesondert angeboten"
+or "nicht enthalten" now names the job that offers it, where that job
+exists. The export fails on a target that is not a job; notes whose job
+does not exist yet stay untargeted until a data package adds it.
+
+**Buyer wording (buyer_vu-15).** The notes a lead form's customer is held to,
+in plain words: `buyer_de` and what kind of statement it is (`buyer_kind`:
+inkl / exkl / vorbereitung / risiko).
+
+**Version axis (bundles_upsell-08).** Gut / Besser / Best from one real
+answer whose price spread the catalogue already carries, instead of the
+tier switch that 603 of 605 operations ignore.
+"""
+
+# ── § 35a class per job ─────────────────────────────────────────────────
+TAX_35A_CLASS = {
+    # Gartenpflegearbeiten, Laubentfernung, Winterdienst
+    "garten.rasenmaehen": "haushaltsnah",
+    "garten.hecke_schnitt": "haushaltsnah",
+    "garten.laub": "haushaltsnah",
+    "garten.winterdienst": "haushaltsnah",
+    # Hausarbeiten (Reinigen, Fenster putzen), Hausreinigung, Hausmeister
+    "reinigung.grundreinigung": "haushaltsnah",
+    "reinigung.fenster": "haushaltsnah",
+    "reinigung.hausbetreuung": "haushaltsnah",
+    # Pflege von Bodenbelägen (Teppichboden) and Gegenständen im Haushalt
+    "reinigung.polster": "haushaltsnah",
+    "reinigung.polstermoebel": "haushaltsnah",
+    # Kfz: Reparatur außerhalb des Haushalts, nicht begünstigt; an office is
+    # not a Haushalt (Rdnr. 1).
+    "kfz.service_klein": "none",
+    "kfz.reifenwechsel": "none",
+    "fahrrad.service": "none",
+    "reinigung.unterhalt_buero": "none",
+}
+TAX_35A_CLASSES = {"haushaltsnah", "handwerker", "none"}
+
+# ── Cross-sell: "Passt dazu" ────────────────────────────────────────────
+def _x(job_key, reason_de, **preset):
+    return {"job_key": job_key, "reason_de": reason_de, "answers_preset": preset}
+
+
+CROSS_SELL = {
+    "fenster.tausch": [
+        _x("fenster.rolladen", "Beim Fenstertausch lässt sich ein Rollladen gleich mit einbauen."),
+        _x("montage.fliegengitter", "Insektenschutz passend zu den neuen Fenstern.")],
+    "umzug.wohnung": [
+        _x("umzug.entruempelung", "Was nicht mit umzieht, vorher entrümpeln."),
+        _x("reinigung.grundreinigung", "Endreinigung der alten Wohnung zur Übergabe."),
+        _x("montage.kueche", "Küche in der neuen Wohnung montieren.")],
+    "maler.wohnung_komplett": [
+        _x("reinigung.grundreinigung", "Grundreinigung nach dem Ausmalen.")],
+    "sanitaer.therme_tausch": [
+        _x("heizung.thermostatventile", "Alte Thermostatventile gleich mit erneuern."),
+        _x("sanitaer.therme_wartung", "Jährliche Wartung der neuen Therme.")],
+    "klima.split_montage": [
+        _x("klima.wartung", "Jährliche Wartung der neuen Klimaanlage.")],
+    "heizung.waermepumpe": [
+        _x("heizung.hydraulischer_abgleich", "Hydraulischer Abgleich für einen effizienten Betrieb."),
+        _x("heizung.heizkoerper", "Zu kleine Heizkörper gegen größere tauschen.")],
+    "elektrik.wallbox": [
+        _x("elektrik.zaehlerschrank", "Wenn der Zählerschrank für die Wallbox nicht ausreicht.")],
+    "garten.rasen_neu": [
+        _x("garten.rasenmaehen", "Den neuen Rasen regelmäßig mähen lassen.")],
+    "garten.rollrasen": [
+        _x("garten.rasenmaehen", "Den neuen Rasen regelmäßig mähen lassen.")],
+    "garten.hecke_pflanzen": [
+        _x("garten.hecke_schnitt", "Die neue Hecke regelmäßig schneiden lassen.")],
+    "fliesen.entfernen_duennbett": [
+        _x("fliesen.verlegen_boden", "Nach dem Entfernen neue Fliesen verlegen.")],
+    "fliesen.entfernen_dickbett": [
+        _x("fliesen.verlegen_boden", "Nach dem Entfernen neue Fliesen verlegen.")],
+    "boden.belag_entfernen": [
+        _x("boden.vinyl", "Nach dem Entfernen einen neuen Belag verlegen."),
+        _x("boden.laminat", "Nach dem Entfernen einen neuen Belag verlegen.")],
+    # Wave E P09b
+    "solar.pv_dach": [
+        _x("elektrik.pv_check", "Regelmäßiger Anlagencheck der neuen PV-Anlage."),
+        _x("solar.pv_reinigung", "Die Module später reinigen lassen.")],
+    "solar.speicher_nachruesten": [
+        _x("elektrik.zaehlerschrank", "Wenn der Zählerschrank für den Speicher nicht ausreicht."),
+        _x("elektrik.pv_check", "Anlagencheck der PV-Anlage samt Speicher.", pc_speicher=True)],
+    "solar.pv_reinigung": [
+        _x("elektrik.pv_check", "Beim Reinigungstermin gleich die Anlage prüfen lassen.")],
+}
+# Wave E P06-data-maler-geruest (garten-14): a wooden terrace is oiled again
+# every one to two years (clean-invoice.com, Öl außen "alle 1–2 Jahre"); the
+# Holzschutz job prices it with its "Terrassendielen" answer.
+CROSS_SELL["garten.terrasse_holz"] = [
+    _x("maler.holzschutz", "Die Holzterrasse regelmäßig schleifen und ölen lassen.")]
+
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# § 35a: "Hausmeister, Hauswart" and "Hausarbeiten, wie Reinigen" are named
+# in the BMF letter's Anlage 1 (read by Wave E P04, above). The rug washed off
+# site, the storage, the piano and the wasp nest stay at the default: work
+# outside the household, or "Abgrenzung im Einzelfall".
+TAX_35A_CLASS.update({
+    "hausmeister.pauschale_we": "haushaltsnah",
+    "reinigung.haushalt_regelmaessig": "haushaltsnah",
+})
+CROSS_SELL.update({
+    # The modules of a Hausmeister contract that are their own jobs.
+    "hausmeister.pauschale_we": [
+        _x("reinigung.hausbetreuung", "Die Treppenhausreinigung im selben Vertrag."),
+        _x("garten.winterdienst", "Winterdienst für Gehwege und Zufahrt."),
+        _x("garten.rasenmaehen", "Rasenpflege der Außenanlagen.")],
+    "reinigung.hausbetreuung": [
+        _x("hausmeister.pauschale_we", "Kontrollgänge und Betreuung als Monatspauschale.")],
+    "umzug.entruempelung": [
+        _x("reinigung.grundreinigung", "Nach dem Räumen die Wohnung reinigen lassen.")],
+    "umzug.klavier": [
+        _x("umzug.wohnung", "Das Klavier zieht mit dem übrigen Hausrat um.")],
+    "reinigung.grundreinigung": [
+        _x("reinigung.teppichwaesche", "Teppiche gleich mitwaschen lassen.")],
+})
+CROSS_SELL["umzug.wohnung"] = CROSS_SELL["umzug.wohnung"] + [
+    _x("umzug.einlagerung", "Möbel, die nicht gleich mit einziehen, einlagern."),
+    _x("umzug.klavier", "Ein Klavier transportiert ein Fachbetrieb.")]
+# ── end Wave E P14-data-service ──
+
+# ── Note targets ────────────────────────────────────────────────────────
+NOTE_TARGETS = {
+    "hydraulischer_abgleich": "heizung.hydraulischer_abgleich",
+    "e_befund": "elektrik.e_befund",
+    "geruest_nicht_enthalten": "geruest.standard",
+    "geruest_erforderlich": "geruest.standard",
+    "arbeitsbuehne": "geruest.standard",
+    "nachspachteln_nicht_enthalten": "maler.spachteln_q3",
+    "anstrich_nach_rissen": "maler.innenanstrich",
+    "abdichtung_nicht_enthalten": "fliesen.abdichtung",
+    "verteiler_erweiterung": "elektrik.verteiler",
+    "fallstrang_verdacht": "sanitaer.kamerabefahrung",
+    "kamera_empfohlen": "sanitaer.kamerabefahrung",
+    "staub": "reinigung.bauendreinigung",
+    "herd_elektrofachkraft": "elektrik.herdanschluss",
+    "fliesen_folgt": "fliesen.verlegen_wand",
+    "untergrund_eben": "boden.ausgleich",
+    "ausgleich_teilweise": "boden.ausgleich",
+}
+
+# Wave E P08-data-sanitaer: an installation offers its Wartung, a found leak
+# its repair; the Wartung notes on the installations link to the Wartung job.
+_P08_CROSS_SELL = {
+    "sanitaer.hebeanlage": [
+        _x("sanitaer.hebeanlage_wartung", "Regelmäßige Wartung der neuen Hebeanlage.")],
+    "sanitaer.rueckstausicherung": [
+        _x("sanitaer.rueckstau_wartung", "Wartung der Rückstausicherung zweimal im Jahr.")],
+    "sanitaer.enthaertung": [
+        _x("sanitaer.enthaertung_wartung", "Regelmäßige Wartung der neuen Anlage.")],
+    "sanitaer.leckortung": [
+        _x("sanitaer.rohrbruch", "Nach der Ortung: Leitung öffnen und reparieren.")],
+}
+assert not set(_P08_CROSS_SELL) & set(CROSS_SELL)
+CROSS_SELL.update(_P08_CROSS_SELL)
+_P08_NOTE_TARGETS = {
+    "hebeanlage_wartung": "sanitaer.hebeanlage_wartung",
+    "rueckstau_wartung": "sanitaer.rueckstau_wartung",
+}
+assert not set(_P08_NOTE_TARGETS) & set(NOTE_TARGETS)
+NOTE_TARGETS.update(_P08_NOTE_TARGETS)
+
+# Wave E P09a (heizung_gold.py, heizung-05): the jobs a new heating system
+# leads to, and the tank the heat pump and pellet notes point at.
+CROSS_SELL["heizung.waermepumpe"] = CROSS_SELL["heizung.waermepumpe"] + [
+    _x("heizung.oeltank_entsorgen", "Den alten Öltank gleich mit entsorgen lassen."),
+    _x("heizung.wartung", "Jährliche Wartung der neuen Wärmepumpe.")]
+CROSS_SELL.update({
+    "heizung.pelletheizung": [
+        _x("heizung.oeltank_entsorgen", "Den alten Öltank gleich mit entsorgen lassen."),
+        _x("heizung.wartung", "Jährliche Wartung des neuen Pelletkessels.", hw_typ="pellet"),
+        _x("heizung.hydraulischer_abgleich", "Hydraulischer Abgleich für einen effizienten Betrieb.")],
+    "heizung.fbh_fraesen": [
+        _x("heizung.hydraulischer_abgleich", "Hydraulischer Abgleich für einen effizienten Betrieb.")],
+})
+NOTE_TARGETS["oeltank_nicht_enthalten"] = "heizung.oeltank_entsorgen"
+
+# Wave E P12-data-dach-bau: the asbestos notes point at the sampling job
+# (critic: a note needs a job the buyer can book), the new installations at
+# their follow-up work.
+NOTE_TARGETS.update({
+    "asbest_vor_1990": "asbest.probe_analyse",
+    "asbest_bauteile_vor_1990": "asbest.probe_analyse",
+})
+for _k, _rows in {
+    "dach.rinne": [_x("dach.rinne_reinigen", "Die neue Rinne jedes Jahr nach dem Laubfall reinigen lassen.")],
+    "maurer.kellerabdichtung_innen": [
+        _x("maurer.horizontalsperre", "Steigt die Feuchte aus dem Fundament auf, hilft zusätzlich eine Horizontalsperre.")],
+    "abriss.entkernung": [_x("putz.innenputz", "Nach dem Entkernen die Wände neu verputzen.")],
+    "daemmung.zwischensparren": [
+        _x("daemmung.oberste_geschossdecke", "Liegt über der Dachschräge ein Spitzboden, dessen Decke gleich mit dämmen.")],
+    "asbest.probe_analyse": [
+        _x("asbest.sanierung_boden", "Ist der Befund positiv, den Belag fachgerecht entfernen lassen.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+# end Wave E P12-data-dach-bau
+
+# ── Buyer wording ───────────────────────────────────────────────────────
+BUYER_KINDS = {"inkl", "exkl", "vorbereitung", "risiko"}
+BUYER_NOTES = {
+    "abtransport": ("inkl", "Abtransport und Deponiegebühren sind im Preis. Für eine Mulde "
+                            "brauchen Sie einen Stellplatz vor dem Haus."),
+    "aufbauhoehe": ("vorbereitung", "Der neue Boden wird höher. Türen müssen eventuell gekürzt "
+                                    "werden; das ist nicht im Preis."),
+    "bad_nicht_nutzbar": ("vorbereitung", "Während der Arbeiten ist das Bad nicht benutzbar. "
+                                          "Ohne zweites WC brauchen Sie eine Ersatzlösung."),
+    "geruest_nicht_enthalten": ("exkl", "Ein Gerüst ist nicht im Preis; es wird extra beauftragt."),
+    "geruest_erforderlich": ("exkl", "Für diese Arbeit ist ein Gerüst nötig; es ist nicht im Preis."),
+    "kein_absperrventil": ("vorbereitung", "Ohne funktionierendes Absperrventil muss das Wasser "
+                                           "im ganzen Strang abgedreht werden. Bitte stimmen Sie "
+                                           "das mit der Hausverwaltung ab."),
+    "moebel_bauseits": ("vorbereitung", "Bitte räumen Sie die Möbel vorher aus oder stellen Sie "
+                                        "sie in die Raummitte."),
+    "raumklima": ("vorbereitung", "Die Räume müssen 18–24 °C warm sein, bei 45–65 % "
+                                  "Luftfeuchte."),
+    "wallbox_bauseits": ("exkl", "Die Wallbox selbst ist nicht im Preis. Sie kaufen sie selbst "
+                                 "oder lassen sie extra anbieten."),
+    "stromanschluss_bauseits": ("vorbereitung", "Ein Stromanschluss in der Nähe muss vorhanden sein."),
+    "produkt_bauseits": ("exkl", "Sie kaufen das Produkt selbst; der Preis umfasst Montage und "
+                                 "Anschlussmaterial. Für selbst gekaufte Ware haftet der Betrieb "
+                                 "nicht."),
+    "belag_nicht_enthalten": ("exkl", "Fliesen bzw. Bodenbelag sind nicht im Preis, nur das "
+                                      "Verlegen und das Verlegematerial."),
+    "fliesen_folgt": ("exkl", "Fliesen- und Malerarbeiten danach sind nicht im Preis."),
+    "folgeschaeden": ("exkl", "Trocknung und Folgeschäden an Wand oder Boden sind nicht im Preis."),
+    "e_befund": ("exkl", "Eine Prüfung der ganzen Elektroanlage ist nicht im Preis."),
+    "foerderung": ("exkl", "Die Abwicklung einer Förderung ist nicht im Preis."),
+    "oeltank_nicht_enthalten": ("exkl", "Das Entleeren und Entsorgen des alten Öltanks ist nicht "
+                                        "im Preis."),
+    "laibung_nacharbeit": ("exkl", "Malerarbeiten an den Fensterlaibungen sind nicht im Preis."),
+    "altbauteil_entsorgung": ("inkl", "Ausbau und Entsorgung der alten Teile sind im Preis."),
+    "altgeraet_entsorgung": ("inkl", "Die Entsorgung des alten Geräts ist im Preis."),
+    "asbest_vor_1990": ("risiko", "In Böden und Klebern vor 1990 kann Asbest sein. Dann ist "
+                                  "vorher eine Probe nötig; eine Sanierung ist nicht im Preis."),
+    "dickbett_mehraufwand": ("risiko", "Was unter dem alten Belag liegt, sieht man erst beim "
+                                       "Abbruch. Mehraufwand wird nach Aufwand verrechnet."),
+    "altbau_leitungen": ("risiko", "In Altbauten liegen Leitungen oft nicht nach Norm. Nötige "
+                                   "Anpassungen werden nach Aufwand verrechnet."),
+}
+
+# Wave E P07-data-boden-fliesen: the screed the FBH and the screed removal
+# point to, the refresh after sanding, buyer words for the new notes.
+for _k, _rows in {
+    "abriss.estrich": [_x("estrich.verlegen", "Nach dem Abbruch neuen Estrich einbringen.")],
+    "boden.parkett_schleifen": [
+        _x("boden.parkett_auffrischen", "Den geschliffenen Boden später ohne Schleifen auffrischen.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+assert "estrich_folgt" not in NOTE_TARGETS
+NOTE_TARGETS["estrich_folgt"] = "estrich.verlegen"
+for _k, _row in {
+    "belag_enthalten": ("inkl", "Der Bodenbelag ist im Preis, samt Verlegen und Verlegematerial."),
+    "moebel_boden": ("vorbereitung", "Bitte räumen Sie den Raum vorher leer; Möbelrücken ist "
+                                     "nicht im Preis."),
+}.items():
+    assert _k not in BUYER_NOTES, _k
+    BUYER_NOTES[_k] = _row
+
+# ── Version axis: Gut / Besser / Best ───────────────────────────────────
+def _v(value, name_de, spec_de):
+    return {"value": value, "name_de": name_de, "spec_de": spec_de}
+
+
+VERSION_AXIS = {
+    "fenster.tausch": {"question": "rahmen", "versions": [
+        _v("kunststoff", "Gut", "Kunststoffrahmen"),
+        _v("holz", "Besser", "Holzrahmen"),
+        _v("holz_alu", "Best", "Holz-Alu-Rahmen")]},
+    "dach.rinne": {"question": "ri_material", "versions": [
+        _v("kunststoff", "Gut", "Kunststoffrinne"),
+        _v("zink", "Besser", "Titanzinkrinne"),
+        _v("kupfer", "Best", "Kupferrinne")]},
+    "maler.wdvs": {"question": "daemmstoff", "versions": [
+        _v("eps", "Gut", "EPS-Dämmung"),
+        _v("mineralwolle", "Besser", "Mineralwolle-Dämmung"),
+        _v("holzfaser", "Best", "Holzfaser-Dämmung")]},
+}
+
+
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# elektrik-02: the notes that push the electrical connection out of a
+# Klima, Wärmepumpe, Markise, Tor or Boiler quote name the job that prices
+# it; elektrik-07: the critical Nullung note names the room rewiring;
+# elektrik-04/-13/-17: the Zählerschrank and Stromkreis notes their jobs.
+_P10_NOTE_TARGETS = {
+    "klima_elektro_bauseits": "elektrik.geraete_zuleitung",
+    "stromanschluss_bauseits": "elektrik.geraete_zuleitung",
+    "elektro_festanschluss": "elektrik.geraete_zuleitung",
+    "elektro_anschluss": "elektrik.geraete_zuleitung",
+    "klassische_nullung": "elektrik.raum_neu_verkabeln",
+    "zaehlerschrank_alt": "elektrik.zaehlerschrank",
+    "nb_zaehlerschrank": "elektrik.zaehlerschrank",
+    "ir_stromkreis": "elektrik.verteiler_klein",
+}
+assert not set(_P10_NOTE_TARGETS) & set(NOTE_TARGETS)
+NOTE_TARGETS.update(_P10_NOTE_TARGETS)
+_P10_CROSS_SELL = {
+    "elektrik.infrarotheizung": [
+        _x("elektrik.verteiler_klein", "Ein eigener Stromkreis für die Heizpaneele.")],
+    "elektrik.nachtspeicher_demontage": [
+        _x("elektrik.infrarotheizung", "Statt der Nachtspeicher: Infrarot-Heizpaneele."),
+        _x("heizung.waermepumpe", "Statt der Nachtspeicher: eine Wärmepumpe.")],
+    "elektrik.neubau_haus": [
+        _x("elektrik.zaehlerschrank", "Zählerschrank für den Neubau."),
+        _x("elektrik.datendose", "Netzwerkdosen in den Wohnräumen."),
+        _x("elektrik.rauchmelder", "Rauchwarnmelder für Schlafräume und Flure.")],
+    "elektrik.blitzschutz": [
+        _x("elektrik.blitzschutz_pruefung", "Wiederkehrende Prüfung der neuen Anlage.")],
+    "solar.pv_dach": [
+        _x("elektrik.blitzschutz", "Blitz- und Überspannungsschutz für Haus und PV-Anlage.")],
+    "elektrik.alarmanlage": [
+        _x("elektrik.videoueberwachung", "Kameras zur Alarmanlage.")],
+    "elektrik.videoueberwachung": [
+        _x("elektrik.alarmanlage", "Eine Alarmanlage zu den Kameras.")],
+}
+# Merge of Wave E P09b and P10: both cross-sell from the PV roof, so P10's
+# follow-up joins P09b's list instead of replacing it.
+_P10_PV = _P10_CROSS_SELL.pop("solar.pv_dach")
+assert not set(_P10_CROSS_SELL) & set(CROSS_SELL)
+CROSS_SELL.update(_P10_CROSS_SELL)
+CROSS_SELL["solar.pv_dach"] = [*CROSS_SELL["solar.pv_dach"], *_P10_PV]
+# ── end Wave E P10-data-elektrik ──
+
+
+# Wave E P13-data-garten. § 35a: bed care and shrub cutting are
+# Gartenpflegearbeiten like mowing and hedge cutting (the BMF letter's
+# list above); the new building work in the garden stays "handwerker".
+# Cross-sell: the job a pro offers next, where both exist (follow-ups).
+for _k in ("garten.beetpflege", "garten.strauchschnitt"):
+    assert _k not in TAX_35A_CLASS, _k
+    TAX_35A_CLASS[_k] = "haushaltsnah"
+_P13_CROSS_SELL = {
+    "garten.baumfaellung": [
+        _x("garten.stubbenfraesen", "Den Baumstumpf gleich mit ausfräsen lassen."),
+        _x("garten.baum_pflanzen", "An der Stelle einen neuen Baum pflanzen lassen.")],
+    "garten.pflaster": [
+        _x("garten.pflaster_reinigung", "Die Fläche später regelmäßig reinigen lassen.")],
+    # garten.terrasse_holz → maler.holzschutz: P06 sets the same follow-up
+    # (its block above), so it is not repeated here (merge of P06 and P13).
+    "garten.bewaesserung": [
+        _x("garten.zisterne", "Das Regenwasser aus einer Zisterne zum Gießen nutzen.")],
+    "garten.garten_roden": [
+        _x("garten.gruenschnitt_abholung", "Den Grünschnitt abholen und entsorgen lassen."),
+        _x("garten.rollrasen", "Auf der geräumten Fläche Rollrasen verlegen lassen.")],
+    "garten.hecke_roden": [
+        _x("garten.sichtschutz", "Statt der Hecke einen Sichtschutz setzen lassen.")],
+    "garten.maehroboter_installation": [
+        _x("garten.vertikutieren", "Den Rasen vor dem Start vertikutieren lassen.")],
+    "garten.beetpflege": [
+        _x("garten.hecke_schnitt", "Die Hecke im selben Pflegetermin schneiden lassen.")],
+}
+for _k, _rows in _P13_CROSS_SELL.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+
+
+def apply(jobs) -> None:
+    """Write the job-level tables onto the jobs; fail on a name that is not a
+    job, an answer the form does not offer, or a class that does not exist."""
+    by_key = {j.key: j for j in jobs}
+    problems = []
+    for key, cls in TAX_35A_CLASS.items():
+        if key not in by_key:
+            problems.append(f"35a: {key} is not a job")
+        elif cls not in TAX_35A_CLASSES:
+            problems.append(f"35a: {key} class {cls!r}")
+        else:
+            by_key[key].tax_35a_class = cls
+    for key, rows in CROSS_SELL.items():
+        if key not in by_key:
+            problems.append(f"cross_sell: {key} is not a job")
+            continue
+        for r in rows:
+            target = by_key.get(r["job_key"])
+            if not target or target.hidden or r["job_key"] == key:
+                problems.append(f"cross_sell: {key} -> {r['job_key']} is not an offered job")
+                continue
+            form = {q.key for q in target.guided_form}
+            if set(r["answers_preset"]) - form - {"qty"}:
+                problems.append(f"cross_sell: {key} -> {r['job_key']} presets unknown answers")
+        by_key[key].cross_sell = [dict(r) for r in rows]
+    for key, axis in VERSION_AXIS.items():
+        job = by_key.get(key)
+        q = job and next((x for x in job.guided_form if x.key == axis["question"]), None)
+        if not q or q.type != "choice":
+            problems.append(f"version_axis: {key}/{axis['question']} is not a choice question")
+            continue
+        offered = {str(v) for v, _ in q.options}
+        values = [v["value"] for v in axis["versions"]]
+        if len(values) != 3 or set(values) - offered or len(set(values)) != 3:
+            problems.append(f"version_axis: {key} needs three answers the form offers")
+        if str(q.default) not in values:
+            problems.append(f"version_axis: {key} must include the default {q.default!r}")
+        job.version_axis = {"question": axis["question"],
+                            "versions": [dict(v) for v in axis["versions"]]}
+    assert not problems, "links_gold.py:\n  " + "\n  ".join(problems)
+
+
+def apply_notes(notes: dict, jobs) -> None:
+    """Note targets and buyer wording onto the NOTES table (export.py).
+    A target must be a job (market_at-11: a note pointing at nothing fails
+    the build)."""
+    by_key = {j.key: j for j in jobs}
+    problems = []
+    for key, target in NOTE_TARGETS.items():
+        if key not in notes:
+            problems.append(f"note target: {key!r} is not a note")
+        elif target not in by_key or by_key[target].hidden:
+            problems.append(f"note target: {key} -> {target!r} is not an offered job")
+        else:
+            notes[key]["target_job_key"] = target
+    for key, (kind, text) in BUYER_NOTES.items():
+        if key not in notes:
+            problems.append(f"buyer note: {key!r} is not a note")
+        elif kind not in BUYER_KINDS or not text:
+            problems.append(f"buyer note: {key} kind {kind!r}")
+        else:
+            notes[key]["buyer_de"] = text
+            notes[key]["buyer_kind"] = kind
+    assert not problems, "links_gold.py notes:\n  " + "\n  ".join(problems)

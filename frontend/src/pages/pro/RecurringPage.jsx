@@ -212,6 +212,14 @@ export default function RecurringPage() {
                    data-testid="contract-suggestion">
                 <p className="font-bold">{t('recurring_from_quote')}</p>
                 {suggestion.basis_de && <p>{t('recurring_basis', { v: suggestion.basis_de })}</p>}
+                {suggestion.price_contract != null && suggestion.price_single != null && (
+                  <p data-testid="contract-discount">
+                    {t('recurring_contract_price', {
+                      contract: fmtEur(suggestion.price_contract),
+                      single: fmtEur(suggestion.price_single),
+                    })}
+                  </p>
+                )}
                 {suggestion.season?.total != null && (
                   <p data-testid="contract-season">
                     {t('recurring_season', {

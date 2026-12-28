@@ -82,6 +82,7 @@ def _build_app():
         from routes._pro import require_pro_id  # noqa: F401
         from routes.admin_routes import router as admin_router
         from routes.auth_routes import router as auth_router
+        from routes.calc_routes import router as calc_router  # Wave E P01
         from routes.customer_routes import router as customer_router
         from routes.estimate_routes import router as estimate_router
         from routes.feedback_routes import (admin_router as feedback_admin_router,
@@ -89,6 +90,7 @@ def _build_app():
         from routes.invoice_routes import router as invoice_router
         from routes.job_routes import router as job_router
         from routes.notification_routes import router as notification_router
+        from routes.owner_catalog_routes import router as owner_catalog_router
         from routes.privacy_pg_routes import (me_router as privacy_me_router,
                                               router as privacy_router)
         from routes.profile_routes import router as profile_router
@@ -122,7 +124,8 @@ def _build_app():
                   tax_public_router,
                   upload_portal_router, prospector_router, prospector_chat_router,
                   prospector_public_router,
-                  feedback_router, feedback_admin_router, notification_router):
+                  feedback_router, feedback_admin_router, notification_router,
+                  calc_router, owner_catalog_router):
             app.include_router(r, prefix="/api")
 
         from fastapi.responses import JSONResponse

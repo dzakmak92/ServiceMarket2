@@ -830,6 +830,346 @@ JOB_SOURCES = {
     ],
 }
 
+# Wave E P03 (handwerker_klein-02/-20): the Austrian Regiestunde. hilfy.at
+# (Wien, page undated, opened 24.12.2026 by the finding's verifier): "Alle
+# Preise sind Nettopreise plus 20% USt." The page is AT-only, so it earns the
+# AT band its first source; the DE sources above are unchanged.
+PAGES["hilfy"] = ("https://hilfy.at/", "2026-12", "net", "AT")
+JOB_SOURCES["montage.stunde"] = JOB_SOURCES["montage.stunde"] + [
+    c("hilfy", "Allrounder erste Stunde 49 €, jede weitere angefangene 15 Min 12 €; "
+               "Anfahrt 39 € innerhalb Wien", "h")]
+
+# Wave E P06-data-maler-geruest: the pages opened for the Maler & Gerüst
+# package (24.12.2026; figures as written there, VAT as the page states it;
+# maler_gold.py has the arithmetic).
+PAGES.update({
+    "ci_treppenhaus": ("https://www.clean-invoice.com/wissen/allgemein/treppenhaus-renovieren-kosten",
+                       "2026-03-17", "unknown", "DE"),
+    "herold_maler": ("https://www.herold.at/blog/maler-kosten-preise", "2023-01-16", "unknown", "AT"),
+    "hj_garagentor": ("https://www.hausjournal.net/garagentor-streichen-kosten", "2022-02-16",
+                      "unknown", "DE"),
+    "ci_mikrozement": ("https://www.clean-invoice.com/lexikon/mikrozement", "2026-02-16",
+                       "unknown", "DE"),
+    "ci_holz_oberflaeche": ("https://www.clean-invoice.com/lexikon/oberflaechenbehandlung-holz",
+                            "2026-02-16", "unknown", "DE"),
+    "ci_wohnung_streichen": ("https://www.clean-invoice.com/wissen/allgemein/wohnung-streichen-kosten",
+                             "2026-03", "unknown", "DE"),
+})
+JOB_SOURCES.update({
+    "maler.treppenhaus": [
+        c("ci_treppenhaus", "Wände 5-20 je m² Wandfläche, Decke 10-18; Handlauf aufarbeiten "
+                            "35 je lfm (Rechenbeispiel netto)", "m²"),
+        c("herold_maler", "Maler 8-16 je m² Fläche, Farbe nicht inbegriffen (allgemein, "
+                          "nicht Stiegenhaus)", "m²")],
+    "maler.metall_lackieren": [
+        c("daibau_maler", "Lackieren von Metallelementen, Acryl inkl. Grundierung 26,30-45; "
+                          "Metallzaun 19,50-35", "m²"),
+        c("hj_garagentor", "Garagentor Metall 50-90; Material bis 12, Grundierung 3-5", "m²")],
+    "maler.dachuntersicht": [
+        c("daibau_maler", "Hölzerner Dachvorsprung Lasur 2x 21,80-38; Dachvorsprung "
+                          "Fassadenfarbe ohne Maurergerüst 18,70-33", "m²")],
+    "maler.mikrozement": [
+        c("ci_mikrozement", "Material 30-60, Verarbeitung 80-150, gesamt 110-210", "m²")],
+})
+JOB_SOURCES["maler.fassade"] = JOB_SOURCES["maler.fassade"] + [
+    c("mj_geruest", "Fassadengerüst 5-9 inkl. Auf-/Abbau und 4 Wochen, mit Netz 8-12; "
+                    "Verlängerung 0,40-1,40 je Woche", "m²"),
+    c("ah_fassade", "Fassadenfarbe Material Dispersion 3-8, Silikonharz 8-15, Silikat 10-18; "
+                    "Risse spachteln 3-8 (Zusatz), Putzabplatzungen 15-30", "m²")]
+JOB_SOURCES["maler.wdvs"] = JOB_SOURCES["maler.wdvs"] + [
+    c("mj_geruest", "Fassadengerüst 5-9 inkl. Auf-/Abbau und 4 Wochen", "m²")]
+JOB_SOURCES["maler.holzschutz"] = JOB_SOURCES["maler.holzschutz"] + [
+    c("ci_holz_oberflaeche", "Material Lasur Dünnschicht 2-5, Dickschicht 3-6, Hartöl 3-8; "
+                             "Schleifen maschinell 10-20; Öl außen alle 1-2 Jahre", "m²")]
+JOB_SOURCES["maler.wohnung_komplett"] = JOB_SOURCES["maler.wohnung_komplett"] + [
+    c("ci_wohnung_streichen", "80 m² komplett (+ Türen) 2.800-4.800; Tür + Zarge 130-250, "
+                              "Fensterrahmen 25-80, Heizkörper 60-120 je Stk", "psch")]
+JOB_SOURCES["maler.bodenbeschichtung"] = JOB_SOURCES["maler.bodenbeschichtung"] + [
+    c("daibau_maler", "Betonflächen streichen, Dispersion 2 Anstriche 9-20", "m²")]
+
+# Wave E P08-data-sanitaer: the new Sanitär jobs carry their structured
+# sources on the job itself (sanitaer_gold_a.py, sanitaer_gold_b.py, pages
+# opened 24.12.2026); the entry here only says "nothing to add".
+import sanitaer_gold_a as _p08a  # noqa: E402
+import sanitaer_gold_b as _p08b  # noqa: E402
+for _j in _p08a.JOBS + _p08b.JOBS:
+    assert _j.key not in JOB_SOURCES, _j.key
+    JOB_SOURCES[_j.key] = []
+
+# Wave E P09b (solar_gold.py, heizung_klima.py klima.*): pages opened
+# 24.12.2026, figures as the page states them. 42watt states that no USt is
+# charged on the supply and installation of a PV battery (§ 12 Abs. 3 UStG),
+# so its battery figures are net; its Anlagencheck figure is not a supply and
+# is read as VAT unknown (a second id for the same page).
+PAGES.update({
+    "p9_adac_speicher": ("https://www.adac.de/rund-ums-haus/energie/versorgung/pv-stromspeicher", "2026-12-03", "unknown", "DE"),
+    "p9_42w_speicher": ("https://42watt.de/magazin/pv-speicher-nachruesten", "2026-12-23", "net", "DE"),
+    "p9_42w_check": ("https://42watt.de/magazin/pv-speicher-nachruesten", "2026-12-23", "unknown", "DE"),
+    "p9_42w_reinigen": ("https://42watt.de/magazin/pv-reinigen", "2026-12-23", "unknown", "DE"),
+    "p9_priwatt_tauben": ("https://priwatt.de/blog/taubenschutz-pv-anlage/", "2026-11-19", "unknown", "DE"),
+    "p9_gruenes_wartung": ("https://gruenes.haus/wartung-pv-anlage/", "2026", "unknown", "DE"),
+    "p9_adac_solarthermie": ("https://www.adac.de/rund-ums-haus/energie/versorgung/solarthermie-kosten-foerderung/", "2026-07-22", "unknown", "DE"),
+    "p9_sh_solarthermie": ("https://www.schwaebisch-hall.de/kosten-bauen-sanieren/kosten-haustechnik/kosten-solarthermie.html", "2026-08-17", "unknown", "DE"),
+    "p9_herold_solarthermie": ("https://www.herold.at/blog/solarthermie-solaranlage-preise/", "2021-08-03", "unknown", "AT"),
+    "p9_co2online_kwl": ("https://www.co2online.de/energie-sparen/heizenergie-sparen/lueften-lueftungsanlagen-fenster/wohnraumlueftung/", "2026-07-23", "unknown", "DE"),
+    "p9_sh_lueftung": ("https://schwaebisch-hall.de/kosten-bauen-sanieren/kosten-haustechnik/kosten-lueftungsanlage.html", "2026", "net", "DE"),
+})
+JOB_SOURCES.update({
+    "solar.speicher_nachruesten": [
+        c("p9_adac_speicher", "Komplettpaket mit Wechselrichter und Elektriker 400–650 €/kWh; "
+                              "Hardware 300–420 €/kWh; 5–10 kWh inkl. Montage 2.500–6.500 €; "
+                              "10 kWh nur Gerät 3.100–4.200, inkl. Wechselrichter 4.000–5.200 €; "
+                              "Montage und Installation EFH ca. 1.000–3.000 €", "kWh"),
+        c("p9_42w_speicher", "Speicher ab 5 kWh rund 300–700 €/kWh (Verbraucherzentrale, Stand "
+                             "02.07.2026); Montage EFH 1.000–3.000 € (ADAC); Umbau auf "
+                             "Eigenverbrauch ab 200 €, mit neuem Zählerschrank bis etwa 2.000 €; "
+                             "keine Umsatzsteuer auf Lieferung und Installation", "kWh"),
+        c("infina_pv", "Speicher zu einer 5-kWp-Anlage ca. 5.000–10.000 € zusätzlich; seit "
+                       "01.04.2025 wieder 20 % USt auf PV-Anlagen", "psch"),
+    ],
+    "solar.pv_reinigung": [
+        c("p9_42w_reinigen", "10–30 € je kWp; 10-kWp-Anlage komplett 100–300 € (Mittel 150); "
+                             "Mindestauftragswert häufig 200–500 €; Thermografie-/Drohnencheck "
+                             "50–150 € extra; Schrägdach alle 3–6 Jahre, Flachdach alle 1–3 Jahre", "kWp"),
+        c("p9_priwatt_tauben", "Basis-Gittersystem EFH: Material 400–600, Montage 300–500, "
+                               "gesamt 700–1.100 €", "psch"),
+    ],
+    "elektrik.pv_check": [
+        c("p9_42w_check", "Anlagencheck (Verbraucherzentrale): Sicherheits- und Leistungsprüfung "
+                          "rund 250–300 €", "Stk"),
+        c("p9_gruenes_wartung", "Wartung 100–300 € pro Jahr, etwa 20–25 € je kWp, ohne Reinigung; "
+                                "Prüfung nach DIN EN 62446-1 alle zwei bis vier Jahre", "Stk"),
+    ],
+    "heizung.solarthermie": [
+        c("p9_adac_solarthermie", "Warmwasser 3.000–6.000 €, Heizungsunterstützung 7.000–10.000 €, "
+                                  "Warmwasser und Heizung 7.000–17.000 €; Flachkollektor 250–600, "
+                                  "Röhrenkollektor 350–800 €/m²; 1,5 m² (Heizung 3 m²) je Person", "Stk"),
+        c("p9_sh_solarthermie", "Warmwasser 4.000–6.000 €, Heizungsunterstützung 8.000–12.000 € "
+                                "inklusive Einbau; Flachkollektor 250–600, Röhrenkollektor 350–800 €/m²", "Stk"),
+        c("p9_herold_solarthermie", "Warmwasser EFH 5.000–7.000 €, Heizungsunterstützung "
+                                    "9.000–12.000 €; Flachkollektor ab ca. 250–300 €/m²", "Stk"),
+    ],
+    "lueftung.dezentral": [
+        c("p9_co2online_kwl", "Dezentrale Anlage EFH 2.500–6.800 € inkl. Einbau (Tabelle), "
+                              "ca. 2.500–7.000 € (Text); Wartung 150–350 € pro Jahr", "psch"),
+        c("p9_sh_lueftung", "BKI: dezentrales Abluftgerät Altbau ca. 495 €, Gerät mit "
+                            "Wärmerückgewinnung Altbau ca. 4.300 € je Stück (netto)", "Stk"),
+    ],
+})
+JOB_SOURCES["solar.pv_dach"] = JOB_SOURCES["solar.pv_dach"] + [
+    c("p9_adac_speicher", "Speicher-Hardware 300–420 €/kWh", "kWh")]
+JOB_SOURCES["klima.split_montage"] = JOB_SOURCES["klima.split_montage"] + [
+    c("hk_daibau_klima", "Multisplit-Klimaanlage 1.500–5.500 € (2–4 Innengeräte), Montage "
+                         "1.200–2.500 €, gesamt 2.700–8.000 €; je zusätzliches Innengerät "
+                         "300–500 €", "Stk"),
+    c("hk_adac_klima", "Multisplit (2–4 Innengeräte) circa 4.000–8.000 €", "Stk")]
+JOB_SOURCES["klima.wartung"] = JOB_SOURCES["klima.wartung"] + [
+    c("hk_daibau_klima", "Kältemittel nachfüllen (Split 3,5 kW) 100–200 €", "Stk")]
+# ── end Wave E P09b ──
+
+# Wave E P10-data-elektrik ────────────────────────────────────────────────
+# Pages opened on 24.12.2026 by the package's finding verifier, or by this
+# package (elektroklar.at, Verbraucherzentrale Niedersachsen, trustlocal.de
+# re-opened); figures as the page gives them. Bands and lines built from
+# them are explained beside each job in elektrik_gold.py.
+PAGES.update({
+    "mj_blitzableiter": ("https://meister-job.de/blitzableiter-kosten/", "2026-09-02", "unknown", "DE"),
+    "infina_blitz": ("https://www.infina.at/ratgeber/blitzableiter-und-brandschutz-nachruesten/", "2026-08-18", "unknown", "AT"),
+    "vde_blitz": ("https://www.vde.com/de/blitzschutz/infos/gebaeude", "2021-01-28", "unknown", "DE"),
+    "trustlocal_sicherheit": ("https://trustlocal.de/kosten/sicherheitstechnik-kosten/", "2026-11-23", "unknown", "DE"),
+    "daibau_alarm": ("https://www.daibau.at/baukostenrechner/alarmanlagen", "2026", "unknown", "AT"),
+    "mj_sat": ("https://meister-job.de/was-kosten-sat-anlage-installieren/", "2026-09-02", "net", "DE"),
+    "mj_nachtspeicher": ("https://meister-job.de/was-kostet-nachtspeicherofen-entsorgen/", "2026-08", "net", "DE"),
+    "daibau_infrarot": ("https://www.daibau.at/baukostenrechner/infrarotheizung", "2026", "unknown", "AT"),
+    "adac_infrarot": ("https://www.adac.de/rund-ums-haus/energie/versorgung/infrarotheizung/", "2026-11-02", "unknown", "DE"),
+    "elektrikshop_uess": ("https://www.elektrikshop.de/installation/verteilereinbau/ueberspannungsschutz-kombiableiter/", "2026-12", "gross", "DE"),
+    "smartzone_rauchmelder": ("https://www.smartzone.de/rauchmelderpflicht-2026-wer-einbaut-wer-wartet-wer-zahlt/", "2026-10-19", "unknown", "DE"),
+    "vz_rauchmelder": ("https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/rauchmelder-austauschen-wann-es-noetig-ist-und-worauf-sie-achten-sollten-116728", "2026-03-30", "unknown", "DE"),
+    "vzn_balkonkraftwerk": ("https://www.verbraucherzentrale-niedersachsen.de/wissen/energie/erneuerbare-energien/lohnt-sich-ein-balkonkraftwerk-120164", "2026-08-24", "unknown", "DE"),
+    "solar_red_zs": ("https://solar.red/zaehlerschrank-waermepumpe/", "2026-07", "unknown", "DE"),
+})
+_P10_SOURCES = {
+    # No page prices the job as a whole, so it has no band; elektroklar
+    # prices its two ends (the lines are other jobs' coefficients).
+    "elektrik.geraete_zuleitung": [
+        c("elektroklar", "Steckdose neu setzen inkl. neuer Leitung (Unterputz) 140 bis 220; "
+                         "Herd anschließen 129; FI nachrüsten 189", "Stk")],
+    "elektrik.raum_neu_verkabeln": [
+        c("elektroklar", "Einzelner Raum neu verkabeln 690 bis 1.490", "psch")],
+    "elektrik.blitzschutz": [
+        c("mj_blitzableiter", "Neubau 2.000–3.000; Nachrüstung 4.200–5.700 (äußerer Blitzschutz "
+                              "2.000–2.500, Erdungsanlage 1.200–1.700, innerer 600–1.600; Typ 2 "
+                              "199–409, Typ 3 40–109 je Steckdose)", "psch"),
+        c("infina_blitz", "Nachrüstung meist zwischen 3.000 und 6.000", "psch")],
+    "elektrik.blitzschutz_pruefung": [
+        c("vde_blitz", "Prüfung EFH 100–250; Schutzklasse III detaillierte Prüfung alle 4 Jahre, "
+                       "Sichtprüfung alle 2 Jahre", "psch")],
+    "elektrik.videoueberwachung": [
+        c("trustlocal_sicherheit", "150–500 pro Kamera inklusive Installation (Innen 150–300, "
+                                   "Außen 250–500, IP 200–400)", "Stk"),
+        c("alboush", "Überwachungskamera Installation ab 609", "Stk"),
+        c("daibau_alarm", "Überwachungskamera 550–750 €/Stk; IP-Kamera 80–120", "Stk")],
+    "elektrik.alarmanlage": [
+        c("daibau_alarm", "verkabelt inkl. Planung, Dokumentation, Anfahrt, Montage 2.500–5.000 "
+                          "€/Stk; Set 1.500–5.000; Bewegungsmelder außen 15–80, Innensirene "
+                          "40–100, Tür-/Fensterkontakt 20–300", "Stk"),
+        c("trustlocal_sicherheit", "Alarmanlage mit 8 Meldern 600; Installation Funk 200–500, "
+                                   "Kabel 400–800", "psch"),
+        c("alboush", "Alarmanlage Installation ab 1.750", "psch")],
+    "elektrik.sat_anlage": [
+        c("mj_sat", "4 TV Dach: Material 250 (Schüssel mit Quad-LNB 80, Dachsparrenhalter 100, "
+                    "Koax 50 m 30, Erdung 40), Arbeit 4 h × 85, Anfahrt 40: 630 netto; "
+                    "Multischalter 39–112, Halter 47–129", "psch"),
+        c("alboush", "SAT-Anlage installieren 399", "psch")],
+    "elektrik.neubau_haus": [
+        c("enbw_elektrik", "Neubau 50–100", "m²"),
+        c("alboush", "Neubau ab 109 €/m², ab 10.800", "m²")],
+    "elektrik.nachtspeicher_demontage": [
+        c("mj_nachtspeicher", "schadstofffrei 100–300 je Gerät, asbesthaltig 300–500+; Abklemmen "
+                              "50–100; Beispiel 80 + 3 × 150 + 60 + 150 = 740 netto", "Stk")],
+    "elektrik.infrarotheizung": [
+        c("daibau_infrarot", "Infrarotheizkörper 350 W 140–1.000 €/Stk; Decke 350–600; Spiegel "
+                             "370–500; 36 m² Wohnung inkl. Thermostat 900–1.500", "Stk"),
+        c("adac_infrarot", "Paneele zwischen rund 65 und 650 (Gerät)", "Stk")],
+    "elektrik.ueberspannungsschutz": [
+        # Retail device prices, not an installed job: an upper check only.
+        c("elektrikshop_uess", "Kombiableiter Typ 1+2 TT/TN-S 194,00–359,99 (Endkundenpreis "
+                               "Onlinehandel)", "Stk"),
+        c("mj_blitzableiter", "Typ 2 im Zählerschrank 199–409 (Material)", "Stk")],
+    "elektrik.rauchmelder_wartung": [
+        c("vz_rauchmelder")],
+    "elektrik.balkonkraftwerk": [
+        # The requirement, no price; the band is `aussensteckdose`'s.
+        c("vzn_balkonkraftwerk"),
+        c("elektroklar", "Steckdose neu setzen inkl. neuer Leitung (Unterputz) 140 bis 220, "
+                         "Anfahrt 69", "Stk")],
+}
+assert not set(_P10_SOURCES) & set(JOB_SOURCES)
+JOB_SOURCES.update(_P10_SOURCES)
+JOB_SOURCES["elektrik.zaehlerschrank"] = JOB_SOURCES["elektrik.zaehlerschrank"] + [
+    c("solar_red_zs", "VZ RLP: 34 Angebote 09/2025–04/2026, Zählerschrank-Umbau 350–7.765 €, "
+                      "Median 2.966, Mittelwert 2.806", "psch")]
+JOB_SOURCES["elektrik.rauchmelder"] = JOB_SOURCES["elektrik.rauchmelder"] + [
+    c("smartzone_rauchmelder", "Rauchmelder ab etwa 10 €; Ei650 20, Hekatron 25 (Gerät)", "Stk")]
+JOB_SOURCES["elektrik.wallbox"] = JOB_SOURCES["elektrik.wallbox"] + [
+    c("adac_wallbox", "Standfüße oder Montagestelen 400–1.000 zusätzlich; MFH Tiefgarage "
+                      "1.045–5.200 (Stichprobe 2022)", "Stk"),
+    c("elektroklar", "Wallbox-Check vor Ort 69, bei Auftrag gutgeschrieben", "psch")]
+JOB_SOURCES["elektrik.gegensprechanlage"] = JOB_SOURCES["elektrik.gegensprechanlage"] + [
+    c("elektroklar", "Klingel oder Gegensprechanlage reparieren 89 bis 189, Anfahrt 69", "psch")]
+JOB_SOURCES["elektrik.herdanschluss"] = JOB_SOURCES["elektrik.herdanschluss"] + [
+    c("elektroklar", "Waschmaschine oder Geschirrspüler elektrisch anschließen 89", "Stk")]
+JOB_SOURCES["elektrik.leuchte_montieren"] = JOB_SOURCES["elektrik.leuchte_montieren"] + [
+    c("elektroklar", "Dimmer oder Bewegungsmelder einbauen 99", "Stk")]
+# ── end Wave E P10-data-elektrik ──
+
+# Wave E P11-data-fenster-montage: the new jobs carry their structured
+# sources on the job (`fenster_gold.py`, `montage_gold.py`); their entries
+# here are empty on purpose.
+for _k in ("fenster.raffstore", "fenster.hebeschiebetuer", "fenster.wartung",
+           "fenster.rollladen_motorisieren", "garagentor.service",
+           "fenster.sicherheitstuer", "fenster.markise_bespannen",
+           "barrierefrei.treppenlift", "barrierefrei.haltegriffe", "barrierefrei.rampe",
+           "barrierefrei.tuerverbreiterung", "montage.einbruchschutz",
+           "montage.arbeitsplatte_tauschen", "montage.kuechenfronten_tauschen",
+           "montage.gardinen_sonnenschutz", "montage.katzennetz"):
+    assert _k not in JOB_SOURCES, _k
+    JOB_SOURCES[_k] = []
+
+# Wave E P13-data-garten: the new garden jobs carry their structured
+# sources on the job (`garten_gold.py`); their entries here are empty on
+# purpose.
+for _k in ("garten.stubbenfraesen", "garten.hecke_roden", "garten.maehroboter_installation",
+           "garten.zisterne", "garten.stuetzmauer", "garten.teich",
+           "garten.pflaster_reinigung", "garten.erdarbeiten_regie",
+           "garten.gruenschnitt_abholung", "garten.garten_roden", "garten.kiesweg",
+           "garten.gartenhaus", "garten.baum_pflanzen", "garten.strauchschnitt",
+           "garten.kunstrasen", "garten.beetpflege"):
+    assert _k not in JOB_SOURCES, _k
+    JOB_SOURCES[_k] = []
+
+# ── Wave E P14-data-service ─────────────────────────────────────────────
+# Pages opened by the package's finding verifiers (catalogue/cat-e search,
+# 24.12.2026); figures as the page prints them. The jobs are in
+# service_gold.py, the changes to existing jobs in wide3.py.
+PAGES.update({
+    "p14_ci_hausmeister": ("https://www.clean-invoice.com/hausmeisterservice/kosten-und-kalkulation-hausmeisterservice", "2026-02-11", "unknown", "DE"),
+    "p14_adac_wespen": ("https://www.adac.de/der-adac/ueber-uns-se/zuhause/wann-kammerjaeger-fuer-wespennest/", "2026-06", "unknown", "DE"),
+    "p14_rs_wespen": ("https://www.regionalsuche.at/wespennest-entfernen-in-wien-firmen-kosten/", "2025-04-01", "unknown", "AT"),
+    "p14_mj_lift": ("https://meister-job.de/was-kostet-umzugslift-mieten/", "2026-09-02", "gross", "DE"),
+    "p14_tl_umzug": ("https://trustlocal.de/kosten/umzugsunternehmen-kosten/", "2026-12-11", "unknown", "DE"),
+    "p14_mj_klavier": ("https://meister-job.de/was-kostet-klavier-transportieren/", "2026-09-02", "unknown", "DE"),
+    "p14_herold_klavier": ("https://www.herold.at/blog/?p=176747", "2022-05-31", "unknown", "AT"),
+    "p14_rp_entruempelung": ("https://rechner-portal.de/haushalt-wohnen/kosten-gebuehren/entruempelung-kosten-rechner", "2026-11-04", "unknown", "DE"),
+    "p14_hj_teppich": ("https://www.hausjournal.net/teppichreinigung-kosten", "2023-03-16", "unknown", "DE"),
+    "p14_hj_matratze": ("https://www.hausjournal.net/matratzenreinigung-kosten", "2023-03-14", "unknown", "DE"),
+    "p14_hj_einlagern": ("https://www.hausjournal.net/moebel-einlagern-kosten", "2023-03-22", "unknown", "DE"),
+    "p14_ganzwien_reinigung": ("https://www.ganz-wien.at/immobilien-wohnen/reinigungsfirma-gebaeudereinigung.html", "2026", "unknown", "AT"),
+    # Opened 24.12.2026; "Last Updated on: 12th Februar 2019", list "inkl. Mwst".
+    "p14_herold_teppich": ("https://www.herold.at/blog/teppichreinigung", "2019-02-12", "gross", "AT"),
+})
+JOB_SOURCES.update({
+    "hausmeister.pauschale_we": [
+        c("p14_ci_hausmeister", "6 WE 40–60, 20 WE 25–40, ab 50 WE 20–30 € je WE und Monat; "
+                                "Pauschalvertrag WEG 25–60; Stundensatz 30–50 € netto", "Stk")],
+    "reinigung.haushalt_regelmaessig": [
+        c("tl_reinigung", "Unterhaltsreinigung 22–40 € je Stunde netto; regelmäßige "
+                          "Wohnungsreinigung 60–190 € pro Einsatz", "h"),
+        c("p14_ganzwien_reinigung", "Haushaltsreinigung ab ca. 24 € je Stunde", "h")],
+    "schaedlinge.wespennest": [
+        c("p14_adac_wespen", "frei hängend 50–100, Rollladenkasten/Fassade 100–180, "
+                             "Dachziegel/Dachboden 150–250, mit Gerüst ab 250 €", "Stk"),
+        c("p14_rs_wespen", "Mo–Sa 119 € ohne MwSt, So/Feiertag/nach 20 Uhr 145 € ohne MwSt; "
+                           "kleines Nest 80–120, großes 150–250 €", "Stk")],
+    "umzug.klavier": [
+        c("p14_mj_klavier", "Pianino ebenerdig innerstädtisch 120–180, Stutzflügel 280–450, "
+                            "Konzertflügel 400–700 €; Etagenzuschlag 25–100 € je Etage; "
+                            "Stimmen 80–120; Höherversicherung 50–150", "Stk"),
+        c("p14_herold_klavier", "Klavier 120 € Erdgeschoss zu Erdgeschoss, +25 € je Stockwerk", "Stk")],
+    "umzug.einlagerung": [
+        c("p14_hj_einlagern", "20–50 € je m² Lagerfläche und Monat; Lagerfläche etwa 20 % "
+                              "der Wohnfläche", "m²"),
+        c("p14_tl_umzug", "Einlagerung 30–50 € je m³ und Monat", "m³")],
+    "umzug.helfer_kleintransport": [
+        c("mj_umzug", "Möbelpacker 25–45 € je Stunde und Person; 3 Personen mit 7,5-t-Lkw "
+                      "90–180 € je Stunde; Privathelfer 13–20 €", "h")],
+    "reinigung.teppichwaesche": [
+        c("p14_hj_teppich", "Maschinenwäsche 15–20, Handwäsche 20–35, Seide/Viskose 35–55 € je m²; "
+                            "Spannen/Latexieren +20–30", "m²"),
+        c("p14_herold_teppich", "Maschinenteppiche 8–13, Woll- und Hochflor 12–18, Orientteppich "
+                                "(handgeknüpft) 14–18, Seide 17–30 € je m² inkl. MwSt. (Wien)", "m²")],
+    "reinigung.hartboden_grund": [
+        c("wko_tirol_sonder", "PVC nass mit Einpflege 18 m²/h, Linoleum 12, Stein nass mit "
+                              "Einpflege 12, Fliesen nass 45, Parkett nachölen 35 m²/h "
+                              "(Selbstkosten, ohne Gewinn)", "m²")],
+    # No page with a price was opened for these: hidden, no band.
+    "reinigung.sonderreinigung": [],
+    "schaedlinge.taubenabwehr": [],
+    "gastro.fettabscheider_wartung": [],
+    "brandschutz.feuerloescher_wartung": [],
+})
+# The new lines on existing jobs (wide3.py). Each job's declared confidence
+# caps what these earn, so no confidence or band moves with them.
+JOB_SOURCES["umzug.wohnung"] = JOB_SOURCES["umzug.wohnung"] + [
+    c("p14_mj_lift", "Möbellift mit Bediener: 1 h ca. 150 (Anfahrt bis 25 km), 2 h ca. 170, "
+                     "3 h ca. 295 € inkl. MwSt", "psch"),
+    c("p14_tl_umzug", "Möbelab- und -aufbau 50–150 € je Möbelstück; Klaviertransport 200–500 €", "Stk"),
+    c("mj_umzug", "Packmaterial-Pauschale rund 150 € (60 m²); zusätzliche Transportversicherung "
+                  "etwa 50 €", "psch"),
+    c("p14_herold_klavier", "Klavier 120 € Erdgeschoss zu Erdgeschoss", "psch")]
+JOB_SOURCES["umzug.entruempelung"] = JOB_SOURCES["umzug.entruempelung"] + [
+    c("p14_rp_entruempelung", "normal 0,3 m³ je m² Wohnfläche, Messie 0,8, Spanne 0,2–0,8; "
+                              "Keller +15 %", "m³/m²")]
+JOB_SOURCES["reinigung.polstermoebel"] = JOB_SOURCES["reinigung.polstermoebel"] + [
+    c("p14_hj_matratze", "70–120 € je Matratze; ab 160 cm Breite 90–140", "Stk")]
+JOB_SOURCES["reinigung.grundreinigung"] = JOB_SOURCES["reinigung.grundreinigung"] + [
+    c("tl_reinigung", "Grundreinigung inkl. Desinfektion 350–750", "psch")]
+# ganz-wien.at prices the Wintergarten line (2–4 € je m² Glasfläche), not the
+# per-sash band, so it is cited without a figure and earns the band nothing.
+JOB_SOURCES["reinigung.fenster"] = JOB_SOURCES["reinigung.fenster"] + [
+    c("p14_ganzwien_reinigung")]
+# ── end Wave E P14-data-service ──
+
 # Where a band was converted from gross figures to net when it was set, the
 # sources alone say "gross"; the generator comment beside the band says what
 # was done, and this records it (E18). job -> {country: vat}.
@@ -871,6 +1211,15 @@ BAND_VAT_DECLARED = {
         "elektrik.einbauspots", "elektrik.aussensteckdose", "elektrik.herdanschluss",
         "elektrik.wallbox", "elektrik.verteiler_klein", "elektrik.wohnung_neuinstallation",
         "fenster.markise", "glaser.scheibe")},
+    # Wave E P10-data-elektrik: elektroklar 690-1,490 gross / 1.2 = 575-1,242
+    # (DE takes the AT band); the Balkonkraftwerk takes aussensteckdose's.
+    "elektrik.raum_neu_verkabeln": _NET, "elektrik.balkonkraftwerk": _NET,
+    # No band: the gross elektroklar figures are cited, the lines are net.
+    "elektrik.geraete_zuleitung": _NET,
+    # The AT figure on the Gegensprechanlage is elektroklar's repair price,
+    # converted for the repair's band (elektrik_deep.py); the tausch band is
+    # the review's net figure.
+    "elektrik.gegensprechanlage": {"AT": "net"},
     # Net by the catalogue's convention ("EUR net", schema.py): the band was
     # not read off the gross page cited beside it, which only corroborates
     # it, and it is not that page's gross figure.
@@ -885,6 +1234,101 @@ BAND_VAT_DECLARED = {
     "heizung.entlueften_check": {"AT": "net"},   # 123.56 / 1.2 = 103 to (173.69 + 104.40) / 1.2
     "boiler.entkalken": {"AT": "net"},           # 138 to (2 x 123.56 + 42.15) / 1.2 + ≤ 30
 }
+
+# Wave E P07-data-boden-fliesen: the new floor jobs carry their pages
+# (boden_gold.py, opened 24.12.2026); the Balkon band is clean-invoice's
+# gross 150-350 divided by 1.19 = 126-294 net; it has no Austrian band.
+from boden_gold import P07_JOB_SOURCES as _P07_SOURCES  # noqa: E402
+assert not set(_P07_SOURCES) & set(JOB_SOURCES), "P07 job already has sources"
+JOB_SOURCES.update(_P07_SOURCES)
+BAND_VAT_DECLARED["fliesen.balkon_sanierung"] = _NET
+
+# Wave E P09a (heizung_gold.py, heizung.waermepumpe options): pages opened
+# 24.12.2026, figures as the page states them. The energie-noe guide is
+# undated on the page; its date is the PDF's creation date (25.08.2020).
+PAGES.update({
+    "p09a_co2online_wartung": ("https://www.co2online.de/energie-sparen/heizenergie-sparen/heizkosten-sparen/heizungswartung/", "2026-05-05", "unknown", "DE"),
+    "p09a_daikin_wp": ("https://www.daikin.de/content/dam/Internet-DAG/local_content/formulare/2026/wartungsauftrag/03_Wartungsauftrag%20WP_mit%20Preisen_2026_v1.pdf", "2026-04", "gross", "DE"),
+    "p09a_daibau_heizungsrep": ("https://www.daibau.at/baukostenrechner/heizungsreparatur", "2026", "unknown", "AT"),
+    "p09a_mitterhuemer_wp": ("https://www.mitterhuemer.at/wp-content/uploads/2026/03/Wartungsvertrag-Abo_Waermepumpe_2026-latest.pdf", "2026-03-10", "gross", "AT"),
+    "p09a_energie_noe_oeltank": ("https://www.energie-noe.at/download/Ratgeber-Oeltankentsorgung.pdf", "2020-08", "unknown", "AT"),
+    "p09a_42watt_oeltank": ("https://42watt.de/magazin/oeltank-entsorgen", "2026-10-16", "unknown", "DE"),
+    "p09a_ah_pellet": ("https://www.aroundhome.de/heizung/pelletheizung/", "2026-08-12", "unknown", "DE"),
+    "p09a_sh_heizung": ("https://www.schwaebisch-hall.de/wohnen-und-leben/energie-sparen/heizung/neue-heizung-kosten.html", "2026-11-06", "net", "DE"),
+    "p09a_daibau_kamin": ("https://www.daibau.at/baukostenrechner/kaminsanierung", "2026", "unknown", "AT"),
+    "p09a_ci_schornstein": ("https://www.clean-invoice.com/wissen/allgemein/schornstein-sanieren-kosten", "2026-02", "unknown", "DE"),
+    "p09a_co2online_fraesen": ("https://www.co2online.de/modernisieren-und-bauen/heizung/fussbodenheizung/fussbodenheizung-fraesen/", "2026-05-08", "unknown", "DE"),
+    "p09a_enbw_check": ("https://www.enbw.com/blog/wohnen/modernisieren-und-bauen/heizungscheck-so-funktioniert-das-pruefverfahren-fuer-heizungen/", "2026-01-22", "unknown", "DE"),
+    "p09a_enpal_wp": ("https://www.enpal.de/waermepumpe/kosten", "2026-12-14", "unknown", "DE"),
+})
+JOB_SOURCES.update({
+    "heizung.wartung": [
+        c("p09a_co2online_wartung", "EFH 130 m²: Gas 80-220, Öl 120-260, Pellet 110-370, "
+                                    "Wärmepumpe 110-220 € je Wartung", "psch"),
+        c("p09a_daikin_wp", "Wartung WP bis 8 kW 215,39 €, bis 20 kW 242,76 €, "
+                            "Auftragspauschale 172,55 € (inkl. 19 % MwSt.)", "psch"),
+        c("p09a_daibau_heizungsrep", "Wärmepumpe Wartung 144-240 €; Technikerstunde 70-90 €",
+          "psch"),
+        c("p09a_mitterhuemer_wp", "Einzelwartung ab 320 €, im Wartungsvertrag "
+                                  "(Sammelwartung) ab 285 € (inkl. MWSt.)", "psch")],
+    "heizung.oeltank_entsorgen": [
+        c("p09a_energie_noe_oeltank", "Kunststofftank 300-1.700, Stahltank 400-2.000, "
+                                      "Erdtank 600-4.000 €", "Stk"),
+        c("p09a_42watt_oeltank", "Kunststoff 1.000 l 350-700, 5.000-6.000 l 450-950; Stahl "
+                                 "1.000 l 700-1.000; Erdtank 950-2.500, Stilllegung 1.800-4.000; "
+                                 "Restöl 150-500 je angefangene 1.000 l", "Stk")],
+    "heizung.pelletheizung": [
+        c("p09a_ah_pellet", "18.000-32.000 € mit Einbau (Kessel 9.000-15.000, Lager "
+                            "1.000-3.000, Fördersystem 1.000-2.000, Puffer 1.500-3.000, "
+                            "Montage 4.000-6.000, Schornstein 1.500-3.000)", "psch"),
+        c("p09a_sh_heizung", "BKI Q3/2026 netto: Pellet bis 15 kW Neubau 27.500, Altbau "
+                             "29.000; bis 25 kW 31.000 / 33.000", "psch")],
+    "heizung.kamin_sanieren": [
+        c("p09a_daibau_kamin", "Edelstahlspule Ø 180 mm 100-140 €/lm; Rauchfangsanierung "
+                               "ca. 5-10 m 1.080-1.800 €", "lfm"),
+        c("p09a_ci_schornstein", "Edelstahlrohr einziehen 100-240 €/m, Kunststoff (PPs) "
+                                 "60-120 €/m; 8 m gesamt 1.310-2.830 €", "lfm")],
+    "heizung.fbh_fraesen": [
+        c("p09a_co2online_fraesen", "fräsen und Rohre verlegen 20-60 €/m², verfüllen 5-10, "
+                                    "Belag entfernen 5-20; insgesamt 30-90 €/m² + "
+                                    "Heizungsanschluss 300-1.500 €", "m²")],
+    "heizung.heizungspruefung": [
+        c("p09a_enbw_check", "Heizungscheck nach § 60b GEG, reine Prüfung 100-180 €", "psch")],
+})
+JOB_SOURCES["heizung.waermepumpe"] = JOB_SOURCES["heizung.waermepumpe"] + [
+    c("p09a_enpal_wp", "Zählerschrank/Zählerplatz 500-2.500, Elektrische Anpassungen "
+                       "300-1.200, Anpassung Heizkreis (Puffer) 1.000-3.000, Erdbohrung "
+                       "50-80 €/m; Erdwärme 35.000-57.000, Wasser-Wasser 42.000-68.000", "psch"),
+    c("daibau_wp", "Sole-Wasser 18.000-49.000, Tiefenbohrung 50-120 €/m, Flächenkollektor "
+                   "200 m² 6.700-12.000, zwei Brunnen 6.000-14.000", "psch")]
+
+
+# Wave E P12-data-dach-bau: the new jobs carry their sources inline
+# (`dach_gold.py`, `bau_gold.py`), each opened by the package or by the
+# finding's verifier; the entries here say so. Bands read from gross pages are
+# converted to net on the job (`dach_gold.G`) and declared "net" here; the
+# Asbest-Bodensanierung has no band, and its one figured page is gross.
+JOB_SOURCES.update({k: [] for k in (
+    "dach.rinne_reinigen", "dach.reparatur", "dach.wartung", "dach.reinigung",
+    "dach.schneefang", "dach.begruenung", "ueberdachung.terrassendach",
+    "ueberdachung.carport", "ueberdachung.lamellenpergola",
+    "montage.ueberdachung_bausatz", "vordach.montage", "dach.gaube",
+    "daemmung.oberste_geschossdecke", "daemmung.kellerdecke", "daemmung.kerndaemmung",
+    "daemmung.zwischensparren", "maurer.horizontalsperre",
+    "maurer.kellerabdichtung_innen", "maurer.kellerabdichtung_aussen", "putz.innenputz",
+    "putz.fassade_verputzen", "beton.kernbohrung", "beton.bodenplatte",
+    "abriss.entkernung", "abriss.gebaeude", "asbest.probe_analyse",
+    "asbest.sanierung_boden", "steinmetz.grabmal_neu", "steinmetz.nachbeschriftung",
+    "steinmetz.grabmal_abbau", "gutachter.energieberatung_isfp")})
+BAND_VAT_DECLARED.update({
+    "ueberdachung.carport": {"DE": "net"},      # clean-invoice inkl. MwSt.
+    "daemmung.kerndaemmung": {"AT": "net", "DE": "net"},     # meister-job 28-30 brutto
+    "putz.innenputz": {"DE": "net"},            # clean-invoice 15-26 brutto
+    "putz.fassade_verputzen": {"DE": "net"},    # clean-invoice 35-60 brutto
+    "gutachter.energieberatung_isfp": {"AT": "net", "DE": "net"},  # 42watt inkl. MwSt.
+    "asbest.sanierung_boden": {"AT": "net", "DE": "net"},    # no band; rechner-portal brutto, converted
+})
+# end Wave E P12-data-dach-bau
 
 
 # ── Checks and derivations ───────────────────────────────────────────────

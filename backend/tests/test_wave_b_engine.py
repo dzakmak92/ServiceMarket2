@@ -383,7 +383,9 @@ def test_setup_merged_per_trade_dearest_whole_others_a_quarter():
 
 
 def test_one_mindesteinsatz_per_trade_and_none_when_refused():
-    small = [("elektrik.rauchmelder", {"qty": 1}, []),
+    # Wave E P10: the Rauchmelder is on the Montage rate now; the
+    # Steckdose is the small Elektrik job.
+    small = [("elektrik.steckdose", {"qty": 1}, []),
              ("elektrik.schalter_tauschen", {"qty": 1}, [])]
     cat = wave_b()
     # A floor above the two positions together, whatever the rates are.
@@ -396,7 +398,7 @@ def test_one_mindesteinsatz_per_trade_and_none_when_refused():
         assert report["min_callout"][0]["trade"] == "elektrik"
         got = learned(lines)
         assert "elektrik.mindesteinsatz" not in got
-        refused = [("elektrik.rauchmelder", {"qty": 1}, ["elektrik.mindesteinsatz"]),
+        refused = [("elektrik.steckdose", {"qty": 1}, ["elektrik.mindesteinsatz"]),
                    ("elektrik.schalter_tauschen", {"qty": 1}, [])]
         lines2, _ = M.quote_lines(_parts(refused))
         assert E.ROLE_MIN_CALLOUT not in [ln.get("line_role") for ln in lines2]
@@ -430,14 +432,14 @@ def test_after_an_evening_quote_with_every_new_line_the_base_rates_are_the_weekd
              ("sanitaer.rohrreinigung_wc", {"zeit": "regulaer"}, [])]))
         assert any(ln.get("setup_merged") for ln in eve_lines)
         same_rates(learned(eve_lines), learned(day_lines))
-        tiny, _ = M.quote_lines(_parts([("elektrik.rauchmelder", {"qty": 1}, [])]))
+        tiny, _ = M.quote_lines(_parts([("elektrik.steckdose", {"qty": 1}, [])]))
         assert E.ROLE_MIN_CALLOUT in [ln.get("line_role") for ln in tiny]
         de_lines, _ = M.quote_lines(_parts(
             [("fliesen.entfernen_dickbett", {"qty": 20}, []),
              ("fliesen.entfernen_duennbett", {"qty": 25}, [])], country="DE"))
         assert E.ROLE_CONTAINER in [ln.get("line_role") for ln in de_lines]
         got_tiny, got_de = learned(tiny), learned(de_lines)
-    same_rates(got_tiny, learned(E.estimate("elektrik.rauchmelder", {"qty": 1})["lines"]))
+    same_rates(got_tiny, learned(E.estimate("elektrik.steckdose", {"qty": 1})["lines"]))
     same_rates(got_de, learned(M.quote_lines(_parts(
         [("fliesen.entfernen_dickbett", {"qty": 20}, []),
          ("fliesen.entfernen_duennbett", {"qty": 25}, [])], country="DE"))[0]))

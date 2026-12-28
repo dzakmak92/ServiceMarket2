@@ -15,6 +15,7 @@ and supersede the old one rather than mutating it.
 """
 from __future__ import annotations
 
+import json
 import logging
 from datetime import date
 from typing import Any, Optional
@@ -24,7 +25,7 @@ import asyncpg
 from db import pg
 from repositories import customers as customers_repo
 from repositories import rates as rates_repo
-from services import kva_terms, tax_rules
+from services import kva_terms, quote_model, tax_rules
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +44,12 @@ LINE_FIELDS = {
     # The catalogue job and trade the estimator priced the line from
     # (migration 085). The PDF prints a multi-trade quote by Titel from them.
     "job_key", "trade",
+    # Wave E P03 (migration 090): the business's Einkaufspreis per unit and
+    # the labour rate class. Margin view only; the portal strips ek_net.
+    "ek_net", "crew_class",
+    # Wave E P02 (migration 088): Alternativ- and Bedarfspositionen, and the
+    # "geschätzt" mark of a Regie quantity. See services/quote_model.py.
+    "alt_group", "alt_of", "contingent", "estimated",
 }
 QUOTE_FIELDS = {
     "title", "intro", "assumptions", "valid_until", "discount_pct",
@@ -52,7 +59,16 @@ QUOTE_FIELDS = {
     # Migration 080: Kostenvoranschlag verbindlich / unverbindlich / not
     # stated (NULL). Clause per country in services/kva_terms.py.
     "kva_binding",
+    # Wave E P02 (migration 088): pricing mode, Skonto, Zahlungsplan,
+    # Ausführungszeitraum, Ausschlüsse, Verbraucherbauvertrag, Förderklausel.
+    "pricing_mode", "skonto_pct", "skonto_days", "payment_plan",
+    "execution_period", "exclusions", "consumer_building_contract",
+    "subject_to_funding", "funding_condition",
 }
+# The header fields of migration 088 that carry over to a revision or a copy.
+DOC_MODEL_FIELDS = ("pricing_mode", "skonto_pct", "skonto_days", "payment_plan",
+                    "execution_period", "exclusions", "consumer_building_contract",
+                    "subject_to_funding", "funding_condition")
 TIERS = ("basic", "standard", "premium")
 
 # The job side of an acceptance. A lead or quoted job moves to `accepted`.
@@ -103,17 +119,48 @@ def normalise_option(line: dict) -> dict:
     nicht im Gesamtbetrag enthalten", and came pre-ticked on the portal.
     """
     line["is_optional"] = bool(line.get("is_optional") or False)
+    # A Bedarfsposition is outside the total by its own flag; it is not also
+    # an add-on the customer ticks (migration 088).
+    if line.get("contingent"):
+        line["is_optional"] = False
     line["is_selected"] = not line["is_optional"]
     return line
 
 
+def _plan_json(payload: dict) -> dict:
+    """payment_plan is validated and stored as JSON text (no jsonb codec is
+    registered on the pool, so asyncpg takes and returns text)."""
+    if "payment_plan" in payload:
+        plan = quote_model.clean_plan(payload["payment_plan"])
+        payload["payment_plan"] = json.dumps(plan) if plan else None
+    return payload
+
+
+def _decode(q: dict) -> dict:
+    v = q.get("payment_plan")
+    if isinstance(v, str):
+        try:
+            q["payment_plan"] = json.loads(v)
+        except ValueError:
+            q["payment_plan"] = None
+    return q
+
+
 async def _insert_lines(con, quote_id: str, lines: list[dict],
                         ctx: tax_rules.TaxContext) -> None:
+    rows = []
     for i, raw in enumerate(lines, start=1):
         line = {k: v for k, v in raw.items() if k in LINE_FIELDS}
         line.setdefault("position", i)
         line.setdefault("kind", "labor")
         normalise_option(line)
+        rows.append(line)
+    # Grundposition selected, its alternatives not, alt_of written here.
+    quote_model.normalise_alternatives(rows)
+    for line in rows:
+        for k in ("alt_group", "alt_of"):
+            if line.get(k) is None:
+                line.pop(k, None)
         treatment = tax_rules.resolve_treatment(ctx, requested=line.get("tax_treatment"))
         line["tax_treatment"] = treatment
         if treatment in tax_rules.ZERO_RATED or "vat_rate" not in line:
@@ -143,6 +190,14 @@ async def create(pro_id: str, job_id: str, *, lines: Optional[list[dict]] = None
 
     ctx = await _tax_context(pro_id, str(job["customer_id"]) if job["customer_id"] else None)
     payload: dict[str, Any] = {k: v for k, v in fields.items() if k in QUOTE_FIELDS and v is not None}
+    _plan_json(payload)
+    if "skonto_pct" not in payload:
+        # The business's default Skonto (Settings), if it has one.
+        sk = await pg.fetchrow(
+            "select skonto_pct, skonto_days from pro_profiles where id = $1", pro_id)
+        if sk and sk["skonto_pct"] is not None and sk["skonto_days"] is not None:
+            payload["skonto_pct"] = sk["skonto_pct"]
+            payload["skonto_days"] = sk["skonto_days"]
     payload.update({"pro_id": pro_id, "job_id": job_id,
                     "customer_id": job["customer_id"], "tier": tier})
     if group_id:
@@ -206,9 +261,15 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
             "select * from quote_lines where quote_id = $1 order by position", quote_id)
         # The sentence the PDF and the customer's page print, so the editor
         # shows the pro exactly what they are committing to.
+        country = await pg.fetchval(
+            "select invoice_country from pro_profiles where id = $1", pro_id)
         q["kva_clause"] = kva_terms.clause(
-            await pg.fetchval("select invoice_country from pro_profiles where id = $1", pro_id),
-            q.get("kva_binding"), bool(q.get("subject_to_site_visit")))
+            country, q.get("kva_binding"), bool(q.get("subject_to_site_visit")))
+        _decode(q)
+        # § 650m BGB on a German Verbraucherbauvertrag; empty otherwise.
+        q["plan_warnings"] = quote_model.plan_warnings(q, country or "AT")
+        q["funding_clause"] = quote_model.funding_clause(q, country or "AT")
+        q["funding_suggested"] = quote_model.funding_suggested(q, q["lines"], country or "AT")
     return q
 
 
@@ -264,6 +325,8 @@ async def get_by_share_token(token: str) -> Optional[dict]:
                                            bool(q.get("subject_to_site_visit")))
         q["lines"] = await pg.fetch(
             "select * from quote_lines where quote_id = $1 order by position", q["id"])
+        _decode(q)
+        q["funding_clause"] = quote_model.funding_clause(q, country or "AT")
         # Sent before the job had its accepted quote: it can no longer be
         # accepted, and the page says why instead of greying the buttons.
         if has_contract and q["status"] != "accepted":
@@ -461,14 +524,24 @@ async def readdress_for_job(pro_id: str, job_id: str, customer_id: str) -> None:
 
 
 # What a draft's header may be changed to. Lines have their own PUT.
-DRAFT_HEADER = {"valid_until", "subject_to_site_visit", "kva_binding"}
+DRAFT_HEADER = {"valid_until", "subject_to_site_visit", "kva_binding",
+                # Wave E P02: the header text, the document discount and the
+                # document model of migration 088.
+                "title", "intro", "assumptions", "discount_pct", *DOC_MODEL_FIELDS}
+# Fields that may be cleared with null. The others are not-null columns and a
+# null in the patch leaves them alone.
+DRAFT_NULLABLE = {"valid_until", "intro", "assumptions", "skonto_pct", "skonto_days",
+                  "payment_plan", "execution_period", "exclusions", "funding_condition"}
 
 
 async def update_draft(pro_id: str, quote_id: str, data: dict) -> dict:
-    """Edit a draft's validity date and whether it is non-binding.
+    """Edit a draft's header: validity date, whether it is non-binding, and
+    (Wave E P02) title, intro, assumptions, exclusions, document discount,
+    pricing mode, Skonto, Zahlungsplan, Verbraucherbauvertrag and
+    Förderklausel.
 
-    Neither could be changed after the estimator wrote the quote, so a quote
-    without a "gültig bis" stayed acceptable for ever. Drafts only: the
+    None of these could be changed after the estimator wrote the quote, so a
+    quote without a "gültig bis" stayed acceptable for ever. Drafts only: the
     customer holding a sent version holds its date too.
     """
     q = await pg.fetchrow(
@@ -488,6 +561,22 @@ async def update_draft(pro_id: str, quote_id: str, data: dict) -> dict:
         payload.pop("subject_to_site_visit")
     if "kva_binding" in payload and payload["kva_binding"] is None:
         payload.pop("kva_binding")
+    for k in list(payload):
+        if payload[k] is None and k not in DRAFT_NULLABLE:
+            payload.pop(k)
+    if "title" in payload:
+        payload["title"] = (payload["title"] or "").strip()
+    # Skonto is a pair: a percentage without days (or the reverse) is not a
+    # condition anybody can pay by. Both set, or both cleared.
+    if "skonto_pct" in payload or "skonto_days" in payload:
+        if ("skonto_pct" in payload) != ("skonto_days" in payload) or \
+                (payload["skonto_pct"] is None) != (payload["skonto_days"] is None):
+            raise ValueError("Skonto braucht einen Prozentsatz und eine Frist in Tagen.")
+    if payload.get("subject_to_funding") and payload.get("funding_condition") is None:
+        cur = await pg.fetchval(
+            "select funding_condition from quotes where id = $1", quote_id)
+        payload["funding_condition"] = cur or "aufschiebend"
+    _plan_json(payload)
     # A price that waits for a site visit is not one the business can stand
     # behind yet. Switching the reservation on makes the quote unverbindlich;
     # asking for "verbindlich" while it is on is refused rather than printed
@@ -505,7 +594,12 @@ async def update_draft(pro_id: str, quote_id: str, data: dict) -> dict:
     if payload:
         sql, args = pg.build_update("quotes", payload, "id = $1 and pro_id = $2",
                                     [quote_id, pro_id])
-        await pg.execute(sql, *args)
+        async with pg.transaction() as con:
+            await con.execute(sql, *args)
+            if "discount_pct" in payload:
+                # The totals trigger fires on line changes only; a new
+                # document discount needs the sums again (migration 088).
+                await con.execute("select recalc_quote($1)", quote_id)
     return await get(pro_id, quote_id)
 
 
@@ -566,8 +660,10 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
         return await get(pro_id, str(pending))
 
     for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id",
-              "subject_to_site_visit", "kva_binding"):
+              "subject_to_site_visit", "kva_binding", *DOC_MODEL_FIELDS):
         payload.setdefault(k, old.get(k))
+    if isinstance(payload.get("payment_plan"), list):
+        payload["payment_plan"] = json.dumps(payload["payment_plan"])
     payload.update({
         "pro_id": pro_id, "job_id": old["job_id"], "customer_id": old["customer_id"],
         "group_id": old["group_id"], "tier": old["tier"],
@@ -587,6 +683,36 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
             await con.execute(
                 "update quotes set status = 'superseded' where id = $1", quote_id)
     return await get(pro_id, str(new["id"]))
+
+
+async def duplicate(pro_id: str, quote_id: str, *, job_id: Optional[str] = None) -> dict:
+    """Angebot kopieren (calc_tool-17): a new draft from any version of a
+    quote, on its own job or on another job of the same business.
+
+    Copied: title, intro, assumptions, document discount, the site-visit and
+    Kostenvoranschlag flags, the Wave E document fields and every line with
+    its rate key and Titel. Not copied: number, status, validity date (a
+    copied date is usually already past), the customer's choices (each
+    alternative group starts on its Grundposition, optional lines
+    deselected). The lines are re-taxed for the target job's customer, the
+    way a re-addressed draft is.
+    """
+    old = await get(pro_id, quote_id)
+    if not old:
+        raise LookupError("Quote not found")
+    target = job_id or str(old["job_id"])
+    job = await pg.fetchrow(
+        "select id, customer_id from jobs where id::text = $1 and pro_id = $2 "
+        "and deleted_at is null", target, pro_id)
+    if not job:
+        raise LookupError("Job not found")
+    ctx = await _tax_context(pro_id, str(job["customer_id"]) if job["customer_id"] else None)
+    lines = [tax_rules.resolve_carried(ctx, tax_rules.carried_line(dict(l)))
+             for l in old["lines"]]
+    fields = {k: old.get(k) for k in ("title", "intro", "assumptions", "discount_pct",
+                                      "subject_to_site_visit", "kva_binding",
+                                      *DOC_MODEL_FIELDS)}
+    return await create(pro_id, str(job["id"]), lines=lines, **fields)
 
 
 async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
@@ -684,6 +810,7 @@ class QuoteExpired(ValueError):
 
 async def accept(quote_id: str, *, pro_id: Optional[str] = None,
                  expected: Optional[dict] = None, options: Optional[list] = None,
+                 alternatives: Optional[dict] = None,
                  portal: bool = False, make_evidence=None) -> dict:
     """Accept a quote. Reachable from the pro side (verbal acceptance on site)
     and from the customer portal, hence the optional pro scope.
@@ -740,10 +867,24 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
                 quote_id, [str(o) for o in options])
             q = await con.fetchrow("select * from quotes where id = $1", quote_id)
 
+        if alternatives:
+            # The customer's pick of each Alternativposition group ("statt",
+            # migration 088): one line of the group selected, the others not.
+            # A group not named keeps its Grundposition.
+            members = await con.fetch(
+                "select id, alt_group from quote_lines "
+                "where quote_id = $1 and alt_group is not null", quote_id)
+            pick = quote_model.choose_alternatives([dict(m) for m in members], alternatives)
+            for group, line_id in pick.items():
+                await con.execute(
+                    "update quote_lines set is_selected = (id::text = $3) "
+                    "where quote_id = $1 and alt_group = $2", quote_id, group, line_id)
+            q = await con.fetchrow("select * from quotes where id = $1", quote_id)
+
         if expected and expected.get("gross_total") is not None:
             # With options the page adds the lines up itself, the same way
             # the trigger does; a cent of float rounding is not a new offer.
-            tol = 0.02 if options is not None else 0.005
+            tol = 0.02 if (options is not None or alternatives) else 0.005
             if abs(float(expected["gross_total"]) - float(q["gross_total"])) > tol:
                 raise ValueError(STALE_QUOTE)
 
@@ -974,7 +1115,7 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
     if quote:
         qlines = await pg.fetch(
             "select * from quote_lines where quote_id = $1 "
-            "and (is_selected or not is_optional) order by position", quote["id"])
+            "and quote_line_counts(is_optional, is_selected, alt_group, contingent) order by position", quote["id"])
         for l in qlines:
             lines.append({
                 "position": l["position"],
@@ -1019,9 +1160,35 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
                   if rates.get(k) == float(rate)), None)
         return {"tax_treatment": k} if k else {}
 
-    for i, co in enumerate(cos, start=len(lines) + 1):
+    # Wave E P02 (migration 089): a Nachtrag priced from the catalogue has
+    # positions, and the invoice carries them with their kind (Arbeit and
+    # Material apart, as § 35a needs). One without (all before 089, and every
+    # one typed on the Billing tab) stays one line, as before.
+    co_lines: dict[str, list] = {}
+    if cos:
+        for r in await pg.fetch(
+                "select * from change_order_lines where change_order_id = any($1::uuid[]) "
+                "order by position", [str(co["id"]) for co in cos]):
+            co_lines.setdefault(str(r["change_order_id"]), []).append(r)
+    for co in cos:
+        parts = co_lines.get(str(co["id"]))
+        if parts:
+            for p in parts:
+                lines.append({
+                    "position": len(lines) + 1,
+                    "kind": p["kind"],
+                    "description": f"Nachtrag {co['title']}: {p['description']}",
+                    # Verschnitt folded into the quantity, as for quote lines.
+                    "qty": float(p["qty"]) * (1 + float(p["waste_factor"] or 0)),
+                    "unit": p["unit"],
+                    "unit_price": p["unit_price"],
+                    "discount_pct": p["discount_pct"],
+                    **_co_treatment(co["vat_rate"]),
+                    "source_change_order_id": str(co["id"]),
+                })
+            continue
         lines.append({
-            "position": i,
+            "position": len(lines) + 1,
             "kind": co["kind"],
             "description": f"Nachtrag: {co['title']}",
             "qty": 1,
@@ -1031,6 +1198,16 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
             "source_change_order_id": str(co["id"]),
         })
     return lines
+
+
+async def accepted_skonto(pro_id: str, job_id: str) -> dict:
+    """The accepted quote's Skonto (migration 088), for the invoice draft."""
+    row = await pg.fetchrow(
+        "select skonto_pct, skonto_days from quotes "
+        " where job_id = $1 and pro_id = $2 and status = 'accepted'", job_id, pro_id)
+    if not row or row["skonto_pct"] is None or row["skonto_days"] is None:
+        return {}
+    return {"skonto_pct": row["skonto_pct"], "skonto_days": row["skonto_days"]}
 
 
 async def accepted_discount_pct(pro_id: str, job_id: str) -> float:
@@ -1140,6 +1317,10 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
         lines = [l for l in lines if l.get("source_change_order_id")]
         for i, l in enumerate(lines, start=1):
             l["position"] = i
+    else:
+        # Wave E P02 (calc_tool-07): a Regie quote is billed by the hours
+        # actually worked, from the job's time log.
+        lines = await _regie_from_time_log(pro_id, job_id, lines)
 
     # A visit from a Wartungsvertrag billed per visit: the contract's price is
     # the position. It was read by no code, so a completed visit produced an
@@ -1169,6 +1350,8 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
         discount_pct=(await accepted_discount_pct(pro_id, job_id)
                       if lines and not settled else None),
         service_date_start=start, service_date_end=end,
+        # The Skonto the customer was offered comes with it (calc_tool-11).
+        **(await accepted_skonto(pro_id, job_id) if lines and not settled else {}),
     )
     return await invoices_repo.get(pro_id, str(inv["id"]))
 
@@ -1187,9 +1370,67 @@ def _de_num(v) -> str:
     return f"{float(v):.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
+async def _regie_from_time_log(pro_id: str, job_id: str, lines: list[dict]) -> list[dict]:
+    """The invoice lines of a job whose accepted quote is in Regie mode, with
+    the quote's estimated hours replaced by the billable hours of the job's
+    time log (quote_model.regie_invoice_lines). Any other job: unchanged."""
+    mode = await pg.fetchval(
+        "select pricing_mode from quotes where job_id = $1 and pro_id = $2 "
+        "and status = 'accepted'", job_id, pro_id)
+    if mode != "regie" or not lines:
+        return lines
+    row = await pg.fetchrow(
+        "select coalesce(sum(seconds), 0) as s, min(started_at) as a, max(stopped_at) as b "
+        "from job_time_logs where job_id = $1 and billable", job_id)
+    if not row or not row["s"]:
+        return lines
+    a, b = _local_date(row["a"]), _local_date(row["b"])
+    span = None
+    if a and b:
+        span = a.strftime("%d.%m.%Y") if a == b else f"{a.strftime('%d.%m.')}–{b.strftime('%d.%m.%Y')}"
+    return quote_model.regie_invoice_lines(lines, int(row["s"]) / 3600, span)
+
+
+async def payment_plan_for_job(pro_id: str, job_id: str) -> dict:
+    """The accepted quote's Zahlungsplan (migration 088) with its amounts, for
+    the Abschlag form (calc_tool-12): each instalment, what it comes to gross
+    and whether it has been billed. The Abschläge are matched to the plan in
+    order: with two issued Abschlagsrechnungen the first two Abschlag
+    instalments count as billed. The instalment due "nach Abnahme" is the
+    Schlussrechnung and is never drafted as an Abschlag."""
+    job = await pg.fetchrow(
+        "select id from jobs where id = $1 and pro_id = $2 and deleted_at is null",
+        job_id, pro_id)
+    if not job:
+        raise LookupError("Job not found")
+    q = await pg.fetchrow(
+        "select id, quote_number, gross_total, payment_plan, consumer_building_contract "
+        "from quotes where job_id = $1 and pro_id = $2 and status = 'accepted'",
+        job_id, pro_id)
+    if not q:
+        return {"quote_id": None, "steps": []}
+    q = _decode(dict(q))
+    plan = q.get("payment_plan") or []
+    issued = int(await pg.fetchval(
+        "select count(*) from invoices where job_id = $1 and type = 'abschlag' "
+        "and status <> 'draft' and cancelled_at is null", job_id) or 0)
+    rows = quote_model.plan_rows(q)
+    steps, k = [], 0
+    for i, (p, (_lbl, when, amt)) in enumerate(zip(plan, rows), start=1):
+        final = p.get("due") == "acceptance"
+        if not final:
+            k += 1
+        steps.append({"step": i, "label": p.get("label"), "pct": p.get("pct"),
+                      "due": p.get("due"), "due_label": when, "gross": amt,
+                      "final": final, "billed": (not final) and k <= issued})
+    return {"quote_id": str(q["id"]), "quote_number": q.get("quote_number"),
+            "steps": steps}
+
+
 async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
                                   percent: Optional[float] = None,
-                                  amount_gross: Optional[float] = None) -> dict:
+                                  amount_gross: Optional[float] = None,
+                                  plan_step: Optional[int] = None) -> dict:
     """An Abschlagsrechnung for a share of the contract.
 
     The share is taken from every part of the accepted quote in proportion —
@@ -1215,6 +1456,22 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
         job_id, pro_id)
     if not job:
         raise LookupError("Job not found")
+    # Wave E P02 (calc_tool-12): an instalment of the accepted quote's
+    # Zahlungsplan, at its share and under its name.
+    plan_label = None
+    if plan_step is not None:
+        if percent is not None or amount_gross is not None:
+            raise ValueError("Bitte entweder eine Rate des Zahlungsplans oder einen "
+                             "Prozentsatz bzw. Betrag angeben.")
+        steps = (await payment_plan_for_job(pro_id, job_id))["steps"]
+        step = next((s for s in steps if s["step"] == plan_step), None)
+        if not step:
+            raise ValueError("Diese Rate gibt es im Zahlungsplan des Angebots nicht.")
+        if step["final"]:
+            raise ValueError("Die Rate nach Abnahme ist die Schlussrechnung, keine "
+                             "Abschlagsrechnung.")
+        percent = float(step["pct"])
+        plan_label = str(step["label"] or "").strip() or None
     if (percent is None) == (amount_gross is None):
         raise ValueError("Bitte entweder einen Prozentsatz oder einen Betrag angeben.")
 
@@ -1239,7 +1496,7 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
         for l in await pg.fetch(
                 "select kind::text as kind, tax_treatment::text as tax_treatment, "
                 "vat_rate, net_amount from quote_lines where quote_id = $1 "
-                "and (is_selected or not is_optional)", quote["id"]):
+                "and quote_line_counts(is_optional, is_selected, alt_group, contingent)", quote["id"]):
             key = (l["kind"], l["tax_treatment"], Decimal(str(l["vat_rate"])))
             g = groups.setdefault(key, {"net": Decimal(0)})
             g["net"] += money(Decimal(str(l["net_amount"])) * keep)
@@ -1274,6 +1531,8 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
         for i, ((kind, treatment, rate), g) in enumerate(sorted(
                 groups.items(), key=lambda kv: (-kv[0][2], kv[0][0])), start=1):
             desc = f"{n}. Abschlag: {pct_txt} % der Auftragssumme{ref}"
+            if plan_label:
+                desc = f"{n}. Abschlag ({plan_label}): {pct_txt} % der Auftragssumme{ref}, lt. Zahlungsplan"
             if multi:
                 desc += f" – {KIND_LABELS.get(kind, kind)}, {_de_num(rate)} % USt"
             lines.append({

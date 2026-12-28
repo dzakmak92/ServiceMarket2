@@ -15,6 +15,7 @@ import copy
 import json
 import shutil
 import subprocess
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -57,7 +58,9 @@ def test_dead_and_unsourced_pages_are_gone():
                  "daibau.at/baukostenrechner/gartengestaltung",
                  "daibau.at/baukostenrechner/fliesenlegerarbeiten",
                  "daibau.at/baukostenrechner/bodenbelaege", "my-hammer.at"):
-        assert not any(dead in u for u in urls), dead
+        # Wave E P12: a dead path, not every path it starts (daibau's live
+        # ".../fassaden", opened 24.12.2026, is not the dead ".../fassade").
+        assert not any(re.search(re.escape(dead) + r"(?![\w-])", u) for u in urls), dead
 
 
 @pytest.mark.parametrize("key", sorted(JOBS))

@@ -166,7 +166,8 @@ async def suggest_contract(quote_id: str = Query(...), user: dict = Depends(get_
     country = await repo.pro_country(pro_id)
     return {"quote_id": quote_id, "status": quote.get("status"),
             "suggestions": recurring_offer.suggest(dict(quote), positions,
-                                                   today=local_time.today(country))}
+                                                   today=local_time.today(country),
+                                                   country=country)}
 
 
 @router.get("/{contract_id}")
