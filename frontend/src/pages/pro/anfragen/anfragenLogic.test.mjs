@@ -82,6 +82,15 @@ ok('price box: shown, unknown, site visit, none', () => {
   assert.equal(priceState({ shown: null, recomputed: null, price_available: false }).kind, 'visit');
   assert.equal(priceState({ job_key: 'maler.x', answers: { a: 1 } }).kind, 'none');
   assert.equal(priceState(null).kind, 'none');
+  assert.equal(s.rough, false);
+});
+
+ok('price box: a job priced only after a site visit reads as a rough guide', () => {
+  const r = priceState({ shown: { low_gross: 4500, high_gross: 8800 }, site_visit_required: true });
+  assert.deepEqual([r.kind, r.rough], ['shown', true]);
+  const u = priceState({ shown: null, recomputed: { low_gross: 4500, high_gross: 8800 }, site_visit_required: true });
+  assert.deepEqual([u.kind, u.rough], ['unknown', true]);
+  assert.equal(priceState({ price_available: false, site_visit_required: true }).kind, 'visit');
 });
 
 ok('prefill only with a job and at least one answer', () => {

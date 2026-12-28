@@ -40,6 +40,8 @@
 
   var TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   var CACHE_PREFIX = 'sm-rechner:';
+  /* The word in the consent text that links to the privacy policy. */
+  var PRIVACY_WORD = { de: 'datenschutzerklärung', en: 'privacy policy' };
 
   /* ------------------------------------------------------------------ text */
 
@@ -114,6 +116,8 @@
       reference: 'Ihre Anfragenummer',
       thanks_photos: 'Damit es schneller geht, halten Sie diese Fotos bereit:',
       your_estimate: 'Ihre Schätzung',
+      rough_label: 'Grober Richtwert',
+      rough_visit: 'Der genaue Preis steht erst nach einer Besichtigung fest.',
       price_visit: 'Preis nach Besichtigung',
       restart: 'Neue Berechnung starten',
       phone_l: 'Telefon',
@@ -129,6 +133,7 @@
       wait_few: 'ein paar Minuten',
       wait_min: 'etwa {n} Minuten',
       wait_one: 'etwa einer Minute',
+      wait_hour: 'etwa einer Stunde',
       wait_hours: 'etwa {n} Stunden',
       err_server: 'Da ist etwas schiefgegangen. Bitte versuchen Sie es gleich noch einmal.',
       err_estimate: 'Der Preis konnte gerade nicht berechnet werden.',
@@ -209,6 +214,8 @@
       reference: 'Your reference',
       thanks_photos: 'To speed things up, have these photos ready:',
       your_estimate: 'Your estimate',
+      rough_label: 'Rough guide price',
+      rough_visit: 'The exact price can only be set after a site visit.',
       price_visit: 'Price after a site visit',
       restart: 'Start a new estimate',
       phone_l: 'Phone',
@@ -224,6 +231,7 @@
       wait_few: 'a few minutes',
       wait_min: 'about {n} minutes',
       wait_one: 'about a minute',
+      wait_hour: 'about an hour',
       wait_hours: 'about {n} hours',
       err_server: 'Something went wrong. Please try again shortly.',
       err_estimate: 'The price could not be calculated just now.',
@@ -241,8 +249,13 @@
     en: { m2: 'm²', m3: 'm³', lfm: 'm', m: 'm', stk: 'pcs', st: 'pcs', h: 'h', kg: 'kg', t: 't', psch: '', jahr: '' }
   };
 
+  /* A value that already ends in "." (a business called "Strom e.U.") does
+     not get a second full stop from the sentence around it. */
   function fmt(s, vars) {
-    return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ''; });
+    return String(s).replace(/\{(\w+)\}(\.?)/g, function (_, k, dot) {
+      var v = vars && vars[k] != null ? String(vars[k]) : '';
+      return v + (dot && /\.$/.test(v) ? '' : dot);
+    });
   }
 
   /* --------------------------------------------------------------- helpers */
@@ -498,6 +511,8 @@
     '@media (min-width:480px){.price{font-size:36px}}',
     '.price.visit{font-size:24px}',
     '.vat{font-size:14px;color:#4a535e;margin-top:2px}',
+    '.res .rough{display:inline-block;font-size:12.5px;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:var(--acc-ink);margin-top:6px}',
+    '.res .rv{font-size:15px;font-weight:600;color:#14181d;margin-top:10px}',
     '.res .ic{width:40px;height:40px;margin:2px auto 6px;fill:none;stroke:var(--acc-ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '.res .vb{font-size:15px;color:#3b434c;margin-top:8px;text-align:left}',
     '.inc{margin-top:18px}',
@@ -654,7 +669,9 @@
   Widget.prototype.warnOrigin = function () {
     if (this.warned) return;
     this.warned = true;
-    var host = window.location.hostname.replace(/^www\./, '');
+    // As the settings page wants it: without www, with the port if there is
+    // one (localhost:8080, 192.168.0.5:3000).
+    var host = window.location.hostname.replace(/^www\./, '') + (window.location.port ? ':' + window.location.port : '');
     if (window.console && console.warn) {
       console.warn('[ServiceMarket Anfragen-Rechner] Der Rechner "' + this.key + '" antwortet dieser Website (' +
         window.location.origin + ') nicht. Meist fehlt die Domain: in ServiceMarket unter Einstellungen → Anfragen-Rechner → ' +
@@ -670,7 +687,8 @@
     var s = e && e.retryAfter;
     if (!s || !isFinite(s) || s <= 0) return t.wait_few;
     if (s <= 90) return t.wait_one;
-    if (s < 5400) return fmt(t.wait_min, { n: Math.ceil(s / 60) });
+    if (s < 3300) return fmt(t.wait_min, { n: Math.ceil(s / 60) });
+    if (s <= 5400) return t.wait_hour;
     return fmt(t.wait_hours, { n: Math.ceil(s / 3600) });
   };
 
@@ -816,6 +834,17 @@
   /* The estimator could not put a number on these answers (site visit
      needed, out of range, missing data): a 422 from /estimate, or an answer
      without a usable range, or one that says so. */
+  /* A range for a job the catalogue prices only after a site visit (a
+     façade, a roof): shown, but as a rough guide, never as "the" price. */
+  Widget.prototype.isRough = function () {
+    var est = this.state.estimate;
+    return !!(est && est.site_visit_required) && !this.needsVisit();
+  };
+
+  Widget.prototype.estimateLabel = function () {
+    return this.isRough() ? this.t.rough_label : this.t.your_estimate;
+  };
+
   Widget.prototype.needsVisit = function () {
     var s = this.state;
     var e = s.estimateError;
@@ -1243,6 +1272,7 @@
     var t = this.t;
     var est = s.estimate;
     var visit = this.needsVisit();
+    var rough = this.isRough();
     var kids = [el('h3', { class: 'h', tabindex: '-1', 'data-focus-heading': '', text: visit ? t.visit_title : t.result_title })];
 
     if (!est && !visit) {
@@ -1273,8 +1303,10 @@
     } else {
       kids.push(el('div', { class: 'res', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, [
         el('p', { class: 'job', text: (s.job && s.job.label) || '' }),
+        rough ? el('span', { class: 'rough', 'data-rough': '', text: t.rough_label }) : null,
         el('strong', { class: 'price', text: this.rangeText(est) }),
-        el('p', { class: 'vat', text: est.vat_note || t.incl_vat })
+        el('p', { class: 'vat', text: est.vat_note || t.incl_vat }),
+        rough ? el('p', { class: 'rv', text: t.rough_visit }) : null
       ]));
       var inc = (est.includes || []).filter(function (x) { return typeof x === 'string' && x.trim(); });
       if (inc.length) {
@@ -1431,11 +1463,23 @@
     };
 
     var consentText = cfg.consent_text || fmt(t.consent_default, { biz: biz });
-    var consentLabel = el('span', null, [consentText + ' ']);
-    if (cfg.privacy_url) {
-      consentLabel.appendChild(el('a', { href: cfg.privacy_url, target: '_blank', rel: 'noopener noreferrer' }, [
-        t.privacy, el('span', { class: 'sr', text: ' ' + t.opens_new })
-      ]));
+    var consentLabel = el('span', null, []);
+    var privacyLink = function (label) {
+      return el('a', { href: cfg.privacy_url, target: '_blank', rel: 'noopener noreferrer' }, [
+        label, el('span', { class: 'sr', text: ' ' + t.opens_new })
+      ]);
+    };
+    // The server's text ends "… in der Datenschutzerklärung." : that word
+    // becomes the link, so the policy is named once, not twice.
+    var at = cfg.privacy_url ? consentText.toLowerCase().lastIndexOf(PRIVACY_WORD[this.lang] || PRIVACY_WORD.de) : -1;
+    if (at >= 0) {
+      var wlen = (PRIVACY_WORD[this.lang] || PRIVACY_WORD.de).length;
+      consentLabel.appendChild(document.createTextNode(consentText.slice(0, at)));
+      consentLabel.appendChild(privacyLink(consentText.slice(at, at + wlen)));
+      consentLabel.appendChild(document.createTextNode(consentText.slice(at + wlen)));
+    } else {
+      consentLabel.appendChild(document.createTextNode(consentText + ' '));
+      if (cfg.privacy_url) consentLabel.appendChild(privacyLink(t.privacy));
     }
 
     var contactErr = er.contact ? 'c-contact-err' : null;
@@ -1488,7 +1532,7 @@
     var est = s.estimate;
     var summary = el('div', { class: 'sum' }, [
       el('b', { text: (s.job && s.job.label) || '' }),
-      el('span', { text: est && !this.needsVisit() ? t.your_estimate + ': ' + this.rangeText(est) : t.price_visit })
+      el('span', { text: est && !this.needsVisit() ? this.estimateLabel() + ': ' + this.rangeText(est) : t.price_visit })
     ]);
 
     setTimeout(function () { self.ensureTurnstile(); }, 0);
@@ -1602,7 +1646,8 @@
       s.submitted = {
         name: body.name,
         reference: (r && (r.reference || r.ref)) || null,
-        range: s.estimate && !self.needsVisit() ? self.rangeText(s.estimate) : null
+        range: s.estimate && !self.needsVisit() ? self.rangeText(s.estimate) : null,
+        rangeLabel: self.estimateLabel()
       };
       self.resetTurnstile();
       self.go('done');
@@ -1653,7 +1698,7 @@
     }
     kids.push(el('div', { class: 'sum' }, [
       el('b', { text: (s.job && s.job.label) || '' }),
-      el('span', { text: sub.range ? t.your_estimate + ': ' + sub.range : t.price_visit })
+      el('span', { text: sub.range ? (sub.rangeLabel || t.your_estimate) + ': ' + sub.range : t.price_visit })
     ]));
     kids.push(this.contactBlock(t.reach_q));
     if (s.photos.length) {

@@ -239,6 +239,9 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
               <p className="text-[12.5px] text-ink-muted mt-1" data-testid="anf-price-unknown">{t('anf_price_unknown')}</p>
             </>
           )}
+          {(price.kind === 'shown' || price.kind === 'unknown') && price.rough && (
+            <p className="text-[13px] font-medium text-ink mt-1.5" data-testid="anf-price-rough">{t('anf_price_rough')}</p>
+          )}
           {price.kind === 'visit' && (
             <p className="text-[14px] text-ink" data-testid="anf-price-visit">{t('anf_price_visit')}</p>
           )}

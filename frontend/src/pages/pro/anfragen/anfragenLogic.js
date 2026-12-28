@@ -120,17 +120,20 @@ export function groupLeads(leads, now = new Date()) {
  *   unknown  – the visitor's range is unknown; the server's recomputed one
  *   visit    – could not be priced: "Preis nach Besichtigung"
  *   none     – nothing was priced (a lead typed in by hand)
+ * `rough` on shown/unknown: the job is priced only after a site visit, so
+ * the range is a rough guide ("grober Richtwert").
  */
 export function priceState(estimate) {
   if (!estimate) return { kind: 'none' };
+  const rough = !!estimate.site_visit_required;
   const sh = estimate.shown;
   if (sh && sh.low_gross != null && sh.high_gross != null) {
     return { kind: 'shown', low: sh.low_gross, high: sh.high_gross,
-             at: sh.iat ? new Date(sh.iat * 1000) : null };
+             at: sh.iat ? new Date(sh.iat * 1000) : null, rough };
   }
   const rc = estimate.recomputed;
   if (rc && rc.low_gross != null && rc.high_gross != null) {
-    return { kind: 'unknown', low: rc.low_gross, high: rc.high_gross, at: null };
+    return { kind: 'unknown', low: rc.low_gross, high: rc.high_gross, at: null, rough };
   }
   if (estimate.price_available === false) return { kind: 'visit' };
   return { kind: 'none' };
