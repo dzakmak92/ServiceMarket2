@@ -44,7 +44,14 @@ select j.id::text as id, j.job_number, j.title, j.status::text as status, j.sour
        c.id::text as customer_id, c.name as customer_name, c.company_name,
        c.email::text as customer_email, c.phone as customer_phone, c.city as customer_city,
        m.name as merge_name, m.company_name as merge_company,
-       e.job_key as est_job_key, e.total_low, e.total_high
+       e.job_key as est_job_key, e.total_low, e.total_high,
+       -- The rule of jobs_repo._refuse_if_addressed: a customer who was sent
+       -- a quote or an invoice on this job stays its customer.
+       (j.customer_id is not null and (
+          exists (select 1 from quotes q where q.job_id = j.id and q.pro_id = j.pro_id
+                     and q.customer_id = j.customer_id and q.status <> 'draft')
+          or exists (select 1 from invoices i where i.job_id = j.id and i.pro_id = j.pro_id
+                        and i.customer_id = j.customer_id and i.status <> 'draft'))) as customer_locked
   from jobs j
   left join customers c on c.id = j.customer_id and c.pro_id = j.pro_id
   left join customers m on m.id = j.lead_merge_customer_id and m.pro_id = j.pro_id
@@ -58,7 +65,12 @@ select j.id::text as id, j.job_number, j.title, j.status::text as status, j.sour
 
 
 def _merge(r: dict) -> Optional[dict]:
+    """The suggested existing customer, unless the merge could not be done
+    any more: the lead's customer already received a quote or an invoice
+    on this job (it would answer 409 customer_locked)."""
     if not r.get("merge_customer_id") or not (r.get("merge_name") or r.get("merge_company")):
+        return None
+    if r.get("customer_locked"):
         return None
     p = payload_json(r.get("lead_payload"))
     match = ((p.get("merge_suggestion") or {}).get("match")) or []
@@ -90,13 +102,19 @@ def _range(p: dict) -> Optional[dict]:
 def _row(r: dict) -> dict:
     p = payload_json(r.get("lead_payload"))
     job_key = p.get("job_key") or r.get("est_job_key")
+    typed = (p.get("contact") or {}) if not r.get("customer_id") else {}
     return {
         "id": r["id"], "job_number": r["job_number"], "title": r["title"],
+        # What the visitor was told ("A-7KQ2MX"); null for leads not from the widget.
+        "reference": p.get("reference"),
         "status": r["status"], "source": r["source"],
         "via_calculator": (r.get("source_ref") or "").startswith("rechner:"),
+        # A declined website enquiry may have lost its customer record (see
+        # decline); its row still names the person from what they typed.
         "customer": {"id": r.get("customer_id"),
-                     "name": r.get("company_name") or r.get("customer_name"),
-                     "email": r.get("customer_email"), "phone": r.get("customer_phone")},
+                     "name": r.get("company_name") or r.get("customer_name") or typed.get("name"),
+                     "email": r.get("customer_email") or typed.get("email"),
+                     "phone": r.get("customer_phone") or typed.get("phone")},
         "leistung": ({"job_key": job_key, "label": p.get("job_label") or _job_label(job_key)}
                      if job_key else None),
         "city": r.get("site_city") or r.get("customer_city"),
@@ -105,6 +123,7 @@ def _row(r: dict) -> dict:
         "seen_at": r.get("lead_seen_at"), "is_new": r["status"] == "lead" and not r.get("lead_seen_at"),
         "declined_at": r.get("lead_declined_at"), "decline_reason": r.get("lead_decline_reason"),
         "merge_suggestion": _merge(r),
+        "customer_locked": bool(r.get("customer_locked")),
     }
 
 
@@ -219,24 +238,44 @@ class DeclineIn(BaseModel):
     reason: Optional[str] = Field(default=None, max_length=500)
 
 
+def _not_a_lead(what: str) -> HTTPException:
+    return HTTPException(409, detail={"code": "not_a_lead",
+                                      "message": f"Nur offene Anfragen können {what} werden."})
+
+
 @router.post("/{job_id}/decline")
 async def decline(job_id: str, body: DeclineIn, user: dict = Depends(get_current_user)):
     """Ablehnen: the lead is cancelled and leaves the open list (`declined`
-    filter). Only a job that is still a lead."""
+    filter). Only a job that is still a lead.
+
+    Status and decline stamp change in one statement (one transaction), so
+    the lead is never cancelled without the stamp that puts it under
+    "Abgelehnt". A website enquiry's own customer record is deleted with it
+    when nothing else uses it: nobody asked for that record but the
+    visitor, and the Akte keeps what they typed in lead_payload."""
     pro_id = await require_pro_id(user)
     r = await _lead_row(pro_id, job_id)
     if r["status"] != "lead":
-        raise HTTPException(409, detail={"code": "not_a_lead",
-                                         "message": "Nur offene Anfragen können abgelehnt werden."})
-    try:
-        await jobs_repo.set_status(pro_id, job_id, "cancelled")
-    except (LookupError, ValueError) as exc:
-        raise HTTPException(409, str(exc)) from exc
+        raise _not_a_lead("abgelehnt")
     reason = (body.reason or "").strip() or None
-    await pg.execute(
-        "update jobs set lead_declined_at = now(), lead_decline_reason = $3, "
-        "lead_seen_at = coalesce(lead_seen_at, now()) where id = $1 and pro_id = $2",
-        job_id, pro_id, reason)
+    p = payload_json(r.get("lead_payload"))
+    created = p.get("customer_created_id")
+    async with pg.transaction() as con:
+        # lead → cancelled is an allowed move (jobs_repo.TRANSITIONS); the
+        # status predicate makes a second, parallel decline a 409.
+        done = await con.fetchrow(
+            "update jobs set status = 'cancelled'::job_status, lead_declined_at = now(), "
+            "       lead_decline_reason = $3, lead_seen_at = coalesce(lead_seen_at, now()) "
+            " where id = $1 and pro_id = $2 and deleted_at is null and status = 'lead' "
+            "returning customer_id::text as customer_id", job_id, pro_id, reason)
+        if not done:
+            raise _not_a_lead("abgelehnt")
+        old = done["customer_id"]
+        deleted = None
+        if r["source"] == "web" and old and created == old:
+            deleted = await _delete_if_unused(old, pro_id, con=con, detach_job=job_id)
+    if old and not deleted:
+        await customers_repo.refresh_rollups(old)
     return _row(await _lead_row(pro_id, job_id))
 
 
@@ -252,8 +291,7 @@ async def merge_customer(job_id: str, body: MergeIn, user: dict = Depends(get_cu
     pro_id = await require_pro_id(user)
     r = await _lead_row(pro_id, job_id)
     if r["status"] != "lead":
-        raise HTTPException(409, detail={"code": "not_a_lead",
-                                         "message": "Nur offene Anfragen können zusammengeführt werden."})
+        raise _not_a_lead("zusammengeführt")
     target = await customers_repo.get(pro_id, body.customer_id) if _uuid(body.customer_id) else None
     if not target:
         raise HTTPException(404, "Customer not found")
@@ -262,6 +300,9 @@ async def merge_customer(job_id: str, body: MergeIn, user: dict = Depends(get_cu
         return {"job_id": job_id, "customer_id": old, "deleted_customer_id": None}
     try:
         await jobs_repo.update(pro_id, job_id, {"customer_id": str(target["id"])})
+    except jobs_repo.CustomerLocked as exc:
+        # The enquiry's customer already received a quote or an invoice on it.
+        raise HTTPException(409, detail={"code": "customer_locked", "message": str(exc)}) from exc
     except (LookupError, ValueError) as exc:
         raise HTTPException(409, str(exc)) from exc
     await pg.execute("update jobs set lead_merge_customer_id = null where id = $1 and pro_id = $2",
@@ -273,19 +314,44 @@ async def merge_customer(job_id: str, body: MergeIn, user: dict = Depends(get_cu
     return {"job_id": job_id, "customer_id": str(target["id"]), "deleted_customer_id": deleted}
 
 
-async def _delete_if_unused(customer_id: str, pro_id: str) -> Optional[str]:
+_DELETE_UNUSED_SQL = """
+delete from customers c where c.id = $1 and c.pro_id = $2
+   and not exists (select 1 from jobs j where j.customer_id = c.id)
+   and not exists (select 1 from quotes q where q.customer_id = c.id)
+   and not exists (select 1 from invoices i where i.customer_id = c.id)
+returning c.id::text
+"""
+
+
+class _Keep(Exception):
+    """The record is still used; undo the detach."""
+
+
+async def _delete_if_unused(customer_id: str, pro_id: str, *, con=None,
+                            detach_job: Optional[str] = None) -> Optional[str]:
     """Delete the record an enquiry created, if nothing refers to it any
-    more. Anything else still pointing at it (a restrict key) keeps it."""
+    more. Anything else still pointing at it (a restrict key) keeps it.
+
+    With `con`, inside the caller's transaction, in a savepoint: a record
+    that is still used is simply kept and the caller's work stands. With
+    `detach_job`, that job (of this business) lets go of the record first;
+    when the record is kept, the job keeps it too."""
+    if con is None:
+        try:
+            return await pg.fetchval(_DELETE_UNUSED_SQL, customer_id, pro_id)
+        except Exception:  # noqa: BLE001 — a kept duplicate is harmless; the move is done
+            return None
     try:
-        return await pg.fetchval(
-            """
-            delete from customers c where c.id = $1 and c.pro_id = $2
-               and not exists (select 1 from jobs j where j.customer_id = c.id)
-               and not exists (select 1 from quotes q where q.customer_id = c.id)
-               and not exists (select 1 from invoices i where i.customer_id = c.id)
-            returning c.id::text
-            """, customer_id, pro_id)
-    except Exception:  # noqa: BLE001 — a kept duplicate is harmless; the move is done
+        async with con.transaction():                # savepoint
+            if detach_job:
+                await con.execute(
+                    "update jobs set customer_id = null where id = $1 and pro_id = $2 "
+                    "and customer_id = $3", detach_job, pro_id, customer_id)
+            gone = await con.fetchval(_DELETE_UNUSED_SQL, customer_id, pro_id)
+            if not gone:
+                raise _Keep()
+            return gone
+    except Exception:  # noqa: BLE001 — still used (or refused by a key): keep it
         return None
 
 

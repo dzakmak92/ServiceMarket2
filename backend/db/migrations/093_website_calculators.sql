@@ -29,7 +29,9 @@
 -- 3. jobs gains the lead inbox fields: lead_payload (answers, shown and
 --    recomputed range, consent record, contact as typed; jsonb because the
 --    answers are per job type), lead_seen_at ("neu" until the Betrieb opens
---    it), lead_declined_at / lead_decline_reason, lead_merge_customer_id (an
+--    it; leads that already exist when the column is added count as seen,
+--    so an old backlog does not all turn up as new), lead_declined_at /
+--    lead_decline_reason, lead_merge_customer_id (an
 --    existing customer the enquiry probably belongs to: a suggestion, never
 --    merged automatically) and lead_submission_id (the widget's idempotency
 --    key; a resubmit returns the same job).
@@ -112,7 +114,23 @@ comment on table calculator_hits is
   'Rate limit of the Anfragen-Rechner. ip_hash is a salted SHA-256, never the address. Purged after 2 days (migration 093).';
 
 alter table jobs add column if not exists lead_payload jsonb;
-alter table jobs add column if not exists lead_seen_at timestamptz;
+-- lead_seen_at: added once, and the leads that exist at that moment are
+-- marked seen (when they came in), so the inbox does not open with an old
+-- backlog all flagged "neu". Only when the column is new: a second run never
+-- touches a lead that arrived since. The jobs_updated trigger is held for
+-- that one update, so the backfill does not make every old lead look edited.
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = current_schema() and table_name = 'jobs'
+                    and column_name = 'lead_seen_at') then
+    alter table jobs add column lead_seen_at timestamptz;
+    alter table jobs disable trigger jobs_updated;
+    update jobs set lead_seen_at = coalesce(lead_captured_at, created_at)
+     where status = 'lead' and lead_seen_at is null;
+    alter table jobs enable trigger jobs_updated;
+  end if;
+end $$;
 alter table jobs add column if not exists lead_declined_at timestamptz;
 alter table jobs add column if not exists lead_decline_reason text;
 alter table jobs add column if not exists lead_merge_customer_id uuid
