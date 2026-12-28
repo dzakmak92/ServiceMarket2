@@ -1,12 +1,23 @@
-from schema import JobType as J, Operation as Op
+from schema import JobType as J, Operation as Op, Question as Q
+from gebaeude_forms import GEBAEUDE_FORMS as GF
 
 # ══ Bauen & Renovieren (1,224 businesses — largest building group) ════
 BAUEN = [
+    # inn-12: tragend vs nichttragend is the driver (sanier.de 27.10.2025,
+    # netto: labour from 80 EUR/m² non-bearing, from 400 bearing; example
+    # 2 m² bearing 1,350 EUR without Statiker and disposal). AT says Pölzung.
     J(key="maurer.durchbruch", trade="maurer", group="Bauen & Renovieren",
       segment="Maurer & Betonbau", label_de="Wanddurchbruch mit Sturz", unit="Stk",
       setup_hours=(1.5, 2.5), typical_size=(1, 1),
       market_band_at=(900, 2600), market_band_de=(950, 2800), band_basis="total",
-      confidence="medium", note_keys=["statik_pflicht", "staub", "abtransport"],
+      confidence="low",
+      note_keys=["staub", "abtransport"],
+      guided_form=[
+          Q("wand", "Wand", "choice", affects="variant",
+            options=[("tragend", "Tragende Wand"), ("nichttragend", "Nichttragende Wand")],
+            default="tragend",
+            note_if={"tragend": "statik_pflicht", "nichttragend": "statik_nicht_tragend"}),
+      ],
       operations=[
           Op("statik", "Abstützung stellen", "Stk", (1.5, 3.0)),
           Op("durchbruch", "Durchbruch herstellen", "Stk", (4.0, 8.0),
@@ -19,7 +30,7 @@ BAUEN = [
     J(key="maurer.wand_mauern", trade="maurer", group="Bauen & Renovieren",
       segment="Maurer & Betonbau", label_de="Wand mauern (nichttragend)", unit="m2",
       setup_hours=(1.0, 2.0), typical_size=(6, 25),
-      market_band_at=(55, 110), market_band_de=(55, 115), confidence="medium",
+      market_band_at=(55, 110), market_band_de=(55, 115), confidence="low",
       note_keys=["statik_nicht_tragend"],
       operations=[
           Op("mauern", "Mauerwerk herstellen", "m2", (0.40, 0.68),
@@ -29,47 +40,84 @@ BAUEN = [
       ]),
     J(key="metallbau.gelaender", trade="metallbau", group="Bauen & Renovieren",
       segment="Metallbau", label_de="Geländer fertigen und montieren", unit="lfm",
-      setup_hours=(1.5, 3.0), typical_size=(3, 15),
-      market_band_at=(180, 480), market_band_de=(190, 520), confidence="low",
+      # geb-11: the Aufmaß is one visit per job, not 0.10-0.20 h per metre;
+      # it moves into the setup (1-2 h on top of the 1.5-3 h). A railing
+      # fitted to a finished slab makes no dust to protect against (geb-10).
+      messy=False, setup_label_de="Anfahrt, Aufmaß vor Ort und Einrichten",
+      setup_hours=(2.5, 5.0), typical_size=(3, 15),
+      # clean-invoice.com "Kosten und Kalkulation Metallbau" (11.02.2026, DE):
+      # Stahl verzinkt 200-350 EUR/lfm at the default answer; Edelstahl
+      # 350-600 and Glas +100-200 are reached through `mb_ausfuehrung`. AT has
+      # no source; the DE band is used for both and the job stays "low".
+      market_band_at=(200, 350), market_band_de=(200, 350), confidence="low",
       note_keys=["aufmass_vor_fertigung", "absturzsicherung_norm"],
+      guided_form=GF["metallbau.gelaender"],
       operations=[
-          Op("aufmass", "Aufmaß vor Ort", "lfm", (0.10, 0.20)),
           Op("fertigung", "Fertigung in der Werkstatt", "lfm", (1.2, 2.4),
              material_per_unit=(70, 160)),
           Op("montage", "Montage und Verankerung", "lfm", (0.6, 1.2)),
       ]),
     J(key="geruest.standard", trade="geruest", group="Bauen & Renovieren",
       segment="Gerüstbau", label_de="Fassadengerüst (Auf-/Abbau + 4 Wochen)",
-      unit="m2", setup_hours=(1.5, 3.0), typical_size=(80, 300),
-      market_band_at=(6, 14), market_band_de=(6, 15), confidence="medium",
+      # geb-14, per the review (jobs.md §11): no protective setup for a
+      # scaffold (messy False); the fixed block is the lorry and the crew's
+      # drive (4-7 h), and DE has the 1,200 EUR minimum (schema.py).
+      unit="m2", messy=False, setup_label_de="Transport und Anfahrt",
+      setup_hours=(4.0, 7.0), typical_size=(80, 300),
+      # meister-job.de "Was kostet ein Baugerüst" (02.09.2026, net example):
+      # 5-9 EUR/m² incl. Auf-/Abbau and 4 weeks, worked example 8.50; the
+      # review's DE band 6-11. expert-zoom AT 2026 (search extract): 150 m²
+      # ≈ 13-16 EUR/m²; the review's AT band 8-15.
+      market_band_at=(8, 15), market_band_de=(6, 11), confidence="medium",
       note_keys=["standzeit", "genehmigung_strasse"],
+      guided_form=GF["geruest.standard"],
       operations=[
-          Op("aufbau", "Gerüst aufbauen", "m2", (0.05, 0.09)),
+          Op("aufbau", "Gerüst aufbauen", "m2", (0.05, 0.08)),
           Op("miete", "Gerüstmiete 4 Wochen", "m2", (0.0, 0.0), kind="material",
-             material_per_unit=(2.20, 4.50)),
-          Op("abbau", "Gerüst abbauen", "m2", (0.03, 0.06)),
+             material_per_unit=(1.50, 3.00)),
+          Op("abbau", "Gerüst abbauen", "m2", (0.03, 0.05)),
       ]),
-    J(key="schluessel.tueroeffnung", messy=False, emergency_capable=True,
+    # Priced as AK Wien surveys it: one price per opening, and the time of
+    # day and the lock as surcharges on that price (svc-03, mon-05; the
+    # uplifts and their sources are in pricing.py). It is deliberately not
+    # `emergency_capable`: the Notdienst hourly rate on every hour priced a
+    # night opening at 359 EUR net against AK Wien's 145-160. The separate
+    # "Anfahrt" operation is gone (E8, rates-11): the setup line is already
+    # the Anfahrt, and the opening keeps the travel hours it carried, so the
+    # weekday price (117.27 EUR AT against AK Wien Ø 111 net) is unchanged.
+    J(key="schluessel.tueroeffnung", messy=False,
       trade="montage", group="Bauen & Renovieren",
       segment="Schlüsseldienst", label_de="Türöffnung (zugefallen)", unit="Stk",
       setup_hours=(0.8, 1.4), typical_size=(1, 1),
       market_band_at=(90, 250), market_band_de=(95, 280), band_basis="total",
-      confidence="medium", note_keys=["identitaetsnachweis", "nacht_zuschlag"],
+      confidence="medium",
+      note_keys=["identitaetsnachweis"],
       operations=[
-          Op("oeffnung", "Tür zerstörungsfrei öffnen", "Stk", (0.4, 1.0)),
-          Op("anfahrt", "Anfahrt", "Stk", (0.3, 0.7), kind="travel"),
+          Op("oeffnung", "Tür zerstörungsfrei öffnen", "Stk", (0.7, 1.7)),
+          # svc-10: only when the cylinder may be drilled out (`beschaedigung`
+          # = Nein). The review's figure: 0.2 h and the 25-80 EUR cylinder
+          # material `montage.schliesszylinder` prices.
+          Op("zylinder", "Neuer Schließzylinder nach Aufbohren", "Stk", (0.15, 0.25),
+             material_per_unit=(25, 80), optional=True),
       ]),
+    # inn-07: 406 EUR for one bank was labour at 2-3x the market. Per lfm
+    # now, from meister-job.de (02.09.2026, DE, Beispiel brutto): Naturstein
+    # innen 17-50 EUR/lfm material, Montage 21-45, Demontage und Entsorgung
+    # 20-25 EUR/lfm; two 1.5 m banks about 320 EUR brutto, 90 EUR/lfm net.
+    # Hours are those figures at the Maurer mid rate. 1.5 m stone of 3 cm at
+    # 25 cm depth is about 20 kg/lfm.
     J(key="steinmetz.fensterbank", trade="maurer", group="Bauen & Renovieren",
-      segment="Steinmetz", label_de="Fensterbank Naturstein tauschen", unit="Stk",
-      setup_hours=(0.8, 1.5), typical_size=(1, 6),
-      market_band_at=(180, 450), market_band_de=(190, 480), band_basis="total",
-      confidence="low", note_keys=["aufmass_vor_fertigung"],
+      segment="Steinmetz", label_de="Fensterbank Naturstein tauschen", unit="lfm",
+      setup_hours=(0.5, 0.8), typical_size=(1.5, 6),
+      market_band_at=(60, 140), market_band_de=(60, 140),
+      confidence="low",
+      note_keys=["aufmass_vor_fertigung"],
       operations=[
-          Op("demontage", "Alte Bank entfernen", "Stk", (0.5, 1.0),
-             debris_kg_per_unit=(25, 60)),
-          Op("platte", "Steinplatte nach Maß", "Stk", (0.0, 0.0), kind="material",
-             material_per_unit=(90, 240)),
-          Op("montage", "Versetzen und verfugen", "Stk", (1.0, 2.0)),
+          Op("demontage", "Alte Bank entfernen", "lfm", (0.28, 0.35),
+             debris_kg_per_unit=(15, 25)),
+          Op("platte", "Steinplatte nach Maß", "lfm", (0.0, 0.0), kind="material",
+             material_per_unit=(17, 50)),
+          Op("montage", "Versetzen und verfugen", "lfm", (0.33, 0.71)),
       ]),
 ]
 
@@ -81,24 +129,28 @@ TISCHLER = [
       unit="Stk", setup_hours=(0.6, 1.2), typical_size=(1, 5),
       market_band_at=(380, 850), market_band_de=(400, 900), band_basis="total",
       confidence="medium",
-      note_keys=["aufmass_vor_fertigung", "altgeraet_entsorgung",
+      # mon-10/mon-15: 1-2 h of fitting per door, not 4-8. Demontage 0.4-0.8,
+      # Montage 1.2-2.0, Anschluss 0.2-0.4 (the review's figures); default
+      # about 531 EUR net AT (clean-invoice complete 294-639 net).
+      note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung",
                  "element_enthalten"],
       operations=[
-          Op("demontage", "Alte Tür und Zarge ausbauen", "Stk", (0.8, 1.5),
+          Op("demontage", "Alte Tür und Zarge ausbauen", "Stk", (0.4, 0.8),
              debris_kg_per_unit=(30, 55)),
           Op("tuerblatt", "Türblatt und Zarge", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(180, 420)),
-          Op("montage", "Zarge setzen, Tür einhängen, justieren", "Stk", (2.0, 3.5)),
-          Op("anschluss", "Anschlussfugen schließen", "Stk", (0.4, 0.8),
+          Op("montage", "Zarge setzen, Tür einhängen, justieren", "Stk", (1.2, 2.0)),
+          Op("anschluss", "Anschlussfugen schließen", "Stk", (0.2, 0.4),
              material_per_unit=(8, 18)),
       ]),
     J(key="tischler.einbauschrank", trade="tischler", group="Möbel & Einrichtung",
       segment="Tischler & Schreiner", label_de="Einbauschrank nach Maß", unit="lfm",
-      setup_hours=(1.5, 3.0), typical_size=(2, 6),
+      # mon-14/mon-10: Aufmaß und Planung is once per job, 2-4 h, so it sits
+      # in the setup (1.5-3.0 + 2-4 h) rather than at 0.4-0.9 h per lfm.
+      setup_hours=(3.5, 7.0), typical_size=(2, 6),
       market_band_at=(650, 1600), market_band_de=(700, 1700), confidence="low",
       note_keys=["aufmass_vor_fertigung", "untergrund_eben"],
       operations=[
-          Op("aufmass", "Aufmaß und Planung", "lfm", (0.4, 0.9)),
           Op("korpus", "Korpus und Fronten", "lfm", (0.0, 0.0), kind="material",
              material_per_unit=(320, 800), waste_factor=0.06),
           Op("fertigung", "Fertigung", "lfm", (2.5, 5.0)),
@@ -119,21 +171,25 @@ KUECHE = [
       setup_hours=(1.5, 3.0), typical_size=(3, 8),
       market_band_at=(190, 420), market_band_de=(200, 450), confidence="medium",
       note_keys=["anschluesse_vorhanden", "wand_lot", "element_bauseits"],
+      # mon-10: labour 1.6-3.0 h/lfm in all (was 2.25-4.2), each operation
+      # scaled by the same 0.71; default about 274 EUR/lfm AT (Küchenstudio
+      # 200-350 gross, 168-294 net).
       operations=[
-          Op("unterschraenke", "Unterschränke stellen und ausrichten", "lfm", (0.75, 1.30)),
-          Op("oberschraenke", "Oberschränke montieren", "lfm", (0.55, 1.00)),
-          Op("arbeitsplatte", "Arbeitsplatte zuschneiden und montieren", "lfm", (0.65, 1.20),
+          Op("unterschraenke", "Unterschränke stellen und ausrichten", "lfm", (0.53, 0.93)),
+          Op("oberschraenke", "Oberschränke montieren", "lfm", (0.39, 0.71)),
+          Op("arbeitsplatte", "Arbeitsplatte zuschneiden und montieren", "lfm", (0.46, 0.86),
              material_per_unit=(60, 160), waste_factor=0.08),
-          Op("anschluss", "Geräte anschließen (E/Wasser)", "lfm", (0.30, 0.70)),
+          Op("anschluss", "Geräte anschließen (E/Wasser)", "lfm", (0.21, 0.50)),
       ]),
     J(key="kueche.demontage", trade="kueche", group="Küche", segment="Küchenbau",
       label_de="Alte Küche demontieren und entsorgen", unit="lfm",
       setup_hours=(0.8, 1.5), typical_size=(3, 8),
-      market_band_at=(55, 130), market_band_de=(58, 140), confidence="low",
+      market_band_at=(55, 130), market_band_de=(58, 140), confidence="medium",
       note_keys=["abtransport", "altgeraet_entsorgung"],
+      # mon-19: the "Entsorgung" operation (kind disposal, all zero) never
+      # produced a position; the Sperrmüll is priced on `demontage`.
       operations=[
           Op("demontage", "Küche demontieren", "lfm", (0.6, 1.1),
              debris_kg_per_unit=(55, 110), debris_type="sperrmuell"),
-          Op("entsorgung", "Entsorgung", "lfm", (0.0, 0.0), kind="disposal"),
       ]),
 ]

@@ -6,6 +6,7 @@ caller cannot address another tradesperson's task by guessing an id.
 """
 from __future__ import annotations
 
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Optional
 
 from db import pg
@@ -351,6 +352,61 @@ async def create_change_order(pro_id: str, job_id: str, data: dict) -> dict:
     payload["co_number"] = f"CO-{n + 1:02d}"
     sql, args = pg.build_insert("change_orders", payload)
     return await pg.fetchrow(sql, *args)
+
+
+# Wave E P02 (migration 089): a Nachtrag priced from the catalogue keeps its
+# positions. The fields a change_order_lines row takes.
+CO_LINE_FIELDS = ("position", "kind", "description", "qty", "unit", "unit_price",
+                  "waste_factor", "discount_pct", "rate_key", "job_key", "trade")
+
+
+async def create_priced_change_order(pro_id: str, job_id: str, data: dict,
+                                     lines: list[dict]) -> dict:
+    """A Nachtrag with its positions (POST /api/estimate/change-order).
+
+    `net_amount` is written as the lines' sum, each to the cent as the
+    generated column rounds it, in the same transaction as the lines, so the
+    figure the customer approves is the figure the positions add up to."""
+    await _guard(pro_id, job_id)
+    if not lines:
+        raise ValueError("Ein Nachtrag braucht mindestens eine Position.")
+    payload = {k: v for k, v in data.items() if k in CO_FIELDS and v is not None}
+    payload["net_amount"] = sum((co_line_net(ln) for ln in lines), Decimal("0"))
+    if payload["net_amount"] <= 0:
+        raise ValueError("Ein Nachtrag braucht einen Betrag über 0 €.")
+    payload["vat_rate"] = await _co_rate(pro_id, job_id, payload.get("vat_rate"))
+    payload["job_id"] = job_id
+    async with pg.transaction() as con:
+        n = int(await con.fetchval(
+            "select count(*) from change_orders where job_id = $1", job_id) or 0)
+        payload["co_number"] = f"CO-{n + 1:02d}"
+        sql, args = pg.build_insert("change_orders", payload)
+        co = dict(await con.fetchrow(sql, *args))
+        for i, ln in enumerate(lines, start=1):
+            row = {k: ln.get(k) for k in CO_LINE_FIELDS if ln.get(k) is not None}
+            row["position"] = i
+            row["change_order_id"] = co["id"]
+            sql, args = pg.build_insert("change_order_lines", row)
+            await con.execute(sql, *args)
+    co["lines"] = await change_order_lines(str(co["id"]))
+    return co
+
+
+def co_line_net(ln: dict) -> Decimal:
+    """A change_order_lines row's net_amount as the generated column computes
+    it: round(qty x (1 + waste) x unit price x (1 - discount), 2), half up
+    (numeric round), from the values as stored (qty to 3, price to 2 places)."""
+    D = Decimal
+    qty = D(str(ln.get("qty") or 0)).quantize(D("0.001"), ROUND_HALF_UP)
+    up = D(str(ln.get("unit_price") or 0)).quantize(D("0.01"), ROUND_HALF_UP)
+    w = D(str(ln.get("waste_factor") or 0)).quantize(D("0.0001"), ROUND_HALF_UP)
+    d = D(str(ln.get("discount_pct") or 0)).quantize(D("0.01"), ROUND_HALF_UP)
+    return (qty * (1 + w) * up * (1 - d / 100)).quantize(D("0.01"), ROUND_HALF_UP)
+
+
+async def change_order_lines(co_id: str) -> list[dict]:
+    return [dict(r) for r in await pg.fetch(
+        "select * from change_order_lines where change_order_id = $1 order by position", co_id)]
 
 
 async def update_change_order(pro_id: str, job_id: str, co_id: str,

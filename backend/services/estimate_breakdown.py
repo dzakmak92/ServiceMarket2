@@ -19,12 +19,14 @@ most options needs eight runs, so the whole block costs under half a
 millisecond. That is why this is done on the server in one request rather
 than by the phone firing eight.
 
-**Only the questions that actually move the price appear here.** That is
-`condition`, `access` and the quantity — the same set the estimator reports
-in `answers_applied`. Questions declared `affects="variant"` are recorded and
-attach notes but the arithmetic does not read them, so listing them would
-produce a column of "± € 0" rows that look like a bug and are in fact the
-truth about a field that should not have implied otherwise.
+**The breakdown walks the two shared levers, `condition` and `access`.**
+The other questions are priced too — the catalogue states what each answer
+adds (`uplift`, `material_uplift`, `drops`) and the estimator applies it, as
+`answers_applied` reports — but they differ per job, and the card shows
+their effect through the estimate itself rather than through this tally.
+Zustand and Zugang are the two every job shares, so they are the ones whose
+options get a priced alternative each (eng-07: this used to say that
+variant answers are unpriced, which stopped being true in Wave 1).
 """
 from __future__ import annotations
 
@@ -56,6 +58,10 @@ def _neutral(cat: dict, key: str) -> Optional[str]:
 
 def _total(job_key: str, answers: dict, **kw) -> list[float]:
     return estimator.estimate(job_key, answers, **kw)["total_net"]
+
+
+def _run(job_key: str, answers: dict, **kw) -> dict:
+    return estimator.estimate(job_key, answers, **kw)
 
 
 def build(job_key: str, answers: dict, applied: list[str], form: list[dict],
@@ -107,16 +113,23 @@ def build(job_key: str, answers: dict, applied: list[str], form: list[dict],
     alternatives: dict[str, list[dict]] = {}
     for k in priced:
         q = by_key[k]
-        current = _total(job_key, answers, **kw)
+        cur = _run(job_key, answers, **kw)
+        current = cur["total_net"]
         opts = []
         for value, label in (q.get("options") or []):
             trial = dict(answers)
             trial[k] = value
-            t = _total(job_key, trial, **kw)
+            run = _run(job_key, trial, **kw)
+            t = run["total_net"]
             opts.append({
                 "value": value,
                 "label": label,
                 "total_net": [round(t[0], 2), round(t[1], 2)],
+                # What the positions would come to — the figure the calculator
+                # card and the quote carry, so the card can show each option's
+                # effect in the same money as the total under it.
+                "lines_net": round(run["lines_net"], 2),
+                "lines_delta": round(run["lines_net"] - cur["lines_net"], 2),
                 # Against what is selected now, because that is the
                 # comparison being made when someone looks at the chip.
                 "delta": [round(t[0] - current[0], 2), round(t[1] - current[1], 2)],

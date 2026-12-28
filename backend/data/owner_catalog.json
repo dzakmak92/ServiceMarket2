@@ -1,0 +1,294 @@
+{
+ "title": "Katalog des Inhabers: was die Plattform an Handwerksbetriebe verkauft",
+ "status": "Vorschlag – alle Preise netto, zzgl. USt, vom Inhaber freizugeben",
+ "seen": "26.12.2026",
+ "gewerk": "Digitalservice für Handwerksbetriebe",
+ "groups": [
+  {
+   "key": "software",
+   "name": "Software",
+   "note": "Monatlich kündbar. Solo und Team haben dieselben Funktionen – Team zusätzlich Projekte und mehrere Mitarbeiter. Kosten je Betrieb ca. 2–3 € im Monat, deshalb keine Bindung nötig.",
+   "items": [
+    {
+     "key": "explorer",
+     "name": "Explorer",
+     "price": 0,
+     "unit": "1 Monat gratis",
+     "term": "endet automatisch, keine Zahlungsdaten nötig",
+     "includes": [
+      "alles aus „Team“",
+      "danach Solo oder Team wählen – Daten bleiben erhalten"
+     ],
+     "anchor": "Mitbewerber testen 14–30 Tage gratis (HERO, plancraft, ToolTime); bisher in der App: 3 € für 3 Monate",
+     "status": "bereit – Laufzeit in der App von 3 Monaten auf 1 Monat und Preis auf 0 € umstellen"
+    },
+    {
+     "key": "solo",
+     "name": "Solo",
+     "price": 39,
+     "unit": "pro Monat und Betrieb",
+     "term": "monatlich kündbar",
+     "includes": [
+      "Kalkulation mit dem Katalog des eigenen Gewerks (Basis/Standard/Premium, Aufmaß, eigene Pakete)",
+      "Angebote mit Versionen, PDF und Annahme-Link für den Kunden",
+      "Aufträge mit Bautagebuch, Fotos, Zeiterfassung, Material",
+      "Rechnungen: Abschlag, Schluss, Storno, Zahlungseingänge, GiroCode",
+      "Mahnstufen mit fertigen Texten",
+      "Kundenportal ohne Login (Angebot annehmen, Rechnung abrufen)",
+      "Kalender Tag/Woche/Monat",
+      "Wartungsverträge mit Besuchen und Abrechnung je Besuch",
+      "E-Rechnung (XRechnung, ZUGFeRD/CII, ebInterface) und DATEV-Export",
+      "Steuer-Übersicht: USt-Voranmeldung AT/DE, EÜR, Ausgaben mit Belegen, Steuerberater-Zugang zum Lesen",
+      "Anfragen von Hand erfassen (Telefon, E-Mail)"
+     ],
+     "excludes": [
+      "Projekte (Bauzeitplan, Nachträge, Abnahme, Subunternehmer)",
+      "mehrere Mitarbeiter-Logins",
+      "Anfragen-Rechner auf der Website (nur in Solo Plus / Team Plus)"
+     ],
+     "anchor": "Branchen-Einstieg 39,90–74,90 € (Das Programm 39,90 €/Arbeitsplatz, plancraft Business 59,90–74,90 €, HERO Select 69 €)",
+     "status": "bereit",
+     "caveat": "E-Rechnungen bestehen die XSD-Prüfung, der KoSIT-Validator ist noch nicht durchlaufen – nicht als „zertifiziert“ bewerben."
+    },
+    {
+     "key": "team",
+     "name": "Team",
+     "price": 69,
+     "unit": "pro Monat und Betrieb",
+     "term": "monatlich kündbar",
+     "recommended": true,
+     "includes": [
+      "alles aus „Solo“",
+      "Projekte mit Bauzeitplan, Nachträgen, Abnahme mit Unterschrift, Subunternehmer-Link",
+      "Team: Mitarbeiter anlegen, im Kalender und auf Baustellen einplanen, Zeiten je Mitarbeiter",
+      "mehrere Logins mit Rollen (Inhaber, Büro, Monteur)"
+     ],
+     "anchor": "HERO Select 69 €, ToolTime SOLO 63–89 €, plancraft Pro 109,90 €",
+     "status": "teilweise – Projekte und Mitarbeiter-Planung bereit; eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)",
+     "excludes": [
+      "Anfragen-Rechner auf der Website (nur in Solo Plus / Team Plus)"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sichtbar",
+   "name": "Website",
+   "note": "Website allein ohne Anfragen-Rechner. Der Rechner gibt es nur zusammen mit der Software, weil seine Anfragen direkt in „Anfragen“ landen. 94 % der Handwerksbetriebe haben schon eine Website (Bitkom 2025). Verkauft wird deshalb eine bessere Website, die Anfragen bringt – keine erste Website.",
+   "items": [
+    {
+     "key": "website",
+     "name": "Website",
+     "price": 49,
+     "unit": "pro Monat",
+     "term": "12 Monate, Preis 24 Monate fest",
+     "setup": 0,
+     "setup_note": "Erstellung gratis bei 12 Monaten Laufzeit, sonst 490 € einmalig",
+     "includes": [
+      "Website aus der persönlichen Demo-Seite, bis 5 Unterseiten",
+      "Hosting, SSL, eigene Domain (auf den Namen des Betriebs)",
+      "Impressum und Datenschutzerklärung",
+      "30 Minuten Änderungen pro Monat"
+     ],
+     "anchor": "Website-Abos 59–77 € (unten) bis 75–130 € (typisch), z. B. HEROLD AT ab 77 €; Einmalbau 490–1.000 € (unten)",
+     "status": "teilweise – Livegang heute manuell (Hosting-Playbook), Impressum-Seite fehlt in VortexUnit",
+     "excludes": [
+      "Anfragen-Rechner (Sofort-Preis) – nur in Solo Plus / Team Plus"
+     ]
+    },
+    {
+     "key": "google_profil",
+     "name": "Google-Unternehmensprofil einrichten",
+     "price": 149,
+     "unit": "einmalig",
+     "includes": [
+      "Profil anlegen oder übernehmen",
+      "Leistungen, Öffnungszeiten, Fotos",
+      "Link zur Website und zum Anfrageformular"
+     ],
+     "anchor": "Marktpreis 94–188 € (1–2 Stunden), Starterpakete bis 490 €",
+     "status": "Dienstleistung"
+    },
+    {
+     "key": "lokal",
+     "name": "Lokale Sichtbarkeit",
+     "price": 99,
+     "unit": "pro Monat",
+     "term": "monatlich kündbar nach 3 Monaten",
+     "includes": [
+      "Profilpflege Google",
+      "monatliche Beiträge",
+      "Bewertungen beantworten (Entwurf)",
+      "Kurzbericht pro Monat"
+     ],
+     "anchor": "Local SEO 129 € (unten) bis 249–349 € (typisch); HEROLD SEO AT 230–535 €",
+     "status": "Dienstleistung"
+    }
+   ]
+  },
+  {
+   "key": "pakete",
+   "name": "Plus: Software + Website + Anfragen-Rechner",
+   "items": [
+    {
+     "key": "solo_plus",
+     "name": "Solo Plus",
+     "price": 99,
+     "unit": "pro Monat",
+     "term": "12 Monate, Preis 24 Monate fest",
+     "saving": "Software Solo (39 €) + Website (49 €) = 88 € – der Anfragen-Rechner ist nur im Plus enthalten",
+     "includes": [
+      "Software „Solo“",
+      "Website (wie „Website“)",
+      "Anfragen-Rechner auf der Website: Sofort-Preis auf der Website aus dem Katalog des eigenen Gewerks; Anfrageformular, das direkt in „Anfragen“ landet; Bewertungsanfrage nach jedem Auftrag",
+      "Einrichtung gratis"
+     ],
+     "anchor": "kein Mitbewerber bündelt Software und Website",
+     "status": "bereit, sobald Website-Livegang automatisiert ist",
+     "caveat": "Anfragen-Rechner: Sofort-Preis deckt erst 5 Gewerke, Bewertungen ohne Google-Import"
+    },
+    {
+     "key": "team_plus",
+     "name": "Team Plus",
+     "price": 129,
+     "unit": "pro Monat",
+     "term": "12 Monate, Preis 24 Monate fest",
+     "recommended": true,
+     "saving": "Software Team (69 €) + Website (49 €) = 118 € – der Anfragen-Rechner ist nur im Plus enthalten",
+     "includes": [
+      "Software „Team“",
+      "Website (wie „Website“)",
+      "Anfragen-Rechner auf der Website: Sofort-Preis auf der Website aus dem Katalog des eigenen Gewerks; Anfrageformular, das direkt in „Anfragen“ landet; Bewertungsanfrage nach jedem Auftrag",
+      "Einrichtung gratis"
+     ],
+     "anchor": "kein Mitbewerber bündelt Software und Website",
+     "status": "teilweise – wie Team: eigene Logins je Mitarbeiter fehlen noch",
+     "caveat": "Anfragen-Rechner: Sofort-Preis deckt erst 5 Gewerke, Bewertungen ohne Google-Import"
+    }
+   ],
+   "note": "Plus = Software + Website + Anfragen-Rechner: Kunden rechnen auf der Website in einer Minute einen Sofort-Preis aus dem Katalog des eigenen Gewerks, die Anfrage landet fertig in „Anfragen“. 12 Monate Laufzeit wegen der Website; Erstellung gratis."
+  },
+  {
+   "key": "zusatz",
+   "name": "Zusatzleistungen",
+   "items": [
+    {
+     "key": "gewerk",
+     "name": "Weiteres Gewerk",
+     "price": 10,
+     "unit": "pro Monat",
+     "includes": [
+      "Katalog eines zweiten Gewerks",
+      "nur mit Gewerbeschein und Freigabe"
+     ],
+     "anchor": "über die Gewerk-Sperre bereits abgebildet",
+     "status": "bereit"
+    },
+    {
+     "key": "einrichtung",
+     "name": "Einrichtung und Preisabgleich",
+     "price": 290,
+     "unit": "einmalig",
+     "includes": [
+      "Stundensätze, Zuschläge, Materialpreise",
+      "Katalog auf die eigenen Preise abgleichen",
+      "Briefkopf, Nummernkreise"
+     ],
+     "anchor": "Das Programm Einrichtung 299–1.999 €; HERO OS Plus nur mit Einführungsservice",
+     "status": "Dienstleistung"
+    },
+    {
+     "key": "import",
+     "name": "Datenübernahme",
+     "price": 190,
+     "unit": "einmalig",
+     "includes": [
+      "Kunden und Artikel aus Excel/CSV",
+      "offene Rechnungen als Liste"
+     ],
+     "anchor": "kein veröffentlichter Mitbewerberpreis gefunden – Vorschlag",
+     "status": "Dienstleistung"
+    },
+    {
+     "key": "schulung",
+     "name": "Schulung online",
+     "price": 150,
+     "unit": "2 Stunden",
+     "includes": [
+      "für Inhaber und Büro",
+      "Aufzeichnung zum Nachsehen"
+     ],
+     "anchor": "kein veröffentlichter Mitbewerberpreis gefunden – Vorschlag",
+     "status": "Dienstleistung"
+    },
+    {
+     "key": "domain",
+     "name": "Domain-Umzug",
+     "price": 49,
+     "unit": "einmalig",
+     "includes": [
+      "bestehende Domain übernehmen",
+      "E-Mail-Einträge erhalten"
+     ],
+     "anchor": "Domain 10–20 €/Jahr; Umzug meist Stundenaufwand",
+     "status": "Dienstleistung"
+    }
+   ]
+  },
+  {
+   "key": "geplant",
+   "name": "In Vorbereitung (noch nicht verkaufen)",
+   "items": [
+    {
+     "key": "erreichbar",
+     "name": "Telefon-Assistent bei verpassten Anrufen",
+     "price": 89,
+     "unit": "pro Monat, inkl. 50 verpasste Anrufe",
+     "anchor": "ToolTime 59 €/100 Min., HalloPetra 149 €/150 Min., HERO OS 119 € inkl. 60 Min.",
+     "status": "geplant – neue Kunden bekommen noch keine eigene Nummer"
+    },
+    {
+     "key": "online_zahlung",
+     "name": "Online-Zahlung auf Rechnungen",
+     "price": null,
+     "unit": "",
+     "anchor": "",
+     "status": "geplant – Zahlungsseite und Stripe noch nicht aktiv"
+    }
+   ]
+  }
+ ],
+ "own_costs": {
+  "software_per_customer_month": "ca. 2–3 € (Hosting, Speicher, E-Mail)",
+  "demo_page_build": "ca. 3–8 $ je Demo-Seite über die API (Deckel 8 $ je Bau, 100 $ je Monat)",
+  "letter_de": "ca. 0,87–1,00 € je Brief all-in (E-POST Mailer)",
+  "letter_at": "ca. 1,65–2,50 € je Brief all-in",
+  "sales_time": "ca. 4–6 Stunden je gewonnenem Kunden (Schätzung aus ROADMAP)"
+ },
+ "outreach": {
+  "rule": "Erstkontakt nur per adressiertem Brief (AT und DE). Telefon und E-Mail erst nach dokumentierter Einwilligung. Pflichtblock Art. 14 und Art. 21 DSGVO in jedem Brief. Sperrliste vor jedem Druck abgleichen.",
+  "steps": [
+   {
+    "n": 1,
+    "channel": "Brief",
+    "when": "Tag 0",
+    "content": "persönlicher Brief mit QR-Code zur eigenen Demo-Website"
+   },
+   {
+    "n": 2,
+    "channel": "Postkarte",
+    "when": "Tag 14, nur ohne Besuch der Demo-Seite",
+    "content": "kurze Erinnerung mit Vorher/Nachher-Bild der eigenen Seite"
+   },
+   {
+    "n": 3,
+    "channel": "Anruf oder E-Mail",
+    "when": "nur nach Einwilligung im Formular der Demo-Seite",
+    "content": "Termin für 20 Minuten am Bildschirm"
+   }
+  ],
+  "letter_template": "Sehr geehrte{{anrede_endung|r}} {{inhaber|Damen und Herren}},\n\nwir haben für {{firma}} in {{ort}} eine Website-Vorschau gebaut – mit Ihren Leistungen als {{gewerk}}, Ihren Bewertungen und einem Sofort-Preis, mit dem Ihre Kunden in einer Minute eine Preisspanne sehen.\n\nSie finden die Vorschau hier: {{demo_url}} (oder QR-Code scannen). Sie ist 30 Tage online und nicht öffentlich auffindbar.\n\nWenn Sie sie behalten möchten: Die Website allein kostet {{preis_website}} € im Monat, die Erstellung übernehmen wir. Mit Sofort-Preis und der Büro-Software für Angebote, Aufträge und Rechnungen (Solo Plus) sind es {{preis_solo_plus}} € im Monat.\n\nMöchten Sie einen kurzen Termin? Auf der Vorschau-Seite können Sie einen Rückruf anfordern.\n\nMit freundlichen Grüßen\n{{absender}}",
+  "privacy_block": "Woher wir Ihre Daten haben: öffentlich zugängliche Angaben (Unternehmensverzeichnisse, Google-Unternehmensprofil, Ihre Website). Zweck: einmalige Vorstellung unseres Angebots. Rechtsgrundlage: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO). Sie können jederzeit widersprechen (Art. 21 DSGVO) – per QR-Code, unter {{widerspruch_url}} oder per Brief; wir löschen Ihre Daten dann und kontaktieren Sie nicht mehr.",
+  "planning_assumption": "1–4 % Reaktion (Besuch + Kontakt) ist eine Annahme ohne Handwerks-Quelle – erste Welle mit 100–300 Briefen testen."
+ }
+}

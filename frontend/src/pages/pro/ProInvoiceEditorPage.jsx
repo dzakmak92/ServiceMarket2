@@ -4,7 +4,7 @@ import api, { formatError } from '../../api/client';
 import NumberField from '../../components/NumberField';
 import { isValidIban, lookupBankFromIban } from '../../utils/ibanBicLookup';
 import { useLang } from '../../contexts/LangContext';
-import { fmtEur, fmtDate } from '../../utils/money';
+import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
 import { toast } from 'sonner';
 import {
   Receipt, Plus, Trash2, Loader2, AlertCircle, ChevronLeft, CheckCircle2,
@@ -167,6 +167,9 @@ export default function ProInvoiceEditorPage() {
   const [jobInvoices, setJobInvoices] = useState([]);
   const [abMode, setAbMode] = useState('percent');
   const [abValue, setAbValue] = useState(null);
+  /* Wave E P02 (calc_tool-12): the accepted quote's Zahlungsplan, so an
+     instalment is drawn up under its name and share with one tap. */
+  const [plan, setPlan] = useState([]);
   /* The Leistungsdatum, or the start and end of a Leistungszeitraum. It is a
      mandatory invoice field and it decides the VAT period, and there was no
      way to enter it: every invoice printed the lead date or the issue date. */
@@ -529,14 +532,24 @@ export default function ProInvoiceEditorPage() {
     } finally { setBusy(''); }
   };
 
+  useEffect(() => {
+    if (!jobId || type !== 'abschlag') return undefined;
+    let live = true;
+    api.get(`/api/jobs/${jobId}/payment-plan`)
+      .then(({ data }) => { if (live) setPlan(data?.steps || []); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [jobId, type]);
+
   /** An Abschlag is drawn up by the server from the contract, split across
    *  its VAT rates — the browser only says how much. */
-  const createAbschlag = async () => {
-    if (!abValue || abValue <= 0) return;
+  const createAbschlag = async (step = null) => {
+    if (step == null && (!abValue || abValue <= 0)) return;
     setBusy('draft'); setError('');
     try {
       const { data } = await api.post(`/api/jobs/${jobId}/abschlag-invoice`,
-        mode === 'percent' ? { percent: abValue } : { amount_gross: abValue });
+        step != null ? { plan_step: step }
+          : mode === 'percent' ? { percent: abValue } : { amount_gross: abValue });
       adopt(data);
       await loadReadiness(data.id);
     } catch (e) {
@@ -840,6 +853,35 @@ export default function ProInvoiceEditorPage() {
             ) : (
               <p className="text-sm text-ink mb-3">{t('proinv_abschlag_no_quote')}</p>
             )}
+            {plan.some((p) => !p.final) && (
+              <div className="mb-3" data-testid="proinv-abschlag-plan">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted mb-1">
+                  {t('proinv_plan_title')}
+                </p>
+                <ul className="space-y-1.5">
+                  {plan.map((p) => (
+                    <li key={p.step} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="min-w-0">
+                        {p.label} · {fmtNum(p.pct, Number.isInteger(Number(p.pct)) ? 0 : 2)} % · {fmtEur(p.gross)}
+                        <span className="block text-[11px] text-ink-muted">{p.due_label}</span>
+                      </span>
+                      {p.final ? (
+                        <span className="text-[11px] text-ink-muted shrink-0">{t('proinv_plan_final')}</span>
+                      ) : p.billed ? (
+                        <span className="text-[11px] text-green-text shrink-0">{t('proinv_plan_billed')}</span>
+                      ) : (
+                        <button type="button" className="btn-secondary text-xs shrink-0"
+                                disabled={busy === 'draft'}
+                                onClick={() => createAbschlag(p.step)}
+                                data-testid={`proinv-abschlag-plan-${p.step}`}>
+                          {t('proinv_plan_draft')}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="flex gap-2 mb-3" role="radiogroup">
               {(contract > 0 ? ['percent', 'amount'] : ['amount']).map((m) => (
                 <button key={m} type="button" role="radio" aria-checked={mode === m}
@@ -1081,7 +1123,7 @@ export default function ProInvoiceEditorPage() {
               </div>
             )}
             {abschlagForm ? (
-              <button onClick={createAbschlag}
+              <button onClick={() => createAbschlag()}
                       disabled={busy === 'draft' || !abValue || abValue <= 0}
                       className="btn-primary w-full" data-testid="proinv-abschlag-create">
                 {busy === 'draft'

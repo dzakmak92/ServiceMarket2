@@ -42,6 +42,10 @@ spec = importlib.util.spec_from_file_location("vercel_entry", ROOT.parent / "api
 entry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(entry)
 
+# Onboarding with every catalogue trade: the trade lock (migration 091)
+# would otherwise give a new test business no catalogue at all.
+ALL_TRADES = ["painting", "tiling", "electrical", "plumbing", "gardening", "home_cleaning", "handyman", "flooring", "windows", "roofing", "hvac", "drywall", "masonry", "demolition", "carpentry", "moving", "scaffolding", "solar", "surveying"]
+
 fails: list[str] = []
 
 
@@ -88,6 +92,8 @@ def new_pro(c, name, *, uid=None, iban=None):
         sys.exit(1)
     c.post("/api/auth/login", json={"email": email, "password": "Sichergenug!23"})
     r = c.post("/api/auth/onboarding", json={
+        # Every catalogue: these tests price across trades (migration 091).
+        "trades": ALL_TRADES,
         "country": "AT", "name": "Test", "surname": name, "phone": "+43 660 1234567",
         "address": "Werkgasse 4", "postal_code": "1100", "city": "Wien",
         "contact_person": name, "company_name": f"{name} e.U.", "lang": "de"})

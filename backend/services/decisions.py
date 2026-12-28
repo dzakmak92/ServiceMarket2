@@ -67,8 +67,31 @@ def _digest(doc: Any) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+# Wave E P02 (migration 088): part of what is agreed when set, left out when
+# not, so the document (and its hash) of every quote without them is what it
+# always was.
+_DOC_MODEL_KEYS = ("pricing_mode", "skonto_pct", "skonto_days", "payment_plan",
+                   "execution_period", "exclusions", "consumer_building_contract",
+                   "subject_to_funding", "funding_condition")
+_DOC_MODEL_DEFAULT = {"pricing_mode": "einheitspreis"}
+_LINE_MODEL_KEYS = ("alt_group", "contingent", "estimated")
+
+
 def quote_document(q: dict, lines: list) -> dict:
     """The parts of a quote a customer agrees to; what the hash covers."""
+    doc = _quote_document(q, lines)
+    for k in _DOC_MODEL_KEYS:
+        v = q.get(k)
+        if v not in (None, False, "", []) and v != _DOC_MODEL_DEFAULT.get(k):
+            doc[k] = v
+    for out, l in zip(doc["lines"], lines or []):
+        for k in _LINE_MODEL_KEYS:
+            if l.get(k):
+                out[k] = l.get(k)
+    return doc
+
+
+def _quote_document(q: dict, lines: list) -> dict:
     return {
         "quote_number": q.get("quote_number"), "version": q.get("version"),
         "title": q.get("title"), "intro": q.get("intro"),

@@ -2,23 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
-import { useNotifications } from '../hooks/useNotifications';
-import { useWebPush } from '../hooks/useWebPush';
-import { isPremiumTier } from '../utils/tier';
 import OfflineQueueBadge from './OfflineQueueBadge';
+import NotificationBell from './NotificationBell';
 import { count as queuedCount } from '../offline/queue';
 import {
-  Bell, ChevronDown, Hammer, LogOut, Settings, LayoutDashboard, MessageSquare,
-  BellRing, BellOff, Zap, Globe, Check,
+  ChevronDown, Hammer, LogOut, Settings, LayoutDashboard, MessageSquare, Globe, Check,
 } from 'lucide-react';
 
-/* Web push stays off until the API has a /api/push router and VAPID keys.
-   Neither exists, so "Enable" asked the browser for permission and then
-   posted the subscription to a 404 — the pro saw it switched on and never
-   received anything. The hook still registers the service worker. */
-const WEB_PUSH_LIVE = false;
-
-const LANGUAGES = [
+export const LANGUAGES = [
   { code: 'en', label: 'EN', name: 'English' },
   { code: 'de', label: 'DE', name: 'Deutsch' },
   { code: 'tr', label: 'TR', name: 'Türkçe' },
@@ -30,15 +21,9 @@ export default function Header() {
   const { t, lang, changeLang } = useLang();
   const navigate = useNavigate();
   const location = useLocation();
-  const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [langSubOpen, setLangSubOpen] = useState(false);
 
-  const {
-    notifications, unreadCount, permission, requestPermission, markOneRead, markAllRead, clearAll, refresh,
-  } = useNotifications(user);
-  const push = useWebPush(user);
-  const notifRef = useRef(null);
   const userMenuRef = useRef(null);
   const moreMenuRef = useRef(null);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -68,7 +53,6 @@ export default function Header() {
   // Close pop-overs on outside click
   useEffect(() => {
     const handleClick = (e) => {
-      if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
       if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
         setUserMenuOpen(false);
         setLangSubOpen(false);
@@ -201,127 +185,7 @@ export default function Header() {
             {user && (
               <>
                 <OfflineQueueBadge userId={user.id} t={t} />
-                {/* Notification bell */}
-                <div className="relative flex-none" ref={notifRef}>
-                  <button
-                    onClick={() => { setNotifOpen(!notifOpen); if (!notifOpen) refresh(); }}
-                    className="relative w-11 h-11 flex-none flex items-center justify-center
-                               rounded-full hover:bg-cream-deep transition-colors"
-                    data-testid="notification-bell"
-                    aria-label={t('nav_notifications')}
-                  >
-                    <Bell size={20} className="text-ink-soft" />
-                    {unreadCount > 0 && (
-                      <span className="absolute top-1 right-1 w-4 h-4 bg-red-warn text-paper text-[10px] font-bold rounded-full flex items-center justify-center">
-                        {unreadCount > 9 ? '9+' : unreadCount}
-                      </span>
-                    )}
-                  </button>
-                  {notifOpen && (
-                    <div className="fixed top-[4.5rem] left-2 right-2 sm:absolute sm:top-full sm:mt-2 sm:left-auto sm:right-0 sm:w-80 bg-paper border border-sm-border rounded-[18px] shadow-xl overflow-hidden animate-fade-in" data-testid="notification-panel">
-                      <div className="flex items-center justify-between px-4 py-3 border-b border-sm-border">
-                        <span className="font-headings font-bold text-ink text-sm">{t('notif_panel_title')}</span>
-                        <div className="flex items-center gap-3">
-                          {unreadCount > 0 && (
-                            <button onClick={markAllRead} className="text-xs text-teal hover:underline" data-testid="notif-mark-all-read">
-                              {t('notif_mark_all_read')}
-                            </button>
-                          )}
-                          {notifications.length > 0 && (
-                            <button onClick={clearAll} className="text-xs text-red-warn hover:underline" data-testid="notif-clear-all">
-                              {t('notif_clear_all')}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <div className="px-4 py-2 border-b border-sm-border bg-cream-soft">
-                        {permission === 'granted' ? (
-                          <span className="text-xs text-green-text flex items-center gap-1.5">
-                            <BellRing size={12} /> {t('notif_browser_enabled')}
-                          </span>
-                        ) : permission === 'denied' ? (
-                          <span className="text-xs text-ink-muted flex items-center gap-1.5">
-                            <BellOff size={12} /> {t('notif_browser_denied')}
-                          </span>
-                        ) : (
-                          <button
-                            onClick={requestPermission}
-                            className="text-xs text-teal font-medium flex items-center gap-1.5 hover:underline"
-                            data-testid="enable-browser-notif"
-                          >
-                            <BellRing size={12} /> {t('notif_browser_enable')}
-                          </button>
-                        )}
-                      </div>
-                      {WEB_PUSH_LIVE && user.role === 'tradesperson' && push.supported && (
-                        <div className="px-4 py-2.5 border-b border-sm-border bg-amber/5 flex items-center justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-semibold text-amber-deep flex items-center gap-1.5">
-                              <Zap size={11} /> {t('push_instant_alerts')}
-                              {!isPremiumTier(user.plan_tier) && (
-                                <span className="ml-1 inline-flex items-center px-1.5 py-[1px] rounded-full bg-amber text-paper text-[9px] font-bold uppercase tracking-wide">
-                                  Pro
-                                </span>
-                              )}
-                            </p>
-                            <p className="text-[11px] text-ink-muted truncate">
-                              {isPremiumTier(user.plan_tier)
-                                ? t('push_instant_alerts_help')
-                                : t('push_instant_alerts_pro_locked')}
-                            </p>
-                          </div>
-                          {!isPremiumTier(user.plan_tier) ? (
-                            <Link
-                              to="/billing"
-                              onClick={() => setNotifOpen(false)}
-                              className="text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors whitespace-nowrap flex-shrink-0"
-                              data-testid="push-upgrade-cta"
-                            >
-                              {t('btn_upgrade')}
-                            </Link>
-                          ) : push.enabled ? (
-                            <button
-                              onClick={push.unsubscribe}
-                              disabled={push.busy}
-                              className="text-[11px] text-ink-soft font-medium px-2 py-1 rounded-full border border-sm-border hover:bg-cream-soft transition-colors"
-                              data-testid="push-disable"
-                            >
-                              {t('push_disable')}
-                            </button>
-                          ) : (
-                            <button
-                              onClick={push.subscribe}
-                              disabled={push.busy}
-                              className="text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors"
-                              data-testid="push-enable"
-                            >
-                              {t('push_enable')}
-                            </button>
-                          )}
-                        </div>
-                      )}
-                      <div className="max-h-72 overflow-y-auto">
-                        {notifications.length === 0 ? (
-                          <p className="text-center py-6 text-ink-muted text-sm">{t('notif_none')}</p>
-                        ) : notifications.slice(0, 10).map(n => (
-                          <div
-                            key={n.id}
-                            onClick={() => {
-                              if (!n.is_read) markOneRead(n.id);
-                              setNotifOpen(false);
-                              navigate(n.link_to || '/dashboard');
-                            }}
-                            className={`px-4 py-3 border-b border-sm-border cursor-pointer hover:bg-cream-soft transition-colors
-                              ${!n.is_read ? 'bg-teal/5' : ''}`}
-                          >
-                            <p className={`text-sm ${!n.is_read ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{n.title}</p>
-                            <p className="text-xs text-ink-muted mt-0.5">{n.body}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <NotificationBell user={user} />
 
                 {/* User menu (avatar) — language now lives inside this dropdown */}
                 <div className="relative flex-none" ref={userMenuRef}>

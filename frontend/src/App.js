@@ -7,10 +7,15 @@ import api from "./api/client";
 import { startAutoFlush } from "./offline/queue";
 import { LangProvider, useLang } from "./contexts/LangContext";
 import ErrorBoundary from "./components/ErrorBoundary";
+import ScrollToTop from "./components/ScrollToTop";
 import { CookieConsentProvider, useCookieConsent } from "./contexts/CookieConsentContext";
 
 import Header from "./components/Header";
 import MobileNav from "./components/MobileNav";
+import AppSidebar from "./components/shell/AppSidebar";
+import TopBar from "./components/shell/TopBar";
+import "./components/shell/shell.css";
+import useIsDesktop from "./hooks/useIsDesktop";
 import Footer from "./components/Footer";
 import DpaPage from "./pages/legal/DpaPage";
 import InstallPrompt from "./components/InstallPrompt";
@@ -86,6 +91,8 @@ const RecurringPage = lazyPage(() => import("./pages/pro/RecurringPage"));
 const MySchedulePage = lazyPage(() => import("./pages/pro/MySchedulePage"));
 const ProSettingsPage = lazyPage(() => import("./pages/pro/ProSettingsPage"));
 const CustomerDetailPage = lazyPage(() => import("./pages/pro/CustomerDetailPage"));
+const AuftraegePage = lazyPage(() => import("./pages/pro/AuftraegePage"));
+const OwnerCatalogPage = lazyPage(() => import("./pages/owner/OwnerCatalogPage"), { preload: false });
 
 const Loader = () => (
   <div className="min-h-screen bg-cream flex items-center justify-center" data-testid="app-loader">
@@ -160,6 +167,12 @@ function AppShell() {
     location.pathname === "/remove" ||
     location.pathname === "/avv";
   const showChrome = !!user && !hideChrome;
+  /* From 1024 px a signed-in page gets the left sidebar and the top bar
+     instead of the Header; below that Header and MobileNav are unchanged.
+     Decided here rather than with CSS so only one of the two (and one
+     notification bell) is ever mounted. */
+  const desktop = useIsDesktop();
+  const withSidebar = showChrome && desktop;
   /* Replay what was captured offline as soon as the connection returns —
      only for the signed-in pro whose entries they are, and only on app
      pages. It ran for every visitor, and a 401 on a public page (imprint,
@@ -182,7 +195,13 @@ function AppShell() {
 
   return (
     <div className="App min-h-screen bg-cream">
-      {showChrome && <Header />}
+      <ScrollToTop />
+      {showChrome && !withSidebar && <Header />}
+      <div className={withSidebar ? "sms-app" : undefined}>
+      {withSidebar && <AppSidebar />}
+      <div className={withSidebar ? "sms-main" : undefined}>
+      {withSidebar && <TopBar />}
+      <div className={withSidebar ? "sms-content" : undefined}>
 
       {/* One boundary around the whole route tree. React unmounts the entire
           app on an uncaught render error, so a single bad field reference —
@@ -384,6 +403,15 @@ function AppShell() {
             </ProtectedRoute>
           }
         />
+        {/* Aufträge: the plain jobs. pages/pro/AuftraegePage.jsx. */}
+        <Route
+          path="/auftraege"
+          element={
+            <ProtectedRoute roles={["tradesperson"]}>
+              <AuftraegePage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/projects"
           element={
@@ -447,6 +475,15 @@ function AppShell() {
             </ProtectedRoute>
           }
         />
+        {/* Mein Katalog: what the platform sells to businesses. Owner only, like /admin. */}
+        <Route
+          path="/owner/katalog"
+          element={
+            <ProtectedRoute roles={["admin"]}>
+              <OwnerCatalogPage />
+            </ProtectedRoute>
+          }
+        />
         {/* Admin */}
         <Route
           path="/admin"
@@ -461,8 +498,11 @@ function AppShell() {
       </Routes>
       </Suspense>
       </ErrorBoundary>
+      </div>
 
       {showFooter && <Footer className={showChrome ? "pb-24 md:pb-6" : ""} />}
+      </div>
+      </div>
 
       {showChrome && <MobileNav />}
 

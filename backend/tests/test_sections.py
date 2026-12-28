@@ -26,7 +26,9 @@ def check(ok, msg):
     print(f"  {'ok  ' if ok else 'FAIL'} {msg}")
 
 
-jobs = E.catalogue()["jobs"]
+# A hidden job (folded into another, Wave D) is off the screen and so out of
+# the sections; its key still prices (`estimator.get_job`).
+jobs = [j for j in E.catalogue()["jobs"] if not j.get("hidden")]
 by_trade: dict[str, list[str]] = {}
 for j in jobs:
     by_trade.setdefault(j["trade"], []).append(j["key"])

@@ -24,7 +24,7 @@ import { dayKey } from '../utils/schedule';
  * stale response was what removed the spinner while the real request was
  * still running, which is how the wrong day looked settled.
  */
-export default function useAppointments(from, days) {
+export default function useAppointments(from, days, { span = false } = {}) {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -47,7 +47,11 @@ export default function useAppointments(from, days) {
        anything open on top of it. */
     if (!loadedOnce.current) setLoading(true);
 
-    api.get('/api/jobs/appointments', { params: { day: key, days }, signal: ctrl.signal })
+    /* `span` also brings back what began before `from` and is still running
+       — the three-week board draws a Baustelle from its first day to its
+       last. Sent only when asked, so the other views' requests are as before. */
+    const params = span ? { day: key, days, span: true } : { day: key, days };
+    api.get('/api/jobs/appointments', { params, signal: ctrl.signal })
       .then((r) => {
         if (mine !== seq.current) return;              // a newer request won
         setAppointments((r.data?.appointments || []).map((a) => ({
@@ -71,7 +75,7 @@ export default function useAppointments(from, days) {
         loadedOnce.current = true;
         setLoading(false);
       });
-  }, [key, days]);
+  }, [key, days, span]);
 
   useEffect(load, [load]);
   useEffect(() => () => inflight.current?.abort(), []);

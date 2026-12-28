@@ -1,0 +1,74 @@
+"""German prices fitted to German sources with a per-country hours factor
+(JobType.hours_factor), user decision of 24.12.2026."""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools", "catalogue"))
+
+from services import estimator  # noqa: E402
+
+CAT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "data",
+                                  "estimation_catalogue.json")))
+FITTED = {
+    # job: (DE factor, DE default inside this sourced range)
+    "elektrik.e_befund": (0.65, (100, 250)),
+    "fliesen.grossformat": (0.82, (55, 80)),
+    "fliesen.mosaik": (0.78, (60, 120)),
+    # Wave E P06 (maler-01, geb-14): meister-job.de 5-9 EUR/m² incl. four weeks.
+    "geruest.standard": (0.85, (5, 9)),
+}
+# Wave E P05-data-de-fit: the override layer's factors (tools/catalogue/
+# de_fit.py; tests/test_de_fit.py checks each against its sources).
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools", "catalogue"))
+import de_fit  # noqa: E402
+
+P05_FACTORS = {r["job"]: r["hours_factor"] for r in de_fit.FITS if r.get("hours_factor")}
+
+
+def _job(key):
+    return next(j for j in CAT["jobs"] if j["key"] == key)
+
+
+def test_factor_exported_only_where_set():
+    with_factor = {j["key"] for j in CAT["jobs"] if j.get("hours_factor")}
+    assert with_factor == set(FITTED) | set(P05_FACTORS)
+    for key, (f, _) in FITTED.items():
+        assert _job(key)["hours_factor"] == {"DE": f}
+    for key, f in P05_FACTORS.items():
+        assert _job(key)["hours_factor"] == f
+
+
+def test_de_default_inside_german_sources_and_band():
+    for key, (_, (lo, hi)) in FITTED.items():
+        b = estimator.band_check(key, "DE")
+        assert b["ok"], b
+        assert lo <= b["value"] <= hi, (key, b["value"])
+
+
+def test_at_untouched():
+    # AT has no factor: the AT price is the unscaled one.
+    assert estimator.hours_factor(_job("elektrik.e_befund"), "AT") == 1.0
+    assert estimator.band_check("elektrik.e_befund", "AT")["value"] == 266.68
+
+
+def test_factor_scales_job_hours_only():
+    # The factor scales the job's own setup and operation hours; the
+    # condition's setup add-on (Zustand) is a property of the site and stays.
+    job = _job("fliesen.mosaik")
+    at = estimator.estimate("fliesen.mosaik", country="AT", answers={})["setup_hours"]
+    de = estimator.estimate("fliesen.mosaik", country="DE", answers={})["setup_hours"]
+    for i in (0, 1):
+        assert abs((at[i] - de[i]) - job["setup_hours"][i] * (1 - 0.78)) < 0.011
+
+
+def test_engine_matches_estimator():
+    import alljobs
+    import engine
+    jobs = {j.key: j for j in alljobs.ALL_JOBS}
+    for key in FITTED:
+        for c in ("AT", "DE"):
+            e = engine.band_check(jobs[key], c)["value"]
+            s = estimator.band_check(key, c)["value"]
+            assert abs(e - s) <= max(0.005 * s, 0.02), (key, c, e, s)
