@@ -88,6 +88,21 @@ def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
         ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
     ]))
     el.append(t)
+    # Money still held on cancelled invoices. It is in the income above (it
+    # was received) but its VAT has left the USt-VA with the Storno, so the
+    # two sections disagree by exactly these amounts until the repayment is
+    # booked. Said here rather than left for the accountant to find.
+    credits = [c for c in (eur.get("open_credits") or []) if c.get("amount")]
+    if credits:
+        el.append(Spacer(1, 2 * mm))
+        el.append(Paragraph(
+            "<b>Offene Kundenguthaben:</b> " + escape("; ".join(
+                f"{c.get('invoice_number') or ''} "
+                f"({'Zahlung auf Stornorechnung' if c.get('kind') == 'payment_on_storno' else 'storniert'}) "
+                f"{_fmt(c['amount'])}" for c in credits))
+            + ". Diese Zahlungen sind oben als Einnahmen enthalten, die Umsatzsteuer "
+              "wurde mit dem Storno zurückgenommen. Bitte die Rückzahlung erfassen.",
+            small))
     el.append(Spacer(1, 6 * mm))
 
     # ── 2. USt-VA quarters ──

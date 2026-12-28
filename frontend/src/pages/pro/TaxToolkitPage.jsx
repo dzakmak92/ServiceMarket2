@@ -357,6 +357,30 @@ function EurTab({ year, t }) {
         <Tile icon={Coins} colour="text-teal" label={t('tax_profit')}
               value={fmtEur(data.profit)} />
       </div>
+      {/* Money held on cancelled invoices: in the income above, but its VAT
+          left the USt-VA with the Storno. Until the repayment is booked the
+          two screens disagree by exactly these amounts. */}
+      {(data.open_credits || []).length > 0 && (
+        <div className="card-lg border border-amber/40 bg-amber/5" data-testid="tax-eur-open-credits">
+          <p className="text-xs uppercase font-bold text-amber-deep tracking-wider mb-1 flex items-center gap-1">
+            <AlertCircle size={12} /> {t('tax_open_credits_title')}
+          </p>
+          <p className="text-xs text-ink-muted mb-2">{t('tax_open_credits_help')}</p>
+          <ul className="space-y-1">
+            {data.open_credits.map((c) => (
+              <li key={c.invoice_id} className="flex items-center justify-between gap-2 text-sm">
+                <Link to={`/my-invoices?q=${encodeURIComponent(c.invoice_number || '')}`}
+                      className="font-mono text-xs text-teal hover:underline">{c.invoice_number}</Link>
+                <span className="text-xs text-ink-muted flex-1 truncate">
+                  {c.customer ? `${c.customer} · ` : ''}
+                  {t(c.kind === 'payment_on_storno' ? 'tax_open_credit_storno' : 'tax_open_credit_refund')}
+                </span>
+                <span className="font-bold text-amber-deep">{fmtEur(c.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="card-lg">
         <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2">{t('tax_expenses_by_kind')}</p>
         <div className="overflow-x-auto -mx-1">

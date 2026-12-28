@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, ChevronRight, Loader2, Plus, ScanBarcode } from 'lucide-react';
-import api from '../../../api/client';
-import { fmtEur } from '../../../utils/money';
+import api, { formatError } from '../../../api/client';
+import { fmtEur, moneyLocale } from '../../../utils/money';
+import { parseDecimal } from '../../../utils/number';
 
 /**
  * Step 4 — what the job needs, as a list you buy your way down.
@@ -31,6 +32,7 @@ export default function MaterialsStep({ jobId, t, onCount }) {
   const [busy, setBusy] = useState(null);
   const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: '' });
   const [adding, setAdding] = useState(false);
+  const [err, setErr] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -58,12 +60,21 @@ export default function MaterialsStep({ jobId, t, onCount }) {
     } finally { setBusy(null); }
   };
 
+  /* Number("12,50") is NaN, JSON turns NaN into null, and null is "not
+     bought": correcting the price of a bought item un-ticked it. An
+     unreadable figure is now refused, and an unchanged one not sent. */
   const setActual = async (m, value) => {
+    const raw = String(value).trim();
+    const n = raw === '' ? null : parseDecimal(raw);
+    if (raw !== '' && (n == null || n < 0)) { setErr(t('job_num_bad', { v: raw })); return; }
+    setErr('');
+    if (n === (m.actual_cost == null ? null : Number(m.actual_cost))) return;
     setBusy(m.id);
     try {
-      await api.patch(`/api/jobs/${jobId}/materials/${m.id}`,
-        { actual_cost: value === '' ? null : Number(value) });
+      await api.patch(`/api/jobs/${jobId}/materials/${m.id}`, { actual_cost: n });
       await load();
+    } catch (e) {
+      setErr(formatError(e));
     } finally { setBusy(null); }
   };
 
@@ -73,16 +84,26 @@ export default function MaterialsStep({ jobId, t, onCount }) {
     finally { setBusy(null); setOpenId(null); }
   };
 
+  /* "2,5" Stk at "12,50" € was saved as 1 Stk at € 0,00: Number() made
+     both NaN and `|| 1` / `|| 0` hid it. Read with parseDecimal, and an
+     unreadable figure stops the add instead of becoming a default. */
   const add = async () => {
     if (!draft.name.trim()) return;
-    setAdding(true);
+    const qtyRaw = String(draft.qty).trim();
+    const priceRaw = String(draft.planned_cost).trim();
+    const qty = qtyRaw === '' ? 1 : parseDecimal(qtyRaw);
+    const price = priceRaw === '' ? 0 : parseDecimal(priceRaw);
+    if (qty == null || qty <= 0) { setErr(t('job_num_bad', { v: qtyRaw })); return; }
+    if (price == null || price < 0) { setErr(t('job_num_bad', { v: priceRaw })); return; }
+    setAdding(true); setErr('');
     try {
       await api.post(`/api/jobs/${jobId}/materials`, {
-        name: draft.name.trim(), qty: Number(draft.qty) || 1, unit: draft.unit || 'Stk',
-        planned_cost: Number(draft.planned_cost) || 0,
+        name: draft.name.trim(), qty, unit: draft.unit || 'Stk', planned_cost: price,
       });
       setDraft({ name: '', qty: 1, unit: 'Stk', planned_cost: '' });
       await load();
+    } catch (e) {
+      setErr(formatError(e));
     } finally { setAdding(false); }
   };
 
@@ -154,6 +175,9 @@ export default function MaterialsStep({ jobId, t, onCount }) {
                  className="flex-1 min-w-0 rounded-lg border border-sm-border bg-paper px-2 py-2
                             text-[13px] tabular-nums outline-none" />
         </div>
+        {err && (
+          <p className="text-[12px] text-red-text mt-2" role="alert" data-testid="job-mats-error">{err}</p>
+        )}
         <button type="button" onClick={add} disabled={!draft.name.trim() || adding}
                 data-testid="job-mats-add"
                 className="w-full min-h-[44px] rounded-xl bg-teal-deep text-paper text-[13px]
@@ -196,11 +220,12 @@ function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete }) {
                 className="flex-1 min-w-0 text-left py-2">
           <span className="block text-[12.5px] font-bold text-ink truncate">{m.name}</span>
           <span className="block text-[10.5px] text-ink-faint tabular-nums truncate">
-            {qty} {m.unit}{m.supplier ? ` · ${m.supplier}` : ''}
+            {qty.toLocaleString(moneyLocale())} {m.unit}{m.supplier ? ` · ${m.supplier}` : ''}
           </span>
         </button>
         <span className="shrink-0 text-right">
-          <b className="block text-[12.5px] font-extrabold tabular-nums">{fmtEur(line)}</b>
+          <b className="block text-[12.5px] font-extrabold tabular-nums"
+             data-testid={`job-mat-${m.id}-line`}>{fmtEur(line)}</b>
           {!got && (
             <em className="block not-italic text-[9.5px] font-bold text-ink-faint">
               {t('job_mats_planned_short')}
@@ -214,7 +239,8 @@ function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete }) {
         <div className="border-t border-sm-border px-3 py-2.5" data-testid={`job-mat-${m.id}-sheet`}>
           <label className="flex items-center gap-2 text-[11.5px] text-ink-muted font-bold">
             {t('job_mats_actual')}
-            <input defaultValue={m.actual_cost ?? ''} inputMode="decimal"
+            <input defaultValue={m.actual_cost == null ? '' : String(m.actual_cost).replace('.', ',')}
+                   inputMode="decimal"
                    onBlur={(e) => onActual(e.target.value)}
                    data-testid={`job-mat-${m.id}-actual`}
                    className="ml-auto w-[92px] rounded-lg border border-step-now-line bg-paper

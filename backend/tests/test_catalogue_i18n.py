@@ -42,11 +42,49 @@ for j in cat["jobs"]:
         SURFACES["question labels"].add(q["label_de"])
         SURFACES["answer options"].update(lbl for _v, lbl in q["options"])
     SURFACES["quote lines"].update(o["label_de"] for o in j["operations"])
+    # A job may name its own setup line (catalogue Wave C); it is printed
+    # on the quote like any other line.
+    if j.get("setup_label_de"):
+        SURFACES["quote lines"].add(j["setup_label_de"])
 for axis in (list(cat["modifiers"]["condition_axes"].values())
              + list(cat["modifiers"]["access_axes"].values())):
     SURFACES["axis text"].add(axis["label_de"])
     SURFACES["axis text"].update(axis["options"].values())
 SURFACES["notes"].update(n["de"] for n in cat["notes"].values())
+# A note that cites a rule has a German text per country (`de_country`); the
+# country's own wording is what a German or Austrian quote prints, so it needs
+# its translation as much as the default does.
+for n in cat["notes"].values():
+    SURFACES["notes"].update((n.get("de_country") or {}).values())
+# Wave D words: a label in the country's own word is printed like the
+# default, and what a lead form asks a customer is read by them.
+SURFACES["buyer questions"] = set()
+for j in cat["jobs"]:
+    SURFACES["job titles"].update((j.get("label_de_country") or {}).values())
+    for q in j["guided_form"]:
+        SURFACES["question labels"].update((q.get("label_de_country") or {}).values())
+    for o in j["operations"]:
+        SURFACES["quote lines"].update((o.get("label_de_country") or {}).values())
+    for q in j.get("buyer_questions") or []:
+        SURFACES["buyer questions"].add(q["label_de"])
+        SURFACES["buyer questions"].update(lbl for _v, lbl in q.get("options") or [])
+    SURFACES["buyer questions"].update(j.get("photo_requests") or [])
+# Wave E P04: "Passt dazu" reasons, Gut/Besser/Best, packages, subsidies,
+# the buyer wording of notes and the two customer questions every lead form
+# opens with.
+SURFACES["links and buyer words"] = set()
+_links = SURFACES["links and buyer words"]
+for j in cat["jobs"]:
+    _links.update(c["reason_de"] for c in j.get("cross_sell") or [])
+    for v in (j.get("version_axis") or {}).get("versions") or []:
+        _links.update((v["name_de"], v["spec_de"]))
+_links.update(s["label_de"] for s in (cat.get("subsidies") or {}).values())
+for b in (cat.get("bundles") or {}).values():
+    _links.add(b["label_de"])
+    _links.update(i["label_de"] for i in b["inputs"])
+_links.update(n["buyer_de"] for n in cat["notes"].values() if n.get("buyer_de"))
+_links.update((U.Q_AUFTRAGGEBER, U.Q_BAUJAHR_GEBAEUDE))
+_links.update(row[1] for row in U.AUFTRAGGEBER)
 
 # Strings the estimator composes rather than reads. Collected by running real
 # estimates, because that is the only way to see them: the setup position, the
@@ -59,6 +97,17 @@ CONTAINERS = {"Big Bag (bis 1 t)", "3 m³ Mulde", "7 m³ Mulde",
 SURFACES["estimator lines"] = {E.SETUP_LABEL, E.DISPOSAL_LABEL, "Material"}
 SURFACES["estimator lines"].update(E.TRADE_LABELS.values())
 SURFACES["estimator lines"].update(CONTAINERS)
+# Wave B: the lines and the note the estimator and the multi-position merge
+# write when the catalogue carries the new fields (Mindesteinsatz, container
+# fee, Notdienst-Anfahrt, evening factor). The current catalogue may not
+# trigger them yet, so they are listed rather than discovered.
+SURFACES["estimator lines"].update({
+    E.MIN_CALLOUT_LABEL, E.CONTAINER_LABEL, E.DISPOSAL_WEIGHT_LABEL,
+    E.NOTDIENST_FEE_LABEL, E.SETUP_MERGE_SUFFIX})
+# Wave E P03: the Ausführungszeit surcharge line the merge writes (rule 4).
+from services import estimate_merge as _M  # noqa: E402
+SURFACES["estimator lines"].update({*_M.WORK_TIME_LABELS.values(), _M.WORK_TIME_ON})
+SURFACES["notes"].update(n["de"] for n in E.ENGINE_NOTES.values())
 
 ALL = set().union(*SURFACES.values())
 DONE = I.translated_keys()

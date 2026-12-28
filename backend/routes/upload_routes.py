@@ -28,6 +28,30 @@ KIND_BUCKET = {
 }
 
 
+async def _ensure_onboarding_profile(user: dict) -> bool:
+    """Give a pro who is still in onboarding a bare business row to upload
+    their documents under.
+
+    The documents step is the last screen of sign-up, but the pro_profiles
+    row was only created when that screen was finished. Every upload there
+    therefore failed with 404 "Pro profile not found", shown to the pro in
+    English. Storage keys begin with the profile id (storage.build_key) and
+    /auth/onboarding only accepts refs under that prefix, so the row has to
+    exist before the upload. It is an empty shell with every document
+    'missing' (nothing shows in the admin queue); /auth/onboarding fills it
+    through its existing `on conflict (user_id)` path.
+
+    Only for a tradesperson whose onboarding is not complete: after that the
+    row exists, and nobody else should get one by uploading a file. Returns
+    whether a row may now exist (the caller looks it up again)."""
+    if user.get("role") != "tradesperson" or user.get("onboarding_complete"):
+        return False
+    await pg.execute(
+        "insert into pro_profiles (user_id) values ($1::uuid) on conflict (user_id) do nothing",
+        str(user["id"]))
+    return True
+
+
 # Two paths, one handler. /uploads is canonical and what this app now calls;
 # /uploads/file is what every client called before the Postgres port, and a
 # browser still holding the old bundle would otherwise upload into a 404.
@@ -53,7 +77,14 @@ async def upload_file(
     if not bucket:
         raise HTTPException(400, f"kind must be one of: {', '.join(KIND_BUCKET)}")
 
-    pro_id = await require_pro_id(user)
+    try:
+        pro_id = await require_pro_id(user)
+    except HTTPException as e:
+        # A pro on the documents step of onboarding has no profile yet.
+        if e.status_code != 404 or kind != "document" \
+                or not await _ensure_onboarding_profile(user):
+            raise
+        pro_id = await require_pro_id(user)
     if job_id and not await pg.fetchval(
             "select 1 from jobs where id = $1 and pro_id = $2 and deleted_at is null",
             job_id, pro_id):

@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur, fmtDateLong as fmtDate } from '../utils/money';
+import { groupTitles, oz } from '../utils/quoteTitles';
 import {
   Loader2, AlertCircle, CheckCircle2, Clock, BookOpen, ShieldCheck,
   FileSignature, Receipt, Hammer, MapPin, Mail, Phone, Check, X, FileDown,
@@ -38,12 +39,18 @@ const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
    way the recalc_quote_totals trigger does (VAT rounded per line, then the
    document discount). The server recomputes on acceptance and refuses if the
    two disagree, so this is what the customer is shown, not what binds them. */
-function quoteTotals(q, picked) {
+function quoteTotals(q, picked, altPick = {}) {
   const d = 1 - Number(q.discount_pct || 0) / 100;
   let n = 0;
   let v = 0;
   (q.lines || []).forEach((l) => {
-    if (l.is_optional && !picked.has(String(l.id))) return;
+    /* Wave E P02 (migration 088): a Bedarfsposition is never in the total;
+       of an Alternativposition group only the chosen line is. */
+    if (l.contingent) return;
+    if (l.alt_group) {
+      const chosen = altPick[l.alt_group];
+      if (chosen ? chosen !== String(l.id) : !l.is_selected) return;
+    } else if (l.is_optional && !picked.has(String(l.id))) return;
     const net = Number(l.net_amount || 0);
     n += net;
     v += r2((net * Number(l.vat_rate || 0)) / 100);
@@ -304,10 +311,11 @@ export default function PMPublicStatusPage() {
                    refuses rather than binding the customer to a price they
                    never saw. The typed name is the signature. With optional
                    positions the choice goes too, and the server adds it up. */
-                onAccept={(options, total) => confirmed('portal_confirm_accept', q.quote_number, total, `q${q.id}`) && act(
+                onAccept={(options, total, alternatives) => confirmed('portal_confirm_accept', q.quote_number, total, `q${q.id}`) && act(
                   () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/accept`,
                     { name: signer, version: q.version, gross_total: Number(total),
-                      ...(options ? { options } : {}) }),
+                      ...(options ? { options } : {}),
+                      ...(alternatives ? { alternatives } : {}) }),
                   `q${q.id}`)}
                 onReject={async (reason) => {
                   const ok = await act(
@@ -520,8 +528,21 @@ function ErrorNote({ msg }) {
     to rather than a single number at the bottom of a page. */
 function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, onAccept, onReject }) {
   const all = q.lines || [];
-  const fixed = all.filter((l) => !l.is_optional);
-  const optional = all.filter((l) => l.is_optional);
+  const fixed = all.filter((l) => !l.is_optional && !l.contingent && !l.alt_group);
+  const optional = all.filter((l) => l.is_optional && !l.contingent && !l.alt_group);
+  /* Wave E P02: Alternativpositionen ("statt") as one choice per group, and
+     Bedarfspositionen, which carry a binding unit price but no total. */
+  const contingent = all.filter((l) => l.contingent);
+  const altGroups = useMemo(() => {
+    const m = new Map();
+    (q.lines || []).filter((l) => l.alt_group).forEach((l) => {
+      if (!m.has(l.alt_group)) m.set(l.alt_group, []);
+      m.get(l.alt_group).push(l);
+    });
+    return [...m.entries()].filter(([, ls]) => ls.length > 1);
+  }, [q.lines]);
+  const [altPick, setAltPick] = useState(() => Object.fromEntries(altGroups.map(([g, ls]) => [
+    g, String((ls.find((l) => l.is_selected) || ls[0]).id)])));
   const open = !accepted && !expired;
   /* Optional positions were filtered out unless the business had preselected
      them, so the customer never saw what else was on offer and could not
@@ -532,14 +553,20 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
   const shownOptional = open ? optional : optional.filter((l) => l.is_selected);
-  const totals = open && optional.length ? quoteTotals(q, picked)
+  const totals = open && (optional.length || altGroups.length) ? quoteTotals(q, picked, altPick)
     : { gross: Number(q.gross_total || 0), net: Number(q.net_total || 0) };
   const toggle = (id) => setPicked((cur) => {
     const next = new Set(cur);
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
   });
-  const lineRow = (l, opt) => (
+  /* A quote from two or more trades, by Titel, as on its PDF (E23). */
+  const titles = groupTitles(fixed, (l) => l.trade);
+  const titleName = (trade) => {
+    const name = t(`qt_title_${trade}`);
+    return name === `qt_title_${trade}` ? trade : name;
+  };
+  const lineRow = (l, opt, num) => (
     <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
       {opt && open ? (
         <label className="flex items-start gap-2 min-w-0 cursor-pointer">
@@ -556,6 +583,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
         </label>
       ) : (
         <span className="text-ink min-w-0">
+          {num && <span className="text-ink-muted tabular-nums mr-1.5">{num}</span>}
           {l.description}
           <span className="block text-[11px] text-ink-muted">
             {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
@@ -596,7 +624,17 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
         </div>
       </div>
 
-      {q.subject_to_site_visit && (
+      {/* Verbindlich or not, in the words the PDF prints (the clause comes
+          from the server, services/kva_terms.py, in the language of the
+          contract). A quote made before that existed has no clause and keeps
+          the site-visit sentence it always had. */}
+      {q.kva_clause ? (
+        <p className={`text-xs rounded-[10px] p-2.5 mb-3 ${q.kva_clause.binding
+             ? 'text-ink-soft bg-navy/[.05]' : 'text-amber-deep bg-amber/10'}`}
+           data-testid={q.kva_clause.binding ? 'portal-quote-binding' : 'portal-quote-nonbinding'}>
+          <b>{q.kva_clause.label}:</b> {q.kva_clause.text}
+        </p>
+      ) : q.subject_to_site_visit && (
         <p className="text-xs text-amber-deep bg-amber/10 rounded-[10px] p-2.5 mb-3" data-testid="portal-quote-nonbinding">
           {t('cp_portal_nonbinding')}
         </p>
@@ -604,10 +642,74 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
 
       {q.intro && <p className="text-sm text-ink-soft mb-3">{q.intro}</p>}
 
-      {fixed.length > 0 && (
+      {fixed.length > 0 && !titles && (
         <ul className="divide-y divide-sm-border border-y border-sm-border mb-3">
           {fixed.map((l) => lineRow(l, false))}
         </ul>
+      )}
+      {titles && titles.map((g) => (
+        <div key={g.trade} className="mb-3" data-testid={`portal-titel-${g.trade}`}>
+          <p className="flex items-baseline justify-between gap-3 text-[10px] uppercase font-bold
+                        text-ink-muted tracking-wider">
+            <span>{g.n} · {titleName(g.trade)}</span>
+            <span className="tabular-nums normal-case tracking-normal text-[12px] text-ink">
+              {fmtEur(g.items.reduce((n, l) => n + Number(l.net_amount || 0), 0))}
+            </span>
+          </p>
+          <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
+            {g.items.map((l, i) => lineRow(l, false, oz(g.n, i + 1)))}
+          </ul>
+        </div>
+      ))}
+
+      {altGroups.map(([g, ls]) => (
+        <fieldset key={g} className="mb-3" data-testid={`portal-alt-${g}`}>
+          <legend className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+            {t('cp_portal_alt_title')}
+          </legend>
+          {open && <p className="text-[11px] text-ink-muted">{t('cp_portal_alt_hint')}</p>}
+          <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
+            {ls.filter((l) => open || String(l.id) === altPick[g]).map((l) => (
+              <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
+                <label className="flex items-start gap-2 min-w-0 cursor-pointer">
+                  {open && (
+                    <input type="radio" name={`alt-${q.id}-${g}`}
+                           className="mt-1 h-4 w-4 accent-teal shrink-0"
+                           checked={altPick[g] === String(l.id)} disabled={disabled || busy}
+                           onChange={() => setAltPick((cur) => ({ ...cur, [g]: String(l.id) }))}
+                           data-testid={`portal-alt-option-${l.id}`} />
+                  )}
+                  <span className="text-ink min-w-0">
+                    {l.description}
+                    <span className="block text-[11px] text-ink-muted">
+                      {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
+                    </span>
+                  </span>
+                </label>
+                <span className="whitespace-nowrap text-ink">{fmtEur(l.net_amount)}</span>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ))}
+
+      {contingent.length > 0 && (
+        <div className="mb-3" data-testid={`portal-contingent-${q.id}`}>
+          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+            {t('cp_portal_contingent')}
+          </p>
+          <p className="text-[11px] text-ink-muted">{t('cp_portal_contingent_hint')}</p>
+          <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
+            {contingent.map((l) => (
+              <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
+                <span className="text-ink min-w-0">{l.description}</span>
+                <span className="whitespace-nowrap text-ink-muted">
+                  {fmtEur(l.unit_price)} / {l.unit}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {shownOptional.length > 0 && (
@@ -638,6 +740,23 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           </p>
           <p className="text-xs text-ink-soft whitespace-pre-wrap">{q.assumptions}</p>
         </div>
+      )}
+
+      {q.exclusions && (
+        <div className="bg-cream-soft rounded-[10px] p-3 mb-3" data-testid={`portal-exclusions-${q.id}`}>
+          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-1">
+            {t('quote_exclusions')}
+          </p>
+          <p className="text-xs text-ink-soft whitespace-pre-wrap">{q.exclusions}</p>
+        </div>
+      )}
+
+      {/* The Förderklausel, in the words the PDF prints (buyer_vu-01). */}
+      {q.funding_clause && (
+        <p className="text-xs text-ink-soft bg-navy/[.05] rounded-[10px] p-2.5 mb-3"
+           data-testid={`portal-funding-${q.id}`}>
+          <b>{t('quote_funding_label')}:</b> {q.funding_clause}
+        </p>
       )}
 
       {q.valid_until && (
@@ -696,7 +815,8 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           <button
             className="btn-primary flex-1"
             disabled={disabled || busy}
-            onClick={() => onAccept(optional.length ? [...picked] : null, totals.gross)}
+            onClick={() => onAccept(optional.length ? [...picked] : null, totals.gross,
+                                    altGroups.length ? altPick : null)}
             data-testid={`portal-accept-${q.id}`}
           >
             {busy ? <Loader2 size={14} className="animate-spin" />

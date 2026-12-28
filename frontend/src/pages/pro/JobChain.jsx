@@ -12,6 +12,7 @@ import StepCard, { Knot, Isle, Segment } from '../../components/pro/StepCard';
 import useJobAction from '../../hooks/useJobAction';
 import { fmtEur, fmtDate, fmtDateTime, moneyLocale } from '../../utils/money';
 import { statusLabel } from '../../utils/jobStatus';
+import { billsJob, invoiceWordKey } from '../../utils/invoiceState';
 import ScheduleStep from './pm/ScheduleStep';
 import TasksStep from './pm/TasksStep';
 import MaterialsStep from './pm/MaterialsStep';
@@ -612,20 +613,32 @@ function Blocked({ t, status, testid }) {
 }
 
 function BillBody({ job, invoices, t, jobId, navigate }) {
+  /* Once the job is billed the button opens that invoice. It opened the
+     editor, which with no draft left drew up a fresh "Neue Kundenrechnung"
+     for the same work — on a job whose invoice was already paid. */
+  const billed = invoices.filter(billsJob);
+  const last = billed[billed.length - 1];
   return (
     <>
       <Isle testid="job-bill-basis">
         {invoices.length === 0
           ? <Money label={`${t('job_bill_basis')} (${t('ov_gross')})`} value={fmtEur(job.contract_amount || 0)} strong />
           : invoices.map((inv) => (
-            <Money key={inv.id} label={`${inv.invoice_number || t('myinv_no_number_yet')} · ${inv.status} (${t('ov_gross')})`}
+            <Money key={inv.id} label={`${inv.invoice_number || t('myinv_no_number_yet')} · ${t(invoiceWordKey(inv))} (${t('ov_gross')})`}
                    value={fmtEur(inv.gross_total)} />
           ))}
       </Isle>
-      <Btn kind="ghost" testid="job-bill-open"
-           onClick={() => navigate(`/jobs/${jobId}/invoice`)}>
-        <Receipt size={15} /> {invoices.length ? t('job_bill_open') : t('job_bill_create')}
-      </Btn>
+      {last ? (
+        <Btn kind="ghost" testid="job-bill-open"
+             onClick={() => navigate(`/my-invoices?q=${encodeURIComponent(last.invoice_number || '')}`)}>
+          <Receipt size={15} /> {t('job_bill_open')}
+        </Btn>
+      ) : (
+        <Btn kind="ghost" testid="job-bill-open"
+             onClick={() => navigate(`/jobs/${jobId}/invoice`)}>
+          <Receipt size={15} /> {t('job_bill_create')}
+        </Btn>
+      )}
     </>
   );
 }

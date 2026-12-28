@@ -5,7 +5,8 @@ import { MoreVertical, Loader2, Calculator } from 'lucide-react';
 import api from '../../api/client';
 import TradeMark from '../TradeMark';
 import { fmtEur0 } from '../../utils/money';
-import { listDrafts, removeDraft, restoreDraft, DRAFTS_EVENT } from '../../utils/calcDrafts';
+import { listDrafts, removeDraft, restoreDraft, DRAFTS_EVENT, connectDraftServer,
+         syncDrafts } from '../../utils/calcDrafts';
 import { calculate } from '../../folierung/pricing';
 import { loadSettings } from '../../folierung/store';
 import { createFolierungQuote } from '../../folierung/quote';
@@ -30,6 +31,9 @@ export function useCalcDrafts() {
     const on = () => setDrafts(listDrafts());
     window.addEventListener(DRAFTS_EVENT, on);
     window.addEventListener('storage', on);
+    /* Wave E P01 (calc_tool-18): the drafts of the other devices too. */
+    connectDraftServer(api);
+    syncDrafts();
     return () => { window.removeEventListener(DRAFTS_EVENT, on); window.removeEventListener('storage', on); };
   }, []);
   return drafts;

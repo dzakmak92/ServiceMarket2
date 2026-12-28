@@ -144,6 +144,8 @@ const SERVER_MESSAGES = {
   'scheduled_end must be after scheduled_start': 'pa_err_end_before_start',
   'times must fall on a quarter hour': 'pa_err_quarter',
   'Empty file': 'pa_err_empty_file',
+  // routes/pm_pg_routes.py CO_ZERO — a Nachtrag of € 0 refused on create/send.
+  'Ein Nachtrag braucht einen Betrag über 0 €. Bitte tragen Sie den Nettobetrag ein (z. B. 450,50).': 'job_co_zero',
 };
 
 const has = (loc, word) => (loc || []).some((p) => String(p).toLowerCase().includes(word));
@@ -189,6 +191,9 @@ export function formatError(e) {
     return GENERIC.has(d) ? tr('pa_err_unavailable') : detail;
   }
   if (Array.isArray(detail)) return validationMessage(detail);
+  /* A structured refusal ({code, message, …}, e.g. job_already_invoiced)
+     carries its sentence in `message`; String() made it "[object Object]". */
+  if (typeof detail === 'object' && typeof detail.message === 'string') return detail.message;
   return String(detail);
 }
 

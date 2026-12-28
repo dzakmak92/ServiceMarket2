@@ -253,6 +253,7 @@ export default function MyInvoicesPage() {
   // ── Payments + Storno state ──────────────────────────────
   const [payDialog, setPayDialog] = useState(null);    // invoice obj
   const [stornoDialog, setStornoDialog] = useState(null); // invoice obj
+  const [refundDialog, setRefundDialog] = useState(null); // cancelled invoice obj
 
   const justCreatedId = new URLSearchParams(location.search).get('new');
 
@@ -427,6 +428,7 @@ export default function MyInvoicesPage() {
                   onMarkPaid={() => markPaid(inv)}
                   onAddPayment={() => setPayDialog(inv)}
                   onStorno={() => setStornoDialog(inv)}
+                  onRefund={() => setRefundDialog(inv)}
                   onDeleteDraft={() => deleteDraft(inv)}
                 />
               ))}
@@ -459,6 +461,15 @@ export default function MyInvoicesPage() {
         <PaymentsModal
           invoice={payDialog}
           onClose={() => setPayDialog(null)}
+          reload={async () => { await load(); }}
+          t={t}
+        />
+      )}
+
+      {refundDialog && (
+        <RefundModal
+          invoice={refundDialog}
+          onClose={() => setRefundDialog(null)}
           reload={async () => { await load(); }}
           t={t}
         />
@@ -741,7 +752,7 @@ function StatCard({ icon: Icon, colour, label, value, sub }) {
 
 
 function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid, onAddPayment, onStorno,
-  onDeleteDraft }) {
+  onRefund, onDeleteDraft }) {
   const isStorno = !!inv.is_storno;
   const isCancelled = !!inv.cancelled_by_storno_id;
   /* "External" is an invoice with no job behind it — a paper invoice typed
@@ -761,6 +772,12 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
   const isPartial = !isStorno && !isCancelled && paid > 0 && outstanding > 0.01;
   const isFullyPaid = !isStorno && !isCancelled && outstanding < 0.01 && brutto > 0;
   const paidPct = brutto > 0 ? Math.min(100, Math.round((paid / brutto) * 100)) : 0;
+  /* Money the customer paid on an invoice that has since been cancelled.
+     The Storno took the VAT out of the return; the money stays income until
+     the repayment is booked, so it is shown here with the step that does it. */
+  const creditHeld = isCancelled && paid > 0.005;
+  /* Legacy rows only: a payment booked on the credit note itself. */
+  const stornoPaid = isStorno && Math.abs(paid) > 0.005;
 
   const status = isDraft ? 'draft'
     : isCancelled ? 'cancelled' : isStorno ? 'storno' : (inv.payment_status || inv.status || 'issued');
@@ -832,6 +849,28 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
             <div className="h-full bg-amber transition-all" style={{ width: `${paidPct}%` }} />
           </div>
           <p className="text-[10px] text-ink-muted mt-1">{t('myinv_outstanding')}: <span className="font-bold text-red-warn">{fmtEur(outstanding)}</span></p>
+        </div>
+      )}
+
+      {creditHeld && (
+        <div className="mt-2 rounded-[10px] bg-amber/10 border border-amber/30 p-2.5 flex items-center justify-between gap-2 flex-wrap"
+             data-testid={`myinv-credit-${inv.id}`}>
+          <p className="text-xs text-ink flex-1 min-w-[12rem]">{t('myinv_credit_open', { v: fmtEur(paid) })}</p>
+          <button type="button" onClick={onRefund} disabled={busy}
+                  className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-amber/40 bg-paper text-amber-deep hover:bg-amber/15"
+                  data-testid={`myinv-refund-${inv.id}`}>
+            <Banknote size={12} /> {t('myinv_refund_add')}
+          </button>
+        </div>
+      )}
+      {stornoPaid && (
+        <div className="mt-2 rounded-[10px] bg-amber/10 border border-amber/30 p-2.5 flex items-center justify-between gap-2 flex-wrap"
+             data-testid={`myinv-storno-paid-${inv.id}`}>
+          <p className="text-xs text-ink flex-1 min-w-[12rem]">{t('myinv_storno_payment_check', { v: fmtEur(paid) })}</p>
+          <button type="button" onClick={onAddPayment} disabled={busy}
+                  className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-amber/40 bg-paper text-amber-deep hover:bg-amber/15">
+            <CreditCard size={12} /> {t('myinv_payments_view')}
+          </button>
         </div>
       )}
 
@@ -1065,6 +1104,15 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
     setOutstanding(Number(updated.outstanding ?? 0));
     setAmount(Number(updated.outstanding ?? 0) > 0 ? Number(updated.outstanding) : '');
   };
+  /* A row from the list carries no payments, so the history was empty until
+     something was added. Read once on open. */
+  useEffect(() => {
+    let live = true;
+    api.get(`/api/invoices/${invoice.id}`)
+      .then(({ data }) => { if (live) setPayments(data.payments || []); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [invoice.id]);
 
   /* The API takes `amount` and a plain date. This sent `amount_eur` and an
      ISO timestamp, the 422 was swallowed by a try with no catch, and
@@ -1198,6 +1246,120 @@ function PaymentsModal({ invoice, onClose, reload, t }) {
 
 
 // ──────────────────────────────────────────────
+// Refund modal — "Rückzahlung erfassen" on a cancelled invoice
+// ──────────────────────────────────────────────
+function RefundModal({ invoice, onClose, reload, t }) {
+  useEscapeKey(true, onClose);
+
+  const [busy, setBusy] = useState(false);
+  const [held, setHeld] = useState(Number(invoice.paid_total || 0));
+  const [payments, setPayments] = useState([]);
+  const [amount, setAmount] = useState(Number(invoice.paid_total || 0));
+  const [method, setMethod] = useState('transfer');
+  const [note, setNote] = useState('');
+  const [paidOn, setPaidOn] = useState(dayKey(new Date()));
+
+  useEffect(() => {
+    let live = true;
+    api.get(`/api/invoices/${invoice.id}`)
+      .then(({ data }) => {
+        if (!live) return;
+        setPayments(data.payments || []);
+        setHeld(Number(data.paid_total || 0));
+      })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [invoice.id]);
+
+  const tooMuch = Number(amount) > held + 0.005;
+  const save = async () => {
+    if (!amount || Number(amount) <= 0 || tooMuch) return;
+    setBusy(true);
+    try {
+      const { data } = await api.post(`/api/invoices/${invoice.id}/refunds`, {
+        amount: Number(amount),
+        method,
+        note: note.trim() || undefined,
+        paid_on: paidOn || undefined,
+      });
+      setPayments(data.payments || []);
+      const left = Number(data.paid_total || 0);
+      setHeld(left);
+      setAmount(left > 0 ? left : '');
+      setNote('');
+      toast.success(t('myinv_refund_saved'));
+      if (reload) await reload();
+      if (left <= 0.005) onClose();
+    } catch (e) {
+      toast.error(formatError(e));
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose} data-testid="myinv-refund-modal">
+      <div className="bg-paper rounded-[14px] shadow-2xl w-full max-w-md max-h-[88vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+        <div className="px-5 py-3 border-b border-sm-border flex items-center justify-between">
+          <p className="font-mono text-sm text-ink">{invoice.invoice_number} · {t('myinv_refund_title')}</p>
+          <button onClick={onClose} className="p-1.5 text-ink-muted hover:text-ink" aria-label={t('myinv_storno_close')}><X size={16} /></button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-5 space-y-3">
+          <p className="text-xs text-ink-muted leading-relaxed">{t('myinv_refund_help')}</p>
+          <div className="rounded-[10px] bg-amber/10 p-3">
+            <p className="text-[10px] uppercase font-bold text-ink-muted">{t('myinv_refund_held')}</p>
+            <p className="text-lg font-headings font-bold text-amber-deep" data-testid="myinv-refund-held">{fmtEur(held)}</p>
+          </div>
+          {payments.length > 0 && (
+            <ul className="space-y-1.5">
+              {payments.map((p) => (
+                <li key={p.id} className="flex items-center justify-between rounded-[8px] bg-cream-soft px-2.5 py-1.5 text-sm">
+                  <span className={Number(p.amount) < 0 ? 'text-red-text font-medium' : 'text-ink font-medium'}>{fmtEur(p.amount)}</span>
+                  <span className="text-[11px] text-ink-muted">{p.paid_on ? fmtDateShort(p.paid_on) : ''} {p.note ? `· ${p.note}` : ''}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {held > 0.005 && (
+            <div className="border-t border-sm-border pt-3 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block">
+                  <span className="text-[11px] text-ink-muted">{t('myinv_payment_amount')}</span>
+                  <NumberField min={0} value={amount === '' ? null : Number(amount)}
+                               onChange={(v) => setAmount(v ?? '')}
+                               className="sm-input text-sm w-full" data-testid="myinv-refund-amount" />
+                </label>
+                <label className="block">
+                  <span className="text-[11px] text-ink-muted">{t('myinv_payment_method')}</span>
+                  <select value={method} onChange={(e) => setMethod(e.target.value)} className="sm-select text-sm w-full">
+                    <option value="transfer">{t('myinv_method_transfer')}</option>
+                    <option value="cash">{t('myinv_method_cash')}</option>
+                    <option value="card">{t('myinv_method_card')}</option>
+                    <option value="other">{t('myinv_method_other')}</option>
+                  </select>
+                </label>
+              </div>
+              <label className="block">
+                <span className="text-[11px] text-ink-muted">{t('myinv_payment_date')}</span>
+                <input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className="sm-input text-sm w-full" />
+              </label>
+              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500}
+                     placeholder={t('myinv_refund_note_ph')} className="sm-input text-sm w-full" />
+              {tooMuch && (
+                <p className="text-[11px] text-red-text">{t('myinv_refund_too_much', { v: fmtEur(held) })}</p>
+              )}
+              <button onClick={save} disabled={busy || !amount || Number(amount) <= 0 || tooMuch}
+                      className="btn-primary text-sm w-full" data-testid="myinv-refund-save">
+                {busy ? <Loader2 size={14} className="animate-spin" /> : <Banknote size={14} />} {t('myinv_refund_save')}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// ──────────────────────────────────────────────
 // Storno confirmation modal — Austrian compliance
 // ──────────────────────────────────────────────
 function StornoModal({ invoice, onClose, reload, t }) {
@@ -1230,6 +1392,13 @@ function StornoModal({ invoice, onClose, reload, t }) {
               <p className="text-sm font-semibold text-green-text">{t('myinv_storno_issued')}</p>
               <p className="text-xs text-ink-muted mt-1">{t('myinv_storno_issued_help').replace('{n}', done)}</p>
             </div>
+            {Number(invoice.paid_total || 0) > 0.005 && (
+              <div className="rounded-[10px] bg-amber/10 border border-amber/30 p-3 mb-3" data-testid="myinv-storno-credit-hint">
+                <p className="text-xs text-ink leading-relaxed">
+                  {t('myinv_storno_credit_hint', { v: fmtEur(invoice.paid_total) })}
+                </p>
+              </div>
+            )}
             <button onClick={onClose} className="btn-primary text-sm w-full">{t('myinv_storno_close')}</button>
           </>
         ) : (

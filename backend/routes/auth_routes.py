@@ -23,7 +23,7 @@ from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
                   verify_password)
 from db import pg
 from repositories import ownership
-from services import mailer
+from services import mailer, trades
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +103,13 @@ TRADE_TO_CATEGORY = {
     "sanitaer": "plumbing", "garten": "gardening", "reinigung": "home_cleaning",
     "montage": "handyman",
     "boden": "flooring", "fenster": "windows", "dach": "roofing", "heizung": "hvac",
+    # On the picker since catalogue Wave D (newbuild). `carpentry` and
+    # `moving` were older marketplace words read as Montage while these two
+    # trades had no calculator; they now name their own trade.
+    "trockenbau": "drywall", "maurer": "masonry", "abriss": "demolition",
+    "tischler": "carpentry", "umzug": "moving",
+    # On the picker since catalogue Wave E.
+    "geruest": "scaffolding", "solar": "solar", "gutachter": "surveying",
     # Work the catalogue has no calculator for. It is a profile entry only:
     # the estimator never offers a trade it cannot price, so quotes for this
     # work are written by hand.
@@ -562,10 +569,13 @@ async def onboarding(data: OnboardingIn, request: Request,
     licence_file_id = (data.licence_file_id or "").strip() or None
 
     # A document ref is shown to the admin as a signed URL, so it must be a
-    # file this account uploaded. Before the profile exists nothing can have
-    # been uploaded, so a ref sent then is someone else's. Dropped rather than
-    # refused: a 4xx here is what once left accounts stuck in onboarding, and
-    # the documents can be added from Settings.
+    # file this account uploaded. The documents step uploads under a bare
+    # profile row that /api/uploads creates for a pro still in onboarding
+    # (upload_routes._ensure_onboarding_profile), so the prefix check below
+    # holds; with no row at all nothing can have been uploaded, and a ref
+    # sent then is someone else's. Dropped rather than refused: a 4xx here
+    # is what once left accounts stuck in onboarding, and the documents can
+    # be added from Settings.
     existing_pro = await pg.fetchval(
         "select id::text from pro_profiles where user_id::text = $1", user["id"])
 
@@ -661,5 +671,26 @@ async def onboarding(data: OnboardingIn, request: Request,
             # trusted to name a category the catalogue has never heard of.
             [t for t in (data.trades or []) if t in ONBOARDING_TRADES],
             "pending" if licence_file_id else "missing")
+
+        # The trade lock (migration 091): the trades chosen here are the
+        # catalogues the business sees. Set once — a profile whose trades are
+        # already set keeps them, and its categories may not claim others
+        # (a change is a request with the Gewerbeschein).
+        prof = await con.fetchrow(
+            "select id, enabled_trades, service_categories from pro_profiles "
+            "where user_id = $1::uuid", user["id"])
+        if prof["enabled_trades"] is None:
+            first = trades.chosen(prof["service_categories"])
+            if first:
+                await con.execute(
+                    "update pro_profiles set enabled_trades = $2 where id = $1",
+                    prof["id"], first)
+        else:
+            fixed = trades.categories_for(trades.effective(prof["enabled_trades"]),
+                                          prof["service_categories"])
+            if fixed != list(prof["service_categories"] or []):
+                await con.execute(
+                    "update pro_profiles set service_categories = $2 where id = $1",
+                    prof["id"], fixed)
 
     return await load_user(user["id"])

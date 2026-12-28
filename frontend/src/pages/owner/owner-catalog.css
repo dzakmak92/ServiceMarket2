@@ -1,0 +1,188 @@
+/* Mein Katalog (variant A "Preisleiter"), ported from the prototype's
+   inhaber.css (klad / ked rules). Everything is scoped under .okat; the
+   tokens (--d-*) come from components/shell/shell.css. */
+.okat { padding: 24px 32px 56px; color: var(--d-ink); font: 400 14px/20px var(--d-f-u); }
+@media (max-width: 1360px) { .okat { padding: 22px 24px 48px; } }
+@media (max-width: 767px) { .okat { padding: 16px 12px 96px; } }
+.okat h1, .okat h3 { margin: 0; font-family: var(--d-f-d); }
+.okat .page-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.okat .page-h h1 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -.01em; }
+.okat .meta { font-size: 13px; line-height: 18px; color: var(--d-ink-2); margin: 0 0 4px; }
+.okat .smp-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; background: var(--d-warn-bg); color: var(--d-warn); font: 600 11px/18px var(--d-f-u); white-space: nowrap; margin-left: 2px; }
+.okat .hint { font-size: 11.5px; line-height: 15px; color: var(--d-ink-2); margin: 0; }
+.okat .cap { font-size: 11.5px; line-height: 15px; color: var(--d-ink-2); }
+
+/* tags */
+.okat .tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 6px; font: 600 12px/1 var(--d-f-u); white-space: nowrap; }
+.okat .t-ok { background: var(--d-ok-bg); color: var(--d-ok); }
+.okat .t-progress { background: var(--d-warn-bg); color: var(--d-warn); }
+.okat .t-info { background: var(--d-action-tint); color: var(--d-action-deep); }
+.okat .t-bad { background: var(--d-bad-bg); color: var(--d-bad); }
+.okat .t-neutral { background: var(--d-sunk); color: var(--d-ink-2); }
+.okat .rec { display: inline-flex; align-items: center; gap: 3px; font: 600 11.5px/16px var(--d-f-u); color: var(--d-on-amber); background: #FCE3B3; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+
+/* buttons */
+.okat .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--d-r-m); border: 1px solid transparent; font: 600 14px/1 var(--d-f-u); cursor: pointer; text-decoration: none; white-space: nowrap; }
+.okat .btn.primary { background: var(--d-action); color: #fff; }
+.okat .btn.primary:hover { background: var(--d-action-deep); }
+.okat .btn.secondary { background: var(--d-surface); border-color: var(--d-line-strong); color: var(--d-ink); }
+.okat .btn.secondary:hover { background: var(--d-sunk); }
+.okat .btn.quiet { background: transparent; color: var(--d-action); padding: 0 8px; height: 26px; font-size: 13px; }
+.okat .btn[disabled], .okat .btn[disabled]:hover { background: var(--d-sunk); color: var(--d-ink-2); border-color: var(--d-line); cursor: not-allowed; }
+.okat .btn:focus-visible, .okat [role="button"]:focus-visible, .okat input:focus-visible, .okat textarea:focus-visible, .okat summary:focus-visible { outline: 2px solid var(--d-action); outline-offset: 2px; }
+
+/* value strip */
+.okat .vstrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 60px; background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
+.okat .vs { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 8px 18px; border-left: 1px solid var(--d-line); min-width: 0; }
+.okat .vs:first-child { border-left: 0; }
+@media (max-width: 767px) {
+  .okat .vstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .okat .vs:nth-child(3) { border-left: 0; }
+  .okat .vs:nth-child(n+3) { border-top: 1px solid var(--d-line); }
+}
+.okat .vs .l { font: 600 12px/16px var(--d-f-u); color: var(--d-ink-2); white-space: nowrap; }
+.okat .vs .v { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; min-width: 0; }
+.okat .vs .v b { font: 600 20px/26px var(--d-f-d); letter-spacing: -.01em; font-variant-numeric: tabular-nums; flex: none; color: var(--d-ink-2); }
+.okat .vs .v span { font-size: 12px; line-height: 16px; color: var(--d-ink-2); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* layout */
+.okat .ka { display: grid; grid-template-columns: minmax(0, 1fr) 368px; gap: 16px; align-items: start; }
+.okat .kmain { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.okat .kcard { background: var(--d-surface); border: 1px solid var(--d-line); border-radius: var(--d-r-l); overflow: hidden; min-width: 0; }
+.okat .kch { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 16px; border-bottom: 1px solid var(--d-line); background: #FFFBF3; }
+.okat .kch > div { min-width: 0; flex: 1; }
+.okat .kch > div > b { display: block; font: 700 16px/20px var(--d-f-d); letter-spacing: -.01em; }
+.okat .kch > div > small { display: block; font-size: 12px; line-height: 16px; color: var(--d-ink-2); }
+.okat .kch.sm { padding: 9px 14px; }
+.okat .kch.sm > div > b { font: 600 13.5px/18px var(--d-f-u); }
+.okat .kscroll { overflow-x: auto; }
+@media (max-width: 1279px) { .okat .ka { grid-template-columns: minmax(0, 1fr); } .okat .ked { position: static !important; max-height: none !important; } }
+
+/* the ladder: one feature per row */
+.okat .klad { width: 100%; min-width: 690px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px; }
+.okat .klad col.c0 { width: 222px; }
+.okat .klad tr.grp th { font: 600 11px/16px var(--d-f-u); letter-spacing: .05em; text-transform: uppercase; color: var(--d-ink-2); padding: 10px 8px 4px; text-align: center; background: #fff; }
+.okat .klad tr.grp th.pl { color: var(--d-warn); background: #FFF4DF; border-radius: 10px 10px 0 0; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.okat .klad tr.grp th.pl svg { display: inline-block; vertical-align: -2px; margin-right: 5px; }
+.okat .klad tr.hd th { vertical-align: top; text-align: left; font-weight: 400; padding: 2px 8px 10px; border-bottom: 1px solid var(--d-line-strong); }
+.okat .klad .c0h { font: 600 12px/16px var(--d-f-u); color: var(--d-ink-2); vertical-align: bottom !important; padding-left: 16px !important; }
+.okat .klad th.lc { cursor: pointer; position: relative; outline: none; }
+.okat .klad th.lc .lr { height: 20px; margin-bottom: 4px; }
+.okat .klad th.lc .ln { display: block; font: 700 16px/20px var(--d-f-d); letter-spacing: -.01em; }
+.okat .klad th.lc .lp { display: block; margin-top: 2px; white-space: nowrap; }
+.okat .klad th.lc .lp b { font: 700 22px/26px var(--d-f-d); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.okat .klad th.lc .lp small { display: block; font-size: 11px; line-height: 14px; color: var(--d-ink-2); }
+.okat .klad th.lc .lo { display: block; font-size: 11.5px; line-height: 15px; color: var(--d-ink); margin-top: 6px; min-height: 30px; }
+.okat .klad th.lc .ls { display: block; margin-top: 6px; }
+.okat .klad th.lc .ls .tag { height: 20px; font-size: 11px; padding: 0 6px; }
+.okat .klad th.lc:focus-visible { box-shadow: inset 0 0 0 2px var(--d-action); }
+.okat .klad .pl { background: #FFF8EA; }
+.okat .klad tr.hd th.pl { background: #FFF4DF; }
+.okat .klad tbody th { text-align: left; font-weight: 400; padding: 7px 8px 7px 16px; border-bottom: 1px solid var(--d-line); }
+.okat .klad .fw { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.okat .klad .fi { width: 30px; height: 30px; border-radius: 8px; background: var(--d-sunk); color: var(--d-ink-2); display: grid; place-items: center; flex: none; }
+.okat .klad .ft { min-width: 0; }
+.okat .klad tbody th b { display: block; font: 600 13px/17px var(--d-f-u); }
+.okat .klad tbody th small { display: block; font-size: 11.5px; line-height: 15px; color: var(--d-ink-2); }
+.okat .klad td { text-align: center; vertical-align: middle; border-bottom: 1px solid var(--d-line); padding: 4px 6px; cursor: pointer; }
+.okat .klad td.tx { font-size: 12px; line-height: 16px; color: var(--d-ink); }
+.okat .klad .y { color: var(--d-ok); display: inline-grid; }
+.okat .klad .n { color: #B9A786; font-weight: 700; }
+.okat .klad .w { font: 600 11px/16px var(--d-f-u); color: var(--d-warn); background: var(--d-warn-bg); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.okat .klad tr.calc th, .okat .klad tr.calc td { background: #FFF1D6; }
+.okat .klad tr.calc td.pl { background: #FCE3B3; }
+.okat .klad tr.calc .y { color: #7A4E06; }
+.okat .klad tr.calc .fi { background: #FCE3B3; color: #7A4E06; }
+.okat .klad td.sel, .okat .klad th.lc.sel { background: #E6EFF2 !important; }
+.okat .klad tr.calc td.sel { background: #F3DDB0 !important; }
+.okat .klad th.lc.sel { box-shadow: inset 0 3px 0 var(--d-action); }
+.okat .klad td:hover { background: #FCF6EA; }
+.okat .klad tbody tr:last-child th, .okat .klad tbody tr:last-child td { border-bottom: 0; }
+
+/* Explorer, in the ladder's corner */
+.okat .kexp { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; margin: 4px 0 14px; border: 1px dashed var(--d-line-strong); border-radius: 10px; background: #FFFCF6; cursor: pointer; text-align: left; width: 100%; }
+.okat .kexp b { display: flex; align-items: center; gap: 5px; font: 600 13.5px/18px var(--d-f-u); color: var(--d-ink); }
+.okat .kexp b svg { color: var(--d-ok); }
+.okat .kexp em { font-style: normal; color: var(--d-ok); font-weight: 700; }
+.okat .kexp small { font-size: 11.5px; line-height: 15px; color: var(--d-ink-2); font-weight: 400; }
+.okat .kexp .tag { height: 19px; font-size: 11px; padding: 0 6px; }
+.okat .kexp:hover { background: #FCF6EA; }
+.okat .kexp.sel { border-color: var(--d-action); background: #EEF4F6; }
+
+/* Dazu buchbar · In Vorbereitung */
+.okat .kadd { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .okat .kadd { grid-template-columns: minmax(0, 1fr); } }
+.okat .kz2 { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 16px; border-bottom: 1px solid var(--d-line); cursor: pointer; position: relative; outline: none; font-size: 13px; line-height: 18px; min-width: 0; }
+.okat .kz2:last-of-type { border-bottom: 0; }
+.okat .kz2:hover { background: #FCF6EA; }
+.okat .kz2:focus-visible { box-shadow: inset 0 0 0 2px var(--d-action); }
+.okat .kz2.sel { background: #EEF4F6; }
+.okat .kz2.sel::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--d-action); }
+.okat .kz2 .nm { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.okat .kz2 .pr { margin-left: auto; font: 600 13px/18px var(--d-f-u); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.okat .kz2 .pr small { font-weight: 400; color: var(--d-ink-2); font-size: 11.5px; }
+.okat .kz2.off .nm, .okat .kz2.off .pr { color: var(--d-ink-2); }
+.okat .kpad { padding: 8px 14px 10px; margin: 0; }
+
+/* editor */
+.okat .ked { position: sticky; top: 80px; max-height: calc(100vh - 104px); display: flex; flex-direction: column; background: var(--d-surface); border: 1px solid var(--d-line); border-radius: var(--d-r-l); overflow: hidden; }
+.okat .ked .eh { padding: 14px 18px 12px; border-bottom: 1px solid var(--d-line); background: linear-gradient(180deg, #FFF6E6, #fff); }
+.okat .ked .eh .k { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 600 12px/16px var(--d-f-u); color: var(--d-ink-2); }
+.okat .ked .eh .kek { display: inline-flex; gap: 6px; align-items: center; }
+.okat .ked .eh h3 { font-size: 20px; line-height: 26px; margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.okat .ked .kone { font-size: 12.5px; line-height: 17px; color: var(--d-ink-2); margin: 2px 0 0; }
+.okat .ked .eb { padding: 14px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
+.okat .ked .ef { display: flex; flex-direction: column; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--d-line); background: #FFFCF6; }
+.okat .ked .ef .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.okat .ked .ef .btn { height: 38px; padding: 0 10px; font-size: 13px; }
+.okat .fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.okat .fld > label, .okat .fld > .lb { font: 600 12px/16px var(--d-f-u); color: var(--d-ink-2); }
+.okat .f3 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+.okat .input { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid var(--d-line-strong); border-radius: var(--d-r-m); background: #fff; }
+.okat .input:focus-within { border-color: var(--d-action); box-shadow: 0 0 0 3px var(--d-action-tint); }
+.okat .input input { border: 0; outline: 0; background: transparent; font: 500 14px/1 var(--d-f-u); color: var(--d-ink); width: 100%; min-width: 0; }
+.okat .input input:focus-visible { outline: none; }
+.okat .input .unit { color: var(--d-ink-2); font-weight: 500; flex: none; }
+.okat textarea.txtbox { border: 1px solid var(--d-line-strong); border-radius: var(--d-r-m); padding: 9px 11px; font: 400 12.5px/18px var(--d-f-u); color: var(--d-ink); background: #fff; min-height: 96px; resize: vertical; width: 100%; }
+.okat textarea.txtbox:focus { border-color: var(--d-action); box-shadow: 0 0 0 3px var(--d-action-tint); outline: none; }
+.okat textarea.st { min-height: 56px; }
+.okat .rule { display: flex; gap: 8px; align-items: flex-start; border-radius: var(--d-r-m); padding: 9px 11px; font-size: 12.5px; line-height: 17px; }
+.okat .rule svg { flex: none; margin-top: 1px; }
+.okat .rule.warn { background: var(--d-warn-bg); color: #5E3D0A; }
+.okat .rule.ok { background: var(--d-ok-bg); color: #284B22; }
+.okat .rule.bad { background: var(--d-bad-bg); color: #6F2430; }
+.okat .costs { border: 1px solid var(--d-line); border-radius: var(--d-r-m); overflow: hidden; }
+.okat .costs .cr { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; font-size: 13px; line-height: 18px; border-top: 1px solid var(--d-line); }
+.okat .costs .cr:first-child { border-top: 0; }
+.okat .costs .cr > span:first-child { display: inline-flex; gap: 6px; align-items: center; min-width: 0; }
+.okat .costs .cr > span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.okat .costs .cr.sub { color: var(--d-ink-2); font-size: 12.5px; }
+.okat .costs .cr.m { background: var(--d-ok-bg); color: #284B22; font-weight: 700; }
+.okat .costs .cr.h { background: var(--d-sunk); font: 600 12px/16px var(--d-f-u); color: var(--d-ink-2); }
+.okat .costs .cr.rq { background: #FFF1D6; color: #5E3D0A; font-weight: 600; }
+.okat .costs .cr.tot { background: var(--d-ink); color: #fff; font-weight: 700; }
+.okat .kincl { list-style: none; margin: 0; padding: 0; border: 1px solid var(--d-line); border-radius: var(--d-r-m); }
+.okat .kincl li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px 6px 10px; border-top: 1px solid var(--d-line); font-size: 12.5px; line-height: 17px; }
+.okat .kincl li:first-child { border-top: 0; }
+.okat .kincl li svg { flex: none; margin-top: 1px; color: var(--d-ok); }
+.okat .kincl.no li { color: var(--d-ink-2); }
+.okat .kincl.no li svg { color: var(--d-bad); }
+.okat .kanc { border: 1px dashed var(--d-line-strong); border-radius: var(--d-r-m); background: #FFFCF6; padding: 8px 10px; }
+.okat .kanc summary { display: flex; gap: 6px; align-items: flex-start; cursor: pointer; list-style: none; font-size: 12px; line-height: 16px; color: var(--d-ink-2); }
+.okat .kanc summary::-webkit-details-marker { display: none; }
+.okat .kanc summary svg { flex: none; margin-top: 1px; }
+.okat .kanc summary b { color: var(--d-ink); font-weight: 600; }
+.okat .kanc[open] summary { margin-bottom: 4px; }
+.okat .kanc .cap { margin: 2px 0 0; font-size: 11px; }
+.okat .scale { position: relative; height: 40px; margin-top: 22px; }
+.okat .scale .ax { position: absolute; left: 0; right: 0; top: 14px; height: 8px; border-radius: 4px; background: var(--d-sunk); }
+.okat .scale .bd { position: absolute; top: 14px; height: 8px; border-radius: 4px; }
+.okat .scale .bd.lo { background: #C9DCE2; }
+.okat .scale .bd.ty { background: #9DC0CA; }
+.okat .scale .me { position: absolute; top: 6px; width: 3px; height: 24px; margin-left: -1px; border-radius: 2px; background: var(--d-now); }
+.okat .scale .me b { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); font: 700 11.5px/16px var(--d-f-u); color: var(--d-on-amber); background: #FCE3B3; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.okat .scale .tk { position: absolute; top: 26px; font-size: 10.5px; line-height: 14px; color: var(--d-ink-2); transform: translateX(-50%); white-space: nowrap; }
+.okat .chg { font: 600 11px/16px var(--d-f-u); color: var(--d-action-deep); background: var(--d-action-tint); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+.okat .loadbox { padding: 40px; text-align: center; color: var(--d-ink-2); }
+.okat .rule .grow { flex: 1; min-width: 0; }
+.okat .rule .btn.quiet { height: 20px; padding: 0 4px; margin-left: 4px; font-size: 12px; }
