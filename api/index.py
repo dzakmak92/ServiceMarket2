@@ -75,6 +75,29 @@ def _build_app():
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"])
 
+    # The Anfragen-Rechner's public routes set their own CORS header for the
+    # business's websites and never read a session. Starlette's middleware
+    # adds `Allow-Credentials: true` to every response that had an Origin;
+    # on these routes it is taken off again. Added after CORSMiddleware, so
+    # it wraps it and sees its headers.
+    class _NoCredentialsOnSiteOpen:
+        def __init__(self, inner):
+            self.inner = inner
+
+        async def __call__(self, scope, receive, send):
+            if scope.get("type") != "http" or not scope.get("path", "").startswith("/api/site-open/"):
+                return await self.inner(scope, receive, send)
+
+            async def strip(message):
+                if message.get("type") == "http.response.start":
+                    message = {**message, "headers": [
+                        (k, v) for k, v in message.get("headers", [])
+                        if k.lower() != b"access-control-allow-credentials"]}
+                await send(message)
+            return await self.inner(scope, receive, strip)
+
+    app.add_middleware(_NoCredentialsOnSiteOpen)
+
     # Route imports are guarded separately from the app itself: a broken route
     # module should still leave /api/health able to say which one it was.
     import_error: str | None = None
@@ -83,12 +106,14 @@ def _build_app():
         from routes.admin_routes import router as admin_router
         from routes.auth_routes import router as auth_router
         from routes.calc_routes import router as calc_router  # Wave E P01
+        from routes.calculator_routes import router as calculator_router  # Anfragen-Rechner
         from routes.customer_routes import router as customer_router
         from routes.estimate_routes import router as estimate_router
         from routes.feedback_routes import (admin_router as feedback_admin_router,
                                             router as feedback_router)
         from routes.invoice_routes import router as invoice_router
         from routes.job_routes import router as job_router
+        from routes.lead_routes import router as lead_router  # Anfragen inbox
         from routes.notification_routes import router as notification_router
         from routes.owner_catalog_routes import router as owner_catalog_router
         from routes.privacy_pg_routes import (me_router as privacy_me_router,
@@ -98,6 +123,7 @@ def _build_app():
         from routes.prospector_routes import (public_router as prospector_public_router,
                                               router as prospector_router)
         from routes.recurring_routes import router as recurring_router
+        from routes.site_open_routes import router as site_open_router  # public widget API
         from routes.template_routes import router as template_router
         from routes.pm_pg_routes import (portal_router as pm_portal_router,
                                          router as pm_router,
@@ -114,7 +140,10 @@ def _build_app():
                                           router as upload_router)
         from routes.weather_routes import router as weather_router
 
-        for r in (admin_router, auth_router, customer_router, job_router, quote_router,
+        # lead_router before job_router: its /jobs/leads would otherwise be
+        # taken by job_routes' GET /jobs/{job_id}.
+        for r in (admin_router, auth_router, customer_router, lead_router, job_router,
+                  quote_router,
                   profile_router, recurring_router, template_router,
                   estimate_router, privacy_router, privacy_me_router,
                   quote_invoice_router, invoice_router, tax_router,
@@ -125,7 +154,8 @@ def _build_app():
                   upload_portal_router, prospector_router, prospector_chat_router,
                   prospector_public_router,
                   feedback_router, feedback_admin_router, notification_router,
-                  calc_router, owner_catalog_router):
+                  calc_router, owner_catalog_router,
+                  calculator_router, site_open_router):
             app.include_router(r, prefix="/api")
 
         from fastapi.responses import JSONResponse

@@ -60,7 +60,10 @@ async def notify_pro(pro_id: str, *, kind: str, title: str, body: str,
     except Exception:  # noqa: BLE001
         logger.exception("notify_pro: in-app notification failed for pro %s", pro_id)
 
-    if mailer.configured() and owner["notif_email"] and owner["notif_job_status"]:
+    # A new enquiry from the Betrieb's own website is not a job-status update:
+    # it is mailed whenever e-mails are on at all, so no enquiry goes unseen.
+    wants_mail = owner["notif_email"] and (kind == "web_inquiry" or owner["notif_job_status"])
+    if mailer.configured() and wants_mail:
         base = (os.environ.get("FRONTEND_URL") or "").rstrip("/")
         link = f"\n\nIm Betrieb öffnen: {base}{link_to}" if base and link_to else ""
         try:

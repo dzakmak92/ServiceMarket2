@@ -10,6 +10,7 @@ import { SKINS } from '../../components/pro/JobOverview';
 import { WeekStrip, DayPanel, DayCard, EmptyDay } from '../../components/pro/HomeDay';
 import useMinWidth from '../../hooks/useMinWidth';
 import HeuteDesk from './heute/HeuteDesk';
+import { Inbox, ChevronRight } from 'lucide-react';
 
 /**
  * Startseite, design D1 (H1c base, only the chosen day framed).
@@ -38,17 +39,21 @@ export default function ProHomePage() {
   const [profile, setProfile] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  /* Open enquiries (/api/jobs/leads/counts): the phone's way into Anfragen. */
+  const [leadCounts, setLeadCounts] = useState(null);
   const todayKey = new Date().toDateString();
   const todayIdx = (new Date().getDay() + 6) % 7;
   const [sel, setSel] = useState(todayIdx);
 
   const load = useCallback(async () => {
-    const [p, j] = await Promise.all([
+    const [p, j, l] = await Promise.all([
       api.get('/api/profile/pro').catch(() => null),
       api.get('/api/jobs', { params: { limit: 200 } }).catch(() => null),
+      api.get('/api/jobs/leads/counts').catch(() => null),
     ]);
     setProfile(p?.data || null);
     setJobs(j?.data?.jobs || []);
+    setLeadCounts(l?.data || null);
     setLoading(false);
   }, []);
 
@@ -125,6 +130,27 @@ export default function ProHomePage() {
             {name && <p className="text-[12.5px] text-ink-muted truncate" data-testid="home-name">{name}</p>}
           </div>
         </header>
+
+        {/* ── enquiries waiting: one row into the inbox ─────────── */}
+        {leadCounts?.open > 0 && (
+          <Link to={leadCounts.new > 0 ? '/anfragen?filter=new' : '/anfragen'} data-testid="home-anfragen"
+                className="flex items-center gap-3 rounded-[14px] px-3.5 py-3 bg-paper"
+                style={{ border: `1px solid ${leadCounts.new > 0 ? '#f0b44c' : '#e6d6b8'}`,
+                         background: leadCounts.new > 0 ? '#fdf3e1' : undefined }}>
+            <span className="w-9 h-9 rounded-full grid place-items-center bg-amber/15 text-amber-text shrink-0">
+              <Inbox size={18} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <b className="block text-[14.5px] text-ink">{t('side_requests')}</b>
+              <small className="block text-[12.5px] text-ink-muted">
+                {leadCounts.new > 0
+                  ? t('anf_home_new', { n: leadCounts.new, m: leadCounts.open })
+                  : t('anf_home_open', { m: leadCounts.open })}
+              </small>
+            </span>
+            <ChevronRight size={18} className="text-ink-muted shrink-0" aria-hidden="true" />
+          </Link>
+        )}
 
         {/* ── the week, the chosen day opening into its schedule ─ */}
         <section className="grid" data-testid="home-weekday">

@@ -115,6 +115,11 @@ async def measured(pro_id: str) -> list[dict]:
                   where l.job_id = j.id and l.stopped_at is not null
                ) t on true
          where e.pro_id = $1
+           -- A website enquiry's estimate (migration 093) was answered by the
+           -- customer, not measured by the business: not speed evidence.
+           -- Read through to_jsonb so the query still runs on a database
+           -- without the column yet.
+           and (to_jsonb(e) ->> 'source') is distinct from 'web'
            and j.status = any($2::job_status[])
            and coalesce(t.actual_seconds, 0) > 0
          order by e.created_at desc

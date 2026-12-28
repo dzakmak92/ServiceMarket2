@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BarChart3, ChevronRight, CreditCard, Globe, Hammer, LayoutGrid, Lock, LogOut, MessageSquare,
+  AppWindow, BarChart3, ChevronRight, CreditCard, Globe, Hammer, LayoutGrid, Lock, LogOut, MessageSquare,
   MoreHorizontal, Percent, Plus, Settings,
 } from 'lucide-react';
 import api from '../../api/client';
@@ -12,6 +12,7 @@ import { count as queuedCount } from '../../offline/queue';
 import { APP_VERSION } from '../../utils/build';
 import { LANGUAGES } from '../Header';
 import { MAIN, OWNER, isOwner } from './navItems';
+import { LEADS_EVENT } from '../../pages/pro/anfragen/anfragenLogic';
 
 /* Counts come from /api/jobs/counts (one query for every tile on the home
    screen) and the overdue list; refreshed on navigation, at most every 30 s. */
@@ -46,12 +47,22 @@ export default function AppSidebar() {
   const loadCounts = useCallback(async () => {
     if (!pro) return;
     lastLoad.current = Date.now();
-    const [c, o] = await Promise.all([
+    const [c, o, l] = await Promise.all([
       api.get('/api/jobs/counts').catch(() => null),
       api.get('/api/invoices/overdue').catch(() => null),
+      api.get('/api/jobs/leads/counts').catch(() => null),
     ]);
-    setCounts({ ...(c?.data || {}), overdue: (o?.data?.invoices || []).length });
+    setCounts({ ...(c?.data || {}), overdue: (o?.data?.invoices || []).length,
+                anfragen_new: Number(l?.data?.new || 0) });
   }, [pro]);
+
+  /* An enquiry opened, declined or merged in the inbox: the badge counts
+     again at once rather than on the next navigation 30 s later. */
+  useEffect(() => {
+    const on = () => { loadCounts(); };
+    window.addEventListener(LEADS_EVENT, on);
+    return () => window.removeEventListener(LEADS_EVENT, on);
+  }, [loadCounts]);
 
   useEffect(() => {
     if (Date.now() - lastLoad.current >= REFRESH_MS) loadCounts();
@@ -102,7 +113,7 @@ export default function AppSidebar() {
         {t(item.label)}
         {n > 0 && (
           <span className={`cnt ${item.act ? 'act' : ''} ${item.bad ? 'bad' : ''}`}
-                title={item.bad ? t('side_n_overdue', { n }) : t('side_n_open', { n })}>
+                title={item.bad ? t('side_n_overdue', { n }) : t(item.badgeTitle || 'side_n_open', { n })}>
             {n > 99 ? '99+' : n}
           </span>
         )}
@@ -164,6 +175,7 @@ export default function AppSidebar() {
                 <Link to="/dashboard" role="menuitem"><BarChart3 size={16} />{t('side_reports')}</Link>
                 <Link to="/tax" role="menuitem"><Percent size={16} />{t('side_tax')}</Link>
                 <Link to="/billing" role="menuitem"><CreditCard size={16} />{t('side_plan')}</Link>
+                <Link to="/settings/anfragen-rechner" role="menuitem" data-testid="side-rechner"><AppWindow size={16} />{t('side_rechner')}</Link>
               </>
             )}
             <Link to="/feedback" role="menuitem"><MessageSquare size={16} />{t('side_feedback')}</Link>

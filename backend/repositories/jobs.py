@@ -284,6 +284,18 @@ async def set_status(pro_id: str, job_id: str, status: str) -> dict:
     return updated
 
 
+async def lead_quoted(con, job_id) -> bool:
+    """A sent quote moves its job from `lead` to `quoted` (TRANSITIONS):
+    the enquiry has had its answer, so it leaves the Anfragen inbox's open
+    list. Only from `lead`: a job further along keeps its status. Runs on
+    the caller's connection, inside the send's transaction. True if moved."""
+    assert "quoted" in TRANSITIONS["lead"]
+    return bool(await con.fetchval(
+        "update jobs set status = 'quoted'::job_status "
+        "where id = $1 and status = 'lead' and deleted_at is null returning true",
+        job_id))
+
+
 async def soft_delete(pro_id: str, job_id: str) -> bool:
     row = await pg.fetchrow(
         "update jobs set deleted_at = now() "

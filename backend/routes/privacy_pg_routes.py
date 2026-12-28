@@ -539,6 +539,17 @@ async def purge_due(request: Request):
     await step("prospect_purge", prospect_purge)
     await step("build_expiry", build_expiry)
 
+    # The Anfragen-Rechner's rate-limit rows (salted address hashes) have no
+    # use after two days (migration 093). Skipped until 093 is applied.
+    async def calculator_hits_purge():
+        from db import pg
+        if not await pg.fetchval("select to_regclass('calculator_hits') is not null"):
+            return {}
+        from repositories import calculators
+        return {"calculator_hits_deleted": await calculators.purge_hits(2)}
+
+    await step("calculator_hits", calculator_hits_purge)
+
     # An account whose files could not be erased is retried tomorrow, but
     # today's run did not do its job for that person: that is a failure too.
     if out.get("postponed"):

@@ -1,0 +1,457 @@
+"""Anfragen-Rechner, public side: what a visitor's browser calls from the
+business's own website.
+
+    GET  /api/site-open/{public_key}/config?lang=de
+    GET  /api/site-open/{public_key}/jobs/{job_key}?lang=de
+    POST /api/site-open/{public_key}/estimate     (text/plain JSON)
+    POST /api/site-open/{public_key}/inquiry      (text/plain JSON)
+
+Exact shapes: the docstring of each route, and API-NOTES in the hand-over.
+
+**CORS without widening the app's CORS.** The global CORSMiddleware allows
+FRONTEND_URL with credentials and answers a preflight from any other origin
+with 400. So the widget sends only simple requests (GET without custom
+headers; POST as text/plain carrying a JSON string), and these routes parse
+the body themselves and set `Access-Control-Allow-Origin` (no credentials,
+`Vary: Origin`) only for an allowed origin: one of the calculator's own, or
+the app's own FRONTEND_URL (the settings page's live preview). Any other
+origin gets 403 without that header.
+
+**Isolation (R2).** The public key resolves to exactly one calculator and so
+one business; nothing here takes a business id from the request. The job is
+checked against the business's CURRENT enabled trades and the calculator's
+job selection at /jobs, /estimate and /inquiry alike, and the price is always
+computed here from that business's own rates. `estimate_ref` only records
+which range the visitor saw; it is bound to calculator, job, answers and a
+24 h expiry and is ignored ("shown price unknown") if any of those differ.
+
+**Abuse.** Honeypot `website`, a DB-backed rate limit per key and salted
+address hash (an IPv6 client by its /64), and Turnstile on the enquiry when
+TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are both set. Estimate: 30 / 10
+min per address. Enquiry: 5 / hour per address and 100 / day per key, both
+counting ACCEPTED enquiries only — the hit is written in the lead's own
+transaction under an advisory lock (repositories/calculators.take_hit), so
+parallel requests cannot all pass the count, and refused or invalid sends
+cost nobody a slot. At the daily cap the visitor gets 429 `rate_limited`
+and the widget shows the Betrieb's contact instead.
+
+**Contact shown to visitors** is only what the Betrieb saved as "Kontakt für
+Besucher" (website_calculators.contact_email / contact_phone); never the
+login e-mail or the user's phone.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import math
+import os
+from typing import Any, Optional
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
+
+from auth import get_jwt_secret
+from db import pg
+from repositories import calculators as repo
+from routes import estimate_routes as est_routes
+from services import calculator_public as cp
+from services import catalogue_ui, trades, web_leads
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/site-open/{public_key}", tags=["site-open"])
+
+ESTIMATE_LIMIT = (30, 600)           # per key + address, 10 minutes
+INQUIRY_IP_LIMIT = (5, 3600)         # per key + address, 1 hour
+INQUIRY_KEY_LIMIT = (100, 86400)     # per key, 1 day, accepted enquiries only
+
+BASE_HEADERS = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Vary": "Origin"}
+
+
+class PublicError(Exception):
+    def __init__(self, status: int, code: str, detail: str, **extra):
+        super().__init__(detail)
+        self.status, self.code, self.detail, self.extra = status, code, detail, extra
+        self.headers: dict[str, str] = {}
+
+
+def _not_found() -> PublicError:
+    return PublicError(404, "not_found", "Dieser Rechner ist derzeit nicht verfügbar.")
+
+
+class _Ctx:
+    """The calculator a request is for, and what it may see."""
+
+    def __init__(self, calc: dict, origin: Optional[str], preview: bool):
+        self.calc = calc
+        self.pro_id = str(calc["pro_id"])
+        self.calculator_id = str(calc["id"])
+        self.origin = origin
+        self.preview = preview
+        self._profile: Optional[dict] = None
+
+    async def profile(self) -> dict:
+        if self._profile is None:
+            self._profile = await pg.fetchrow(
+                "select p.business_name, p.business_city, p.invoice_country, p.hourly_rate, "
+                "       p.enabled_trades, u.name "
+                "  from pro_profiles p join users u on u.id = p.user_id "
+                " where p.id = $1", self.pro_id) or {}
+        return self._profile
+
+    async def country(self) -> str:
+        c = (await self.profile()).get("invoice_country")
+        return c if c in ("AT", "DE") else "AT"
+
+    async def enabled_trades(self) -> list[str]:
+        return trades.effective((await self.profile()).get("enabled_trades"))
+
+    async def business_name(self) -> str:
+        p = await self.profile()
+        return (p.get("business_name") or "").strip() or (p.get("name") or "").strip()
+
+    async def job(self, job_key: Any) -> dict:
+        """The catalogue job if this calculator offers it NOW, else 404."""
+        j = cp.job_offered(job_key, await self.enabled_trades(),
+                           list(self.calc.get("job_keys") or []), await self.country())
+        if not j:
+            raise PublicError(404, "job_not_offered",
+                              "Diese Leistung wird über den Rechner nicht angeboten.")
+        return j
+
+
+async def _handle(public_key: str, request: Request, fn, *, need_enabled_always: bool = False):
+    """Resolve the key and the origin, run `fn(ctx)`, answer with the right
+    headers — for errors too, so an allowed page can read them."""
+    headers = dict(BASE_HEADERS)
+    try:
+        calc = await repo.by_key(public_key) if cp.PUBLIC_KEY_RE.match(public_key or "") else None
+        if not calc:
+            raise _not_found()
+        origin = cp.request_origin(request.headers)
+        app = cp.app_origin(os.environ.get("FRONTEND_URL"))
+        own = origin is not None and origin in (calc.get("allowed_origins") or [])
+        is_app = origin is not None and app is not None and origin == app
+        if own or is_app:
+            headers["Access-Control-Allow-Origin"] = origin
+        # The app's own page previews a calculator before it is switched on;
+        # a switched-off calculator answers nobody else, and takes no
+        # enquiries at all.
+        preview = is_app and not calc["enabled"]
+        if not calc["enabled"] and (need_enabled_always or not is_app):
+            raise _not_found()
+        if not (own or is_app):
+            raise PublicError(403, "origin_forbidden",
+                              "Der Rechner ist auf dieser Website nicht freigeschaltet.")
+        out = await fn(_Ctx(calc, origin, preview))
+        return JSONResponse(out, headers=headers)
+    except PublicError as e:
+        return JSONResponse({"detail": e.detail, "code": e.code, **e.extra},
+                            status_code=e.status, headers={**headers, **e.headers})
+    except HTTPException as e:  # from shared helpers; never expected, never leaked raw
+        logger.warning("site-open: %s %s", e.status_code, e.detail)
+        return JSONResponse({"detail": "Anfrage nicht möglich.", "code": "error"},
+                            status_code=e.status_code if e.status_code < 500 else 500,
+                            headers=headers)
+
+
+async def _json_body(request: Request) -> dict:
+    raw = await request.body()
+    if len(raw) > cp.MAX_BODY_BYTES:
+        raise PublicError(413, "body_too_large", "Die Anfrage ist zu groß.")
+    try:
+        data = json.loads(raw.decode("utf-8")) if raw else None
+    except (UnicodeDecodeError, ValueError):
+        data = None
+    if not isinstance(data, dict):
+        raise PublicError(400, "invalid_body", "Die Anfrage ist nicht lesbar.")
+    return data
+
+
+def _ip_hash(request: Request) -> str:
+    ip = cp.client_ip(request.headers, request.client.host if request.client else None)
+    return cp.ip_hash(get_jwt_secret(), ip)
+
+
+def _rate_limited(wait: Optional[float], window: int) -> PublicError:
+    secs = max(1, int(math.ceil(wait or window)))
+    err = PublicError(429, "rate_limited",
+                      "Zu viele Anfragen in kurzer Zeit. Bitte etwas später erneut versuchen.",
+                      retry_after=secs)
+    err.headers = {"Retry-After": str(secs)}
+    return err
+
+
+async def _precheck(ctx: _Ctx, kind: str, limit: tuple[int, int], ip_hash: Optional[str]) -> None:
+    """A cheap early refusal before any work. Not the limit itself: two
+    parallel requests can both pass here; take_hit decides atomically."""
+    n, wait = await repo.hits_since(ctx.calculator_id, kind, limit[1], ip_hash)
+    if n >= limit[0]:
+        raise _rate_limited(wait, limit[1])
+
+
+def _limits(*pairs: tuple[tuple[int, int], bool]) -> list[tuple[int, int, bool]]:
+    return [(lim[0], lim[1], per_address) for lim, per_address in pairs]
+
+
+def public_contact(calc: dict) -> dict:
+    """What a visitor may see of how to reach the Betrieb: only what it
+    saved as "Kontakt für Besucher". Never the login e-mail."""
+    return {"email": (calc.get("contact_email") or "").strip() or None,
+            "phone": (calc.get("contact_phone") or "").strip() or None}
+
+
+def _read_answers(qs, raw):
+    try:
+        return cp.read_answers(qs, raw)
+    except cp.AnswerError as e:
+        raise PublicError(422, e.code, str(e), field=e.field) from None
+
+
+def _turnstile_site_key() -> Optional[str]:
+    site = os.environ.get("TURNSTILE_SITE_KEY")
+    return site if site and os.environ.get("TURNSTILE_SECRET_KEY") else None
+
+
+async def _price(ctx: _Ctx, job: dict, answers: dict, lang: str) -> dict:
+    """The estimator's answer for this business, reduced to what the public
+    may see, plus the raw result for the lead. Never raises: a job the
+    estimator cannot price reads `price_available: false`, and so does a
+    range past the plausibility cap (cp.PRICE_CAP_GROSS): a figure like
+    that is no estimate a visitor should be shown ("Preis nach
+    Besichtigung"; the enquiry stays possible)."""
+    p = await ctx.profile()
+    hourly = p.get("hourly_rate")
+    hourly = float(hourly) if hourly is not None and 0 < float(hourly) <= 1000 else None
+    try:
+        body = est_routes.EstimateIn(job_key=job["key"], answers=answers, hourly_rate=hourly)
+        result = await est_routes._estimate(ctx.pro_id, body)
+    except Exception:  # noqa: BLE001 — the visitor gets "Preis nach Besichtigung"
+        logger.exception("site-open: estimate failed for %s", job["key"])
+        return {"result": None, "range": None, "vat": None, "includes": []}
+    vat = result.get("vat") or {"rate": 0, "treatment": "standard"}
+    rng = cp.gross_range(result.get("total_net"), vat.get("rate") or 0)
+    if not cp.plausible(rng):
+        return {"result": result, "range": None, "vat": vat, "includes": [], "implausible": True}
+    shown = catalogue_ui.localise_estimate(result, lang)
+    return {"result": result, "range": rng, "vat": vat, "includes": cp.includes(shown.get("lines"))}
+
+
+# ── Routes ─────────────────────────────────────────────────────────────
+@router.get("/config")
+async def config(public_key: str, request: Request, lang: str = "de"):
+    """The business, the jobs on offer and the consent text.
+
+    `{business:{name, phone, email, city}, headline, accent, privacy_url,
+    turnstile_site_key, jobs:[{key, label, trade, group}], available,
+    unavailable_reason ("no_trades" | "no_jobs" | null), consent_text,
+    consent_version, currency, country, preview}`
+    """
+    lang = cp.lang_of(lang)
+
+    async def run(ctx: _Ctx):
+        p = await ctx.profile()
+        country = await ctx.country()
+        enabled = await ctx.enabled_trades()
+        jobs = cp.offered_jobs(enabled, list(ctx.calc.get("job_keys") or []), country)
+        reason = None
+        if not [t for t in enabled if t in cp.estimator.OFFERED_TRADES]:
+            reason = "no_trades"
+        elif not jobs:
+            reason = "no_jobs"
+        name = await ctx.business_name()
+        contact = public_contact(ctx.calc)
+        return {
+            "business": {"name": name, "phone": contact["phone"],
+                         "email": contact["email"], "city": p.get("business_city") or None},
+            "headline": ctx.calc.get("headline"),
+            "accent": ctx.calc.get("accent"),
+            "privacy_url": ctx.calc.get("privacy_url"),
+            "turnstile_site_key": _turnstile_site_key(),
+            "jobs": [cp.public_job_row(j, country, lang) for j in jobs],
+            "available": reason is None,
+            "unavailable_reason": reason,
+            "consent_text": cp.consent_text(name, lang),
+            "consent_version": cp.CONSENT_VERSION,
+            "currency": "EUR",
+            "country": country,
+            "preview": ctx.preview,
+        }
+    return await _handle(public_key, request, run)
+
+
+@router.get("/jobs/{job_key}")
+async def job_questions(public_key: str, job_key: str, request: Request, lang: str = "de"):
+    """The questions for one job.
+
+    `{job:{key, label, trade, unit, site_visit_required}, questions:[{key,
+    label, type ("number"|"choice"|"bool"), unit, scope ("job"|"customer"),
+    required, default, help, options:[{value, label}], min, max}],
+    photo_hints:[str]}`. Answers go back keyed by question `key`.
+    """
+    lang = cp.lang_of(lang)
+
+    async def run(ctx: _Ctx):
+        job = await ctx.job(job_key)
+        country = await ctx.country()
+        qs = cp.questions(job, country, lang)
+        return {"job": {"key": job["key"], "label": cp.job_label(job, country, lang),
+                        "trade": job["trade"], "unit": job.get("unit") or "",
+                        "site_visit_required": bool(job.get("site_visit_required"))},
+                "questions": cp.public_questions(qs),
+                "photo_hints": cp.photo_hints(job, lang)}
+    return await _handle(public_key, request, run)
+
+
+@router.post("/estimate")
+async def estimate(public_key: str, request: Request, lang: str = "de"):
+    """`{job_key, answers, website:""}` → `{price_available, low_gross,
+    high_gross, currency, vat_note, includes:[str], validity_note,
+    site_visit_required, estimate_ref}`. No unit prices, no rate keys."""
+    lang = cp.lang_of(lang)
+
+    async def run(ctx: _Ctx):
+        body = await _json_body(request)
+        if body.get("website"):
+            raise PublicError(400, "spam", "Die Anfrage ist nicht lesbar.")
+        iph = _ip_hash(request)
+        await _precheck(ctx, "estimate", ESTIMATE_LIMIT, iph)
+        job = await ctx.job(body.get("job_key"))
+        country = await ctx.country()
+        qs = cp.questions(job, country, lang)
+        clean, est_answers, _cust = _read_answers(qs, body.get("answers"))
+        try:
+            await repo.take_hit(ctx.calculator_id, "estimate", iph,
+                                _limits((ESTIMATE_LIMIT, True)))
+        except repo.RateLimited as e:
+            raise _rate_limited(e.wait, ESTIMATE_LIMIT[1]) from None
+        priced = await _price(ctx, job, est_answers, lang)
+        rng = priced["range"]
+        ref = None
+        if rng:
+            ref = cp.sign_ref(get_jwt_secret(), calculator_id=ctx.calculator_id,
+                              job_key=job["key"], ahash=cp.answers_hash(clean),
+                              low=rng[0], high=rng[1])
+        return {
+            "price_available": rng is not None,
+            "low_gross": rng[0] if rng else None,
+            "high_gross": rng[1] if rng else None,
+            "currency": "EUR",
+            "vat_note": cp.vat_note(priced["vat"], lang) if priced["vat"] and rng else None,
+            "includes": priced["includes"] if rng else [],
+            "validity_note": cp.validity_note(lang),
+            "site_visit_required": bool(job.get("site_visit_required")),
+            "estimate_ref": ref,
+        }
+    return await _handle(public_key, request, run)
+
+
+@router.post("/inquiry")
+async def inquiry(public_key: str, request: Request, lang: str = "de"):
+    """`{submission_id, job_key, answers, estimate_ref?, name, email?, phone?,
+    street?, zip?, city?, message?, consent:true, turnstile_token?,
+    website:""}` → `{ok:true, reference}` ("A-" + 6 random characters,
+    never the job number). The same submission_id again returns the same
+    reference and writes nothing."""
+    lang = cp.lang_of(lang)
+
+    async def run(ctx: _Ctx):
+        body = await _json_body(request)
+        if body.get("website"):
+            # Looks accepted to the bot; nothing is stored.
+            return {"ok": True, "reference": None}
+        sid = body.get("submission_id")
+        if not isinstance(sid, str) or not cp.SUBMISSION_RE.match(sid):
+            raise PublicError(400, "invalid_body", "Die Anfrage ist nicht lesbar.",
+                              field="submission_id")
+        done = await web_leads.existing_reference(ctx.pro_id, sid)
+        if done:
+            return {"ok": True, "reference": done["reference"]}
+
+        iph = _ip_hash(request)
+        await _precheck(ctx, "inquiry", INQUIRY_IP_LIMIT, iph)
+        await _precheck(ctx, "inquiry", INQUIRY_KEY_LIMIT, None)
+
+        job = await ctx.job(body.get("job_key"))
+        country = await ctx.country()
+        qs = cp.questions(job, country, lang)
+        clean, est_answers, cust_answers = _read_answers(qs, body.get("answers"))
+        try:
+            contact = cp.read_contact(body)
+        except cp.AnswerError as e:
+            raise PublicError(422, e.code, str(e), field=e.field) from None
+
+        if _turnstile_site_key():
+            from services.turnstile import verify_turnstile_token
+            ip = cp.client_ip(request.headers, request.client.host if request.client else None)
+            token = body.get("turnstile_token")
+            if not isinstance(token, str) or not await verify_turnstile_token(token, ip):
+                raise PublicError(400, "captcha_failed",
+                                  "Die Sicherheitsprüfung ist fehlgeschlagen. Bitte erneut versuchen.")
+
+        # Always priced here, from this business's own rates (R2).
+        priced = await _price(ctx, job, est_answers, "de")
+        rng = priced["range"]
+        shown = cp.read_ref(get_jwt_secret(), body.get("estimate_ref"),
+                            calculator_id=ctx.calculator_id, job_key=job["key"],
+                            ahash=cp.answers_hash(clean))
+        qs_de = cp.questions(job, country, "de") if lang != "de" else qs
+        label_de = cp.job_label(job, country, "de")
+        name = await ctx.business_name()
+        payload = {
+            "v": 1, "kind": "website_calculator",
+            "calculator_id": ctx.calculator_id, "page_origin": ctx.origin,
+            "preview": ctx.preview, "lang": lang,
+            "job_key": job["key"], "job_label": label_de, "trade": job["trade"],
+            "answers": clean, "answers_readable": cp.readable_answers(qs_de, clean),
+            "estimator_answers": est_answers,
+            "contact": {k: contact.get(k) for k in ("name", "email", "phone", "street", "zip", "city")},
+            "message": contact.get("message") or "",
+            "estimate": {
+                "price_available": rng is not None,
+                "recomputed": {"low_gross": rng[0], "high_gross": rng[1]} if rng else None,
+                "vat_rate": (priced["vat"] or {}).get("rate"),
+                "vat_treatment": (priced["vat"] or {}).get("treatment"),
+                "shown": shown, "shown_price_known": shown is not None,
+                "implausible": bool(priced.get("implausible")),
+                "site_visit_required": bool(job.get("site_visit_required")),
+            },
+            "consent": {"given": True, "version": cp.CONSENT_VERSION,
+                        "text": cp.consent_text(name, lang),
+                        "calculator_id": ctx.calculator_id},
+        }
+        suggestion = await web_leads.merge_suggestion(ctx.pro_id, contact, country)
+        try:
+            created = await web_leads.create(
+                pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
+                country=country, job=job, job_label_de=label_de, contact=contact,
+                customer_type=cp.customer_type(cust_answers), payload=payload,
+                suggestion=suggestion, estimate=priced["result"],
+                rate={"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
+                                                        (INQUIRY_KEY_LIMIT, False))})
+        except web_leads.DuplicateSubmission:
+            done = await web_leads.existing_reference(ctx.pro_id, sid)
+            return {"ok": True, "reference": done["reference"] if done else None}
+        except repo.RateLimited as e:
+            raise _rate_limited(e.wait, INQUIRY_IP_LIMIT[1]) from None
+        # consent.at and received_at are stamped in web_leads.create, inside the transaction.
+        await _notify(ctx.pro_id, created, label_de, contact, rng)
+        return {"ok": True, "reference": created["reference"]}
+    return await _handle(public_key, request, run, need_enabled_always=True)
+
+
+async def _notify(pro_id: str, created: dict, label: str, contact: dict, rng) -> None:
+    """Bell and e-mail to this business only (notify_pro never raises)."""
+    from services.notify import eur, notify_pro
+    city = contact.get("city")
+    title = f"Neue Anfrage über Ihre Website: {label}" + (f", {city}" if city else "")
+    body = (f"{contact['name']} hat über den Anfragen-Rechner auf Ihrer Website "
+            f"eine Anfrage gesendet ({created['job_number']}, Referenz des Kunden "
+            f"{created['reference']}).")
+    if rng:
+        body += f"\nGezeigte Schätzung: {eur(rng[0])} – {eur(rng[1])} brutto."
+    try:
+        await notify_pro(pro_id, kind="web_inquiry", title=title, body=body,
+                         link_to=f"/anfragen/{created['job_id']}", job_id=created["job_id"])
+    except Exception:  # noqa: BLE001 — the lead is stored; a failed notice must not undo it
+        logger.exception("site-open: notification failed")

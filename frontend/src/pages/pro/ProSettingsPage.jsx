@@ -16,7 +16,7 @@ import { PRO_TRADES } from '../../utils/trade';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 import { changedFields } from '../../utils/changedFields';
 import {
-  User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
+  AppWindow, User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
   Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Shield,
   KeyRound, LogOut,
   MessageSquare, Pencil, MapPin, Receipt, Building2, Banknote,
@@ -358,6 +358,25 @@ export default function ProSettingsPage() {
                 {t('pa_plan_view')}
               </Link>
             </div>
+
+            {/* Anfragen-Rechner: the price calculator for the business's own website. */}
+            {user?.role === 'tradesperson' && (
+              <div className="card-lg" data-testid="settings-rechner-card">
+                <div className="flex items-start gap-3">
+                  <span className="w-9 h-9 rounded-[12px] bg-teal/10 text-teal flex items-center justify-center shrink-0">
+                    <AppWindow size={18} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-headings font-bold text-ink">{t('rch_settings_card_title')}</p>
+                    <p className="text-xs text-ink-muted mt-0.5">{t('rch_settings_card_text')}</p>
+                  </div>
+                </div>
+                <Link to="/settings/anfragen-rechner" className="btn-secondary w-full text-xs py-2 mt-3"
+                      data-testid="settings-open-rechner">
+                  {t('rch_settings_card_open')}
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* RIGHT — Tabs + content */}

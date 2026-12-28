@@ -4,7 +4,7 @@ import useEscapeKey from '../hooks/useEscapeKey';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { STAGES } from '../utils/workflow';
-import { BarChart3, CalendarDays, CreditCard, Home, LayoutGrid,
+import { BarChart3, CalendarDays, CreditCard, Home, Inbox, LayoutGrid,
   MoreHorizontal, Plus, Settings as SettingsIcon, X } from 'lucide-react';
 import AppVersion from './AppVersion';
 
@@ -69,6 +69,9 @@ export default function MobileNav() {
   // the sheet keeps only what a pro reaches for from anywhere: the calendar
   // (it left the bar for Werkzeuge), settings and the plan.
   const morePro = [
+    /* The enquiry inbox (/anfragen). The home screen shows it as a row when
+       something is open; here it is reachable when nothing is. */
+    { to: '/anfragen', icon: Inbox, label: t('side_requests') },
     { to: '/schedule', icon: CalendarDays, label: t('nav_schedule') },
     { to: '/settings', icon: SettingsIcon, label: t('nav_settings') },
     { to: '/billing', icon: CreditCard, label: t('nav_billing') },
