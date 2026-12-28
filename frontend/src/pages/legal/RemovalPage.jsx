@@ -6,7 +6,7 @@ import { CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function RemovalPage() {
   const { t } = useLang();
-  const [form, setForm] = useState({ business_name: '', email: '', reason: '' });
+  const [form, setForm] = useState({ business_name: '', email: '', ref_code: '', phone: '', reason: '' });
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(null);
   const [error, setError] = useState('');
@@ -15,7 +15,9 @@ export default function RemovalPage() {
     e.preventDefault();
     setError(''); setSubmitting(true);
     try {
-      const { data } = await api.post('/api/privacy/removal-request', form);
+      const body = { ...form };
+      ['ref_code', 'phone'].forEach((k) => { if (!body[k].trim()) delete body[k]; });
+      const { data } = await api.post('/api/privacy/removal-request', body);
       setSuccess({ id: data.id, due_at: data.due_at });
     } catch (err) {
       setError(errorText(err, t('dsr_err_submit')));
@@ -64,6 +66,36 @@ export default function RemovalPage() {
               className="sm-input"
               data-testid="removal-email"
             />
+          </div>
+          <div>
+            <label htmlFor="removal-ref" className="block text-sm font-medium text-ink mb-1">{t('rem_f_ref')}</label>
+            <input
+              id="removal-ref"
+              value={form.ref_code}
+              onChange={(e) => setForm({ ...form, ref_code: e.target.value })}
+              placeholder="43/WI/00019"
+              maxLength={40}
+              autoComplete="off"
+              className="sm-input"
+              aria-describedby="removal-ref-hint"
+              data-testid="removal-ref-code"
+            />
+            <p id="removal-ref-hint" className="text-xs text-ink-muted mt-1">{t('rem_f_ref_hint')}</p>
+          </div>
+          <div>
+            <label htmlFor="removal-phone" className="block text-sm font-medium text-ink mb-1">{t('rem_f_phone')}</label>
+            <input
+              id="removal-phone"
+              type="tel"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              maxLength={60}
+              autoComplete="tel"
+              className="sm-input"
+              aria-describedby="removal-phone-hint"
+              data-testid="removal-phone"
+            />
+            <p id="removal-phone-hint" className="text-xs text-ink-muted mt-1">{t('rem_f_phone_hint')}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-ink mb-1">{t('rem_f_reason')}</label>

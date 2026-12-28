@@ -57,6 +57,23 @@ def _backdate(invoice_id: str, days: int) -> None:
     asyncio.run(go())
 
 
+def _resend_days_ago(invoice_id: str, days: int) -> None:
+    """Move the invoice's recorded reminders back in time."""
+    import asyncpg
+
+    async def go():
+        c = await asyncpg.connect(os.environ["DATABASE_URL"], statement_cache_size=0)
+        try:
+            await c.execute(f"update invoice_reminders set sent_on = sent_on - {int(days)} "
+                            "where invoice_id = $1", invoice_id)
+        finally:
+            try:
+                await asyncio.wait_for(c.close(), 3)
+            except Exception:
+                pass
+    asyncio.run(go())
+
+
 def main() -> int:
     with TestClient(entry.app) as c:
         email = f"dun-{uuid.uuid4().hex[:10]}@example.com"
@@ -84,6 +101,16 @@ def main() -> int:
         rows = c.get("/api/invoices", params={"payment_state": "overdue"}).json()["invoices"]
         check(len(rows) == 1, "and the overdue filter finds it")
 
+        print("── the first reminder is the friendly one, however late ──")
+        _backdate(inv["id"], 40)
+        od = c.get("/api/invoices/overdue").json()["invoices"][0]
+        check(od["next_reminder_level"] == "reminder" and od["reminder_level_now"] == "reminder",
+              f"40 days late, nothing sent: Zahlungserinnerung ({od['reminder_level_now']})")
+        for lvl in ("first", "second"):
+            r = c.post(f"/api/invoices/{inv['id']}/reminders", json={"level": lvl})
+            check(r.status_code == 409, f"{lvl} without the earlier level is refused ({r.status_code})")
+        _backdate(inv["id"], 20)
+
         print("── reminders are recorded, once per level and day ──")
         r = c.post(f"/api/invoices/{inv['id']}/reminders", json={"level": "reminder", "channel": "copy"})
         check(r.status_code == 201, f"recorded ({r.status_code})")
@@ -94,6 +121,33 @@ def main() -> int:
               "the dunning list knows what was sent")
         check(c.post(f"/api/invoices/{inv['id']}/reminders", json={"level": "bogus"}).status_code == 422,
               "unknown level refused")
+
+        print("── the next level waits for the last text's deadline ──")
+        check(od["next_reminder_level"] == "first" and od["reminder_level_now"] == "reminder"
+              and od["next_reminder_from"] is not None,
+              f"1. Mahnung opens later ({od['next_reminder_from']}), the reminder is offered again")
+        r = c.post(f"/api/invoices/{inv['id']}/reminders", json={"level": "first"})
+        check(r.status_code == 409 and "frühestens" in r.json().get("detail", ""),
+              f"1. Mahnung the same day refused in German ({r.status_code})")
+        _resend_days_ago(inv["id"], 8)
+        od = c.get("/api/invoices/overdue").json()["invoices"][0]
+        check(od["reminder_level_now"] == "first" and od["next_reminder_from"] is None,
+              "8 days later the 1. Mahnung is open")
+        r = c.post(f"/api/invoices/{inv['id']}/reminders", json={"level": "first", "channel": "email"})
+        check(r.status_code == 201, f"and can be recorded ({r.status_code})")
+        od = c.get("/api/invoices/overdue").json()["invoices"][0]
+        check(od["last_reminder_level"] == "first" and od["last_reminder_undoable"],
+              "marked today, so it can be taken back")
+
+        print("── a mistaken 'als gesendet' can be undone the same day ──")
+        r = c.delete(f"/api/invoices/{inv['id']}/reminders/{od['last_reminder_id']}")
+        check(r.status_code == 200 and [x["level"] for x in r.json()["reminders"]] == ["reminder"],
+              f"undone ({r.status_code})")
+        old = c.get(f"/api/invoices/{inv['id']}/reminders").json()["reminders"][0]["id"]
+        check(c.delete(f"/api/invoices/{inv['id']}/reminders/{old}").status_code == 404,
+              "an older reminder is history and stays")
+        check(c.delete(f"/api/invoices/{inv['id']}/reminders/not-a-uuid").status_code == 404,
+              "a malformed id is a 404, not a 500")
 
         print("── once paid, no more reminders ──")
         c.post(f"/api/invoices/{inv['id']}/mark-paid")

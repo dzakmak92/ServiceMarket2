@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import NumberField from '../../../components/NumberField';
 import { Link } from 'react-router-dom';
 import api, { formatError, errorText } from '../../../api/client';
 import { fmtEur } from '../../../utils/money';
 import {
   Loader2, Plus, Trash2, Send, FileSignature, Receipt, Check, AlertCircle, ArrowRight, Clock,
+  Calculator,
 } from 'lucide-react';
 
 
@@ -109,7 +111,12 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
     <div className="card-lg" data-testid="pm-changeorders">
       <div className="flex items-center justify-between gap-2 mb-1">
         <h3 className="font-headings font-bold text-ink text-base flex items-center gap-2"><FileSignature size={16} className="text-teal" /> {t('pm_co_title')}</h3>
-        <button onClick={() => setOpen((o) => !o)} className="btn-primary text-xs" data-testid="pm-co-new-toggle"><Plus size={12} /> {t('pm_co_new')}</button>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {/* Wave E P02 (calc_tool-13): priced from the catalogue, like a quote. */}
+          <Link to={`/estimate?job=${projectId}&nachtrag=1`} className="btn-secondary text-xs"
+                data-testid="pm-co-estimate"><Calculator size={12} /> {t('pm_co_estimate')}</Link>
+          <button onClick={() => setOpen((o) => !o)} className="btn-primary text-xs" data-testid="pm-co-new-toggle"><Plus size={12} /> {t('pm_co_new')}</button>
+        </div>
       </div>
       <p className="text-sm text-ink-muted mb-4">{t('pm_co_help')}</p>
 
@@ -120,8 +127,9 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
           {items.map((it, i) => (
             <div key={i} className="grid grid-cols-12 gap-1.5 items-center">
               <input className="sm-input text-xs col-span-6" placeholder={t('pm_co_item_desc')} value={it.description} onChange={(e) => setItem(i, 'description', e.target.value)} data-testid={`pm-co-item-desc-${i}`} />
-              <input type="number" step="0.5" className="sm-input text-xs col-span-2" placeholder={t('pm_co_item_qty')} value={it.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} data-testid={`pm-co-item-qty-${i}`} />
-              <input type="number" step="0.01" className="sm-input text-xs col-span-3" placeholder={t('pm_co_item_price')} value={it.unit_net} onChange={(e) => setItem(i, 'unit_net', e.target.value)} data-testid={`pm-co-item-price-${i}`} />
+              {/* NumberField, not type="number": Chromium drops the comma there, so "2,5" was 25 and "1200,50" was 120050. */}
+              <NumberField min={0} className="sm-input text-xs col-span-2" placeholder={t('pm_co_item_qty')} value={it.qty === '' ? null : Number(it.qty)} onChange={(v) => setItem(i, 'qty', v ?? '')} data-testid={`pm-co-item-qty-${i}`} />
+              <NumberField min={0} className="sm-input text-xs col-span-3" placeholder={t('pm_co_item_price')} value={it.unit_net === '' ? null : Number(it.unit_net)} onChange={(v) => setItem(i, 'unit_net', v ?? '')} data-testid={`pm-co-item-price-${i}`} />
               <button onClick={() => rmItem(i)} className="text-ink-muted hover:text-red-warn col-span-1 flex justify-center" data-testid={`pm-co-item-rm-${i}`}><Trash2 size={13} /></button>
             </div>
           ))}

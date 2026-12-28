@@ -88,6 +88,21 @@ def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
         ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
     ]))
     el.append(t)
+    # Money still held on cancelled invoices. It is in the income above (it
+    # was received) but its VAT has left the USt-VA with the Storno, so the
+    # two sections disagree by exactly these amounts until the repayment is
+    # booked. Said here rather than left for the accountant to find.
+    credits = [c for c in (eur.get("open_credits") or []) if c.get("amount")]
+    if credits:
+        el.append(Spacer(1, 2 * mm))
+        el.append(Paragraph(
+            "<b>Offene Kundenguthaben:</b> " + escape("; ".join(
+                f"{c.get('invoice_number') or ''} "
+                f"({'Zahlung auf Stornorechnung' if c.get('kind') == 'payment_on_storno' else 'storniert'}) "
+                f"{_fmt(c['amount'])}" for c in credits))
+            + ". Diese Zahlungen sind oben als Einnahmen enthalten, die Umsatzsteuer "
+              "wurde mit dem Storno zurückgenommen. Bitte die Rückzahlung erfassen.",
+            small))
     el.append(Spacer(1, 6 * mm))
 
     # ── 2. USt-VA quarters ──
@@ -165,8 +180,18 @@ def render_tax_year_pdf(*, year: int, pro_snapshot: dict, eur: dict,
         + (" (Höchstbeitragsgrundlage)" if svs["basis_capped"] else "")
         + f" · Pension: {_fmt(svs['pension_eur'])} · "
         f"Kranken: {_fmt(svs['health_eur'])} · "
+        f"Selbständigenvorsorge: {_fmt(svs.get('vorsorge_eur', 0))} · "
         f"Unfall: {_fmt(svs['accident_eur'])} → "
         f"<b>{_fmt(svs['total_eur'])}/Jahr ({_fmt(svs['monthly_eur'])}/Monat)</b>", body))
+    if liability.get("svs_expenses_excluded_eur"):
+        el.append(Paragraph(
+            f"Als Ausgabe gebuchte SVS-Beiträge ({_fmt(liability['svs_expenses_excluded_eur'])}) "
+            "sind im Gewinn für diese Schätzung nicht abgezogen, damit SVS nicht "
+            "doppelt zählt.", small))
+    if liability.get("values_note"):
+        # A year without confirmed values is computed with the latest
+        # confirmed ones, and the dossier says which.
+        el.append(Paragraph(liability["values_note"], small))
 
     el.append(Spacer(1, 4 * mm))
     el.append(Paragraph("5. Einkommensteuer (Schätzung)", h2))

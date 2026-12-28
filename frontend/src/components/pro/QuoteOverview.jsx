@@ -5,6 +5,7 @@ import {
   MoreHorizontal,
 } from 'lucide-react';
 import { fmtEur, fmtEur0, fmtEurBare, moneyLocale } from '../../utils/money';
+import { offerWorth } from '../../utils/moneyFigures';
 import { daysSince } from '../../utils/jobSteps';
 import { tradeOf } from '../../utils/trade';
 import { StatusPills, TileCard, toneFor, SKINS } from './JobOverview';
@@ -17,20 +18,10 @@ import { RowMenu } from './CompactRow';
  * switches; this view is for reading the pile at a glance.
  */
 
-/* What an open pile is worth. Tiers of one offer (Basis/Standard/Premium)
-   are alternatives — at most one of them can be won — so a group counts once,
-   at its highest price, and never three times. Hero and list both use this,
-   so the two figures cannot disagree. */
-export function openWorth(list) {
-  const best = new Map();
-  list.forEach((q) => {
-    const k = q.group_id || q.id;
-    best.set(k, Math.max(best.get(k) || 0, Number(q.gross_total || 0)));
-  });
-  let sum = 0;
-  best.forEach((v) => { sum += v; });
-  return sum;
-}
+/* What an open pile is worth: tiers of one offer (Basis/Standard/Premium)
+   are alternatives, so a group counts once, at its highest price. Defined in
+   utils/moneyFigures, which Werkzeuge reads too, so the two cannot disagree. */
+export const openWorth = offerWorth;
 const PARTS = [
   { key: 'draft', tab: 'open', stroke: 'rgba(255,255,255,.45)', label: 'quote_status_draft' },
   { key: 'out', tab: 'open', stroke: '#ffffff', label: 'quote_status_sent' },
@@ -59,11 +50,16 @@ export default function QuoteOverview({
      over a list worth € 3.360. Superseded quotes are in neither now. */
   const openDrafts = byTab.open.filter((q) => q.status === 'draft');
   const openOut = byTab.open.filter((q) => q.status !== 'draft');
-  const amounts = { draft: openWorth(openDrafts), out: openWorth(openOut), won: 0, lost: 0 };
+  /* Every pile counted the same way: an offer once, at its dearest tier.
+     A rejected offer's three tiers were three lost amounts. */
+  const amounts = {
+    draft: offerWorth(openDrafts), out: offerWorth(openOut),
+    won: offerWorth(byTab.won), lost: offerWorth(byTab.lost),
+  };
   const n = { draft: openDrafts.length, out: openOut.length };
-  for (const q of byTab.won) amounts.won += Number(q.gross_total || 0);
-  for (const q of byTab.lost) amounts.lost += Number(q.gross_total || 0);
-  const openTotal = amounts.draft + amounts.out;
+  /* The headline figure, exactly as Werkzeuge computes it
+     (openQuoteFigures): the whole Offen list, each offer once. */
+  const openTotal = offerWorth(byTab.open);
   const ringTotal = openTotal + amounts.won + amounts.lost;
   const R = 30; const C = 2 * Math.PI * R;
   let acc = 0;
@@ -73,8 +69,7 @@ export default function QuoteOverview({
   }).filter((a) => a.len > 0);
 
   const rows = tab === 'drafts' ? [] : (byTab[tab] || []);
-  const leadSum = tab === 'open' ? amounts.draft + amounts.out
-    : rows.reduce((s, q) => s + Number(q.gross_total || 0), 0);
+  const leadSum = tab === 'open' ? openTotal : offerWorth(rows);
 
   return (
     <div className="grid gap-4" data-testid="qv">

@@ -38,7 +38,14 @@ const NAVY = '#1e5490';
 let lastPill = null;
 const EDGE = '#cfdeeb';
 
-export default function TradeRow({ trades, value, onChange, label, unit }) {
+export default function TradeRow({ trades, value, onChange, label, unit,
+                                   more = [], moreLabel = '', lessLabel = '' }) {
+  /* E22 (eng-12): the trades chosen at onboarding come first, and the rest wait
+     behind "Weitere Gewerke" — an electrician's estimator no longer opens on
+     eleven cards led by Maler. Open by itself when the trade on screen is one
+     of the others, so the selected card is never hidden. */
+  const [moreOpen, setMoreOpen] = useState(false);
+  const showMore = more.length > 0 && (moreOpen || more.some((tr) => tr.key === value));
   /* Der dunkelblaue Block ist ein eigenes Element unter den Karten und gleitet
      zur gewählten Karte, statt dass eine Karte schlagartig umfärbt. Gemessen
      wird nach dem Layout; beim ersten Zeichnen ohne Übergang, damit er nicht
@@ -67,15 +74,16 @@ export default function TradeRow({ trades, value, onChange, label, unit }) {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(box);
     return () => ro?.disconnect();
-  }, [value, trades.length]);
+  }, [value, trades.length, showMore, more.length]);
 
-  if (!trades.length) return null;
+  if (!trades.length && !more.length) return null;
 
   /* Rows of four, the last one holding the rest. The split is by position,
      not by a hard-coded count, so offering or hiding a trade cannot leave a
      hole — and eleven trades no longer squeeze seven cards into row two. */
+  const shown = showMore ? [...trades, ...more] : trades;
   const rows = [];
-  for (let i = 0; i < trades.length; i += 4) rows.push(trades.slice(i, i + 4));
+  for (let i = 0; i < shown.length; i += 4) rows.push(shown.slice(i, i + 4));
 
   const Card = (tr) => {
     const on = tr.key === value;
@@ -122,6 +130,16 @@ export default function TradeRow({ trades, value, onChange, label, unit }) {
       {rows.map((r, i) => (
         <div key={i} className="flex gap-2">{r.map(Card)}</div>
       ))}
+      {more.length > 0 && !more.some((tr) => tr.key === value) && (
+        <button type="button" onClick={() => setMoreOpen((o) => !o)}
+                aria-expanded={showMore}
+                data-testid="estimate-trade-more"
+                className="self-start min-h-[36px] px-1 text-[12px] font-bold text-navy
+                           focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal/30
+                           rounded-lg">
+          {showMore ? lessLabel : `${moreLabel} (${more.length})`}
+        </button>
+      )}
     </div>
   );
 }

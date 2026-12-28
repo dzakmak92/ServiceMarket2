@@ -12,69 +12,138 @@ knows about. The output is the shape of the bill, not the bill. A number
 presented as final here is a number a tradesperson budgets against and is then
 short of, which is worse than showing nothing.
 
-Rates are stated as constants with their year so a stale figure is visible in
-a diff rather than buried in an expression.
+Rates are kept per year (SVS_BY_YEAR, EST_BY_YEAR) with their source, so a
+stale figure is visible in a diff and a year without values says so.
 """
 from __future__ import annotations
 
-YEAR = 2026
+from typing import Optional
 
-# ── SVS (Sozialversicherung der Selbständigen) ────────────────────────
-# Pension 18.5 %, health 6.8 %, accident a flat annual sum. The basis is the
-# profit, floored at the Geringfügigkeitsgrenze and capped at the
-# Höchstbeitragsgrundlage — which is why a very small profit still owes
-# something and a very large one stops growing.
-SVS_PENSION_RATE = 0.185
-SVS_HEALTH_RATE = 0.068
-SVS_ACCIDENT_EUR = 146.0
-SVS_MIN_BASIS = 5710.32
-SVS_MAX_BASIS = 84840.0
+# ── Per-year values, keyed by the year they apply to ──────────────────
+#
+# Every figure below was read from an official source on 2026-12-23, named
+# beside it. A year with no entry is computed with the nearest confirmed
+# year and the result says so (`values_year`, `values_note`); nothing is
+# extrapolated. This used to be one YEAR = 2026 with brackets mixing the 2024
+# and 2025 band limits, a 2021-era minimum basis, a 2024 maximum basis and no
+# Selbständigenvorsorge — and every selected year was labelled 2026.
 
-# ── Einkommensteuer, progressive ──────────────────────────────────────
-# (upper bound of the band, marginal rate). The first band is the
-# tax-free amount, which is why a small profit owes no income tax at all
-# while still owing SVS.
-EST_BRACKETS = [
-    (12816, 0.00),
-    (20818, 0.20),
-    (35836, 0.30),
-    (69166, 0.40),
-    (103072, 0.48),
-    (1000000, 0.50),
-    (float("inf"), 0.55),
-]
+# SVS, GSVG Gewerbetreibende. Monthly figures as published; the yearly
+# amounts are twelve times those.
+#   pension_rate  § 27 Abs. 2 Z 1 GSVG, 18,5 % (RIS, Fassung 1.1.2020–31.12.2026)
+#   health_rate   § 27 Abs. 1a Z 1 GSVG, 6,8 % (same Fassung)
+#   vorsorge_rate § 52 Abs. 1 BMSVG, 1,53 % of the GSVG health-insurance basis
+#                 (§ 52 Abs. 3; RIS, Fassung ab 1.1.2020); SVS-Infoblatt
+#                 "Selbständigenvorsorge" (VS-027, 2026): Pflichtmodell for
+#                 Gewerbetreibende, 1,53 % der (vorläufigen) KV-Beitragsgrundlage
+#   min_basis     § 25 Abs. 4 GSVG → the amount in § 5 Abs. 2 ASVG
+#   max_basis     § 48 GSVG
+#   accident      § 74 Abs. 1 Z 1 ASVG, a fixed monthly sum
+SVS_BY_YEAR: dict[int, dict] = {
+    # BGBl. II Nr. 417/2024 (Kundmachung Aufwertung und Anpassung 2025):
+    # § 2 Z 1 "im § 5 Abs. 2 statt 518,44 € mit 551,1 €", § 2 Z 10 "im § 74
+    # Abs. 1 Z 1 statt 11,35 € mit 12,07 €", § 3 "Höchstbeitragsgrundlage
+    # nach § 48 GSVG mit 7 525,00 €".
+    2025: {"pension_rate": 0.185, "health_rate": 0.068, "vorsorge_rate": 0.0153,
+           "min_basis_month": 551.10, "max_basis_month": 7525.00,
+           "accident_month": 12.07},
+    # SVS, "Monatliche Beitragsgrundlagen (BG) und Beiträge 2026 in der
+    # GSVG-/FSVG-Pflichtversicherung": PV 18,5 %, KV 6,8 %, Mindest 551,10,
+    # Höchst 8.085,00 (97.020 pro Jahr), "Monatsbeitrag zur
+    # Unfallversicherung: 12,95 Euro".
+    2026: {"pension_rate": 0.185, "health_rate": 0.068, "vorsorge_rate": 0.0153,
+           "min_basis_month": 551.10, "max_basis_month": 8085.00,
+           "accident_month": 12.95},
+}
+
+# Einkommensteuer, § 33 Abs. 1 EStG 1988 as indexed each year: (upper bound
+# of the band, marginal rate). BMF, "Steuertarif und Steuerabsetzbeträge",
+# and USP, "Tarifstufen" — both list 2024, 2025 and 2026 with the same
+# figures. The 55 % band is limited to 2029 (BMF footnote).
+EST_BY_YEAR: dict[int, list[tuple[float, float]]] = {
+    2024: [(12816, 0.00), (20818, 0.20), (34513, 0.30), (66612, 0.40),
+           (99266, 0.48), (1000000, 0.50), (float("inf"), 0.55)],
+    2025: [(13308, 0.00), (21617, 0.20), (35836, 0.30), (69166, 0.40),
+           (103072, 0.48), (1000000, 0.50), (float("inf"), 0.55)],
+    2026: [(13539, 0.00), (21992, 0.20), (36458, 0.30), (70365, 0.40),
+           (104859, 0.48), (1000000, 0.50), (float("inf"), 0.55)],
+}
+
+SVS_KEYS = ("pension_rate", "health_rate", "vorsorge_rate",
+            "min_basis_month", "max_basis_month", "accident_month")
 
 DISCLAIMER = ("Richtwert auf Basis des Gewinns dieses Jahres. SVS rechnet "
-              "vorläufig ab und stellt Jahre später endgültig fest; "
-              "Gewinnfreibetrag, Verlustvortrag und persönliche Absetzbeträge "
-              "sind nicht berücksichtigt. Keine Steuerberatung.")
+              "vorläufig ab und stellt Jahre später endgültig fest; in den "
+              "ersten beiden Jahren gilt in der Krankenversicherung eine fixe "
+              "Beitragsgrundlage. Gewinnfreibetrag, Verlustvortrag und "
+              "persönliche Absetzbeträge sind nicht berücksichtigt. Keine "
+              "Steuerberatung.")
 
 
-def svs_contribution(annual_profit_eur: float) -> dict:
-    """What SVS will provisionally ask for on this profit.
+def values_year(table: dict, year: Optional[int]) -> int:
+    """The confirmed year whose values are used for `year`.
+
+    The year itself if it has an entry; otherwise the latest confirmed year
+    before it, or the earliest one for a year before the table starts.
+    """
+    years = sorted(table)
+    if year in table:
+        return year
+    if year is None:
+        return years[-1]
+    earlier = [y for y in years if y <= year]
+    return earlier[-1] if earlier else years[0]
+
+
+def _stand(year: int, used: int) -> dict:
+    """What the screen and the PDF print next to an estimate."""
+    confirmed = used == year
+    return {
+        "year": year,
+        "values_year": used,
+        "values_confirmed": confirmed,
+        "values_note": None if confirmed else
+            f"Werte Stand {used} – bitte prüfen (für {year} noch nicht hinterlegt).",
+    }
+
+
+def svs_contribution(annual_profit_eur: float, year: Optional[int] = None) -> dict:
+    """What SVS will provisionally ask for on this profit, for `year`.
 
     The monthly figure is the one that matters day to day: SVS bills
     quarterly and a tradesperson who has not set it aside finds out in
     February.
     """
+    used = values_year(SVS_BY_YEAR, year)
+    v = SVS_BY_YEAR[used]
+    min_basis = round(v["min_basis_month"] * 12, 2)
+    max_basis = round(v["max_basis_month"] * 12, 2)
+    accident = round(v["accident_month"] * 12, 2)
     profit = max(float(annual_profit_eur or 0), 0.0)
-    basis = min(max(profit, SVS_MIN_BASIS), SVS_MAX_BASIS)
-    pension = round(basis * SVS_PENSION_RATE, 2)
-    health = round(basis * SVS_HEALTH_RATE, 2)
-    total = round(pension + health + SVS_ACCIDENT_EUR, 2)
+    basis = min(max(profit, min_basis), max_basis)
+    pension = round(basis * v["pension_rate"], 2)
+    health = round(basis * v["health_rate"], 2)
+    # Selbständigenvorsorge: on the health-insurance basis, which for a
+    # Gewerbetreibender is the same floored and capped figure.
+    vorsorge = round(basis * v["vorsorge_rate"], 2)
+    total = round(pension + health + vorsorge + accident, 2)
     return {
-        "year": YEAR,
+        **_stand(year if year is not None else used, used),
         "annual_profit_eur": round(profit, 2),
         "basis_eur": round(basis, 2),
         # Stated so a pro can see *why* a loss-making year still owes money,
         # and why a very good one stops rising.
-        "basis_floored": profit < SVS_MIN_BASIS,
-        "basis_capped": profit > SVS_MAX_BASIS,
-        "min_basis_eur": SVS_MIN_BASIS,
-        "max_basis_eur": SVS_MAX_BASIS,
+        "basis_floored": profit < min_basis,
+        "basis_capped": profit > max_basis,
+        "min_basis_eur": min_basis,
+        "max_basis_eur": max_basis,
+        "pension_rate_pct": round(v["pension_rate"] * 100, 2),
+        "health_rate_pct": round(v["health_rate"] * 100, 2),
+        "vorsorge_rate_pct": round(v["vorsorge_rate"] * 100, 2),
         "pension_eur": pension,
         "health_eur": health,
-        "accident_eur": SVS_ACCIDENT_EUR,
+        "vorsorge_eur": vorsorge,
+        "accident_eur": accident,
         "total_eur": total,
         "monthly_eur": round(total / 12, 2),
         "quarterly_eur": round(total / 4, 2),
@@ -82,7 +151,7 @@ def svs_contribution(annual_profit_eur: float) -> dict:
     }
 
 
-def income_tax(taxable_profit_eur: float) -> dict:
+def income_tax(taxable_profit_eur: float, year: Optional[int] = None) -> dict:
     """Progressive Einkommensteuer on a taxable profit.
 
     Returns the band-by-band working, not just a total. A pro who can see that
@@ -90,11 +159,12 @@ def income_tax(taxable_profit_eur: float) -> dict:
     it; a single number invites the belief that a raise pushes all income into
     a higher band.
     """
+    used = values_year(EST_BY_YEAR, year)
     profit = max(float(taxable_profit_eur or 0), 0.0)
     tax = 0.0
     last = 0.0
     bands = []
-    for cap, rate in EST_BRACKETS:
+    for cap, rate in EST_BY_YEAR[used]:
         amount = min(profit, cap) - last
         if amount <= 0:
             break
@@ -108,7 +178,7 @@ def income_tax(taxable_profit_eur: float) -> dict:
         if profit <= cap:
             break
     return {
-        "year": YEAR,
+        **_stand(year if year is not None else used, used),
         "taxable_profit_eur": round(profit, 2),
         "estimated_tax_eur": round(tax, 2),
         "effective_rate_pct": round(tax / profit * 100, 1) if profit else 0.0,
@@ -119,22 +189,33 @@ def income_tax(taxable_profit_eur: float) -> dict:
     }
 
 
-def liability(revenue_net: float, expenses_net: float) -> dict:
+def liability(revenue_net: float, expenses_net: float, year: Optional[int] = None,
+              svs_paid_net: float = 0.0) -> dict:
     """Both, in the order they actually apply.
 
     SVS is deductible from the income-tax base, so it must be computed first
     and subtracted. Running them independently against the same profit — the
     obvious thing to do — overstates income tax by roughly a quarter of the
     SVS bill.
+
+    `svs_paid_net`: SVS payments the pro booked as expenses (category
+    "SVS-Beiträge"). They are taken out of the expenses the estimate starts
+    from, because the estimate subtracts its own SVS figure; leaving them in
+    deducted SVS twice.
     """
-    profit = round(float(revenue_net or 0) - float(expenses_net or 0), 2)
-    svs = svs_contribution(profit)
+    svs_paid = round(float(svs_paid_net or 0), 2)
+    expenses = round(float(expenses_net or 0) - svs_paid, 2)
+    profit = round(float(revenue_net or 0) - expenses, 2)
+    svs = svs_contribution(profit, year)
     taxable = max(profit - svs["total_eur"], 0.0)
-    est = income_tax(taxable)
+    est = income_tax(taxable, year)
     total = round(svs["total_eur"] + est["estimated_tax_eur"], 2)
+    notes = [n for n in (svs["values_note"], est["values_note"]) if n]
     return {
+        "year": svs["year"],
         "revenue_net_eur": round(float(revenue_net or 0), 2),
-        "expenses_net_eur": round(float(expenses_net or 0), 2),
+        "expenses_net_eur": expenses,
+        "svs_expenses_excluded_eur": svs_paid,
         "profit_eur": profit,
         "svs": svs,
         "income_tax": est,
@@ -142,5 +223,6 @@ def liability(revenue_net: float, expenses_net: float) -> dict:
         # The number to put aside from every euro that comes in. A pro who
         # knows this is 34 % prices differently from one who does not.
         "set_aside_pct": round(total / profit * 100, 1) if profit > 0 else 0.0,
+        "values_note": " ".join(dict.fromkeys(notes)) or None,
         "disclaimer": DISCLAIMER,
     }

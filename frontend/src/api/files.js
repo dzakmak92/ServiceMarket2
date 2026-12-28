@@ -1,4 +1,5 @@
 import api from './client';
+import { onAccountChange } from '../utils/userScope';
 
 /**
  * Stored files.
@@ -19,6 +20,8 @@ const TTL_SECONDS = 3600;
 const REFRESH_MS = (TTL_SECONDS - 60) * 1000;
 
 const cache = new Map();   // storage_ref -> { url, at }
+// Signed URLs are the signed-in account's: never hand them to the next one.
+onAccountChange(() => cache.clear());
 
 /** True for anything this module can actually sign. */
 export function isStorageRef(ref) {

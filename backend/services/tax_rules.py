@@ -11,6 +11,7 @@ encodes the rules; a professional confirms them.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, Optional
 
 # ── VAT rates by country ───────────────────────────────────────────────
@@ -48,6 +49,23 @@ def vat_rate(treatment: str, country: str = DEFAULT_COUNTRY) -> float:
 def valid_rates(country: str = DEFAULT_COUNTRY) -> set[float]:
     """The VAT rates that exist in a country, 0 included."""
     return set((RATES.get((country or DEFAULT_COUNTRY).upper()) or RATES[DEFAULT_COUNTRY]).values())
+
+
+def receipt_rates(country: str = DEFAULT_COUNTRY) -> list[float]:
+    """The rates a receipt (Eingangsrechnung) can carry, highest first.
+
+    The same table the invoices use, keyed by the pro's own country
+    (`pro_profiles.invoice_country`). The receipt form offered AT's 20/13/10/0
+    to everyone and the API defaulted to 20 %, so a German pro's 119 € receipt
+    was booked as 99,17 + 19,83 and Kz 66 overstated the Vorsteuer. A receipt
+    at a foreign rate is not domestic Vorsteuer either way; it is entered at
+    0 % (gross = cost).
+    """
+    return sorted(valid_rates(country), reverse=True)
+
+
+def standard_rate(country: str = DEFAULT_COUNTRY) -> float:
+    return vat_rate("standard", country)
 
 
 def change_order_rate(ctx: "TaxContext", requested: Optional[float] = None) -> float:
@@ -238,7 +256,12 @@ MISSING_LABELS: dict[str, tuple[str, str]] = {
     "supplier_name": ("Dein Firmenname", "your business name"),
     "supplier_address": ("Deine Geschäftsadresse (Straße, PLZ, Ort)",
                          "your business address (street, postcode, city)"),
-    "supplier_vat_id": ("Deine UID-Nummer", "your VAT ID (UID)"),
+    # Asked only of an Austrian business that is not a Kleinunternehmer, so
+    # the label says the way out for one who is.
+    "supplier_vat_id": ("Ihre UID-Nummer (als Kleinunternehmer ohne UID: "
+                        "„Kleinunternehmer“ ankreuzen und die Steuernummer eintragen)",
+                        "your VAT ID (UID); as a Kleinunternehmer without one: tick "
+                        "Kleinunternehmer and enter your tax number"),
     "supplier_tax_id": ("Deine USt-IdNr. oder Steuernummer",
                         "your VAT ID or tax number"),
     "customer": ("ein Kunde (Rechnungsempfänger)", "a customer (the recipient)"),
@@ -418,6 +441,116 @@ def split_35a(lines: list, discount_pct=0) -> dict:
         else:
             out["other_gross"] += net + vat
     return out
+
+
+# § 35a EStG as in force (gesetze-im-internet.de/estg/__35a.html, opened
+# 24.12.2026): Abs. 3 Handwerkerleistungen "um 20 Prozent der Aufwendungen
+# …, höchstens jedoch um 1 200 Euro", not for "öffentlich geförderte
+# Maßnahmen"; Abs. 2 haushaltsnahe Dienstleistungen 20 %, höchstens 4 000
+# Euro; Abs. 5: only Arbeitskosten, a Rechnung, and payment to the
+# provider's account. Wave E P04 (buyer_vu-04): which jobs are haushaltsnahe
+# Dienstleistungen is now read from the catalogue (`tax_35a_class`, set in
+# tools/catalogue/links_gold.py from BMF-Schreiben 9.11.2016, Anlage 1); a
+# job it does not name keeps the Handwerker cap, which can only understate.
+RATE_35A = Decimal("0.20")
+CAP_35A_HANDWERKER = Decimal("1200")
+CAP_35A_HAUSHALTSNAH = Decimal("4000")
+
+
+def quote_credit_35a(lines: list, discount_pct=0, classes: Optional[dict] = None) -> dict:
+    """The § 35a figure a quote can promise a German household (E26).
+
+    `lines` are quote lines (`net_amount`, `vat_rate`, `kind`, `job_key` and
+    the optional flags); an optional position the customer has not picked is
+    not part of the price, so not of the claim either. Reuses `split_35a`, so
+    the quote and the invoice count the same lines.
+
+    Wave E P04 (buyer_vu-04): each line counts under its job's class —
+    "haushaltsnah" (Abs. 2, at most 4,000 EUR) or "handwerker" (Abs. 3, at
+    most 1,200 EUR); a job of class "none" does not count. The two caps are
+    separate amounts in the law, so a quote with both gets both. `classes`
+    maps job_key -> class; without it the catalogue's `tax_35a_class` is
+    read, and a line without a job counts as Handwerkerleistung (the lower
+    cap, which can only understate). Returns `labour_gross`, `credit`, `cap`
+    (of the classes present) and `parts` per class.
+    """
+    from decimal import ROUND_HALF_UP
+
+    from services.quote_model import counts
+    if classes is None:
+        from services import estimator  # lazy: estimator imports this module
+        classes = {}
+        for l in lines or []:
+            k = l.get("job_key")
+            if k and k not in classes:
+                classes[k] = (estimator.get_job(k) or {}).get("tax_35a_class") or "handwerker"
+    picked: dict[str, list] = {"haushaltsnah": [], "handwerker": []}
+    for l in lines or []:
+        # Not chosen, not part of the price: an optional add-on, an
+        # alternative that was not picked, a Bedarfsposition (Wave E P02).
+        if not counts(l):
+            continue
+        cls = classes.get(l.get("job_key")) or "handwerker"
+        if cls not in picked:
+            continue
+        net = Decimal(str(l.get("net_amount") or 0))
+        vat = (net * Decimal(str(l.get("vat_rate") or 0)) / Decimal(100)).quantize(
+            Decimal("0.01"), ROUND_HALF_UP)
+        picked[cls].append({"kind": l.get("kind"), "net_amount": net, "vat_amount": vat})
+    parts = []
+    for cls, cap in (("haushaltsnah", CAP_35A_HAUSHALTSNAH), ("handwerker", CAP_35A_HANDWERKER)):
+        labour = split_35a(picked[cls], discount_pct)["deductible_gross"]
+        if labour <= 0:
+            continue
+        credit = min((labour * RATE_35A).quantize(Decimal("0.01"), ROUND_HALF_UP), cap)
+        parts.append({"class": cls, "labour_gross": labour, "credit": credit, "cap": cap})
+    if not parts:
+        return {"labour_gross": Decimal(0), "credit": Decimal(0), "cap": CAP_35A_HANDWERKER,
+                "parts": []}
+    return {"labour_gross": sum((p["labour_gross"] for p in parts), Decimal(0)),
+            "credit": sum((p["credit"] for p in parts), Decimal(0)),
+            "cap": sum((p["cap"] for p in parts), Decimal(0)), "parts": parts}
+
+
+def show_35a_on_quote(supplier_country: str, customer: Optional[dict]) -> bool:
+    """Only a German business's quote to a German private customer (E26).
+
+    A quote to nobody is not shown it: whether the reader is a household is
+    exactly what is unknown. Never for Austria, never business to business.
+    """
+    cust = customer or {}
+    if not (cust.get("name") or cust.get("company_name")):
+        return False
+    if (supplier_country or "").upper() != "DE":
+        return False
+    ctx = TaxContext(supplier_country="DE",
+                     customer_country=(cust.get("country") or "DE").upper(),
+                     customer_is_business=(cust.get("type") == "business"))
+    return is_35a_eligible(ctx)
+
+
+_CLASS_35A_DE = {"haushaltsnah": "haushaltsnahe Dienstleistungen",
+                 "handwerker": "Handwerkerleistungen"}
+
+
+def line_35a(credit: dict) -> str:
+    """The sentence under the quote total, with the cap of each class the
+    quote's labour falls under (Wave E P04, buyer_vu-04)."""
+    def eur(v):
+        return f"{Decimal(v):,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
+    parts = credit.get("parts") or [{"class": "handwerker", **credit}]
+    tail = ("Voraussetzung: Rechnung und Zahlung auf unser Konto; nicht bei öffentlich "
+            "geförderten Maßnahmen.")
+    if len(parts) == 1:
+        p = parts[0]
+        return (f"Steuerermäßigung nach § 35a EStG: ca. {eur(p['credit'])} "
+                f"(20 % der Arbeits- und Fahrtkosten inkl. USt von {eur(p['labour_gross'])}, "
+                f"höchstens {eur(p['cap'])} im Jahr für {_CLASS_35A_DE[p['class']]}). {tail}")
+    each = "; ".join(
+        f"{_CLASS_35A_DE[p['class']]} ca. {eur(p['credit'])} (20 % von "
+        f"{eur(p['labour_gross'])}, höchstens {eur(p['cap'])} im Jahr)" for p in parts)
+    return (f"Steuerermäßigung nach § 35a EStG: ca. {eur(credit['credit'])} — {each}. "
+            f"Gerechnet aus den Arbeits- und Fahrtkosten inkl. USt. {tail}")
 
 
 def note_35a() -> str:

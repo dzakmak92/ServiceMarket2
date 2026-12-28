@@ -1,15 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
+import NumberField from '../../components/NumberField';
 import { Link, useLocation } from 'react-router-dom';
 import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
 import api, { apiBase, formatError } from '../../api/client';
 import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
+import PriceIndexSetting from '../../components/pro/PriceIndexSetting';
+import SkontoSetting from '../../components/pro/SkontoSetting';
+import TradeLockCard from '../../components/pro/TradeLockCard';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel, PILOT } from '../../utils/tier';
 import { PRO_TRADES } from '../../utils/trade';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
+import { changedFields } from '../../utils/changedFields';
 import {
   User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
   Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Shield,
@@ -21,6 +26,9 @@ import {
    the API does not mount, so every upload failed. PortfolioTab stays below
    for when there is a public profile to show the photos on. */
 const TABS = ['about_me', 'services_areas', 'invoice_details', 'notifications', 'account', 'privacy'];
+/* The tabs whose fields come from GET /api/profile/pro (or are saved with
+   it): locked until that has loaded. */
+const PROFILE_TABS = ['about_me', 'services_areas', 'invoice_details', 'notifications'];
 const APP_LANG_OPTIONS = [
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch' },
@@ -45,6 +53,40 @@ const SPOKEN_OPTIONS = [
 const TRADE_KEY = Object.fromEntries(PRO_TRADES.map((x) => [x.cat, x.key]));
 
 
+/* Everything the settings form can write to /api/profile/pro, in the shape
+   the API takes. Used twice: once on the profile as loaded (the baseline) and
+   once on the form at Save, so only the fields the pro changed are sent. */
+function buildProPayload(form, cats, langs) {
+  return {
+    business_name: form.business_name,
+    tagline: form.tagline,
+    description: form.description,
+    hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : 0,
+    years_experience: form.years_experience ? parseInt(form.years_experience) : 0,
+    service_categories: cats,
+    service_areas: form.service_areas.split(',').map((s) => s.trim()).filter(Boolean),
+    languages_spoken: langs,
+    is_kleinunternehmer: !!form.is_kleinunternehmer,
+    bank_account_holder: form.bank_account_holder,
+    bank_iban: form.bank_iban,
+    bank_bic: form.bank_bic,
+    bank_name: form.bank_name,
+    /* The columns are vat_id and tax_number. This sent one field called
+       `invoice_tax_id`, which the API never had: it was dropped, the save
+       said "saved", and no invoice ever carried the UID. */
+    vat_id: form.vat_id,
+    tax_number: form.tax_number,
+    invoice_footer: form.invoice_footer,
+    business_address: form.business_address,
+    business_postal_code: form.business_postal_code,
+    business_city: form.business_city,
+    business_country: form.business_country,
+    service_center_lat: form.service_center_lat,
+    service_center_lng: form.service_center_lng,
+    service_radius_km: form.service_radius_km ? parseInt(form.service_radius_km) : 0,
+  };
+}
+
 export default function ProSettingsPage() {
   const { user, refreshUser } = useAuth();
   const { t, lang, changeLang } = useLang();
@@ -61,6 +103,12 @@ export default function ProSettingsPage() {
     if (t0 && t0 !== tab) setTab(t0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search]);
+  /* Where the pro came from to fix something, e.g. an invoice draft whose
+     readiness list linked here. Only a path inside the app. */
+  const returnTo = (() => {
+    const r = new URLSearchParams(location.search).get('return') || '';
+    return r.startsWith('/') && !r.startsWith('//') ? r : '';
+  })();
   const [proProfile, setProProfile] = useState(null);
   const [userForm, setUserForm] = useState({ name: '', phone: '', city: '', lang: 'en' });
   const [proForm, setProForm] = useState({
@@ -105,11 +153,18 @@ export default function ProSettingsPage() {
     }
   }, [user]);
 
+  /* The profile as it was loaded, in buildProPayload's shape. null until the
+     first GET /api/profile/pro succeeded: until then the form only holds its
+     empty defaults, so it stays locked and Save is disabled. */
+  const [baseline, setBaseline] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+
   const fetchProProfile = React.useCallback(() => {
+    setLoadFailed(false);
     api.get('/api/profile/pro').then((r) => {
       const p = r.data;
       setProProfile(p);
-      setProForm({
+      const nextForm = {
         business_name: p.business_name || '',
         tagline: p.tagline || '',
         description: p.description || '',
@@ -131,11 +186,22 @@ export default function ProSettingsPage() {
         service_center_lat: p.service_center_lat ?? null,
         service_center_lng: p.service_center_lng ?? null,
         service_radius_km: p.service_radius_km || 0,
-      });
-      setSelectedCats(p.service_categories || []);
-      setSpokenLangs(p.languages_spoken || [user?.lang || 'en']);
-    }).catch(() => {});
+      };
+      const cats = p.service_categories || [];
+      const langs = p.languages_spoken || [user?.lang || 'en'];
+      setProForm(nextForm);
+      setSelectedCats(cats);
+      setSpokenLangs(langs);
+      setBaseline(buildProPayload(nextForm, cats, langs));
+    }).catch(() => {
+      /* Was .catch(() => {}): the form stayed empty and Save wrote it over
+         the saved profile. Now the page says so and offers a retry. A failed
+         re-fetch after an earlier good load keeps that load (and its
+         baseline), so only real changes can still be sent. */
+      setLoadFailed(true);
+    });
   }, [user]);
+  const profileReady = baseline !== null;
 
   useEffect(() => { fetchProProfile(); }, [fetchProProfile]);
 
@@ -147,38 +213,21 @@ export default function ProSettingsPage() {
   };
 
   const saveProfile = async () => {
+    if (!profileReady) return;
     setSaving(true);
     setSaveError('');
     try {
       await api.patch('/api/profile', { ...userForm, ...notifForm });
-      await api.patch('/api/profile/pro', {
-        business_name: proForm.business_name,
-        tagline: proForm.tagline,
-        description: proForm.description,
-        hourly_rate: proForm.hourly_rate ? parseInt(proForm.hourly_rate) : 0,
-        years_experience: proForm.years_experience ? parseInt(proForm.years_experience) : 0,
-        service_categories: selectedCats,
-        service_areas: proForm.service_areas.split(',').map((s) => s.trim()).filter(Boolean),
-        languages_spoken: spokenLangs,
-        is_kleinunternehmer: !!proForm.is_kleinunternehmer,
-        bank_account_holder: proForm.bank_account_holder,
-        bank_iban: proForm.bank_iban,
-        bank_bic: proForm.bank_bic,
-        bank_name: proForm.bank_name,
-        /* The columns are vat_id and tax_number. This sent one field called
-           `invoice_tax_id`, which the API never had: it was dropped, the save
-           said "saved", and no invoice ever carried the UID. */
-        vat_id: proForm.vat_id,
-        tax_number: proForm.tax_number,
-        invoice_footer: proForm.invoice_footer,
-        business_address: proForm.business_address,
-        business_postal_code: proForm.business_postal_code,
-        business_city: proForm.business_city,
-        business_country: proForm.business_country,
-        service_center_lat: proForm.service_center_lat,
-        service_center_lng: proForm.service_center_lng,
-        service_radius_km: proForm.service_radius_km ? parseInt(proForm.service_radius_km) : 0,
-      });
+      /* Only what the pro changed since the profile loaded. Settings used to
+         PATCH its whole form, and when GET /api/profile/pro had failed the
+         form was still its empty default: one Save wrote '' over the business
+         name, address, UID and IBAN and reset the country to AT. */
+      const current = buildProPayload(proForm, selectedCats, spokenLangs);
+      const changed = changedFields(baseline, current);
+      if (Object.keys(changed).length) {
+        await api.patch('/api/profile/pro', changed);
+        setBaseline(current);
+      }
       /* Only when the pro actually touched the language field.
          `userForm.lang` is seeded from `users.lang` in the database, which
          can differ from the language the app is currently rendering in —
@@ -323,7 +372,34 @@ export default function ProSettingsPage() {
               className="mb-5"
             />
 
+            {!profileReady && (
+              loadFailed ? (
+                <div role="alert" className="card-lg mb-4 border border-red-warn/40 flex items-start gap-3" data-testid="settings-load-error">
+                  <AlertCircle size={18} className="text-red-warn shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-ink text-sm">{t('settings_load_failed_title')}</p>
+                    <p className="text-xs text-ink-muted mt-0.5">{t('settings_load_failed_body')}</p>
+                  </div>
+                  <button type="button" onClick={fetchProProfile} className="btn-secondary shrink-0" data-testid="settings-load-retry">
+                    {t('ui_retry')}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 text-sm text-ink-muted mb-4" data-testid="settings-loading">
+                  <Loader2 size={14} className="animate-spin" /> {t('loading')}
+                </div>
+              )
+            )}
+
             <SwipeableTabPanel tabKeys={TABS} activeKey={tab} onChange={setTab} className="animate-fade-in space-y-4">
+              {/* Locked until the profile has loaded: editing empty defaults
+                  invites a Save over the real data. Account and privacy stay
+                  usable (password, sign out everywhere, data export). */}
+              <fieldset
+                disabled={!profileReady && PROFILE_TABS.includes(tab)}
+                className="contents space-y-4"
+                data-testid="settings-form-fieldset"
+              >
               {tab === 'about_me' && (
                 <>
                   <div className="card-lg space-y-4">
@@ -348,7 +424,9 @@ export default function ProSettingsPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_hourly_rate')}</label>
-                        <input type="number" value={proForm.hourly_rate} onChange={(e) => setProForm((f) => ({ ...f, hourly_rate: e.target.value }))} className="sm-input" min="0" />
+                        {/* NumberField, and no parseInt on save: "65,50" in type="number"
+                            arrived as 6550, and parseInt dropped any cents. */}
+                        <NumberField value={proForm.hourly_rate === '' ? null : Number(proForm.hourly_rate)} onChange={(v) => setProForm((f) => ({ ...f, hourly_rate: v ?? '' }))} className="sm-input" min={0} data-testid="settings-hourly-rate" />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_years_exp')}</label>
@@ -408,7 +486,7 @@ export default function ProSettingsPage() {
                       </div>
                     </div>
 
-                    <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="pro-save-btn">
+                    <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full" data-testid="pro-save-btn">
                       {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
                     </button>
                     {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
@@ -418,13 +496,17 @@ export default function ProSettingsPage() {
 
               {tab === 'services_areas' && (
                 <>
+                  {/* The trade decides which catalogue the business sees: chosen
+                      once, changed only with the Gewerbeschein and an admin's
+                      approval (migration 091). Only "Sonstiges" and old
+                      marketplace words stay free to switch here. */}
+                  <TradeLockCard t={t} onChanged={fetchProProfile} />
+
                   <div className="card-lg">
-                    <h2 className="font-headings font-bold text-ink text-lg mb-4">{t('settings_services')}</h2>
+                    <h2 className="font-headings font-bold text-ink text-lg mb-1">{t('settings_services')}</h2>
+                    <p className="text-xs text-ink-muted mb-3">{t('trade_lock_other_hint')}</p>
                     <div className="flex flex-wrap gap-2">
-                      {/* Old marketplace categories still on a profile stay
-                          visible, so they can be switched off. */}
-                      {[...PRO_TRADES.map((x) => x.cat),
-                        ...selectedCats.filter((c) => !TRADE_KEY[c])].map((cat) => (
+                      {['other', ...selectedCats.filter((c) => !TRADE_KEY[c] && c !== 'other')].map((cat) => (
                         <button
                           key={cat}
                           onClick={() => toggleCat(cat)}
@@ -461,7 +543,7 @@ export default function ProSettingsPage() {
                       t={t}
                     />
                   </div>
-                  <button onClick={saveProfile} disabled={saving} className="btn-primary w-full">
+                  <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full">
                     {saving ? t('btn_saving') : t('btn_save_changes')}
                   </button>
                   {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
@@ -649,6 +731,25 @@ export default function ProSettingsPage() {
                     </div>
                     <p className="text-[11px] text-ink-muted sm:col-span-2 -mt-1">{t('inv_set_tax_ids_help')}</p>
                   </div>
+                  {/* Beside the UID, because it decides whether one is needed.
+                      It was only on "Über mich", so an Austrian
+                      Kleinunternehmer sent here by a draft asking for a UID
+                      found the help text but not the switch. */}
+                  <div className="rounded-[12px] border border-sm-border bg-cream-soft p-3" data-testid="kleinunternehmer-row-invoice">
+                    <label className="flex items-start gap-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={!!proForm.is_kleinunternehmer}
+                        onChange={(e) => setProForm((f) => ({ ...f, is_kleinunternehmer: e.target.checked }))}
+                        className="h-4 w-4 mt-0.5"
+                        data-testid="kleinunternehmer-toggle-invoice"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{t('settings_kleinunternehmer')}</p>
+                        <p className="text-xs text-ink-muted">{t('settings_kleinunternehmer_help')}</p>
+                      </div>
+                    </label>
+                  </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_invoice_footer')}</label>
                     <textarea
@@ -661,13 +762,21 @@ export default function ProSettingsPage() {
                     />
                   </div>
 
+                  {/* Default Skonto for new quotes (Wave E P02). Saved on its own. */}
+                  <SkontoSetting />
+
                   {/* ─── White-label: logo + template ─── */}
                   <WhiteLabelSection t={t} proProfile={proProfile} reload={fetchProProfile} />
 
-                  <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="invoice-details-save">
+                  <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full" data-testid="invoice-details-save">
                     {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
                   </button>
                   {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
+                  {returnTo && (
+                    <Link to={returnTo} className="btn-secondary w-full" data-testid="settings-return">
+                      {t('settings_back_to_invoice')}
+                    </Link>
+                  )}
                   {!proProfile?.has_invoice_toolkit && (
                     <div className="rounded-[12px] border border-amber/40 bg-amber/10 p-3 text-sm text-amber-deep flex items-center gap-2">
                       <AlertCircle size={14} />
@@ -738,7 +847,7 @@ export default function ProSettingsPage() {
                     )}
                   </div>
 
-                  <button onClick={saveProfile} disabled={saving} className="btn-primary w-full" data-testid="notif-save-btn">{t('btn_save_changes')}</button>
+                  <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full" data-testid="notif-save-btn">{t('btn_save_changes')}</button>
                   {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
                 </div>
               )}
@@ -758,7 +867,7 @@ export default function ProSettingsPage() {
                     <label className="block text-sm font-medium text-ink mb-1.5">{t('phone')}</label>
                     <input value={userForm.phone} onChange={(e) => setUserForm((f) => ({ ...f, phone: e.target.value }))} className="sm-input" placeholder="+43 ..." />
                   </div>
-                  <button onClick={saveProfile} disabled={saving} className="btn-primary w-full">{t('btn_save_changes')}</button>
+                  <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full">{t('btn_save_changes')}</button>
                   {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
 
                   <ChangePassword t={t} />
@@ -777,7 +886,13 @@ export default function ProSettingsPage() {
                 </div>
               )}
 
-              {tab === 'privacy' && <PrivacySettings />}
+              {tab === 'privacy' && (
+                <>
+                  <PriceIndexSetting />
+                  <PrivacySettings />
+                </>
+              )}
+              </fieldset>
             </SwipeableTabPanel>
           </div>
         </div>

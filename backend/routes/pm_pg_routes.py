@@ -73,6 +73,14 @@ class DiaryIn(BaseModel):
     weather: Optional[str] = None
     author: Optional[str] = None
     photos: Optional[list[str]] = None
+    # Shown on the customer page only when true (migration 077). Left out,
+    # the entry is internal.
+    customer_visible: Optional[bool] = None
+
+
+class DiaryPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    customer_visible: bool
 
 
 class DocumentIn(BaseModel):
@@ -249,6 +257,20 @@ async def add_diary(job_id: str, body: DiaryIn, user: dict = Depends(get_current
         raise _nf(e)
 
 
+@router.patch("/{job_id}/diary/{entry_id}")
+async def patch_diary(job_id: str, entry_id: str, body: DiaryPatch,
+                      user: dict = Depends(get_current_user)):
+    """Publish an entry on the customer page, or take it off again."""
+    try:
+        row = await repo.set_diary_visibility(
+            await require_pro_id(user), job_id, entry_id, body.customer_visible)
+    except LookupError as e:
+        raise _nf(e)
+    if not row:
+        raise HTTPException(404, "Entry not found")
+    return row
+
+
 @router.delete("/{job_id}/diary/{entry_id}")
 async def remove_diary(job_id: str, entry_id: str, user: dict = Depends(get_current_user)):
     try:
@@ -348,9 +370,20 @@ async def change_orders(job_id: str, user: dict = Depends(get_current_user)):
         raise _nf(e)
 
 
+# A Nachtrag of nothing is a margin leak with a signature on it. German
+# decimals typed into the job screens ("450,50") were read as NaN and sent as
+# 0, the Nachtrag saved at EUR 0, went to the customer, was approved in the
+# portal, and a EUR 0 line went onto the Schlussrechnung. Refused here on
+# create, on correction and on send, whatever the screen sent.
+CO_ZERO = ("Ein Nachtrag braucht einen Betrag über 0 €. Bitte tragen Sie den "
+           "Nettobetrag ein (z. B. 450,50).")
+
+
 @router.post("/{job_id}/change-orders", status_code=201)
 async def add_change_order(job_id: str, body: ChangeOrderIn,
                            user: dict = Depends(get_current_user)):
+    if body.amount() <= 0:
+        raise HTTPException(422, CO_ZERO)
     try:
         data = body.model_dump(exclude_none=True, exclude={"items"})
         data["net_amount"] = body.amount()
@@ -377,6 +410,8 @@ async def patch_change_order(job_id: str, co_id: str, body: ChangeOrderPatch,
         data = body.model_dump(exclude_none=True, exclude={"items"})
         if body.items or body.net_amount is not None:
             data["net_amount"] = body.amount()
+            if data["net_amount"] <= 0:
+                raise HTTPException(422, CO_ZERO)
         row = await repo.update_change_order(
             await require_pro_id(user), job_id, co_id, data)
     except LookupError as e:
@@ -392,6 +427,8 @@ async def send_change_order(job_id: str, co_id: str, user: dict = Depends(get_cu
         row = await repo.send_change_order(await require_pro_id(user), job_id, co_id)
     except LookupError as e:
         raise _nf(e)
+    except repo.ZeroChangeOrder:
+        raise HTTPException(422, CO_ZERO)
     if not row:
         raise HTTPException(409, "Change order not found or already sent")
     return row

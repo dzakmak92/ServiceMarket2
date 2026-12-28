@@ -1,5 +1,6 @@
 import React from 'react';
 import api from '../../api/client';
+import { onAccountChange } from '../../utils/userScope';
 import { COUNTRIES, VAT_EXAMPLE, vatIdProblem } from '../../utils/euVat';
 
 /** "Österreich" in German, "Austria" in English, from the browser's own
@@ -81,6 +82,8 @@ export default function CustomerTaxFields({ form, set, t, lang, labelled = false
 }
 
 let proCountry = null;
+// Another account on this browser has another country.
+onAccountChange(() => { proCountry = null; });
 /** The pro's own invoice country, which is where most of their customers
  *  are and therefore the right default for a new one. Fetched once. */
 export function useProCountry() {

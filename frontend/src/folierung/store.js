@@ -12,18 +12,31 @@
  * öffentlichen Bundle und wurde nirgends mehr gelesen; sie ist entfernt.
  */
 import { DEFAULT_SETTINGS } from './pricing';
+import { scopedKey } from '../utils/userScope';
 
+/* Je Konto (`<name>:<user id>`, siehe utils/userScope): die Preisliste,
+   die laufende und die gespeicherten Kalkulationen eines Betriebs gingen
+   sonst an das nächste Konto im selben Browser. */
 const SETTINGS_KEY = 'folierung_settings_v1';
 const CALCS_KEY = 'folierung_calcs_v1';
 
-function read(key, fallback) {
+function read(base, fallback) {
+  const key = scopedKey(base);
+  if (!key) return fallback;
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
   } catch { return fallback; }
 }
-function write(key, value) {
+function write(base, value) {
+  const key = scopedKey(base);
+  if (!key) return;
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* privat / voll: dann eben nicht */ }
+}
+function remove(base) {
+  const key = scopedKey(base);
+  if (!key) return;
+  try { localStorage.removeItem(key); } catch { /* privat */ }
 }
 
 /** Einstellungen, vollständig: gespeicherte Werte über den Vorgaben, verschachtelt gemischt. */
@@ -58,8 +71,8 @@ export function rememberVat(vat) {
 const DRAFT_KEY = 'folierung_draft_v1';
 export function loadDraft() { return read(DRAFT_KEY, null); }
 export function saveDraft(input) { write(DRAFT_KEY, { input, at: new Date().toISOString() }); }
-export function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch { /* s.o. */ } }
-export function resetSettings() { try { localStorage.removeItem(SETTINGS_KEY); } catch { /* s.o. */ } return structuredClone(DEFAULT_SETTINGS); }
+export function clearDraft() { remove(DRAFT_KEY); }
+export function resetSettings() { remove(SETTINGS_KEY); return structuredClone(DEFAULT_SETTINGS); }
 
 /** Gespeicherte Kalkulationen des Betriebs, neueste zuerst. */
 export function loadCalcs() { return read(CALCS_KEY, []); }

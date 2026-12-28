@@ -68,8 +68,7 @@ EXTRA_FORMS: dict[str, list] = {
     ],
     "sanitaer.dichtheitspruefung": [
         Q("medium", "Prüfmedium", "choice", affects="variant",
-          options=[("wasser", "Wasser"), ("luft", "Luft"),
-                   ("kanal", "Kanal, mit Absperrblase")],
+          options=[("wasser", "Wasser"), ("luft", "Luft")],
           default="wasser"),
     ],
     "sanitaer.kamerabefahrung": [
@@ -140,10 +139,11 @@ EXTRA_FORMS: dict[str, list] = {
           default="liste", note_if={"datenbank": "pruefplakette"}),
     ],
     "elektrik.herdanschluss": [
-        Q("geraet", "Gerät", "choice", affects="variant",
-          options=[("herd", "Herd mit Kochfeld"),
-                   ("autark", "Autarkes Kochfeld"),
-                   ("induktion_stark", "Induktion, mehrphasig")],
+        # elek-16 review: how many connections, not which hob. A Herd is a
+        # 400 V connection whether the hob is induction or not.
+        Q("geraet", "Anschlüsse", "choice", affects="variant",
+          options=[("herd", "Ein Anschluss (Herd mit Kochfeld)"),
+                   ("getrennt", "Zwei Anschlüsse (Kochfeld und Backrohr getrennt)")],
           default="herd"),
     ],
     "elektrik.schalter_tauschen": [
@@ -177,17 +177,21 @@ EXTRA_FORMS: dict[str, list] = {
         # The one question that decides whether this is a two-hour job.
         # ÖVE/ÖNORM E 8001 and DIN VDE 0100-410: opening the board without an
         # RCD present means retrofitting one.
+        # The FI is a position of its own (elek-06): in the price unless one
+        # is there, so the note says it is included rather than "gesondert".
         Q("fi", "FI-Schutzschalter vorhanden", "choice", affects="variant",
           options=[("vorhanden", "Ja"), ("nachruesten", "Nein, muss nachgerüstet werden"),
                    ("unbekannt", "Unbekannt")],
           default="unbekannt",
-          note_if={"nachruesten": "fi_nachruesten", "unbekannt": "fi_nachruesten"}),
+          note_if={"nachruesten": "fi_nachruesten_enthalten",
+                   "unbekannt": "fi_nachruesten_enthalten"}),
     ],
     "elektrik.smarthome": [
+        # No wired bus: that is a new installation (`wohnung_neuinstallation`,
+        # "Gehoben / Smart Home"), not a retrofit (elek-16 review).
         Q("system", "System", "choice", affects="variant",
-          options=[("funk", "Funk, herstellergebunden"),
-                   ("wlan", "WLAN"), ("bus", "Bussystem, verdrahtet")],
-          default="funk", note_if={"funk": "system_bindung", "bus": "neue_leitung_noetig"}),
+          options=[("funk", "Funk, herstellergebunden"), ("wlan", "WLAN")],
+          default="funk"),
     ],
     "elektrik.gegensprechanlage": [
         Q("video", "Ausführung", "choice", affects="variant",
@@ -202,7 +206,9 @@ EXTRA_FORMS: dict[str, list] = {
           options=[("zaun", "Zaun oder Sichtschutz"),
                    ("fassade", "Holzfassade"),
                    ("carport", "Carport oder Gartenhaus")],
-          default="fassade"),
+          default="fassade",
+          # Wave C (mal-15): the fence unit was undefined.
+          help_de="Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe)."),
         Q("anstriche", "Anstriche", "choice", affects="variant",
           options=[("einmal", "Einmal"), ("zweimal", "Zweimal")],
           default="zweimal"),
@@ -213,11 +219,14 @@ EXTRA_FORMS: dict[str, list] = {
                    ("hochdruck", "Hochdruck"),
                    ("heisswasser", "Heißwasser oder Dampf")],
           default="niederdruck"),
+        # Wave C (mal-10): default no. Hydrophobing does not follow an algae
+        # clean on a painted render; it is an add-on when asked for.
         Q("impraegnierung", "Imprägnierung im Anschluss", "bool", affects="variant",
-          default=True),
+          default=False),
     ],
     "maler.heizkoerper_lackieren": [
-        Q("demontage", "Heizkörper abnehmen", "bool", affects="variant", default=False),
+        Q("demontage", "Heizkörper abnehmen", "bool", affects="variant", default=False,
+          note_if={True: "heizkoerper_demontage"}),
     ],
     "maler.risse_sanieren": [
         Q("breite", "Rissbreite", "choice", affects="variant",

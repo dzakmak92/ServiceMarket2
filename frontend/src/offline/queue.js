@@ -16,7 +16,21 @@
  *
  * Raw IndexedDB rather than a wrapper library: this is perhaps eighty lines of
  * the API and the dependency would be larger than the code.
+ *
+ * Entries belong to the account that wrote them (`user_id`) and are only ever
+ * replayed while that account is signed in. A 401/403 means "wait for that
+ * account to sign in again", not "drop it": a pro whose 30-day session ran
+ * out, or who used "Überall abmelden", lost every diary entry captured on
+ * site, without a word. The replay never redirects to the sign-in page (it
+ * used to throw visitors on public pages to /auth).
  */
+import { currentScopeUser } from '../utils/userScope';
+
+/** Fired on window whenever the queue changes, so badges can recount. */
+export const QUEUE_EVENT = 'sm-offline-queue';
+function notify() {
+  try { window.dispatchEvent(new Event(QUEUE_EVENT)); } catch { /* no window */ }
+}
 
 /**
  * A client-chosen row id. Part of the replay contract, so it lives here
@@ -87,8 +101,11 @@ export async function enqueue(entry) {
     label: entry.label || entry.url,
     queued_at: new Date().toISOString(),
     attempts: 0,
+    // Whose write this is. Replayed only for this account (see flush).
+    user_id: entry.user_id ?? currentScopeUser(),
   };
   await tx(db, 'readwrite', (s) => s.add(record));
+  notify();
   return record;
 }
 
@@ -97,9 +114,28 @@ export async function list() {
   return tx(db, 'readonly', (s) => s.getAll());
 }
 
-export async function count() {
+/* Entries written before entries carried an owner have user_id undefined.
+   They were written on this device by its pro, so whoever is signed in may
+   send them; the API still only accepts a write for the job's own pro. */
+export function belongsTo(entry, userId) {
+  return !!userId && (entry.user_id == null || String(entry.user_id) === String(userId));
+}
+
+/** This account's unsent writes, oldest first. */
+export async function listFor(userId) {
+  if (!userId) return [];
   try {
-    return (await list()).length;
+    return (await list()).filter((e) => belongsTo(e, userId)).sort((a, b) => a.seq - b.seq);
+  } catch {
+    return [];
+  }
+}
+
+/** How many writes are waiting: this account's when given, else all. */
+export async function count(userId) {
+  try {
+    const all = await list();
+    return userId === undefined ? all.length : all.filter((e) => belongsTo(e, userId)).length;
   } catch {
     return 0;
   }
@@ -107,19 +143,30 @@ export async function count() {
 
 async function remove(seq) {
   const db = await openDb();
-  return tx(db, 'readwrite', (s) => s.delete(seq));
+  const out = await tx(db, 'readwrite', (s) => s.delete(seq));
+  notify();
+  return out;
 }
+
+/** Throw one unsent write away, on the pro's explicit say-so. */
+export async function discard(seq) { return remove(seq); }
 
 async function bump(record) {
   const db = await openDb();
   return tx(db, 'readwrite', (s) => s.put({ ...record, attempts: record.attempts + 1 }));
 }
 
+// 401/403: the session is over (or not this account's). The write is fine;
+// it waits until its own pro is signed in again.
+export function isAuthWait(status) {
+  return status === 401 || status === 403;
+}
+
 // A request that the server actively rejected will be rejected again — the
 // payload is wrong, not the network. Keeping it would block every later write
-// behind it forever, so it is dropped and reported.
-function isPermanent(status) {
-  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+// behind it forever, so it is dropped and counted.
+export function isPermanent(status) {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429 && !isAuthWait(status);
 }
 
 let flushing = false;
@@ -130,22 +177,33 @@ let flushing = false;
  * Stops at the first network failure: the connection is evidently still down,
  * and continuing would burn attempts on every remaining entry.
  */
-export async function flush(api) {
+export async function flush(api, userId) {
+  // Nobody signed in: nothing may be sent, and nothing is touched.
+  if (!userId) return { sent: 0, dropped: 0, waiting: false, remaining: await count() };
   if (flushing || typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return { sent: 0, dropped: 0, remaining: await count() };
+    return { sent: 0, dropped: 0, waiting: false, remaining: await count(userId) };
   }
   flushing = true;
   let sent = 0;
   let dropped = 0;
+  let waiting = false;
   try {
-    const entries = (await list()).sort((a, b) => a.seq - b.seq);
+    const entries = await listFor(userId);
     for (const entry of entries) {
       try {
-        await api.request({ method: entry.method, url: entry.url, data: entry.body });
+        // skipAuthRedirect: a 401 here must keep the entry, not send the
+        // person to /auth from whatever page they are on.
+        await api.request({
+          method: entry.method, url: entry.url, data: entry.body, skipAuthRedirect: true,
+        });
         await remove(entry.seq);
         sent += 1;
       } catch (err) {
         const status = err?.response?.status;
+        if (status && isAuthWait(status)) {
+          waiting = true;  // kept: sent once this pro is signed in again
+          break;
+        }
         if (status && isPermanent(status)) {
           await remove(entry.seq);
           dropped += 1;
@@ -158,21 +216,29 @@ export async function flush(api) {
   } finally {
     flushing = false;
   }
-  return { sent, dropped, remaining: await count() };
+  const result = { sent, dropped, waiting, remaining: await count(userId) };
+  try { window.dispatchEvent(new CustomEvent(QUEUE_EVENT, { detail: result })); } catch { /* no window */ }
+  return result;
 }
 
-/** Flush now, and whenever the browser regains connectivity. */
-export function startAutoFlush(api) {
-  if (typeof window === 'undefined') return () => {};
-  const run = () => { flush(api).catch(() => {}); };
-  window.addEventListener('online', run);
+/**
+ * Flush now, and whenever the browser regains connectivity — for one signed-in
+ * account. Called by the app shell only while a pro is signed in and on an
+ * app page; never for a visitor on a public page.
+ */
+export function startAutoFlush(api, userId) {
+  if (typeof window === 'undefined' || !userId) return () => {};
+  const run = () => { flush(api, userId).catch(() => {}); };
   // Coming back to the app is as good a signal as the online event, which
   // some mobile browsers fire unreliably after a screen lock.
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') run();
-  });
+  const onVisible = () => { if (document.visibilityState === 'visible') run(); };
+  window.addEventListener('online', run);
+  document.addEventListener('visibilitychange', onVisible);
   run();
-  return () => window.removeEventListener('online', run);
+  return () => {
+    window.removeEventListener('online', run);
+    document.removeEventListener('visibilitychange', onVisible);
+  };
 }
 
 /**

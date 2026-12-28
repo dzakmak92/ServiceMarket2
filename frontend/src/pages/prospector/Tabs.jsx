@@ -310,7 +310,7 @@ export function ComplianceTab({ stats, onChanged }) {
   const [total, setTotal] = useState(0);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const [form, setForm] = useState({ kind: 'domain', value: '', reason: '' });
+  const [form, setForm] = useState({ kind: 'domain', value: '', reason: '', country: 'AT' });
   // The block list grows with every objection: searched and paged on the
   // server instead of the first 500 rows only.
   const load = useCallback(() => api.get('/api/prospector/suppressions', { params: { q: q.trim() || undefined, page, per_page: BLOCK_PAGE } })
@@ -321,7 +321,10 @@ export function ComplianceTab({ stats, onChanged }) {
     if (form.value.trim().length < 3) return;
     try {
       const { data } = await api.post('/api/prospector/suppressions', form);
-      toast.success(`Blocked. ${data.prospects_blocked} matching business${data.prospects_blocked === 1 ? '' : 'es'} marked do-not-contact.`);
+      // The stored value is shown back (a phone as +43…): an entry that
+      // matches nobody is usually a typo or a number we do not have.
+      if (!data.prospects_matched) toast.warning(t('pr_block_no_match', { value: data.value }), { duration: 12000 });
+      else toast.success(t('pr_block_added', { value: data.value, n: data.prospects_matched, blocked: data.prospects_blocked }));
       setForm({ ...form, value: '', reason: '' }); load(); onChanged();
     } catch (e) { toast.error(formatError(e)); }
   };
@@ -353,7 +356,12 @@ export function ComplianceTab({ stats, onChanged }) {
         <div className="flex flex-wrap gap-2 items-end text-[12px] text-ink-soft">
           <label>Type<select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className="mt-0.5 block h-9 px-2 rounded-md border border-sm-border bg-paper text-ink text-[13px]">
             <option value="domain">Domain</option><option value="email">E-mail</option><option value="phone">Phone</option></select></label>
-          <label className="flex-1 min-w-[160px]">Value<input value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} placeholder="example.at" data-testid="supp-value"
+          {form.kind === 'phone' && (
+            <label title={t('pr_block_country_hint')}>{t('pr_block_country')}<select value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} data-testid="supp-country"
+              className="mt-0.5 block h-9 px-2 rounded-md border border-sm-border bg-paper text-ink text-[13px]">
+              <option value="AT">AT +43</option><option value="DE">DE +49</option></select></label>
+          )}
+          <label className="flex-1 min-w-[160px]">Value<input value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} placeholder={form.kind === 'phone' ? '01 555 0009' : form.kind === 'email' ? 'office@example.at' : 'example.at'} data-testid="supp-value"
             className="mt-0.5 block w-full h-9 px-2 rounded-md border border-sm-border text-ink text-[13px]" /></label>
           <label className="flex-1 min-w-[160px]">Reason<input value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="objected by letter, 12.01."
             className="mt-0.5 block w-full h-9 px-2 rounded-md border border-sm-border text-ink text-[13px]" /></label>

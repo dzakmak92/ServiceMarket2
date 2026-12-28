@@ -139,7 +139,9 @@ export default function CustomerCard({
         )}
         {job && amount > 0 && (
           <Row label={t('job_f_worth')}>
-            <span className="tabular-nums">{fmtEur(amount)} {t('job_net')}</span>
+            {/* contract_amount is the accepted quote's gross total; it was
+                labelled "netto". */}
+            <span className="tabular-nums">{fmtEur(amount)} {t('ov_gross')}</span>
             {job.title && <small className="block text-[11.5px] font-medium text-ink-faint truncate">
               {job.title}</small>}
           </Row>

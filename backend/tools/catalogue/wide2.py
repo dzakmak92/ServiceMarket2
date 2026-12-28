@@ -1,4 +1,5 @@
-from schema import JobType as J, Operation as Op
+from schema import JobType as J, Operation as Op, Question as Q
+from gebaeude_forms import GEBAEUDE_FORMS as GF
 
 # ══ Garten & Außenbereich (454) ═══════════════════════════════════════
 GARTEN = [
@@ -79,34 +80,97 @@ GARTEN = [
 ]
 
 # ══ Fenster & Türen (287) ═════════════════════════════════════════════
+#
+# Wave C (mon-03, mon-04, mon-06, mon-07, mon-17): re-coefficiented to the
+# market sources (`sources.py`) and given guided forms. Gross figures are converted at
+# 20 % (AT) / 19 % (DE); a source that does not state its VAT is treated as
+# gross, which is the conservative reading for a consumer guide. What each
+# answer costs, and where that comes from, is in `pricing.py` under
+# "Fenster & Glaser".
+
 FENSTER = [
+    # 0.6-1.2 h Ausbau, 1.8-3.0 h Einbau, 0.5-1.2 h Laibung and an element of
+    # 250-550 (3-fach) are the review's figures (mon-03); the Fensterbank,
+    # on request, is clean-invoice's 40-100 per window (innen + außen) at
+    # net. Default AT about 896 EUR net per window at 1 piece, inside the
+    # review's target 800-950 and band 450-950.
     J(key="fenster.tausch", trade="fenster", group="Fenster & Türen",
       segment="Türen- & Fensterbau", label_de="Fenster tauschen (Kunststoff, 2-flg)",
       unit="Stk", setup_hours=(1.0, 2.0), typical_size=(1, 8),
-      market_band_at=(650, 1500), market_band_de=(680, 1600), band_basis="total",
-      confidence="medium", note_keys=["aufmass_vor_fertigung", "laibung_nacharbeit",
-                                      "altgeraet_entsorgung"],
+      market_band_at=(450, 950), market_band_de=(450, 950), band_basis="total",
+      confidence="medium",
+      note_keys=["aufmass_vor_fertigung", "laibung_nacharbeit",
+                 "altbauteil_entsorgung", "element_enthalten"],
       operations=[
-          Op("ausbau", "Altfenster ausbauen", "Stk", (1.0, 1.8),
+          Op("ausbau", "Altfenster ausbauen", "Stk", (0.6, 1.2),
              debris_kg_per_unit=(35, 70)),
-          Op("element", "Fensterelement", "Stk", (0.0, 0.0), kind="material",
-             material_per_unit=(380, 800)),
-          Op("einbau", "Einbau, Befestigung, Abdichtung (RAL)", "Stk", (2.5, 4.5),
-             material_per_unit=(35, 80)),
-          Op("laibung", "Laibungen nacharbeiten", "Stk", (1.0, 2.0),
-             material_per_unit=(15, 40), tier_min="standard"),
+          Op("element", "Fensterelement (3-fach verglast)", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(250, 550)),
+          Op("einbau", "Einbau, Befestigung, Abdichtung (RAL)", "Stk", (1.8, 3.0),
+             material_per_unit=(30, 60)),
+          Op("laibung", "Laibungen nacharbeiten", "Stk", (0.5, 1.2),
+             material_per_unit=(10, 30), tier_min="standard"),
+          # Priced only on "Ja" (the question's `adds`): clean-invoice lists
+          # it beside the window price, not in it.
+          Op("fensterbank", "Fensterbank innen und außen", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(33, 84), optional=True),
+      ],
+      guided_form=[
+          Q("anzahl", "Anzahl Fenster", "number", unit="Stk", affects="qty", default=1),
+          Q("groesse", "Fenstergröße", "choice", affects="variant",
+            options=[("klein", "Klein, bis ca. 1 m² (z. B. Keller- oder Badfenster)"),
+                     ("standard", "Standard, ca. 1,2 × 1,3 m"),
+                     ("gross", "Groß oder Balkontür, über 2 m²")],
+            default="standard"),
+          Q("rahmen", "Rahmenmaterial", "choice", affects="variant",
+            options=[("kunststoff", "Kunststoff"), ("holz", "Holz"),
+                     ("holz_alu", "Holz-Alu"), ("alu", "Aluminium")],
+            default="kunststoff"),
+          Q("verglasung", "Verglasung", "choice", affects="variant",
+            options=[("dreifach", "3-fach (Standard bei neuen Fenstern)"),
+                     ("zweifach", "2-fach")],
+            default="dreifach"),
+          Q("fensterbank", "Neue Fensterbänke innen und außen", "bool",
+            affects="variant", default=False, adds={True: ["fensterbank"]}),
+          Q("kastenfenster", "Altes Kastenfenster (zwei Flügelebenen)", "bool",
+            affects="variant", default=False),
       ]),
+    # Renamed from "Aufsatz" (mon-06): an Aufsatzkasten goes in with a new
+    # window; on an existing one the retrofit is a Vorbaurollladen. Element
+    # 200-420, Montage 1.2-2.0 h, Motor 0.4-0.8 h are the review's figures.
+    # The segment keeps its spelling "Rolladenbau": it is the key the
+    # business_directory uses (prospect_categories.OSM_SEGMENT), not a label.
+    # Band: aroundhome electric from 350 gross (292 net) to clean-invoice
+    # Vorbaurollladen 500 + Motor 350 (714 net).
     J(key="fenster.rolladen", trade="fenster", group="Fenster & Türen",
-      segment="Rolladenbau", label_de="Rollladen nachrüsten (Aufsatz, elektrisch)",
+      segment="Rolladenbau",
+      label_de="Vorbaurollladen (Rollbalken) nachrüsten, elektrisch",
       unit="Stk", setup_hours=(0.8, 1.5), typical_size=(1, 6),
-      market_band_at=(420, 950), market_band_de=(450, 1000), band_basis="total",
-      confidence="low", note_keys=["stromanschluss_bauseits"],
+      market_band_at=(290, 720), market_band_de=(290, 720), band_basis="total",
+      confidence="medium",
+      note_keys=["aufmass_vor_fertigung", "element_enthalten"],
       operations=[
-          Op("element", "Rollladenkasten und Panzer", "Stk", (0.0, 0.0),
-             kind="material", material_per_unit=(230, 520)),
-          Op("montage", "Montage", "Stk", (2.0, 3.5)),
-          Op("elektro", "Motor anschließen", "Stk", (0.6, 1.2)),
+          Op("element", "Vorbaurollladen (Kasten, Panzer, Antrieb)", "Stk",
+             (0.0, 0.0), kind="material", material_per_unit=(200, 420)),
+          Op("montage", "Führungsschienen und Kasten montieren", "Stk", (1.2, 2.0)),
+          Op("elektro", "Motor anschließen und Endlagen einstellen", "Stk", (0.4, 0.8)),
+      ],
+      guided_form=[
+          Q("anzahl", "Anzahl Rollläden", "number", unit="Stk", affects="qty", default=1),
+          Q("antrieb", "Antrieb", "choice", affects="variant",
+            options=[("motor", "Elektrisch mit Motor"),
+                     ("gurt", "Gurt oder Kurbel, ohne Motor")],
+            default="motor", note_if={"motor": "elektro_festanschluss"}),
+          Q("panzer", "Panzer", "choice", affects="variant",
+            options=[("kunststoff", "Kunststoff"), ("alu", "Aluminium")],
+            default="kunststoff"),
+          Q("groesse", "Öffnung", "choice", affects="variant",
+            options=[("fenster", "Fenster bis ca. 1,6 m²"),
+                     ("tuer", "Balkon- oder Terrassentür")],
+            default="fenster"),
       ]),
+    # Market fit (mon-13 for the montage twin): only the hours change, to two
+    # fitters at 2-3 h each, the review's "floor of 2 × 2 h".
     J(key="fenster.markise", trade="fenster", group="Fenster & Türen",
       segment="Sonnenschutz & Markisen",
       label_de="Gelenkarmmarkise liefern und montieren",
@@ -115,33 +179,86 @@ FENSTER = [
       confidence="low",
       note_keys=["untergrund_tragfaehig", "windklasse", "element_enthalten"],
       operations=[
-          Op("markise", "Markise inkl. Motor", "Stk", (0.0, 0.0), kind="material",
+          Op("markise", "Markise in der gewählten Ausführung", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(900, 2600)),
-          Op("montage", "Konsolen setzen und montieren", "Stk", (3.0, 5.5)),
-          Op("elektro", "Elektroanschluss", "Stk", (0.6, 1.2)),
+          Op("montage", "Konsolen setzen und montieren (zwei Monteure)", "Stk",
+             (4.0, 6.0)),
+          Op("elektro", "Motor anschließen und einstellen", "Stk", (0.6, 1.2)),
+      ],
+      guided_form=[
+          Q("anzahl", "Anzahl Markisen", "number", unit="Stk", affects="qty", default=1),
+          Q("bauart", "Bauart", "choice", affects="variant",
+            options=[("gelenkarm", "Gelenkarmmarkise"),
+                     ("kassette", "Kassettenmarkise"),
+                     ("senkrecht", "Senkrecht- oder Fallarmmarkise")],
+            default="gelenkarm"),
+          Q("breite", "Breite", "choice", affects="variant",
+            options=[("bis_300", "Bis 3 m"), ("bis_500", "3 bis 5 m"),
+                     ("ueber_500", "Über 5 m")],
+            default="bis_500"),
+          Q("befestigung", "Befestigungsgrund", "choice", affects="variant",
+            options=[("massiv", "Massivwand"),
+                     ("wdvs", "Wand mit Wärmedämmung"),
+                     ("sparren", "Dachsparren oder Balkonplatte")],
+            default="massiv"),
+          Q("motor", "Mit Motor und Funk", "bool", affects="variant", default=True,
+            note_if={True: "elektro_festanschluss"}),
       ]),
+    # mon-07: the Glaser rate (economics.RATE_TRADE, AK Wien 2026), no
+    # protection setup for a pane swap, and a Notdienst call-out, because
+    # Glasbruch is the classic one. Setup 0.5-0.8, Ausbau 0.3-0.6, Einbau
+    # 0.6-1.0 h; glass for 1.2 m² 2-fach from trustlocal: 95-140 EUR/m² + 35
+    # Zuschnitt = 149-203. Default AT about 342 EUR net (target 330-380),
+    # DE about 311 (trustlocal's example 314).
     J(key="glaser.scheibe", trade="fenster", group="Fenster & Türen",
       segment="Glaser", label_de="Isolierglasscheibe tauschen", unit="Stk",
-      setup_hours=(0.6, 1.2), typical_size=(1, 4),
-      market_band_at=(260, 700), market_band_de=(270, 750), band_basis="total",
-      confidence="medium", note_keys=["aufmass_vor_fertigung"],
+      setup_hours=(0.5, 0.8), typical_size=(1, 4), messy=False,
+      emergency_capable=True,
+      market_band_at=(260, 700), market_band_de=(175, 360), band_basis="total",
+      confidence="medium",
+      note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung"],
       operations=[
-          Op("ausbau", "Altglas ausbauen", "Stk", (0.5, 1.0),
+          Op("ausbau", "Altglas ausbauen", "Stk", (0.3, 0.6),
              debris_kg_per_unit=(18, 40)),
-          Op("scheibe", "Isolierglas nach Maß", "Stk", (0.0, 0.0), kind="material",
-             material_per_unit=(120, 340)),
-          Op("einbau", "Verglasen und verklotzen", "Stk", (0.8, 1.6)),
+          Op("scheibe", "Isolierglas nach Maß inkl. Zuschnitt", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(150, 210)),
+          Op("einbau", "Verglasen und verklotzen", "Stk", (0.6, 1.0)),
+      ],
+      guided_form=[
+          Q("anzahl", "Anzahl Scheiben", "number", unit="Stk", affects="qty", default=1),
+          Q("groesse", "Scheibengröße", "choice", affects="variant",
+            options=[("klein", "Bis ca. 0,6 m²"), ("mittel", "Ca. 1,2 m²"),
+                     ("gross", "Über 2 m²")],
+            default="mittel"),
+          Q("glasart", "Glasaufbau", "choice", affects="variant",
+            options=[("zweifach", "2-fach Isolierglas"),
+                     ("dreifach", "3-fach Isolierglas")],
+            default="zweifach"),
       ]),
 ]
 
 # ══ Dacharbeiten (285) ════════════════════════════════════════════════
+#
+# Wave C (geb-01, -06, -07, -12, -13, -17). Sources, opened by the catalogue
+# review (catalogue/gebaeude/jobs.md) and cited per figure:
+#  · BKI Q3/2026 via schwaebisch-hall.de "Dachsanierung Kosten" (gross, DE):
+#    Abbruch 57 + Lattung 26 + Unterspann 14 + Falzziegel 58 = 155 EUR/m²
+#    gross ≈ 130 net; Entwässerung horizontal 135, vertikal 125, Abbruch
+#    17 EUR/m gross.
+#  · infina.at "Dachsanierung Kosten" (06.08.2026, AT, VAT not stated): neu
+#    eindecken ca. 130 EUR/m²; Dachrinne 10 m inkl. Montage ab ca. 1,200 EUR;
+#    Flachdach-Abdichtung ca. 60, mit Dämmung ca. 120 EUR/m².
 DACH = [
     J(key="dach.ziegel_umdecken", trade="dach", group="Dacharbeiten",
       segment="Dachdecker", label_de="Dach umdecken (Ziegel, inkl. Lattung)",
       unit="m2", setup_hours=(3.0, 6.0), typical_size=(80, 250),
-      market_band_at=(75, 160), market_band_de=(80, 170), confidence="medium",
-      note_keys=["geruest_erforderlich", "witterung", "asbest_vor_1990",
-                 "abtransport"],
+      # Review band (jobs.md §1) around the BKI net mean of 130.
+      market_band_at=(90, 160), market_band_de=(95, 170), confidence="medium",
+      # `abtransport` comes from the Altdeckung answer now: a fibre-cement
+      # roof is not carted away by this job. `asbest_vor_1990` spoke of floor
+      # adhesive; the fibre-cement answer says what is true of a roof.
+      note_keys=["geruest_erforderlich", "witterung"],
+      guided_form=GF["dach.ziegel_umdecken"],
       operations=[
           Op("abdecken", "Altdeckung abnehmen", "m2", (0.10, 0.20),
              debris_kg_per_unit=(40, 70)),
@@ -151,35 +268,77 @@ DACH = [
              material_per_unit=(2.50, 5.00)),
           Op("eindecken", "Neu eindecken", "m2", (0.28, 0.50),
              material_per_unit=(22, 45), waste_factor=0.06),
+          # geb-12: First, Grat and Ortgang are lfm items that every roofer
+          # prices and the job had none of. The form has one quantity, so
+          # they are carried per m² of roof (a gable roof of 165 m² has
+          # roughly 25-35 m of ridge and verge). Reasoned, not sourced; it
+          # closes part of the gap to the BKI net mean of 130 EUR/m².
+          Op("first_ortgang", "First, Grat und Ortgang (anteilig je m²)", "m2",
+             (0.04, 0.08), material_per_unit=(3, 6)),
       ]),
     J(key="dach.rinne", trade="dach", group="Dacharbeiten",
       segment="Spengler / Klempner", label_de="Dachrinne erneuern", unit="lfm",
       setup_hours=(1.5, 3.0), typical_size=(10, 40),
-      market_band_at=(45, 110), market_band_de=(48, 115), confidence="medium",
+      # Review band (jobs.md §2): BKI net ≈113 + 14 Abbruch per m of gutter;
+      # infina ≈120 EUR/lfm incl. Montage.
+      market_band_at=(70, 140), market_band_de=(75, 150), confidence="medium",
       note_keys=["geruest_erforderlich", "witterung"],
+      guided_form=GF["dach.rinne"],
       operations=[
-          Op("demontage", "Altrinne demontieren", "lfm", (0.10, 0.20),
+          Op("demontage", "Altrinne und Fallrohre demontieren", "lfm", (0.10, 0.20),
              debris_kg_per_unit=(2, 5)),
-          Op("rinne", "Rinne und Fallrohr", "lfm", (0.0, 0.0), kind="material",
-             material_per_unit=(18, 42)),
+          Op("rinne", "Rinne mit Haken, Stutzen und Endböden", "lfm", (0.0, 0.0),
+             kind="material", material_per_unit=(18, 42)),
           Op("montage", "Rinneisen setzen und montieren", "lfm", (0.35, 0.65)),
+          # geb-13: the downpipe was folded into the gutter's metre price. A
+          # house has about one metre of downpipe per metre of gutter (two
+          # pipes of 5-7 m per 10-12 m of gutter, jobs.md §2), so it is
+          # priced per metre of gutter; the pro corrects the quantity on the
+          # card where it differs. Hours and material are the review's
+          # proposal (0.20-0.35 h, 18-35 EUR/lfm).
+          Op("fallrohr", "Fallrohr montieren (etwa 1 m je m Rinne)", "lfm",
+             (0.20, 0.35), material_per_unit=(18, 35)),
       ]),
     J(key="dach.flachdach", trade="dach", group="Dacharbeiten",
-      segment="Dachdecker", label_de="Flachdach abdichten (Bitumen 2-lagig)",
+      segment="Dachdecker", label_de="Flachdach sanieren (Bitumen 2-lagig)",
       unit="m2", setup_hours=(2.5, 5.0), typical_size=(50, 200),
-      market_band_at=(60, 130), market_band_de=(62, 135), confidence="low",
-      note_keys=["gefaelle", "witterung", "abtransport"],
+      # The default is the complete renewal; infina: mit Dämmung ≈120 EUR/m².
+      # Band per the review (REPORT 4.2): mit Dämmung 100-160 EUR/m²; nur
+      # Abdichtung 45-80 is reached by the `fd_umfang` answer.
+      market_band_at=(100, 160), market_band_de=(100, 160), confidence="medium",
+      # geb-06: what is removed and carted away depends on the Umfang answer;
+      # its notes (`abtransport` / `rueckbau_nicht_enthalten`) come from it.
+      note_keys=["gefaelle", "witterung"],
+      guided_form=GF["dach.flachdach"],
+      # Operations per the review's re-run (jobs.md §3, propose.py).
       operations=[
-          Op("untergrund", "Untergrund vorbereiten", "m2", (0.08, 0.16)),
-          Op("daemmung", "Dämmung verlegen", "m2", (0.10, 0.18),
-             material_per_unit=(18, 34)),
+          Op("rueckbau", "Altabdichtung abtragen und entsorgen", "m2", (0.10, 0.20),
+             debris_kg_per_unit=(6, 12), debris_type="baumischabfall"),
+          Op("untergrund", "Untergrund vorbereiten, Voranstrich", "m2", (0.06, 0.12),
+             material_per_unit=(1.5, 3.0)),
+          Op("dampfsperre", "Dampfsperre", "m2", (0.04, 0.08),
+             material_per_unit=(5, 9)),
+          Op("daemmung", "Gefälledämmung verlegen", "m2", (0.10, 0.18),
+             material_per_unit=(22, 40)),
           Op("abdichtung", "Zweilagige Abdichtung", "m2", (0.25, 0.45),
              material_per_unit=(14, 28), waste_factor=0.08),
       ]),
-    J(key="dach.kaminkehren", messy=False, trade="dach", group="Dacharbeiten",
-      segment="Schornsteinfeger", label_de="Kaminkehrung und Messung", unit="Stk",
+    # geb-07, cov-04: chimney sweeping is a regulated trade (in AT a
+    # Rauchfangkehrer with Land maximum tariffs, in DE the Schornsteinfeger),
+    # not roofing. It leaves the Dach picker for a hidden trade of its own,
+    # priced at the Wien tariff's hourly rates with the Mindestjahrestarif as
+    # its minimum (schema.py). The key stays so stored quotes still resolve.
+    J(key="dach.kaminkehren", messy=False, trade="rauchfangkehrer",
+      # Group and segment are the business directory's, where the sweeps
+      # are filed under Dacharbeiten; only the trade (picker, rate) moves.
+      group="Dacharbeiten", segment="Schornsteinfeger",
+      label_de="Kaminkehrung und Messung", unit="Stk",
       setup_hours=(0.2, 0.4), typical_size=(1, 1),
+      # 42watt.de "Schornsteinfeger Kosten" (22.12.2026, DE, yearly, private
+      # i.e. gross): Gas-Brennwert 30-70, Öl 100-180, Kaminofen 80-150 EUR.
       market_band_at=(45, 120), market_band_de=(50, 130), band_basis="total",
-      confidence="medium", note_keys=["behoerdlich_vorgeschrieben"],
+      confidence="medium",
+      note_keys=["behoerdlich_vorgeschrieben"],
+      setup_label_de="Anfahrt",
       operations=[Op("kehrung", "Kehrung und Abgasmessung", "Stk", (0.4, 0.9))]),
 ]

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api, { formatError, refreshSession, msSinceRefresh } from '../api/client';
+import { setScopeUser } from '../utils/userScope';
 
 // Renew a little before the 60-minute access token runs out, so downloads
 // opened as plain links (PDFs) never meet an expired cookie.
@@ -22,8 +23,12 @@ export function AuthProvider({ children }) {
       if (status === 401 && await refreshSession()) {
         ({ data, status } = await api.get('/api/auth/me', opts));
       }
+      // Before setUser, so the first render already reads this account's
+      // drafts. `restored`: a session that was open before this page load.
+      setScopeUser(status === 200 ? data?.id : null, { restored: true });
       setUser(status === 200 ? data : false);
     } catch {
+      setScopeUser(null);
       setUser(false);
     } finally {
       setLoading(false);
@@ -48,18 +53,25 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data } = await api.post('/api/auth/login', { email, password });
+    setScopeUser(data?.id);
     setUser(data);
     return data;
   };
 
   const register = async (email, password, name, extra = {}) => {
     const { data } = await api.post('/api/auth/register', { email, password, name, ...extra });
+    setScopeUser(data?.id);
     setUser(data);
     return data;
   };
 
+  /* Signing out empties the per-account caches (utils/userScope): drafts,
+     the pro's country, the weather and signed file URLs stay with their own
+     account and are not shown to whoever signs in next on this browser.
+     Unsent offline entries stay queued for this account (offline/queue). */
   const logout = async () => {
     await api.post('/api/auth/logout');
+    setScopeUser(null);
     setUser(false);
   };
 
@@ -76,6 +88,7 @@ export function AuthProvider({ children }) {
   const refreshUser = async () => {
     try {
       const { data } = await api.get('/api/auth/me');
+      setScopeUser(data?.id);
       setUser(data);
       return data;
     } catch { return null; }

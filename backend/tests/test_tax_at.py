@@ -26,19 +26,20 @@ tiny = T.svs_contribution(0)
 check(tiny["total_eur"] > 0,
       f"a year with no profit still owes {tiny['total_eur']} — the floor is why")
 check(tiny["basis_floored"] and not tiny["basis_capped"], "and it says the basis was floored")
-check(tiny["basis_eur"] == T.SVS_MIN_BASIS, "at the Geringfügigkeitsgrenze")
+check(tiny["basis_eur"] == tiny["min_basis_eur"], "at the Geringfügigkeitsgrenze")
 
 huge = T.svs_contribution(500_000)
 check(huge["basis_capped"], "a very large profit is capped")
-check(huge["basis_eur"] == T.SVS_MAX_BASIS, "at the Höchstbeitragsgrundlage")
+check(huge["basis_eur"] == huge["max_basis_eur"], "at the Höchstbeitragsgrundlage")
 check(T.svs_contribution(1_000_000)["total_eur"] == huge["total_eur"],
       "so doubling it again changes nothing")
 
 mid = T.svs_contribution(40_000)
 check(not mid["basis_floored"] and not mid["basis_capped"], "40.000 sits between both")
 check(mid["basis_eur"] == 40_000, "and is charged on the profit itself")
-check(round(mid["pension_eur"] + mid["health_eur"] + mid["accident_eur"], 2)
-      == mid["total_eur"], "the parts sum to the total")
+check(round(mid["pension_eur"] + mid["health_eur"] + mid["vorsorge_eur"]
+            + mid["accident_eur"], 2)
+      == mid["total_eur"], "the parts sum to the total, Selbständigenvorsorge included")
 check(mid["monthly_eur"] == round(mid["total_eur"] / 12, 2), "monthly is the total over twelve")
 check(mid["quarterly_eur"] == round(mid["total_eur"] / 4, 2),
       "and quarterly, which is how SVS actually bills")
@@ -107,7 +108,51 @@ for name, out in (("svs", T.svs_contribution(40_000)),
                   ("liability", T.liability(40_000, 0))):
     check("Richtwert" in out.get("disclaimer", ""), f"{name} carries the disclaimer")
 check("Keine Steuerberatung" in T.DISCLAIMER, "and says it is not tax advice")
-check(T.YEAR == 2026, f"the rate set is stamped with its year ({T.YEAR})")
+
+print("\n── per-year values, sourced and complete ──")
+for y, v in T.SVS_BY_YEAR.items():
+    check(set(v) == set(T.SVS_KEYS), f"SVS {y} has every value")
+for y, b in T.EST_BY_YEAR.items():
+    caps = [c for c, _ in b]
+    check(caps == sorted(caps) and caps[-1] == float("inf"),
+          f"ESt {y} bands rise and end open")
+    check([r for _, r in b] == [0, .2, .3, .4, .48, .5, .55], f"ESt {y} has the seven rates")
+
+# 2026, as published by SVS and BMF.
+s26 = T.svs_contribution(60_000, 2026)
+check(s26["min_basis_eur"] == 6613.20 and s26["max_basis_eur"] == 97020.0,
+      "2026: Mindest 12 × 551,10, Höchst 12 × 8.085")
+check(s26["accident_eur"] == 155.40, "2026: Unfall 12 × 12,95")
+check(s26["vorsorge_eur"] == round(60_000 * 0.0153, 2), "Selbständigenvorsorge 1,53 %")
+check(s26["total_eur"] == round(60_000 * (0.185 + 0.068 + 0.0153) + 155.40, 2),
+      f"60.000 → {s26['total_eur']}")
+check(s26["values_confirmed"] and s26["values_note"] is None, "and says nothing to check")
+s25 = T.svs_contribution(200_000, 2025)
+check(s25["max_basis_eur"] == 90300.0 and s25["accident_eur"] == 144.84,
+      "2025: Höchst 12 × 7.525, Unfall 12 × 12,07")
+check(T.income_tax(13_539, 2026)["estimated_tax_eur"] == 0, "2026: 13.539 tax-free")
+check(T.income_tax(13_540, 2025)["estimated_tax_eur"] > 0, "2025: 13.308 was the limit")
+e26 = T.income_tax(50_000, 2026)
+check(e26["estimated_tax_eur"] == round((21992 - 13539) * .2 + (36458 - 21992) * .3
+                                        + (50_000 - 36458) * .4, 2),
+      f"2026 bands: 50.000 → {e26['estimated_tax_eur']}")
+
+print("\n── a year without values says so ──")
+s27 = T.svs_contribution(40_000, 2027)
+check(s27["year"] == 2027 and s27["values_year"] == 2026 and not s27["values_confirmed"],
+      "2027 is computed with 2026 and labelled")
+check("Stand 2026" in (s27["values_note"] or "") and "prüfen" in s27["values_note"],
+      f"note: {s27['values_note']}")
+check(T.income_tax(40_000, 2023)["values_year"] == 2024, "a year before the table uses the earliest")
+check(T.liability(60_000, 0, 2027)["values_note"], "and the liability carries the note")
+check(T.liability(60_000, 0, 2026)["year"] == 2026, "the selected year is the year reported")
+
+print("\n── SVS booked as an expense is not deducted twice ──")
+base = T.liability(80_000, 20_000, 2026)
+booked = T.liability(80_000, 25_000, 2026, svs_paid_net=5_000)
+check(booked["profit_eur"] == base["profit_eur"] == 60_000,
+      "5.000 SVS in the expenses is added back before the estimate")
+check(booked["svs_expenses_excluded_eur"] == 5_000, "and the screen can say so")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
 for f in fails:

@@ -417,7 +417,11 @@ export function JobTile({ j, tab, q, worth, t, act, skin }) {
   const calc = `${trade ? `/estimate/${trade}` : '/estimate'}?job=${j.id}`;
   const tone = toneFor(tab === 'pipeline' ? 'orange' : tab === 'done' ? 'green' : 'blue', skin);
 
-  const amount = tab === 'pipeline' ? Number(q?.net_total || j.contract_amount || 0) : worth(j);
+  /* Gross, from utils/moneyFigures via the page: a pipeline job at its
+     offer's dearest tier, a won one at its agreed amount. This read the
+     quote's net total in the pipeline and the gross contract sum elsewhere,
+     and the card called both "netto". */
+  const amount = worth(j);
   const sub = [j.customer_name, j.site_city || j.customer_city].filter(Boolean).join(' · ')
     || (noDate ? t('ov_waits_date') : j.job_number);
 
@@ -470,7 +474,7 @@ export function JobTile({ j, tab, q, worth, t, act, skin }) {
               title={j.title || j.job_number || t('nav_jobs_one')} sub={sub}
               big={when.big} small={when.small} smallColor={when.color}
               states={stepStates(j, q)} labels={STEP_LABELS.map((k) => t(k))}
-              amount={amount > 0 ? fmtEur(amount) : '—'} note={amount > 0 ? t('ov_net') : null}
+              amount={amount > 0 ? fmtEur(amount) : '—'} note={amount > 0 ? t('ov_gross') : null}
               icons={icons} primary={primary} />
   );
 }

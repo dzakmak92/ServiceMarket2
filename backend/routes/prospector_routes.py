@@ -18,7 +18,6 @@ The block itself is enforced by the database (migration 070) and written only
 through services/prospect_guard.py, so no route can forget it.
 """
 import csv
-import hashlib
 import io
 import json
 import os
@@ -420,6 +419,8 @@ class SuppressionIn(BaseModel):
     kind: str = Field(pattern="^(domain|email|phone|place_id)$")
     value: str = Field(min_length=3, max_length=300)
     reason: Optional[str] = Field(default=None, max_length=500)
+    # A phone written nationally ("01 555 0009") is read in this country.
+    country: str = Field(default="AT", pattern="^(AT|DE)$")
 
 
 _digits = guard.digits
@@ -437,7 +438,9 @@ async def list_suppressions(q: Optional[str] = Query(None, max_length=200),
         a.append(f"%{term}%")
         cond = f"(value ilike ${len(a)} or reason ilike ${len(a)}"
         if _digits(term) and len(_digits(term)) >= 3 and not re.search(r"[a-z@]", term):
-            a.append(f"%{_digits(term)}%")
+            # Phones are stored as E.164 (+4315550009): a national "01 555"
+            # is found without its leading zero.
+            a.append(f"%{_digits(term).lstrip('0') or _digits(term)}%")
             cond += f" or (kind = 'phone' and value like ${len(a)})"
         w.append(cond + ")")
     if kind:
@@ -458,7 +461,7 @@ async def add_suppression(body: SuppressionIn, _: dict = Depends(require_admin))
     if body.kind == "domain":
         value = re.sub(r"^(https?://)?(www\.)?", "", value).split("/")[0]
     elif body.kind == "phone":
-        value = _digits(value)
+        value = guard.phone_e164(value, body.country) or ""
     if body.kind == "domain" and value in guard.SHARED_HOSTS:
         raise HTTPException(422, "A mail provider or shared host is used by many businesses – block the "
                                  "address instead")
@@ -466,14 +469,17 @@ async def add_suppression(body: SuppressionIn, _: dict = Depends(require_admin))
         raise HTTPException(422, "value too short")
     async with pg.transaction() as con:
         # Counted before the insert: the insert's trigger blocks them.
-        hit = await con.fetchval(
-            "select count(*) from prospects where not do_not_contact "
-            "and id in (select prospect_suppression_targets($1, $2))", body.kind, value)
+        hit = await con.fetchrow(
+            "select count(*) as matched, count(*) filter (where not do_not_contact) as blocked from prospects "
+            "where id in (select prospect_suppression_targets($1, $2))", body.kind, value)
         await con.execute(
             "insert into prospect_suppressions (kind, value, reason) values ($1, $2, $3) "
             "on conflict (kind, value) do update set reason = coalesce(excluded.reason, prospect_suppressions.reason)",
             body.kind, value, body.reason)
-    return {"ok": True, "prospects_blocked": int(hit or 0)}
+    # `value` is what was stored (a phone as E.164): an entry that matches no
+    # business is shown with it, so a typo is visible at once.
+    return {"ok": True, "kind": body.kind, "value": value,
+            "prospects_matched": int(hit["matched"] or 0), "prospects_blocked": int(hit["blocked"] or 0)}
 
 
 @router.delete("/suppressions/{sid}")
@@ -880,6 +886,7 @@ async def _load(pid: str) -> dict:
         raise HTTPException(404, "Prospect not found")
     p["web_checks"] = _json(p.get("web_checks"))
     p.pop("invite_hash", None)
+    p.pop("id_keys", None)  # index keys (migration 075), not data about the business
     return p
 
 
@@ -1088,9 +1095,9 @@ async def export_prospect(pid: str, _: dict = Depends(require_admin)):
         builds = []
     blocks = await pg.fetch(
         "select s.kind, s.value, s.reason, s.created_at from prospect_suppressions s "
-        "join prospect_suppression_keys($1, $2, $3, $4, $5) k on k.kind = s.kind and k.value = s.value "
+        "join prospect_suppression_keys($1, $2, $3, $4, $5, $6) k on k.kind = s.kind and k.value = s.value "
         "where s.value not like 'h:%'",
-        p.get("place_id"), p.get("domain"), p.get("phone"), p.get("email"), p.get("emails"))
+        p.get("place_id"), p.get("domain"), p.get("phone"), p.get("email"), p.get("emails"), p.get("country"))
     for k in ("fit",):
         p.pop(k, None)
     return {"exported_at": datetime.now(timezone.utc), "prospect": p, "activities": acts,
@@ -1103,36 +1110,86 @@ class EraseIn(BaseModel):
     reason: str = Field(min_length=3, max_length=500)
 
 
-def _hashed(value: str) -> str:
-    """Same as SQL prospect_hash() (migration 070)."""
-    return "h:" + hashlib.sha256(value.encode("utf-8")).hexdigest()
+def _exact_ilike(v: str) -> str:
+    """A LIKE pattern that matches exactly `v`, case-blind."""
+    return re.sub(r"([\\%_])", r"\\\1", v)
+
+
+async def _erasure_group(con, cur: dict) -> list[dict]:
+    """The rows an erasure takes: the business, its duplicate twins (either
+    direction, transitively), and any row with the same name at the same
+    postcode – one business sourced twice and never linked. Leaving one of
+    them would keep the data the business asked us to delete, and bring it
+    back as a fresh, contactable prospect."""
+    ids = await guard.twin_group(con, [cur["id"]])
+    cols = ("id::text as id, ref_code, name, place_id, domain, phone, email::text as email, emails, "
+            "country, postal_code")
+    rows = await con.fetch(f"select {cols} from prospects where id = any($1::uuid[])", ids)
+    same = set()
+    for r in rows:
+        if r.get("postal_code") and (r.get("name") or "").strip():
+            # The name trigram index serves the ilike; the escaped name makes
+            # it an exact, case-blind comparison.
+            found = await con.fetch(
+                "select id::text as id from prospects where name ilike $1 and postal_code = $2 and country = $3",
+                _exact_ilike(r["name"]), r["postal_code"], r["country"])
+            same |= {x["id"] for x in found}
+    more = [x for x in same if x not in ids]
+    if more:
+        ids = await guard.twin_group(con, ids + more)
+        rows = await con.fetch(f"select {cols} from prospects where id = any($1::uuid[])", ids)
+    first = {cur["id"]: 0}
+    return sorted(rows, key=lambda r: (first.get(r["id"], 1), r.get("ref_code") or ""))
 
 
 @router.delete("/{pid}")
 async def erase_prospect(pid: str, body: EraseIn, admin: dict = Depends(require_admin)):
-    """Erase a business (Art. 17): the row, its log, demos and builds.
+    """Erase a business (Art. 17): the row, its log, demos and builds – and
+    every duplicate row of the same business, in the same transaction.
 
     Its identifiers stay on the block list only as hashes, so a later
     import or manual add cannot bring it back, and an erasure record keeps
     the date and reason without naming anyone."""
     cur = await _load(pid)
-    entries = guard.objection_entries(cur)
-    entries += [("email", e.strip().lower()) for e in (cur.get("emails") or []) if "@" in (e or "")]
-    entries = list(dict.fromkeys(entries))
     async with pg.transaction() as con:
+        group = await _erasure_group(con, cur)
+        entries: list[tuple[str, str]] = []
+        for r in group:
+            entries += guard.objection_entries(r)
+            entries += [("email", e.strip().lower()) for e in (r.get("emails") or []) if "@" in (e or "")]
+        entries = list(dict.fromkeys(entries))
+        ids = [r["id"] for r in group]
         # Plaintext block-list rows for exactly these identifiers give way to
         # their hashes: blocking keeps working, the address is no longer kept.
-        for kind, value in entries:
-            await con.execute("delete from prospect_suppressions where kind = $1 and value = $2", kind, value)
-        await con.execute("delete from prospects where id = $1::uuid", pid)
-        await con.executemany(
-            "insert into prospect_suppressions (kind, value, reason) values ($1, $2, $3) "
-            "on conflict (kind, value) do nothing",
-            [(k, _hashed(v), f"Gelöscht (Art. 17) {cur.get('ref_code') or ''}".strip()) for k, v in entries])
-        await con.execute(
-            "insert into prospect_erasures (ref_code, reason, keys_hashed, erased_by) values ($1, $2, $3, $4::uuid)",
-            cur.get("ref_code"), body.reason.strip(), len(entries), admin.get("id"))
-    return {"ok": True, "ref_code": cur.get("ref_code"), "keys_hashed": len(entries)}
+        if entries:
+            await con.execute(
+                "delete from prospect_suppressions s using unnest($1::text[], $2::text[]) e(kind, value) "
+                "where s.kind = e.kind and s.value = e.value",
+                [k for k, _ in entries], [v for _, v in entries])
+        await con.execute("delete from prospects where id = any($1::uuid[])", ids)
+        label = f"Gelöscht (Art. 17) {cur.get('ref_code') or ''}".strip()
+        hashed = list(dict.fromkeys((k, guard.hashed(k, v)) for k, v in entries))
+        if hashed:
+            await con.execute(
+                "insert into prospect_suppressions (kind, value, reason) "
+                "select e.kind, e.value, $3 from unnest($1::text[], $2::text[]) e(kind, value) "
+                "on conflict (kind, value) do nothing",
+                [k for k, _ in hashed], [v for _, v in hashed], label)
+        reason = body.reason.strip()
+        for r in group:
+            await con.execute(
+                "insert into prospect_erasures (ref_code, reason, keys_hashed, erased_by) "
+                "values ($1, $2, $3, $4::uuid)",
+                r.get("ref_code"),
+                reason if r["id"] == cur["id"] else f"{reason} (Dublette von {cur.get('ref_code')})"[:500],
+                len(hashed) if r["id"] == cur["id"] else 0, admin.get("id"))
+        # Nothing with this business's name and postcode may survive.
+        if cur.get("postal_code") and await con.fetchval(
+                "select count(*) from prospects where name ilike $1 and postal_code = $2 and country = $3",
+                _exact_ilike(cur.get("name") or ""), cur["postal_code"], cur["country"]):
+            raise HTTPException(500, "Erasure incomplete – a row of this business is still stored")
+    return {"ok": True, "ref_code": cur.get("ref_code"), "keys_hashed": len(hashed),
+            "erased": [r.get("ref_code") for r in group]}
 
 
 class ActivityIn(BaseModel):

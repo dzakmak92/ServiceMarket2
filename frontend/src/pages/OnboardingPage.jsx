@@ -108,9 +108,15 @@ export default function OnboardingPage() {
       set(`${kind}_filename`, file.name);
     } catch (e) {
       /* Say what can be done about it. This is not a dead end any more:
-         the document can wait, and finishing without it is allowed. */
-      setError(`${uploadErrorMessage(e, t, t('onboarding_upload_failed'))} `
-        + t('onboarding_upload_later'));
+         the document can wait, and finishing without it is allowed.
+         Only our own sentences: the server's detail is English ("Pro
+         profile not found" was shown here on every upload), so it is
+         used for nothing but the size message, which is translated. */
+      const status = e?.response?.status;
+      const msg = e?.name === 'UploadTooLargeError' ? uploadErrorMessage(e, t)
+        : status === 503 ? t('settings_docs_unavailable')
+          : t('onboarding_upload_failed');
+      setError(`${msg}${/[.!?]$/.test(msg) ? '' : '.'} ${t('onboarding_upload_later')}`);
     } finally {
       setUploading((u) => ({ ...u, [kind]: false }));
     }

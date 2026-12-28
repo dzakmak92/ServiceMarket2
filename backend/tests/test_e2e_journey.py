@@ -369,6 +369,27 @@ with TestClient(entry.app) as c:
         check(all("customer_phone" in a for a in appts),
               "every row carries the phone the SMS would go to")
 
+        # A Baustelle that began yesterday and runs until tomorrow. The day
+        # view places an appointment on the day it starts, so it must not see
+        # it today; the three-week board asks with `span` and must.
+        y = (date.today() - timedelta(days=1)).isoformat()
+        tm = (date.today() + timedelta(days=1)).isoformat()
+        r = c.patch(f"/api/jobs/{job_id}/schedule",
+                    json={"scheduled_start": f"{y}T08:00:00", "scheduled_end": f"{tm}T16:00:00"})
+        check(ok(r), f"a job can span three days ({r.status_code})")
+        r = c.get(f"/api/jobs/appointments?day={today}")
+        check(ok(r) and not any(a["id"] == job_id for a in r.json()["appointments"]),
+              "without span, a job that began yesterday is not on today")
+        r = c.get(f"/api/jobs/appointments?day={today}&span=true")
+        check(ok(r) and any(a["id"] == job_id for a in r.json()["appointments"]),
+              "with span, the board sees the job still running today")
+        r = c.get(f"/api/jobs/appointments?day={(date.today() + timedelta(days=2)).isoformat()}&span=true")
+        check(ok(r) and not any(a["id"] == job_id for a in r.json()["appointments"]),
+              "and not on the day after it ended")
+        r = c.patch(f"/api/jobs/{job_id}/schedule",
+                    json={"scheduled_start": f"{today}T08:00:00", "scheduled_end": f"{today}T11:00:00"})
+        check(ok(r), f"and back to a morning ({r.status_code})")
+
     if appts:
         jid = appts[0]["id"]
         base = appts[0]["scheduled_start"][:10]
@@ -433,7 +454,11 @@ with TestClient(entry.app) as c:
     m = r.json() if r.status_code < 400 else {}
     keys = [x["key"] for x in (m.get("trades") or [])]
     check(keys == ["maler", "fliesen", "elektrik", "sanitaer", "garten",
-                   "montage", "reinigung", "boden", "fenster", "dach", "heizung"],
+                   "montage", "reinigung", "boden", "fenster", "dach", "heizung",
+                   # Catalogue Wave D (inn-01, svc-17, mon-10).
+                   "trockenbau", "maurer", "abriss", "tischler", "umzug",
+                   # Catalogue Wave E (merge).
+                   "geruest", "solar", "gutachter"],
           f"in the order the product chose, not alphabetical ({keys})")
     check(all(x.get("label") and x.get("count") for x in m.get("trades") or []),
           "each with a label and a count, so a tile can be built from it")
@@ -562,9 +587,15 @@ with TestClient(entry.app) as c:
     # the quote survived, the link back to pro_rates did not, and accepting an
     # edited quote taught the business nothing. Creation was unaffected only
     # because the estimator writes to the repository and never crosses a model.
+    # The uplift too (migration 082): the factor the estimator priced the line
+    # with, which learning divides out. Without it an edited quote teaches
+    # nothing rather than teaching an Altbau price as the standard rate.
+    check(all(l.get("uplift") is not None for l in q.get("lines", [])),
+          "every estimator position carries the uplift it was priced with")
     edited = [{**{k: l[k] for k in ("kind", "description", "unit", "rate_key")},
                "position": i + 1, "qty": float(l["qty"]) + 1,
-               "unit_price": float(l["unit_price"])}
+               "unit_price": float(l["unit_price"]),
+               "uplift": float(l["uplift"]) if l.get("uplift") is not None else None}
               for i, l in enumerate(q.get("lines", []))]
     r = c.put(f"/api/quotes/{quote_id}/lines", json={"lines": edited})
     check(ok(r), f"a draft's positions can be replaced -> {r.status_code}")
@@ -574,6 +605,9 @@ with TestClient(entry.app) as c:
     check(all(l.get("rate_key") for l in r.json().get("lines", []))
           if r.status_code < 400 else False,
           "and every position keeps its rate_key, so acceptance can still learn")
+    check(all(l.get("uplift") is not None for l in r.json().get("lines", []))
+          if r.status_code < 400 else False,
+          "and its uplift, so what it learns is a base rate")
 
     r = c.post(f"/api/quotes/{quote_id}/revise", json={"lines": edited})
     check(ok(r, 201, 200), f"a revision is created -> {r.status_code}")
@@ -648,6 +682,10 @@ with TestClient(entry.app) as c:
     rates = r.json().get("rates", []) if r.status_code < 400 else []
     check(len(rates) > 0, f"{len(rates)} rates learned from the accepted quote")
     check(all(float(x["amount"]) > 0 for x in rates), "all positive")
+    # Learned as base rates (calc-01): the accepted quote's own positions,
+    # re-estimated with the rates it taught, come back at the same prices.
+    check(all((x.get("n_samples") or 0) > 0 for x in rates if not x["is_manual"]),
+          "every learned rate is backed by a sample that votes")
     if rates:
         k = rates[0]["key"]
         r = c.put("/api/profile/pro/rates", json={"key": k, "amount": 55.5})
@@ -1021,7 +1059,14 @@ with TestClient(entry.app) as c:
         check(ok(r, 201, 200), f"a second invoice is drafted -> {r.status_code}")
         wrong_id = r.json().get("id") if r.status_code < 400 else None
         if wrong_id:
+            # The job already has its invoice: a second one is refused unless
+            # the pro confirms it, which is how "Versehentlich verrechnet"
+            # happens by accident in the first place.
             r = c.post(f"/api/invoices/{wrong_id}/issue", json={})
+            check(r.status_code == 409
+                  and (r.json().get("detail") or {}).get("code") == "job_already_invoiced",
+                  f"a second invoice on an invoiced job needs confirming ({r.status_code})")
+            r = c.post(f"/api/invoices/{wrong_id}/issue", json={"confirm_additional": True})
             check(ok(r), "and issued")
 
             # "Mark paid" settled the balance with method='manual', which is
@@ -1122,8 +1167,15 @@ with TestClient(entry.app) as c:
     # The sixth tile was Garantie, which had no feature behind it. It is
     # Rechnungen now, so every tile on the screen leads somewhere real.
     check("garantie" not in k, "and no longer pretends to count warranties")
-    check(k.get("rechnung", 0) >= 1,
-          f"the invoice issued above is counted as outstanding ({k.get('rechnung')})")
+    # The journey's invoices are one paid in full and one cancelled by a
+    # Storno, so nothing is owed. This used to expect at least one: it passed
+    # only because the tile counted the cancelled invoice, which Meine
+    # Rechnungen ("Offen") did not — the same pro saw two different figures.
+    # Both now read invoices.RECEIVABLE_SQL.
+    st = c.get("/api/invoices/stats").json()
+    check(k.get("rechnung") == st.get("pending_count") == 0,
+          f"a paid and a cancelled invoice are not outstanding, on the tile "
+          f"and on Meine Rechnungen alike ({k.get('rechnung')} / {st.get('pending_count')})")
     check(all(isinstance(v, int) for v in k.values()),
           "every figure is a number the tile can print")
     # The originals are still there; the dashboard reads them.

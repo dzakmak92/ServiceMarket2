@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import api from '../api/client';
+import { onAccountChange } from '../utils/userScope';
 
 /* One fetch shared by every mount in a session. The day view and the week
    view both show the card, and switching between them should not ask again —
    the forecast changes hourly, the tab does not. */
 let cache = null;
 let inflight = null;
+// The forecast is for the signed-in pro's location: drop it on an account change.
+onAccountChange(() => { cache = null; inflight = null; });
 
 /**
  * `{ weather, status }` — the forecast, and why there isn't one.

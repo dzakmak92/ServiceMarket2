@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
-import { Loader2, ShieldCheck, AlertTriangle, Clock } from 'lucide-react';
+import { Loader2, ShieldCheck, AlertTriangle, Clock, Link2 } from 'lucide-react';
 
 /* Art. 12-22 requests from /data-rights and objections from /remove. Each
    carries the one-month deadline it was filed with (Art. 12(3)); open ones are
@@ -53,6 +53,25 @@ function RequestCard({ r, onSave, t }) {
           <span className="text-ink-muted">{t('apr_closed_on', { date: fmtDate(r.answered_at) })}</span>
         )}
       </div>
+      {r.kind === 'removal' && (r.ref_code || r.phone) && (
+        <p className="text-xs text-ink-soft" data-testid="privacy-request-given">
+          {r.ref_code && <span className="mr-3">{t('apr_ref', { ref: r.ref_code })}</span>}
+          {r.phone && <span>{t('apr_phone', { phone: r.phone })}</span>}
+        </p>
+      )}
+      {/* An objection that found no business on the Prospector list is not
+          enforced by anything yet: the owner has to find it by hand. */}
+      {r.kind === 'removal' && r.prospect_match === 'unmatched' && (
+        <p className="flex items-start gap-1.5 text-xs font-semibold text-red-warn bg-red-50 rounded-lg p-2.5"
+           data-testid="privacy-request-unmatched">
+          <AlertTriangle size={13} className="shrink-0 mt-px" /> {t('apr_unmatched')}
+        </p>
+      )}
+      {r.kind === 'removal' && r.prospect_match === 'matched' && (
+        <p className="flex items-center gap-1.5 text-xs text-green-text" data-testid="privacy-request-matched">
+          <Link2 size={12} /> {t('apr_matched', { refs: (r.matched_refs || []).join(', ') })}
+        </p>
+      )}
       {r.details && (
         <p className="text-sm text-ink-soft whitespace-pre-wrap bg-cream-soft rounded-lg p-3">{r.details}</p>
       )}
