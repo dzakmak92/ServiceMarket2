@@ -57,7 +57,15 @@ def check(cond, msg):
         fails.append(msg)
 
 
-def pro(c: TestClient, trades=None, postal="1100") -> dict:
+# Every catalogue trade by default: since the trade lock (migration 091) a
+# business with no trade sees no catalogue. Sorted so chosen_trades below
+# still reads the onboarding order only where a test names it.
+ALL_TRADES = ["painting", "tiling", "electrical", "plumbing", "gardening", "home_cleaning",
+              "handyman", "flooring", "windows", "roofing", "hvac", "drywall", "masonry",
+              "demolition", "carpentry", "moving", "scaffolding", "solar", "surveying"]
+
+
+def pro(c: TestClient, trades=ALL_TRADES, postal="1100") -> dict:
     email = f"pidx-{uuid.uuid4().hex[:10]}@example.com"
     r = c.post("/api/auth/register", json={
         "email": email, "password": "Passwort123!", "name": "Index Test",
@@ -209,8 +217,10 @@ with TestClient(entry.app) as c:
     meta = c.get("/api/estimate/catalogue", headers=E2).json()
     check(meta.get("chosen_trades") == ["elektrik", "maler"],
           f"chosen_trades follows onboarding ({meta.get('chosen_trades')})")
-    meta = c.get("/api/estimate/catalogue", headers=B).json()
-    check(meta.get("chosen_trades") == [], "none chosen, none listed")
+    N = pro(c, trades=None)
+    meta = c.get("/api/estimate/catalogue", headers=N).json()
+    check(meta.get("chosen_trades") == [] and not meta.get("trades"),
+          "none chosen: none listed and no catalogue (trade lock, 091)")
 
     run(pg.execute, "delete from price_index_cells")
 

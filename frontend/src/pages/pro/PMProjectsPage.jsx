@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import {
@@ -12,6 +12,8 @@ import JobListView from '../../components/pro/JobListView';
 import {
   OverviewHero, WeekCalendar, StatusPills, JobTile, SKINS,
 } from '../../components/pro/JobOverview';
+import { useWide } from './arbeit/ui';
+import ProjekteDesktop from './arbeit/ProjekteDesktop';
 
 /**
  * Every job, in the two states a business cares about: what is running and
@@ -56,7 +58,19 @@ const SKIN = {
   projects: { accent: '#1f4d5e', tint: '#eef4f5' },
 };
 
+/* From 1024 px up, Projekte is the "Baustelle mit Akte" layout (list and
+   project side by side, phases and numbers), and the plain-job list has
+   moved to /auftraege. Phones keep the screen below unchanged. */
 export default function PMProjectsPage() {
+  const { t } = useLang();
+  const wide = useWide();
+  const [params] = useSearchParams();
+  if (wide && params.get('mode') === 'simple') return <Navigate to="/auftraege" replace />;
+  if (wide) return <ProjekteDesktop t={t} />;
+  return <PMProjectsMobile />;
+}
+
+function PMProjectsMobile() {
   const { t } = useLang();
   const navigate = useNavigate();
   // `?mode=project` narrows this to jobs carrying the full PM toolkit,

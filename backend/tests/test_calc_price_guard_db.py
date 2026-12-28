@@ -44,6 +44,10 @@ spec.loader.exec_module(entry)
 
 from services import estimator as E  # noqa: E402
 
+# Onboarding with every catalogue trade: the trade lock (migration 091)
+# would otherwise give a new test business no catalogue at all.
+ALL_TRADES = ["painting", "tiling", "electrical", "plumbing", "gardening", "home_cleaning", "handyman", "flooring", "windows", "roofing", "hvac", "drywall", "masonry", "demolition", "carpentry", "moving", "scaffolding", "solar", "surveying"]
+
 fails: list[str] = []
 
 
@@ -76,6 +80,8 @@ def pro(c):
     assert r.status_code < 400, detail(r)
     c.post("/api/auth/login", json={"email": email, "password": "Sichergenug!23"})
     r = c.post("/api/auth/onboarding", json={
+        # Every catalogue: these tests price across trades (migration 091).
+        "trades": ALL_TRADES,
         "country": "AT", "address": "Werkgasse 4", "postal_code": "1100", "city": "Wien",
         "contact_person": "Test Betrieb", "company_name": "Testbetrieb Preis", "lang": "de"})
     assert r.status_code < 400, detail(r)

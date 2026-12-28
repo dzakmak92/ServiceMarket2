@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 from auth import get_current_user
 from db import pg
 from routes._pro import require_pro_id
+from services import trades
 from services import estimator
 
 router = APIRouter(prefix="/calc", tags=["calc"])
@@ -169,6 +170,9 @@ async def create_package(body: PackageIn, user: dict = Depends(get_current_user)
     unknown = [p.job_key for p in body.positions if not estimator.get_job(p.job_key)]
     if unknown:
         raise HTTPException(400, f"unknown job: {', '.join(unknown)}")
+    # Saved packages hold the business's own trades only (migration 091).
+    for p in body.positions:
+        await trades.require_job(pro_id, p.job_key)
     if await pg.fetchval("select count(*) from calc_packages where pro_id = $1",
                          pro_id) >= MAX_PACKAGES:
         raise HTTPException(409, "Höchstens 100 Pakete. Bitte zuerst eines löschen.")

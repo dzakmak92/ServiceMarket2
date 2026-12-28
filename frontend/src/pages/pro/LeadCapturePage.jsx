@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import api, { errorText } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -23,8 +23,11 @@ const EMPTY = {
 export default function LeadCapturePage() {
   const { t } = useLang();
   const navigate = useNavigate();
+  const [search] = useSearchParams();
   const [pasted, setPasted] = useState('');
-  const [form, setForm] = useState(EMPTY);
+  /* `?mode=project` from "Neues Projekt" on Projekte starts as a project. */
+  const [form, setForm] = useState(() => (['project', 'recurring'].includes(search.get('mode'))
+    ? { ...EMPTY, mode: search.get('mode') } : EMPTY));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [parsed, setParsed] = useState(false);

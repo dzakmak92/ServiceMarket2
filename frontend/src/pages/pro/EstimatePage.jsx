@@ -873,18 +873,16 @@ export default function EstimatePage() {
     );
   }
 
-  /* Nothing switched on for this account. The admin enables calculators per
-     trade licence, so this is a real state for a new pro, not an error. */
+  /* No trade yet. A business sees only the catalogue of its own trade
+     (migration 091) and chooses it once in Settings; a change after that is
+     a request with the Gewerbeschein. */
   if (meta && !meta.trades?.length && !folAllowed) {
     return (
       <div className="min-h-screen bg-paper px-4 pt-10" data-testid="estimate-none-enabled">
         <div className="max-w-md mx-auto rounded-[14px] bg-row px-4 py-5 text-center">
-          <p className="font-bold text-ink text-[15px]">Noch keine Kalkulation freigeschaltet</p>
-          <p className="text-[13px] text-ink-muted mt-1.5">
-            Die Kalkulationen werden passend zu deinem Gewerbeschein freigeschaltet.
-            Schick uns deinen Gewerbeschein über Feedback &amp; Support, dann schalten wir sie frei.
-          </p>
-          <Link to="/feedback" className="btn-primary inline-flex mt-4 !text-[13px]">Feedback &amp; Support</Link>
+          <p className="font-bold text-ink text-[15px]">{t('est_no_trade')}</p>
+          <p className="text-[13px] text-ink-muted mt-1.5">{t('est_no_trade_hint')}</p>
+          <Link to="/settings?tab=services_areas" className="btn-primary inline-flex mt-4 !text-[13px]">{t('est_no_trade_go')}</Link>
         </div>
       </div>
     );
