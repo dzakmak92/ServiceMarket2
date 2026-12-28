@@ -102,6 +102,11 @@
       err_phone: 'Bitte eine gültige Telefonnummer angeben, z. B. 0664 123 45 67.',
       err_consent: 'Bitte stimmen Sie zu, damit Ihre Anfrage bearbeitet werden darf.',
       err_turnstile: 'Bitte bestätigen Sie kurz, dass Sie kein Roboter sind.',
+      err_ts_wait: 'Die Sicherheitsprüfung lädt noch. Bitte einen Moment warten und dann noch einmal senden.',
+      err_ts_failed: 'Die Sicherheitsprüfung konnte nicht geladen werden – etwa wegen eines Werbeblockers oder einer gestörten Verbindung. Ohne sie kann die Anfrage hier nicht gesendet werden.',
+      err_ts_failed_hint: 'Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal.',
+      err_captcha: 'Die Sicherheitsprüfung hat nicht geklappt. Bitte bestätigen Sie sie erneut und senden Sie noch einmal.',
+      ts_retry: 'Sicherheitsprüfung neu laden',
       err_fix: 'Bitte prüfen Sie die markierten Felder.',
       thanks_title: 'Danke, Ihre Anfrage ist angekommen!',
       thanks_title_named: 'Danke, {name} – Ihre Anfrage ist angekommen!',
@@ -192,6 +197,11 @@
       err_phone: 'Please enter a valid phone number, e.g. +43 664 123 45 67.',
       err_consent: 'Please agree so that your enquiry may be handled.',
       err_turnstile: 'Please confirm quickly that you are not a robot.',
+      err_ts_wait: 'The security check is still loading. Please wait a moment and send again.',
+      err_ts_failed: 'The security check could not be loaded – an ad blocker or a broken connection may be the cause. Without it the enquiry cannot be sent from here.',
+      err_ts_failed_hint: 'Please reload the page or try again later.',
+      err_captcha: 'The security check did not work. Please confirm it again and send once more.',
+      ts_retry: 'Reload the security check',
       err_fix: 'Please check the marked fields.',
       thanks_title: 'Thank you, your enquiry has arrived!',
       thanks_title_named: 'Thank you, {name} – your enquiry has arrived!',
@@ -1299,10 +1309,39 @@
 
   /* ---- contact step ---- */
 
+  /* Turnstile, when the server asks for it. It can fail to arrive (an ad
+     blocker, a strict network, a site key not valid for this domain): then
+     the form says so and shows how to reach the Betrieb instead of sending
+     an enquiry the server is bound to refuse. */
+  var TS_LOAD_TIMEOUT = 15000;
+
+  Widget.prototype.turnstileFailed = function () {
+    if (this.tsFailed) return;
+    this.tsFailed = true;
+    this.state.tsToken = null;
+    if (this.state.step === 'contact') this.render();
+  };
+
+  Widget.prototype.retryTurnstile = function () {
+    var old = document.querySelector('script[data-sm-turnstile]');
+    if (old && !window.turnstile && old.parentNode) old.parentNode.removeChild(old);
+    if (this.tsRendered && window.turnstile && this.tsWidgetId != null) {
+      try { window.turnstile.remove(this.tsWidgetId); } catch (e) { /* ignore */ }
+    }
+    this.tsRendered = false;
+    this.tsWidgetId = null;
+    this.tsFailed = false;
+    clearTimeout(this.tsTimer);
+    this.tsTimer = null;
+    this.state.tsToken = null;
+    if (this.state.errors) { delete this.state.errors.ts; delete this.state.errors.form; }
+    this.render();
+  };
+
   Widget.prototype.ensureTurnstile = function () {
     var self = this;
     var siteKey = (this.state.config || {}).turnstile_site_key;
-    if (!siteKey || this.tsRendered) return;
+    if (!siteKey || this.tsRendered || this.tsFailed) return;
     /* Turnstile draws an iframe into a container that lives in the page
        (light DOM) and is shown inside the widget through a <slot>. */
     if (!this.tsBox) {
@@ -1312,27 +1351,53 @@
     }
     var render = function () {
       if (self.tsRendered || !window.turnstile) return;
+      // Arrived after all (a slow network outlasted the timeout): show it again.
+      if (self.tsFailed) { self.tsFailed = false; self.render(); }
       try {
         self.tsWidgetId = window.turnstile.render(self.tsBox, {
           sitekey: siteKey,
           language: self.lang,
-          callback: function (tok) { self.state.tsToken = tok; },
+          callback: function (tok) {
+            self.state.tsToken = tok;
+            if (self.tsFailed) { self.tsFailed = false; self.render(); }
+          },
           'expired-callback': function () { self.state.tsToken = null; },
-          'error-callback': function () { self.state.tsToken = null; }
+          // Turnstile could not run (blocked, offline, site key not valid here).
+          'error-callback': function () { self.turnstileFailed(); }
         });
         self.tsRendered = true;
-      } catch (e) { /* the server answers without a token; shown as a plain error */ }
+      } catch (e) {
+        self.turnstileFailed();
+      }
     };
     if (window.turnstile) { render(); return; }
     var queue = window.__smTsQueue = window.__smTsQueue || [];
     queue.push(render);
+    var failAll = function () {
+      (window.__smTsFail || []).splice(0).forEach(function (f) { f(); });
+    };
+    window.__smTsFail = window.__smTsFail || [];
+    window.__smTsFail.push(function () { self.turnstileFailed(); });
     if (!document.querySelector('script[data-sm-turnstile]')) {
       var sc = document.createElement('script');
       sc.src = TURNSTILE_SRC;
       sc.async = true;
       sc.setAttribute('data-sm-turnstile', '');
-      sc.onload = function () { (window.__smTsQueue || []).splice(0).forEach(function (f) { f(); }); };
+      sc.onload = function () {
+        window.__smTsFail = [];
+        (window.__smTsQueue || []).splice(0).forEach(function (f) { f(); });
+      };
+      sc.onerror = function () {
+        if (sc.parentNode) sc.parentNode.removeChild(sc);
+        window.__smTsQueue = [];
+        failAll();
+      };
       (document.head || document.documentElement).appendChild(sc);
+    }
+    if (!this.tsTimer) {
+      this.tsTimer = setTimeout(function () {
+        if (!window.turnstile && !self.tsRendered) self.turnstileFailed();
+      }, TS_LOAD_TIMEOUT);
     }
   };
 
@@ -1408,10 +1473,11 @@
         consentLabel
       ]),
       er.consent ? el('p', { class: 'err', id: 'c-consent-err', text: er.consent }) : null,
-      cfg.turnstile_site_key ? el('div', { class: 'ts' }, el('slot', { name: 'ts' })) : null,
+      cfg.turnstile_site_key && !this.tsFailed ? el('div', { class: 'ts' }, el('slot', { name: 'ts' })) : null,
+      cfg.turnstile_site_key && this.tsFailed ? this.turnstileFailedBlock() : null,
       er.ts ? el('p', { class: 'err', role: 'alert', text: er.ts }) : null,
       er.form ? el('div', { class: 'alert', role: 'alert', tabindex: '-1', 'data-form-alert': '' }, [el('b', { text: er.form })]) : null,
-      er.form && er.showContact ? this.contactBlock() : null,
+      er.form && er.showContact && !this.tsFailed ? this.contactBlock() : null,
       el('div', { class: 'nav' }, [
         el('button', { type: 'submit', class: 'btn pri', 'data-fk': 'submit', disabled: lock, 'aria-disabled': lock ? 'true' : null },
           s.sending ? [el('span', { class: 'spin', 'aria-hidden': 'true' }), t.sending] : [t.submit, svg(ICON_CHEVRON)]),
@@ -1431,6 +1497,24 @@
       el('p', { class: 'hint', text: fmt(t.contact_hint, { biz: biz }) }),
       summary,
       form
+    ]);
+  };
+
+  /* Turnstile did not arrive: say so, offer to load it again, and show how
+     to reach the Betrieb directly. */
+  Widget.prototype.turnstileFailedBlock = function () {
+    var self = this;
+    var t = this.t;
+    var contact = this.contactBlock();
+    return el('div', { 'data-ts-failed': '' }, [
+      el('div', { class: 'alert', role: 'alert', tabindex: '-1', 'data-form-alert': '' }, [
+        el('b', { text: t.err_ts_failed }),
+        contact ? null : el('span', { text: t.err_ts_failed_hint })
+      ]),
+      contact,
+      el('div', { class: 'nav' }, [
+        el('button', { type: 'button', class: 'btn sec', onclick: function () { self.retryTurnstile(); } }, t.ts_retry)
+      ])
     ]);
   };
 
@@ -1457,7 +1541,11 @@
     if (phone && (phone.replace(/\D/g, '').length < 6 || !/^[\d\s+\-\/()]+$/.test(phone))) er.phone = t.err_phone;
     if (!c.consent) er.consent = t.err_consent;
     var cfg = this.state.config || {};
-    if (cfg.turnstile_site_key && window.turnstile && this.tsRendered && !this.state.tsToken) er.ts = t.err_turnstile;
+    // Never a blind send: without a token the server refuses the enquiry.
+    if (cfg.turnstile_site_key && !this.state.tsToken && !this.tsFailed) {
+      er.ts = window.turnstile && this.tsRendered ? t.err_turnstile : t.err_ts_wait;
+    }
+    if (cfg.turnstile_site_key && this.tsFailed) er.tsFailed = true;
     return er;
   };
 
@@ -1471,6 +1559,11 @@
     s.errors = er;
     if (Object.keys(er).length) {
       this.render();
+      if (er.tsFailed) {
+        var fa = this.root.querySelector('[data-ts-failed] [data-form-alert]');
+        if (fa) fa.focus();
+        return;
+      }
       var first = null;
       ['name', 'email', 'phone', 'consent'].some(function (k) {
         if (er[k]) first = self.root.getElementById('c-' + k);
@@ -1520,7 +1613,8 @@
       var form = e.status === 422 || e.status === 400;
       var detail = form ? self.serverDetail(e) : '';
       s.errors = { form: form ? (detail || t.err_fix) : self.errorText(e), showContact: !form };
-      if (code === 'captcha_failed' || /turnstile|captcha|robot/i.test(detail)) s.errors.form = t.err_turnstile;
+      // The server refused the security check: try again, or reach the Betrieb.
+      if (code === 'captcha_failed' || /turnstile|captcha|robot/i.test(detail)) s.errors = { form: t.err_captcha, showContact: true };
       if (code === 'consent_required') { s.errors = { consent: t.err_consent }; }
       else if ((code === 'contact_required' || code === 'invalid_contact' || code === 'invalid_body') && field) {
         // The server named the field: the message goes next to it.
