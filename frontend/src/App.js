@@ -48,6 +48,7 @@ import SubContractorPage from "./pages/SubContractorPage";
 import AccountantSharePage from "./pages/AccountantSharePage";
 import FeedbackPage from "./pages/FeedbackPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import { nextFrom } from "./utils/authNext";
 import { Toaster } from "sonner";
 
 /* Route-level code splitting. Everything was one ~900 KB (gzip) bundle, so
@@ -93,6 +94,7 @@ const ProSettingsPage = lazyPage(() => import("./pages/pro/ProSettingsPage"));
 const AnfragenRechnerPage = lazyPage(() => import("./pages/pro/AnfragenRechnerPage"));
 const CustomerDetailPage = lazyPage(() => import("./pages/pro/CustomerDetailPage"));
 const AuftraegePage = lazyPage(() => import("./pages/pro/AuftraegePage"));
+const AnfragenPage = lazyPage(() => import("./pages/pro/anfragen/AnfragenPage"));
 const OwnerCatalogPage = lazyPage(() => import("./pages/owner/OwnerCatalogPage"), { preload: false });
 
 const Loader = () => (
@@ -122,10 +124,12 @@ function RoleHome() {
 
 function AuthRoute() {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <Loader />;
   if (user) {
     if (!user.onboarding_complete) return <Navigate to="/onboarding" replace />;
-    return <Navigate to="/" replace />;
+    /* Back to the page that sent the visitor here (utils/authNext.js). */
+    return <Navigate to={nextFrom(location.state, location.search) || "/"} replace />;
   }
   return <AuthPage />;
 }
@@ -404,6 +408,9 @@ function AppShell() {
             </ProtectedRoute>
           }
         />
+        {/* Anfragen: the inbox of every lead. pages/pro/anfragen/. */}
+        <Route path="/anfragen" element={<ProtectedRoute roles={["tradesperson"]}><AnfragenPage /></ProtectedRoute>} />
+        <Route path="/anfragen/:id" element={<ProtectedRoute roles={["tradesperson"]}><AnfragenPage /></ProtectedRoute>} />
         {/* Aufträge: the plain jobs. pages/pro/AuftraegePage.jsx. */}
         <Route
           path="/auftraege"

@@ -80,6 +80,14 @@ export default function LeadCapturePage() {
       if (data?.possible_duplicate) {
         toast(t('cp_lead_near', { name: data.possible_duplicate.name }), { duration: 9000 });
       }
+      /* An enquiry lands in the Anfragen inbox, opened on the one just
+         typed in (kalkulieren, ablehnen from there). A project or a
+         maintenance contract started here opens its job page, as before. */
+      const status = data?.job?.status || data?.status;
+      if (jobId && status === 'lead' && form.mode === 'simple') {
+        navigate(`/anfragen/${jobId}`);
+        return;
+      }
       navigate(jobId ? `/projects/${jobId}` : '/projects');
     } catch (e2) {
       setError(errorText(e2, t('lead_err_capture')));

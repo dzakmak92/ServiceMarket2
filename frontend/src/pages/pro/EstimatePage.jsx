@@ -23,6 +23,8 @@ import {
   RefreshCw, Coins, Pencil, RotateCcw, Check, Search, X, Package, History, Plus,
 } from 'lucide-react';
 import { searchJobs, jobOfInst, cleanLabel } from './estimateCardLogic';
+import { anfDraftId, anfrageDraft, canPrefill, priceState, grossRange } from './anfragen/anfragenLogic';
+import { rangeText } from './anfragen/format';
 
 /* The estimator writes hours and square metres with one decimal;
    money.js defaults to none. */
@@ -129,6 +131,17 @@ export default function EstimatePage() {
 
 
   const [targetJob] = useState(params.get('job') || '');
+  /* "Kalkulieren" on an enquiry (Anfragen inbox): /estimate?job=<id>&from=
+     anfrage. The enquiry's estimate (Leistung and the estimator's answers,
+     GET /api/jobs/{id}/inquiry) opens as a draft through the same restore
+     path as any other calculation (`?draft=`, utils/calcDrafts), attached to
+     the enquiry's job and so to its customer. Until that is read the cards
+     wait, so no other open calculation is shown or tied to this job. */
+  const [fromAnfrage] = useState(params.get('from') === 'anfrage' && !!params.get('job'));
+  const [anfrageReady, setAnfrageReady] = useState(!fromAnfrage);
+  const [anfrage, setAnfrage] = useState(null);
+  const [anfLive, setAnfLive] = useState(null);
+  const anfKeyRef = useRef(null);
   /* Wave E P02. `?into={quoteId}`: "Aus Kalkulation hinzufügen", the
      positions go onto that draft (calc_tool-17). `?nachtrag=1` with `?job=`:
      a priced Nachtrag on that job (calc_tool-13); "auf derselben Baustelle"
@@ -202,8 +215,11 @@ export default function EstimatePage() {
      no longer belongs to the trade it was started in, and changing trade is
      a filter, not a new calculation: neither the draft nor the cards change
      when the trade does. */
+  /* From an enquiry, only the enquiry's own draft is restored: an enquiry
+     typed in by hand starts with empty cards rather than with whatever
+     other calculation happened to be open. */
   const restoredDraft = useMemo(() => {
-    const d = getDraft(draftParam) || getDraft(currentDraftId());
+    const d = getDraft(draftParam) || (fromAnfrage ? null : getDraft(currentDraftId()));
     return d?.kind === 'estimate' ? d : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftParam, discarded, draftsSynced]);
@@ -295,6 +311,60 @@ export default function EstimatePage() {
        error text in the catch is resolved when it fires and needs no reload. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
+
+  /* The enquiry behind ?job= (Kalkulieren in the inbox, or its draft
+     reopened later): read once the catalogue is in, so its job can be
+     looked up. A first visit turns the enquiry's estimate into its draft
+     and moves to that trade with `?draft=`; the banner above the cards says
+     where the figures came from. */
+  useEffect(() => {
+    if (!targetJob || loading) return undefined;
+    const anfId = anfDraftId(targetJob);
+    if (!fromAnfrage && draftParam !== anfId) return undefined;
+    let live = true;
+    const done = (next) => {
+      if (!live) return;
+      if (next) navigate(next, { replace: true });
+      setAnfrageReady(true);
+    };
+    api.get(`/api/jobs/${targetJob}/inquiry`).then(({ data }) => {
+      if (!live) return;
+      const est = data?.estimate;
+      const job = canPrefill(est) ? jobs.find((j) => j.key === est.job_key) : null;
+      anfKeyRef.current = job ? `${job.key}#1` : null;
+      setAnfrage({
+        id: data.id, number: data.job_number,
+        name: data.contact?.name || data.customer?.name || '',
+        price: priceState(est), status: data.status,
+        notOffered: canPrefill(est) && !job,
+      });
+      if (!fromAnfrage) { done(null); return; }
+      const q = new URLSearchParams(window.location.search);
+      q.delete('from');
+      if (job) {
+        /* Kept if the pro has worked on it since: a second Kalkulieren
+           reopens that calculation instead of resetting it. */
+        if (!getDraft(anfId)) {
+          const tradeLabel = meta?.trades?.find((x) => x.key === job.trade)?.label;
+          const d = anfrageDraft({ jobId: targetJob, jobNumber: data.job_number, estimate: est,
+                                   trade: job.trade, tradeLabel });
+          if (d) saveDraft(d);
+        }
+        q.set('draft', anfId);
+        done(`/estimate/${job.trade}?${q}`);
+      } else {
+        done(`${window.location.pathname}${q.toString() ? `?${q}` : ''}`);
+      }
+    }).catch(() => {
+      /* Not readable (gone, another business's id): the calculator opens
+         as it would with ?job= alone, empty. */
+      const q = new URLSearchParams(window.location.search);
+      q.delete('from');
+      done(fromAnfrage ? `${window.location.pathname}${q.toString() ? `?${q}` : ''}` : null);
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetJob, loading]);
 
   /* The section layout comes from the server, which is where the mapping
      lives — the catalogue's own `group` cannot do this: all 19 Maler
@@ -579,6 +649,13 @@ export default function EstimatePage() {
   };
 
   const onPickedChange = (picked, meta) => {
+    /* The enquiry's position as priced now, for the banner's comparison
+       with the range the visitor saw. */
+    if (anfKeyRef.current) {
+      const e = picked?.[anfKeyRef.current]?.est;
+      const live = e?.total_net ? { net: e.total_net, vat: e.vat?.rate ?? 0 } : null;
+      setAnfLive((cur) => (JSON.stringify(cur) === JSON.stringify(live) ? cur : live));
+    }
     pickedRef.current = picked;
     metaRef.current = meta || {};
     reported.current = true;
@@ -1015,7 +1092,12 @@ export default function EstimatePage() {
           <CustomerBar customer={customer} t={t}
                        onPick={() => setPicker({ run: null })} />
         )}
-        {trade && restoredShown && restoredShown === restoredDraft?.id && (
+        {trade && anfrage && (
+          <AnfrageBanner a={anfrage} live={anfLive} t={t}
+                         priced={!!anfKeyRef.current && restoredDraft?.id === anfDraftId(targetJob)} />
+        )}
+        {trade && restoredShown && restoredShown === restoredDraft?.id
+          && !(anfrage && restoredDraft?.id === anfDraftId(targetJob)) && (
           <div className="mb-3 flex items-center gap-2 rounded-[12px] border border-teal/30
                           bg-teal/[.06] px-3 py-2" data-testid="estimate-restored" role="status">
             <div className="min-w-0 flex-1">
@@ -1136,7 +1218,11 @@ export default function EstimatePage() {
                          <div className="mb-3 -mx-1 aspect-[354/288]"
                               data-testid="estimate-dial-pending" aria-hidden="true" />
                        ) : null}
-                       cards={trade ? (
+                       cards={trade && !anfrageReady ? (
+                         <div className="flex justify-center py-10" data-testid="estimate-anfrage-loading">
+                           <Loader2 size={22} className="text-teal animate-spin" />
+                         </div>
+                       ) : trade ? (
                          <EstimateCards jobs={visible}
                                         sections={sections}
                                         vat={meta?.vat}
@@ -1635,3 +1721,40 @@ function RateCard({ rates, open, onToggle, onSave, onReset }) {
 }
 
 
+
+/* Above the cards when the calculation belongs to an enquiry: whose it is,
+   what the website showed the visitor, and whether the figure here is the
+   same one — the same answers priced with the same rates give the same
+   range (anfragenLogic.grossRange is the widget's rounding). */
+function AnfrageBanner({ a, live, t, priced }) {
+  const p = a.price || { kind: 'none' };
+  const now = priced && live ? grossRange(live.net, live.vat) : null;
+  const compared = p.kind === 'shown' || p.kind === 'unknown';
+  const same = now && compared && now.low === p.low && now.high === p.high;
+  return (
+    <div className="mb-3 rounded-[12px] border border-teal/30 bg-teal/[.06] px-3 py-2.5 grid gap-1"
+         data-testid="estimate-anfrage" role="status">
+      <div className="flex items-start gap-2">
+        <p className="min-w-0 flex-1 text-[13px] font-bold text-ink">
+          {t('anf_est_from', { n: a.number || '', name: a.name || '' })}
+        </p>
+        <Link to={`/anfragen/${a.id}`} className="shrink-0 text-[12.5px] font-semibold text-teal"
+              data-testid="estimate-anfrage-back">{t('anf_est_back')}</Link>
+      </div>
+      {(p.kind === 'shown' || p.kind === 'unknown') && (
+        <p className="text-[12.5px] text-ink" data-testid="estimate-anfrage-shown">
+          {t(p.kind === 'shown' ? 'anf_est_shown' : 'anf_est_recomputed', { r: rangeText(p.low, p.high) })}
+        </p>
+      )}
+      {p.kind === 'visit' && <p className="text-[12.5px] text-ink">{t('anf_est_visit')}</p>}
+      {a.notOffered && <p className="text-[12.5px] text-amber-text font-semibold">{t('anf_est_not_offered')}</p>}
+      {!a.notOffered && !priced && <p className="text-[12.5px] text-ink-muted">{t('anf_est_none')}</p>}
+      {now && (
+        <p className={`text-[12.5px] font-semibold ${!compared ? 'text-ink' : same ? 'text-green-text' : 'text-amber-text'}`}
+           data-testid="estimate-anfrage-now" data-same={same ? '1' : '0'}>
+          {t(!compared ? 'anf_est_now' : same ? 'anf_est_now_same' : 'anf_est_now_diff', { r: rangeText(now.low, now.high) })}
+        </p>
+      )}
+    </div>
+  );
+}
