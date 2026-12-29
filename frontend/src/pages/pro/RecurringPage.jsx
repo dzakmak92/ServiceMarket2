@@ -4,26 +4,40 @@ import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { dateLocale, dayKey } from '../../utils/schedule';
 import { fmtEur } from '../../utils/money';
-import NumberField from '../../components/NumberField';
 import {
-  Loader2, Plus, X, Repeat, CalendarPlus, AlertCircle, ChevronDown, ChevronUp,
+  Loader2, Plus, Repeat, AlertCircle, Search, RefreshCw, X,
 } from 'lucide-react';
+import { Chips, GroupHead, Tag, Btn, LINE, useWide } from './arbeit/ui';
+import {
+  EVERY_N, NEEDS_WEEKDAY, NO_SCHEDULE, summarize, chipOf, groupContracts, chipCounts, figures,
+  filterOf, yearValue,
+} from './wartung/wartungLogic';
+import { FigRow, dm, rhythmText, whenText } from './wartung/WartungUi';
+import ContractForm from './wartung/ContractForm';
+import WartungDetail from './wartung/WartungDetail';
+import WartungAkte, { aktTab } from './wartung/WartungAkte';
 
-/* yearly and every_n_months: migration 084 (E25) — a Thermenwartung or a
-   Kaminkehrung comes back once a year. */
-const CADENCES = ['weekly', 'fortnightly', 'monthly', 'quarterly', 'every_n_months', 'yearly',
-  'seasonal', 'on_demand'];
-const EVERY_N = 'every_n_months';
-const NEEDS_WEEKDAY = new Set(['weekly', 'fortnightly']);
-// The API generates nothing for these: they are triggered by conditions, not
-// by a calendar, so the UI says so instead of offering a dead button.
-const NO_SCHEDULE = new Set(['seasonal', 'on_demand']);
+/**
+ * Wartung — recurring maintenance contracts (design 14 and 15).
+ *
+ * Desktop (≥ 1024 px): four figures, the contracts on the left grouped by
+ * what is due, the selected contract on the right. "Akte öffnen" turns the
+ * page into the Wartung-Akte of that contract. Phone: the list; a row opens
+ * the Akte in one column.
+ *
+ * The address carries the state: ?c=<contract> selects, &view=akte opens the
+ * Akte (&tab=vertrag|besuche|rechnungen), ?f=paused|all picks the list tab,
+ * and ?from_quote=<quote> (from an accepted quote) opens the new-contract
+ * form pre-filled by GET /api/recurring/suggest.
+ *
+ * A contract's visits are ordinary jobs (GET /api/recurring/{id}/visits);
+ * what is billed is read from the invoices of those jobs.
+ */
 
-/* Monday-first short weekday names in the interface language. These were
-   hardcoded German — 'Mo', 'Di', 'Mi' … — and read the same to an English,
-   Turkish or Spanish pro. Index 0 is Monday because that is the backend's
-   convention (Python's `weekday()`), and 2026-01-05 is a Monday, so the
-   offset arithmetic below lands on the right day. */
+/* Monday-first short weekday names in the interface language. Index 0 is
+   Monday because that is the backend's convention (Python's `weekday()`),
+   and 2026-01-05 is a Monday, so the offset arithmetic lands on the right
+   day. */
 const weekdayNames = (locale) => {
   const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short' });
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2026, 0, 5 + i)));
@@ -36,46 +50,81 @@ const EMPTY = {
   visit_time: '08:00', visit_minutes: 60, interval_months: 6,
 };
 
-// Visit lengths offered in the form; the calendar snaps to quarter hours.
-const DURATIONS = [30, 45, 60, 90, 120, 180, 240];
+/* The form's fields from a stored contract, for "Vertrag ändern". */
+const formOf = (c) => ({
+  ...EMPTY,
+  customer_id: c.customer_id,
+  title: c.title || '',
+  cadence: c.cadence,
+  weekday: c.weekday ?? EMPTY.weekday,
+  interval_months: c.interval_months || EMPTY.interval_months,
+  price_per_visit: c.price_per_visit ?? '',
+  billing: c.billing || 'per_visit',
+  starts_on: String(c.starts_on || '').slice(0, 10) || EMPTY.starts_on,
+  ends_on: c.ends_on ? String(c.ends_on).slice(0, 10) : '',
+  visit_time: c.visit_time ? String(c.visit_time).slice(0, 5) : EMPTY.visit_time,
+  visit_minutes: c.visit_minutes || EMPTY.visit_minutes,
+});
 
 export default function RecurringPage() {
   const { t, lang } = useLang();
   const locale = dateLocale(lang);
   const WEEKDAYS = useMemo(() => weekdayNames(locale), [locale]);
+  const wide = useWide();
   const [contracts, setContracts] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [visits, setVisits] = useState({});          // contract id → all its visits
+  const [invoices, setInvoices] = useState([]);      // invoices of the contracts' customers
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [showForm, setShowForm] = useState(false);
+  const [formMode, setFormMode] = useState(null);    // null | 'new' | 'edit'
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState(null);
-  const [expanded, setExpanded] = useState(null);
-  const [visits, setVisits] = useState({});
   const [notice, setNotice] = useState('');
+  const [search, setSearch] = useState('');
   /* "Wartungsvertrag anlegen" on an accepted quote (E25) opens this page with
      ?from_quote=…: the server suggests the contract, the pro checks it. */
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const fromQuote = params.get('from_quote');
+  const selected = params.get('c');
+  const akte = params.get('view') === 'akte' && !!selected;
+  const tab = aktTab(params.get('tab'));
+  const chip = filterOf(params.get('f'));
   const [suggestion, setSuggestion] = useState(null);
+  const today = useMemo(() => new Date(), []);
+
+  /* Visits of every contract and the invoices of their customers: what the
+     rows, the figures and the Akte read. One request per contract and per
+     customer; a business has a handful of contracts. */
+  const loadExtras = useCallback(async (list) => {
+    const [vs, inv] = await Promise.all([
+      Promise.all(list.map((c) => api.get(`/api/recurring/${c.id}/visits`)
+        .then((r) => [c.id, r.data?.visits || []]).catch(() => [c.id, []]))),
+      Promise.all([...new Set(list.map((c) => c.customer_id))].map((cid) => api.get('/api/invoices', { params: { customer_id: cid, limit: 200 } })
+        .then((r) => r.data?.invoices || []).catch(() => []))),
+    ]);
+    setVisits(Object.fromEntries(vs));
+    setInvoices(inv.flat());
+  }, []);
 
   const load = useCallback(async () => {
-    setLoading(true);
     setError('');
     try {
       const [{ data: c }, { data: cu }] = await Promise.all([
         api.get('/api/recurring'),
         api.get('/api/customers', { params: { limit: 200 } }).catch(() => ({ data: { customers: [] } })),
       ]);
-      setContracts(c.contracts || []);
+      const list = c.contracts || [];
       setCustomers(cu.customers || []);
+      await loadExtras(list);
+      setContracts(list);
     } catch (e) {
       setError(formatError(e));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loadExtras]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -100,25 +149,36 @@ export default function RecurringPage() {
           starts_on: s.starts_on || EMPTY.starts_on,
           ends_on: s.ends_on || '',
         });
-        setShowForm(true);
+        setFormMode('new');
       })
       .catch((e) => { if (live) setError(formatError(e)); });
     return () => { live = false; };
   }, [fromQuote, t]);
 
-  const cadenceLabel = (c) => (c.cadence === EVERY_N && c.interval_months
-    ? t('cadence_every_n', { n: c.interval_months }) : (t(`cadence_${c.cadence}`) || c.cadence));
-
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  const setParam = useCallback((next, replace = false) => {
+    setParams((p) => {
+      const n = new URLSearchParams(p);
+      Object.entries(next).forEach(([k, v]) => { if (v == null || v === '') n.delete(k); else n.set(k, v); });
+      return n;
+    }, { replace });
+  }, [setParams]);
+
+  const openNew = () => { setForm(EMPTY); setSuggestion(null); setFormMode('new'); setNotice(''); };
+  const closeForm = () => { setFormMode(null); setSuggestion(null); if (fromQuote) setParam({ from_quote: null }, true); };
+
+  const editing = formMode === 'edit' ? contracts.find((c) => c.id === selected) : null;
+  const startEdit = (c) => { setForm(formOf(c)); setSuggestion(null); setFormMode('edit'); setNotice(''); };
 
   const submit = async (e) => {
     e.preventDefault();
     if (!form.customer_id || !form.title.trim()) return;
     setSaving(true);
     setError('');
+    let created = null;
     try {
       const body = {
-        customer_id: form.customer_id,
         title: form.title.trim(),
         cadence: form.cadence,
         billing: form.billing,
@@ -130,14 +190,26 @@ export default function RecurringPage() {
       if (form.cadence === EVERY_N) body.interval_months = Number(form.interval_months) || 1;
       if (form.price_per_visit !== '') body.price_per_visit = Number(form.price_per_visit);
       if (form.ends_on) body.ends_on = form.ends_on;
-      const { data } = await api.post('/api/recurring', body);
-      /* The server lays out the next 90 days of visits as soon as the
-         contract exists; say how many, so the pro knows where to look. */
-      if (data?.schedule?.created) setNotice(t('visits_created', { n: data.schedule.created }));
+      if (formMode === 'edit' && editing) {
+        const { data } = await api.patch(`/api/recurring/${editing.id}`, body);
+        const sc = data?.schedule;
+        setNotice(sc && (sc.created || sc.removed || sc.retimed)
+          ? t('rsw_saved_sync', { a: sc.created || 0, b: sc.removed || 0, c: sc.retimed || 0 })
+          : t('rsw_saved'));
+      } else {
+        const { data } = await api.post('/api/recurring', { ...body, customer_id: form.customer_id });
+        /* The server lays out the next 90 days of visits as soon as the
+           contract exists; say how many, so the pro knows where to look. */
+        if (data?.schedule?.created) setNotice(t('visits_created', { n: data.schedule.created }));
+        created = data?.id || null;
+      }
       setForm(EMPTY);
       setSuggestion(null);
-      setShowForm(false);
+      setFormMode(null);
+      if (fromQuote) setParam({ from_quote: null }, true);
       await load();
+      /* The new contract opens once it is in the list. */
+      if (created) setParam({ c: created, f: null }, true);
     } catch (e2) {
       setError(formatError(e2));
     } finally {
@@ -153,14 +225,10 @@ export default function RecurringPage() {
       const { data } = await api.post(`/api/recurring/${id}/generate`, null, { params: { days: 90 } });
       // created and skipped are reported separately so a repeat press reads
       // as "already done" rather than as a failure.
-      /* The key is '{n} visits created'. Concatenating the count in front of
-         it left the placeholder in the sentence, so the banner read
-         "7 {n} Termine angelegt". `t` substitutes — let it. */
       setNotice(data.created
         ? t('visits_created', { n: data.created })
         : t('visits_already_current'));
       await load();
-      if (expanded === id) await openVisits(id, true);
     } catch (e) {
       setError(formatError(e));
     } finally {
@@ -168,258 +236,250 @@ export default function RecurringPage() {
     }
   };
 
-  const openVisits = async (id, force = false) => {
-    if (expanded === id && !force) { setExpanded(null); return; }
-    setExpanded(id);
+  /* Pause and resume: the API removes untouched future visits when a
+     contract is paused and lays them out again when it resumes. */
+  const setActive = async (id, active) => {
+    setBusyId(id);
+    setNotice('');
+    setError('');
     try {
-      const { data } = await api.get(`/api/recurring/${id}/visits`, { params: { upcoming: true } });
-      setVisits((v) => ({ ...v, [id]: data.visits || [] }));
-    } catch {
-      setVisits((v) => ({ ...v, [id]: [] }));
+      await api.patch(`/api/recurring/${id}`, { active });
+      setNotice(t(active ? 'rsw_resumed' : 'rsw_paused'));
+      await load();
+    } catch (e) {
+      setError(formatError(e));
+    } finally {
+      setBusyId(null);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-cream pb-24">
-      <div className="max-w-4xl mx-auto px-4 pt-6">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div>
-            <h1 className="font-headings font-bold text-ink text-2xl">
-              {t('recurring') || 'Wartungsverträge'}
-            </h1>
-            <p className="text-sm text-ink-muted">
-              {contracts.length} {t('contracts') || 'Verträge'}
-            </p>
-          </div>
-          <button type="button" onClick={() => setShowForm((s) => !s)}
-                  className="btn-primary flex items-center gap-2" data-testid="contract-new-btn">
-            {showForm ? <X size={16} /> : <Plus size={16} />}
-            {showForm ? (t('cancel') || 'Abbrechen') : (t('new_contract') || 'Neuer Vertrag')}
+  const sums = useMemo(() => Object.fromEntries(contracts.map((c) => [c.id, summarize(c, visits[c.id], invoices, today)])),
+    [contracts, visits, invoices, today]);
+  const groups = useMemo(() => groupContracts(contracts, sums, today, chip, search), [contracts, sums, today, chip, search]);
+  const counts = useMemo(() => chipCounts(contracts, sums, today), [contracts, sums, today]);
+  const figs = useMemo(() => figures(contracts, sums, today), [contracts, sums, today]);
+  const custOf = (id) => customers.find((x) => x.id === id) || null;
+  const sel = contracts.find((c) => c.id === selected) || null;
+
+  /* Desk: the right half is never empty — open the first row, as Anfragen
+     and Aufträge do. */
+  useEffect(() => {
+    if (!wide || loading || akte || formMode) return;
+    const rows = groups.flatMap((g) => g.rows);
+    if (!rows.length || (selected && rows.some((r) => r.id === selected))) return;
+    setParam({ c: rows[0].id }, true);
+  }, [wide, loading, akte, formMode, groups, selected, setParam]);
+
+  const hrefOf = (id, extra = '') => {
+    const n = new URLSearchParams(params);
+    n.set('c', id);
+    n.delete('view'); n.delete('tab'); n.delete('from_quote');
+    return `/recurring?${n}${extra}`;
+  };
+  const aktHref = (id) => hrefOf(id, '&view=akte');
+  const listHref = (() => {
+    const n = new URLSearchParams(params);
+    n.delete('view'); n.delete('tab');
+    if (!wide) n.delete('c');
+    const s = n.toString();
+    return `/recurring${s ? `?${s}` : ''}`;
+  })();
+
+  const monthName = today.toLocaleDateString(locale, { month: 'long' });
+  const figItems = [
+    { key: 'active', label: t('rsw_fig_active'), value: String(figs.active),
+      sub: [figs.paused ? t('rsw_fig_paused', { n: figs.paused }) : null,
+        figs.ending ? t('rsw_fig_ending', { n: figs.ending, d: dm(figs.endingFirst) }) : null].filter(Boolean).join(' · ') || null },
+    { key: 'month', label: t('rsw_fig_month', { m: monthName }), value: String(figs.month.n),
+      sub: t('rsw_fig_month_sub', { a: figs.month.billed, b: figs.month.open, c: figs.month.today }) },
+    { key: 'worth', label: t('rsw_fig_worth'), value: fmtEur(figs.worth),
+      sub: t('rsw_fig_worth_sub', { n: figs.worthVisits }) },
+    { key: 'tobill', label: t('rsw_fig_tobill'), value: fmtEur(figs.toBillNet), tone: figs.toBillNet > 0 ? 'warn' : undefined,
+      sub: figs.toBill.length === 1
+        ? `${t('rsw_net_word')} · ${figs.toBill[0].c.title} · ${t('rsw_visit_n', { n: figs.toBill[0].v.n })}`
+        : figs.toBill.length ? t('rsw_fig_tobill_n', { n: figs.toBill.length }) : t('rsw_fig_tobill_none') },
+  ];
+
+  const banners = (
+    <>
+      {notice && (
+        <div className="mb-3 flex items-start gap-2 rounded-xl bg-paper px-4 py-3 text-[13.5px] text-ink"
+             style={{ border: `1px solid ${LINE}` }} data-testid="contract-notice">
+          <span className="flex-1">{notice}</span>
+          <button type="button" onClick={() => setNotice('')} aria-label={t('close')} className="text-ink-muted"><X size={16} /></button>
+        </div>
+      )}
+      {error && (
+        <div className="mb-3 flex items-start gap-2 rounded-xl bg-[#f8e1e4] px-4 py-3 text-[13.5px] text-red-warn" data-testid="contract-error">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
+        </div>
+      )}
+    </>
+  );
+
+  const formEl = formMode && (
+    <ContractForm t={t} mode={formMode} form={form} set={set} customers={customers} suggestion={suggestion}
+                  saving={saving} onSubmit={submit} onCancel={closeForm} weekdays={WEEKDAYS} />
+  );
+
+  const shell = (children) => (
+    <div className="min-h-screen bg-cream pb-28 md:pb-12">
+      <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-[1500px] mx-auto">{children}</div>
+    </div>
+  );
+
+  if (loading) {
+    return shell(<div className="flex justify-center py-16"><Loader2 size={26} className="text-teal animate-spin" /></div>);
+  }
+
+  /* ── the Akte of one contract (desk and phone) ── */
+  if (akte && sel) {
+    return shell(
+      <>
+        {banners}
+        <WartungAkte c={sel} s={sums[sel.id]} cust={custOf(sel.customer_id)} t={t} today={today} locale={locale}
+                     weekdays={WEEKDAYS} backHref={listHref} tab={tab}
+                     onTab={(k) => setParam({ tab: k === 'besuche' ? null : k }, true)}
+                     busy={busyId === sel.id} onGenerate={() => generate(sel.id)}
+                     onEdit={() => startEdit(sel)} onActive={(v) => setActive(sel.id, v)}
+                     form={formMode === 'edit' ? formEl : null} />
+      </>,
+    );
+  }
+
+  const list = (
+    <section className={`bg-paper overflow-hidden min-w-0 flex flex-col ${wide ? 'h-full' : 'rounded-xl'}`}
+             style={wide ? undefined : { border: `1px solid ${LINE}` }} data-testid="contract-list">
+      <div className="p-3.5 grid gap-2.5">
+        <label className="flex items-center gap-2 h-10 px-3 rounded-[10px]" style={{ border: '1px solid #9c8866' }}>
+          <Search size={16} className="text-ink-muted shrink-0" aria-hidden="true" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('rsw_search')}
+                 className="flex-1 min-w-0 bg-transparent outline-none text-[14px]" data-testid="contract-search" />
+        </label>
+        <Chips value={chip} onChange={(k) => setParam({ f: k === 'active' ? null : k, c: wide ? null : selected }, true)} testid="contract-chip" options={[
+          { key: 'active', label: t('ar_chip_active'), count: counts.active },
+          { key: 'paused', label: t('rsw_chip_paused_tab'), count: counts.paused },
+          { key: 'all', label: t('ar_chip_all'), count: counts.all },
+        ]} />
+      </div>
+      {error && !contracts.length ? (
+        <div className="px-4 py-8 text-center" data-testid="contract-failed">
+          <p className="text-[13.5px] text-ink-muted">{t('ar_load_failed')}</p>
+          <button type="button" onClick={() => { setLoading(true); load(); }}
+                  className="inline-flex items-center gap-1.5 mt-3 h-9 px-3.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper"
+                  style={{ border: '1px solid #9c8866' }}>
+            <RefreshCw size={14} aria-hidden="true" />{t('anf_retry')}
           </button>
         </div>
+      ) : contracts.length === 0 ? (
+        <div className="px-5 py-10 text-center" data-testid="contract-empty">
+          <Repeat size={28} className="text-ink-muted mx-auto mb-2" aria-hidden="true" />
+          <p className="font-headings font-bold text-ink">{t('no_contracts_yet') || 'Noch keine Verträge'}</p>
+          <p className="text-[13px] text-ink-muted mt-1">{t('recurring_pitch')}</p>
+        </div>
+      ) : groups.length === 0 ? (
+        <p className="px-5 py-10 text-center text-[13.5px] text-ink-muted" data-testid={`contract-empty-${chip}`}>
+          {search ? t('ar_empty_search') : t(chip === 'paused' ? 'rsw_empty_paused' : 'rsw_empty_active')}
+        </p>
+      ) : groups.map((g) => (
+        <div key={g.key} data-testid={`contract-group-${g.key}`}>
+          <GroupHead label={t(`rsw_g_${g.key}`)} right={g.rows.length} />
+          {g.rows.map((c) => (
+            <Row key={c.id} c={c} s={sums[c.id]} t={t} today={today} locale={locale} weekdays={WEEKDAYS}
+                 sel={wide && selected === c.id && !formMode} to={wide ? hrefOf(c.id) : aktHref(c.id)}
+                 onClick={() => { if (formMode) setFormMode(null); }} />
+          ))}
+        </div>
+      ))}
+      {contracts.length > 0 && (
+        <p className="mt-auto px-4 py-3 text-[12px] text-ink-muted" style={{ borderTop: `1px solid ${LINE}` }}>{t('rsw_foot')}</p>
+      )}
+    </section>
+  );
 
-        {notice && <div className="card mb-3 text-sm text-ink" data-testid="contract-notice">{notice}</div>}
-        {error && (
-          <div className="card mb-3 flex items-start gap-2 text-sm text-red-warn" data-testid="contract-error">
-            <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
-          </div>
-        )}
-
-        {showForm && (
-          <form onSubmit={submit} className="card-lg mb-4 space-y-3" data-testid="contract-form">
-            {suggestion && (
-              <div className="rounded-xl bg-teal/[.06] border border-teal/30 p-3 text-xs text-ink space-y-1"
-                   data-testid="contract-suggestion">
-                <p className="font-bold">{t('recurring_from_quote')}</p>
-                {suggestion.basis_de && <p>{t('recurring_basis', { v: suggestion.basis_de })}</p>}
-                {suggestion.price_contract != null && suggestion.price_single != null && (
-                  <p data-testid="contract-discount">
-                    {t('recurring_contract_price', {
-                      contract: fmtEur(suggestion.price_contract),
-                      single: fmtEur(suggestion.price_single),
-                    })}
-                  </p>
-                )}
-                {suggestion.season?.total != null && (
-                  <p data-testid="contract-season">
-                    {t('recurring_season', {
-                      visits: suggestion.season.visits,
-                      price: fmtEur(suggestion.price_per_visit),
-                      total: fmtEur(suggestion.season.total),
-                      months: suggestion.season.months,
-                      monthly: fmtEur(suggestion.season.monthly),
-                    })}
-                  </p>
-                )}
-                {suggestion.season?.example_de && (
-                  <p className="text-ink-muted">{suggestion.season.example_de}</p>
-                )}
-                {(suggestion.follow_ups || []).length > 0 && (
-                  <p>{t('recurring_follow_ups', {
-                    v: suggestion.follow_ups.map((f) => f.label_de).join(', ') })}</p>
-                )}
-              </div>
-            )}
-            <select className="input w-full" required value={form.customer_id}
-                    onChange={(e) => set('customer_id', e.target.value)} data-testid="contract-customer">
-              <option value="">{t('select_customer') || 'Kunde wählen…'} *</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>{c.company_name || c.name}</option>
-              ))}
-            </select>
-
-            <input className="input w-full" required value={form.title}
-                   onChange={(e) => set('title', e.target.value)}
-                   placeholder={`${t('contract_title') || 'Bezeichnung'} *`} />
-
-            <div className="grid grid-cols-2 gap-3">
-              <select className="input" value={form.cadence}
-                      onChange={(e) => set('cadence', e.target.value)} data-testid="contract-cadence">
-                {CADENCES.map((c) => <option key={c} value={c}>{t(`cadence_${c}`) || c}</option>)}
-              </select>
-              {NEEDS_WEEKDAY.has(form.cadence) ? (
-                <select className="input" value={form.weekday}
-                        onChange={(e) => set('weekday', e.target.value)}>
-                  {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-                </select>
-              ) : form.cadence === EVERY_N ? (
-                <label className="text-xs text-ink-muted">
-                  {t('recurring_interval_months')}
-                  <input className="input w-full" type="number" min={1} max={60} step={1}
-                         value={form.interval_months}
-                         onChange={(e) => set('interval_months', e.target.value)}
-                         data-testid="contract-interval" />
-                </label>
-              ) : <div />}
-            </div>
-
-            {NO_SCHEDULE.has(form.cadence) && (
-              <p className="text-xs text-ink-muted">
-                {t('cadence_no_schedule')
-                  || 'Saisonal und auf Abruf erzeugen keine Termine automatisch — z. B. Winterdienst, der von Schnee abhängt und nicht vom Kalender.'}
-              </p>
-            )}
-
-            <div className="grid grid-cols-2 gap-3">
-              {/* A text field, not type="number": Chromium refuses the comma
-                  keystroke, so a pro typing "82,50" produced 8250. */}
-              <NumberField className="input" min={0} value={form.price_per_visit === '' ? null : Number(form.price_per_visit)}
-                           onChange={(n) => set('price_per_visit', n == null ? '' : n)}
-                           placeholder={t('price_per_visit_net')} />
-              <select className="input" value={form.billing} onChange={(e) => set('billing', e.target.value)}>
-                <option value="per_visit">{t('billing_per_visit') || 'pro Termin'}</option>
-                <option value="monthly">{t('billing_monthly') || 'monatlich'}</option>
-                <option value="quarterly">{t('billing_quarterly') || 'quartalsweise'}</option>
-              </select>
-            </div>
-
-            {!NO_SCHEDULE.has(form.cadence) && (
-              <div className="grid grid-cols-2 gap-3">
-                <label className="text-xs text-ink-muted">
-                  {t('recurring_visit_time')}
-                  <input className="input w-full" type="time" step={900} value={form.visit_time}
-                         onChange={(e) => set('visit_time', e.target.value)}
-                         data-testid="contract-visit-time" />
-                </label>
-                <label className="text-xs text-ink-muted">
-                  {t('recurring_visit_minutes')}
-                  <select className="input w-full" value={form.visit_minutes}
-                          onChange={(e) => set('visit_minutes', Number(e.target.value))}
-                          data-testid="contract-visit-minutes">
-                    {DURATIONS.map((m) => (
-                      <option key={m} value={m}>{t('recurring_minutes_n', { n: m })}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs text-ink-muted">
-                {t('starts_on') || 'Beginn'}
-                <input className="input w-full" type="date" required value={form.starts_on}
-                       onChange={(e) => set('starts_on', e.target.value)} />
-              </label>
-              <label className="text-xs text-ink-muted">
-                {t('ends_on') || 'Ende (optional)'}
-                <input className="input w-full" type="date" value={form.ends_on}
-                       onChange={(e) => set('ends_on', e.target.value)} />
-              </label>
-            </div>
-
-            {!NO_SCHEDULE.has(form.cadence) && (
-              <p className="text-xs text-ink-muted">{t('recurring_auto_hint')}</p>
-            )}
-
-            <button type="submit" className="btn-primary w-full"
-                    disabled={saving || !form.customer_id || !form.title.trim()}
-                    data-testid="contract-save">
-              {saving ? <Loader2 size={16} className="animate-spin mx-auto" />
-                      : (t('create_contract') || 'Vertrag anlegen')}
-            </button>
-          </form>
-        )}
-
-        {loading ? (
-          <div className="flex justify-center py-10"><Loader2 size={26} className="text-teal animate-spin" /></div>
-        ) : contracts.length === 0 ? (
-          <div className="card-lg text-center py-10" data-testid="contract-empty">
-            <Repeat size={30} className="text-ink-muted mx-auto mb-2" />
-            <p className="font-headings font-bold text-ink">{t('no_contracts_yet') || 'Noch keine Verträge'}</p>
-            <p className="text-sm text-ink-muted mt-1">
-              {t('recurring_pitch')
-                || 'Wiederkehrende Wartung ist der wertvollste Auftragstyp — hier anlegen und Termine automatisch erzeugen.'}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-2" data-testid="contract-list">
-            {contracts.map((c) => (
-              <div key={c.id} className="card" data-testid="contract-row">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-headings font-bold text-ink truncate">{c.title}</div>
-                    <div className="text-sm text-ink-muted truncate">
-                      {[c.customer_name,
-                        cadenceLabel(c),
-                        NEEDS_WEEKDAY.has(c.cadence) && c.weekday != null ? WEEKDAYS[c.weekday] : null,
-                        !NO_SCHEDULE.has(c.cadence) ? (c.visit_time || '08:00').slice(0, 5) : null,
-                      ].filter(Boolean).join(' · ')}
-                    </div>
-                    <div className="text-xs text-ink-muted mt-1">
-                      {c.visits_upcoming} {t('visits_upcoming') || 'anstehend'} · {c.visits_total} {t('visits_total') || 'gesamt'}
-                      {!c.active && ` · ${t('inactive') || 'inaktiv'}`}
-                    </div>
-                  </div>
-                  {c.price_per_visit != null && (
-                    <div className="text-right shrink-0">
-                      <div className="font-headings font-bold text-ink">{fmtEur(c.price_per_visit)}</div>
-                      <div className="text-[11px] text-ink-muted">{t('per_visit') || 'pro Termin'}</div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2 mt-3">
-                  {!NO_SCHEDULE.has(c.cadence) && c.active && (
-                    <button className="btn-secondary text-sm flex items-center gap-1"
-                            disabled={busyId === c.id} onClick={() => generate(c.id)}
-                            data-testid="contract-generate">
-                      <CalendarPlus size={14} />{t('generate_visits') || 'Termine erzeugen (90 Tage)'}
-                    </button>
-                  )}
-                  <button className="btn-secondary text-sm flex items-center gap-1"
-                          onClick={() => openVisits(c.id)} data-testid="contract-visits">
-                    {expanded === c.id ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                    {t('show_visits') || 'Termine'}
-                  </button>
-                  {busyId === c.id && <Loader2 size={16} className="animate-spin text-teal self-center" />}
-                </div>
-
-                {expanded === c.id && (
-                  <ul className="mt-3 border-t border-cream-dark pt-2 space-y-1" data-testid="contract-visit-list">
-                    {(visits[c.id] || []).length === 0 ? (
-                      <li className="text-sm text-ink-muted">
-                        {NO_SCHEDULE.has(c.cadence)
-                          ? (t('cadence_no_schedule_short') || 'Keine automatischen Termine.')
-                          : (t('no_visits_yet') || 'Noch keine Termine erzeugt.')}
-                      </li>
-                    ) : visits[c.id].map((v) => (
-                      <li key={v.id} className="flex justify-between text-sm">
-                        <Link to={`/projects/${v.id}`} className="text-teal hover:underline">
-                          {v.job_number || t('visit') || 'Termin'}
-                        </Link>
-                        <span className="text-ink-muted">
-                          {new Date(v.visit_date).toLocaleDateString(locale, {
-                            weekday: 'short', day: 'numeric', month: 'short' })}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+  return shell(
+    <>
+      <div className="flex items-end gap-x-4 gap-y-2 mb-4 flex-wrap">
+        <h1 className="font-headings font-bold text-[28px] lg:text-[32px] leading-tight text-ink" data-testid="contract-page-title">
+          {t('side_maintenance')}
+        </h1>
+        <p className="text-[14px] text-ink-muted pb-1 hidden md:block">{t('rsw_intro')}</p>
+        <Btn primary type="button" className="ml-auto" onClick={() => (formMode === 'new' ? closeForm() : openNew())}
+             data-testid="contract-new-btn">
+          {formMode === 'new' ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
+          {formMode === 'new' ? t('cancel') : t('rsw_new')}
+        </Btn>
       </div>
-    </div>
+      {banners}
+      {contracts.length > 0 && (
+        wide ? <div className="mb-3.5"><FigRow items={figItems} testid="contract-figs" /></div> : (
+          <p className="mb-3 text-[13px] text-ink-muted" data-testid="contract-count">
+            {t('rsw_phone_count', { n: figs.active, v: fmtEur(figs.toBillNet) })}
+          </p>
+        )
+      )}
+      {wide ? (
+        <div className="grid grid-cols-[minmax(340px,400px)_minmax(0,1fr)] bg-paper rounded-xl overflow-hidden items-stretch min-h-[560px]"
+             style={{ border: `1px solid ${LINE}` }}>
+          <div className="min-w-0 flex" style={{ borderRight: `1px solid ${LINE}` }}>
+            <div className="flex-1 min-w-0">{list}</div>
+          </div>
+          <div className="min-w-0">
+            {formMode ? <div className="p-5 xl:p-6">{formEl}</div>
+              : sel ? (
+                <WartungDetail key={sel.id} c={sel} s={sums[sel.id]} cust={custOf(sel.customer_id)} t={t} today={today}
+                               locale={locale} weekdays={WEEKDAYS} aktHref={aktHref(sel.id)} busy={busyId === sel.id}
+                               onGenerate={() => generate(sel.id)} onEdit={() => startEdit(sel)}
+                               onActive={(v) => setActive(sel.id, v)} />
+              ) : (
+                <div className="p-10 text-center text-ink-muted" data-testid="contract-none">
+                  <Repeat size={28} className="mx-auto mb-2 opacity-60" aria-hidden="true" />
+                  <p className="text-[13.5px]">{t(contracts.length ? 'rsw_pick' : 'rsw_pick_empty')}</p>
+                </div>
+              )}
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {formEl}
+          {list}
+        </div>
+      )}
+    </>,
+  );
+}
+
+/* ── one contract row ──────────────────────────────────────────────── */
+
+function Row({ c, s, t, today, locale, weekdays, sel, to, onClick }) {
+  const chip = chipOf(c, s);
+  const yv = yearValue(c);
+  const amount = yv != null ? fmtEur(yv)
+    : c.price_per_visit != null ? t('rsw_per_call', { v: fmtEur(c.price_per_visit) }) : '—';
+  const v = s.next;
+  const right = !c.active ? t('rsw_state_paused')
+    : NO_SCHEDULE.has(c.cadence) ? t(`cadence_${c.cadence}`)
+      : v ? whenText(v, c, t, today, locale) : s.ended ? t('rsw_chip_ended') : t('rsw_no_next');
+  const hot = !!(s.current || s.toBill.length);
+  return (
+    <Link to={to} onClick={onClick} data-testid="contract-row" data-id={c.id} aria-current={sel || undefined}
+          className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-ui ${
+            sel ? 'bg-[#d9e7eb]' : 'hover:bg-[#fcf6ea]'}`}
+          style={{ borderBottom: `1px solid ${LINE}`, boxShadow: sel ? 'inset 3px 0 0 #2d6a7f' : undefined }}>
+      <span className="flex items-start gap-2 min-w-0">
+        <b className="text-[15px] font-semibold text-ink leading-5 min-w-0 line-clamp-2">{c.title}</b>
+        <Tag tone={chip.tone} className="shrink-0 max-w-[120px]" testid="contract-row-chip">
+          {t(chip.key, chip.d ? { d: dm(chip.d) } : undefined)}
+        </Tag>
+      </span>
+      <span className="text-[15px] font-semibold tabular-nums text-ink whitespace-nowrap text-right">{amount}</span>
+      <small className="text-[13px] text-ink-muted truncate min-w-0">
+        {[c.customer_name, rhythmText(c, t, weekdays, { time: false })].filter(Boolean).join(' · ')}
+      </small>
+      <small className={`text-[12.5px] text-right whitespace-nowrap ${hot ? 'text-[#8a5a10] font-semibold' : s.endsSoon || s.ended ? 'text-[#ab3c4a]' : 'text-ink-muted'}`}
+             data-testid="contract-row-next">
+        {right}
+      </small>
+    </Link>
   );
 }
