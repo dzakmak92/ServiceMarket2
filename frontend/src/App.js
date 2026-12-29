@@ -156,7 +156,6 @@ function AppShell() {
   const hideChrome =
     location.pathname === "/auth" ||
     location.pathname === "/onboarding" ||
-    location.pathname.startsWith("/admin") ||
     location.pathname.startsWith("/prospector") ||
     location.pathname.startsWith("/p/") ||
     location.pathname.startsWith("/sub/") ||
