@@ -49,7 +49,7 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
 
   return (
     <div className="grid gap-4 p-5 xl:p-6" data-testid="rsq-akte" data-id={q.id}>
-      <header className="flex items-start gap-4">
+      <header className="flex flex-col xl:flex-row items-start gap-3 xl:gap-4">
         <div className="min-w-0 flex-1 grid gap-1.5">
           <span><Tag tone={tagOf(q, now).tone} testid="rsq-akte-tag">{head}</Tag></span>
           <h2 className="font-headings font-bold text-[24px] leading-[30px] text-ink" data-testid="rsq-akte-title">
@@ -59,7 +59,7 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
             {[q.customer_name, where, q.quote_number || q.job_number].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <div className="flex flex-wrap justify-end gap-2 shrink-0">
+        <div className="flex flex-wrap xl:justify-end gap-2 shrink-0">
           <Btn as={Link} to={`/quotes/${q.id}`} data-testid="rsq-akte-open">
             <FolderOpen size={17} aria-hidden="true" />{t('ar_open_file')}
           </Btn>

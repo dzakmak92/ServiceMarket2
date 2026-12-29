@@ -105,7 +105,7 @@ export default function EditorDesk({
 
         <RStrip cells={cells} t={t} hrefOf={hrefOf} testid="rsq-strip" />
 
-        <div className="grid grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_336px] gap-5 items-start mt-4">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_336px] gap-5 items-start mt-4">
           <div className="grid gap-4 min-w-0">
             {error && (
               <div className="flex items-start gap-2 rounded-xl bg-paper px-4 py-3 text-[13.5px] text-red-text" role="alert"
@@ -135,7 +135,7 @@ export default function EditorDesk({
 
               {/* The document as the customer reads it: letterhead, address,
                   facts, number, intro, positions, totals. */}
-              <div className="bg-paper rounded-[10px] px-7 py-6 text-[13px] leading-[19px] text-ink"
+              <div className="bg-paper rounded-[10px] px-5 xl:px-7 py-6 text-[13px] leading-[19px] text-ink"
                    style={{ border: `1px solid ${LINE}`, boxShadow: `6px 6px 0 -1px #f4e7cf, 6px 6px 0 0 ${LINE}` }}
                    data-testid="rsq-paper">
                 <div className="flex justify-between gap-4 pb-3" style={{ borderBottom: '2px solid #1a3a52' }}>
@@ -320,7 +320,7 @@ export default function EditorDesk({
             )}
           </div>
 
-          <aside className="grid gap-3.5 min-w-0">
+          <aside className="grid grid-cols-2 xl:grid-cols-1 gap-3.5 min-w-0 items-start">
             <QuoteNext q={quote} t={t} now={now} busy={!!busy} testid="rsq-next" on={{
               send: on.send,
               remind: quote.share_token ? on.send : null,

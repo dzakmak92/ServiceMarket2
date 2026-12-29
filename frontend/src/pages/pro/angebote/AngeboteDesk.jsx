@@ -146,7 +146,7 @@ export default function AngeboteDesk({
       <div className="px-6 xl:px-8 py-6 max-w-[1500px] mx-auto">
         <div className="flex items-end gap-4 mb-4 flex-wrap">
           <h1 className="font-headings font-bold text-[32px] leading-tight text-ink" data-testid="rsq-title">{t('quotes')}</h1>
-          <p className="text-[14px] text-ink-muted pb-1">{t('rsq_intro')}</p>
+          <p className="text-[14px] text-ink-muted pb-1 hidden xl:block">{t('rsq_intro')}</p>
           <Btn as={Link} to="/estimate" primary className="ml-auto" data-testid="quote-new-btn">
             <Plus size={17} aria-hidden="true" />{t('new_quote')}
           </Btn>
