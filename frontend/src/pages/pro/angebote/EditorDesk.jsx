@@ -321,7 +321,7 @@ export default function EditorDesk({
           </div>
 
           <aside className="grid grid-cols-2 xl:grid-cols-1 gap-3.5 min-w-0 items-start">
-            <QuoteNext q={quote} t={t} now={now} busy={!!busy} testid="rsq-next" on={{
+            <QuoteNext q={quote} t={t} now={now} busy={!!busy} locked={dirty ? t('rsq_save_first') : ''} testid="rsq-next" on={{
               send: on.send,
               remind: quote.share_token ? on.send : null,
               call: telOf(quote.customer_phone),

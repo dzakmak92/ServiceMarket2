@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import api from '../../../api/client';
 import { dayKey } from '../../../utils/schedule';
 import { planRows } from '../arbeit/phasen/phasenLogic';
-import { Loader2, CalendarDays, AlertCircle, Users, Link2 } from 'lucide-react';
+import { Loader2, CalendarDays, AlertCircle, Users } from 'lucide-react';
 import Gantt from 'frappe-gantt';
 import { useLang } from '../../../contexts/LangContext';
 import '../../../vendor/frappe-gantt.css';
@@ -40,6 +40,16 @@ export default function GanttTab({ projectId, t }) {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+  /* After a drag: the stored tasks again, without the loading state (the
+     chart stays on screen and is redrawn from them). Read through a ref so
+     the chart effect does not depend on a function made anew each render. */
+  const refreshRef = useRef(null);
+  refreshRef.current = async () => {
+    try {
+      const { data } = await api.get(`/api/jobs/${projectId}/tasks`);
+      setTasks(data.tasks || []);
+    } catch { /* the drag itself is saved; the old bars stay */ }
+  };
 
   // Map our tasks → frappe-gantt format. Fall back to spreading any
   // un-dated tasks across the next 30 days so the timeline isn't empty.
@@ -99,6 +109,10 @@ export default function GanttTab({ projectId, t }) {
               due_date: isoDay(new Date(new Date(end).getTime() - 1000)),
             });
           } catch (e) { console.error('failed to save date', e); }
+          /* Draw what is stored: a phase has no start of its own (it starts
+             when the one before ends), so a moved start snaps back now,
+             not on the next visit. */
+          await refreshRef.current?.();
         },
       });
       // The library hard-codes its "Today" button text.

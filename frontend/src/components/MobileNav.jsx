@@ -79,6 +79,9 @@ export default function MobileNav() {
 
   const primary = user.role === 'tradesperson' ? primaryPro.filter(notAStage) : [];
   const more = user.role === 'tradesperson' ? morePro : [];
+  /* An admin on a phone (the admin pages now keep the app chrome) has
+     neither: no bar with a lone, empty "More" sheet. */
+  if (!primary.length && !more.length) return null;
 
   return (
     <>

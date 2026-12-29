@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import api from '../../api/client';
-import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtEur0, fmtNum, fmtDate } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';

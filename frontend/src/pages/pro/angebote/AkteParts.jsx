@@ -159,12 +159,15 @@ const NX_Q = 'inline-flex items-center gap-1.5 h-10 px-2 rounded-[10px] text-[14
  * handlers: send, remind, call (tel: href), accept, plan, jobHref, copy,
  * reopen, edit (href).
  */
-export function QuoteNext({ q, t, on, busy, now = new Date(), testid = 'rsq-next' }) {
+/* `locked`: a reason the actions must wait (e.g. unsaved edits in the
+   editor); the buttons are disabled and the reason is shown under the body. */
+export function QuoteNext({ q, t, on, busy, locked = '', now = new Date(), testid = 'rsq-next' }) {
   const step = nextStepOf(q, now);
   if (!step) return null;
   const name = q.customer_name || t('rsq_the_customer');
   const quiet = quietDays(q, now);
   const views = Number(q.viewed_count || 0);
+  const off = busy || !!locked;
   const spin = busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null;
   const kicker = step === 'follow' ? `${t('rsq_next')} · ${t('rsq_quiet_since', { n: quiet })}` : t('rsq_next');
   let title; let body; let buttons;
@@ -173,7 +176,7 @@ export function QuoteNext({ q, t, on, busy, now = new Date(), testid = 'rsq-next
     body = t('rsq_nx_send_body', { name });
     buttons = (
       <>
-        <button type="button" className={NX_P} onClick={on.send} disabled={busy} data-testid={`${testid}-send`}>
+        <button type="button" className={NX_P} onClick={on.send} disabled={off} data-testid={`${testid}-send`}>
           {spin || <Send size={15} aria-hidden="true" />}{t('rsq_nx_send_btn')}
         </button>
         {on.edit && <Link to={on.edit} className={NX_Q} data-testid={`${testid}-edit`}><Pencil size={15} aria-hidden="true" />{t('rsq_nx_edit')}</Link>}
@@ -191,12 +194,12 @@ export function QuoteNext({ q, t, on, busy, now = new Date(), testid = 'rsq-next
           <a href={on.call} className={NX_P} data-testid={`${testid}-call`}><Phone size={15} aria-hidden="true" />{t('rsq_nx_call')}</a>
         )}
         {step === 'wait' && (
-          <button type="button" className={NX_P} onClick={on.accept} disabled={busy} data-testid={`${testid}-accept`}>
+          <button type="button" className={NX_P} onClick={on.accept} disabled={off} data-testid={`${testid}-accept`}>
             {spin || <Check size={15} aria-hidden="true" />}{t('conv_cta_accept')}
           </button>
         )}
         {on.remind && (
-          <button type="button" className={step === 'follow' && !on.call ? NX_P : NX_Q} onClick={on.remind} disabled={busy}
+          <button type="button" className={step === 'follow' && !on.call ? NX_P : NX_Q} onClick={on.remind} disabled={off}
                   data-testid={`${testid}-remind`}>
             <Send size={15} aria-hidden="true" />{t('rsq_nx_remind')}
           </button>
@@ -208,7 +211,7 @@ export function QuoteNext({ q, t, on, busy, now = new Date(), testid = 'rsq-next
     body = t('rsq_nx_plan_body', { d: dayText(q.decided_at, t, now) || '–' });
     buttons = (
       <>
-        <button type="button" className={NX_P} onClick={on.plan} disabled={busy} data-testid={`${testid}-plan`}>
+        <button type="button" className={NX_P} onClick={on.plan} disabled={off} data-testid={`${testid}-plan`}>
           <CalendarPlus size={15} aria-hidden="true" />{t('conv_cta_plain')}
         </button>
         {on.jobHref && <Link to={on.jobHref} className={NX_Q} data-testid={`${testid}-job`}><Briefcase size={15} aria-hidden="true" />{t('rsq_nx_to_job')}</Link>}
@@ -225,17 +228,18 @@ export function QuoteNext({ q, t, on, busy, now = new Date(), testid = 'rsq-next
     body = q.status === 'expired' ? t('rsq_nx_expired_body') : t('rsq_nx_lost_body');
     buttons = (
       <>
-        <button type="button" className={NX_P} onClick={on.copy} disabled={busy} data-testid={`${testid}-copy`}>
+        <button type="button" className={NX_P} onClick={on.copy} disabled={off} data-testid={`${testid}-copy`}>
           {spin || <Copy size={15} aria-hidden="true" />}{t('rsq_nx_copy')}
         </button>
         {on.reopen && (
-          <button type="button" className={NX_Q} onClick={on.reopen} disabled={busy} data-testid={`${testid}-reopen`}>
+          <button type="button" className={NX_Q} onClick={on.reopen} disabled={off} data-testid={`${testid}-reopen`}>
             <RotateCcw size={15} aria-hidden="true" />{t('rsq_nx_reopen')}
           </button>
         )}
       </>
     );
   }
+  if (locked) body = <>{body}<span className="block mt-1.5 font-semibold" data-testid={`${testid}-locked`}>{locked}</span></>;
   return <NextStep kicker={kicker} title={title} body={body} testid={testid}>{buttons}</NextStep>;
 }
 

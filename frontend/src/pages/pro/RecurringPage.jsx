@@ -190,6 +190,12 @@ export default function RecurringPage() {
       if (form.cadence === EVERY_N) body.interval_months = Number(form.interval_months) || 1;
       if (form.price_per_visit !== '') body.price_per_visit = Number(form.price_per_visit);
       if (form.ends_on) body.ends_on = form.ends_on;
+      /* Emptied while editing: send null so the server clears it (an
+         open-ended contract again, no fixed price per visit). */
+      if (formMode === 'edit' && editing) {
+        if (!form.ends_on && editing.ends_on) body.ends_on = null;
+        if (form.price_per_visit === '' && editing.price_per_visit != null) body.price_per_visit = null;
+      }
       if (formMode === 'edit' && editing) {
         const { data } = await api.patch(`/api/recurring/${editing.id}`, body);
         const sc = data?.schedule;

@@ -1022,8 +1022,11 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     whatever the first fifty rows happened to be.
     """
     # Before reading, so the list and its payment_state filter see today's
-    # state rather than whatever the last payment left behind.
-    await mark_overdue(pro_id)
+    # state rather than whatever the last payment left behind. A read of one
+    # row is a count (the desk's tab badges ask for six at once); it skips
+    # the UPDATE, because the list request of the same reload runs it.
+    if limit > 1:
+        await mark_overdue(pro_id)
     where = ["i.pro_id = $1"]
     args: list[Any] = [pro_id]
     for col, val, cast in (("status", status, "::invoice_status"),
@@ -1033,6 +1036,10 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         if val:
             args.append(val)
             where.append(f"i.{col} = ${len(args)}{cast}")
+    # A draft is created 'unpaid' but asks nobody for money: a payment
+    # filter means issued documents, unless a status is asked for as well.
+    if payment_state and not status:
+        where.append("i.status <> 'draft'")
     if q and q.strip():
         args.append(f"%{q.strip()}%")
         i = len(args)

@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { CalendarClock, Trash2, Play, AlertTriangle, Phone } from 'lucide-react';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
-import { STATUS, PIPELINE, WEB, WEB_ORDER, WebBadge, FitPill, fmt, fmtDate, fmtDateTime, pct, isoDay } from './lib';
+import { STATUS, PIPELINE, WEB, WEB_ORDER, FitPill, fmt, fmtDate, fmtDateTime, pct, isoDay } from './lib';
 
 /* Boxes and figures in the desk design's look (prospector.css tokens). */
 const Card = ({ title, children, right, className = '' }) => (

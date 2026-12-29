@@ -48,9 +48,13 @@ async def create_task(pro_id: str, job_id: str, data: dict) -> dict:
     return await pg.fetchrow(sql, *args)
 
 
-async def update_task(pro_id: str, job_id: str, task_id: str, data: dict) -> Optional[dict]:
+async def update_task(pro_id: str, job_id: str, task_id: str, data: dict,
+                      clear: tuple = ()) -> Optional[dict]:
+    """`clear`: fields sent as null on purpose (e.g. a phase without a date
+    any more); everything else that is None is left alone."""
     await _guard(pro_id, job_id)
     payload = {k: v for k, v in data.items() if k in TASK_FIELDS and v is not None}
+    payload.update({k: None for k in clear if k in TASK_FIELDS})
     if not payload:
         return await pg.fetchrow(
             "select * from job_tasks where id = $1 and job_id = $2", task_id, job_id)

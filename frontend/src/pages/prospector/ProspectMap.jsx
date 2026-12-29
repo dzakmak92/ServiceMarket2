@@ -6,7 +6,7 @@ import { MapContainer, TileLayer, CircleMarker, Marker, Tooltip, Popup, useMap, 
 import { Search, X, Plus, Minus, MapPin, Loader2, Star, Phone, LayoutTemplate } from 'lucide-react';
 import { fmt } from './lib';
 import { pinGroup, legendCounts, PIN_COLOR } from './prospectorLogic';
-import { StageTag, WebChip, Ref } from './ui';
+import { WebChip, Ref } from './ui';
 
 /* The map, made to work like Google Maps (screen 22): a street map filling
    the card, a floating search box, a map/density switch, zoom buttons, one

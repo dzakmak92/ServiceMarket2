@@ -195,6 +195,7 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
     try {
       const body = { title: title.trim(), column_key: state, assignee: joinTeam(team), description: note.trim() };
       if (due) body.due_date = due;
+      else if (!isNew && hadDate) body.due_date = null;   // the date was removed
       if (isNew) {
         if (!body.assignee) delete body.assignee;
         if (!body.description) delete body.description;

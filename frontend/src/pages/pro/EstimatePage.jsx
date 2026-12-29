@@ -25,7 +25,7 @@ import {
 import { searchJobs, jobOfInst, cleanLabel } from './estimateCardLogic';
 import { anfDraftId, anfrageDraft, canPrefill, priceState, grossRange } from './anfragen/anfragenLogic';
 import { rangeText } from './anfragen/format';
-import { useWide, Tag, Btn, LINE, TINT } from './arbeit/ui';
+import { useWide, Tag, Btn, TINT } from './arbeit/ui';
 import KalkOverview from './kalk/KalkOverview';
 import { StepStrip } from './kalk/ui';
 import { customerName } from './kalk/kalkLogic';
@@ -1162,8 +1162,14 @@ function EstimateWorkspace({ wide }) {
        one-visit or Ausführungszeit lever there. */
     levers: !intoQuote,
     quoteLabel: intoQuote ? t('est_into_cta') : nachtrag ? t('est_nachtrag_cta') : null,
-    initialPicked: restoredDraft?.payload?.picked || null,
-    initialMeta: restoredDraft?.payload?.meta || null,
+    /* Desk and phone mount the cards in different places, so crossing
+       1024 px (an iPad turned, a window resized) mounts them anew. Once the
+       cards have reported, seed them from what is on screen; the restored
+       draft only on a fresh start (a new restore token resets `reported`).
+       Seeding from the draft again would bring back an older version and
+       the next report would overwrite or delete the saved draft. */
+    initialPicked: (reported.current ? pickedRef.current : restoredDraft?.payload?.picked) || null,
+    initialMeta: (reported.current ? metaRef.current : restoredDraft?.payload?.meta) || null,
     onPickedChange, priceNotice, reprice, onSelection: onSelectionChange,
   };
 

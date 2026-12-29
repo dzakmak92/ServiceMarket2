@@ -8,7 +8,7 @@ import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
 import { toast } from 'sonner';
 import './rechnungen/rechnungen.css';
 import {
-  Receipt, Plus, Trash2, Loader2, AlertCircle, ChevronLeft, CheckCircle2,
+  Plus, Trash2, Loader2, AlertCircle, ChevronLeft, CheckCircle2,
   FileText, Lock, Save, CalendarDays, Eye,
 } from 'lucide-react';
 

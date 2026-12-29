@@ -183,11 +183,15 @@ async def patch_contract(contract_id: str, body: ContractPatch,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     patch = body.model_dump(exclude_none=True)
+    # ends_on / price_per_visit sent as null clear the field (the contract
+    # runs on, or has no fixed price); other nulls change nothing.
+    clear = tuple(f for f in ("ends_on", "price_per_visit")
+                  if f in body.model_fields_set and getattr(body, f) is None)
     previous = await repo.get(pro_id, contract_id)
     if not previous:
         raise HTTPException(404, "Contract not found")
     starts = patch.get("starts_on", previous["starts_on"])
-    ends = patch.get("ends_on", previous["ends_on"])
+    ends = None if "ends_on" in clear else patch.get("ends_on", previous["ends_on"])
     if ends and starts and ends < starts:
         raise HTTPException(400, "ends_on is before starts_on")
     if patch.get("cadence", previous["cadence"]) in ("weekly", "fortnightly") \
@@ -197,12 +201,12 @@ async def patch_contract(contract_id: str, body: ContractPatch,
     _check_interval(patch.get("cadence", previous["cadence"]),
                     patch.get("interval_months",
                               None if "cadence" in patch else previous.get("interval_months")))
-    row = await repo.update(pro_id, contract_id, patch)
+    row = await repo.update(pro_id, contract_id, patch, clear=clear)
     if not row:
         raise HTTPException(404, "Contract not found")
     # A changed weekday, cadence, end date or time moves the planned visits
     # with it; generation alone only ever added, so the old ones stayed.
-    if repo.SCHEDULE_FIELDS & set(patch):
+    if repo.SCHEDULE_FIELDS & (set(patch) | set(clear)):
         try:
             row["schedule"] = await repo.sync(pro_id, contract_id, previous=dict(previous))
         except Exception:  # noqa: BLE001 — the contract change itself is saved
