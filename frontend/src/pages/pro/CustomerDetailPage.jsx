@@ -5,20 +5,15 @@ import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
 import { statusLabel } from '../../utils/jobStatus';
 import { fmtEur, fmtDate } from '../../utils/money';
-import CustomerTaxFields from '../../components/pro/CustomerTaxFields';
-import { normaliseVatId } from '../../utils/euVat';
 import {
   ArrowLeft, Loader2, AlertCircle, Mail, Phone, MapPin, Building2, User,
-  Save, Trash2, Briefcase, Receipt,
+  Briefcase, Receipt,
 } from 'lucide-react';
-
-
-const Field = ({ label, children }) => (
-  <label className="block">
-    <span className="block text-xs text-ink-muted mb-1">{label}</span>
-    {children}
-  </label>
-);
+import { useWide } from './arbeit/ui';
+import { Dialog } from './kunden/ui';
+import { CustomerEditForm, DeleteBox } from './kunden/CustomerEdit';
+import KundeAkteDesk from './kunden/KundeAkteDesk';
+import useCustomerFile from './kunden/useCustomerFile';
 
 /**
  * One customer: the record, their history, and the ability to correct it.
@@ -41,6 +36,11 @@ export default function CustomerDetailPage() {
   const { customerId } = useParams();
   const navigate = useNavigate();
   const { t, lang } = useLang();
+  const wide = useWide();
+  /* The desk's Kundenakte reads jobs, invoices and /activity itself; the
+     phone layout keeps its own two lists below. */
+  const file = useCustomerFile(wide ? customerId : null);
+  const [editing, setEditing] = useState(false);
 
   const [customer, setCustomer] = useState(null);
   const [vies, setVies] = useState(null);       // last VIES answer, this visit
@@ -108,6 +108,7 @@ export default function CustomerDetailPage() {
          so on a page where the form is already filled in there was no way to
          tell a successful save from a press that did nothing. */
       toast.success(t('customer_saved'));
+      setEditing(false);
     } catch (e2) {
       setError(formatError(e2));
     } finally { setSaving(false); }
@@ -154,6 +155,38 @@ export default function CustomerDetailPage() {
             <ArrowLeft size={14} /> {t('customers')}
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  const editForm = (
+    <CustomerEditForm form={form} set={set} customer={customer} vies={vies} checking={checking}
+                      onCheck={checkVat} onSave={save} saving={saving} t={t} lang={lang} bare={wide} />
+  );
+  const deleteBox = (
+    <DeleteBox confirm={confirmDelete} setConfirm={setConfirmDelete} onRemove={remove}
+               saving={saving} t={t} bare={wide} />
+  );
+
+  if (wide) {
+    return (
+      <div className="min-h-screen bg-cream pb-12">
+        <KundeAkteDesk customer={customer} file={file} t={t} error={editing ? '' : error}
+                       onEdit={() => { setError(''); setEditing(true); }}
+                       onEstimate={() => navigate(`/estimate?customer=${customer.id}`)} />
+        {editing && (
+          <Dialog title={t('rsc_edit_title')} sub={customer.company_name || customer.name}
+                  onClose={() => { setEditing(false); setConfirmDelete(false); }}
+                  testid="customer-edit-dialog" t={t} wide>
+            {error && (
+              <div className="mb-3 flex items-start gap-2 text-[13px] text-red-warn" data-testid="customer-detail-error">
+                <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
+              </div>
+            )}
+            {editForm}
+            <div className="mt-5 pt-4 border-t border-cream-dark">{deleteBox}</div>
+          </Dialog>
+        )}
       </div>
     );
   }
@@ -220,84 +253,7 @@ export default function CustomerDetailPage() {
           </div>
         )}
 
-        <form onSubmit={save} className="card-lg space-y-3 mb-4" data-testid="customer-edit-form">
-          <div className="flex gap-2">
-            {['private', 'business'].map((kind) => (
-              <button key={kind} type="button" onClick={() => set('type', kind)}
-                      className={form.type === kind ? 'chip-active' : 'chip'}>
-                {kind === 'private' ? t('private') : t('business')}
-              </button>
-            ))}
-          </div>
-
-          {/* Labelled rather than placeholdered. A create form starts empty so
-              a placeholder reads as a label; an edit form arrives full, the
-              placeholder never renders, and the card becomes a column of
-              unexplained values — a name, an email, a phone number, "1070",
-              "Wien" — with nothing saying which box is which. */}
-          <Field label={`${t('name')} *`}>
-            <input className="input w-full" required value={form.name}
-                   onChange={(e) => set('name', e.target.value)}
-                   data-testid="customer-edit-name" />
-          </Field>
-
-          {form.type === 'business' && (
-            <Field label={t('company_name')}>
-              <input className="input w-full" value={form.company_name}
-                     onChange={(e) => set('company_name', e.target.value)} />
-            </Field>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label={t('email')}>
-              <input className="input w-full" type="email" value={form.email}
-                     onChange={(e) => set('email', e.target.value)} />
-            </Field>
-            <Field label={t('phone')}>
-              <input className="input w-full" value={form.phone}
-                     onChange={(e) => set('phone', e.target.value)} />
-            </Field>
-          </div>
-
-          <Field label={t('address')}>
-            <input className="input w-full" value={form.address}
-                   onChange={(e) => set('address', e.target.value)} />
-          </Field>
-
-          <div className="grid grid-cols-3 gap-3">
-            <Field label={t('postal_code')}>
-              <input className="input w-full" value={form.postal_code}
-                     onChange={(e) => set('postal_code', e.target.value)} />
-            </Field>
-            <div className="col-span-2">
-              <Field label={t('city')}>
-                <input className="input w-full" value={form.city}
-                       onChange={(e) => set('city', e.target.value)} />
-              </Field>
-            </div>
-          </div>
-
-          {/* Country, UID and Bauleister decide the VAT treatment, so a typo
-              here is a wrong invoice, not an untidy record. */}
-          <CustomerTaxFields form={form} set={set} t={t} lang={lang} labelled />
-          {form.type === 'business' && customer.vat_id && (
-            <VatStatus customer={customer} vies={vies} checking={checking}
-                       dirty={normaliseVatId(form.vat_id) !== customer.vat_id
-                              || form.country !== customer.country}
-                       onCheck={checkVat} t={t} />
-          )}
-
-          <Field label={t('notes')}>
-            <textarea className="input w-full" rows={2} value={form.notes}
-                      onChange={(e) => set('notes', e.target.value)} />
-          </Field>
-
-          <button type="submit" className="btn-primary w-full" disabled={saving || !form.name.trim()}
-                  data-testid="customer-edit-save">
-            {saving ? <Loader2 size={16} className="animate-spin mx-auto" />
-                    : <><Save size={16} className="inline mr-1" />{t('save')}</>}
-          </button>
-        </form>
+        {editForm}
 
         {jobs.length > 0 && (
           <div className="card-lg mb-4">
@@ -336,54 +292,8 @@ export default function CustomerDetailPage() {
           </div>
         )}
 
-        <div className="card-lg">
-          <p className="text-sm text-ink-muted">{t('cust_delete_help')}</p>
-          {confirmDelete ? (
-            <div className="flex gap-2 mt-3">
-              <button type="button" className="btn-primary text-sm bg-red-warn"
-                      disabled={saving} onClick={remove} data-testid="customer-delete-confirm">
-                {saving ? <Loader2 size={14} className="animate-spin" /> : t('cust_delete_confirm')}
-              </button>
-              <button type="button" className="btn-secondary text-sm"
-                      onClick={() => setConfirmDelete(false)}>{t('cancel')}</button>
-            </div>
-          ) : (
-            <button type="button" className="btn-ghost text-sm text-red-warn mt-2"
-                    onClick={() => setConfirmDelete(true)} data-testid="customer-delete">
-              <Trash2 size={14} className="inline mr-1" />{t('delete')}
-            </button>
-          )}
-        </div>
+        {deleteBox}
       </div>
-    </div>
-  );
-}
-
-
-/** Whether the stored UID has been confirmed, and the button that asks VIES. */
-function VatStatus({ customer, vies, checking, dirty, onCheck, t }) {
-  const at = customer.vat_id_validated_at;
-  let line = at ? t('cp_vat_ok', { date: fmtDate(at) }) : t('cp_vat_unchecked');
-  let tone = at ? 'text-green-pos' : 'text-ink-muted';
-  if (vies?.status === 'invalid') { line = t('cp_vat_invalid'); tone = 'text-red-warn'; }
-  if (vies?.status === 'unavailable') { line = t('cp_vat_unavailable'); tone = 'text-amber-text'; }
-  return (
-    <div className="rounded-xl border border-sm-border bg-row px-3 py-2.5 space-y-1.5"
-         data-testid="customer-vat-status">
-      <p className={`text-[12.5px] font-bold ${tone}`}>{line}</p>
-      {vies?.status === 'valid' && (vies.name || vies.address) && (
-        <p className="text-[12px] text-ink-muted whitespace-pre-line">
-          {t('cp_vat_registered')}: {[vies.name, vies.address].filter(Boolean).join('\n')}
-        </p>
-      )}
-      {dirty ? (
-        <p className="text-[12px] text-ink-muted">{t('cp_vat_save_first')}</p>
-      ) : (
-        <button type="button" onClick={onCheck} disabled={checking}
-                className="btn-secondary !text-[12.5px] !py-1.5" data-testid="customer-vat-check">
-          {checking ? <Loader2 size={14} className="animate-spin mx-auto" /> : t('cp_vat_check')}
-        </button>
-      )}
     </div>
   );
 }

@@ -14,6 +14,7 @@ from pydantic import BaseModel, EmailStr, Field
 from auth import get_current_user
 from db import pg
 from repositories import customers as repo
+from repositories import customer_figures
 from routes._pro import require_pro_id
 from services import eu_vat
 
@@ -112,6 +113,16 @@ async def create_customer(body: CustomerCreate, user: dict = Depends(get_current
     return {"customer": await repo.create(pro_id, data), "created": True}
 
 
+@router.get("/figures")
+async def customer_figures_all(year: Optional[int] = Query(default=None, ge=2000, le=2100),
+                               user: dict = Depends(get_current_user)):
+    """The money columns of the Kunden list, for every customer at once:
+    paid this year, open, overdue, running, how fast they pay, and what is
+    next. Declared before /{customer_id} so "figures" is not read as an id."""
+    pro_id = await require_pro_id(user)
+    return await customer_figures.figures(pro_id, year=year)
+
+
 @router.get("/{customer_id}")
 async def get_customer(customer_id: str, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
@@ -148,6 +159,16 @@ async def update_customer(customer_id: str, body: CustomerPatch,
             "update customers set vat_id_validated_at = null "
             "where id = $1 and pro_id = $2 returning *", customer_id, pro_id)
     return cust
+
+
+@router.get("/{customer_id}/activity")
+async def customer_activity(customer_id: str, user: dict = Depends(get_current_user)):
+    """What the Kundenakte shows beside the customer's jobs and invoices:
+    their quotes, payments, money in by year and service contracts."""
+    pro_id = await require_pro_id(user)
+    if not await repo.get(pro_id, customer_id):
+        raise HTTPException(404, "Customer not found")
+    return await customer_figures.activity(pro_id, customer_id)
 
 
 @router.post("/{customer_id}/check-vat")
