@@ -1,26 +1,27 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLang } from '../../../contexts/LangContext';
 import api, { formatError } from '../../../api/client';
-import AdminFilterBar from '../../../components/admin/AdminFilterBar';
 import AdminPagination from '../../../components/admin/AdminPagination';
-import { Loader2, MessageSquare, Lightbulb, AlertOctagon, CheckCircle, X } from 'lucide-react';
+import { ACard, AdmHead, AdmToolbar, Loading } from '../ui';
+import { MessageSquare, Lightbulb, AlertOctagon, CheckCircle, X } from 'lucide-react';
 
 const KIND_META = {
-  feedback: { icon: MessageSquare, label: 'Feedback', accent: '#2d6a7f' },
-  feature:  { icon: Lightbulb, label: 'Feature', accent: '#f5a623' },
-  issue:    { icon: AlertOctagon, label: 'Issue', accent: '#c0392b' },
+  feedback: { icon: MessageSquare, label: 'rsa_fb_kind_feedback', tone: 'bg-[#d9e7eb] text-[#1f4d5e]' },
+  feature:  { icon: Lightbulb, label: 'rsa_fb_kind_feature', tone: 'bg-[#fbebcb] text-[#8a5a10]' },
+  issue:    { icon: AlertOctagon, label: 'rsa_fb_kind_issue', tone: 'bg-[#f8e1e4] text-[#ab3c4a]' },
 };
 
 const STATUS_META = {
-  open:         { label: 'Open', color: 'bg-amber/15 text-amber-deep' },
-  in_progress:  { label: 'In Progress', color: 'bg-teal/15 text-teal' },
-  resolved:     { label: 'Resolved', color: 'bg-green-pos/15 text-green-text' },
-  closed:       { label: 'Closed', color: 'bg-cream-deep text-ink-muted' },
+  open:         { label: 'rsa_fb_st_open', tone: 't-progress' },
+  in_progress:  { label: 'rsa_fb_st_in_progress', tone: 't-info' },
+  resolved:     { label: 'rsa_fb_st_resolved', tone: 't-ok' },
+  closed:       { label: 'rsa_fb_st_closed', tone: 't-muted' },
 };
 
 function StatusPill({ status }) {
+  const { t } = useLang();
   const m = STATUS_META[status] || STATUS_META.open;
-  return <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${m.color}`}>{m.label}</span>;
+  return <span className={`tag ${m.tone}`}>{t(m.label)}</span>;
 }
 
 function DetailDrawer({ item, onClose, onUpdate }) {
@@ -39,7 +40,7 @@ function DetailDrawer({ item, onClose, onUpdate }) {
   };
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" data-testid="feedback-detail">
-      <div className="bg-paper rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[85vh] overflow-auto">
+      <div className="dlg bg-paper rounded-2xl max-w-2xl w-full p-5 max-h-[85vh] overflow-auto" role="dialog" aria-modal="true" aria-label={item.subject}>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <h3 className="font-headings font-bold text-ink text-lg">{item.subject}</h3>
@@ -50,25 +51,25 @@ function DetailDrawer({ item, onClose, onUpdate }) {
           </button>
         </div>
         <p className="text-xs text-ink-muted mb-3">
-          {item.user_name} · {item.user_email} · {item.kind}
+          {item.user_name} · {item.user_email} · {t((KIND_META[item.kind] || KIND_META.feedback).label)}
           {item.rating && ` · ${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)}`}
         </p>
         <p className="text-sm text-ink-soft whitespace-pre-wrap mb-4 bg-cream-soft p-3 rounded-lg">{item.message}</p>
 
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">{t('admin_th_status')}</label>
+            <label className="text-[13px] font-semibold text-[color:var(--d-ink-2)] block mb-1">{t('admin_th_status')}</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               className="admin-input w-full"
               data-testid="feedback-status-select"
             >
-              {Object.entries(STATUS_META).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
+              {Object.entries(STATUS_META).map(([k, m]) => <option key={k} value={k}>{t(m.label)}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">{t('adm_response')}</label>
+            <label className="text-[13px] font-semibold text-[color:var(--d-ink-2)] block mb-1">{t('adm_response')}</label>
             <textarea
               value={response}
               onChange={(e) => setResponse(e.target.value)}
@@ -81,13 +82,13 @@ function DetailDrawer({ item, onClose, onUpdate }) {
         </div>
 
         <div className="flex justify-end gap-2 mt-4">
-          <button onClick={onClose} disabled={busy} className="px-3 py-1.5 rounded-lg border border-sm-border text-sm">{t('btn_cancel')}</button>
+          <button onClick={onClose} disabled={busy} className="btn secondary">{t('btn_cancel')}</button>
           <button
             onClick={submit}
             disabled={busy}
-            className="px-4 py-1.5 rounded-lg bg-teal text-paper text-sm font-bold disabled:opacity-50"
+            className="btn primary"
             data-testid="feedback-save"
-          >{busy ? 'Saving…' : 'Save changes'}</button>
+          >{busy ? t('rsa_saving') : t('rsa_save_changes')}</button>
         </div>
       </div>
     </div>
@@ -144,65 +145,68 @@ export default function AdminFeedback({ flash }) {
   };
 
   return (
-    <div className="space-y-4">
-      <AdminFilterBar
+    <>
+      <AdmHead title={t('rsa_nav_feedback')} sub={t('rsa_feedback_sub')} />
+      <ACard testid="feedback-panel">
+      <AdmToolbar
+        t={t}
         filters={[
-          { key: 'kind', label: 'Kind', options: [
-            { value: 'all', label: 'All', count: counts.all },
-            { value: 'feedback', label: 'Feedback', count: counts.feedback },
-            { value: 'feature', label: 'Feature', count: counts.feature },
-            { value: 'issue', label: 'Issue', count: counts.issue },
+          { key: 'kind', label: t('rsa_fb_kind'), options: [
+            { value: 'all', label: t('rsa_all'), count: counts.all },
+            { value: 'feedback', label: t('rsa_fb_kind_feedback'), count: counts.feedback },
+            { value: 'feature', label: t('rsa_fb_kind_feature'), count: counts.feature },
+            { value: 'issue', label: t('rsa_fb_kind_issue'), count: counts.issue },
           ] },
-          { key: 'status', label: 'Status', options: [
-            { value: 'all', label: 'All' },
-            { value: 'open', label: 'Open', count: counts.status_open },
-            { value: 'in_progress', label: 'In Progress', count: counts.status_in_progress },
-            { value: 'resolved', label: 'Resolved', count: counts.status_resolved },
-            { value: 'closed', label: 'Closed', count: counts.status_closed },
+          { key: 'status', label: t('admin_th_status'), options: [
+            { value: 'all', label: t('rsa_all') },
+            { value: 'open', label: t('rsa_fb_st_open'), count: counts.status_open },
+            { value: 'in_progress', label: t('rsa_fb_st_in_progress'), count: counts.status_in_progress },
+            { value: 'resolved', label: t('rsa_fb_st_resolved'), count: counts.status_resolved },
+            { value: 'closed', label: t('rsa_fb_st_closed'), count: counts.status_closed },
           ] },
         ]}
         values={filters}
         onChange={(k, v) => { setFilters({ ...filters, [k]: v }); setPage(1); }}
-        search={{ placeholder: 'Search subject, message, user…', value: search, onChange: (v) => { setSearch(v); setPage(1); } }}
+        search={{ placeholder: t('rsa_search_feedback'), value: search, onChange: (v) => { setSearch(v); setPage(1); } }}
         showYear
         yearValue={year}
         onYearChange={(v) => { setYear(v); setPage(1); }}
-        totalLabel={`${total} results`}
+        totalLabel={t('rsa_n_results', { n: total })}
         onReset={() => { setFilters({ kind: 'all', status: 'all' }); setSearch(''); setYear(null); setPage(1); }}
       />
 
       {loading ? (
-        <div className="flex items-center justify-center py-12"><Loader2 className="text-teal animate-spin" /></div>
+        <Loading />
       ) : error ? (
-        <div className="admin-panel text-center py-10 text-sm" data-testid="feedback-error">
-          <p className="text-ink font-semibold">{t('adm_err_load')}</p>
-          <p className="text-xs text-ink-muted mt-1">{error}</p>
+        <div className="errbox" data-testid="feedback-error">
+          <p className="font-semibold">{t('adm_err_load')}</p>
+          <p className="meta mt-1">{error}</p>
         </div>
       ) : items.length === 0 ? (
-        <div className="admin-panel text-center py-12 text-ink-muted">
-          <MessageSquare size={32} className="mx-auto mb-2 opacity-50" />
-          {t('adm_no_feedback')}
+        <div className="acard-empty big" data-testid="feedback-empty">
+          <MessageSquare size={30} className="ico" />
+          <div><b>{t('adm_no_feedback')}</b></div>
         </div>
       ) : (
-        <div className="admin-panel">
-          <ul className="divide-y divide-sm-border">
+        <>
+          <ul>
             {items.map((i) => {
               const meta = KIND_META[i.kind] || KIND_META.feedback;
               const Icon = meta.icon;
               return (
-                <li key={i.id} className="py-3 flex items-start gap-3 cursor-pointer hover:bg-cream-soft/50 px-2 -mx-2 rounded-lg transition-colors" onClick={() => setSelected(i)} data-testid={`feedback-row-${i.id}`}>
-                  <span className="w-8 h-8 rounded-lg flex items-center justify-center text-paper flex-shrink-0" style={{ background: meta.accent }}>
-                    <Icon size={14} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-ink text-sm truncate">{i.subject}</span>
-                      <StatusPill status={i.status} />
-                    </div>
-                    <p className="text-xs text-ink-muted mt-0.5 truncate">{i.user_name} · {new Date(i.created_at).toLocaleDateString()}</p>
-                    <p className="text-sm text-ink-soft mt-1 line-clamp-2">{i.message}</p>
-                  </div>
-                  {i.admin_response && <CheckCircle size={14} className="text-green-text flex-shrink-0 mt-1" />}
+                <li key={i.id}>
+                  <button type="button" className="fbrow" onClick={() => setSelected(i)} data-testid={`feedback-row-${i.id}`}>
+                    <span className={`ico-box ${meta.tone}`} title={t(meta.label)}><Icon size={14} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2 flex-wrap">
+                        <b className="font-semibold text-[14px] truncate">{i.subject}</b>
+                        <StatusPill status={i.status} />
+                      </span>
+                      <span className="meta block truncate">{i.user_name} · {new Date(i.created_at).toLocaleDateString('de-AT')}</span>
+                      <span className="block text-[13px] text-[color:var(--d-ink)] mt-1 line-clamp-2">{i.message}</span>
+                    </span>
+                    {i.admin_response && <CheckCircle size={14} className="text-[color:var(--d-ok)] flex-shrink-0 mt-1" aria-label={t('rsa_fb_answered')} />}
+                  </button>
                 </li>
               );
             })}
@@ -214,10 +218,11 @@ export default function AdminFeedback({ flash }) {
             onPageChange={setPage}
             onPerPageChange={setPerPage}
           />
-        </div>
+        </>
       )}
+      </ACard>
 
       {selected && <DetailDrawer item={selected} onClose={() => setSelected(null)} onUpdate={update} />}
-    </div>
+    </>
   );
 }
