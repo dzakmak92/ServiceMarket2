@@ -6,6 +6,7 @@ import { isValidIban, lookupBankFromIban } from '../../utils/ibanBicLookup';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
 import { toast } from 'sonner';
+import './rechnungen/rechnungen.css';
 import {
   Receipt, Plus, Trash2, Loader2, AlertCircle, ChevronLeft, CheckCircle2,
   FileText, Lock, Save, CalendarDays, Eye,
@@ -681,9 +682,9 @@ export default function ProInvoiceEditorPage() {
   /* A jobless draft that could not be loaded has nothing to fall back on:
      there is no job to draw a new one up from. */
   if (!jobId && !invoice) return (
-    <div className="min-h-screen bg-cream pb-24">
-      <div className="page-container py-8 max-w-3xl">
-        <Link to="/my-invoices" className="btn-ghost mb-4"><ChevronLeft size={14} /> {t('btn_back')}</Link>
+    <div className="min-h-screen bg-cream pb-24 rsr-ed">
+      <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-3xl mx-auto">
+        <Link to="/my-invoices" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal mb-3"><ChevronLeft size={16} /> {t('side_invoices')}</Link>
         <div className="card-lg flex items-start gap-3 border-red-warn/40" data-testid="proinv-error-card">
           <AlertCircle size={18} className="text-red-warn mt-0.5 flex-shrink-0" />
           <p className="text-sm text-ink">{error || t('proinv_load_failed')}</p>
@@ -719,19 +720,20 @@ export default function ProInvoiceEditorPage() {
 
   /* The job is billed already: show what was issued, not an empty form. */
   if (showExisting) return (
-    <div className="min-h-screen bg-cream pb-24">
-      <div className="page-container py-8 max-w-3xl">
-        <button onClick={() => navigate(-1)} className="btn-ghost mb-4">
-          <ChevronLeft size={14} /> {t('btn_back')}
-        </button>
-        <div className="flex items-start gap-3 mb-6">
-          <Receipt size={28} className="text-teal" />
-          <div>
-            <h1 className="text-3xl font-headings font-bold text-ink" data-testid="proinv-title">
-              {t('proinv_already_title')}
-            </h1>
-            <p className="text-ink-muted text-sm">{`${job?.title || ''} · ${job?.job_number || ''}`}</p>
-          </div>
+    <div className="min-h-screen bg-cream pb-24 rsr-ed">
+      <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-3xl mx-auto">
+        <nav className="flex items-center gap-1.5 text-[13px] leading-[18px] mb-1.5" data-testid="proinv-crumb">
+          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 font-semibold text-teal hover:underline">
+            <ChevronLeft size={16} /> {t('btn_back')}
+          </button>
+          <span className="text-ink-muted" aria-hidden="true">·</span>
+          <Link to="/my-invoices" className="font-semibold text-teal hover:underline">{t('side_invoices')}</Link>
+        </nav>
+        <div className="mb-5">
+          <h1 className="font-headings font-bold text-[26px] lg:text-[28px] leading-[34px] text-ink" data-testid="proinv-title">
+            {t('proinv_already_title')}
+          </h1>
+          <p className="text-ink-muted text-[14px] mt-1">{`${job?.title || ''} · ${job?.job_number || ''}`}</p>
         </div>
         {error && (
           <div className="card-lg mb-4 flex items-start gap-3 border-red-warn/40" data-testid="proinv-error-card">
@@ -772,22 +774,26 @@ export default function ProInvoiceEditorPage() {
   );
 
   return (
-    <div className="min-h-screen bg-cream pb-24">
-      <div className="page-container py-8 max-w-3xl">
-        <button onClick={() => navigate(-1)} className="btn-ghost mb-4">
-          <ChevronLeft size={14} /> {t('btn_back')}
-        </button>
-
-        <div className="flex items-start gap-3 mb-6">
-          <Receipt size={28} className="text-teal" />
-          <div>
-            <h1 className="text-3xl font-headings font-bold text-ink" data-testid="proinv-title">
-              {title}
-            </h1>
-            <p className="text-ink-muted text-sm">
-              {jobId ? `${job?.title || ''} · ${job?.job_number || ''}` : t('proinv_external_sub')}
-            </p>
-          </div>
+    <div className="min-h-screen bg-cream pb-24 rsr-ed">
+      <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-3xl mx-auto">
+        <nav className="flex items-center gap-1.5 text-[13px] leading-[18px] mb-1.5" data-testid="proinv-crumb">
+          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 font-semibold text-teal hover:underline">
+            <ChevronLeft size={16} /> {t('btn_back')}
+          </button>
+          <span className="text-ink-muted" aria-hidden="true">·</span>
+          <Link to="/my-invoices" className="font-semibold text-teal hover:underline">{t('side_invoices')}</Link>
+        </nav>
+        <div className="mb-5">
+          {invoice?.status === 'draft' && (
+            <span className="inline-flex items-center h-[22px] px-2 rounded-md text-[12px] font-semibold text-ink-muted mb-2"
+                  style={{ boxShadow: 'inset 0 0 0 1px #9c8866' }}>{t('myinv_status_draft')}</span>
+          )}
+          <h1 className="font-headings font-bold text-[26px] lg:text-[28px] leading-[34px] text-ink" data-testid="proinv-title">
+            {title}
+          </h1>
+          <p className="text-ink-muted text-[14px] mt-1">
+            {jobId ? `${job?.title || ''} · ${job?.job_number || ''}` : t('proinv_external_sub')}
+          </p>
         </div>
 
         {error && (
