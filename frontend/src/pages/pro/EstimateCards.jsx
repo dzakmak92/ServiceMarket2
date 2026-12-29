@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Loader2, MapPin, Info, Repeat2, CopyPlus, Ruler, MessageSquareText,
          Trash2 } from 'lucide-react';
 import AufmassSheet from './AufmassSheet';
+import KalkCatalog from './kalk/KalkCatalog';
+import KalkPrice from './kalk/KalkPrice';
+import { LINE } from './arbeit/ui';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
@@ -206,7 +209,7 @@ function included(est, excluded) {
  * The arithmetic is exact; what it costs is that the quote prints one
  * percentage rather than the two figures the pro typed.
  */
-function discountOf(state, amount) {
+export function discountOf(state, amount) {
   const num = (v) => Math.max(parseDecimal(String(v ?? '')) || 0, 0);
   const pct = Math.min(num(state?.discount), 100);
   const eur = num(state?.discountEur);
@@ -988,7 +991,8 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 onLineCrew, onLineEk, onInclude, onOptional, onPerUnit, onDiscount, t, zone, alsoIn, section, vat,
                 status = 'noqty', online = true, onRetry, onQtyDraft,
                 inst = instId(job.key), tradeTag = '', onClone, onLabel, onNote, onAufmass,
-                onAufmassSplit, onRemove, crossSell = [], onCrossSell }) {
+                onAufmassSplit, onRemove, crossSell = [], onCrossSell,
+                desk = false, pos = 0 }) {
   /* Wave E P01: a card is one instance of a template (`${job_key}#${n}`). */
   const n = instNo(inst);
   /* The €/unit while somebody is typing into it: the typed string, which may
@@ -1082,10 +1086,95 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
 
   return (
     <div data-testid={`estimate-card-${tid}`}
-         className={`rounded-[14px] border overflow-hidden transition-colors
+         style={desk ? { borderBottom: `1px solid ${LINE}` } : undefined}
+         className={desk ? `transition-colors ${open ? 'bg-paper' : ''}`
+           : `rounded-[14px] border overflow-hidden transition-colors
                      ${open ? 'border-navy shadow-[0_2px_10px_rgba(30,84,144,.10)] bg-paper'
                             : checked ? (z?.picked || 'border-transparent bg-teal/[.07]')
                                       : (z?.rest || 'border-transparent bg-row')}`}>
+      {desk ? (
+        /* Desktop (design screen 06): the card's head as a table row —
+           Pos. · Leistung · Menge · Einh. · EP · GP. The same buttons and
+           figures as the phone row below; the open part is unchanged. */
+        <div className={`grid grid-cols-[20px_22px_minmax(0,1fr)_50px_30px_58px_80px_18px] items-center gap-x-2 pl-3 pr-2 py-2.5 ${
+          open ? 'bg-[#d9e7eb]' : 'hover:bg-[#fcf6ea]'}`}>
+          <button type="button" onClick={() => onToggle(inst, section)}
+                  aria-pressed={checked} aria-label={lbl(job)}
+                  data-testid={`estimate-check-${tid}`}
+                  className={`h-5 w-5 shrink-0 rounded-[6px] border-[1.6px] flex items-center
+                              justify-center focus-visible:outline-none focus-visible:ring-4
+                              focus-visible:ring-teal/30
+                              ${checked ? 'border-teal bg-teal' : 'border-ink-faint/50 bg-paper'}`}>
+            {checked && (
+              <svg width="10" height="8" viewBox="0 0 10 8" aria-hidden="true">
+                <path d="M1 4l2.5 2.5L9 1" stroke="#fff" strokeWidth="2"
+                      fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </button>
+          <span className="text-[13px] tabular-nums text-ink-muted">{String(pos).padStart(2, '0')}</span>
+          <button type="button" onClick={() => onOpen(inst, section)}
+                  data-testid={`estimate-open-${tid}`}
+                  className="min-w-0 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal/30 rounded">
+            <span className="block line-clamp-2 text-[14px] font-semibold leading-5 text-ink">
+              {lbl(job)}
+              {(state?.label || n > 1) && (
+                <span className="text-teal-deep" data-testid={`estimate-inst-label-${tid}`}>
+                  {' · '}{state?.label || t('est_inst_n', { n })}
+                </span>
+              )}
+            </span>
+            <span className="flex items-center gap-1 min-w-0 text-[12px] leading-4 text-ink-muted">
+              {tradeTag && (
+                <span className="shrink-0 rounded bg-teal/10 px-1 text-[10.5px] font-semibold text-teal-deep"
+                      data-testid={`estimate-trade-tag-${tid}`}>{tradeTag}</span>
+              )}
+              {needsCheck(job) && (
+                <span data-testid={`estimate-richtwert-${tid}`}
+                      className="shrink-0 rounded bg-amber/20 px-1 text-[10.5px] font-semibold text-amber-text">
+                  {t('est_richtwert')}
+                </span>
+              )}
+              <span className="truncate">
+                {checked && summary ? summary
+                  : `${job.market_band?.[0] ?? ''}–${job.market_band?.[1] ?? ''} €/${unit(job.unit)}`}
+                {job.site_visit_required && <span className="text-red-warn"> · {t('est_site_visit')}</span>}
+              </span>
+            </span>
+          </button>
+          {est ? (
+            <>
+              <span className={`text-right text-[13.5px] tabular-nums ${fade}`}>{fmtField(qtyNow).replace(/,00$/, '')}</span>
+              <span className="text-[12.5px] text-ink-muted truncate">{unit(job.unit)}</span>
+              <span className={`text-right text-[13.5px] tabular-nums text-ink-muted ${fade}`}>{perUnitNow}</span>
+              <span className="text-right whitespace-nowrap" data-testid={`estimate-row-amount-${tid}`} data-status={status}>
+                <span className={`block text-[13.5px] font-semibold tabular-nums ${stale ? 'text-ink-faint' : 'text-ink'}`}>
+                  {checked ? fmtEur(net) : `(${fmtEur(net)})`}
+                </span>
+                {(status === 'error' || status === 'pending') && (
+                  <span className={`block text-[11px] ${status === 'error' ? 'font-semibold text-red-warn' : 'text-ink-muted'}`}>
+                    {status === 'error' ? t('est_price_stale') : t('est_price_pending')}
+                  </span>
+                )}
+              </span>
+            </>
+          ) : (
+            <span className={`col-span-4 flex items-center justify-end gap-1.5 whitespace-nowrap text-[12px] font-semibold ${
+              status === 'error' ? 'text-red-warn' : 'text-amber-text'}`}>
+              {status === 'pending' && <Loader2 size={13} className="animate-spin text-teal" />}
+              {status === 'noqty' ? t('est_needs_qty')
+                : status === 'error' ? t('est_price_stale') : t('est_price_pending')}
+            </span>
+          )}
+          <button type="button" onClick={() => onOpen(inst, section)}
+                  aria-expanded={!!open} aria-label={`${lbl(job)} — ${t('est_details')}`}
+                  data-testid={`estimate-expand-${tid}`}
+                  className="shrink-0 py-1 rounded focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal/30">
+            <ChevronDown size={15} aria-hidden="true"
+                         className={`text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
+      ) : (
       <div className="flex items-center gap-2.5 px-3 py-2.5">
         <button type="button" onClick={() => onToggle(inst, section)}
                 aria-pressed={checked} aria-label={lbl(job)}
@@ -1187,9 +1276,10 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                        className={`text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>
+      )}
 
       {open && state && (
-        <div className="border-t border-rule bg-paper px-3 py-3">
+        <div className={desk ? 'border-t border-rule bg-paper pl-[76px] pr-4 py-4' : 'border-t border-rule bg-paper px-3 py-3'}>
           {/* First, under the title, above the quantity.
               It was the last thing on the card, which put the one line that
               says whether the price is sane below the Brutto that the price
@@ -1609,7 +1699,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                         onPickedChange, priceNotice = null, reprice = 0,
                                        match = null, quoteLabel = null, levers = true,
                                        allJobs = null, trade = '',
-                                       tradeLabels = null, addRequest = null }) {
+                                       tradeLabels = null, addRequest = null,
+                                       desk = false, catalogHead = null, asideBottom = null }) {
   const { t } = useLang();
   /* "Mein Stundensatz" (E12, eng-07). Prefilled from Settings and sent with
      every estimate and every position of the quote, so the hourly rate the
@@ -2433,7 +2524,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     : [];
   const nTrades = tradesOf(ticked.map(([k]) => k), byKey).length;
 
-  return (
+  const ownRateEl = (
     <>
       {/* Mein Stundensatz. One field for the page, above the templates, so
           it is set once and every card and the quote use it. Prefilled from
@@ -2481,6 +2572,138 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           </button>
         )}
       </div>
+
+    </>
+  );
+
+  /* The quote button's call, shared by the phone bar and the desktop
+     price column. */
+  const sendQuote = () => onQuote(chosen.map(([key, p]) => ({
+    /* The corrections went with the draft and not with the
+       quote, so a position the pro had halved was quoted at
+       full quantity: `toPosition` sends them, with the
+       label, remark and Aufmaß (Wave E P01). */
+    ...toPosition(key, p),
+    discount_pct: pctOf(p, key),
+    /* The figure on screen, so the server can refuse to write
+       a different one (see estimate_routes, price_changed). */
+  })), { binding: bindingNow, oneVisit: oneVisitOn, workTime: workTimeOn,
+         expected: Math.round(merged.total * 100) / 100 });
+  const retryAll = () => {
+    ticked.forEach(([k, p]) => { if (!p.form) retry(k); });
+    bump();
+  };
+
+  /* ── Desktop (≥ 1024 px, design screen 06) ─────────────────────────
+     Three columns: the catalogue (this trade's templates, or the search's
+     matches), the positions of the calculation (every ticked or open
+     instance, whatever trade, as table rows that open in place), and the
+     price with the quote button. The same state and the same handlers as
+     the phone list: a click in the catalogue is `toggle`/`open`. */
+  const renderDesk = () => {
+    const deskIds = Object.keys(picked).filter((k) => picked[k]?.checked || picked[k]?.open);
+    const tidOf = (id) => (instNo(id) > 1 ? `${jobOfInst(id)}-${instNo(id)}` : jobOfInst(id));
+    const showCard = (id) => requestAnimationFrame(() => {
+      const el = document.querySelector(`[data-testid="estimate-card-${tidOf(id)}"]`);
+      el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    });
+    const pick = (j) => {
+      const ids = instancesOf(picked, j.key);
+      const on = ids.find((k) => picked[k]?.checked);
+      if (on) {
+        if (!picked[on].open) open(on, picked[on].openIn || '_pos');
+        showCard(on);
+        return;
+      }
+      const id = ids[0] || instId(j.key);
+      toggle(id, picked[id]?.openIn || '_pos');
+      showCard(id);
+    };
+    const catGroups = groups.map((g) => ({ key: g.key, label: g.label, rows: g.rows }));
+    const bar = {
+      show: chosen.length > 0 || pending.length > 0 || stale,
+      chosen: chosen.length, pending: pending.length, stale, failed, online, nTrades,
+      withVat, vatRate, pct: fmtPct, total, totalShown, grossShown, given,
+      taxedNet: taxed(netOf),
+      tax35a: tax35a && tax35a.credit > 0 ? tax35a.credit : null,
+      mergeNotes, priceNotice,
+      bindingNow, visitNeeded, setBinding, levers, multiTrade, oneVisitOn,
+      toggleOneVisit: () => setOneVisit((v) => !v),
+      slots: [null, ...WORK_TIME_SLOTS], workTime,
+      pickSlot: (slot) => setWorkTime(slot ? {
+        slot,
+        pct: workTime?.slot === slot ? workTime.pct
+          : String(workTimeSuggestion(chosen[0]?.[1]?.est, slot) ?? ''),
+      } : null),
+      setPct: (v) => setWorkTime({ ...workTime, pct: v }),
+      toggleVat, retryAll, quoting, quoteLabel, onQuote: sendQuote,
+    };
+    return (
+      <div className="grid gap-4 items-start grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[228px_minmax(0,1fr)_284px]"
+           data-testid="rsk-editor">
+        <KalkCatalog head={catalogHead} groups={catGroups} t={t} unit={unit}
+                     searching={!!match}
+                     ticked={(k) => instancesOf(picked, k).some((id) => picked[id]?.checked)}
+                     tradeTag={(j) => (trade && j.trade !== trade ? (tradeLabels?.[j.trade] || j.trade) : '')}
+                     onPick={pick} />
+        <section className="bg-paper rounded-xl overflow-hidden min-w-0" style={{ border: `1px solid ${LINE}` }}
+                 data-testid="rsk-positions">
+          <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: `1px solid ${LINE}` }}>
+            <h2 className="font-headings text-[18px] font-bold text-ink">{t('rsk_positions')}</h2>
+            <span className="h-5 min-w-[20px] px-1.5 rounded-md bg-[#f7ead2] text-[12px] font-semibold text-ink-muted grid place-items-center tabular-nums">
+              {ticked.length}
+            </span>
+            <span className="ml-auto text-[12.5px] text-ink-muted truncate">{t('rsk_positions_hint')}</span>
+          </div>
+          {deskIds.length > 0 && (
+            <div className="grid grid-cols-[20px_22px_minmax(0,1fr)_50px_30px_58px_80px_18px] gap-x-2 pl-3 pr-2 py-1.5 text-[11.5px] font-semibold text-ink-muted bg-[#fdf8ef]"
+                 style={{ borderBottom: `1px solid ${LINE}` }} aria-hidden="true">
+              <span /><span>{t('rsk_col_pos')}</span><span>{t('rsk_col_item')}</span>
+              <span className="text-right">{t('rsk_col_qty')}</span><span>{t('rsk_col_unit')}</span>
+              <span className="text-right">{t('rsk_col_ep')}</span><span className="text-right">{t('rsk_col_gp')}</span><span />
+            </div>
+          )}
+          {deskIds.map((id, i) => {
+            const j = byKey.get(jobOfInst(id));
+            if (!j) return null;
+            const st = picked[id];
+            return (
+              <Card key={id} inst={id} job={j} state={st} t={t} desk pos={i + 1}
+                    zone={null} section={st?.openIn || '_pos'}
+                    tradeTag={trade && j.trade !== trade ? (tradeLabels?.[j.trade] || j.trade) : ''}
+                    onToggle={toggle} onOpen={open} onAnswer={answer}
+                    onLineQty={lineQty} onLineRate={lineRate}
+                    onLineCrew={lineCrew} onLineEk={lineEk}
+                    onInclude={include} onOptional={optional} onPerUnit={perUnit}
+                    onDiscount={setDiscount} vat={vat}
+                    status={st ? statusOf(st) : 'noqty'}
+                    online={online} onRetry={retry} onQtyDraft={qtyDraft}
+                    onClone={clone} onLabel={setLabel} onNote={setNote} onAufmass={setAufmass}
+                    onAufmassSplit={splitAufmass} onRemove={drop}
+                    crossSell={crossSellFor(st)} onCrossSell={addCrossSell} />
+            );
+          })}
+          {deskIds.length === 0 && (
+            <div className="px-6 py-14 text-center" data-testid="rsk-positions-empty">
+              <p className="text-[15px] font-semibold text-ink">{t('rsk_no_positions')}</p>
+              <p className="mt-1 text-[13px] text-ink-muted">{t('rsk_pick_left')}</p>
+            </div>
+          )}
+        </section>
+        <div className="grid gap-4 min-w-0 col-start-2 xl:col-start-3 xl:row-start-1 xl:sticky xl:top-[80px]">
+          <KalkPrice b={bar} t={t} />
+          <div className="[&>div]:!mb-0">{ownRateEl}</div>
+          {asideBottom}
+        </div>
+      </div>
+    );
+  };
+
+  if (desk) return renderDesk();
+
+  return (
+    <>
+      {ownRateEl}
 
       {/* With the dial on, the rows follow it with nothing in between: the
           dial already names the open group and says how many are in it, so a
@@ -2706,10 +2929,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                 {failed ? (online ? t('est_price_stale') : t('est_price_offline'))
                         : t('est_price_pending')}
                 {failed && (
-                  <button type="button" onClick={() => {
-                    ticked.forEach(([k, p]) => { if (!p.form) retry(k); });
-                    bump();
-                  }} data-testid="estimate-bar-retry"
+                  <button type="button" onClick={retryAll} data-testid="estimate-bar-retry"
                           className="rounded-full border border-navy/30 bg-paper px-2 py-[2px]
                                      text-[10px] font-extrabold text-navy">
                     {t('est_price_retry')}
@@ -2763,17 +2983,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
 
           <button type="button" disabled={quoting || pending.length > 0 || !chosen.length || stale}
                   title={stale ? t('est_quote_wait') : undefined}
-                  onClick={() => onQuote(chosen.map(([key, p]) => ({
-                    /* The corrections went with the draft and not with the
-                       quote, so a position the pro had halved was quoted at
-                       full quantity: `toPosition` sends them, with the
-                       label, remark and Aufmaß (Wave E P01). */
-                    ...toPosition(key, p),
-                    discount_pct: pctOf(p, key),
-                    /* The figure on screen, so the server can refuse to write
-                       a different one (see estimate_routes, price_changed). */
-                  })), { binding: bindingNow, oneVisit: oneVisitOn, workTime: workTimeOn,
-                         expected: Math.round(merged.total * 100) / 100 })}
+                  onClick={sendQuote}
                   data-testid="estimate-multi-quote"
                   className="btn-amber !px-4 !py-2.5 !text-[13px]
                              disabled:opacity-50 disabled:cursor-not-allowed">
