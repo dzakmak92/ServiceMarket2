@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtDateLong as fmtDate } from '../../utils/money';
+import { stage, reminderText as buildText } from './rechnungen/dunning';
 import {
-  AlertTriangle, Loader2, Copy, Check, Eye, CheckCircle2, Mail, Phone, Send, Undo2,
+  AlertTriangle, Loader2, Copy, Check, Eye, CheckCircle2, Mail, Phone, Send, Undo2, ChevronLeft,
 } from 'lucide-react';
+import { LINE } from './arbeit/ui';
+import { STRONG } from './rechnungen/ui';
 
 /**
  * Who owes money, and how late.
@@ -39,31 +42,6 @@ import {
  */
 
 
-const LADDER = ['reminder', 'first', 'second'];
-const TONES = {
-  reminder: 'bg-amber/15 text-amber-deep',
-  first: 'bg-amber/25 text-amber-deep',
-  second: 'bg-red-warn/15 text-red-text',
-};
-
-/** The level whose text the row offers now, and the next one on the ladder.
-    From the recorded reminders (the server's fields); an older API without
-    them falls back to "one after the last recorded", never to the days.
-    The days only colour the badge: how urgent, not what has been said. */
-function stage(r) {
-  const fallback = LADDER[Math.min(LADDER.indexOf(r.last_reminder_level) + 1, LADDER.length - 1)];
-  const next = r.next_reminder_level || fallback;
-  const now = r.reminder_level_now || next;
-  const urgency = r.days_overdue <= 14 ? 'reminder' : r.days_overdue <= 30 ? 'first' : 'second';
-  return {
-    key: now, next, opensOn: r.next_reminder_from || null,
-    // While the deadline of the last text runs, the row offers that same
-    // text again (a resend) and nothing to mark.
-    waiting: !!r.next_reminder_from,
-    tone: TONES[urgency],
-  };
-}
-
 export default function OverduePage() {
   const { t } = useLang();
   const [rows, setRows] = useState([]);
@@ -92,35 +70,11 @@ export default function OverduePage() {
 
   const total = rows.reduce((s, r) => s + Number(r.outstanding || 0), 0);
 
-  const reminderText = (r) => {
-    const s = stage(r);
-    const lines = [
-      `${t(`overdue_subject_${s.key}`)}: ${r.invoice_number}`,
-      '',
-      `${t('overdue_greeting')} ${r.customer_name || ''},`.trim(),
-      '',
-      t(`overdue_body_${s.key}`)
-        .replace('{number}', r.invoice_number)
-        .replace('{amount}', fmtEur(r.outstanding))
-        .replace('{due}', fmtDate(r.due_date))
-        .replace('{days}', String(r.days_overdue)),
-    ];
-    /* Today's account, not the one frozen on the invoice: an invoice issued
-       before the IBAN was entered has none, and the reminder is the place
-       to tell the customer where to pay. */
-    if (pro?.bank_iban) {
-      lines.push('', `${t('overdue_bank')}: ${pro.bank_iban}`
-        + (pro.bank_account_holder ? ` (${pro.bank_account_holder})` : ''),
-        ...(pro.bank_bic ? [`BIC: ${pro.bank_bic}`] : []),
-        `${t('overdue_reference')}: ${r.invoice_number}`);
-    }
-    /* The customer's page shows the open amount with a GiroCode to scan. */
-    if (r.share_token) {
-      lines.push('', `${t('overdue_pay_link')}: ${window.location.origin}/p/${r.share_token}`);
-    }
-    lines.push('', t('overdue_signoff'), pro?.business_name || '');
-    return lines.filter((l) => l !== undefined).join('\n');
-  };
+  /* The text, moved unchanged to rechnungen/dunning.js so the
+     Rechnung-Akte offers the very same words. */
+  const reminderText = (r) => buildText(r, {
+    t, pro, fmtEur, fmtDate, origin: window.location.origin,
+  });
 
   /* Recorded only when the pro says the reminder went out. The server
      keeps one row per level and day and answers the next step, so the list
@@ -169,24 +123,28 @@ export default function OverduePage() {
     </div>
   );
 
+  const ghost = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] text-[13px] font-semibold text-ink bg-paper hover:bg-[#fcf6ea] disabled:opacity-50';
+  const ghostStyle = { border: `1px solid ${STRONG}` };
+
   return (
     <div className="min-h-screen bg-cream pb-24 md:pb-12">
-      <div className="page-container py-8 max-w-3xl">
-        <div className="flex items-start gap-3 mb-6">
-          <AlertTriangle size={26} className="text-amber-deep mt-1" />
-          <div>
-            <h1 className="text-3xl font-headings font-bold text-ink">{t('overdue_title')}</h1>
-            <p className="text-ink-muted text-sm">{t('overdue_subtitle')}</p>
-          </div>
+      <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-[1100px] mx-auto">
+        <Link to="/my-invoices" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal mb-1.5"
+              data-testid="overdue-back">
+          <ChevronLeft size={16} aria-hidden="true" />{t('side_invoices')}
+        </Link>
+        <div className="mb-4">
+          <h1 className="font-headings font-bold text-[26px] lg:text-[28px] leading-[34px] text-ink">{t('overdue_title')}</h1>
+          <p className="text-[14px] text-ink-muted mt-0.5">{t('overdue_subtitle')}</p>
         </div>
 
         {/* Without an account the reminders ask for money and do not say
             where to send it. */}
         {rows.length > 0 && pro && !pro.bank_iban && (
-          <div className="card-lg mb-4 border-amber/40 bg-amber/5 flex items-start gap-3"
+          <div className="rounded-xl mb-4 p-3.5 flex items-start gap-3" style={{ background: '#fbebcb' }}
                data-testid="overdue-no-bank">
-            <AlertTriangle size={16} className="text-amber-deep mt-0.5 flex-shrink-0" />
-            <p className="text-sm text-ink">
+            <AlertTriangle size={16} className="text-[#8a5a10] mt-0.5 flex-shrink-0" />
+            <p className="text-[13.5px] text-ink">
               {t('overdue_no_bank')}{' '}
               <Link to="/settings?tab=invoice_details&return=/overdue" className="underline text-teal font-semibold">
                 {t('inv_fix_in_settings')}
@@ -196,61 +154,59 @@ export default function OverduePage() {
         )}
 
         {rows.length === 0 ? (
-          <div className="card-lg text-center py-12" data-testid="overdue-empty">
-            <CheckCircle2 size={36} className="mx-auto text-green-text mb-2" />
-            <p className="text-ink font-medium">{t('overdue_none_title')}</p>
-            <p className="text-ink-muted text-sm mt-1">{t('overdue_none_help')}</p>
-            <Link to="/my-invoices" className="btn-ghost text-sm mt-4 inline-flex">
+          <div className="bg-paper rounded-2xl text-center py-12 px-5" style={{ border: `1px solid ${LINE}` }} data-testid="overdue-empty">
+            <CheckCircle2 size={32} className="mx-auto text-green-text mb-2" />
+            <p className="text-ink font-semibold">{t('overdue_none_title')}</p>
+            <p className="text-ink-muted text-[13.5px] mt-1">{t('overdue_none_help')}</p>
+            <Link to="/my-invoices" className={`${ghost} mt-4`} style={ghostStyle}>
               {t('dash_view_invoices')}
             </Link>
           </div>
         ) : (
           <>
-            <div className="card-lg mb-4 bg-amber/5 border-amber/25 flex flex-wrap items-center gap-3"
-                 data-testid="overdue-total">
-              <div className="flex-1 min-w-[8rem]">
-                <p className="text-[10px] uppercase font-bold tracking-wider text-ink-muted">
-                  {t('overdue_total')}
-                </p>
-                <p className="text-2xl font-headings font-bold text-amber-deep">{fmtEur(total)}</p>
+            <div className="flex items-stretch min-h-[60px] bg-paper rounded-xl overflow-hidden mb-4"
+                 style={{ border: `1px solid ${LINE}` }} data-testid="overdue-total">
+              <div className="flex-1 min-w-0 flex flex-col justify-center px-[18px] py-2">
+                <span className="text-[12px] font-semibold text-ink-muted">{t('overdue_total')}</span>
+                <span className="flex items-baseline gap-2 flex-wrap">
+                  <b className="font-headings font-bold text-[19px] leading-6 tabular-nums text-[#ab3c4a]">{fmtEur(total)}</b>
+                  <small className="text-[12px] font-medium text-ink-muted">{t('overdue_count', { n: rows.length })}</small>
+                </span>
               </div>
-              <p className="text-sm text-ink-muted">
-                {t('overdue_count', { n: rows.length })}
-              </p>
             </div>
 
-            <div className="space-y-3">
-              {rows.map((r) => {
+            <div className="bg-paper rounded-2xl overflow-hidden" style={{ border: `1px solid ${LINE}` }}>
+              {rows.map((r, i) => {
                 const s = stage(r);
                 return (
-                  <div key={r.id} className="card-lg" data-testid={`overdue-row-${r.id}`}>
+                  <div key={r.id} className="px-4 py-3.5" style={i ? { borderTop: `1px solid ${LINE}` } : undefined}
+                       data-testid={`overdue-row-${r.id}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-mono text-sm text-ink">{r.invoice_number}</p>
-                        <p className="text-sm text-ink-soft truncate">{r.customer_name || '—'}</p>
-                        <p className="text-[11px] text-ink-muted mt-0.5">
+                        <p className="text-[14px] font-semibold tabular-nums text-ink">{r.invoice_number}</p>
+                        <p className="text-[13.5px] text-ink truncate">{r.customer_name || '—'}</p>
+                        <p className="text-[12px] text-ink-muted mt-0.5">
                           {t('overdue_due_on')} {fmtDate(r.due_date)}
                         </p>
                       </div>
                       <div className="text-right whitespace-nowrap">
-                        <p className="text-xl font-headings font-bold text-ink">
+                        <p className="font-headings font-bold text-[19px] leading-6 tabular-nums text-ink">
                           {fmtEur(r.outstanding)}
                         </p>
-                        <span className={`inline-block text-[9px] uppercase font-bold
-                                          px-2 py-0.5 rounded-full mt-1 ${s.tone}`}>
+                        <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md mt-1 ${s.tone}`}>
                           {t('overdue_days', { n: r.days_overdue })}
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-ink-muted mt-2" data-testid={`overdue-next-${r.id}`}>
-                      {t('overdue_next')}: <strong>{t(`overdue_stage_${s.next}`)}</strong>
+                    <p className="text-[12.5px] text-ink-muted mt-2" data-testid={`overdue-next-${r.id}`}>
+                      {t('overdue_next')}: <strong className="text-ink">{t(`overdue_stage_${s.next}`)}</strong>
                       {s.waiting && (
                         <> · {t('overdue_next_from', { date: fmtDate(s.opensOn) })}</>
                       )}
                     </p>
                     {r.last_reminder_level && (
-                      <p className="text-xs text-ink-muted mt-0.5" data-testid={`overdue-last-${r.id}`}>
+                      <p className="text-[12.5px] text-ink-muted mt-0.5" data-testid={`overdue-last-${r.id}`}>
                         {t('overdue_last_sent', {
                           level: t(`overdue_stage_${r.last_reminder_level}`),
                           date: fmtDate(r.last_reminder_on),
@@ -265,19 +221,29 @@ export default function OverduePage() {
                       </p>
                     )}
                     {s.waiting && (
-                      <p className="text-[11px] text-ink-muted mt-0.5">
+                      <p className="text-[12px] text-ink-muted mt-0.5">
                         {t('overdue_resend_hint', { level: t(`overdue_stage_${s.key}`) })}
                       </p>
                     )}
                     {rowError[r.id] && (
-                      <p className="text-[11px] text-red-text mt-1" role="alert">{rowError[r.id]}</p>
+                      <p className="text-[12px] text-red-text mt-1" role="alert">{rowError[r.id]}</p>
                     )}
 
-                    <div className="flex flex-wrap items-center gap-2 mt-3 pt-3
-                                    border-t border-sm-border">
-                      <button onClick={() => copy(r)} className="btn-ghost text-xs"
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      {!s.waiting && (
+                        <button onClick={() => markSent(r)} disabled={marking === r.id}
+                                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] text-[13px] font-semibold bg-teal text-paper hover:bg-teal-deep disabled:opacity-50"
+                                title={t('overdue_mark_sent_hint')}
+                                data-testid={`overdue-sent-${r.id}`}>
+                          {marking === r.id
+                            ? <Loader2 size={13} className="animate-spin" />
+                            : <Send size={13} />}
+                          {t('overdue_mark_sent')}
+                        </button>
+                      )}
+                      <button onClick={() => copy(r)} className={ghost} style={ghostStyle}
                               data-testid={`overdue-copy-${r.id}`}>
-                        {copied === r.id ? <Check size={12} /> : <Copy size={12} />}
+                        {copied === r.id ? <Check size={13} /> : <Copy size={13} />}
                         {copied === r.id ? t('overdue_copied') : t('overdue_copy')}
                       </button>
                       {r.customer_email && (
@@ -285,35 +251,25 @@ export default function OverduePage() {
                             + `?subject=${encodeURIComponent(`${t(`overdue_subject_${s.key}`)}: ${r.invoice_number}`)}`
                             + `&body=${encodeURIComponent(reminderText(r))}`}
                            onClick={() => setChannel((c) => ({ ...c, [r.id]: 'email' }))}
-                           className="btn-ghost text-xs">
-                          <Mail size={12} /> {t('overdue_email')}
+                           className={ghost} style={ghostStyle}>
+                          <Mail size={13} /> {t('overdue_email')}
                         </a>
-                      )}
-                      {!s.waiting && (
-                        <button onClick={() => markSent(r)} disabled={marking === r.id}
-                                className="btn-primary text-xs"
-                                title={t('overdue_mark_sent_hint')}
-                                data-testid={`overdue-sent-${r.id}`}>
-                          {marking === r.id
-                            ? <Loader2 size={12} className="animate-spin" />
-                            : <Send size={12} />}
-                          {t('overdue_mark_sent')}
-                        </button>
                       )}
                       {r.customer_phone && (
-                        <a href={`tel:${r.customer_phone}`} className="btn-ghost text-xs">
-                          <Phone size={12} /> {t('overdue_call')}
+                        <a href={`tel:${r.customer_phone}`} className={ghost} style={ghostStyle}>
+                          <Phone size={13} /> {t('overdue_call')}
                         </a>
                       )}
-                      <Link to={`/my-invoices?q=${encodeURIComponent(r.invoice_number)}`} className="btn-ghost text-xs">
-                        <Eye size={12} /> {t('overdue_view')}
+                      <Link to={`/my-invoices?rg=${encodeURIComponent(r.id)}`} className={ghost} style={ghostStyle}
+                            data-testid={`overdue-view-${r.id}`}>
+                        <Eye size={13} /> {t('overdue_view')}
                       </Link>
                       <button onClick={() => markPaid(r)} disabled={busy === r.id}
-                              className="btn-ghost text-xs ml-auto text-green-text"
+                              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] text-[13px] font-semibold ml-auto text-green-text hover:bg-green-pos/10 disabled:opacity-50"
                               data-testid={`overdue-paid-${r.id}`}>
                         {busy === r.id
-                          ? <Loader2 size={12} className="animate-spin" />
-                          : <CheckCircle2 size={12} />}
+                          ? <Loader2 size={13} className="animate-spin" />
+                          : <CheckCircle2 size={13} />}
                         {t('overdue_mark_paid')}
                       </button>
                     </div>
@@ -322,7 +278,7 @@ export default function OverduePage() {
               })}
             </div>
 
-            <p className="text-[11px] text-ink-muted mt-4">{t('overdue_legal_note')}</p>
+            <p className="text-[12px] text-ink-muted mt-4">{t('overdue_legal_note')}</p>
           </>
         )}
       </div>
