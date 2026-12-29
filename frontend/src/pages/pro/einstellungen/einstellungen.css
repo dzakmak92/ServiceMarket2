@@ -1,0 +1,99 @@
+/* Einstellungen in the "Baustelle mit Akte" look (design screen 21).
+   Everything is scoped to .rse, the page root, so the shared controls the
+   settings use (sm-input, card-md, btn-ghost …, also inside TradeLockCard,
+   SkontoSetting, PriceIndexSetting and PrivacySettings) take the design's
+   hairlines, 10 px corners and flat boxes here and nowhere else.
+   Phones keep the 44 px touch height; the denser 38 px fields are desktop. */
+
+.rse {
+  --rse-line: #e6d6b8;
+  --rse-line-strong: #9c8866;
+  --rse-sunk: #f7ead2;
+  --rse-tint: #d9e7eb;
+}
+
+/* boxes */
+.rse .card-lg,
+.rse .card-md {
+  border-radius: 16px;
+  border: 1px solid var(--rse-line);
+  box-shadow: none;
+  padding: 16px 18px;
+}
+.rse .card-lg:hover,
+.rse .card-md:hover { box-shadow: none; }
+.rse .card-md.mb-6 { margin-bottom: 0; }
+
+/* fields */
+.rse .sm-input,
+.rse .sm-select,
+.rse .sm-textarea,
+.rse .input {
+  border: 1px solid var(--rse-line-strong);
+  border-radius: 10px;
+  font-weight: 500;
+}
+.rse .sm-input:focus-visible,
+.rse .sm-select:focus-visible,
+.rse .sm-textarea:focus-visible,
+.rse .input:focus-visible {
+  --tw-ring-offset-width: 0px;
+  border-color: #2d6a7f;
+}
+.rse .sm-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234d6477' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 34px;
+}
+.rse input[type='checkbox'] { accent-color: #2d6a7f; }
+
+/* buttons */
+.rse .btn-primary,
+.rse .btn-secondary,
+.rse .btn-ghost,
+.rse .btn-danger {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 0 16px;
+  min-height: 44px;
+}
+.rse .btn-secondary,
+.rse .btn-ghost { border: 1px solid var(--rse-line-strong); }
+.rse .btn-secondary:hover,
+.rse .btn-ghost:hover { background: var(--rse-sunk); }
+
+/* the old grey pill the switches and the delete button wore */
+.rse button.rounded-full.bg-red-warn { border-radius: 10px; min-height: 40px; }
+
+@media (min-width: 1024px) {
+  .rse .sm-input,
+  .rse .sm-select,
+  .rse .input { height: 38px; min-height: 38px; font-size: 14px; padding-left: 12px; padding-right: 12px; }
+  .rse .sm-select { padding-right: 34px; }
+  .rse .sm-textarea { font-size: 14px; padding: 8px 12px; }
+  .rse .btn-primary,
+  .rse .btn-secondary,
+  .rse .btn-ghost,
+  .rse .btn-danger { min-height: 38px; font-size: 14px; }
+  .rse .btn-ghost.text-xs,
+  .rse .btn-secondary.text-xs,
+  .rse .btn-primary.text-xs { min-height: 34px; font-size: 13px; padding: 0 12px; }
+}
+
+/* the section list on the left */
+.rse-nav a,
+.rse-nav button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 40px; padding: 8px 12px; border-radius: 10px;
+  color: #1a3a52; font-size: 14px; font-weight: 500; line-height: 18px; text-align: left;
+  transition: background 160ms ease;
+}
+.rse-nav a:hover,
+.rse-nav button:hover { background: var(--rse-sunk); }
+.rse-nav [aria-current='page'] {
+  background: #fff; box-shadow: inset 0 0 0 1px var(--rse-line);
+  font-weight: 600; color: #1f4d5e;
+}
+.rse-nav svg { color: #4d6477; flex: none; }
+.rse-nav [aria-current='page'] svg { color: #1f4d5e; }
