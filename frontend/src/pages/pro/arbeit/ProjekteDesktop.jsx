@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  FolderOpen, Plus, Euro, Loader2, Search, GanttChart, Share2, ListChecks, Receipt,
+  FolderOpen, Plus, Euro, Loader2, Search, GanttChart, Share2, ListChecks, Receipt, ChevronLeft, Pencil,
 } from 'lucide-react';
 import api from '../../../api/client';
 import { fmtEur, fmtNum } from '../../../utils/money';
@@ -15,6 +15,8 @@ import {
   FigGrid, Chips, GroupHead, Tag, Btn, Box, KV, StepRail, Bar, LINE,
 } from './ui';
 import { STATUS_TONE, customerOf } from './JobAkte';
+import PhasenPlan, { TeamBox } from './phasen/PhasenPlan';
+import { teamOf } from './phasen/phasenLogic';
 
 /**
  * Projekte on the desktop (design 11/12): figures and the Bauzeiten of the
@@ -25,6 +27,12 @@ import { STATUS_TONE, customerOf } from './JobAkte';
  * dates and states are the ones the Kanban and the Gantt on the project page
  * edit. Every figure comes from `/api/jobs/{id}/overview`, `/api/invoices` or
  * the job list; nothing is estimated here.
+ *
+ * "Phasen bearbeiten" (design 13) opens the project's Bauzeitplan in this
+ * view (?p=<id>&phasen=1): phases added, renamed, dated, staffed, moved on
+ * or deleted in place, through the same task endpoints the project page's
+ * Kanban uses. Gantt, board templates, sharing and billing stay on the
+ * project page, linked from there.
  */
 
 const GROUPS = [['run', 'ar_g_run'], ['plan', 'ar_g_plan'], ['done', 'ar_g_done'], ['ask', 'ar_g_ask'], ['past', 'ar_g_closed']];
@@ -42,6 +50,7 @@ export default function ProjekteDesktop({ t }) {
   const [chip, setChip] = useState('active');
   const [search, setSearch] = useState('');
   const selected = params.get('p');
+  const phasen = params.get('phasen') === '1';
 
   const load = useCallback(async () => {
     try {
@@ -66,6 +75,19 @@ export default function ProjekteDesktop({ t }) {
     } finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  /* After a phase edit: that project's phases again, nothing else. */
+  const reloadTasks = useCallback(async (id) => {
+    try {
+      const r = await api.get(`/api/jobs/${id}/tasks`);
+      setTasks((cur) => ({ ...cur, [id]: r.data?.tasks || [] }));
+    } catch { /* the plan keeps what it has */ }
+  }, []);
+  const setPhasen = (on) => setParams((p) => {
+    const n = new URLSearchParams(p);
+    if (on) n.set('phasen', '1'); else n.delete('phasen');
+    return n;
+  });
 
   const today = useMemo(() => new Date(), []);
   const pipe = useMemo(() => jobPipeline(jobs, quotes), [jobs, quotes]);
@@ -113,6 +135,16 @@ export default function ProjekteDesktop({ t }) {
     .map(([b, label]) => ({ key: b, label: t(label), rows: by[b].filter((j) => matches(j, search)) }))
     .filter((g) => g.rows.length);
   const sel = jobs.find((j) => j.id === selected) || null;
+
+  if (phasen && loading) {
+    return <div className="min-h-screen bg-cream flex justify-center pt-24"><Loader2 size={24} className="text-teal animate-spin" /></div>;
+  }
+  if (phasen && sel) {
+    return (
+      <PhasenView job={sel} tasks={tasks[sel.id]} allTasks={tasks} t={t}
+                  onBack={() => setPhasen(false)} onReload={() => reloadTasks(sel.id)} />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-cream pb-12">
@@ -170,7 +202,7 @@ export default function ProjekteDesktop({ t }) {
             )}
           </section>
           <div className="min-w-0">
-            {sel ? <ProjectAkte key={sel.id} job={sel} tasks={tasks[sel.id]} t={t} />
+            {sel ? <ProjectAkte key={sel.id} job={sel} tasks={tasks[sel.id]} t={t} onEditPhases={() => setPhasen(true)} />
               : !loading && <p className="p-8 text-[13px] text-ink-muted">{t('ar_pick_project')}</p>}
           </div>
         </div>
@@ -278,7 +310,7 @@ function ProjectRow({ j, t, tasks, amount, sel, onPick }) {
 
 /* ── the selected project: phases under the title, numbers beside ── */
 
-function ProjectAkte({ job, tasks, t }) {
+function ProjectAkte({ job, tasks, t, onEditPhases }) {
   const [ov, setOv] = useState(null);
   const [detail, setDetail] = useState(null);
   useEffect(() => {
@@ -347,7 +379,7 @@ function ProjectAkte({ job, tasks, t }) {
               : <p className="text-[13px] text-ink-muted" data-testid="pj-phases-empty">{t('ar_phases_none')}</p>}
           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 pt-3 text-[13px] font-semibold text-teal" style={{ borderTop: `1px solid ${LINE}` }}>
             <Link to={`/projects/${job.id}?tab=gantt`} className="inline-flex items-center gap-1.5"><GanttChart size={15} aria-hidden="true" />{t('ar_open_gantt')}</Link>
-            <Link to={`/projects/${job.id}?tab=kanban`} className="inline-flex items-center gap-1.5"><ListChecks size={15} aria-hidden="true" />{t('ar_edit_phases')}</Link>
+            <button type="button" onClick={onEditPhases} className="inline-flex items-center gap-1.5" data-testid="pj-edit-phases"><Pencil size={15} aria-hidden="true" />{t('ar_edit_phases')}</button>
             <Link to={`/projects/${job.id}?tab=share`} className="inline-flex items-center gap-1.5"><Share2 size={15} aria-hidden="true" />{t('ar_share')}</Link>
           </div>
         </Box>
@@ -412,5 +444,80 @@ function Zahlen({ job, ov, detail, pr, t }) {
         <Receipt size={15} aria-hidden="true" />{t('ar_extras_and_bills')}
       </Link>
     </Box>
+  );
+}
+
+/* ── Phasen bearbeiten (design 13): the plan left, the numbers right ─ */
+
+function PhasenView({ job, tasks, allTasks, t, onBack, onReload }) {
+  const [ov, setOv] = useState(null);
+  const [detail, setDetail] = useState(null);
+  useEffect(() => {
+    let live = true;
+    Promise.all([
+      api.get(`/api/jobs/${job.id}/overview`).catch(() => null),
+      api.get(`/api/jobs/${job.id}`).catch(() => null),
+    ]).then(([a, b]) => { if (live) { setOv(a?.data || null); setDetail(b?.data || null); } });
+    return () => { live = false; };
+  }, [job.id]);
+  useEffect(() => { window.scrollTo?.(0, 0); }, []);
+
+  const ph = orderPhases(tasks || detail?.tasks);
+  const pr = phaseProgress(ph);
+  const cur = ph.find((x) => x.column_key === 'doing');
+  const cust = customerOf(detail?.customer);
+  const where = [job.site_address || cust.address,
+    [job.site_postal_code || cust.postal_code, job.site_city || cust.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  /* Team names to pick from: this project's first, then everyone on the
+     other projects' phases. */
+  const names = useMemo(() => {
+    const own = teamOf(tasks || []).map((m) => m.name);
+    const other = teamOf(Object.values(allTasks || {}).flat()).map((m) => m.name);
+    const seen = new Set(own.map((n) => n.toLowerCase()));
+    return [...own, ...other.filter((n) => !seen.has(n.toLowerCase()))].slice(0, 12);
+  }, [tasks, allTasks]);
+
+  return (
+    <div className="min-h-screen bg-cream pb-12" data-testid="ph-view">
+      <div className="px-6 xl:px-8 py-6 max-w-[1500px] mx-auto">
+        <button type="button" onClick={onBack} data-testid="ph-back"
+                className="inline-flex items-center gap-1 text-[14px] font-semibold text-teal">
+          <ChevronLeft size={16} aria-hidden="true" />{t('nav_projects')}
+          <span className="font-normal text-ink-muted">· {t('rsw_ph_plan')}</span>
+        </button>
+        <div className="flex flex-wrap items-end gap-x-5 gap-y-3 mt-1.5 mb-4">
+          <div className="min-w-0 flex-1 grid gap-1.5">
+            <span className="flex items-center gap-2 flex-wrap">
+              <Tag tone={STATUS_TONE[job.status]} testid="ph-status">
+                {cur ? `${statusLabel(job.status, t)} · ${cur.title}` : statusLabel(job.status, t)}
+              </Tag>
+              {pr.total > 0 && <span className="text-[13px] text-ink-muted">{t('ar_ph_of', { a: pr.done, b: pr.total })}</span>}
+            </span>
+            <h1 className="font-headings font-bold text-[28px] leading-[34px] text-ink" data-testid="ph-title">{job.title}</h1>
+            <p className="text-[14px] text-ink-muted">{[job.customer_name || cust.name, where, job.job_number].filter(Boolean).join(' · ')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Btn as={Link} to={`/projects/${job.id}`} data-testid="ph-open"><FolderOpen size={17} aria-hidden="true" />{t('ar_open_file')}</Btn>
+            <Btn as={Link} to={`/projects/${job.id}?tab=gantt`} data-testid="ph-gantt"><GanttChart size={17} aria-hidden="true" />{t('rsw_ph_gantt')}</Btn>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">
+          <div className="min-w-0 grid gap-4">
+            {tasks === undefined
+              ? <div className="bg-paper rounded-xl p-8 flex justify-center" style={{ border: `1px solid ${LINE}` }}><Loader2 size={20} className="text-teal animate-spin" /></div>
+              : <PhasenPlan job={job} tasks={tasks} names={names} t={t} onReload={onReload} />}
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] font-semibold text-teal">
+              <Link to={`/projects/${job.id}?tab=kanban`} className="inline-flex items-center gap-1.5" data-testid="ph-kanban"><ListChecks size={15} aria-hidden="true" />{t('rsw_ph_board')}</Link>
+              <Link to={`/projects/${job.id}?tab=share`} className="inline-flex items-center gap-1.5"><Share2 size={15} aria-hidden="true" />{t('ar_share')}</Link>
+            </div>
+          </div>
+          <aside className="grid gap-4 min-w-0">
+            <Zahlen job={job} ov={ov} detail={detail} pr={pr} t={t} />
+            <TeamBox tasks={tasks} t={t} />
+          </aside>
+        </div>
+      </div>
+    </div>
   );
 }
