@@ -1,0 +1,18 @@
+/* Rechnungen restyle — the invoice editor's cards drawn as the design's
+   tcard (16 px corner, beige hairline, no hover lift), scoped to the editor
+   page so no other screen that uses .card-lg changes. */
+.rsr-ed .card-lg {
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+.rsr-ed .card-lg:hover {
+  box-shadow: none;
+}
+.rsr-ed .card-lg > h2,
+.rsr-ed .card-lg > h3 {
+  font-size: 15px;
+  line-height: 20px;
+}
+@media (max-width: 640px) {
+  .rsr-ed .card-lg { padding: 16px; }
+}

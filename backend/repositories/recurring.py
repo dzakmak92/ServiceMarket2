@@ -140,8 +140,12 @@ async def create(pro_id: str, data: dict) -> dict:
     return await pg.fetchrow(sql, *args)
 
 
-async def update(pro_id: str, contract_id: str, data: dict) -> Optional[dict]:
+async def update(pro_id: str, contract_id: str, data: dict,
+                 clear: tuple = ()) -> Optional[dict]:
+    """`clear`: fields sent as null on purpose (an open-ended contract again,
+    no price per visit); everything else that is None is left alone."""
     payload = {k: v for k, v in data.items() if v is not None}
+    payload.update({k: None for k in clear})
     if not payload:
         return await get(pro_id, contract_id)
     # Migration 084: only every_n_months carries a month count, so leaving it

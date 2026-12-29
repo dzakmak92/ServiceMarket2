@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import CalcDraftList, { useCalcDrafts } from '../../components/pro/CalcDraftList';
 import SkeletonList from '../../components/motion/SkeletonList';
 import api, { errorText } from '../../api/client';
@@ -13,6 +13,8 @@ import TradeMark from '../../components/TradeMark';
 import { tradeOf } from '../../utils/trade';
 import QuoteOverview from '../../components/pro/QuoteOverview';
 import { ViewSwitch, SKINS } from '../../components/pro/JobOverview';
+import { useWide } from './arbeit/ui';
+import AngeboteDesk from './angebote/AngeboteDesk';
 import {
   Loader2, Check, Ban, FileText, AlertCircle, Trash2,
   Calculator, Clock, Pencil, Share2, FileDown,
@@ -248,8 +250,16 @@ export default function QuotesPage() {
      offered eight fine statuses and no counts, so it could tell you there were
      "sent" quotes but never that anything was waiting. The fine status is still
      on every card, where it belongs. */
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState(() => (params.get('tab') === 'drafts' ? 'drafts' : 'open'));
+  /* Desk (≥ 1024 px, design 07): list and Akte side by side, the selected
+     quote kept in the address as ?q=…. Below that, the page as it was. */
+  const wide = useWide();
+  const navigate = useNavigate();
+  const selected = params.get('q');
+  const select = (id) => setParams((p) => { const n = new URLSearchParams(p); n.set('q', id); return n; }, { replace: true });
+  // Bumped on every reload, so the Akte beside the list reads its quote again.
+  const [reloadKey, setReloadKey] = useState(0);
   const drafts = useCalcDrafts();
   /* Übersicht or Liste, remembered like on Aufträge. */
   const [view, setViewState] = useState(() => {
@@ -289,6 +299,7 @@ export default function QuotesPage() {
       ]);
       setQuotes(q.quotes || []);
       setJobs(j.jobs || []);
+      setReloadKey((k) => k + 1);
     } catch (e) {
       setError(errorText(e, t('quotes_err_load')));
     } finally {
@@ -412,6 +423,36 @@ export default function QuotesPage() {
   /* The verdict buttons and the ••• menu, shared by the list rows and the
      overview tiles so both offer exactly the same actions. */
   const verdictOf = (q) => VERDICT_OF[q.status] || (q.status === 'superseded' ? null : 'open');
+  /* One verdict change, wherever it is tapped (list row, overview tile, the
+     desk Akte). Winning goes through the ConvertSheet, because accepting is
+     also scheduling the work; a lost quote is reopened first, since the
+     server refuses to convert a rejected one. */
+  const setVerdict = async (q, v) => {
+    const verdict = verdictOf(q);
+    if (v === verdict || verdict === null) return;
+    if (v !== 'won') {
+      if (await act(q.id, VERDICT[v].to, { reason: '' })) {
+        setMoved({ to: v, id: q.id, from: verdict });
+      }
+      return;
+    }
+    if (verdict === 'lost' && !await act(q.id, 'reopen')) return;
+    setConverting(q);
+  };
+  /* "Kopie anlegen" on a lost quote (desk): a new draft with the same lines
+     and terms, on the same job — the editor's duplicate, opened. */
+  const copy = async (q) => {
+    setBusyId(q.id);
+    setError('');
+    try {
+      const { data } = await api.post(`/api/quotes/${q.id}/duplicate`, {});
+      navigate(`/quotes/${data.id}`);
+    } catch (e) {
+      setError(errorText(e, t('generic_error')));
+    } finally {
+      setBusyId(null);
+    }
+  };
   const verdictControls = (q) => {
     const verdict = verdictOf(q);
     return (
@@ -430,17 +471,7 @@ export default function QuotesPage() {
                                  label={t(`quote_verdict_${v}`)} on={on} tone={VERDICT[v].fill}
                                  disabled={!reachable || busyId === q.id}
                                  testid={`quote-verdict-${v}`}
-                                 onClick={async () => {
-                                   if (!reachable) return;
-                                   if (v !== 'won') {
-                                     if (await act(q.id, VERDICT[v].to, { reason: '' })) {
-                                       setMoved({ to: v, id: q.id, from: verdict });
-                                     }
-                                     return;
-                                   }
-                                   if (verdict === 'lost' && !await act(q.id, 'reopen')) return;
-                                   setConverting(q);
-                                 }} />
+                                 onClick={() => { if (reachable) setVerdict(q, v); }} />
                       );
                     })}
                   </MiniGroup>
@@ -463,6 +494,89 @@ export default function QuotesPage() {
                     danger: true, label: t('delete'), onClick: () => setDeleting(q) },
                 ];
   };
+
+  const dialogs = (
+    <>
+      {sending && (
+        <SendQuoteSheet q={sending} t={t} onClose={() => setSending(null)}
+                        onSend={(q) => { if (q.status === 'draft') act(q.id, 'send'); }} />
+      )}
+
+      {converting && (
+        <ConvertSheet
+          quote={converting}
+          onClose={() => setConverting(null)}
+            onDone={() => {
+            const q = converting;
+            setConverting(null);
+            setMoved({ to: 'won', id: q?.id, from: 'open' });
+            load();
+          }}
+        />
+      )}
+
+      {/* Deleting is the one thing on this screen with no undo, so it asks —
+          and it names the quote, because "are you sure?" on a list of six
+          drafts is not a question anybody can answer. */}
+      {deleting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-6
+                        bg-ink/40" role="dialog" aria-modal="true"
+             data-testid="quote-delete-dialog"
+             onClick={(e) => { if (e.target === e.currentTarget) setDeleting(null); }}>
+          <div className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-xl">
+            <p className="font-headings font-bold text-ink text-[17px]">
+              {t('quote_delete_title')}
+            </p>
+            <p className="text-[14px] text-ink-muted mt-1.5">
+              {t('quote_delete_body', {
+                q: deleting.title || deleting.job_title || t('quote'),
+                v: fmtEur(deleting.gross_total),
+              })}
+            </p>
+            <div className="flex gap-2 mt-4">
+              <button type="button" onClick={() => setDeleting(null)}
+                      data-testid="quote-delete-cancel"
+                      className="flex-1 min-h-[46px] rounded-xl border border-sm-border
+                                 bg-paper font-bold text-[14px] text-ink">
+                {t('cancel')}
+              </button>
+              <button type="button" onClick={() => destroy(deleting)}
+                      disabled={busyId === deleting.id}
+                      data-testid="quote-delete-confirm"
+                      className="flex-1 min-h-[46px] rounded-xl bg-red-warn text-paper
+                                 font-bold text-[14px] flex items-center justify-center gap-2">
+                {busyId === deleting.id
+                  ? <Loader2 size={15} className="animate-spin" />
+                  : <Trash2 size={15} />}
+                {t('delete')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  if (wide) {
+    return (
+      <>
+        <AngeboteDesk
+          t={t} lang={lang} quotes={quotes} loading={loading} error={error}
+          drafts={drafts} draftList={<CalcDraftList drafts={drafts} lang={lang} onQuoted={() => { load(); }} />}
+          tab={tab} setTab={setTab} selected={selected} select={select}
+          moved={moved}
+          onMovedShow={() => { setTab(moved.to); setMoved(null); }}
+          onMovedUndo={async () => { if (await act(moved.id, 'reopen')) setMoved(null); }}
+          on={{
+            share, pdf: (q) => openPdf(q.id), verdict: setVerdict, plan: (q) => setConverting(q),
+            copy, remove: (q) => setDeleting(q),
+          }}
+          busyId={busyId} shared={shared} reloadKey={reloadKey}
+          weekStrip={<WeekStrip quotes={byTab.open} t={t} />} />
+        {dialogs}
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-cream pb-24">
@@ -644,63 +758,7 @@ export default function QuotesPage() {
         )}
       </div>
 
-      {sending && (
-        <SendQuoteSheet q={sending} t={t} onClose={() => setSending(null)}
-                        onSend={(q) => { if (q.status === 'draft') act(q.id, 'send'); }} />
-      )}
-
-      {converting && (
-        <ConvertSheet
-          quote={converting}
-          onClose={() => setConverting(null)}
-            onDone={() => {
-            const q = converting;
-            setConverting(null);
-            setMoved({ to: 'won', id: q?.id, from: 'open' });
-            load();
-          }}
-        />
-      )}
-
-      {/* Deleting is the one thing on this screen with no undo, so it asks —
-          and it names the quote, because "are you sure?" on a list of six
-          drafts is not a question anybody can answer. */}
-      {deleting && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6
-                        bg-ink/40" role="dialog" aria-modal="true"
-             data-testid="quote-delete-dialog"
-             onClick={(e) => { if (e.target === e.currentTarget) setDeleting(null); }}>
-          <div className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-xl">
-            <p className="font-headings font-bold text-ink text-[17px]">
-              {t('quote_delete_title')}
-            </p>
-            <p className="text-[14px] text-ink-muted mt-1.5">
-              {t('quote_delete_body', {
-                q: deleting.title || deleting.job_title || t('quote'),
-                v: fmtEur(deleting.gross_total),
-              })}
-            </p>
-            <div className="flex gap-2 mt-4">
-              <button type="button" onClick={() => setDeleting(null)}
-                      data-testid="quote-delete-cancel"
-                      className="flex-1 min-h-[46px] rounded-xl border border-sm-border
-                                 bg-paper font-bold text-[14px] text-ink">
-                {t('cancel')}
-              </button>
-              <button type="button" onClick={() => destroy(deleting)}
-                      disabled={busyId === deleting.id}
-                      data-testid="quote-delete-confirm"
-                      className="flex-1 min-h-[46px] rounded-xl bg-red-warn text-paper
-                                 font-bold text-[14px] flex items-center justify-center gap-2">
-                {busyId === deleting.id
-                  ? <Loader2 size={15} className="animate-spin" />
-                  : <Trash2 size={15} />}
-                {t('delete')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {dialogs}
     </div>
   );
 }

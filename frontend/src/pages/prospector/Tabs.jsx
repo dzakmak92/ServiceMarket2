@@ -4,11 +4,12 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { CalendarClock, Trash2, Play, AlertTriangle, Phone } from 'lucide-react';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
-import { STATUS, PIPELINE, WEB, WEB_ORDER, WebBadge, FitPill, fmt, fmtDate, fmtDateTime, pct, isoDay } from './lib';
+import { STATUS, PIPELINE, WEB, WEB_ORDER, FitPill, fmt, fmtDate, fmtDateTime, pct, isoDay } from './lib';
 
+/* Boxes and figures in the desk design's look (prospector.css tokens). */
 const Card = ({ title, children, right, className = '' }) => (
-  <div className={`bg-paper rounded-[16px] border border-sm-border ${className}`}>
-    {title && <div className="flex items-center justify-between px-4 pt-3 pb-2"><h3 className="font-headings font-bold text-ink text-[15px]">{title}</h3>{right}</div>}
+  <div className={`bg-paper rounded-[16px] border border-[#e6d6b8] ${className}`}>
+    {title && <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2"><h3 className="text-ink text-[14px] font-semibold">{title}</h3>{right}</div>}
     <div className="px-4 pb-4">{children}</div>
   </div>
 );
@@ -33,8 +34,8 @@ export function PipelineTab({ stats, catLabel, onPick, version }) {
     <div className="space-y-4" data-testid="pipeline-tab">
       <div className="grid gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         {PIPELINE.map((s) => (
-          <div key={s} className="bg-paper rounded-[14px] border border-sm-border flex flex-col min-h-[180px] max-h-[440px]">
-            <div className="px-3 py-2 border-b border-sm-border flex items-center justify-between">
+          <div key={s} className="bg-paper rounded-xl border border-[#e6d6b8] flex flex-col min-h-[180px] max-h-[440px]">
+            <div className="px-3 py-2 border-b border-[#e6d6b8] bg-[#f7ead2] rounded-t-xl flex items-center justify-between">
               <span className="text-[12px] font-bold text-ink inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: STATUS[s].color }} />{STATUS[s].label}</span>
               <span className="text-[12px] tabular-nums text-ink-soft">{fmt(cols[s]?.total ?? by[s] ?? 0)}</span>
             </div>
@@ -218,8 +219,8 @@ export function SourcingTab({ meta, catLabel, stats, onChanged, params }) {
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
         {[['Searches run', fmt(s?.queries)], ['Areas covered', fmt(s?.areas)], ['Listings returned', fmt(s?.results)],
           ['Cost so far', s ? `$ ${(s.cost_micro / 1e6).toFixed(2)}` : '–'], ['Last search', s?.last_run ? fmtDateTime(s.last_run) : '–']].map(([l, v]) => (
-          <div key={l} className="bg-paper rounded-[14px] border border-sm-border px-3.5 py-3">
-            <div className="text-[11px] text-ink-muted font-semibold">{l}</div><div className="font-headings font-bold text-ink text-xl tabular-nums">{v}</div>
+          <div key={l} className="bg-paper rounded-xl border border-[#e6d6b8] px-[18px] py-2.5">
+            <div className="text-[12px] text-ink-muted font-semibold">{l}</div><div className="font-headings font-bold text-ink text-[19px] leading-6 tabular-nums">{v}</div>
           </div>
         ))}
       </div>
@@ -332,7 +333,7 @@ export function ComplianceTab({ stats, onChanged }) {
     <div className="space-y-4" data-testid="compliance-tab">
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         {[['Consent on record', fmt(stats?.consented)], ['Sole proprietors (personal data)', fmt(stats?.sole)], ['Block-list entries', fmt(total)], ['Follow-ups due', fmt(stats?.follow_due)]].map(([l, v]) => (
-          <div key={l} className="bg-paper rounded-[14px] border border-sm-border px-3.5 py-3"><div className="text-[11px] text-ink-muted font-semibold">{l}</div><div className="font-headings font-bold text-ink text-xl tabular-nums">{v}</div></div>
+          <div key={l} className="bg-paper rounded-xl border border-[#e6d6b8] px-[18px] py-2.5"><div className="text-[12px] text-ink-muted font-semibold">{l}</div><div className="font-headings font-bold text-ink text-[19px] leading-6 tabular-nums">{v}</div></div>
         ))}
       </div>
       <Card title="What is allowed without asking first">

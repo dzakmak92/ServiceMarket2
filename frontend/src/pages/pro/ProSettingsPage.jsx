@@ -1,34 +1,45 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import NumberField from '../../components/NumberField';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
-import api, { apiBase, formatError } from '../../api/client';
+import api, { formatError } from '../../api/client';
 import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
 import PriceIndexSetting from '../../components/pro/PriceIndexSetting';
 import SkontoSetting from '../../components/pro/SkontoSetting';
 import TradeLockCard from '../../components/pro/TradeLockCard';
-import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
+import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
-import { isPremiumTier, planLabel, PILOT } from '../../utils/tier';
+import { isPremiumTier, planLabel } from '../../utils/tier';
 import { PRO_TRADES } from '../../utils/trade';
-import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 import { changedFields } from '../../utils/changedFields';
 import {
-  AppWindow, User, Bell, Briefcase, Settings as SettingsIcon, Image as ImageIcon,
-  Globe, Plus, Trash2, Loader2, AlertCircle, CheckCircle2, Star, Shield,
-  KeyRound, LogOut,
-  MessageSquare, Pencil, MapPin, Receipt, Building2, Banknote,
+  AlertCircle, ArrowLeft, Check, CheckCircle2, Globe, Loader2, MapPin, RotateCcw, Trash2,
 } from 'lucide-react';
+import { Btn, useWide } from './arbeit/ui';
+import {
+  SECTIONS, PROFILE_SECTIONS, SAVE_SECTIONS, SAVE_TESTID, resolveTab, safeReturn, withTab,
+} from './einstellungen/sections';
+import SettingsNav, { SECTION_LABEL } from './einstellungen/SettingsNav';
+import ProfileSummary from './einstellungen/ProfileSummary';
+import DocumentsCard from './einstellungen/DocumentsCard';
+import LogoSection from './einstellungen/LogoSection';
+import PlanSection from './einstellungen/PlanSection';
+import PortfolioTab from './einstellungen/PortfolioTab';
+import { ChangePassword, LogoutEverywhere } from './einstellungen/AccountSecurity';
+import { SetBox, Field, FormGrid, Switch, SetRow, ChipToggle } from './einstellungen/ui';
+import './einstellungen/einstellungen.css';
 
-/* No 'portfolio' tab: it posted photos to /api/profile/pro/portfolio, which
-   the API does not mount, so every upload failed. PortfolioTab stays below
+/* Einstellungen in the "Baustelle mit Akte" design (screen 21): the section
+   list on the left, one section on the right, Verwerfen / Speichern in the
+   head. Sections are the old tabs, opened by ?tab=<key> (see sections.js);
+   on phones the list is the old scrolling tab strip.
+
+   No 'portfolio' section: it posted photos to /api/profile/pro/portfolio,
+   which the API does not mount, so every upload failed. PortfolioTab stays
    for when there is a public profile to show the photos on. */
-const TABS = ['about_me', 'services_areas', 'invoice_details', 'notifications', 'account', 'privacy'];
-/* The tabs whose fields come from GET /api/profile/pro (or are saved with
-   it): locked until that has loaded. */
-const PROFILE_TABS = ['about_me', 'services_areas', 'invoice_details', 'notifications'];
 const APP_LANG_OPTIONS = [
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch' },
@@ -51,6 +62,7 @@ const SPOKEN_OPTIONS = [
    English marketplace categories in lower case ("pest control"), none of
    which matched what onboarding had just asked. */
 const TRADE_KEY = Object.fromEntries(PRO_TRADES.map((x) => [x.cat, x.key]));
+const COUNTRIES = ['AT', 'DE', 'CH', 'IT', 'SI', 'SK', 'CZ', 'HU'];
 
 
 /* Everything the settings form can write to /api/profile/pro, in the shape
@@ -91,24 +103,25 @@ export default function ProSettingsPage() {
   const { user, refreshUser } = useAuth();
   const { t, lang, changeLang } = useLang();
   const location = useLocation();
-  const [tab, setTab] = useState('about_me');
+  const navigate = useNavigate();
+  const wide = useWide();
 
-  // Deep-link: ?tab=<key> opens the matching sub-tab (with friendly aliases).
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const raw = params.get('tab');
-    if (!raw) return;
-    const alias = { services: 'services_areas', area: 'services_areas', invoice: 'invoice_details', bank: 'invoice_details' };
-    const t0 = TABS.includes(raw) ? raw : alias[raw];
-    if (t0 && t0 !== tab) setTab(t0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.search]);
+  /* The open section is the address: ?tab=<key> (with the old aliases), so
+     deep links from other pages and the section list are the same thing.
+     Switching replaces the entry, as the old tabs did not add history. */
+  const params = new URLSearchParams(location.search);
+  const tab = resolveTab(params.get('tab')) || 'about_me';
+  const hrefFor = (k) => `${location.pathname}${withTab(location.search, k)}`;
+  const setTab = (k) => navigate(hrefFor(k), { replace: true });
   /* Where the pro came from to fix something, e.g. an invoice draft whose
      readiness list linked here. Only a path inside the app. */
-  const returnTo = (() => {
-    const r = new URLSearchParams(location.search).get('return') || '';
-    return r.startsWith('/') && !r.startsWith('//') ? r : '';
-  })();
+  const returnTo = safeReturn(params.get('return'));
+  const firstTab = React.useRef(true);
+  useEffect(() => {
+    if (firstTab.current) { firstTab.current = false; return; }
+    window.scrollTo({ top: 0 });
+  }, [tab]);
+  const [tradePending, setTradePending] = useState(false);
   const [proProfile, setProProfile] = useState(null);
   const [userForm, setUserForm] = useState({ name: '', phone: '', city: '', lang: 'en' });
   const [proForm, setProForm] = useState({
@@ -136,28 +149,33 @@ export default function ProSettingsPage() {
      rejected field looked exactly like a successful one. */
   const [saveError, setSaveError] = useState('');
 
-  useEffect(() => {
-    if (user) {
-      setUserForm({ name: user.name || '', phone: user.phone || '', city: user.city || '', lang: user.lang || 'en' });
-      setNotifForm({
-        notif_email: user.notif_email ?? true,
-        notif_sms: user.notif_sms ?? false,
-        notif_new_message: user.notif_new_message ?? true,
-        notif_new_review: user.notif_new_review ?? true,
-        notif_new_job_match: user.notif_new_job_match ?? true,
-        notif_quote_accepted: user.notif_quote_accepted ?? true,
-        notif_booking_confirmed: user.notif_booking_confirmed ?? true,
-        notif_job_status: user.notif_job_status ?? true,
-        notif_payment_receipt: user.notif_payment_receipt ?? true,
-      });
-    }
-  }, [user]);
+  /* The account fields and the switches as the server has them. Run when
+     the user loads or changes, and by Verwerfen. */
+  const seedFromUser = React.useCallback((u) => {
+    if (!u) return;
+    setUserForm({ name: u.name || '', phone: u.phone || '', city: u.city || '', lang: u.lang || 'en' });
+    setNotifForm({
+      notif_email: u.notif_email ?? true,
+      notif_sms: u.notif_sms ?? false,
+      notif_new_message: u.notif_new_message ?? true,
+      notif_new_review: u.notif_new_review ?? true,
+      notif_new_job_match: u.notif_new_job_match ?? true,
+      notif_quote_accepted: u.notif_quote_accepted ?? true,
+      notif_booking_confirmed: u.notif_booking_confirmed ?? true,
+      notif_job_status: u.notif_job_status ?? true,
+      notif_payment_receipt: u.notif_payment_receipt ?? true,
+    });
+  }, []);
+  useEffect(() => { seedFromUser(user); }, [user, seedFromUser]);
 
   /* The profile as it was loaded, in buildProPayload's shape. null until the
      first GET /api/profile/pro succeeded: until then the form only holds its
      empty defaults, so it stays locked and Save is disabled. */
   const [baseline, setBaseline] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  /* Counts the loads of the profile. The map is keyed on it, so it starts
+     from the loaded centre and radius, not from what it showed before. */
+  const [loadGen, setLoadGen] = useState(0);
 
   const fetchProProfile = React.useCallback(() => {
     setLoadFailed(false);
@@ -193,6 +211,7 @@ export default function ProSettingsPage() {
       setSelectedCats(cats);
       setSpokenLangs(langs);
       setBaseline(buildProPayload(nextForm, cats, langs));
+      setLoadGen((g) => g + 1);
     }).catch(() => {
       /* Was .catch(() => {}): the form stayed empty and Save wrote it over
          the saved profile. Now the page says so and offers a retry. A failed
@@ -247,1080 +266,496 @@ export default function ProSettingsPage() {
     } finally { setSaving(false); }
   };
 
-  const isPro = isPremiumTier(proProfile?.plan_tier);
-  // Number(): the API is the source of these and it has already sent a
-  // list where a figure was expected. A settings page that cannot be
-  // opened is worse than one showing 0.
-  const rating = Number(proProfile?.rating_avg) || 0;
-  const reviewsCount = proProfile?.reviews_count || 0;
-  const jobsDone = proProfile?.completed_jobs_count || 0;
-  const yrs = proProfile?.years_experience || 0;
-  const hr = proProfile?.hourly_rate || 0;
-
-  const ICONS = {
-    about_me: User, services_areas: Briefcase, notifications: Bell, portfolio: ImageIcon, account: SettingsIcon, privacy: Shield, invoice_details: Receipt,
+  /* Verwerfen: back to what the server has. The account and the switches
+     from the user, the profile fields by loading it again (which also
+     restarts the map from the saved centre). */
+  const discard = () => {
+    seedFromUser(user);
+    setLangTouched(false);
+    setSaveError('');
+    fetchProProfile();
+    toast(t('rse_discarded'));
   };
 
-  return (
-    <div className="min-h-screen bg-cream pb-24 md:pb-12">
-      <div className="page-container py-6">
-        {/* Top bar */}
-        <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
-          <div>
-            <h1 className="text-3xl font-headings font-bold text-ink">{t('settings_pro_title')}</h1>
-            <p className="text-ink-muted text-sm mt-1">{t('settings_pro_subtitle')}</p>
-          </div>
+  /* Whether a trade change waits for the admin: the "Antrag" tag in the
+     list. TradeLockCard keeps it current once the Gewerk section is open. */
+  useEffect(() => {
+    if (user?.role !== 'tradesperson') return undefined;
+    let live = true;
+    api.get('/api/profile/trades')
+      .then((r) => { if (live) setTradePending(!!r.data?.pending); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [user?.role]);
+
+  const isPro = isPremiumTier(proProfile?.plan_tier);
+  const isTrades = user?.role === 'tradesperson';
+  const businessName = proForm.business_name || user?.name || '';
+  const firstCat = selectedCats[0];
+  const catLabel = firstCat ? (TRADE_KEY[firstCat] ? t(`trade_${TRADE_KEY[firstCat]}`) : firstCat.replace('_', ' ')) : '';
+  const initials = (businessName || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const canSave = SAVE_SECTIONS.includes(tab);
+  const saveLabel = saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('rse_save');
+  const setPro = (key) => (e) => setProForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const saveError_ = saveError && (
+    <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>
+  );
+  /* Phones keep a full-width Save under each section; the desktop has it in the head. */
+  const saveRow = (testid) => (!wide ? (
+    <div className="space-y-2">
+      <button type="button" onClick={saveProfile} disabled={saving || !profileReady}
+              className="btn-primary w-full" data-testid={testid}>
+        {saveLabel}
+      </button>
+      {saveError_}
+    </div>
+  ) : null);
+
+  const kleinunternehmer = (testRow, testToggle) => (
+    <div className="rounded-xl p-3 bg-[#fdf8ef]" style={{ border: '1px solid #e6d6b8' }} data-testid={testRow}>
+      <label className="flex items-start gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={!!proForm.is_kleinunternehmer}
+          onChange={(e) => setProForm((f) => ({ ...f, is_kleinunternehmer: e.target.checked }))}
+          className="h-[18px] w-[18px] mt-0.5 shrink-0"
+          data-testid={testToggle}
+        />
+        <div>
+          <p className="text-sm font-semibold text-ink">{t('settings_kleinunternehmer')}</p>
+          <p className="text-[12.5px] leading-[17px] text-ink-muted">{t('settings_kleinunternehmer_help')}</p>
         </div>
+      </label>
+    </div>
+  );
 
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6">
-          {/* LEFT — Profile card + Plan card */}
-          <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-            {/* Profile card */}
-            <div className="card-lg" data-testid="settings-profile-card">
-              <div className="flex flex-col items-center text-center">
-                <div className="w-20 h-20 bg-cream-deep rounded-[20px] flex items-center justify-center mb-3">
-                  <span className="text-ink font-headings font-bold text-3xl">
-                    {(proForm.business_name || user?.name || '?')[0]?.toUpperCase()}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap justify-center">
-                  <p className="font-headings font-bold text-ink">
-                    {proForm.business_name || user?.name || 'Your Business'}
-                  </p>
-                  {isPro && <span className="pro-badge">PRO</span>}
-                </div>
-                <p className="text-xs text-ink-muted mt-0.5">
-                  {selectedCats[0] ? selectedCats[0].replace('_', ' ') : ''}{selectedCats[0] && user?.name ? ' · ' : ''}{user?.name || ''}
-                </p>
+  const ibanClean = proForm.bank_iban.replace(/\s/g, '');
+  const ibanHint = (() => {
+    if (ibanClean.length >= 15 && isValidIban(ibanClean)) {
+      const match = lookupBankFromIban(ibanClean);
+      return match ? (
+        <p className="text-xs text-teal flex items-center gap-1" data-testid="bank-detect-hint">
+          <CheckCircle2 size={11} /> {match.name} detected
+        </p>
+      ) : (
+        <p className="text-xs text-green-text flex items-center gap-1">
+          <CheckCircle2 size={11} /> {t('set_valid_iban')}
+        </p>
+      );
+    }
+    if (ibanClean.length > 10 && !isValidIban(ibanClean)) {
+      return <p className="text-xs text-red-warn">{t('set_invalid_iban')}</p>;
+    }
+    return null;
+  })();
+  const bicBad = proForm.bank_bic && ![8, 11].includes(proForm.bank_bic.replace(/\s/g, '').length);
 
-                {rating > 0 && (
-                  <div className="flex items-center gap-1 mt-2">
-                    <Star size={13} className="text-amber fill-amber" />
-                    <span className="font-semibold text-ink text-sm">{rating.toFixed(1)}</span>
-                    <span className="text-xs text-ink-muted">({reviewsCount} {t('reviews_word')})</span>
-                  </div>
-                )}
+  const notifRows = (items, gated) => items.map((item) => (
+    <SetRow key={item.key} title={item.label} desc={item.desc}>
+      <Switch on={gated ? notifForm[item.key] && notifForm.notif_email : notifForm[item.key]}
+              disabled={gated && !notifForm.notif_email} label={item.label}
+              testid={`notif-toggle-${item.key}`}
+              onClick={() => setNotifForm((f) => ({ ...f, [item.key]: !f[item.key] }))} />
+    </SetRow>
+  ));
 
-                <div className="flex items-center gap-1.5 mt-3 flex-wrap justify-center">
-                  {proProfile?.is_verified && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-teal text-paper text-xs font-semibold rounded-full">
-                      <CheckCircle2 size={11} /> {t('pro_verified')}
-                    </span>
-                  )}
-                  {proProfile?.is_licensed && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber text-paper text-xs font-semibold rounded-full">
-                      🪪 {t('pro_licensed')}
-                    </span>
-                  )}
-                  {proProfile?.is_insured && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-ink text-paper text-xs font-semibold rounded-full">
-                      🛡️ {t('pro_insured')}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-sm-border text-center">
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-ink-muted">{t('done_short')}</p>
-                  <p className="text-base font-bold text-ink">{jobsDone}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-ink-muted">{t('exp_short')}</p>
-                  <p className="text-base font-bold text-ink">{yrs} y</p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-ink-muted">{t('hr_short')}</p>
-                  <p className="text-base font-bold text-ink">€{hr}</p>
-                </div>
-              </div>
+  const content = (
+    <>
+      {!profileReady && PROFILE_SECTIONS.includes(tab) && (
+        loadFailed ? (
+          <div role="alert" className="bg-paper rounded-2xl px-[18px] py-4 flex items-start gap-3"
+               style={{ border: '1px solid #e8b9bf' }} data-testid="settings-load-error">
+            <AlertCircle size={18} className="text-red-warn shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-ink text-sm">{t('settings_load_failed_title')}</p>
+              <p className="text-xs text-ink-muted mt-0.5">{t('settings_load_failed_body')}</p>
             </div>
+            <button type="button" onClick={fetchProProfile} className="btn-secondary shrink-0" data-testid="settings-load-retry">
+              {t('ui_retry')}
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 text-sm text-ink-muted" data-testid="settings-loading">
+            <Loader2 size={14} className="animate-spin" /> {t('loading')}
+          </div>
+        )
+      )}
+      {wide && saveError_}
+
+      {/* Locked until the profile has loaded: editing empty defaults
+          invites a Save over the real data. Account, privacy and the
+          package stay usable (password, sign out everywhere, data export). */}
+      <fieldset
+        disabled={!profileReady && PROFILE_SECTIONS.includes(tab)}
+        className="contents space-y-4"
+        data-testid="settings-form-fieldset"
+      >
+        {tab === 'about_me' && (
+          <>
+            <ProfileSummary t={t} name={businessName} logoUrl={proProfile?.logo_url}
+                            sub={[catLabel, user?.name].filter(Boolean).join(' · ')}
+                            isPro={isPro} proProfile={proProfile} />
+            <SetBox title={t('rse_box_business')}>
+              <FormGrid>
+                <Field label={t('settings_business_name')} htmlFor="rse-business-name">
+                  <input id="rse-business-name" value={proForm.business_name} onChange={setPro('business_name')}
+                         className="sm-input" placeholder="Weber Installations" />
+                </Field>
+                <Field label={t('name')} htmlFor="rse-name">
+                  <input id="rse-name" value={userForm.name} onChange={(e) => setUserForm((f) => ({ ...f, name: e.target.value }))}
+                         className="sm-input" data-testid="pro-name-input" />
+                </Field>
+                <Field label={t('settings_tagline')} htmlFor="rse-tagline">
+                  <input id="rse-tagline" value={proForm.tagline} onChange={setPro('tagline')}
+                         className="sm-input" placeholder={t('settings_tagline_placeholder')} />
+                </Field>
+                <Field label={t('settings_about_me')} htmlFor="rse-description" span="full">
+                  <textarea id="rse-description" value={proForm.description} onChange={setPro('description')}
+                            className="sm-textarea" rows={4} placeholder={t('settings_about_me_placeholder')} />
+                </Field>
+                <Field label={t('settings_hourly_rate')} htmlFor="rse-hourly">
+                  {/* NumberField, and no parseInt on save: "65,50" in type="number"
+                      arrived as 6550, and parseInt dropped any cents. */}
+                  <NumberField id="rse-hourly" value={proForm.hourly_rate === '' ? null : Number(proForm.hourly_rate)}
+                               onChange={(v) => setProForm((f) => ({ ...f, hourly_rate: v ?? '' }))}
+                               className="sm-input" min={0} data-testid="settings-hourly-rate" />
+                </Field>
+                <Field label={t('settings_years_exp')} htmlFor="rse-years">
+                  <input id="rse-years" type="number" value={proForm.years_experience} onChange={setPro('years_experience')}
+                         className="sm-input" min="0" />
+                </Field>
+                <Field label={<><Globe size={13} aria-hidden="true" />{t('change_language')}</>} htmlFor="rse-lang">
+                  <select id="rse-lang" value={userForm.lang}
+                          onChange={(e) => {
+                            setLangTouched(true);
+                            setUserForm((f) => ({ ...f, lang: e.target.value }));
+                          }}
+                          className="sm-select" data-testid="pro-lang-select">
+                    {APP_LANG_OPTIONS.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+                  </select>
+                </Field>
+              </FormGrid>
+              <div className="mt-4">
+                {/* Kleinunternehmer status (Austrian tax) */}
+                {kleinunternehmer('kleinunternehmer-row', 'kleinunternehmer-toggle')}
+              </div>
+            </SetBox>
+
+            <SetBox title={t('settings_languages_spoken')} testid="languages-spoken-section">
+              <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('settings_languages_spoken_help')}</p>
+              <div className="flex flex-wrap gap-2">
+                {SPOKEN_OPTIONS.map((l) => (
+                  <ChipToggle key={l.code} on={spokenLangs.includes(l.code)} onClick={() => toggleSpokenLang(l.code)}
+                              testid={`lang-spoken-${l.code}`}>
+                    {l.label}
+                  </ChipToggle>
+                ))}
+              </div>
+            </SetBox>
+            {saveRow('pro-save-btn')}
+          </>
+        )}
+
+        {tab === 'services_areas' && (
+          <>
+            {/* The trade decides which catalogue the business sees: chosen
+                once, changed only with the Gewerbeschein and an admin's
+                approval (migration 091). Only "Sonstiges" and old
+                marketplace words stay free to switch here. */}
+            <TradeLockCard t={t} onChanged={fetchProProfile} onLoaded={(d) => setTradePending(!!d?.pending)} />
+
+            <SetBox title={t('settings_services')}>
+              <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('trade_lock_other_hint')}</p>
+              <div className="flex flex-wrap gap-2">
+                {['other', ...selectedCats.filter((c) => !TRADE_KEY[c] && c !== 'other')].map((cat) => (
+                  <ChipToggle key={cat} on={selectedCats.includes(cat)} onClick={() => toggleCat(cat)}
+                              testid={`service-cat-${cat}`}>
+                    {TRADE_KEY[cat] ? t(`trade_${TRADE_KEY[cat]}`) : cat.replace('_', ' ')}
+                  </ChipToggle>
+                ))}
+              </div>
+            </SetBox>
+
+            <SetBox title={t('settings_service_areas')}>
+              <Field label={t('settings_areas_help')} htmlFor="rse-areas">
+                <input id="rse-areas" value={proForm.service_areas} onChange={setPro('service_areas')}
+                       className="sm-input" placeholder="1010, 1020, 4020 …" />
+              </Field>
+            </SetBox>
+
+            <SetBox title={<><MapPin size={14} className="text-teal" aria-hidden="true" />{t('settings_geo_fence_title')}</>}
+                    testid="geo-fence-card" className="isolate">
+              <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('ops_geo_fence_help')}</p>
+              {profileReady ? (
+                <ServiceRadiusPicker key={loadGen} proForm={proForm} setProForm={setProForm} user={user} t={t} />
+              ) : (
+                <div className="h-[280px] rounded-xl bg-[#f7ead2]" aria-hidden="true" />
+              )}
+            </SetBox>
 
             <DocumentsCard t={t} proProfile={proProfile} onUpdated={setProProfile} />
+            {saveRow(undefined)}
+          </>
+        )}
 
-            {/* Plan card. One honest line, driven by plan_tier and PILOT: it
-                used to read "Explorer Aktiv" here while /billing said
-                "Standard", and a non-premium account was shown a per-contact
-                fee total from the old marketplace. No price: none is decided. */}
-            <div className="card-lg" data-testid="settings-plan-card">
-              <span className="text-xs font-semibold text-ink-muted uppercase tracking-wider">{t('pro_plan_current')}</span>
-              <p className="font-headings font-bold text-ink text-lg mt-1">
-                {planLabel(proProfile?.plan_tier, t)}
-              </p>
-              <p className="text-xs text-ink-muted mt-0.5">
-                {PILOT ? t('plan_pilot_lead') : `${planLabel(proProfile?.plan_tier, t)} ${t('billing_active')}`}
-              </p>
-              <Link
-                to="/billing"
-                className="btn-primary w-full text-xs py-2 mt-3"
-                data-testid="settings-manage-billing"
-              >
-                {t('pa_plan_view')}
-              </Link>
-            </div>
+        {tab === 'invoice_details' && (
+          <div className="space-y-4" data-testid="invoice-details-tab">
+            <SetBox title={t('settings_business_address_title')} right={t('rse_on_invoices')}>
+              <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('settings_business_address_help')}</p>
+              <FormGrid>
+                <Field label={t('settings_address_street')} htmlFor="rse-street" span={2}>
+                  <input id="rse-street" value={proForm.business_address} onChange={setPro('business_address')}
+                         className="sm-input" placeholder="Hauptstraße 12" data-testid="business-address-input" />
+                </Field>
+                <Field label={t('settings_postal_code')} htmlFor="rse-postal">
+                  <input id="rse-postal" value={proForm.business_postal_code} onChange={setPro('business_postal_code')}
+                         className="sm-input" placeholder="1010" data-testid="business-postal-input" />
+                </Field>
+                <Field label={t('settings_city')} htmlFor="rse-city" span={2}>
+                  <input id="rse-city" value={proForm.business_city} onChange={setPro('business_city')}
+                         className="sm-input" placeholder="Wien" data-testid="business-city-input" />
+                </Field>
+                <Field label={t('settings_country')} htmlFor="rse-country">
+                  <select id="rse-country" value={proForm.business_country || 'AT'} onChange={setPro('business_country')}
+                          className="sm-select" data-testid="business-country-input">
+                    {COUNTRIES.map((c) => <option key={c} value={c}>{t(`co_${c.toLowerCase()}`)}</option>)}
+                  </select>
+                </Field>
+              </FormGrid>
+            </SetBox>
 
-            {/* Anfragen-Rechner: the price calculator for the business's own website. */}
-            {user?.role === 'tradesperson' && (
-              <div className="card-lg" data-testid="settings-rechner-card">
-                <div className="flex items-start gap-3">
-                  <span className="w-9 h-9 rounded-[12px] bg-teal/10 text-teal flex items-center justify-center shrink-0">
-                    <AppWindow size={18} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-headings font-bold text-ink">{t('rch_settings_card_title')}</p>
-                    <p className="text-xs text-ink-muted mt-0.5">{t('rch_settings_card_text')}</p>
-                  </div>
-                </div>
-                <Link to="/settings/anfragen-rechner" className="btn-secondary w-full text-xs py-2 mt-3"
-                      data-testid="settings-open-rechner">
-                  {t('rch_settings_card_open')}
-                </Link>
+            <SetBox title={t('rse_box_tax')}>
+              <FormGrid>
+                <Field label={t('inv_set_vat_id')} htmlFor="set-vat-id">
+                  <input id="set-vat-id" value={proForm.vat_id}
+                         onChange={(e) => setProForm((f) => ({ ...f, vat_id: e.target.value.toUpperCase() }))}
+                         className="sm-input font-mono text-sm"
+                         placeholder={proForm.business_country === 'DE' ? 'DE123456789' : 'ATU12345678'}
+                         data-testid="invoice-vat-id-input" />
+                </Field>
+                <Field label={t('inv_set_tax_number')} htmlFor="set-tax-number">
+                  <input id="set-tax-number" value={proForm.tax_number} onChange={setPro('tax_number')}
+                         className="sm-input font-mono text-sm"
+                         placeholder={proForm.business_country === 'DE' ? '12/345/67890' : '12 345/6789'}
+                         data-testid="invoice-tax-number-input" />
+                </Field>
+                <p className="text-[12px] leading-4 text-ink-muted self-end pb-1 sm:col-span-2 lg:col-span-1">{t('inv_set_tax_ids_help')}</p>
+              </FormGrid>
+              {/* Beside the UID, because it decides whether one is needed.
+                  It was only on "Über mich", so an Austrian Kleinunternehmer
+                  sent here by a draft asking for a UID found the help text
+                  but not the switch. */}
+              <div className="mt-4">{kleinunternehmer('kleinunternehmer-row-invoice', 'kleinunternehmer-toggle-invoice')}</div>
+            </SetBox>
+
+            <SetBox title={t('settings_bank_section_title')}>
+              <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('settings_invoice_details_help')}</p>
+              <FormGrid>
+                <Field label={t('settings_bank_account_holder')} htmlFor="rse-holder">
+                  <input id="rse-holder" value={proForm.bank_account_holder} onChange={setPro('bank_account_holder')}
+                         className="sm-input" placeholder="Max Mustermann" data-testid="bank-holder-input" />
+                </Field>
+                <Field label={t('settings_iban')} htmlFor="rse-iban" hint={ibanHint}>
+                  <input id="rse-iban" value={proForm.bank_iban}
+                         onChange={(e) => {
+                           const raw = e.target.value.toUpperCase();
+                           const clean = raw.replace(/\s/g, '');
+                           setProForm((f) => ({ ...f, bank_iban: raw }));
+                           // Auto-detect BIC + bank name when IBAN is structurally valid
+                           if (isValidIban(clean)) {
+                             const match = lookupBankFromIban(clean);
+                             if (match) {
+                               setProForm((f) => ({
+                                 ...f,
+                                 bank_iban: raw,
+                                 // Only auto-fill BIC if field is empty and we have a result
+                                 bank_bic: (!f.bank_bic && match.bic) ? match.bic : f.bank_bic,
+                                 bank_name: !f.bank_name ? match.name : f.bank_name,
+                               }));
+                             }
+                           }
+                         }}
+                         className="sm-input font-mono text-sm" placeholder="AT12 3456 7890 1234 5678"
+                         data-testid="bank-iban-input" />
+                </Field>
+                <Field label={t('settings_bic')} htmlFor="rse-bic"
+                       hint={bicBad ? <p className="text-xs text-red-warn">{t('set_bic_format')}</p> : null}>
+                  <input id="rse-bic" value={proForm.bank_bic}
+                         onChange={(e) => setProForm((f) => ({ ...f, bank_bic: e.target.value.replace(/\s/g, '').toUpperCase() }))}
+                         className={`sm-input font-mono text-sm ${bicBad ? '!border-red-warn' : ''}`}
+                         placeholder="BKAUATWWXXX" data-testid="bank-bic-input" />
+                </Field>
+                <Field label={t('settings_bank_name')} htmlFor="rse-bank">
+                  <input id="rse-bank" value={proForm.bank_name} onChange={setPro('bank_name')}
+                         className="sm-input" placeholder="Erste Bank" data-testid="bank-name-input" />
+                </Field>
+              </FormGrid>
+            </SetBox>
+
+            <SetBox title={t('rse_box_footer')}>
+              <Field label={t('settings_invoice_footer')} htmlFor="rse-footer">
+                <textarea id="rse-footer" value={proForm.invoice_footer} onChange={setPro('invoice_footer')}
+                          className="sm-textarea" rows={2} placeholder={t('settings_invoice_footer_ph')}
+                          data-testid="invoice-footer-input" />
+              </Field>
+            </SetBox>
+
+            {/* Default Skonto for new quotes (Wave E P02). Saved on its own. */}
+            <SkontoSetting />
+
+            <LogoSection t={t} proProfile={proProfile} reload={fetchProProfile} initials={initials} />
+
+            {!proProfile?.has_invoice_toolkit && proProfile && (
+              <div className="rounded-xl p-3 text-sm text-amber-text flex items-center gap-2 bg-[#fbebcb]"
+                   style={{ border: '1px solid #f0d9a8' }}>
+                <AlertCircle size={14} className="shrink-0" />
+                <span>{t('settings_invoice_needs_toolkit')} <Link to="/billing" className="underline font-semibold">{t('settings_get_toolkit_link')}</Link></span>
               </div>
             )}
+            {saveRow('invoice-details-save')}
+            {!wide && returnTo && (
+              <Link to={returnTo} className="btn-secondary w-full" data-testid="settings-return">
+                {t('settings_back_to_invoice')}
+              </Link>
+            )}
           </div>
+        )}
 
-          {/* RIGHT — Tabs + content */}
+        {tab === 'notifications' && (
+          <>
+            <SetBox title={t('settings_notif_channels')}>
+              {notifRows([
+                { key: 'notif_email', label: t('settings_email_notif'), desc: t('settings_email_notif_desc') },
+                { key: 'notif_sms', label: t('settings_sms_notif'), desc: t('settings_sms_notif_desc') },
+              ], false)}
+            </SetBox>
+            <SetBox title={t('settings_notif_events')}>
+              {notifRows([
+                { key: 'notif_new_job_match', label: t('settings_notif_new_job_match'), desc: t('settings_notif_new_job_match_desc') },
+                { key: 'notif_new_message', label: t('settings_notif_new_message'), desc: t('settings_notif_new_message_desc') },
+                { key: 'notif_quote_accepted', label: t('settings_notif_quote_accepted'), desc: t('settings_notif_quote_accepted_desc') },
+                { key: 'notif_new_review', label: t('settings_notif_new_review'), desc: t('settings_notif_new_review_desc') },
+                { key: 'notif_booking_confirmed', label: t('settings_notif_booking_confirmed'), desc: t('settings_notif_booking_confirmed_desc') },
+                { key: 'notif_job_status', label: t('settings_notif_job_status'), desc: t('settings_notif_job_status_desc') },
+                { key: 'notif_payment_receipt', label: t('settings_notif_payment_receipt'), desc: t('settings_notif_payment_receipt_desc') },
+              ], true)}
+              {!notifForm.notif_email && (
+                <p className="text-[12px] text-amber-text mt-2">{t('settings_notif_master_off')}</p>
+              )}
+            </SetBox>
+            {saveRow('notif-save-btn')}
+          </>
+        )}
+
+        {tab === 'portfolio' && (
+          <PortfolioTab proProfile={proProfile} onChange={setProProfile} t={t} />
+        )}
+
+        {tab === 'plan' && <PlanSection t={t} proProfile={proProfile} showRechner={isTrades} />}
+
+        {tab === 'account' && (
+          <>
+            <SetBox title={t('account')}>
+              <FormGrid cols={2}>
+                <Field label={t('email')} htmlFor="rse-email">
+                  <input id="rse-email" value={user?.email || ''} disabled className="sm-input opacity-60" />
+                </Field>
+                <Field label={t('phone')} htmlFor="rse-phone">
+                  <input id="rse-phone" value={userForm.phone} onChange={(e) => setUserForm((f) => ({ ...f, phone: e.target.value }))}
+                         className="sm-input" placeholder="+43 ..." />
+                </Field>
+              </FormGrid>
+            </SetBox>
+            {saveRow(undefined)}
+            <SetBox title={t('rse_box_security')}>
+              <div className="space-y-4">
+                <ChangePassword t={t} />
+                <div className="pt-4" style={{ borderTop: '1px solid #e6d6b8' }}>
+                  <LogoutEverywhere t={t} />
+                </div>
+              </div>
+            </SetBox>
+            <SetBox title={t('rse_box_close')}>
+              <p className="text-[13px] leading-[18px] text-ink-muted mb-3">{t('settings_delete_redirect_help')}</p>
+              <button type="button" className="btn-ghost !text-red-warn" data-testid="pro-delete-account-btn"
+                      onClick={() => setTab('privacy')}>
+                <Trash2 size={14} aria-hidden="true" /> {t('settings_delete_account')}
+              </button>
+            </SetBox>
+          </>
+        )}
+
+        {tab === 'privacy' && (
+          <>
+            <PriceIndexSetting />
+            <PrivacySettings />
+          </>
+        )}
+      </fieldset>
+    </>
+  );
+
+  return (
+    <div className="rse min-h-screen bg-cream pb-28 md:pb-12">
+      <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-[1500px] mx-auto">
+        {/* On the desktop the head stays in view, so Speichern is at hand at
+            the end of a long section too. */}
+        <header className="flex items-end justify-between gap-4 flex-wrap mb-4 lg:mb-2 lg:sticky lg:top-16 lg:z-20 lg:bg-cream lg:pt-1 lg:pb-3"
+                data-testid="rse-head">
           <div className="min-w-0">
-            {/* Tabs — horizontally scrollable on mobile with scroll-snap */}
+            <p className="text-[13px] leading-[18px] text-ink-muted mb-1 flex flex-wrap gap-x-1.5" data-testid="rse-crumb">
+              <span>{t('rse_crumb_business')}</span>
+              {businessName && <><span aria-hidden="true">·</span><span>{businessName}</span></>}
+              {proProfile && <><span aria-hidden="true">·</span><span>{t('rse_crumb_plan')}: {planLabel(proProfile.plan_tier, t)}</span></>}
+            </p>
+            <h1 className="font-headings font-bold text-[28px] lg:text-[32px] leading-tight text-ink" data-testid="rse-title">
+              {t('side_settings')}
+            </h1>
+          </div>
+          {wide && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {returnTo && (
+                <Btn as={Link} to={returnTo} data-testid="settings-return">
+                  <ArrowLeft size={16} aria-hidden="true" />{t('settings_back_to_invoice')}
+                </Btn>
+              )}
+              {canSave && (
+                <>
+                  <Btn type="button" className="disabled:opacity-50" onClick={discard} disabled={saving || !profileReady} data-testid="rse-discard">
+                    <RotateCcw size={16} aria-hidden="true" />{t('rse_discard')}
+                  </Btn>
+                  <Btn type="button" primary className="disabled:opacity-50" onClick={saveProfile} disabled={saving || !profileReady}
+                       data-testid={SAVE_TESTID[tab] || 'rse-save'}>
+                    {saving ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
+                    {saveLabel}
+                  </Btn>
+                </>
+              )}
+            </div>
+          )}
+        </header>
+
+        {wide ? (
+          <div className="grid grid-cols-[232px_minmax(0,1fr)] gap-[22px] items-start">
+            <SettingsNav t={t} sections={SECTIONS} active={tab} hrefFor={hrefFor}
+                         tradePending={tradePending} showRechner={isTrades} />
+            <div className="min-w-0 space-y-4" data-testid="swipeable-tab-panel">{content}</div>
+          </div>
+        ) : (
+          <>
             <ScrollSnapTabStrip
-              tabs={TABS.map((tabId) => ({ key: tabId, label: t(tabId) }))}
+              tabs={SECTIONS.map((k) => ({ key: k, label: t(SECTION_LABEL[k]) }))}
               activeKey={tab}
               onChange={setTab}
               testidPrefix="pro-settings-tab"
               variant="underline"
-              className="mb-5"
+              className="mb-4"
             />
-
-            {!profileReady && (
-              loadFailed ? (
-                <div role="alert" className="card-lg mb-4 border border-red-warn/40 flex items-start gap-3" data-testid="settings-load-error">
-                  <AlertCircle size={18} className="text-red-warn shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-ink text-sm">{t('settings_load_failed_title')}</p>
-                    <p className="text-xs text-ink-muted mt-0.5">{t('settings_load_failed_body')}</p>
-                  </div>
-                  <button type="button" onClick={fetchProProfile} className="btn-secondary shrink-0" data-testid="settings-load-retry">
-                    {t('ui_retry')}
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 text-sm text-ink-muted mb-4" data-testid="settings-loading">
-                  <Loader2 size={14} className="animate-spin" /> {t('loading')}
-                </div>
-              )
-            )}
-
-            <SwipeableTabPanel tabKeys={TABS} activeKey={tab} onChange={setTab} className="animate-fade-in space-y-4">
-              {/* Locked until the profile has loaded: editing empty defaults
-                  invites a Save over the real data. Account and privacy stay
-                  usable (password, sign out everywhere, data export). */}
-              <fieldset
-                disabled={!profileReady && PROFILE_TABS.includes(tab)}
-                className="contents space-y-4"
-                data-testid="settings-form-fieldset"
-              >
-              {tab === 'about_me' && (
-                <>
-                  <div className="card-lg space-y-4">
-                    <h2 className="font-headings font-bold text-ink text-lg">{t('about_me')}</h2>
-
-                    <div>
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('name')}</label>
-                      <input value={userForm.name} onChange={(e) => setUserForm((f) => ({ ...f, name: e.target.value }))} className="sm-input" data-testid="pro-name-input" />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_business_name')}</label>
-                      <input value={proForm.business_name} onChange={(e) => setProForm((f) => ({ ...f, business_name: e.target.value }))} className="sm-input" placeholder="Weber Installations" />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_tagline')}</label>
-                      <input value={proForm.tagline} onChange={(e) => setProForm((f) => ({ ...f, tagline: e.target.value }))} className="sm-input" placeholder={t('settings_tagline_placeholder')} />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_about_me')}</label>
-                      <textarea value={proForm.description} onChange={(e) => setProForm((f) => ({ ...f, description: e.target.value }))} className="sm-textarea" rows={4} placeholder={t('settings_about_me_placeholder')} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_hourly_rate')}</label>
-                        {/* NumberField, and no parseInt on save: "65,50" in type="number"
-                            arrived as 6550, and parseInt dropped any cents. */}
-                        <NumberField value={proForm.hourly_rate === '' ? null : Number(proForm.hourly_rate)} onChange={(v) => setProForm((f) => ({ ...f, hourly_rate: v ?? '' }))} className="sm-input" min={0} data-testid="settings-hourly-rate" />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_years_exp')}</label>
-                        <input type="number" value={proForm.years_experience} onChange={(e) => setProForm((f) => ({ ...f, years_experience: e.target.value }))} className="sm-input" min="0" />
-                      </div>
-                    </div>
-
-                    {/* App language */}
-                    <div>
-                      <label className="text-sm font-medium text-ink mb-1.5 flex items-center gap-1.5"><Globe size={14} />{t('change_language')}</label>
-                      <select value={userForm.lang}
-                              onChange={(e) => {
-                                setLangTouched(true);
-                                setUserForm((f) => ({ ...f, lang: e.target.value }));
-                              }}
-                              className="sm-select" data-testid="pro-lang-select">
-                        {APP_LANG_OPTIONS.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
-                      </select>
-                    </div>
-
-                    {/* Kleinunternehmer status (Austrian tax) */}
-                    <div className="rounded-[12px] border border-sm-border bg-cream-soft p-3" data-testid="kleinunternehmer-row">
-                      <label className="flex items-start gap-3 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={!!proForm.is_kleinunternehmer}
-                          onChange={(e) => setProForm((f) => ({ ...f, is_kleinunternehmer: e.target.checked }))}
-                          className="h-4 w-4 mt-0.5"
-                          data-testid="kleinunternehmer-toggle"
-                        />
-                        <div>
-                          <p className="text-sm font-semibold text-ink">{t('settings_kleinunternehmer')}</p>
-                          <p className="text-xs text-ink-muted">{t('settings_kleinunternehmer_help')}</p>
-                        </div>
-                      </label>
-                    </div>
-
-                    {/* Languages spoken */}
-                    <div data-testid="languages-spoken-section">
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_languages_spoken')}</label>
-                      <p className="text-xs text-ink-muted mb-2">{t('settings_languages_spoken_help')}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {SPOKEN_OPTIONS.map((l) => (
-                          <button
-                            key={l.code}
-                            type="button"
-                            onClick={() => toggleSpokenLang(l.code)}
-                            className={`px-3 py-1.5 rounded-full text-sm border transition-all
-                              ${spokenLangs.includes(l.code)
-                                ? 'border-teal bg-teal/10 text-teal font-medium'
-                                : 'border-sm-border bg-paper text-ink-soft hover:bg-cream-soft'}`}
-                            data-testid={`lang-spoken-${l.code}`}
-                          >
-                            {l.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full" data-testid="pro-save-btn">
-                      {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
-                    </button>
-                    {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
-                  </div>
-                </>
-              )}
-
-              {tab === 'services_areas' && (
-                <>
-                  {/* The trade decides which catalogue the business sees: chosen
-                      once, changed only with the Gewerbeschein and an admin's
-                      approval (migration 091). Only "Sonstiges" and old
-                      marketplace words stay free to switch here. */}
-                  <TradeLockCard t={t} onChanged={fetchProProfile} />
-
-                  <div className="card-lg">
-                    <h2 className="font-headings font-bold text-ink text-lg mb-1">{t('settings_services')}</h2>
-                    <p className="text-xs text-ink-muted mb-3">{t('trade_lock_other_hint')}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {['other', ...selectedCats.filter((c) => !TRADE_KEY[c] && c !== 'other')].map((cat) => (
-                        <button
-                          key={cat}
-                          onClick={() => toggleCat(cat)}
-                          className={`px-3 py-1.5 rounded-full text-sm border transition-all
-                            ${selectedCats.includes(cat) ? 'border-teal bg-teal/10 text-teal font-medium' : 'border-sm-border bg-paper text-ink-soft hover:bg-cream-soft'}`}
-                          data-testid={`service-cat-${cat}`}
-                        >
-                          {TRADE_KEY[cat] ? t(`trade_${TRADE_KEY[cat]}`) : cat.replace('_', ' ')}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="card-lg">
-                    <h2 className="font-headings font-bold text-ink text-lg mb-2">{t('settings_service_areas')}</h2>
-                    <p className="text-xs text-ink-muted mb-3">{t('settings_areas_help')}</p>
-                    <input
-                      value={proForm.service_areas}
-                      onChange={(e) => setProForm((f) => ({ ...f, service_areas: e.target.value }))}
-                      className="sm-input"
-                      placeholder="Vienna 1010, Vienna 1020, ..."
-                    />
-                  </div>
-
-                  <div className="card-lg" data-testid="geo-fence-card">
-                    <h2 className="font-headings font-bold text-ink text-lg mb-1 flex items-center gap-2">
-                      <MapPin size={16} className="text-teal" /> {t('settings_geo_fence_title')}
-                    </h2>
-                    <p className="text-xs text-ink-muted mb-4">{t('ops_geo_fence_help')}</p>
-                    <ServiceRadiusPicker
-                      proForm={proForm}
-                      setProForm={setProForm}
-                      user={user}
-                      t={t}
-                    />
-                  </div>
-                  <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full">
-                    {saving ? t('btn_saving') : t('btn_save_changes')}
-                  </button>
-                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
-                </>
-              )}
-
-              {tab === 'invoice_details' && (
-                <div className="card-lg space-y-4" data-testid="invoice-details-tab">
-                  <div className="flex items-start gap-3">
-                    <Banknote size={22} className="text-teal flex-shrink-0 mt-1" />
-                    <div>
-                      <h2 className="font-headings font-bold text-ink text-lg">{t('settings_invoice_details_title')}</h2>
-                      <p className="text-xs text-ink-muted">{t('settings_invoice_details_help')}</p>
-                    </div>
-                  </div>
-
-                  {/* Business address — appears on every issued invoice */}
-                  <div className="border-t border-sm-border pt-4">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-ink-muted mb-3">
-                      {t('settings_business_address_title') || 'Business address'}
-                    </h3>
-                    <p className="text-xs text-ink-muted mb-3">
-                      {t('settings_business_address_help') || 'Shown on every invoice you issue. If empty, your personal account address is used.'}
-                    </p>
-                    <div>
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_address_street') || 'Street + Number'}</label>
-                      <input
-                        value={proForm.business_address}
-                        onChange={(e) => setProForm((f) => ({ ...f, business_address: e.target.value }))}
-                        className="sm-input"
-                        placeholder="Hauptstraße 12"
-                        data-testid="business-address-input"
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-                      <div>
-                        <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_postal_code') || 'ZIP / Postal code'}</label>
-                        <input
-                          value={proForm.business_postal_code}
-                          onChange={(e) => setProForm((f) => ({ ...f, business_postal_code: e.target.value }))}
-                          className="sm-input"
-                          placeholder="1010"
-                          data-testid="business-postal-input"
-                        />
-                      </div>
-                      <div className="col-span-2">
-                        <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_city') || 'City'}</label>
-                        <input
-                          value={proForm.business_city}
-                          onChange={(e) => setProForm((f) => ({ ...f, business_city: e.target.value }))}
-                          className="sm-input"
-                          placeholder="Wien"
-                          data-testid="business-city-input"
-                        />
-                      </div>
-                    </div>
-                    <div className="mt-3">
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_country') || 'Country'}</label>
-                      <select
-                        value={proForm.business_country || 'AT'}
-                        onChange={(e) => setProForm((f) => ({ ...f, business_country: e.target.value }))}
-                        className="sm-input max-w-[200px]"
-                        data-testid="business-country-input"
-                      >
-                        <option value="AT">{t('co_at')}</option>
-                        <option value="DE">{t('co_de')}</option>
-                        <option value="CH">{t('co_ch')}</option>
-                        <option value="IT">{t('co_it')}</option>
-                        <option value="SI">{t('co_si')}</option>
-                        <option value="SK">{t('co_sk')}</option>
-                        <option value="CZ">{t('co_cz')}</option>
-                        <option value="HU">{t('co_hu')}</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="border-t border-sm-border pt-4">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-ink-muted mb-3">
-                      {t('settings_bank_section_title') || 'Bank details (for payments)'}
-                    </h3>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_bank_account_holder')}</label>
-                    <input
-                      value={proForm.bank_account_holder}
-                      onChange={(e) => setProForm((f) => ({ ...f, bank_account_holder: e.target.value }))}
-                      className="sm-input"
-                      placeholder="Max Mustermann"
-                      data-testid="bank-holder-input"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_iban')}</label>
-                      <input
-                        value={proForm.bank_iban}
-                        onChange={(e) => {
-                          const raw = e.target.value.toUpperCase();
-                          const clean = raw.replace(/\s/g, '');
-                          setProForm((f) => ({ ...f, bank_iban: raw }));
-                          // Auto-detect BIC + bank name when IBAN is structurally valid
-                          if (isValidIban(clean)) {
-                            const match = lookupBankFromIban(clean);
-                            if (match) {
-                              setProForm((f) => ({
-                                ...f,
-                                bank_iban: raw,
-                                // Only auto-fill BIC if field is empty and we have a result
-                                bank_bic: (!f.bank_bic && match.bic) ? match.bic : f.bank_bic,
-                                bank_name: !f.bank_name ? match.name : f.bank_name,
-                              }));
-                            }
-                          }
-                        }}
-                        className="sm-input font-mono text-sm"
-                        placeholder="AT12 3456 7890 1234 5678"
-                        data-testid="bank-iban-input"
-                      />
-                      {(() => {
-                        const clean = proForm.bank_iban.replace(/\s/g, '');
-                        if (clean.length >= 15 && isValidIban(clean)) {
-                          const match = lookupBankFromIban(clean);
-                          return match ? (
-                            <p className="text-xs text-teal mt-1 flex items-center gap-1" data-testid="bank-detect-hint">
-                              <CheckCircle2 size={11} /> {match.name} detected
-                            </p>
-                          ) : (
-                            <p className="text-xs text-green-text mt-1 flex items-center gap-1">
-                              <CheckCircle2 size={11} /> {t('set_valid_iban')}
-                            </p>
-                          );
-                        }
-                        if (clean.length > 10 && !isValidIban(clean)) {
-                          return <p className="text-xs text-red-500 mt-1">{t('set_invalid_iban')}</p>;
-                        }
-                        return null;
-                      })()}
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_bic')}</label>
-                      <input
-                        value={proForm.bank_bic}
-                        onChange={(e) => setProForm((f) => ({ ...f, bank_bic: e.target.value.replace(/\s/g, '').toUpperCase() }))}
-                        className={`sm-input font-mono text-sm ${proForm.bank_bic && ![8, 11].includes(proForm.bank_bic.replace(/\s/g, '').length) ? 'border-red-400' : ''}`}
-                        placeholder="BKAUATWWXXX"
-                        data-testid="bank-bic-input"
-                      />
-                      {proForm.bank_bic && ![8, 11].includes(proForm.bank_bic.replace(/\s/g, '').length) && (
-                        <p className="text-xs text-red-500 mt-1">{t('set_bic_format')}</p>
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_bank_name')}</label>
-                    <input
-                      value={proForm.bank_name}
-                      onChange={(e) => setProForm((f) => ({ ...f, bank_name: e.target.value }))}
-                      className="sm-input"
-                      placeholder="Erste Bank"
-                      data-testid="bank-name-input"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label htmlFor="set-vat-id" className="block text-sm font-medium text-ink mb-1.5">{t('inv_set_vat_id')}</label>
-                      <input
-                        id="set-vat-id"
-                        value={proForm.vat_id}
-                        onChange={(e) => setProForm((f) => ({ ...f, vat_id: e.target.value.toUpperCase() }))}
-                        className="sm-input font-mono text-sm"
-                        placeholder={proForm.business_country === 'DE' ? 'DE123456789' : 'ATU12345678'}
-                        data-testid="invoice-vat-id-input"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="set-tax-number" className="block text-sm font-medium text-ink mb-1.5">{t('inv_set_tax_number')}</label>
-                      <input
-                        id="set-tax-number"
-                        value={proForm.tax_number}
-                        onChange={(e) => setProForm((f) => ({ ...f, tax_number: e.target.value }))}
-                        className="sm-input font-mono text-sm"
-                        placeholder={proForm.business_country === 'DE' ? '12/345/67890' : '12 345/6789'}
-                        data-testid="invoice-tax-number-input"
-                      />
-                    </div>
-                    <p className="text-[11px] text-ink-muted sm:col-span-2 -mt-1">{t('inv_set_tax_ids_help')}</p>
-                  </div>
-                  {/* Beside the UID, because it decides whether one is needed.
-                      It was only on "Über mich", so an Austrian
-                      Kleinunternehmer sent here by a draft asking for a UID
-                      found the help text but not the switch. */}
-                  <div className="rounded-[12px] border border-sm-border bg-cream-soft p-3" data-testid="kleinunternehmer-row-invoice">
-                    <label className="flex items-start gap-3 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={!!proForm.is_kleinunternehmer}
-                        onChange={(e) => setProForm((f) => ({ ...f, is_kleinunternehmer: e.target.checked }))}
-                        className="h-4 w-4 mt-0.5"
-                        data-testid="kleinunternehmer-toggle-invoice"
-                      />
-                      <div>
-                        <p className="text-sm font-semibold text-ink">{t('settings_kleinunternehmer')}</p>
-                        <p className="text-xs text-ink-muted">{t('settings_kleinunternehmer_help')}</p>
-                      </div>
-                    </label>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5">{t('settings_invoice_footer')}</label>
-                    <textarea
-                      value={proForm.invoice_footer}
-                      onChange={(e) => setProForm((f) => ({ ...f, invoice_footer: e.target.value }))}
-                      className="sm-textarea"
-                      rows={2}
-                      placeholder={t('settings_invoice_footer_ph')}
-                      data-testid="invoice-footer-input"
-                    />
-                  </div>
-
-                  {/* Default Skonto for new quotes (Wave E P02). Saved on its own. */}
-                  <SkontoSetting />
-
-                  {/* ─── White-label: logo + template ─── */}
-                  <WhiteLabelSection t={t} proProfile={proProfile} reload={fetchProProfile} />
-
-                  <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full" data-testid="invoice-details-save">
-                    {saving ? t('btn_saving') : saved ? t('settings_saved_check') : t('btn_save_changes')}
-                  </button>
-                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
-                  {returnTo && (
-                    <Link to={returnTo} className="btn-secondary w-full" data-testid="settings-return">
-                      {t('settings_back_to_invoice')}
-                    </Link>
-                  )}
-                  {!proProfile?.has_invoice_toolkit && (
-                    <div className="rounded-[12px] border border-amber/40 bg-amber/10 p-3 text-sm text-amber-deep flex items-center gap-2">
-                      <AlertCircle size={14} />
-                      <span>{t('settings_invoice_needs_toolkit')} <Link to="/billing" className="underline font-semibold">{t('settings_get_toolkit_link')}</Link></span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {tab === 'notifications' && (
-                <div className="card-lg space-y-4">
-                  <h2 className="font-headings font-bold text-ink text-lg">{t('notifications')}</h2>
-
-                  {/* Master channels */}
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-2">{t('settings_notif_channels')}</p>
-                    {[
-                      { key: 'notif_email', label: t('settings_email_notif'), desc: t('settings_email_notif_desc') },
-                      { key: 'notif_sms',   label: t('settings_sms_notif'),   desc: t('settings_sms_notif_desc') },
-                    ].map((item) => (
-                      <div key={item.key} className="flex items-center justify-between py-3 border-b border-sm-border last:border-b-0">
-                        <div>
-                          <p className="text-sm font-medium text-ink">{item.label}</p>
-                          <p className="text-xs text-ink-muted">{item.desc}</p>
-                        </div>
-                        <button
-                          data-testid={`notif-toggle-${item.key}`}
-                          onClick={() => setNotifForm((f) => ({ ...f, [item.key]: !f[item.key] }))}
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${notifForm[item.key] ? 'bg-teal' : 'bg-ink-faint'}`}
-                        >
-                          <span className={`inline-block h-4 w-4 transform rounded-full bg-paper transition-transform ${notifForm[item.key] ? 'translate-x-6' : 'translate-x-1'}`} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Per-event preferences (grouped) */}
-                  <div className="pt-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-2">{t('settings_notif_events')}</p>
-                    {[
-                      { key: 'notif_new_job_match',     label: t('settings_notif_new_job_match'),     desc: t('settings_notif_new_job_match_desc') },
-                      { key: 'notif_new_message',       label: t('settings_notif_new_message'),       desc: t('settings_notif_new_message_desc') },
-                      { key: 'notif_quote_accepted',    label: t('settings_notif_quote_accepted'),    desc: t('settings_notif_quote_accepted_desc') },
-                      { key: 'notif_new_review',        label: t('settings_notif_new_review'),        desc: t('settings_notif_new_review_desc') },
-                      { key: 'notif_booking_confirmed', label: t('settings_notif_booking_confirmed'), desc: t('settings_notif_booking_confirmed_desc') },
-                      { key: 'notif_job_status',        label: t('settings_notif_job_status'),        desc: t('settings_notif_job_status_desc') },
-                      { key: 'notif_payment_receipt',   label: t('settings_notif_payment_receipt'),   desc: t('settings_notif_payment_receipt_desc') },
-                    ].map((item) => (
-                      <div key={item.key} className="flex items-center justify-between py-3 border-b border-sm-border last:border-b-0">
-                        <div className="pr-4">
-                          <p className="text-sm font-medium text-ink">{item.label}</p>
-                          <p className="text-xs text-ink-muted">{item.desc}</p>
-                        </div>
-                        <button
-                          data-testid={`notif-toggle-${item.key}`}
-                          onClick={() => setNotifForm((f) => ({ ...f, [item.key]: !f[item.key] }))}
-                          disabled={!notifForm.notif_email}
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0
-                            ${notifForm[item.key] && notifForm.notif_email ? 'bg-teal' : 'bg-ink-faint'}
-                            ${!notifForm.notif_email ? 'opacity-40 cursor-not-allowed' : ''}`}
-                        >
-                          <span className={`inline-block h-4 w-4 transform rounded-full bg-paper transition-transform ${notifForm[item.key] ? 'translate-x-6' : 'translate-x-1'}`} />
-                        </button>
-                      </div>
-                    ))}
-                    {!notifForm.notif_email && (
-                      <p className="text-[11px] text-amber-deep mt-2 italic">{t('settings_notif_master_off')}</p>
-                    )}
-                  </div>
-
-                  <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full" data-testid="notif-save-btn">{t('btn_save_changes')}</button>
-                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
-                </div>
-              )}
-
-              {tab === 'portfolio' && (
-                <PortfolioTab proProfile={proProfile} onChange={setProProfile} t={t} />
-              )}
-
-              {tab === 'account' && (
-                <div className="card-lg space-y-4">
-                  <h2 className="font-headings font-bold text-ink text-lg">{t('account')}</h2>
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5">{t('email')}</label>
-                    <input value={user?.email} disabled className="sm-input opacity-60" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5">{t('phone')}</label>
-                    <input value={userForm.phone} onChange={(e) => setUserForm((f) => ({ ...f, phone: e.target.value }))} className="sm-input" placeholder="+43 ..." />
-                  </div>
-                  <button onClick={saveProfile} disabled={saving || !profileReady} className="btn-primary w-full">{t('btn_save_changes')}</button>
-                  {saveError && <p role="alert" className="text-sm text-red-warn" data-testid="settings-save-error">{saveError}</p>}
-
-                  <ChangePassword t={t} />
-                  <LogoutEverywhere t={t} />
-
-                  <div className="pt-4 border-t border-sm-border">
-                    <button
-                      className="btn-danger w-full"
-                      data-testid="pro-delete-account-btn"
-                      onClick={() => setTab('privacy')}
-                    >
-                      {t('settings_delete_account')}
-                    </button>
-                    <p className="text-[11px] text-ink-muted mt-2 text-center">{t('settings_delete_redirect_help')}</p>
-                  </div>
-                </div>
-              )}
-
-              {tab === 'privacy' && (
-                <>
-                  <PriceIndexSetting />
-                  <PrivacySettings />
-                </>
-              )}
-              </fieldset>
-            </SwipeableTabPanel>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
-// ──────────────────────────────────────────────
-// Portfolio tab (Standard: 10 photos, Pro: 30 photos via GridFS)
-// ──────────────────────────────────────────────
-function PortfolioTab({ proProfile, onChange, t }) {
-  const photos = proProfile?.portfolio_photos || [];
-  const fileInputRef = useRef(null);
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState('');
-  const isPro = isPremiumTier(proProfile?.plan_tier);
-  const MAX = isPro ? 30 : 10;
-
-  const onPick = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (photos.length >= MAX) {
-      setError(`Max ${MAX} photos`);
-      return;
-    }
-    setUploading(true);
-    setError('');
-    try {
-      const form = new FormData();
-      form.append('file', file);
-      await api.post('/api/profile/pro/portfolio', form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      const { data: pp } = await api.get('/api/profile/pro');
-      onChange(pp);
-    } catch (err) {
-      setError(err.response?.data?.detail || t('err_upload_failed'));
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
-
-  const onDelete = async (idx) => {
-    if (!window.confirm(t('btn_delete') + '?')) return;
-    try {
-      await api.delete(`/api/profile/pro/portfolio/${idx}`);
-      const { data: pp } = await api.get('/api/profile/pro');
-      onChange(pp);
-    } catch {
-      /* noop */
-    }
-  };
-
-  return (
-    <div className="card-lg">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-headings font-bold text-ink text-lg">{t('portfolio')}</h2>
-        <span className="text-xs text-ink-muted" data-testid="portfolio-count">
-          {t('settings_portfolio_count').replace('{n}', photos.length)}
-        </span>
-      </div>
-
-      {error && (
-        <div className="flex items-center gap-2 text-red-warn bg-red-50 rounded-[14px] p-3 mb-4 text-sm">
-          <AlertCircle size={14} /> {error}
-        </div>
-      )}
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-        {photos.map((p, i) => {
-          const isFull = (p.url || '').startsWith('http') || (p.url || '').startsWith('data:');
-          const src = isFull ? p.url : `${apiBase}${p.url}`;
-          return (
-            <div key={p.file_id || i} className="relative group rounded-[14px] overflow-hidden border border-sm-border aspect-square bg-cream-soft">
-              <img
-                src={src}
-                alt={p.caption || `Portfolio ${i + 1}`}
-                className="w-full h-full object-cover"
-                data-testid={`portfolio-photo-${i}`}
-              />
-              <button
-                onClick={() => onDelete(i)}
-                className="absolute top-1.5 right-1.5 bg-red-warn text-paper rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                data-testid={`portfolio-delete-${i}`}
-                aria-label="delete"
-              >
-                <Trash2 size={12} />
-              </button>
-            </div>
-          );
-        })}
-
-        {photos.length < MAX && (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploading}
-            className="aspect-square rounded-[14px] border-2 border-dashed border-sm-border flex flex-col items-center justify-center gap-2 hover:border-teal hover:bg-teal/5 transition-colors disabled:opacity-50"
-            data-testid="portfolio-add-btn"
-          >
-            {uploading ? (
-              <>
-                <Loader2 size={20} className="text-teal animate-spin" />
-                <span className="text-xs text-ink-muted">{t('settings_portfolio_uploading')}</span>
-              </>
-            ) : (
-              <>
-                <Plus size={20} className="text-teal" />
-                <span className="text-xs text-ink font-medium">{t('settings_portfolio_add')}</span>
-                <span className="text-[10px] text-ink-muted">{t('settings_portfolio_max').replace('{n}', MAX)}</span>
-              </>
-            )}
-          </button>
+            <div className="min-w-0 space-y-4" data-testid="swipeable-tab-panel">{content}</div>
+          </>
         )}
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="hidden"
-          onChange={onPick}
-          data-testid="portfolio-file-input"
-        />
       </div>
-    </div>
-  );
-}
-
-
-// ──────────────────────────────────────────────
-/* The logo, and only the logo. This section used to sell "White-Label" with
-   a choice of three invoice templates, read from /api/invoices/templates/list
-   — never mounted, so the grid was always empty — and the invoice and quote
-   PDFs use neither a template nor the logo. The logo is used by the Job File
-   export, so that is what the copy says until the invoice PDF carries it. */
-function WhiteLabelSection({ t, proProfile, reload }) {
-  const [logoUrl, setLogoUrl] = useState(proProfile?.logo_url || null);
-  const [uploading, setUploading] = useState(false);
-
-  useEffect(() => { setLogoUrl(proProfile?.logo_url || null); }, [proProfile?.logo_url]);
-
-  const onLogoUpload = async (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (f.size > 1024 * 1024) { window.alert(t('settings_logo_too_large')); return; }
-    setUploading(true);
-    try {
-      const fd = new FormData();
-      fd.append('file', f);
-      const { data } = await api.post('/api/profile/pro/logo', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-      setLogoUrl(data.logo_url);
-      if (reload) reload();
-    } catch (err) {
-      window.alert(err?.response?.data?.detail || t('err_upload_failed'));
-    } finally {
-      setUploading(false);
-      e.target.value = '';
-    }
-  };
-
-  const removeLogo = async () => {
-    if (!window.confirm(t('settings_logo_remove_confirm'))) return;
-    try {
-      await api.delete('/api/profile/pro/logo');
-      setLogoUrl(null);
-      if (reload) reload();
-    } catch (err) {
-      window.alert(err?.response?.data?.detail || t('err_generic'));
-    }
-  };
-
-  return (
-    <div className="border-t border-sm-border pt-4 mt-2" data-testid="white-label-section">
-      <div className="flex items-center gap-2 mb-1">
-        <ImageIcon size={16} className="text-teal" />
-        <h3 className="font-headings font-bold text-ink text-base">{t('ops_logo_title')}</h3>
-      </div>
-      <p className="text-xs text-ink-muted mb-4" data-testid="logo-usage-note">{t('ops_logo_help')}</p>
-
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="w-24 h-24 rounded-[12px] border-2 border-dashed border-sm-border bg-cream-soft flex items-center justify-center overflow-hidden flex-shrink-0" data-testid="logo-preview">
-          {logoUrl ? (
-            <img src={logoUrl} alt="logo" className="max-w-full max-h-full object-contain" />
-          ) : (
-            <ImageIcon size={28} className="text-ink-muted" />
-          )}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className="btn-primary text-xs cursor-pointer inline-flex">
-            {uploading ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />}
-            {logoUrl ? t('settings_logo_replace') : t('settings_logo_upload')}
-            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoUpload} disabled={uploading} className="hidden" data-testid="logo-input" />
-          </label>
-          {logoUrl && (
-            <button onClick={removeLogo} className="btn-ghost text-xs text-red-warn" data-testid="logo-remove">
-              <Trash2 size={12} /> {t('settings_logo_remove')}
-            </button>
-          )}
-          <p className="text-[11px] text-ink-muted max-w-xs">{t('settings_logo_help')}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
-/**
- * Change your own password.
- *
- * There was no way to do this and no way to reset a forgotten one: no
- * endpoint, no token, nothing on any screen. A password could never be
- * rotated after a leak, and forgetting it meant permanent lockout from your
- * own invoices, tax year and customers.
- *
- * Password reset still does not exist, because it needs an email rail to
- * deliver the token and there is not one yet. This covers the case that can
- * be covered today: you are logged in and want a different password.
- */
-/* Gewerbeschein, Meisterbrief, Versicherung. Optional at onboarding — and
-   impossible to upload there, since uploads need the profile onboarding
-   creates — so this card is the one place they can be added or replaced. */
-const DOC_KINDS = [
-  { kind: 'licence', label: 'onboarding_licence_label' },
-  { kind: 'meister', label: 'onboarding_meister_label' },
-  { kind: 'insurance', label: 'onboarding_insurance_label' },
-];
-const DOC_STATUS_CLASS = {
-  verified: 'bg-teal text-paper', pending: 'bg-amber/15 text-amber-deep',
-  rejected: 'bg-red-50 text-red-warn', missing: 'bg-cream-deep text-ink-muted',
-};
-
-function DocumentsCard({ t, proProfile, onUpdated }) {
-  const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
-  const inputs = useRef({});
-
-  const upload = async (kind, file) => {
-    if (!file) return;
-    if (file.type !== 'application/pdf' && !file.type.startsWith('image/')) {
-      setError(t('onboarding_doc_type_error')); return;
-    }
-    setBusy(kind); setError('');
-    try {
-      const data = await uploadFile(file, { kind: 'document' });
-      const r = await api.put(`/api/profile/pro/documents/${kind}`, { storage_ref: data.storage_ref });
-      onUpdated(r.data);
-    } catch (e) {
-      setError(e.response?.status === 503 ? t('settings_docs_unavailable') : uploadErrorMessage(e, t));
-    } finally {
-      setBusy('');
-      if (inputs.current[kind]) inputs.current[kind].value = '';
-    }
-  };
-
-  if (!proProfile) return null;
-  return (
-    <div className="card-lg" data-testid="settings-documents-card">
-      <h2 className="font-headings font-bold text-ink text-base">{t('settings_docs_title')}</h2>
-      <p className="text-xs text-ink-muted mt-1">{t('settings_docs_hint')}</p>
-      <ul className="mt-3 space-y-2">
-        {DOC_KINDS.map(({ kind, label }) => {
-          const status = proProfile[`${kind}_status`] || (proProfile[`${kind}_file_id`] ? 'pending' : 'missing');
-          const has = !!proProfile[`${kind}_file_id`];
-          return (
-            <li key={kind} className="flex items-center justify-between gap-2" data-testid={`settings-doc-${kind}`}>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-ink truncate">{t(label)}</p>
-                <span className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${DOC_STATUS_CLASS[status] || DOC_STATUS_CLASS.missing}`}>
-                  {t(`doc_status_${status}`)}
-                </span>
-              </div>
-              <label className={`btn-ghost text-xs py-1.5 px-3 shrink-0 cursor-pointer ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
-                {busy === kind ? <Loader2 size={14} className="animate-spin" /> : t(has ? 'doc_replace' : 'doc_upload')}
-                <input
-                  type="file" accept="application/pdf,image/*" className="sr-only"
-                  ref={(el) => { inputs.current[kind] = el; }}
-                  onChange={(e) => upload(kind, e.target.files?.[0])}
-                  data-testid={`settings-doc-${kind}-input`}
-                />
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-      {error && (
-        <p className="mt-3 flex items-start gap-1.5 text-xs text-red-warn" role="alert">
-          <AlertCircle size={14} className="shrink-0 mt-0.5" /> {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/* For the lost phone or the shared computer: ends every session of this
-   account, this one included, by bumping its token version on the server. */
-function LogoutEverywhere({ t }) {
-  const { logout } = useAuth();
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  const run = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      await api.post('/api/auth/logout-all');
-      await logout().catch(() => {});
-      window.location.assign('/auth');
-    } catch (e) {
-      setError(formatError(e) || t('generic_error'));
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="pt-4 border-t border-sm-border" data-testid="logout-everywhere">
-      <p className="text-xs text-ink-muted mb-2">{t('sec_logout_all_hint')}</p>
-      {!confirming ? (
-        <button className="btn-ghost w-full" onClick={() => setConfirming(true)}
-                data-testid="logout-everywhere-open">
-          <LogOut size={14} /> {t('sec_logout_all')}
-        </button>
-      ) : (
-        <div className="flex gap-2">
-          <button className="btn-primary flex-1" disabled={busy} onClick={run}
-                  data-testid="logout-everywhere-confirm">
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <LogOut size={14} />}
-            {t('sec_logout_all_confirm')}
-          </button>
-          <button className="btn-ghost" disabled={busy} onClick={() => setConfirming(false)}>
-            {t('cancel')}
-          </button>
-        </div>
-      )}
-      {error && <p className="mt-2 text-xs text-red-warn" role="alert">{error}</p>}
-    </div>
-  );
-}
-
-function ChangePassword({ t }) {
-  const [open, setOpen] = useState(false);
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [again, setAgain] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
-
-  const submit = async () => {
-    setMsg(null);
-    if (next.length < 8) return setMsg({ bad: true, text: t('pw_too_short') });
-    if (next !== again) return setMsg({ bad: true, text: t('pw_mismatch') });
-    setBusy(true);
-    try {
-      const { data } = await api.post('/api/auth/change-password', {
-        current_password: current, new_password: next,
-      });
-      // The server ends every other session on a change; say so in the
-      // reader's language rather than echoing its German note.
-      setMsg({ bad: false, text: data.other_sessions_ended
-        ? `${t('pw_changed')} ${t('sec_pw_others_signed_out')}`
-        : t('pw_changed') });
-      setCurrent(''); setNext(''); setAgain('');
-    } catch (e) {
-      setMsg({ bad: true, text: e?.response?.data?.detail || t('generic_error') });
-    } finally { setBusy(false); }
-  };
-
-  return (
-    <div className="pt-4 border-t border-sm-border" data-testid="change-password">
-      {!open ? (
-        <button className="btn-ghost w-full" onClick={() => setOpen(true)}
-                data-testid="change-password-open">
-          <KeyRound size={14} /> {t('pw_change')}
-        </button>
-      ) : (
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-ink">{t('pw_change')}</p>
-          {[['pw-current', t('pw_current'), current, setCurrent, 'current-password'],
-            ['pw-new', t('pw_new'), next, setNext, 'new-password'],
-            ['pw-again', t('pw_repeat'), again, setAgain, 'new-password']].map(
-            ([id, label, val, set, ac]) => (
-              <div key={id}>
-                <label htmlFor={id} className="block text-xs font-medium text-ink-soft mb-1">
-                  {label}
-                </label>
-                <input id={id} type="password" autoComplete={ac} className="sm-input w-full"
-                       value={val} onChange={(e) => set(e.target.value)}
-                       data-testid={id} />
-              </div>
-            ))}
-          {msg && (
-            <p className={`text-xs ${msg.bad ? 'text-red-warn' : 'text-green-text'}`}
-               data-testid="change-password-msg">{msg.text}</p>
-          )}
-          <div className="flex gap-2">
-            <button className="btn-primary flex-1" disabled={busy || !current || !next}
-                    onClick={submit} data-testid="change-password-submit">
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
-              {t('btn_save')}
-            </button>
-            <button className="btn-ghost" onClick={() => { setOpen(false); setMsg(null); }}>
-              {t('cancel')}
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

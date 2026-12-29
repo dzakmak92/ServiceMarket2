@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import NumberField from '../../components/NumberField';
@@ -20,11 +20,15 @@ import { fmtEur0 as fmtEur, fmtEur as fmtEur2, fmtNum as fmtNumRaw } from '../..
 
 import {
   Loader2, AlertTriangle, ArrowLeft, TrendingUp,
-  RefreshCw, Coins, Pencil, RotateCcw, Check, Search, X, Package, History, Plus,
+  RefreshCw, Coins, Pencil, RotateCcw, Check, Search, X, Package, History, Plus, Lock, UserRound,
 } from 'lucide-react';
 import { searchJobs, jobOfInst, cleanLabel } from './estimateCardLogic';
 import { anfDraftId, anfrageDraft, canPrefill, priceState, grossRange } from './anfragen/anfragenLogic';
 import { rangeText } from './anfragen/format';
+import { useWide, Tag, Btn, TINT } from './arbeit/ui';
+import KalkOverview from './kalk/KalkOverview';
+import { StepStrip } from './kalk/ui';
+import { customerName } from './kalk/kalkLogic';
 
 /* The estimator writes hours and square metres with one decimal;
    money.js defaults to none. */
@@ -52,7 +56,20 @@ function rememberRecent(jobKeys) {
   try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* privat oder voll */ }
 }
 
+/* Desktop (≥ 1024 px) at a bare `/estimate`: the list of calculations
+   (design screen 05). Any query — ?job=, ?customer=, ?into=, ?draft= … —
+   and every phone still go through the calculator's doorway below, as
+   before. Two components, so the calculator mounts fresh (and reads its
+   URL afresh) when a calculation is opened from the list. */
 export default function EstimatePage() {
+  const wide = useWide();
+  const { trade = '' } = useParams();
+  const { search } = useLocation();
+  if (wide && !trade && !search) return <KalkOverview />;
+  return <EstimateWorkspace wide={wide} />;
+}
+
+function EstimateWorkspace({ wide }) {
   const { t, lang } = useLang();
   // Entered from a job or from the quote form, the target is already known.
   // Making the pro pick it again from a list they just came from is the kind
@@ -450,6 +467,8 @@ export default function EstimatePage() {
      cards, a match in another trade is a row that goes there, and the query
      stays so the template is waiting when you arrive. `null` is no search. */
   const [searchOpen, setSearchOpen] = useState(false);
+  /* Desktop catalogue: the trades behind "Weitere Gewerke" shown. */
+  const [moreOpen, setMoreOpen] = useState(false);
   const [query, setQuery] = useState('');
   const found = useMemo(() => (query.trim() ? searchJobs(jobs, query) : null), [jobs, query]);
   const foundHere = useMemo(
@@ -641,8 +660,8 @@ export default function EstimatePage() {
     setCurrentDraft(estDraftId.current);
   };
 
-  const onSelectionChange = (positions, total, unpriced) => {
-    const sel = { positions, total, unpriced };
+  const onSelectionChange = (positions, total, unpriced, n) => {
+    const sel = { positions, total, unpriced, n: n || 0 };
     setSelection(sel);
     selRef.current = sel;
     persist();
@@ -999,6 +1018,300 @@ export default function EstimatePage() {
     );
   }
 
+  /* The pieces both layouts show (phone list, desktop editor). */
+  const anfrageEl = (
+    <>
+      {trade && anfrage && (
+          <AnfrageBanner a={anfrage} live={anfLive} t={t}
+                         priced={!!anfKeyRef.current && restoredDraft?.id === anfDraftId(targetJob)} />
+        )}
+    </>
+  );
+  const restoredEl = (
+    <>
+      {trade && restoredShown && restoredShown === restoredDraft?.id
+          && !(anfrage && restoredDraft?.id === anfDraftId(targetJob)) && (
+          <div className="mb-3 flex items-center gap-2 rounded-[12px] border border-teal/30
+                          bg-teal/[.06] px-3 py-2" data-testid="estimate-restored" role="status">
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-bold text-ink">{t('est_restored')}</p>
+              <p className="text-[11px] text-ink-muted">{t('est_restored_hint')}</p>
+            </div>
+            <button type="button" onClick={discard} data-testid="estimate-discard"
+                    className="shrink-0 min-h-[36px] rounded-[10px] border border-sm-border
+                               bg-paper px-3 text-[12px] font-bold text-red-warn">
+              {t('est_discard')}
+            </button>
+            <button type="button" onClick={() => setRestoredShown(null)}
+                    aria-label={t('ui_close')} data-testid="estimate-restored-close"
+                    className="shrink-0 min-h-[36px] min-w-[36px] rounded-[10px] text-ink-muted">
+              <X size={15} aria-hidden="true" className="mx-auto" />
+            </button>
+          </div>
+        )}
+    </>
+  );
+  const pickerEl = (
+    <>
+      {picker && (
+          <CustomerPicker t={t} lang={lang} current={customer}
+                          title={picker.run ? t('cp_for_quote') : undefined}
+                          onClose={() => setPicker(null)}
+                          onNone={picker.run ? () => { const { run } = picker; setPicker(null); run(null); } : undefined}
+                          onPick={(c) => {
+                            const { run } = picker;
+                            setCustomer(c); setPicker(null);
+                            if (run) run(c);
+                          }} />
+        )}
+    </>
+  );
+  const errorEl = (
+    <>
+      {error && (
+          <div className="card mb-3 flex items-start gap-2 text-sm text-red-warn" data-testid="estimate-error">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
+          </div>
+        )}
+    </>
+  );
+  const targetEl = (
+    <>
+      {(intoQuote || nachtrag) && (
+          <div className="card mb-3 text-sm text-ink" data-testid="estimate-target">
+            <p className="font-semibold">{t(intoQuote ? 'est_into_banner' : 'est_nachtrag_banner')}</p>
+            {nachtrag && (
+              <label className="mt-2 flex items-start gap-2 text-[13px] cursor-pointer">
+                <input type="checkbox" className="h-4 w-4 accent-teal mt-0.5" checked={sameSite}
+                       onChange={(e) => setSameSite(e.target.checked)}
+                       data-testid="estimate-same-site" />
+                <span>
+                  <span className="text-ink">{t('est_same_site')}</span>
+                  <span className="block text-[11.5px] text-ink-muted">{t('est_same_site_hint')}</span>
+                </span>
+              </label>
+            )}
+          </div>
+        )}
+    </>
+  );
+  const noticeEl = (
+    <>
+      {notice && (
+          <div className="card mb-3 text-sm text-ink flex items-center justify-between gap-3"
+               data-testid="estimate-notice">
+            <span>{notice}</span>
+            {createdQuote && (
+              <Link to="/quotes" className="btn-secondary shrink-0 text-xs py-1 px-3">
+                {t('est_to_quotes')}
+              </Link>
+            )}
+          </div>
+        )}
+    </>
+  );
+  const createdEl = (
+    <>
+      {created && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 bg-ink/40 animate-scrim-in"
+             role="dialog" aria-modal="true" data-testid="estimate-created">
+          <div className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-xl text-center animate-dialog-in">
+            <SuccessCheck />
+            <p className="font-headings font-bold text-ink text-[17px]">
+              {t('est_created_title')}
+            </p>
+            <p className="text-[14px] text-ink-muted mt-1.5">
+              {[created.number,
+                Number(created.vat) > 0
+                  ? t('est_created_gross', { n: fmtEur(created.net),
+                                             g: fmtEur(created.gross) })
+                  : t('est_created_net', { v: fmtEur(created.net) })]
+                .filter(Boolean).join(' · ')}
+            </p>
+            <button type="button" onClick={() => navigate('/quotes')}
+                    data-testid="estimate-created-go"
+                    className="w-full min-h-[46px] mt-4 rounded-xl bg-teal text-paper
+                               font-bold text-[14px]">
+              {t('est_created_go')}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+  const accuracyEl = (
+    <AccuracyCard data={accuracy} open={showAccuracy}
+                            onToggle={() => setShowAccuracy((o) => !o)}
+                            onRecalibrate={recalibrate} calibrating={calibrating} />
+  );
+  const packagesEl = (wrap) => (
+    <PackagesRow t={t} packages={packages || []} wrap={wrap}
+                 recent={recent.map((k) => jobs.find((j) => j.key === k)).filter(Boolean)}
+                 canSave={selection.positions.length > 0 || selection.unpriced > 0}
+                 onSave={savePackage} onOpen={openPackage} onDelete={deletePackage}
+                 onRecent={openRecent} />
+  );
+
+  /* What the cards get in both layouts. */
+  const cardProps = {
+    jobs: visible, sections, vat: meta?.vat,
+    hourly: meta?.hourly_rate || null, market: meta?.market_rates || null,
+    match: foundCards, allJobs: jobs, trade, tradeLabels, addRequest,
+    lang, quoting: creating, onQuote: createMultiQuote,
+    /* Appending to a draft merges with lines the bar cannot see: no
+       one-visit or Ausführungszeit lever there. */
+    levers: !intoQuote,
+    quoteLabel: intoQuote ? t('est_into_cta') : nachtrag ? t('est_nachtrag_cta') : null,
+    /* Desk and phone mount the cards in different places, so crossing
+       1024 px (an iPad turned, a window resized) mounts them anew. Once the
+       cards have reported, seed them from what is on screen; the restored
+       draft only on a fresh start (a new restore token resets `reported`).
+       Seeding from the draft again would bring back an older version and
+       the next report would overwrite or delete the saved draft. */
+    initialPicked: (reported.current ? pickedRef.current : restoredDraft?.payload?.picked) || null,
+    initialMeta: (reported.current ? metaRef.current : restoredDraft?.payload?.meta) || null,
+    onPickedChange, priceNotice, reprice, onSelection: onSelectionChange,
+  };
+
+  /* ── Desktop (≥ 1024 px): the editor of design screen 06 ─────────────
+     Head (what, for whom, where it stands), the strip of steps, the
+     banners, then catalogue | positions | price (EstimateCards, desk). The
+     state, the handlers and the URL params are the ones above; only the
+     arrangement differs from the phone list below. Folierung keeps its own
+     calculator. */
+  if (wide && trade) {
+    const picked = pickedRef.current || {};
+    const keys = Object.keys(picked);
+    const firstJob = keys.length ? jobs.find((j) => j.key === jobOfInst(keys[0])) : null;
+    const nPos = selection.n || keys.length;
+    const title = firstJob
+      ? `${firstJob.label || firstJob.label_de}${nPos > 1 ? ` + ${nPos - 1}` : ''}`
+      : t('rsk_new_title');
+    const cust = customer ? customerName(customer) : '';
+    const where = customer ? [customer.postal_code, customer.city].filter(Boolean).join(' ') : '';
+    const tradeNames = [...new Set(keys.map((k) => jobs.find((j) => j.key === jobOfInst(k))?.trade)
+      .filter(Boolean))].map((k) => tradeLabels[k] || k);
+    const ownTrades = (meta?.trades || []).filter((x) => x.key === trade);
+    const nTemplates = jobs.filter((j) => j.trade === trade).length;
+    const steps = [
+      anfrage || targetJob
+        ? { key: 'anfrage', state: 'done', kicker: t('rsk_k_done'), label: t('rsk_s_anfrage'),
+            sub: anfrage ? [anfrage.number, anfrage.name].filter(Boolean).join(' · ') : t('rsk_job_linked') }
+        : { key: 'anfrage', state: 'opt', kicker: t('rsk_k_none'), label: t('rsk_s_anfrage'), sub: '–' },
+      { key: 'kalk', state: 'now', kicker: t('rsk_k_now'), label: t('rsk_s_kalk'),
+        sub: !nPos ? t('rsk_k_empty') : selection.unpriced
+          ? t('rsk_k_qty', { n: nPos, m: selection.unpriced })
+          : nPos === 1 ? t('rsk_k_pos_one') : t('rsk_k_pos', { n: nPos }) },
+      { key: 'angebot', state: 'next', kicker: t('rsk_k_next'), label: t('rsk_s_angebot'),
+        sub: intoQuote ? t('rsk_k_into') : nachtrag ? t('rsk_k_nachtrag') : t('rsk_k_take') },
+      { key: 'auftrag', state: nachtrag ? 'done' : 'next', kicker: t(nachtrag ? 'rsk_k_running' : 'rsk_k_later'),
+        label: t('rsk_s_auftrag'), sub: '–' },
+      { key: 'rechnung', state: 'next', kicker: t('rsk_k_later'), label: t('rsk_s_rechnung'), sub: '–' },
+    ];
+    const catalogHead = (
+      <>
+        {tradeList.length > 1 && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('est_pick_trade')}
+               data-testid="estimate-trade-row">
+            {[...primaryTrades, ...(moreOpen || moreTrades.some((x) => x.key === trade) ? moreTrades : [])].map((tr) => (
+              <button key={tr.key} type="button" onClick={() => switchTrade(tr.key)}
+                      aria-pressed={tr.key === trade} data-testid={`estimate-trade-${tr.key}`}
+                      className={`h-7 px-2.5 rounded-full text-[12px] font-semibold border ${
+                        tr.key === trade ? 'bg-teal text-paper border-teal' : 'bg-paper text-ink border-[#e6d6b8] hover:border-[#9c8866]'}`}>
+                {tr.label}
+              </button>
+            ))}
+            {moreTrades.length > 0 && !moreTrades.some((x) => x.key === trade) && (
+              <button type="button" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen}
+                      data-testid="estimate-trade-more"
+                      className="h-7 px-1.5 text-[12px] font-semibold text-teal">
+                {moreOpen ? t('est_fewer_trades') : `${t('est_more_trades')} (${moreTrades.length})`}
+              </button>
+            )}
+          </div>
+        )}
+        <label className="flex items-center gap-2 h-[34px] pl-2.5 rounded-[9px] bg-paper focus-within:outline focus-within:outline-2 focus-within:outline-teal"
+               style={{ border: '1px solid #9c8866' }}>
+          <Search size={15} className="shrink-0 text-ink-muted" aria-hidden="true" />
+          <input type="search" value={query}
+                 onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); }}
+                 onKeyDown={(e) => { if (e.key === 'Escape') closeSearch(); }}
+                 placeholder={t('rsk_cat_search')} aria-label={t('est_search_ph')}
+                 enterKeyHint="search" autoComplete="off" spellCheck={false}
+                 className="flex-1 min-w-0 bg-transparent outline-none text-[13.5px] text-ink placeholder:text-ink-muted [&::-webkit-search-cancel-button]:hidden"
+                 data-testid="estimate-search-input" />
+          {query && (
+            <button type="button" onClick={closeSearch} aria-label={t('est_search_clear')}
+                    className="shrink-0 w-8 h-8 grid place-items-center text-ink-muted hover:text-ink"
+                    data-testid="estimate-search-clear">
+              <X size={15} />
+            </button>
+          )}
+        </label>
+        <p className="flex items-start gap-1.5 rounded-md px-2 py-[5px] text-[11.5px] leading-[15px] font-semibold text-teal-deep"
+           style={{ background: TINT }} data-testid="rsk-trade-lock">
+          <Lock size={13} className="shrink-0 mt-px" aria-hidden="true" />
+          {t('rsk_lock', { trade: (ownTrades[0]?.label || tradeLabels[trade] || trade), n: nTemplates })}
+        </p>
+        {packagesEl(true)}
+      </>
+    );
+    return (
+      <div className="min-h-screen bg-cream pb-12" data-testid="rsk-workspace">
+        <div className="px-6 xl:px-8 py-5 max-w-[1500px] mx-auto">
+          <button type="button" onClick={() => leave('/estimate')} data-testid="estimate-back"
+                  className="inline-flex items-center gap-1.5 h-8 -ml-1 px-1 text-[13px] font-semibold text-teal hover:text-teal-deep">
+            <ArrowLeft size={15} aria-hidden="true" />{t('rsk_all_calcs')}
+          </button>
+          <div className="flex items-start gap-4 mt-1 mb-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Tag tone={nPos ? 'info' : 'muted'} testid="rsk-tag">
+                  {t('rsk_tag_calc', { s: t(nPos ? 'rsk_tag_open' : 'rsk_tag_new') })}
+                </Tag>
+                <span className="text-[13px] text-ink-muted">
+                  {[tradeNames.join(' + ') || tradeLabels[trade],
+                    estDraftId.current ? t('rsk_autosaved') : null].filter(Boolean).join(' · ')}
+                </span>
+              </div>
+              <h1 className="mt-1.5 font-headings font-bold text-[28px] leading-tight text-ink truncate" data-testid="rsk-title">
+                {title}
+              </h1>
+              <p className="mt-1 text-[14px] text-ink-muted truncate" data-testid="estimate-customer">
+                {cust ? <span className="text-ink font-semibold">{cust}</span> : t('cp_nobody')}
+                {where && ` · ${where}`}
+                {anfrage && ` · ${t('rsk_from_enquiry', { n: anfrage.number || '' })}`}
+              </p>
+            </div>
+            <Btn onClick={() => setPicker({ run: null })} data-testid="estimate-customer-pick" className="shrink-0 mt-1">
+              <UserRound size={16} aria-hidden="true" />{customer ? t('rsk_customer_change') : t('job_cust_pick')}
+            </Btn>
+          </div>
+          <StepStrip steps={steps} testid="rsk-steps" />
+          <div className="mt-3 [&>div]:mb-3">
+            {anfrageEl}
+            {restoredEl}
+            {pickerEl}
+            {errorEl}
+            {targetEl}
+            {noticeEl}
+          </div>
+          <div className="mt-1">
+            {!anfrageReady ? (
+              <div className="flex justify-center py-10" data-testid="estimate-anfrage-loading">
+                <Loader2 size={22} className="text-teal animate-spin" />
+              </div>
+            ) : (
+              <EstimateCards {...cardProps} key={restoreToken} only={null} desk
+                             catalogHead={catalogHead} asideBottom={accuracyEl} />
+            )}
+          </div>
+        </div>
+        {createdEl}
+      </div>
+    );
+  }
+
   /* White, not the app's cream. The ring's unselected wedges are a cool
      near-white; on cream they measure 1.01:1 against the page, so the fill
      does nothing and the shape is carried entirely by a 1 px hairline. That is
@@ -1092,81 +1405,14 @@ export default function EstimatePage() {
           <CustomerBar customer={customer} t={t}
                        onPick={() => setPicker({ run: null })} />
         )}
-        {trade && anfrage && (
-          <AnfrageBanner a={anfrage} live={anfLive} t={t}
-                         priced={!!anfKeyRef.current && restoredDraft?.id === anfDraftId(targetJob)} />
-        )}
-        {trade && restoredShown && restoredShown === restoredDraft?.id
-          && !(anfrage && restoredDraft?.id === anfDraftId(targetJob)) && (
-          <div className="mb-3 flex items-center gap-2 rounded-[12px] border border-teal/30
-                          bg-teal/[.06] px-3 py-2" data-testid="estimate-restored" role="status">
-            <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-bold text-ink">{t('est_restored')}</p>
-              <p className="text-[11px] text-ink-muted">{t('est_restored_hint')}</p>
-            </div>
-            <button type="button" onClick={discard} data-testid="estimate-discard"
-                    className="shrink-0 min-h-[36px] rounded-[10px] border border-sm-border
-                               bg-paper px-3 text-[12px] font-bold text-red-warn">
-              {t('est_discard')}
-            </button>
-            <button type="button" onClick={() => setRestoredShown(null)}
-                    aria-label={t('ui_close')} data-testid="estimate-restored-close"
-                    className="shrink-0 min-h-[36px] min-w-[36px] rounded-[10px] text-ink-muted">
-              <X size={15} aria-hidden="true" className="mx-auto" />
-            </button>
-          </div>
-        )}
-        {trade && (
-          <PackagesRow t={t} packages={packages || []}
-                       recent={recent.map((k) => jobs.find((j) => j.key === k)).filter(Boolean)}
-                       canSave={selection.positions.length > 0 || selection.unpriced > 0}
-                       onSave={savePackage} onOpen={openPackage} onDelete={deletePackage}
-                       onRecent={openRecent} />
-        )}
-        {picker && (
-          <CustomerPicker t={t} lang={lang} current={customer}
-                          title={picker.run ? t('cp_for_quote') : undefined}
-                          onClose={() => setPicker(null)}
-                          onNone={picker.run ? () => { const { run } = picker; setPicker(null); run(null); } : undefined}
-                          onPick={(c) => {
-                            const { run } = picker;
-                            setCustomer(c); setPicker(null);
-                            if (run) run(c);
-                          }} />
-        )}
+        {anfrageEl}
+        {restoredEl}
+        {trade && packagesEl(false)}
+        {pickerEl}
 
-        {error && (
-          <div className="card mb-3 flex items-start gap-2 text-sm text-red-warn" data-testid="estimate-error">
-            <AlertTriangle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
-          </div>
-        )}
-        {(intoQuote || nachtrag) && (
-          <div className="card mb-3 text-sm text-ink" data-testid="estimate-target">
-            <p className="font-semibold">{t(intoQuote ? 'est_into_banner' : 'est_nachtrag_banner')}</p>
-            {nachtrag && (
-              <label className="mt-2 flex items-start gap-2 text-[13px] cursor-pointer">
-                <input type="checkbox" className="h-4 w-4 accent-teal mt-0.5" checked={sameSite}
-                       onChange={(e) => setSameSite(e.target.checked)}
-                       data-testid="estimate-same-site" />
-                <span>
-                  <span className="text-ink">{t('est_same_site')}</span>
-                  <span className="block text-[11.5px] text-ink-muted">{t('est_same_site_hint')}</span>
-                </span>
-              </label>
-            )}
-          </div>
-        )}
-        {notice && (
-          <div className="card mb-3 text-sm text-ink flex items-center justify-between gap-3"
-               data-testid="estimate-notice">
-            <span>{notice}</span>
-            {createdQuote && (
-              <Link to="/quotes" className="btn-secondary shrink-0 text-xs py-1 px-3">
-                {t('est_to_quotes')}
-              </Link>
-            )}
-          </div>
-        )}
+        {errorEl}
+        {targetEl}
+        {noticeEl}
 
         <>
             <JobPicker jobs={visible}
@@ -1223,30 +1469,8 @@ export default function EstimatePage() {
                            <Loader2 size={22} className="text-teal animate-spin" />
                          </div>
                        ) : trade ? (
-                         <EstimateCards jobs={visible}
-                                        sections={sections}
-                                        vat={meta?.vat}
-                                        hourly={meta?.hourly_rate || null}
-                                        market={meta?.market_rates || null}
-                                        only={found ? null : dial ? openGroup : null}
-                                        match={foundCards}
-                                        allJobs={jobs} trade={trade}
-                                        tradeLabels={tradeLabels}
-                                        addRequest={addRequest}
-                                        lang={lang} quoting={creating}
-                                        onQuote={createMultiQuote}
-                                        /* Appending to a draft merges with lines the
-                                           bar cannot see: no one-visit or
-                                           Ausführungszeit lever there. */
-                                        levers={!intoQuote}
-                                        quoteLabel={intoQuote ? t('est_into_cta')
-                                          : nachtrag ? t('est_nachtrag_cta') : null}
-                                        key={restoreToken}
-                                        initialPicked={restoredDraft?.payload?.picked || null}
-                                        initialMeta={restoredDraft?.payload?.meta || null}
-                                        onPickedChange={onPickedChange}
-                                        priceNotice={priceNotice} reprice={reprice}
-                                        onSelection={onSelectionChange} />
+                         <EstimateCards {...cardProps} key={restoreToken}
+                                        only={found ? null : dial ? openGroup : null} />
                        ) : null} />
             {/* The learned-rates card is off this screen. It is an expert
                 tool — a list of the hourly and unit rates the app has inferred
@@ -1265,9 +1489,7 @@ export default function EstimatePage() {
                 Accuracy stays. It answers "should I trust this number", which
                 is a question about the thing the screen just produced. */}
             <div className="mt-6">
-              <AccuracyCard data={accuracy} open={showAccuracy}
-                            onToggle={() => setShowAccuracy((o) => !o)}
-                            onRecalibrate={recalibrate} calibrating={calibrating} />
+              {accuracyEl}
             </div>
         </>
       </div>
@@ -1275,31 +1497,7 @@ export default function EstimatePage() {
       {/* The quote exists. Said here rather than by arriving somewhere new,
           because "did that work?" is the question, and a screen you did not
           ask for is not an answer to it. */}
-      {created && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 bg-ink/40 animate-scrim-in"
-             role="dialog" aria-modal="true" data-testid="estimate-created">
-          <div className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-xl text-center animate-dialog-in">
-            <SuccessCheck />
-            <p className="font-headings font-bold text-ink text-[17px]">
-              {t('est_created_title')}
-            </p>
-            <p className="text-[14px] text-ink-muted mt-1.5">
-              {[created.number,
-                Number(created.vat) > 0
-                  ? t('est_created_gross', { n: fmtEur(created.net),
-                                             g: fmtEur(created.gross) })
-                  : t('est_created_net', { v: fmtEur(created.net) })]
-                .filter(Boolean).join(' · ')}
-            </p>
-            <button type="button" onClick={() => navigate('/quotes')}
-                    data-testid="estimate-created-go"
-                    className="w-full min-h-[46px] mt-4 rounded-xl bg-teal text-paper
-                               font-bold text-[14px]">
-              {t('est_created_go')}
-            </button>
-          </div>
-        </div>
-      )}
+      {createdEl}
     </div>
   );
 }
@@ -1413,7 +1611,7 @@ function Chip({ active, onClick, children }) {
  *  templates of its last quotes, each one tap from the calculation; and
  *  "Als Paket speichern" for what is ticked now. Nothing at all while there
  *  is nothing to offer. */
-function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, onRecent }) {
+function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, onRecent, wrap = false }) {
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1429,16 +1627,17 @@ function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, o
     if (done) { setNaming(false); setName(''); }
   };
   return (
-    <div className="mb-3 space-y-1.5" data-testid="estimate-packages">
+    <div className={wrap ? 'space-y-1.5' : 'mb-3 space-y-1.5'} data-testid="estimate-packages">
       {packages.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className={`flex items-center gap-1.5 pb-0.5 ${wrap ? 'flex-wrap' : 'overflow-x-auto'}`}>
           <span className="shrink-0 flex items-center gap-1 text-[10px] font-extrabold uppercase
                            tracking-[.06em] text-ink-muted">
             <Package size={12} aria-hidden="true" /> {t('est_pkg_mine')}
           </span>
           {packages.map((p) => (
-            <span key={p.id} className={`${chip} border-teal/35 bg-paper text-teal pr-1`}>
+            <span key={p.id} className={`${chip} border-teal/35 bg-paper text-teal pr-1 max-w-full`}>
               <button type="button" onClick={() => onOpen(p)} data-testid={`estimate-pkg-${p.id}`}
+                      className="min-w-0 truncate"
                       title={t('est_pkg_open_hint', { n: p.positions.length })}>
                 {p.name} <span className="font-semibold text-ink-muted">· {p.positions.length}</span>
               </button>
@@ -1452,7 +1651,7 @@ function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, o
         </div>
       )}
       {recent.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className={`flex items-center gap-1.5 pb-0.5 ${wrap ? 'flex-wrap' : 'overflow-x-auto'}`}>
           <span className="shrink-0 flex items-center gap-1 text-[10px] font-extrabold uppercase
                            tracking-[.06em] text-ink-muted">
             <History size={12} aria-hidden="true" /> {t('est_recent')}
@@ -1460,8 +1659,8 @@ function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, o
           {recent.map((j) => (
             <button key={j.key} type="button" onClick={() => onRecent(j.key)}
                     data-testid={`estimate-recent-${j.key}`}
-                    className={`${chip} border-sm-border bg-paper text-ink`}>
-              <Plus size={11} aria-hidden="true" /> {j.label || j.label_de}
+                    className={`${chip} border-sm-border bg-paper text-ink max-w-full`}>
+              <Plus size={11} aria-hidden="true" className="shrink-0" /> <span className="truncate">{j.label || j.label_de}</span>
             </button>
           ))}
         </div>

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import api from '../../../api/client';
 import { dayKey } from '../../../utils/schedule';
-import { Loader2, CalendarDays, AlertCircle, Users, Link2 } from 'lucide-react';
+import { planRows } from '../arbeit/phasen/phasenLogic';
+import { Loader2, CalendarDays, AlertCircle, Users } from 'lucide-react';
 import Gantt from 'frappe-gantt';
 import { useLang } from '../../../contexts/LangContext';
 import '../../../vendor/frappe-gantt.css';
@@ -39,6 +40,16 @@ export default function GanttTab({ projectId, t }) {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+  /* After a drag: the stored tasks again, without the loading state (the
+     chart stays on screen and is redrawn from them). Read through a ref so
+     the chart effect does not depend on a function made anew each render. */
+  const refreshRef = useRef(null);
+  refreshRef.current = async () => {
+    try {
+      const { data } = await api.get(`/api/jobs/${projectId}/tasks`);
+      setTasks(data.tasks || []);
+    } catch { /* the drag itself is saved; the old bars stay */ }
+  };
 
   // Map our tasks → frappe-gantt format. Fall back to spreading any
   // un-dated tasks across the next 30 days so the timeline isn't empty.
@@ -50,15 +61,14 @@ export default function GanttTab({ projectId, t }) {
 
     if (tasks.length === 0) return;
 
+    /* A task stores only its end day (`due_date`). The bar of a dated task
+       runs from the day after the previous task ends, the same rule as the
+       Bauzeitplan in Projekte; an undated task gets a short placeholder bar. */
     const today = new Date();
-    const fallbackStart = new Date(today);
-    const gTasks = tasks.map((tk, i) => {
-      const start = tk.start_at
-        ? new Date(tk.start_at)
-        : (() => { const d = new Date(fallbackStart); d.setDate(today.getDate() + i * 2); return d; })();
-      const end = tk.due_at
-        ? new Date(tk.due_at)
-        : (() => { const d = new Date(start); d.setDate(start.getDate() + 2); return d; })();
+    const rows = planRows(tasks, null);
+    const gTasks = rows.map(({ task: tk, from, to }, i) => {
+      const start = from || (() => { const d = new Date(today); d.setDate(today.getDate() + i * 2); return d; })();
+      const end = to || (() => { const d = new Date(start); d.setDate(start.getDate() + 2); return d; })();
       return {
         id: tk.id,
         name: tk.title,
@@ -94,11 +104,15 @@ export default function GanttTab({ projectId, t }) {
         on_date_change: async (task, start, end) => {
           // Persist the new dates
           try {
+            // Only the end day is stored; the start follows the task before.
             await api.patch(`/api/jobs/${projectId}/tasks/${task.id}`, {
-              start_at: new Date(start).toISOString(),
-              due_at: new Date(end).toISOString(),
+              due_date: isoDay(new Date(new Date(end).getTime() - 1000)),
             });
           } catch (e) { console.error('failed to save date', e); }
+          /* Draw what is stored: a phase has no start of its own (it starts
+             when the one before ends), so a moved start snaps back now,
+             not on the next visit. */
+          await refreshRef.current?.();
         },
       });
       // The library hard-codes its "Today" button text.

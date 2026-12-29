@@ -179,8 +179,11 @@ async def add_task(job_id: str, body: TaskIn, user: dict = Depends(get_current_u
 async def patch_task(job_id: str, task_id: str, body: TaskPatch,
                      user: dict = Depends(get_current_user)):
     try:
+        # due_date sent as null removes the date; other nulls change nothing.
+        clear = tuple(f for f in ("due_date",)
+                      if f in body.model_fields_set and getattr(body, f) is None)
         row = await repo.update_task(await require_pro_id(user), job_id, task_id,
-                                     body.model_dump(exclude_none=True))
+                                     body.model_dump(exclude_none=True), clear=clear)
     except LookupError as e:
         raise _nf(e)
     if not row:

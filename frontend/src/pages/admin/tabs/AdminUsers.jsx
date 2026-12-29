@@ -2,8 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
 import { Eye, Ban, Loader2 } from 'lucide-react';
-import AdminFilterBar from '../../../components/admin/AdminFilterBar';
 import AdminPagination from '../../../components/admin/AdminPagination';
+import { ACard, AdmHead, AdmToolbar, Loading } from '../ui';
 
 export default function AdminUsers({ flash }) {
   const { t } = useLang();
@@ -49,34 +49,35 @@ export default function AdminUsers({ flash }) {
   };
 
   return (
-    <div className="space-y-4">
-      <AdminFilterBar
+    <>
+      <AdmHead title={t('rsa_nav_users')} sub={t('rsa_users_sub')} />
+      <ACard className="p-0" testid="users-panel">
+      <AdmToolbar
+        t={t}
         filters={[
-          { key: 'role', label: 'Role', options: [
-            { value: 'all', label: 'All' },
-
-            { value: 'tradesperson', label: 'Tradespeople' },
+          { key: 'role', label: t('admin_th_role'), options: [
+            { value: 'all', label: t('rsa_all') },
+            { value: 'tradesperson', label: t('rsa_role_tradesperson') },
           ] },
         ]}
         values={filters}
         onChange={(k, v) => { setFilters({ ...filters, [k]: v }); setPage(1); }}
-        search={{ placeholder: 'Search name, email, city…', value: search, onChange: (v) => { setSearch(v); setPage(1); } }}
+        search={{ placeholder: t('rsa_search_users'), value: search, onChange: (v) => { setSearch(v); setPage(1); } }}
         showYear
         yearValue={year}
         onYearChange={(v) => { setYear(v); setPage(1); }}
-        totalLabel={`${total} users`}
+        totalLabel={t('rsa_n_users', { n: total })}
         onReset={() => { setFilters({ role: 'all' }); setSearch(''); setYear(null); setPage(1); }}
       />
-
-      <div className="admin-panel" data-testid="users-panel">
         {loading ? (
-          <div className="flex items-center justify-center py-10"><Loader2 size={24} className="text-teal animate-spin" /></div>
+          <Loading />
         ) : (
-          <div className="overflow-x-auto">
+          <div>
+            {users.length === 0 && <p className="acard-empty" data-testid="users-empty">{t('rsa_no_users')}</p>}
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>{t('name')}</th>
+                  <th>{t('rsa_th_business')}</th>
                   <th>{t('email')}</th>
                   <th>{t('admin_th_role')}</th>
                   <th>{t('admin_th_country')}</th>
@@ -88,9 +89,9 @@ export default function AdminUsers({ flash }) {
                 {users.map((u) => (
                   <React.Fragment key={u.id}>
                   <tr data-testid={`user-row-${u.id}`}>
-                    <td className="font-medium text-ink" data-label={t('name')}>{u.name}</td>
+                    <td data-label={t('name')}><b className="font-semibold">{u.business_name || u.name}</b>{u.business_name && <small className="block text-[12px] text-[color:var(--d-ink-2)]">{u.name}</small>}</td>
                     <td className="text-ink-soft truncate max-w-[200px]" data-label={t('email')}>{u.email}</td>
-                    <td data-label={t('admin_th_role')}><span className="admin-tag capitalize">{u.role}</span></td>
+                    <td data-label={t('admin_th_role')}><span className="admin-tag">{u.role === 'tradesperson' ? t('rsa_role_tradesperson') : u.role}</span></td>
                     <td className="text-ink-soft" data-label={t('admin_th_country')}>{u.country || '—'}</td>
                     <td data-label={t('admin_th_status')}>
                       <span className={`status-pill ${u.banned ? 'status-cancelled' : 'status-active'}`}>
@@ -119,7 +120,7 @@ export default function AdminUsers({ flash }) {
                     </td>
                   </tr>
                   {openId === u.id && (
-                    <tr className="bg-cream-soft" data-testid={`user-detail-${u.id}`}>
+                    <tr className="bg-[#fcf8f0]" data-testid={`user-detail-${u.id}`}>
                       <td colSpan="6" className="p-4">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                           <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_id')}</p><p className="text-ink font-mono text-xs">{u.id}</p></div>
@@ -147,7 +148,7 @@ export default function AdminUsers({ flash }) {
             />
           </div>
         )}
-      </div>
-    </div>
+      </ACard>
+    </>
   );
 }

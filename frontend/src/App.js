@@ -152,12 +152,18 @@ function AppShell() {
     return () => clearTimeout(id);
   }, [signedIn]);
   const location = useLocation();
+  /* From 1024 px a signed-in page gets the left sidebar and the top bar
+     instead of the Header; below that Header and MobileNav are unchanged.
+     Decided here rather than with CSS so only one of the two (and one
+     notification bell) is ever mounted. */
+  const desktop = useIsDesktop();
 
   const hideChrome =
     location.pathname === "/auth" ||
     location.pathname === "/onboarding" ||
-    location.pathname.startsWith("/admin") ||
-    location.pathname.startsWith("/prospector") ||
+    /* The Prospector sits in the sidebar shell on a desk; a phone keeps
+       its own header and bottom bar. */
+    (location.pathname.startsWith("/prospector") && !desktop) ||
     location.pathname.startsWith("/p/") ||
     location.pathname.startsWith("/sub/") ||
     location.pathname.startsWith("/accountant/") ||
@@ -172,11 +178,6 @@ function AppShell() {
     location.pathname === "/remove" ||
     location.pathname === "/avv";
   const showChrome = !!user && !hideChrome;
-  /* From 1024 px a signed-in page gets the left sidebar and the top bar
-     instead of the Header; below that Header and MobileNav are unchanged.
-     Decided here rather than with CSS so only one of the two (and one
-     notification bell) is ever mounted. */
-  const desktop = useIsDesktop();
   const withSidebar = showChrome && desktop;
   /* Replay what was captured offline as soon as the connection returns —
      only for the signed-in pro whose entries they are, and only on app

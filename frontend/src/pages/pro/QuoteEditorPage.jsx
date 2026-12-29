@@ -2,15 +2,19 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import api from '../../api/client';
-import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtEur0, fmtNum, fmtDate } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
 import QuoteDocumentPanel from '../../components/pro/QuoteDocumentPanel';
 import { groupTitles, oz } from '../../utils/quoteTitles';
+import SendQuoteSheet from '../../components/pro/SendQuoteSheet';
+import { useWide } from './arbeit/ui';
+import { counts, rawNet, lineNet } from './angebote/angeboteLogic';
+import LineFields from './angebote/LineFields';
+import EditorDesk from './angebote/EditorDesk';
 import {
-  ArrowLeft, Loader2, Plus, Trash2, Save, FileDown, Check, Ban,
-  AlertCircle, CalendarPlus, Pencil, Repeat, Copy, GitBranch, Calculator,
+  ArrowLeft, Loader2, Plus, Save, FileDown, Check, Ban,
+  AlertCircle, CalendarPlus, Pencil, Repeat, Copy, Calculator,
 } from 'lucide-react';
 
 
@@ -37,15 +41,9 @@ const CHIP = 'min-h-[38px] px-3 rounded-[10px] border text-[13px] font-semibold 
   + 'inline-flex items-center gap-1.5 disabled:opacity-50';
 const CHIP_PLAIN = 'border-sm-border bg-paper text-ink';
 
-/** Whether a line is in the price: the rule of the recalc_quote_totals
- *  trigger (migration 088). Deselected optional extras, Bedarfspositionen and
- *  alternatives not chosen are on the document as an offer, not in the sum. */
-const counts = (l) => (l.contingent ? false
-  : l.alt_group ? !!l.is_selected : !(l.is_optional && !l.is_selected));
-const rawNet = (l) => Number(l.qty || 0) * (1 + Number(l.waste_factor || 0))
-  * Number(l.unit_price || 0) * (1 - Number(l.discount_pct || 0) / 100);
-/** What one line contributes. */
-const lineNet = (l) => (counts(l) ? rawNet(l) : 0);
+/* Whether a line is in the price, and what it contributes (the rule of the
+   recalc_quote_totals trigger, migration 088): counts / rawNet / lineNet in
+   angebote/angeboteLogic.js, shared with the desk Akte. */
 
 /**
  * One quote, editable.
@@ -106,6 +104,28 @@ export default function QuoteEditorPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  /* Desk (≥ 1024 px, design 08): the Angebot as a document with its Akte.
+     The job (address, dates, Nachträge, invoices) and the letterhead are read
+     only for that view; nothing here writes to them. */
+  const wide = useWide();
+  const [job, setJob] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const jobId = quote?.job_id;
+  useEffect(() => {
+    if (!wide || !jobId) { setJob(null); return undefined; }
+    let live = true;
+    api.get(`/api/jobs/${jobId}`).then(({ data }) => { if (live) setJob(data); }).catch(() => { if (live) setJob(null); });
+    return () => { live = false; };
+  }, [wide, jobId, quote?.status]);
+  useEffect(() => {
+    if (!wide) return undefined;
+    let live = true;
+    api.get('/api/profile/pro').then(({ data }) => { if (live) setProfile(data || null); }).catch(() => {});
+    return () => { live = false; };
+  }, [wide]);
+  // The send sheet (WhatsApp, e-mail, link), as on the list.
+  const [sending, setSending] = useState(false);
+
   /* E25: a won quote for maintenance work (Thermenwartung, Kaminkehrung,
      Rasenmähen …) offers the recurring contract it implies. Asked only once
      the quote is accepted; the Wartungsverträge screen opens pre-filled. */
@@ -159,6 +179,11 @@ export default function QuoteEditorPage() {
       return next;
     });
     setDirty(true);
+  };
+
+  const removeLine = (i) => {
+    setLines((ls) => ls.filter((_, x) => x !== i));
+    setEditing(null); setDirty(true);
   };
 
   // A new line lands in the section it was added from, and opens straight
@@ -279,6 +304,23 @@ export default function QuoteEditorPage() {
     await load();
   });
 
+  /* Sending from the Akte, the list's path: with a customer link the sheet
+     opens and its choice marks the quote sent (POST /send, which also moves
+     a lead's job to "quoted"); a quote from before share links is sent
+     directly. */
+  const send = () => {
+    if (quote.share_token) { setSending(true); return; }
+    if (quote.status === 'draft') act('send');
+  };
+
+  // Angebot kopieren (calc_tool-17): a new draft with the same lines and
+  // terms, on the same job.
+  const duplicate = () => run('duplicate', async () => {
+    const { data } = await api.post(`/api/quotes/${quoteId}/duplicate`, {});
+    toast.success(t('quote_duplicated'));
+    navigate(`/quotes/${data.id}`);
+  });
+
   const openPdf = () => run('pdf', async () => {
     const r = await api.get(`/api/quotes/${quoteId}/pdf`, { responseType: 'blob' });
     const url = window.URL.createObjectURL(new Blob([r.data], { type: 'application/pdf' }));
@@ -315,6 +357,41 @@ export default function QuoteEditorPage() {
      older text, so this version is read-only and links to it instead. */
   const pending = quote.pending_revision_id;
   const editable = EDITABLE.includes(quote.status) && !pending;
+
+  const onDocError = (e) => setError(e?.response?.data?.detail || t('generic_error'));
+  const convertSheet = converting && (
+    <ConvertSheet
+      quote={quote}
+      onClose={() => setConverting(false)}
+      onDone={() => { setConverting(false); load(); }}
+    />
+  );
+
+  if (wide) {
+    return (
+      <>
+        <EditorDesk
+          t={t} quote={quote} lines={lines} sections={sections} job={job} profile={profile}
+          editing={editing} setEditing={setEditing} setLine={setLine} addLine={addLine}
+          addAlternative={addAlternative} removeLine={removeLine}
+          editable={editable} pending={pending} dirty={dirty} previewNet={previewNet}
+          busy={busy} error={error} contractOffer={contractOffer}
+          on={{
+            save, act, openPdf, duplicate, send,
+            convert: () => setConverting(true),
+            contract: () => navigate(`/recurring?from_quote=${quoteId}`),
+            append: () => navigate(`/estimate?into=${quoteId}&job=${quote.job_id}`),
+          }}
+          terms={<QuoteTerms quote={quote} t={t} onSaved={setQuote} onError={onDocError} />}
+          docPanel={<QuoteDocumentPanel quote={quote} t={t} onSaved={setQuote} onError={onDocError} />} />
+        {convertSheet}
+        {sending && (
+          <SendQuoteSheet q={quote} t={t} onClose={() => setSending(false)}
+                          onSend={(q) => { if (q.status === 'draft') act('send'); }} />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-cream pb-28">
@@ -498,121 +575,9 @@ export default function QuoteEditorPage() {
                       </div>
 
                       {open && (
-                        /* The fields sit on a tint of the brand teal so it is
-                           visible at a glance which parts of the row are the
-                           editable ones — the amount and the sentence above
-                           are computed, these five are typed. */
-                        <div className="px-3.5 pb-3.5 pt-1 space-y-2.5"
-                             data-testid={`quote-editor-fields-${i}`}>
-                          <label className="block">
-                            <span className="block text-[10px] font-extrabold uppercase
-                                             tracking-[.1em] text-ink-muted mb-1">
-                              {t('description')}
-                            </span>
-                            <input className="input text-sm w-full bg-teal/[.06] border-teal/25"
-                                   value={l.description || ''}
-                                   onChange={(e) => setLine(i, 'description', e.target.value)} />
-                          </label>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <label className="block">
-                              <span className="block text-[10px] font-extrabold uppercase
-                                               tracking-[.1em] text-ink-muted mb-1">{t('qty')}</span>
-                              <NumberField className="input text-sm w-full bg-teal/[.06] border-teal/25"
-                                           min={0} value={l.qty}
-                                           onChange={(v) => setLine(i, 'qty', v ?? '')} />
-                            </label>
-                            <label className="block">
-                              <span className="block text-[10px] font-extrabold uppercase
-                                               tracking-[.1em] text-ink-muted mb-1">{t('unit')}</span>
-                              <input className="input text-sm w-full bg-teal/[.06] border-teal/25"
-                                     value={l.unit || ''}
-                                     onChange={(e) => setLine(i, 'unit', e.target.value)} />
-                            </label>
-                            <label className="block">
-                              <span className="block text-[10px] font-extrabold uppercase
-                                               tracking-[.1em] text-ink-muted mb-1">
-                                {t('unit_price')}
-                              </span>
-                              <NumberField className="input text-sm w-full bg-teal/[.06] border-teal/25"
-                                           min={0} value={l.unit_price}
-                                           onChange={(v) => setLine(i, 'unit_price', v ?? '')} />
-                            </label>
-                            {/* The line discount had no control anywhere in the
-                                app before it had one here: it was in the blank
-                                line, in the preview arithmetic and in the save
-                                payload, so a quote could carry one and the pro
-                                could neither see why the figures did not
-                                multiply out nor remove it. */}
-                            <label className="block">
-                              <span className="block text-[10px] font-extrabold uppercase
-                                               tracking-[.1em] text-ink-muted mb-1">
-                                {t('line_discount_short')}
-                              </span>
-                              <NumberField className="input text-sm w-full bg-teal/[.06] border-teal/25"
-                                           min={0} max={100} title={t('line_discount')}
-                                           value={l.discount_pct}
-                                           data-testid={`quote-line-discount-${i}`}
-                                           onChange={(v) => setLine(i, 'discount_pct', v ?? '')} />
-                            </label>
-                          </div>
-                          {/* Verschnitt: 0.10 = 10 % extra material ordered.
-                              Below the four, because it is the one of the five
-                              that only some trades ever touch. */}
-                          <label className="block sm:w-1/4">
-                            <span className="block text-[10px] font-extrabold uppercase
-                                             tracking-[.1em] text-ink-muted mb-1">
-                              {t('waste_short')}
-                            </span>
-                            <NumberField className="input text-sm w-full bg-teal/[.06] border-teal/25"
-                                         min={0} max={1} title={t('waste_factor')}
-                                         value={l.waste_factor}
-                                         onChange={(v) => setLine(i, 'waste_factor', v ?? '')} />
-                          </label>
-                          <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-                            <label className="flex items-center gap-2 text-xs text-ink-muted">
-                              <input type="checkbox" checked={!!l.is_optional}
-                                     disabled={!!l.alt_group}
-                                     data-testid={`quote-editor-optional-toggle-${i}`}
-                                     onChange={(e) => setLine(i, 'is_optional', e.target.checked)} />
-                              {t('quote_line_optional')}
-                            </label>
-                            <label className="flex items-center gap-2 text-xs text-ink-muted">
-                              <input type="checkbox" checked={!!l.contingent}
-                                     disabled={!!l.alt_group}
-                                     data-testid={`quote-editor-contingent-toggle-${i}`}
-                                     onChange={(e) => setLine(i, 'contingent', e.target.checked)} />
-                              {t('quote_line_contingent')}
-                            </label>
-                            {quote.pricing_mode === 'regie' && (
-                              <label className="flex items-center gap-2 text-xs text-ink-muted">
-                                <input type="checkbox" checked={!!l.estimated}
-                                       data-testid={`quote-editor-estimated-toggle-${i}`}
-                                       onChange={(e) => setLine(i, 'estimated', e.target.checked)} />
-                                {t('quote_line_estimated')}
-                              </label>
-                            )}
-                            {!l.is_optional && !l.contingent && (
-                              <button type="button"
-                                      className="text-xs font-semibold text-teal flex items-center gap-1"
-                                      data-testid={`quote-editor-alt-add-${i}`}
-                                      onClick={() => addAlternative(i)}>
-                                <GitBranch size={13} />{t('quote_line_alt_add')}
-                              </button>
-                            )}
-                            {lines.length > 1 && (
-                              <button type="button"
-                                      className="text-xs font-semibold text-ink-muted
-                                                 hover:text-red-text flex items-center gap-1"
-                                      data-testid={`quote-editor-remove-${i}`}
-                                      onClick={() => {
-                                        setLines((ls) => ls.filter((_, x) => x !== i));
-                                        setEditing(null); setDirty(true);
-                                      }}>
-                                <Trash2 size={13} />{t('remove')}
-                              </button>
-                            )}
-                          </div>
-                        </div>
+                        <LineFields l={l} i={i} t={t} setLine={setLine} addAlternative={addAlternative}
+                                    removeLine={removeLine} canRemove={lines.length > 1}
+                                    regie={quote.pricing_mode === 'regie'} />
                       )}
                     </div>
                   );
@@ -701,11 +666,7 @@ export default function QuoteEditorPage() {
               lines and terms, on the same job. */}
           <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
                   disabled={!!busy} data-testid="quote-editor-duplicate"
-                  onClick={() => run('duplicate', async () => {
-                    const { data } = await api.post(`/api/quotes/${quoteId}/duplicate`, {});
-                    toast.success(t('quote_duplicated'));
-                    navigate(`/quotes/${data.id}`);
-                  })}>
+                  onClick={duplicate}>
             <Copy size={14} />{t('quote_duplicate')}
           </button>
           {['draft', 'sent', 'viewed', 'negotiating'].includes(quote.status) && (
@@ -774,13 +735,7 @@ export default function QuoteEditorPage() {
         </div>
       </div>
 
-      {converting && (
-        <ConvertSheet
-          quote={quote}
-          onClose={() => setConverting(false)}
-          onDone={() => { setConverting(false); load(); }}
-        />
-      )}
+      {convertSheet}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 
 const DocBlock = ({ label, status, url, onApprove, onReject, busy, t, allowMissing = false, onMissing }) => (
-  <div className="rounded-[12px] border border-sm-border p-4 bg-paper space-y-3">
+  <div className="rounded-[12px] border border-[color:var(--d-line)] p-4 bg-paper space-y-3">
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
         <FileText size={14} className="text-ink-soft" />
@@ -63,10 +63,11 @@ const DocBlock = ({ label, status, url, onApprove, onReject, busy, t, allowMissi
   </div>
 );
 
-export default function AdminVerifications({ flash }) {
+export default function AdminVerifications({ flash, embedded, onCount }) {
   const { t } = useLang();
   const [pros, setPros] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [busy, setBusy] = useState(null);
 
@@ -75,8 +76,14 @@ export default function AdminVerifications({ flash }) {
     try {
       const { data } = await api.get('/api/admin/verifications');
       setPros(data.pros || []);
+      setFailed(false);
+      onCount?.((data.pros || []).length);
+    } catch {
+      setFailed(true);
+      onCount?.(0);
     } finally { setLoading(false); }
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { fetchData(); }, []);
 
   const update = async (proId, body) => {
@@ -91,64 +98,38 @@ export default function AdminVerifications({ flash }) {
   };
 
   const detail = pros.find((p) => p.id === openId);
+  const st = (p, k) => p[`${k}_status`] || (p[`${k}_url`] ? 'pending' : 'missing');
 
-  if (loading) return <div className="flex items-center justify-center py-12"><Loader2 size={28} className="text-teal animate-spin" /></div>;
+  if (loading) return <div className="loadbox" role="status"><Loader2 size={16} className="animate-spin" /></div>;
+  if (failed) return <p className="errbox">{t('rsa_docs_error')}</p>;
+
+  /* One row per business with a document to check, in the waiting card of
+     Gewerke & Freigaben (design 24c). "Prüfen" opens the documents. */
+  const rows = pros.map((p) => (
+    <div key={p.id} className="q-item" data-testid={`verif-row-${p.id}`}>
+      <span className="ico-box doc"><FileText size={16} /></span>
+      <div className="min-w-0">
+        <b className="truncate">{p.business_name || p.user_name}{p.business_name && p.user_name ? ` · ${p.user_name}` : ''}</b>
+        <div className="meta">
+          {t('rsa_docs_check')}: {t('rsa_doc_licence')} {t(`verif_status_${st(p, 'licence')}`).toLowerCase()}
+          {' · '}{t('rsa_doc_insurance')} {t(`verif_status_${st(p, 'insurance')}`).toLowerCase()}
+          {' · '}{t('rsa_doc_meister')} {t(`verif_status_${st(p, 'meister')}`).toLowerCase()}
+          {p.user_country ? ` · ${p.user_country}` : ''}
+        </div>
+      </div>
+      <div className="qa">
+        <button type="button" className="btn secondary" onClick={() => setOpenId(p.id)} data-testid={`verif-view-${p.id}`}>
+          <Eye size={14} /> {t('rsa_check')}
+        </button>
+      </div>
+    </div>
+  ));
 
   return (
-    <div className="admin-panel" data-testid="verifications-panel">
-      <h2 className="font-headings font-bold text-ink text-xl mb-4">{t('admin_pro_verifications')}</h2>
-      {pros.length === 0 ? (
-        <p className="text-center text-ink-muted py-8">{t('admin_no_pending_v')}</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>{t('admin_th_pro')}</th>
-                <th>{t('admin_th_business')}</th>
-                <th>{t('admin_th_country')}</th>
-                <th>{t('verif_th_licence')}</th>
-                <th>{t('verif_th_insurance')}</th>
-                <th className="text-right">{t('admin_th_actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pros.map((p) => {
-                const ls = p.licence_status || (p.licence_url ? 'pending' : 'missing');
-                const is = p.insurance_status || (p.insurance_url ? 'pending' : 'missing');
-                return (
-                  <tr key={p.id} data-testid={`verif-row-${p.id}`}>
-                    <td className="font-medium text-ink">{p.user_name}</td>
-                    <td className="text-ink-soft">{p.business_name || '—'}</td>
-                    <td className="text-ink-soft">{p.user_country || '—'}</td>
-                    <td>
-                      <span className={`status-pill ${ls === 'verified' ? 'status-done' : ls === 'rejected' ? 'status-cancelled' : 'status-pending'}`}>
-                        {t(`verif_status_${ls}`)}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`status-pill ${is === 'verified' ? 'status-done' : is === 'rejected' ? 'status-cancelled' : 'status-pending'}`}>
-                        {t(`verif_status_${is}`)}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-2 justify-end">
-                        <button
-                          className="admin-btn admin-btn-ghost admin-btn-sm"
-                          onClick={() => setOpenId(p.id)}
-                          data-testid={`verif-view-${p.id}`}
-                        >
-                          <Eye size={12} /> {t('btn_view_short')}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+    <div data-testid="verifications-panel">
+      {!embedded && <h2 className="font-headings font-bold text-ink text-xl mb-4">{t('admin_pro_verifications')}</h2>}
+      {!embedded && pros.length === 0 && <p className="text-center text-ink-muted py-8">{t('admin_no_pending_v')}</p>}
+      {rows}
 
       {detail && (
         <div
@@ -157,15 +138,16 @@ export default function AdminVerifications({ flash }) {
           data-testid="verif-modal"
         >
           <div
-            className="bg-paper rounded-[14px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            className="dlg w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-paper rounded-[16px]"
+            role="dialog" aria-modal="true" aria-label={detail.business_name || detail.user_name}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-sm-border flex items-center justify-between">
-              <div>
-                <h3 className="font-headings font-bold text-ink text-lg">{detail.user_name}</h3>
-                <p className="text-xs text-ink-muted">{detail.business_name || t('verif_no_business')}</p>
+            <div className="acard-h">
+              <div className="min-w-0">
+                <h3>{detail.business_name || t('verif_no_business')}</h3>
+                <p className="meta">{detail.user_name}</p>
               </div>
-              <button onClick={() => setOpenId(null)} className="admin-btn admin-btn-ghost admin-btn-sm">
+              <button onClick={() => setOpenId(null)} className="btn secondary sm" data-testid="verif-close">
                 {t('btn_close')}
               </button>
             </div>
@@ -173,7 +155,7 @@ export default function AdminVerifications({ flash }) {
             <div className="p-5 space-y-4">
               {/* Contact info */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                <p className="flex items-center gap-2 text-ink-soft"><Mail size={12} /> {detail.user_email}</p>
+                <p className="flex items-center gap-2 text-ink-soft min-w-0 break-all"><Mail size={12} className="shrink-0" /> {detail.user_email}</p>
                 <p className="flex items-center gap-2 text-ink-soft"><Phone size={12} /> {detail.user_phone || '—'}</p>
                 <p className="flex items-center gap-2 text-ink-soft"><MapPin size={12} /> {detail.user_country || '—'}</p>
                 <a
@@ -190,7 +172,7 @@ export default function AdminVerifications({ flash }) {
               <DocBlock
                 t={t}
                 label={t('verif_licence_label')}
-                status={detail.licence_status || (detail.licence_url ? 'pending' : 'missing')}
+                status={st(detail, 'licence')}
                 url={detail.licence_url}
                 busy={busy === detail.id}
                 onApprove={() => update(detail.id, { licence_status: 'verified' })}
@@ -201,7 +183,7 @@ export default function AdminVerifications({ flash }) {
               <DocBlock
                 t={t}
                 label={t('verif_insurance_label')}
-                status={detail.insurance_status || (detail.insurance_url ? 'pending' : 'missing')}
+                status={st(detail, 'insurance')}
                 url={detail.insurance_url}
                 busy={busy === detail.id}
                 onApprove={() => update(detail.id, { insurance_status: 'verified' })}
@@ -214,7 +196,7 @@ export default function AdminVerifications({ flash }) {
               <DocBlock
                 t={t}
                 label={t('onboarding_meister_label')}
-                status={detail.meister_status || (detail.meister_url ? 'pending' : 'missing')}
+                status={st(detail, 'meister')}
                 url={detail.meister_url}
                 busy={busy === detail.id}
                 onApprove={() => update(detail.id, { meister_status: 'verified' })}
