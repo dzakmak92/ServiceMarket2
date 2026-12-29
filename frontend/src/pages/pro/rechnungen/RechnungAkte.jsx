@@ -241,7 +241,7 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
           {!isDraft && (
             <section className="bg-paper rounded-2xl overflow-hidden" style={{ border: `1px solid ${LINE}` }} data-testid="rsr-akte-einv">
               <h4 className="text-[13px] font-semibold text-ink-muted px-[18px] pt-4 pb-1">{t('rsr_einvoice')}</h4>
-              <EInvoiceActions invoice={inv} t={t} />
+              <EInvoiceActions invoice={inv} t={t} stacked />
             </section>
           )}
         </aside>
@@ -341,7 +341,8 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
         {ovRow?.customer_phone && (
           <a href={`tel:${ovRow.customer_phone}`} className={btnQ}><Phone size={15} aria-hidden="true" />{t('overdue_call')}</a>
         )}
-        <button type="button" onClick={() => setShowText((v) => !v)} className={btnQ} aria-expanded={showText} data-testid={`rsr-remind-text-${inv.id}`}>
+        <button type="button" onClick={() => setShowText((v) => !v)} aria-expanded={showText}
+                className="basis-full text-left text-[13px] font-semibold text-cream/80 underline underline-offset-2 hover:text-cream px-2" data-testid={`rsr-remind-text-${inv.id}`}>
           {t(showText ? 'rsr_text_hide' : 'rsr_text_show')}
         </button>
       </>

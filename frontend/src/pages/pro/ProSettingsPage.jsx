@@ -480,7 +480,7 @@ export default function ProSettingsPage() {
             <SetBox title={t('settings_service_areas')}>
               <Field label={t('settings_areas_help')} htmlFor="rse-areas">
                 <input id="rse-areas" value={proForm.service_areas} onChange={setPro('service_areas')}
-                       className="sm-input" placeholder="Vienna 1010, Vienna 1020, ..." />
+                       className="sm-input" placeholder="1010, 1020, 4020 …" />
               </Field>
             </SetBox>
 

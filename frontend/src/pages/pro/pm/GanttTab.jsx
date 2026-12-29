@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import api from '../../../api/client';
 import { dayKey } from '../../../utils/schedule';
+import { planRows } from '../arbeit/phasen/phasenLogic';
 import { Loader2, CalendarDays, AlertCircle, Users, Link2 } from 'lucide-react';
 import Gantt from 'frappe-gantt';
 import { useLang } from '../../../contexts/LangContext';
@@ -50,15 +51,14 @@ export default function GanttTab({ projectId, t }) {
 
     if (tasks.length === 0) return;
 
+    /* A task stores only its end day (`due_date`). The bar of a dated task
+       runs from the day after the previous task ends, the same rule as the
+       Bauzeitplan in Projekte; an undated task gets a short placeholder bar. */
     const today = new Date();
-    const fallbackStart = new Date(today);
-    const gTasks = tasks.map((tk, i) => {
-      const start = tk.start_at
-        ? new Date(tk.start_at)
-        : (() => { const d = new Date(fallbackStart); d.setDate(today.getDate() + i * 2); return d; })();
-      const end = tk.due_at
-        ? new Date(tk.due_at)
-        : (() => { const d = new Date(start); d.setDate(start.getDate() + 2); return d; })();
+    const rows = planRows(tasks, null);
+    const gTasks = rows.map(({ task: tk, from, to }, i) => {
+      const start = from || (() => { const d = new Date(today); d.setDate(today.getDate() + i * 2); return d; })();
+      const end = to || (() => { const d = new Date(start); d.setDate(start.getDate() + 2); return d; })();
       return {
         id: tk.id,
         name: tk.title,
@@ -94,9 +94,9 @@ export default function GanttTab({ projectId, t }) {
         on_date_change: async (task, start, end) => {
           // Persist the new dates
           try {
+            // Only the end day is stored; the start follows the task before.
             await api.patch(`/api/jobs/${projectId}/tasks/${task.id}`, {
-              start_at: new Date(start).toISOString(),
-              due_at: new Date(end).toISOString(),
+              due_date: isoDay(new Date(new Date(end).getTime() - 1000)),
             });
           } catch (e) { console.error('failed to save date', e); }
         },

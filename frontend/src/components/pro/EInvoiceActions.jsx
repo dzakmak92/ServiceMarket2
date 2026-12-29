@@ -16,7 +16,7 @@ const FORMATS = {
   ebinterface: 'einv_xml_ebinterface',
 };
 
-export default function EInvoiceActions({ invoice, t }) {
+export default function EInvoiceActions({ invoice, t, stacked = false }) {
   const [busy, setBusy] = useState('');
   const [archive, setArchive] = useState(null);
 
@@ -44,14 +44,15 @@ export default function EInvoiceActions({ invoice, t }) {
   };
 
   return (
-    <div className="px-5 py-2 border-b border-sm-border text-xs" data-testid="einvoice-actions">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-ink-muted mr-1">{t('einv_xml_btn')}:</span>
+    <div className={stacked ? 'px-[18px] pb-4 text-xs' : 'px-5 py-2 border-b border-sm-border text-xs'} data-testid="einvoice-actions">
+      {/* stacked: one button per line, for a narrow side column. */}
+      <div className={stacked ? 'flex flex-col items-stretch gap-1.5' : 'flex flex-wrap items-center gap-1.5'}>
+        <span className={stacked ? 'text-ink-muted' : 'text-ink-muted mr-1'}>{t('einv_xml_btn')}:</span>
         {order.map((fmt) => (
           <button
             key={fmt}
             type="button"
-            className="btn-ghost text-xs inline-flex items-center gap-1"
+            className={`btn-ghost text-xs inline-flex items-center gap-1${stacked ? ' justify-start' : ''}`}
             onClick={() => get(fmt)}
             disabled={!!busy}
             data-testid={`einvoice-${fmt}`}

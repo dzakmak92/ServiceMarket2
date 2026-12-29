@@ -73,6 +73,8 @@ let builderStatus = null; // fetched once per page load
 
 export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLabel, inline, picked, onTogglePick, flash }) {
   const { t } = useLang();
+  // The server names each contact rule with a code; show it in the user's language.
+  const whyOf = (c) => (c?.code && t(`rsp_why_${c.code}`) !== `rsp_why_${c.code}` ? t(`rsp_why_${c.code}`) : c?.why);
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState('');
@@ -357,13 +359,13 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 <dt>{t('rsp_col_phone')}</dt>
                 <dd>
                   {p.phone ? <a className="text-teal font-semibold tabular-nums" href={`tel:${p.phone.replace(/\s/g, '')}`}>{p.phone}</a> : <span className="text-ink-muted">{t('rsp_not_listed')}</span>}
-                  {p.phone && !ch.phone.allowed && <div className="text-[11.5px] text-red-warn">{t('rsp_no_calls', { why: ch.phone.why })}</div>}
+                  {p.phone && !ch.phone.allowed && <div className="text-[11.5px] text-red-warn">{t('rsp_no_calls', { why: whyOf(ch.phone) })}</div>}
                 </dd>
                 <dt>{t('rsp_email')}</dt>
                 <dd>
                   {p.email ? <span className="break-all">{p.email}</span> : <span className="text-ink-muted">{t('rsp_none_published')}</span>}
                   {(p.emails || []).length > 1 && <div className="text-[11.5px] text-ink-muted">{t('rsp_also', { list: p.emails.filter((e) => e !== p.email).join(', ') })}</div>}
-                  {p.email && !ch.email.allowed && <div className="text-[11.5px] text-red-warn">{t('rsp_no_emails', { why: ch.email.why })}</div>}
+                  {p.email && !ch.email.allowed && <div className="text-[11.5px] text-red-warn">{t('rsp_no_emails', { why: whyOf(ch.email) })}</div>}
                 </dd>
                 <dt>{t('rsp_address')}</dt>
                 <dd>
@@ -534,7 +536,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 {KINDS.map(([k, Icon, gate]) => {
                   const blocked = gate && !ch[gate].allowed;
                   return (
-                    <button type="button" key={k} disabled={blocked} title={blocked ? ch[gate].why : ''} onClick={() => setAct({ ...act, kind: k, outcome: '' })}
+                    <button type="button" key={k} disabled={blocked} title={blocked ? whyOf(ch[gate]) : ''} onClick={() => setAct({ ...act, kind: k, outcome: '' })}
                       className={`rsp-mini ${act.kind === k ? 'on' : ''} disabled:opacity-35`} data-testid={`act-kind-${k}`}>
                       <Icon size={13} />{t(`rsp_kind_${k}`)}
                     </button>
@@ -635,7 +637,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                   return (
                     <div key={k} className="flex items-start gap-2 text-[12.5px]">
                       <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold shrink-0 w-[92px] ${tone}`}><Icon size={12} />{t(`rsp_ch_${k}`)}</span>
-                      <span className="text-ink-soft"><b className="text-ink">{!c.allowed ? t('rsp_not_allowed') : c.caution ? t('rsp_with_care') : t('rsp_allowed')}</b> {c.why}</span>
+                      <span className="text-ink-soft"><b className="text-ink">{!c.allowed ? t('rsp_not_allowed') : c.caution ? t('rsp_with_care') : t('rsp_allowed')}</b> {whyOf(c)}</span>
                     </div>
                   );
                 })}

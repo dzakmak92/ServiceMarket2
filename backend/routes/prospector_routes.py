@@ -166,23 +166,25 @@ class Filters:
 
 
 def channels(p: dict) -> dict:
-    """What may be done with this prospect today, and why."""
+    """What may be done with this prospect today, and why. `why` is the
+    English reason; `code` names it so the app can show it in the user's
+    language."""
     if p.get("do_not_contact") or p.get("status") == "do_not_contact":
-        blocked = {"allowed": False, "why": "Objected – do not contact"}
+        blocked = {"allowed": False, "code": "objected", "why": "Objected – do not contact"}
         return {"letter": blocked, "phone": blocked, "email": blocked}
     at = p.get("country") == "AT"
-    out = {"letter": {"allowed": True, "why": "Postal mail is allowed until the business objects"}}
+    out = {"letter": {"allowed": True, "code": "letter_ok", "why": "Postal mail is allowed until the business objects"}}
     if p.get("consent_phone_at"):
-        out["phone"] = {"allowed": True, "why": "Consent on record"}
+        out["phone"] = {"allowed": True, "code": "consent", "why": "Consent on record"}
     elif at:
-        out["phone"] = {"allowed": False, "why": "Austria: sales calls need prior consent (§ 174 TKG 2021)"}
+        out["phone"] = {"allowed": False, "code": "at_phone", "why": "Austria: sales calls need prior consent (§ 174 TKG 2021)"}
     else:
-        out["phone"] = {"allowed": True, "caution": True,
+        out["phone"] = {"allowed": True, "caution": True, "code": "de_phone",
                         "why": "Germany: B2B calls only with presumed consent – you need a concrete reason this business would want the call (§ 7 UWG)"}
     if p.get("consent_email_at"):
-        out["email"] = {"allowed": True, "why": "Consent on record"}
+        out["email"] = {"allowed": True, "code": "consent", "why": "Consent on record"}
     else:
-        out["email"] = {"allowed": False,
+        out["email"] = {"allowed": False, "code": "at_email" if at else "de_email",
                         "why": ("Austria: marketing e-mail needs prior consent (§ 174 TKG 2021)" if at
                                 else "Germany: marketing e-mail needs express prior consent (§ 7 UWG)")}
     return out
