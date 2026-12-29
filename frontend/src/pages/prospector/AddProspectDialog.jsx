@@ -10,7 +10,7 @@ import { useLang } from '../../contexts/LangContext';
 
 const EMPTY = { name: '', category_key: '', country: '', street: '', postal_code: '', city: '', phone: '', email: '', website: '', notes: '' };
 
-const inputCls = 'mt-1 block w-full h-10 px-2.5 rounded-[10px] border border-sm-border bg-paper text-ink text-[13.5px] focus:outline-none focus:border-teal';
+const inputCls = 'rsp-in mt-1 block !h-10 !text-[13.5px]';
 
 export default function AddProspectDialog({ meta, defaultCategory, onClose, onCreated }) {
   const { t } = useLang();
@@ -33,9 +33,9 @@ export default function AddProspectDialog({ meta, defaultCategory, onClose, onCr
   return (
     <div className="fixed inset-0 z-[1200] bg-ink/30 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <form onSubmit={save} onClick={(e) => e.stopPropagation()} data-testid="add-prospect-dialog"
-        className="bg-cream w-full sm:max-w-[520px] max-h-[92vh] overflow-y-auto rounded-t-[18px] sm:rounded-[18px] shadow-2xl p-4 space-y-3">
+        className="bg-paper w-full sm:max-w-[520px] max-h-[92vh] overflow-y-auto rounded-t-[16px] sm:rounded-[16px] shadow-2xl p-5 space-y-3 border border-[#e6d6b8]">
         <div className="flex items-center justify-between">
-          <h2 className="font-headings font-bold text-ink text-lg">{t('pr_add_title')}</h2>
+          <h2 className="font-headings font-bold text-ink text-[20px] leading-6">{t('pr_add_title')}</h2>
           <button type="button" onClick={onClose} className="w-9 h-9 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft" aria-label="Close"><X size={18} /></button>
         </div>
         <label className="block text-[12px] text-ink-soft">{t('pr_add_name')} *
@@ -80,9 +80,9 @@ export default function AddProspectDialog({ meta, defaultCategory, onClose, onCr
         </label>
         <p className="text-[11.5px] text-ink-muted">{t('pr_add_hint')}</p>
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onClose} className="h-10 px-4 rounded-full border border-sm-border text-[13px] font-semibold text-ink">{t('pr_cancel')}</button>
+          <button type="button" onClick={onClose} className="rsp-btn">{t('pr_cancel')}</button>
           <button type="submit" disabled={!ready || busy} data-testid="add-save"
-            className="h-10 px-5 rounded-full bg-teal text-paper text-[13px] font-semibold disabled:opacity-45">{t('pr_add_save')}</button>
+            className="rsp-btn primary">{t('pr_add_save')}</button>
         </div>
       </form>
     </div>

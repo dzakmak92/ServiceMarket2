@@ -1,83 +1,77 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
-  X, Phone, Mail, Globe, MapPin, Star, ExternalLink, RefreshCw, Ban, ShieldCheck, Send, Check, UserRound,
+  X, Star, ExternalLink, RefreshCw, Ban, ShieldCheck, Send, Check, UserRound,
   StickyNote, PhoneCall, FileText, Users, AtSign, Trash2, LocateFixed, LayoutTemplate, Upload, Sparkles,
-  ArrowRight, CalendarClock, Loader2, AlertTriangle, Info, Download, Eraser, Link2, UserPlus,
+  ArrowRight, CalendarClock, Loader2, AlertTriangle, Info, Download, Eraser, Link2, UserPlus, Monitor, Plus,
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
-import { STATUS, WEB, WEB_PARTS, WebBadge, fitParts, fmtDate, fmtDateTime, isoDay, mapsUrl } from './lib';
+import { STATUS, WEB, WEB_PARTS, fitParts, fmtDate, fmtDateTime, isoDay, mapsUrl } from './lib';
+import { webFindings, shortDay } from './prospectorLogic';
+import { StageTag, WebChip, Ref, Sec } from './ui';
 
-/* The profile of one business. Four tabs instead of one long scroll:
-   Overview answers "who is this and what do I do next", the rest is there
-   when needed. Every control says in words what it does. */
+/* One business. On a desk it is the right column of the page (screen 22:
+   stage, name, the website's grade with its findings, contact, history,
+   and the actions at the bottom); on a phone it slides in over the page.
+   Four tabs instead of one long scroll: Overview answers "who is this and
+   what do I do next", the rest is there when needed. */
 
 const KINDS = [
-  ['note', 'Note', StickyNote, null], ['letter', 'Letter', FileText, 'letter'], ['call', 'Call', PhoneCall, 'phone'],
-  ['email', 'E-mail', AtSign, 'email'], ['meeting', 'Meeting', Users, null],
+  ['note', StickyNote, null], ['letter', FileText, 'letter'], ['call', PhoneCall, 'phone'],
+  ['email', AtSign, 'email'], ['meeting', Users, null],
 ];
 const OUTCOMES = {
   call: ['reached – interested', 'reached – call back', 'reached – not interested', 'no answer', 'voicemail', 'wrong number'],
   letter: ['sent'], email: ['sent', 'replied', 'bounced'], meeting: ['held', 'scheduled', 'cancelled'], note: [],
 };
 const ACT_ICON = { note: StickyNote, call: PhoneCall, letter: FileText, email: AtSign, meeting: Users, status: Check, consent: ShieldCheck, objection: Ban };
-const PRIORITY = ['None', 'Low', 'Medium', 'High'];
-const FOLLOW = [['Tomorrow', 1], ['In 3 days', 3], ['In a week', 7], ['In 2 weeks', 14]];
+const FOLLOW = [1, 3, 7, 14];
 const BUILDING = ['researching', 'building', 'finishing'];
-const BUILD_STEPS = [['researching', 'Research'], ['building', 'Design & build'], ['finishing', 'Check & save']];
+const BUILD_STEPS = ['researching', 'building', 'finishing'];
 
-const Card = ({ title, right, children }) => (
-  <section className="rounded-[14px] border border-sm-border bg-paper">
-    {(title || right) && (
-      <div className="flex items-center justify-between gap-2 px-3.5 pt-3">
-        {title && <h3 className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">{title}</h3>}
-        {right}
-      </div>
-    )}
-    <div className="px-3.5 pb-3.5 pt-2">{children}</div>
-  </section>
-);
+/* An activity outcome as words: a stage key reads as the stage, the call
+   results have their own keys, anything else is shown as stored. */
+function outcomeText(t, o) {
+  if (!o) return '';
+  if (STATUS[o]) return t(`rsp_st_${o}`);
+  const k = `rsp_out_${o.replace(/[^a-z]+/g, '_')}`;
+  const s = t(k);
+  return s === k ? o.replace(/_/g, ' ') : s;
+}
+
+/* What to do next, in one sentence. Derived from the stage, the channels the
+   law allows, the website rating and whether a demo exists. */
+function nextStep(p, ch, demos, build, t) {
+  if (p.do_not_contact) return { tone: 'red', text: t('rsp_ns_objected') };
+  if (p.status === 'customer') return { tone: 'green', text: t('rsp_ns_customer') };
+  if (p.status === 'not_interested') return { tone: 'grey', text: t('rsp_ns_not_interested') };
+  if (p.next_follow_up && p.next_follow_up <= isoDay()) return { tone: 'amber', text: t('rsp_ns_due', { date: fmtDate(p.next_follow_up) }) };
+  const weak = ['none', 'bad', 'lacking'].includes(p.web_label);
+  const allowed = ['letter', 'phone', 'email'].filter((k) => ch[k].allowed).map((k) => t(`rsp_how_${k}`));
+  const how = allowed.length ? allowed.join(t('rsp_or')) : t('rsp_how_letter');
+  if (build && BUILDING.includes(build.status)) return { tone: 'teal', text: t('rsp_ns_building') };
+  if (weak && demos.length === 0 && ['new', 'researched'].includes(p.status)) return { tone: 'teal', text: t('rsp_ns_build', { how }) };
+  if (demos.length > 0 && ['new', 'researched'].includes(p.status)) return { tone: 'teal', text: t('rsp_ns_demo_ready', { how }) };
+  if (p.status === 'contacted') return { tone: 'grey', text: t('rsp_ns_waiting') };
+  if (p.status === 'replied') return { tone: 'teal', text: t('rsp_ns_replied') };
+  return { tone: 'grey', text: t('rsp_ns_research', { how }) };
+}
+const TONE = {
+  red: 'bg-[#f8e1e4] text-[#ab3c4a]', amber: 'bg-[#fbebcb] text-[#8a5a10]',
+  green: 'bg-[#e4efe0] text-[#3b6f32]', teal: 'bg-[#d9e7eb] text-[#1f4d5e]',
+  grey: 'bg-[#f7ead2] text-[#4f6478]',
+};
 
 const Bar = ({ value, max, color = '#2d6a7f' }) => (
-  <div className="h-1.5 rounded-full bg-cream-deep overflow-hidden">
+  <div className="h-1.5 rounded-full bg-[#f7ead2] overflow-hidden">
     <div className="h-full rounded-full" style={{ width: `${Math.round((value / max) * 100)}%`, background: color }} />
   </div>
 );
 
-const Btn = ({ children, onClick, primary, disabled, title, className = '', ...rest }) => (
-  <button onClick={onClick} disabled={disabled} title={title} {...rest}
-    className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-semibold whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${primary ? 'bg-teal text-paper hover:bg-teal-deep' : 'border border-sm-border bg-paper text-ink hover:border-ink-muted'} ${className}`}>
-    {children}
-  </button>
-);
-
-/* What to do next, in one sentence. Derived from the stage, the channels the
-   law allows, the website rating and whether a demo exists. */
-function nextStep(p, ch, demos, build) {
-  if (p.do_not_contact) return { tone: 'red', text: 'They objected. Do not contact them on any channel.' };
-  if (p.status === 'customer') return { tone: 'green', text: 'Customer. Nothing to chase here.' };
-  if (p.status === 'not_interested') return { tone: 'grey', text: 'Not interested. Leave them be unless they come back.' };
-  if (p.next_follow_up && p.next_follow_up <= isoDay()) return { tone: 'amber', text: `Follow-up is due (${fmtDate(p.next_follow_up)}). Get in touch, then log it under Activity.` };
-  const weak = ['none', 'bad', 'lacking'].includes(p.web_label);
-  const allowed = ['letter', 'phone', 'email'].filter((k) => ch[k].allowed).map((k) => ({ letter: 'a letter', phone: 'a call', email: 'an e-mail' }[k]));
-  const how = allowed.length ? allowed.join(' or ') : 'a letter';
-  if (build && BUILDING.includes(build.status)) return { tone: 'teal', text: 'The demo website is being built. You can close this; it keeps going.' };
-  if (weak && demos.length === 0 && ['new', 'researched'].includes(p.status)) return { tone: 'teal', text: `Build a demo website, then send ${how} with it.` };
-  if (demos.length > 0 && ['new', 'researched'].includes(p.status)) return { tone: 'teal', text: `The demo is ready. Send ${how} with it, then log it under Activity.` };
-  if (p.status === 'contacted') return { tone: 'grey', text: 'Waiting for a reply. Set a follow-up date so it does not slip.' };
-  if (p.status === 'replied') return { tone: 'teal', text: 'They replied. Offer a short demo call and log it.' };
-  return { tone: 'grey', text: `Research them, then send ${how}.` };
-}
-const TONE = {
-  red: 'bg-red-warn/10 text-red-text border-red-warn/25', amber: 'bg-amber-tint/60 text-amber-text border-amber/30',
-  green: 'bg-green-pos/10 text-green-text border-green-pos/25', teal: 'bg-teal-tint/50 text-teal-deep border-teal/20',
-  grey: 'bg-cream-soft text-ink-soft border-sm-border',
-};
-
 let builderStatus = null; // fetched once per page load
 
-export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLabel }) {
+export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLabel, inline, picked, onTogglePick, flash }) {
   const { t } = useLang();
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -90,13 +84,14 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const [linkEmail, setLinkEmail] = useState('');
   const pollRef = useRef(null);
   const bodyRef = useRef(null);
+  const asideRef = useRef(null);
   const openTab = (k) => { setTab(k); if (bodyRef.current) bodyRef.current.scrollTop = 0; };
 
   const take = useCallback((data) => { setD(data); setNotes(data.prospect.notes || ''); setBuild(data.build || null); }, []);
   const reload = useCallback(() => api.get(`/api/prospector/${id}`).then(({ data }) => take(data)), [id, take]);
 
   useEffect(() => {
-    setD(null); setTab('overview');
+    setD(null); setTab('overview'); setPlace(null);
     let live = true;
     api.get(`/api/prospector/${id}`).then(({ data }) => { if (live) take(data); })
       .catch((e) => { toast.error(formatError(e)); onClose(); });
@@ -113,6 +108,16 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  /* "Details" in a map bubble: the panel is already showing this business,
+     so it flashes and scrolls to its top. */
+  useEffect(() => {
+    if (!flash || !asideRef.current) return;
+    const el = asideRef.current;
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+    setTab('overview');
+  }, [flash]);
+
   // While a build runs, ask every 5 s; each ask also moves the job along on the server.
   const buildStatus = build?.status;
   useEffect(() => {
@@ -122,8 +127,8 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
       try {
         const { data } = await api.get(`/api/prospector/${id}/build`);
         setBuild(data);
-        if (data && data.status === 'done') { toast.success('Demo website is ready'); reload(); onChanged(); }
-        if (data && data.status === 'failed') toast.error(data.error || 'The build failed');
+        if (data && data.status === 'done') { toast.success(t('rsp_build_done')); reload(); onChanged(); }
+        if (data && data.status === 'failed') toast.error(data.error || t('rsp_build_failed_toast'));
       } catch { /* keep polling */ }
     }, build?.mode === 'chat' ? 15000 : 5000);
     return () => clearInterval(pollRef.current);
@@ -151,17 +156,17 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const startBuild = async () => {
     const p = d.prospect;
     const how = chatMode
-      ? 'A new chat opens in your Claude Code. It reads their Google listing, reviews, website and social pages, builds a private draft and saves it here. It runs on your Claude subscription (no extra bill) and takes about 20–40 minutes. You can keep talking to the chat afterwards to change the page.'
-      : `It reads their Google listing, reviews, website and social pages, then designs a private draft. Takes about 10–20 minutes. Uses the paid Claude API: about $${builder?.estimate_usd}, capped at $${builder?.budget_usd}.`;
-    if (!window.confirm(`Build a demo website for ${p.name}?\n\n${how}`)) return;
+      ? t('rsp_build_how_chat')
+      : t('rsp_build_how_api', { est: builder?.estimate_usd, cap: builder?.budget_usd });
+    if (!window.confirm(`${t('rsp_build_confirm', { name: p.name })}\n\n${how}`)) return;
     // Open the tab inside the click so pop-up blockers let it through.
     const tabWin = chatMode ? window.open('', '_blank') : null;
     try {
       const { data } = await api.post(`/api/prospector/${id}/build`);
       setBuild(data);
-      if (data?.status === 'failed') { if (tabWin) tabWin.close(); toast.error(data.error || 'Could not start the build'); return; }
+      if (data?.status === 'failed') { if (tabWin) tabWin.close(); toast.error(data.error || t('rsp_build_not_started')); return; }
       if (tabWin && data?.session_url) tabWin.location.href = data.session_url; else if (tabWin) tabWin.close();
-      toast.success(chatMode ? 'Chat started in Claude Code' : 'Build started');
+      toast.success(chatMode ? t('rsp_build_chat_started') : t('rsp_build_started'));
     } catch (e) { if (tabWin) tabWin.close(); toast.error(formatError(e)); }
   };
 
@@ -177,32 +182,32 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     // which is indistinguishable from a blocked pop-up.
     const tabWin = window.open(url, '_blank');
     if (tabWin) tabWin.opener = null;
-    else toast.error('Allow pop-ups for this site to open the draft.');
+    else toast.error(t('rsp_allow_popups'));
   };
   const deleteDemo = async (demo) => {
-    if (!window.confirm(`Delete "${demo.title}"? This cannot be undone.`)) return;
+    if (!window.confirm(t('rsp_demo_delete_confirm', { title: demo.title }))) return;
     setBusy(true);
     try {
       const { data } = await api.delete(`/api/prospector/${id}/demos/${demo.id}`);
-      take(data); onChanged(); toast.success('Demo deleted');
+      take(data); onChanged(); toast.success(t('rsp_demo_deleted'));
     } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
   };
   const uploadDemo = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (file.size > 4_000_000) { toast.error('File is larger than 4 MB.'); return; }
+    if (file.size > 4_000_000) { toast.error(t('rsp_file_too_big')); return; }
     const html = await file.text();
     const base = file.name.replace(/\.html?$/i, '');
     const kind = /vorher|nachher|compare|vergleich/i.test(base) ? 'compare' : 'site';
     const title = kind === 'compare' ? 'Vorher / Nachher – heutige Website vs. Entwurf' : `Demo-Website ${d.prospect.name}`;
-    await post('demos', { kind, title, html }, 'Demo uploaded');
+    await post('demos', { kind, title, html }, t('rsp_demo_uploaded'));
   };
   const logActivity = async () => {
-    if (!act.body.trim() && !act.outcome) { toast.error('Add a note or pick a result.'); return; }
+    if (!act.body.trim() && !act.outcome) { toast.error(t('rsp_act_empty')); return; }
     const firstContact = ['letter', 'call', 'email', 'meeting'].includes(act.kind) && !d.prospect.art14_notified_at;
     if (firstContact && !act.art14_notice) { toast.error(t('pr_art14_required')); return; }
-    const ok = await post('activities', { ...act, outcome: act.outcome || null, next_follow_up: act.next_follow_up || null }, 'Saved to history');
+    const ok = await post('activities', { ...act, outcome: act.outcome || null, next_follow_up: act.next_follow_up || null }, t('rsp_act_saved'));
     if (ok) setAct({ kind: act.kind, outcome: '', body: '', next_follow_up: '', art14_notice: false });
   };
   // Links go to the clipboard; the prompt is the fallback where it is blocked.
@@ -255,11 +260,19 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
       onChanged(); onClose();
     } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
   };
+  const block = () => {
+    if (window.confirm(t('rsp_block_confirm', { name: d.prospect.name }))) patch({ do_not_contact: true }, t('rsp_block_done'));
+  };
+  const unblock = () => { if (window.confirm(t('pr_lift_confirm'))) patch({ do_not_contact: false }, t('rsp_unblock_done')); };
+
+  const frame = inline
+    ? 'rsp-det'
+    : 'fixed inset-y-0 right-0 w-full sm:w-[440px] bg-paper shadow-2xl z-[1100] flex flex-col border-l border-[#e6d6b8]';
 
   if (!d) {
     return (
-      <aside className="fixed inset-y-0 right-0 w-full sm:w-[480px] bg-cream shadow-2xl z-[1100] flex items-center justify-center border-l border-sm-border">
-        <div className="w-8 h-8 border-2 border-teal/30 border-t-teal rounded-full animate-spin" />
+      <aside ref={asideRef} className={`${frame} ${inline ? 'min-h-[320px] items-center justify-center' : 'items-center justify-center'}`} data-testid="prospect-drawer-loading">
+        <Loader2 size={24} className="text-teal animate-spin m-auto" />
       </aside>
     );
   }
@@ -269,483 +282,500 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const checks = p.web_checks || {};
   const parts = checks.parts || {};
   const rated = ['bad', 'lacking', 'good'].includes(p.web_label);
-  const flags = [
-    [checks.parked, 'Placeholder / parked page'], [rated && !checks.https, 'No HTTPS'], [rated && !checks.viewport, 'Not mobile-ready'],
-    [checks.table_layout || checks.frames || checks.font_tags, '2000s-era markup'], [checks.flash, 'Uses Flash'],
-    [checks.tls_invalid, 'Invalid certificate'], [checks.copyright_year && checks.copyright_year < new Date().getFullYear() - 3, `Copyright ${checks.copyright_year}`],
-    [rated && !checks.impressum, 'No imprint found'], [rated && !checks.datenschutz, 'No privacy page found'],
-    [rated && !checks.form && !checks.booking, 'No enquiry form or booking'], [checks.blocked, 'Site blocked the check'],
-    [checks.error, `Did not load (${checks.error})`], [checks.http_status >= 400, `HTTP ${checks.http_status}`],
-    [checks.social_only, 'Only a social / directory page'],
-  ].filter(([on]) => on).map(([, l]) => l);
-  const pluses = [
-    [checks.booking, 'Online booking / quote tool'], [checks.messenger, 'Chat or WhatsApp'], [checks.analytics, 'Analytics installed'],
-    [checks.reviews_widget, 'Reviews widget'], [checks.builder, `Built with ${checks.builder}`], [checks.js_shell, 'JavaScript app'],
-  ].filter(([on]) => on).map(([, l]) => l);
-  const step = nextStep(p, ch, demos, build);
+  const found = webFindings(p.web_label, checks);
+  const reasons = [...found.no, ...found.yes];
+  const step = nextStep(p, ch, demos, build, t);
   const address = [p.street, [p.postal_code, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const building = build && BUILDING.includes(build.status);
   const canBuild = builder?.configured && !building && !p.do_not_contact;
   const needsArt14 = ['letter', 'call', 'email', 'meeting'].includes(act.kind) && !p.art14_notified_at;
-  const TABS = [['overview', 'Overview'], ['activity', `Activity${d.activities.length ? ` (${d.activities.length})` : ''}`], ['website', 'Website check'], ['details', 'Details']];
+  const TABS = [['overview', t('rsp_tab_overview')], ['activity', `${t('rsp_tab_activity')}${d.activities.length ? ` (${d.activities.length})` : ''}`], ['website', t('rsp_tab_website')], ['details', t('rsp_tab_details')]];
+  const sourceText = { google_maps: t('rsp_src_google'), osm: 'OpenStreetMap', manual: t('rsp_src_manual') }[p.source] || p.source;
+  const recent = d.activities.slice(0, 4);
+  const buildLabel = building ? t('rsp_building') : demos.some((m) => m.kind === 'site') ? t('rsp_build_again') : chatMode ? t('rsp_build_chat') : t('rsp_build');
 
   return (
-    <aside className="fixed inset-y-0 right-0 w-full sm:w-[480px] bg-cream shadow-2xl z-[1100] flex flex-col border-l border-sm-border" data-testid="prospect-drawer"
-      role="dialog" aria-label={p.name}>
-      <header className="px-4 pt-3 bg-paper border-b border-sm-border">
-        <div className="flex items-start gap-2">
-          <div className="flex-1 min-w-0">
-            <div className="text-[12px] text-ink-muted font-semibold truncate">{p.ref_code && <span className="font-mono text-[10.5px] text-ink-muted bg-cream-soft border border-sm-border rounded px-1 py-px mr-1 whitespace-nowrap" data-testid="ref-code">{p.ref_code}</span>}{d.category.label} · {p.city || '–'} · {p.country}</div>
-            <h2 className="font-headings font-bold text-ink text-[19px] leading-tight break-words mt-0.5">{p.name}</h2>
-          </div>
-          <button onClick={onClose} className="w-9 h-9 -mr-1 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft shrink-0" aria-label="Close" data-testid="drawer-close"><X size={19} /></button>
+    <aside ref={asideRef} className={frame} data-testid="prospect-drawer" role={inline ? 'region' : 'dialog'} aria-label={p.name}>
+      <header className="rsp-dh">
+        <div className="flex items-center gap-2">
+          <StageTag status={p.status} dnc={p.do_not_contact} t={t} testid="det-stage" />
+          <Ref code={p.ref_code} />
+          <button type="button" onClick={onClose} className="ml-auto w-8 h-8 -mr-2 rounded-full hover:bg-[#f7ead2] flex items-center justify-center text-ink-soft shrink-0"
+            aria-label={t('rsp_close')} data-testid="drawer-close"><X size={17} /></button>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 mt-2">
-          <StatusPill status={p.status} />
-          <span className="text-[11px] font-bold rounded-full px-2 py-0.5 bg-teal-tint/70 text-teal-deep" title="How well this business fits ServiceMarket, 0–100 (see Details)">Fit {p.fit}</span>
-          <WebBadge label={p.web_label} score={p.web_score} />
-          {p.rating ? <span className="text-[11px] text-ink-soft inline-flex items-center gap-0.5 font-semibold"><Star size={11} className="text-amber-deep" fill="currentColor" />{p.rating.toFixed(1)} · {p.review_count} reviews</span> : null}
-          {p.sole_proprietor && <span className="text-[11px] text-amber-text bg-amber-tint/60 rounded-full px-2 py-0.5 inline-flex items-center gap-1" title="A sole proprietor's business data is personal data under GDPR"><UserRound size={11} />sole trader</span>}
+        <h2>{p.name}</h2>
+        <p className="meta">{[d.category.label, p.city || '–', p.country, p.legal_form].filter(Boolean).join(' · ')}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[12.5px] text-ink-soft">
+          <span title={t('rsp_fit_hint')}>{t('rsp_fit')} <b className="text-ink tabular-nums">{p.fit}</b></span>
+          {p.rating ? <span className="inline-flex items-center gap-1"><span className="rsp-star">★</span><b className="text-ink">{p.rating.toFixed(1).replace('.', ',')}</b> ({p.review_count})</span> : null}
+          {p.priority > 0 && <span className="rsp-star" title={t('rsp_priority')}>{'★'.repeat(p.priority)}</span>}
+          {p.sole_proprietor && <span className="inline-flex items-center gap-1 text-[#8a5a10]" title={t('rsp_sole_hint')}><UserRound size={12} />{t('rsp_sole_short')}</span>}
         </div>
-        <nav className="flex gap-1 mt-3 -mb-px overflow-x-auto scrollbar-hide" role="tablist">
+        <nav className="rsp-dtabs -mx-4" role="tablist">
           {TABS.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => openTab(k)} data-testid={`drawer-tab-${k}`}
-              className={`px-2.5 pb-2 pt-1 text-[13px] font-semibold whitespace-nowrap border-b-2 ${tab === k ? 'border-teal text-ink' : 'border-transparent text-ink-muted hover:text-ink'}`}>{l}</button>
+            <button type="button" key={k} role="tab" aria-selected={tab === k} onClick={() => openTab(k)} data-testid={`drawer-tab-${k}`}>{l}</button>
           ))}
         </nav>
       </header>
 
-      <div ref={bodyRef} className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-3.5 space-y-3" data-testid="prospect-drawer-body">
+      <div ref={bodyRef} className="rsp-det-body" data-testid="prospect-drawer-body">
         {tab === 'overview' && (
           <>
-            <div className={`rounded-[14px] border px-3.5 py-3 flex gap-2.5 ${TONE[step.tone]}`} data-testid="next-step">
-              {step.tone === 'red' ? <Ban size={17} className="shrink-0 mt-0.5" /> : <ArrowRight size={17} className="shrink-0 mt-0.5" />}
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">Next step</div>
-                <div className="text-[13.5px] font-semibold leading-snug">{step.text}</div>
+            <Sec testid="det-score">
+              <div className="rsp-score">
+                <span className={`big ${p.web_label || 'pending'}`} title={t('rsp_web_score')}>{rated && p.web_score != null ? p.web_score : '–'}</span>
+                <div className="min-w-0">
+                  <b>{t('rsp_web_short')}: {t(`rsp_web_${p.web_label || 'pending'}`)}</b>
+                  <div className="dom">{p.website
+                    ? <a href={p.website} target="_blank" rel="noreferrer" className="hover:underline">{p.domain || p.website}</a>
+                    : t('rsp_no_own_site')}</div>
+                </div>
               </div>
-            </div>
+              {reasons.length > 0 && (
+                <ul className="rsp-reasons">
+                  {reasons.slice(0, 6).map(([kind, key, vars]) => (
+                    <li key={key} className={kind}>{kind === 'no' ? <X /> : <Check />}{t(key, vars)}</li>
+                  ))}
+                </ul>
+              )}
+              {!reasons.length && <p className="text-[12.5px] text-ink-muted mt-2">{t(`rsp_web_hint_${p.web_label || 'pending'}`)}</p>}
+              <button type="button" onClick={() => openTab('website')} className="rsp-link text-[12.5px] mt-1.5">{t('rsp_web_check_open')}</button>
+            </Sec>
 
-            <Card title="Demo website" right={<span className="text-[11px] text-ink-muted">private · only you can open it</span>}>
+            <Sec>
+              <div className={`rounded-[10px] px-3 py-2.5 flex gap-2 ${TONE[step.tone]}`} data-testid="next-step">
+                {step.tone === 'red' ? <Ban size={16} className="shrink-0 mt-0.5" /> : <ArrowRight size={16} className="shrink-0 mt-0.5" />}
+                <div>
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.05em] opacity-80">{t('rsp_next_step')}</div>
+                  <div className="text-[13px] font-semibold leading-[18px]">{step.text}</div>
+                </div>
+              </div>
+            </Sec>
+
+            <Sec title={t('rsp_contact')}>
+              <dl className="rsp-kv">
+                <dt>{t('rsp_col_phone')}</dt>
+                <dd>
+                  {p.phone ? <a className="text-teal font-semibold tabular-nums" href={`tel:${p.phone.replace(/\s/g, '')}`}>{p.phone}</a> : <span className="text-ink-muted">{t('rsp_not_listed')}</span>}
+                  {p.phone && !ch.phone.allowed && <div className="text-[11.5px] text-red-warn">{t('rsp_no_calls', { why: ch.phone.why })}</div>}
+                </dd>
+                <dt>{t('rsp_email')}</dt>
+                <dd>
+                  {p.email ? <span className="break-all">{p.email}</span> : <span className="text-ink-muted">{t('rsp_none_published')}</span>}
+                  {(p.emails || []).length > 1 && <div className="text-[11.5px] text-ink-muted">{t('rsp_also', { list: p.emails.filter((e) => e !== p.email).join(', ') })}</div>}
+                  {p.email && !ch.email.allowed && <div className="text-[11.5px] text-red-warn">{t('rsp_no_emails', { why: ch.email.why })}</div>}
+                </dd>
+                <dt>{t('rsp_address')}</dt>
+                <dd>
+                  {place ? (
+                    <div className="space-y-1.5" data-testid="address-editor">
+                      <input value={place.street} onChange={(e) => setPlace({ ...place, street: e.target.value })} placeholder={t('pr_addr_street')} aria-label={t('pr_addr_street')}
+                        className="rsp-in" data-testid="edit-street" />
+                      <div className="grid grid-cols-[76px_minmax(0,1fr)] gap-1.5">
+                        <input value={place.postal_code} onChange={(e) => setPlace({ ...place, postal_code: e.target.value })} placeholder={t('pr_addr_postal')} aria-label={t('pr_addr_postal')}
+                          className="rsp-in" data-testid="edit-postal" />
+                        <input value={place.city} onChange={(e) => setPlace({ ...place, city: e.target.value })} placeholder={t('pr_addr_city')} aria-label={t('pr_addr_city')}
+                          className="rsp-in" data-testid="edit-city" />
+                      </div>
+                      <select value={place.country} onChange={(e) => setPlace({ ...place, country: e.target.value })} aria-label={t('pr_add_country')}
+                        className="rsp-in" data-testid="edit-country">
+                        <option value="AT">{t('pr_country_at')} (AT)</option><option value="DE">{t('pr_country_de')} (DE)</option>
+                      </select>
+                      {place.country !== p.country && <div className="text-[11.5px] text-[#8a5a10]">{t('pr_country_change_hint')}</div>}
+                      <div className="flex gap-1.5">
+                        <button type="button" className="rsp-mini primary" disabled={busy} data-testid="edit-address-save"
+                          onClick={async () => { if (await patch(place, t('pr_address_saved'))) setPlace(null); }}>{t('pr_save')}</button>
+                        <button type="button" className="rsp-mini" onClick={() => setPlace(null)}>{t('pr_cancel')}</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <span>{address || '–'} <span className="text-ink-muted">· {p.country}{p.region ? ` · ${p.region}` : ''}</span></span>
+                  )}
+                </dd>
+                <dt>{t('rsp_col_web')}</dt>
+                <dd>{p.website ? <a className="text-teal font-semibold break-all" href={p.website} target="_blank" rel="noreferrer">{p.domain || p.website}</a> : <span className="text-ink-muted">{t('rsp_none')}</span>}</dd>
+                <dt>{t('rsp_source_short')}</dt>
+                <dd>{sourceText}</dd>
+              </dl>
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {!place && <button type="button" className="rsp-mini" data-testid="edit-address"
+                  onClick={() => setPlace({ street: p.street || '', postal_code: p.postal_code || '', city: p.city || '', country: p.country })}>{t('pr_edit_address')}</button>}
+                {p.lat && <button type="button" className="rsp-mini" onClick={() => onLocate(p)} data-testid="show-on-map"><LocateFixed size={13} />{t('rsp_show_on_map')}</button>}
+                <a href={mapsUrl(p)} target="_blank" rel="noreferrer" className="rsp-mini"><ExternalLink size={13} />Google Maps</a>
+              </div>
+            </Sec>
+
+            <Sec title={t('rsp_pipeline')}>
+              <div className="grid grid-cols-2 gap-2 text-[12px] text-ink-soft">
+                <label className="block">{t('rsp_col_status')}
+                  <select value={p.status} disabled={busy || p.do_not_contact} title={p.do_not_contact ? t('pr_stage_locked') : ''} onChange={(e) => patch({ status: e.target.value })} data-testid="drawer-status"
+                    className="rsp-in mt-0.5 font-semibold">
+                    {Object.keys(STATUS).map((k) => <option key={k} value={k}>{t(`rsp_st_${k}`)}</option>)}
+                  </select>
+                </label>
+                <label className="block">{t('rsp_follow_up_date')}
+                  <input type="date" value={p.next_follow_up || ''} disabled={busy}
+                    onChange={(e) => patch(e.target.value ? { next_follow_up: e.target.value } : { clear_follow_up: true })}
+                    className="rsp-in mt-0.5" data-testid="drawer-follow-up" />
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {FOLLOW.map((n) => (
+                  <button type="button" key={n} onClick={() => patch({ next_follow_up: isoDay(n) }, t('rsp_fu_set', { when: t(`rsp_fu_${n}`) }))} disabled={busy}
+                    className="rsp-mini"><CalendarClock size={12} />{t(`rsp_fu_${n}`)}</button>
+                ))}
+                {p.next_follow_up && <button type="button" onClick={() => patch({ clear_follow_up: true })} disabled={busy} className="rsp-mini !border-transparent !bg-transparent text-ink-muted">{t('rsp_clear')}</button>}
+              </div>
+              <div className="mt-2 flex items-center gap-2 text-[12px] text-ink-soft">
+                <span>{t('rsp_priority')}</span>
+                <div className="flex" role="radiogroup" aria-label={t('rsp_priority')}>
+                  {[1, 2, 3].map((n) => (
+                    <button type="button" key={n} role="radio" aria-checked={p.priority === n} onClick={() => patch({ priority: p.priority === n ? 0 : n })} aria-label={t(`rsp_prio_${n}`)}
+                      className={`w-7 h-7 flex items-center justify-center ${p.priority >= n ? 'rsp-star' : 'text-ink-muted/30 hover:text-amber'}`}><Star size={17} fill="currentColor" /></button>
+                  ))}
+                </div>
+                <span className="font-semibold text-ink">{t(`rsp_prio_${p.priority || 0}`)}</span>
+              </div>
+              <label className="block mt-2 text-[12px] text-ink-soft">{t('rsp_notes')}
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => { if (notes !== (p.notes || '')) patch({ notes }, t('rsp_notes_saved')); }}
+                  placeholder={t('rsp_notes_ph')} rows={3} data-testid="drawer-notes" className="rsp-in mt-0.5" />
+              </label>
+              <div className="text-[11.5px] text-ink-muted">{t('rsp_notes_hint')}</div>
+            </Sec>
+
+            <Sec title={t('rsp_demo_title')} right={<small>{t('rsp_demo_private')}</small>}>
               {demos.length === 0 && !building && (
-                <p className="text-[12.5px] text-ink-soft mb-2.5">
-                  {['none', 'bad', 'lacking'].includes(p.web_label)
-                    ? 'No draft yet. A draft of a better website is the strongest thing to send with a letter.'
-                    : 'No draft yet.'}
-                </p>
+                <p className="text-[12.5px] text-ink-soft mb-2">{['none', 'bad', 'lacking'].includes(p.web_label) ? t('rsp_demo_none_weak') : t('rsp_demo_none')}</p>
               )}
               {demos.length > 0 && (
-                <ul className="space-y-1.5 mb-2.5" data-testid="prospect-demos">
+                <ul className="space-y-1.5 mb-2" data-testid="prospect-demos">
                   {demos.map((m) => (
-                    <li key={m.id} className="flex items-center gap-2.5 rounded-[10px] bg-cream-soft border border-sm-border px-3 py-2">
-                      <LayoutTemplate size={16} className="text-teal shrink-0" />
+                    <li key={m.id} className="flex items-center gap-2 rounded-[10px] bg-[#fdf8ef] border border-[#e6d6b8] px-2.5 py-2">
+                      <LayoutTemplate size={15} className="text-teal shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <div className="text-[13px] font-semibold text-ink truncate">{m.kind === 'compare' ? 'Before / after comparison' : 'Website draft'}</div>
-                        <div className="text-[11px] text-ink-muted">Made {fmtDate(m.created_at)} · deleted on {fmtDate(m.delete_after)}</div>
+                        <div className="text-[13px] font-semibold text-ink truncate">{m.kind === 'compare' ? t('rsp_demo_compare') : t('rsp_demo_site')}</div>
+                        <div className="text-[11px] text-ink-muted">{t('rsp_demo_dates', { made: fmtDate(m.created_at), del: fmtDate(m.delete_after) })}</div>
                         {m.shared && <div className="text-[11px] text-teal-deep">{t('pr_share_active').replace('{date}', fmtDate(m.share_expires_at))}{m.share_viewed_at ? ` · ${t('pr_share_viewed').replace('{date}', fmtDate(m.share_viewed_at))}` : ''}</div>}
                       </div>
-                      <button onClick={() => shareDemo(m)} disabled={busy || p.do_not_contact} data-testid="share-demo"
-                        className="w-8 h-8 rounded-full text-ink-muted hover:text-teal hover:bg-teal-tint/40 flex items-center justify-center disabled:opacity-40" aria-label={t('pr_share_demo')} title={t('pr_share_demo_hint')}><Link2 size={14} /></button>
-                      <Btn onClick={() => openDemo(m)} data-testid="open-demo" className="h-8 px-2.5"><ExternalLink size={13} />Open</Btn>
-                      <button onClick={() => deleteDemo(m)} disabled={busy} className="w-8 h-8 rounded-full text-ink-muted hover:text-red-warn hover:bg-red-warn/5 flex items-center justify-center" aria-label={`Delete ${m.title}`} title="Delete this draft"><Trash2 size={14} /></button>
+                      <button type="button" onClick={() => shareDemo(m)} disabled={busy || p.do_not_contact} data-testid="share-demo"
+                        className="w-7 h-7 rounded-full text-ink-muted hover:text-teal hover:bg-[#d9e7eb] flex items-center justify-center disabled:opacity-40" aria-label={t('pr_share_demo')} title={t('pr_share_demo_hint')}><Link2 size={14} /></button>
+                      <button type="button" onClick={() => openDemo(m)} data-testid="open-demo" className="rsp-mini !h-7 !px-2"><ExternalLink size={12} />{t('rsp_open')}</button>
+                      <button type="button" onClick={() => deleteDemo(m)} disabled={busy} className="w-7 h-7 rounded-full text-ink-muted hover:text-red-warn flex items-center justify-center" aria-label={t('rsp_demo_delete', { title: m.title })} title={t('rsp_demo_delete_hint')}><Trash2 size={13} /></button>
                     </li>
                   ))}
                 </ul>
               )}
-              {build && <BuildStatus build={build} />}
+              {build && <BuildStatus build={build} t={t} />}
               {build?.status === 'done' && build.session_url && (
                 <a href={build.session_url} target="_blank" rel="noreferrer" data-testid="build-chat-link"
-                  className="mb-2.5 -mt-1 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-teal hover:text-teal-deep">
-                  <ExternalLink size={13} />Change the latest draft in its Claude chat</a>
+                  className="mb-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-teal hover:text-teal-deep">
+                  <ExternalLink size={13} />{t('rsp_build_change_chat')}</a>
               )}
-              <div className="flex flex-wrap gap-2">
-                <Btn primary onClick={startBuild} disabled={!canBuild} data-testid="build-website"
-                  title={!builder ? 'Checking…' : !builder.configured ? 'Not set up yet – see the note below' : ''}>
-                  {building ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                  {building ? 'Building…' : demos.some((m) => m.kind === 'site') ? 'Build a new draft' : chatMode ? 'Build website in Claude' : 'Build website with AI'}
-                </Btn>
-                <label className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-semibold border border-sm-border bg-paper text-ink hover:border-ink-muted cursor-pointer ${busy || p.do_not_contact ? 'opacity-45 pointer-events-none' : ''}`}>
-                  <Upload size={14} />Upload a file
+              <div className="flex flex-wrap gap-1.5">
+                <label className={`rsp-mini cursor-pointer ${busy || p.do_not_contact ? 'opacity-45 pointer-events-none' : ''}`}>
+                  <Upload size={13} />{t('rsp_upload')}
                   <input type="file" accept=".html,.htm,text/html" className="hidden" onChange={uploadDemo} data-testid="upload-demo" />
                 </label>
               </div>
               {builder && !builder.configured && (
                 <p className="mt-2 text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />
-                  <span>Not set up yet. To build in a Claude Code chat (your subscription), add CLAUDE_ROUTINE_URL and CLAUDE_ROUTINE_TOKEN in the Vercel settings. The paid-API version needs {builder.missing.join(' and ')}.</span></p>
+                  <span>{t('rsp_builder_off', { missing: (builder.missing || []).join(' / ') })}</span></p>
               )}
               {builder?.configured && !chatMode && !builder.has_treg && (
-                <p className="mt-2 text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />
-                  Without TREG_TOKEN the build can't read Google reviews or find social pages; it uses the listing and website only.</p>
+                <p className="mt-2 text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />{t('rsp_builder_no_treg')}</p>
               )}
-            </Card>
+            </Sec>
 
-            <Card title="Contact">
-              <dl className="space-y-2.5 text-[13px]">
-                <Row icon={MapPin} label="Address">
-                  {place ? (
-                    <div className="space-y-2" data-testid="address-editor">
-                      <input value={place.street} onChange={(e) => setPlace({ ...place, street: e.target.value })} placeholder={t('pr_addr_street')} aria-label={t('pr_addr_street')}
-                        className="w-full h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-street" />
-                      <div className="grid grid-cols-[90px_1fr_80px] gap-2">
-                        <input value={place.postal_code} onChange={(e) => setPlace({ ...place, postal_code: e.target.value })} placeholder={t('pr_addr_postal')} aria-label={t('pr_addr_postal')}
-                          className="h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-postal" />
-                        <input value={place.city} onChange={(e) => setPlace({ ...place, city: e.target.value })} placeholder={t('pr_addr_city')} aria-label={t('pr_addr_city')}
-                          className="h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-city" />
-                        <select value={place.country} onChange={(e) => setPlace({ ...place, country: e.target.value })} aria-label={t('pr_add_country')}
-                          className="h-9 px-1 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" data-testid="edit-country">
-                          <option value="AT">AT</option><option value="DE">DE</option>
-                        </select>
-                      </div>
-                      {place.country !== p.country && <div className="text-[11.5px] text-amber-text">{t('pr_country_change_hint')}</div>}
-                      <div className="flex gap-1.5">
-                        <Btn primary disabled={busy} data-testid="edit-address-save" className="h-8 px-3"
-                          onClick={async () => { if (await patch(place, t('pr_address_saved'))) setPlace(null); }}>{t('pr_save')}</Btn>
-                        <Btn onClick={() => setPlace(null)} className="h-8 px-3">{t('pr_cancel')}</Btn>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-ink">{address || '–'} <span className="text-ink-muted">· {p.country}{p.region ? ` · ${p.region}` : ''}</span></div>
-                  )}
-                  <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {!place && <Btn onClick={() => setPlace({ street: p.street || '', postal_code: p.postal_code || '', city: p.city || '', country: p.country })} className="h-8 px-2.5" data-testid="edit-address">{t('pr_edit_address')}</Btn>}
-                    {p.lat && <Btn onClick={() => onLocate(p)} className="h-8 px-2.5"><LocateFixed size={13} />Show on map</Btn>}
-                    <a href={mapsUrl(p)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full border border-sm-border text-[12.5px] font-semibold text-ink hover:border-ink-muted"><ExternalLink size={13} />Google Maps</a>
-                  </div>
-                </Row>
-                <Row icon={Phone} label="Phone">
-                  {p.phone ? <a className="text-teal font-semibold" href={`tel:${p.phone.replace(/\s/g, '')}`}>{p.phone}</a> : <span className="text-ink-muted">not listed</span>}
-                  {p.phone && !ch.phone.allowed && <div className="text-[11.5px] text-red-warn mt-0.5">No sales calls: {ch.phone.why}</div>}
-                </Row>
-                <Row icon={Mail} label="E-mail">
-                  {p.email ? <span className="text-ink break-all">{p.email}</span> : <span className="text-ink-muted">none published</span>}
-                  {(p.emails || []).length > 1 && <div className="text-[11.5px] text-ink-muted">also {p.emails.filter((e) => e !== p.email).join(', ')}</div>}
-                  {p.email && !ch.email.allowed && <div className="text-[11.5px] text-red-warn mt-0.5">No sales e-mails: {ch.email.why}</div>}
-                </Row>
-                <Row icon={Globe} label="Website">
-                  {p.website ? <a className="text-teal font-semibold break-all" href={p.website} target="_blank" rel="noreferrer">{p.domain || p.website}</a> : <span className="text-ink-muted">none</span>}
-                </Row>
-              </dl>
-            </Card>
-
-            <Card title="Pipeline">
-              <div className="grid grid-cols-2 gap-2.5 text-[12px] text-ink-soft">
-                <label className="block">Stage
-                  <select value={p.status} disabled={busy || p.do_not_contact} title={p.do_not_contact ? t('pr_stage_locked') : ''} onChange={(e) => patch({ status: e.target.value })} data-testid="drawer-status"
-                    className="mt-1 w-full h-10 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13.5px] font-semibold">
-                    {Object.entries(STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
-                  </select>
-                </label>
-                <label className="block">Follow up on
-                  <input type="date" value={p.next_follow_up || ''} disabled={busy}
-                    onChange={(e) => patch(e.target.value ? { next_follow_up: e.target.value } : { clear_follow_up: true })}
-                    className="mt-1 w-full h-10 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13.5px]" />
-                </label>
-              </div>
-              <div className="mt-2.5">
-                <div className="text-[12px] text-ink-soft mb-1">Set follow-up</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {FOLLOW.map(([l, n]) => (
-                    <button key={l} onClick={() => patch({ next_follow_up: isoDay(n) }, `Follow-up set: ${l.toLowerCase()}`)} disabled={busy}
-                      className="h-8 px-2.5 rounded-full border border-sm-border text-[12px] font-medium text-ink hover:border-ink-muted inline-flex items-center gap-1"><CalendarClock size={12} />{l}</button>
-                  ))}
-                  {p.next_follow_up && <button onClick={() => patch({ clear_follow_up: true })} disabled={busy} className="h-8 px-2.5 rounded-full text-[12px] text-ink-muted hover:text-ink">Clear</button>}
-                </div>
-              </div>
-              <div className="mt-2.5 flex items-center gap-2 text-[12px] text-ink-soft">
-                <span>Priority</span>
-                <div className="flex" role="radiogroup" aria-label="Priority">
-                  {[1, 2, 3].map((n) => (
-                    <button key={n} role="radio" aria-checked={p.priority === n} onClick={() => patch({ priority: p.priority === n ? 0 : n })} aria-label={`Priority ${PRIORITY[n]}`}
-                      className={`w-8 h-8 flex items-center justify-center ${p.priority >= n ? 'text-amber-deep' : 'text-ink-muted/30 hover:text-amber'}`}><Star size={18} fill="currentColor" /></button>
-                  ))}
-                </div>
-                <span className="font-semibold text-ink">{PRIORITY[p.priority || 0]}</span>
-              </div>
-              <label className="block mt-2.5 text-[12px] text-ink-soft">Notes
-                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => { if (notes !== (p.notes || '')) patch({ notes }, 'Notes saved'); }}
-                  placeholder="Who decides, what they use today, what to pitch…" rows={4} data-testid="drawer-notes"
-                  className="mt-1 w-full rounded-[10px] border border-sm-border px-2.5 py-2 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-teal" />
-              </label>
-              <div className="text-[11px] text-ink-muted">Saved when you tap outside the box.</div>
-            </Card>
-
-            <Card title={t('pr_account_title')}>
+            <Sec title={t('pr_account_title')}>
               {d.account ? (
                 <div className="text-[12.5px]" data-testid="prospect-account">
                   <div className="text-ink"><b>{d.account.business_name || d.account.name}</b> · {d.account.email}</div>
                   <div className="text-ink-muted text-[11.5px]">{t('pr_account_since').replace('{date}', fmtDate(d.account.created_at))}
                     {' · '}{d.account.onboarding_complete ? t('pr_account_onboarded') : t('pr_account_not_onboarded')}</div>
-                  <button onClick={unlinkAccount} disabled={busy} className="mt-1.5 text-[11.5px] text-ink-muted hover:text-ink underline">{t('pr_unlink')}</button>
+                  <button type="button" onClick={unlinkAccount} disabled={busy} className="mt-1.5 text-[11.5px] text-ink-muted hover:text-ink underline">{t('pr_unlink')}</button>
                 </div>
               ) : (
                 <>
                   <p className="text-[12px] text-ink-soft mb-2">{t('pr_account_hint')}</p>
-                  <Btn onClick={makeInvite} disabled={busy || p.do_not_contact} data-testid="make-invite"><UserPlus size={14} />{t('pr_make_invite')}</Btn>
+                  <button type="button" className="rsp-mini" onClick={makeInvite} disabled={busy || p.do_not_contact} data-testid="make-invite"><UserPlus size={13} />{t('pr_make_invite')}</button>
                   {p.invite_expires_at && <div className="text-[11px] text-ink-muted mt-1">{t('pr_invite_open').replace('{date}', fmtDate(p.invite_expires_at))}</div>}
-                  <div className="flex gap-1.5 mt-2.5">
+                  <div className="flex gap-1.5 mt-2">
                     <input value={linkEmail} onChange={(e) => setLinkEmail(e.target.value)} placeholder={t('pr_link_email')} type="email" data-testid="link-email"
-                      className="flex-1 min-w-0 h-9 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" />
-                    <Btn onClick={linkAccount} disabled={busy || !linkEmail.trim()}>{t('pr_link')}</Btn>
+                      className="rsp-in flex-1 min-w-0 !h-[30px]" />
+                    <button type="button" className="rsp-mini" onClick={linkAccount} disabled={busy || !linkEmail.trim()}>{t('pr_link')}</button>
                   </div>
                 </>
               )}
-            </Card>
+            </Sec>
+
+            <Sec title={t('rsp_history')} right={<button type="button" className="rsp-link text-[12px]" onClick={() => openTab('activity')} data-testid="det-log">{t('rsp_log_contact')}</button>}>
+              <ul className="rsp-hist" data-testid="det-history">
+                {recent.map((a) => (
+                  <li key={a.id}><span>{shortDay(a.created_at)}</span>
+                    <span className="!text-ink truncate">{t(`rsp_kind_${a.kind}`)}{a.outcome ? ` · ${outcomeText(t, a.outcome)}` : ''}{a.body ? ` · ${a.body}` : ''}</span></li>
+                ))}
+                {['new', 'researched'].includes(p.status) && !p.do_not_contact && !d.activities.some((a) => ['letter', 'call', 'email', 'meeting'].includes(a.kind)) && (
+                  <li className="todo"><span>–</span>{t('rsp_not_contacted')}</li>
+                )}
+                <li className="todo"><span>{shortDay(p.collected_at)}</span>{t('rsp_collected', { src: sourceText })}</li>
+              </ul>
+              {d.activities.length > recent.length && (
+                <button type="button" className="rsp-link text-[12px] mt-1" onClick={() => openTab('activity')}>{t('rsp_all_entries', { n: d.activities.length })}</button>
+              )}
+            </Sec>
           </>
         )}
 
         {tab === 'activity' && (
           <>
-            <Card title="Log a contact">
-              <div className="text-[12px] text-ink-soft mb-1.5">What did you do?</div>
+            <Sec title={t('rsp_log_contact')}>
+              <div className="text-[12px] text-ink-soft mb-1.5">{t('rsp_what_did_you_do')}</div>
               <div className="flex flex-wrap gap-1.5">
-                {KINDS.map(([k, l, Icon, gate]) => {
+                {KINDS.map(([k, Icon, gate]) => {
                   const blocked = gate && !ch[gate].allowed;
                   return (
-                    <button key={k} disabled={blocked} title={blocked ? ch[gate].why : ''} onClick={() => setAct({ ...act, kind: k, outcome: '' })}
-                      className={`inline-flex items-center gap-1 px-3 h-9 rounded-full text-[12.5px] font-semibold border ${act.kind === k ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink border-sm-border'} disabled:opacity-35 disabled:cursor-not-allowed`}>
-                      <Icon size={13} />{l}
+                    <button type="button" key={k} disabled={blocked} title={blocked ? ch[gate].why : ''} onClick={() => setAct({ ...act, kind: k, outcome: '' })}
+                      className={`rsp-mini ${act.kind === k ? 'on' : ''} disabled:opacity-35`} data-testid={`act-kind-${k}`}>
+                      <Icon size={13} />{t(`rsp_kind_${k}`)}
                     </button>
                   );
                 })}
               </div>
-              {KINDS.some(([, , , gate]) => gate && !ch[gate].allowed) && (
-                <div className="text-[11.5px] text-ink-muted mt-1.5">Greyed out: not allowed without their consent (see Details).</div>
+              {KINDS.some(([, , gate]) => gate && !ch[gate].allowed) && (
+                <div className="text-[11.5px] text-ink-muted mt-1.5">{t('rsp_greyed')}</div>
               )}
               {OUTCOMES[act.kind].length > 0 && (
-                <select value={act.outcome} onChange={(e) => setAct({ ...act, outcome: e.target.value })}
-                  className="mt-2.5 w-full h-10 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]">
-                  <option value="">Result…</option>
-                  {OUTCOMES[act.kind].map((o) => <option key={o} value={o}>{o}</option>)}
+                <select value={act.outcome} onChange={(e) => setAct({ ...act, outcome: e.target.value })} className="rsp-in mt-2" data-testid="activity-outcome">
+                  <option value="">{t('rsp_result')}</option>
+                  {OUTCOMES[act.kind].map((o) => <option key={o} value={o}>{outcomeText(t, o)}</option>)}
                 </select>
               )}
-              <textarea value={act.body} onChange={(e) => setAct({ ...act, body: e.target.value })} rows={3} placeholder="What happened?" data-testid="activity-body"
-                className="mt-2.5 w-full rounded-[10px] border border-sm-border px-2.5 py-2 text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-teal" />
-              <div className="flex flex-wrap items-end gap-2 mt-2">
-                <label className="text-[12px] text-ink-soft flex-1 min-w-[150px]">Follow up on (optional)
-                  <input type="date" value={act.next_follow_up} onChange={(e) => setAct({ ...act, next_follow_up: e.target.value })}
-                    className="mt-1 w-full h-10 px-2 rounded-[10px] border border-sm-border bg-paper text-ink text-[13px]" />
-                </label>
-                <Btn primary onClick={logActivity} disabled={busy} data-testid="activity-save" className="h-10 px-4"><Send size={14} />Save to history</Btn>
-              </div>
+              <textarea value={act.body} onChange={(e) => setAct({ ...act, body: e.target.value })} rows={3} placeholder={t('rsp_what_happened')} data-testid="activity-body"
+                className="rsp-in mt-2" />
+              <label className="block text-[12px] text-ink-soft mt-2">{t('rsp_follow_up_opt')}
+                <input type="date" value={act.next_follow_up} onChange={(e) => setAct({ ...act, next_follow_up: e.target.value })} className="rsp-in mt-0.5" />
+              </label>
               {needsArt14 && (
-                <label className="mt-2.5 flex items-start gap-2 rounded-[10px] bg-amber-tint/50 border border-amber/30 px-2.5 py-2 text-[12.5px] text-ink cursor-pointer" data-testid="activity-art14">
-                  <input type="checkbox" className="accent-[#2d6a7f] mt-0.5 w-4 h-4 shrink-0" checked={act.art14_notice}
+                <label className="mt-2 flex items-start gap-2 rounded-[10px] bg-[#fbebcb] px-2.5 py-2 text-[12.5px] text-ink cursor-pointer" data-testid="activity-art14">
+                  <input type="checkbox" className="rsp-chk !w-4 !h-4 mt-0.5 shrink-0" checked={act.art14_notice}
                     onChange={(e) => setAct({ ...act, art14_notice: e.target.checked })} />
                   <span><b>{t('pr_art14_first_contact')}</b> {t('pr_art14_first_contact_hint')}</span>
                 </label>
               )}
+              <button type="button" className="rsp-btn primary sm w-full mt-2" onClick={logActivity} disabled={busy} data-testid="activity-save"><Send size={14} />{t('rsp_save_history')}</button>
               {['letter', 'call', 'email', 'meeting'].includes(act.kind) && ['new', 'researched'].includes(p.status) && (
-                <div className="text-[11.5px] text-ink-muted mt-1.5">Saving moves the stage to Contacted.</div>
+                <div className="text-[11.5px] text-ink-muted mt-1.5">{t('rsp_moves_contacted')}</div>
               )}
-            </Card>
-            <Card title="History">
+            </Sec>
+            <Sec title={t('rsp_history')}>
               <ol className="space-y-3">
-                {d.activities.length === 0 && <li className="text-[12.5px] text-ink-muted">Nothing logged yet.</li>}
+                {d.activities.length === 0 && <li className="text-[12.5px] text-ink-muted">{t('rsp_nothing_logged')}</li>}
                 {d.activities.map((a) => {
                   const Icon = ACT_ICON[a.kind] || StickyNote;
                   return (
                     <li key={a.id} className="flex gap-2.5 text-[12.5px]">
-                      <span className="w-7 h-7 rounded-full bg-cream-deep text-ink-soft flex items-center justify-center shrink-0"><Icon size={13} /></span>
+                      <span className="w-7 h-7 rounded-full bg-[#f7ead2] text-ink-soft flex items-center justify-center shrink-0"><Icon size={13} /></span>
                       <div className="flex-1 min-w-0">
-                        <div className="text-ink"><b className="capitalize">{a.kind}</b>{a.outcome ? ` · ${STATUS[a.outcome]?.label || a.outcome.replace(/_/g, ' ')}` : ''}
+                        <div className="text-ink"><b>{t(`rsp_kind_${a.kind}`)}</b>{a.outcome ? ` · ${outcomeText(t, a.outcome)}` : ''}
                           <span className="text-ink-muted text-[11px]"> · {fmtDateTime(a.created_at)}{a.by_name ? ` · ${a.by_name}` : ''}</span></div>
                         {a.body && <div className="text-ink-soft whitespace-pre-wrap break-words mt-0.5">{a.body}</div>}
                       </div>
                       {['note', 'call', 'letter', 'email', 'meeting'].includes(a.kind) && (
-                        <button onClick={async () => { if (!window.confirm('Delete this entry?')) return; const { data } = await api.delete(`/api/prospector/${id}/activities/${a.id}`); take(data); }}
-                          className="w-7 h-7 rounded-full text-ink-muted/60 hover:text-red-warn flex items-center justify-center shrink-0" aria-label="Delete entry" title="Delete entry"><Trash2 size={13} /></button>
+                        <button type="button" onClick={async () => { if (!window.confirm(t('rsp_entry_delete_confirm'))) return; const { data } = await api.delete(`/api/prospector/${id}/activities/${a.id}`); take(data); }}
+                          className="w-7 h-7 rounded-full text-ink-muted/60 hover:text-red-warn flex items-center justify-center shrink-0" aria-label={t('rsp_entry_delete')} title={t('rsp_entry_delete')}><Trash2 size={13} /></button>
                       )}
                     </li>
                   );
                 })}
               </ol>
-            </Card>
+            </Sec>
           </>
         )}
 
         {tab === 'website' && (
-          <Card title="Their current website" right={p.website && (
-            <Btn onClick={() => post('rescore', null, 'Website checked again')} disabled={busy} className="h-8 px-2.5"><RefreshCw size={12} className={busy ? 'animate-spin' : ''} />Check again</Btn>
+          <Sec title={t('rsp_their_site')} right={p.website && (
+            <button type="button" className="rsp-mini" onClick={() => post('rescore', null, t('rsp_checked_again'))} disabled={busy} data-testid="rescore"><RefreshCw size={12} className={busy ? 'animate-spin' : ''} />{t('rsp_check_again')}</button>
           )}>
-            <div className="flex items-center gap-2 mb-1 min-w-0"><WebBadge label={p.web_label} score={p.web_score} />
+            <div className="flex items-center gap-2 mb-1 min-w-0"><WebChip label={p.web_label} score={p.web_score} t={t} />
               {p.website && <a className="text-teal text-[12.5px] font-semibold truncate" href={p.website} target="_blank" rel="noreferrer">{p.domain || p.website}</a>}</div>
-            <div className="text-[12.5px] text-ink-soft mb-3">{WEB[p.web_label]?.hint}{p.web_checked_at ? ` · checked ${fmtDate(p.web_checked_at)}` : ''}</div>
+            <div className="text-[12.5px] text-ink-soft mb-3">{t(`rsp_web_hint_${p.web_label || 'pending'}`)}{p.web_checked_at ? ` · ${t('rsp_checked_on', { date: fmtDate(p.web_checked_at) })}` : ''}</div>
             {rated && Object.keys(parts).length > 0 && (
               <div className="space-y-2">
-                {WEB_PARTS.map(([k, l, max]) => (
-                  <div key={k} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_38px] items-center gap-2 text-[12.5px]">
-                    <span className="text-ink-soft">{l}</span><Bar value={parts[k] || 0} max={max} color={WEB[p.web_label].color} />
+                {WEB_PARTS.map(([k, , max]) => (
+                  <div key={k} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_38px] items-center gap-2 text-[12.5px]">
+                    <span className="text-ink-soft truncate">{t(`rsp_part_${k}`)}</span><Bar value={parts[k] || 0} max={max} color={WEB[p.web_label].color} />
                     <span className="text-right tabular-nums text-ink-muted">{parts[k] || 0}/{max}</span>
                   </div>
                 ))}
               </div>
             )}
-            {flags.length > 0 && (
+            {found.no.length > 0 && (
               <>
-                <div className="text-[12px] font-semibold text-ink mt-3.5 mb-1.5">What's wrong</div>
-                <div className="flex flex-wrap gap-1.5">{flags.map((f) => <span key={f} className="text-[11.5px] rounded-full px-2 py-0.5 bg-red-warn/10 text-red-text font-medium">{f}</span>)}</div>
+                <div className="text-[12px] font-semibold text-ink mt-3.5 mb-1.5">{t('rsp_whats_wrong')}</div>
+                <div className="flex flex-wrap gap-1.5">{found.no.map(([, key, vars]) => <span key={key} className="text-[11.5px] rounded-md px-2 py-0.5 bg-[#f8e1e4] text-[#ab3c4a] font-medium">{t(key, vars)}</span>)}</div>
               </>
             )}
-            {pluses.length > 0 && (
+            {found.yes.length > 0 && (
               <>
-                <div className="text-[12px] font-semibold text-ink mt-3 mb-1.5">What they already have</div>
-                <div className="flex flex-wrap gap-1.5">{pluses.map((f) => <span key={f} className="text-[11.5px] rounded-full px-2 py-0.5 bg-cream-deep text-ink-soft font-medium">{f}</span>)}</div>
+                <div className="text-[12px] font-semibold text-ink mt-3 mb-1.5">{t('rsp_what_they_have')}</div>
+                <div className="flex flex-wrap gap-1.5">{found.yes.map(([, key, vars]) => <span key={key} className="text-[11.5px] rounded-md px-2 py-0.5 bg-[#f7ead2] text-ink-soft font-medium">{t(key, vars)}</span>)}</div>
               </>
             )}
-          </Card>
+            <p className="text-[11.5px] text-ink-muted mt-3">{t('rsp_web_check_note')}</p>
+          </Sec>
         )}
 
         {tab === 'details' && (
           <>
-            <Card title="How you may contact them">
+            <Sec title={t('rsp_may_contact')}>
               <div className="space-y-2">
-                {[['letter', 'Letter', FileText], ['phone', 'Phone call', PhoneCall], ['email', 'E-mail', AtSign]].map(([k, l, Icon]) => {
+                {[['letter', FileText], ['phone', PhoneCall], ['email', AtSign]].map(([k, Icon]) => {
                   const c = ch[k];
-                  const tone = !c.allowed ? 'bg-red-warn/10 text-red-text' : c.caution ? 'bg-amber-tint/60 text-amber-text' : 'bg-green-pos/10 text-green-text';
+                  const tone = !c.allowed ? 'bg-[#f8e1e4] text-[#ab3c4a]' : c.caution ? 'bg-[#fbebcb] text-[#8a5a10]' : 'bg-[#e4efe0] text-[#3b6f32]';
                   return (
                     <div key={k} className="flex items-start gap-2 text-[12.5px]">
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold shrink-0 w-[100px] ${tone}`}><Icon size={12} />{l}</span>
-                      <span className="text-ink-soft"><b className="text-ink">{!c.allowed ? 'Not allowed.' : c.caution ? 'With care.' : 'Allowed.'}</b> {c.why}</span>
+                      <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold shrink-0 w-[92px] ${tone}`}><Icon size={12} />{t(`rsp_ch_${k}`)}</span>
+                      <span className="text-ink-soft"><b className="text-ink">{!c.allowed ? t('rsp_not_allowed') : c.caution ? t('rsp_with_care') : t('rsp_allowed')}</b> {c.why}</span>
                     </div>
                   );
                 })}
               </div>
-              <div className="text-[12px] font-semibold text-ink mt-3.5 mb-1">Record what they agreed to</div>
+              <div className="text-[12px] font-semibold text-ink mt-3 mb-1">{t('rsp_record_consent')}</div>
               <div className="space-y-1.5 text-[12.5px]">
                 <Check2 checked={!!p.consent_phone_at} disabled={busy || p.do_not_contact} onChange={(v) => patch({ consent_phone: v })}
-                  label="They agreed to phone calls" date={p.consent_phone_at} />
+                  label={t('rsp_consent_phone')} date={p.consent_phone_at} testid="consent-phone" />
                 <Check2 checked={!!p.consent_email_at} disabled={busy || p.do_not_contact} onChange={(v) => patch({ consent_email: v })}
-                  label="They agreed to e-mails" date={p.consent_email_at} />
+                  label={t('rsp_consent_email')} date={p.consent_email_at} testid="consent-email" />
                 <Check2 checked={!!p.art14_notified_at} disabled={busy} onChange={(v) => patch({ art14_notified: v })}
-                  label="Told them where their data came from (GDPR Art. 14, due with the first contact)" date={p.art14_notified_at} />
+                  label={t('rsp_art14_told')} date={p.art14_notified_at} testid="art14-told" />
               </div>
-            </Card>
+            </Sec>
 
-            <Card title={`Fit ${p.fit} of 100`}>
-              <p className="text-[12px] text-ink-soft mb-2.5">How likely they are to need ServiceMarket. Higher is better.</p>
+            <Sec title={t('rsp_fit_of', { n: p.fit })}>
+              <p className="text-[12px] text-ink-soft mb-2">{t('rsp_fit_explain')}</p>
               <div className="space-y-2">
-                {fitParts(p).map(([l, v, max, why]) => (
-                  <div key={l} className="grid grid-cols-[88px_minmax(0,1fr)_minmax(0,110px)] items-center gap-2 text-[12.5px]">
-                    <span className="text-ink-soft">{l}</span><Bar value={v} max={max} />
-                    <span className="text-right text-ink-muted truncate">{why}</span>
+                {fitParts(p).map(([l, v, max], i) => {
+                  const why = [
+                    t(`rsp_wave_${p.wave}`), t(`rsp_web_${p.web_label || 'pending'}`), p.phone ? t('rsp_listed') : t('rsp_none'),
+                    p.email ? t('rsp_published') : t('rsp_none'),
+                    p.review_count == null ? t('rsp_no_reviews') : t('rsp_n_reviews', { n: p.review_count }),
+                    p.rating ? `${String(p.rating).replace('.', ',')} ★` : t('rsp_unrated'),
+                  ][i];
+                  return (
+                  <div key={l} className="grid grid-cols-[82px_minmax(0,1fr)_minmax(0,96px)] items-center gap-2 text-[12.5px]">
+                    <span className="text-ink-soft">{t(`rsp_fitp_${i}`)}</span><Bar value={v} max={max} />
+                    <span className="text-right text-ink-muted truncate" title={why}>{why}</span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
-            </Card>
+            </Sec>
 
-            <Card title="Where this data comes from">
+            <Sec title={t('rsp_data_source')}>
               <div className="text-[12.5px] text-ink-soft space-y-0.5">
-                <div>Source: <b className="text-ink">{{ google_maps: 'Google Maps (public listing)', osm: 'OpenStreetMap', manual: 'Added by hand' }[p.source]}</b></div>
-                {p.source_query && <div>Search: {p.source_query}</div>}
-                <div>Collected: {fmtDate(p.collected_at)}</div>
-                {p.legal_form && <div>Legal form: {p.legal_form}</div>}
-                {(p.category_keys || []).length > 1 && <div>Also listed as: {p.category_keys.filter((k) => k !== p.category_key).map(catLabel).join(', ')}</div>}
+                <div>{t('rsp_source')}: <b className="text-ink">{sourceText}</b></div>
+                {p.source_query && <div>{t('rsp_search_term')}: {p.source_query}</div>}
+                <div>{t('rsp_collected_on')}: {fmtDate(p.collected_at)}</div>
+                {p.legal_form && <div>{t('rsp_legal_form')}: {p.legal_form}</div>}
+                {(p.category_keys || []).length > 1 && <div>{t('rsp_also_listed')}: {p.category_keys.filter((k) => k !== p.category_key).map(catLabel).join(', ')}</div>}
               </div>
-            </Card>
+            </Sec>
 
-            <Card title="Objection">
+            <Sec title={t('rsp_objection')}>
               {!p.do_not_contact ? (
                 <>
-                  <p className="text-[12px] text-ink-soft mb-2">If they said they don't want to hear from you, record it. They're then blocked on every channel, even after a new import.</p>
-                  <button disabled={busy} data-testid="drawer-dnc"
-                    onClick={() => { if (window.confirm(`Record an objection for ${p.name}? It will be blocked on every channel and stay blocked if the data is imported again.`)) patch({ do_not_contact: true }, 'Objection recorded'); }}
-                    className="w-full h-10 rounded-full border border-red-warn/40 text-red-warn text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-red-warn/5"><Ban size={14} />They objected – block all contact</button>
+                  <p className="text-[12px] text-ink-soft mb-2">{t('rsp_objection_hint')}</p>
+                  <button type="button" disabled={busy} data-testid="drawer-dnc" onClick={block}
+                    className="rsp-btn sm w-full !text-[#ab3c4a] !border-[#ab3c4a]/40"><Ban size={14} />{t('rsp_objection_btn')}</button>
                 </>
               ) : (
-                <button disabled={busy} onClick={() => { if (window.confirm(t('pr_lift_confirm'))) patch({ do_not_contact: false }, 'Block lifted'); }}
-                  className="w-full h-10 rounded-full border border-sm-border text-ink-soft text-[12.5px] font-semibold">Recorded by mistake – lift the block</button>
+                <button type="button" disabled={busy} onClick={unblock} className="rsp-btn sm w-full text-ink-soft" data-testid="drawer-lift">{t('rsp_lift_btn')}</button>
               )}
-            </Card>
+            </Sec>
 
-            <Card title={t('pr_gdpr_title')}>
+            <Sec title={t('pr_gdpr_title')}>
               <p className="text-[12px] text-ink-soft mb-2">{t('pr_gdpr_hint')}</p>
-              <div className="flex flex-wrap gap-2">
-                <Btn onClick={exportData} disabled={busy} data-testid="drawer-export"><Download size={14} />{t('pr_export_data')}</Btn>
-                <Btn onClick={erase} disabled={busy} data-testid="drawer-erase" className="!border-red-warn/40 !text-red-warn"><Eraser size={14} />{t('pr_erase')}</Btn>
+              <div className="flex flex-wrap gap-1.5">
+                <button type="button" className="rsp-mini" onClick={exportData} disabled={busy} data-testid="drawer-export"><Download size={13} />{t('pr_export_data')}</button>
+                <button type="button" className="rsp-mini bad" onClick={erase} disabled={busy} data-testid="drawer-erase"><Eraser size={13} />{t('pr_erase')}</button>
               </div>
-            </Card>
+            </Sec>
           </>
         )}
+      </div>
+
+      <div className="rsp-acts2" data-testid="det-actions">
+        <button type="button" className="rsp-btn primary" onClick={startBuild} disabled={!canBuild} data-testid="build-website"
+          title={!builder ? t('rsp_checking') : !builder.configured ? t('rsp_builder_off_short') : p.do_not_contact ? t('rsp_objected') : ''}>
+          {building ? <Loader2 size={15} className="animate-spin" /> : demos.length ? <Sparkles size={15} /> : <Monitor size={15} />}
+          <span className="truncate">{buildLabel}</span>
+        </button>
+        {onTogglePick && (
+          <button type="button" className="rsp-btn" onClick={() => onTogglePick(p.id, p.name)} data-testid="det-pick" aria-pressed={!!picked}>
+            {picked ? <Check size={15} /> : <Plus size={15} />}<span className="truncate">{picked ? t('rsp_in_pick') : t('rsp_to_pick')}</span>
+          </button>
+        )}
+        {p.do_not_contact
+          ? <button type="button" className="rsp-btn" onClick={unblock} disabled={busy} data-testid="det-unblock"><ShieldCheck size={15} /><span className="truncate">{t('rsp_unblock')}</span></button>
+          : <button type="button" className="rsp-btn" onClick={block} disabled={busy} data-testid="det-block"><Ban size={15} /><span className="truncate">{t('rsp_block')}</span></button>}
       </div>
     </aside>
   );
 }
 
-function StatusPill({ status }) {
-  const s = STATUS[status] || STATUS.new;
+function Check2({ checked, disabled, onChange, label, date, testid }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full text-[11px] font-bold px-2 py-0.5 whitespace-nowrap"
-      style={{ background: `${s.color}1f`, color: s.color === '#94a3b8' ? '#566c7e' : s.color }} title="Stage in your pipeline">
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.color }} />{s.label}
-    </span>
-  );
-}
-
-function Row({ icon: Icon, label, children }) {
-  return (
-    <div className="flex gap-2.5">
-      <Icon size={15} className="text-ink-muted shrink-0 mt-0.5" />
-      <div className="flex-1 min-w-0">
-        <dt className="sr-only">{label}</dt>
-        <dd>{children}</dd>
-      </div>
-    </div>
-  );
-}
-
-function Check2({ checked, disabled, onChange, label, date }) {
-  return (
-    <label className="flex items-start gap-2 text-ink cursor-pointer">
-      <input type="checkbox" className="accent-[#2d6a7f] mt-0.5 w-4 h-4 shrink-0" disabled={disabled} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label className="flex items-start gap-2 text-ink cursor-pointer" data-testid={testid}>
+      <input type="checkbox" className="rsp-chk !w-4 !h-4 mt-0.5 shrink-0" disabled={disabled} checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>{label}{date ? <span className="text-ink-muted"> · {fmtDate(date)}</span> : ''}</span>
     </label>
   );
 }
 
-function BuildStatus({ build }) {
+function BuildStatus({ build, t }) {
   if (build.status === 'failed') {
     return (
-      <div className="mb-2.5 rounded-[10px] bg-red-warn/10 text-red-text px-3 py-2 text-[12.5px] flex gap-2">
+      <div className="mb-2 rounded-[10px] bg-[#f8e1e4] text-[#ab3c4a] px-3 py-2 text-[12.5px] flex gap-2">
         <AlertTriangle size={15} className="shrink-0 mt-px" />
-        <div><b>The last build failed.</b> {build.error || ''}
-          {build.session_url && <> <a href={build.session_url} target="_blank" rel="noreferrer" className="underline font-semibold">Open the chat</a></>}</div>
+        <div><b>{t('rsp_build_failed')}</b> {build.error || ''}
+          {build.session_url && <> <a href={build.session_url} target="_blank" rel="noreferrer" className="underline font-semibold">{t('rsp_open_chat')}</a></>}</div>
       </div>
     );
   }
   if (build.status === 'done') return null;
   if (build.mode === 'chat') {
     return (
-      <div className="mb-2.5 rounded-[10px] bg-teal-tint/40 border border-teal/20 px-3 py-2.5" data-testid="build-progress">
+      <div className="mb-2 rounded-[10px] bg-[#d9e7eb] px-3 py-2.5" data-testid="build-progress">
         <div className="flex items-center gap-2 text-[12.5px] font-semibold text-teal-deep">
-          <Loader2 size={14} className="animate-spin" />{build.stage || 'Chat is working…'}
+          <Loader2 size={14} className="animate-spin" />{build.stage || t('rsp_chat_working')}
         </div>
         <div className="text-[11.5px] text-ink-soft mt-1">
-          Building in a Claude Code chat since {fmtDateTime(build.started_at)}. The draft appears here when it is saved.
-          {build.stale && <b className="text-amber-text"> No result after 6 hours – open the chat to see where it stopped.</b>}
+          {t('rsp_chat_since', { date: fmtDateTime(build.started_at) })}
+          {build.stale && <b className="text-[#8a5a10]"> {t('rsp_chat_stale')}</b>}
         </div>
         {build.session_url && (
-          <a href={build.session_url} target="_blank" rel="noreferrer" data-testid="build-chat-link"
-            className="mt-2 inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-paper border border-sm-border text-[12.5px] font-semibold text-ink hover:border-ink-muted">
-            <ExternalLink size={13} />Open the chat</a>
+          <a href={build.session_url} target="_blank" rel="noreferrer" data-testid="build-chat-link" className="rsp-mini mt-2">
+            <ExternalLink size={13} />{t('rsp_open_chat')}</a>
         )}
       </div>
     );
   }
-  const at = BUILD_STEPS.findIndex(([k]) => k === build.status);
+  const at = BUILD_STEPS.indexOf(build.status);
   return (
-    <div className="mb-2.5 rounded-[10px] bg-teal-tint/40 border border-teal/20 px-3 py-2.5" data-testid="build-progress">
+    <div className="mb-2 rounded-[10px] bg-[#d9e7eb] px-3 py-2.5" data-testid="build-progress">
       <div className="flex items-center gap-2 text-[12.5px] font-semibold text-teal-deep">
-        <Loader2 size={14} className="animate-spin" />{build.stage || 'Working…'}
+        <Loader2 size={14} className="animate-spin" />{build.stage || t('rsp_working')}
       </div>
       <ol className="flex gap-1 mt-2">
-        {BUILD_STEPS.map(([k, l], i) => (
+        {BUILD_STEPS.map((k, i) => (
           <li key={k} className="flex-1">
-            <div className={`h-1 rounded-full ${i < at ? 'bg-teal' : i === at ? 'bg-teal/60 animate-pulse' : 'bg-cream-deep'}`} />
-            <div className={`text-[10.5px] mt-1 ${i <= at ? 'text-teal-deep font-semibold' : 'text-ink-muted'}`}>{l}</div>
+            <div className={`h-1 rounded-full ${i < at ? 'bg-teal' : i === at ? 'bg-teal/60 animate-pulse' : 'bg-[#f7ead2]'}`} />
+            <div className={`text-[10.5px] mt-1 ${i <= at ? 'text-teal-deep font-semibold' : 'text-ink-muted'}`}>{t(`rsp_bstep_${k}`)}</div>
           </li>
         ))}
       </ol>
-      <div className="text-[11px] text-ink-muted mt-1.5">Started {fmtDateTime(build.started_at)}. You can close this panel; the build keeps going.</div>
+      <div className="text-[11px] text-ink-muted mt-1.5">{t('rsp_build_started_at', { date: fmtDateTime(build.started_at) })}</div>
     </div>
   );
 }
+
