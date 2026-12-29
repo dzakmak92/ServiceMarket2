@@ -32,7 +32,7 @@ export default function AdminPagination({ page = 1, perPage = 25, total = 0, onP
       </div>
       <div className="flex items-center gap-3 text-xs text-ink-soft">
         <span data-testid="pagination-range">
-          {total === 0 ? '0 of 0' : `${(page - 1) * perPage + 1}–${Math.min(page * perPage, total)} of ${total}`}
+          {t('rsa_range', { a: total === 0 ? 0 : (page - 1) * perPage + 1, b: Math.min(page * perPage, total), n: total })}
         </span>
         <button
           onClick={goPrev}
