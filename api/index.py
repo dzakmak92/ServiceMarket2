@@ -67,7 +67,8 @@ CORE_MODULES: tuple[str, ...] = (
 ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.admin_routes", "router"),
     ("routes.auth_routes", "router"),
-    ("routes.customer_routes", "router"),
+    ("routes.customer_io_routes", "router"),      # CSV import/export, before
+    ("routes.customer_routes", "router"),         # /customers/{customer_id}
     ("routes.lead_routes", "router"),             # Anfragen inbox
     ("routes.job_routes", "router"),
     ("routes.quote_routes", "router"),
@@ -109,6 +110,9 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.cron_routes", "router"),             # scheduled jobs, one each
     ("routes.document_mail_routes", "router"),    # documents sent by the platform
     ("routes.document_mail_routes", "webhook_router"),  # provider events (signed)
+    ("routes.invoice_number_routes", "router"),   # format of new invoice numbers
+    ("routes.calendar_routes", "router"),         # holidays, feed settings
+    ("routes.calendar_routes", "public_router"),  # the ICS feed (secret token)
 )
 
 
