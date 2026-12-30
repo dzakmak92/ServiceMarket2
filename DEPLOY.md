@@ -338,6 +338,46 @@ work), and the three new routes (verify, resend, confirm prices) fail.
   sandboxed frame (`Origin: null`) is refused with 403 `origin_opaque`
   before anything is stored (see `routes/site_open_routes.py`).
 
+## Websites: customer sites registry and minutes log
+
+Migration **103** (`103_customer_sites.sql`) adds three admin-only tables
+(`customer_sites`, `customer_site_entries`, `customer_site_months`; RLS on,
+anon and authenticated revoked). Apply it with the deploy. Code that is live
+before 103 has run keeps the Prospector and the nightly demo purge working
+as before (the registry clause of the demo exemption is added only once the
+table exists, `prospect_sales.sites_ready`); the Websites pages and
+`/api/owner/sites` fail until it has run.
+
+- **Owner menu → Websites** (`/owner/websites`, `require_admin` on every
+  route, 403 for a tradesperson): one row per customer site with the
+  business (account) and/or the Prospector business and demo, status
+  (geplant, in Arbeit, live, pausiert, beendet), host, domain, who holds the
+  domain and the DNS (Kunde, ServiceMarket, Dritte), the DNS records before
+  any change (free text with the time it was noted), version, go-live and
+  end date, notes.
+- **Demo purge**: a prospect with a site in the registry keeps its demos
+  past the 60 days, like a prospect linked to an account or at "customer".
+- **Minutes log**: date, minutes in 15-minute steps, what was changed, who
+  asked, customer approval for paid work. Per month the allowance from the
+  owner catalogue ("… Minuten Änderungen pro Monat") is included in date
+  order; minutes above it are billable only with approval, rounded up to 15
+  minutes and priced at "Website-Änderungen über … Minuten" with the Mein
+  Katalog override. Nothing is priced when the catalogue lacks the allowance
+  or the price.
+- **Abgerechnet**: the owner issues the invoice from their own business in
+  the app and enters its number here. The month then stores a snapshot of
+  what was billed and is locked (API and a trigger); a site with a billed
+  month cannot be deleted. "Abrechnung aufheben" reopens a month (for a
+  cancelled invoice). CSV per month for the invoice.
+- **Erasure of a business** (`DELETE /api/me`, nightly erasure job): its
+  sites without a billed month and every unbilled log entry are deleted. A
+  billed month's entries are kept as the record behind ServiceMarket's own
+  invoice (date, minutes, what was changed, approval; "who asked" is
+  removed), and the kept site loses notes, DNS snapshot, version note and
+  Prospector links. The deletion notice lists this with the invoices rule
+  (7 years, § 132 BAO); have the Steuerberater confirm that period. Nothing
+  deletes it automatically after the period yet (same as invoices).
+
 ## 2b · The custom domain
 
 The production domain is **`servicemarket.at`**. Add it under Settings →
