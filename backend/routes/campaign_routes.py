@@ -66,6 +66,7 @@ from auth import require_admin
 from db import pg
 from routes import owner_catalog_routes as owner_cat
 from routes import prospector_routes as pr
+from services import admin_audit
 from services import campaigns as cmp
 from services import local_time, mailer
 from services import prospect_guard as guard
@@ -407,6 +408,7 @@ async def create_template(body: TemplateIn, _: dict = Depends(require_admin)):
     row = await pg.fetchrow(
         "insert into campaign_templates (channel, name, purpose, subject, body) values ($1, $2, $3, $4, $5) "
         "returning id::text as id", body.channel, body.name.strip(), body.purpose, body.subject, body.body)
+    admin_audit.note(target_id=row["id"])
     return await _template(row["id"])
 
 
@@ -432,6 +434,7 @@ async def copy_template(tid: str, _: dict = Depends(require_admin)):
         "insert into campaign_templates (channel, name, purpose, subject, body, variant_of) "
         "values ($1, $2, $3, $4, $5, $6::uuid) returning id::text as id",
         t["channel"], f"{t['name']} · Version B"[:160], t["purpose"], t["subject"], t["body"], t["id"])
+    admin_audit.note(target_id=row["id"], copied_from=tid)
     return await _template(row["id"])
 
 
@@ -522,6 +525,7 @@ async def create_campaign(body: CampaignIn, admin: dict = Depends(require_admin)
             "insert into campaign_events (campaign_id, kind, outcome, body, created_by) "
             "values ($1::uuid, 'campaign', 'created', 'Kampagne angelegt', $2::uuid)", cid, admin.get("id"))
         added = await _add_recipients(con, cid, body.prospect_ids, admin.get("id"))
+    admin_audit.note(target_id=cid)
     out = await get_campaign(cid, admin)
     out["added"] = added
     return out

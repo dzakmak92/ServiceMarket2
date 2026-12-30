@@ -51,11 +51,17 @@ def _scrub(text: str) -> str:
 # The modules no route may be served without: authentication, the database
 # layer, the plan gate every router is mounted behind, and the ownership
 # check's 404. If one fails to import, nothing is mounted (see _build_app).
+# The admin's two-factor login and the admin audit trail (migration 106)
+# are part of authentication: without them an admin with two-factor could
+# not sign in, and admin routes would change things unrecorded.
 CORE_MODULES: tuple[str, ...] = (
     "db.pg",
     "auth",
     "routes._pro",
     "routes.auth_routes",
+    "routes.mfa_routes",
+    "services.admin_audit",
+    "services.admin_mfa",
     "repositories.ownership",
     "services.plan_guard",
 )
@@ -67,6 +73,7 @@ CORE_MODULES: tuple[str, ...] = (
 ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.admin_routes", "router"),
     ("routes.auth_routes", "router"),
+    ("routes.mfa_routes", "router"),              # admin two-factor (core)
     ("routes.customer_routes", "router"),
     ("routes.lead_routes", "router"),             # Anfragen inbox
     ("routes.job_routes", "router"),
@@ -109,6 +116,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.cron_routes", "router"),             # scheduled jobs, one each
     ("routes.document_mail_routes", "router"),    # documents sent by the platform
     ("routes.document_mail_routes", "webhook_router"),  # provider events (signed)
+    ("routes.audit_routes", "router"),            # admin Protokoll (audit trail)
 )
 
 

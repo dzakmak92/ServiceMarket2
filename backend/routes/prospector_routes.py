@@ -38,6 +38,7 @@ from db import pg
 from repositories import customer_sites
 from routes import prospector_chat_routes
 from services import prospect_guard as guard, prospect_sales as sales, safe_fetch, site_builder, site_builder_chat, webscore
+from services import admin_audit
 from services.prospect_categories import CATEGORIES, HOLD
 
 async def _sites_probe() -> None:
@@ -778,6 +779,7 @@ async def create_prospect(body: ProspectIn, _: dict = Depends(require_admin)):
         # The insert trigger refused it: this business was erased at its own
         # request, and its identifiers are kept (hashed) only to keep it out.
         raise HTTPException(409, "This business asked for its data to be erased and cannot be added again")
+    admin_audit.note(target_id=pid)
     return {"id": pid}
 
 
