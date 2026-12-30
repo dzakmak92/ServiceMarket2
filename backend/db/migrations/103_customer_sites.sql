@@ -15,7 +15,10 @@
 --    nightly purge (services/prospect_sales.demo_kept_sql).
 --    No database check requires a business or a prospect: removing a
 --    prospect (an objection, Art. 17) must never be blocked by a site; the
---    API asks for one of them when a site is created.
+--    API asks for one of them when a site is created. Erasing a Prospector
+--    business or an account applies the same rule to its sites
+--    (repositories/customer_sites.erase_sites): unbilled work goes, the log
+--    of a billed month stays without who asked.
 --
 -- 2. customer_site_entries: the minutes log. Date, minutes (15-minute steps),
 --    what was changed, who asked, and whether the customer approved paid
@@ -30,6 +33,11 @@
 --    the trigger below for the fields the amount depends on). A site with a
 --    billed month cannot be deleted (on delete restrict): the log is the
 --    basis of an issued invoice.
+--
+-- 4. customer_site_dns_history: earlier DNS records of a site. The record
+--    on the site is the one shown; when it is replaced, the text it held
+--    (with the time it was noted down) moves here, so the state before the
+--    first change is never lost by a later edit.
 --
 -- Additive and idempotent.
 
@@ -95,6 +103,18 @@ create table if not exists customer_site_months (
   primary key (site_id, month)
 );
 
+create table if not exists customer_site_dns_history (
+  id            uuid primary key default gen_random_uuid(),
+  site_id       uuid not null references customer_sites(id) on delete cascade,
+  snapshot      text not null,
+  taken_at      timestamptz,
+  replaced_at   timestamptz not null default now(),
+  replaced_by   uuid references users(id) on delete set null
+);
+
+create index if not exists customer_site_dns_history_site_idx
+  on customer_site_dns_history (site_id, replaced_at);
+
 -- The lock of a billed month, as a backstop to the API's own check: no
 -- entry is added to, moved into or out of, or removed from a billed month,
 -- and its minutes and approval do not change. Free text may still be
@@ -145,6 +165,7 @@ create trigger customer_site_entries_updated before update on customer_site_entr
 alter table customer_sites enable row level security;
 alter table customer_site_entries enable row level security;
 alter table customer_site_months enable row level security;
+alter table customer_site_dns_history enable row level security;
 
 do $$
 begin
@@ -152,10 +173,12 @@ begin
     revoke all on customer_sites from anon;
     revoke all on customer_site_entries from anon;
     revoke all on customer_site_months from anon;
+    revoke all on customer_site_dns_history from anon;
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
     revoke all on customer_sites from authenticated;
     revoke all on customer_site_entries from authenticated;
     revoke all on customer_site_months from authenticated;
+    revoke all on customer_site_dns_history from authenticated;
   end if;
 end $$;

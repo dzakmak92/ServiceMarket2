@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import csv
 import io
+import unicodedata
 from datetime import date
 from decimal import Decimal
 from typing import Any, Literal, Optional
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
@@ -79,6 +81,9 @@ class SiteIn(BaseModel):
     live_on: Optional[date] = None
     ended_on: Optional[date] = None
     notes: Optional[str] = Field(default=None, max_length=10000)
+    # Replacing DNS records already noted down must be said explicitly; the
+    # earlier text is kept in the site's DNS history either way.
+    replace_dns_snapshot: bool = False
 
     @field_validator("domain")
     @classmethod
@@ -114,8 +119,9 @@ class EntryIn(BaseModel):
 class BillIn(BaseModel):
     invoice_no: str = Field(min_length=1, max_length=60)
     # Minutes beyond the allowance without the customer's approval are not
-    # billed. Marking such a month as billed locks them out for good, so it
-    # has to be said explicitly.
+    # billed. They stay unbilled while the month is marked "abgerechnet"
+    # (only "Abrechnung aufheben" reopens it), so it has to be said
+    # explicitly.
     accept_unapproved: bool = False
 
 
@@ -216,6 +222,10 @@ async def _detail(sid: str) -> dict:
         site = await _site(con, sid)
         entries = await _entries(con, sid)
         billed = await _months_billed(con, sid)
+        dns_history = [dict(r) for r in await con.fetch(
+            "select h.snapshot, h.taken_at, h.replaced_at, u.name as replaced_by_name "
+            "from customer_site_dns_history h left join users u on u.id = h.replaced_by "
+            "where h.site_id = $1::uuid order by h.replaced_at desc, h.id", sid)]
         demos = []
         if site.get("prospect_id"):
             demos = [dict(r) for r in await con.fetch(
@@ -229,7 +239,7 @@ async def _detail(sid: str) -> dict:
     months = [_month_out(m, by_month.get(m, []), terms, billed.get(m)) for m in keys]
     site["name"] = _site_name(site)
     return {"site": site, "terms": _terms_out(terms), "months": months, "demos": demos,
-            "statuses": list(STATUSES), "holders": list(HOLDERS)}
+            "dns_history": dns_history, "statuses": list(STATUSES), "holders": list(HOLDERS)}
 
 
 @router.get("")
@@ -243,10 +253,6 @@ async def list_sites(status: Optional[str] = Query(default=None, max_length=20),
         f"""select {SITE_COLS},
               (select coalesce(sum(e.minutes), 0)::int from customer_site_entries e
                 where e.site_id = s.id and date_trunc('month', e.work_date)::date = $3) as minutes_this_month,
-              (select count(*)::int from customer_site_entries e where e.site_id = s.id
-                and not e.approved
-                and not exists (select 1 from customer_site_months m where m.site_id = s.id
-                                and m.month = date_trunc('month', e.work_date)::date)) as open_unapproved,
               (select max(m.month) from customer_site_months m where m.site_id = s.id) as last_billed_month
             {SITE_FROM}
             where ($1::text is null or s.status = $1)
@@ -258,12 +264,37 @@ async def list_sites(status: Optional[str] = Query(default=None, max_length=20),
     counts = {r["status"]: r["n"] for r in await pg.fetch(
         "select status, count(*)::int as n from customer_sites group by status")}
     terms = await _terms()
+    open_ = await _open_approvals([r["id"] for r in rows], terms)
     for r in rows:
+        r["open_unapproved"] = open_.get(r["id"], 0)
         r["name"] = _site_name(r)
         r["last_billed_month"] = sm.month_key(r["last_billed_month"]) if r["last_billed_month"] else None
         r.pop("dns_snapshot", None)
     return {"sites": rows, "counts": {s: counts.get(s, 0) for s in STATUSES},
             "total": sum(counts.values()), "terms": _terms_out(terms)}
+
+
+async def _open_approvals(site_ids: list[str], terms: dict) -> dict[str, int]:
+    """Per site: entries of months not yet billed that lie beyond the month's
+    allowance and still lack the customer's approval. Worked out with the
+    same month maths as the detail page (site_minutes.month_summary), so an
+    entry inside the allowance never counts."""
+    if not site_ids:
+        return {}
+    rows = await pg.fetch(
+        "select e.site_id::text as site_id, e.id::text as id, e.work_date, e.minutes, e.approved, e.created_at "
+        "from customer_site_entries e where e.site_id = any($1::uuid[]) and not exists "
+        "(select 1 from customer_site_months m where m.site_id = e.site_id "
+        " and m.month = date_trunc('month', e.work_date)::date)", site_ids)
+    groups: dict[tuple[str, date], list[dict]] = {}
+    for r in rows:
+        groups.setdefault((r["site_id"], r["work_date"].replace(day=1)), []).append(r)
+    out: dict[str, int] = {}
+    for (site, _m), entries in groups.items():
+        n = sm.month_summary(entries, terms)["needs_approval"]
+        if n:
+            out[site] = out.get(site, 0) + n
+    return out
 
 
 @router.get("/lookup")
@@ -377,8 +408,19 @@ async def update_site(sid: str, body: SiteIn, user: dict = Depends(require_admin
         cur = await _site(con, sid, lock=True)
         merged = {f: cur.get(f) for f in _WRITABLE}
         merged.update(vals)
-        if not merged.get("pro_id") and not merged.get("prospect_id"):
+        relink = [f for f in ("pro_id", "prospect_id") if f in vals and vals[f] != cur.get(f)]
+        # A business or a Prospector business is asked for when the links are
+        # changed. A site whose business was erased keeps neither and must
+        # stay editable (status, dates, DNS), so other changes pass, also
+        # when the edit form sends the empty links back unchanged.
+        if relink and not merged.get("pro_id") and not merged.get("prospect_id"):
             raise HTTPException(422, "Betrieb oder Prospector-Betrieb angeben")
+        dns_changed = "dns_snapshot" in vals and vals["dns_snapshot"] != cur.get("dns_snapshot")
+        if dns_changed and cur.get("dns_snapshot") and not body.replace_dns_snapshot:
+            raise HTTPException(409, {
+                "code": "dns_replace",
+                "detail": "Es ist schon ein DNS-Stand erfasst. Ersetzen Sie ihn ausdrücklich; der bisherige "
+                          "bleibt im Verlauf erhalten."})
         if merged.get("live_on") and merged.get("ended_on") and merged["ended_on"] < merged["live_on"]:
             raise HTTPException(422, "Das Enddatum liegt vor dem Livegang")
         # A demo belongs to its prospect: a new prospect drops the old demo.
@@ -387,13 +429,29 @@ async def update_site(sid: str, body: SiteIn, user: dict = Depends(require_admin
             vals["source_demo_id"] = merged["source_demo_id"] = None
         check = {k: merged[k] for k in _UUIDS}
         await _check_links(con, check, keep_pro=cur.get("pro_id"))
+        # A billed month is the record behind an invoice to one business, and
+        # that business's erasure decides about it: a link already set is
+        # not moved or removed while the site has a billed month (filling an
+        # empty one is fine).
+        moved = [f for f in ("pro_id", "prospect_id") if cur.get(f) and check[f] != cur.get(f)]
+        if moved and await con.fetchval(
+                "select 1 from customer_site_months where site_id = $1::uuid limit 1", sid):
+            raise HTTPException(409, {
+                "code": "billed_relink",
+                "detail": "Diese Website hat abgerechnete Monate. Betrieb und Prospector-Betrieb lassen sich "
+                          "erst ändern, wenn die Abrechnungen aufgehoben sind."})
         if check["pro_id"] != merged.get("pro_id"):
             vals["pro_id"] = check["pro_id"]
+        if dns_changed and cur.get("dns_snapshot"):
+            await con.execute(
+                "insert into customer_site_dns_history (site_id, snapshot, taken_at, replaced_by) "
+                "values ($1::uuid, $2, $3, $4::uuid)", sid, cur["dns_snapshot"], cur.get("dns_snapshot_at"),
+                user["id"])
         sets, args = [], [sid]
         for f, v in vals.items():
             args.append(v)
             sets.append(f"{f} = ${len(args)}" + ("::uuid" if f in _UUIDS else ""))
-            if f == "dns_snapshot" and v != cur.get("dns_snapshot"):
+            if f == "dns_snapshot" and dns_changed:
                 # When the records were noted down: the runbook asks for them
                 # before any DNS change, so the time matters.
                 sets.append(f"dns_snapshot_at = case when ${len(args)}::text is null then null else now() end")
@@ -519,8 +577,14 @@ async def bill_month(sid: str, ym: str, body: BillIn, user: dict = Depends(requi
     issued from their own business. Stores what was billed and locks the
     month's entries."""
     month = _month(ym)
-    if month > local_time.today("AT").replace(day=1):
+    this_month = local_time.today("AT").replace(day=1)
+    if month > this_month:
         raise HTTPException(422, "Ein Monat in der Zukunft kann nicht abgerechnet werden")
+    if month == this_month:
+        # A billed month takes no more entries: work done later this month
+        # could not be logged, or would land in the wrong month.
+        raise HTTPException(422, {"code": "running_month",
+                                  "detail": "Der laufende Monat kann erst nach seinem Ende abgerechnet werden."})
     invoice_no = _clean(body.invoice_no)
     if not invoice_no:
         raise HTTPException(422, "Rechnungsnummer angeben")
@@ -538,7 +602,8 @@ async def bill_month(sid: str, ym: str, body: BillIn, user: dict = Depends(requi
             raise HTTPException(409, {
                 "code": "unapproved", "minutes": s["unapproved_minutes"],
                 "detail": f"{s['unapproved_minutes']} Minuten über dem Inklusivkontingent haben keine "
-                          "Freigabe des Kunden. Abgerechnet sind sie danach nicht mehr nachzuholen."})
+                          "Freigabe des Kunden. Sie bleiben unberechnet, solange der Monat abgerechnet ist; "
+                          "nachholen lässt sich das nur, wenn Sie die Abrechnung aufheben."})
         await con.execute(
             """insert into customer_site_months
                  (site_id, month, invoice_no, billed_by, allowance_minutes, total_minutes, included_minutes,
@@ -611,7 +676,19 @@ async def month_csv(sid: str, ym: str, _: dict = Depends(require_admin)):
     ]
     for k, v in rows:
         w.writerow(csv_safe.row([k, v]))
-    slug = "".join(ch if ch.isalnum() or ch in ".-" else "-" for ch in _site_name(site))[:60]
+    name = f"website-{_file_slug(_site_name(site))}-{sm.month_key(month)}.csv"
+    readable = f"website-{_site_name(site)}-{sm.month_key(month)}.csv"
+    # Header values travel as Latin-1: the plain name is ASCII only, the
+    # readable one (Kovač, Yılmaz, an IDN domain) goes as RFC 5987 UTF-8.
+    disp = f'attachment; filename="{name}"; filename*=UTF-8\'\'{quote(readable, safe="")}'
     return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8", headers={
-        **NOINDEX, "Content-Disposition": f'attachment; filename="website-{slug}-{sm.month_key(month)}.csv"'})
+        **NOINDEX, "Content-Disposition": disp})
+
+
+def _file_slug(text: str) -> str:
+    """ASCII letters, digits, dot and hyphen: "Kovač Installationen" ->
+    "Kovac-Installationen"."""
+    flat = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    slug = "".join(ch if ch.isalnum() or ch in ".-" else "-" for ch in flat).strip("-")[:60]
+    return slug or "site"
 

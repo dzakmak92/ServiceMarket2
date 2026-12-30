@@ -17,6 +17,15 @@ Runs against a scratch database with migrations through 103:
 6. A site linked to a prospect keeps its expired demo from the nightly purge.
 7. Erasure of a business: what was never billed goes; a billed month's log
    stays without who asked; the deletion preview says so.
+8. Review fixes: a site registered for a Prospector business before its
+   account existed is found by the account's erasure; erasing a Prospector
+   business (Art. 17) erases its sites the same way and the kept site stays
+   editable; a CSV of a site named outside Latin-1; the list's approval
+   flag ignores included minutes; the running month cannot be billed; DNS
+   records are replaced only explicitly and kept in a history; a billed
+   site is not moved to another business.
+
+Every date sent is the Vienna date the API itself uses (local_time).
 """
 from __future__ import annotations
 
@@ -70,6 +79,7 @@ entry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(entry)
 
 from db import pg  # noqa: E402
+from services import local_time  # noqa: E402
 
 PW = "Sichergenug!23"
 API = "/api/owner/sites"
@@ -114,8 +124,18 @@ def business(c, tag):
     return {**dict(row), "email": email}
 
 
-def month_of(d: date) -> dict:
-    return d.replace(day=1)
+def today():
+    return local_time.today("AT")
+
+
+def link_prospect(c, pid, email):
+    r = c.post(f"/api/prospector/{pid}/account", json={"email": email})
+    assert r.status_code < 400, r.text[:200]
+
+
+def erase_prospect(c, pid):
+    r = c.request("DELETE", f"/api/prospector/{pid}", json={"reason": "Löschung verlangt (Test)"})
+    assert r.status_code < 400, r.text[:200]
 
 
 with TestClient(entry.app) as c:
@@ -174,12 +194,11 @@ with TestClient(entry.app) as c:
     c.cookies.clear()
     codes = [getattr(c, m)(u, **({"json": j} if j is not None else {})).status_code for m, u, j in calls]
     check(all(x == 401 for x in codes), f"no session: 401 everywhere ({set(codes)})")
-    rls = q(pg.fetch, "select relname, relrowsecurity from pg_class where relname = any($1::text[])",
-            ["customer_sites", "customer_site_entries", "customer_site_months"])
-    check(len(rls) == 3 and all(x["relrowsecurity"] for x in rls), "RLS is on for the three tables")
+    tables = ["customer_sites", "customer_site_entries", "customer_site_months", "customer_site_dns_history"]
+    rls = q(pg.fetch, "select relname, relrowsecurity from pg_class where relname = any($1::text[])", tables)
+    check(len(rls) == 4 and all(x["relrowsecurity"] for x in rls), "RLS is on for the four tables")
     grants = q(pg.fetchval, "select count(*) from information_schema.role_table_grants where table_name = "
-               "any($1::text[]) and grantee in ('anon', 'authenticated')",
-               ["customer_sites", "customer_site_entries", "customer_site_months"])
+               "any($1::text[]) and grantee in ('anon', 'authenticated')", tables)
     check(grants == 0, f"anon and authenticated hold no grant on them ({grants})")
     # No tenant answer carries a site: A's own profile and job lists know nothing of them.
     login(c, a["email"])
@@ -224,22 +243,37 @@ with TestClient(entry.app) as c:
     check(r.status_code == 200 and r.json()["site"]["source_demo_id"] is None,
           "another prospect drops the old prospect's demo")
     c.patch(f"{API}/{s_demo}", json={"prospect_id": p_site, "source_demo_id": demo_site})
-    r = c.patch(f"{API}/{sid}", json={"dns_snapshot": None})
+    first_dns = q(pg.fetchrow, "select dns_snapshot, dns_snapshot_at from customer_sites where id = $1::uuid", sid)
+    r = c.patch(f"{API}/{sid}", json={"dns_snapshot": "MX 10 neu.maler-a.at"})
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "dns_replace",
+          "replacing DNS records already noted down: 409 unless said explicitly")
+    check(c.patch(f"{API}/{sid}", json={"dns_snapshot": first_dns["dns_snapshot"], "notes": "Erste Seite"})
+          .status_code == 200, "sending the same records back is no replacement")
+    r = c.patch(f"{API}/{sid}", json={"dns_snapshot": None, "replace_dns_snapshot": True})
     check(r.json()["site"]["dns_snapshot_at"] is None, "clearing the snapshot clears its time")
+    hist = r.json()["dns_history"]
+    check(len(hist) == 1 and hist[0]["snapshot"] == first_dns["dns_snapshot"]
+          and hist[0]["taken_at"] is not None and hist[0]["replaced_by_name"],
+          f"the replaced records stay in the history with the time they were noted down ({hist})")
     c.patch(f"{API}/{sid}", json={"dns_snapshot": "MX 10 mail.maler-a.at"})
+    r = c.patch(f"{API}/{sid}", json={"dns_snapshot": "MX 10 mail.maler-a.at\nTXT v=DMARC1",
+                                      "replace_dns_snapshot": True})
+    check(r.status_code == 200 and len(r.json()["dns_history"]) == 2
+          and r.json()["dns_history"][-1]["snapshot"] == first_dns["dns_snapshot"],
+          "a second replacement keeps the first state too (oldest last)")
     tmp = c.post(API, json={"pro_id": a["pro_id"], "domain": "weg.at"}).json()["site"]["id"]
     check(c.delete(f"{API}/{tmp}").status_code == 200 and c.get(f"{API}/{tmp}").status_code == 404,
           "a site without a billed month is deleted")
     check(c.get(f"{API}/kein-uuid").status_code == 404, "a malformed id: 404")
 
     print("\n── the minutes log ──")
-    first = date.today().replace(day=1)
+    first = today().replace(day=1)
     prev = (first - timedelta(days=1)).replace(day=1)
     ym = f"{prev:%Y-%m}"
     d = lambda n: (prev + timedelta(days=n - 1)).isoformat()  # noqa: E731
     r = c.post(f"{API}/{sid}/entries", json={"work_date": d(1), "minutes": 20, "what": "Text"})
     check(r.status_code == 422, "20 minutes: 422 (15-minute steps)")
-    r = c.post(f"{API}/{sid}/entries", json={"work_date": (date.today() + timedelta(days=3)).isoformat(),
+    r = c.post(f"{API}/{sid}/entries", json={"work_date": (today() + timedelta(days=3)).isoformat(),
                                              "minutes": 15, "what": "Text"})
     check(r.status_code == 422, "a future date: 422")
     r = c.post(f"{API}/{sid}/entries", json={"work_date": d(1), "minutes": 15})
@@ -259,6 +293,9 @@ with TestClient(entry.app) as c:
     r = c.patch(f"{API}/{sid}/entries/{b_entry}", json={"minutes": 15})
     check(r.status_code == 404, "an entry of site B is not reached through site A")
     check(c.delete(f"{API}/{sid}/entries/{b_entry}").status_code == 404, "nor deleted through it")
+    row = next(x for x in c.get(API).json()["sites"] if x["id"] == sid)
+    check(row["open_unapproved"] == 1,
+          f"the list flags only the entry beyond the allowance, not the included one ({row['open_unapproved']})")
     check(next(m for m in c.get(f"{API}/{s_b}").json()["months"] if m["month"] == ym)["total_minutes"] == 60,
           "site B's entry is untouched")
 
@@ -318,9 +355,18 @@ with TestClient(entry.app) as c:
     check(c.patch(f"{API}/{sid}/entries/{ids['Galerie']}", json={"what": "anders"}).status_code == 409,
           "not even its text")
     check(c.delete(f"{API}/{sid}/entries/{ids['Galerie']}").status_code == 409, "no deletion either")
-    other = c.post(f"{API}/{sid}/entries", json={"work_date": date.today().isoformat(), "minutes": 15,
+    other = c.post(f"{API}/{sid}/entries", json={"work_date": today().isoformat(), "minutes": 15,
                                                  "what": "dieser Monat"})
     check(other.status_code == 201, "this month stays open")
+    r = c.post(f"{API}/{sid}/months/{first:%Y-%m}/bill", json={"invoice_no": "X", "accept_unapproved": True})
+    check(r.status_code == 422 and r.json()["detail"]["code"] == "running_month",
+          "the running month cannot be marked abgerechnet")
+    r = c.patch(f"{API}/{sid}", json={"pro_id": b["pro_id"]})
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "billed_relink",
+          "a billed site is not moved to another business")
+    check(c.patch(f"{API}/{sid}", json={"pro_id": None}).status_code in (409, 422), "nor its business removed")
+    check(c.patch(f"{API}/{sid}", json={"pro_id": a["pro_id"], "host": "Static host"}).status_code == 200,
+          "sending the same business back is fine")
     oid = next(x["id"] for m in other.json()["months"] for x in m["entries"] if x["what"] == "dieser Monat")
     check(c.patch(f"{API}/{sid}/entries/{oid}", json={"work_date": d(6)}).status_code == 409,
           "an entry cannot be moved into a billed month")
@@ -365,8 +411,8 @@ with TestClient(entry.app) as c:
     check(kept == 1 and gone == 0, f"the expired demo of a prospect with a site stays, another goes ({kept}, {gone})")
     pr = c.get(f"/api/prospector/{p_site}")
     check(pr.status_code == 200 and pr.json()["prospect"].get("has_site") is True
-          and any(x["id"] == demo_site for x in pr.json().get("demos") or []),
-          f"the Prospector lists it as kept ({pr.status_code})")
+          and any(x["id"] == demo_site and x["kept_reason"] == "site" for x in pr.json().get("demos") or []),
+          f"the Prospector lists it as kept because of the registry ({pr.status_code})")
     items = c.get("/api/prospector/list", params={"q": f"Malerei Demo {PID}"}).json().get("rows") or []
     check(any(x["id"] == p_site and x["has_demo"] for x in items), "and the list flags its demo as live")
 
@@ -410,6 +456,117 @@ with TestClient(entry.app) as c:
     r = c.get(f"{API}/{sid}/months/{ym}/export.csv")
     check(r.status_code == 200 and "SM-2026-009" in r.content.decode("utf-8-sig"),
           "and its billed month exported")
+
+    print("\n── a site registered before the account existed ──")
+    admin()
+    p_c = q(pg.fetchval, "insert into prospects (source, name, category_key, city, country, status) "
+            "values ('manual', $1, 'painting', 'Wien', 'AT', 'demo') returning id::text", f"Malerei C {PID}")
+    r = c.post(API, json={"prospect_id": p_c, "domain": "maler-c.at", "notes": "Notiz C",
+                          "dns_snapshot": "MX 10 mail.maler-c.at", "status": "live"})
+    s_c = r.json()["site"]["id"]
+    check(r.status_code == 201 and r.json()["site"]["pro_id"] is None, "a site for a Prospector business only")
+    c.post(f"{API}/{s_c}/entries", json={"work_date": d(2), "minutes": 60, "what": "Billed C",
+                                         "requested_by": "Frau C", "approved": True})
+    c.post(f"{API}/{s_c}/entries", json={"work_date": today().isoformat(), "minutes": 15, "what": "Offen C",
+                                         "requested_by": "Frau C"})
+    check(c.post(f"{API}/{s_c}/months/{ym}/bill", json={"invoice_no": "SM-C-1"}).status_code == 200,
+          "C's previous month billed")
+    # The account opens and is linked before its profile exists (invite path).
+    email_c = f"sites-c-{PID}@sites-local.example.com"
+    register(c, email_c)
+    user_c = q(pg.fetchval, "select id::text from users where email = $1", email_c)
+    admin()
+    link_prospect(c, p_c, email_c)
+    check(q(pg.fetchval, "select pro_id from customer_sites where id = $1::uuid", s_c) is None,
+          "linked before onboarding: no profile yet to name")
+    login(c, email_c)
+    r = c.post("/api/auth/onboarding", json={
+        "country": "AT", "address": "Werkgasse 5", "postal_code": "1100", "city": "Wien",
+        "contact_person": "Inhaberin C", "company_name": f"Betrieb c {PID}", "lang": "de", "trades": ["painting"]})
+    check(r.status_code < 400, "C finishes onboarding")
+    pro_c = q(pg.fetchval, "select id::text from pro_profiles where user_id = $1::uuid", user_c)
+    check(q(pg.fetchval, "select pro_id::text from customer_sites where id = $1::uuid", s_c) == pro_c,
+          "the onboarding gives the site its business")
+    # Even a site whose business field was never filled is found through the
+    # linked prospect (an older row, or a link made by hand in the database).
+    q(pg.execute, "update customer_sites set pro_id = null where id = $1::uuid", s_c)
+    plan_c = c.get("/api/me/deletion").json()["plan"]
+    ret_c = next((x for x in plan_c["retained"] if x["what"] == "site_minutes"), None)
+    check(ret_c is not None and ret_c["count"] == 1, f"C's deletion preview names the kept log ({ret_c})")
+    check(c.delete("/api/me").status_code < 400, "C asks for deletion")
+    q(pg.execute, "update users set deletion_scheduled_for = now() - interval '1 day' where id = $1::uuid", user_c)
+    r = c.get("/api/cron/erasure", headers={"Authorization": f"Bearer {SECRET}"})
+    check(r.status_code == 200, "erasure ran for C")
+    k = q(pg.fetchrow, "select status, notes, dns_snapshot, prospect_id from customer_sites where id = $1::uuid", s_c)
+    check(k and k["status"] == "beendet" and k["notes"] is None and k["dns_snapshot"] is None
+          and k["prospect_id"] is None, f"C's billed site is kept, ended and stripped ({dict(k) if k else None})")
+    ents = q(pg.fetch, "select what, requested_by from customer_site_entries where site_id = $1::uuid", s_c)
+    check([x["what"] for x in ents] == ["Billed C"] and ents[0]["requested_by"] is None,
+          f"only the billed entry stays, without who asked ({[dict(x) for x in ents]})")
+
+    print("\n── link and unlink an account ──")
+    admin()
+    p_d = q(pg.fetchval, "insert into prospects (source, name, category_key, city, country, status) "
+            "values ('manual', $1, 'painting', 'Graz', 'AT', 'demo') returning id::text", f"Malerei D {PID}")
+    s_d = c.post(API, json={"prospect_id": p_d, "domain": "maler-d.at"}).json()["site"]["id"]
+    d_acc = business(c, "d")
+    admin()
+    link_prospect(c, p_d, d_acc["email"])
+    check(q(pg.fetchval, "select pro_id::text from customer_sites where id = $1::uuid", s_d) == d_acc["pro_id"],
+          "linking a prospect whose account has a profile gives its site the business")
+    check(c.request("DELETE", f"/api/prospector/{p_d}/account").status_code == 200, "the link is removed")
+    check(q(pg.fetchval, "select pro_id from customer_sites where id = $1::uuid", s_d) is None,
+          "and the site no longer names that account")
+
+    print("\n── erasure of a Prospector business ──")
+    p_e = q(pg.fetchval, "insert into prospects (source, name, category_key, city, country, status) "
+            "values ('manual', $1, 'painting', 'Linz', 'AT', 'demo') returning id::text", f"Kovač Installationen {PID}")
+    r = c.post(API, json={"prospect_id": p_e, "notes": "Notiz E", "dns_snapshot": "MX 10 mail.kovac.at",
+                          "published_version": "v1", "status": "live"})
+    s_e = r.json()["site"]["id"]
+    check(r.json()["site"]["name"].startswith("Kovač"), "a site without a domain is named after its business")
+    c.post(f"{API}/{s_e}/entries", json={"work_date": d(2), "minutes": 60, "what": "Billed E",
+                                         "requested_by": "Herr Kovač", "approved": True})
+    c.post(f"{API}/{s_e}/entries", json={"work_date": today().isoformat(), "minutes": 15, "what": "Offen E",
+                                         "requested_by": "Herr Kovač"})
+    c.patch(f"{API}/{s_e}", json={"dns_snapshot": "MX 10 neu.kovac.at", "replace_dns_snapshot": True})
+    csv_e = c.get(f"{API}/{s_e}/months/{ym}/export.csv")
+    disp = csv_e.headers.get("content-disposition", "")
+    check(csv_e.status_code == 200 and 'filename="website-Kovac-Installationen-' in disp
+          and "filename*=UTF-8''website-Kova%C4%8D" in disp,
+          f"the CSV of a site named outside Latin-1 downloads, ASCII name plus UTF-8 name ({csv_e.status_code} {disp})")
+    p_y = q(pg.fetchval, "insert into prospects (source, name, category_key, city, country, status) "
+            "values ('manual', $1, 'painting', 'Linz', 'AT', 'demo') returning id::text", f"Yılmaz Bau {PID}")
+    s_y = c.post(API, json={"prospect_id": p_y}).json()["site"]["id"]
+    c.post(f"{API}/{s_y}/entries", json={"work_date": d(2), "minutes": 15, "what": "Text"})
+    check(c.get(f"{API}/{s_y}/months/{ym}/export.csv").status_code == 200, "and one named Yılmaz too")
+    check(c.post(f"{API}/{s_e}/months/{ym}/bill", json={"invoice_no": "SM-E-1"}).status_code == 200,
+          "E's previous month billed")
+    s_e2 = c.post(API, json={"prospect_id": p_e, "domain": "kovac-zwei.at", "notes": "nie abgerechnet"}).json()["site"]["id"]
+    s_mix = c.post(API, json={"prospect_id": p_e, "pro_id": b["pro_id"], "domain": "kovac-konto.at",
+                              "notes": "gehört B"}).json()["site"]["id"]
+    erase_prospect(c, p_e)
+    check(q(pg.fetchval, "select count(*) from customer_sites where id = $1::uuid", s_e2) == 0,
+          "the erased business's site without a billed month is gone")
+    k = q(pg.fetchrow, "select status, notes, dns_snapshot, published_version, prospect_id, ended_on "
+          "from customer_sites where id = $1::uuid", s_e)
+    check(k and k["status"] == "beendet" and k["notes"] is None and k["dns_snapshot"] is None
+          and k["published_version"] is None and k["prospect_id"] is None and k["ended_on"] is not None,
+          f"its billed site stays, ended, without notes, DNS records or version ({dict(k) if k else None})")
+    check(q(pg.fetchval, "select count(*) from customer_site_dns_history where site_id = $1::uuid", s_e) == 0,
+          "and without its earlier DNS records")
+    ents = q(pg.fetch, "select what, requested_by from customer_site_entries where site_id = $1::uuid", s_e)
+    check([x["what"] for x in ents] == ["Billed E"] and ents[0]["requested_by"] is None,
+          f"only the billed entry stays, without who asked ({[dict(x) for x in ents]})")
+    mix = q(pg.fetchrow, "select notes, prospect_id, pro_id::text as pro_id from customer_sites where id = $1::uuid", s_mix)
+    check(mix and mix["notes"] == "gehört B" and mix["prospect_id"] is None and mix["pro_id"] == b["pro_id"],
+          "a site that names a business account stays that account's, only the prospect link goes")
+    r = c.patch(f"{API}/{s_e}", json={"status": "beendet", "host": "Archiv"})
+    check(r.status_code == 200, f"the kept site without business or prospect stays editable ({r.status_code})")
+    r = c.patch(f"{API}/{s_e}", json={"pro_id": None, "prospect_id": None, "source_demo_id": None,
+                                      "notes": "Rechnung SM-E-1"})
+    check(r.status_code == 200, f"also when the edit form sends the empty links back ({r.status_code})")
+    check(c.patch(f"{API}/{s_e}", json={"dns_snapshot": "MX 1 x.at"}).status_code == 200, "and its DNS dialog")
 
 print("\n" + ("ALL OK" if not fails else f"{len(fails)} FAILED"))
 sys.exit(1 if fails else 0)
