@@ -192,7 +192,7 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
   const who = (s) => {
     if (s.channel === 'email') {
       if (!d.email_enabled) return ['ausgeschaltet', 'E-Mail-Versand ist in den Regeln aus'];
-      return d.mailer ? ['automatisch', `nachts oder mit „E-Mails jetzt senden“, ab ${String(s.send_time).slice(0, 5)} Uhr`] : ['nicht eingerichtet', 'E-Mail-Versand fehlt auf dem Server'];
+      return d.mailer ? ['automatisch', `in der Nacht des Tages (gegen 4–5 Uhr) oder mit „E-Mails jetzt senden“ ab ${String(s.send_time).slice(0, 5)} Uhr`] : ['nicht eingerichtet', 'E-Mail-Versand fehlt auf dem Server'];
     }
     if (s.channel === 'call') return ['Sie rufen an', 'erscheint unter „Zu tun“'];
     return ['Sie drucken', 'und geben ihn in die Post'];
@@ -285,8 +285,8 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
 
 export function StepCounts({ s }) {
   const c = s.counts || {};
-  const parts = [['done', 'erledigt'], ['due', 'fällig'], ['wait', 'warten auf Vorschau'], ['later', 'später'], ['skip', 'übersprungen'],
-    ['ended', 'beendet'], ['blocked', 'gesperrt']].filter(([k]) => c[k]);
+  const parts = [['done', 'erledigt'], ['unclear', 'Versand unklar'], ['due', 'fällig'], ['wait', 'warten auf Vorschau'], ['later', 'später'],
+    ['skip', 'übersprungen'], ['ended', 'beendet'], ['blocked', 'gesperrt']].filter(([k]) => c[k]);
   return <span className="okstepcnt">{parts.map(([k, l]) => <span key={k}><b>{c[k]}</b> {l}</span>)}</span>;
 }
 
@@ -348,7 +348,7 @@ function StepDialog({ step, templates, onClose, onSave }) {
           <option value="">keine</option>{mine.filter((t) => t.id !== s.template_id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
         <Field label="An wen" htmlFor="st-a"><select id="st-a" value={s.audience} onChange={set('audience')}>
           {Object.entries(AUDIENCE).map(([k, v]) => <option key={k} value={k}>{v[1]}</option>)}</select></Field>
-        {s.channel === 'email' && <Field label="Uhrzeit" htmlFor="st-h"><input id="st-h" type="time" value={s.send_time} onChange={set('send_time')} /></Field>}
+        {s.channel === 'email' && <Field label="Uhrzeit" htmlFor="st-h" hint="Gilt für „E-Mails jetzt senden“. Der nächtliche Lauf sendet die Schritte des Tages gegen 4–5 Uhr."><input id="st-h" type="time" value={s.send_time} onChange={set('send_time')} /></Field>}
         <label className="check"><input type="checkbox" checked={s.enabled !== false} onChange={set('enabled')} /> <span>eingeschaltet</span></label>
         <p className="cap">{s.channel === 'email' ? 'Geht nur an Betriebe mit Einwilligung für E-Mail.' : s.channel === 'call' ? 'Erscheint nur bei Betrieben, bei denen der Anruf erlaubt ist (Österreich: mit Einwilligung).' : 'Geht an alle mit Postanschrift und Vorschau-Seite – außer bei Widerspruch.'}</p>
       </div>

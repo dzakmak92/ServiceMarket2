@@ -132,8 +132,9 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
             const x = r.steps[s.n] || r.steps[String(s.n)] || {};
             const cls = x.state === 'done' ? 'done' : x.state === 'due' ? 'now' : '';
             return (
-              <li key={s.n} className={cls}><span className="d">{x.state === 'done' && <Check className="i" />}</span>
-                <span className="n"><b>Tag {s.day_offset} · {CHANNEL[s.channel].l}</b><small>{REASON[x.reason] || x.reason || ''}</small></span>
+              <li key={s.n} className={cls}><span className="d">{x.state === 'done' && <Check className="i" />}{x.state === 'unclear' && <AlertTriangle className="i" />}</span>
+                <span className="n"><b>Tag {s.day_offset} · {CHANNEL[s.channel].l}</b><small>{REASON[x.reason] || x.reason || ''}</small>
+                  {x.state === 'unclear' && <UnclearMail c={c} r={r} n={s.n} onChanged={onChanged} />}</span>
                 <span className="w">{s.date ? fmtDate(s.date, { year: undefined }) : ''}</span></li>
             );
           })}
@@ -147,7 +148,7 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
             <p className="meta">online bis {fmtDate(r.demo_until)} · {r.visits ? `${r.visits}× geöffnet, zuletzt ${fmtDateTime(r.last_visit_at)}` : 'noch nicht geöffnet'}</p>
             <div className="okacts" style={{ marginTop: 8 }}>
               <a className="btn secondary sm" href={url} target="_blank" rel="noreferrer"><ExternalLink className="i s16" />Ansehen</a>
-              <button className="btn secondary sm" type="button" onClick={() => { navigator.clipboard?.writeText(url); toast.success('Link kopiert'); }}>
+              <button className="btn secondary sm" type="button" onClick={() => copyText(url)}>
                 <Copy className="i s16" />Link kopieren</button>
             </div>
             <p className="cap" style={{ marginTop: 6 }}>{url} · Ihr eigener Besuch wird nicht gezählt, solange Sie angemeldet sind.</p>
@@ -159,10 +160,47 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
         <p className="cap" style={{ marginTop: 8 }}><Link to={`/prospector?p=${r.prospect_id}`}>Im Prospector öffnen</Link></p>
       </section>
 
-      {canInvite(r) && <InviteBox c={c} r={r} onChanged={onChanged} />}
+      {canInvite(r) && <InviteBox key={r.id} c={c} r={r} onChanged={onChanged} />}
 
       {act && <ActionDialog mode={act} d={d} r={r} onClose={() => setAct(null)} onDone={() => { setAct(null); onChanged(); }} />}
     </>
+  );
+}
+
+/* Copies a link and says so only when it worked. When the browser refuses
+   (no clipboard API, no permission), the link field (if any) is selected
+   for copying by hand. */
+async function copyText(text, fieldTestId) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('no clipboard');
+    await navigator.clipboard.writeText(text);
+    toast.success('Link kopiert');
+  } catch {
+    const el = fieldTestId && document.querySelector(`[data-testid="${fieldTestId}"]`);
+    if (el) { el.focus(); el.select(); }
+    toast.error(el ? 'Kopieren nicht möglich – der Link ist markiert, bitte mit Strg+C kopieren.' : `Kopieren nicht möglich. Link: ${text}`);
+  }
+}
+
+/* An e-mail whose sending is unclear (the mail service did not confirm it,
+   or the run stopped half way). Nothing sends it again by itself unless the
+   service can rule out a second delivery; the owner decides here. */
+function UnclearMail({ c, r, n, onChanged }) {
+  const [busy, setBusy] = useState(false);
+  const go = async (action) => {
+    if (action === 'release' && !window.confirm('Die E-Mail ist nicht angekommen? Sie wird beim nächsten Lauf erneut gesendet.')) return;
+    setBusy(true);
+    try {
+      await api.post(`${API}/${c.id}/recipients/${r.id}/email/${n}`, { action });
+      toast.success(action === 'confirm' ? 'Als gesendet vermerkt' : 'Wird erneut gesendet');
+      onChanged();
+    } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+  return (
+    <span className="okacts" style={{ marginTop: 4 }} data-testid={`unclear-${n}`}>
+      <button className="btn quiet sm" type="button" disabled={busy} onClick={() => go('confirm')}>Ist angekommen</button>
+      <button className="btn quiet sm" type="button" disabled={busy} onClick={() => go('release')}>Erneut senden</button>
+    </span>
   );
 }
 
@@ -181,13 +219,13 @@ function InviteBox({ c, r, onChanged }) {
       onChanged();
     } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
   };
-  const copy = () => { navigator.clipboard?.writeText(inv.url); toast.success('Link kopiert'); };
+  const copy = () => copyText(inv.url, 'invite-url');
   return (
     <section className="akbox akd" data-testid="akte-invite">
       <div className="sl">Einladung</div>
       {inv ? (
         <>
-          <p className="meta">Gültig bis {fmtDate(inv.expires_at)}. Ein früherer Einladungslink funktioniert nicht mehr.</p>
+          <p className="meta">Für <b>{r.name}</b> · gültig bis {fmtDate(inv.expires_at)}. Ein früherer Einladungslink funktioniert nicht mehr.</p>
           <div className="okacts" style={{ marginTop: 8, alignItems: 'center' }}>
             <input className="okin" style={{ flex: 1, minHeight: 32 }} readOnly value={inv.url} aria-label="Einladungslink"
               onFocus={(e) => e.target.select()} data-testid="invite-url" />

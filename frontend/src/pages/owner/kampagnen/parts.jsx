@@ -126,7 +126,18 @@ export function SenderDialog({ onClose, onSaved }) {
 export function RulesBox({ d, onChanged }) {
   const [busy, setBusy] = useState(false);
   const flip = async (key, on, question) => {
-    if (on && !window.confirm(question)) return;
+    let q = question;
+    if (on && key === 'email_enabled') {
+      // Steps whose day passed while e-mail was off would be due at once:
+      // say how many before the switch goes on.
+      try {
+        const { data: b } = await api.get(`${API}/email-backlog`);
+        q += b.mails
+          ? `\n\nSofort fällig wären ${b.mails} E-Mail${b.mails === 1 ? '' : 's'} an ${b.businesses} Betrieb${b.businesses === 1 ? '' : 'e'} in ${b.campaigns} Kampagne${b.campaigns === 1 ? '' : 'n'}. Jeder Betrieb bekommt höchstens eine Kampagnen-E-Mail pro Tag; weitere fällige Schritte folgen an den nächsten Tagen.`
+          : '\n\nIm Moment wäre keine E-Mail sofort fällig.';
+      } catch (e) { toast.error(errText(e)); return; }
+    }
+    if (on && !window.confirm(q)) return;
     setBusy(true);
     try {
       await api.put(`${API}/settings`, { [key]: on });
@@ -139,6 +150,8 @@ export function RulesBox({ d, onChanged }) {
     try {
       const { data } = await api.post(`${API}/tick`);
       toast.success(data.sent ? `${data.sent} E-Mail${data.sent === 1 ? '' : 's'} gesendet` : 'Keine E-Mail fällig');
+      if (data.unclear) toast.warning(`${data.unclear} E-Mail${data.unclear === 1 ? '' : 's'}: Versand unklar – bitte in der Akte prüfen`);
+      if (data.more) toast.message('Nicht alle fälligen E-Mails passten in diesen Lauf – noch einmal senden oder bis zur Nacht warten.');
       onChanged?.();
     } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
   };
@@ -157,7 +170,7 @@ export function RulesBox({ d, onChanged }) {
       {d.email_enabled && d.mailer && d.campaign?.status === 'running' && (
         <div className="okacts" style={{ marginTop: 8 }}>
           <button type="button" className="btn secondary sm" disabled={busy} onClick={sendNow} data-testid="rule-send-now">E-Mails jetzt senden</button>
-          <span className="cap">Sonst gehen fällige E-Mails nachts raus. Jeder Schritt geht höchstens einmal an einen Betrieb.</span>
+          <span className="cap">Sonst gehen fällige E-Mails nachts raus (gegen 4–5 Uhr). Jeder Schritt geht höchstens einmal an einen Betrieb, und ein Betrieb bekommt höchstens eine Kampagnen-E-Mail pro Tag.</span>
         </div>
       )}
     </div>

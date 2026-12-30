@@ -60,6 +60,7 @@ export const REASON = {
   de_phone: 'Deutschland: mutmaßliche Einwilligung – nur mit konkretem Anlass, der protokolliert wird (§ 7 UWG)',
   email_off: 'E-Mail-Versand für Kampagnen ist ausgeschaltet',
   no_consent_address: 'keine E-Mail-Adresse, für die eine Einwilligung vorliegt',
+  email_unclear: 'Versand unklar: der Mail-Dienst hat nicht bestätigt, ob die E-Mail rausging',
   visited: 'hat die Vorschau schon geöffnet',
   answered: 'hat schon geantwortet',
   not_yet: 'noch nicht dran',
