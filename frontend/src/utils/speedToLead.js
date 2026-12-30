@@ -27,6 +27,19 @@ export function verifyToken(search) {
   return /^[A-Za-z0-9_-]{20,200}$/.test(tok) ? tok : '';
 }
 
+/** What the /verify page shows after POST /api/auth/verify-email:
+ *  'done' (confirmed now, or already: the link was opened a second time),
+ *  'needs_session' (an admin address: sign in with that account first) or
+ *  'invalid'. `account` is the refreshed signed-in user, if any: a link that
+ *  no longer works for an account that is confirmed is a success, not an
+ *  error. */
+export function verifyOutcome(status, data, account) {
+  if (status === 200 && data && data.verified) return 'done';
+  if (status === 403 && data && data.detail && data.detail.code === 'needs_session') return 'needs_session';
+  if (account && account.is_email_verified) return 'done';
+  return 'invalid';
+}
+
 const PRICE_MODES = ['calculator', 'both'];
 
 /** The switch-on checklist for the widget settings page: the confirmed

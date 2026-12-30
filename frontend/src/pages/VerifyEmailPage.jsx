@@ -3,16 +3,19 @@ import { Link, useLocation } from 'react-router-dom';
 import api, { formatError } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
-import { verifyToken } from '../utils/speedToLead';
+import { verifyOutcome, verifyToken } from '../utils/speedToLead';
 import { Hammer, Loader2, MailCheck, AlertCircle } from 'lucide-react';
 
 /**
  * The page the confirmation mail links to (`/verify?token=…`, migration 100).
  *
  * It works with or without a session: the token alone confirms the address
- * it was sent to. It is redeemed once, on arrival; a reload after success
- * shows the server's "already used" answer, which is the truth. When a
- * session is open, the account is refreshed so the banner goes away.
+ * it was sent to (an admin address needs a session of its own account). It
+ * is redeemed once, on arrival; opened again (a reload, a mail scanner, a
+ * second device) the server answers "already confirmed", and with a session
+ * open a confirmed account reads as success too (utils/speedToLead
+ * verifyOutcome). When a session is open, the account is refreshed so the
+ * banner goes away.
  */
 export default function VerifyEmailPage() {
   const { t } = useLang();
@@ -27,8 +30,14 @@ export default function VerifyEmailPage() {
     if (!token || sent.current) return;
     sent.current = true;
     api.post('/api/auth/verify-email', { token })
-      .then(() => { setState('done'); return refreshUser?.(); })
-      .catch((e) => { setState('invalid'); setError(formatError(e)); });
+      .then(({ status, data }) => { setState(verifyOutcome(status, data)); return refreshUser?.(); })
+      .catch(async (e) => {
+        // No session: /me answers 401 and refreshUser gives null.
+        const account = await refreshUser?.();
+        const outcome = verifyOutcome(e?.response?.status, e?.response?.data, account);
+        setState(outcome);
+        if (outcome !== 'done') setError(formatError(e));
+      });
   }, [token, refreshUser]);
 
   return (
@@ -61,6 +70,13 @@ export default function VerifyEmailPage() {
               <h1 className="font-headings font-bold text-ink text-2xl">{t('w2l_verify_bad_title')}</h1>
               <p className="text-sm text-ink-muted" data-testid="verify-error">{error || t('w2l_verify_bad_text')}</p>
               <p className="text-sm text-ink-muted">{t('w2l_verify_bad_hint')}</p>
+            </>
+          )}
+          {state === 'needs_session' && (
+            <>
+              <AlertCircle size={32} className="text-amber-text mx-auto" aria-hidden="true" />
+              <h1 className="font-headings font-bold text-ink text-2xl">{t('w2l_verify_session_title')}</h1>
+              <p className="text-sm text-ink-muted" data-testid="verify-error">{error || t('w2l_verify_session_text')}</p>
             </>
           )}
           {state !== 'busy' && (

@@ -10,8 +10,12 @@ false for everyone it did not set by hand. Until it is true:
   * the website widget cannot be switched on (routes/calculator_routes.py).
 
 Admin accounts (`role = 'admin'`) are never held back. An address on
-ADMIN_EMAILS counts as admin only once verified (auth.is_admin), which this
-module is now the regular way to do.
+ADMIN_EMAILS counts as admin only once verified (auth.is_admin). Because
+that makes the confirmation the step that grants admin, a link for an
+ADMIN_EMAILS address is redeemed only from a signed-in session of that same
+account (`redeem(..., session_user_id=...)`): otherwise someone who
+registered the address with their own password would become admin the
+moment the mailbox's owner clicked the link (DEPLOY.md).
 
 The token works like the password-reset token (routes/auth_routes.py): 32
 random bytes, only the SHA-256 kept (migration 100), single use and expiring,
@@ -90,11 +94,18 @@ class TooMany(Exception):
     """Over the per-account resend limit."""
 
 
+class NeedsSession(Exception):
+    """A link for an ADMIN_EMAILS address, opened without a session of its
+    own account (see the module docstring). Nothing was spent."""
+
+
+_COUNT_SQL = ("select count(*) filter (where created_at > now() - interval '1 hour') as hour, "
+              "       count(*) filter (where created_at > now() - interval '1 day') as day "
+              "  from email_verification_tokens where user_id = $1::uuid")
+
+
 async def recent_count(user_id: str) -> tuple[int, int]:
-    row = await pg.fetchrow(
-        "select count(*) filter (where created_at > now() - interval '1 hour') as hour, "
-        "       count(*) filter (where created_at > now() - interval '1 day') as day "
-        "  from email_verification_tokens where user_id = $1::uuid", str(user_id))
+    row = await pg.fetchrow(_COUNT_SQL, str(user_id))
     return int(row["hour"] or 0), int(row["day"] or 0)
 
 
@@ -104,15 +115,20 @@ async def send_link(*, user_id: str, email: str, name: object, base_url: str,
     (mailer.SENT, REFUSED, UNCLEAR, OFF). Raises TooMany past the limit
     when `enforce_limit` (the resend button); the first mail after sign-up
     is sent without asking."""
-    if enforce_limit:
-        hour, day = await recent_count(user_id)
-        if hour >= MAX_PER_HOUR or day >= MAX_PER_DAY:
-            raise TooMany()
     token = secrets.token_urlsafe(32)
-    await pg.execute(
-        "insert into email_verification_tokens (user_id, email, token_hash, expires_at, requested_ip) "
-        "values ($1::uuid, $2, $3, now() + $4, $5::inet)",
-        str(user_id), email.lower().strip(), hash_token(token), TOKEN_TTL, ip)
+    # Count and insert as one step, under a per-account lock: counted and
+    # inserted separately, fifteen parallel clicks all saw "under the limit"
+    # and sent fifteen mails to an address nobody has confirmed yet.
+    async with pg.transaction() as con:
+        await con.execute("select pg_advisory_xact_lock(hashtext($1))", f"email-verify:{user_id}")
+        if enforce_limit:
+            row = await con.fetchrow(_COUNT_SQL, str(user_id))
+            if int(row["hour"] or 0) >= MAX_PER_HOUR or int(row["day"] or 0) >= MAX_PER_DAY:
+                raise TooMany()
+        await con.execute(
+            "insert into email_verification_tokens (user_id, email, token_hash, expires_at, requested_ip) "
+            "values ($1::uuid, $2, $3, now() + $4, $5::inet)",
+            str(user_id), email.lower().strip(), hash_token(token), TOKEN_TTL, ip)
     link = f"{base_url.rstrip('/')}/verify?token={token}"
     status = await mailer.send_status(to=email, subject=SUBJECT, text=mail_text(name, link))
     if status != mailer.SENT:
@@ -122,20 +138,45 @@ async def send_link(*, user_id: str, email: str, name: object, base_url: str,
     return status
 
 
-async def redeem(token: str) -> Optional[dict]:
+def _admin_address(email: str) -> bool:
+    from auth import ADMIN_EMAILS
+    return str(email or "").strip().lower() in ADMIN_EMAILS
+
+
+async def redeem(token: str, *, session_user_id: Optional[str] = None) -> Optional[dict]:
     """Spend a token and mark its account verified. None for an unknown,
     used or expired token, and for one whose account has another address
-    now. Every other open token of the account is spent with it."""
+    now. Every other open token of the account is spent with it.
+
+    A token that no longer works but whose account is verified with the
+    address it was sent to answers `{"already": True, ...}`: the link was
+    opened a second time (a reload, a mail scanner, another device), and
+    the honest answer to that is "confirmed", not "invalid".
+
+    Raises NeedsSession for an ADMIN_EMAILS address unless
+    `session_user_id` is the token's own account (module docstring)."""
+    h = hash_token(token)
     async with pg.transaction() as con:
         row = await con.fetchrow(
             """
-            update email_verification_tokens
-               set used_at = now()
+            select id, user_id::text as user_id, email
+              from email_verification_tokens
              where token_hash = $1 and used_at is null and expires_at > now()
-            returning user_id::text as user_id, email
-            """, hash_token(token))
+             for update
+            """, h)
         if not row:
-            return None
+            done = await con.fetchrow(
+                """
+                select u.id::text as id, u.email::text as email
+                  from email_verification_tokens t join users u on u.id = t.user_id
+                 where t.token_hash = $1 and u.deleted_at is null
+                   and coalesce(u.is_email_verified, false)
+                   and lower(u.email::text) = t.email
+                """, h)
+            return {**dict(done), "already": True} if done else None
+        if _admin_address(row["email"]) and str(session_user_id or "") != row["user_id"]:
+            raise NeedsSession()
+        await con.execute("update email_verification_tokens set used_at = now() where id = $1", row["id"])
         user = await con.fetchrow(
             """
             update users set is_email_verified = true, updated_at = now()

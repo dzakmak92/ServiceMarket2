@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   needsEmailVerification, resendOutcome, verifyToken, clearanceItems, licenceKey,
-  clearanceBlocksSwitchOn, dateDe, flagLabels,
+  clearanceBlocksSwitchOn, dateDe, flagLabels, verifyOutcome,
 } from './speedToLead.js';
 
 test('who is asked to confirm the address', () => {
@@ -61,4 +61,14 @@ test('dates and admin labels', () => {
   assert.equal(dateDe(null), '');
   assert.equal(dateDe('kein datum'), '');
   assert.deepEqual(flagLabels(['rates', 'email_verified']), ['w2l_adm_miss_email_verified', 'w2l_adm_miss_rates']);
+});
+
+test('what the /verify page shows', () => {
+  assert.equal(verifyOutcome(200, { verified: true }), 'done');
+  assert.equal(verifyOutcome(200, { verified: true, already: true }), 'done');
+  assert.equal(verifyOutcome(400, { detail: 'abgelaufen' }, null), 'invalid');
+  // Opened again while signed in to the confirmed account: success, not "invalid".
+  assert.equal(verifyOutcome(400, { detail: 'abgelaufen' }, { is_email_verified: true }), 'done');
+  assert.equal(verifyOutcome(400, { detail: 'abgelaufen' }, { is_email_verified: false }), 'invalid');
+  assert.equal(verifyOutcome(403, { detail: { code: 'needs_session', message: 'x' } }), 'needs_session');
 });
