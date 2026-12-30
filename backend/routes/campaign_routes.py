@@ -142,7 +142,7 @@ select r.id::text as id, r.prospect_id::text as prospect_id, r.code, r.variant, 
        (to_jsonb(p) ->> 'letter_returned_at')::timestamptz as letter_returned_at,
        to_jsonb(p) ->> 'letter_returned_note' as letter_returned_note,
        -- The owner's file also shows a demo kept past its 60 days for a
-       -- customer (DEMO_LIVE_SQL, the website handover); its public link is
+       -- customer (sales.demo_live_sql, filled in per call, the website handover); its public link is
        -- closed then (_by_code), so it has no end date, does not count as a
        -- preview a letter can point to, and is marked demo_kept.
        d.id::text as demo_id,
@@ -152,16 +152,23 @@ select r.id::text as id, r.prospect_id::text as prospect_id, r.code, r.variant, 
   join prospects p on p.id = r.prospect_id
   left join lateral (
     select dd.id, dd.delete_after from prospect_demos dd
-     where dd.prospect_id = p.id and dd.kind = 'site' and """ + sales.DEMO_LIVE_SQL.format(demo="dd") + """
+     where dd.prospect_id = p.id and dd.kind = 'site' and __DEMO_LIVE__
      order by (dd.delete_after >= current_date) desc, dd.created_at desc limit 1) d on true
 """
 
 
+async def _recipient_sql() -> str:
+    """RECIPIENT_SQL with the demo rule of this moment: the customer-sites
+    clause joins once migration 103 is there (sales.sites_ready)."""
+    await sales.sites_ready(pg)
+    return RECIPIENT_SQL.replace("__DEMO_LIVE__", sales.demo_live_sql("dd"))
+
+
 async def _recipients(cid: str, rid: Optional[str] = None) -> list[dict]:
     if rid:
-        rows = await pg.fetch(RECIPIENT_SQL + " where r.campaign_id = $1::uuid and r.id = $2::uuid", cid, rid)
+        rows = await pg.fetch(await _recipient_sql() + " where r.campaign_id = $1::uuid and r.id = $2::uuid", cid, rid)
     else:
-        rows = await pg.fetch(RECIPIENT_SQL + " where r.campaign_id = $1::uuid order by p.name", cid)
+        rows = await pg.fetch(await _recipient_sql() + " where r.campaign_id = $1::uuid order by p.name", cid)
     await _with_handover(rows)
     return rows
 
@@ -1580,7 +1587,7 @@ async def _by_code(code: str) -> Optional[dict]:
         "d.id::text as demo_id, d.delete_after as demo_until "
         "from campaign_recipients r join campaigns c on c.id = r.campaign_id join prospects p on p.id = r.prospect_id "
         # The public preview closes after its 60 days, also for a customer
-        # whose demo is kept for the website handover (DEMO_KEPT_SQL): kept
+        # whose demo is kept for the website handover (sales.demo_kept_sql): kept
         # is for the owner's file and the handover, not a public link.
         "left join lateral (select id, delete_after from prospect_demos where prospect_id = p.id and kind = 'site' "
         "and delete_after >= current_date order by created_at desc limit 1) d on true where r.code = $1", code)

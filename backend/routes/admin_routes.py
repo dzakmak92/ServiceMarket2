@@ -141,7 +141,7 @@ async def user_handover(user_id: str, _: dict = Depends(require_admin)):
     if h.get("demo_id"):
         demo = await pg.fetchrow(
             "select d.id::text as id, d.title, d.created_at, d.delete_after, "
-            + prospect_sales.DEMO_KEPT_SQL.format(demo="d") + " as kept "
+            + prospect_sales.demo_kept_sql("d", sites=await prospect_sales.sites_ready(pg)) + " as kept "
             "from prospect_demos d where d.id = $1::uuid", h["demo_id"])
     prospect = None
     if h.get("prospect_id"):
