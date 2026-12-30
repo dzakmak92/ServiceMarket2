@@ -25,7 +25,8 @@
 # and exit 1 on a failure; without DATABASE_URL they skip themselves).
 #
 # Only a local server by default: the script creates and drops databases and
-# creates roles, which has no business on a shared or production server. Set
+# creates roles, which has no business on a shared or production server. The
+# check fails closed (see below; tests/test_run_db_tests_guard.py). Set
 # DB_TESTS_ALLOW_REMOTE=1 for a disposable remote one.
 #
 # Environment: PYTHON (default python3), DB_TEST_TIMEOUT seconds per file
@@ -43,6 +44,70 @@ ADMIN_URL=$DATABASE_URL
 TAG="smdbt_$$_${RANDOM}"
 TEMPLATE="${TAG}_tmpl"
 
+# ── local only, failing closed ─────────────────────────────────────────
+# Every place libpq takes a server from is looked at: the URL's host, the
+# host / hostaddr / service in its query, and PGHOST / PGHOSTADDR /
+# PGSERVICE. A URL without a host is refused unless a socket directory is
+# named (host=/run/postgresql, or PGHOST=/run/postgresql), and a service
+# name is refused because what it names cannot be seen from here. If the
+# check itself cannot run (no $PYTHON), nothing runs.
+guard=$("$PYTHON" - "$ADMIN_URL" <<'PY'
+import os
+import sys
+from urllib.parse import parse_qs, urlsplit
+
+LOCAL = {"localhost", "127.0.0.1", "::1"}
+
+
+def local(value):
+    # A comma-separated list (libpq tries each): every entry must be local.
+    parts = [p.strip() for p in value.split(",")]
+    return all(p in LOCAL or p.startswith("/") for p in parts) and all(parts)
+
+
+try:
+    u = urlsplit(sys.argv[1])
+    query = {k.lower(): v for k, v in parse_qs(u.query, keep_blank_values=True).items()}
+    hostname = u.hostname or ""
+except ValueError as exc:
+    print(f"DATABASE_URL cannot be read ({exc})")
+    sys.exit(3)
+if u.scheme not in ("postgres", "postgresql"):
+    print(f"DATABASE_URL is not a postgresql:// URL ('{u.scheme}')")
+    sys.exit(3)
+problems = []
+if "service" in query or os.environ.get("PGSERVICE"):
+    problems.append("a service name (service= or PGSERVICE) names a server this script cannot check")
+for key in ("host", "hostaddr"):
+    for v in query.get(key, []):
+        if not local(v):
+            problems.append(f"{key}={v} in the URL")
+if os.environ.get("PGHOSTADDR") and not local(os.environ["PGHOSTADDR"]):
+    problems.append(f"PGHOSTADDR={os.environ['PGHOSTADDR']}")
+if hostname:
+    if not local(hostname):
+        problems.append(f"host '{hostname}'")
+else:
+    pghost = os.environ.get("PGHOST", "")
+    if not query.get("host") and not pghost:
+        problems.append("no host in the URL and no socket directory named (add ?host=/path/to/socket-dir)")
+    elif pghost and not local(pghost):
+        problems.append(f"PGHOST={pghost}")
+print("; ".join(dict.fromkeys(problems)))
+sys.exit(3 if problems else 0)
+PY
+)
+rc=$?
+if [ "$rc" = 3 ]; then
+  if [ "${DB_TESTS_ALLOW_REMOTE:-}" != 1 ]; then
+    echo "run_db_tests: refusing to create databases: $guard (not local); set DB_TESTS_ALLOW_REMOTE=1 for a disposable server"
+    exit 2
+  fi
+elif [ "$rc" != 0 ]; then
+  echo "run_db_tests: could not check that DATABASE_URL is local ($PYTHON failed, exit $rc); nothing was run"
+  exit 2
+fi
+
 command -v psql >/dev/null || { echo "run_db_tests: psql is needed (postgresql-client)"; exit 2; }
 
 # The URL of another database on the same server: same user, host, port and
@@ -53,15 +118,6 @@ from urllib.parse import urlsplit, urlunsplit
 u = urlsplit(sys.argv[1])
 print(urlunsplit(u._replace(path="/" + sys.argv[2])))' "$ADMIN_URL" "$1"
 }
-
-host=$("$PYTHON" -c 'import sys; from urllib.parse import urlsplit; print(urlsplit(sys.argv[1]).hostname or "")' "$ADMIN_URL")
-case "$host" in
-  localhost|127.0.0.1|::1|"") ;;
-  *) if [ "${DB_TESTS_ALLOW_REMOTE:-}" != 1 ]; then
-       echo "run_db_tests: refusing to create databases on '$host' (not local); set DB_TESTS_ALLOW_REMOTE=1 for a disposable server"
-       exit 2
-     fi ;;
-esac
 
 PSQL=(psql -X -q -v ON_ERROR_STOP=1)
 admin() { "${PSQL[@]}" "$ADMIN_URL" "$@"; }
