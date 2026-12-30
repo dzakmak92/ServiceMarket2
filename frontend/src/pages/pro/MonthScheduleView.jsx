@@ -4,6 +4,7 @@ import JobSheet from '../../components/pro/JobSheet';
 import LoadFailed from '../../components/pro/LoadFailed';
 import useWeather from '../../hooks/useWeather';
 import useAppointments from '../../hooks/useAppointments';
+import useHolidays from '../../hooks/useHolidays';
 import useJobAction from '../../hooks/useJobAction';
 import {
   HALF_DAY_MIN, MIN, dayKey, durationLabel, halvesOf, hhmm, toMs,
@@ -50,6 +51,8 @@ export default function MonthScheduleView({
 
   /* Shared, so the last request always wins — see useAppointments. */
   const { appointments: appts, loading, failed, reload: load } = useAppointments(from, CELLS);
+  const toKey = useMemo(() => { const x = new Date(from); x.setDate(x.getDate() + CELLS - 1); return dayKey(x); }, [from]);
+  const holidays = useHolidays(dayKey(from), toKey);
   /* The selected day is the page's date, so the grid, the list under it and
      the URL can never disagree. The local state is only a fallback for a
      caller that does not control it. */
@@ -223,7 +226,9 @@ export default function MonthScheduleView({
                       .replace('{pm}', durationLabel(pm * MIN))
                   : t('month_cell_free'))
                   .replace('{date}', d.toLocaleDateString(lang,
-                    { weekday: 'long', day: 'numeric', month: 'long' }))}
+                    { weekday: 'long', day: 'numeric', month: 'long' }))
+                  + (holidays.has(dayKey(d)) ? ` · ${holidays.get(dayKey(d)).map((h) => h.name).join(', ')}` : '')}
+                title={holidays.has(dayKey(d)) ? holidays.get(dayKey(d)).map((h) => h.name).join(', ') : undefined}
                 className={`relative rounded-[7px] min-h-[52px] flex flex-col items-center pt-[3px]
                   ${out ? 'bg-transparent' : isToday ? 'bg-teal/[0.12]' : 'bg-cream-soft'}
                   ${isToday ? 'ring-[1.5px] ring-teal' : ''}
@@ -238,6 +243,10 @@ export default function MonthScheduleView({
                   ${out ? 'text-ink-faint opacity-70' : 'text-ink'}`}>
                   {d.getDate()}
                 </span>
+                {holidays.has(dayKey(d)) && !out && (
+                  <span className="absolute top-[4px] right-[4px] w-[5px] h-[5px] rounded-full bg-amber-text"
+                        aria-hidden="true" data-testid={`month-holiday-${dayKey(d)}`} />
+                )}
 
                 {!out && (
                   /* In flow, not absolute: at 200% text the date number grows

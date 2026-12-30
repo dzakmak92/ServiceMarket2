@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -6,9 +6,10 @@ import DayScheduleView from './DayScheduleView';
 import WeekScheduleView from './WeekScheduleView';
 import MonthScheduleView from './MonthScheduleView';
 import ThreeWeekView from './kalender/ThreeWeekView';
+import CalendarFeedDialog from './kalender/CalendarFeedDialog';
 import useMinWidth from '../../hooks/useMinWidth';
 import { dateLocale, dayKey } from '../../utils/schedule';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Rss } from 'lucide-react';
 
 /**
  * The calendar's state lives in the URL.
@@ -60,6 +61,14 @@ export default function MySchedulePage() {
   const loc = dateLocale(lang);
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const [feedOpen, setFeedOpen] = useState(false);
+  /* Kalender-Abo und Feiertage (W3-DATA): one button, one dialog. */
+  const feedBtn = (cls) => (
+    <button type="button" onClick={() => setFeedOpen(true)} className={cls} data-testid="calendar-feed-btn">
+      <Rss size={15} aria-hidden="true" />{t('w3d_cal_btn')}
+    </button>
+  );
+  const feedDialog = feedOpen && <CalendarFeedDialog t={t} onClose={() => setFeedOpen(false)} />;
 
   const desk = useMinWidth(DESK);
   const view = VIEWS.includes(params.get('view')) ? params.get('view') : (desk ? '3w' : 'day');
@@ -133,6 +142,7 @@ export default function MySchedulePage() {
                 {t('side_calendar')}
               </h1>
             </div>
+            {feedBtn('btn-ghost text-sm self-start sm:self-auto min-h-[44px]')}
             <div className="flex self-start sm:self-auto bg-cream-deep rounded-[11px] p-[3px] gap-[3px]" data-testid="schedule-switch">
               {VIEWS.map((k) => (
                 <button key={k} type="button" onClick={() => setView(k)}
@@ -155,6 +165,7 @@ export default function MySchedulePage() {
             lang={loc}
           />
         </div>
+        {feedDialog}
       </div>
     );
   }
@@ -162,11 +173,14 @@ export default function MySchedulePage() {
   return (
     <div className="min-h-screen bg-cream pb-24 md:pb-12" data-testid="pm-schedule-page">
       <div className="page-container py-6 max-w-2xl">
-        <div className="mb-4">
-          <h1 className="text-2xl font-headings font-bold text-ink flex items-center gap-2">
-            <CalendarDays size={22} className="text-teal" /> {t('nav_schedule')}
-          </h1>
-          <p className="text-sm text-ink-muted" data-testid="schedule-subtitle">{subtitle}</p>
+        <div className="mb-4 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-headings font-bold text-ink flex items-center gap-2">
+              <CalendarDays size={22} className="text-teal" /> {t('nav_schedule')}
+            </h1>
+            <p className="text-sm text-ink-muted" data-testid="schedule-subtitle">{subtitle}</p>
+          </div>
+          {feedBtn('btn-ghost text-xs min-h-[44px] px-3 flex-none')}
         </div>
 
         {/* The segmented switch is the only way between the three, so it is
@@ -259,6 +273,7 @@ export default function MySchedulePage() {
           />
         )}
       </div>
+      {feedDialog}
     </div>
   );
 }
