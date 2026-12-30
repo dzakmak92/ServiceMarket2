@@ -23,8 +23,19 @@ export function bannerState(plan) {
     const days = Math.max(0, Number(plan.days_left) || 0);
     return { kind: 'trial', days, urgent: days <= 7 };
   }
-  if (plan.status === 'ended') return { kind: 'ended' };
+  if (plan.status === 'ended') return { kind: 'ended', planEnded: plan.ended_kind === 'plan' };
   return null;
+}
+
+/** The banner's text key once ended: a paid plan an admin ended is not a
+ *  trial that ran out, and says so. */
+export const endedBannerKey = (b) => (b?.planEnded ? 'w1t_banner_plan_ended' : 'w1t_banner_ended');
+
+/** The paywall title for plan_required, by what ended (the refusal's own
+ *  `ended`, else the plan's). */
+export function requiredTitleKey(refusal, plan) {
+  const ended = refusal?.ended || plan?.ended_kind;
+  return ended === 'plan' ? 'w1t_pw_plan_ended_title' : 'w1t_pw_required_title';
 }
 
 /** "7 von 10" for one section, or null when the plan sets no limit. */
@@ -51,6 +62,7 @@ export function refusalFrom(error) {
     limit: d.limit ?? null,
     used: d.used ?? null,
     detail: typeof d.detail === 'string' ? d.detail : '',
+    ended: d.ended || null,
   };
 }
 

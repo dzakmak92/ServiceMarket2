@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Lock, X, ArrowRight } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
-import { joinNames, paywallKey, planNamesFor, shouldShowPaywall } from '../../utils/planLogic';
+import { joinNames, paywallKey, planNamesFor, requiredTitleKey, shouldShowPaywall } from '../../utils/planLogic';
 
 /* The dialog for a 402 from the plan gate (api/client.js fires
    'sm:paywall'): the trial's limit for a section, a feature the plan does
@@ -54,7 +54,7 @@ export default function PaywallDialog() {
       ? t('w1t_pw_feature_text', { plans: joinNames(names, t('w1t_or')) })
       : (refusal.detail || t('w1t_pw_feature_text_generic'));
   } else {
-    title = t('w1t_pw_required_title');
+    title = t(requiredTitleKey(refusal, plan));
     text = t('w1t_pw_required_text');
   }
 

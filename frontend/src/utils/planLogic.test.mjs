@@ -21,7 +21,9 @@ ok('the five plans, the trial among them, count as a plan', () => {
 ok('banner: trial days, the last week urgent, ended, nothing otherwise', () => {
   assert.deepEqual(m.bannerState({ status: 'trial', days_left: 23 }), { kind: 'trial', days: 23, urgent: false });
   assert.deepEqual(m.bannerState({ status: 'trial', days_left: 7 }), { kind: 'trial', days: 7, urgent: true });
-  assert.deepEqual(m.bannerState({ status: 'ended' }), { kind: 'ended' });
+  assert.deepEqual(m.bannerState({ status: 'ended' }), { kind: 'ended', planEnded: false });
+  assert.deepEqual(m.bannerState({ status: 'ended', ended_kind: 'plan' }), { kind: 'ended', planEnded: true });
+  assert.equal(m.bannerState({ status: 'unknown', unlimited: true }), null);
   assert.equal(m.bannerState({ status: 'active' }), null);
   assert.equal(m.bannerState({ status: 'ended', unlimited: true }), null);
   assert.equal(m.bannerState(null), null);
@@ -43,7 +45,7 @@ ok('usage: 7 of 10, full at 10, nothing without a limit', () => {
 ok('refusals: only a 402 with a plan code', () => {
   const err = { response: { status: 402, data: { code: 'plan_limit', section: 'angebote', limit: 10, used: 10, detail: 'x' } } };
   assert.deepEqual(m.refusalFrom(err), { code: 'plan_limit', section: 'angebote', feature: null, plans: [],
-    limit: 10, used: 10, detail: 'x' });
+    limit: 10, used: 10, detail: 'x', ended: null });
   const feat = m.refusalFrom({ response: { status: 402, data: { code: 'plan_feature', feature: 'projects', plans: ['team'] } } });
   assert.equal(feat.feature, 'projects');
   assert.deepEqual(feat.plans, ['team']);
@@ -51,6 +53,17 @@ ok('refusals: only a 402 with a plan code', () => {
   assert.equal(m.refusalFrom({ response: { status: 402, data: { code: 'other' } } }), null);
   assert.equal(m.refusalFrom({}), null);
   assert.equal(m.refusalFrom(null), null);
+});
+
+ok('ended wording: a paid plan an admin ended is not a trial that ran out', () => {
+  assert.equal(m.endedBannerKey({ kind: 'ended', planEnded: false }), 'w1t_banner_ended');
+  assert.equal(m.endedBannerKey({ kind: 'ended', planEnded: true }), 'w1t_banner_plan_ended');
+  const req = m.refusalFrom({ response: { status: 402, data: { code: 'plan_required', ended: 'plan' } } });
+  assert.equal(req.ended, 'plan');
+  assert.equal(m.requiredTitleKey(req, null), 'w1t_pw_plan_ended_title');
+  assert.equal(m.requiredTitleKey({ code: 'plan_required', ended: 'trial' }, { ended_kind: 'plan' }), 'w1t_pw_required_title');
+  assert.equal(m.requiredTitleKey({ code: 'plan_required' }, { ended_kind: 'plan' }), 'w1t_pw_plan_ended_title');
+  assert.equal(m.requiredTitleKey({ code: 'plan_required' }, null), 'w1t_pw_required_title');
 });
 
 ok('the paywall stays quiet for a while after it was closed', () => {

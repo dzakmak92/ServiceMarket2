@@ -27,13 +27,19 @@ export function PlanProvider({ children }) {
       return;
     }
     setState((s) => ({ ...s, loading: true }));
-    try {
-      const { data } = await api.get('/api/plan');
-      loadedAt.current = Date.now();
-      if (live.current) setState({ plan: data, loading: false, error: false });
-    } catch {
-      if (live.current) setState((s) => ({ ...s, loading: false, error: true }));
+    // One quiet retry after a short pause (a pool timeout answers 503 and
+    // the next try usually works); then the banner says it failed.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const { data } = await api.get('/api/plan');
+        loadedAt.current = Date.now();
+        if (live.current) setState({ plan: data, loading: false, error: false });
+        return;
+      } catch {
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
+      }
     }
+    if (live.current) setState((s) => ({ ...s, loading: false, error: true }));
   }, [active]);
 
   useEffect(() => {
