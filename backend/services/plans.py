@@ -292,6 +292,10 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     # Sending existing documents (downloads are GETs)
     "POST /api/quotes/{quote_id}/send",
     "POST /api/jobs/{job_id}/change-orders/{co_id}/send",
+    # Mailing an existing quote, invoice or reminder through the platform
+    # (W2-DOCS), and its preview, which stores nothing.
+    "POST /api/documents/{kind}/{doc_id}/email",
+    "POST /api/documents/{kind}/{doc_id}/email/preview",
     # Looking, not writing: an opened enquiry is marked seen, stale quotes
     # read as expired, and a price is computed without storing anything.
     "POST /api/jobs/{job_id}/seen",

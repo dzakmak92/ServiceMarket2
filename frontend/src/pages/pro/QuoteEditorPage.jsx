@@ -8,6 +8,7 @@ import ConvertSheet from '../../components/pro/ConvertSheet';
 import QuoteDocumentPanel from '../../components/pro/QuoteDocumentPanel';
 import { groupTitles, oz } from '../../utils/quoteTitles';
 import SendQuoteSheet from '../../components/pro/SendQuoteSheet';
+import DocumentMailPanel from '../../components/pro/DocumentMailPanel';
 import { useWide } from './arbeit/ui';
 import { counts, rawNet, lineNet, lostError } from './angebote/angeboteLogic';
 import LineFields from './angebote/LineFields';
@@ -28,6 +29,8 @@ const BLANK_LINE = {
 // the other three are with the customer, so saving them makes a new version
 // (POST /revise) and the one they hold stays exactly as they saw it.
 const EDITABLE = ['draft', 'sent', 'viewed', 'negotiating'];
+// "Per E-Mail senden" (W2-DOCS): once the quote is with the customer.
+const MAILABLE = ['sent', 'viewed', 'negotiating', 'accepted'];
 
 /* The document's own order. Labour first because it is what the customer
    argues about, then what it is made of, then getting there, then the rest —
@@ -405,7 +408,12 @@ export default function QuoteEditorPage() {
             append: () => navigate(`/estimate?into=${quoteId}&job=${quote.job_id}`),
           }}
           terms={<QuoteTerms quote={quote} t={t} onSaved={setQuote} onError={onDocError} />}
-          docPanel={<QuoteDocumentPanel quote={quote} t={t} onSaved={setQuote} onError={onDocError} />} />
+          docPanel={(
+            <>
+              <QuoteDocumentPanel quote={quote} t={t} onSaved={setQuote} onError={onDocError} />
+              <DocumentMailPanel kind="quote" id={quote.id} t={t} enabled={MAILABLE.includes(quote.status)} className="mt-3" />
+            </>
+          )} />
         {convertSheet}
         {lostDialog}
         {sending && (
@@ -459,6 +467,7 @@ export default function QuoteEditorPage() {
                       onError={(e) => setError(e?.response?.data?.detail || t('generic_error'))} />
           <QuoteDocumentPanel quote={quote} t={t} onSaved={setQuote}
                               onError={(e) => setError(e?.response?.data?.detail || t('generic_error'))} />
+          <DocumentMailPanel kind="quote" id={quote.id} t={t} enabled={MAILABLE.includes(quote.status)} className="mt-3" />
 
           {editable && quote.status !== 'draft' && (
             <p className="text-xs text-ink-muted mt-3 flex items-start gap-1.5"

@@ -167,6 +167,13 @@ EXPORT_BY_PRO = [
     ("calibration", "select * from pro_calibration where pro_id = $1"),
     ("accountant_shares", "select id, label, year, created_at, revoked_at "
                           "from accountant_shares where pro_id = $1"),
+    # Migration 101 (W2-DOCS): quotes, invoices and reminders the platform
+    # mailed: to whom, with which subject and text, and what came of it.
+    ("document_deliveries", "select id, doc_type, quote_id, invoice_id, reminder_level, "
+                            "doc_number, recipient, reply_to, subject, body, attachment_name, "
+                            "sent_by, status, error, provider, provider_message_id, message_id, "
+                            "event_at, created_at, finished_at "
+                            "from document_deliveries where pro_id = $1 order by created_at"),
 ]
 
 # Never exported, whatever the table holds.
@@ -198,11 +205,14 @@ async def export(user: dict) -> dict:
     if pro_id:
         has_decisions = await pg.fetchval("select to_regclass('customer_decisions') is not null")
         has_lead_events = await pg.fetchval("select to_regclass('lead_events') is not null")
+        has_deliveries = await pg.fetchval("select to_regclass('document_deliveries') is not null")
         for name, sql in EXPORT_BY_PRO:
             # Migration 045 may not be applied yet; every other table is.
             if name == "customer_decisions" and not has_decisions:
                 continue
             if name == "lead_events" and not has_lead_events:
+                continue
+            if name == "document_deliveries" and not has_deliveries:
                 continue
             data[name] = _clean(await pg.fetch(sql, str(pro_id)))
 
@@ -774,6 +784,12 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 continue
         async with pg.transaction() as con:
             if pro_id:
+                # Migration 101: the log of mailed documents holds customers'
+                # addresses and the texts sent to them. Gone with the account
+                # (the issued invoices themselves stay, below).
+                if await con.fetchval("select to_regclass('document_deliveries') is not null"):
+                    await con.execute(
+                        "delete from document_deliveries where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
                 # The business profile keeps only what an invoice must show:

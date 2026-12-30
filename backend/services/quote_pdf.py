@@ -860,3 +860,80 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
 
     doc.build(el, canvasmaker=Paged)
     return buf.getvalue()
+
+
+# ── loading what the PDF needs (the download route and the platform mail) ──
+
+async def aufmass_sheets(quote_id: str) -> list[dict]:
+    """Wave E P01: the Aufmaß of each position of this quote, from the
+    position snapshots (migration 087), for the Aufmaßblatt annex. A database
+    without the column yet prints no annex rather than no PDF."""
+    from db import pg
+    from services import estimator as _est
+    try:
+        rows = await pg.fetch(
+            "select job_key, trade, position_label, aufmass from job_estimates "
+            "where quote_id = $1 and aufmass is not null order by created_at, id", quote_id)
+    except Exception:  # noqa: BLE001 — annex only
+        return []
+    out = []
+    for r in rows:
+        a = json.loads(r["aufmass"]) if isinstance(r["aufmass"], str) else (r["aufmass"] or {})
+        job = _est.get_job(r["job_key"]) or {}
+        out.append({**a, "trade": r["trade"], "label": r.get("position_label"),
+                    "job_label": job.get("label_de") or r["job_key"]})
+    return out
+
+
+def file_name(quote: dict) -> str:
+    return f"Angebot-{quote.get('quote_number') or str(quote.get('id') or '')[:8]}.pdf"
+
+
+# The statuses whose quote the customer's page offers to accept: the PDF's
+# QR code ("Online ansehen und annehmen") and the mailed quote's portal
+# line (services/document_mail) use the same set.
+PORTAL_STATUSES = ("sent", "viewed", "negotiating")
+
+
+async def build_for_pro(pro_id: str, quote: dict, *, base_url: str) -> tuple[bytes, str]:
+    """The Angebot PDF of one of this business's quotes (`quote` as
+    repositories/quotes.get returns it) and its file name. Used by the
+    download (GET /api/quotes/{id}/pdf) and by "Per E-Mail senden", so the
+    customer gets the same document either way."""
+    import asyncio
+
+    from db import pg
+    from services import pdf_logo
+
+    pro = await pg.fetchrow("select * from pro_profiles where id = $1", pro_id)
+    customer = await pg.fetchrow(
+        "select * from customers where id = $1 and pro_id = $2",
+        quote.get("customer_id"), pro_id) if quote.get("customer_id") else {}
+
+    pro = dict(pro or {})
+    # The letterhead needs a phone number and an e-mail address, which live on
+    # the user, not on the business profile.
+    owner = await pg.fetchrow("select name, email, phone from users where id = $1",
+                              pro.get("user_id")) if pro.get("user_id") else None
+    if owner:
+        pro["contact_person"] = pro.get("contact_person") or owner.get("name")
+        pro["phone"] = pro.get("phone") or owner.get("phone")
+        pro["email"] = pro.get("email") or (str(owner["email"]) if owner.get("email") else None)
+
+    # A QR code to the customer's page, but only once the quote is on it:
+    # the portal lists sent quotes, so a draft's code would open a page that
+    # does not show this offer.
+    portal_url = None
+    if quote.get("share_token") and quote.get("status") in PORTAL_STATUSES:
+        portal_url = f"{base_url.rstrip('/')}/p/{quote['share_token']}"
+
+    quote = dict(quote)
+    quote["aufmass_sheets"] = await aufmass_sheets(str(quote["id"]))
+    # The business's logo in the letterhead, when there is one; a missing or
+    # unreadable file leaves the initials badge (pdf_logo never raises).
+    logo = await pdf_logo.load(pro.get("logo_file_id"))
+    # Drawn in a worker thread like the invoice: decoding a logo and laying
+    # out the pages must not hold up the event loop for other requests.
+    pdf = await asyncio.to_thread(render_quote_pdf, quote, pro=pro, customer=dict(customer or {}),
+                                  portal_url=portal_url, logo=logo)
+    return pdf, file_name(quote)
