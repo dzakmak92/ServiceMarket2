@@ -1,9 +1,12 @@
 """Invite-only sign-up, the tax-status step and the invoice checklist,
 through the real routes and a real database (migration 097).
 
-  B10  /auth/register needs a valid, unused, unexpired invite token unless
-       REGISTRATION_MODE=open; the token is checked before the user row is
+  B10  with REGISTRATION_MODE=invite /auth/register needs a valid, unused,
+       unexpired invite token; the token is checked before the user row is
        written, is spent by the sign-up, and links the prospect.
+  P5   open is the default: a valid token still links the prospect; an
+       invalid, used or expired one does not stop the sign-up, the account
+       is opened without the link and the answer says so (invite_status).
   B11  onboarding records the Kleinunternehmer answer with its time
        (pro_profiles.tax_status_confirmed_at); Settings confirms it too.
   3B   GET /api/profile/pro/readiness lists what is missing before the
@@ -120,14 +123,16 @@ with TestClient(entry.app) as c:
     print("── the mode ──")
     mode(None)
     r = c.get("/api/auth/registration")
-    check(r.status_code == 200 and r.json() == {"mode": "invite"}, f"unset means invite ({r.text[:80]})")
+    check(r.status_code == 200 and r.json() == {"mode": "open"}, f"unset means open (P5) ({r.text[:80]})")
     mode("Open")
     check(c.get("/api/auth/registration").json()["mode"] == "open", "REGISTRATION_MODE=open opens it")
+    mode("invite")
+    check(c.get("/api/auth/registration").json()["mode"] == "invite", "REGISTRATION_MODE=invite closes it")
     mode("opne")
     check(c.get("/api/auth/registration").json()["mode"] == "invite", "a typo is invite, not open")
 
-    print("\n── invite only (B10) ──")
-    mode(None)
+    print("\n── invite only (B10, REGISTRATION_MODE=invite) ──")
+    mode("invite")
     e1 = f"no-token-{PID}@signup-local.example.com"
     r = register(e1)
     check(r.status_code == 403, f"no token: 403 ({r.status_code})")
@@ -193,18 +198,41 @@ with TestClient(entry.app) as c:
     me = c.get("/api/auth/me").json()
     check(me.get("is_admin") is False, "admin rights still wait for the e-mail verification")
 
-    print("\n── open mode ──")
-    mode("open")
+    print("\n── open mode (the default, P5) ──")
+    mode(None)
     eo = f"open-{PID}@signup-local.example.com"
     r = register(eo)
     check(r.status_code == 201, f"no token needed ({r.status_code})")
+    check("invite_status" not in r.json(), "no invite sent: nothing said about one")
     pid_c, tok_c = prospect("c")
     ec = f"open-invited-{PID}@signup-local.example.com"
     r = register(ec, invite=tok_c)
     check(r.status_code == 201 and q1("select user_id::text as u from prospects where id = $1", pid_c)["u"]
           == r.json()["id"], "a token still links the prospect")
-    r = register(f"open-bad-{PID}@signup-local.example.com", invite="not-a-real-token")
+    check(r.json().get("invite_status") == "linked", f"and the answer says linked ({r.json().get('invite_status')})")
+    pc = q1("select status, invite_hash from prospects where id = $1", pid_c)
+    check(pc["status"] == "trial" and pc["invite_hash"] is None, "moved to trial and the token is spent, as in invite mode")
+    eb = f"open-bad-{PID}@signup-local.example.com"
+    r = register(eb, invite="not-a-real-token")
     check(r.status_code == 201, "a bad token does not stop an open sign-up")
+    check(r.json().get("invite_status") == "invalid", "and the answer says the invite was not used")
+    check(users_with(eb) == 1, "the account exists")
+    # A used token (tok_c, spent above), an expired one and an objector's.
+    r = register(f"open-used-{PID}@signup-local.example.com", invite=tok_c)
+    check(r.status_code == 201 and r.json().get("invite_status") == "invalid", "a used token: signed up, not linked")
+    check(q1("select user_id::text as u from prospects where id = $1", pid_c)["u"] != r.json()["id"],
+          "the prospect keeps its first account")
+    pid_x, tok_x = prospect("expired-open", days=-1)
+    r = register(f"open-expired-{PID}@signup-local.example.com", invite=tok_x)
+    check(r.status_code == 201 and r.json().get("invite_status") == "invalid", "an expired token: signed up, not linked")
+    check(q1("select user_id from prospects where id = $1", pid_x)["user_id"] is None, "the expired prospect stays unlinked")
+    pid_o, tok_o = prospect("objector-open", dnc=True)
+    r = register(f"open-objector-{PID}@signup-local.example.com", invite=tok_o)
+    check(r.status_code == 201 and r.json().get("invite_status") == "invalid", "an objector's token: signed up, not linked")
+    check(q1("select user_id from prospects where id = $1", pid_o)["user_id"] is None, "the objector stays unlinked")
+    mode("invite")
+    r = register(f"invite-again-{PID}@signup-local.example.com")
+    check(r.status_code == 403, "switched back to invite: no token is 403 again")
     mode(None)
 
     print("\n── the tax-status step (B11) ──")

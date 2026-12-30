@@ -74,12 +74,15 @@ def test_licence_pending_is_reported_with_its_status():
                              "to": ir.DOCUMENTS_SETTINGS, "optional": False}]
 
 
-def test_registration_mode_defaults_to_invite(monkeypatch):
+def test_registration_mode_defaults_to_open(monkeypatch):
+    """Open by default since go-live package P5; REGISTRATION_MODE=invite
+    still closes it, and a misspelt value closes it too."""
     from routes import auth_routes
     monkeypatch.delenv("REGISTRATION_MODE", raising=False)
-    assert auth_routes.registration_mode() == "invite"
-    for v, want in (("open", "open"), (" OPEN ", "open"), ("invite", "invite"),
-                    ("opne", "invite"), ("", "invite"), ("closed", "invite")):
+    assert auth_routes.registration_mode() == "open"
+    for v, want in (("open", "open"), (" OPEN ", "open"), ("", "open"), ("  ", "open"),
+                    ("invite", "invite"), (" Invite ", "invite"),
+                    ("opne", "invite"), ("closed", "invite")):
         monkeypatch.setenv("REGISTRATION_MODE", v)
         assert auth_routes.registration_mode() == want, v
 
@@ -106,7 +109,7 @@ def _register_without_invite(monkeypatch, email):
 
 def test_invite_mode_refuses_a_sign_up_without_token_before_the_database(monkeypatch):
     from routes import auth_routes
-    monkeypatch.delenv("REGISTRATION_MODE", raising=False)
+    monkeypatch.setenv("REGISTRATION_MODE", "invite")
     e = _register_without_invite(monkeypatch, "neu@signup-local.example.com")
     assert e.status_code == 403 and e.detail == auth_routes.INVITE_REQUIRED
 
@@ -116,7 +119,7 @@ def test_invite_mode_has_no_exemption_for_admin_addresses(monkeypatch):
     open to anyone who types it (review finding)."""
     import auth
     from routes import auth_routes
-    monkeypatch.delenv("REGISTRATION_MODE", raising=False)
+    monkeypatch.setenv("REGISTRATION_MODE", "invite")
     for email in sorted(auth.ADMIN_EMAILS):
         e = _register_without_invite(monkeypatch, email)
         assert e.status_code == 403 and e.detail == auth_routes.INVITE_REQUIRED, email

@@ -5,6 +5,7 @@ import { useLang } from '../contexts/LangContext';
 import { Hammer, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { POLICY_VERSION } from './legal/policyVersion';
 import api from '../api/client';
+import { toast } from 'sonner';
 import { nextFrom } from '../utils/authNext';
 import { MAIL as CONTACT_MAIL } from './legal/content/privacy.en';
 
@@ -42,11 +43,12 @@ export default function AuthPage() {
       .catch((e) => { if (e?.response?.status === 404) setInviteBad(true); });
   }, [invite]);
 
-  /* Sign-up is by invitation unless the server says it is open
-     (REGISTRATION_MODE, GET /api/auth/registration). Until it answers, and
-     if it cannot, the form is shown only with an invite: the server refuses
-     a sign-up without one anyway. */
-  const [regMode, setRegMode] = useState('invite');
+  /* Sign-up is open to anyone unless the server says it is by invitation
+     (REGISTRATION_MODE=invite, GET /api/auth/registration, a public value
+     without secrets). Until it answers, and if it cannot, the form is shown:
+     open is the default, and in invite mode the server refuses a sign-up
+     without a valid invite anyway. */
+  const [regMode, setRegMode] = useState('open');
   useEffect(() => {
     let alive = true;
     api.get('/api/auth/registration')
@@ -83,6 +85,10 @@ export default function AuthPage() {
           policy_version: POLICY_VERSION,
           ...(invite ? { invite } : {}),
         });
+        /* Open sign-up with an invite that could not be used (spent,
+           expired): the account exists, only the link to the invitation
+           is missing. Said once, on the way to the onboarding. */
+        if (user?.invite_status === 'invalid') toast(t('w1t_invite_unused'));
       }
       if (!user.onboarding_complete) {
         navigate('/onboarding');
@@ -178,6 +184,12 @@ export default function AuthPage() {
               </p>
               <p className="text-xs text-ink-muted">{t('w1s_invite_have_link')}</p>
             </div>
+          )}
+
+          {showForm && mode === 'register' && regMode === 'open' && inviteBad && (
+            <p className="mb-4 rounded-[12px] border border-sm-border bg-cream-soft px-3 py-2 text-[13px] text-ink-soft" data-testid="invite-invalid-open">
+              {t('w1t_invite_bad_open')}
+            </p>
           )}
 
           {showForm && (

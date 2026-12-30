@@ -206,13 +206,15 @@ async def _record_consent(user_id: str, kind: str, data: dict, request: Request)
 
 
 def registration_mode() -> str:
-    """'invite' (the default) or 'open', from REGISTRATION_MODE.
+    """'open' (the default) or 'invite', from REGISTRATION_MODE.
 
     Read per request, so a changed setting needs no code path of its own.
-    Anything but 'open' is 'invite': a typo must not open the door.
+    Unset or empty is 'open' (the owner's decision for the trial, go-live
+    package P5); 'open' is 'open'; anything else is 'invite', so a misspelt
+    value closes the door rather than opening it.
     """
-    return "open" if (os.environ.get("REGISTRATION_MODE") or "").strip().lower() == "open" \
-        else "invite"
+    raw = (os.environ.get("REGISTRATION_MODE") or "").strip().lower()
+    return "open" if raw in ("", "open") else "invite"
 
 
 INVITE_REQUIRED = ("Die Registrierung ist nur mit einer Einladung möglich. "
@@ -297,16 +299,26 @@ async def register(data: RegisterIn, response: Response, request: Request):
         "user_agent": request.headers.get("user-agent", ""),
     }, request)
 
-    if invite and not invite_only:
-        # Open registration: the invite is a bonus
-        # that links the prospect, and a bad one does not stop the sign-up.
+    # Open registration: the invite is a bonus that links the prospect
+    # exactly as in invite mode. An invalid, used or expired one does not
+    # stop the sign-up: the account is opened without the link, and the
+    # answer says so (`invite_status`), so the page can show a short note.
+    invite_status = None
+    if invite_only:
+        invite_status = "linked"
+    elif invite:
         try:
-            await prospect_sales.claim_invite(pg, invite, row["id"], email)
+            linked = await prospect_sales.claim_invite(pg, invite, row["id"], email)
         except Exception:  # noqa: BLE001 — the account exists either way
             logger.exception("invite claim failed for user %s", row["id"])
+            linked = False
+        invite_status = "linked" if linked else "invalid"
 
     start_session(response, row["id"], email)
-    return await load_user(row["id"])
+    out = await load_user(row["id"])
+    if out is not None and invite_status:
+        out["invite_status"] = invite_status
+    return out
 
 
 def _throttle_keys(ip: Optional[str], email: str) -> list[tuple[str, int]]:
@@ -657,9 +669,10 @@ async def onboarding(data: OnboardingIn, request: Request,
     #
     # Worth knowing: this was the only bot protection anywhere on the signup
     # path. /auth/register has neither a challenge nor a rate limit; what
-    # stops an unattended sign-up now is the invite requirement
-    # (REGISTRATION_MODE, default 'invite'). With REGISTRATION_MODE=open an
-    # account can again be created and activated entirely unattended.
+    # stops an unattended sign-up is the invite requirement
+    # (REGISTRATION_MODE=invite). In open mode, the default since go-live
+    # package P5, an account can be created and activated unattended; what it
+    # can do is bounded by the trial's limits (services/plans.py).
 
     licence_file_id = (data.licence_file_id or "").strip() or None
 
