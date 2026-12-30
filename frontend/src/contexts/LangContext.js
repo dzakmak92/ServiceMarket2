@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import { toast } from 'sonner';
 // German and English only (W3 performance): Turkish and Spanish were a
 // quarter of the main bundle each and are fetched when chosen. The query is
 // read by plugins/lang-split/loader.js at build time.
 import baseTranslations from '../translations/index.js?only=de,en';
-import { createLangStore } from '../utils/langStore';
+import { createLangStore, createLangSwitcher } from '../utils/langStore';
+import { withChunkReload } from '../utils/lazyPage';
 import { setDurationUnits, dateLocale } from '../utils/schedule';
 import { setMoneyLocale } from '../utils/money';
 import { setErrorLang } from '../api/client';
@@ -12,10 +14,17 @@ const LangContext = createContext(null);
 
 const SUPPORTED = ['de', 'en', 'tr', 'es'];
 
+/* Through the same guard as the lazy pages: a tab still holding the old
+   index after a deploy asks for a language chunk that no longer exists, and
+   reloads once instead of failing. */
 const store = createLangStore(baseTranslations, {
-  tr: () => import(/* webpackChunkName: "lang-tr" */ '../translations/index.js?only=tr'),
-  es: () => import(/* webpackChunkName: "lang-es" */ '../translations/index.js?only=es'),
+  tr: withChunkReload(() => import(/* webpackChunkName: "lang-tr" */ '../translations/index.js?only=tr')),
+  es: withChunkReload(() => import(/* webpackChunkName: "lang-es" */ '../translations/index.js?only=es')),
 });
+
+function deviceStorage() {
+  try { return window.localStorage; } catch { return null; }
+}
 
 // The product is de-AT first. Defaulting to English put every Austrian and
 // German tradesperson — the whole target audience — into a language they did
@@ -35,26 +44,56 @@ function initialLang() {
 
 export function LangProvider({ children }) {
   const [lang, setLangNow] = useState(initialLang);
-  /* A language that is not in the main bundle is fetched before it is
-     switched to, so the screen never shows a mix of two languages. The last
-     request wins when two follow each other quickly. A failed fetch (offline)
-     switches anyway: `t` then falls back to English, as for a missing key. */
-  const wanted = useRef(lang);
-  const setLang = useCallback((next) => {
-    wanted.current = next;
-    if (store.has(next)) { setLangNow(next); return; }
-    store.load(next).catch(() => null).then(() => {
-      if (wanted.current === next) setLangNow(next);
-    });
-  }, []);
-  // The first language of this visit, when it is one fetched on demand.
+  /* Bumped whenever a language is shown, so `t` changes identity and the
+     screen re-renders even when the language code did not change (a
+     dictionary that arrived late, or a retry of the language already set). */
+  const [dictVersion, setDictVersion] = useState(0);
   const [firstReady, setFirstReady] = useState(() => store.has(lang));
+  // A first-visit language whose fetch failed: fetched again once online.
+  const [retryLang, setRetryLang] = useState(null);
+  // The language whose fetch just failed, told to the user once.
+  const [failedLang, setFailedLang] = useState(null);
+
+  /* A language that is not in the main bundle is fetched before it is
+     switched to, so the screen never shows a mix of two languages, and the
+     last choice wins (utils/langStore.createLangSwitcher). A failed fetch
+     keeps the language on screen and says so; on the very first visit it
+     shows English, the language every missing word falls back to anyway,
+     and tries again when the browser is back online. */
+  const switcher = useRef(null);
+  if (!switcher.current) {
+    switcher.current = createLangSwitcher(store, {
+      initial: lang,
+      storage: deviceStorage(),
+      show: (l) => {
+        setLangNow(l);
+        setDictVersion((v) => v + 1);
+        setFirstReady(true);
+      },
+      failed: (l) => setFailedLang({ lang: l, at: Date.now() }),
+    });
+  }
+  const setLang = useCallback((next, opts) => switcher.current.choose(next, opts), []);
+
+  // The first language of this visit, when it is one fetched on demand.
   useEffect(() => {
-    if (firstReady) return undefined;
-    let live = true;
-    store.load(lang).catch(() => null).then(() => { if (live) setFirstReady(true); });
-    return () => { live = false; };
-  }, [firstReady, lang]);
+    if (firstReady) return;
+    const first = switcher.current.wanted();
+    switcher.current.choose(first).then((res) => {
+      if (res === 'failed') setRetryLang(first);
+    });
+  }, [firstReady]);
+
+  useEffect(() => {
+    if (!retryLang || typeof window === 'undefined') return undefined;
+    const again = () => {
+      switcher.current.choose(retryLang).then((res) => {
+        if (res !== 'failed') setRetryLang(null);
+      });
+    };
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
+  }, [retryLang]);
 
   /* Keep the schedule module's unit words in step with the interface
      language — "8 h 30 min" was hardcoded and read the same in all four.
@@ -70,9 +109,11 @@ export function LangProvider({ children }) {
   setMoneyLocale(dateLocale(lang));
   setErrorLang(lang, units);
 
+  /* A choice from the menu. Saved for this device before the fetch (so a
+     reload by the chunk guard keeps it) and put back if the fetch fails. */
   const changeLang = useCallback((newLang) => {
-    setLang(newLang);
-    localStorage.setItem('sm_lang', newLang);
+    setRetryLang(null);
+    setLang(newLang, { save: true });
   }, [setLang]);
 
   /* The language the account was created in, applied when this device has no
@@ -91,13 +132,24 @@ export function LangProvider({ children }) {
   const adoptAccountLang = useCallback((accountLang) => {
     if (!SUPPORTED.includes(accountLang)) return;
     if (localStorage.getItem('sm_lang')) return;
-    if (wanted.current !== accountLang) setLang(accountLang);
+    if (switcher.current.wanted() !== accountLang) setLang(accountLang);
   }, [setLang]);
 
   const t = useCallback((key, vars = {}) => {
     const str = store.get(lang)?.[key] || store.get('en')?.[key] || key;
     return Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{${k}}`, v), str);
-  }, [lang]);
+    // dictVersion: a dictionary that arrived for the current code re-renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, dictVersion]);
+
+  /* Told after the render, in the language on screen: the toaster is a
+     child of this provider and only listens once it is mounted. */
+  const told = useRef(null);
+  useEffect(() => {
+    if (!failedLang || told.current === failedLang) return;
+    told.current = failedLang;
+    toast.error(t('w3p_lang_failed'));
+  }, [failedLang, t]);
 
   if (!firstReady) {
     return (
