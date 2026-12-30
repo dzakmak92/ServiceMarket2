@@ -8,6 +8,7 @@ import {
   Bell, Lock, Settings, Target, X, CreditCard, KeyRound, ScrollText,
 } from 'lucide-react';
 import { useWide } from '../pro/arbeit/ui';
+import { Loading } from './ui';
 import { sectionFromTab, notifSection, ADMIN_NOTIF_KINDS, DEFAULT_SECTION } from './sections';
 import { adminGate } from './security';
 import './admin.css';
@@ -239,7 +240,7 @@ export default function AdminPage() {
         </nav>
 
         <div className="adm-panel" data-testid={`admin-section-${section}`}>
-          {gate === 'step_up' ? <MfaStepUp onDone={mfaChanged} t={t} /> : (
+          {mfa === null ? <Loading /> : gate === 'step_up' ? <MfaStepUp onDone={mfaChanged} t={t} /> : (
           <>
           {section === 'overview' && <AdminOverview flash={flash} go={go} />}
           {section === 'trades' && <AdminTrades flash={flash} focusDocs={params.get('tab') === 'verifications'} />}
