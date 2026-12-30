@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import { savedOf, draftOf, sameDraft, jobKeysPatch } from './rechnerDraft.js';
 
 /**
  * Anfragen-Rechner settings (/settings/anfragen-rechner).
@@ -43,26 +44,6 @@ const modeOf = (d) => (MODES.includes(d?.mode) ? d.mode : 'calculator');
 /* The draft holds only the fields saved with the "Speichern" bar. Websites
    and the on/off switch save at once: a website typed in and then forgotten
    in an unsaved draft would be the classic "it does not work on my site". */
-/* `savedOf` is what is stored and what the form starts with. A visitor
-   contact never saved yet starts EMPTY: the profile's e-mail and phone are
-   only offered next to the fields ("Vorschlag übernehmen"), so saving any
-   other setting can never publish them by accident. */
-const savedOf = (d) => ({
-  headline: d.headline || '',
-  privacy_url: d.privacy_url || '',
-  accent: d.accent || '',
-  allJobs: !(d.job_keys && d.job_keys.length),
-  job_keys: d.job_keys || [],
-  contact_email: d.contact_email || '',
-  contact_phone: d.contact_phone || '',
-});
-const draftOf = (d) => savedOf(d);
-
-const sameDraft = (a, b) => a.headline === b.headline && a.privacy_url === b.privacy_url
-  && a.accent === b.accent && a.allJobs === b.allJobs
-  && a.contact_email.trim() === b.contact_email.trim() && a.contact_phone.trim() === b.contact_phone.trim()
-  && (a.allJobs || (a.job_keys.length === b.job_keys.length && a.job_keys.every((k) => b.job_keys.includes(k))));
-
 /* www and non-www are stored as two origins and shown as one website. */
 const siteKey = (origin) => origin.replace(/^(https?:\/\/)www\./i, '$1').toLowerCase();
 const siteLabel = (origin) => siteKey(origin).replace(/^https:\/\//, '');
@@ -164,10 +145,14 @@ export default function AnfragenRechnerPage() {
   const privacyInput = useRef(null);
   const jobsBox = useRef(null);
 
-  const apply = useCallback((d) => {
+  /* `keepDraft`: a save that does not come from the save bar (mode,
+     websites) keeps what the Betrieb typed and has not saved yet. */
+  const apply = useCallback((d, keepDraft = false) => {
     setData(d);
-    setDraft(draftOf(d));
-    setContactTouched(false);
+    if (!keepDraft) {
+      setDraft(draftOf(d));
+      setContactTouched(false);
+    }
     setNonce((n) => n + 1);
   }, []);
 
@@ -231,16 +216,16 @@ export default function AnfragenRechnerPage() {
     headline: draft.headline.trim() || null,
     privacy_url: draft.privacy_url.trim() || null,
     accent: draft.accent.trim() ? (draft.accent.trim().startsWith('#') ? draft.accent.trim() : `#${draft.accent.trim()}`) : null,
-    job_keys: draft.allJobs ? [] : draft.job_keys,
+    ...jobKeysPatch(draft, saved),
     ...(withContact ? {
       contact_email: draft.contact_email.trim() || null,
       contact_phone: draft.contact_phone.trim() || null,
     } : {}),
   });
 
-  const put = async (body) => {
+  const put = async (body, keepDraft = false) => {
     const { data: d } = await api.put('/api/calculator', body, { params: { lang } });
-    apply(d);
+    apply(d, keepDraft);
     return d;
   };
 
@@ -298,7 +283,7 @@ export default function AnfragenRechnerPage() {
     }
     setSiteBusy(true);
     try {
-      await put({ allowed_origins: [...(data.allowed_origins || []), raw] });
+      await put({ allowed_origins: [...(data.allowed_origins || []), raw] }, true);
       setSite('');
       toast.success(t('rch_site_added'));
     } catch (e) {
@@ -313,7 +298,7 @@ export default function AnfragenRechnerPage() {
     if (data.enabled && rest.length === 0) { setSiteError(t('rch_site_last_enabled')); return; }
     setSiteBusy(true);
     try {
-      await put({ allowed_origins: rest });
+      await put({ allowed_origins: rest }, true);
       toast.success(t('rch_site_removed'));
     } catch (e) {
       setSiteError(formatError(e));
@@ -325,7 +310,7 @@ export default function AnfragenRechnerPage() {
     setModeError('');
     setModeBusy(true);
     try {
-      await put({ mode: next });
+      await put({ mode: next }, true);
       toast.success(t('w1c_mode_saved'));
     } catch (e) {
       setModeError(formatError(e));
