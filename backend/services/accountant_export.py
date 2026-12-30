@@ -24,18 +24,23 @@ RZL or DATEV import format, and the files do not claim to be: the repository
 has no specification for the first two, and DATEV has its own export
 (services/datev.py).
 
-Pure: the routes collect the records, the PDFs and the receipts; this
-module only lays them out, so it can be tested without a database.
+The routes collect the records; `gather_files` fetches the PDFs and the
+receipts a few at a time and refuses a period whose files pass a size or a
+time budget; the rest of this module only lays them out, so it can be
+tested without a database. The LIESMICH says which part of the period is
+locked and what a lock does and does not hold fixed (`lock_lines`).
 """
 from __future__ import annotations
 
+import asyncio
 import csv
 import io
 import re
+import time
 import zipfile
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Iterable, Optional
+from typing import Any, Awaitable, Callable, Iterable, Optional
 
 from services import csv_safe
 
@@ -274,6 +279,100 @@ def summary_rows(rows: list[tuple[str, Decimal, str]]) -> list[list]:
             for label, v, src in rows]
 
 
+# ── what the lock does and does not guarantee ──────────────────────────
+
+def _month_label(y: int, m: int) -> str:
+    return f"{m:02d}/{y}"
+
+
+def _months(start: date, end_incl: date) -> list[tuple[int, int]]:
+    out = []
+    y, m = start.year, start.month
+    while (y, m) <= (end_incl.year, end_incl.month):
+        out.append((y, m))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def _ranges(months: list[tuple[int, int]]) -> list[str]:
+    """Consecutive months as "09/2026" or "11/2026 bis 12/2026"."""
+    out: list[str] = []
+    run: list[tuple[int, int]] = []
+
+    def flush():
+        if run:
+            a, b = run[0], run[-1]
+            out.append(_month_label(*a) if a == b
+                       else f"{_month_label(*a)} bis {_month_label(*b)}")
+
+    for ym in months:
+        if run:
+            y, m = run[-1]
+            nxt = (y + 1, 1) if m == 12 else (y, m + 1)
+            if ym != nxt:
+                flush()
+                run = []
+        run.append(ym)
+    flush()
+    return out
+
+
+def _as_date(v: Any) -> date:
+    if isinstance(v, datetime):
+        return v.date()
+    if isinstance(v, date):
+        return v
+    return date.fromisoformat(str(v)[:10])
+
+
+def lock_lines(*, start: date, end_incl: date, locks: list[dict],
+               kleinunternehmer: bool) -> list[str]:
+    """The LIESMICH's "Sperre" paragraph. Says which part of the exported
+    period is locked and which is open, what the lock guarantees (nothing
+    dated in the locked part can be written) and what it does not (the sums
+    are computed afresh on every export)."""
+    if not locks:
+        return ["Sperre: Dieser Zeitraum ist nicht gesperrt. Die Zahlen können "
+                "sich noch ändern, solange Belege erfasst oder korrigiert werden."]
+    months = _months(start, end_incl)
+    covered = set()
+    for lk in locks:
+        a, b = _as_date(lk["start"]), _as_date(lk["end"])
+        covered.update(ym for ym in _months(a, b))
+    locked = [ym for ym in months if ym in covered]
+    open_ = [ym for ym in months if ym not in covered]
+    since = "; ".join(f"{lk['label']} gesperrt seit {de_date(lk['locked_at'])}" for lk in locks)
+    if not open_:
+        lines = [f"Sperre: Der ganze Zeitraum ist gesperrt ({since})."]
+    else:
+        lines = [f"Sperre: Gesperrt ist nur ein Teil des Zeitraums: {', '.join(_ranges(locked))} "
+                 f"({since}). Nicht gesperrt (offen) ist {', '.join(_ranges(open_))}; "
+                 "dort können sich die Zahlen noch ändern, solange Belege erfasst oder "
+                 "korrigiert werden."]
+    lines.append(
+        "Was die Sperre sichert: Im gesperrten Teil kann keine Rechnung, Stornorechnung, "
+        "Zahlung oder Ausgabe angelegt, geändert oder gelöscht werden.")
+    lines.append(
+        "Was sie nicht festhält: Die Summen werden bei jedem Export neu berechnet. Eine "
+        "später geänderte Steuereinstellung (etwa die Kleinunternehmer-Regelung) wirkt "
+        "auch auf den gesperrten Teil. Der Nettoanteil einer Zahlung im gesperrten Teil "
+        "kann sich je Rechnung um höchstens einen Cent verschieben, wenn später eine "
+        "frühere Teilzahlung derselben Rechnung in einem offenen Zeitraum erfasst wird. "
+        "Maßgeblich für die Steuer bleibt die eingereichte Meldung.")
+    for lk in locks:
+        then = lk.get("kleinunternehmer")
+        if then is None or bool(then) == bool(kleinunternehmer):
+            continue
+        was = "als Kleinunternehmer" if then else "nicht als Kleinunternehmer"
+        now = "als Kleinunternehmer" if kleinunternehmer else "nicht als Kleinunternehmer"
+        lines.append(
+            f"Achtung: Als {lk['label']} gesperrt wurde, war der Betrieb {was} eingestellt, "
+            f"heute {now}. Die Summen dieses Exports (Vorsteuer, Zahllast) sind mit der "
+            "heutigen Einstellung gerechnet und können von der damals eingereichten "
+            "Meldung abweichen.")
+    return lines
+
+
 def readme(*, business: str, period_label: str, start: date, end_incl: date,
            generated: datetime, locks: list[dict], missing_pdfs: list[str],
            missing_receipts: list[str], kleinunternehmer: bool) -> str:
@@ -286,13 +385,8 @@ def readme(*, business: str, period_label: str, start: date, end_incl: date,
         f"Erstellt: {generated.strftime('%d.%m.%Y %H:%M')} (UTC)",
         "",
     ]
-    if locks:
-        lines.append("Sperre: " + "; ".join(
-            f"{l['label']} gesperrt seit {de_date(l['locked_at'])}" for l in locks)
-            + ". In einem gesperrten Zeitraum ändern sich die Zahlen nicht mehr.")
-    else:
-        lines.append("Sperre: Dieser Zeitraum ist nicht gesperrt. Die Zahlen können "
-                     "sich noch ändern, solange Belege erfasst oder korrigiert werden.")
+    lines += lock_lines(start=start, end_incl=end_incl, locks=locks,
+                        kleinunternehmer=kleinunternehmer)
     if kleinunternehmer:
         lines.append("Kleinunternehmer: Rechnungen ohne Umsatzsteuer, kein Vorsteuerabzug.")
     lines += [
@@ -365,3 +459,76 @@ def build_zip(*, records: dict, summary: list[tuple[str, Decimal, str]],
         for name, data in receipts.values():
             z.writestr(f"belege/{name}", data)
     return buf.getvalue()
+
+
+# ── collecting the files: bounded in parallelism, size and time ─────────
+
+class ExportTooLarge(Exception):
+    """The period holds more than one export can carry, or fetching its
+    files takes longer than the function may run. Answered 422 with a
+    German sentence asking for a shorter period."""
+
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
+
+
+def too_large_message(period_label: str, max_bytes: int) -> str:
+    return (f"Der Export für {period_label} wird zu groß (mehr als "
+            f"{max_bytes // (1024 * 1024)} MB an Rechnungen und Belegen). Bitte einen "
+            "kürzeren Zeitraum wählen, etwa ein Quartal oder einen Monat.")
+
+
+def too_slow_message(period_label: str) -> str:
+    return (f"Der Export für {period_label} dauert zu lange. Bitte einen kürzeren "
+            "Zeitraum wählen, etwa ein Quartal oder einen Monat.")
+
+
+async def gather_files(jobs: list[tuple[str, Callable[[], Awaitable[bytes]]]], *,
+                       period_label: str, concurrency: int, max_bytes: int,
+                       seconds: float, clock: Callable[[], float] = time.monotonic,
+                       ) -> tuple[dict[str, bytes], dict[str, Exception]]:
+    """Run the fetches (key, coroutine factory) at most `concurrency` at a
+    time. Returns (bytes by key, error by key): one file that cannot be had
+    is listed as missing, the rest goes out. Raises ExportTooLarge as soon
+    as the files together pass `max_bytes`, or when `seconds` run out; the
+    fetches still running are cancelled."""
+    sem = asyncio.Semaphore(max(1, concurrency))
+    got: dict[str, bytes] = {}
+    failed: dict[str, Exception] = {}
+    total = 0
+    deadline = clock() + seconds
+
+    async def one(key: str, fetch: Callable[[], Awaitable[bytes]]) -> None:
+        nonlocal total
+        async with sem:
+            try:
+                data = await fetch()
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - listed as missing
+                failed[key] = exc
+                return
+            total += len(data)
+            if total > max_bytes:
+                raise ExportTooLarge(too_large_message(period_label, max_bytes))
+            got[key] = data
+
+    if not jobs:
+        return got, failed
+    tasks = [asyncio.ensure_future(one(k, f)) for k, f in jobs]
+    try:
+        done, pending = await asyncio.wait(
+            tasks, timeout=max(0.0, deadline - clock()),
+            return_when=asyncio.FIRST_EXCEPTION)
+        for t in done:
+            if not t.cancelled() and t.exception() is not None:
+                raise t.exception()
+        if pending:
+            raise ExportTooLarge(too_slow_message(period_label))
+    finally:
+        for t in tasks:
+            if not t.done():
+                t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+    return got, failed
