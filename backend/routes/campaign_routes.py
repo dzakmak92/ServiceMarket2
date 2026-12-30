@@ -3,11 +3,14 @@
 Owner API (require_admin), prefix /api/campaigns:
   GET    ""                          list with figures (each business counted once)
   POST   ""                          new draft {name, area?, country?, prospect_ids?}
-  GET    /settings · PUT /settings   the sender shown in letters and e-mails
+  GET    /settings · PUT /settings   the sender shown in letters and e-mails, the
+                                     switch for campaign e-mail (off by default) and
+                                     for presumed consent to call German businesses
   GET    /templates                  texts per channel, with use and A/B figures
   POST   /templates · PATCH /templates/{tid} · POST /templates/{tid}/copy · DELETE /templates/{tid}
   GET    /variables                  the {{variables}} a text can use
-  POST   /tick                       run due e-mail steps now (also daily, see privacy_pg_routes)
+  POST   /tick                       run due e-mail steps now (also nightly, see privacy_pg_routes;
+                                     never from a GET)
   GET    /{cid}                      the file: steps (dates, per-step counts), recipients, figures
   PATCH  /{cid}                      name, area, country, start_at, end_on
   DELETE /{cid}                      a draft only
@@ -17,6 +20,7 @@ Owner API (require_admin), prefix /api/campaigns:
   PATCH  /{cid}/recipients/{rid}     outcome {state, termin_at?, note?}
   DELETE /{cid}/recipients/{rid}     a draft drops the row; a started campaign marks it removed
   POST   /{cid}/recipients/{rid}/events   {kind call|note|reply|returned, outcome?, body?, step_n?}
+  POST   /{cid}/recipients/{rid}/invite   invite link for the business (Prospector's invite), logged here
   GET    /{cid}/preview?rid=&template_id=  a text filled in for one business
   GET    /{cid}/print?step=&rids=    printable letters/postcards (A4/A6, QR code)
   POST   /{cid}/steps/{n}/printed    {recipient_ids}: the batch went in the post
@@ -31,9 +35,11 @@ Public API (no login), prefix /api/campaign-open:
 
 Every step and every business goes through services.campaigns.decide(): the
 contact rules of the Prospector (channels()), the block list, the data the
-channel needs, the step's audience. Nothing here sends an e-mail to a
-business without recorded consent, and nothing prints a letter for a
-business that objected.
+channel needs, the step's audience. Nothing here sends an e-mail unless the
+owner switched campaign e-mail on, and then only to the address a business
+gave its consent for; each e-mail step goes to a business at most once (a
+unique claim, migration 096). Nothing prints a letter for a business that
+objected.
 """
 from __future__ import annotations
 
@@ -121,6 +127,7 @@ select r.id::text as id, r.prospect_id::text as prospect_id, r.code, r.variant, 
        p.phone, p.email::text as email, p.website, p.web_label, p.web_score, p.rating::float8 as rating,
        p.review_count, p.legal_form, p.sole_proprietor, p.status, p.do_not_contact,
        p.consent_email_at, p.consent_phone_at, p.category_key, p.ref_code, p.source,
+       p.email_consent_address::text as email_consent_address, p.user_id::text as user_id,
        d.id::text as demo_id, d.delete_after as demo_until
   from campaign_recipients r
   join prospects p on p.id = r.prospect_id
@@ -153,11 +160,16 @@ def _today(c: dict) -> date:
     return local_time.today(c.get("country") or "AT")
 
 
-def _decide(c: dict, step: dict, rec: dict, done: dict, today: date) -> dict:
-    return cmp.decide(step=step, rec=rec, prospect=rec, rules=pr.channels(rec), end_on=c["end_on"],
+def _rules(rec: dict, settings: dict) -> dict:
+    """The Prospector's contact rules with the owner's setting for German calls."""
+    return pr.channels(rec, bool(settings.get("de_presumed_phone")))
+
+
+def _decide(c: dict, step: dict, rec: dict, done: dict, today: date, settings: dict) -> dict:
+    return cmp.decide(step=step, rec=rec, prospect=rec, rules=_rules(rec, settings), end_on=c["end_on"],
                       today=today, start_at=c.get("start_at") if c["status"] != "draft" else None,
                       done_steps=done.get(rec["id"], set()), has_demo=bool(rec.get("demo_id")),
-                      country=c.get("country") or "AT")
+                      country=c.get("country") or "AT", email_enabled=bool(settings.get("email_enabled")))
 
 
 async def _prospect_log(con, pid: str, kind: str, outcome: Optional[str], body: str,
@@ -183,29 +195,58 @@ async def _prospect_log(con, pid: str, kind: str, outcome: Optional[str], body: 
 
 # ── Settings, variables ────────────────────────────────────────────────
 
+SENDER_FIELDS = ("sender_name", "sender_company", "sender_address", "sender_email", "sender_phone")
+SWITCHES = ("email_enabled", "de_presumed_phone")
+
+
 class SettingsIn(BaseModel):
     sender_name: Optional[str] = Field(default=None, max_length=120)
     sender_company: Optional[str] = Field(default=None, max_length=160)
     sender_address: Optional[str] = Field(default=None, max_length=300)
     sender_email: Optional[str] = Field(default=None, max_length=200)
     sender_phone: Optional[str] = Field(default=None, max_length=60)
+    # Both off by default (migration 096). Left out of a request, they stay
+    # as they are: the sender dialog does not touch them.
+    email_enabled: Optional[bool] = None
+    de_presumed_phone: Optional[bool] = None
 
 
 @router.get("/settings")
 async def get_settings(_: dict = Depends(require_admin)):
     s = await _settings()
-    return {**{k: s.get(k) for k in SettingsIn.model_fields}, "mailer": mailer.configured()}
+    return {**{k: s.get(k) for k in SENDER_FIELDS}, **{k: bool(s.get(k)) for k in SWITCHES},
+            "mailer": mailer.configured(), "mail_from": mailer._sender()}
 
 
 @router.put("/settings")
-async def put_settings(body: SettingsIn, _: dict = Depends(require_admin)):
-    d = {k: (v or "").strip() or None for k, v in body.model_dump().items()}
-    await pg.execute(
-        "insert into campaign_settings (id, sender_name, sender_company, sender_address, sender_email, sender_phone) "
-        "values (1, $1, $2, $3, $4, $5) on conflict (id) do update set sender_name = $1, sender_company = $2, "
-        "sender_address = $3, sender_email = $4, sender_phone = $5, updated_at = now()",
-        d["sender_name"], d["sender_company"], d["sender_address"], d["sender_email"], d["sender_phone"])
-    return await get_settings(_)
+async def put_settings(body: SettingsIn, admin: dict = Depends(require_admin)):
+    raw = body.model_dump(exclude_unset=True)
+    d = {k: (raw[k] or "").strip() or None for k in SENDER_FIELDS if k in raw}
+    if d.get("sender_email") and not mailer.clean_reply_to(d["sender_email"]):
+        raise HTTPException(422, "Die E-Mail-Adresse des Absenders sieht nicht richtig aus.")
+    sw = {k: bool(raw[k]) for k in SWITCHES if raw.get(k) is not None}
+    before = await _settings()
+    cols = list(d) + list(sw)
+    if cols:
+        args = [*(d[k] for k in d), *(sw[k] for k in sw)]
+        sets = ", ".join(f"{k} = ${i}" for i, k in enumerate(cols, start=1))
+        await pg.execute(
+            f"insert into campaign_settings (id, {', '.join(cols)}) values (1, "
+            + ", ".join(f"${i}" for i in range(1, len(cols) + 1))
+            + f") on conflict (id) do update set {sets}, updated_at = now()", *args)
+    # A switch that changes what may be sent or called is the owner's
+    # decision: it lands in the log of every campaign that is still open.
+    labels = {"email_enabled": ("E-Mail-Versand für Kampagnen", "eingeschaltet", "ausgeschaltet"),
+              "de_presumed_phone": ("Mutmaßliche Einwilligung für Anrufe bei deutschen Betrieben",
+                                    "eingeschaltet", "ausgeschaltet")}
+    for k, v in sw.items():
+        if bool(before.get(k)) != v:
+            name, on, off = labels[k]
+            await pg.execute(
+                "insert into campaign_events (campaign_id, kind, outcome, body, created_by) "
+                "select id, 'campaign', $1, $2, $3::uuid from campaigns where status <> 'done'",
+                f"setting_{k}", f"Einstellung „{name}“ {on if v else off}", admin.get("id"))
+    return await get_settings(admin)
 
 
 @router.get("/variables")
@@ -328,7 +369,8 @@ async def archive_template(tid: str, _: dict = Depends(require_admin)):
 
 @router.get("")
 async def list_campaigns(_: dict = Depends(require_admin)):
-    await _tick_quietly()
+    # Reading the list never sends anything: e-mail steps go out from the
+    # nightly job or the explicit POST /tick only.
     rows = await pg.fetch(
         "select c.id::text as id, c.code, c.name, c.area, c.country, c.status, c.start_at, c.started_at, "
         "c.finished_at, c.created_at, c.objections_erased, "
@@ -449,13 +491,12 @@ async def _add_recipients(con, cid: str, pids: list[str], by: Optional[str]) -> 
 @router.get("/{cid}")
 async def get_campaign(cid: str, _: dict = Depends(require_admin)):
     c = await _campaign(cid)
-    if c["status"] == "running":
-        await _tick_quietly(cid)
     steps = await _steps(cid)
     recs = await _recipients(cid)
     done = await _done(cid)
     today = _today(c)
     now = _now()
+    settings = await _settings()
     last = {r["rid"]: r for r in await pg.fetch(
         "select distinct on (recipient_id) recipient_id::text as rid, kind, channel, outcome, body, step_n, created_at "
         "from campaign_events where campaign_id = $1::uuid and recipient_id is not null "
@@ -466,14 +507,14 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
         s["counts"] = {}
         s["due_ids"] = []
     for r in recs:
-        rules = pr.channels(r)
+        rules = _rules(r, settings)
         r["rules"] = rules
         r["ready"] = cmp.readiness(r, rules, bool(r.get("demo_id")))
         r["last"] = last.get(r["id"])
         r["steps"] = {}
         r["contacted"] = r["id"] in contacted
         for s in steps:
-            d = _decide(c, s, r, done, today)
+            d = _decide(c, s, r, done, today, settings)
             r["steps"][s["n"]] = d
             s["counts"][d["state"]] = s["counts"].get(d["state"], 0) + 1
             if d["state"] == "due":
@@ -485,7 +526,6 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
     f = cmp.funnel(active, contacted)
     f["visit_rate"] = cmp.pct(f["visited"], f["contacted"])
     f["answer_rate"] = cmp.pct(f["answered"], f["contacted"])
-    settings = await _settings()
     problems = _start_problems(c, steps, active, settings)
     nxt = _next_step(c, steps, active, today)
     todo = {
@@ -503,6 +543,8 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
                      if c["status"] in ("running", "paused") else None},
         "steps": steps, "recipients": recs, "funnel": f, "next": nxt, "todo": todo,
         "problems": problems, "mailer": mailer.configured(),
+        "email_enabled": bool(settings.get("email_enabled")),
+        "de_presumed_phone": bool(settings.get("de_presumed_phone")),
         "settings_ok": bool(settings.get("sender_name") and settings.get("sender_address")),
         "events_total": await pg.fetchval("select count(*) from campaign_events where campaign_id = $1::uuid", cid),
         "today": today.isoformat(),
@@ -783,12 +825,20 @@ class EventIn(BaseModel):
 async def add_event(cid: str, rid: str, body: EventIn, admin: dict = Depends(require_admin)):
     c = await _campaign(cid)
     r = await _recipient(cid, rid)
+    presumed = False
     if body.kind == "call":
         if not body.outcome:
             raise HTTPException(422, "A call needs its outcome")
-        if not pr.channels(r)["phone"]["allowed"] and r["state"] != "callback":
-            raise HTTPException(409, {"code": pr.channels(r)["phone"]["code"],
-                                      "detail": "Calling this business is not allowed"})
+        phone = _rules(r, await _settings())["phone"]
+        if r["do_not_contact"] or (not phone["allowed"] and r["state"] != "callback"):
+            raise HTTPException(409, {"code": phone["code"], "detail": "Calling this business is not allowed"})
+        # A call on presumed consent (German business, owner's setting on)
+        # is logged with its concrete reason, or not at all.
+        presumed = bool(phone.get("presumed")) and r["state"] != "callback"
+        if presumed and not (body.body or "").strip():
+            raise HTTPException(422, {"code": "presumed_reason",
+                                      "detail": "Deutschland, mutmaßliche Einwilligung: bitte den konkreten "
+                                                "Anlass für diesen Anruf eintragen."})
     elif r["do_not_contact"]:
         raise HTTPException(409, "This business objected")
     step = None
@@ -797,7 +847,9 @@ async def add_event(cid: str, rid: str, body: EventIn, admin: dict = Depends(req
     labels = {"call": "Anruf", "note": "Notiz", "reply": "Antwort", "returned": "Brief zurückgekommen"}
     out_l = {"reached": "erreicht", "not_reached": "nicht erreicht", "voicemail": "Mailbox"}
     text = labels[body.kind] + (f" · {out_l[body.outcome]}" if body.outcome else "") \
-        + (f": {body.body.strip()}" if body.body and body.body.strip() else "")
+        + (f": {body.body.strip()}" if body.body and body.body.strip() and not presumed else "")
+    if presumed:
+        text += f" · {pr.PRESUMED_PREFIX}{body.body.strip()}"
     async with pg.transaction() as con:
         await con.execute(
             "insert into campaign_events (campaign_id, recipient_id, step_n, kind, channel, outcome, body, "
@@ -817,6 +869,23 @@ async def add_event(cid: str, rid: str, body: EventIn, admin: dict = Depends(req
                             status="replied" if body.kind == "reply" else (
                                 "contacted" if body.kind == "call" else None))
     return await get_campaign(cid, admin)
+
+
+@router.post("/{cid}/recipients/{rid}/invite")
+async def invite_recipient(cid: str, rid: str, request: Request, admin: dict = Depends(require_admin)):
+    """The Prospector's invite link for this business (sign-up pre-filled and
+    linked to it), created from the campaign file and logged in its log."""
+    await _campaign(cid)
+    r = await _recipient(cid, rid)
+    if r["do_not_contact"]:
+        raise HTTPException(409, "This business objected")
+    out = await pr.make_invite(r["prospect_id"], request, admin)
+    until = out["expires_at"].astimezone(local_time.zone(r.get("country") or "AT"))
+    await pg.execute(
+        "insert into campaign_events (campaign_id, recipient_id, kind, outcome, body, created_by) "
+        "values ($1::uuid, $2::uuid, 'note', 'invite', $3, $4::uuid)", cid, rid,
+        f"{r['name']}: Einladung zur Registrierung erstellt, gültig bis {until:%d.%m.%Y}", admin.get("id"))
+    return out
 
 
 def _variant_col(r: dict) -> str:
@@ -849,10 +918,15 @@ async def preview(cid: str, request: Request, rid: str, template_id: str, _: dic
     await _campaign(cid)
     r = await _recipient(cid, rid)
     t = await _template(template_id)
-    out = await _fill(r, t, _site(request), await _settings(), await _prices())
     s = await _settings()
-    out["from"] = f"{s.get('sender_name') or ''} <{s.get('sender_email') or os.environ.get('MAIL_FROM') or ''}>".strip()
-    out["to"] = r.get("email")
+    out = await _fill(r, t, _site(request), s, await _prices())
+    # What the real send uses: the platform's sending address as From, the
+    # sender from the campaign settings as Reply-To, and the address the
+    # business consented for as To (nothing, without that consent).
+    out["from"] = mailer._sender()
+    out["reply_to"] = mailer.clean_reply_to(s.get("sender_email"))
+    out["to"] = cmp.email_to(r)
+    out["email_enabled"] = bool(s.get("email_enabled"))
     out["channel"] = t["channel"]
     return out
 
@@ -915,9 +989,9 @@ async def print_batch(cid: str, request: Request, step: int, rids: Optional[str]
     recs = await _recipients(cid)
     done = await _done(cid)
     today = _today(c)
-    batch = [r for r in recs if (not wanted or r["id"] in wanted)
-             and _decide(c, st, r, done, today)["state"] == "due"]
     settings = await _settings()
+    batch = [r for r in recs if (not wanted or r["id"] in wanted)
+             and _decide(c, st, r, done, today, settings)["state"] == "due"]
     prices = await _prices()
     site = _site(request)
     tz = local_time.zone(c.get("country") or "AT")
@@ -974,6 +1048,7 @@ async def mark_printed(cid: str, n: int, body: PrintedIn, admin: dict = Depends(
     recs = {r["id"]: r for r in await _recipients(cid)}
     done = await _done(cid)
     today = _today(c)
+    settings = await _settings()
     marked, refused = 0, []
     label = {"letter": "Brief", "postcard": "Postkarte"}[st["channel"]]
     async with pg.transaction() as con:
@@ -981,7 +1056,7 @@ async def mark_printed(cid: str, n: int, body: PrintedIn, admin: dict = Depends(
             r = recs.get(rid)
             if not r:
                 continue
-            d = _decide(c, st, r, done, today)
+            d = _decide(c, st, r, done, today, settings)
             if d["state"] != "due":
                 if d["state"] != "done":
                     refused.append({"id": rid, "name": r["name"], "reason": d["reason"]})
@@ -1050,18 +1125,31 @@ async def export_csv(cid: str, _: dict = Depends(require_admin)):
 
 async def tick(cid: Optional[str] = None, site: Optional[str] = None) -> dict:
     """Send the e-mail steps that are due, for every running campaign (or
-    one). Only to businesses with recorded consent (decide()), and only when
-    a mail provider is configured: otherwise nothing is marked sent and the
-    campaign shows that e-mail is not set up."""
+    one). Runs from the nightly job and from the owner's explicit POST /tick,
+    never from reading a page.
+
+    Nothing goes out unless the owner switched campaign e-mail on and a mail
+    provider is configured; then only to businesses with recorded consent,
+    and only to the address that consent was given for (decide(),
+    email_to()). Replies go to the sender's address from the settings.
+
+    Each step goes to a business at most once, even with two ticks running
+    at the same time: before sending, the tick claims the step with an
+    `email_sent` row that a unique index allows once per business and step
+    (migration 096). Only the tick holding the claim sends. A failed send
+    gives the claim back, so a later tick can try again."""
+    settings = await _settings()
+    if not settings.get("email_enabled"):
+        return {"sent": 0, "email_enabled": False, "mailer": mailer.configured()}
     if not mailer.configured():
-        return {"sent": 0, "mailer": False}
+        return {"sent": 0, "email_enabled": True, "mailer": False}
     site = site or (os.environ.get("FRONTEND_URL") or "").rstrip("/")
     if not site:
-        return {"sent": 0, "mailer": True, "error": "FRONTEND_URL not set"}
+        return {"sent": 0, "email_enabled": True, "mailer": True, "error": "FRONTEND_URL not set"}
     cs = await pg.fetch("select c.*, c.id::text as id from campaigns c where c.status = 'running'"
                         + (" and c.id = $1::uuid" if cid else ""), *([cid] if cid else []))
-    settings = await _settings()
     prices = await _prices()
+    reply_to = mailer.clean_reply_to(settings.get("sender_email"))
     sent = 0
     for c in cs:
         steps = [s for s in await _steps(c["id"]) if s["channel"] == "email" and s["enabled"]]
@@ -1076,37 +1164,43 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None) -> dict:
                     and now_local.time() < st["send_time"]:
                 continue
             for r in recs:
-                if _decide(c, st, r, done, today)["state"] != "due":
+                if _decide(c, st, r, done, today, settings)["state"] != "due":
                     continue
+                to = cmp.email_to(r)
                 tid = _template_for(st, r)
-                if not tid:
+                if not tid or not to:
                     continue
                 t = await _template(tid)
                 f = await _fill(r, t, site, settings, prices)
                 if f["missing"]:
                     continue
-                ok = await mailer.send(to=r["email"], subject=f["subject"] or c["name"],
-                                       text=f"{f['body']}\n\n--\n{f['footer']}")
+                claim = await pg.fetchval(
+                    "insert into campaign_events (campaign_id, recipient_id, step_n, kind, channel, outcome, body, "
+                    "template_id) values ($1::uuid, $2::uuid, $3, 'email_sent', 'email', 'sending', $4, $5::uuid) "
+                    "on conflict (recipient_id, step_n) where kind = 'email_sent' do nothing returning id::text",
+                    c["id"], r["id"], st["n"], f"E-Mail wird gesendet: {f['subject']}", tid)
+                done.setdefault(r["id"], set()).add(st["n"])
+                if not claim:
+                    continue      # another tick has it, or it went out already
+                try:
+                    ok = await mailer.send(to=to, subject=f["subject"] or c["name"],
+                                           text=f"{f['body']}\n\n--\n{f['footer']}", reply_to=reply_to)
+                except Exception:  # noqa: BLE001 — treated as not sent
+                    logger.exception("campaign e-mail failed")
+                    ok = False
                 if not ok:
+                    await pg.execute("delete from campaign_events where id = $1::uuid and outcome = 'sending'", claim)
+                    done[r["id"]].discard(st["n"])
                     continue
                 async with pg.transaction() as con:
                     await con.execute(
-                        "insert into campaign_events (campaign_id, recipient_id, step_n, kind, channel, body, "
-                        "template_id) values ($1::uuid, $2::uuid, $3, 'email_sent', 'email', $4, $5::uuid)",
-                        c["id"], r["id"], st["n"], f"E-Mail gesendet: {f['subject']}", tid)
+                        "update campaign_events set outcome = 'sent', body = $2, created_at = now() "
+                        "where id = $1::uuid", claim, f"E-Mail gesendet: {f['subject']}")
                     await _prospect_log(con, r["prospect_id"], "email", "campaign_email",
                                         f"{c['name']}: E-Mail „{f['subject']}“ (Schritt {st['n']})", None,
                                         status="contacted")
-                done.setdefault(r["id"], set()).add(st["n"])
                 sent += 1
-    return {"sent": sent, "mailer": True}
-
-
-async def _tick_quietly(cid: Optional[str] = None) -> None:
-    try:
-        await tick(cid)
-    except Exception:  # noqa: BLE001 — showing the campaign matters more than sending now
-        logger.exception("campaign tick failed")
+    return {"sent": sent, "email_enabled": True, "mailer": True}
 
 
 @router.post("/tick")
@@ -1122,7 +1216,8 @@ async def _by_code(code: str) -> Optional[dict]:
     return await pg.fetchrow(
         "select r.id::text as id, r.campaign_id::text as campaign_id, r.prospect_id::text as prospect_id, "
         "r.code, r.state, r.visits, r.last_visit_at, r.callback_at, c.name as campaign_name, c.status as campaign_status, "
-        "p.name, p.city, p.country, p.do_not_contact, p.status, d.id::text as demo_id, d.delete_after as demo_until "
+        "p.name, p.city, p.country, p.do_not_contact, p.status, p.email::text as email, "
+        "d.id::text as demo_id, d.delete_after as demo_until "
         "from campaign_recipients r join campaigns c on c.id = r.campaign_id join prospects p on p.id = r.prospect_id "
         "left join lateral (select id, delete_after from prospect_demos where prospect_id = p.id and kind = 'site' "
         "and delete_after >= current_date order by created_at desc limit 1) d on true where r.code = $1", code)
@@ -1233,7 +1328,7 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
     email = (body.email or "").strip()
     if not phone and not email:
         raise HTTPException(422, "Bitte Telefonnummer oder E-Mail angeben.")
-    if email and ("@" not in email or "." not in email.split("@")[-1]):
+    if email and not mailer.clean_reply_to(email):
         raise HTTPException(422, "Diese E-Mail-Adresse sieht nicht richtig aus.")
     if len(guard.digits(phone)) and len(guard.digits(phone)) < 6:
         raise HTTPException(422, "Diese Telefonnummer ist zu kurz.")
@@ -1267,8 +1362,20 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
                               "where id = $1::uuid", r["prospect_id"])
             consent.append("Telefon")
         if body.consent_email and email:
-            await con.execute("update prospects set consent_email_at = coalesce(consent_email_at, now()), "
-                              "email = coalesce(email, $2::citext) where id = $1::uuid", r["prospect_id"], email)
+            # The consent is for the address typed into the form: that address
+            # is stored with it, and campaign e-mail goes there only (B16).
+            # An address stored before stays the business's address but gets
+            # no campaign e-mail. A consent for a new address is a new consent.
+            await con.execute(
+                "update prospects set "
+                "consent_email_at = case when consent_email_at is null "
+                "  or lower(email_consent_address::text) is distinct from lower($2::text) then now() "
+                "  else consent_email_at end, "
+                "email_consent_address = $2::text, email = coalesce(email, $2::text), "
+                "emails = case when email is null or lower(email::text) = lower($2::text) "
+                "  or exists (select 1 from unnest(coalesce(emails, '{}'::text[])) x where lower(x) = lower($2::text)) "
+                "  then emails else array_append(coalesce(emails, '{}'::text[]), $2::text) end "
+                "where id = $1::uuid", r["prospect_id"], email)
             consent.append("E-Mail")
         await _prospect_log(con, r["prospect_id"], "note", "callback_request",
                             f"{r['campaign_name']}: Rückruf angefordert – {note}", status="replied")
@@ -1276,15 +1383,42 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
             await con.execute(
                 "insert into prospect_activities (prospect_id, kind, outcome, body) values ($1::uuid, 'consent', "
                 "'campaign_form', $2)", r["prospect_id"],
-                f"Einwilligung über das Rückruf-Formular der Vorschau-Seite: {', '.join(consent)} "
+                f"Einwilligung über das Rückruf-Formular der Vorschau-Seite: "
+                f"{', '.join(f'E-Mail an {email}' if x == 'E-Mail' else x for x in consent)} "
                 f"({_now():%d.%m.%Y %H:%M} UTC)")
+        link = f"/owner/kampagnen/{r['campaign_id']}?r={r['id']}"
         await con.execute(
             "insert into notifications (user_id, kind, title, body, link_to) "
             "select id, 'campaign_callback', $1, $2, $3 from users "
             "where role = 'admin' or lower(email::text) = any($4::text[])",
-            f"Rückruf: {r['name']}", note[:500], f"/owner/kampagnen/{r['campaign_id']}?r={r['id']}",
+            f"Rückruf: {r['name']}", note[:500], link,
             [e.lower() for e in auth._admin_emails()])
+    # An answer to the admins' mail goes straight to the business: to the
+    # address it typed into the form, else the one stored for it.
+    await _mail_admins(f"Rückruf: {r['name']}",
+                       f"Rückruf angefordert über die Vorschau-Seite ({r['campaign_name']}):\n\n{note}\n\n"
+                       f"In der Kampagne öffnen: {_site(request)}{link}\n",
+                       reply_to=email or r.get("email"))
     return Response(content=_json({"ok": True, "consent": consent}), media_type="application/json", headers=NOINDEX)
+
+
+async def _mail_admins(subject: str, text: str, *, reply_to: Optional[str] = None) -> int:
+    """Best effort, after the request is recorded: a failed mail must not
+    turn the business's call-back request into an error."""
+    if not mailer.configured():
+        return 0
+    n = 0
+    try:
+        rows = await pg.fetch(
+            "select distinct email::text as email from users where deleted_at is null and email is not null "
+            "and (role = 'admin' or (is_email_verified and lower(email::text) = any($1::text[])))",
+            [e.lower() for e in auth._admin_emails()])
+        for u in rows:
+            if await mailer.send(to=u["email"], subject=subject, text=text, reply_to=reply_to):
+                n += 1
+    except Exception:  # noqa: BLE001
+        logger.exception("campaign call-back mail to the admins failed")
+    return n
 
 
 class ObjectionIn(BaseModel):

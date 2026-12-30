@@ -10,11 +10,22 @@ def test_austria_without_consent_blocks_calls_and_mail():
     assert ch["email"]["allowed"] is False and ch["email"]["code"] == "at_email"
 
 
-def test_germany_calls_with_care_and_mail_blocked():
+def test_germany_needs_consent_for_calls_by_default_and_mail_blocked():
     ch = channels({"country": "DE"})
+    assert ch["phone"]["allowed"] is False and ch["phone"]["code"] == "de_phone_consent"
+    assert ch["email"]["allowed"] is False and ch["email"]["code"] == "de_email"
+
+
+def test_germany_presumed_consent_only_when_the_owner_switches_it_on():
+    ch = channels({"country": "DE"}, de_presumed_phone=True)
     assert ch["phone"]["allowed"] is True and ch["phone"]["caution"] is True
-    assert ch["phone"]["code"] == "de_phone"
-    assert ch["email"]["code"] == "de_email"
+    assert ch["phone"]["presumed"] is True and ch["phone"]["code"] == "de_phone"
+    # Austria is not affected by the setting, and e-mail never is.
+    assert channels({"country": "AT"}, de_presumed_phone=True)["phone"]["code"] == "at_phone"
+    assert channels({"country": "DE"}, de_presumed_phone=True)["email"]["allowed"] is False
+    # Consent on record is consent, not presumed.
+    ch = channels({"country": "DE", "consent_phone_at": "2026-01-01"}, de_presumed_phone=True)
+    assert ch["phone"]["code"] == "consent" and "presumed" not in ch["phone"]
 
 
 def test_consent_and_objection():

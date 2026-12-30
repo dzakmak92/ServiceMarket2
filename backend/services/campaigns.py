@@ -4,10 +4,14 @@ A campaign is a list of steps (day offset, channel, template) sent to a list
 of businesses from the Prospector. Every step is decided per business, every
 time, by `decide()`:
 
+  · the owner's switch for campaign e-mail (campaign settings, off by
+    default): with it off, no e-mail step goes out at all;
   · the business's contact rules (routes/prospector_routes.channels): a
     letter or postcard is allowed until the business objects; an e-mail only
-    with recorded consent; a call in Austria only with consent, in Germany
-    with presumed consent (caution);
+    with recorded consent, and only to the address that consent was given
+    for; a call only with recorded consent, in Austria and in Germany alike,
+    unless the owner switched on presumed consent for German businesses
+    (then with care, and each such call is logged with its reason);
   · whether the business has what the channel needs (postal address, phone,
     e-mail) and, for printed steps, a preview page the letter points to;
   · the step's audience (everyone, no visit yet, no answer yet);
@@ -103,9 +107,18 @@ def ended_for(rec: dict, end_on: Iterable[str]) -> Optional[str]:
     return None
 
 
+def email_to(prospect: dict) -> Optional[str]:
+    """The one address campaign e-mail may go to: the address the business
+    gave its consent for. Another stored address (found on its website, typed
+    in later) never gets campaign e-mail."""
+    if not prospect.get("consent_email_at"):
+        return None
+    return (str(prospect.get("email_consent_address") or "").strip()) or None
+
+
 def decide(*, step: dict, rec: dict, prospect: dict, rules: dict, end_on: Iterable[str],
            today: date, start_at: Optional[datetime], done_steps: Iterable[int],
-           has_demo: bool, country: Optional[str] = "AT") -> dict:
+           has_demo: bool, country: Optional[str] = "AT", email_enabled: bool = False) -> dict:
     """What happens with this step for this business.
 
     Returns {"state": ..., "reason": ...} with state one of
@@ -116,7 +129,12 @@ def decide(*, step: dict, rec: dict, prospect: dict, rules: dict, end_on: Iterab
       wait     – applies, but cannot go yet (no preview page for a letter)
       later    – the step's day has not come yet (or the campaign has not started)
       due      – goes now
-    `reason` is a stable code the app words in German or English."""
+    `reason` is a stable code the app words in German or English. A due call
+    that rests on presumed consent (German business, owner's setting on)
+    carries `basis: "presumed"`: it must be logged with its reason.
+
+    `email_enabled` is the owner's switch for campaign e-mail; off (the
+    default) every e-mail step is skipped with reason `email_off`."""
     n = step["n"]
     if n in set(done_steps):
         return {"state": "done", "reason": "done"}
@@ -134,10 +152,12 @@ def decide(*, step: dict, rec: dict, prospect: dict, rules: dict, end_on: Iterab
         if not has_postal(prospect):
             return {"state": "skip", "reason": "no_address"}
     elif ch == "email":
+        if not email_enabled:
+            return {"state": "skip", "reason": "email_off"}
         if not rules["email"]["allowed"]:
             return {"state": "skip", "reason": rules["email"]["code"]}
-        if not prospect.get("email"):
-            return {"state": "skip", "reason": "no_email"}
+        if not email_to(prospect):
+            return {"state": "skip", "reason": "no_consent_address"}
     elif ch == "call":
         # A business that asked for a call-back gets the call whatever the
         # cold-call rule says: it asked.
@@ -156,6 +176,8 @@ def decide(*, step: dict, rec: dict, prospect: dict, rules: dict, end_on: Iterab
         return {"state": "later", "reason": "not_yet", "day": day}
     if ch in PRINTED and not has_demo:
         return {"state": "wait", "reason": "no_demo"}
+    if ch == "call" and rec.get("state") != "callback" and rules["phone"].get("presumed"):
+        return {"state": "due", "reason": "due", "basis": "presumed"}
     return {"state": "due", "reason": "due"}
 
 

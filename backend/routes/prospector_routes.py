@@ -7,8 +7,11 @@ outreach in Austria and Germany needs:
 
   * e-mail to a business that has not asked for it needs prior consent in both
     countries (AT: § 174 TKG 2021, DE: § 7 UWG);
-  * a sales call needs prior consent in Austria and at least presumed consent
-    in Germany;
+  * a sales call needs prior consent in Austria by law; the owner's own rule
+    asks the same in Germany, where the law (§ 7 UWG) would accept presumed
+    consent. Presumed consent counts only when the owner switches it on in
+    the campaign settings, and every call made on it is logged with its
+    reason;
   * a letter is allowed in both, until the recipient objects.
 
 So every prospect carries its consents, its objection flag and where the data
@@ -165,10 +168,16 @@ class Filters:
         self.args = a
 
 
-def channels(p: dict) -> dict:
+def channels(p: dict, de_presumed_phone: bool = False) -> dict:
     """What may be done with this prospect today, and why. `why` is the
     English reason; `code` names it so the app can show it in the user's
-    language."""
+    language.
+
+    `de_presumed_phone` is the owner's setting „Mutmaßliche Einwilligung für
+    Anrufe bei deutschen Betrieben“ (campaign_settings, migration 096). Off
+    (the default), a German business is called only with recorded consent,
+    exactly like an Austrian one. On, a German business without consent may
+    be called with care (`presumed`), and the call needs a logged reason."""
     if p.get("do_not_contact") or p.get("status") == "do_not_contact":
         blocked = {"allowed": False, "code": "objected", "why": "Objected – do not contact"}
         return {"letter": blocked, "phone": blocked, "email": blocked}
@@ -178,9 +187,12 @@ def channels(p: dict) -> dict:
         out["phone"] = {"allowed": True, "code": "consent", "why": "Consent on record"}
     elif at:
         out["phone"] = {"allowed": False, "code": "at_phone", "why": "Austria: sales calls need prior consent (§ 174 TKG 2021)"}
-    else:
-        out["phone"] = {"allowed": True, "caution": True, "code": "de_phone",
+    elif de_presumed_phone:
+        out["phone"] = {"allowed": True, "caution": True, "presumed": True, "code": "de_phone",
                         "why": "Germany: B2B calls only with presumed consent – you need a concrete reason this business would want the call (§ 7 UWG)"}
+    else:
+        out["phone"] = {"allowed": False, "code": "de_phone_consent",
+                        "why": "Germany: sales calls only with recorded consent (your rule; presumed consent is switched off in the campaign settings)"}
     if p.get("consent_email_at"):
         out["email"] = {"allowed": True, "code": "consent", "why": "Consent on record"}
     else:
@@ -188,6 +200,18 @@ def channels(p: dict) -> dict:
                         "why": ("Austria: marketing e-mail needs prior consent (§ 174 TKG 2021)" if at
                                 else "Germany: marketing e-mail needs express prior consent (§ 7 UWG)")}
     return out
+
+
+async def de_presumed_phone() -> bool:
+    """The owner's setting for German calls (campaign settings). Off when the
+    setting or its table does not exist yet: the strict rule is the default."""
+    try:
+        return bool(await pg.fetchval("select de_presumed_phone from campaign_settings where id = 1"))
+    except Exception:  # noqa: BLE001 — migration 096 not applied
+        return False
+
+
+PRESUMED_PREFIX = "Mutmaßliche Einwilligung (§ 7 UWG), Anlass: "
 
 
 def _json(v: Any) -> Any:
@@ -923,7 +947,8 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
         build = site_builder.public(await site_builder.PgJobStore(pg).latest(pid))
     except Exception:  # noqa: BLE001 — migration 023 not applied yet
         build = None
-    return {"prospect": p, "activities": acts, "channels": channels(p), "duplicates": twins, "demos": demos,
+    return {"prospect": p, "activities": acts, "channels": channels(p, await de_presumed_phone()),
+            "duplicates": twins, "demos": demos,
             "build": build, "account": account,
             "category": {"key": p["category_key"], "label": cat.get("label", p["category_key"]),
                          "group": cat.get("group")}}
@@ -1041,6 +1066,9 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
                             ("consent_phone", "consent_phone_at", "phone")):
         if key in data and data[key] is not None and bool(cur.get(col)) != data[key]:
             sets.append(f"{col} = " + ("now()" if data[key] else "null"))
+            if key == "consent_email":
+                # Consent is for an address: the one stored now (migration 096).
+                sets.append("email_consent_address = " + ("email" if data[key] else "null"))
             log.append(("consent", "granted" if data[key] else "withdrawn",
                         f"Consent for {label} {'recorded' if data[key] else 'withdrawn'}"))
     if "art14_notified" in data and data["art14_notified"] is not None \
@@ -1234,12 +1262,19 @@ async def add_activity(pid: str, body: ActivityIn, admin: dict = Depends(require
                 await guard.record_objection(con, [pid], admin.get("id"),
                                              note=(body.body or "Objection recorded")[:5000])
         return await get_prospect(pid, admin)
-    ch = channels(cur)
+    ch = channels(cur, await de_presumed_phone())
     # The log refuses what the law refuses: an e-mail or a call cannot be
     # recorded as made to someone who may not be e-mailed or called.
     gate = {"email": "email", "call": "phone", "letter": "letter", "meeting": "letter"}.get(body.kind)
     if gate and not ch[gate]["allowed"]:
         raise HTTPException(409, ch[gate]["why"])
+    if body.kind == "call" and ch["phone"].get("presumed"):
+        # A call on presumed consent stands on its reason: it is logged with it.
+        why = (body.body or "").strip()
+        if not why:
+            raise HTTPException(422, "Germany, presumed consent: write down the concrete reason for this call")
+        if not why.startswith(PRESUMED_PREFIX):
+            body.body = (PRESUMED_PREFIX + why)[:5000]
     if body.status and body.status != cur["status"] and guard.blocked(cur):
         raise HTTPException(409, "This business objected – lift the block first to change its stage")
     # Art. 14(3)(b) GDPR: data not collected from the person must be explained
