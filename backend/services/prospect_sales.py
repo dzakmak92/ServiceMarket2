@@ -36,7 +36,9 @@ _sites = False
 
 
 async def sites_ready(pg) -> bool:
-    """Checks once per process until the table exists, then stays true."""
+    """Checks once per process until the table exists, then stays true.
+    For read paths only: an error answers False. The nightly purge, which
+    deletes, asks the database itself (cron_jobs._prospect_purge)."""
     global _sites
     if not _sites:
         try:
@@ -46,9 +48,12 @@ async def sites_ready(pg) -> bool:
     return _sites
 
 
-def demo_kept_sql(demo: str) -> str:
-    """SQL: the demo aliased `demo` is exempt from the 60-day limit."""
-    parts = [_KEPT_BY_ACCOUNT] + ([_KEPT_BY_SITE] if _sites else [])
+def demo_kept_sql(demo: str, sites: Optional[bool] = None) -> str:
+    """SQL: the demo aliased `demo` is exempt from the 60-day limit. `sites`
+    says whether the registry exists; left out, the cached `sites_ready`
+    answer is used."""
+    with_sites = _sites if sites is None else sites
+    parts = [_KEPT_BY_ACCOUNT] + ([_KEPT_BY_SITE] if with_sites else [])
     return "(" + " or ".join(parts).format(demo=demo) + ")"
 
 
@@ -58,10 +63,22 @@ def demo_live_sql(demo: str) -> str:
     return f"({demo}.delete_after >= current_date or {demo_kept_sql(demo)})"
 
 
+def demo_kept_reason(p: dict) -> Optional[str]:
+    """Why a prospect's demos are exempt from the 60-day limit: "account"
+    (linked to an account), "customer" (stage), "site" (a site in the
+    registry; `has_site` is set by prospector_routes._load), or None."""
+    if p.get("user_id"):
+        return "account"
+    if p.get("status") == "customer":
+        return "customer"
+    if p.get("has_site"):
+        return "site"
+    return None
+
+
 def demo_kept(p: dict) -> bool:
-    """Whether a prospect's demos are exempt from the 60-day limit. `has_site`
-    is set by the Prospector's loader (prospector_routes._load)."""
-    return bool(p.get("user_id")) or p.get("status") == "customer" or bool(p.get("has_site"))
+    """Whether a prospect's demos are exempt from the 60-day limit."""
+    return demo_kept_reason(p) is not None
 
 
 def new_token() -> str:
@@ -83,6 +100,10 @@ async def link(con, pid: str, user_id: str, note: str, by: Optional[str] = None)
     await con.execute(
         "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
         "values ($1::uuid, 'status', 'account_linked', $2, $3::uuid)", pid, note[:5000], by)
+    # Its sites in the registry (migration 103) now belong to that account,
+    # so the account's own erasure finds them.
+    from repositories import customer_sites
+    await customer_sites.link_business(con, pid, user_id)
 
 
 async def invite_target(pg, token: str) -> Optional[dict]:

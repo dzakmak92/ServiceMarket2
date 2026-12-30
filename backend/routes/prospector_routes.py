@@ -35,6 +35,7 @@ from pydantic import BaseModel, Field
 
 from auth import require_admin
 from db import pg
+from repositories import customer_sites
 from routes import prospector_chat_routes
 from services import prospect_guard as guard, prospect_sales as sales, safe_fetch, site_builder, site_builder_chat, webscore
 from services.prospect_categories import CATEGORIES, HOLD
@@ -951,6 +952,7 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
     # A business that bought keeps its demos past the 60 days (the purge
     # skips them), so they stay listed, marked as kept instead of a date.
     kept = sales.demo_kept(p)
+    kept_reason = sales.demo_kept_reason(p)
     try:
         demos = await pg.fetch(
             "select id::text as id, kind, title, created_at, delete_after, "
@@ -966,6 +968,7 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
             "order by kind desc, created_at", pid, kept)
     for m in demos:
         m["kept"] = kept
+        m["kept_reason"] = kept_reason
     account = None
     if p.get("user_id"):
         account = await pg.fetchrow(
@@ -1240,6 +1243,13 @@ async def erase_in(con, cur: dict, reason: str, by: Optional[str]) -> dict:
         entries += [("email", e.strip().lower()) for e in (r.get("emails") or []) if "@" in (e or "")]
     entries = list(dict.fromkeys(entries))
     ids = [r["id"] for r in group]
+    # Websites registered for these businesses only (no account): the same
+    # rule as an account's erasure. What was never billed goes; a billed
+    # month's log stays as the record behind an invoice, without who asked,
+    # on a site set to "beendet" without notes or DNS records. A site that
+    # names a business account belongs to that account and only loses its
+    # link here (the foreign key).
+    await customer_sites.erase_sites(con, await customer_sites.site_ids_of_prospects(con, ids))
     # Plaintext block-list rows for exactly these identifiers give way to
     # their hashes: blocking keeps working, the address is no longer kept.
     if entries:
@@ -1496,6 +1506,7 @@ async def unlink_account(pid: str, admin: dict = Depends(require_admin)):
         return await get_prospect(pid, admin)
     async with pg.transaction() as con:
         await con.execute("update prospects set user_id = null, linked_at = null where id = $1::uuid", pid)
+        await customer_sites.unlink_business(con, pid, str(cur["user_id"]))
         await con.execute(
             "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
             "values ($1::uuid, 'note', 'account_unlinked', 'Account link removed', $2::uuid)", pid, admin["id"])

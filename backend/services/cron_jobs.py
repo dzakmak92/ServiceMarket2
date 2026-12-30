@@ -147,12 +147,16 @@ async def _prospect_purge(_budget: float) -> dict:
     a site in the customer-sites registry (migration 103)."""
     from db import pg
     from services import prospect_sales
-    await prospect_sales.sites_ready(pg)
+    # Asked here, not through the cached read-path flag: if this question
+    # fails the job fails (and runs again the next night) rather than
+    # deleting without the registry's exemption.
+    has_sites = bool(await pg.fetchval("select to_regclass('customer_sites') is not null"))
     res = {}
     if await pg.fetchval("select to_regclass('prospect_demos') is not null"):
         res["prospect_demos_deleted"] = await pg.fetchval(
             "with d as (delete from prospect_demos dm where dm.delete_after < current_date "
-            "and not " + prospect_sales.demo_kept_sql("dm") + " returning 1) select count(*) from d")
+            "and not " + prospect_sales.demo_kept_sql("dm", sites=has_sites)
+            + " returning 1) select count(*) from d")
     if await pg.fetchval("select to_regclass('prospect_builds') is not null"):
         res["prospect_builds_deleted"] = await pg.fetchval(
             "with d as (delete from prospect_builds where status in ('done', 'failed') "
