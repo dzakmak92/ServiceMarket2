@@ -277,10 +277,20 @@ async def set_schedule(job_id: str, body: SchedulePatch,
     # "lead" and "Arbeit beginnen" was refused. An accepted job with a date
     # is scheduled; a lead or quoted one only when the pro confirms the order.
     path = {"accepted": ["scheduled"]}
+    status = str(job.get("status"))
     if body.order_confirmed:
         path.update({"lead": ["accepted", "scheduled"],
                      "quoted": ["accepted", "scheduled"]})
-    for step in path.get(str(job.get("status")), []):
+        if status == "cancelled" and job.get("quote_outcome"):
+            # Its offers were lost or ran out, and now the order came after
+            # all (repo.allowed_transitions).
+            path["cancelled"] = ["accepted", "scheduled"]
+    elif status == "cancelled" and job.get("quote_outcome"):
+        # A date ahead keeps a job 'quoted' (repo.QUOTE_OUTCOME_SQL): back
+        # in the calendar, still waiting for the order.
+        if await repo.sync_quote_outcome(None, job_id):
+            job = await repo.get(pro_id, job_id)
+    for step in path.get(status, []):
         job = await repo.set_status(pro_id, job_id, step)
     return job
 

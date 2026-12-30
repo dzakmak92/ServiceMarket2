@@ -267,6 +267,17 @@ async def _refuse_if_addressed(pro_id: str, job_id: str, customer_id: str) -> No
             "werden; lege für den anderen Kunden einen neuen Auftrag an.")
 
 
+def allowed_transitions(job: dict) -> set[str]:
+    """TRANSITIONS, plus one way out of a lost or expired job: a job that
+    is cancelled only because its offers were lost or ran out (quote_outcome,
+    migration 099) can still be given the order (→ accepted), as from
+    'quoted'. Cancelled by hand, declined or spam it stays final."""
+    out = set(TRANSITIONS.get(job["status"], set()))
+    if job["status"] == "cancelled" and job.get("quote_outcome"):
+        out.add("accepted")
+    return out
+
+
 async def set_status(pro_id: str, job_id: str, status: str) -> dict:
     job = await get(pro_id, job_id)
     if not job:
@@ -275,12 +286,17 @@ async def set_status(pro_id: str, job_id: str, status: str) -> dict:
     current = job["status"]
     if status == current:
         return job
-    if status not in TRANSITIONS.get(current, set()):
-        allowed = ", ".join(sorted(TRANSITIONS.get(current, set()))) or "nothing"
+    allowed_next = allowed_transitions(job)
+    if status not in allowed_next:
+        allowed = ", ".join(sorted(allowed_next)) or "nothing"
         raise ValueError(f"Cannot move a job from '{current}' to '{status}'. Allowed: {allowed}.")
 
     # Stamp the milestone timestamps the first time each is reached.
     sets = "status = $3::job_status"
+    if job.get("quote_outcome"):
+        # Leaving a lost or expired state by hand (the order came by
+        # phone): the outcome goes with it (jobs_quote_outcome_chk).
+        sets += ", quote_outcome = null, quote_outcome_at = null"
     if status == "in_progress" and not job.get("started_at"):
         sets += ", started_at = now()"
     if status == "completed" and not job.get("completed_at"):
@@ -317,9 +333,15 @@ async def lead_quoted(con, job_id) -> bool:
 #            declined by the customer (status 'rejected').
 #   expired  a sent quote past its date (flipped to 'expired' or not yet).
 #
-#   quoted, nothing live or won, something lost   → cancelled, outcome lost
+#   dated    the job has an appointment still ahead (scheduled_end, or
+#            scheduled_start, in the future): a site visit or a pencilled
+#            start the business put in the calendar without confirming the
+#            order (PATCH /schedule). It stays 'quoted' and in the calendar
+#            until that date has passed; the business decides on it.
+#
+#   quoted, nothing live, won or dated, something lost → cancelled, lost
 #   quoted, nothing live or won, something expired → cancelled, outcome expired
-#   cancelled with an outcome, something live or won again → quoted
+#   cancelled with an outcome, something live, won or dated again → quoted
 #   cancelled with an outcome that changed (expired, then lost) → the new one
 #
 # Only jobs in 'quoted', or cancelled BY this rule (quote_outcome set), are
@@ -338,13 +360,14 @@ with s as (
          exists (select 1 from quotes q where q.job_id = j.id
                    and (q.status = 'expired'
                         or (q.status in ('sent', 'viewed', 'negotiating')
-                            and q.valid_until < current_date))) as expired
+                            and q.valid_until < current_date))) as expired,
+         coalesce(j.scheduled_end, j.scheduled_start) > now() as dated
     from jobs j
    where {scope} and j.deleted_at is null
      and (j.status = 'quoted' or (j.status = 'cancelled' and j.quote_outcome is not null))
 ), t as (
   select id, status, quote_outcome,
-         case when won or live then null
+         case when won or live or coalesce(dated, false) then null
               when lost then 'lost'
               when expired then 'expired' end as outcome
     from s
@@ -408,6 +431,12 @@ async def soft_delete(pro_id: str, job_id: str) -> bool:
         "where id = $1 and pro_id = $2 and deleted_at is null returning customer_id",
         job_id, pro_id,
     )
+    if row and await chain_ready():
+        # A deleted project lets go of its Aufträge, as a hard delete does
+        # (jobs_project_same_pro_fkey): they are no longer listed under it.
+        await pg.execute(
+            "update jobs set project_id = null where project_id = $1 and pro_id = $2",
+            job_id, pro_id)
     if row and row.get("customer_id"):
         await customers_repo.refresh_rollups(str(row["customer_id"]))
     return row is not None
@@ -517,14 +546,14 @@ async def detail(pro_id: str, job_id: str) -> Optional[dict]:
         if job["mode"] == "project":
             job["project_jobs"] = await pg.fetch(
                 "select id::text as id, job_number, title, status::text as status, "
-                "       scheduled_start from jobs "
+                "       scheduled_start, quote_outcome, lead_declined_at, lead_spam_at from jobs "
                 "where project_id = $1 and pro_id = $2 and deleted_at is null "
                 "order by coalesce(scheduled_start, created_at) desc", job_id, pro_id)
 
     # The status dropdown is built from this, not from a copy of TRANSITIONS
     # in JavaScript. Two copies of a state machine drift, and the one that
     # drifts is the one the user is looking at.
-    job["allowed_transitions"] = sorted(TRANSITIONS.get(job["status"], set()))
+    job["allowed_transitions"] = sorted(allowed_transitions(job))
 
     if job["mode"] == "project":
         job["tasks"] = await pg.fetch(
