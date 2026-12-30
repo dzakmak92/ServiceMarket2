@@ -6,13 +6,17 @@ import { useLang } from '../../contexts/LangContext';
 import PlanUsage from '../../components/plan/PlanUsage';
 import {
   TrendingUp, Banknote, Hourglass, Calculator, FileSpreadsheet, FileDown,
-  Receipt, Car, Loader2, AlertCircle, FileText, Upload, Calendar, Coins, Eye,
+  Receipt, Car, Loader2, AlertCircle, FileText, Upload, Calendar, Coins, Eye, Lock,
 } from 'lucide-react';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import { dayKey } from '../../utils/schedule';
 import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 import DatevExportCard from '../../components/tax/DatevExportCard';
+import PeriodLocksCard, { usePeriodLocks } from '../../components/tax/PeriodLocksCard';
+import AccountantExportCard from '../../components/tax/AccountantExportCard';
+import { ExpenseHistoryPanel, DeletedExpensesCard, HistoryToggle } from '../../components/tax/ExpenseHistory';
+import { lockFor } from '../../utils/periodLocks';
 import { downloadFile } from '../../utils/downloadFile';
 
 const TABS = [
@@ -638,6 +642,11 @@ function ReceiptsTab({ year, t, isDE }) {
      the answer arrives the select offers nothing rather than guessing. */
   const [vat, setVat] = useState({ rates: [], default: '' });
   const [staleRate, setStaleRate] = useState(null);
+  // Locked periods: their rows cannot be changed (the server refuses it);
+  // the screen says so instead of offering buttons that fail.
+  const { locks } = usePeriodLocks();
+  const [historyId, setHistoryId] = useState(null);
+  const [deletedKey, setDeletedKey] = useState(0);
 
   const blank = () => ({
     expense_date: dayKey(new Date()),
@@ -745,6 +754,7 @@ function ReceiptsTab({ year, t, isDE }) {
     setBusyId(id); setError('');
     try {
       await api.delete(`/api/tax/expenses/${id}`);
+      setDeletedKey((k) => k + 1);
       await load();
     } catch (ex) {
       setError(ex?.response?.data?.detail || t('error_generic'));
@@ -896,7 +906,9 @@ function ReceiptsTab({ year, t, isDE }) {
         <div className="flex justify-center py-8"><Loader2 size={22} className="text-teal animate-spin" /></div>
       ) : (
         <div className="space-y-2">
-          {rows.map((r) => (
+          {rows.map((r) => {
+            const lock = lockFor(locks, r.expense_date);
+            return (
             <div key={r.id} className="card-lg" data-testid="tax-expense-row">
               <div className="flex items-start justify-between flex-wrap gap-2">
                 <div className="min-w-0">
@@ -914,6 +926,11 @@ function ReceiptsTab({ year, t, isDE }) {
                       <span className="ml-2 text-amber-deep" data-testid="tax-expense-review">
                         · {t('tax_expense_needs_review')}</span>
                     )}
+                    {lock && (
+                      <span className="ml-2 inline-flex items-center gap-0.5 text-ink-soft"
+                            title={t('w3b_row_locked_hint')} data-testid="tax-expense-locked">
+                        · <Lock size={10} /> {t('w3b_row_locked', { period: lock.label })}</span>
+                    )}
                   </p>
                 </div>
                 <div className="text-right">
@@ -921,15 +938,23 @@ function ReceiptsTab({ year, t, isDE }) {
                   <p className="text-[11px] text-ink-muted">{t('net')} {fmtEur(r.net_amount)}</p>
                 </div>
               </div>
-              <div className="flex gap-2 mt-2">
-                <button type="button" className="btn-ghost text-xs" onClick={() => startEdit(r)}
-                        data-testid="tax-expense-edit">{t('edit')}</button>
-                <button type="button" className="btn-ghost text-xs text-red-warn"
-                        disabled={busyId === r.id} onClick={() => remove(r.id)}
-                        data-testid="tax-expense-delete">{t('delete')}</button>
+              <div className="flex gap-2 mt-2 flex-wrap">
+                {!lock && (
+                  <>
+                    <button type="button" className="btn-ghost text-xs" onClick={() => startEdit(r)}
+                            data-testid="tax-expense-edit">{t('edit')}</button>
+                    <button type="button" className="btn-ghost text-xs text-red-warn"
+                            disabled={busyId === r.id} onClick={() => remove(r.id)}
+                            data-testid="tax-expense-delete">{t('delete')}</button>
+                  </>
+                )}
+                <HistoryToggle open={historyId === r.id} t={t}
+                               onClick={() => setHistoryId((h) => (h === r.id ? null : r.id))} />
               </div>
+              {historyId === r.id && <ExpenseHistoryPanel expenseId={r.id} t={t} />}
             </div>
-          ))}
+            );
+          })}
           {rows.length === 0 && (
             <p className="text-center text-ink-muted py-6 text-sm" data-testid="tax-expense-empty">
               {t('tax_no_receipts')}
@@ -937,6 +962,8 @@ function ReceiptsTab({ year, t, isDE }) {
           )}
         </div>
       )}
+
+      <DeletedExpensesCard year={year} t={t} refreshKey={deletedKey} />
     </div>
   );
 }
@@ -1003,6 +1030,10 @@ function ReportsTab({ year, t, isDE }) {
           ><FileDown size={12} /> {t('tax_export_expenses_csv')}</a>
         </div>
       </div>
+
+      <PeriodLocksCard year={year} t={t} />
+
+      <AccountantExportCard year={year} t={t} />
 
       <DatevExportCard year={year} t={t} />
 
