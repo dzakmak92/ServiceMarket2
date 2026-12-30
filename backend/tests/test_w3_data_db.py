@@ -19,6 +19,13 @@ Runs against a scratch database with migrations through 107:
    feed never shows another's appointments.
 4. Wartung: notice terms saved and cleared; the overview PDF for the own
    contract only.
+5. Review fixes: a weak match (one shared phone number, another name) is
+   not merged; a chosen row of a 3,000-row file stays listed and is
+   honoured; 5,000 rows imported in batches (timed); the feed hides the
+   customer's name in a website enquiry's title without details, and
+   carries a long job that started before its window; "last issued" is
+   the number drawn last; contract titles outside Latin-1; a deleted
+   account's feed answers 404, and the Art. 15 export names the feed.
 """
 from __future__ import annotations
 
@@ -139,7 +146,7 @@ with TestClient(entry.app) as c:
     check(p.get("sample", [[]])[2][0] == "Jürgen", "the sample shows the umlauts right")
     s = p.get("summary", {})
     check(s == {"rows": 5, "create": 2, "merge": 0, "skip": 2, "invalid": 1, "duplicates": 1,
-                "file_duplicates": 1},
+                "file_duplicates": 1, "needs_choice": 0},
           f"dry run: Anna is a duplicate, Bea (B's customer) is new for A, Jürgen once ({s})")
     n_before = q(pg.fetchval, "select count(*) from customers where pro_id = $1", a_pro)
     check(n_before == 1, "the preview wrote nothing")
@@ -169,16 +176,18 @@ with TestClient(entry.app) as c:
           f"the same file again: everything is a duplicate ({r.json() if r.status_code == 200 else r.text[:100]})")
 
     print("\n── one transaction ──")
-    real_create = customers_repo.create
+    io_routes = sys.modules["routes.customer_io_routes"]
+    real_create_many = customers_repo.create_many
     calls = {"n": 0}
 
-    async def failing_create(pro_id, data):
+    async def failing_create_many(pro_id, records):
         calls["n"] += 1
         if calls["n"] == 3:
-            raise RuntimeError("simulated failure on the third row")
-        return await real_create(pro_id, data)
+            raise RuntimeError("simulated failure on the third batch")
+        return await real_create_many(pro_id, records)
 
-    customers_repo.create = failing_create
+    customers_repo.create_many = failing_create_many
+    io_routes.CREATE_BATCH = 2
     many = "Name;PLZ\n" + "\n".join(f"Atom {i};{1000 + i}" for i in range(5)) + "\n"
     try:
         try:
@@ -187,10 +196,33 @@ with TestClient(entry.app) as c:
         except RuntimeError:
             status = 500
     finally:
-        customers_repo.create = real_create
+        customers_repo.create_many = real_create_many
+        io_routes.CREATE_BATCH = 500
     n = q(pg.fetchval, "select count(*) from customers where pro_id = $1 and name like 'Atom %'", a_pro)
     check(status >= 500 and calls["n"] == 3 and n == 0,
-          f"a failure on row 3 leaves no customer of the file ({status}, {n})")
+          f"a failure in the third batch leaves no customer of the file ({status}, {n})")
+
+    real_update = customers_repo.update
+
+    async def failing_update(pro_id, cid, data):
+        raise RuntimeError("simulated failure on the merge")
+
+    customers_repo.update = failing_update
+    mixed = "Name;E-Mail;Ort\nAnna Huber;anna@example.com;Wien\nNeu Eins;eins@example.com;Linz\n"
+    q(pg.execute, "update customers set city = null where id = $1", anna)
+    try:
+        try:
+            r = upload(A, "/api/customers/import", mixed, mapping=["name", "email", "city"],
+                       on_duplicate="merge")
+            status = r.status_code
+        except RuntimeError:
+            status = 500
+    finally:
+        customers_repo.update = real_update
+    check(status >= 500 and q(pg.fetchval, "select count(*) from customers where pro_id = $1 "
+                                           "and name = 'Neu Eins'", a_pro) == 0,
+          f"a failed merge after the batch insert takes the new customers back ({status})")
+    q(pg.execute, "update customers set city = 'Wien' where id = $1", anna)
     r = upload(A, "/api/customers/import", many, mapping=["name", "postal_code"])
     check(r.status_code == 200 and r.json()["created"] == 5, "and the same file then imports whole")
 
@@ -445,7 +477,9 @@ with TestClient(entry.app) as c:
     c.cookies.clear()
     check(r.status_code == 200 and c.get(f"/api/calendar-feed/{token2}.ics").status_code == 404,
           "revoked: 404")
-    check(A.get("/api/calendar/settings").json()["feed"]["active"] is False, "and shown as off")
+    st = A.get("/api/calendar/settings").json()["feed"]
+    check(st["active"] is False and st["include_details"] is False and st["include_holidays"],
+          "and shown as off; names and addresses back to off, holidays kept")
     check(c.get("/api/calendar-feed/..%2F..%2Fetc.ics").status_code == 404
           and c.get("/api/calendar-feed/" + "a" * 43 + ".ics").status_code == 404, "guessing: 404")
     rb = B.post("/api/calendar/feed")
@@ -481,6 +515,145 @@ with TestClient(entry.app) as c:
     check(r.status_code == 200 and r.json()["notice_terms"] is None, "notice terms cleared with null")
     r = A.patch(f"/api/recurring/{cid}", json={"notice_terms": "x" * 1001})
     check(r.status_code == 422, "longer than 1000 characters: 422")
+
+    # ── 5. review fixes ────────────────────────────────────────────────
+    print("\n── import: a weak match is not merged ──")
+    r = A.post("/api/customers", json={"name": "Hausverwaltung Müller GmbH", "type": "business",
+                                        "phone": "+43 1 5551234", "force": True})
+    hv = r.json()["customer"]["id"]
+    weak = ("Name;E-Mail;Telefon;Straße;PLZ;Ort\n"
+            "Peter Huber;peter@example.com;01 5551234;Gasse 2;1030;Wien\n")
+    r = upload(A, "/api/customers/import/preview", weak, mapping=["name", "email", "phone", "address",
+                                                                   "postal_code", "city"],
+               on_duplicate="merge")
+    it = r.json()["rows"][0] if r.status_code == 200 else {}
+    check(it.get("action") == "skip" and it.get("needs_choice") and it.get("name_differs")
+          and it["match"]["id"] == hv and r.json()["summary"]["needs_choice"] == 1,
+          f"preview: same switchboard number, another name: skipped, needs a choice ({str(it)[:160]})")
+    r = upload(A, "/api/customers/import", weak, mapping=["name", "email", "phone", "address",
+                                                           "postal_code", "city"], on_duplicate="merge")
+    row = q(pg.fetchrow, "select email::text as email, address from customers where id = $1", hv)
+    check(r.status_code == 200 and r.json()["merged"] == 0 and row["email"] is None and row["address"] is None,
+          f"the company keeps its record ({r.json() if r.status_code == 200 else r.text[:100]}, {dict(row)})")
+    r = upload(A, "/api/customers/import", weak, mapping=["name", "email", "phone", "address",
+                                                           "postal_code", "city"],
+               on_duplicate="merge", row_actions={"2": "create"})
+    check(r.status_code == 200 and r.json()["created"] == 1
+          and q(pg.fetchval, "select count(*) from customers where pro_id = $1 and name = 'Peter Huber'",
+                a_pro) == 1, "chosen as a new customer: created")
+
+    print("\n── import: a large file keeps the choices ──")
+    big = "Name;PLZ\n" + "".join(f"Gross {i};{10000 + i}\n" for i in range(3000))
+    big_map = ["name", "postal_code"]
+    r = upload(A, "/api/customers/import/preview", big, mapping=big_map, row_actions={"2502": "skip"})
+    rows = r.json()["rows"] if r.status_code == 200 else []
+    check(r.status_code == 200 and rows and rows[0]["row"] == 2502 and rows[0]["action"] == "skip"
+          and len(rows) == 1000, f"row 2502, chosen, is listed first ({rows[0] if rows else r.text[:100]})")
+    import time as _time
+    t0 = _time.monotonic()
+    r = upload(A, "/api/customers/import", big, mapping=big_map, row_actions={"2502": "skip"})
+    took = _time.monotonic() - t0
+    check(r.status_code == 200 and r.json()["created"] == 2999 and r.json()["skipped"] == 1,
+          f"3,000 rows imported in {took:.1f} s, the chosen one skipped ({r.text[:100]})")
+    five = "Name;PLZ\n" + "".join(f"Fuenf {i};{20000 + i}\n" for i in range(5000))
+    t0 = _time.monotonic()
+    r = upload(A, "/api/customers/import", five, mapping=big_map)
+    took = _time.monotonic() - t0
+    print(f"        5,000-row import (local database): {took:.2f} s")
+    check(r.status_code == 200 and r.json()["created"] == 5000 and took < 30,
+          f"5,000 rows in batches ({took:.1f} s)")
+
+    print("\n── the feed: enquiry titles, long jobs ──")
+    A.put("/api/calendar/settings", json={"include_details": False})
+    r = A.post("/api/calendar/feed")
+    path3 = "/api/calendar-feed/" + r.json()["url"].rsplit("/", 1)[1]
+    maria = q(pg.fetchval, "insert into customers (pro_id, name, address, postal_code, city) values "
+              "($1, 'Maria Huber', 'Lindengasse 3', '1070', 'Wien') returning id::text", a_pro)
+    q(pg.execute,
+      "insert into jobs (pro_id, customer_id, title, status, scheduled_start, scheduled_end, "
+      "lead_captured_at) values ($1, $2::uuid, 'Badsanierung – Maria Huber', 'scheduled', $3, $4, now())",
+      a_pro, maria, start + timedelta(days=1), start + timedelta(days=1, hours=2))
+    long_start = datetime.now(timezone.utc) - timedelta(days=90)
+    q(pg.execute,
+      "insert into jobs (pro_id, customer_id, title, status, scheduled_start, scheduled_end) "
+      "values ($1, $2::uuid, 'Dachstuhl erneuern', 'in_progress', $3, $4)",
+      a_pro, anna, long_start, datetime.now(timezone.utc) + timedelta(days=10))
+    q(pg.execute,
+      "insert into jobs (pro_id, customer_id, title, status, scheduled_start, scheduled_end) "
+      "values ($1, $2::uuid, 'Altes Ende', 'completed', $3, $4)",
+      a_pro, anna, long_start, long_start + timedelta(days=20))
+    c.cookies.clear()
+    body = c.get(path3).text
+    check("Badsanierung" in body and "Maria" not in body and "Huber" not in body
+          and "Lindengasse" not in body, "details off: the enquiry's title without the name")
+    check("Dachstuhl erneuern" in body, "a job started 90 days ago and still running is in the feed")
+    check("Altes Ende" not in body, "one that ended before the window is not")
+    validate(body)
+    A.put("/api/calendar/settings", json={"include_details": True})
+    c.cookies.clear()
+    body = c.get(path3).text
+    check("Maria Huber" in body and "Lindengasse 3" in body, "details on: name and address")
+    A.delete("/api/calendar/feed")
+
+    print("\n── invoice numbers: last issued ──")
+    draft = q(pg.fetchval,
+              "insert into invoices (pro_id, job_id, customer_id, status, issue_date, service_date_start, "
+              "gross_total, created_at) values ($1, $2::uuid, $3::uuid, 'draft', current_date, current_date, "
+              "5, now() - interval '30 days') returning id::text", a_pro, a_job, a_cust)
+    newer = issue(a_pro, a_job, a_cust)
+    q(pg.execute, "update invoices set status = 'issued' where id = $1::uuid", draft)
+    later = q(pg.fetchval, "select invoice_number from invoices where id = $1::uuid", draft)
+    last = A.get("/api/profile/pro/invoice-number").json()["last_issued"]["number"]
+    check(later > newer and last == later,
+          f"the old draft issued last is shown as last issued ({newer}, {later}, shown {last})")
+
+    print("\n── Vertragsübersicht: names outside Latin-1 ──")
+    for title in ("Thermenwartung Kovačević", "Kombi bakımı"):
+        r = A.post("/api/recurring", json={"customer_id": anna, "title": title, "cadence": "yearly",
+                                            "starts_on": str(date.today())})
+        r = A.get(f"/api/recurring/{r.json()['id']}/overview.pdf")
+        cd = r.headers.get("content-disposition", "")
+        check(r.status_code == 200 and r.content.startswith(b"%PDF-") and cd.isascii()
+              and "kein Enddatum erfasst" in "\n".join(x.extract_text() for x in PdfReader(io.BytesIO(r.content)).pages),
+              f"{title}: PDF served ({r.status_code}, {cd})")
+
+    print("\n── account deletion ends the feed ──")
+    C, c_pro = business(c, "c")
+    c_cust = q(pg.fetchval, "insert into customers (pro_id, name, address, postal_code, city) values "
+               "($1, 'Kunde Gelöscht', 'Weg 9', '1100', 'Wien') returning id::text", c_pro)
+    c_job = q(pg.fetchval,
+              "insert into jobs (pro_id, customer_id, title, status, scheduled_start, scheduled_end, "
+              "site_address) values ($1, $2::uuid, 'Rechnungsjob Gelöscht', 'scheduled', $3, $4, 'Weg 9') "
+              "returning id::text", c_pro, c_cust, start, start + timedelta(hours=2))
+    issue(c_pro, c_job, c_cust)
+    C.put("/api/calendar/settings", json={"include_details": True})
+    r = C.post("/api/calendar/feed")
+    c_path = "/api/calendar-feed/" + r.json()["url"].rsplit("/", 1)[1]
+    c.cookies.clear()
+    check("Rechnungsjob Gelöscht" in c.get(c_path).text, "C's feed serves its invoiced appointment")
+    from repositories import privacy  # noqa: E402
+    c_uid = q(pg.fetchval, "select user_id::text from pro_profiles where id = $1", c_pro)
+    exp = q(privacy.export, {"id": c_uid})["data"]
+    feeds = exp.get("calendar_feeds") or []
+    check(len(feeds) == 1 and feeds[0]["active"] is True and "token_hash" not in feeds[0]
+          and feeds[0]["include_details"] is True, f"the Art. 15 export names the feed, not its hash ({feeds})")
+    other = q(privacy.export, {"id": q(pg.fetchval, "select user_id::text from pro_profiles where id = $1",
+                                        b_pro)})["data"].get("calendar_feeds") or []
+    check(all(str(f["pro_id"]) == b_pro for f in other), "another account's export has only its own feed")
+    q(pg.execute, "update users set deletion_scheduled_for = now() - interval '1 minute' "
+      "where id = $1::uuid", c_uid)
+    out = q(privacy.purge_due)
+    check(c_uid in out.get("user_ids", []), f"C is erased ({str(out)[:120]})")
+    check(q(pg.fetchval, "select count(*) from jobs where id = $1::uuid", c_job) == 1,
+          "the invoiced job is kept (retention)")
+    c.cookies.clear()
+    check(c.get(c_path).status_code == 404, "the deleted account's feed address answers 404")
+    check(q(pg.fetchval, "select count(*) from calendar_feeds where pro_id = $1", c_pro) == 0,
+          "its calendar_feeds row is gone")
+    c.cookies.clear()
+    check(c.get("/api/calendar-feed/" + rb.json()["url"].rsplit("/", 1)[1]).status_code in (200, 404)
+          and q(pg.fetchval, "select count(*) from calendar_feeds where pro_id = $1", b_pro) == 1,
+          "B's feed row is untouched by C's deletion")
 
 print("\n" + ("ALL OK" if not fails else f"{len(fails)} FAILED"))
 sys.exit(1 if fails else 0)
