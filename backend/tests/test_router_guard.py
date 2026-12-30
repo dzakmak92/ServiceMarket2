@@ -37,6 +37,7 @@ def test_every_router_mounts_and_health_lists_no_failure():
     app = index._build_app()
     paths = _paths(app)
     assert "/api/weather" in paths or any(p.startswith("/api/weather") for p in paths)
+    assert "/api/cron/{job}" in paths
     assert _health(app)["failed_routers"] == []
 
 

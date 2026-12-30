@@ -105,6 +105,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.campaign_routes", "public_router"),
     ("routes.plan_routes", "router"),
     ("routes.plan_routes", "admin_router"),
+    ("routes.cron_routes", "router"),             # scheduled jobs, one each
 )
 
 

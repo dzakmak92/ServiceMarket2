@@ -18,7 +18,7 @@ Leave the build settings alone — `vercel.json` already declares them:
 | Build | copies `.claude/skills/hosting-manager` into `backend/skills/`, then `cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build` (the CI job in `.github/workflows/build.yml` runs the same build with `CI=true`) |
 | Output | `frontend/build` |
 | Function | `api/index.py`, Python runtime, `maxDuration` 60 s, bundles `backend/**` minus `.vercelignore` |
-| Cron | `GET /api/me/purge-due` daily at 03:00 UTC |
+| Cron | one entry per nightly job, `GET /api/cron/<job>`, daily from 03:00 UTC five minutes apart (11 entries) — see "The nightly jobs" below |
 | Headers | security headers on every path; a Content-Security-Policy on every non-`/api` path — see "Security headers" below |
 | Region | `fra1` (Frankfurt) — EU residency, and closest to the Supabase project in `eu-west-1` |
 
@@ -41,8 +41,8 @@ a supported state.
 | `ENVIRONMENT` | `production` | — | Makes auth cookies `Secure`, turns off `/api/docs`, `/api/redoc` and `/api/openapi.json`, and drops the localhost CORS origins. Vercel's own `VERCEL_ENV=production` (set automatically) counts the same, so preview deployments keep the docs |
 | `ADMIN_EMAILS` | `owner@your-domain.at` | — | Comma-separated. Adds the admin panel to these accounts, on top of the owner's address, which is hard-coded in `backend/auth.py` (`OWNER_ADMIN_EMAIL`) and always admin. An address counts only when that account's `users.is_email_verified` is true. There is no verification mail yet, so set it by hand once: `update users set is_email_verified = true where email = 'owner@your-domain.at';`. Accounts with `role = 'admin'` are admins regardless |
 | `REGISTRATION_MODE` | `open` or `invite` | `open` | Who may create an account (`routes/auth_routes.py`). `open` (also when unset or empty, the default since go-live package P5): anyone may sign up and starts the 30-day trial (Explorer, see "Plans, trial and paywalls" below). An invite token (`/auth?invite=…`) is optional: a valid one links the prospect exactly as in invite mode; an invalid, used or expired one does not stop the sign-up, the account is opened without the link and the answer carries `invite_status: "invalid"`, so the page shows a short note. `invite` (also any other, misspelt value): `/api/auth/register` needs a valid, unused, unexpired Prospector invite token (created in the prospect file); without one it answers 403 before anything is written, and the sign-up spends the token and links the prospect. There is no exemption in invite mode, the admin addresses included. Before setting `is_email_verified` for an admin address (see `ADMIN_EMAILS`), check that the account is the one you opened yourself (`select id, created_at from users where email = …`). Sign-in, password reset and existing accounts are unaffected by the mode. The sign-in page reads it from `GET /api/auth/registration` (public, `{mode}`, no secrets) |
-| `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly erasure job. **Without it the job refuses and no account is ever deleted** — see below |
-| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the endpoint compares that with `PURGE_SECRET` |
+| `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly jobs (the erasure among them). **Without it every job refuses and no account is ever deleted** — see below |
+| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the job endpoints (`/api/cron/<job>`, `/api/me/purge-due`) compare that with `PURGE_SECRET` |
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
 | `MAIL_FROM` | `no-reply@your-domain.at` | `no-reply@servicemarket.at` | Must be a domain verified with your mail provider |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_STARTTLS` | *(alternative to Resend)* | port `587`, STARTTLS on | Used only when `RESEND_API_KEY` is unset |
@@ -103,29 +103,59 @@ on self-service resets. The Resend request itself (endpoint, bearer key,
 sender, recipient, link in the body) is covered by
 `backend/tests/test_reset_mail.py` against a mocked HTTP call.
 
-### The erasure job
+### The nightly jobs
 
-`vercel.json` schedules `GET /api/me/purge-due` at 03:00 daily. That endpoint
-is what actually carries out an Art. 17 request once the grace period has
-expired — until it runs, a user who asked to be deleted is only *scheduled*
-for deletion.
+The nightly work is eleven jobs (`backend/services/cron_jobs.py`, `JOBS`),
+each callable on its own at `GET` or `POST /api/cron/<job>` with the same
+secret. `vercel.json` schedules each one as its own cron entry, daily, in
+this order and five minutes apart, so every job gets its own function call
+and its own 60 s instead of sharing one:
 
-It fails closed: with no `PURGE_SECRET` it returns 503 rather than running
-unauthenticated, because an endpoint that erases accounts must never be
-reachable by accident. Set both variables, then confirm after the first
-night that the run is in the Vercel cron log.
+| UTC | Job | What it does |
+|---|---|---|
+| 03:00 | `erasure` | Art. 17: carries out the deletions whose grace period expired |
+| 03:05 | `price_index` | rebuilds the pooled price index (086), after the erasure |
+| 03:10 | `quote_expiry` | closes offers past their validity date |
+| 03:15 | `recurring_top_up` | keeps recurring contracts' visits 90 days ahead |
+| 03:20 | `overdue_marking` | marks unpaid invoices past their due date overdue |
+| 03:25 | `security_traces` | deletes spent reset tokens and old login-throttle counters |
+| 03:30 | `prospect_purge` | purges old Prospector demos and builds |
+| 03:35 | `build_expiry` | closes website builds nobody polls any more |
+| 03:40 | `calculator_hits` | deletes Anfragen-Rechner rate-limit rows older than two days (093) |
+| 03:45 | `held_enquiries` | deletes held website enquiries that are due (098, see "Plans, trial and paywalls") |
+| 03:50 | `campaign_tick` | sends due Kampagnen e-mail steps (only with the owner's switch on and a mailer) |
 
-The same run expires stale quotes, deletes spent reset tokens and old
-login-throttle counters (`platform_settings` keys `login_attempt:*`, older
-than a day) and purges old Prospector demos and builds. Each step runs even
-if another fails, but a failure is no longer swallowed: it is logged with the
-step's name and context, listed under `failures` in the response, and the
-response is **500** — so a broken night shows as a failed cron invocation
-rather than a green one. An account whose deletion had to be postponed
-(its files could not be erased) counts as a failure too. Nothing alerts on
-that yet — see "Error tracking" below. Since migration 098 the run also
-deletes held website enquiries that are due (see "Plans, trial and
-paywalls"); the response counts them as `held_enquiries_deleted`.
+Eleven entries, each daily at a fixed minute: this needs the Pro plan's cron
+limits (the Hobby plan runs crons at most once a day each and not at an exact
+minute). Check the current cron limits in the Vercel dashboard before adding
+more entries.
+
+Each job has its own time budget below the 60 s function limit; one that
+runs out is stopped and reported as `timed_out`. Every job is idempotent: a
+second run, or a retry, finds nothing left to do. Each answers with a report
+(`{job, ok, seconds, budget_s, result}`, plus `error` when not ok) and with
+**500** when it failed, so a broken night shows as a failed cron invocation
+in the Vercel cron log rather than a green one. An account whose deletion had
+to be postponed (its files could not be erased) fails the `erasure` job.
+`GET /api/cron` (secret required) lists the jobs and their budgets.
+
+The erasure job is what actually carries out an Art. 17 request once the
+grace period has expired — until it runs, a user who asked to be deleted is
+only *scheduled* for deletion. Every job fails closed: with no
+`PURGE_SECRET` it returns 503 rather than running unauthenticated, because
+an endpoint that erases accounts must never be reachable by accident. Set
+both variables, then confirm after the first night that every entry is in
+the Vercel cron log.
+
+`GET /api/me/purge-due`, the old single endpoint, still works and is no
+longer scheduled: it is the dispatcher for a manual run (or anything still
+calling it). It runs every job in the order above, each within its own budget
+and what is left of 55 s, carries on after a job fails, and answers with every
+job's counts at the top level as before, `jobs` (one report each), and
+`failures` plus a 500 when any job failed or was not reached in time. To run
+one job by hand: `GET /api/cron/<job>` with `Authorization: Bearer
+<PURGE_SECRET>` or the `x-purge-secret` header. Nothing alerts on a failure
+yet — see "Error tracking" below.
 
 ## Plans, trial and paywalls
 
@@ -246,14 +276,18 @@ Expected:
 
 ```json
 {"status":"ok","database":"connected","database_url_set":true,
- "routes_mounted":237,"version":"2.0.0","region":"fra1"}
+ "routes_mounted":237,"version":"2.0.0","region":"fra1","failed_routers":[]}
 ```
 
 `"database": "unavailable"` means `DATABASE_URL` is wrong or unreachable —
 the body then carries a `detail` and a password-free breakdown of the DSN,
 and `python backend/tools/check_db.py` run locally with the same value names
-the cause. An `import_error` means a route module failed to import and the
-API routes are not mounted.
+the cause. An `import_error` means a core module (the database layer, auth,
+the plan gate or the ownership check) failed to import and **no** API route is
+mounted. A name under `failed_routers` (with `"status": "degraded"`) means
+that one router module failed to import: its routes answer 404, everything
+else is up. The function log has the module's traceback ("router module …
+failed to import").
 
 Interactive API docs (`/api/docs`, `/api/redoc`, `/api/openapi.json`) exist
 locally and on preview deployments only; production does not serve them.
