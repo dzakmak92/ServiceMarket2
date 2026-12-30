@@ -165,11 +165,22 @@ export function lookupBankFromIban(iban) {
 }
 
 /**
+ * The IBAN the way the server stores it (services/epc_qr.normalize_iban):
+ * spaces and hyphens dropped, upper case.
+ */
+export function normalizeIban(iban) {
+  return String(iban || '').replace(/[\s-]/g, '').toUpperCase();
+}
+
+/**
  * Very light IBAN checksum (mod-97).
- * Returns true for structurally valid IBANs.
+ * Returns true for structurally valid IBANs. Anything but letters and digits
+ * after normalising is false: BigInt() throws on a dot or a colon, and this
+ * runs during render (a pasted "IBAN: AT61 …" took the page down).
  */
 export function isValidIban(iban) {
-  const s = iban.replace(/\s/g, '').toUpperCase();
+  const s = normalizeIban(iban);
+  if (!/^[A-Z0-9]+$/.test(s)) return false;
   if (s.length < 15 || s.length > 34) return false;
   if (!s.slice(0, 2).match(/^[A-Z]{2}$/)) return false;
   const rearranged = s.slice(4) + s.slice(0, 4);

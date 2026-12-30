@@ -7,7 +7,8 @@ import { COUNTRIES, isKnownCity, searchCities } from '../data/cities';
 import TradeMark from '../components/TradeMark';
 import { uploadFile, uploadErrorMessage } from '../utils/upload';
 import { PRO_TRADES as TRADES } from '../utils/trade';
-import { isValidIban } from '../utils/ibanBicLookup';
+import { isValidIban, normalizeIban } from '../utils/ibanBicLookup';
+import { isVatIdShapeOk } from '../utils/vatId';
 import {
   ChevronRight, ChevronLeft, CheckCircle2, Upload, FileText, Loader2,
   AlertCircle, MapPin, CloudSun, Award, Search, Plus, Check, ShieldCheck, Landmark,
@@ -34,6 +35,10 @@ const LANGUAGES = [
   { code: 'tr', label: 'Türkçe', note: 'Türkiye' },
   { code: 'es', label: 'Español', note: 'España' },
 ];
+
+/* Fields of the business step (step 3) the server may refuse with a 422. */
+const BUSINESS_FIELDS = new Set(['vat_id', 'tax_number', 'bank_iban', 'is_kleinunternehmer',
+  'company_name', 'address', 'postal_code', 'city', 'contact_person']);
 
 export default function OnboardingPage() {
   const { completeOnboarding, refreshUser } = useAuth();
@@ -77,9 +82,13 @@ export default function OnboardingPage() {
   const lastStep = STEPS.length - 1;
 
   const whereValid = () => !!country && !!form.city.trim();
-  const ibanOk = () => !tax.bank_iban.trim() || isValidIban(tax.bank_iban);
+  /* Both are checked here with the server's own rules, so a mistyped UID
+     or IBAN is marked on this step and not refused only on Finish, two
+     screens later (review finding). */
+  const ibanOk = () => !normalizeIban(tax.bank_iban) || isValidIban(tax.bank_iban);
+  const vatOk = () => isVatIdShapeOk(tax.vat_id);
   const businessValid = () => ['company_name', 'address', 'postal_code', 'city',
-    'contact_person'].every((k) => form[k].trim()) && klein !== null && ibanOk();
+    'contact_person'].every((k) => form[k].trim()) && klein !== null && ibanOk() && vatOk();
   /* Documents do NOT gate entry.
      Finish used to require a licence file, with no skip and no alternative
      path — and ProtectedRoute sends every other route back here. So a pro
@@ -170,12 +179,19 @@ export default function OnboardingPage() {
         is_kleinunternehmer: klein,
         vat_id: tax.vat_id.trim() || undefined,
         tax_number: tax.tax_number.trim() || undefined,
-        bank_iban: tax.bank_iban.replace(/\s/g, '') || undefined,
+        bank_iban: normalizeIban(tax.bank_iban) || undefined,
       });
       await refreshUser();
       navigate('/dashboard', { replace: true });
     } catch (e) {
       setError(formatError(e) || t('error_generic'));
+      /* A refused tax field belongs to the business step: go back there,
+         where the field is, instead of leaving the pro on the documents. */
+      const detail = e?.response?.data?.detail;
+      if (e?.response?.status === 422 && Array.isArray(detail) && detail.some((d) =>
+        Array.isArray(d?.loc) && d.loc.some((l) => BUSINESS_FIELDS.has(l)))) {
+        setStep(3);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -500,7 +516,13 @@ export default function OnboardingPage() {
                     <input id="ob-vat" value={tax.vat_id}
                            onChange={(e) => setTax((x) => ({ ...x, vat_id: e.target.value.toUpperCase() }))}
                            placeholder={country === 'DE' ? 'DE123456789' : 'ATU12345678'}
+                           aria-invalid={!vatOk()}
                            className="sm-input font-mono text-sm" data-testid="onboarding-vat-id" />
+                    {!vatOk() && (
+                      <p className="text-[11.5px] mt-1 text-red-warn" data-testid="onboarding-vat-id-hint">
+                        {t('w1s_vat_id_invalid')}
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-taxno">{t('w1s_tax_number')}</label>
