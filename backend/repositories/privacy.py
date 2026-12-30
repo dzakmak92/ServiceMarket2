@@ -126,7 +126,16 @@ EXPORT_BY_USER = [
                       "order by created_at desc"),
     ("push_subscriptions", "select endpoint, created_at from push_subscriptions "
                            "where user_id = $1"),
+    # Migration 102: an account opened through an invite. What the invite
+    # pre-filled (business name, address, phone, website), what was done
+    # with each field, and where it came from. Skipped before 102.
+    ("account_handover", "select prospect_ref, campaign_code, invite_created_at, linked_at, "
+                         "prefill, trades, result, confirmed_at, created_at "
+                         "from account_handovers where user_id = $1"),
 ]
+
+# Tables of EXPORT_BY_USER that a database may not have yet.
+EXPORT_OPTIONAL = {"account_handover": "account_handovers"}
 
 EXPORT_BY_PRO = [
     ("business_profile", "select * from pro_profiles where id = $1"),
@@ -191,6 +200,9 @@ async def export(user: dict) -> dict:
     user_id = str(user["id"])
     data: dict[str, Any] = {}
     for name, sql in EXPORT_BY_USER:
+        table = EXPORT_OPTIONAL.get(name)
+        if table and not await pg.fetchval("select to_regclass($1) is not null", table):
+            continue
         data[name] = _clean(await pg.fetch(sql, user_id))
 
     pro_id = await pg.fetchval(
@@ -835,6 +847,13 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                     await con.execute(
                         "update customer_decisions d set ip = null, user_agent = null "
                         "from jobs j where j.id = d.job_id and j.pro_id = $1", str(pro_id))
+            # Migration 102: the invite's pre-fill, the onboarding result and
+            # the business's website. The users row is anonymised, not
+            # deleted, so the cascade on account_handovers never fires.
+            if await con.fetchval("select to_regclass('account_handovers') is not null"):
+                await con.execute("delete from account_handovers where user_id = $1", user_id)
+                if pro_id:
+                    await con.execute("update pro_profiles set website = null where id = $1", str(pro_id))
             await con.execute("delete from push_subscriptions where user_id = $1", user_id)
             await con.execute("delete from notifications where user_id = $1", user_id)
             await con.execute("delete from feedback where user_id = $1", user_id)
