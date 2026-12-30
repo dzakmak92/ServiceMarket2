@@ -17,9 +17,11 @@ export function mfaRefusal(err) {
 }
 
 /** What the admin page must ask before it shows a section:
- *  'setup' (ADMIN_MFA_REQUIRED and not set up), 'step_up' (set up, but this
- *  session was not confirmed with a code) or null. */
+ *  'error' (the status could not be loaded: nothing is known, so nothing
+ *  opens), 'setup' (ADMIN_MFA_REQUIRED and not set up), 'step_up' (set up,
+ *  but this session was not confirmed with a code) or null. */
 export function adminGate(status) {
+  if (status && status.error) return 'error';
   if (!status || !status.available) return null;
   if (status.enabled && !status.session_verified) return 'step_up';
   if (status.required && !status.enabled) return 'setup';
@@ -32,10 +34,20 @@ export function cleanTotp(v) {
 }
 
 /** The login's second step takes an app code or a recovery code
- *  ("ABCDE-FGHJK"): letters upper-cased, spaces dropped. */
+ *  ("ABCDE-FGHJK"): letters upper-cased, spaces dropped. Digits alone are
+ *  an app code and cut at six, unless more than six were entered (pasted):
+ *  then they are left as typed rather than silently shortened. */
 export function cleanLoginCode(v) {
   const s = String(v || '').toUpperCase().replace(/\s+/g, '');
-  return /^[\d-]*$/.test(s) ? s.replace(/\D/g, '').slice(0, 6) : s.slice(0, 20);
+  if (!/^[\d-]*$/.test(s)) return s.slice(0, 20);
+  const digits = s.replace(/\D/g, '');
+  return digits.length > 6 ? s.slice(0, 20) : digits;
+}
+
+/** Which sentence explains why two-factor is not offered: an admin on a
+ *  server without migration 106 is told it is not set up there yet. */
+export function mfaUnavailableKey(status) {
+  return status && status.is_admin && status.server_ready === false ? 'w3a_not_ready' : 'w3a_unavailable';
 }
 
 /** Ready to send: six digits, or a recovery code of ten letters/digits. */
@@ -102,11 +114,20 @@ export function detailsLine(d) {
   const pair = (k, v) => `${k}=${Array.isArray(v) ? v.join(',') : (v && typeof v === 'object' ? JSON.stringify(v) : v)}`;
   Object.entries(d.ids || {}).forEach(([k, v]) => parts.push(pair(k, v)));
   const body = d.body || {};
-  Object.entries(body).forEach(([k, v]) => { if (k !== '_sent') parts.push(pair(k, v)); });
+  Object.entries(body).forEach(([k, v]) => { if (!['_sent', '_undeclared'].includes(k)) parts.push(pair(k, v)); });
   Object.entries(d.note || {}).forEach(([k, v]) => { if (k !== '_sent') parts.push(pair(k, v)); });
   Object.entries(d).forEach(([k, v]) => {
-    if (!['ids', 'body', 'note', 'query', 'truncated', 'fields'].includes(k)) parts.push(pair(k, v));
+    if (!['ids', 'body', 'note', 'query', 'truncated', 'fields', 'target_ids', 'target_ids_count'].includes(k)) {
+      parts.push(pair(k, v));
+    }
   });
+  /* A bulk change: the first ids and how many in all (the full list is in
+     the CSV and found by the target filter). */
+  if (Array.isArray(d.target_ids) && d.target_ids.length) {
+    const total = Number(d.target_ids_count || d.target_ids.length);
+    const shown = d.target_ids.slice(0, 3).join(', ');
+    parts.push(`→ ${shown}${total > 3 ? ` … (${total})` : ''}`);
+  }
   const sent = [...(body._sent || []), ...((d.note || {})._sent || [])];
   if (sent.length) parts.push(`+ ${sent.join(', ')}`);
   return parts.join(' · ');

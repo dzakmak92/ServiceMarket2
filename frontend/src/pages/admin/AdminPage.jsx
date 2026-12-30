@@ -21,7 +21,7 @@ import AdminPrivacyRequests from './tabs/AdminPrivacyRequests';
 import AdminPakete from './tabs/AdminPakete';
 import AdminOutreach from './tabs/AdminOutreach';
 import AdminPlans from './tabs/AdminPlans';
-import AdminSecurity, { MfaStepUp } from './tabs/AdminSecurity';
+import AdminSecurity, { MfaStepUp, MfaStatusError } from './tabs/AdminSecurity';
 import AdminProtokoll from './tabs/AdminProtokoll';
 
 /* Admin-Einstellungen, in the "Baustelle mit Akte" design (screens 24–24d):
@@ -118,13 +118,16 @@ export default function AdminPage() {
     } catch { /* noop */ }
   }, []);
 
+  /* A failed status load is not "no two-factor": it is kept as an error,
+     the sections stay closed and the admin can try again. */
   const loadMfa = useCallback(async () => {
     try {
       const { data } = await api.get('/api/auth/mfa/status');
       setMfa(data);
       return data;
-    } catch { setMfa({}); return null; }
+    } catch { setMfa({ error: true }); return null; }
   }, []);
+  const retryMfa = useCallback(() => { setMfa(null); loadMfa(); }, [loadMfa]);
 
   useEffect(() => { fetchAdminNotifs(); loadCounts(); loadMfa(); }, [fetchAdminNotifs, loadCounts, loadMfa]);
 
@@ -240,7 +243,8 @@ export default function AdminPage() {
         </nav>
 
         <div className="adm-panel" data-testid={`admin-section-${section}`}>
-          {mfa === null ? <Loading /> : gate === 'step_up' ? <MfaStepUp onDone={mfaChanged} t={t} /> : (
+          {mfa === null ? <Loading /> : gate === 'error' ? <MfaStatusError onRetry={retryMfa} t={t} />
+            : gate === 'step_up' ? <MfaStepUp onDone={mfaChanged} t={t} /> : (
           <>
           {section === 'overview' && <AdminOverview flash={flash} go={go} />}
           {section === 'trades' && <AdminTrades flash={flash} focusDocs={params.get('tab') === 'verifications'} />}

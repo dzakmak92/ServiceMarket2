@@ -33,7 +33,7 @@ const api = axios.create({
    after it, instead of racing five rotations of the same refresh token. */
 const NO_REFRESH = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh',
   '/api/auth/logout', '/api/auth/forgot-password', '/api/auth/reset-password',
-  '/api/auth/mfa/'];
+  '/api/auth/mfa/login'];
 // 401 reasons a fresh access token can cure. "Session ended" (password
 // changed, logged out everywhere) and a ban cannot, so those skip the call.
 const REFRESHABLE = new Set(['Not authenticated', 'Token expired', 'Invalid token']);

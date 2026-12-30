@@ -71,6 +71,29 @@ ok('details line', () => {
   assert.equal(m.detailsLine(null), '');
 });
 
+ok('a bulk change shows its first ids and the count', () => {
+  const ids = ['a1', 'a2', 'a3', 'a4'];
+  assert.equal(m.detailsLine({ body: { ids: { count: 250 }, status: 'do_not_contact', _undeclared: 1 },
+    target_ids: ids, target_ids_count: 250 }), 'ids={"count":250} · status=do_not_contact · → a1, a2, a3 … (250)');
+  assert.equal(m.detailsLine({ target_ids: ['b1', 'b2'] }), '→ b1, b2');
+  assert.equal(m.detailsLine({ details_dropped: true }), 'details_dropped=true');
+});
+
+ok('a failed status load is an error, not "no two-factor"', () => {
+  assert.equal(m.adminGate({ error: true }), 'error');
+  assert.equal(m.mfaUnavailableKey({ available: false, is_admin: true, server_ready: false }), 'w3a_not_ready');
+  assert.equal(m.mfaUnavailableKey({ available: false, is_admin: false, server_ready: false }), 'w3a_unavailable');
+  assert.equal(m.mfaUnavailableKey({ available: false }), 'w3a_unavailable');
+});
+
+ok('long digit input is not cut (pasted recovery codes)', () => {
+  assert.equal(m.cleanLoginCode('1234567'), '1234567');
+  assert.equal(m.cleanLoginCode('12345-67'), '12345-67');
+  assert.equal(m.cleanLoginCode('12345-67ABC'), '12345-67ABC');
+  assert.equal(m.cleanLoginCode('12 34 56'), '123456');
+  assert.ok(!m.codeReady('1234567'));
+});
+
 ok('audit time in Vienna', () => {
   assert.equal(m.auditTime('2026-07-01T10:05:00Z'), '01.07.2026, 12:05');
   assert.equal(m.auditTime(''), '');

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Download, KeyRound, Loader2, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { Download, KeyRound, Loader2, RefreshCw, ShieldCheck, ShieldAlert } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
 import { ACard, AdmHead, ATag, FRow, Loading } from '../ui';
-import { cleanLoginCode, cleanTotp, codeReady, recoveryText } from '../security';
+import { cleanLoginCode, cleanTotp, codeReady, mfaUnavailableKey, recoveryText } from '../security';
 
 /* Sicherheit (W3-ADMINSEC): the admin's own two-factor login.
    Set-up shows the secret, the otpauth link and its QR code; the first code
@@ -46,6 +46,19 @@ export function RecoveryCodes({ codes, onDone, t }) {
           {t('w3a_codes_saved')}
         </button>
       </div>
+    </ACard>
+  );
+}
+
+/** The two-factor status could not be loaded (network, server error): say
+ *  so, keep the sections closed, offer to try again. */
+export function MfaStatusError({ onRetry, t }) {
+  return (
+    <ACard title={t('w3a_card_title')} testid="mfa-status-error">
+      <p className="errbox mb-3" role="alert">{t('w3a_status_error')}</p>
+      <button type="button" className="admin-btn admin-btn-sm" onClick={onRetry} data-testid="mfa-status-retry">
+        <RefreshCw size={13} />{t('w3a_retry')}
+      </button>
     </ACard>
   );
 }
@@ -148,7 +161,9 @@ export default function AdminSecurity({ status, reload, flash }) {
                ? <ATag tone="ok" testid="mfa-state"><ShieldCheck size={12} className="inline mr-1" />{t('w3a_on')}</ATag>
                : <ATag tone={status.required ? 'bad' : 'muted'} testid="mfa-state">{t('w3a_off')}</ATag>}>
         {!status.available ? (
-          <p className="meta" data-testid="mfa-unavailable">{t('w3a_unavailable')}</p>
+          <p className="meta" data-testid="mfa-unavailable">
+            {t(mfaUnavailableKey(status))}
+          </p>
         ) : !status.enabled ? (
           !setup ? (
             <div className="flex items-start gap-3 flex-wrap">
