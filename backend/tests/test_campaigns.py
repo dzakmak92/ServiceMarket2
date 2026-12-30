@@ -3,8 +3,10 @@
 Every step is decided per business (services.campaigns.decide) with the
 Prospector's own contact rules (prospector_routes.channels). These tests pin
 the rules the owner set in Mein Katalog › Outreach: the letter is the first
-contact; e-mail only with recorded consent; a call in Austria only with
-consent; nothing at all after an objection.
+contact; e-mail only when the owner switched it on, with recorded consent,
+and only to the consented address; a call only with consent, in Austria and
+in Germany, unless presumed consent for German businesses is switched on;
+nothing at all after an objection.
 """
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -36,11 +38,18 @@ def step(n=1, channel="letter", day=0, audience="all", enabled=True):
     return {"n": n, "channel": channel, "day_offset": day, "audience": audience, "enabled": enabled}
 
 
-def decide(st, r=None, p=None, *, today=DAY0, done=(), demo=True, start=START, end_on=cmp.END_OPTIONS):
+def decide(st, r=None, p=None, *, today=DAY0, done=(), demo=True, start=START, end_on=cmp.END_OPTIONS,
+           email_on=True, presumed=False):
     p = p or biz()
     r = r or rec()
-    return cmp.decide(step=st, rec=r, prospect=p, rules=channels(p), end_on=end_on, today=today,
-                      start_at=start, done_steps=set(done), has_demo=demo, country=p["country"])
+    return cmp.decide(step=st, rec=r, prospect=p, rules=channels(p, presumed), end_on=end_on, today=today,
+                      start_at=start, done_steps=set(done), has_demo=demo, country=p["country"],
+                      email_enabled=email_on)
+
+
+def consented(**kw):
+    """A business that ticked e-mail consent for its stored address."""
+    return biz(consent_email_at=START, email_consent_address="office@huber.example", **kw)
 
 
 # ── Who gets which step ────────────────────────────────────────────────
@@ -68,32 +77,65 @@ def test_no_start_means_later():
     assert decide(step(), start=None)["state"] == "later"
 
 
+def test_email_is_off_unless_the_owner_switches_it_on():
+    st = step(channel="email")
+    # Even with consent and its address: the default is no campaign e-mail.
+    assert decide(st, p=consented(), email_on=False) == {"state": "skip", "reason": "email_off"}
+    assert cmp.decide(step=st, rec=rec(), prospect=consented(), rules=channels(consented()),
+                      end_on=cmp.END_OPTIONS, today=DAY0, start_at=START, done_steps=set(),
+                      has_demo=True)["reason"] == "email_off"
+    assert decide(st, p=consented())["state"] == "due"
+
+
 def test_email_needs_consent_in_austria_and_germany():
     st = step(channel="email")
     assert decide(st) == {"state": "skip", "reason": "at_email"}
     assert decide(st, p=biz(country="DE")) == {"state": "skip", "reason": "de_email"}
-    assert decide(st, p=biz(consent_email_at=START))["state"] == "due"
+    assert decide(st, p=consented())["state"] == "due"
 
 
-def test_email_with_consent_still_needs_an_address():
-    assert decide(step(channel="email"), p=biz(consent_email_at=START, email=None))["reason"] == "no_email"
+def test_email_goes_only_to_the_consented_address():
+    st = step(channel="email")
+    # Consent recorded before addresses were kept: nobody knows for which one.
+    assert decide(st, p=biz(consent_email_at=START))["reason"] == "no_consent_address"
+    # The stored address differs from the consented one: the consented one wins.
+    p = consented(email="info@other.example")
+    assert decide(st, p=p)["state"] == "due"
+    assert cmp.email_to(p) == "office@huber.example"
+    # No stored address at all, but a consented one: that is where it goes.
+    assert cmp.email_to(consented(email=None)) == "office@huber.example"
+    assert cmp.email_to(biz(email_consent_address="office@huber.example")) is None   # no consent
 
 
 def test_email_does_not_wait_for_a_preview_page():
-    assert decide(step(channel="email"), p=biz(consent_email_at=START), demo=False)["state"] == "due"
+    assert decide(step(channel="email"), p=consented(), demo=False)["state"] == "due"
 
 
 def test_cold_call_rule_per_country():
     st = step(n=3, channel="call", day=21, audience="no_reply")
     later = DAY0 + timedelta(days=21)
     assert decide(st, today=later) == {"state": "skip", "reason": "at_phone"}
-    assert decide(st, p=biz(country="DE"), today=later)["state"] == "due"
-    assert decide(st, p=biz(consent_phone_at=START), today=later)["state"] == "due"
+    # Germany: consent like Austria, by default.
+    assert decide(st, p=biz(country="DE"), today=later) == {"state": "skip", "reason": "de_phone_consent"}
+    assert decide(st, p=biz(consent_phone_at=START), today=later) == {"state": "due", "reason": "due"}
+    assert decide(st, p=biz(country="DE", consent_phone_at=START), today=later) == {"state": "due", "reason": "due"}
+
+
+def test_presumed_consent_for_german_calls_only_when_switched_on():
+    st = step(n=3, channel="call", day=21, audience="no_reply")
+    later = DAY0 + timedelta(days=21)
+    d = decide(st, p=biz(country="DE"), today=later, presumed=True)
+    assert d == {"state": "due", "reason": "due", "basis": "presumed"}
+    # The setting is about Germany: Austria still needs consent.
+    assert decide(st, today=later, presumed=True)["reason"] == "at_phone"
+    # With consent on record the call does not rest on presumed consent.
+    assert "basis" not in decide(st, p=biz(country="DE", consent_phone_at=START), today=later, presumed=True)
 
 
 def test_call_needs_a_number():
     st = step(channel="call")
-    assert decide(st, p=biz(country="DE", phone=None))["reason"] == "no_phone"
+    assert decide(st, p=biz(country="DE", phone=None), presumed=True)["reason"] == "no_phone"
+    assert decide(st, p=biz(consent_phone_at=START, phone=None))["reason"] == "no_phone"
 
 
 def test_business_that_asked_for_a_call_back_may_be_called():
@@ -118,7 +160,7 @@ def test_audiences():
     assert decide(post)["state"] == "due"
     assert decide(post, r=rec(visits=1)) == {"state": "skip", "reason": "visited"}
     call = step(n=3, channel="call", audience="no_reply")
-    de = biz(country="DE")
+    de = biz(country="DE", consent_phone_at=START)
     assert decide(call, p=de)["state"] == "due"
     assert decide(call, p=de, r=rec(replied_at=START))["reason"] == "answered"
     assert decide(call, p=de, r=rec(state="callback", callback_at=START))["reason"] == "answered"

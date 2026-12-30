@@ -553,20 +553,23 @@ async def purge_due(request: Request):
 
     await step("calculator_hits", calculator_hits_purge)
 
-    # Kampagnen: e-mail steps that came due (only to businesses with recorded
-    # consent, only with a mail provider). The owner's own visits to the
-    # campaign pages run the same, so this is the catch-up for quiet days.
+    # Kampagnen: e-mail steps that came due (only with the owner's switch on,
+    # only to the address a business consented for, only with a mail
+    # provider). The only automatic run: reading a page never sends. As the
+    # nightly run it sends the steps of the day it runs on without waiting
+    # for their send time, so nothing goes out a day late.
     async def campaign_tick():
         from db import pg
         if not await pg.fetchval("select to_regclass('campaigns') is not null"):
             return {}
         from routes import campaign_routes
-        res = await campaign_routes.tick()
+        res = await campaign_routes.tick(nightly=True)
         # The salted address hash only serves the public form's hourly limit.
         cleared = await pg.fetchval(
             "with u as (update campaign_events set ip_hash = null where ip_hash is not null "
             "and created_at < now() - interval '2 days' returning 1) select count(*) from u")
-        return {"campaign_emails_sent": res.get("sent", 0), "campaign_ip_hashes_cleared": cleared}
+        return {"campaign_emails_sent": res.get("sent", 0), "campaign_emails_unclear": res.get("unclear", 0),
+                "campaign_ip_hashes_cleared": cleared}
 
     await step("campaign_tick", campaign_tick)
 

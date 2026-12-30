@@ -13,6 +13,7 @@ import './campaign-open.css';
  * Not indexed; the owner's own visit is not counted.
  */
 const OPEN = '/api/campaign-open';
+const DEMO_SANDBOX = 'allow-scripts allow-forms allow-popups';
 
 function useNoindex() {
   useEffect(() => {
@@ -79,8 +80,12 @@ function Preview({ code, info }) {
       <div className="vgrid">
         <section className="vframe" aria-label="Website-Vorschau">
           {info.demo ? (
+            /* The demo's own scripts run (its instant price, its menu), but
+               without allow-same-origin the frame has an opaque origin: no
+               access to this page, the app's cookies or its API. The demo's
+               response sets the same sandbox as its CSP. */
             <iframe title={`Vorschau ${info.business}`} src={`${OPEN}/${encodeURIComponent(code)}/demo`}
-              sandbox="allow-same-origin" referrerPolicy="no-referrer" loading="lazy" />
+              sandbox={DEMO_SANDBOX} referrerPolicy="no-referrer" loading="lazy" />
           ) : <div className="vnodemo"><p>Die Vorschau wird gerade vorbereitet. Fordern Sie trotzdem gerne einen Rückruf an.</p></div>}
           <p className="vfine">Ein Entwurf aus öffentlich verfügbaren Angaben zu Ihrem Betrieb. Er ist nicht veröffentlicht und nur über diesen Link erreichbar.</p>
         </section>

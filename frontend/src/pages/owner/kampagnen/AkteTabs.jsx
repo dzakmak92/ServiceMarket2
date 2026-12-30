@@ -9,7 +9,7 @@ import api from '../../../api/client';
 import {
   API, AUDIENCE, CHANNEL, END_OPTIONS, PROBLEM, errText, fmtDate, fmtDateTime, fmtDay, fromLocalInput, nextStart, pl, toLocalInput,
 } from './lib';
-import { Field, Modal, SenderDialog, Seg, Tag } from './parts';
+import { Field, Modal, RulesBox, SenderDialog, Seg, Tag } from './parts';
 
 const ICON = { letter: FileText, postcard: Postcard, email: Mail, call: Phone };
 const CHP = { letter: 'brief', postcard: 'brief', email: 'mail', call: 'call' };
@@ -151,7 +151,9 @@ function Preview({ pv, rec, channel }) {
       {channel === 'email' && (
         <div className="mh">
           <div><span>Von</span>{pv.from || '–'}</div>
-          <div><span>An</span>{rec.email || <i className="mut">keine E-Mail-Adresse</i>}</div>
+          <div><span>Antwort an</span>{pv.reply_to || <i className="mut">kein Absender-E-Mail eingetragen</i>}</div>
+          <div><span>An</span>{pv.to || <i className="mut">keine Adresse mit Einwilligung – geht an niemanden</i>}</div>
+          {!pv.email_enabled && <div><span>Versand</span><i className="mut">E-Mail-Versand für Kampagnen ist ausgeschaltet</i></div>}
           <div><span>Betreff</span><b>{pv.subject}</b></div>
         </div>
       )}
@@ -188,7 +190,10 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
     try { const { data } = await api.patch(`${API}/${c.id}`, { end_on: end }); setData(data); } catch (e) { toast.error(errText(e)); }
   };
   const who = (s) => {
-    if (s.channel === 'email') return d.mailer ? ['automatisch', `ab ${String(s.send_time).slice(0, 5)} Uhr, Werktag`] : ['nicht eingerichtet', 'E-Mail-Versand fehlt auf dem Server'];
+    if (s.channel === 'email') {
+      if (!d.email_enabled) return ['ausgeschaltet', 'E-Mail-Versand ist in den Regeln aus'];
+      return d.mailer ? ['automatisch', `in der Nacht des Tages (gegen 4–5 Uhr) oder mit „E-Mails jetzt senden“ ab ${String(s.send_time).slice(0, 5)} Uhr`] : ['nicht eingerichtet', 'E-Mail-Versand fehlt auf dem Server'];
+    }
     if (s.channel === 'call') return ['Sie rufen an', 'erscheint unter „Zu tun“'];
     return ['Sie drucken', 'und geben ihn in die Post'];
   };
@@ -250,7 +255,8 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
           <dl className="okkv">
             <dt>Start</dt><dd>{c.start_at ? fmtDateTime(c.start_at) : '–'}</dd>
             <dt>Absender</dt><dd>{d.settings_ok ? 'eingetragen' : <span style={{ color: 'var(--bad)' }}>fehlt</span>} · <button type="button" className="btn quiet sm" style={{ height: 22, padding: '0 4px' }} onClick={() => setSender(true)}>ändern</button></dd>
-            <dt>E-Mail-Versand</dt><dd>{d.mailer ? 'eingerichtet' : 'nicht eingerichtet – E-Mail-Schritte warten'}</dd>
+            <dt>E-Mail-Versand</dt><dd>{!d.email_enabled ? 'ausgeschaltet – E-Mail-Schritte werden übersprungen' : d.mailer ? 'eingeschaltet' : 'eingeschaltet, aber auf dem Server nicht eingerichtet – E-Mail-Schritte warten'}</dd>
+            <dt>Anrufe Deutschland</dt><dd>{d.de_presumed_phone ? 'mutmaßliche Einwilligung zählt (mit Anlass im Protokoll)' : 'nur mit Einwilligung'}</dd>
             <dt>Antworten</dt><dd>Rückruf-Formular auf der Vorschau-Seite · Sie bekommen eine Benachrichtigung</dd>
             <dt>Vorschau-Seiten</dt><dd>online, solange sie im Prospector liegen (60 Tage ab Hochladen)</dd>
           </dl></div>
@@ -263,8 +269,9 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
             <label className="check"><input type="checkbox" checked disabled /> <span>Widerspruch <small>immer</small></span></label>
           </div></div>
       </div>
+      <RulesBox d={d} onChanged={onChanged} />
       <div className="sperr"><Ban className="i s16" /><span><b>Sperrliste</b> · vor jedem Schritt und vor jedem Druck abgeglichen. Betriebe mit Widerspruch werden nie kontaktiert – in keiner Kampagne.</span></div>
-      <p className="lgnote">Erstkontakt per adressiertem Brief. E-Mail nur mit Einwilligung (AT § 174 TKG, DE § 7 UWG); Anrufe in Österreich nur mit Einwilligung, in Deutschland nur bei vermuteter Einwilligung. Jeder Brief trägt den Hinweis nach Art. 14 und Art. 21 DSGVO mit dem Widerspruchs-Link.</p>
+      <p className="lgnote">Erstkontakt per adressiertem Brief. E-Mail nur, wenn Sie den E-Mail-Versand einschalten, und dann nur mit Einwilligung (AT § 174 TKG, DE § 7 UWG) an die Adresse, für die sie erteilt wurde. Anrufe nur mit Einwilligung – in Österreich und in Deutschland; mutmaßliche Einwilligung bei deutschen Betrieben nur, wenn Sie sie einschalten, und jeder solche Anruf wird mit seinem Anlass protokolliert. Jeder Brief trägt den Hinweis nach Art. 14 und Art. 21 DSGVO mit dem Widerspruchs-Link.</p>
       {edit && <StepDialog step={edit} steps={steps} templates={templates} onClose={() => setEdit(null)}
         onSave={async (s) => {
           const list = s.n == null ? [...steps, s] : steps.map((x) => (x.n === s.n ? s : x));
@@ -278,8 +285,8 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
 
 export function StepCounts({ s }) {
   const c = s.counts || {};
-  const parts = [['done', 'erledigt'], ['due', 'fällig'], ['wait', 'warten auf Vorschau'], ['later', 'später'], ['skip', 'übersprungen'],
-    ['ended', 'beendet'], ['blocked', 'gesperrt']].filter(([k]) => c[k]);
+  const parts = [['done', 'erledigt'], ['unclear', 'Versand unklar'], ['due', 'fällig'], ['wait', 'warten auf Vorschau'], ['later', 'später'],
+    ['skip', 'übersprungen'], ['ended', 'beendet'], ['blocked', 'gesperrt']].filter(([k]) => c[k]);
   return <span className="okstepcnt">{parts.map(([k, l]) => <span key={k}><b>{c[k]}</b> {l}</span>)}</span>;
 }
 
@@ -341,7 +348,7 @@ function StepDialog({ step, templates, onClose, onSave }) {
           <option value="">keine</option>{mine.filter((t) => t.id !== s.template_id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
         <Field label="An wen" htmlFor="st-a"><select id="st-a" value={s.audience} onChange={set('audience')}>
           {Object.entries(AUDIENCE).map(([k, v]) => <option key={k} value={k}>{v[1]}</option>)}</select></Field>
-        {s.channel === 'email' && <Field label="Uhrzeit" htmlFor="st-h"><input id="st-h" type="time" value={s.send_time} onChange={set('send_time')} /></Field>}
+        {s.channel === 'email' && <Field label="Uhrzeit" htmlFor="st-h" hint="Gilt für „E-Mails jetzt senden“. Der nächtliche Lauf sendet die Schritte des Tages gegen 4–5 Uhr."><input id="st-h" type="time" value={s.send_time} onChange={set('send_time')} /></Field>}
         <label className="check"><input type="checkbox" checked={s.enabled !== false} onChange={set('enabled')} /> <span>eingeschaltet</span></label>
         <p className="cap">{s.channel === 'email' ? 'Geht nur an Betriebe mit Einwilligung für E-Mail.' : s.channel === 'call' ? 'Erscheint nur bei Betrieben, bei denen der Anruf erlaubt ist (Österreich: mit Einwilligung).' : 'Geht an alle mit Postanschrift und Vorschau-Seite – außer bei Widerspruch.'}</p>
       </div>
