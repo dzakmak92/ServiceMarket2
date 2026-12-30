@@ -9,6 +9,7 @@ Owner API (require_admin), prefix /api/campaigns:
   GET    /templates                  texts per channel, with use and A/B figures
   POST   /templates · PATCH /templates/{tid} · POST /templates/{tid}/copy · DELETE /templates/{tid}
   GET    /variables                  the {{variables}} a text can use
+  GET    /email-backlog              what switching e-mail on would send at once (sends nothing)
   POST   /tick                       run due e-mail steps now (also nightly, see privacy_pg_routes;
                                      never from a GET)
   GET    /{cid}                      the file: steps (dates, per-step counts), recipients, figures
@@ -21,6 +22,7 @@ Owner API (require_admin), prefix /api/campaigns:
   DELETE /{cid}/recipients/{rid}     a draft drops the row; a started campaign marks it removed
   POST   /{cid}/recipients/{rid}/events   {kind call|note|reply|returned, outcome?, body?, step_n?}
   POST   /{cid}/recipients/{rid}/invite   invite link for the business (Prospector's invite), logged here
+  POST   /{cid}/recipients/{rid}/email/{n} {action confirm|release}: an e-mail whose sending is unclear
   GET    /{cid}/preview?rid=&template_id=  a text filled in for one business
   GET    /{cid}/print?step=&rids=    printable letters/postcards (A4/A6, QR code)
   POST   /{cid}/steps/{n}/printed    {recipient_ids}: the batch went in the post
@@ -49,6 +51,7 @@ import io
 import logging
 import os
 from datetime import date, datetime, time, timedelta, timezone
+from time import monotonic
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -235,13 +238,20 @@ async def put_settings(body: SettingsIn, admin: dict = Depends(require_admin)):
             + ", ".join(f"${i}" for i in range(1, len(cols) + 1))
             + f") on conflict (id) do update set {sets}, updated_at = now()", *args)
     # A switch that changes what may be sent or called is the owner's
-    # decision: it lands in the log of every campaign that is still open.
+    # decision: it lands in the audit log, and in the log of every campaign
+    # that is still open.
     labels = {"email_enabled": ("E-Mail-Versand für Kampagnen", "eingeschaltet", "ausgeschaltet"),
               "de_presumed_phone": ("Mutmaßliche Einwilligung für Anrufe bei deutschen Betrieben",
                                     "eingeschaltet", "ausgeschaltet")}
     for k, v in sw.items():
         if bool(before.get(k)) != v:
             name, on, off = labels[k]
+            # The record that does not depend on an open campaign: the
+            # append-only audit log (migration 007).
+            await pg.execute(
+                "insert into audit_log (user_id, entity, action, detail) values ($1::uuid, 'campaign_settings', $2, "
+                "jsonb_build_object('setting', $3::text, 'from', $4::boolean, 'to', $5::boolean, 'text', $6::text))",
+                admin.get("id"), f"setting_{k}", k, bool(before.get(k)), v, f"{name} {on if v else off}")
             await pg.execute(
                 "insert into campaign_events (campaign_id, kind, outcome, body, created_by) "
                 "select id, 'campaign', $1, $2, $3::uuid from campaigns where status <> 'done'",
@@ -255,6 +265,30 @@ async def get_variables(_: dict = Depends(require_admin)):
     return {"variables": [{"name": v, "help": cmp.VARIABLE_HELP[v]} for v in cmp.VARIABLES],
             "prices": {"website": prices.get("website"), "solo_plus": prices.get("solo_plus")},
             "privacy_block": _privacy_block()}
+
+
+@router.get("/email-backlog")
+async def email_backlog(_: dict = Depends(require_admin)):
+    """What switching campaign e-mail on would start: the e-mail steps that
+    would be due at once in the running campaigns, and to how many
+    businesses. The switch's confirmation shows it, so a backlog (steps whose
+    day passed while e-mail was off) is no surprise. Sends nothing."""
+    settings = {**await _settings(), "email_enabled": True}
+    mails, businesses, camps = 0, set(), 0
+    for c in await pg.fetch("select c.*, c.id::text as id from campaigns c where c.status = 'running'"):
+        steps = [s for s in await _steps(c["id"]) if s["channel"] == "email" and s["enabled"]]
+        if not steps:
+            continue
+        recs, done, today = await _recipients(c["id"]), await _done(c["id"]), _today(c)
+        n = 0
+        for st in steps:
+            for r in recs:
+                if _decide(c, st, r, done, today, settings)["state"] == "due" and cmp.email_to(r):
+                    n += 1
+                    businesses.add(r["prospect_id"])
+        mails += n
+        camps += 1 if n else 0
+    return {"mails": mails, "businesses": len(businesses), "campaigns": camps}
 
 
 # ── Templates ──────────────────────────────────────────────────────────
@@ -502,6 +536,13 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
         "from campaign_events where campaign_id = $1::uuid and recipient_id is not null "
         "order by recipient_id, created_at desc", cid)}
     contacted = {rid for rid, s in done.items() if s}
+    # E-mails whose sending is unclear (a timeout, a run stopped half way):
+    # they count as done for sending, but the file says so and lets the
+    # owner decide (resolve_claim).
+    unclear = {(x["rid"], x["step_n"]) for x in await pg.fetch(
+        "select recipient_id::text as rid, step_n from campaign_events where campaign_id = $1::uuid "
+        "and kind = 'email_sent' and (outcome = 'unclear' or (outcome = 'sending' and created_at < now() - $2::interval))",
+        cid, STALE_CLAIM)}
     for s in steps:
         s["date"] = cmp.step_day(c.get("start_at"), s["day_offset"], c.get("country") or "AT")
         s["counts"] = {}
@@ -515,6 +556,8 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
         r["contacted"] = r["id"] in contacted
         for s in steps:
             d = _decide(c, s, r, done, today, settings)
+            if (r["id"], s["n"]) in unclear:
+                d = {"state": "unclear", "reason": "email_unclear"}
             r["steps"][s["n"]] = d
             s["counts"][d["state"]] = s["counts"].get(d["state"], 0) + 1
             if d["state"] == "due":
@@ -878,7 +921,13 @@ async def invite_recipient(cid: str, rid: str, request: Request, admin: dict = D
     await _campaign(cid)
     r = await _recipient(cid, rid)
     if r["do_not_contact"]:
-        raise HTTPException(409, "This business objected")
+        raise HTTPException(409, "Dieser Betrieb hat widersprochen – keine Einladung.")
+    if r.get("user_id"):
+        raise HTTPException(409, "Dieser Betrieb hat schon ein Konto.")
+    # Only for a business that showed interest (as the file offers it):
+    # asked for a call-back, has an appointment, or became a customer.
+    if r["state"] not in ("callback", "termin", "customer") and not r.get("termin_at"):
+        raise HTTPException(409, "Eine Einladung gibt es erst nach Rückrufwunsch, Termin oder Abschluss.")
     out = await pr.make_invite(r["prospect_id"], request, admin)
     until = out["expires_at"].astimezone(local_time.zone(r.get("country") or "AT"))
     await pg.execute(
@@ -1104,7 +1153,7 @@ async def export_csv(cid: str, _: dict = Depends(require_admin)):
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
     w.writerow(["Betrieb", "Ort", "Status", "Besuche", "Antwort", "Termin", "Telefon", "E-Mail",
-                "Einwilligung Telefon", "Einwilligung E-Mail"])
+                "Einwilligung Telefon", "Einwilligung E-Mail", "E-Mail mit Einwilligung"])
 
     def cell(v: Any) -> str:
         s = "" if v is None else str(v)
@@ -1116,28 +1165,105 @@ async def export_csv(cid: str, _: dict = Depends(require_admin)):
             r["replied_at"].date().isoformat() if r.get("replied_at") else "",
             r["termin_at"].isoformat(timespec="minutes") if r.get("termin_at") else "",
             r["phone"], r["email"], "ja" if r.get("consent_phone_at") else "",
-            "ja" if r.get("consent_email_at") else "")])
+            # An e-mail consent is for one address (migration 096): "ja" only
+            # with that address, which has its own column.
+            "ja" if cmp.email_to(r) else "", cmp.email_to(r) or "")])
     return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8", headers={
         **NOINDEX, "Content-Disposition": f'attachment; filename="kampagne-{c["code"]}.csv"'})
 
 
 # ── The automatic part: e-mail steps ───────────────────────────────────
 
-async def tick(cid: Optional[str] = None, site: Optional[str] = None) -> dict:
+# A claim still 'sending' after this long belongs to a run that was stopped
+# (the function's time limit, a crash): whether its mail went out is unclear.
+STALE_CLAIM = timedelta(minutes=10)
+# Resend keeps an idempotency key for 24 hours; a retry under the same key
+# within that time cannot deliver twice. A margin for clock and queue.
+IDEMPOTENT_FOR = timedelta(hours=20)
+# The nightly job and this tick share one serverless call with a time limit
+# (vercel.json maxDuration 60 s): no new send starts after this many seconds.
+TICK_BUDGET_S = 30.0
+
+
+async def _sendable(prospect_id: str, to: str) -> bool:
+    """Re-read right before a send: the business has not objected, its
+    consent is still for this address, and the address is not on the block
+    list (plain or hashed, the address or its domain)."""
+    return bool(await pg.fetchval(
+        "select p.consent_email_at is not null and not p.do_not_contact and p.status <> 'do_not_contact' "
+        "and lower(p.email_consent_address::text) = lower($2::text) "
+        "and not exists (select 1 from prospect_suppressions s "
+        "  join prospect_suppression_keys(null::text, null::text, null::text, $2::text, null::text[], p.country) k "
+        "    on k.kind = s.kind and k.value = s.value) "
+        "from prospects p where p.id = $1::uuid", prospect_id, to))
+
+
+async def _mailed_lately() -> dict[str, list[datetime]]:
+    """When each business last got a campaign e-mail (any campaign, sent or
+    possibly sent), for the rule: at most one campaign e-mail per business
+    and day."""
+    rows = await pg.fetch(
+        "select r.prospect_id::text as pid, e.created_at from campaign_events e "
+        "join campaign_recipients r on r.id = e.recipient_id "
+        "where e.kind = 'email_sent' and e.created_at > now() - interval '2 days'")
+    out: dict[str, list[datetime]] = {}
+    for x in rows:
+        out.setdefault(x["pid"], []).append(x["created_at"])
+    return out
+
+
+async def _finish_claim(claim: str, status: str, c: dict, r: dict, st_n: int, subject: str) -> bool:
+    """Record what a send came to. Returns whether it went out."""
+    if status == mailer.SENT:
+        async with pg.transaction() as con:
+            await con.execute(
+                "update campaign_events set outcome = 'sent', body = $2, created_at = now() "
+                "where id = $1::uuid", claim, f"E-Mail gesendet: {subject}")
+            await _prospect_log(con, r["prospect_id"], "email", "campaign_email",
+                                f"{c['name']}: E-Mail „{subject}“ (Schritt {st_n})", None, status="contacted")
+        return True
+    if status == mailer.UNCLEAR:
+        # It may have gone out: the claim stays, so nothing sends it again
+        # blindly. The next tick retries it under the same idempotency key
+        # where the provider has one; else the owner decides in the file.
+        await pg.execute(
+            "update campaign_events set outcome = 'unclear', body = $2 where id = $1::uuid",
+            claim, f"E-Mail-Versand unklar: {subject}")
+        return False
+    # Certainly not sent (refused, or no mailer): the claim goes, a later
+    # tick may try again.
+    await pg.execute("delete from campaign_events where id = $1::uuid and outcome in ('sending', 'unclear')", claim)
+    return False
+
+
+async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly: bool = False,
+               budget_s: float = TICK_BUDGET_S) -> dict:
     """Send the e-mail steps that are due, for every running campaign (or
-    one). Runs from the nightly job and from the owner's explicit POST /tick,
-    never from reading a page.
+    one). Runs from the nightly job (`nightly`) and from the owner's explicit
+    POST /tick, never from reading a page.
 
     Nothing goes out unless the owner switched campaign e-mail on and a mail
     provider is configured; then only to businesses with recorded consent,
     and only to the address that consent was given for (decide(),
-    email_to()). Replies go to the sender's address from the settings.
+    email_to()), re-checked against the block list right before each send.
+    Replies go to the sender's address from the settings.
+
+    When: a step's own day counts from its send time for the owner's run;
+    the nightly run (about 4–5 in the morning in Austria and Germany) sends
+    the steps of the day it runs on, so nothing goes out a day late. A
+    business gets at most one campaign e-mail per day: a backlog (e-mail
+    switched on late) goes out one step per day, not all at once.
 
     Each step goes to a business at most once, even with two ticks running
     at the same time: before sending, the tick claims the step with an
     `email_sent` row that a unique index allows once per business and step
-    (migration 096). Only the tick holding the claim sends. A failed send
-    gives the claim back, so a later tick can try again."""
+    (migration 096). Only the tick holding the claim sends, with the claim's
+    id as the provider's idempotency key. A definite refusal gives the claim
+    back; a send that may have gone out (timeout, 5xx, a run stopped half
+    way) keeps it as 'unclear': retried under the same key while the
+    provider honours it, otherwise shown in the file for the owner to
+    decide. No new send starts after `budget_s` seconds."""
+    started = monotonic()
     settings = await _settings()
     if not settings.get("email_enabled"):
         return {"sent": 0, "email_enabled": False, "mailer": mailer.configured()}
@@ -1146,33 +1272,76 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None) -> dict:
     site = site or (os.environ.get("FRONTEND_URL") or "").rstrip("/")
     if not site:
         return {"sent": 0, "email_enabled": True, "mailer": True, "error": "FRONTEND_URL not set"}
+    await pg.execute(
+        "update campaign_events set outcome = 'unclear', "
+        "body = replace(coalesce(body, ''), 'E-Mail wird gesendet:', 'E-Mail-Versand unklar:') "
+        "where kind = 'email_sent' and outcome = 'sending' and created_at < now() - $1::interval", STALE_CLAIM)
     cs = await pg.fetch("select c.*, c.id::text as id from campaigns c where c.status = 'running'"
                         + (" and c.id = $1::uuid" if cid else ""), *([cid] if cid else []))
     prices = await _prices()
     reply_to = mailer.clean_reply_to(settings.get("sender_email"))
-    sent = 0
+    lately = await _mailed_lately()
+    sent = unclear = 0
+    more = False
+
+    def out_of_time() -> bool:
+        return monotonic() - started > budget_s
+
     for c in cs:
+        if out_of_time():
+            more = True
+            break
         steps = [s for s in await _steps(c["id"]) if s["channel"] == "email" and s["enabled"]]
         if not steps:
             continue
         recs = await _recipients(c["id"])
+        by_id = {r["id"]: r for r in recs}
         done = await _done(c["id"])
         today = _today(c)
-        now_local = datetime.now(local_time.zone(c.get("country") or "AT"))
+        zone = local_time.zone(c.get("country") or "AT")
+        now_local = datetime.now(zone)
+
+        def mailed_today(pid: str) -> bool:
+            return any(t.astimezone(zone).date() == today for t in lately.get(pid, []))
+
+        # Retries of sends whose outcome was unclear, under the same key.
+        if mailer.idempotent():
+            for u in await pg.fetch(
+                    "select id::text as id, recipient_id::text as rid, step_n, template_id::text as tid "
+                    "from campaign_events where campaign_id = $1::uuid and kind = 'email_sent' "
+                    "and outcome = 'unclear' and created_at > now() - $2::interval", c["id"], IDEMPOTENT_FOR):
+                r = by_id.get(u["rid"])
+                to = cmp.email_to(r) if r else None
+                if out_of_time():
+                    more = True
+                    break
+                if not r or not to or not u["tid"] or not await _sendable(r["prospect_id"], to):
+                    continue
+                f = await _fill(r, await _template(u["tid"]), site, settings, prices)
+                status = await mailer.send_status(
+                    to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
+                    reply_to=reply_to, idempotency_key=u["id"])
+                if await _finish_claim(u["id"], status, c, r, u["step_n"], f["subject"] or c["name"]):
+                    sent += 1
         for st in steps:
-            if cmp.step_day(c.get("start_at"), st["day_offset"], c.get("country") or "AT") == today \
+            if not nightly and cmp.step_day(c.get("start_at"), st["day_offset"], c.get("country") or "AT") == today \
                     and now_local.time() < st["send_time"]:
                 continue
             for r in recs:
                 if _decide(c, st, r, done, today, settings)["state"] != "due":
                     continue
+                if mailed_today(r["prospect_id"]):
+                    continue      # one campaign e-mail per business and day
                 to = cmp.email_to(r)
                 tid = _template_for(st, r)
                 if not tid or not to:
                     continue
+                if out_of_time():
+                    more = True
+                    break
                 t = await _template(tid)
                 f = await _fill(r, t, site, settings, prices)
-                if f["missing"]:
+                if f["missing"] or not await _sendable(r["prospect_id"], to):
                     continue
                 claim = await pg.fetchval(
                     "insert into campaign_events (campaign_id, recipient_id, step_n, kind, channel, outcome, body, "
@@ -1182,30 +1351,64 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None) -> dict:
                 done.setdefault(r["id"], set()).add(st["n"])
                 if not claim:
                     continue      # another tick has it, or it went out already
+                lately.setdefault(r["prospect_id"], []).append(_now())
                 try:
-                    ok = await mailer.send(to=to, subject=f["subject"] or c["name"],
-                                           text=f"{f['body']}\n\n--\n{f['footer']}", reply_to=reply_to)
-                except Exception:  # noqa: BLE001 — treated as not sent
+                    status = await mailer.send_status(
+                        to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
+                        reply_to=reply_to, idempotency_key=claim)
+                except Exception:  # noqa: BLE001 — it may have gone out
                     logger.exception("campaign e-mail failed")
-                    ok = False
-                if not ok:
-                    await pg.execute("delete from campaign_events where id = $1::uuid and outcome = 'sending'", claim)
+                    status = mailer.UNCLEAR
+                if await _finish_claim(claim, status, c, r, st["n"], f["subject"] or c["name"]):
+                    sent += 1
+                elif status == mailer.UNCLEAR:
+                    unclear += 1
+                else:
                     done[r["id"]].discard(st["n"])
-                    continue
-                async with pg.transaction() as con:
-                    await con.execute(
-                        "update campaign_events set outcome = 'sent', body = $2, created_at = now() "
-                        "where id = $1::uuid", claim, f"E-Mail gesendet: {f['subject']}")
-                    await _prospect_log(con, r["prospect_id"], "email", "campaign_email",
-                                        f"{c['name']}: E-Mail „{f['subject']}“ (Schritt {st['n']})", None,
-                                        status="contacted")
-                sent += 1
-    return {"sent": sent, "email_enabled": True, "mailer": True}
+                    lately[r["prospect_id"]].pop()
+            if more:
+                break
+    return {"sent": sent, "unclear": unclear, "more": more, "email_enabled": True, "mailer": True}
 
 
 @router.post("/tick")
 async def run_tick(request: Request, _: dict = Depends(require_admin)):
     return await tick(site=_site(request))
+
+
+class ClaimIn(BaseModel):
+    action: str = Field(pattern="^(release|confirm)$")
+
+
+@router.post("/{cid}/recipients/{rid}/email/{n}")
+async def resolve_claim(cid: str, rid: str, n: int, body: ClaimIn, admin: dict = Depends(require_admin)):
+    """An e-mail whose sending is unclear, decided by the owner: `confirm`
+    (it arrived: counts as sent) or `release` (it did not: the next run
+    sends it again)."""
+    c = await _campaign(cid)
+    r = await _recipient(cid, rid)
+    claim = await pg.fetchrow(
+        "select id::text as id, body from campaign_events where campaign_id = $1::uuid and recipient_id = $2::uuid "
+        "and step_n = $3 and kind = 'email_sent' and outcome in ('unclear', 'sending') "
+        "and (outcome = 'unclear' or created_at < now() - $4::interval)", cid, rid, n, STALE_CLAIM)
+    if not claim:
+        raise HTTPException(404, "Kein E-Mail-Versand mit unklarem Ausgang für diesen Schritt")
+    subject = (claim["body"] or "").split(":", 1)[-1].strip()
+    async with pg.transaction() as con:
+        if body.action == "confirm":
+            await con.execute("update campaign_events set outcome = 'sent', body = $2 where id = $1::uuid",
+                              claim["id"], f"E-Mail gesendet (bestätigt): {subject}")
+            await _prospect_log(con, r["prospect_id"], "email", "campaign_email",
+                                f"{c['name']}: E-Mail „{subject}“ (Schritt {n}), Zustellung bestätigt",
+                                admin.get("id"), status="contacted")
+        else:
+            await con.execute("delete from campaign_events where id = $1::uuid", claim["id"])
+            await con.execute(
+                "insert into campaign_events (campaign_id, recipient_id, step_n, kind, outcome, body, created_by) "
+                "values ($1::uuid, $2::uuid, null, 'note', 'email_released', $3, $4::uuid)", cid, rid,
+                f"E-Mail „{subject}“ (Schritt {n}) nicht angekommen: wird beim nächsten Lauf erneut gesendet",
+                admin.get("id"))
+    return await get_campaign(cid, admin)
 
 
 # ── Public: the preview page a letter points to ────────────────────────
@@ -1306,11 +1509,19 @@ class CallbackIn(BaseModel):
     turnstile_token: Optional[str] = Field(default=None, max_length=4000)
 
 
-async def _limit(ip_hash: str, rid: str, per_ip_hour: int, per_code_day: int, kinds: tuple) -> None:
-    n_ip = await pg.fetchval(
+async def _limit(con, ip_hash: str, rid: str, per_ip_hour: int, per_code_day: int, kinds: tuple) -> None:
+    """The form's rate limit, inside the caller's transaction (`con`).
+
+    Two transaction locks (on the business's code, then on the address hash,
+    always in that order) make parallel requests count one after another:
+    each sees the rows the ones before it inserted, so a limit of 3 lets
+    exactly 3 through however many arrive at once."""
+    await con.execute("select pg_advisory_xact_lock(hashtextextended('campaign_form:' || $1, 0))", rid)
+    await con.execute("select pg_advisory_xact_lock(hashtextextended('campaign_form_ip:' || $1, 0))", ip_hash)
+    n_ip = await con.fetchval(
         "select count(*) from campaign_events where ip_hash = $1 and created_at > now() - interval '1 hour' "
         "and kind = any($2::text[])", ip_hash, list(kinds))
-    n_code = await pg.fetchval(
+    n_code = await con.fetchval(
         "select count(*) from campaign_events where recipient_id = $1::uuid and created_at > now() - interval '1 day' "
         "and kind = any($2::text[])", rid, list(kinds))
     if n_ip >= per_ip_hour or n_code >= per_code_day:
@@ -1338,7 +1549,6 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
         if not await verify_turnstile_token(body.turnstile_token or ""):
             raise HTTPException(400, "Die Sicherheitsprüfung ist fehlgeschlagen – bitte noch einmal versuchen.")
     ip_hash = _ip(request)
-    await _limit(ip_hash, r["id"], 10, 3, ("callback",))
     parts = [body.name.strip()]
     if phone:
         parts.append(f"Tel. {phone}")
@@ -1349,6 +1559,12 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
     note = " · ".join(parts) + (f" – {body.message.strip()}" if body.message and body.message.strip() else "")
     consent = []
     async with pg.transaction() as con:
+        await _limit(con, ip_hash, r["id"], 10, 3, ("callback",))
+        # One mail to the admins per business and hour; the in-app
+        # notification and the file carry every request.
+        mail_admins = not await con.fetchval(
+            "select exists (select 1 from campaign_events where recipient_id = $1::uuid and kind = 'callback' "
+            "and created_at > now() - interval '1 hour')", r["id"])
         await con.execute(
             "update campaign_recipients set state = case when state in ('active', 'unreachable') then 'callback' else state end, "
             "callback_at = now(), callback_note = $2, replied_at = coalesce(replied_at, now()), updated_at = now() "
@@ -1389,17 +1605,29 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
         link = f"/owner/kampagnen/{r['campaign_id']}?r={r['id']}"
         await con.execute(
             "insert into notifications (user_id, kind, title, body, link_to) "
-            "select id, 'campaign_callback', $1, $2, $3 from users "
-            "where role = 'admin' or lower(email::text) = any($4::text[])",
+            "select id, 'campaign_callback', $1, $2, $3 from users where " + _admin_users(4),
             f"Rückruf: {r['name']}", note[:500], link,
             [e.lower() for e in auth._admin_emails()])
-    # An answer to the admins' mail goes straight to the business: to the
-    # address it typed into the form, else the one stored for it.
-    await _mail_admins(f"Rückruf: {r['name']}",
-                       f"Rückruf angefordert über die Vorschau-Seite ({r['campaign_name']}):\n\n{note}\n\n"
-                       f"In der Kampagne öffnen: {_site(request)}{link}\n",
-                       reply_to=email or r.get("email"))
+    # The mail names the business and links to the file, nothing more: what
+    # the business typed stays in the database, where an objection erases
+    # it (it would not reach copies in mailboxes and the provider's logs).
+    # An answer to the mail goes straight to the business: to the address it
+    # typed into the form, else the one stored for it.
+    if mail_admins:
+        await _mail_admins(f"Rückruf: {r['name']}",
+                           f"{r['name']} hat über die Vorschau-Seite ({r['campaign_name']}) um einen Rückruf "
+                           f"gebeten.\n\nName, Telefon und Nachricht stehen in der Kampagne: {_site(request)}{link}\n",
+                           reply_to=email or r.get("email"))
     return Response(content=_json({"ok": True, "consent": consent}), media_type="application/json", headers=NOINDEX)
+
+
+# Who hears about a call-back: an admin, or an account on the admin list
+# whose address is verified (the same rule as auth: an unverified account
+# that merely registered the address is nobody's admin). Parameter n is
+# that list.
+def _admin_users(n: int) -> str:
+    return (f"deleted_at is null and (role = 'admin' "
+            f"or (is_email_verified and lower(email::text) = any(${n}::text[])))")
 
 
 async def _mail_admins(subject: str, text: str, *, reply_to: Optional[str] = None) -> int:
@@ -1410,8 +1638,7 @@ async def _mail_admins(subject: str, text: str, *, reply_to: Optional[str] = Non
     n = 0
     try:
         rows = await pg.fetch(
-            "select distinct email::text as email from users where deleted_at is null and email is not null "
-            "and (role = 'admin' or (is_email_verified and lower(email::text) = any($1::text[])))",
+            "select distinct email::text as email from users where email is not null and " + _admin_users(1),
             [e.lower() for e in auth._admin_emails()])
         for u in rows:
             if await mailer.send(to=u["email"], subject=subject, text=text, reply_to=reply_to):

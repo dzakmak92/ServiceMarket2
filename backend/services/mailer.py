@@ -57,6 +57,19 @@ def clean_reply_to(reply_to: Optional[str]) -> Optional[str]:
     return v
 
 
+# What a delivery attempt came to (send_status):
+SENT = "sent"          # the provider accepted the message
+REFUSED = "refused"    # it certainly did not go out (no connection, a 4xx, a refused recipient)
+UNCLEAR = "unclear"    # it may have gone out (a timeout after sending, a 5xx): do not simply retry
+OFF = "off"            # no mailer configured
+
+
+def idempotent() -> bool:
+    """Whether a retry under the same idempotency key cannot deliver twice
+    (Resend honours the key for 24 hours; SMTP has nothing like it)."""
+    return bool(os.environ.get("RESEND_API_KEY"))
+
+
 async def send(*, to: str, subject: str, text: str, reply_to: Optional[str] = None) -> bool:
     """Best-effort delivery. Returns whether it went out.
 
@@ -67,9 +80,18 @@ async def send(*, to: str, subject: str, text: str, reply_to: Optional[str] = No
     that address instead of the sending address. An address that does not
     look like one is left out, not sent.
     """
+    return await send_status(to=to, subject=subject, text=text, reply_to=reply_to) == SENT
+
+
+async def send_status(*, to: str, subject: str, text: str, reply_to: Optional[str] = None,
+                      idempotency_key: Optional[str] = None) -> str:
+    """Like send(), but says whether a failure was certain (REFUSED) or may
+    have delivered the message after all (UNCLEAR). A caller that must not
+    send twice keeps its record on UNCLEAR and retries only under the same
+    `idempotency_key` (sent to Resend as the Idempotency-Key header)."""
     rt = clean_reply_to(reply_to)
     if os.environ.get("RESEND_API_KEY"):
-        return await _send_resend(to=to, subject=subject, text=text, reply_to=rt)
+        return await _send_resend(to=to, subject=subject, text=text, reply_to=rt, idempotency_key=idempotency_key)
     if os.environ.get("SMTP_HOST"):
         return _send_smtp(to=to, subject=subject, text=text, reply_to=rt)
 
@@ -79,7 +101,7 @@ async def send(*, to: str, subject: str, text: str, reply_to: Optional[str] = No
     logger.warning(
         "No mailer configured (set RESEND_API_KEY or SMTP_HOST). "
         "Message NOT sent — subject %r.", subject)
-    return False
+    return OFF
 
 
 def resend_payload(*, to: str, subject: str, text: str, reply_to: Optional[str] = None) -> dict:
@@ -89,13 +111,17 @@ def resend_payload(*, to: str, subject: str, text: str, reply_to: Optional[str] 
     return out
 
 
-async def _send_resend(*, to: str, subject: str, text: str, reply_to: Optional[str] = None) -> bool:
+async def _send_resend(*, to: str, subject: str, text: str, reply_to: Optional[str] = None,
+                       idempotency_key: Optional[str] = None) -> str:
     import httpx
+    headers = {"Authorization": f"Bearer {os.environ['RESEND_API_KEY']}"}
+    if idempotency_key:
+        headers["Idempotency-Key"] = str(idempotency_key)[:256]
     try:
         async with httpx.AsyncClient(timeout=10) as client:
             r = await client.post(
                 "https://api.resend.com/emails",
-                headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY']}"},
+                headers=headers,
                 json=resend_payload(to=to, subject=subject, text=text, reply_to=reply_to),
             )
         if r.status_code >= 400:
@@ -107,11 +133,26 @@ async def _send_resend(*, to: str, subject: str, text: str, reply_to: Optional[s
             except ValueError:
                 name = ""
             logger.error("Resend refused the message (%s %s)", r.status_code, name)
-            return False
-        return True
-    except Exception as exc:  # noqa: BLE001 — delivery must never 500 the caller
+            return resend_outcome(r.status_code)
+        return SENT
+    except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+        # No connection: nothing reached the provider.
         logger.error("Resend request failed: %s", type(exc).__name__)
-        return False
+        return REFUSED
+    except Exception as exc:  # noqa: BLE001 — delivery must never 500 the caller
+        # A read timeout or a dropped connection after the request went out:
+        # Resend may have accepted the message.
+        logger.error("Resend request failed: %s", type(exc).__name__)
+        return UNCLEAR
+
+
+def resend_outcome(status: int) -> str:
+    """A Resend error status as REFUSED or UNCLEAR. A 4xx is a definite no,
+    except 408 (timed out, may have been processed) and 409 (the same
+    idempotency key is in flight or was used for other content)."""
+    if status in (408, 409) or status >= 500:
+        return UNCLEAR
+    return REFUSED
 
 
 def smtp_message(*, to: str, subject: str, text: str, reply_to: Optional[str] = None) -> EmailMessage:
@@ -125,7 +166,8 @@ def smtp_message(*, to: str, subject: str, text: str, reply_to: Optional[str] = 
     return msg
 
 
-def _send_smtp(*, to: str, subject: str, text: str, reply_to: Optional[str] = None) -> bool:
+def _send_smtp(*, to: str, subject: str, text: str, reply_to: Optional[str] = None) -> str:
+    stage = "connect"
     try:
         msg = smtp_message(to=to, subject=subject, text=text, reply_to=reply_to)
         host = os.environ["SMTP_HOST"]
@@ -136,10 +178,17 @@ def _send_smtp(*, to: str, subject: str, text: str, reply_to: Optional[str] = No
             user, password = os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASS")
             if user and password:
                 s.login(user, password)
+            stage = "transfer"
             s.send_message(msg)
-        return True
+            stage = "done"
+        return SENT
     except Exception as exc:  # noqa: BLE001
         # The type only: SMTPRecipientsRefused and friends spell out the
         # recipient's address in their text.
         logger.error("SMTP delivery failed: %s", type(exc).__name__)
-        return False
+        if stage == "done":
+            return SENT          # accepted; only closing the connection failed
+        if stage == "transfer" and not isinstance(
+                exc, (smtplib.SMTPRecipientsRefused, smtplib.SMTPSenderRefused, smtplib.SMTPDataError)):
+            return UNCLEAR       # lost during the transfer: the server may have queued it
+        return REFUSED
