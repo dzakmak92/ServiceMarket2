@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ToCampaignDialog from '../owner/kampagnen/ToCampaignDialog';
 import { toast } from 'sonner';
 import { Radar, ArrowLeft, RefreshCw, Plus, Search, KanbanSquare, CalendarClock, Download, ShieldCheck, Lock, MousePointerClick } from 'lucide-react';
 import api, { formatError } from '../../api/client';
@@ -46,7 +47,11 @@ const Fig = ({ label, value, sub, onClick, tone, testid }) => {
 export default function ProspectorPage() {
   const { t } = useLang();
   const wide = useWide();
-  const [tab, setTab] = useState('find');
+  /* ?tab= and ?p= open a tab or a business directly (links from Kampagnen). */
+  const [tab, setTab] = useState(() => {
+    const k = new URLSearchParams(window.location.search).get('tab');
+    return TABS.some(([key]) => key === k) ? k : 'find';
+  });
   // Desktop: the detail panel belongs to the Find tab, so leaving it lets go of
   // the open business instead of popping it up again as an overlay.
   const goTab = (k) => { if (k !== tab) setSelected(null); setTab(k); };
@@ -65,7 +70,8 @@ export default function ProspectorPage() {
   const [page, setPage] = useState(1);
   const [areaOnly, setAreaOnly] = useState(false);
   const [checked, setChecked] = useState([]);
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(() => new URLSearchParams(window.location.search).get('p'));
+  const [toCampaign, setToCampaign] = useState(false);
   const [flash, setFlash] = useState(0);
   const [flyTo, setFlyTo] = useState(null);
   const [views, setViews] = useState([]);
@@ -271,7 +277,9 @@ export default function ProspectorPage() {
         <option value="">{t('rsp_bulk_follow')}</option><option value="1">{t('rsp_fu_1')}</option><option value="3">{t('rsp_fu_3')}</option>
         <option value="7">{t('rsp_fu_7')}</option><option value="14">{t('rsp_fu_14')}</option><option value="clear">{t('rsp_fu_clear')}</option>
       </select>
+      <button type="button" className="q2" onClick={() => setToCampaign(true)} data-testid="bulk-campaign">Zur Kampagne</button>
       <button type="button" className="q2" onClick={() => setChecked([])} data-testid="bulk-clear">{t('rsp_unpick')}</button>
+      {toCampaign && <ToCampaignDialog ids={checked} onClose={() => setToCampaign(false)} />}
     </div>
   );
 

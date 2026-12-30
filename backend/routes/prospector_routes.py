@@ -949,6 +949,8 @@ class ProspectPatch(BaseModel):
     postal_code: Optional[str] = Field(default=None, max_length=10)
     city: Optional[str] = Field(default=None, max_length=120)
     region: Optional[str] = Field(default=None, max_length=60)
+    # The owner's name, for the salutation in campaign letters (migration 094).
+    owner_name: Optional[str] = Field(default=None, max_length=120)
 
 
 @router.patch("/{pid}")
@@ -1017,6 +1019,8 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
             merged["street"], merged["postal_code"], merged["city"]) or "–")))
     if "region" in data and _clean(data["region"]) != cur.get("region"):
         put("region", _clean(data["region"]))
+    if "owner_name" in data:
+        put("owner_name", _clean(data["owner_name"]))
     new_country = data.get("country")
     if new_country and new_country != cur["country"]:
         # The number carries the country (43/… or 49/…) and is unique per
@@ -1154,42 +1158,47 @@ async def erase_prospect(pid: str, body: EraseIn, admin: dict = Depends(require_
     the date and reason without naming anyone."""
     cur = await _load(pid)
     async with pg.transaction() as con:
-        group = await _erasure_group(con, cur)
-        entries: list[tuple[str, str]] = []
-        for r in group:
-            entries += guard.objection_entries(r)
-            entries += [("email", e.strip().lower()) for e in (r.get("emails") or []) if "@" in (e or "")]
-        entries = list(dict.fromkeys(entries))
-        ids = [r["id"] for r in group]
-        # Plaintext block-list rows for exactly these identifiers give way to
-        # their hashes: blocking keeps working, the address is no longer kept.
-        if entries:
-            await con.execute(
-                "delete from prospect_suppressions s using unnest($1::text[], $2::text[]) e(kind, value) "
-                "where s.kind = e.kind and s.value = e.value",
-                [k for k, _ in entries], [v for _, v in entries])
-        await con.execute("delete from prospects where id = any($1::uuid[])", ids)
-        label = f"Gelöscht (Art. 17) {cur.get('ref_code') or ''}".strip()
-        hashed = list(dict.fromkeys((k, guard.hashed(k, v)) for k, v in entries))
-        if hashed:
-            await con.execute(
-                "insert into prospect_suppressions (kind, value, reason) "
-                "select e.kind, e.value, $3 from unnest($1::text[], $2::text[]) e(kind, value) "
-                "on conflict (kind, value) do nothing",
-                [k for k, _ in hashed], [v for _, v in hashed], label)
-        reason = body.reason.strip()
-        for r in group:
-            await con.execute(
-                "insert into prospect_erasures (ref_code, reason, keys_hashed, erased_by) "
-                "values ($1, $2, $3, $4::uuid)",
-                r.get("ref_code"),
-                reason if r["id"] == cur["id"] else f"{reason} (Dublette von {cur.get('ref_code')})"[:500],
-                len(hashed) if r["id"] == cur["id"] else 0, admin.get("id"))
-        # Nothing with this business's name and postcode may survive.
-        if cur.get("postal_code") and await con.fetchval(
-                "select count(*) from prospects where name ilike $1 and postal_code = $2 and country = $3",
-                _exact_ilike(cur.get("name") or ""), cur["postal_code"], cur["country"]):
-            raise HTTPException(500, "Erasure incomplete – a row of this business is still stored")
+        return await erase_in(con, cur, body.reason.strip(), admin.get("id"))
+
+
+async def erase_in(con, cur: dict, reason: str, by: Optional[str]) -> dict:
+    """The erasure itself, inside the caller's transaction (`con`): also
+    used by a business's own objection through a campaign link."""
+    group = await _erasure_group(con, cur)
+    entries: list[tuple[str, str]] = []
+    for r in group:
+        entries += guard.objection_entries(r)
+        entries += [("email", e.strip().lower()) for e in (r.get("emails") or []) if "@" in (e or "")]
+    entries = list(dict.fromkeys(entries))
+    ids = [r["id"] for r in group]
+    # Plaintext block-list rows for exactly these identifiers give way to
+    # their hashes: blocking keeps working, the address is no longer kept.
+    if entries:
+        await con.execute(
+            "delete from prospect_suppressions s using unnest($1::text[], $2::text[]) e(kind, value) "
+            "where s.kind = e.kind and s.value = e.value",
+            [k for k, _ in entries], [v for _, v in entries])
+    await con.execute("delete from prospects where id = any($1::uuid[])", ids)
+    label = f"Gelöscht (Art. 17) {cur.get('ref_code') or ''}".strip()
+    hashed = list(dict.fromkeys((k, guard.hashed(k, v)) for k, v in entries))
+    if hashed:
+        await con.execute(
+            "insert into prospect_suppressions (kind, value, reason) "
+            "select e.kind, e.value, $3 from unnest($1::text[], $2::text[]) e(kind, value) "
+            "on conflict (kind, value) do nothing",
+            [k for k, _ in hashed], [v for _, v in hashed], label)
+    for r in group:
+        await con.execute(
+            "insert into prospect_erasures (ref_code, reason, keys_hashed, erased_by) "
+            "values ($1, $2, $3, $4::uuid)",
+            r.get("ref_code"),
+            reason if r["id"] == cur["id"] else f"{reason} (Dublette von {cur.get('ref_code')})"[:500],
+            len(hashed) if r["id"] == cur["id"] else 0, by)
+    # Nothing with this business's name and postcode may survive.
+    if cur.get("postal_code") and await con.fetchval(
+            "select count(*) from prospects where name ilike $1 and postal_code = $2 and country = $3",
+            _exact_ilike(cur.get("name") or ""), cur["postal_code"], cur["country"]):
+        raise HTTPException(500, "Erasure incomplete – a row of this business is still stored")
     return {"ok": True, "ref_code": cur.get("ref_code"), "keys_hashed": len(hashed),
             "erased": [r.get("ref_code") for r in group]}
 

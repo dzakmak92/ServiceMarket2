@@ -1,6 +1,6 @@
 import {
   Sun, Inbox, Calculator, FileText, ClipboardList, Layers, Repeat, Receipt, Users,
-  CalendarDays, Target, BookOpen, ShieldCheck,
+  CalendarDays, Target, BookOpen, ShieldCheck, Megaphone,
 } from 'lucide-react';
 
 /* The sidebar's menu, in the design's order, mapped onto the app's routes.
@@ -34,9 +34,9 @@ export const MAIN = [
   { key: 'kalender', to: '/schedule', icon: CalendarDays, label: 'side_calendar', match: (p) => p.startsWith('/schedule') },
 ];
 
-/* Kampagnen is in the design but has no route yet, so it is left out. */
 export const OWNER = [
   { key: 'prospector', to: '/prospector', icon: Target, label: 'side_prospector', match: (p) => p.startsWith('/prospector') },
+  { key: 'kampagnen', to: '/owner/kampagnen', icon: Megaphone, label: 'side_campaigns', match: (p) => p.startsWith('/owner/kampagnen') },
   { key: 'katalog', to: '/owner/katalog', icon: BookOpen, label: 'side_catalog', match: (p) => p.startsWith('/owner/katalog') },
   { key: 'admin', to: '/admin', icon: ShieldCheck, label: 'side_admin', match: (p) => p.startsWith('/admin') },
 ];

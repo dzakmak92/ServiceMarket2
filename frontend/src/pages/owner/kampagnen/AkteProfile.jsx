@@ -1,0 +1,229 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
+import {
+  AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Flag, MessageSquare, Phone, Star, X,
+} from 'lucide-react';
+import api from '../../../api/client';
+import { API, CHANNEL, HINT, REASON, STATE, consentTxt, errText, fmtDate, fmtDateTime, fromLocalInput, toLocalInput } from './lib';
+import { Field, Modal, Seg, Tag } from './parts';
+
+/* The right column of the campaign file: the selected business, what may be
+   done with it (from the Prospector's contact rules), each step for it, and
+   the actions the owner logs (call, answer, appointment, outcome). */
+
+export function recTag(r, draft) {
+  if (r.do_not_contact) return <Tag l="gesperrt" c="t-bad" />;
+  if (draft) return r.ready.state === 'ready' ? <Tag l="bereit" c="t-ok" /> : <Tag l="Hinweis" c="t-progress" />;
+  const s = STATE[r.state] || STATE.active;
+  return <Tag l={r.state === 'termin' && r.termin_at ? `Termin ${fmtDate(r.termin_at, { year: undefined })}` : s[0]} c={s[1]} />;
+}
+
+const scoreCls = (s) => (s == null ? 'bad' : s < 40 ? 'bad' : s < 60 ? 'warn' : 'ok');
+
+export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }) {
+  const c = d.campaign;
+  const draft = c.status === 'draft';
+  const closed = c.status === 'done';
+  const [act, setAct] = useState(null);
+  const [owner, setOwner] = useState(null);
+  const idx = list.findIndex((x) => x.id === r.id);
+  const url = `${site}/v/${r.code}`;
+  const saveOwner = async () => {
+    try {
+      await api.patch(`/api/prospector/${r.prospect_id}`, { owner_name: owner.trim() || null });
+      toast.success('Inhaber gespeichert');
+      setOwner(null);
+      onChanged();
+    } catch (e) { toast.error(errText(e)); }
+  };
+  const remove = async () => {
+    if (!window.confirm(`${r.name} aus der Kampagne entfernen?`)) return;
+    try { await api.delete(`${API}/${c.id}/recipients/${r.id}`); toast.success('Entfernt'); onChanged(); } catch (e) { toast.error(errText(e)); }
+  };
+  const phoneOk = r.rules.phone.allowed || r.state === 'callback';
+  const steps = d.steps;
+  return (
+    <>
+      <section className="akbox akp" data-testid="akte-profile">
+        <div className="akp-h">
+          <div className="tg">{recTag(r, draft)}
+            {r.consent_phone_at || r.consent_email_at ? <Tag l="Einwilligung: ja" c="t-ok" /> : null}
+            {list.length > 1 && (
+              <span className="rsw">
+                <button type="button" onClick={() => onStep(-1)} aria-label="Vorheriger Betrieb"><ChevronLeft className="i s16" /></button>
+                <span>{idx + 1} von {list.length}</span>
+                <button type="button" onClick={() => onStep(1)} aria-label="Nächster Betrieb"><ChevronRight className="i s16" /></button>
+              </span>
+            )}
+          </div>
+          <h3>{r.name}</h3>
+          <p className="meta">
+            {r.owner_name || <span className="wtx">Inhaber unbekannt</span>}{r.legal_form ? ` · ${r.legal_form}` : ''} · {r.city || '–'}
+            {!r.do_not_contact && (owner === null
+              ? <> · <button type="button" className="btn quiet sm" style={{ height: 22, padding: '0 4px' }} onClick={() => setOwner(r.owner_name || '')}>ändern</button></>
+              : null)}
+          </p>
+          {owner !== null && (
+            <div className="okacts" style={{ marginTop: 6 }}>
+              <input className="okin" style={{ flex: 1, minHeight: 32 }} value={owner} onChange={(e) => setOwner(e.target.value)} maxLength={120}
+                placeholder="Vor- und Nachname, für die Anrede" aria-label="Inhaber" onKeyDown={(e) => { if (e.key === 'Enter') saveOwner(); }} />
+              <button type="button" className="btn primary sm" onClick={saveOwner}>Speichern</button>
+              <button type="button" className="btn secondary sm" onClick={() => setOwner(null)}>Abbrechen</button>
+            </div>
+          )}
+          {!r.do_not_contact && !closed && (
+            <div className="akp-a">
+              <button className="btn secondary" type="button" disabled={draft || !r.phone || !phoneOk}
+                title={draft ? 'Ab dem Start' : !r.phone ? 'Keine Telefonnummer' : !phoneOk ? REASON[r.rules.phone.code] : ''}
+                onClick={() => setAct('call')} data-testid="act-call"><Phone className="i s16" />Anruf eintragen</button>
+              <button className="btn secondary" type="button" disabled={draft} onClick={() => setAct('reply')} data-testid="act-reply">
+                <MessageSquare className="i s16" />Antwort / Notiz</button>
+              <button className="btn secondary" type="button" disabled={draft} onClick={() => setAct('termin')} data-testid="act-termin">
+                <CalendarDays className="i s16" />Termin</button>
+              <button className="btn secondary" type="button" disabled={draft} onClick={() => setAct('outcome')} data-testid="act-outcome">
+                <Flag className="i s16" />Ergebnis</button>
+            </div>
+          )}
+        </div>
+        {r.do_not_contact && <div className="okbad" style={{ margin: '0 16px 12px' }}><AlertTriangle className="i s16" /><span>{HINT.objected}</span></div>}
+        {r.state === 'callback' && r.callback_note && (
+          <div className="okwarn" style={{ margin: '0 16px 12px' }}><Phone className="i s16" />
+            <span><b>Rückruf gewünscht</b> · {fmtDateTime(r.callback_at)}<br />{r.callback_note}</span></div>
+        )}
+        <dl className="akp-f">
+          <dt>Telefon</dt><dd className="num">{r.phone || <span className="mut">keine bekannt</span>}</dd>
+          <dt>E-Mail</dt><dd>{r.email || <span className="mut">keine bekannt</span>}</dd>
+          <dt>Adresse</dt><dd>{[r.street || r.address, [r.postal_code, r.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || <span className="mut">fehlt</span>}</dd>
+          <dt>Website</dt><dd>{r.website || r.web_score != null
+            ? <><span className={`note ${scoreCls(r.web_score)}`}>{r.web_score != null ? `${r.web_score} / 100` : 'keine'}</span>{r.web_label && <small>{r.web_label}</small>}</>
+            : <span className="note bad">keine</span>}</dd>
+          {r.rating != null && <><dt>Google</dt><dd><Star className="i s16" style={{ color: '#E0A526', verticalAlign: -3 }} /> {String(r.rating).replace('.', ',')} · {r.review_count || 0} Bewertungen</dd></>}
+          <dt>Quelle</dt><dd><small className="nm">{r.source || '–'}</small></dd>
+          <dt>Einwilligung</dt><dd><small>E-Mail: {consentTxt(r.consent_email_at)}<br />Telefon: {consentTxt(r.consent_phone_at)}</small></dd>
+          <dt>Erlaubt</dt><dd><small>
+            {['letter', 'email', 'phone'].map((k) => (
+              <span key={k} style={{ display: 'block' }}>
+                <span className={`okdot ${r.rules[k].allowed ? (r.rules[k].caution ? 'warn' : 'ok') : 'bad'}`} /> {k === 'letter' ? 'Brief' : k === 'email' ? 'E-Mail' : 'Anruf'}: {r.rules[k].allowed ? (r.rules[k].caution ? 'mit Vorsicht (vermutete Einwilligung, § 7 UWG)' : 'ja') : REASON[r.rules[k].code] || r.rules[k].why}
+              </span>
+            ))}</small></dd>
+        </dl>
+        {draft && r.ready.hints.length > 0 && !r.do_not_contact && (
+          <div className="akhint"><AlertTriangle className="i s16" /><span>{r.ready.hints.map((h) => HINT[h]).join(' · ')}</span></div>
+        )}
+        {!draft && !r.do_not_contact && r.state !== 'removed' && !closed && (
+          <div className="akp-k"><button className="btn quiet sm danger-q" type="button" onClick={remove}><X className="i s16" />Aus Kampagne entfernen</button></div>
+        )}
+        {draft && !r.do_not_contact && (
+          <div className="akp-k"><button className="btn quiet sm danger-q" type="button" onClick={remove} data-testid="remove-rec"><X className="i s16" />Aus Kampagne entfernen</button></div>
+        )}
+      </section>
+
+      <section className="akbox">
+        <div className="sl">Schritte für diesen Betrieb</div>
+        <ul className="vsteps tl2">
+          {steps.map((s) => {
+            const x = r.steps[s.n] || r.steps[String(s.n)] || {};
+            const cls = x.state === 'done' ? 'done' : x.state === 'due' ? 'now' : '';
+            return (
+              <li key={s.n} className={cls}><span className="d">{x.state === 'done' && <Check className="i" />}</span>
+                <span className="n"><b>Tag {s.day_offset} · {CHANNEL[s.channel].l}</b><small>{REASON[x.reason] || x.reason || ''}</small></span>
+                <span className="w">{s.date ? fmtDate(s.date, { year: undefined }) : ''}</span></li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="akbox akd">
+        <div className="sl">Vorschau-Seite</div>
+        {r.demo_id ? (
+          <>
+            <p className="meta">online bis {fmtDate(r.demo_until)} · {r.visits ? `${r.visits}× geöffnet, zuletzt ${fmtDateTime(r.last_visit_at)}` : 'noch nicht geöffnet'}</p>
+            <div className="okacts" style={{ marginTop: 8 }}>
+              <a className="btn secondary sm" href={url} target="_blank" rel="noreferrer"><ExternalLink className="i s16" />Ansehen</a>
+              <button className="btn secondary sm" type="button" onClick={() => { navigator.clipboard?.writeText(url); toast.success('Link kopiert'); }}>
+                <Copy className="i s16" />Link kopieren</button>
+            </div>
+            <p className="cap" style={{ marginTop: 6 }}>{url} · Ihr eigener Besuch wird nicht gezählt, solange Sie angemeldet sind.</p>
+          </>
+        ) : (
+          <p className="meta">Keine Vorschau-Seite. Briefe an diesen Betrieb warten, bis eine da ist.{' '}
+            <Link to={`/prospector?p=${r.prospect_id}`}>Im Prospector hochladen</Link></p>
+        )}
+        <p className="cap" style={{ marginTop: 8 }}><Link to={`/prospector?p=${r.prospect_id}`}>Im Prospector öffnen</Link></p>
+      </section>
+
+      {act && <ActionDialog mode={act} d={d} r={r} onClose={() => setAct(null)} onDone={() => { setAct(null); onChanged(); }} />}
+    </>
+  );
+}
+
+function ActionDialog({ mode, d, r, onClose, onDone }) {
+  const c = d.campaign;
+  const callStep = d.steps.find((s) => s.channel === 'call' && (r.steps[s.n] || r.steps[String(s.n)])?.state === 'due');
+  const [f, setF] = useState({ outcome: 'reached', kind: 'reply', body: '', at: toLocalInput(new Date(Date.now() + 2 * 864e5)), state: 'customer' });
+  const [busy, setBusy] = useState(false);
+  const run = async (fn) => {
+    setBusy(true);
+    try { await fn(); toast.success('Gespeichert'); onDone(); } catch (e) { toast.error(errText(e)); setBusy(false); }
+  };
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }));
+  let title; let body; let go;
+  if (mode === 'call') {
+    title = `Anruf bei ${r.name}`;
+    body = (
+      <div className="okform">
+        <p className="meta"><Phone className="i s16" style={{ verticalAlign: -3 }} /> {r.phone}{r.rules.phone.caution ? ' · Deutschland: nur mit konkretem Anlass anrufen (§ 7 UWG)' : ''}</p>
+        <Field label="Ergebnis"><Seg sm value={f.outcome} onChange={set('outcome')} label="Ergebnis"
+          items={[['reached', 'erreicht'], ['not_reached', 'nicht erreicht'], ['voicemail', 'Mailbox']]} /></Field>
+        <Field label="Notiz zum Gespräch" htmlFor="ad-b"><textarea id="ad-b" rows={3} value={f.body} onChange={set('body')} maxLength={5000}
+          placeholder="z. B. „Sohn macht die Website, nach dem 20. wieder melden“" /></Field>
+        <p className="cap">{callStep ? `Zählt als Schritt ${callStep.n} (Anruf).` : 'Kein Anruf-Schritt fällig – wird als zusätzlicher Anruf eingetragen.'} Ergebnis wie Termin oder Kein Interesse danach unter „Ergebnis“.</p>
+      </div>
+    );
+    go = () => api.post(`${API}/${c.id}/recipients/${r.id}/events`, { kind: 'call', outcome: f.outcome, body: f.body || null, step_n: callStep?.n || null });
+  } else if (mode === 'reply') {
+    title = `Antwort oder Notiz · ${r.name}`;
+    body = (
+      <div className="okform">
+        <Seg sm value={f.kind} onChange={set('kind')} label="Art"
+          items={[['reply', 'Antwort eingegangen'], ['note', 'Notiz'], ['returned', 'Brief kam zurück']]} />
+        <Field label="Text" htmlFor="ad-t"><textarea id="ad-t" rows={4} value={f.body} onChange={set('body')} maxLength={5000}
+          placeholder={f.kind === 'reply' ? 'z. B. „Hat per E-Mail geantwortet, möchte einen Termin im Februar“' : ''} /></Field>
+        {f.kind === 'returned' && <p className="cap">Prüfen Sie die Adresse im Prospector – ein weiterer Brief geht sonst wieder an dieselbe Anschrift.</p>}
+      </div>
+    );
+    go = () => api.post(`${API}/${c.id}/recipients/${r.id}/events`, { kind: f.kind, body: f.body || null });
+  } else if (mode === 'termin') {
+    title = `Termin mit ${r.name}`;
+    body = (
+      <div className="okform">
+        <Field label="Datum und Uhrzeit" htmlFor="ad-at"><input id="ad-at" type="datetime-local" value={f.at} onChange={set('at')} /></Field>
+        <Field label="Notiz" htmlFor="ad-n"><input id="ad-n" value={f.body} onChange={set('body')} maxLength={2000} placeholder="z. B. 20 Minuten am Bildschirm" /></Field>
+        {d.campaign.end_on.includes('termin') && <p className="cap">Mit dem Termin endet die Kampagne für diesen Betrieb (Einstellung im Ablauf).</p>}
+      </div>
+    );
+    go = () => api.patch(`${API}/${c.id}/recipients/${r.id}`, { state: 'termin', termin_at: fromLocalInput(f.at), note: f.body || null });
+  } else {
+    title = `Ergebnis · ${r.name}`;
+    body = (
+      <div className="okform">
+        {[['customer', 'Kunde geworden', 'zählt als Kunde dieser Kampagne'], ['no_interest', 'Kein Interesse', 'keine weiteren Schritte'],
+          ['unreachable', 'Nicht erreichbar', 'z. B. Betrieb aufgelöst, Nummer falsch'], ['active', 'Wieder offen', 'Ergebnis zurücknehmen']].map(([k, l, s]) => (
+          <label className="check okrad" key={k}><input type="radio" name="oc" checked={f.state === k} onChange={() => set('state')(k)} />
+            <span><b>{l}</b><small>{s}</small></span></label>
+        ))}
+        <Field label="Notiz" htmlFor="ad-o"><input id="ad-o" value={f.body} onChange={set('body')} maxLength={2000} /></Field>
+        <p className="cap">Widerspricht ein Betrieb am Telefon, tragen Sie das im Prospector ein („Nicht kontaktieren“) – dann gilt die Sperre für alle Kampagnen.</p>
+      </div>
+    );
+    go = () => api.patch(`${API}/${c.id}/recipients/${r.id}`, { state: f.state, note: f.body || null });
+  }
+  return (
+    <Modal title={title} onClose={onClose} testid={`dlg-${mode}`}
+      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+        <button type="button" className="btn primary" disabled={busy} onClick={() => run(go)} data-testid="dlg-save">Speichern</button></>}>
+      {body}
+    </Modal>
+  );
+}
