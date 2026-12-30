@@ -228,6 +228,16 @@ def income_from_payments(payments: list[dict], start: date, end: date
     and `due_gross`.
     """
     gross = net = Decimal(0)
+    for _p, amount, part in payment_nets(payments, start, end):
+        gross += amount
+        net += part
+    return gross, net
+
+
+def payment_nets(payments: list[dict], start: date, end: date):
+    """(payment, gross, net) for each payment received in [start, end), netted
+    exactly as income_from_payments nets them, so a per-payment journal adds
+    up to the EÜR's figures to the cent. Same input as income_from_payments."""
     cum: dict = {}
     for p in payments:
         key = p["invoice_id"]
@@ -237,9 +247,8 @@ def income_from_payments(payments: list[dict], start: date, end: date
         after = before + amount
         cum[key] = after
         if start <= p["paid_on"] < end:
-            gross += amount
-            net += _net_part(after, due_net, due_gross) - _net_part(before, due_net, due_gross)
-    return gross, net
+            yield p, amount, (_net_part(after, due_net, due_gross)
+                              - _net_part(before, due_net, due_gross))
 
 
 async def _income(pro_id: str, start: date, end: date) -> tuple[Decimal, Decimal]:
@@ -460,10 +469,21 @@ async def _check_expense_links(pro_id: str, payload: dict,
                                         ("receipts", "documents"))
 
 
-async def create_expense(pro_id: str, data: dict) -> dict:
+async def create_expense(pro_id: str, data: dict, *,
+                         user_id: Optional[str] = None) -> dict:
+    """Write an expense. The history row (migration 108) is written by the
+    database in the same transaction, naming `user_id`; a date in a locked
+    period is refused (repositories/books.py)."""
+    from repositories import books
+    from services import local_time
     payload = {k: v for k, v in data.items() if k in EXPENSE_FIELDS and v is not None}
     await _check_expense_links(pro_id, payload)
     payload["pro_id"] = pro_id
+    # The business's own day, not the database's UTC one: it decides the
+    # period the expense is booked in, and whether that period is locked.
+    if not payload.get("expense_date"):
+        payload["expense_date"] = local_time.today(await pro_country(pro_id))
+    await books.refuse_if_locked(pro_id, payload["expense_date"], "Die Ausgabe")
 
     # Derive whichever of net/vat/gross was not supplied.
     gross = Decimal(str(payload.get("gross_amount") or 0))
@@ -487,7 +507,9 @@ async def create_expense(pro_id: str, data: dict) -> dict:
         payload["needs_review"] = True
 
     sql, args = pg.build_insert("expenses", payload)
-    return await pg.fetchrow(sql, *args)
+    async with pg.transaction() as con:
+        await books.set_actor(con, user_id)
+        return dict(await con.fetchrow(sql, *args))
 
 
 async def list_expenses(pro_id: str, *, year: Optional[int] = None,
@@ -512,16 +534,23 @@ async def list_expenses(pro_id: str, *, year: Optional[int] = None,
     return {"expenses": rows, "total": total}
 
 
-async def update_expense(pro_id: str, expense_id: str, data: dict) -> Optional[dict]:
+async def update_expense(pro_id: str, expense_id: str, data: dict, *,
+                         user_id: Optional[str] = None) -> Optional[dict]:
+    """Change an expense. Refused when its current date or its new one lies
+    in a locked period; the database keeps the before and after values."""
+    from repositories import books
     payload = {k: v for k, v in data.items() if k in EXPENSE_FIELDS and v is not None}
     if not payload:
         return await pg.fetchrow(
             "select * from expenses where id = $1 and pro_id = $2", expense_id, pro_id)
     cur = await pg.fetchrow(
-        "select job_id, storage_ref from expenses where id = $1 and pro_id = $2",
-        expense_id, pro_id)
+        "select job_id, storage_ref, expense_date from expenses "
+        "where id = $1 and pro_id = $2", expense_id, pro_id)
     if not cur:
         return None
+    await books.refuse_if_locked(pro_id, cur["expense_date"], "Die Ausgabe")
+    if payload.get("expense_date"):
+        await books.refuse_if_locked(pro_id, payload["expense_date"], "Die Ausgabe")
     await _check_expense_links(pro_id, payload, cur)
     # Any manual edit means a human has looked at it.
     payload["needs_review"] = False
@@ -555,12 +584,28 @@ async def update_expense(pro_id: str, expense_id: str, data: dict) -> Optional[d
 
     sql, args = pg.build_update("expenses", payload, "id = $1 and pro_id = $2",
                                 [expense_id, pro_id])
-    return await pg.fetchrow(sql, *args)
+    async with pg.transaction() as con:
+        await books.set_actor(con, user_id)
+        row = await con.fetchrow(sql, *args)
+    return dict(row) if row else None
 
 
-async def delete_expense(pro_id: str, expense_id: str) -> bool:
-    row = await pg.fetchrow(
-        "delete from expenses where id = $1 and pro_id = $2 returning id", expense_id, pro_id)
+async def delete_expense(pro_id: str, expense_id: str, *,
+                         user_id: Optional[str] = None) -> bool:
+    """Delete an expense. The database keeps the whole row as a tombstone in
+    expense_history (migration 108); a locked period refuses the delete."""
+    from repositories import books
+    cur = await pg.fetchrow(
+        "select expense_date from expenses where id = $1 and pro_id = $2",
+        expense_id, pro_id)
+    if not cur:
+        return False
+    await books.refuse_if_locked(pro_id, cur["expense_date"], "Die Ausgabe")
+    async with pg.transaction() as con:
+        await books.set_actor(con, user_id)
+        row = await con.fetchrow(
+            "delete from expenses where id = $1 and pro_id = $2 returning id",
+            expense_id, pro_id)
     return row is not None
 
 
