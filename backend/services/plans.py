@@ -356,13 +356,16 @@ NEVER_LIMITED: frozenset[str] = frozenset({
 
 # Not tenant routes at all: sign-in and logout, the customer portal and the
 # other public links (no business session), and the admin/owner screens
-# (require_admin; an admin is never limited anyway), and the scheduled jobs
-# (/api/cron/, shared secret, no session).
+# (require_admin; an admin is never limited anyway), the scheduled jobs
+# (/api/cron/, shared secret, no session), and the app's error reports
+# (/api/client-errors, public: a business whose plan ended still reports a
+# crash).
 NOT_TENANT_PREFIXES: tuple[str, ...] = (
     "/api/auth/",
     "/api/portal/", "/api/pm/public/", "/api/site-open/", "/api/campaign-open/",
     "/api/prospector-open/", "/api/webhook/",
     "/api/admin/", "/api/owner/", "/api/privacy/admin/", "/api/cron/",
+    "/api/client-errors",
     "/api/prospector", "/api/campaigns",
 )
 

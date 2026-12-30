@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { reportError } from '../lib/errorReport';
 
 /**
  * The app had none, and one render bug cost the whole screen.
@@ -10,7 +11,9 @@ import { AlertTriangle, RefreshCw } from 'lucide-react';
  * panel, not an error, a blank browser window with no way back except the
  * back button. A boundary turns that into one broken card.
  *
- * Deliberately plain: no error reporting service, no stack trace on screen.
+ * Deliberately plain: no stack trace on screen. The crash is reported to the
+ * platform's own error log (lib/errorReport.js → /api/client-errors, read in
+ * Admin → Fehler); no outside service.
  * The message says what happened and offers the two things that actually
  * help — reload, and go back — in the user's language where a `t` is passed.
  *
@@ -49,6 +52,7 @@ export default class ErrorBoundary extends React.Component {
     // absence of a screen.
     // eslint-disable-next-line no-console
     console.error('render error', error, info?.componentStack);
+    reportError(error, { kind: 'boundary', componentStack: info?.componentStack });
   }
 
   render() {

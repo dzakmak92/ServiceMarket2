@@ -11,7 +11,9 @@ name is not told apart from a known one without it. Not a tenant route: no
 session is read, and plans.NOT_TENANT_PREFIXES lists /api/cron/.
 
 The answer is the job's report ({job, ok, seconds, budget_s, result} and
-{error} when not ok); a failed job answers 500 so the cron log shows it.
+{error} when not ok); a failed job answers 500 so the cron log shows it,
+and is in the error log as its own group (services/error_log,
+record_job_failure).
 """
 from __future__ import annotations
 
@@ -41,4 +43,9 @@ async def run_job(job: str, request: Request):
     if job not in cron_jobs.BY_NAME:
         raise HTTPException(404, "Unknown job")
     report = await cron_jobs.run_job(job)
+    if not report["ok"]:
+        # run_job recorded the failure with the job's name and error; the
+        # 500 below is not recorded again as a bare "HTTP 500".
+        from services import error_log
+        request.scope[error_log.RECORDED_FLAG] = True
     return JSONResponse(report, status_code=200 if report["ok"] else 500)

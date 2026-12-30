@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../api/client';
 import {
   Activity, ShieldCheck, Building2, BookOpen, Send, EyeOff, MessageSquare,
-  Bell, Lock, Settings, Target, X, CreditCard,
+  Bell, Lock, Settings, Target, X, CreditCard, Bug,
 } from 'lucide-react';
 import { useWide } from '../pro/arbeit/ui';
 import { sectionFromTab, notifSection, ADMIN_NOTIF_KINDS, DEFAULT_SECTION } from './sections';
@@ -19,6 +19,7 @@ import AdminPrivacyRequests from './tabs/AdminPrivacyRequests';
 import AdminPakete from './tabs/AdminPakete';
 import AdminOutreach from './tabs/AdminOutreach';
 import AdminPlans from './tabs/AdminPlans';
+import AdminErrors from './tabs/AdminErrors';
 
 /* Admin-Einstellungen, in the "Baustelle mit Akte" design (screens 24–24d):
    inside the app shell, a section menu on the left and one section at a
@@ -32,6 +33,7 @@ import AdminPlans from './tabs/AdminPlans';
      Gewerbeschein, the document checks (the former "verifications" tab)
      and the per-business calculator switches.
    - Betriebe (users), Datenschutz (privacy), Rückmeldungen (feedback).
+   - Fehler (errors): the platform's own error log, grouped (W2-ERRORS).
    - Pakete & Preise, Outreach-Regeln: read from the owner catalogue
      (/api/owner/catalog); prices are edited in Mein Katalog.
    The design's "Plattform" and "Team-Zugänge" have nothing behind them in
@@ -54,6 +56,7 @@ const NAV = [
   { key: 'outreach', icon: Send, label: 'rsa_nav_outreach' },
   { key: 'privacy', icon: EyeOff, label: 'rsa_nav_privacy', badge: 'privacy' },
   { key: 'feedback', icon: MessageSquare, label: 'rsa_nav_feedback', badge: 'feedback' },
+  { key: 'errors', icon: Bug, label: 'w2e_nav', badge: 'errors' },
 ];
 
 export default function AdminPage() {
@@ -81,12 +84,13 @@ export default function AdminPage() {
 
   /* What waits for the owner, for the badges in the section menu. */
   const loadCounts = useCallback(async () => {
-    const [tr, ve, pr, st, pl] = await Promise.all([
+    const [tr, ve, pr, st, pl, er] = await Promise.all([
       api.get('/api/admin/trade-requests?status=pending').catch(() => null),
       api.get('/api/admin/verifications').catch(() => null),
       api.get('/api/privacy/admin/requests', { params: { status: 'pending' } }).catch(() => null),
       api.get('/api/admin/stats').catch(() => null),
       api.get('/api/admin/plan-requests', { params: { status: 'open' } }).catch(() => null),
+      api.get('/api/admin/errors', { params: { state: 'open', limit: 1 } }).catch(() => null),
     ]);
     setCounts({
       approvals: (tr ? Number(tr.data?.pending || 0) : 0) + (ve ? (ve.data?.pros || []).length : 0),
@@ -94,6 +98,7 @@ export default function AdminPage() {
       privacyOverdue: pr ? Number(pr.data?.overdue || 0) : 0,
       feedback: st ? Number(st.data?.open_feedback || 0) : 0,
       plans: pl ? (pl.data?.requests || []).length : 0,
+      errors: er ? Number(er.data?.counts?.open || 0) : 0,
     });
   }, []);
 
@@ -222,6 +227,7 @@ export default function AdminPage() {
           {section === 'outreach' && <AdminOutreach go={go} />}
           {section === 'privacy' && <AdminPrivacyRequests flash={flash} />}
           {section === 'feedback' && <AdminFeedback flash={flash} />}
+          {section === 'errors' && <AdminErrors flash={flash} />}
         </div>
       </div>
 
