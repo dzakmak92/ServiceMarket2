@@ -11,6 +11,7 @@ off a café network.
 from __future__ import annotations
 
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -145,6 +146,21 @@ def _token_from(request: Request) -> Optional[str]:
     return header[7:] if header.startswith("Bearer ") else None
 
 
+def id_or_legacy(user_id) -> tuple[Optional[uuid.UUID], str]:
+    """Arguments for `where id = $1 or legacy_id = $2`: the uuid (None when
+    the value is not one, a legacy Mongo id) and the text.
+
+    The lookup by `id::text = $1` that this replaces could use no index, so
+    every authenticated request read the whole users table, twice (here and
+    in routes/_pro.require_pro_id). By uuid it is a primary-key lookup; the
+    legacy column has its own unique index (W3 performance)."""
+    text = str(user_id or "")
+    try:
+        return uuid.UUID(text), text
+    except ValueError:
+        return None, text
+
+
 async def load_user_and_version(user_id: str) -> tuple[Optional[dict], int]:
     """Fetch by uuid, falling back to legacy_id, plus the token version.
 
@@ -157,8 +173,8 @@ async def load_user_and_version(user_id: str) -> tuple[Optional[dict], int]:
     """
     row = await pg.fetchrow(
         f"select {USER_COLUMNS}, token_version from users "
-        f"where (id::text = $1 or legacy_id = $1) and deleted_at is null",
-        str(user_id))
+        f"where (id = $1 or legacy_id = $2) and deleted_at is null",
+        *id_or_legacy(user_id))
     if not row:
         return None, 0
     tv = int(row.pop("token_version", 0) or 0)

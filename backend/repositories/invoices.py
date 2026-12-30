@@ -1077,13 +1077,17 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
     draft_first = ""
     if col == "i.issue_date":
         draft_first = "(i.status = 'draft') desc, "
+    order_sql = f"{draft_first}{col} {direction} nulls last, i.created_at desc"
+    # The page is cut first and only its rows get the reminder and draft
+    # total laterals (W3 performance). With the laterals in the same query
+    # the planner costed them for every invoice of the business and started
+    # a parallel worker to sort a few thousand rows: ~10 of the ~11 ms for a
+    # business with 3 000 invoices was that worker's start.
+    outer_order = order_sql.replace("c.name", "p.customer_name").replace("i.", "p.")
     args.extend([limit, offset])
     rows = await pg.fetch(
         f"""
-        select i.*, c.name as customer_name, j.job_number, j.title as job_title,
-               -- For "teilen": the customer's portal link and the number to
-               -- send it to, read with the customer's own country.
-               j.share_token, c.phone as customer_phone, c.country as customer_country,
+        select p.*,
                r.level as last_reminder_level, r.sent_on as last_reminder_on,
                r.n as reminder_count,
                -- What a draft comes to so far. Its header totals stay 0.00
@@ -1093,21 +1097,28 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
                -- fields, so nothing that sums gross_total starts counting
                -- drafts. Discounted per line, as issue() does.
                dl.net as draft_net, dl.gross as draft_gross
-          from invoices i {joins}
+          from (
+            select i.*, c.name as customer_name, j.job_number, j.title as job_title,
+                   -- For "teilen": the customer's portal link and the number to
+                   -- send it to, read with the customer's own country.
+                   j.share_token, c.phone as customer_phone, c.country as customer_country
+              from invoices i {joins}
+             where {clause}
+             order by {order_sql}
+             limit ${len(args)-1} offset ${len(args)}
+          ) p
           left join lateral (
             select level, sent_on, count(*) over () as n from invoice_reminders
-             where invoice_id = i.id order by sent_on desc, created_at desc limit 1
+             where invoice_id = p.id order by sent_on desc, created_at desc limit 1
           ) r on true
           left join lateral (
-            select coalesce(sum(round(l.net_amount * (1 - coalesce(i.discount_pct, 0) / 100), 2)), 0) as net,
-                   coalesce(sum(round(l.net_amount * (1 - coalesce(i.discount_pct, 0) / 100), 2)
-                              + round(l.vat_amount * (1 - coalesce(i.discount_pct, 0) / 100), 2)), 0) as gross
+            select coalesce(sum(round(l.net_amount * (1 - coalesce(p.discount_pct, 0) / 100), 2)), 0) as net,
+                   coalesce(sum(round(l.net_amount * (1 - coalesce(p.discount_pct, 0) / 100), 2)
+                              + round(l.vat_amount * (1 - coalesce(p.discount_pct, 0) / 100), 2)), 0) as gross
               from invoice_lines l
-             where l.invoice_id = i.id and i.status = 'draft'
+             where l.invoice_id = p.id and p.status = 'draft'
           ) dl on true
-         where {clause}
-         order by {draft_first}{col} {direction} nulls last, i.created_at desc
-         limit ${len(args)-1} offset ${len(args)}
+         order by {outer_order}
         """, *args)
     return {"invoices": rows, "total": total}
 
