@@ -68,7 +68,7 @@ test('a report is small and plain', () => {
   assert.ok(r.stack.length <= 4000);
   const rej = m.buildReport({ code: 42 }, { kind: 'rejection' });
   assert.equal(rej.type, 'UnhandledRejection');
-  assert.equal(rej.message, '{"code":42}');
+  assert.equal(rej.message, 'Non-Error object with keys: code', 'the shape, not the values');
   const long = m.buildReport(new Error('y'.repeat(5000)));
   assert.equal(long.message.length, 1000);
   const withComponents = m.buildReport('plain', { componentStack: '\n  in Row\n  in Table' });
@@ -89,4 +89,14 @@ test('the page gate: the same error once, a few in all', () => {
 test('reportError never throws, even without a window', () => {
   assert.doesNotThrow(() => m.reportError(new Error('no window here')));
   assert.doesNotThrow(() => m.reportError(undefined));
+});
+
+test('a rejection that is not an Error is described by its shape, not its contents', () => {
+  const r = m.buildReport({ name: 'Hans Huber', street: 'Hauptstrasse 5' }, { kind: 'rejection' });
+  assert.equal(r.message, 'Non-Error object with keys: name, street');
+  assert.ok(!r.message.includes('Huber'));
+  assert.equal(m.buildReport({ response: { status: 402, data: { email: 'x' } } }).message, 'HTTP 402');
+  assert.equal(m.buildReport(42).message, 'Non-Error number');
+  assert.equal(m.buildReport(null, { kind: 'rejection' }).message, 'Non-Error null');
+  assert.equal(m.buildReport({ message: 'boom' }).message, 'boom');
 });

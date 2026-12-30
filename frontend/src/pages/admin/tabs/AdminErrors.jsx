@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Bug, CheckCircle2, BellOff, Bell, RotateCcw } from 'lucide-react';
+import { Bug, CheckCircle2, BellOff, Bell, RotateCcw, Trash2 } from 'lucide-react';
 import { useLang } from '../../../contexts/LangContext';
 import api, { formatError } from '../../../api/client';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import { ACard, AdmHead, ATag, Loading, Seg } from '../ui';
-import { actionsFor, stateTone, fmtSeen, fmtCount, listParams } from '../errorsView';
+import { actionsFor, stateTone, fmtSeen, fmtCount, listParams, bulkDeleteBody } from '../errorsView';
 
 /* Admin → Fehler (W2-ERRORS): errors from the app and the server, grouped
    by fingerprint (backend/services/error_log.py). Counts, last seen,
-   release, a few frames; "Erledigt" and "Stumm schalten". A resolved group
-   that happens again comes back as open and is in the next digest mail.
+   release, a few frames; "Erledigt", "Stumm schalten" and "Löschen" (one
+   group, or every group in the current view). A resolved group that
+   happens again comes back as open and is in the next digest mail.
    Nothing here names a user: only their role was recorded. */
 
 const ACTION_META = {
@@ -19,7 +20,7 @@ const ACTION_META = {
   unmute: { icon: Bell, label: 'w2e_unmute' },
 };
 
-function ErrorRow({ item, onAction, busy }) {
+function ErrorRow({ item, onAction, onDelete, busy }) {
   const { t } = useLang();
   const frames = Array.isArray(item.frames) ? item.frames : [];
   return (
@@ -65,6 +66,10 @@ function ErrorRow({ item, onAction, busy }) {
               </button>
             );
           })}
+          <button type="button" className="btn secondary sm" disabled={busy}
+                  onClick={() => onDelete(item)} data-testid={`error-delete-${item.id}`}>
+            <Trash2 size={14} />{t('w2e_delete')}
+          </button>
         </div>
       </div>
     </li>
@@ -107,6 +112,35 @@ export default function AdminErrors({ flash }) {
     }
   };
 
+  const remove = async (item) => {
+    if (!window.confirm(t('w2e_confirm_delete'))) return;
+    setBusy(true);
+    try {
+      await api.delete(`/api/admin/errors/${item.id}`);
+      flash?.(t('w2e_done_delete'));
+      load();
+    } catch (e) {
+      flash?.(formatError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeView = async () => {
+    if (!window.confirm(t('w2e_confirm_delete_view', { n: data.total }))) return;
+    setBusy(true);
+    try {
+      const r = await api.post('/api/admin/errors/delete', bulkDeleteBody({ state, source }));
+      flash?.(t('w2e_done_delete_view', { n: r.data?.deleted ?? 0 }));
+      setPage(1);
+      load();
+    } catch (e) {
+      flash?.(formatError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const c = data.counts || {};
   return (
     <>
@@ -122,6 +156,12 @@ export default function AdminErrors({ flash }) {
                options={['all', 'backend', 'frontend'].map((k) => ({
                  value: k, label: t(`w2e_src_${k}`), testid: `errors-source-${k}` }))} />
           <span className="meta total" data-testid="errors-total">{t('w2e_n_groups', { n: data.total })}</span>
+          {data.total > 0 && (
+            <button type="button" className="btn secondary sm" disabled={busy}
+                    onClick={removeView} data-testid="errors-delete-view">
+              <Trash2 size={14} />{t('w2e_delete_view')}
+            </button>
+          )}
         </div>
 
         {loading ? (
@@ -144,7 +184,7 @@ export default function AdminErrors({ flash }) {
         ) : (
           <>
             <ul>
-              {data.items.map((i) => <ErrorRow key={i.id} item={i} onAction={act} busy={busy} />)}
+              {data.items.map((i) => <ErrorRow key={i.id} item={i} onAction={act} onDelete={remove} busy={busy} />)}
             </ul>
             <AdminPagination page={page} perPage={perPage} total={data.total}
                              onPageChange={setPage} onPerPageChange={setPerPage} />

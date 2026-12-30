@@ -46,15 +46,28 @@ export function cleanText(text, limit) {
     .slice(0, limit);
 }
 
+/** A rejection value that is not an Error, described by its shape, never
+    by its contents (an object can hold a whole customer record). */
+export function describeValue(v) {
+  if (v === null || v === undefined) return `Non-Error ${String(v)}`;
+  if (typeof v === 'object') {
+    if (typeof v.message === 'string' && v.message) return v.message;
+    const status = v.response && Number(v.response.status);
+    if (status) return `HTTP ${status}`;
+    let keys = '';
+    try { keys = Object.keys(v).slice(0, 8).join(', '); } catch { keys = ''; }
+    return `Non-Error ${Array.isArray(v) ? 'array' : 'object'}${keys ? ` with keys: ${keys}` : ''}`;
+  }
+  return `Non-Error ${typeof v}`;
+}
+
 /** The report for one error: { kind, type, message, stack, route }. */
 export function buildReport(err, { kind = 'error', route = '/', componentStack } = {}) {
   const e = err instanceof Error ? err : null;
   let message;
   if (e) message = e.message;
   else if (typeof err === 'string') message = err;
-  else {
-    try { message = JSON.stringify(err); } catch { message = String(err); }
-  }
+  else message = describeValue(err);
   const stack = (e && e.stack) || (componentStack ? String(componentStack) : '');
   return {
     kind,

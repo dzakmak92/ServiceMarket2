@@ -48,3 +48,9 @@ test('list parameters', () => {
     { state: 'muted', source: 'frontend', limit: 25, offset: 50 });
   assert.deepEqual(m.listParams({ state: 'bogus' }), { state: 'open', limit: 25, offset: 0 });
 });
+
+test('delete every group in a view: the same filter as the list', () => {
+  assert.deepEqual(m.bulkDeleteBody({ state: 'muted', source: 'frontend' }), { state: 'muted', source: 'frontend' });
+  assert.deepEqual(m.bulkDeleteBody({ state: 'all', source: 'all' }), { state: 'all' });
+  assert.deepEqual(m.bulkDeleteBody({ state: 'nope' }), { state: 'open' });
+});

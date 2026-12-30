@@ -43,3 +43,10 @@ export function listParams({ state = 'open', source = 'all', page = 1, perPage =
   if (source && source !== 'all') p.source = source;
   return p;
 }
+
+/** The body of "delete every group in this view". */
+export function bulkDeleteBody({ state = 'open', source = 'all' } = {}) {
+  const b = { state: STATES.includes(state) ? state : 'open' };
+  if (source && source !== 'all' && SOURCES.includes(source)) b.source = source;
+  return b;
+}
