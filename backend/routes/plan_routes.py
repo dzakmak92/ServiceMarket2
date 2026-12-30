@@ -179,14 +179,16 @@ async def request_plan(body: PlanRequestIn, user: dict = Depends(get_current_use
 
 # ── admin ──────────────────────────────────────────────────────────────
 
-_USAGE_COLUMNS = ", ".join(
-    "(" + sql.replace("$1", "p.id") + ") as " + name for name, sql in plan_guard.SECTION_SQL.items())
+def _usage_columns(sections: dict) -> str:
+    return ", ".join(
+        "(" + sql.replace("$1", "p.id") + ") as " + name for name, sql in sections.items())
 
-_LIST_SQL = f"""
+
+_LIST_SQL_TEMPLATE = """
 select p.id::text as pro_id, p.business_name, u.email::text as email, u.name as owner_name,
        p.plan, p.plan_status, p.trial_ends_at, p.plan_ended_at, p.plan_activated_at,
        u.role, u.is_email_verified, p.created_at,
-       {_USAGE_COLUMNS},
+       {usage},
        (select count(*) from held_enquiries h where h.pro_id = p.id) as held,
        (select r.plan from plan_requests r where r.pro_id = p.id and r.done_at is null) as open_request,
        -- An earlier business with the same phone, UID, or name and postcode:
@@ -218,7 +220,10 @@ async def admin_plans(q: Optional[str] = None,
         args.append(f"%{q.strip()}%")
         where = " and (p.business_name ilike $1 or u.email::text ilike $1 or u.name ilike $1)"
     args.append(limit)
-    rows = await pg.fetch(_LIST_SQL + where + f" order by p.created_at desc limit ${len(args)}", *args)
+    # Spam (migration 099) is not counted once the column exists.
+    sections, _ = await plan_guard.section_sql()
+    list_sql = _LIST_SQL_TEMPLATE.replace("{usage}", _usage_columns(sections))
+    rows = await pg.fetch(list_sql + where + f" order by p.created_at desc limit ${len(args)}", *args)
     names = plan_catalog.names(await plan_catalog.items())
     t = plan_guard.now()
     out = []

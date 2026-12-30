@@ -195,6 +195,36 @@ ones and has new website enquiries held until its plan is active.
   is recorded in `plan_events` (who, when, what). Ending or downgrading
   never deletes data.
 
+## Lead to cash: reopen, spam, lost quotes, Auftrag → Projekt
+
+Migration **099** (`099_lead_to_cash_chain.sql`). Apply it with the deploy,
+like 098. Code that is live before it has run behaves as before: no Spam
+tab content, quotes leave their job alone, no project link (the link answers
+409); nothing answers 500 in that window.
+
+- **Anfragen:** a declined enquiry can be reopened (filter "Abgelehnt",
+  "Wieder öffnen"). "Als Spam markieren" takes an open enquiry out of the
+  inbox, every count and the plan's Anfragen, and deletes its bell
+  entries; "Kein Spam" in the Spam tab undoes it (402 at the trial's limit,
+  as a new enquiry would be). A new website enquiry from the same e-mail or
+  phone to the same business is written straight into Spam: no customer
+  record, no notification, not counted, never held. Matching is per
+  business only. Who declined, reopened or marked what, and when, is in
+  `lead_events` and on the Anfrage-Akte.
+- **Quotes:** "Verloren" takes an optional reason (zu teuer, anderer
+  Anbieter, Zeitpunkt, keine Rückmeldung, Umfang geändert, Sonstiges) and
+  free text. When every offer on a job is lost or past its date, the job
+  leaves 'quoted' (`status` cancelled, `quote_outcome` lost or expired);
+  reopening a quote, sending a new one or an acceptance brings it back. A
+  still-valid quote keeps the job 'quoted', so the customer's link still
+  accepts it. Expiry runs in the nightly `/api/me/purge-due` and whenever
+  the business opens its job or quote lists; jobs left in 'quoted' by
+  older quotes move on the first of those runs after 099.
+- **Auftrag → Projekt:** `PUT /api/jobs/{id}/project` links a plain job to a
+  project of the same business (`jobs.project_id`); "Aus Auftrag ein
+  Projekt machen" saves `mode = 'project'`. Both need a plan with Projekte
+  (402 `plan_feature` on Solo); unlinking never does.
+
 ## 2b · The custom domain
 
 The production domain is **`servicemarket.at`**. Add it under Settings →

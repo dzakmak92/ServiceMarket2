@@ -311,6 +311,9 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         "update quotes set status = 'expired' where job_id = $1 "
         "and status in ('sent','viewed','negotiating') "
         "and valid_until is not null and valid_until < current_date", job["id"])
+    moved = await jobs_repo.sync_quote_outcome(None, job["id"])
+    if moved:
+        job["status"] = moved["status"]
     quotes = await pg.fetch(
         "select * from quotes where job_id = $1 "
         "and status in ('sent','viewed','negotiating','accepted','expired') "
@@ -774,6 +777,8 @@ async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
         await con.execute("select assign_quote_number($1)", quote_id)
         out = await con.fetchrow("select * from quotes where id = $1", quote_id)
         await jobs_repo.lead_quoted(con, out["job_id"])
+        # A new offer on a lost or expired job puts it back to 'quoted'.
+        await jobs_repo.sync_quote_outcome(con, out["job_id"])
     return dict(out)
 
 
@@ -838,6 +843,9 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
             # The customer's link is checked against the job and the date;
             # the pro recording a verbal yes on site is trusted to know both.
             from services.decisions import CLOSED_JOB, MSG_JOB_CLOSED, is_expired
+            # A job that left 'quoted' only because its offers ran out is
+            # not closed while this one is still open: put it right first.
+            await jobs_repo.sync_quote_outcome(con, q["job_id"])
             job_status = await con.fetchval(
                 "select status::text from jobs where id = $1 and deleted_at is null", q["job_id"])
             if job_status is None or job_status in CLOSED_JOB:
@@ -927,6 +935,9 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
             "update quotes set status = 'superseded' "
             "where group_id = $1 and id <> $2 and status not in ('accepted','superseded')",
             q["group_id"], quote_id)
+        # A job that had left 'quoted' (every other offer lost or expired)
+        # is back in it now, so the acceptance moves it on as usual.
+        await jobs_repo.sync_quote_outcome(con, q["job_id"])
         await con.execute(
             ACCEPT_JOB_SQL, q["job_id"], q["gross_total"])
 
@@ -947,16 +958,29 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
     return dict(accepted)
 
 
+# The short reasons a business can give for a lost quote (migration 099,
+# quotes_lost_reason_chk). The words are the frontend's (w2c_lost_*).
+LOST_REASONS = ("price", "competitor", "timing", "no_reply", "scope", "other")
+
+
 async def reject(quote_id: str, reason: str = "", *, pro_id: Optional[str] = None,
-                 make_evidence=None) -> dict:
-    args = [quote_id, (reason or "").strip()[:500]]
+                 make_evidence=None, lost_reason: Optional[str] = None,
+                 lost_by: Optional[str] = None) -> dict:
+    """Decide against a quote: declined by the customer (portal) or marked
+    "verloren" by the business, with an optional short reason
+    (LOST_REASONS) and free text. The job leaves 'quoted' when nothing else
+    on it is still open (jobs.sync_quote_outcome), in the same transaction."""
+    if lost_reason is not None and lost_reason not in LOST_REASONS:
+        raise ValueError("Unknown reason")
+    args = [quote_id, (reason or "").strip()[:500], lost_reason, lost_by]
     scope = ""
     if pro_id:
         args.append(pro_id)
-        scope = " and pro_id = $3"
+        scope = " and pro_id = $5"
     async with pg.transaction() as con:
         row = await con.fetchrow(
-            f"update quotes set status = 'rejected', decided_at = now(), reject_reason = $2 "
+            f"update quotes set status = 'rejected', decided_at = now(), reject_reason = $2, "
+            f"lost_reason = $3, lost_by = $4::uuid "
             f"where id = $1{scope} and status in ('sent','viewed','negotiating','draft') "
             f"returning *", *args)
         if not row:
@@ -966,6 +990,7 @@ async def reject(quote_id: str, reason: str = "", *, pro_id: Optional[str] = Non
             lines = await con.fetch(
                 "select * from quote_lines where quote_id = $1 order by position", quote_id)
             await record(con, make_evidence(dict(row), [dict(l) for l in lines]))
+        await jobs_repo.sync_quote_outcome(con, row["job_id"])
     return dict(row)
 
 
@@ -1034,8 +1059,11 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
         row = await con.fetchrow(
             "update quotes set status = case when sent_at is null "
             "then 'draft'::quote_status else 'sent'::quote_status end, "
-            "decided_at = null, reject_reason = null "
+            "decided_at = null, reject_reason = null, lost_reason = null, lost_by = null "
             "where id = $1 returning *", quote_id)
+        # A lost or expired job comes back to 'quoted' with its offer open
+        # again (still past its date, it reads expired: the date decides).
+        await jobs_repo.sync_quote_outcome(con, row["job_id"])
 
     if row["customer_id"]:
         await customers_repo.refresh_rollups(str(row["customer_id"]))
@@ -1043,7 +1071,11 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
 
 
 async def expire_stale(pro_id: Optional[str] = None) -> int:
-    """Flip past-validity quotes to expired. Feeds the follow-up nudge."""
+    """Flip past-validity quotes to expired. Feeds the follow-up nudge.
+
+    Their jobs then leave 'quoted' when nothing else on them is open
+    (jobs.sync_quote_outcome): the whole business, or every business in
+    the nightly run, so jobs left behind by earlier expiries move too."""
     sql = ("update quotes set status = 'expired' "
            "where status in ('sent','viewed','negotiating') "
            "and valid_until is not null and valid_until < current_date")
@@ -1052,7 +1084,9 @@ async def expire_stale(pro_id: Optional[str] = None) -> int:
         args.append(pro_id)
         sql += " and pro_id = $1"
     res = await pg.execute(sql, *args)
-    return int(res.split()[-1]) if res and res.split()[-1].isdigit() else 0
+    n = int(res.split()[-1]) if res and res.split()[-1].isdigit() else 0
+    await jobs_repo.sync_quote_outcomes(pro_id)
+    return n
 
 
 async def list_for_pro(pro_id: str, *, job_id: Optional[str] = None,

@@ -219,6 +219,17 @@ async def update(pro_id: str, job_id: str, data: dict) -> Optional[dict]:
     sql, args = pg.build_update(
         "jobs", payload, "id = $1 and pro_id = $2 and deleted_at is null", [job_id, pro_id])
     job = await pg.fetchrow(sql, *args)
+    if job and "mode" in payload and await chain_ready():
+        # A job made a project belongs to no project itself; a project made
+        # a plain job again has no Aufträge under it (migration 099).
+        if payload["mode"] == "project" and job.get("project_id"):
+            job = await pg.fetchrow(
+                "update jobs set project_id = null where id = $1 and pro_id = $2 returning *",
+                job_id, pro_id)
+        elif payload["mode"] != "project":
+            await pg.execute(
+                "update jobs set project_id = null where project_id = $1 and pro_id = $2",
+                job_id, pro_id)
     if job and moving:
         # Choosing the customer on the job card has to reach the documents
         # already drafted on it, or the quote stays "Guten Tag," with no
@@ -296,6 +307,101 @@ async def lead_quoted(con, job_id) -> bool:
         job_id))
 
 
+# A quoted job whose offers are all over (migration 099).
+#
+#   live     a quote sent, seen or under negotiation, still inside its
+#            validity date (or without one). A draft is not live: nobody
+#            outside the business holds it; sending it makes it live.
+#   won      an accepted quote.
+#   lost     a quote decided against: marked "verloren" by the business or
+#            declined by the customer (status 'rejected').
+#   expired  a sent quote past its date (flipped to 'expired' or not yet).
+#
+#   quoted, nothing live or won, something lost   → cancelled, outcome lost
+#   quoted, nothing live or won, something expired → cancelled, outcome expired
+#   cancelled with an outcome, something live or won again → quoted
+#   cancelled with an outcome that changed (expired, then lost) → the new one
+#
+# Only jobs in 'quoted', or cancelled BY this rule (quote_outcome set), are
+# touched: a job cancelled by hand, declined as an enquiry or marked as spam
+# keeps its status. A job with no quote that ever went out stays as it is.
+# A still-valid quote keeps its job 'quoted', so the customer's link can
+# accept it (the portal refuses a cancelled job).
+QUOTE_OUTCOME_SQL = """
+with s as (
+  select j.id, j.status::text as status, j.quote_outcome,
+         exists (select 1 from quotes q where q.job_id = j.id and q.status = 'accepted') as won,
+         exists (select 1 from quotes q where q.job_id = j.id
+                   and q.status in ('sent', 'viewed', 'negotiating')
+                   and (q.valid_until is null or q.valid_until >= current_date)) as live,
+         exists (select 1 from quotes q where q.job_id = j.id and q.status = 'rejected') as lost,
+         exists (select 1 from quotes q where q.job_id = j.id
+                   and (q.status = 'expired'
+                        or (q.status in ('sent', 'viewed', 'negotiating')
+                            and q.valid_until < current_date))) as expired
+    from jobs j
+   where {scope} and j.deleted_at is null
+     and (j.status = 'quoted' or (j.status = 'cancelled' and j.quote_outcome is not null))
+), t as (
+  select id, status, quote_outcome,
+         case when won or live then null
+              when lost then 'lost'
+              when expired then 'expired' end as outcome
+    from s
+)
+update jobs j
+   set status = case when t.outcome is null then 'quoted'::job_status
+                     else 'cancelled'::job_status end,
+       quote_outcome = t.outcome,
+       quote_outcome_at = case when t.outcome is null then null else now() end
+  from t
+ where j.id = t.id
+   and ((t.status = 'quoted' and t.outcome is not null)
+        or (t.status = 'cancelled' and t.outcome is distinct from t.quote_outcome))
+returning j.id::text as id, j.status::text as status, j.quote_outcome
+"""
+
+
+_chain_ready = False
+
+
+async def chain_ready() -> bool:
+    """Whether migration 099 is applied. Code deployed before it must not
+    turn sending, accepting or a website enquiry into a 500: until the
+    columns exist, quotes leave their job alone and there is no spam."""
+    global _chain_ready
+    if not _chain_ready:
+        try:
+            _chain_ready = bool(await pg.fetchval(
+                "select to_regclass('lead_events') is not null"))
+        except Exception:  # noqa: BLE001 — no database: the caller's own query answers
+            return False
+    return _chain_ready
+
+
+async def sync_quote_outcome(con, job_id) -> Optional[dict]:
+    """Bring one job's status in line with its quotes (QUOTE_OUTCOME_SQL).
+    `con` is the quote event's transaction, or None for the pool. Returns
+    {id, status, quote_outcome} when the job moved, else None."""
+    if not job_id or not await chain_ready():
+        return None
+    sql = QUOTE_OUTCOME_SQL.format(scope="j.id = $1")
+    run = con.fetchrow if con is not None else pg.fetchrow
+    return await run(sql, job_id)
+
+
+async def sync_quote_outcomes(pro_id: Optional[str] = None) -> int:
+    """The same for every quoted (or quote-cancelled) job of one business,
+    or of all businesses for the nightly run. Returns how many moved."""
+    if not await chain_ready():
+        return 0
+    if pro_id:
+        rows = await pg.fetch(QUOTE_OUTCOME_SQL.format(scope="j.pro_id = $1"), pro_id)
+    else:
+        rows = await pg.fetch(QUOTE_OUTCOME_SQL.format(scope="true"))
+    return len(rows)
+
+
 async def soft_delete(pro_id: str, job_id: str) -> bool:
     row = await pg.fetchrow(
         "update jobs set deleted_at = now() "
@@ -317,9 +423,16 @@ async def rotate_share_token(pro_id: str, job_id: str) -> Optional[str]:
 
 async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
                        mode: Optional[str] = None, customer_id: Optional[str] = None,
-                       q: str = "", limit: int = 50, offset: int = 0) -> dict:
+                       q: str = "", limit: int = 50, offset: int = 0,
+                       project_id: Optional[str] = None) -> dict:
     where = ["j.pro_id = $1", "j.deleted_at is null"]
     args: list[Any] = [pro_id]
+    if await chain_ready():
+        # An enquiry filed as spam is in no list but the inbox's Spam tab.
+        where.append("j.lead_spam_at is null")
+    if project_id:
+        args.append(project_id)
+        where.append(f"j.project_id::text = ${len(args)}")
 
     if status:
         # 'open' is a UI convenience meaning "not finished".
@@ -391,6 +504,23 @@ async def detail(pro_id: str, job_id: str) -> Optional[dict]:
     job["documents"] = await pg.fetch(
         "select * from job_documents where job_id = $1 order by created_at", job_id)
 
+    # Auftrag → Projekt (migration 099): the project this job belongs to,
+    # and on a project the Aufträge that belong to it.
+    job["project"] = None
+    job["project_jobs"] = []
+    if await chain_ready():
+        if job.get("project_id"):
+            job["project"] = await pg.fetchrow(
+                "select id::text as id, job_number, title, status::text as status from jobs "
+                "where id = $1 and pro_id = $2 and deleted_at is null",
+                job["project_id"], pro_id)
+        if job["mode"] == "project":
+            job["project_jobs"] = await pg.fetch(
+                "select id::text as id, job_number, title, status::text as status, "
+                "       scheduled_start from jobs "
+                "where project_id = $1 and pro_id = $2 and deleted_at is null "
+                "order by coalesce(scheduled_start, created_at) desc", job_id, pro_id)
+
     # The status dropdown is built from this, not from a copy of TRANSITIONS
     # in JavaScript. Two copies of a state machine drift, and the one that
     # drifts is the one the user is looking at.
@@ -405,6 +535,34 @@ async def detail(pro_id: str, job_id: str) -> Optional[dict]:
             "select * from job_diary where job_id = $1 order by entry_date desc", job_id)
 
     return job
+
+
+class NotAnAuftrag(ValueError):
+    """Only a plain job (Auftrag) can belong to a project."""
+
+
+async def set_project(pro_id: str, job_id: str, project_id: Optional[str]) -> Optional[dict]:
+    """Auftrag einem Projekt zuordnen (migration 099): link a plain job to a
+    project of the same business, or unlink it (None). Returns the job, None
+    when the job is not this business's. Raises LookupError when the
+    project is not one of this business's projects, NotAnAuftrag when the
+    job is itself a project or a Wartung visit."""
+    job = await pg.fetchrow(
+        "select id, mode::text as mode from jobs where id::text = $1 and pro_id = $2 "
+        "and deleted_at is null", str(job_id), pro_id)
+    if not job:
+        return None
+    if project_id is not None:
+        if job["mode"] != "simple":
+            raise NotAnAuftrag("Nur ein Auftrag kann einem Projekt zugeordnet werden.")
+        ok = await pg.fetchval(
+            "select 1 from jobs where id::text = $1 and pro_id = $2 and deleted_at is null "
+            "and mode = 'project' and id::text <> $3", str(project_id), pro_id, str(job_id))
+        if not ok:
+            raise LookupError("Project not found")
+    return await pg.fetchrow(
+        "update jobs set project_id = $3::uuid where id = $1 and pro_id = $2 "
+        "and deleted_at is null returning *", job["id"], pro_id, project_id)
 
 
 async def dashboard_counts(pro_id: str) -> dict:

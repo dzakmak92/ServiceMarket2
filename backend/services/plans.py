@@ -385,6 +385,9 @@ PROJECT_EXEMPT: frozenset[str] = frozenset({
     "POST /api/jobs/{job_id}/abschlag-invoice",
     "POST /api/jobs/{job_id}/seen",
     "POST /api/jobs/{job_id}/decline",
+    "POST /api/jobs/{job_id}/reopen",
+    "POST /api/jobs/{job_id}/spam",
+    "POST /api/jobs/{job_id}/unspam",
     "POST /api/jobs/{job_id}/merge-customer",
     "POST /api/jobs/{job_id}/change-orders/{co_id}/send",
 })

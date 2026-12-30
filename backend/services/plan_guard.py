@@ -36,7 +36,8 @@ from services import plans
 #   ausgaben       expenses (receipts)
 #   anfragen       incoming enquiries: website calculator, contact form,
 #                  captured by hand (lead_captured_at), unless it became a
-#                  project; held ones are not here
+#                  project; held ones are not here, and neither is spam
+#                  (lead_spam_at, migration 099)
 # A job is in exactly one of auftraege, projekte, anfragen, or in none (a
 # Wartung visit): services/plans.job_section says which, and these match it.
 SECTION_SQL = {
@@ -53,10 +54,22 @@ SECTION_SQL = {
     "ausgaben": "select count(*) from expenses where pro_id = $1",
     "anfragen": "select count(*) from jobs where pro_id = $1 and deleted_at is null "
                 "and mode <> 'project' and lead_captured_at is not null "
-                "and recurring_contract_id is null",
+                "and recurring_contract_id is null and lead_spam_at is null",
 }
 COUNTS_SQL = "select " + ", ".join(
     f"({sql}) as {name}" for name, sql in SECTION_SQL.items())
+# Before migration 099 there is no spam column.
+SECTION_SQL_PRE_099 = {**SECTION_SQL, "anfragen": SECTION_SQL["anfragen"].replace(
+    " and lead_spam_at is null", "")}
+COUNTS_SQL_PRE_099 = "select " + ", ".join(
+    f"({sql}) as {name}" for name, sql in SECTION_SQL_PRE_099.items())
+
+
+async def section_sql() -> tuple[dict, str]:
+    from repositories.jobs import chain_ready
+    if await chain_ready():
+        return SECTION_SQL, COUNTS_SQL
+    return SECTION_SQL_PRE_099, COUNTS_SQL_PRE_099
 
 STATE_COLUMNS = ("p.id::text as pro_id, p.plan, p.plan_status, p.trial_ends_at, "
                  "p.plan_ended_at, p.plan_activated_at")
@@ -115,11 +128,12 @@ async def owner_is_admin(pro_id: str) -> bool:
 
 
 async def count(pro_id: str, section: str) -> int:
-    return int(await pg.fetchval(SECTION_SQL[section], pro_id) or 0)
+    sql, _ = await section_sql()
+    return int(await pg.fetchval(sql[section], pro_id) or 0)
 
 
 async def counts(pro_id: str) -> dict:
-    row = await pg.fetchrow(COUNTS_SQL, pro_id) or {}
+    row = await pg.fetchrow((await section_sql())[1], pro_id) or {}
     return {s: int(row.get(s) or 0) for s in plans.SECTIONS}
 
 

@@ -22,6 +22,12 @@
 
 The notification is sent by the caller after the commit.
 
+Spam (migration 099): a website enquiry whose sender's e-mail or phone is on
+an enquiry this business marked as spam is written as spam directly
+(`create(..., spam=True)`): a cancelled job with lead_spam_at, no customer
+record, not counted toward the plan's Anfragen, no notification. Matched per
+business only (`is_spam_sender`), never across businesses.
+
 Held enquiries (migration 098, go-live package P5): when the business's plan
 does not take the enquiry now (services/plans.enquiry_route), `hold` stores
 everything `create` needs in held_enquiries instead, under the same rate
@@ -49,6 +55,32 @@ REFERENCE_LEN = 6
 
 class DuplicateSubmission(Exception):
     """The submission_id is already on a job of this business."""
+
+
+def sender_keys(contact: dict, country: str) -> tuple[Optional[str], Optional[str]]:
+    """(e-mail, phone) as enquiries are compared for spam: the address
+    trimmed and lower-cased, the phone as its international digits
+    (services/phone.py), so "0664 123 45 67" and "+43 664 1234567" are
+    one sender."""
+    from services.phone import e164_digits
+    email = (contact.get("email") or "").strip().lower() or None
+    phone = e164_digits(contact.get("phone"), country or "AT")
+    return (email[:320] if email else None), (phone[:32] if phone else None)
+
+
+async def is_spam_sender(pro_id: str, contact: dict, country: str) -> bool:
+    """Whether this business has an enquiry from the same e-mail or phone
+    in Spam. Only this business's own jobs are read."""
+    from repositories.jobs import chain_ready
+    if not await chain_ready():
+        return False
+    email, phone = sender_keys(contact, country)
+    if not email and not phone:
+        return False
+    return bool(await pg.fetchval(
+        "select 1 from jobs where pro_id = $1 and lead_spam_at is not null "
+        "and deleted_at is null and ((lead_spam_email = $2 and $2 is not null) "
+        "or (lead_spam_phone = $3 and $3 is not null)) limit 1", pro_id, email, phone))
 
 
 def new_reference() -> str:
@@ -104,14 +136,18 @@ def _estimate_row(pro_id: str, job_id: str, est: dict) -> dict:
 async def create(*, pro_id: str, calculator_id: str, submission_id: str, country: str,
                  job: Optional[dict], job_label_de: str, contact: dict, customer_type: str,
                  payload: dict, suggestion: Optional[dict],
-                 estimate: Optional[dict], rate: Optional[dict] = None) -> dict:
+                 estimate: Optional[dict], rate: Optional[dict] = None,
+                 spam: bool = False) -> dict:
     """Write the lead. Returns {job_id, job_number, reference, customer_id,
     estimate_id}. Raises DuplicateSubmission when the submission_id already
     exists, calculators.RateLimited when `rate` ({ip_hash, limits}) is
     reached — both with nothing written.
 
     `job` None is a contact-form enquiry: no category, no estimate, and
-    source_ref 'kontakt:<calculator id>' so the inbox tells the two apart."""
+    source_ref 'kontakt:<calculator id>' so the inbox tells the two apart.
+
+    `spam`: the sender is already spam at this business (is_spam_sender);
+    the enquiry is written straight into Spam, with no customer record."""
     try:
         async with pg.transaction() as con:
             if rate:
@@ -121,26 +157,31 @@ async def create(*, pro_id: str, calculator_id: str, submission_id: str, country
                                submission_id=submission_id, country=country, job=job,
                                job_label_de=job_label_de, contact=contact,
                                customer_type=customer_type, payload=payload,
-                               suggestion=suggestion, estimate=estimate,
-                               reference=new_reference(), received=datetime.now(timezone.utc))
+                               suggestion=None if spam else suggestion, estimate=estimate,
+                               reference=new_reference(), received=datetime.now(timezone.utc),
+                               spam=spam)
     except asyncpg.UniqueViolationError as exc:
         if "lead_submission" in str(exc):
             raise DuplicateSubmission() from exc
         raise
-    try:
-        await customers_repo.refresh_rollups(out["customer_id"])
-    except Exception:  # noqa: BLE001 — a rollup is derived; the lead is written
-        pass
+    if out["customer_id"]:
+        try:
+            await customers_repo.refresh_rollups(out["customer_id"])
+        except Exception:  # noqa: BLE001 — a rollup is derived; the lead is written
+            pass
     return out
 
 
 async def _write(con, *, pro_id: str, calculator_id: Optional[str], submission_id: str,
                  country: str, job: Optional[dict], job_label_de: str, contact: dict,
                  customer_type: str, payload: dict, suggestion: Optional[dict],
-                 estimate: Optional[dict], reference: str, received: datetime) -> dict:
+                 estimate: Optional[dict], reference: str, received: datetime,
+                 spam: bool = False) -> dict:
     """The customer, the job and the estimate of one lead, in `con`'s
     transaction. `received` is when the enquiry came in (for a released one,
-    earlier than now)."""
+    earlier than now). With `spam`, no customer: the job is written as
+    spam (cancelled, lead_spam_at, filed automatically) and the history
+    says so."""
     title = f"{job_label_de} – {contact['name']}"[:200]
     source_ref = f"{'rechner' if job else 'kontakt'}:{calculator_id}"
     if not job:
@@ -151,14 +192,16 @@ async def _write(con, *, pro_id: str, calculator_id: Optional[str], submission_i
     if held:
         # Sent again while the first send is held: the same enquiry.
         raise DuplicateSubmission()
-    cust = await con.fetchrow(
-        "insert into customers (pro_id, type, name, email, phone, address, "
-        "postal_code, city, country) "
-        "values ($1, $2::customer_type, $3, $4, $5, $6, $7, $8, $9) returning id",
-        pro_id, customer_type, contact["name"], contact.get("email"),
-        contact.get("phone"), contact.get("street"), contact.get("zip"),
-        contact.get("city"), country)
-    customer_id = str(cust["id"])
+    customer_id = None
+    if not spam:
+        cust = await con.fetchrow(
+            "insert into customers (pro_id, type, name, email, phone, address, "
+            "postal_code, city, country) "
+            "values ($1, $2::customer_type, $3, $4, $5, $6, $7, $8, $9) returning id",
+            pro_id, customer_type, contact["name"], contact.get("email"),
+            contact.get("phone"), contact.get("street"), contact.get("zip"),
+            contact.get("city"), country)
+        customer_id = str(cust["id"])
     body = {**payload, "reference": reference, "customer_created_id": customer_id,
             "merge_suggestion": suggestion, "received_at": received.isoformat()}
     if isinstance(body.get("consent"), dict):
@@ -180,6 +223,16 @@ async def _write(con, *, pro_id: str, calculator_id: Optional[str], submission_i
         source_ref, received, json.dumps(body, default=str),
         (suggestion or {}).get("customer_id"), submission_id,
         _share_token())
+    if spam:
+        email, phone = sender_keys(contact, country)
+        await con.execute(
+            "update jobs set status = 'cancelled'::job_status, lead_spam_at = $3, "
+            "       lead_spam_auto = true, lead_spam_email = $4, lead_spam_phone = $5 "
+            " where id = $1::uuid and pro_id = $2", row["id"], pro_id, received, email, phone)
+        await con.execute(
+            "insert into lead_events (pro_id, job_id, action, note) "
+            "values ($1, $2::uuid, 'auto_spam', $3)", pro_id, row["id"],
+            "Absender bereits als Spam markiert")
     estimate_id = None
     if estimate:
         er = _estimate_row(pro_id, row["id"], estimate)
@@ -188,7 +241,7 @@ async def _write(con, *, pro_id: str, calculator_id: Optional[str], submission_i
             f"insert into job_estimates ({', '.join(cols)}) "
             f"values ({pg.placeholders(len(cols))}) returning id::text", *er.values())
     return {"job_id": row["id"], "job_number": row["job_number"], "reference": reference,
-            "customer_id": customer_id, "estimate_id": estimate_id}
+            "customer_id": customer_id, "estimate_id": estimate_id, "spam": spam}
 
 
 def _job_min(job: Optional[dict]) -> Optional[dict]:
@@ -262,7 +315,10 @@ async def release(pro_id: str) -> int:
                     "select 1 from jobs where pro_id = $1 and lead_submission_id = $2",
                     pro_id, row["submission_id"]):
                 contact = lead.get("contact") or {}
-                suggestion = await merge_suggestion(pro_id, contact, lead.get("country") or "AT")
+                # Held while its sender was marked as spam: released into Spam.
+                spam = await is_spam_sender(pro_id, contact, lead.get("country") or "AT")
+                suggestion = (None if spam else
+                              await merge_suggestion(pro_id, contact, lead.get("country") or "AT"))
                 out = await _write(
                     con, pro_id=pro_id, calculator_id=row["calculator_id"],
                     submission_id=row["submission_id"], country=lead.get("country") or "AT",
@@ -270,8 +326,9 @@ async def release(pro_id: str) -> int:
                     contact=contact, customer_type=lead.get("customer_type") or "private",
                     payload={**(lead.get("payload") or {}), "released_from_hold": True},
                     suggestion=suggestion, estimate=lead.get("estimate"),
-                    reference=row["reference"], received=row["received_at"])
-                customers.append(out["customer_id"])
+                    reference=row["reference"], received=row["received_at"], spam=spam)
+                if out["customer_id"]:
+                    customers.append(out["customer_id"])
                 n += 1
             await con.execute("delete from held_enquiries where id = $1", row["id"])
     for cid in customers:

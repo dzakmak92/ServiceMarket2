@@ -18,7 +18,7 @@ from db import pg
 from repositories import jobs as jobs_repo
 from repositories import quotes as repo
 from services import plan_guard
-from routes._pro import require_pro_id
+from routes._pro import require_pro_id, user_uuid
 from services import tax_rules
 
 router = APIRouter(prefix="/quotes", tags=["quotes"])
@@ -111,7 +111,11 @@ class LinesIn(BaseModel):
 
 
 class RejectIn(BaseModel):
-    reason: str = ""
+    reason: str = Field(default="", max_length=500)
+    # "Verloren": the short reason the business picked (repo.LOST_REASONS);
+    # the free text is `reason`. Both optional.
+    lost_reason: Optional[str] = Field(
+        default=None, pattern="^(price|competitor|timing|no_reply|scope|other)$")
 
 
 class PlanItemIn(BaseModel):
@@ -182,6 +186,9 @@ async def list_quotes(job_id: Optional[str] = None, status: Optional[str] = None
                       limit: int = Query(default=50, le=200), offset: int = 0,
                       user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
+    # Past its date an open quote reads "abgelaufen" here too, not only
+    # after the nightly run, and its job leaves 'quoted' (migration 099).
+    await repo.expire_stale(pro_id)
     return await repo.list_for_pro(pro_id, job_id=job_id, status=status,
                                    limit=limit, offset=offset)
 
@@ -433,9 +440,12 @@ async def convert_quote(quote_id: str, body: ConvertIn,
 
 @router.post("/{quote_id}/reject")
 async def reject_quote(quote_id: str, body: RejectIn, user: dict = Depends(get_current_user)):
+    """Verloren: the business marks a quote lost, with an optional short
+    reason and free text. Undone with /reopen."""
     pro_id = await require_pro_id(user)
     try:
-        return await repo.reject(quote_id, body.reason, pro_id=pro_id)
+        return await repo.reject(quote_id, body.reason, pro_id=pro_id,
+                                 lost_reason=body.lost_reason, lost_by=await user_uuid(user))
     except LookupError as e:
         raise HTTPException(404, str(e))
 
@@ -829,6 +839,7 @@ async def portal_accept(share_token: str, quote_id: str, body: PortalAcceptIn,
         await pg.execute(
             "update quotes set status = 'expired' where id = $1 "
             "and status in ('sent','viewed','negotiating')", quote_id)
+        await jobs_repo.sync_quote_outcome(None, data["job"]["id"])
         raise HTTPException(409, str(e))
     except (LookupError, ValueError) as e:
         raise HTTPException(409, str(e))
