@@ -297,10 +297,10 @@ JOBS: tuple[Job, ...] = (
     Job("calculator_hits", _calculator_hits, 20.0, "delete old Anfragen-Rechner rate-limit rows"),
     Job("held_enquiries", _held_enquiries, 30.0, "delete held enquiries that are due"),
     Job("speed_to_lead", _speed_to_lead, 20.0, "delete spent confirmation tokens and old enquirer-mail counters"),
-    Job("declined_enquiries", _declined_enquiries, 20.0,
-        "delete declined enquiries after DECLINED_ENQUIRY_RETENTION_DAYS (unset: keep)"),
     Job("prospect_retention", _prospect_retention, 40.0, "delete prospects past PROSPECT_RETENTION_DAYS without an answer"),
     Job("demo_build_queue", _demo_build_queue, 55.0, "start and poll queued preview builds (every ten minutes)"),
+    Job("declined_enquiries", _declined_enquiries, 20.0,
+        "delete declined enquiries after DECLINED_ENQUIRY_RETENTION_DAYS (unset: keep)"),
     Job("error_digest", _error_digest, 20.0, "mail new or reopened errors, delete errors unseen for 90 days"),
 )
 

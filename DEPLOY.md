@@ -137,10 +137,10 @@ every hour and `demo_build_queue` every ten minutes:
 | 03:45 | `calculator_hits` | deletes Anfragen-Rechner rate-limit rows older than two days (093) |
 | 03:50 | `held_enquiries` | deletes held website enquiries that are due (098, see "Plans, trial and paywalls") |
 | 03:55 | `speed_to_lead` | deletes spent e-mail confirmation tokens after a week and enquirer-mail counters after two days (100, see "Speed to lead") |
-| 04:00 | `declined_enquiries` | deletes declined enquiries `DECLINED_ENQUIRY_RETENTION_DAYS` after the decline; unset, it keeps them and does nothing (104, see "Owner decisions pending") |
 | 04:00 | `prospect_retention` | deletes prospects past `PROSPECT_RETENTION_DAYS` without an answer (105); off while unset |
 | every 10 min | `demo_build_queue` | starts preview builds queued from a campaign file within the monthly build budget and the concurrency limit, and polls the running ones (105) |
-| 04:05 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
+| 04:05 | `declined_enquiries` | deletes declined enquiries `DECLINED_ENQUIRY_RETENTION_DAYS` after the decline; unset, it keeps them and does nothing (104, see "Owner decisions pending") |
+| 04:10 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
 
 Seventeen entries, two of them more often than daily: this needs the Pro
 plan's cron limits (the Hobby plan runs crons at most once a day each and not

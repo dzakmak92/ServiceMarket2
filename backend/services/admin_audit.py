@@ -70,6 +70,15 @@ ACTIONS: dict[str, tuple] = {
     "POST /api/admin/trade-requests/{request_id}/decide": ("trade_request.decide", "trade_request"),
     "PATCH /api/admin/pros/{pro_id}/verify": ("pro.verify_document", "pro"),
     "PATCH /api/admin/feedback/{feedback_id}": ("feedback.update", "feedback"),
+    # Admin: the platform's own error log (W2-ERRORS)
+    "PATCH /api/admin/errors/{event_id}": ("error_event.update", "error_event"),
+    "DELETE /api/admin/errors/{event_id}": ("error_event.delete", "error_event"),
+    "POST /api/admin/errors/delete": ("error_event.delete_many", "error_event"),
+    # Outreach hardening (W2-OUTREACH): objections, opt-in mails, preview builds
+    "POST /api/outreach/prospects/{pid}/objection-review": ("prospect.objection_review", "prospect"),
+    "POST /api/outreach/prospects/{pid}/optin-mail": ("prospect.optin_mail", "prospect"),
+    "POST /api/outreach/campaigns/{cid}/builds": ("campaign.builds_queue", "campaign"),
+    "DELETE /api/outreach/campaigns/{cid}/builds": ("campaign.builds_cancel", "campaign"),
     "PATCH /api/privacy/admin/requests/{request_id}": ("privacy_request.update", "privacy_request"),
     # Plans
     "POST /api/admin/plans/{pro_id}/activate": ("plan.activate", "pro"),
