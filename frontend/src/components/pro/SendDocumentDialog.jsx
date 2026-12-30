@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Loader2, Paperclip, Send, Eye, Pencil, RotateCcw } from 'lucide-react';
 import api from '../../api/client';
 import useSheetModal from '../../hooks/useSheetModal';
@@ -76,7 +77,9 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
   const label = draft ? [draft.label, draft.number].filter(Boolean).join(' ') : t('w2d_title');
   const row = 'grid grid-cols-[88px_minmax(0,1fr)] gap-x-2 text-[13px] leading-[19px]';
 
-  return (
+  // Rendered into <body>: inside the invoice file a parent stacking context let the
+  // progress ticks show through the dialog.
+  return createPortal(
     <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(26,58,82,.28)] p-3"
          {...dialogProps} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
          data-testid="send-doc-dialog">
@@ -196,7 +199,7 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
         )}
       </div>
     </div>
-  );
+  , document.body);
 }
 
 /** The delivery log ("Gesendet am … an …"), newest first. */

@@ -289,7 +289,8 @@ function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData, on
                   return (
                     <tr key={r.id} className={r.id === sel ? 'sel' : ''} tabIndex={0} onClick={() => setSel(r.id)} onKeyDown={(e) => { if (e.key === 'Enter') setSel(r.id); }} data-testid={`rec-${r.id}`}>
                       <td><b>{r.name}</b><span className="sub">{r.city || '–'}</span></td>
-                      <td>{recTag(r, false)}
+                      {/* wraps: the status tag, Konto, Rücklauf and the invite button must all stay visible */}
+                      <td className="wrap tags">{recTag(r, false)}
                         {r.user_id && <Tag l="Konto" c="t-ok" />}
                         {returned(r) && !r.do_not_contact && <span title={REASON.letter_returned}><Tag l={<><MailX className="i s16" style={{ verticalAlign: -3 }} /> Rücklauf</>} c="t-bad" /></span>}
                         {canInvite(r) && c.status !== 'done' && <RowInvite c={c} r={r} onChanged={onChanged} />}</td>
