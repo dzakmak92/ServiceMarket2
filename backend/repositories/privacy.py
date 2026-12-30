@@ -157,6 +157,9 @@ EXPORT_BY_PRO = [
     ("rates", "select * from pro_rates where pro_id = $1"),
     ("rate_samples", "select * from pro_rate_samples where pro_id = $1"),
     ("estimates", "select * from job_estimates where pro_id = $1"),
+    # Migration 099: who declined, reopened or marked an enquiry as spam.
+    ("lead_events", "select id, job_id, action, by_user, note, created_at "
+                    "from lead_events where pro_id = $1"),
     # Wave E P01 (migration 087): calculator drafts and saved packages.
     ("calc_drafts", "select id, kind, title, payload, created_at, updated_at "
                     "from calc_drafts where pro_id = $1"),
@@ -194,9 +197,12 @@ async def export(user: dict) -> dict:
         "select id from pro_profiles where user_id = $1", user_id)
     if pro_id:
         has_decisions = await pg.fetchval("select to_regclass('customer_decisions') is not null")
+        has_lead_events = await pg.fetchval("select to_regclass('lead_events') is not null")
         for name, sql in EXPORT_BY_PRO:
             # Migration 045 may not be applied yet; every other table is.
             if name == "customer_decisions" and not has_decisions:
+                continue
+            if name == "lead_events" and not has_lead_events:
                 continue
             data[name] = _clean(await pg.fetch(sql, str(pro_id)))
 
@@ -807,6 +813,16 @@ async def purge_due(*, limit: int = 50) -> dict:
                     await con.execute(
                         "update jobs set lead_payload = null, lead_decline_reason = null "
                         "where pro_id = $1", str(pro_id))
+                # Migration 099 keeps two more copies of a visitor's contact
+                # (the spam sender's e-mail and phone) and the decline reason
+                # in the enquiry history: they go the same way.
+                if await con.fetchval("select to_regclass('lead_events') is not null"):
+                    await con.execute(
+                        "update jobs set lead_spam_email = null, lead_spam_phone = null "
+                        "where pro_id = $1 and (lead_spam_email is not null "
+                        "or lead_spam_phone is not null)", str(pro_id))
+                    await con.execute(
+                        "delete from lead_events where pro_id = $1", str(pro_id))
                 # The decision trail of a kept job stays as evidence of what
                 # was agreed; the address and browser it came from do not.
                 if await con.fetchval("select to_regclass('customer_decisions') is not null"):

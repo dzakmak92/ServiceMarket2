@@ -203,6 +203,9 @@ async def _write(con, *, pro_id: str, calculator_id: Optional[str], submission_i
             contact.get("city"), country)
         customer_id = str(cust["id"])
     body = {**payload, "reference": reference, "customer_created_id": customer_id,
+            # Kept so a reopened or un-spammed enquiry gets its customer back
+            # with the right type (lead_routes._restore_customer).
+            "customer_type": customer_type,
             "merge_suggestion": suggestion, "received_at": received.isoformat()}
     if isinstance(body.get("consent"), dict):
         body["consent"] = {**body["consent"], "at": received.isoformat()}

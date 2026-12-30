@@ -17,6 +17,8 @@ caller's pro_id; another business's job answers 404.
 """
 from __future__ import annotations
 
+import contextlib
+
 import json
 from typing import Any, Optional
 
@@ -396,11 +398,14 @@ async def _restore_customer(con, pro_id: str, job_id: str, r: dict) -> Optional[
         return None
     country = await con.fetchval(
         "select coalesce(site_country, 'AT') from jobs where id = $1 and pro_id = $2", job_id, pro_id)
+    # The type the enquiry worked out at intake (web_leads._write); older
+    # enquiries did not keep it and come back as private, as before.
+    ctype = p.get("customer_type") if p.get("customer_type") in ("private", "business") else "private"
     cid = await con.fetchval(
         "insert into customers (pro_id, type, name, email, phone, address, postal_code, city, country) "
-        "values ($1, 'private'::customer_type, $2, $3, $4, $5, $6, $7, $8) returning id::text",
+        "values ($1, $9::customer_type, $2, $3, $4, $5, $6, $7, $8) returning id::text",
         pro_id, contact["name"].strip()[:200], contact.get("email"), contact.get("phone"),
-        contact.get("street"), contact.get("zip"), contact.get("city"), country or "AT")
+        contact.get("street"), contact.get("zip"), contact.get("city"), country or "AT", ctype)
     await con.execute(
         "update jobs set customer_id = $3::uuid, "
         "       lead_payload = jsonb_set(coalesce(lead_payload, '{}'::jsonb), "
@@ -517,7 +522,12 @@ async def unmark_spam(job_id: str, user: dict = Depends(get_current_user)):
         job_id, pro_id)
     section = plans.job_section(row["mode"], row["enquiry"], row["visit"])
     by = await user_uuid(user)
-    async with plan_guard.creating(user, pro_id, section):
+    # Spam leaves only the Anfragen count (plan_guard.SECTION_SQL); a spam
+    # Auftrag or Projekt was counted all along, so taking it back out of
+    # Spam needs no room and must not be refused at that section's limit.
+    guard = (plan_guard.creating(user, pro_id, section) if section == "anfragen"
+             else contextlib.nullcontext())
+    async with guard:
         async with pg.transaction() as con:
             done = await con.fetchval(
                 "update jobs set status = 'lead'::job_status, lead_spam_at = null, "
