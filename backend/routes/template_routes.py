@@ -56,7 +56,6 @@ async def apply_template(template_id: str, body: ApplyIn,
     already sent to a customer would change an offer after the fact.
     """
     pro_id = await require_pro_id(user)
-    await plan_guard.require_create(user, pro_id, "angebote")
     tpl = await repo.get(pro_id, template_id)
     if not tpl:
         raise HTTPException(404, "Template not found")
@@ -64,10 +63,11 @@ async def apply_template(template_id: str, body: ApplyIn,
     if not lines:
         raise HTTPException(400, "This template has no lines for that tier")
     try:
-        return await quotes_repo.create(
-            pro_id, body.job_id, lines=lines, tier=body.tier,
-            title=body.title or tpl["name"],
-            assumptions=tpl.get("assumptions") or None)
+        async with plan_guard.creating(user, pro_id, "angebote"):
+            return await quotes_repo.create(
+                pro_id, body.job_id, lines=lines, tier=body.tier,
+                title=body.title or tpl["name"],
+                assumptions=tpl.get("assumptions") or None)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:

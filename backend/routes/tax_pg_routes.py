@@ -221,11 +221,11 @@ async def _expense_rate(pro_id: str, data: dict, *, default: bool) -> dict:
 @router.post("/expenses", status_code=201)
 async def create_expense(body: ExpenseIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    await plan_guard.require_create(user, pro_id, "ausgaben")
     if not (body.net_amount or body.gross_amount):
         raise HTTPException(400, "Provide net_amount or gross_amount")
     data = await _expense_rate(pro_id, body.model_dump(exclude_none=True), default=True)
-    return await repo.create_expense(pro_id, data)
+    async with plan_guard.creating(user, pro_id, "ausgaben"):
+        return await repo.create_expense(pro_id, data)
 
 
 @router.patch("/expenses/{expense_id}")

@@ -213,11 +213,11 @@ async def remove_reminder(invoice_id: str, reminder_id: str,
 @router.post("", status_code=201)
 async def create_invoice(body: InvoiceIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    await plan_guard.require_create(user, pro_id, "rechnungen")
     data = body.model_dump(exclude={"lines", "type"}, exclude_none=True)
     try:
-        inv = await repo.create_draft(pro_id, invoice_type=body.type,
-                                      lines=_lines(body.lines), **data)
+        async with plan_guard.creating(user, pro_id, "rechnungen"):
+            inv = await repo.create_draft(pro_id, invoice_type=body.type,
+                                          lines=_lines(body.lines), **data)
     except LookupError as exc:
         # A customer_id or job_id belonging to another business — answered the
         # same way a nonexistent one is, so the 404 discloses nothing.

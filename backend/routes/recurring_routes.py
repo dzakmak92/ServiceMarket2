@@ -97,7 +97,6 @@ async def list_contracts(active: Optional[bool] = None,
 @router.post("", status_code=201)
 async def create_contract(body: ContractIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    await plan_guard.require_create(user, pro_id, "wartung")
     if body.ends_on and body.ends_on < body.starts_on:
         raise HTTPException(400, "ends_on is before starts_on")
     if body.cadence in ("weekly", "fortnightly") and body.weekday is None:
@@ -107,7 +106,8 @@ async def create_contract(body: ContractIn, user: dict = Depends(get_current_use
     _check_interval(body.cadence, body.interval_months)
     if body.billing in PERIOD_BILLING:
         raise HTTPException(422, PERIOD_BILLING_REFUSED)
-    row = await repo.create(pro_id, body.model_dump(exclude_none=True))
+    async with plan_guard.creating(user, pro_id, "wartung"):
+        row = await repo.create(pro_id, body.model_dump(exclude_none=True))
     # The visits exist the moment the contract does. Before, nothing appeared
     # until the pro found and pressed "generate", although the page promised
     # the appointments would arrive by themselves.

@@ -92,10 +92,14 @@ async def put_draft(draft_id: str, body: DraftIn, user: dict = Depends(get_curre
         raise HTTPException(400, "invalid draft id")
     pro_id = await require_pro_id(user)
     # A new draft is a new Kalkulation; saving one that exists is not.
-    if not await pg.fetchval("select 1 from calc_drafts where pro_id = $1 and id = $2 "
-                             "and updated_at > now() - make_interval(days => $3)",
-                             pro_id, draft_id, MAX_AGE_DAYS):
-        await plan_guard.require_create(user, pro_id, "kalkulationen")
+    new = not await pg.fetchval("select 1 from calc_drafts where pro_id = $1 and id = $2 "
+                                "and updated_at > now() - make_interval(days => $3)",
+                                pro_id, draft_id, MAX_AGE_DAYS)
+    async with plan_guard.creating(user, pro_id, "kalkulationen" if new else None):
+        return await _store_draft(pro_id, draft_id, body)
+
+
+async def _store_draft(pro_id: str, draft_id: str, body: DraftIn) -> dict:
     now = datetime.now(timezone.utc)
     stamp = body.updated_at or now
     if stamp.tzinfo is None:
