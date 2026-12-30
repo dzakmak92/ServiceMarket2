@@ -338,6 +338,60 @@ work), and the three new routes (verify, resend, confirm prices) fail.
   sandboxed frame (`Origin: null`) is refused with 403 `origin_opaque`
   before anything is stored (see `routes/site_open_routes.py`).
 
+## From prospect to customer: invite, pre-fill, returned letters
+
+Migration **102** (`102_handover.sql`) adds `account_handovers` (RLS-closed),
+`prospects.invite_campaign_id / invite_created_at / letter_returned_at /
+letter_returned_note`, `pro_profiles.website` and
+`trade_change_requests.source` (`business` or `invite`; `licence_ref` may be
+null only for `invite`). It changes no existing row. Number **101** is not
+used on this branch: it belongs to another Wave 2 package, and the runner
+applies files in number order without needing the numbers to be
+contiguous. If 101 is not merged first, 102 still applies on its own (it
+depends only on 094 and earlier). Code that is live before 102 has run
+links an invited account as before (stage trial, no pre-fill, no handover
+row) and the campaign file opens without the new columns.
+
+- **Invites** (Kampagnen › Akte: "Einladung senden", "Einladungslink
+  kopieren"; the row button; the Prospector drawer). Only the hash of a link
+  is stored, so an open link cannot be shown again. While one is open, a new
+  link is made only after the owner confirms (409 `invite_open`, then
+  `?replace=true`); the row button is not offered then. "Einladung senden"
+  follows the rules of every campaign e-mail: only to the address with
+  consent, re-checked against objection and block list right before the send,
+  and only while **E-Mail-Versand für Kampagnen** is on (409 `email_off`
+  otherwise; copy the link instead). A second invite mail to the same
+  business within 10 minutes is refused (409 `invite_recent`).
+- **Sign-up with an invite** links the account (prospect stage customer; a
+  link made by hand in the Prospector still gives trial), ends its row in the
+  invite's campaign as customer and its rows in every other campaign as
+  `ended` (they count no contact, answer or customer there), and stores the
+  pre-fill (name, address, postcode, city, country, phone, website; never a
+  tax, legal or bank field). Onboarding records each field as accepted
+  (confirmed one by one), unconfirmed (sent back unchanged without the
+  confirmation), edited (with the new value) or cleared; the admin sees this
+  under Verwaltung › Benutzer.
+- **The trade taken from the prospect** is not switched on: at onboarding,
+  and also through the first choice in Settings, it becomes a
+  `trade_change_requests` row with source `invite`, decided in Gewerke &
+  Freigaben. Every admin gets a bell notice (and a mail when a mailer is set
+  up) at once; the business sees the waiting trade at the end of the
+  onboarding, in Settings › Gewerk and on the empty Kalkulation screen. Until
+  confirmed the business has no calculator for that trade (owner decision
+  pending: see the hand-over report).
+- **Demos** of a linked or customer prospect are kept past their 60 days
+  (purge exemption) for the website handover and stay visible in the owner's
+  campaign file and the admin view. The public preview link `/v/{code}` still
+  closes after the 60 days.
+- **Rücklauf**: a returned letter stops every later letter and postcard to
+  that business in every campaign until its street, postcode, city or
+  country is corrected in the Prospector, or the owner takes it back
+  ("Rücklauf zurücknehmen", `DELETE /api/prospector/{id}/letter-returned`).
+  Both are logged on the business's timeline.
+- **GDPR**: `account_handovers` is in the Art. 15 export; account erasure
+  deletes the row and clears `pro_profiles.website`; an Art. 17 erasure of
+  the prospect clears the pre-fill copied from it.
+
 ## 2b · The custom domain
 
 The production domain is **`servicemarket.at`**. Add it under Settings →
