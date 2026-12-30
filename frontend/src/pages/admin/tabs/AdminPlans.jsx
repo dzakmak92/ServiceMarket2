@@ -16,7 +16,13 @@ const TONE = { trial: 'info', active: 'ok', ended: 'warn' };
 const errText = (e, fallback) => (typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : fallback);
 
 function BusinessRow({ b, plans, onAction, labels, t }) {
-  const [pick, setPick] = useState(b.status === 'active' ? b.plan : plans[0]?.key || 'solo');
+  // Preselect what the business asked for, else its active plan, else the first plan.
+  const firstPick = () => {
+    if (b.open_request && plans.some((p) => p.key === b.open_request)) return b.open_request;
+    return b.status === 'active' ? b.plan : plans[0]?.key || 'solo';
+  };
+  const [pick, setPick] = useState(firstPick);
+  useEffect(() => { setPick(firstPick()); }, [b.open_request, b.status, b.plan]); // eslint-disable-line react-hooks/exhaustive-deps
   const [days, setDays] = useState(14);
   const [busy, setBusy] = useState('');
   const run = async (what, fn) => {
