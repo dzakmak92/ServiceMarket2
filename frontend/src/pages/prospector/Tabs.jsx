@@ -305,6 +305,27 @@ const RULES = [
 ];
 const BLOCK_PAGE = 100;
 
+/* The owner's open decisions that are environment variables (migration
+   105): the campaign sender, the objection grace period, and the retention
+   of prospects without an answer with its dry-run count. All off when
+   unset; nothing here changes them. */
+function OutreachStatus() {
+  const { t } = useLang();
+  const [s, setS] = useState(null);
+  useEffect(() => { api.get('/api/outreach/status').then(({ data }) => setS(data)).catch(() => setS(false)); }, []);
+  if (!s) return null;
+  const ret = s.retention || {};
+  return (
+    <Card title={t('w2o_status_title')}>
+      <ul className="text-[12.5px] text-ink-soft space-y-1" data-testid="outreach-status">
+        <li>{s.campaign_sender ? t('w2o_sender_on', { a: s.campaign_sender }) : t('w2o_sender_off')}</li>
+        <li>{s.objection_grace_days ? t('w2o_grace_on', { n: s.objection_grace_days }) : t('w2o_grace_off')}</li>
+        <li data-testid="outreach-retention">{ret.enabled ? t('w2o_ret_on', { n: ret.days, due: fmt(ret.due) }) : t('w2o_ret_off')}</li>
+      </ul>
+    </Card>
+  );
+}
+
 export function ComplianceTab({ stats, onChanged }) {
   const { t } = useLang();
   const [rows, setRows] = useState([]);
@@ -336,6 +357,7 @@ export function ComplianceTab({ stats, onChanged }) {
           <div key={l} className="bg-paper rounded-xl border border-[#e6d6b8] px-[18px] py-2.5"><div className="text-[12px] text-ink-muted font-semibold">{l}</div><div className="font-headings font-bold text-ink text-[19px] leading-6 tabular-nums">{v}</div></div>
         ))}
       </div>
+      <OutreachStatus />
       <Card title="What is allowed without asking first">
         <div className="overflow-x-auto"><table className="w-full text-[12px]">
           <thead><tr className="text-left text-[10px] uppercase tracking-wider text-ink-muted"><th className="py-1">Channel</th><th>Austria</th><th>Germany</th><th>Note</th></tr></thead>
