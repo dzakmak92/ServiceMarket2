@@ -12,19 +12,18 @@ must, and tells the user which is which — see `repositories/privacy.py`.
 """
 from __future__ import annotations
 
-import io
 import ipaddress
-import json
 import logging
 import zipfile
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, EmailStr, Field
 
 from auth import get_current_user, require_admin
 from repositories import privacy as repo
+from services import data_export
 
 logger = logging.getLogger(__name__)
 
@@ -362,31 +361,41 @@ async def export_my_data(user: dict = Depends(get_current_user)):
     Zipped rather than served raw because the payload runs to megabytes on a
     working business, and a browser asked to render that inline will hang
     rather than download.
+
+    Built a chunk of rows at a time into a spooled file and streamed out
+    (services/data_export.py), so memory stays bounded however large the
+    business is. The file is the same as before, byte for byte.
     """
-    payload = await repo.export(user)
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("daten.json",
-                   json.dumps(payload, default=str, indent=2, ensure_ascii=False))
-        z.writestr("LIESMICH.txt", _readme(payload))
-    return Response(
-        content=buf.getvalue(), media_type="application/zip",
-        headers={"Content-Disposition": 'attachment; filename="meine-daten.zip"'})
+    meta = repo.export_meta(user)
+    f = data_export.spool()
+    try:
+        with zipfile.ZipFile(f, "w", zipfile.ZIP_DEFLATED) as z:
+            counts = await data_export.write_data_export(
+                z, meta, repo.iter_export(user), single=repo.EXPORT_SINGLE)
+            z.writestr("LIESMICH.txt", _readme(meta, counts, repo.EXPORT_SINGLE))
+    except BaseException:
+        f.close()
+        raise
+    size = f.tell()
+    return StreamingResponse(
+        data_export.stream_file(f), media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="meine-daten.zip"',
+                 "Content-Length": str(size)})
 
 
-def _readme(payload: dict) -> str:
+def _readme(meta: dict, counts: dict, single=()) -> str:
     counts = "\n".join(
-        f"  {k}: {len(v) if isinstance(v, list) else 1}"
-        for k, v in sorted(payload["data"].items()) if v)
+        f"  {k}: {1 if k in single else n}"
+        for k, n in sorted(counts.items()) if n)
     return (
         "Ihre Daten\n"
         "==========\n\n"
-        f"Erstellt: {payload['exported_at']}\n"
-        f"Für: {payload['exported_for']}\n"
-        f"Rechtsgrundlage: {payload['legal_basis']}\n\n"
+        f"Erstellt: {meta['exported_at']}\n"
+        f"Für: {meta['exported_for']}\n"
+        f"Rechtsgrundlage: {meta['legal_basis']}\n\n"
         "Die Datei daten.json enthält alle personenbezogenen Daten, die zu "
         "Ihrem Konto gespeichert sind, im JSON-Format.\n\n"
-        f"{payload['note']}\n\n"
+        f"{meta['note']}\n\n"
         "Enthaltene Bereiche:\n" + counts + "\n\n"
         "Nicht enthalten sind Passwörter (nur als nicht umkehrbarer Hash "
         "gespeichert) sowie Zugangs-Token, deren Weitergabe ein "

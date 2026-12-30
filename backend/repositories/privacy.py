@@ -198,44 +198,20 @@ def _clean(rows: list) -> list[dict]:
     return out
 
 
-async def export(user: dict) -> dict:
-    """Everything held about this account, as structured data.
+# Rows fetched per round trip. The export used to load every table whole,
+# turn the lot into one JSON string and zip that in memory, so a working
+# business's export held its data three or four times over at once (W3
+# performance). Now it is read through a cursor, a chunk at a time, and
+# written into the ZIP as it comes (services/data_export.py).
+EXPORT_CHUNK = 1000
 
-    Art. 20 wants a "structured, commonly used and machine-readable format",
-    which is JSON. Art. 15 wants completeness, which is why the table list is
-    written out and reviewed rather than discovered at runtime.
-    """
-    user_id = str(user["id"])
-    data: dict[str, Any] = {}
-    for name, sql in EXPORT_BY_USER:
-        table = EXPORT_OPTIONAL.get(name)
-        if table and not await pg.fetchval("select to_regclass($1) is not null", table):
-            continue
-        data[name] = _clean(await pg.fetch(sql, user_id))
+# Sections holding one row, shown as an object rather than a list of one: a
+# person opening the file is looking for their own details, not a table.
+EXPORT_SINGLE = ("account", "business_profile")
 
-    pro_id = await pg.fetchval(
-        "select id from pro_profiles where user_id = $1", user_id)
-    if pro_id:
-        has_decisions = await pg.fetchval("select to_regclass('customer_decisions') is not null")
-        has_lead_events = await pg.fetchval("select to_regclass('lead_events') is not null")
-        has_deliveries = await pg.fetchval("select to_regclass('document_deliveries') is not null")
-        for name, sql in EXPORT_BY_PRO:
-            # Migration 045 may not be applied yet; every other table is.
-            if name == "customer_decisions" and not has_decisions:
-                continue
-            if name == "lead_events" and not has_lead_events:
-                continue
-            if name == "document_deliveries" and not has_deliveries:
-                continue
-            data[name] = _clean(await pg.fetch(sql, str(pro_id)))
 
-    # The account row comes back as a list of one; flatten it, because a
-    # person opening this file is looking for their own details, not a table.
-    if data.get("account"):
-        data["account"] = data["account"][0]
-    if data.get("business_profile"):
-        data["business_profile"] = data["business_profile"][0]
-
+def export_meta(user: dict) -> dict:
+    """The export's header: everything but the data."""
     return {
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "exported_for": user.get("email"),
@@ -248,8 +224,82 @@ async def export(user: dict) -> dict:
                  "personenbezogener Daten Ihrer Kundinnen und Kunden. Für "
                  "diese sind Sie selbst Verantwortlicher im Sinne der DSGVO; "
                  "sie sind hier enthalten, weil Ihr Betrieb sie führt."),
-        "data": data,
     }
+
+
+async def iter_export(user: dict, *, chunk: Optional[int] = None):
+    """Everything held about this account, section by section, `chunk`
+    rows at a time: yields `(section name, [rows])`. Every section present
+    for this account yields at least once (an empty list for an empty
+    table), in the order of EXPORT_BY_USER, then EXPORT_BY_PRO.
+
+    One connection, one read-only REPEATABLE READ transaction: every section
+    is read from the same snapshot, so a job created halfway through cannot
+    appear in `jobs` but miss from `quotes`. Rows are read through a cursor,
+    so no section is ever held whole.
+
+    Art. 20 wants a "structured, commonly used and machine-readable format",
+    which is JSON. Art. 15 wants completeness, which is why the table list is
+    written out and reviewed rather than discovered at runtime.
+    """
+    size = max(1, int(chunk or EXPORT_CHUNK))
+    user_id = str(user["id"])
+    async with pg.connection() as con:
+        # Inside an enclosing transaction (pg.bound_transaction) its snapshot
+        # is used: a savepoint cannot change the isolation level.
+        tx = (con.transaction() if con.is_in_transaction()
+              else con.transaction(isolation="repeatable_read", readonly=True))
+        async with tx:
+
+            async def section(sql: str, arg: str):
+                cur = await con.cursor(sql, arg)
+                first = True
+                while True:
+                    batch = await cur.fetch(size)
+                    if batch or first:
+                        yield _clean(batch)
+                    first = False
+                    if len(batch) < size:
+                        return
+
+            async def exists(table: str) -> bool:
+                return bool(await con.fetchval("select to_regclass($1) is not null", table))
+
+            for name, sql in EXPORT_BY_USER:
+                table = EXPORT_OPTIONAL.get(name)
+                if table and not await exists(table):
+                    continue
+                async for rows in section(sql, user_id):
+                    yield name, rows
+
+            pro_id = await con.fetchval(
+                "select id from pro_profiles where user_id = $1", user_id)
+            if not pro_id:
+                return
+            # Migrations 045, 099 and 101 may not be applied yet; every
+            # other table is.
+            optional = {"customer_decisions": "customer_decisions",
+                        "lead_events": "lead_events",
+                        "document_deliveries": "document_deliveries"}
+            present = {name: await exists(t) for name, t in optional.items()}
+            for name, sql in EXPORT_BY_PRO:
+                if name in present and not present[name]:
+                    continue
+                async for rows in section(sql, str(pro_id)):
+                    yield name, rows
+
+
+async def export(user: dict) -> dict:
+    """The whole export as one dict, for callers that want it in memory
+    (tests, small accounts). The download streams instead:
+    routes/privacy_pg_routes.export_my_data."""
+    data: dict[str, Any] = {}
+    async for name, rows in iter_export(user):
+        data.setdefault(name, []).extend(rows)
+    for name in EXPORT_SINGLE:
+        if data.get(name):
+            data[name] = data[name][0]
+    return {**export_meta(user), "data": data}
 
 
 # ── Erasure ────────────────────────────────────────────────────────────
