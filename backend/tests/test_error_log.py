@@ -61,6 +61,45 @@ def test_scrub_removes_personal_data_and_secrets(raw, gone, kept):
     assert kept in out, out
 
 
+@pytest.mark.parametrize("raw, gone", [
+    # Query strings go whole, also after a secret or a JWT in them.
+    ("https://x.at/p?token=abc&name=Max+Mustermann&address=Ring+1", "Mustermann"),
+    ("https://x.at/p?token=abc&name=Max+Mustermann&address=Ring+1", "Ring"),
+    ("GET /api/customers?search=Max%20Mustermann&session=abc&city=Wien 500", "Wien"),
+    ("GET /api/customers?search=Max%20Mustermann&session=abc&city=Wien 500", "Mustermann"),
+    ("/p?jwt=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl&name=Max", "name=Max"),
+    # Secrets under compound or quoted keys, quoted values whole.
+    ("{'password': 'hunter2'}", "hunter2"),
+    ('{"password": "two words"}', "two words"),
+    ("new_password=hunter2", "hunter2"),
+    ("client_secret=abc123", "abc123"),
+    ("smtp_password=geheim1", "geheim1"),
+    ("refresh_token=abcdef123456", "abcdef123456"),
+    ("PURGE_SECRET=abcd1234", "abcd1234"),
+    ("JWT_SECRET: topsecret", "topsecret"),
+    ("RESEND_API_KEY=re_12345678_abcdefgh", "re_12345678"),
+    ("Passwort=geheim", "geheim"),
+    ("Kennwort: 'geheim 2'", "geheim"),
+    # Lower-case IBANs.
+    ("iban at611904300234573201", "at611904300234573201"),
+    ("iban at61 1904 3002 3457 3201", "3457"),
+    # A database echoing the value that did not fit.
+    ('invalid input syntax for type uuid: "Hans Huber, Hauptstrasse 5, 1010 Wien"', "Huber"),
+    ("invalid input for query argument $1: 'Hans Huber' (invalid UUID 'Hans Huber': length must "
+     "be between 32..36 characters, got 10)", "Huber"),
+])
+def test_scrub_closes_the_reviewed_gaps(raw, gone):
+    out = E.scrub(raw)
+    assert gone not in out, out
+    assert "<" in out, out
+
+
+def test_scrub_leaves_ordinary_text_and_frames_alone():
+    for keep in ("Why? Because", "backend/routes/auth_routes.py:55 in reset_password",
+                 "KeyError: 'password'", "TokenExpired in verify_token"):
+        assert E.scrub(keep) == keep
+
+
 def test_scrub_keeps_what_debugging_needs():
     msg = ("invalid input syntax for type uuid: 'abc' at 2026-12-30 10:15:00 "
            "job 3f2b8a5e-1c4d-4e6f-9a0b-1c2d3e4f5a6b line 123")
@@ -117,8 +156,18 @@ def test_backend_frames_and_fingerprint():
 def test_a_5xx_without_exception_is_grouped_by_status_and_route():
     class R:
         path = "/api/cron/{job}"
-    ev = E.backend_event({"method": "GET", "path": "/api/cron/erasure", "route": R()}, status=503)
-    assert ev["exc_type"] == "HTTP 503" and ev["route"] == "/api/cron/{job}" and ev["top_frame"] is None
+    class S:
+        path = "/api/w/{x}"
+    ev = E.backend_event({"method": "GET", "path": "/api/w/7", "route": S()}, status=503)
+    assert ev["exc_type"] == "HTTP 503" and ev["route"] == "/api/w/{x}" and ev["top_frame"] is None
+    # A scheduled job is its own group, by its name (a closed set); a name
+    # that is not a job stays the template.
+    ev = E.backend_event({"method": "GET", "path": "/api/cron/erasure", "route": R()}, status=500)
+    assert ev["route"] == "/api/cron/erasure"
+    other = E.backend_event({"method": "GET", "path": "/api/cron/price_index", "route": R()}, status=500)
+    assert other["fingerprint"] != ev["fingerprint"]
+    junk = E.backend_event({"method": "GET", "path": "/api/cron/kunde@example.com", "route": R()}, status=500)
+    assert junk["route"] == "/api/cron/{job}"
 
 
 def test_frontend_frames_drop_origin_query_and_hash():
@@ -165,7 +214,7 @@ def test_throttle_forgets_the_oldest_key_when_full(monkeypatch):
 
 
 def test_recorder_never_raises_on_a_broken_database(monkeypatch):
-    async def broken(ev, n, cap):
+    async def broken(ev, n, cap, daily):
         raise ConnectionError("database is gone")
     monkeypatch.setattr(E, "_write", broken)
     ev = _ev()
@@ -173,7 +222,7 @@ def test_recorder_never_raises_on_a_broken_database(monkeypatch):
     # The breaker rests: the next new error is only counted, not tried.
     calls = []
 
-    async def counting(ev, n, cap):
+    async def counting(ev, n, cap, daily):
         calls.append(n)
         return True
     monkeypatch.setattr(E, "_write", counting)
@@ -187,7 +236,7 @@ def test_recorder_never_raises_on_a_broken_database(monkeypatch):
 
 
 def test_recorder_gives_up_on_a_hanging_database(monkeypatch):
-    async def hang(ev, n, cap):
+    async def hang(ev, n, cap, daily):
         await asyncio.sleep(30)
     monkeypatch.setattr(E, "_write", hang)
     t = time.monotonic()
@@ -203,6 +252,107 @@ def test_recorder_survives_garbage():
 def test_role_without_a_session_is_anonymous():
     assert asyncio.run(E.role_of({}, {})) == "anonymous"
     assert asyncio.run(E.role_of({"authorization": "Bearer not-a-jwt"}, {})) == "anonymous"
+
+
+def test_a_resolved_error_that_recurs_within_the_minute_reopens(monkeypatch):
+    """Throttled occurrences still check, at most every REOPEN_CHECK_S,
+    whether their group was resolved: the reopen does not wait a minute."""
+    writes, checks = [], []
+
+    async def write(ev, n, cap, daily):
+        writes.append(n)
+        return True
+
+    resolved = {"now": False}
+
+    async def reopen(fp, n):
+        checks.append(n)
+        return resolved["now"]
+    monkeypatch.setattr(E, "_write", write)
+    monkeypatch.setattr(E, "_reopen", reopen)
+    ev = _ev()
+    fp = ev["fingerprint"]
+    assert asyncio.run(E.record(ev)) is True and writes == [1]
+    # Within REOPEN_CHECK_S: only counted.
+    assert asyncio.run(E.record(ev)) is False and checks == []
+    E._THROTTLE[fp][2] -= E.REOPEN_CHECK_S + 0.1
+    assert asyncio.run(E.record(ev)) is False and checks == [2], "not resolved: nothing changed"
+    assert E._THROTTLE[fp][1] == 2, "still counted for the next write"
+    resolved["now"] = True
+    E._THROTTLE[fp][2] -= E.REOPEN_CHECK_S + 0.1
+    assert asyncio.run(E.record(ev)) is True and checks == [2, 3]
+    assert E._THROTTLE[fp][1] == 0, "the reopen wrote the counted occurrences"
+    # The next write after the minute carries only what came after.
+    E._THROTTLE[fp][0] -= E.WRITE_EVERY_S + 1
+    assert asyncio.run(E.record(ev)) is True and writes == [1, 1]
+
+
+def test_a_forgotten_slot_hands_its_count_to_the_next_write(monkeypatch):
+    monkeypatch.setattr(E, "THROTTLE_MAX_KEYS", 2)
+    E._take("a", 100.0)
+    E._take("a", 101.0)
+    E._take("a", 102.0)
+    E._take("b", 103.0)
+    E._take("c", 104.0)
+    assert "a" not in E._THROTTLE and E._FLUSH == [("a", 2)]
+
+
+def test_client_reports_have_a_daily_ceiling_on_new_groups(monkeypatch):
+    seen = []
+
+    async def fake(ev, *, cap=0, daily=0, timeout=E.RECORD_TIMEOUT_S):
+        seen.append((cap, daily))
+        return True
+    monkeypatch.setattr(E, "record", fake)
+    c = TestClient(index._build_app())
+    assert c.post("/api/client-errors", json=REPORT).status_code == 204
+    assert seen == [(E.MAX_FRONTEND_GROUPS, E.DAILY_NEW_FRONTEND_GROUPS)]
+
+
+def test_a_failed_job_is_recorded_once_by_name_with_its_error(monkeypatch):
+    """run_job hands the failure to the error log (its own group, the
+    report's error as the message); the 500 the route answers is not
+    recorded a second time as a bare HTTP 500."""
+    from services import cron_jobs
+    failures, captured = [], []
+
+    async def rec(name, error, timed_out=False):
+        failures.append((name, error, timed_out))
+        return True
+
+    async def cap(scope, *, exc=None, status=500):
+        if exc is None and scope.get(E.RECORDED_FLAG):
+            return False
+        captured.append(status)
+        return True
+
+    async def boom(_budget):
+        raise RuntimeError("table locked for kunde@example.com")
+    jobs = tuple(cron_jobs.Job(j.name, boom if j.name == "quote_expiry" else j.run, j.budget_s, j.what)
+                 for j in cron_jobs.JOBS)
+    monkeypatch.setattr(cron_jobs, "JOBS", jobs)
+    monkeypatch.setattr(cron_jobs, "BY_NAME", {j.name: j for j in jobs})
+    monkeypatch.setattr(E, "record_job_failure", rec)
+    monkeypatch.setattr(E, "capture_request", cap)
+    monkeypatch.setenv("PURGE_SECRET", "s3cret")
+    r = TestClient(index._build_app()).get("/api/cron/quote_expiry", headers={"x-purge-secret": "s3cret"})
+    assert r.status_code == 500
+    assert failures == [("quote_expiry", r.json()["error"], False)]
+    assert captured == [], "not recorded again as HTTP 500"
+    ev = E.make_event(source="backend", exc_type="CronJobFailed", message=failures[0][1],
+                      route="/api/cron/quote_expiry", method=E.CRON_METHOD, role="cron")
+    assert "kunde@example.com" not in ev["message"] and ev["route"] == "/api/cron/quote_expiry"
+
+
+def test_record_job_failure_never_raises(monkeypatch):
+    async def broken(ev, **kw):
+        raise RuntimeError("x")
+    monkeypatch.setattr(E, "record", broken)
+    assert asyncio.run(E.record_job_failure("erasure", "boom")) is False
+
+
+def test_unmute_makes_a_never_mailed_group_due_again():
+    assert "alert_due" in E.ACTIONS["unmute"] and "alerted_at is null" in E.ACTIONS["unmute"]
 
 
 # ── capture around every request ───────────────────────────────────────
@@ -286,7 +436,7 @@ def test_a_failed_route_with_no_database_answers_quickly(monkeypatch):
 def stored(monkeypatch):
     seen = []
 
-    async def fake(ev, *, cap=0, timeout=E.RECORD_TIMEOUT_S):
+    async def fake(ev, *, cap=0, daily=0, timeout=E.RECORD_TIMEOUT_S):
         seen.append((ev, cap))
         return True
     monkeypatch.setattr(E, "record", fake)
@@ -357,6 +507,8 @@ def test_client_errors_are_not_a_tenant_route():
 def test_admin_errors_need_a_session(client):
     assert client.get("/api/admin/errors").status_code == 401
     assert client.patch("/api/admin/errors/1", json={"action": "mute"}).status_code == 401
+    assert client.delete("/api/admin/errors/1").status_code == 401
+    assert client.post("/api/admin/errors/delete", json={"state": "all"}).status_code == 401
 
 
 # ── /api/health ────────────────────────────────────────────────────────
@@ -388,14 +540,36 @@ def test_health_without_a_secret_configured_is_public_only(monkeypatch):
 def test_digest_text_lists_and_links():
     rows = [{"source": "backend", "exc_type": "KeyError", "route": "/api/x", "count": 3,
              "last_seen": "2026-12-30 03:00:00+00", "release": "abc", "top_frame": "backend/x.py in f",
-             "message": "m", "reopened_at": None},
+             "message": "m", "reopened_at": None, "last_role": "tradesperson"},
             {"source": "frontend", "exc_type": "TypeError", "route": "/jobs/{id}", "count": 1,
              "last_seen": "2026-12-30 03:00:00+00", "release": None, "top_frame": None,
-             "message": None, "reopened_at": "2026-12-30"}]
+             "message": None, "reopened_at": "2026-12-30", "last_role": "tradesperson"}]
     subject, text = E.digest_text(rows, 2, "https://app.example/admin?tab=errors")
     assert "4" in subject
-    assert "KeyError auf /api/x" in text and "(wieder aufgetreten)" in text
+    assert "[Server] KeyError auf /api/x" in text and "(wieder aufgetreten)" in text
+    assert "[App] Fehler auf /jobs/{id}" in text and "TypeError" not in text
     assert "… und 2 weitere." in text and text.endswith("https://app.example/admin?tab=errors")
+
+
+def test_digest_mail_carries_no_text_from_the_public_endpoint():
+    """Type, message and route of a frontend report are anybody's to choose:
+    the mail never carries the first two, and the route only as path
+    characters; reports without a session are one summary line."""
+    bait = {"source": "frontend", "exc_type": "Sicherheitswarnung",
+            "route": "/konto/evil.example/login", "count": 1, "last_seen": "2026-12-30 03:00",
+            "release": None, "top_frame": "evil in x",
+            "message": "Ihr Konto wurde gesperrt.\nJetzt anmelden: https://evil.example/login",
+            "reopened_at": None}
+    _, text = E.digest_text([{**bait, "last_role": "anonymous"}], 0, None)
+    assert "Sicherheitswarnung" not in text and "evil" not in text and "gesperrt" not in text
+    assert "1 Fehler ohne Anmeldung" in text
+    _, text = E.digest_text([{**bait, "last_role": "tradesperson"}], 0, None)
+    assert "Sicherheitswarnung" not in text and "gesperrt" not in text and "evil.example" not in text
+    assert "[App] Fehler auf /konto/evilexample/login" in text
+    # A backend message is one line without links.
+    srv = {**bait, "source": "backend", "exc_type": "ValueError\nFake: line"}
+    _, text = E.digest_text([srv], 0, None)
+    assert "https://" not in text and "\nJetzt" not in text and "\nFake" not in text
 
 
 def test_alert_recipients(monkeypatch):

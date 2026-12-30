@@ -313,6 +313,7 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     else:
         if report.get("timed_out"):
             report["seconds"] = round(monotonic() - started, 3)
+            await _record_failure(report)
             return report
         result = result if isinstance(result, dict) else {}
         report["result"] = result
@@ -323,7 +324,22 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     finally:
         _PROGRESS.reset(token)
     report["seconds"] = round(monotonic() - started, 3)
+    await _record_failure(report)
     return report
+
+
+async def _record_failure(report: dict) -> None:
+    """A failed job goes to the error log as its own group (route
+    /api/cron/<job>, the report's error as the message), whoever ran it:
+    Vercel's entry, the dispatcher or a manual call. Never raises."""
+    if report.get("ok"):
+        return
+    try:
+        from services import error_log
+        await error_log.record_job_failure(report["job"], report.get("error"),
+                                           timed_out=bool(report.get("timed_out")))
+    except Exception:  # noqa: BLE001 — the report is what matters here
+        log.warning("cron: could not record the failure of %s", report.get("job"))
 
 
 async def run_all(budget_s: Optional[float] = None) -> dict:
@@ -346,6 +362,7 @@ async def run_all(budget_s: Optional[float] = None) -> dict:
             log.error("purge-due: no time left for job %s", job.name)
             report = {"job": job.name, "ok": False, "seconds": 0.0, "budget_s": 0.0, "result": {},
                       "error": "not started: the run's time budget was used up"}
+            await _record_failure(report)
         else:
             report = await run_job(job.name, budget_s=left)
         reports.append(report)

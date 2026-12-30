@@ -459,5 +459,8 @@ async def purge_due(request: Request):
         raise HTTPException(*refused)
     out = await cron_jobs.run_all()
     if out.get("failures"):
+        # Each failed job is in the error log under its own name already.
+        from services import error_log
+        request.scope[error_log.RECORDED_FLAG] = True
         return JSONResponse(out, status_code=500)
     return out

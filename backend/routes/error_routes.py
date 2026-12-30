@@ -4,6 +4,9 @@
     GET   /api/admin/errors             admin; ?state=open|muted|resolved|all
                                         &source=backend|frontend&limit=&offset=
     PATCH /api/admin/errors/{event_id}  admin; {action: mute|unmute|resolve|reopen}
+    DELETE /api/admin/errors/{event_id} admin; one group
+    POST  /api/admin/errors/delete      admin; {state, source}: every group
+                                        in that view (bulk clean-up)
 
 POST /api/client-errors takes a small JSON report from the app's error
 boundary and its window `error` / `unhandledrejection` handlers: {kind,
@@ -13,8 +16,11 @@ bytes is 413, a body that is not a JSON object 400, and more than
 PER_IP_PER_MIN reports a minute from one address (or GLOBAL_PER_MIN from
 everyone, per instance) 429. Everything stored is scrubbed and capped in
 services/error_log; the role of a signed-in caller is attached, never who
-it is. Frontend fingerprints stop growing at MAX_FRONTEND_GROUPS, so a
-script inventing a new error per request cannot fill the table.
+it is. A new frontend fingerprint is taken while there are fewer than
+MAX_FRONTEND_GROUPS open frontend groups (when full, the oldest open group
+seen only once makes room) and fewer than DAILY_NEW_FRONTEND_GROUPS new ones
+in 24 hours, so a script inventing a new error per request can neither fill
+the table nor lock real reports out for good; the admin can delete groups.
 
 The admin routes are under /api/admin/ (require_admin; 403 for everyone
 else) and change only error_events, which holds no tenant's data.
@@ -123,7 +129,8 @@ async def client_error(request: Request):
     ev = error_log.make_event(source="frontend", exc_type=exc_type, message=message,
                               route=_text(data.get("route"), 400) or "/", frames=frames,
                               top_frame=top, method=kind, role=role)
-    await error_log.record(ev, cap=error_log.MAX_FRONTEND_GROUPS)
+    await error_log.record(ev, cap=error_log.MAX_FRONTEND_GROUPS,
+                           daily=error_log.DAILY_NEW_FRONTEND_GROUPS)
     return Response(status_code=204)
 
 
@@ -173,3 +180,36 @@ async def change_error(event_id: int, body: ErrorAction, _: dict = Depends(requi
     if not row:
         raise HTTPException(404, "Not found")
     return error_log.row_out(row)
+
+
+@admin_router.delete("/{event_id}")
+async def delete_error(event_id: int, _: dict = Depends(require_admin)):
+    """One group gone (junk, or something fixed for good). If it happens
+    again it comes back as a new group."""
+    if not await _ready():
+        raise HTTPException(404, "Not found")
+    gone = await pg.fetchval("delete from error_events where id = $1 returning id", event_id)
+    if gone is None:
+        raise HTTPException(404, "Not found")
+    return {"deleted": 1}
+
+
+class ErrorBulkDelete(BaseModel):
+    state: Literal["open", "muted", "resolved", "all"]
+    source: Optional[Literal["backend", "frontend"]] = None
+
+
+@admin_router.post("/delete")
+async def delete_errors(body: ErrorBulkDelete, _: dict = Depends(require_admin)):
+    """Every group in one view of the list (state and source), e.g. a flood
+    of junk reports from the public endpoint."""
+    if not await _ready():
+        return {"deleted": 0}
+    where = error_log.STATES[body.state]
+    args: list = []
+    if body.source:
+        args.append(body.source)
+        where += f" and source = ${len(args)}"
+    n = await pg.fetchval(
+        f"with d as (delete from error_events where {where} returning 1) select count(*) from d", *args)
+    return {"deleted": int(n or 0)}
