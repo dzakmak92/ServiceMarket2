@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  withChunkReload, createLazyPages, CHUNK_RELOAD_KEY, RELOAD_WINDOW_MS,
+  withChunkReload, createLazyPages, CHUNK_RELOAD_KEY,
 } from './lazyPage.js';
 
 const APP = readFileSync(new URL('../App.js', import.meta.url), 'utf8');
@@ -136,17 +136,43 @@ test('a second failure right after the reload goes to the error boundary', async
   assert.equal(env.reloads, 0);
 });
 
-test('a later deploy may reload again once the stamp is old', async () => {
+test('a hanging chunk that fails long after the reload does not reload again', async () => {
+  // webpack gives up on a chunk after 120 s; the old 60 s window let every
+  // such timeout reload the page once more.
   const env = fakeEnv();
-  env.data.set(CHUNK_RELOAD_KEY, String(env.t - RELOAD_WINDOW_MS - 1));
   const load = withChunkReload(() => Promise.reject(chunkError()), env);
   assert.equal(await settledWithin(load()), 'pending');
   assert.equal(env.reloads, 1);
-  // The stamp the old code wrote ("1") counts as old.
+  for (const later of [61_000, 125_000, 3_600_000]) {
+    env.t += later;
+    await assert.rejects(withChunkReload(() => Promise.reject(chunkError()), env)(), /Loading chunk/);
+  }
+  assert.equal(env.reloads, 1);
+  // The stamp the old code wrote ("1") also counts.
   const env2 = fakeEnv();
   env2.data.set(CHUNK_RELOAD_KEY, '1');
-  assert.equal(await settledWithin(withChunkReload(() => Promise.reject(chunkError()), env2)()), 'pending');
-  assert.equal(env2.reloads, 1);
+  await assert.rejects(withChunkReload(() => Promise.reject(chunkError()), env2)(), /Loading chunk/);
+  assert.equal(env2.reloads, 0);
+});
+
+test('a later deploy may reload again once a chunk has loaded since', async () => {
+  const env = fakeEnv();
+  env.data.set(CHUNK_RELOAD_KEY, String(env.t));
+  await withChunkReload(() => Promise.resolve({ default: 1 }), env)();
+  assert.equal(env.data.has(CHUNK_RELOAD_KEY), false);
+  const load = withChunkReload(() => Promise.reject(chunkError()), env);
+  assert.equal(await settledWithin(load()), 'pending');
+  assert.equal(env.reloads, 1);
+});
+
+test('a successful background preload also resets the guard', async () => {
+  const env = fakeEnv();
+  env.data.set(CHUNK_RELOAD_KEY, String(env.t));
+  const { lazyPage, preloadAll } = createLazyPages((fn) => fn, env);
+  lazyPage(() => Promise.resolve({ default: 1 }));
+  preloadAll();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(env.data.has(CHUNK_RELOAD_KEY), false);
 });
 
 test('offline: no reload, the error boundary shows', async () => {
