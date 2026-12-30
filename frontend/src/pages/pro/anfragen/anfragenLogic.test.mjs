@@ -28,6 +28,7 @@ ok('source badges: calculator, every jobs.source, unknown', () => {
 ok('the filter in the address falls back to open', () => {
   assert.equal(filterOf('new'), 'new');
   assert.equal(filterOf('declined'), 'declined');
+  assert.equal(filterOf('spam'), 'spam');
   assert.equal(filterOf('everything'), 'open');
   assert.equal(filterOf(null), 'open');
 });

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
-  Calculator, FolderOpen, Loader2, Mail, MapPin, Phone, UserRound, Users, X, XCircle,
+  Ban, Calculator, FolderOpen, Loader2, Mail, MapPin, Phone, RotateCcw, UserRound, Users, X, XCircle,
 } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import useEscapeKey from '../../../hooks/useEscapeKey';
@@ -27,7 +27,9 @@ const hostOf = (origin) => {
  * moves that take it on — Kalkulieren (the calculator opened with the same
  * Leistung and answers, attached to this job), Ablehnen (with a reason),
  * Kunde zusammenführen when it looks like an existing customer, and the full
- * job page. Read from GET /api/jobs/{id}/inquiry. Opening it on purpose
+ * job page. A declined one can be opened again ("Wieder öffnen"); an open
+ * one filed as spam ("Als Spam markieren", undone with "Kein Spam" in the
+ * Spam tab). Who did what, and when, is listed under "Verlauf". Read from GET /api/jobs/{id}/inquiry. Opening it on purpose
  * marks the lead seen (POST /seen), once: `marksSeen(lead)` says whether
  * this visit counts (the row a desk opens by itself does not, until the
  * Betrieb clicks it).
@@ -36,6 +38,7 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
   const [a, setA] = useState(null);
   const [failed, setFailed] = useState(null);
   const [dialog, setDialog] = useState(null);       // 'decline' | 'merge'
+  const [busy, setBusy] = useState(false);
   const seenSent = useRef(false);
 
   const load = useCallback(async () => {
@@ -90,7 +93,8 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
   }
 
   const isLead = a.status === 'lead';
-  const declined = a.status === 'cancelled' && !!a.declined_at;
+  const spam = !!a.spam_at;
+  const declined = a.status === 'cancelled' && !!a.declined_at && !spam;
   const badge = sourceBadge(a);
   const c = a.contact || {};
   const tel = telHref(c.phone);
@@ -116,15 +120,58 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
     onChanged?.('declined');
   };
 
+  /* Wieder öffnen, Als Spam markieren, Kein Spam: one POST each. A 402
+     (Kein Spam at the trial's limit) is shown by the paywall the client
+     opens; the toast only says it did not happen. */
+  const move = async (url, doneKey, change) => {
+    if (busy) return false;
+    setBusy(true);
+    try {
+      await api.post(url);
+      await load();
+      onChanged?.(change);
+      if (doneKey) toast.success(t(doneKey));
+      return true;
+    } catch (e) {
+      if (e?.response?.status !== 402) toast.error(formatError(e));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const reopen = () => move(`/api/jobs/${a.id}/reopen`, 'w2c_reopened_done', 'reopened');
+  const markSpam = async () => {
+    const id = a.id;
+    if (!(await move(`/api/jobs/${id}/spam`, null, 'spam'))) return;
+    toast(t('w2c_spam_done'), {
+      duration: 6000,
+      action: {
+        label: t('undo'),
+        onClick: async () => {
+          try {
+            await api.post(`/api/jobs/${id}/unspam`);
+            if (id === jobId) await load();
+            onChanged?.('unspam');
+          } catch (e) {
+            if (e?.response?.status !== 402) toast.error(formatError(e));
+          }
+        },
+      },
+    });
+  };
+  const unspam = () => move(`/api/jobs/${a.id}/unspam`, 'w2c_unspam_done', 'unspam');
+
   return (
     <div className="grid gap-4 p-4 sm:p-5 xl:p-6" data-testid="anf-akte" data-id={a.id}>
       <header className="grid gap-3">
         <span className="flex items-center gap-2 flex-wrap">
           <Tag tone={badge.tone} testid="anf-akte-source">{t(badge.key)}</Tag>
           {a.is_new && <Tag tone="now" testid="anf-akte-new">{t('anf_new')}</Tag>}
-          {declined
-            ? <Tag tone="muted" testid="anf-akte-status">{t('anf_declined')}</Tag>
-            : !isLead && <Tag tone={STATUS_TONE[a.status]} testid="anf-akte-status">{statusLabel(a.status, t)}</Tag>}
+          {spam
+            ? <Tag tone="muted" testid="anf-akte-status">{t(a.spam_auto ? 'w2c_spam_auto' : 'w2c_spam')}</Tag>
+            : declined
+              ? <Tag tone="muted" testid="anf-akte-status">{t('anf_declined')}</Tag>
+              : !isLead && <Tag tone={STATUS_TONE[a.status]} testid="anf-akte-status">{statusLabel(a.status, t, a)}</Tag>}
           {a.job_number && <span className="text-[12.5px] text-ink-muted tabular-nums">{a.job_number}</span>}
         </span>
         <div className="min-w-0">
@@ -145,7 +192,7 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
             {when && <span className="text-ink-muted"> · {ageText(when, t)}</span>}
           </p>
         </div>
-        {(isLead || !declined) && (
+        {(isLead || !(declined || spam)) && (
           <div className="flex flex-wrap gap-2" data-testid="anf-actions">
             {isLead && (
               <Btn as={Link} to={calcTo} primary data-testid="anf-calc">
@@ -161,6 +208,11 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
                 <XCircle size={17} aria-hidden="true" />{t('anf_decline')}
               </Btn>
             )}
+            {isLead && (
+              <Btn type="button" onClick={markSpam} disabled={busy} data-testid="anf-spam">
+                <Ban size={17} aria-hidden="true" />{t('w2c_spam_mark')}
+              </Btn>
+            )}
           </div>
         )}
         {isLead && !prefill && (
@@ -172,9 +224,26 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
         <Box title={t('anf_declined_title')} testid="anf-declined">
           <KV k={t('anf_declined_on')} v={dt(a.declined_at)} />
           <p className="text-[13.5px] text-ink mt-1">{a.decline_reason || t('anf_no_reason')}</p>
-          <Btn as={Link} to={`/projects/${a.id}`} className="mt-3">
-            <FolderOpen size={17} aria-hidden="true" />{t('ar_open_file')}
-          </Btn>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <Btn type="button" primary onClick={reopen} disabled={busy} data-testid="anf-reopen">
+              <RotateCcw size={17} aria-hidden="true" />{t('w2c_reopen')}
+            </Btn>
+            <Btn as={Link} to={`/projects/${a.id}`}>
+              <FolderOpen size={17} aria-hidden="true" />{t('ar_open_file')}
+            </Btn>
+          </div>
+        </Box>
+      )}
+
+      {spam && (
+        <Box title={t('w2c_spam_title')} testid="anf-spam-box">
+          <KV k={t('w2c_spam_on')} v={dt(a.spam_at)} />
+          <p className="text-[13.5px] text-ink mt-1">{t(a.spam_auto ? 'w2c_spam_auto_body' : 'w2c_spam_body')}</p>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <Btn type="button" primary onClick={unspam} disabled={busy} data-testid="anf-unspam">
+              <RotateCcw size={17} aria-hidden="true" />{t('w2c_unspam')}
+            </Btn>
+          </div>
         </Box>
       )}
 
@@ -299,8 +368,24 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
         </Box>
       )}
 
+      {(a.history || []).length > 0 && (
+        <Box title={t('w2c_history')} testid="anf-history">
+          <ul className="grid gap-1.5 text-[13.5px]">
+            {a.history.map((h, i) => (
+              <li key={`${h.action}-${h.at}-${i}`} className="flex flex-wrap items-baseline gap-x-2" data-testid="anf-history-row">
+                <b className="font-semibold text-ink">{t(`w2c_ev_${h.action}`)}</b>
+                <span className="text-ink-muted">
+                  {dt(h.at)}{' · '}{h.by_name || t(h.action === 'auto_spam' ? 'w2c_ev_by_system' : 'w2c_ev_by_unknown')}
+                </span>
+                {h.note && <span className="w-full text-[12.5px] text-ink-muted">{h.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </Box>
+      )}
+
       {dialog === 'decline' && (
-        <DeclineDialog a={a} t={t} onClose={() => setDialog(null)} onDone={afterDecline} />
+        <DeclineDialog a={a} t={t} onClose={() => setDialog(null)} onDone={afterDecline} onUndone={async () => { await load(); onChanged?.('reopened'); }} />
       )}
       {dialog === 'merge' && merge && (
         <MergeDialog a={a} merge={merge} t={t} onClose={() => setDialog(null)} onDone={afterMerge} />
@@ -341,7 +426,7 @@ function Dialog({ title, sub, onClose, children, testid, t }) {
   );
 }
 
-function DeclineDialog({ a, t, onClose, onDone }) {
+function DeclineDialog({ a, t, onClose, onDone, onUndone }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const ref = useRef(null);
@@ -350,7 +435,21 @@ function DeclineDialog({ a, t, onClose, onDone }) {
     setBusy(true);
     try {
       await api.post(`/api/jobs/${a.id}/decline`, { reason: reason.trim() || null });
-      toast.success(t('anf_declined_done'));
+      /* Undo for a few seconds: the same as "Wieder öffnen". */
+      toast.success(t('anf_declined_done'), {
+        duration: 6000,
+        action: {
+          label: t('undo'),
+          onClick: async () => {
+            try {
+              await api.post(`/api/jobs/${a.id}/reopen`);
+              await onUndone?.();
+            } catch (err) {
+              toast.error(formatError(err));
+            }
+          },
+        },
+      });
       onDone();
     } catch (e) {
       toast.error(formatError(e));
