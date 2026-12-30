@@ -238,7 +238,10 @@ def _snap(v: Any) -> dict:
     return {}
 
 
-def render_invoice_pdf(invoice: dict) -> bytes:
+def render_invoice_pdf(invoice: dict, logo: Optional[bytes] = None) -> bytes:
+    """The invoice as PDF bytes. `logo` is the business's logo file as
+    stored (services.pdf_logo.load); when it is absent or unreadable the
+    invoice is drawn without it."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -271,6 +274,12 @@ def render_invoice_pdf(invoice: dict) -> bytes:
     h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontName=BOLD, fontSize=20,
                         leading=23, spaceAfter=4)
     el: list[Any] = []
+
+    # ── Logo (top right, when the business uploaded one) ────────────────
+    from services import pdf_logo
+    logo_img = pdf_logo.flowable(logo)
+    if logo_img is not None:
+        el.extend([logo_img, Spacer(1, 3 * mm)])
 
     # ── Sender line ────────────────────────────────────────────────────
     el.append(Paragraph(_esc(" · ".join(filter(None, [

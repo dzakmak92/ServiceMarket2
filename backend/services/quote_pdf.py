@@ -187,7 +187,10 @@ def _initials(name: str) -> str:
 
 
 def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
-                     portal_url: str | None = None) -> bytes:
+                     portal_url: str | None = None, logo: bytes | None = None) -> bytes:
+    """The Angebot as PDF bytes. `logo` is the business's logo file as
+    stored (services.pdf_logo.load); it replaces the initials badge in the
+    letterhead, and when it is absent or unreadable the badge stays."""
     from reportlab.graphics.barcode.qr import QrCodeWidget
     from reportlab.graphics.shapes import Drawing
     from reportlab.lib import colors
@@ -215,6 +218,8 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     W, H = A4
     LM, RM = 20 * mm, 18 * mm
     TW = W - LM - RM
+    from services import pdf_logo
+    logo_fit = pdf_logo.prepare(logo)
 
     def st(name, **kw):
         base = dict(fontName=REG, fontSize=9.2, leading=12.4, textColor=C(INK))
@@ -268,17 +273,39 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             c.setFillColor(C(ACCENT))
             c.rect(0, H - 4 * mm, W, 4 * mm, stroke=0, fill=1)
             y = H - 19 * mm
-            c.roundRect(LM, y - 3 * mm, 11 * mm, 11 * mm, 2.4 * mm, stroke=0, fill=1)
-            c.setFillColor(colors.white)
-            c.setFont(BOLD, 10.5)
-            c.drawCentredString(LM + 5.5 * mm, y + 0.6 * mm, _initials(business))
+            text_x = LM + 14 * mm
+            drawn = False
+            if logo_fit:
+                # The logo in place of the initials badge, centred on the
+                # two letterhead lines; the text moves right of it.
+                reader, lw, lh = logo_fit
+                try:
+                    c.drawImage(reader, LM, y + 0.9 * mm - lh / 2, width=lw, height=lh,
+                                preserveAspectRatio=True, mask=None)
+                    text_x = LM + lw + 3 * mm
+                    drawn = True
+                except Exception:  # noqa: BLE001 — the badge stands in
+                    drawn = False
+            if not drawn:
+                c.roundRect(LM, y - 3 * mm, 11 * mm, 11 * mm, 2.4 * mm, stroke=0, fill=1)
+                c.setFillColor(colors.white)
+                c.setFont(BOLD, 10.5)
+                c.drawCentredString(LM + 5.5 * mm, y + 0.6 * mm, _initials(business))
+            # Both lines stop short of "ANGEBOT" and the number on the right.
+            room = W - RM - 35 * mm - text_x
+
+            def fit(txt, font, size):
+                while txt and c.stringWidth(txt, font, size) > room:
+                    txt = txt[:-1]
+                return txt
+
             c.setFillColor(C(INK))
             c.setFont(BOLD, 13)
-            c.drawString(LM + 14 * mm, y + 2.6 * mm, business[:60])
+            c.drawString(text_x, y + 2.6 * mm, fit(business[:60], BOLD, 13))
             c.setFillColor(C(MUTED))
             c.setFont(REG, 7.8)
-            c.drawString(LM + 14 * mm, y - 1.6 * mm,
-                         "  ·  ".join(x for x in [street, town, phone, email] if x)[:120])
+            c.drawString(text_x, y - 1.6 * mm,
+                         fit("  ·  ".join(x for x in [street, town, phone, email] if x)[:120], REG, 7.8))
             c.setFont(BOLD, 8)
             c.setFillColor(C(ACCENT))
             c.drawRightString(W - RM, y + 2.6 * mm, "ANGEBOT")

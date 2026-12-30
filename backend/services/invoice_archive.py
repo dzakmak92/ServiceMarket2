@@ -175,12 +175,47 @@ async def document(inv: dict, kind: str, render: Callable[[], Awaitable[bytes]],
     return await archive(inv, kind, render, user_id=user_id, backfilled=True)
 
 
+async def logo_ref(inv: dict) -> Optional[str]:
+    """Which logo the invoice carries. An issued invoice keeps the business
+    as it was at issue (its pro_snapshot, which holds logo_file_id); a draft
+    has no snapshot yet and shows the current logo. Never raises."""
+    snap = inv.get("pro_snapshot")
+    if isinstance(snap, str):
+        try:
+            snap = json.loads(snap or "{}")
+        except ValueError:
+            snap = {}
+    if isinstance(snap, dict) and snap:
+        ref = snap.get("logo_file_id")
+        return ref if ref and ref != "None" else None
+    try:
+        return await pg.fetchval("select logo_file_id from pro_profiles where id = $1",
+                                 str(inv["pro_id"]))
+    except Exception:  # noqa: BLE001 — no logo is better than no invoice
+        return None
+
+
 def pdf_renderer(inv: dict) -> Callable[[], Awaitable[bytes]]:
     """The invoice PDF, off the event loop: rendering is CPU-bound."""
+    from services import pdf_logo
     from services.invoice_pdf import render_invoice_pdf
 
     async def _render() -> bytes:
-        return await asyncio.to_thread(render_invoice_pdf, inv)
+        ref = await logo_ref(inv)
+        logo = await pdf_logo.load(ref)
+        if ref and logo is None and inv.get("status") != "draft":
+            # An issued invoice is rendered once, to be archived, so a logo
+            # that could not be read now is missing from its copy for good.
+            # Logged and audited, so support can say why.
+            logger.warning("invoice %s: archived without its logo (%s could not be read)",
+                           inv.get("invoice_number"), ref)
+            try:
+                await audit(pg, pro_id=str(inv["pro_id"]), user_id=None,
+                            entity_id=str(inv["id"]), action="archived_without_logo",
+                            detail={"invoice_number": inv.get("invoice_number"), "logo": ref})
+            except Exception:  # noqa: BLE001
+                pass
+        return await asyncio.to_thread(render_invoice_pdf, inv, logo)
     return _render
 
 

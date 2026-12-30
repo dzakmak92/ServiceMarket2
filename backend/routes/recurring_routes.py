@@ -30,6 +30,14 @@ router = APIRouter(prefix="/recurring", tags=["recurring"])
 CADENCE = ("^(weekly|fortnightly|monthly|quarterly|seasonal|on_demand"
            "|yearly|every_n_months)$")
 BILLING = "^(per_visit|monthly|quarterly)$"
+# Monthly and quarterly billing are still read (contracts saved with them keep
+# showing and their visits are not billed one by one), but nothing draws up a
+# period invoice yet, so a contract cannot newly take them: it would silently
+# never be billed.
+PERIOD_BILLING = ("monthly", "quarterly")
+PERIOD_BILLING_REFUSED = ("Monatliche oder quartalsweise Abrechnung ist für Wartungsverträge "
+                          "derzeit nicht verfügbar, weil ServiceMarket diese Rechnungen nicht "
+                          "automatisch erstellt. Bitte „pro Termin“ wählen.")
 
 # Twelve months is the furthest a visit is worth materialising. Beyond that
 # the contract has usually changed, and a planner full of speculative visits
@@ -95,6 +103,8 @@ async def create_contract(body: ContractIn, user: dict = Depends(get_current_use
         # fall on, which is rarely what was agreed.
         raise HTTPException(400, "weekly and fortnightly contracts need a weekday")
     _check_interval(body.cadence, body.interval_months)
+    if body.billing in PERIOD_BILLING:
+        raise HTTPException(422, PERIOD_BILLING_REFUSED)
     row = await repo.create(pro_id, body.model_dump(exclude_none=True))
     # The visits exist the moment the contract does. Before, nothing appeared
     # until the pro found and pressed "generate", although the page promised
@@ -197,6 +207,10 @@ async def patch_contract(contract_id: str, body: ContractPatch,
     if patch.get("cadence", previous["cadence"]) in ("weekly", "fortnightly") \
             and patch.get("weekday", previous["weekday"]) is None:
         raise HTTPException(400, "weekly and fortnightly contracts need a weekday")
+    # A contract already on period billing may be saved with it unchanged
+    # (the edit form sends every field); switching to it is refused.
+    if patch.get("billing") in PERIOD_BILLING and patch["billing"] != previous.get("billing"):
+        raise HTTPException(422, PERIOD_BILLING_REFUSED)
     # A new cadence brings its own n (or none); otherwise the stored one stands.
     _check_interval(patch.get("cadence", previous["cadence"]),
                     patch.get("interval_months",

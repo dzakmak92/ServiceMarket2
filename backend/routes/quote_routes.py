@@ -5,6 +5,7 @@ account: the customer never logs in, so the share token is their credential.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 from datetime import date, datetime
 from typing import Optional
@@ -339,8 +340,14 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
 
     quote = dict(quote)
     quote["aufmass_sheets"] = await _aufmass_sheets(quote_id)
-    pdf = render_quote_pdf(quote, pro=pro, customer=dict(customer or {}),
-                           portal_url=portal_url)
+    # The business's logo in the letterhead, when there is one; a missing or
+    # unreadable file leaves the initials badge (pdf_logo never raises).
+    from services import pdf_logo
+    logo = await pdf_logo.load(pro.get("logo_file_id"))
+    # Drawn in a worker thread like the invoice: decoding a logo and laying
+    # out the pages must not hold up the event loop for other requests.
+    pdf = await asyncio.to_thread(render_quote_pdf, quote, pro=pro, customer=dict(customer or {}),
+                                  portal_url=portal_url, logo=logo)
     name = f"Angebot-{quote.get('quote_number') or quote_id[:8]}.pdf"
     return Response(
         content=pdf, media_type="application/pdf",
@@ -507,14 +514,19 @@ async def complete_job(job_id: str,
     except ValueError as e:
         raise HTTPException(409, str(e))
     # A visit of a monthly or quarterly Wartungsvertrag is billed with its
-    # period, not on its own; a draft per visit would bill it twice.
+    # period, not on its own; a draft per visit would bill it twice. New
+    # contracts cannot take period billing any more (nothing draws up the
+    # period invoice), but contracts saved with it are still read here, and
+    # the pro is told the period invoice is theirs to write.
     contract = await repo.recurring_contract_of(pro_id, job)
     if contract and contract["billing"] in ("monthly", "quarterly"):
         return {"job": job, "invoice": None,
-                "invoice_error": "Termin erledigt. Dieser Vertrag wird "
-                                 + ("monatlich" if contract["billing"] == "monthly"
+                "invoice_error": "Termin erledigt. Dieser Vertrag ist auf "
+                                 + ("monatliche" if contract["billing"] == "monthly"
                                     else "quartalsweise")
-                                 + " abgerechnet, nicht pro Termin."}
+                                 + " Abrechnung gestellt, nicht pro Termin. Die Rechnung "
+                                   "für den Zeitraum erstellt ServiceMarket nicht automatisch; "
+                                   "bitte selbst anlegen."}
     try:
         invoice = await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except (LookupError, ValueError) as e:

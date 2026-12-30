@@ -288,6 +288,18 @@ async def set_invoice_template(body: TemplatePatch, user: dict = Depends(get_cur
     return {"invoice_template": body.invoice_template}
 
 
+async def logo_on_invoices(pro_id: str, ref: str) -> bool:
+    """Whether an issued invoice of this business names `ref` as its logo.
+    True when unsure: keeping a file is cheaper than an invoice without the
+    logo it was issued with."""
+    try:
+        return bool(await pg.fetchval(
+            "select exists (select 1 from invoices where pro_id = $1 and status <> 'draft' "
+            "and pro_snapshot->>'logo_file_id' = $2)", pro_id, ref))
+    except Exception:  # noqa: BLE001
+        return True
+
+
 @router.post("/pro/logo", status_code=201)
 async def upload_logo(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
@@ -305,12 +317,15 @@ async def upload_logo(file: UploadFile = File(...), user: dict = Depends(get_cur
         raise HTTPException(400, str(exc)) from exc
 
     # Replace rather than accumulate: the previous logo is unreachable once the
-    # row points elsewhere, and leaving it costs storage forever.
+    # row points elsewhere, and leaving it costs storage forever. Unless an
+    # issued invoice carries it (its pro_snapshot names the file): its PDF may
+    # still have to be drawn (archived on first download when the archive at
+    # issue failed), and it must show the logo it was issued with.
     old = await pg.fetchval("select logo_file_id from pro_profiles where id = $1", pro_id)
     await pg.execute(
         "update pro_profiles set logo_file_id = $2, logo_content_type = $3, "
         "updated_at = now() where id = $1", pro_id, ref, content_type)
-    if old and old != ref:
+    if old and old != ref and not await logo_on_invoices(pro_id, old):
         try:
             await storage.delete(*storage.parse_ref(old))
         except Exception:  # noqa: BLE001 — an orphaned file is not worth a 500
@@ -325,7 +340,7 @@ async def delete_logo(user: dict = Depends(get_current_user)):
     await pg.execute(
         "update pro_profiles set logo_file_id = null, logo_content_type = null, "
         "updated_at = now() where id = $1", pro_id)
-    if ref:
+    if ref and not await logo_on_invoices(pro_id, ref):
         try:
             await storage.delete(*storage.parse_ref(ref))
         except Exception:  # noqa: BLE001

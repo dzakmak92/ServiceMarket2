@@ -500,13 +500,16 @@ async def purge_due(request: Request):
 
     # Prospect demo drafts are kept 60 days; website-build jobs keep the
     # research they gave the agent (review texts, website text) as long.
+    # A demo of a business that bought (linked account or stage customer) is
+    # never purged: it may be the only copy of the website that was sold.
     async def prospect_purge():
         from db import pg
+        from services.prospect_sales import DEMO_KEPT_SQL
         res = {}
         if await pg.fetchval("select to_regclass('prospect_demos') is not null"):
             res["prospect_demos_deleted"] = await pg.fetchval(
-                "with d as (delete from prospect_demos where delete_after < current_date "
-                "returning 1) select count(*) from d")
+                "with d as (delete from prospect_demos dm where dm.delete_after < current_date "
+                "and not " + DEMO_KEPT_SQL.format(demo="dm") + " returning 1) select count(*) from d")
         if await pg.fetchval("select to_regclass('prospect_builds') is not null"):
             res["prospect_builds_deleted"] = await pg.fetchval(
                 "with d as (delete from prospect_builds where status in ('done', 'failed') "
