@@ -720,7 +720,7 @@ async def sweep_security_traces() -> dict:
             "removal_confirmations_lapsed": int(confirms or 0)}
 
 
-async def purge_due(*, limit: int = 50) -> dict:
+async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict:
     """Carry out every deletion whose grace period has expired.
 
     Invoices, their lines and payments, the expenses behind them and the
@@ -737,6 +737,10 @@ async def purge_due(*, limit: int = 50) -> dict:
 
     Idempotent. A cron that fires twice, or a retry after a timeout, finds
     nothing left to do on the second pass.
+
+    Every account is its own transaction. `progress` (the nightly job's
+    record, services/cron_jobs.progress) holds the counts so far after each
+    one, so a run stopped at its time budget still says who was erased.
     """
     due = await pg.fetch(
         "select id, email from users "
@@ -759,6 +763,8 @@ async def purge_due(*, limit: int = 50) -> dict:
                 logger.error("account %s: file erasure failed, deletion postponed: %s",
                              user_id, exc)
                 failed.append({"user_id": user_id, "error": str(exc)[:200]})
+                if progress is not None:
+                    progress["postponed"] = list(failed)
                 continue
         async with pg.transaction() as con:
             if pro_id:
@@ -840,5 +846,7 @@ async def purge_due(*, limit: int = 50) -> dict:
                 """, user_id)
         done.append(user_id)
         logger.info("account %s deleted after its grace period", user_id)
+        if progress is not None:
+            progress.update(deleted=len(done), user_ids=list(done), **files)
 
     return {"deleted": len(done), "user_ids": done, "postponed": failed, **files}

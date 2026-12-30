@@ -204,7 +204,7 @@ def test_one_failing_job_does_not_stop_the_others(client, jobs, monkeypatch):
     rep = {x["job"]: x for x in body["jobs"]}
     assert rep["price_index"]["ok"] is False
     assert all(rep[n]["ok"] for n in names if n != "price_index")
-    assert body["campaign_tick_done"] == 1, "the last job ran after the failure"
+    assert body["held_enquiries_done"] == 1, "the last job ran after the failure"
 
 
 def test_dispatcher_reports_jobs_it_had_no_time_for(client, jobs, monkeypatch):
@@ -222,6 +222,8 @@ def test_dispatcher_reports_jobs_it_had_no_time_for(client, jobs, monkeypatch):
     assert all(rep[n]["error"].startswith("not started") for n in later)
     assert {f["step"] for f in body["failures"]} == {"erasure", *later}
     assert jobs == [], "no later job started after the budget was used up"
+    for x in body["jobs"]:
+        assert {"job", "ok", "seconds", "budget_s", "result", "error"} <= set(x), x
 
 
 # ── schedule and routing ───────────────────────────────────────────────
@@ -249,3 +251,115 @@ def test_list_of_jobs(client, jobs):
     assert r.status_code == 200
     assert [j["job"] for j in r.json()["jobs"]] == [j.name for j in cron_jobs.JOBS]
     assert jobs == []
+
+
+# ── review fixes: report what was done, secrets, the tick's hour ───────
+
+def test_a_non_ascii_secret_header_is_403_not_500(client, jobs):
+    for path in ("/api/cron/erasure", "/api/cron", "/api/me/purge-due", "/api/recurring/top-up"):
+        r = client.get(path, headers={"x-purge-secret": "\u00e4".encode("latin-1")})
+        assert r.status_code == 403, (path, r.status_code)
+        r = client.get(path, headers={"Authorization": "Bearer \u00e4\u00f6".encode("latin-1")})
+        assert r.status_code == 403, (path, r.status_code)
+    assert jobs == []
+
+
+def test_a_timed_out_job_reports_what_it_had_done(client, jobs, monkeypatch):
+    async def slow(_budget):
+        cron_jobs.progress()["things_done"] = 3
+        await asyncio.sleep(5)
+    _replace(monkeypatch, "quote_expiry", slow, budget_s=0.3)
+    r = client.get("/api/cron/quote_expiry", headers=AUTH)
+    body = r.json()
+    assert r.status_code == 500 and body["timed_out"] is True
+    assert body["result"] == {"things_done": 3, "partial": True}
+
+
+def test_a_timed_out_job_without_progress_reports_nothing(client, jobs, monkeypatch):
+    async def slow(_budget):
+        await asyncio.sleep(5)
+    _replace(monkeypatch, "quote_expiry", slow, budget_s=0.2)
+    body = client.get("/api/cron/quote_expiry", headers=AUTH).json()
+    assert body["timed_out"] is True and body["result"] == {}
+
+
+def test_progress_outside_a_job_is_a_throwaway():
+    cron_jobs.progress()["x"] = 1
+    assert cron_jobs.progress() == {}
+
+
+def _stalled(monkeypatch, module, name, writes):
+    """Replace a repository call by one that records progress, then hangs."""
+    async def fake(*_a, progress=None, **_kw):
+        assert progress is not None, "the job passes its progress record"
+        progress.update(writes)
+        await asyncio.sleep(5)
+    monkeypatch.setattr(module, name, fake)
+
+
+def test_erasure_stopped_at_its_budget_reports_who_was_erased(monkeypatch):
+    from repositories import privacy
+    _stalled(monkeypatch, privacy, "purge_due", {"deleted": 1, "user_ids": ["u1"]})
+    rep = asyncio.run(cron_jobs.run_job("erasure", budget_s=0.3))
+    assert rep["timed_out"] is True and rep["ok"] is False
+    assert rep["result"] == {"deleted": 1, "user_ids": ["u1"], "partial": True}
+
+
+def test_build_expiry_stopped_during_interrupts_reports_the_closed_builds(monkeypatch):
+    from services import site_builder
+    _stalled(monkeypatch, site_builder, "expire_stuck", {"prospect_builds_expired": 2})
+    rep = asyncio.run(cron_jobs.run_job("build_expiry", budget_s=0.3))
+    assert rep["timed_out"] is True
+    assert rep["result"] == {"prospect_builds_expired": 2, "partial": True}
+
+
+def _fake_tick(monkeypatch, answer, writes=None, hang=False):
+    from db import pg
+    from routes import campaign_routes
+
+    async def fetchval(sql, *a):
+        return True if "to_regclass" in sql else 0
+
+    async def tick(*, progress=None, **_kw):
+        if writes:
+            progress.update(writes)
+        if hang:
+            await asyncio.sleep(5)
+        return answer
+    monkeypatch.setattr(pg, "fetchval", fetchval)
+    monkeypatch.setattr(campaign_routes, "tick", tick)
+
+
+def test_campaign_tick_with_mail_left_over_fails_and_says_so(monkeypatch, caplog):
+    _fake_tick(monkeypatch, {"sent": 4, "unclear": 0, "more": True})
+    caplog.set_level(logging.ERROR)
+    rep = asyncio.run(cron_jobs.run_job("campaign_tick"))
+    assert rep["ok"] is False and "left unsent" in rep["error"]
+    assert rep["result"]["campaign_emails_left"] is True
+    assert rep["result"]["campaign_emails_sent"] == 4
+    assert "campaign_tick" in caplog.text
+
+
+def test_campaign_tick_without_mail_left_over_is_ok(monkeypatch):
+    _fake_tick(monkeypatch, {"sent": 2, "unclear": 0, "more": False})
+    rep = asyncio.run(cron_jobs.run_job("campaign_tick"))
+    assert rep["ok"] is True and rep["result"]["campaign_emails_left"] is False
+
+
+def test_campaign_tick_stopped_at_its_budget_reports_what_went_out(monkeypatch):
+    _fake_tick(monkeypatch, {"sent": 9}, writes={"campaign_emails_sent": 1}, hang=True)
+    rep = asyncio.run(cron_jobs.run_job("campaign_tick", budget_s=0.3))
+    assert rep["timed_out"] is True
+    assert rep["result"] == {"campaign_emails_sent": 1, "partial": True}
+
+
+def test_campaign_tick_runs_at_the_hour_the_kampagnen_screens_name():
+    """The screens say e-mails go out "gegen 4–5 Uhr" (Austria, Germany):
+    the tick's UTC minute must be 04:xx or 05:xx in both CET and CEST."""
+    crons = {c["path"]: c["schedule"] for c in json.loads((ROOT / "vercel.json").read_text())["crons"]}
+    minute, hour = (int(x) for x in crons["/api/cron/campaign_tick"].split()[:2])
+    for offset in (1, 2):           # CET, CEST
+        assert (hour + offset) in (4, 5), (hour, minute, offset)
+        assert hour + offset < 5 or minute <= 15, "not nearly 6 in summer"
+    names = [j.name for j in cron_jobs.JOBS]
+    assert names.index("erasure") < names.index("price_index"), "the index after the erasure"

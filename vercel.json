@@ -16,43 +16,43 @@
       "schedule": "0 3 * * *"
     },
     {
-      "path": "/api/cron/price_index",
+      "path": "/api/cron/campaign_tick",
       "schedule": "5 3 * * *"
     },
     {
-      "path": "/api/cron/quote_expiry",
+      "path": "/api/cron/price_index",
       "schedule": "10 3 * * *"
     },
     {
-      "path": "/api/cron/recurring_top_up",
+      "path": "/api/cron/quote_expiry",
       "schedule": "15 3 * * *"
     },
     {
-      "path": "/api/cron/overdue_marking",
+      "path": "/api/cron/recurring_top_up",
       "schedule": "20 3 * * *"
     },
     {
-      "path": "/api/cron/security_traces",
+      "path": "/api/cron/overdue_marking",
       "schedule": "25 3 * * *"
     },
     {
-      "path": "/api/cron/prospect_purge",
+      "path": "/api/cron/security_traces",
       "schedule": "30 3 * * *"
     },
     {
-      "path": "/api/cron/build_expiry",
+      "path": "/api/cron/prospect_purge",
       "schedule": "35 3 * * *"
     },
     {
-      "path": "/api/cron/calculator_hits",
+      "path": "/api/cron/build_expiry",
       "schedule": "40 3 * * *"
     },
     {
-      "path": "/api/cron/held_enquiries",
+      "path": "/api/cron/calculator_hits",
       "schedule": "45 3 * * *"
     },
     {
-      "path": "/api/cron/campaign_tick",
+      "path": "/api/cron/held_enquiries",
       "schedule": "50 3 * * *"
     }
   ],

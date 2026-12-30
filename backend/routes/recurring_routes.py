@@ -124,7 +124,9 @@ def _cron_authorised(request: Request) -> None:
         raise HTTPException(503, "CRON_SECRET is not configured.")
     supplied = (request.headers.get("x-purge-secret")
                 or (request.headers.get("authorization") or "").removeprefix("Bearer ").strip())
-    if not hmac.compare_digest(supplied or "", secret):
+    # Bytes: compare_digest raises on a non-ASCII str (a 500, not a 403).
+    if not hmac.compare_digest((supplied or "").encode("utf-8", "surrogatepass"),
+                               secret.encode("utf-8", "surrogatepass")):
         raise HTTPException(403, "Forbidden")
 
 
@@ -133,8 +135,9 @@ def _cron_authorised(request: Request) -> None:
 async def top_up(request: Request):
     """Keep every active contract's visits generated 90 days ahead.
 
-    Also run by the daily /api/me/purge-due job, so it needs no schedule of
-    its own; this route exists to trigger it by hand or from another cron.
+    Also run nightly as the recurring_top_up job (services/cron_jobs,
+    /api/cron/recurring_top_up), so it needs no schedule of its own; this
+    route exists to trigger it by hand or from another cron.
     """
     _cron_authorised(request)
     return await repo.top_up_all()

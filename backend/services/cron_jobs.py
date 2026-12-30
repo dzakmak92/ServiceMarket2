@@ -17,11 +17,14 @@ until the migration that creates its table has run.
 
 Order matters in the dispatcher: the price index is rebuilt after the
 erasure, so an account erased tonight is out of the index tonight. The
-Vercel schedule keeps the same order with a few minutes between entries.
+campaign tick comes right after the erasure, so its e-mails go out at about
+the hour the Kampagnen screens promise (04:05 CET, 05:05 CEST). The Vercel
+schedule keeps the same order with five minutes between entries.
 """
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import hmac
 import logging
 import os
@@ -36,7 +39,8 @@ log = logging.getLogger(__name__)
 # may use up to its own budget; the dispatcher gives all of them together
 # DISPATCH_BUDGET_S and never starts a job it cannot give at least
 # MIN_JOB_S. What is left when a budget runs out is reported, not lost in a
-# killed function.
+# killed function: a job stopped at its budget reports what it had already
+# committed (see progress()), and the campaign tick reports mail left over.
 DISPATCH_BUDGET_S = 55.0
 MIN_JOB_S = 1.0
 
@@ -63,9 +67,25 @@ def check_secret(headers) -> Optional[tuple[int, str]]:
         return 503, "PURGE_SECRET is not configured."
     supplied = (headers.get("x-purge-secret")
                 or (headers.get("authorization") or "").removeprefix("Bearer ").strip())
-    if not hmac.compare_digest(supplied or "", secret):
+    # Bytes, not str: compare_digest raises TypeError on a non-ASCII str, and
+    # a stray header would answer 500 with a traceback instead of 403.
+    if not hmac.compare_digest((supplied or "").encode("utf-8", "surrogatepass"),
+                               secret.encode("utf-8", "surrogatepass")):
         return 403, "Forbidden"
     return None
+
+
+_PROGRESS: contextvars.ContextVar[Optional[dict]] = contextvars.ContextVar(
+    "cron_job_progress", default=None)
+
+
+def progress() -> dict:
+    """The running job's progress record. A job whose work commits in steps
+    writes its counts here as it goes; when its budget runs out, run_job
+    reports these as the partial result instead of nothing. Outside run_job
+    a throwaway dict."""
+    p = _PROGRESS.get()
+    return p if p is not None else {}
 
 
 def _scrub(text: str) -> str:
@@ -83,7 +103,7 @@ async def _erasure(_budget: float) -> dict:
     account whose files could not be erased is retried on the next run, but
     tonight's run did not do its job for that person: a failure (below)."""
     from repositories import privacy
-    return await privacy.purge_due()
+    return await privacy.purge_due(progress=progress())
 
 
 async def _price_index(_budget: float) -> dict:
@@ -142,7 +162,7 @@ async def _build_expiry(_budget: float) -> dict:
     """Builds nobody polled any more stay "running" and hold a slot."""
     from db import pg
     from services import site_builder
-    return {"prospect_builds_expired": await site_builder.expire_stuck(pg)}
+    return {"prospect_builds_expired": await site_builder.expire_stuck(pg, progress=progress())}
 
 
 async def _calculator_hits(_budget: float) -> dict:
@@ -177,13 +197,16 @@ async def _campaign_tick(budget: float) -> dict:
         return {}
     from routes import campaign_routes
     soft = max(1.0, min(campaign_routes.TICK_BUDGET_S, budget - 15.0))
-    res = await campaign_routes.tick(nightly=True, budget_s=soft)
+    res = await campaign_routes.tick(nightly=True, budget_s=soft, progress=progress())
     # The salted address hash only serves the public form's hourly limit.
     cleared = await pg.fetchval(
         "with u as (update campaign_events set ip_hash = null where ip_hash is not null "
         "and created_at < now() - interval '2 days' returning 1) select count(*) from u")
+    # `more`: the soft budget ended with due mail unsent. It waits for the
+    # next run, so the night did not do all its work (_job_failure).
     return {"campaign_emails_sent": res.get("sent", 0),
             "campaign_emails_unclear": res.get("unclear", 0),
+            "campaign_emails_left": bool(res.get("more")),
             "campaign_ip_hashes_cleared": cleared}
 
 
@@ -191,6 +214,7 @@ async def _campaign_tick(budget: float) -> dict:
 # the same order; test_cron_jobs checks the two agree.
 JOBS: tuple[Job, ...] = (
     Job("erasure", _erasure, 45.0, "Art. 17 deletions whose grace period expired"),
+    Job("campaign_tick", _campaign_tick, 50.0, "send due campaign e-mail steps"),
     Job("price_index", _price_index, 40.0, "rebuild the pooled price index"),
     Job("quote_expiry", _quote_expiry, 20.0, "close offers past their validity"),
     Job("recurring_top_up", _recurring_top_up, 45.0, "keep recurring visits 90 days ahead"),
@@ -200,7 +224,6 @@ JOBS: tuple[Job, ...] = (
     Job("build_expiry", _build_expiry, 30.0, "close website builds nobody polls"),
     Job("calculator_hits", _calculator_hits, 20.0, "delete old Anfragen-Rechner rate-limit rows"),
     Job("held_enquiries", _held_enquiries, 30.0, "delete held enquiries that are due"),
-    Job("campaign_tick", _campaign_tick, 50.0, "send due campaign e-mail steps"),
 )
 
 BY_NAME: dict[str, Job] = {j.name: j for j in JOBS}
@@ -210,20 +233,26 @@ def _job_failure(job: Job, result: dict) -> Optional[str]:
     """A job can finish and still not have done its work."""
     if job.name == "erasure" and result.get("postponed"):
         return f"{len(result['postponed'])} postponed"
+    if job.name == "campaign_tick" and result.get("campaign_emails_left"):
+        return "due campaign e-mails left unsent when the time ran out; they wait for the next run"
     return None
 
 
 async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     """Run one job within its budget and report.
 
-    The report: {job, ok, seconds, result} and, when not ok, {error} (and
-    {timed_out: true} when the budget ran out). Never raises for the job's
-    own failure; an unknown name raises KeyError.
+    The report: {job, ok, seconds, budget_s, result} and, when not ok,
+    {error} (and {timed_out: true} when the budget ran out; `result` is then
+    what the job recorded in progress() before it was stopped, with
+    `partial: true`). Never raises for the job's own failure; an unknown
+    name raises KeyError.
     """
     job = BY_NAME[name]
     budget = job.budget_s if budget_s is None else min(job.budget_s, budget_s)
     started = monotonic()
     report: dict = {"job": name, "ok": True, "budget_s": round(budget, 1)}
+    done_so_far: dict = {}
+    token = _PROGRESS.set(done_so_far)
     try:
         try:
             result = await asyncio.wait_for(job.run(budget), timeout=budget)
@@ -232,8 +261,11 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
             # failure; only the budget running out is reported as one.
             if monotonic() - started < budget - 0.05:
                 raise
-            log.error("cron: job %s stopped after its %.1f s budget", name, budget)
-            report.update(ok=False, timed_out=True, result={},
+            partial = {k: (list(v) if isinstance(v, list) else v) for k, v in done_so_far.items()}
+            log.error("cron: job %s stopped after its %.1f s budget (done so far: %s)",
+                      name, budget, partial or "nothing recorded")
+            report.update(ok=False, timed_out=True,
+                          result={**partial, "partial": True} if partial else {},
                           error=f"stopped after its {budget:.1f} s budget")
             result = None
     except Exception as exc:  # noqa: BLE001 — recorded, reported to the caller
@@ -248,8 +280,10 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
         report["result"] = result
         problem = _job_failure(job, result)
         if problem:
-            log.error("cron: job %s: %s: %s", name, problem, result.get("postponed"))
+            log.error("cron: job %s: %s: %s", name, problem, result.get("postponed") or "")
             report.update(ok=False, error=problem)
+    finally:
+        _PROGRESS.reset(token)
     report["seconds"] = round(monotonic() - started, 3)
     return report
 
@@ -272,7 +306,7 @@ async def run_all(budget_s: Optional[float] = None) -> dict:
         left = budget_s - (monotonic() - started)
         if left < MIN_JOB_S:
             log.error("purge-due: no time left for job %s", job.name)
-            report = {"job": job.name, "ok": False, "seconds": 0.0, "result": {},
+            report = {"job": job.name, "ok": False, "seconds": 0.0, "budget_s": 0.0, "result": {},
                       "error": "not started: the run's time budget was used up"}
         else:
             report = await run_job(job.name, budget_s=left)

@@ -41,7 +41,7 @@ def client(monkeypatch):
     async def mark_overdue():
         return 0
 
-    async def expire_stuck(_pg):
+    async def expire_stuck(_pg, progress=None):
         return 0
 
     async def fetchval(sql, *a):

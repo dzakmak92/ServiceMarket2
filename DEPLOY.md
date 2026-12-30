@@ -115,16 +115,16 @@ and its own 60 s instead of sharing one:
 | UTC | Job | What it does |
 |---|---|---|
 | 03:00 | `erasure` | Art. 17: carries out the deletions whose grace period expired |
-| 03:05 | `price_index` | rebuilds the pooled price index (086), after the erasure |
-| 03:10 | `quote_expiry` | closes offers past their validity date |
-| 03:15 | `recurring_top_up` | keeps recurring contracts' visits 90 days ahead |
-| 03:20 | `overdue_marking` | marks unpaid invoices past their due date overdue |
-| 03:25 | `security_traces` | deletes spent reset tokens and old login-throttle counters |
-| 03:30 | `prospect_purge` | purges old Prospector demos and builds |
-| 03:35 | `build_expiry` | closes website builds nobody polls any more |
-| 03:40 | `calculator_hits` | deletes Anfragen-Rechner rate-limit rows older than two days (093) |
-| 03:45 | `held_enquiries` | deletes held website enquiries that are due (098, see "Plans, trial and paywalls") |
-| 03:50 | `campaign_tick` | sends due Kampagnen e-mail steps (only with the owner's switch on and a mailer) |
+| 03:05 | `campaign_tick` | sends due Kampagnen e-mail steps (only with the owner's switch on and a mailer); second, so they go out at 04:05 CET / 05:05 CEST, the "gegen 4–5 Uhr" the Kampagnen screens name |
+| 03:10 | `price_index` | rebuilds the pooled price index (086), after the erasure |
+| 03:15 | `quote_expiry` | closes offers past their validity date |
+| 03:20 | `recurring_top_up` | keeps recurring contracts' visits 90 days ahead |
+| 03:25 | `overdue_marking` | marks unpaid invoices past their due date overdue |
+| 03:30 | `security_traces` | deletes spent reset tokens and old login-throttle counters |
+| 03:35 | `prospect_purge` | purges old Prospector demos and builds |
+| 03:40 | `build_expiry` | closes website builds nobody polls any more |
+| 03:45 | `calculator_hits` | deletes Anfragen-Rechner rate-limit rows older than two days (093) |
+| 03:50 | `held_enquiries` | deletes held website enquiries that are due (098, see "Plans, trial and paywalls") |
 
 Eleven entries, each daily at a fixed minute: this needs the Pro plan's cron
 limits (the Hobby plan runs crons at most once a day each and not at an exact
@@ -132,7 +132,12 @@ minute). Check the current cron limits in the Vercel dashboard before adding
 more entries.
 
 Each job has its own time budget below the 60 s function limit; one that
-runs out is stopped and reported as `timed_out`. Every job is idempotent: a
+runs out is stopped and reported as `timed_out`, with what it had already
+committed as its `result` (marked `partial: true`; the erasure, the build
+expiry and the campaign tick record their counts as they go). A campaign
+tick whose own sending budget ran out with due e-mails unsent reports
+`campaign_emails_left: true` and fails, so a backlog that waits a day does
+not look like a clean night. Every job is idempotent: a
 second run, or a retry, finds nothing left to do. Each answers with a report
 (`{job, ok, seconds, budget_s, result}`, plus `error` when not ok) and with
 **500** when it failed, so a broken night shows as a failed cron invocation
