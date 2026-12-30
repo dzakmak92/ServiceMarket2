@@ -15,7 +15,7 @@ from io import BytesIO
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageFile  # noqa: E402
 from reportlab.lib.units import mm  # noqa: E402
 
 from services import invoice_archive, pdf_logo, storage  # noqa: E402
@@ -108,6 +108,44 @@ def test_transparency_goes_on_white_not_black():
     fitted = pdf_logo._fit(_png(), 45, 18)
     im = Image.open(BytesIO(fitted[0]))
     assert im.mode == "RGB" and im.getpixel((0, 0)) == (255, 255, 255)
+
+
+def test_a_logo_over_the_decode_budget_is_skipped_before_decoding(monkeypatch):
+    # A flat-colour PNG compresses to almost nothing, so the 2 MB upload cap
+    # says nothing about its pixels. Over the budget it is not decoded.
+    monkeypatch.setattr(pdf_logo, "MAX_DECODE_PIXELS", 1_000_000)
+    big = _png(1200, 1000, mode="RGB")
+    loaded = []
+    real_load = ImageFile.ImageFile.load
+
+    def spy(self):
+        loaded.append(self.size)
+        return real_load(self)
+    monkeypatch.setattr(ImageFile.ImageFile, "load", spy)
+    assert pdf_logo.prepare(big) is None and loaded == []
+    assert pdf_logo.prepare(_png(900, 1000, mode="RGB")) is not None
+
+
+def test_a_big_jpeg_is_decoded_reduced():
+    out = BytesIO()
+    Image.new("RGB", (4800, 3200), (200, 40, 40)).save(out, format="JPEG")
+    fitted = pdf_logo._fit(out.getvalue(), 45, 18)
+    im = Image.open(BytesIO(fitted[0]))
+    assert max(im.size) <= pdf_logo.MAX_PIXELS
+    assert abs(fitted[1] / fitted[2] - 1.5) < 0.01            # aspect kept
+
+
+def test_a_big_transparent_palette_png_still_goes_on_white():
+    im = Image.new("P", (3000, 1000), 0)
+    im.putpalette([0, 0, 0, 0, 90, 120] + [0] * 762)
+    im.paste(1, (1000, 300, 2000, 700))
+    out = BytesIO()
+    im.save(out, format="PNG", transparency=0)
+    fitted = pdf_logo._fit(out.getvalue(), 45, 18)
+    flat = Image.open(BytesIO(fitted[0]))
+    assert flat.mode == "RGB" and max(flat.size) <= pdf_logo.MAX_PIXELS
+    assert flat.getpixel((0, 0)) == (255, 255, 255)            # not black
+    assert flat.getpixel((flat.width // 2, flat.height // 2)) == (0, 90, 120)
 
 
 def test_unreadable_logo_is_none():

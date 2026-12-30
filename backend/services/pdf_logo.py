@@ -33,6 +33,10 @@ MAX_W_MM = 45.0
 # A logo is printed a few centimetres wide: more pixels than this only make
 # the PDF heavy (an upload may be a 4000-pixel photo of a sign).
 MAX_PIXELS = 1200
+# The decode budget. Uploads are capped at 2 MB, not in pixels, and a flat
+# colour PNG of 12000 x 12000 fits in 2 MB but decodes to over half a gigabyte.
+# A logo larger than this is skipped (logged) before any pixel is decoded.
+MAX_DECODE_PIXELS = 25_000_000
 # The document must not wait on a slow storage for its decoration.
 FETCH_TIMEOUT_S = 10.0
 
@@ -62,8 +66,23 @@ def _fit(raw: Optional[bytes], max_w_mm: float,
         from reportlab.lib.units import mm
 
         im = PILImage.open(BytesIO(raw))
+        iw, ih = im.size
+        if iw <= 0 or ih <= 0:
+            return None
+        if iw * ih > MAX_DECODE_PIXELS:
+            logger.info("pdf logo: not drawn (%dx%d px is over the decode budget)", iw, ih)
+            return None
+        # A JPEG can be decoded at a fraction of its size (1/2 .. 1/8), which
+        # saves most of the memory for a large photo of a sign.
+        if im.format == "JPEG":
+            im.draft("RGB", (MAX_PIXELS, MAX_PIXELS))
         im.load()
         im = ImageOps.exif_transpose(im)
+        # Scaled down first, so the conversions below work on the small copy.
+        if max(im.size) > MAX_PIXELS:
+            if im.mode == "P":
+                im = im.convert("RGBA")
+            im.thumbnail((MAX_PIXELS, MAX_PIXELS))
         # Transparent areas go on white paper. A plain RGB conversion turns
         # them black, and a logo on a black block is not the business's logo.
         if im.mode in ("RGBA", "LA", "P", "PA"):
@@ -74,10 +93,6 @@ def _fit(raw: Optional[bytes], max_w_mm: float,
         elif im.mode not in ("RGB", "L"):
             im = im.convert("RGB")
         iw, ih = im.size
-        if iw <= 0 or ih <= 0:
-            return None
-        if max(iw, ih) > MAX_PIXELS:
-            im.thumbnail((MAX_PIXELS, MAX_PIXELS))
         out = BytesIO()
         im.save(out, format="PNG", optimize=True)
         ratio = min(max_w_mm * mm / iw, max_h_mm * mm / ih)

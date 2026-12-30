@@ -5,6 +5,7 @@ account: the customer never logs in, so the share token is their credential.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 from datetime import date, datetime
 from typing import Optional
@@ -343,8 +344,10 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
     # unreadable file leaves the initials badge (pdf_logo never raises).
     from services import pdf_logo
     logo = await pdf_logo.load(pro.get("logo_file_id"))
-    pdf = render_quote_pdf(quote, pro=pro, customer=dict(customer or {}),
-                           portal_url=portal_url, logo=logo)
+    # Drawn in a worker thread like the invoice: decoding a logo and laying
+    # out the pages must not hold up the event loop for other requests.
+    pdf = await asyncio.to_thread(render_quote_pdf, quote, pro=pro, customer=dict(customer or {}),
+                                  portal_url=portal_url, logo=logo)
     name = f"Angebot-{quote.get('quote_number') or quote_id[:8]}.pdf"
     return Response(
         content=pdf, media_type="application/pdf",
