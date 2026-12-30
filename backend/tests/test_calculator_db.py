@@ -27,6 +27,7 @@ if not os.environ.get("DATABASE_URL"):
     sys.exit(0)
 
 os.environ.setdefault("JWT_SECRET", "rechner-local-only-not-a-secret")
+os.environ.setdefault("REGISTRATION_MODE", "open")  # signs up without an invite
 os.environ.setdefault("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA")
 os.environ.pop("TURNSTILE_SITE_KEY", None)
 os.environ["FRONTEND_URL"] = "https://app.rechner.test"
@@ -172,6 +173,11 @@ with TestClient(entry.app) as c:
     check(s_e["contact_saved"] is False and elek not in s_e["embed_snippet"], "nothing published unsaved")
     elek_pro = q1("select p.id::text as id from pro_profiles p join users u on u.id = p.user_id "
                   "where u.email = $1", elek)
+    # This test sends far more than the trial's 10 enquiries: both businesses
+    # on a plan with the widget (migration 098; held enquiries are
+    # tests/test_plans_db.py's subject).
+    c.portal.call(pg.execute, "update pro_profiles set plan = 'team_plus', plan_status = 'active' "
+                  "where id = any($1::uuid[])", [maler_pro["id"], elek_pro["id"]])
     c.cookies.clear()
 
     print("\n── public config and questions ──")

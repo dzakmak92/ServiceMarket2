@@ -30,8 +30,17 @@ from services.web_leads import payload_json
 
 router = APIRouter(prefix="/jobs", tags=["leads"])
 
+# "Neu" is an enquiry that came in and nobody has opened yet. What came in is
+# marked by lead_captured_at: the website calculator (services/web_leads.py)
+# and a captured enquiry (POST /jobs/from-lead, jobs_repo.create_from_lead)
+# set it, and so must any later intake. A Kalkulation the business starts
+# itself also makes a job in status 'lead' (estimate_routes._new_job), but it
+# is the business's own draft, not an enquiry: it stays under "Offen" and
+# never shows as new.
+NEW_SQL = "{a}status = 'lead' and {a}lead_seen_at is null and {a}lead_captured_at is not null"
+
 FILTERS = {
-    "new": "j.status = 'lead' and j.lead_seen_at is null",
+    "new": NEW_SQL.format(a="j."),
     "open": "j.status = 'lead'",
     "declined": "j.status = 'cancelled' and j.lead_declined_at is not null",
 }
@@ -99,8 +108,21 @@ def _range(p: dict) -> Optional[dict]:
     return None
 
 
+def web_form(source_ref: Optional[str]) -> Optional[str]:
+    """Which website form a lead came from: 'calculator' (source_ref
+    'rechner:…'), 'contact' (the plain contact form, 'kontakt:…', migration
+    095) or None (captured by hand, or another channel)."""
+    ref = source_ref or ""
+    if ref.startswith("rechner:"):
+        return "calculator"
+    if ref.startswith("kontakt:"):
+        return "contact"
+    return None
+
+
 def _row(r: dict) -> dict:
     p = payload_json(r.get("lead_payload"))
+    form = web_form(r.get("source_ref"))
     job_key = p.get("job_key") or r.get("est_job_key")
     typed = (p.get("contact") or {}) if not r.get("customer_id") else {}
     return {
@@ -108,7 +130,10 @@ def _row(r: dict) -> dict:
         # What the visitor was told ("A-7KQ2MX"); null for leads not from the widget.
         "reference": p.get("reference"),
         "status": r["status"], "source": r["source"],
-        "via_calculator": (r.get("source_ref") or "").startswith("rechner:"),
+        "via_calculator": form == "calculator",
+        # The plain contact form: no Leistung, no price ("Kontaktformular").
+        "via_contact_form": form == "contact",
+        "web_form": form,
         # A declined website enquiry may have lost its customer record (see
         # decline); its row still names the person from what they typed.
         "customer": {"id": r.get("customer_id"),
@@ -120,7 +145,9 @@ def _row(r: dict) -> dict:
         "city": r.get("site_city") or r.get("customer_city"),
         "range": _range(p),
         "created_at": r["created_at"], "lead_captured_at": r.get("lead_captured_at"),
-        "seen_at": r.get("lead_seen_at"), "is_new": r["status"] == "lead" and not r.get("lead_seen_at"),
+        "seen_at": r.get("lead_seen_at"),
+        "is_new": (r["status"] == "lead" and not r.get("lead_seen_at")
+                   and r.get("lead_captured_at") is not None),
         "declined_at": r.get("lead_declined_at"), "decline_reason": r.get("lead_decline_reason"),
         "merge_suggestion": _merge(r),
         "customer_locked": bool(r.get("customer_locked")),
@@ -132,7 +159,7 @@ async def list_leads(filter: str = Query(default="open", pattern="^(new|open|dec
                      limit: int = Query(default=50, ge=1, le=200),
                      offset: int = Query(default=0, ge=0),
                      user: dict = Depends(get_current_user)):
-    """Leads, newest first: `{leads:[…], total, counts:{new, open, declined}}`."""
+    """Leads, newest first: `{leads:[…], total, counts:{new, open, declined, held}}`."""
     pro_id = await require_pro_id(user)
     where = FILTERS[filter]
     rows = await pg.fetch(
@@ -147,16 +174,23 @@ async def list_leads(filter: str = Query(default="open", pattern="^(new|open|dec
 
 async def _counts(pro_id: str) -> dict:
     r = await pg.fetchrow(
-        "select count(*) filter (where status = 'lead' and lead_seen_at is null) as new, "
+        f"select count(*) filter (where {NEW_SQL.format(a='')}) as new, "
         "       count(*) filter (where status = 'lead') as open, "
         "       count(*) filter (where status = 'cancelled' and lead_declined_at is not null) as declined "
         "  from jobs where pro_id = $1 and deleted_at is null", pro_id)
-    return {"new": r["new"], "open": r["open"], "declined": r["declined"]}
+    # Held website enquiries (migration 098) are not leads and are in none
+    # of the three: only their number, for the line "N weitere Anfragen
+    # warten – Plan wählen". Who wrote stays hidden until they are released.
+    # Before migration 098 there is no such table: none are held.
+    from services import plan_guard
+    held = (await pg.fetchval("select count(*) from held_enquiries where pro_id = $1", pro_id)
+            if await plan_guard.ready() else 0)
+    return {"new": r["new"], "open": r["open"], "declined": r["declined"], "held": int(held or 0)}
 
 
 @router.get("/leads/counts")
 async def lead_counts(user: dict = Depends(get_current_user)):
-    """For the sidebar badge: `{new, open, declined}`."""
+    """For the sidebar badge: `{new, open, declined, held}`."""
     return await _counts(await require_pro_id(user))
 
 
@@ -198,9 +232,9 @@ async def inquiry(job_id: str, user: dict = Depends(get_current_user)):
     answers = p.get("answers_readable") or []
     return {
         **_row(r),
-        "origin": ({"kind": "website_calculator", "calculator_id": p.get("calculator_id"),
+        "origin": ({"kind": p["kind"], "calculator_id": p.get("calculator_id"),
                     "page_origin": p.get("page_origin"), "received_at": p.get("received_at")}
-                   if p.get("kind") == "website_calculator" else
+                   if p.get("kind") in ("website_calculator", "website_contact") else
                    {"kind": r["source"], "calculator_id": None, "page_origin": None,
                     "received_at": r.get("lead_captured_at") or r["created_at"]}),
         "contact": contact,
@@ -220,7 +254,9 @@ async def inquiry(job_id: str, user: dict = Depends(get_current_user)):
             "estimate_id": (estimate_row or {}).get("id"),
             "job_key": (estimate_row or {}).get("job_key") or p.get("job_key"),
             "answers": est_answers if est_answers is not None else (p.get("estimator_answers") or {}),
-        } if (p or estimate_row) else None,
+        # A contact-form enquiry carries no price (the visitor never saw
+        # one) until the Betrieb calculates it.
+        } if (estimate_row or (p and p.get("kind") != "website_contact")) else None,
         "consent": p.get("consent"),
     }
 

@@ -30,6 +30,11 @@ ok('privacy notifications lead to Datenschutz, the rest to feedback', () => {
   assert.equal(m.notifSection({}), 'feedback');
   assert.equal(m.notifSection(null), 'feedback');
 });
+ok('plan requests lead to Pläne', () => {
+  assert.equal(m.notifSection({ link_to: '/admin?tab=plans' }), 'plans');
+  assert.ok(m.ADMIN_NOTIF_KINDS.includes('plan_request'));
+  assert.equal(m.sectionFromTab('plans'), 'plans');
+});
 ok('euro amounts', () => {
   assert.equal(m.eur(39), '€ 39');
   assert.equal(m.eur(1290), '€ 1.290');

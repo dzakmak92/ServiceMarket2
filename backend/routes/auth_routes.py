@@ -15,7 +15,8 @@ from typing import Optional
 
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic_core import PydanticCustomError
 
 from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
                   get_jwt_secret, hash_password, is_admin, load_user,
@@ -23,7 +24,9 @@ from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
                   verify_password)
 from db import pg
 from repositories import ownership
-from services import mailer, trades
+from routes.profile_routes import clean_vat_id
+from services import mailer, prospect_sales, trades
+from services.epc_qr import is_valid_iban, normalize_iban
 
 logger = logging.getLogger(__name__)
 
@@ -154,6 +157,39 @@ class OnboardingIn(BaseModel):
     # new one. Optional so a client that predates the step still finishes.
     trades: Optional[list[str]] = None
     turnstile_token: Optional[str] = None
+    # The tax-status step (migration 097). The form requires the answer;
+    # the API keeps it optional, like the documents above, so an older
+    # client still finishes. Unanswered stays unconfirmed, and the Heute
+    # checklist asks again until it is answered in Settings.
+    is_kleinunternehmer: Optional[bool] = None
+    vat_id: Optional[str] = Field(default=None, max_length=40)
+    tax_number: Optional[str] = Field(default=None, max_length=40)
+    bank_iban: Optional[str] = Field(default=None, max_length=50)
+
+    @field_validator("vat_id")
+    @classmethod
+    def _vat_id(cls, v: Optional[str]) -> Optional[str]:
+        return clean_vat_id(v) or None
+
+    @field_validator("tax_number")
+    @classmethod
+    def _tax_number(cls, v: Optional[str]) -> Optional[str]:
+        return (v or "").strip()[:40] or None
+
+    @field_validator("bank_iban")
+    @classmethod
+    def _iban(cls, v: Optional[str]) -> Optional[str]:
+        """Optional, but never a wrong one: an IBAN that fails the check
+        draws a payment QR that scans to nothing (services/epc_qr)."""
+        clean = normalize_iban(v or "")
+        if not clean:
+            return None
+        if not is_valid_iban(clean):
+            raise PydanticCustomError(
+                "iban_format",
+                "Die IBAN ist nicht gültig. Bitte prüfen oder leer lassen. "
+                "(The IBAN is not valid.)")
+        return clean
 
 
 async def _record_consent(user_id: str, kind: str, data: dict, request: Request) -> None:
@@ -169,6 +205,39 @@ async def _record_consent(user_id: str, kind: str, data: dict, request: Request)
         request.client.host if request.client else None)
 
 
+def registration_mode() -> str:
+    """'open' (the default) or 'invite', from REGISTRATION_MODE.
+
+    Read per request, so a changed setting needs no code path of its own.
+    Unset or empty is 'open' (the owner's decision for the trial, go-live
+    package P5); 'open' is 'open'; anything else is 'invite', so a misspelt
+    value closes the door rather than opening it.
+    """
+    raw = (os.environ.get("REGISTRATION_MODE") or "").strip().lower()
+    return "open" if raw in ("", "open") else "invite"
+
+
+INVITE_REQUIRED = ("Die Registrierung ist nur mit einer Einladung möglich. "
+                   "(Registration is by invitation only.)")
+INVITE_INVALID = ("Diese Einladung ist nicht mehr gültig. "
+                  "(This invitation is no longer valid.)")
+
+# Claims the invite in the same transaction that creates the account, and
+# only while it is still unused, unexpired and not objected to. Two sign-ups
+# racing with one token: the second finds no row and its account is rolled
+# back. prospect_sales.link then clears the hash, so the token is spent.
+_CLAIM = ("select id::text from prospects where invite_hash = $1 "
+          "and invite_expires_at > now() and user_id is null "
+          "and not coalesce(do_not_contact, false) for update")
+
+
+@router.get("/registration")
+async def registration_info():
+    """Whether the sign-up form is open to anyone or needs an invite link.
+    Public: the sign-in page reads it before anyone is logged in."""
+    return {"mode": registration_mode()}
+
+
 @router.post("/register", status_code=201)
 async def register(data: RegisterIn, response: Response, request: Request):
     email = data.email.lower().strip()
@@ -178,6 +247,23 @@ async def register(data: RegisterIn, response: Response, request: Request):
         raise HTTPException(
             400, "You must accept the Terms of Service and Privacy Policy to create an account.")
 
+    # Invite-only (B10): the token is checked before anything is written and
+    # before the address is looked up, so a caller without an invite learns
+    # nothing about which addresses have accounts. There is no exemption for
+    # the admin addresses: they are public knowledge (the owner's is in
+    # auth.py), so an exemption let anyone who knew one that had no account
+    # yet open it, and DEPLOY.md then tells the owner to mark exactly that
+    # address verified, which makes it an admin. The owner's first account
+    # is opened with REGISTRATION_MODE=open or with an invite (DEPLOY.md).
+    invite = (data.invite or "").strip()
+    invite_only = registration_mode() == "invite"
+    if invite_only:
+        if not invite:
+            raise HTTPException(403, INVITE_REQUIRED)
+        target = await prospect_sales.invite_target(pg, invite)
+        if not target or target["user_id"] or target["do_not_contact"]:
+            raise HTTPException(403, INVITE_INVALID)
+
     # Hashed before asking whether the address is taken, so both answers cost
     # one bcrypt round. The refusal itself still differs from a success —
     # see DEPLOY.md, "Account enumeration", for the open decision.
@@ -186,15 +272,24 @@ async def register(data: RegisterIn, response: Response, request: Request):
         raise HTTPException(400, "Email already registered")
 
     policy_version = data.policy_version or "1.0"
-    row = await pg.fetchrow(
-        """
-        insert into users (email, password_hash, name, role,
-                           notif_email_marketing, policy_version_accepted, policy_accepted_at)
-        values ($1, $2, $3, 'tradesperson', $4, $5, now())
-        returning id::text as id, email, name, role
-        """,
-        email, password_hash, data.name.strip(),
-        bool(data.marketing_opt_in), policy_version)
+    async with pg.transaction() as con:
+        row = await con.fetchrow(
+            """
+            insert into users (email, password_hash, name, role,
+                               notif_email_marketing, policy_version_accepted, policy_accepted_at)
+            values ($1, $2, $3, 'tradesperson', $4, $5, now())
+            returning id::text as id, email, name, role
+            """,
+            email, password_hash, data.name.strip(),
+            bool(data.marketing_opt_in), policy_version)
+        if invite_only:
+            pid = await con.fetchval(_CLAIM, prospect_sales.token_hash(invite))
+            if not pid:
+                # Spent between the check above and now. Raising rolls the
+                # new account back with the transaction.
+                raise HTTPException(403, INVITE_INVALID)
+            await prospect_sales.link(
+                con, pid, row["id"], f"Account opened through the invite link: {email}")
 
     await _record_consent(row["id"], "registration", {
         # The AVV is part of the AGB and is accepted with them (AGB § 6).
@@ -204,15 +299,26 @@ async def register(data: RegisterIn, response: Response, request: Request):
         "user_agent": request.headers.get("user-agent", ""),
     }, request)
 
-    if data.invite:
+    # Open registration: the invite is a bonus that links the prospect
+    # exactly as in invite mode. An invalid, used or expired one does not
+    # stop the sign-up: the account is opened without the link, and the
+    # answer says so (`invite_status`), so the page can show a short note.
+    invite_status = None
+    if invite_only:
+        invite_status = "linked"
+    elif invite:
         try:
-            from services import prospect_sales
-            await prospect_sales.claim_invite(pg, data.invite, row["id"], email)
+            linked = await prospect_sales.claim_invite(pg, invite, row["id"], email)
         except Exception:  # noqa: BLE001 — the account exists either way
             logger.exception("invite claim failed for user %s", row["id"])
+            linked = False
+        invite_status = "linked" if linked else "invalid"
 
     start_session(response, row["id"], email)
-    return await load_user(row["id"])
+    out = await load_user(row["id"])
+    if out is not None and invite_status:
+        out["invite_status"] = invite_status
+    return out
 
 
 def _throttle_keys(ip: Optional[str], email: str) -> list[tuple[str, int]]:
@@ -562,9 +668,11 @@ async def onboarding(data: OnboardingIn, request: Request,
     # No challenge here any more — the step was removed from onboarding.
     #
     # Worth knowing: this was the only bot protection anywhere on the signup
-    # path. /auth/register has neither a challenge nor a rate limit, so an
-    # account can now be created and activated entirely unattended. If that
-    # matters, the challenge belongs on the registration form, not here.
+    # path. /auth/register has neither a challenge nor a rate limit; what
+    # stops an unattended sign-up is the invite requirement
+    # (REGISTRATION_MODE=invite). In open mode, the default since go-live
+    # package P5, an account can be created and activated unattended; what it
+    # can do is bounded by the trial's limits (services/plans.py).
 
     licence_file_id = (data.licence_file_id or "").strip() or None
 
@@ -679,6 +787,23 @@ async def onboarding(data: OnboardingIn, request: Request,
         prof = await con.fetchrow(
             "select id, enabled_trades, service_categories from pro_profiles "
             "where user_id = $1::uuid", user["id"])
+        # The tax-status step (migration 097). An answer, given or not, is
+        # recorded with its time; a UID, Steuernummer or IBAN that is not
+        # sent leaves one already on file (an import, Settings) alone.
+        await con.execute(
+            """
+            update pro_profiles
+               set is_kleinunternehmer = coalesce($2::boolean, is_kleinunternehmer),
+                   tax_status_confirmed_at = case when $2::boolean is null
+                                                  then tax_status_confirmed_at else now() end,
+                   vat_id = coalesce($3, vat_id),
+                   tax_number = coalesce($4, tax_number),
+                   bank_iban = coalesce($5, bank_iban)
+             where id = $1
+            """,
+            prof["id"], data.is_kleinunternehmer, data.vat_id, data.tax_number,
+            data.bank_iban)
+
         if prof["enabled_trades"] is None:
             first = trades.chosen(prof["service_categories"])
             if first:

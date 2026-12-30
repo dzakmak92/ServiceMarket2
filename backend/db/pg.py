@@ -22,6 +22,7 @@ import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from typing import Any, AsyncIterator, Optional, Sequence
 from urllib.parse import urlsplit
 
@@ -35,6 +36,11 @@ _pool: Optional[asyncpg.Pool] = None
 # a serverless instance wants (0, 1); a long-lived dev server wants (1, 10).
 _pool_config: dict[str, int] = {"min_size": 1, "max_size": 10}
 _init_lock = asyncio.Lock()
+
+# The connection of a `bound_transaction()` in progress, for the task that
+# opened it: every helper below then runs on it instead of taking another.
+_bound: ContextVar[Optional[asyncpg.Connection]] = ContextVar("pg_bound_connection",
+                                                              default=None)
 
 # Transaction-mode pooler ports. Session mode (5432) keeps prepared statements.
 _POOLER_PORTS = {"6543"}
@@ -202,6 +208,14 @@ async def connection() -> AsyncIterator[asyncpg.Connection]:
     request into every request on the instance hanging until the platform
     killed it; now the waiters fail fast with PoolTimeout.
     """
+    bound = _bound.get()
+    if bound is not None:
+        # Inside bound_transaction(): the same connection, each use in its
+        # own savepoint, so a statement that fails and is caught by its
+        # caller does not abort the enclosing transaction.
+        async with bound.transaction():
+            yield bound
+        return
     p = await get_pool()
     try:
         con = await p.acquire(timeout=_acquire_timeout())
@@ -253,6 +267,32 @@ async def transaction() -> AsyncIterator[asyncpg.Connection]:
     async with connection() as con:
         async with con.transaction():
             yield con
+
+
+@asynccontextmanager
+async def bound_transaction() -> AsyncIterator[asyncpg.Connection]:
+    """One transaction that everything inside the block runs in.
+
+    Every query helper (and `transaction()`, as a savepoint) called by this
+    task inside the block uses this one connection, so a lock taken at the
+    start (pg_advisory_xact_lock) is held until the writes made further down
+    — by repositories that know nothing of it — are committed. That is how
+    services/plan_guard.py counts and creates as one step. Nested, it is a
+    savepoint. Not for code that runs queries concurrently (asyncio.gather):
+    one connection runs one query at a time.
+    """
+    bound = _bound.get()
+    if bound is not None:
+        async with bound.transaction():
+            yield bound
+        return
+    async with connection() as con:
+        async with con.transaction():
+            token = _bound.set(con)
+            try:
+                yield con
+            finally:
+                _bound.reset(token)
 
 
 # ── Small SQL builders ─────────────────────────────────────────────────

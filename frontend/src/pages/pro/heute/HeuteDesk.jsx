@@ -12,6 +12,7 @@ import { stepStates } from '../../../utils/jobSteps';
 import { jobAddress, routeHref } from '../../../utils/maps';
 import { telHref } from '../../../utils/sms';
 import { kindOf, keyOf, workDays } from '../../../utils/board';
+import ReadyToInvoiceCard from './ReadyToInvoiceCard';
 
 /**
  * Heute on a desk (design 01-heute).
@@ -522,6 +523,9 @@ export default function HeuteDesk({ jobs, t, act }) {
           </div>
 
           <aside className="grid gap-4 min-w-0">
+            {/* What is missing before the first invoice; gone once nothing
+                required is (backend/services/invoice_readiness.py). */}
+            <ReadyToInvoiceCard t={t} />
             <div className="grid grid-cols-7 gap-1.5" role="tablist" aria-label={t('home_week_aria')} data-testid="home-week">
               {week.map((w, i) => {
                 const on = w.key === selDay;

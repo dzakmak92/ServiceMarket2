@@ -27,6 +27,7 @@ from db import pg
 from services import trades
 from routes._pro import require_pro_id
 from services import storage
+from services import invoice_readiness as readiness
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
@@ -57,6 +58,28 @@ EDITABLE = {
 }
 
 LOGO_BUCKET = storage.BUCKET_LOGOS
+
+
+def clean_vat_id(v: Optional[str]) -> Optional[str]:
+    """Stored the way it is printed: upper case, no spaces or dots.
+
+    Only the shape is checked (two-letter country prefix, then 2-13
+    characters). Whether the number is live is a VIES question.
+    An empty string is kept, so a pro can clear the field. Shared with
+    onboarding (routes/auth_routes.OnboardingIn).
+    """
+    if v is None:
+        return v
+    clean = re.sub(r"[\s.\-]", "", v).upper()
+    if clean and not re.fullmatch(r"[A-Z]{2}[0-9A-Z+*]{2,13}", clean):
+        # PydanticCustomError, so the message reaches the screen without
+        # Pydantic's "Value error, " prefix in front of it.
+        raise PydanticCustomError(
+            "vat_id_format",
+            "UID / USt-IdNr. muss mit dem Länderkürzel beginnen, z. B. "
+            "ATU12345678 oder DE123456789. (A VAT ID starts with its "
+            "country code.)")
+    return clean
 
 
 class ProfilePatch(BaseModel):
@@ -93,27 +116,16 @@ class ProfilePatch(BaseModel):
     service_center_lng: Optional[float] = Field(default=None, ge=-180, le=180)
     service_radius_km: Optional[int] = Field(default=None, ge=0, le=500)
 
+    # Not a column. True when the pro confirmed the Kleinunternehmer answer
+    # as it stands (Settings' "Steuerstatus bestätigen"); sending
+    # is_kleinunternehmer itself confirms it too. Sets
+    # tax_status_confirmed_at (migration 097).
+    tax_status_confirmed: Optional[bool] = None
+
     @field_validator("vat_id")
     @classmethod
     def _vat_id(cls, v: Optional[str]) -> Optional[str]:
-        """Stored the way it is printed: upper case, no spaces or dots.
-
-        Only the shape is checked (two-letter country prefix, then 2-13
-        characters). Whether the number is live is a VIES question.
-        An empty string is kept, so a pro can clear the field.
-        """
-        if v is None:
-            return v
-        clean = re.sub(r"[\s.\-]", "", v).upper()
-        if clean and not re.fullmatch(r"[A-Z]{2}[0-9A-Z+*]{2,13}", clean):
-            # PydanticCustomError, so the message reaches the screen without
-            # Pydantic's "Value error, " prefix in front of it.
-            raise PydanticCustomError(
-                "vat_id_format",
-                "UID / USt-IdNr. muss mit dem Länderkürzel beginnen, z. B. "
-                "ATU12345678 oder DE123456789. (A VAT ID starts with its "
-                "country code.)")
-        return clean
+        return clean_vat_id(v)
 
     @field_validator("tax_number")
     @classmethod
@@ -165,23 +177,22 @@ async def _payload(pro_id: str) -> dict:
     data["completed_jobs_count"] = completed
     # The calculators the admin switched on (NULL in the column = the default).
     data["enabled_trades"] = trades.effective(data.get("enabled_trades"))
-    # All three toolkits are on, and nothing enforces them anyway.
-    #
-    # `has_invoice_toolkit` was hardcoded true; `has_tax_toolkit` and
-    # `has_pm_toolkit` were never set at all, so they arrived as undefined and
-    # the navigation — which is the only thing that reads them — hid Projekte
-    # and Steuer. Meanwhile no route on this API checks any of them: /api/tax/*
-    # and the whole project surface serve anyone who asks. The result was the
-    # worst of both: the paid features were free *and* hidden, reachable only
-    # by typing the URL.
-    #
-    # Until there is a billing rail to enforce against, they are declared on.
-    # Hiding working features from your own users costs more than it protects,
-    # and a flag that says "no" while the endpoint says "yes" is a lie the
-    # next reader has to discover.
+    # The navigation reads these. Invoices and taxes are in every plan.
+    # Projekte follow the plan (services/plans.py, migration 098): shown
+    # when the plan includes them, and also when the business already has
+    # projects, which stay readable after a downgrade or the trial's end.
+    # The routes enforce the plan themselves (services/plan_guard.py); these
+    # flags only decide what the menu offers.
+    from services import plan_guard
+    projects = True
+    if await plan_guard.ready():
+        eff = await plan_guard.effective_for(pro_id, await plan_guard.owner_is_admin(pro_id))
+        projects = eff.feature("projects")
     data["has_invoice_toolkit"] = True
     data["has_tax_toolkit"] = True
-    data["has_pm_toolkit"] = True
+    data["has_pm_toolkit"] = projects or bool(await pg.fetchval(
+        "select 1 from jobs where pro_id = $1 and mode = 'project' and deleted_at is null limit 1",
+        pro_id))
     data["portfolio_photos"] = data.get("portfolio_photos") or []
     # No reviews exist without a marketplace. Absent, not zero — zero would
     # render as "0.0 stars" and read like a bad rating.
@@ -212,7 +223,11 @@ async def get_pro_profile(user: dict = Depends(get_current_user)):
 async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     data = {k: v for k, v in body.model_dump(exclude_none=True).items() if k in EDITABLE}
-    if not data:
+    # Answering the Kleinunternehmer question, by changing the switch or by
+    # confirming it as it is, records when (migration 097). Settings sends
+    # only changed fields, hence the separate confirm flag.
+    confirm = "is_kleinunternehmer" in data or bool(body.tax_status_confirmed)
+    if not data and not confirm:
         return await _payload(pro_id)
     if "service_categories" in data:
         # The profile may not claim a trade the business is not enabled for
@@ -222,11 +237,24 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
         trades.check_categories(data["service_categories"], trades.effective(stored))
 
     cols = list(data)
-    sets = ", ".join(f"{c} = ${i}" for i, c in enumerate(cols, start=2))
+    sets = "".join(f"{c} = ${i}, " for i, c in enumerate(cols, start=2))
+    if confirm:
+        sets += "tax_status_confirmed_at = now(), "
     await pg.execute(
-        f"update pro_profiles set {sets}, updated_at = now() where id = $1",
+        f"update pro_profiles set {sets}updated_at = now() where id = $1",
         pro_id, *data.values())
     return await _payload(pro_id)
+
+
+@router.get("/pro/readiness")
+async def invoice_readiness(user: dict = Depends(get_current_user)):
+    """"Bereit zum Rechnungen schreiben": what is still missing before this
+    business can issue a complete invoice (services/invoice_readiness)."""
+    pro_id = await require_pro_id(user)
+    row = await pg.fetchrow("select * from pro_profiles where id = $1", pro_id)
+    if not row:
+        raise HTTPException(404, "Pro profile not found")
+    return readiness.readiness(dict(row))
 
 
 class DocumentIn(BaseModel):
@@ -288,6 +316,18 @@ async def set_invoice_template(body: TemplatePatch, user: dict = Depends(get_cur
     return {"invoice_template": body.invoice_template}
 
 
+async def logo_on_invoices(pro_id: str, ref: str) -> bool:
+    """Whether an issued invoice of this business names `ref` as its logo.
+    True when unsure: keeping a file is cheaper than an invoice without the
+    logo it was issued with."""
+    try:
+        return bool(await pg.fetchval(
+            "select exists (select 1 from invoices where pro_id = $1 and status <> 'draft' "
+            "and pro_snapshot->>'logo_file_id' = $2)", pro_id, ref))
+    except Exception:  # noqa: BLE001
+        return True
+
+
 @router.post("/pro/logo", status_code=201)
 async def upload_logo(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
@@ -305,12 +345,15 @@ async def upload_logo(file: UploadFile = File(...), user: dict = Depends(get_cur
         raise HTTPException(400, str(exc)) from exc
 
     # Replace rather than accumulate: the previous logo is unreachable once the
-    # row points elsewhere, and leaving it costs storage forever.
+    # row points elsewhere, and leaving it costs storage forever. Unless an
+    # issued invoice carries it (its pro_snapshot names the file): its PDF may
+    # still have to be drawn (archived on first download when the archive at
+    # issue failed), and it must show the logo it was issued with.
     old = await pg.fetchval("select logo_file_id from pro_profiles where id = $1", pro_id)
     await pg.execute(
         "update pro_profiles set logo_file_id = $2, logo_content_type = $3, "
         "updated_at = now() where id = $1", pro_id, ref, content_type)
-    if old and old != ref:
+    if old and old != ref and not await logo_on_invoices(pro_id, old):
         try:
             await storage.delete(*storage.parse_ref(old))
         except Exception:  # noqa: BLE001 — an orphaned file is not worth a 500
@@ -325,7 +368,7 @@ async def delete_logo(user: dict = Depends(get_current_user)):
     await pg.execute(
         "update pro_profiles set logo_file_id = null, logo_content_type = null, "
         "updated_at = now() where id = $1", pro_id)
-    if ref:
+    if ref and not await logo_on_invoices(pro_id, ref):
         try:
             await storage.delete(*storage.parse_ref(ref))
         except Exception:  # noqa: BLE001

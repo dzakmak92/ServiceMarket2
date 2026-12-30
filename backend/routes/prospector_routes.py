@@ -7,8 +7,11 @@ outreach in Austria and Germany needs:
 
   * e-mail to a business that has not asked for it needs prior consent in both
     countries (AT: § 174 TKG 2021, DE: § 7 UWG);
-  * a sales call needs prior consent in Austria and at least presumed consent
-    in Germany;
+  * a sales call needs prior consent in Austria by law; the owner's own rule
+    asks the same in Germany, where the law (§ 7 UWG) would accept presumed
+    consent. Presumed consent counts only when the owner switches it on in
+    the campaign settings, and every call made on it is logged with its
+    reason;
   * a letter is allowed in both, until the recipient objects.
 
 So every prospect carries its consents, its objection flag and where the data
@@ -59,7 +62,7 @@ LIST_COLS = """id::text as id, ref_code, name, category_key, wave, city, postal_
   status, priority, next_follow_up, last_activity_at, do_not_contact, fit, source,
   consent_email_at, consent_phone_at,
   exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
-         and dm.delete_after >= current_date) as has_demo"""
+         and """ + sales.DEMO_LIVE_SQL.format(demo="dm") + """) as has_demo"""
 
 
 # ── Filters ────────────────────────────────────────────────────────────
@@ -165,10 +168,16 @@ class Filters:
         self.args = a
 
 
-def channels(p: dict) -> dict:
+def channels(p: dict, de_presumed_phone: bool = False) -> dict:
     """What may be done with this prospect today, and why. `why` is the
     English reason; `code` names it so the app can show it in the user's
-    language."""
+    language.
+
+    `de_presumed_phone` is the owner's setting „Mutmaßliche Einwilligung für
+    Anrufe bei deutschen Betrieben“ (campaign_settings, migration 096). Off
+    (the default), a German business is called only with recorded consent,
+    exactly like an Austrian one. On, a German business without consent may
+    be called with care (`presumed`), and the call needs a logged reason."""
     if p.get("do_not_contact") or p.get("status") == "do_not_contact":
         blocked = {"allowed": False, "code": "objected", "why": "Objected – do not contact"}
         return {"letter": blocked, "phone": blocked, "email": blocked}
@@ -178,9 +187,12 @@ def channels(p: dict) -> dict:
         out["phone"] = {"allowed": True, "code": "consent", "why": "Consent on record"}
     elif at:
         out["phone"] = {"allowed": False, "code": "at_phone", "why": "Austria: sales calls need prior consent (§ 174 TKG 2021)"}
-    else:
-        out["phone"] = {"allowed": True, "caution": True, "code": "de_phone",
+    elif de_presumed_phone:
+        out["phone"] = {"allowed": True, "caution": True, "presumed": True, "code": "de_phone",
                         "why": "Germany: B2B calls only with presumed consent – you need a concrete reason this business would want the call (§ 7 UWG)"}
+    else:
+        out["phone"] = {"allowed": False, "code": "de_phone_consent",
+                        "why": "Germany: sales calls only with recorded consent (your rule; presumed consent is switched off in the campaign settings)"}
     if p.get("consent_email_at"):
         out["email"] = {"allowed": True, "code": "consent", "why": "Consent on record"}
     else:
@@ -188,6 +200,18 @@ def channels(p: dict) -> dict:
                         "why": ("Austria: marketing e-mail needs prior consent (§ 174 TKG 2021)" if at
                                 else "Germany: marketing e-mail needs express prior consent (§ 7 UWG)")}
     return out
+
+
+async def de_presumed_phone() -> bool:
+    """The owner's setting for German calls (campaign settings). Off when the
+    setting or its table does not exist yet: the strict rule is the default."""
+    try:
+        return bool(await pg.fetchval("select de_presumed_phone from campaign_settings where id = 1"))
+    except Exception:  # noqa: BLE001 — migration 096 not applied
+        return False
+
+
+PRESUMED_PREFIX = "Mutmaßliche Einwilligung (§ 7 UWG), Anlass: "
 
 
 def _json(v: Any) -> Any:
@@ -336,7 +360,7 @@ async def map_data(zoom: int = Query(7, ge=3, le=19), f: Filters = Depends(),
                    category_key, fit, city, phone, rating::float8 as rating, review_count, domain,
                    (website is not null) as has_website, do_not_contact,
                    exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
-                          and dm.delete_after >= current_date) as has_demo
+                          and {sales.DEMO_LIVE_SQL.format(demo="dm")}) as has_demo
             from prospects where {f.where} and lat is not null limit 2500""", *f.args)
     return {"total": total, "cells": [[c["lat"], c["lng"], c["n"]] for c in cells], "points": points}
 
@@ -384,9 +408,17 @@ async def export_csv(f: Filters = Depends(), limit: int = Query(20000, ge=1, le=
     cols = ["name", "category_key", "street", "postal_code", "city", "region", "country", "phone",
             "email", "website", "rating", "review_count", "legal_form", "sole_proprietor",
             "web_label", "web_score", "fit", "status", "priority", "next_follow_up", "notes",
-            "consent_email_at", "consent_phone_at", "source", "source_query", "collected_at"]
+            "consent_email_at", "email_consent_address", "consent_phone_at", "source", "source_query",
+            "collected_at"]
+    # An e-mail consent is for one address (migration 096): the file names
+    # it next to the date, and a consent without an address (recorded before
+    # 096) is no consent for a mail-merge.
+    sel = {"email": "email::text as email",
+           "email_consent_address": "email_consent_address::text as email_consent_address",
+           "consent_email_at": "case when email_consent_address is not null then consent_email_at end "
+                               "as consent_email_at"}
     rows = await pg.fetch(
-        f"select {', '.join(c + '::text as ' + c if c in ('email',) else c for c in cols)} "
+        f"select {', '.join(sel.get(c, c) for c in cols)} "
         f"from prospects where {f.where} and not do_not_contact and status <> 'do_not_contact' "
         f"order by fit desc, id "
         f"limit ${len(f.args) + 1}", *f.args, limit)
@@ -901,17 +933,24 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
         "where a.prospect_id = $1::uuid order by a.created_at desc limit 200", pid)
     twins = await pg.fetch(
         "select id::text as id, name, city, source from prospects where duplicate_of = $1::uuid limit 10", pid)
+    # A business that bought keeps its demos past the 60 days (the purge
+    # skips them), so they stay listed, marked as kept instead of a date.
+    kept = sales.demo_kept(p)
     try:
         demos = await pg.fetch(
             "select id::text as id, kind, title, created_at, delete_after, "
             "round(length(html) / 1024.0)::int as size_kb, (share_hash is not null) as shared, "
             "share_expires_at, share_viewed_at from prospect_demos "
-            "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
+            "where prospect_id = $1::uuid and ($2::boolean or delete_after >= current_date) "
+            "order by kind desc, created_at", pid, kept)
     except Exception:  # noqa: BLE001 — migration 073 not applied
         demos = await pg.fetch(
             "select id::text as id, kind, title, created_at, delete_after, "
             "round(length(html) / 1024.0)::int as size_kb from prospect_demos "
-            "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
+            "where prospect_id = $1::uuid and ($2::boolean or delete_after >= current_date) "
+            "order by kind desc, created_at", pid, kept)
+    for m in demos:
+        m["kept"] = kept
     account = None
     if p.get("user_id"):
         account = await pg.fetchrow(
@@ -923,7 +962,8 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
         build = site_builder.public(await site_builder.PgJobStore(pg).latest(pid))
     except Exception:  # noqa: BLE001 — migration 023 not applied yet
         build = None
-    return {"prospect": p, "activities": acts, "channels": channels(p), "duplicates": twins, "demos": demos,
+    return {"prospect": p, "activities": acts, "channels": channels(p, await de_presumed_phone()),
+            "duplicates": twins, "demos": demos,
             "build": build, "account": account,
             "category": {"key": p["category_key"], "label": cat.get("label", p["category_key"]),
                          "group": cat.get("group")}}
@@ -1040,6 +1080,20 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
     for key, col, label in (("consent_email", "consent_email_at", "e-mail"),
                             ("consent_phone", "consent_phone_at", "phone")):
         if key in data and data[key] is not None and bool(cur.get(col)) != data[key]:
+            if key == "consent_email":
+                # Consent is for one address (migration 096): the address this
+                # request stores, else the one stored now. Bound as a value:
+                # in the same UPDATE a column reference would read the old
+                # row, and a new address would get the old one's consent.
+                if data[key]:
+                    addr = ((data.get("email") or "").strip().lower() or None) if "email" in data \
+                        else (str(cur.get("email") or "").strip().lower() or None)
+                    if not addr:
+                        raise HTTPException(422, "Store the e-mail address first: a consent is given for one address")
+                    put("email_consent_address", addr, "::text")
+                    label = f"e-mail to {addr}"
+                else:
+                    sets.append("email_consent_address = null")
             sets.append(f"{col} = " + ("now()" if data[key] else "null"))
             log.append(("consent", "granted" if data[key] else "withdrawn",
                         f"Consent for {label} {'recorded' if data[key] else 'withdrawn'}"))
@@ -1129,7 +1183,7 @@ async def _erasure_group(con, cur: dict) -> list[dict]:
     back as a fresh, contactable prospect."""
     ids = await guard.twin_group(con, [cur["id"]])
     cols = ("id::text as id, ref_code, name, place_id, domain, phone, email::text as email, emails, "
-            "country, postal_code")
+            "email_consent_address::text as email_consent_address, country, postal_code")
     rows = await con.fetch(f"select {cols} from prospects where id = any($1::uuid[])", ids)
     same = set()
     for r in rows:
@@ -1234,12 +1288,19 @@ async def add_activity(pid: str, body: ActivityIn, admin: dict = Depends(require
                 await guard.record_objection(con, [pid], admin.get("id"),
                                              note=(body.body or "Objection recorded")[:5000])
         return await get_prospect(pid, admin)
-    ch = channels(cur)
+    ch = channels(cur, await de_presumed_phone())
     # The log refuses what the law refuses: an e-mail or a call cannot be
     # recorded as made to someone who may not be e-mailed or called.
     gate = {"email": "email", "call": "phone", "letter": "letter", "meeting": "letter"}.get(body.kind)
     if gate and not ch[gate]["allowed"]:
         raise HTTPException(409, ch[gate]["why"])
+    if body.kind == "call" and ch["phone"].get("presumed"):
+        # A call on presumed consent stands on its reason: it is logged with it.
+        why = (body.body or "").strip()
+        if not why:
+            raise HTTPException(422, "Germany, presumed consent: write down the concrete reason for this call")
+        if not why.startswith(PRESUMED_PREFIX):
+            body.body = (PRESUMED_PREFIX + why)[:5000]
     if body.status and body.status != cur["status"] and guard.blocked(cur):
         raise HTTPException(409, "This business objected – lift the block first to change its stage")
     # Art. 14(3)(b) GDPR: data not collected from the person must be explained
@@ -1274,10 +1335,15 @@ async def add_activity(pid: str, body: ActivityIn, admin: dict = Depends(require
 async def delete_activity(pid: str, aid: str, admin: dict = Depends(require_admin)):
     # Consent and objection entries are the proof the law asks for (§ 174 TKG,
     # § 7 UWG, Art. 21 GDPR); a withdrawal is logged as a new entry instead.
-    kind = await pg.fetchval(
-        "select kind from prospect_activities where id = $1::uuid and prospect_id = $2::uuid", aid, pid)
+    row = await pg.fetchrow(
+        "select kind, body from prospect_activities where id = $1::uuid and prospect_id = $2::uuid", aid, pid)
+    kind = (row or {}).get("kind")
     if kind in ("consent", "objection"):
         raise HTTPException(409, "Consent and objection records are kept as evidence and cannot be deleted")
+    # A call on presumed consent stands on the reason logged with it
+    # (migration 096 keeps it in the database as well).
+    if kind == "call" and PRESUMED_PREFIX in ((row or {}).get("body") or ""):
+        raise HTTPException(409, "A call on presumed consent is kept with its reason as evidence and cannot be deleted")
     await pg.execute("delete from prospect_activities where id = $1::uuid and prospect_id = $2::uuid", aid, pid)
     return await get_prospect(pid, admin)
 
@@ -1302,7 +1368,8 @@ DEMO_CSP = "sandbox allow-scripts allow-popups allow-forms; frame-ancestors 'sel
 
 @router.get("/{pid}/demos/{did}", response_class=HTMLResponse)
 async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
-    guard.require_open(await _load(pid), "demo")
+    p = await _load(pid)
+    guard.require_open(p, "demo")
     try:
         row = await pg.fetchrow(
             "select html, delete_after from prospect_demos where id = $1::uuid and prospect_id = $2::uuid", did, pid)
@@ -1310,7 +1377,7 @@ async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
         row = None
     if not row:
         raise HTTPException(404, "Demo not found")
-    if row["delete_after"] < date.today():
+    if row["delete_after"] < date.today() and not sales.demo_kept(p):
         raise HTTPException(410, "This demo passed its 60-day limit and is due for deletion")
     # The page was written by an LLM from scraped web content, so its scripts
     # are untrusted. Served on the app's own origin they ran with the admin's
@@ -1423,14 +1490,17 @@ async def unlink_account(pid: str, admin: dict = Depends(require_admin)):
 @router.post("/{pid}/demos/{did}/share")
 async def share_demo(pid: str, did: str, request: Request, admin: dict = Depends(require_admin)):
     """A link that shows this one demo to the business, until it expires or
-    the demo is deleted (whichever is first)."""
+    the demo is deleted (whichever is first). A kept demo (the business
+    bought) is not deleted, so its link runs the full SHARE_DAYS."""
     guard.require_open(await _load(pid), "demo link")
     token = sales.new_token()
+    kept = sales.DEMO_KEPT_SQL.format(demo="d")
     row = await pg.fetchrow(
-        "update prospect_demos set share_hash = $3, share_viewed_at = null, "
-        "share_expires_at = least(now() + make_interval(days => $4), (delete_after + 1)::timestamptz) "
-        "where id = $1::uuid and prospect_id = $2::uuid and delete_after >= current_date "
-        "returning share_expires_at", did, pid, sales.token_hash(token), sales.SHARE_DAYS)
+        "update prospect_demos d set share_hash = $3, share_viewed_at = null, "
+        "share_expires_at = case when " + kept + " then now() + make_interval(days => $4) "
+        "else least(now() + make_interval(days => $4), (d.delete_after + 1)::timestamptz) end "
+        "where d.id = $1::uuid and d.prospect_id = $2::uuid and " + sales.DEMO_LIVE_SQL.format(demo="d") + " "
+        "returning d.share_expires_at", did, pid, sales.token_hash(token), sales.SHARE_DAYS)
     if not row:
         raise HTTPException(404, "Demo not found")
     await pg.execute(

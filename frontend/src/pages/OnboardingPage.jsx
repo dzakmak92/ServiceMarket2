@@ -7,6 +7,8 @@ import { COUNTRIES, isKnownCity, searchCities } from '../data/cities';
 import TradeMark from '../components/TradeMark';
 import { uploadFile, uploadErrorMessage } from '../utils/upload';
 import { PRO_TRADES as TRADES } from '../utils/trade';
+import { isValidIban, normalizeIban } from '../utils/ibanBicLookup';
+import { isVatIdShapeOk } from '../utils/vatId';
 import {
   ChevronRight, ChevronLeft, CheckCircle2, Upload, FileText, Loader2,
   AlertCircle, MapPin, CloudSun, Award, Search, Plus, Check, ShieldCheck, Landmark,
@@ -34,6 +36,10 @@ const LANGUAGES = [
   { code: 'es', label: 'Español', note: 'España' },
 ];
 
+/* Fields of the business step (step 3) the server may refuse with a 422. */
+const BUSINESS_FIELDS = new Set(['vat_id', 'tax_number', 'bank_iban', 'is_kleinunternehmer',
+  'company_name', 'address', 'postal_code', 'city', 'contact_person']);
+
 export default function OnboardingPage() {
   const { completeOnboarding, refreshUser } = useAuth();
   const { t, lang, changeLang } = useLang();
@@ -54,6 +60,13 @@ export default function OnboardingPage() {
     licence_filename: '', insurance_filename: '', meister_filename: '',
   });
   const [uploading, setUploading] = useState({ licence: false, insurance: false, meister: false });
+  /* The tax status (migration 097): Kleinunternehmer yes or no must be
+     answered; no default, because a preselected "no" is exactly how a
+     Kleinunternehmer ended up invoicing with VAT. UID, Steuernummer and IBAN
+     are optional here and can be added in Settings. */
+  const [klein, setKlein] = useState(null);
+  const [tax, setTax] = useState({ vat_id: '', tax_number: '', bank_iban: '' });
+  const setTaxField = (k) => (e) => setTax((x) => ({ ...x, [k]: e.target.value }));
 
   /* Where the business is. `coords` is set only if the pro accepts the
      browser prompt; the town they pick is what everything falls back to. */
@@ -69,8 +82,13 @@ export default function OnboardingPage() {
   const lastStep = STEPS.length - 1;
 
   const whereValid = () => !!country && !!form.city.trim();
+  /* Both are checked here with the server's own rules, so a mistyped UID
+     or IBAN is marked on this step and not refused only on Finish, two
+     screens later (review finding). */
+  const ibanOk = () => !normalizeIban(tax.bank_iban) || isValidIban(tax.bank_iban);
+  const vatOk = () => isVatIdShapeOk(tax.vat_id);
   const businessValid = () => ['company_name', 'address', 'postal_code', 'city',
-    'contact_person'].every((k) => form[k].trim());
+    'contact_person'].every((k) => form[k].trim()) && klein !== null && ibanOk() && vatOk();
   /* Documents do NOT gate entry.
      Finish used to require a licence file, with no skip and no alternative
      path — and ProtectedRoute sends every other route back here. So a pro
@@ -158,11 +176,22 @@ export default function OnboardingPage() {
         service_center_lat: coords?.lat,
         service_center_lng: coords?.lng,
         trades,
+        is_kleinunternehmer: klein,
+        vat_id: tax.vat_id.trim() || undefined,
+        tax_number: tax.tax_number.trim() || undefined,
+        bank_iban: normalizeIban(tax.bank_iban) || undefined,
       });
       await refreshUser();
       navigate('/dashboard', { replace: true });
     } catch (e) {
       setError(formatError(e) || t('error_generic'));
+      /* A refused tax field belongs to the business step: go back there,
+         where the field is, instead of leaving the pro on the documents. */
+      const detail = e?.response?.data?.detail;
+      if (e?.response?.status === 422 && Array.isArray(detail) && detail.some((d) =>
+        Array.isArray(d?.loc) && d.loc.some((l) => BUSINESS_FIELDS.has(l)))) {
+        setStep(3);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -465,18 +494,68 @@ export default function OnboardingPage() {
                 </div>
               </div>
 
+              {/* ── tax status ── */}
+              <fieldset className="rounded-[12px] border border-sm-border p-3 space-y-3" data-testid="onboarding-tax">
+                <legend className="px-1 text-sm font-semibold text-ink">{t('w1s_tax_title')} *</legend>
+                <p className="text-[13px] text-ink-soft leading-relaxed">{t('w1s_tax_question')}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('w1s_tax_title')}>
+                  {[[true, 'w1s_tax_yes'], [false, 'w1s_tax_no']].map(([v, k]) => (
+                    <label key={k}
+                           className={`flex items-center gap-2 rounded-[10px] border px-3 py-2.5 cursor-pointer text-sm ${
+                             klein === v ? 'border-teal bg-teal/[0.06] text-ink font-semibold' : 'border-sm-border text-ink-soft'}`}>
+                      <input type="radio" name="onboarding-klein" checked={klein === v} onChange={() => setKlein(v)}
+                             className="accent-teal" data-testid={`onboarding-klein-${v ? 'yes' : 'no'}`} />
+                      {t(k)}
+                    </label>
+                  ))}
+                </div>
+                <p className="text-[12px] text-ink-muted leading-relaxed">{t('w1s_tax_note')}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-vat">{t('w1s_vat_id')}</label>
+                    <input id="ob-vat" value={tax.vat_id}
+                           onChange={(e) => setTax((x) => ({ ...x, vat_id: e.target.value.toUpperCase() }))}
+                           placeholder={country === 'DE' ? 'DE123456789' : 'ATU12345678'}
+                           aria-invalid={!vatOk()}
+                           className="sm-input font-mono text-sm" data-testid="onboarding-vat-id" />
+                    {!vatOk() && (
+                      <p className="text-[11.5px] mt-1 text-red-warn" data-testid="onboarding-vat-id-hint">
+                        {t('w1s_vat_id_invalid')}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-taxno">{t('w1s_tax_number')}</label>
+                    <input id="ob-taxno" value={tax.tax_number} onChange={setTaxField('tax_number')}
+                           placeholder={country === 'DE' ? '12/345/67890' : '12 345/6789'}
+                           className="sm-input font-mono text-sm" data-testid="onboarding-tax-number" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-iban">{t('w1s_iban')}</label>
+                    <input id="ob-iban" value={tax.bank_iban} onChange={setTaxField('bank_iban')}
+                           placeholder="AT61 1904 3002 3457 3201" autoComplete="off"
+                           aria-invalid={!ibanOk()}
+                           className="sm-input font-mono text-sm" data-testid="onboarding-iban" />
+                    <p className={`text-[11.5px] mt-1 ${ibanOk() ? 'text-ink-muted' : 'text-red-warn'}`}
+                       data-testid="onboarding-iban-hint">
+                      {ibanOk() ? t('w1s_iban_hint') : t('w1s_iban_invalid')}
+                    </p>
+                  </div>
+                </div>
+              </fieldset>
+
               <div className="rounded-[12px] bg-cream-soft border border-sm-border p-3 space-y-2"
                    data-testid="onboarding-why">
                 <p className="flex items-start gap-2 text-[12px] text-ink-soft leading-relaxed">
                   <FileText size={14} className="text-teal flex-none mt-px" />
                   <span>{t('onboarding_why_address_short')}</span>
                 </p>
-                {/* Said here rather than asked here: IBAN on a signup form is a
-                    wall, and it is not needed until the first invoice. */}
+                {/* The IBAN above is optional: a wall it must not become, and
+                    it is not needed until the first invoice. */}
                 <p className="flex items-start gap-2 text-[12px] text-ink-soft leading-relaxed"
                    data-testid="onboarding-bank-note">
                   <Landmark size={14} className="text-teal flex-none mt-px" />
-                  <span>{t('onboarding_bank_later')}</span>
+                  <span>{t('w1s_tax_later')}</span>
                 </p>
               </div>
             </>

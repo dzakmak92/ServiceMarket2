@@ -5,6 +5,9 @@ import { fmtEur } from '../../../utils/money';
 import { LINE } from '../arbeit/ui';
 import { CADENCES, EVERY_N, NEEDS_WEEKDAY, NO_SCHEDULE } from './wartungLogic';
 
+// Billing a contract may still carry from before, but cannot newly take.
+const PERIOD_BILLING = new Set(['monthly', 'quarterly']);
+
 // Visit lengths offered in the form; the calendar snaps to quarter hours.
 export const DURATIONS = [30, 45, 60, 90, 120, 180, 240];
 
@@ -51,7 +54,7 @@ export default function ContractForm({
           )}
           {suggestion.season?.total != null && (
             <p data-testid="contract-season">
-              {t('recurring_season', {
+              {t('w1b_recurring_season', {
                 visits: suggestion.season.visits,
                 price: fmtEur(suggestion.price_per_visit),
                 total: fmtEur(suggestion.season.total),
@@ -133,11 +136,17 @@ export default function ContractForm({
           <select className={input} value={form.billing} onChange={(e) => set('billing', e.target.value)}
                   data-testid="contract-billing">
             <option value="per_visit">{t('billing_per_visit') || 'pro Termin'}</option>
-            <option value="monthly">{t('billing_monthly') || 'monatlich'}</option>
-            <option value="quarterly">{t('billing_quarterly') || 'quartalsweise'}</option>
+            {/* Monthly and quarterly are not offered: nothing draws up a
+                period invoice yet. A contract saved with one keeps showing it. */}
+            {PERIOD_BILLING.has(form.billing) && (
+              <option value={form.billing}>{t(`billing_${form.billing}`)}</option>
+            )}
           </select>
         </label>
       </div>
+      {PERIOD_BILLING.has(form.billing) && (
+        <p className="text-[12.5px] text-ink-muted" data-testid="contract-billing-legacy">{t('w1b_billing_legacy')}</p>
+      )}
 
       {!NO_SCHEDULE.has(form.cadence) && (
         <div className="grid grid-cols-2 gap-3">

@@ -98,7 +98,8 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
   const addr = addressLine(c);
   const price = priceState(a.estimate);
   const web = a.origin?.kind === 'website_calculator';
-  const site = web ? hostOf(a.origin?.page_origin) : '';
+  const viaForm = a.origin?.kind === 'website_contact';
+  const site = web || viaForm ? hostOf(a.origin?.page_origin) : '';
   const when = a.origin?.received_at || receivedAt(a);
   const prefill = canPrefill(a.estimate);
   const calcTo = `/estimate?job=${encodeURIComponent(a.id)}&from=anfrage`;
@@ -133,7 +134,9 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
           <p className="text-[13.5px] text-ink-muted mt-0.5" data-testid="anf-akte-origin">
             {web
               ? t('anf_origin_web', { d: dt(when) })
-              : t('anf_origin_other', { s: t(badge.key), d: dt(when) })}
+              : viaForm
+                ? t('w1c_origin_contact', { d: dt(when) })
+                : t('anf_origin_other', { s: t(badge.key), d: dt(when) })}
             {site && <> · <span className="whitespace-nowrap">{site}</span></>}
             {a.reference && (
               <> · <span className="whitespace-nowrap" data-testid="anf-akte-reference"
@@ -245,6 +248,9 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
           {price.kind === 'visit' && (
             <p className="text-[14px] text-ink" data-testid="anf-price-visit">{t('anf_price_visit')}</p>
           )}
+          {price.kind === 'none' && viaForm && (
+            <p className="text-[13.5px] text-ink-muted" data-testid="anf-price-contact">{t('w1c_price_contact')}</p>
+          )}
           {price.kind === 'none' && (
             <p className="text-[13.5px] text-ink-muted" data-testid="anf-price-none">{t('anf_price_none')}</p>
           )}
@@ -274,7 +280,7 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
         )}
       </Box>
 
-      {(a.consent || web) && (
+      {(a.consent || web || viaForm) && (
         <Box title={t('anf_consent')} testid="anf-consent">
           {a.consent?.given ? (
             <>

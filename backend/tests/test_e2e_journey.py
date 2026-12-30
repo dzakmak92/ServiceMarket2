@@ -52,6 +52,7 @@ if not os.environ.get("DATABASE_URL"):
 # the whole truth — a journey test that needs three undocumented variables is
 # a test nobody runs twice.
 os.environ.setdefault("JWT_SECRET", "e2e-local-only-not-a-secret")
+os.environ.setdefault("REGISTRATION_MODE", "open")  # signs up without an invite
 # A Cloudflare test key: always passes, never leaves the process. Without it
 # onboarding is refused, and without onboarding there is no pro_profiles row,
 # so every business endpoint 404s and the run stops on line one.

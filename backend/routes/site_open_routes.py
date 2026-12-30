@@ -5,6 +5,7 @@ business's own website.
     GET  /api/site-open/{public_key}/jobs/{job_key}?lang=de
     POST /api/site-open/{public_key}/estimate     (text/plain JSON)
     POST /api/site-open/{public_key}/inquiry      (text/plain JSON)
+    POST /api/site-open/{public_key}/contact      (text/plain JSON, migration 095)
 
 Exact shapes: the docstring of each route, and API-NOTES in the hand-over.
 
@@ -35,6 +36,15 @@ parallel requests cannot all pass the count, and refused or invalid sends
 cost nobody a slot. At the daily cap the visitor gets 429 `rate_limited`
 and the widget shows the Betrieb's contact instead.
 
+**Modes (migration 095).** `website_calculators.mode` says what the widget
+shows: 'calculator', 'contact' (a plain contact form: no job, no price, no
+trade needed, so the trade lock does not apply) or 'both'. /jobs, /estimate
+and /inquiry answer only a key whose mode offers the calculator, /contact
+only one whose mode offers the form; otherwise 404. The contact form goes
+through the same key resolution, origin check, honeypot, rate limits (the
+same 'inquiry' budget), Turnstile, idempotent submission id and consent
+record as the calculator's enquiry.
+
 **Contact shown to visitors** is only what the Betrieb saved as "Kontakt für
 Besucher" (website_calculators.contact_email / contact_phone); never the
 login e-mail or the user's phone.
@@ -55,7 +65,7 @@ from db import pg
 from repositories import calculators as repo
 from routes import estimate_routes as est_routes
 from services import calculator_public as cp
-from services import catalogue_ui, trades, web_leads
+from services import catalogue_ui, plan_guard, trades, web_leads
 
 logger = logging.getLogger(__name__)
 
@@ -88,6 +98,7 @@ class _Ctx:
         self.calculator_id = str(calc["id"])
         self.origin = origin
         self.preview = preview
+        self.mode = cp.mode_of(calc)
         self._profile: Optional[dict] = None
 
     async def profile(self) -> dict:
@@ -111,7 +122,11 @@ class _Ctx:
         return (p.get("business_name") or "").strip() or (p.get("name") or "").strip()
 
     async def job(self, job_key: Any) -> dict:
-        """The catalogue job if this calculator offers it NOW, else 404."""
+        """The catalogue job if this calculator offers it NOW, else 404. A
+        widget in contact-only mode offers no job at all."""
+        if not cp.offers_calculator(self.mode):
+            raise PublicError(404, "job_not_offered",
+                              "Diese Leistung wird über den Rechner nicht angeboten.")
         j = cp.job_offered(job_key, await self.enabled_trades(),
                            list(self.calc.get("job_keys") or []), await self.country())
         if not j:
@@ -153,6 +168,10 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
         return JSONResponse({"detail": "Anfrage nicht möglich.", "code": "error"},
                             status_code=e.status_code if e.status_code < 500 else 500,
                             headers=headers)
+    except Exception:  # noqa: BLE001 - answer with our headers, so the page can read it
+        logger.exception("site-open: unexpected error")
+        return JSONResponse({"detail": "Da ist etwas schiefgegangen.", "code": "error"},
+                            status_code=500, headers=headers)
 
 
 async def _json_body(request: Request) -> dict:
@@ -213,6 +232,27 @@ def _turnstile_site_key() -> Optional[str]:
     return site if site and os.environ.get("TURNSTILE_SECRET_KEY") else None
 
 
+async def _check_turnstile(request: Request, body: dict) -> None:
+    """When Turnstile is configured, the enquiry needs a valid token."""
+    if not _turnstile_site_key():
+        return
+    from services.turnstile import verify_turnstile_token
+    ip = cp.client_ip(request.headers, request.client.host if request.client else None)
+    token = body.get("turnstile_token")
+    if not isinstance(token, str) or not await verify_turnstile_token(token, ip):
+        raise PublicError(400, "captcha_failed",
+                          "Die Sicherheitsprüfung ist fehlgeschlagen. Bitte erneut versuchen.")
+
+
+async def _submission(ctx: "_Ctx", body: dict) -> tuple[str, Optional[dict]]:
+    """The widget's idempotency key, and the lead an earlier send of it made."""
+    sid = body.get("submission_id")
+    if not isinstance(sid, str) or not cp.SUBMISSION_RE.match(sid):
+        raise PublicError(400, "invalid_body", "Die Anfrage ist nicht lesbar.",
+                          field="submission_id")
+    return sid, await web_leads.existing_reference(ctx.pro_id, sid)
+
+
 async def _price(ctx: _Ctx, job: dict, answers: dict, lang: str) -> dict:
     """The estimator's answer for this business, reduced to what the public
     may see, plus the raw result for the lead. Never raises: a job the
@@ -245,20 +285,30 @@ async def config(public_key: str, request: Request, lang: str = "de"):
     `{business:{name, phone, email, city}, headline, accent, privacy_url,
     turnstile_site_key, jobs:[{key, label, trade, group}], available,
     unavailable_reason ("no_trades" | "no_jobs" | null), consent_text,
-    consent_version, currency, country, preview}`
+    consent_version, currency, country, preview, mode ("calculator" |
+    "contact" | "both"), contact_form, message_max}`
+
+    `contact_form` true: the widget may show the plain contact form (POST
+    /contact). In contact mode `jobs` is empty and the business's trades
+    are not read at all; in "both" mode a calculator without a job on offer
+    is still `available`, as a contact form.
     """
     lang = cp.lang_of(lang)
 
     async def run(ctx: _Ctx):
         p = await ctx.profile()
         country = await ctx.country()
-        enabled = await ctx.enabled_trades()
-        jobs = cp.offered_jobs(enabled, list(ctx.calc.get("job_keys") or []), country)
+        jobs: list[dict] = []
         reason = None
-        if not [t for t in enabled if t in cp.estimator.OFFERED_TRADES]:
-            reason = "no_trades"
-        elif not jobs:
-            reason = "no_jobs"
+        if cp.offers_calculator(ctx.mode):
+            enabled = await ctx.enabled_trades()
+            jobs = cp.offered_jobs(enabled, list(ctx.calc.get("job_keys") or []), country)
+            if not [t for t in enabled if t in cp.estimator.OFFERED_TRADES]:
+                reason = "no_trades"
+            elif not jobs:
+                reason = "no_jobs"
+        if cp.offers_contact(ctx.mode):
+            reason = None
         name = await ctx.business_name()
         contact = public_contact(ctx.calc)
         return {
@@ -276,6 +326,9 @@ async def config(public_key: str, request: Request, lang: str = "de"):
             "currency": "EUR",
             "country": country,
             "preview": ctx.preview,
+            "mode": ctx.mode,
+            "contact_form": cp.offers_contact(ctx.mode),
+            "message_max": cp.CONTACT_MESSAGE_MAX,
         }
     return await _handle(public_key, request, run)
 
@@ -360,11 +413,7 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
         if body.get("website"):
             # Looks accepted to the bot; nothing is stored.
             return {"ok": True, "reference": None}
-        sid = body.get("submission_id")
-        if not isinstance(sid, str) or not cp.SUBMISSION_RE.match(sid):
-            raise PublicError(400, "invalid_body", "Die Anfrage ist nicht lesbar.",
-                              field="submission_id")
-        done = await web_leads.existing_reference(ctx.pro_id, sid)
+        sid, done = await _submission(ctx, body)
         if done:
             return {"ok": True, "reference": done["reference"]}
 
@@ -381,13 +430,7 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
         except cp.AnswerError as e:
             raise PublicError(422, e.code, str(e), field=e.field) from None
 
-        if _turnstile_site_key():
-            from services.turnstile import verify_turnstile_token
-            ip = cp.client_ip(request.headers, request.client.host if request.client else None)
-            token = body.get("turnstile_token")
-            if not isinstance(token, str) or not await verify_turnstile_token(token, ip):
-                raise PublicError(400, "captcha_failed",
-                                  "Die Sicherheitsprüfung ist fehlgeschlagen. Bitte erneut versuchen.")
+        await _check_turnstile(request, body)
 
         # Always priced here, from this business's own rates (R2).
         priced = await _price(ctx, job, est_answers, "de")
@@ -420,32 +463,147 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
                         "text": cp.consent_text(name, lang),
                         "calculator_id": ctx.calculator_id},
         }
-        suggestion = await web_leads.merge_suggestion(ctx.pro_id, contact, country)
+        rate = {"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
+                                                  (INQUIRY_KEY_LIMIT, False))}
         try:
-            created = await web_leads.create(
-                pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
-                country=country, job=job, job_label_de=label_de, contact=contact,
+            held, created = await _take_enquiry(
+                ctx, sid=sid, country=country, job=job, label_de=label_de, contact=contact,
                 customer_type=cp.customer_type(cust_answers), payload=payload,
-                suggestion=suggestion, estimate=priced["result"],
-                rate={"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
-                                                        (INQUIRY_KEY_LIMIT, False))})
+                estimate=priced["result"], rate=rate)
         except web_leads.DuplicateSubmission:
             done = await web_leads.existing_reference(ctx.pro_id, sid)
             return {"ok": True, "reference": done["reference"] if done else None}
         except repo.RateLimited as e:
             raise _rate_limited(e.wait, INQUIRY_IP_LIMIT[1]) from None
+        if held is not None:
+            await _notify_held(ctx.pro_id)
+            return {"ok": True, "reference": held["reference"]}
         # consent.at and received_at are stamped in web_leads.create, inside the transaction.
         await _notify(ctx.pro_id, created, label_de, contact, rng)
         return {"ok": True, "reference": created["reference"]}
     return await _handle(public_key, request, run, need_enabled_always=True)
 
 
-async def _notify(pro_id: str, created: dict, label: str, contact: dict, rng) -> None:
+@router.post("/contact")
+async def contact(public_key: str, request: Request, lang: str = "de"):
+    """The plain contact form (migration 095): `{submission_id, name,
+    email?, phone?, zip?, message, consent:true, turnstile_token?,
+    website:""}` → `{ok:true, reference}`. No job, no answers, no price.
+
+    Only for a key whose mode offers the form ("contact" or "both"); any
+    other answers 404 `contact_not_offered`. Everything else is the
+    calculator enquiry's: honeypot, idempotent submission_id, the same
+    'inquiry' rate limits taken in the lead's own transaction, Turnstile,
+    and the same consent record. The lead lands in this business's Anfragen
+    as "Kontaktformular" (source_ref 'kontakt:<calculator id>')."""
+    lang = cp.lang_of(lang)
+
+    async def run(ctx: _Ctx):
+        if not cp.offers_contact(ctx.mode):
+            raise PublicError(404, "contact_not_offered",
+                              "Das Kontaktformular ist für diese Website nicht eingeschaltet.")
+        body = await _json_body(request)
+        if body.get("website"):
+            # Looks accepted to the bot; nothing is stored.
+            return {"ok": True, "reference": None}
+        sid, done = await _submission(ctx, body)
+        if done:
+            return {"ok": True, "reference": done["reference"]}
+
+        iph = _ip_hash(request)
+        await _precheck(ctx, "inquiry", INQUIRY_IP_LIMIT, iph)
+        await _precheck(ctx, "inquiry", INQUIRY_KEY_LIMIT, None)
+        try:
+            contact = cp.read_contact_message(body)
+        except cp.AnswerError as e:
+            raise PublicError(422, e.code, str(e), field=e.field) from None
+        await _check_turnstile(request, body)
+
+        country = await ctx.country()
+        name = await ctx.business_name()
+        payload = {
+            "v": 1, "kind": "website_contact",
+            "calculator_id": ctx.calculator_id, "page_origin": ctx.origin,
+            "preview": ctx.preview, "lang": lang,
+            "job_key": None, "job_label": None,
+            "contact": {k: contact.get(k) for k in ("name", "email", "phone", "street", "zip", "city")},
+            "message": contact["message"],
+            "estimate": None,
+            "consent": {"given": True, "version": cp.CONSENT_VERSION,
+                        "text": cp.consent_text(name, lang),
+                        "calculator_id": ctx.calculator_id},
+        }
+        rate = {"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
+                                                  (INQUIRY_KEY_LIMIT, False))}
+        try:
+            held, created = await _take_enquiry(
+                ctx, sid=sid, country=country, job=None, label_de=cp.CONTACT_LABEL_DE,
+                contact=contact, customer_type="private", payload=payload, estimate=None,
+                rate=rate)
+        except web_leads.DuplicateSubmission:
+            done = await web_leads.existing_reference(ctx.pro_id, sid)
+            return {"ok": True, "reference": done["reference"] if done else None}
+        except repo.RateLimited as e:
+            raise _rate_limited(e.wait, INQUIRY_IP_LIMIT[1]) from None
+        if held is not None:
+            await _notify_held(ctx.pro_id)
+            return {"ok": True, "reference": held["reference"]}
+        await _notify(ctx.pro_id, created, cp.CONTACT_LABEL_DE, contact, None, via_contact=True)
+        return {"ok": True, "reference": created["reference"]}
+    return await _handle(public_key, request, run, need_enabled_always=True)
+
+
+async def _take_enquiry(ctx: _Ctx, *, sid: str, country: str, job: Optional[dict],
+                        label_de: str, contact: dict, customer_type: str, payload: dict,
+                        estimate: Optional[dict], rate: dict) -> tuple[Optional[dict], Optional[dict]]:
+    """Write the enquiry as a lead, or hold it when the business's plan does
+    not take it now (services/plans.enquiry_route: past the trial's 10, trial
+    ended without a plan, or a plan without the widget): (held, None) or
+    (None, created). The decision and the write are one step under the
+    business's Anfragen lock (plan_guard.enquiry_slot), so a burst of
+    visitors cannot all slip under the limit. The visitor gets the normal
+    success answer either way, so nothing about the plan reaches the public.
+    Raises web_leads.DuplicateSubmission or calculators.RateLimited with
+    nothing written."""
+    async with plan_guard.enquiry_slot(ctx.pro_id) as (route, reason):
+        if route == "hold":
+            held = await web_leads.hold(
+                pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
+                country=country, job=job, job_label_de=label_de, contact=contact,
+                customer_type=customer_type, payload=payload, estimate=estimate,
+                reason=reason or "no_plan", rate=rate)
+            return held, None
+        suggestion = await web_leads.merge_suggestion(ctx.pro_id, contact, country)
+        created = await web_leads.create(
+            pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
+            country=country, job=job, job_label_de=label_de, contact=contact,
+            customer_type=customer_type, payload=payload, suggestion=suggestion,
+            estimate=estimate, rate=rate)
+        return None, created
+
+
+async def _notify_held(pro_id: str) -> None:
+    """One line for the business, without the enquirer's details: who wrote
+    and what about stays hidden until the enquiry is released."""
+    from services.notify import notify_pro
+    try:
+        await notify_pro(pro_id, kind="web_inquiry_held",
+                         title="Eine weitere Anfrage wartet",
+                         body="Über Ihre Website ist eine weitere Anfrage eingegangen. "
+                              "Sie wird sichtbar, sobald Ihr Plan sie einschließt. Plan wählen.",
+                         link_to="/billing")
+    except Exception:  # noqa: BLE001 — the enquiry is stored; a failed notice must not undo it
+        logger.exception("site-open: held notification failed")
+
+
+async def _notify(pro_id: str, created: dict, label: str, contact: dict, rng,
+                  via_contact: bool = False) -> None:
     """Bell and e-mail to this business only (notify_pro never raises)."""
     from services.notify import eur, notify_pro
-    city = contact.get("city")
+    city = contact.get("city") or (contact.get("zip") if via_contact else None)
     title = f"Neue Anfrage über Ihre Website: {label}" + (f", {city}" if city else "")
-    body = (f"{contact['name']} hat über den Anfragen-Rechner auf Ihrer Website "
+    via = "das Kontaktformular" if via_contact else "den Anfragen-Rechner"
+    body = (f"{contact['name']} hat über {via} auf Ihrer Website "
             f"eine Anfrage gesendet ({created['job_number']}, Referenz des Kunden "
             f"{created['reference']}).")
     if rng:

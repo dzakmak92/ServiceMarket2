@@ -2,6 +2,12 @@ import os
 import pytest
 import requests
 
+# Registration is open unless REGISTRATION_MODE=invite (routes/auth_routes).
+# Most tests sign up a fresh business without an invite; the invite-only path
+# has its own tests, which set the mode themselves. Inherited by the script
+# tests below, which run as subprocesses.
+os.environ.setdefault("REGISTRATION_MODE", "open")
+
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://pro-toolkit-hub.preview.emergentagent.com").rstrip("/")
 
 

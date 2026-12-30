@@ -13,8 +13,10 @@ import TradeLockCard from '../../components/pro/TradeLockCard';
 import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel } from '../../utils/tier';
+import { usePlan } from '../../contexts/PlanContext';
 import { PRO_TRADES } from '../../utils/trade';
 import { changedFields } from '../../utils/changedFields';
+import { moneyLocale } from '../../utils/money';
 import {
   AlertCircle, ArrowLeft, Check, CheckCircle2, Globe, Loader2, MapPin, RotateCcw, Trash2,
 } from 'lucide-react';
@@ -289,6 +291,7 @@ export default function ProSettingsPage() {
   }, [user?.role]);
 
   const isPro = isPremiumTier(proProfile?.plan_tier);
+  const { plan: planState } = usePlan();
   const isTrades = user?.role === 'tradesperson';
   const businessName = proForm.business_name || user?.name || '';
   const firstCat = selectedCats[0];
@@ -312,6 +315,21 @@ export default function ProSettingsPage() {
     </div>
   ) : null);
 
+  /* Confirms the Kleinunternehmer answer as the switch shows it, saved or
+     not, and records when (tax_status_confirmed_at). */
+  const confirmTaxStatus = async () => {
+    setSaving(true);
+    setSaveError('');
+    try {
+      const klein = !!proForm.is_kleinunternehmer;
+      const { data } = await api.patch('/api/profile/pro', { is_kleinunternehmer: klein, tax_status_confirmed: true });
+      setProProfile(data);
+      setBaseline((b) => (b ? { ...b, is_kleinunternehmer: klein } : b));
+    } catch (e) {
+      setSaveError(formatError(e) || t('inv_set_save_failed'));
+    } finally { setSaving(false); }
+  };
+
   const kleinunternehmer = (testRow, testToggle) => (
     <div className="rounded-xl p-3 bg-[#fdf8ef]" style={{ border: '1px solid #e6d6b8' }} data-testid={testRow}>
       <label className="flex items-start gap-3 cursor-pointer">
@@ -327,8 +345,29 @@ export default function ProSettingsPage() {
           <p className="text-[12.5px] leading-[17px] text-ink-muted">{t('settings_kleinunternehmer_help')}</p>
         </div>
       </label>
+      {/* Whether the answer above was ever given (migration 097). Saving a
+          changed switch confirms it too; this is for "it is right as it is". */}
+      {profileReady && (
+        <div className="flex flex-wrap items-center gap-2 mt-2.5 pl-[30px]" data-testid={`${testRow}-confirm`}>
+          {proProfile?.tax_status_confirmed_at ? (
+            <span className="text-[12px] text-teal flex items-center gap-1">
+              <CheckCircle2 size={12} aria-hidden="true" />
+              {t('w1s_tax_confirmed', { d: new Date(proProfile.tax_status_confirmed_at).toLocaleDateString(moneyLocale()) })}
+            </span>
+          ) : (
+            <>
+              <span className="text-[12px] text-amber-text">{t('w1s_tax_unconfirmed')}</span>
+              <button type="button" onClick={confirmTaxStatus} disabled={saving}
+                      className="btn-ghost text-xs" data-testid={`${testToggle}-confirm`}>
+                {t('w1s_confirm_tax')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
+
 
   const ibanClean = proForm.bank_iban.replace(/\s/g, '');
   const ibanHint = (() => {
@@ -707,7 +746,7 @@ export default function ProSettingsPage() {
             <p className="text-[13px] leading-[18px] text-ink-muted mb-1 flex flex-wrap gap-x-1.5" data-testid="rse-crumb">
               <span>{t('rse_crumb_business')}</span>
               {businessName && <><span aria-hidden="true">·</span><span>{businessName}</span></>}
-              {proProfile && <><span aria-hidden="true">·</span><span>{t('rse_crumb_plan')}: {planLabel(proProfile.plan_tier, t)}</span></>}
+              {proProfile && <><span aria-hidden="true">·</span><span>{t('rse_crumb_plan')}: {planLabel(proProfile.plan_tier, t, planState?.plan_name)}</span></>}
             </p>
             <h1 className="font-headings font-bold text-[28px] lg:text-[32px] leading-tight text-ink" data-testid="rse-title">
               {t('side_settings')}

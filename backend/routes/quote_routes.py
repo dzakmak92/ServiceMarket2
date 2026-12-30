@@ -5,6 +5,7 @@ account: the customer never logs in, so the share token is their credential.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 from datetime import date, datetime
 from typing import Optional
@@ -16,6 +17,7 @@ from auth import get_current_user
 from db import pg
 from repositories import jobs as jobs_repo
 from repositories import quotes as repo
+from services import plan_guard
 from routes._pro import require_pro_id
 from services import tax_rules
 
@@ -189,8 +191,9 @@ async def create_quote(body: QuoteIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     data = body.model_dump(exclude={"lines", "job_id", "tier"}, exclude_none=True)
     try:
-        return await repo.create(pro_id, body.job_id, lines=_lines(body.lines),
-                                 tier=body.tier, **data)
+        async with plan_guard.creating(user, pro_id, "angebote"):
+            return await repo.create(pro_id, body.job_id, lines=_lines(body.lines),
+                                     tier=body.tier, **data)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -208,7 +211,8 @@ async def create_tiered(body: TieredQuoteIn, user: dict = Depends(get_current_us
         raise HTTPException(400, "Provide lines for at least one tier")
     data = body.model_dump(exclude={"basic", "standard", "premium", "job_id"}, exclude_none=True)
     try:
-        return {"quotes": await repo.create_tiers(pro_id, body.job_id, tiers, **data)}
+        async with plan_guard.creating(user, pro_id, "angebote"):
+            return {"quotes": await repo.create_tiers(pro_id, body.job_id, tiers, **data)}
     except LookupError as e:
         raise HTTPException(404, str(e))
 
@@ -257,7 +261,8 @@ async def duplicate(quote_id: str, body: DuplicateIn = DuplicateIn(),
     the target job's customer."""
     pro_id = await require_pro_id(user)
     try:
-        return await repo.duplicate(pro_id, quote_id, job_id=body.job_id)
+        async with plan_guard.creating(user, pro_id, "angebote"):
+            return await repo.duplicate(pro_id, quote_id, job_id=body.job_id)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -339,8 +344,14 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
 
     quote = dict(quote)
     quote["aufmass_sheets"] = await _aufmass_sheets(quote_id)
-    pdf = render_quote_pdf(quote, pro=pro, customer=dict(customer or {}),
-                           portal_url=portal_url)
+    # The business's logo in the letterhead, when there is one; a missing or
+    # unreadable file leaves the initials badge (pdf_logo never raises).
+    from services import pdf_logo
+    logo = await pdf_logo.load(pro.get("logo_file_id"))
+    # Drawn in a worker thread like the invoice: decoding a logo and laying
+    # out the pages must not hold up the event loop for other requests.
+    pdf = await asyncio.to_thread(render_quote_pdf, quote, pro=pro, customer=dict(customer or {}),
+                                  portal_url=portal_url, logo=logo)
     name = f"Angebot-{quote.get('quote_number') or quote_id[:8]}.pdf"
     return Response(
         content=pdf, media_type="application/pdf",
@@ -403,11 +414,17 @@ async def convert_quote(quote_id: str, body: ConvertIn,
         for t in (start, end):
             if t.minute % 15 or t.second or t.microsecond:
                 raise HTTPException(400, "times must fall on a quarter hour")
+    # Accepted as a project, the quote's job becomes a Projekt (a plain job
+    # made from a project, an Auftrag): the plan decides, as on PATCH /jobs.
+    job_id = await pg.fetchval(
+        "select job_id::text from quotes where id::text = $1 and pro_id = $2", quote_id, pro_id)
+    joins = await plan_guard.job_section(pro_id, job_id, body.mode) if job_id else None
     try:
-        return await repo.convert(
-            quote_id, pro_id, mode=body.mode,
-            scheduled_start=start, scheduled_end=end,
-            site=body.site.model_dump() if body.site else None)
+        async with plan_guard.creating(user, pro_id, joins):
+            return await repo.convert(
+                quote_id, pro_id, mode=body.mode,
+                scheduled_start=start, scheduled_end=end,
+                site=body.site.model_dump() if body.site else None)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -507,16 +524,31 @@ async def complete_job(job_id: str,
     except ValueError as e:
         raise HTTPException(409, str(e))
     # A visit of a monthly or quarterly Wartungsvertrag is billed with its
-    # period, not on its own; a draft per visit would bill it twice.
+    # period, not on its own; a draft per visit would bill it twice. New
+    # contracts cannot take period billing any more (nothing draws up the
+    # period invoice), but contracts saved with it are still read here, and
+    # the pro is told the period invoice is theirs to write.
     contract = await repo.recurring_contract_of(pro_id, job)
     if contract and contract["billing"] in ("monthly", "quarterly"):
         return {"job": job, "invoice": None,
-                "invoice_error": "Termin erledigt. Dieser Vertrag wird "
-                                 + ("monatlich" if contract["billing"] == "monthly"
+                "invoice_error": "Termin erledigt. Dieser Vertrag ist auf "
+                                 + ("monatliche" if contract["billing"] == "monthly"
                                     else "quartalsweise")
-                                 + " abgerechnet, nicht pro Termin."}
+                                 + " Abrechnung gestellt, nicht pro Termin. Die Rechnung "
+                                   "für den Zeitraum erstellt ServiceMarket nicht automatisch; "
+                                   "bitte selbst anlegen."}
+    # The work is finished whatever the plan says; only a new draft invoice
+    # is a new Rechnung. At the trial's limit the job is completed and the
+    # refusal comes back in place of the invoice (plan_refusal: the 402 body).
+    new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
     try:
-        invoice = await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
+        async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
+            invoice = await repo.draft_invoice_from_job(pro_id, job_id,
+                                                        invoice_type=invoice_type)
+    except plan_guard.PlanRefused as e:
+        body = e.refusal.body()
+        return {"job": job, "invoice": None, "invoice_error": body["detail"],
+                "plan_refusal": body}
     except (LookupError, ValueError) as e:
         return {"job": job, "invoice": None, "invoice_error": str(e)}
     # Only once the invoice has something on it. `completed -> invoiced` is a
@@ -544,8 +576,12 @@ async def draft_invoice(job_id: str,
     billed twice.
     """
     pro_id = await require_pro_id(user)
+    # "Weiter bearbeiten" lands here too and gets the open draft back: that
+    # creates nothing, so only a new draft is a new Rechnung for the plan.
+    new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
     try:
-        return await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
+        async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
+            return await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -584,9 +620,10 @@ async def draft_abschlag(job_id: str, body: AbschlagIn,
     """
     pro_id = await require_pro_id(user)
     try:
-        return await repo.draft_abschlag_from_job(
-            pro_id, job_id, percent=body.percent, amount_gross=body.amount_gross,
-            plan_step=body.plan_step)
+        async with plan_guard.creating(user, pro_id, "rechnungen"):
+            return await repo.draft_abschlag_from_job(
+                pro_id, job_id, percent=body.percent, amount_gross=body.amount_gross,
+                plan_step=body.plan_step)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:

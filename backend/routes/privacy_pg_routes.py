@@ -500,13 +500,16 @@ async def purge_due(request: Request):
 
     # Prospect demo drafts are kept 60 days; website-build jobs keep the
     # research they gave the agent (review texts, website text) as long.
+    # A demo of a business that bought (linked account or stage customer) is
+    # never purged: it may be the only copy of the website that was sold.
     async def prospect_purge():
         from db import pg
+        from services.prospect_sales import DEMO_KEPT_SQL
         res = {}
         if await pg.fetchval("select to_regclass('prospect_demos') is not null"):
             res["prospect_demos_deleted"] = await pg.fetchval(
-                "with d as (delete from prospect_demos where delete_after < current_date "
-                "returning 1) select count(*) from d")
+                "with d as (delete from prospect_demos dm where dm.delete_after < current_date "
+                "and not " + DEMO_KEPT_SQL.format(demo="dm") + " returning 1) select count(*) from d")
         if await pg.fetchval("select to_regclass('prospect_builds') is not null"):
             res["prospect_builds_deleted"] = await pg.fetchval(
                 "with d as (delete from prospect_builds where status in ('done', 'failed') "
@@ -550,20 +553,37 @@ async def purge_due(request: Request):
 
     await step("calculator_hits", calculator_hits_purge)
 
-    # Kampagnen: e-mail steps that came due (only to businesses with recorded
-    # consent, only with a mail provider). The owner's own visits to the
-    # campaign pages run the same, so this is the catch-up for quiet days.
+    # Held website enquiries (migration 098) of a business that has had no
+    # plan for 30 days since its trial or plan ended go: the enquiry and its
+    # consent record (both in the held row; a held enquiry has no customer
+    # row and no job until it is released). services/plans.held_purge_due
+    # decides. Skipped until 098 is applied.
+    async def held_enquiries_purge():
+        from db import pg
+        if not await pg.fetchval("select to_regclass('held_enquiries') is not null"):
+            return {}
+        from services import plan_guard
+        return {"held_enquiries_deleted": await plan_guard.purge_held()}
+
+    await step("held_enquiries", held_enquiries_purge)
+
+    # Kampagnen: e-mail steps that came due (only with the owner's switch on,
+    # only to the address a business consented for, only with a mail
+    # provider). The only automatic run: reading a page never sends. As the
+    # nightly run it sends the steps of the day it runs on without waiting
+    # for their send time, so nothing goes out a day late.
     async def campaign_tick():
         from db import pg
         if not await pg.fetchval("select to_regclass('campaigns') is not null"):
             return {}
         from routes import campaign_routes
-        res = await campaign_routes.tick()
+        res = await campaign_routes.tick(nightly=True)
         # The salted address hash only serves the public form's hourly limit.
         cleared = await pg.fetchval(
             "with u as (update campaign_events set ip_hash = null where ip_hash is not null "
             "and created_at < now() - interval '2 days' returning 1) select count(*) from u")
-        return {"campaign_emails_sent": res.get("sent", 0), "campaign_ip_hashes_cleared": cleared}
+        return {"campaign_emails_sent": res.get("sent", 0), "campaign_emails_unclear": res.get("unclear", 0),
+                "campaign_ip_hashes_cleared": cleared}
 
     await step("campaign_tick", campaign_tick)
 

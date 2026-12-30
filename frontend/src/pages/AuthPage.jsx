@@ -5,7 +5,9 @@ import { useLang } from '../contexts/LangContext';
 import { Hammer, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { POLICY_VERSION } from './legal/policyVersion';
 import api from '../api/client';
+import { toast } from 'sonner';
 import { nextFrom } from '../utils/authNext';
+import { MAIL as CONTACT_MAIL } from './legal/content/privacy.en';
 
 export default function AuthPage() {
   const [mode, setMode] = useState('login'); // login | register
@@ -32,13 +34,30 @@ export default function AuthPage() {
      business's e-mail filled in; the token links the new account to it. */
   const [invite] = useState(() => new URLSearchParams(window.location.search).get('invite') || '');
   const [invitedAs, setInvitedAs] = useState(null);
+  const [inviteBad, setInviteBad] = useState(false);
   useEffect(() => {
     if (!invite) return;
     setMode('register');
     api.get(`/api/prospector-open/invite/${encodeURIComponent(invite)}`)
       .then(({ data }) => { setInvitedAs(data.business_name); if (data.email) setEmail((e) => e || data.email); })
-      .catch(() => {});
+      .catch((e) => { if (e?.response?.status === 404) setInviteBad(true); });
   }, [invite]);
+
+  /* Sign-up is open to anyone unless the server says it is by invitation
+     (REGISTRATION_MODE=invite, GET /api/auth/registration, a public value
+     without secrets). Until it answers, and if it cannot, the form is shown:
+     open is the default, and in invite mode the server refuses a sign-up
+     without a valid invite anyway. */
+  const [regMode, setRegMode] = useState('open');
+  useEffect(() => {
+    let alive = true;
+    api.get('/api/auth/registration')
+      .then(({ data }) => { if (alive && data?.mode) setRegMode(data.mode); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const canRegister = regMode === 'open' || (!!invite && !inviteBad);
+  const showForm = mode === 'login' || canRegister;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,6 +85,10 @@ export default function AuthPage() {
           policy_version: POLICY_VERSION,
           ...(invite ? { invite } : {}),
         });
+        /* Open sign-up with an invite that could not be used (spent,
+           expired): the account exists, only the link to the invitation
+           is missing. Said once, on the way to the onboarding. */
+        if (user?.invite_status === 'invalid') toast(t('w1t_invite_unused'));
       }
       if (!user.onboarding_complete) {
         navigate('/onboarding');
@@ -149,6 +172,27 @@ export default function AuthPage() {
             </button>
           </p>
 
+          {!showForm && (
+            <div className="rounded-[14px] border border-sm-border bg-cream-soft p-4 space-y-2" data-testid="invite-only-note">
+              <p className="font-semibold text-ink">{t('w1s_invite_only_title')}</p>
+              {inviteBad && <p className="text-sm text-red-warn" data-testid="invite-invalid">{t('w1s_invite_invalid')}</p>}
+              <p className="text-sm text-ink-soft leading-relaxed">{t('w1s_invite_only_body')}</p>
+              <p className="text-sm">
+                <a href={`mailto:${CONTACT_MAIL}`} className="text-teal font-semibold hover:underline" data-testid="invite-contact">
+                  {t('w1s_invite_contact')}: {CONTACT_MAIL}
+                </a>
+              </p>
+              <p className="text-xs text-ink-muted">{t('w1s_invite_have_link')}</p>
+            </div>
+          )}
+
+          {showForm && mode === 'register' && regMode === 'open' && inviteBad && (
+            <p className="mb-4 rounded-[12px] border border-sm-border bg-cream-soft px-3 py-2 text-[13px] text-ink-soft" data-testid="invite-invalid-open">
+              {t('w1t_invite_bad_open')}
+            </p>
+          )}
+
+          {showForm && (
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
@@ -278,6 +322,7 @@ export default function AuthPage() {
               </Link>
             )}
           </form>
+          )}
 
           {/* Demo credentials — development builds only.
               This shipped to production: three working logins printed on the

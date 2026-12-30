@@ -8,6 +8,7 @@ import { useLang } from '../../contexts/LangContext';
 import api from '../../api/client';
 import { fmtEur0 } from '../../utils/money';
 import { planLabel } from '../../utils/tier';
+import { usePlan } from '../../contexts/PlanContext';
 import { useCalcDrafts } from '../../components/pro/CalcDraftList';
 import SkeletonList from '../../components/motion/SkeletonList';
 import { openQuoteFigures, jobPipeline, JOB_LIVE, JOB_DONE } from '../../utils/moneyFigures';
@@ -111,6 +112,7 @@ function OfficeTile({ tile }) {
 
 export default function ToolsPage() {
   const { t } = useLang();
+  const { plan } = usePlan();
   const drafts = useCalcDrafts();
   const [data, setData] = useState(null);
 
@@ -253,7 +255,7 @@ export default function ToolsPage() {
     { key: 'tax', to: '/tax', icon: Landmark, color: '#1f5f70', label: t('nav_tax'), sub: t('tools_tax_sub') },
     { key: 'prices', to: '/estimate/folierung?preise=1', icon: Tag, color: '#6d4bc2', label: t('tools_prices'), sub: t('tools_prices_sub') },
     { key: 'settings', to: '/settings', icon: SettingsIcon, color: '#2a8a7e', label: t('nav_settings'), sub: t('tools_settings_sub') },
-    { key: 'billing', to: '/billing', icon: CreditCard, color: '#c97a10', label: t('tools_plan'), sub: planLabel(data.profile.plan_tier, t) },
+    { key: 'billing', to: '/billing', icon: CreditCard, color: '#c97a10', label: t('tools_plan'), sub: planLabel(data.profile.plan_tier, t, plan?.plan_name) },
   ];
 
   return (

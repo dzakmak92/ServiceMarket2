@@ -56,6 +56,11 @@ export const REASON = {
   at_email: 'Österreich: E-Mail nur mit Einwilligung (§ 174 TKG)',
   de_email: 'Deutschland: E-Mail nur mit ausdrücklicher Einwilligung (§ 7 UWG)',
   at_phone: 'Österreich: Werbeanruf nur mit Einwilligung (§ 174 TKG)',
+  de_phone_consent: 'Deutschland: Werbeanruf nur mit Einwilligung (Ihre Regel – mutmaßliche Einwilligung ist ausgeschaltet)',
+  de_phone: 'Deutschland: mutmaßliche Einwilligung – nur mit konkretem Anlass, der protokolliert wird (§ 7 UWG)',
+  email_off: 'E-Mail-Versand für Kampagnen ist ausgeschaltet',
+  no_consent_address: 'keine E-Mail-Adresse, für die eine Einwilligung vorliegt',
+  email_unclear: 'Versand unklar: der Mail-Dienst hat nicht bestätigt, ob die E-Mail rausging',
   visited: 'hat die Vorschau schon geöffnet',
   answered: 'hat schon geantwortet',
   not_yet: 'noch nicht dran',
@@ -160,12 +165,24 @@ export function reach(r) {
   const postal = !!((r.street || r.address) && r.postal_code && r.city);
   return {
     letter: r.rules?.letter?.allowed && postal,
-    email: r.rules?.email?.allowed && !!r.email,
+    email: r.rules?.email?.allowed && !!r.email_consent_address,
     phone: (r.rules?.phone?.allowed || r.state === 'callback') && !!r.phone,
   };
 }
 
 export const consentTxt = (at) => (at ? `ja, seit ${fmtDate(at)}` : 'nicht erteilt');
+
+/* A call that rests on presumed consent (German business, owner's setting
+   on, no call-back request): it needs its concrete reason in the note. */
+export const presumedCall = (r) => !!(r?.rules?.phone?.presumed && r.state !== 'callback');
+
+/* "Einladung erstellen" in the campaign file: for a business that showed
+   interest (call-back, appointment) or became a customer, has no account
+   yet and did not object. */
+export function canInvite(r) {
+  if (!r || r.do_not_contact || r.user_id) return false;
+  return ['callback', 'termin', 'customer'].includes(r.state) || !!r.termin_at;
+}
 
 /* "1 Betrieb" / "3 Betriebe" */
 export const pl = (n, one, many) => `${n ?? 0} ${Number(n) === 1 ? one : many}`;

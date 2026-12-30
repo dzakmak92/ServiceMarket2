@@ -97,7 +97,7 @@ EXPECTED_MISSING = {
     # /api/invoices/{}/payments, which exists and works — recording a
     # manual bank transfer against an invoice needs no PSP. The rot check
     # below is what caught that.
-    # BillingPage is not routed (/billing renders PilotPlanPage); the Pay-Now
+    # BillingPage is not routed (/billing renders PlanPage); the Pay-Now
     # section in MyInvoicesPage is behind PAY_NOW_LIVE = false.
     **{p: "payments deferred to phase 8" for p in calls
        if p.startswith(("/api/billing/", "/api/pay-link/", "/api/payouts"))

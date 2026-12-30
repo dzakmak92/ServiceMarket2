@@ -11,6 +11,7 @@ hands them in, so the arithmetic is tested without a database.
 """
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from typing import Optional
 
@@ -106,6 +107,29 @@ def _season_window(months: list, after: date) -> tuple[date, date]:
     return start, end
 
 
+PERIOD_BILLING = ("monthly", "quarterly")
+_PERIOD_PHRASE = re.compile(r",?\s*(monatlich|quartalsweise|vierteljährlich) verrechnet", re.IGNORECASE)
+
+
+def basis_per_visit(basis: str, *recs: dict) -> str:
+    """The catalogue's basis text for a contract that is billed per visit.
+
+    Some catalogue entries (Winterdienst, Unterhaltsreinigung, Hausbetreuung)
+    describe how the market bills them, by month or quarter. Only per-visit
+    billing is drawn up, so the billing phrase is taken out and the text says
+    how this contract is billed; the form must not say "monatlich
+    verrechnet" while it saves a per-visit contract."""
+    if not basis:
+        return ""
+    period = any((r or {}).get("billing") in PERIOD_BILLING
+                 or ((r or {}).get("season") or {}).get("billing") in PERIOD_BILLING
+                 for r in recs)
+    if not period and not _PERIOD_PHRASE.search(basis):
+        return basis
+    text = _PERIOD_PHRASE.sub("", basis).strip().rstrip(".;,")
+    return f"{text}. Dieser Vertrag wird je Einsatz verrechnet."
+
+
 def _months_spanned(a: date, b: date) -> int:
     return (b.year - a.year) * 12 + (b.month - a.month) + 1
 
@@ -182,10 +206,13 @@ def suggest(quote: dict, positions: list[dict], *, today: date,
             "cadence": cadence, "interval_months": n,
             "weekday": starts_on.weekday() if cadence in DAYS else None,
             "price_per_visit": round(price, 2) if price else None,
-            "billing": rec.get("billing") or (rec.get("season") or {}).get("billing") or "per_visit",
+            # The catalogue's monthly season billing stays catalogue data:
+            # only per-visit billing is drawn up, so that is what is offered.
+            "billing": "per_visit",
             "starts_on": starts_on.isoformat(),
             "ends_on": ends_on.isoformat() if ends_on else None,
-            "basis_de": (rec.get("basis_de") if svc else own.get("basis_de")) or "",
+            "basis_de": basis_per_visit((rec.get("basis_de") if svc else own.get("basis_de")) or "",
+                                        rec, own),
             "follow_ups": [{"job_key": k, "label_de": (estimator.get_job(k) or {}).get("label_de", k)}
                            for k in own.get("follow_ups") or []],
         }

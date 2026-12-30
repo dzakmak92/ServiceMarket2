@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import PlanUsage from '../../components/plan/PlanUsage';
 import { dateLocale, dayKey } from '../../utils/schedule';
 import { fmtEur } from '../../utils/money';
 import {
@@ -145,7 +146,8 @@ export default function RecurringPage() {
           weekday: s.weekday ?? EMPTY.weekday,
           interval_months: s.interval_months || EMPTY.interval_months,
           price_per_visit: s.price_per_visit ?? '',
-          billing: s.billing || 'per_visit',
+          // A new contract is billed per visit (period billing is not drawn up).
+          billing: 'per_visit',
           starts_on: s.starts_on || EMPTY.starts_on,
           ends_on: s.ends_on || '',
         });
@@ -410,11 +412,14 @@ export default function RecurringPage() {
           {t('side_maintenance')}
         </h1>
         <p className="text-[14px] text-ink-muted pb-1 hidden md:block">{t('rsw_intro')}</p>
-        <Btn primary type="button" className="ml-auto" onClick={() => (formMode === 'new' ? closeForm() : openNew())}
-             data-testid="contract-new-btn">
-          {formMode === 'new' ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
-          {formMode === 'new' ? t('cancel') : t('rsw_new')}
-        </Btn>
+        <div className="ml-auto flex items-center gap-2.5 flex-wrap">
+          <PlanUsage section="wartung" />
+          <Btn primary type="button" onClick={() => (formMode === 'new' ? closeForm() : openNew())}
+               data-testid="contract-new-btn">
+            {formMode === 'new' ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}
+            {formMode === 'new' ? t('cancel') : t('rsw_new')}
+          </Btn>
+        </div>
       </div>
       {banners}
       {contracts.length > 0 && (

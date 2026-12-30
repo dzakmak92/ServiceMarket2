@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from auth import get_current_user
 from repositories import quotes as quotes_repo
 from repositories import templates as repo
+from services import plan_guard
 from routes._pro import require_pro_id
 
 router = APIRouter(prefix="/templates", tags=["templates"])
@@ -62,10 +63,11 @@ async def apply_template(template_id: str, body: ApplyIn,
     if not lines:
         raise HTTPException(400, "This template has no lines for that tier")
     try:
-        return await quotes_repo.create(
-            pro_id, body.job_id, lines=lines, tier=body.tier,
-            title=body.title or tpl["name"],
-            assumptions=tpl.get("assumptions") or None)
+        async with plan_guard.creating(user, pro_id, "angebote"):
+            return await quotes_repo.create(
+                pro_id, body.job_id, lines=lines, tier=body.tier,
+                title=body.title or tpl["name"],
+                assumptions=tpl.get("assumptions") or None)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:

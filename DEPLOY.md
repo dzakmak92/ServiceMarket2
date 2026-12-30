@@ -40,6 +40,7 @@ a supported state.
 | `FRONTEND_URL` | `https://servicemarket.at` | — | The canonical origin. Feeds the CORS allowlist and, more importantly, the **password-reset link**. Unset, the link falls back to `request.base_url`, so a reset mail sends the user to whatever host the request happened to arrive on — including the `*.vercel.app` one. In production a localhost value is ignored for CORS |
 | `ENVIRONMENT` | `production` | — | Makes auth cookies `Secure`, turns off `/api/docs`, `/api/redoc` and `/api/openapi.json`, and drops the localhost CORS origins. Vercel's own `VERCEL_ENV=production` (set automatically) counts the same, so preview deployments keep the docs |
 | `ADMIN_EMAILS` | `owner@your-domain.at` | — | Comma-separated. Adds the admin panel to these accounts, on top of the owner's address, which is hard-coded in `backend/auth.py` (`OWNER_ADMIN_EMAIL`) and always admin. An address counts only when that account's `users.is_email_verified` is true. There is no verification mail yet, so set it by hand once: `update users set is_email_verified = true where email = 'owner@your-domain.at';`. Accounts with `role = 'admin'` are admins regardless |
+| `REGISTRATION_MODE` | `open` or `invite` | `open` | Who may create an account (`routes/auth_routes.py`). `open` (also when unset or empty, the default since go-live package P5): anyone may sign up and starts the 30-day trial (Explorer, see "Plans, trial and paywalls" below). An invite token (`/auth?invite=…`) is optional: a valid one links the prospect exactly as in invite mode; an invalid, used or expired one does not stop the sign-up, the account is opened without the link and the answer carries `invite_status: "invalid"`, so the page shows a short note. `invite` (also any other, misspelt value): `/api/auth/register` needs a valid, unused, unexpired Prospector invite token (created in the prospect file); without one it answers 403 before anything is written, and the sign-up spends the token and links the prospect. There is no exemption in invite mode, the admin addresses included. Before setting `is_email_verified` for an admin address (see `ADMIN_EMAILS`), check that the account is the one you opened yourself (`select id, created_at from users where email = …`). Sign-in, password reset and existing accounts are unaffected by the mode. The sign-in page reads it from `GET /api/auth/registration` (public, `{mode}`, no secrets) |
 | `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly erasure job. **Without it the job refuses and no account is ever deleted** — see below |
 | `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the endpoint compares that with `PURGE_SECRET` |
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
@@ -122,7 +123,77 @@ step's name and context, listed under `failures` in the response, and the
 response is **500** — so a broken night shows as a failed cron invocation
 rather than a green one. An account whose deletion had to be postponed
 (its files could not be erased) counts as a failure too. Nothing alerts on
-that yet — see "Error tracking" below.
+that yet — see "Error tracking" below. Since migration 098 the run also
+deletes held website enquiries that are due (see "Plans, trial and
+paywalls"); the response counts them as `held_enquiries_deleted`.
+
+## Plans, trial and paywalls
+
+Migration **098** (`098_plans_trial.sql`) gives every business a plan
+(`pro_profiles.plan`: `explorer` = the trial, `solo`, `team`, `solo_plus`,
+`team_plus`), a status (`trial`, `active`, `ended`) and a trial end. Apply it
+like any other migration (`python backend/tools/migrate.py`), together with
+the deploy. Code that is live before 098 has run limits nothing and shows no
+plan (`GET /api/plan` answers a neutral state, the Anfragen counts show no
+held enquiries); nothing answers 500 in that window.
+Right after it has run, activate the plan of every business that already
+pays (Admin → Pläne): from that moment every existing business is in the
+trial, and one with more than 10 documents in a section gets 402 on new
+ones and has new website enquiries held until its plan is active.
+
+- **Existing businesses** start a 30-day trial on the day 098 runs. A new
+  business's trial runs 30 days from when it is set up (its profile is
+  created at onboarding), so finishing onboarding late does not start with
+  a trial that is already over. `plan_tier` is
+  kept equal to `plan` by a trigger, so older code reading it stays right.
+- **The rules** are in one module, `backend/services/plans.py` (unit tested
+  in `tests/test_plans.py`); `services/plan_guard.py` loads the stored plan
+  and the counts. Trial: everything Team has plus the website widget, at
+  most 10 per business each of Kalkulationen, Angebote (a quote with its
+  versions counts once), Aufträge, Projekte, Rechnungen (Storno never
+  counts), Wartungsverträge, Ausgaben and Anfragen. The 11th answers
+  **402** `{code: "plan_limit", section, limit, used}`. Solo has no projects
+  (`plan_feature`), Team adds projects, the Plus plans add the widget.
+  Every job counts in exactly one section (`plans.job_section`): a project
+  in Projekte however it was made (also "Neues Projekt" through the capture
+  form, or a quote accepted as a project), an enquiry in Anfragen, a
+  Wartung visit in none, every other job in Aufträge (also the job an
+  estimator quote makes). Changing a job's mode into another section is a
+  create there. Counting and creating run under one lock per business and
+  section (`plan_guard.creating`), so parallel requests cannot pass the
+  limit; website enquiries likewise (`plan_guard.enquiry_slot`).
+- **After the trial without a plan** the account is read-only: one
+  dependency on every mounted router (`plan_guard.gate`, wired in
+  `api/index.py`) answers 402 `plan_required` to every mutating tenant call
+  except the routes listed in `plans.NEVER_LIMITED` (customers, Storno,
+  payments, reminders, sending existing documents, settings, uploads,
+  notifications, the GDPR and export routes, the plan request). Reading and
+  exporting always work. A new route is refused until it is either in that
+  list or deliberately allowed: `tests/test_plans_db.py` walks every
+  mounted route.
+- **Website enquiries** the plan does not take (past the trial's 10, after
+  the trial without a plan, on a plan without the widget) are accepted with
+  the normal success answer and stored in `held_enquiries`: no customer, no
+  job, nothing in lists or searches. The business sees only "N weitere
+  Anfragen warten – Plan wählen" and a notification without the enquirer's
+  details. Activating any plan writes them as leads at once. The nightly
+  purge deletes them 30 days after the trial or plan ended without a plan;
+  on an active plan without the widget they are kept until a plan with it
+  releases them (or that plan ends and the 30 days run).
+- **Admins are never limited**: `role = 'admin'` and the verified
+  `ADMIN_EMAILS` addresses, the owner's included.
+- **Prices and plan names** shown on "Plan wählen" (`/billing`) come only
+  from the owner catalogue (`backend/data/owner_catalog.json` with the
+  "Mein Katalog" overrides of migration 092); items whose status says
+  "geplant" are not shown. "Plan anfragen" stores a request
+  (`plan_requests`) and notifies the admins in the app, and by mail when a
+  mailer is configured. Nothing is charged by the app.
+- **Admin → Pläne** lists every business with plan, status, trial end,
+  usage and held enquiries; activates a plan, extends a trial by N days (not
+  while a plan is active), ends a plan, and marks requests done (activating
+  a plan also closes the business's open request). Each action
+  is recorded in `plan_events` (who, when, what). Ending or downgrading
+  never deletes data.
 
 ## 2b · The custom domain
 
@@ -365,6 +436,9 @@ adding it to the policy, or the browser blocks it — check the console for
   session. Making both identical means not signing the user in on
   registration and finishing it by mail instead — a change to the sign-up
   flow that needs a working mailer first. Not done; it needs the owner's call.
+  With `REGISTRATION_MODE=invite` the invite is checked first, so only
+  someone holding a valid invite gets as far as that answer. In open mode
+  (the default) anyone does.
 
 ## Error tracking
 

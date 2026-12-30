@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { formatError, apiBase } from '../../api/client';
 import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
+import PlanUsage from '../../components/plan/PlanUsage';
 import {
   TrendingUp, Banknote, Hourglass, Calculator, FileSpreadsheet, FileDown,
   Receipt, Car, Loader2, AlertCircle, FileText, Upload, Calendar, Coins, Eye,
@@ -151,6 +152,7 @@ function DashboardTab({ year, t }) {
           {t('tax_card_ustva_current_help').replace('{q}', data.current_quarter || `Q${Math.ceil((new Date().getMonth() + 1) / 3)}`)}
           {data.is_kleinunternehmer && <span className="ml-2 text-amber-deep font-semibold">· {t('tax_kleinunternehmer_pill')}</span>}
         </p>
+        <p className="text-xs text-ink-muted mt-1" data-testid="tax-dashboard-basis">{t('w1b_uva_soll')}</p>
       </div>
       <div className="card-lg text-sm text-ink-soft">
         <p>{t('tax_disclaimer')}</p>
@@ -216,6 +218,10 @@ function UstvaTab({ year, t, isDE }) {
           >Q{q}</button>
         ))}
       </div>
+      {/* The return is computed from invoices by their issue date
+          (Soll-Versteuerung). A business taxed on payments received would
+          read a wrong Zahllast here, so the basis is stated up front. */}
+      <p className="text-sm text-ink-soft" data-testid="tax-ustva-basis">{t('w1b_uva_soll')}</p>
       {error ? (
         <div className="card-lg text-sm text-red-warn" role="alert" data-testid="tax-ustva-error">
           {error}
@@ -765,11 +771,14 @@ function ReceiptsTab({ year, t, isDE }) {
             {t('tax_expenses_input_vat')}: {fmtEur(deductibleVat)} · {rows.length} {t('tax_tab_receipts')}
           </p>
         </div>
-        <button type="button" className="btn-primary text-sm"
-                onClick={() => { setEditing(null); setStaleRate(null); setForm(blank()); setOpen((o) => !o); }}
-                data-testid="tax-expense-new">
-          {open ? t('cancel') : t('tax_expense_add')}
-        </button>
+        <div className="flex items-center gap-2.5 flex-wrap justify-end">
+          <PlanUsage section="ausgaben" />
+          <button type="button" className="btn-primary text-sm"
+                  onClick={() => { setEditing(null); setStaleRate(null); setForm(blank()); setOpen((o) => !o); }}
+                  data-testid="tax-expense-new">
+            {open ? t('cancel') : t('tax_expense_add')}
+          </button>
+        </div>
       </div>
 
       {error && (
