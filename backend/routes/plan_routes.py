@@ -188,7 +188,21 @@ select p.id::text as pro_id, p.business_name, u.email::text as email, u.name as 
        u.role, u.is_email_verified, p.created_at,
        {_USAGE_COLUMNS},
        (select count(*) from held_enquiries h where h.pro_id = p.id) as held,
-       (select r.plan from plan_requests r where r.pro_id = p.id and r.done_at is null) as open_request
+       (select r.plan from plan_requests r where r.pro_id = p.id and r.done_at is null) as open_request,
+       -- An earlier business with the same phone, UID, or name and postcode:
+       -- a hint for the admin that this may be a second trial, never a block.
+       (select coalesce(o.business_name, '—')
+          from pro_profiles o join users ou on ou.id = o.user_id
+         where o.id <> p.id and o.created_at < p.created_at
+           and ((length(ltrim(regexp_replace(coalesce(u.phone, ''), '\\D', '', 'g'), '0')) >= 6
+                 and ltrim(regexp_replace(coalesce(ou.phone, ''), '\\D', '', 'g'), '0')
+                     = ltrim(regexp_replace(u.phone, '\\D', '', 'g'), '0'))
+             or (nullif(upper(replace(coalesce(p.vat_id, ''), ' ', '')), '') is not null
+                 and upper(replace(coalesce(o.vat_id, ''), ' ', '')) = upper(replace(p.vat_id, ' ', '')))
+             or (nullif(lower(btrim(coalesce(p.business_name, ''))), '') is not null
+                 and lower(btrim(coalesce(o.business_name, ''))) = lower(btrim(p.business_name))
+                 and coalesce(o.business_postal_code, '') = coalesce(p.business_postal_code, '')))
+         order by o.created_at limit 1) as repeat_of
   from pro_profiles p join users u on u.id = p.user_id
  where u.deleted_at is null
 """
@@ -218,6 +232,7 @@ async def admin_plans(q: Optional[str] = None,
             "held_enquiries": int(r["held"] or 0),
             "open_request": r["open_request"],
             "open_request_name": names.get(r["open_request"]) if r["open_request"] else None,
+            "repeat_of": r["repeat_of"],
         })
     return {"businesses": out, "plans": [{"key": k, "name": names.get(k, k)} for k in plans.PAID_PLANS]}
 

@@ -31,7 +31,7 @@ const KSHORT = { google_profil: 'Google-Profil einrichten', erreichbar: 'Telefon
 const GSHORT = { software: 'Software', sichtbar: 'Website', pakete: 'Plus', zusatz: 'Zusatzleistung', geplant: 'In Vorbereitung' };
 const KONE = {
   explorer: 'Alles aus „Team“ zum Ausprobieren', website: 'Bessere Website aus der Demo-Seite',
-  solo: 'Büro-Software für Ihren Betrieb', team: 'Solo + Projekte + Mitarbeiter',
+  solo: 'Büro-Software für Ihren Betrieb', team: 'Solo + Projekte',
   solo_plus: 'Solo + Website + Anfragen-Rechner', team_plus: 'Team + Website + Anfragen-Rechner',
   google_profil: 'Profil anlegen, Leistungen, Fotos, Link', lokal: 'Google-Profil pflegen, Beiträge, Bericht',
 };
@@ -50,7 +50,7 @@ const KFEAT = [
   { i: Percent, t: 'Steuer-Übersicht', s: 'USt-Voranmeldung, DATEV-Export', v: [0, 1, 1, 1, 1] },
   { i: Users, t: 'Kunden', s: 'Kartei mit ganzem Verlauf', v: [0, 1, 1, 1, 1] },
   { i: GanttChart, t: 'Projekte', s: 'Bauzeitplan, Nachträge, Abnahme', v: [0, 0, 1, 0, 1] },
-  { i: Truck, t: 'Mitarbeiter planen', s: 'Baustellen und Zeiten je Person', v: [0, 0, 1, 0, 1] },
+  { i: Truck, t: 'Mitarbeiter planen', s: 'Baustellen und Zeiten je Person · geplant', v: [0, 0, 'w', 0, 'w'] },
   { i: Lock, t: 'Eigene Logins je Mitarbeiter', s: 'heute 1 Login pro Betrieb', v: [0, 0, 'w', 0, 'w'] },
   { i: Globe, t: 'Website aus der Demo-Seite', s: 'bis 5 Unterseiten', v: [1, 0, 0, 1, 1] },
   { i: Link2, t: 'Domain und Hosting', s: 'auf den Namen des Betriebs, SSL', v: [1, 0, 0, 1, 1] },
@@ -65,9 +65,9 @@ const KFEAT = [
 const KTXT = {
   website: 'Ihre neue Website entsteht aus der Vorschau, die Sie schon kennen: bis 5 Unterseiten, Hosting mit SSL, eine eigene Domain auf Ihren Namen, Impressum und Datenschutzerklärung, dazu 30 Minuten Änderungen pro Monat. {{preis_website}} € im Monat bei 12 Monaten Laufzeit – die Erstellung übernehmen wir. Den Sofort-Preis für Ihre Kunden gibt es mit Solo Plus oder Team Plus.',
   solo: 'Die Büro-Software für Ihren Betrieb: Kalkulation mit Ihrem Gewerk, Angebote mit Annahme-Link, Aufträge, Rechnungen mit Mahnstufen, Kalender und Steuer-Übersicht. 39 € im Monat, monatlich kündbar.',
-  team: 'Alles aus „Solo“ und dazu Projekte mit Bauzeitplan, Nachträgen und Abnahme sowie die Planung Ihrer Mitarbeiter im Kalender und auf den Baustellen. 69 € im Monat, monatlich kündbar.',
+  team: 'Alles aus „Solo“ und dazu Projekte mit Bauzeitplan, Nachträgen und Abnahme. 69 € im Monat, monatlich kündbar.',
   solo_plus: 'Ihre neue Website und die Büro-Software „Solo“ in einem: Ihre Kunden rechnen auf der Website in einer Minute einen Sofort-Preis aus, die Anfrage landet fertig in Ihrem Büro – mit Maßen, Wunsch und Kontakt. Daraus machen Sie mit einem Klick das Angebot. {{preis_solo_plus}} € im Monat bei 12 Monaten Laufzeit, Einrichtung gratis.',
-  team_plus: 'Ihre neue Website und die Büro-Software „Team“ in einem: Ihre Kunden rechnen auf der Website einen Sofort-Preis aus, die Anfrage landet fertig in Ihrem Büro. Dazu Projekte mit Bauzeitplan und die Planung Ihrer Mitarbeiter. 129 € im Monat bei 12 Monaten Laufzeit, Einrichtung gratis.',
+  team_plus: 'Ihre neue Website und die Büro-Software „Team“ in einem: Ihre Kunden rechnen auf der Website einen Sofort-Preis aus, die Anfrage landet fertig in Ihrem Büro. Dazu Projekte mit Bauzeitplan, Nachträgen und Abnahme. 129 € im Monat bei 12 Monaten Laufzeit, Einrichtung gratis.',
 };
 
 /* Market ranges for the anchor scale (the catalogue's market research). */
@@ -384,13 +384,26 @@ function Editor({ item, byKey, own, seen, draft, setDraft, onSave, onReset, savi
         <div className="fld"><span className="lb">Leistungen</span>
           <ul className="kincl">
             {(item.includes || []).length
-              ? item.includes.map((x) => <li key={x}><Check size={15} /><span>{x}</span></li>)
+              ? item.includes.map((x) => {
+                // An entry is a text or {text, status}; "geplant" entries are not sold yet
+                // (the plan page leaves them out), so they are marked here.
+                const text = typeof x === 'string' ? x : x?.text || '';
+                const planned = typeof x === 'object' && /^\s*geplant/i.test(x?.status || '');
+                return (
+                  <li key={text} className={planned ? 'planned' : undefined} title={planned ? x.status : undefined}>
+                    <Check size={15} /><span>{text}{planned && <em className="kplan"> · geplant</em>}</span>
+                  </li>
+                );
+              })
               : <li><span>Noch keine Leistungen festgelegt.</span></li>}
           </ul>
         </div>
         {item.excludes && (
           <div className="fld"><span className="lb">Nicht enthalten</span>
-            <ul className="kincl no">{item.excludes.map((x) => <li key={x}><X size={15} /><span>{x}</span></li>)}</ul>
+            <ul className="kincl no">{item.excludes.map((x) => {
+              const text = typeof x === 'string' ? x : x?.text || '';
+              return <li key={text}><X size={15} /><span>{text}</span></li>;
+            })}</ul>
           </div>
         )}
         {item.caveat && <div className="rule warn"><AlertTriangle size={15} /><span>{item.caveat}</span></div>}

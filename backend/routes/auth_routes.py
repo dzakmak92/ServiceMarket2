@@ -61,6 +61,23 @@ MAX_FAILED_PER_EMAIL = 20      # per email, from anywhere
 MAX_FAILED_PER_IP = 50         # per ip, across all addresses
 LOCKOUT = timedelta(minutes=15)
 
+# Open registration (the default since P5) had no limit at all: one machine
+# could open any number of accounts, each with its own 30-day trial. This
+# caps new accounts per caller address in a sliding hour. Every attempt
+# counts, refused ones too, so the limit also slows probing which addresses
+# have accounts. REGISTER_MAX_PER_IP=0 switches it off. The counter lives in
+# platform_settings under `login_attempt:` so the daily sweep removes it.
+REGISTER_WINDOW = timedelta(hours=1)
+REGISTER_TOO_MANY = ("Von dieser Verbindung wurden in der letzten Stunde zu viele Konten angelegt. "
+                     "Bitte versuchen Sie es später erneut.")
+
+
+def _register_max_per_ip() -> int:
+    try:
+        return max(0, int(os.environ.get("REGISTER_MAX_PER_IP", "5")))
+    except ValueError:
+        return 5
+
 
 class RegisterIn(BaseModel):
     email: EmailStr
@@ -247,6 +264,9 @@ async def register(data: RegisterIn, response: Response, request: Request):
         raise HTTPException(
             400, "You must accept the Terms of Service and Privacy Policy to create an account.")
 
+    if await _register_throttled(_client_ip(request) if request is not None else None):
+        raise HTTPException(429, REGISTER_TOO_MANY)
+
     # Invite-only (B10): the token is checked before anything is written and
     # before the address is looked up, so a caller without an invite learns
     # nothing about which addresses have accounts. There is no exemption for
@@ -319,6 +339,38 @@ async def register(data: RegisterIn, response: Response, request: Request):
     if out is not None and invite_status:
         out["invite_status"] = invite_status
     return out
+
+
+async def _register_throttled(ip: Optional[str]) -> bool:
+    """Count this sign-up attempt for the caller's address; True when over the limit.
+
+    Without a usable address (local runs and tests, where the caller is not
+    an IP) there is nothing to count by, except on Vercel, where the address
+    is always forwarded: there an unparseable one is counted as one shared
+    'unknown' caller rather than let through.
+    """
+    limit = _register_max_per_ip()
+    if not limit:
+        return False
+    if ip is None:
+        if not os.environ.get("VERCEL"):
+            return False
+        ip = "unknown"
+    count = await pg.fetchval(
+        """
+        insert into platform_settings (key, value)
+        values ($1, jsonb_build_object('count', 1, 'last', now()::text))
+        on conflict (key) do update
+          set value = jsonb_build_object(
+                'count', case
+                    when (platform_settings.value->>'last')::timestamptz < now() - $2::interval then 1
+                    else coalesce((platform_settings.value->>'count')::int, 0) + 1 end,
+                'last', now()::text),
+              updated_at = now()
+        returning (value->>'count')::int
+        """,
+        f"login_attempt:register:{ip}", REGISTER_WINDOW)
+    return int(count or 0) > limit
 
 
 def _throttle_keys(ip: Optional[str], email: str) -> list[tuple[str, int]]:
@@ -668,11 +720,12 @@ async def onboarding(data: OnboardingIn, request: Request,
     # No challenge here any more — the step was removed from onboarding.
     #
     # Worth knowing: this was the only bot protection anywhere on the signup
-    # path. /auth/register has neither a challenge nor a rate limit; what
-    # stops an unattended sign-up is the invite requirement
-    # (REGISTRATION_MODE=invite). In open mode, the default since go-live
-    # package P5, an account can be created and activated unattended; what it
-    # can do is bounded by the trial's limits (services/plans.py).
+    # path. /auth/register has no challenge; it is rate limited per caller
+    # address (REGISTER_MAX_PER_IP, default 5 an hour). In open mode, the
+    # default since go-live package P5, an account can still be created and
+    # activated unattended; what it can do is bounded by the trial's limits
+    # (services/plans.py), and the admin plan list flags a business that
+    # looks like one that already had a trial.
 
     licence_file_id = (data.licence_file_id or "").strip() or None
 

@@ -60,11 +60,11 @@
      "includes": [
       "alles aus „Solo“",
       "Projekte mit Bauzeitplan, Nachträgen, Abnahme mit Unterschrift, Subunternehmer-Link",
-      "Team: Mitarbeiter anlegen, im Kalender und auf Baustellen einplanen, Zeiten je Mitarbeiter",
-      "mehrere Logins mit Rollen (Inhaber, Büro, Monteur)"
+      {"text": "Team: Mitarbeiter anlegen, im Kalender und auf Baustellen einplanen, Zeiten je Mitarbeiter", "status": "geplant – Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)"},
+      {"text": "mehrere Logins mit Rollen (Inhaber, Büro, Monteur)", "status": "geplant – Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)"}
      ],
      "anchor": "HERO Select 69 €, ToolTime SOLO 63–89 €, plancraft Pro 109,90 €",
-     "status": "teilweise – Projekte und Mitarbeiter-Planung bereit; eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)",
+     "status": "teilweise – Projekte bereit; Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)",
      "excludes": [
       "Anfragen-Rechner auf der Website (nur in Solo Plus / Team Plus)"
      ]

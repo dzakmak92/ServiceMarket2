@@ -40,6 +40,10 @@ function BusinessRow({ b, plans, onAction, labels, t }) {
         <ATag tone={b.unlimited ? 'muted' : TONE[b.status] || 'neutral'} testid={`plan-status-${b.pro_id}`}>
           {b.unlimited ? t('w1t_adm_admin') : t(`w1t_status_${b.status}_tag`)}
         </ATag>
+        {b.repeat_of && (
+          <small className="block text-[12px] text-amber-deep mt-1" data-testid={`plan-repeat-${b.pro_id}`}>
+            {t('w1t_adm_repeat', { name: b.repeat_of })}</small>
+        )}
         {b.open_request && (
           <small className="block text-[12px] text-amber-deep mt-1">{t('w1t_adm_wants', { plan: b.open_request_name || b.open_request })}</small>
         )}
