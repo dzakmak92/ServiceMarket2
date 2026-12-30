@@ -828,3 +828,8 @@
   .okamp .vstrip.s5 .vs:last-child { grid-column: 1 / -1; }
   .okamp .aknote { grid-template-columns: minmax(0, 1fr); display: grid; }
 }
+
+/* Regeln für alle Kampagnen (campaign safety switches) */
+.okamp .okrules {margin-top:14px}
+.okamp .okrules .endl {display:flex;flex-direction:column;gap:10px}
+.okamp .okrules .check small {display:block;color:var(--ink-2);font-size:12px;line-height:16px;margin-top:2px}

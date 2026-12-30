@@ -111,11 +111,56 @@ export function SenderDialog({ onClose, onSaved }) {
           <Field label="Postanschrift" htmlFor="snd-a" hint="Pflicht für den Brief: Straße, PLZ und Ort, eine Angabe je Zeile.">
             <textarea id="snd-a" rows={3} value={f.sender_address || ''} onChange={set('sender_address')} maxLength={300} /></Field>
           <Field label="Telefon" htmlFor="snd-p"><input id="snd-p" value={f.sender_phone || ''} onChange={set('sender_phone')} maxLength={60} /></Field>
-          <Field label="E-Mail" htmlFor="snd-e"><input id="snd-e" type="email" value={f.sender_email || ''} onChange={set('sender_email')} maxLength={200} /></Field>
+          <Field label="E-Mail" htmlFor="snd-e" hint="Antworten auf Kampagnen-E-Mails gehen an diese Adresse.">
+            <input id="snd-e" type="email" value={f.sender_email || ''} onChange={set('sender_email')} maxLength={200} /></Field>
           {!f.mailer && <p className="cap">E-Mail-Versand ist auf diesem Server nicht eingerichtet: E-Mail-Schritte gehen erst raus, wenn er eingerichtet ist.</p>}
         </div>
       )}
     </Modal>
+  );
+}
+
+/* Regeln: the two switches of the campaign settings (both off by default,
+   migration 096) and the explicit "send now" for e-mail steps. They hold
+   for every campaign. Reading a campaign never sends anything. */
+export function RulesBox({ d, onChanged }) {
+  const [busy, setBusy] = useState(false);
+  const flip = async (key, on, question) => {
+    if (on && !window.confirm(question)) return;
+    setBusy(true);
+    try {
+      await api.put(`${API}/settings`, { [key]: on });
+      toast.success(on ? 'Eingeschaltet' : 'Ausgeschaltet');
+      onChanged?.();
+    } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+  const sendNow = async () => {
+    setBusy(true);
+    try {
+      const { data } = await api.post(`${API}/tick`);
+      toast.success(data.sent ? `${data.sent} E-Mail${data.sent === 1 ? '' : 's'} gesendet` : 'Keine E-Mail fällig');
+      onChanged?.();
+    } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+  return (
+    <div className="box okrules" data-testid="rules-box"><h4>Regeln für alle Kampagnen</h4>
+      <div className="endl">
+        <label className="check"><input type="checkbox" checked={!!d.email_enabled} disabled={busy} data-testid="rule-email"
+          onChange={(e) => flip('email_enabled', e.target.checked,
+            'E-Mail-Schritte einschalten? E-Mails gehen dann nur an Betriebe mit Einwilligung, an die Adresse, für die sie erteilt wurde.')} />
+          <span>E-Mail-Schritte senden <small>Aus: jeder E-Mail-Schritt wird übersprungen. An: nur mit Einwilligung, nur an die Adresse, für die sie erteilt wurde; Antworten gehen an Ihre Absender-E-Mail.</small></span></label>
+        <label className="check"><input type="checkbox" checked={!!d.de_presumed_phone} disabled={busy} data-testid="rule-de-phone"
+          onChange={(e) => flip('de_presumed_phone', e.target.checked,
+            'Mutmaßliche Einwilligung für Anrufe bei deutschen Betrieben einschalten? Jeder solche Anruf braucht dann einen konkreten Anlass, der protokolliert wird.')} />
+          <span>Mutmaßliche Einwilligung für Anrufe bei deutschen Betrieben <small>Aus: deutsche Betriebe werden wie österreichische nur mit Einwilligung angerufen. An: ein Anruf ohne Einwilligung ist möglich, aber nur mit konkretem Anlass, der mit dem Anruf protokolliert wird (§ 7 UWG).</small></span></label>
+      </div>
+      {d.email_enabled && d.mailer && d.campaign?.status === 'running' && (
+        <div className="okacts" style={{ marginTop: 8 }}>
+          <button type="button" className="btn secondary sm" disabled={busy} onClick={sendNow} data-testid="rule-send-now">E-Mails jetzt senden</button>
+          <span className="cap">Sonst gehen fällige E-Mails nachts raus. Jeder Schritt geht höchstens einmal an einen Betrieb.</span>
+        </div>
+      )}
+    </div>
   );
 }
 

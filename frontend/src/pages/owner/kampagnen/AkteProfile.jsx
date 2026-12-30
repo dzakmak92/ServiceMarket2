@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
-  AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Flag, MessageSquare, Phone, Star, X,
+  AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Flag, MessageSquare, Phone, Star, UserPlus, X,
 } from 'lucide-react';
 import api from '../../../api/client';
-import { API, CHANNEL, HINT, REASON, STATE, consentTxt, errText, fmtDate, fmtDateTime, fromLocalInput, toLocalInput } from './lib';
+import {
+  API, CHANNEL, HINT, REASON, STATE, canInvite, consentTxt, errText, fmtDate, fmtDateTime, fromLocalInput, presumedCall, toLocalInput,
+} from './lib';
 import { Field, Modal, Seg, Tag } from './parts';
 
 /* The right column of the campaign file: the selected business, what may be
@@ -100,11 +102,15 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
             : <span className="note bad">keine</span>}</dd>
           {r.rating != null && <><dt>Google</dt><dd><Star className="i s16" style={{ color: '#E0A526', verticalAlign: -3 }} /> {String(r.rating).replace('.', ',')} · {r.review_count || 0} Bewertungen</dd></>}
           <dt>Quelle</dt><dd><small className="nm">{r.source || '–'}</small></dd>
-          <dt>Einwilligung</dt><dd><small>E-Mail: {consentTxt(r.consent_email_at)}<br />Telefon: {consentTxt(r.consent_phone_at)}</small></dd>
+          <dt>Einwilligung</dt><dd><small>E-Mail: {consentTxt(r.consent_email_at)}
+            {r.consent_email_at && (r.email_consent_address
+              ? <> für <b>{r.email_consent_address}</b>{r.email && r.email.toLowerCase() !== r.email_consent_address.toLowerCase() ? ' (Kampagnen-E-Mails gehen nur an diese Adresse)' : ''}</>
+              : ' – ohne Adresse erfasst, daher keine Kampagnen-E-Mail')}
+            <br />Telefon: {consentTxt(r.consent_phone_at)}</small></dd>
           <dt>Erlaubt</dt><dd><small>
             {['letter', 'email', 'phone'].map((k) => (
               <span key={k} style={{ display: 'block' }}>
-                <span className={`okdot ${r.rules[k].allowed ? (r.rules[k].caution ? 'warn' : 'ok') : 'bad'}`} /> {k === 'letter' ? 'Brief' : k === 'email' ? 'E-Mail' : 'Anruf'}: {r.rules[k].allowed ? (r.rules[k].caution ? 'mit Vorsicht (vermutete Einwilligung, § 7 UWG)' : 'ja') : REASON[r.rules[k].code] || r.rules[k].why}
+                <span className={`okdot ${r.rules[k].allowed ? (r.rules[k].caution ? 'warn' : 'ok') : 'bad'}`} /> {k === 'letter' ? 'Brief' : k === 'email' ? 'E-Mail' : 'Anruf'}: {r.rules[k].allowed ? (r.rules[k].caution ? 'mit Vorsicht (mutmaßliche Einwilligung, § 7 UWG – nur mit konkretem Anlass, der protokolliert wird)' : 'ja') : REASON[r.rules[k].code] || r.rules[k].why}
               </span>
             ))}</small></dd>
         </dl>
@@ -153,8 +159,52 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
         <p className="cap" style={{ marginTop: 8 }}><Link to={`/prospector?p=${r.prospect_id}`}>Im Prospector öffnen</Link></p>
       </section>
 
+      {canInvite(r) && <InviteBox c={c} r={r} onChanged={onChanged} />}
+
       {act && <ActionDialog mode={act} d={d} r={r} onClose={() => setAct(null)} onDone={() => { setAct(null); onChanged(); }} />}
     </>
+  );
+}
+
+/* Einladung erstellen: the Prospector's invite link (sign-up pre-filled and
+   linked to this business), for a business that showed interest. Logged in
+   the campaign log. The link is shown once, with a copy button. */
+function InviteBox({ c, r, onChanged }) {
+  const [inv, setInv] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const make = async () => {
+    setBusy(true);
+    try {
+      const { data } = await api.post(`${API}/${c.id}/recipients/${r.id}/invite`);
+      setInv(data);
+      toast.success('Einladung erstellt');
+      onChanged();
+    } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+  const copy = () => { navigator.clipboard?.writeText(inv.url); toast.success('Link kopiert'); };
+  return (
+    <section className="akbox akd" data-testid="akte-invite">
+      <div className="sl">Einladung</div>
+      {inv ? (
+        <>
+          <p className="meta">Gültig bis {fmtDate(inv.expires_at)}. Ein früherer Einladungslink funktioniert nicht mehr.</p>
+          <div className="okacts" style={{ marginTop: 8, alignItems: 'center' }}>
+            <input className="okin" style={{ flex: 1, minHeight: 32 }} readOnly value={inv.url} aria-label="Einladungslink"
+              onFocus={(e) => e.target.select()} data-testid="invite-url" />
+            <button className="btn secondary sm" type="button" onClick={copy}><Copy className="i s16" />Kopieren</button>
+          </div>
+          <p className="cap" style={{ marginTop: 6 }}>Über diesen Link registriert, ist das Konto mit diesem Betrieb im Prospector verknüpft.</p>
+        </>
+      ) : (
+        <>
+          <p className="meta">{r.state === 'customer' ? 'Kunde geworden' : r.termin_at ? 'Termin vereinbart' : 'Rückruf gewünscht'} – noch kein Konto.</p>
+          <div className="okacts" style={{ marginTop: 8 }}>
+            <button className="btn secondary sm" type="button" disabled={busy} onClick={make} data-testid="invite-make">
+              <UserPlus className="i s16" />Einladung erstellen</button>
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -169,15 +219,20 @@ function ActionDialog({ mode, d, r, onClose, onDone }) {
   };
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }));
   let title; let body; let go;
+  const presumed = presumedCall(r);
   if (mode === 'call') {
     title = `Anruf bei ${r.name}`;
     body = (
       <div className="okform">
-        <p className="meta"><Phone className="i s16" style={{ verticalAlign: -3 }} /> {r.phone}{r.rules.phone.caution ? ' · Deutschland: nur mit konkretem Anlass anrufen (§ 7 UWG)' : ''}</p>
+        <p className="meta"><Phone className="i s16" style={{ verticalAlign: -3 }} /> {r.phone}</p>
+        {presumed && (
+          <div className="okwarn"><AlertTriangle className="i s16" />
+            <span>Deutschland, mutmaßliche Einwilligung (§ 7 UWG): Tragen Sie den konkreten Anlass ein, warum dieser Betrieb den Anruf wollen würde. Er wird mit dem Anruf protokolliert.</span></div>
+        )}
         <Field label="Ergebnis"><Seg sm value={f.outcome} onChange={set('outcome')} label="Ergebnis"
           items={[['reached', 'erreicht'], ['not_reached', 'nicht erreicht'], ['voicemail', 'Mailbox']]} /></Field>
-        <Field label="Notiz zum Gespräch" htmlFor="ad-b"><textarea id="ad-b" rows={3} value={f.body} onChange={set('body')} maxLength={5000}
-          placeholder="z. B. „Sohn macht die Website, nach dem 20. wieder melden“" /></Field>
+        <Field label={presumed ? 'Anlass des Anrufs (Pflicht) und Notiz' : 'Notiz zum Gespräch'} htmlFor="ad-b"><textarea id="ad-b" rows={3} value={f.body} onChange={set('body')} maxLength={5000}
+          placeholder={presumed ? 'z. B. „Hat auf der Messe nach einer neuen Website gefragt“' : 'z. B. „Sohn macht die Website, nach dem 20. wieder melden“'} /></Field>
         <p className="cap">{callStep ? `Zählt als Schritt ${callStep.n} (Anruf).` : 'Kein Anruf-Schritt fällig – wird als zusätzlicher Anruf eingetragen.'} Ergebnis wie Termin oder Kein Interesse danach unter „Ergebnis“.</p>
       </div>
     );
@@ -222,7 +277,7 @@ function ActionDialog({ mode, d, r, onClose, onDone }) {
   return (
     <Modal title={title} onClose={onClose} testid={`dlg-${mode}`}
       foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
-        <button type="button" className="btn primary" disabled={busy} onClick={() => run(go)} data-testid="dlg-save">Speichern</button></>}>
+        <button type="button" className="btn primary" disabled={busy || (mode === 'call' && presumed && !f.body.trim())} onClick={() => run(go)} data-testid="dlg-save">Speichern</button></>}>
       {body}
     </Modal>
   );

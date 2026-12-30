@@ -268,7 +268,7 @@ function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData }) 
           )}
         </table>
       )}
-      <div className="aknote"><span>Brief geht an alle mit Postanschrift, E-Mail nur mit Einwilligung, Anruf in Österreich nur mit Einwilligung.</span>
+      <div className="aknote"><span>Brief geht an alle mit Postanschrift. E-Mail nur, wenn eingeschaltet, und nur an die Adresse mit Einwilligung. Anruf nur mit Einwilligung, in Österreich und in Deutschland{d.de_presumed_phone ? ' (deutsche Betriebe: mutmaßliche Einwilligung eingeschaltet, Anlass wird protokolliert)' : ''}.</span>
         <span>Ein Widerspruch über den Link im Brief sperrt den Betrieb und löscht seine Daten.</span></div>
     </>
   );

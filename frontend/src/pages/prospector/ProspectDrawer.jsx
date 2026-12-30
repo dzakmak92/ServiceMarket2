@@ -74,7 +74,8 @@ let builderStatus = null; // fetched once per page load
 export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLabel, inline, picked, onTogglePick, flash }) {
   const { t } = useLang();
   // The server names each contact rule with a code; show it in the user's language.
-  const whyOf = (c) => (c?.code && t(`rsp_why_${c.code}`) !== `rsp_why_${c.code}` ? t(`rsp_why_${c.code}`) : c?.why);
+  const known = (k) => (t(k) !== k ? t(k) : null);
+  const whyOf = (c) => (c?.code && (known(`rsp_why_${c.code}`) || known(`w1k_why_${c.code}`))) || c?.why;
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState('');
@@ -554,6 +555,9 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
               )}
               <textarea value={act.body} onChange={(e) => setAct({ ...act, body: e.target.value })} rows={3} placeholder={t('rsp_what_happened')} data-testid="activity-body"
                 className="rsp-in mt-2" />
+              {act.kind === 'call' && ch.phone.presumed && (
+                <div className="text-[11.5px] text-[#8a5a10] mt-1" data-testid="activity-presumed">{t('w1k_presumed_reason')}</div>
+              )}
               <label className="block text-[12px] text-ink-soft mt-2">{t('rsp_follow_up_opt')}
                 <input type="date" value={act.next_follow_up} onChange={(e) => setAct({ ...act, next_follow_up: e.target.value })} className="rsp-in mt-0.5" />
               </label>
