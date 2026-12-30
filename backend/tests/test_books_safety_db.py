@@ -25,6 +25,7 @@ Without DATABASE_URL it skips. Prints ALL OK, exits 1 on any failure.
 """
 from __future__ import annotations
 
+import asyncio
 import csv
 import importlib.util
 import io
@@ -58,7 +59,10 @@ spec.loader.exec_module(entry)
 from db import pg  # noqa: E402
 from services import local_time, storage  # noqa: E402
 
+import asyncpg  # noqa: E402
+
 TAG = os.getpid()
+MIGRATION_SQL = (ROOT / "db" / "migrations" / "108_books_safety.sql").read_text()
 PW = "Sichergenug!23"
 IBAN = "AT611904300234573201"
 fails: list[str] = []
@@ -111,6 +115,18 @@ PM_START = (CM_START - timedelta(days=1)).replace(day=1)
 PM_LABEL = f"{PM_START.month:02d}/{PM_START.year}"
 CM_LABEL = f"{CM_START.month:02d}/{CM_START.year}"
 PM_DAY = PM_START + timedelta(days=9)              # the 10th of last month
+
+
+def months_back(n):
+    """The first day of the month n months before the current one."""
+    d = CM_START
+    for _ in range(n):
+        d = (d - timedelta(days=1)).replace(day=1)
+    return d
+
+
+def next_month(d):
+    return (d + timedelta(days=32)).replace(day=1)
 SERVICE = {"service_date_start": PM_DAY.isoformat()}
 LINE = [{"kind": "labor", "description": "Montage", "qty": 2, "unit": "h",
          "unit_price": 80}]
@@ -281,6 +297,36 @@ with TestClient(entry.app) as c:
     ref_b = f"receipts/{B['pro_id']}/b-{TAG}.pdf"
     RECEIPTS[ref_b] = b"%PDF-1.4 receipt of B"
     c.patch(f"/api/tax/expenses/{eb['id']}", json={"storage_ref": ref_b, "filename": "b.pdf"})
+
+    step("1. an expense booked before migration 108")
+    login(c, A)
+    OLD_DAY = months_back(3) + timedelta(days=4)
+    c.portal.call(pg.execute, "alter table expenses disable trigger expenses_history")
+    try:
+        old_id = sql(c, "insert into expenses (pro_id, expense_date, vendor) "
+                        "values ($1, $2, 'Altbestand') returning id::text as id",
+                     A["pro_id"], OLD_DAY)[0]["id"]
+    finally:
+        c.portal.call(pg.execute, "alter table expenses enable trigger expenses_history")
+    r = c.get(f"/api/tax/expenses/{old_id}/history")
+    check(r.status_code == 200 and r.json()["history"] == [],
+          f"no history rows: an empty Verlauf, not 404 ({r.status_code})")
+    n_before = sql(c, "select count(*) as n from expense_history")[0]["n"]
+    c.portal.call(pg.execute, MIGRATION_SQL)
+    h = c.get(f"/api/tax/expenses/{old_id}/history").json()["history"]
+    check(len(h) == 1 and h[0]["action"] == "created" and h[0]["baseline"]
+          and h[0]["by"] is None and h[0]["after"]["vendor"] == "Altbestand"
+          and h[0]["after"]["expense_date"] == OLD_DAY.isoformat(),
+          "the migration writes one baseline row with the starting values")
+    c.portal.call(pg.execute, MIGRATION_SQL)
+    check(sql(c, "select count(*) as n from expense_history")[0]["n"] == n_before + 1,
+          "a second run adds nothing (only expenses without history get a baseline)")
+    check(not c.get(f"/api/tax/expenses/{e1['id']}/history").json()["history"][0]["baseline"],
+          "an expense the history saw created has no baseline row")
+    login(c, B)
+    check(c.get(f"/api/tax/expenses/{old_id}/history").status_code == 404,
+          "B: the history of A's old expense is 404")
+    check(c.get("/api/tax/expenses/not-a-uuid/history").status_code == 404, "a malformed id is 404")
 
     # ── 2. period lock ──────────────────────────────────────────────────
     step("2. fixtures before the lock: last month's expense, payment, invoice")
@@ -494,13 +540,18 @@ with TestClient(entry.app) as c:
           and any(x["Art"] == "Stornorechnung" and num(x["Netto"]) < 0 for x in inv_rows),
           "Schluss and Storno rows present, Storno negative")
     eur = c.get(f"/api/tax/eur?year={Y}").json()
-    pays = zip_csv(z, "zahlungen.csv")
-    if PM_START.year == Y:
-        check(sum(num(x["Betrag brutto"]) for x in pays) == Decimal(str(eur["income_gross"])).quantize(Decimal("0.01"))
-              and sum(num(x["davon netto"]) for x in pays) == Decimal(str(eur["income_net"])).quantize(Decimal("0.01")),
-              "zahlungen.csv sums = EÜR income")
-        check(any(x["Art"] == "Rückzahlung" and num(x["Betrag brutto"]) < 0 for x in pays),
-              "the refund is listed negative")
+    # The payment, refund and receipt fixtures are dated last month; in
+    # January that is last year, so those checks read that year's ZIP.
+    PY = PM_START.year
+    zp = z if PY == Y else zipfile.ZipFile(io.BytesIO(
+        c.get(f"/api/tax/exports/accountant.zip?year={PY}").content))
+    eur_p = eur if PY == Y else c.get(f"/api/tax/eur?year={PY}").json()
+    pays = zip_csv(zp, "zahlungen.csv")
+    check(sum(num(x["Betrag brutto"]) for x in pays) == Decimal(str(eur_p["income_gross"])).quantize(Decimal("0.01"))
+          and sum(num(x["davon netto"]) for x in pays) == Decimal(str(eur_p["income_net"])).quantize(Decimal("0.01")),
+          f"zahlungen.csv sums = EÜR income ({PY})")
+    check(any(x["Art"] == "Rückzahlung" and num(x["Betrag brutto"]) < 0 for x in pays),
+          "the refund is listed negative")
     exps = zip_csv(z, "ausgaben.csv")
     check(sum(num(x["Netto"]) for x in exps) == Decimal(str(eur["expenses_net"])).quantize(Decimal("0.01")),
           "ausgaben.csv net = EÜR expenses")
@@ -509,13 +560,13 @@ with TestClient(entry.app) as c:
           and summ["Zahllast (USt-VA)"] == Decimal(str(ust["payable"])).quantize(Decimal("0.01"))
           and summ["Ausgaben netto"] == Decimal(str(eur["expenses_net"])).quantize(Decimal("0.01")),
           "summen.csv = the tax screens")
-    rec = [x for x in exps if x["Beleg-ID"] == e1["id"]]
-    if PM_START.year == Y:
-        check(rec and rec[0]["Beleg"].startswith("belege/")
-              and z.read(rec[0]["Beleg"]) == RECEIPTS[ref], "the receipt is in belege/")
-        f = [x for x in exps if x["Beleg-ID"] == e_formula["id"]]
-        check(f and f[0]["Lieferant"].startswith("'="), "a formula vendor is made harmless")
-        check(f and f[0]["Vorsteuerabzug"] == "nein", "Vorsteuerabzug column")
+    exps_p = zip_csv(zp, "ausgaben.csv")
+    rec = [x for x in exps_p if x["Beleg-ID"] == e1["id"]]
+    check(rec and rec[0]["Beleg"].startswith("belege/")
+          and zp.read(rec[0]["Beleg"]) == RECEIPTS[ref], "the receipt is in belege/")
+    f = [x for x in exps_p if x["Beleg-ID"] == e_formula["id"]]
+    check(f and f[0]["Lieferant"].startswith("'="), "a formula vendor is made harmless")
+    check(f and f[0]["Vorsteuerabzug"] == "nein", "Vorsteuerabzug column")
     readme = z.read("LIESMICH.txt").decode("utf-8")
     check("KEIN BMD-, RZL- oder DATEV-Importformat" in readme and "Semikolon" in readme,
           "LIESMICH says the format is generic and documents it")
@@ -548,8 +599,108 @@ with TestClient(entry.app) as c:
     m_ust = c.get(f"/api/tax/ust-va?year={PM_START.year}&month={PM_START.month}").json()
     check(sum(num(x["Netto"]) for x in m_inv) == Decimal(str(m_ust["output_net"])).quantize(Decimal("0.01")),
           "month sums = the month's USt-VA")
+    check("ändern sich die Zahlen nicht mehr" not in readme
+          and "Der ganze Zeitraum ist gesperrt" in readme
+          and "kann keine Rechnung, Stornorechnung, Zahlung oder Ausgabe angelegt" in readme
+          and "neu berechnet" in readme, "LIESMICH says only what the lock guarantees")
     r = c.get(f"/api/tax/exports/accountant.zip?year={Y}&month=1&quarter=1")
     check(r.status_code == 400, "month and quarter together refused")
+
+    step("3. a partly locked quarter and a later Kleinunternehmer switch")
+    PQ = (PM_START.month - 1) // 3 + 1
+    r = c.get(f"/api/tax/exports/accountant.zip?year={PM_START.year}&quarter={PQ}")
+    q_readme = zipfile.ZipFile(io.BytesIO(r.content)).read("LIESMICH.txt").decode("utf-8")
+    check(r.status_code == 200 and f"Gesperrt ist nur ein Teil des Zeitraums: {PM_LABEL}" in q_readme
+          and "Nicht gesperrt (offen) ist" in q_readme
+          and "ändern sich die Zahlen nicht mehr" not in q_readme,
+          "the quarter's LIESMICH names the locked and the open part")
+    check(sql(c, "select kleinunternehmer from books_period_locks where id = $1",
+              lock_pm["id"])[0]["kleinunternehmer"] is False,
+          "the lock keeps the Kleinunternehmer setting it was made under")
+    sql(c, "update pro_profiles set is_kleinunternehmer = true where id = $1", A["pro_id"])
+    try:
+        r = c.get(f"/api/tax/exports/accountant.zip?year={PM_START.year}&month={PM_START.month}")
+        k_readme = zipfile.ZipFile(io.BytesIO(r.content)).read("LIESMICH.txt").decode("utf-8")
+        check(f"Achtung: Als {PM_LABEL} gesperrt wurde, war der Betrieb nicht als "
+              "Kleinunternehmer eingestellt, heute als Kleinunternehmer" in k_readme,
+              "after the switch the LIESMICH warns that the sums use today's setting")
+    finally:
+        sql(c, "update pro_profiles set is_kleinunternehmer = false where id = $1", A["pro_id"])
+
+    step("3. the ZIP is stored and handed out as a short-lived link")
+    from routes import books_routes as br
+    STORED: dict[str, tuple[bytes, str, bool]] = {}
+    DELETED: list[str] = []
+    LISTED: list[str] = []
+    saved = (storage.is_configured, storage.upload, storage.signed_url, storage.list_keys,
+             storage.delete_keys)
+
+    async def _upload(bucket, key, data, *, content_type="", upsert=False, server=False):
+        STORED[f"{bucket}/{key}"] = (data, content_type, server)
+        return f"{bucket}/{key}"
+
+    async def _signed(bucket, key, ttl=3600):
+        return f"https://storage.invalid/{bucket}/{key}?token=t{ttl}"
+
+    async def _list(bucket, prefix):
+        return [k for k in LISTED if k.startswith(prefix)]
+
+    async def _delete(bucket, keys):
+        DELETED.extend(keys)
+        return len(keys)
+
+    r = c.get(f"/api/tax/exports/accountant?year={PM_START.year}&month={PM_START.month}")
+    check(r.status_code == 503 and detail(r).get("code") == "storage_unavailable",
+          "without storage the link route says so (the card then asks for the ZIP itself)")
+    storage.is_configured = lambda: True
+    storage.upload, storage.signed_url = _upload, _signed
+    storage.list_keys, storage.delete_keys = _list, _delete
+    try:
+        LISTED[:] = [f"{A['pro_id']}/exports/1000-old.zip",
+                     f"{A['pro_id']}/exports/{int(__import__('time').time())}-new.zip"]
+        r = c.get(f"/api/tax/exports/accountant?year={PM_START.year}&month={PM_START.month}")
+        body = r.json() if r.status_code == 200 else {}
+        keys = list(STORED)
+        check(r.status_code == 200 and len(keys) == 1
+              and keys[0].startswith(f"documents/{A['pro_id']}/exports/")
+              and STORED[keys[0]][1] == "application/zip" and STORED[keys[0]][2] is True,
+              f"stored under the business's own prefix ({r.status_code})")
+        check(body.get("url", "").endswith(
+                  f"download=Buchhaltung-{PM_START.year}-{PM_START.month:02d}.zip")
+              and f"token=t{br.LINK_SECONDS}" in body.get("url", "")
+              and body.get("expires_in") == br.LINK_SECONDS
+              and body.get("size") == len(STORED[keys[0]][0]),
+              "answered with a signed link that lives a quarter of an hour")
+        check(DELETED == [f"{A['pro_id']}/exports/1000-old.zip"],
+              "older exports of the business are cleaned up, the fresh one stays")
+        zl = zipfile.ZipFile(io.BytesIO(STORED[keys[0]][0]))
+        direct = zipfile.ZipFile(io.BytesIO(c.get(
+            f"/api/tax/exports/accountant.zip?year={PM_START.year}&month={PM_START.month}").content))
+        check(zip_csv(zl, "rechnungen.csv") == zip_csv(direct, "rechnungen.csv")
+              and zip_csv(zl, "ausgaben.csv") == zip_csv(direct, "ausgaben.csv"),
+              "the stored ZIP holds what the direct one holds")
+        login(c, B)
+        STORED.clear()
+        r = c.get(f"/api/tax/exports/accountant?year={PM_START.year}&month={PM_START.month}")
+        keys = list(STORED)
+        check(r.status_code == 200 and len(keys) == 1
+              and keys[0].startswith(f"documents/{B['pro_id']}/exports/")
+              and A["pro_id"] not in r.json()["url"], "B's link: B's prefix, B's file")
+        zb = zipfile.ZipFile(io.BytesIO(STORED[keys[0]][0]))
+        check(not any(zb.read(n) == RECEIPTS[ref] for n in zb.namelist() if n.startswith("belege/")),
+              "and nothing of A in it")
+        login(c, A)
+        cap = br.MAX_ZIP_BYTES
+        br.MAX_ZIP_BYTES = 10
+        try:
+            r = c.get(f"/api/tax/exports/accountant?year={PM_START.year}&month={PM_START.month}")
+            check(r.status_code == 422 and "wird zu groß" in detail(r)
+                  and "kürzeren Zeitraum" in detail(r), f"over the size cap: 422 ({detail(r)})")
+        finally:
+            br.MAX_ZIP_BYTES = cap
+    finally:
+        (storage.is_configured, storage.upload, storage.signed_url, storage.list_keys,
+         storage.delete_keys) = saved
 
     step("4. cross-tenant export")
     login(c, B)
@@ -587,6 +738,104 @@ with TestClient(entry.app) as c:
     finally:
         books_repo.refuse_if_locked = real
 
+    step("5. a lock and a write in flight are serialised")
+    login(c, A)
+    M4, M5, M6 = months_back(4), months_back(5), months_back(6)
+
+    async def write_then_lock():
+        pool = pg.pool()
+        c1, c2 = await pool.acquire(), await pool.acquire()
+        try:
+            t1 = c1.transaction()
+            await t1.start()
+            await c1.execute("insert into expenses (pro_id, expense_date, vendor) "
+                             "values ($1, $2, 'Im Flug')", A["pro_id"], M4 + timedelta(days=2))
+            t2 = c2.transaction()
+            await t2.start()
+            waiting = asyncio.ensure_future(
+                c2.execute("select books_period_mutex($1::uuid)", A["pro_id"]))
+            await asyncio.sleep(0.4)
+            blocked = not waiting.done()
+            await t1.commit()
+            await asyncio.wait_for(waiting, 10)
+            await c2.execute("insert into books_period_locks (pro_id, period_kind, period_start, "
+                             "period_end) values ($1, 'month', $2, $3)",
+                             A["pro_id"], M4, next_month(M4))
+            await t2.commit()
+            return blocked
+        finally:
+            await pool.release(c1)
+            await pool.release(c2)
+
+    async def lock_then_write():
+        pool = pg.pool()
+        c1, c2 = await pool.acquire(), await pool.acquire()
+        try:
+            t2 = c2.transaction()
+            await t2.start()
+            await c2.execute("select books_period_mutex($1::uuid)", A["pro_id"])
+            await c2.execute("insert into books_period_locks (pro_id, period_kind, period_start, "
+                             "period_end) values ($1, 'month', $2, $3)",
+                             A["pro_id"], M5, next_month(M5))
+            t1 = c1.transaction()
+            await t1.start()
+            write = asyncio.ensure_future(c1.execute(
+                "insert into expenses (pro_id, expense_date, vendor) values ($1, $2, 'Zu spät')",
+                A["pro_id"], M5 + timedelta(days=2)))
+            await asyncio.sleep(0.4)
+            blocked = not write.done()
+            await t2.commit()
+            try:
+                await asyncio.wait_for(write, 10)
+                outcome = "written"
+            except asyncpg.PostgresError as exc:
+                outcome = exc.sqlstate
+            await t1.rollback()
+            return blocked, outcome
+        finally:
+            await pool.release(c1)
+            await pool.release(c2)
+
+    check(c.portal.call(write_then_lock), "a lock waits for a write of the business still in flight")
+    blocked, outcome = c.portal.call(lock_then_write)
+    check(blocked and outcome == "SMLCK",
+          f"a write that starts while a lock is made waits and is then refused ({outcome})")
+    check(not sql(c, "select 1 from expenses where pro_id = $1 and vendor = 'Zu spät'", A["pro_id"]),
+          "nothing committed into the period locked meanwhile")
+
+    async def two_lock_requests():
+        """The reviewer's case: the second insert meets an uncommitted lock
+        row of the same period. It must answer "bereits gesperrt"."""
+        pool = pg.pool()
+        c2 = await pool.acquire()
+        try:
+            t2 = c2.transaction()
+            await t2.start()
+            await c2.execute("insert into books_period_locks (pro_id, period_kind, period_start, "
+                             "period_end) values ($1, 'month', $2, $3)",
+                             A["pro_id"], M6, next_month(M6))
+            second = asyncio.ensure_future(books_repo.lock(
+                A["pro_id"], kind="month", year=M6.year, number=M6.month, note=None,
+                user_id=None, today=TODAY))
+            await asyncio.sleep(0.4)
+            await t2.commit()
+            try:
+                await asyncio.wait_for(second, 10)
+                return "locked twice"
+            except ValueError as exc:
+                return str(exc)
+            except Exception as exc:  # noqa: BLE001
+                return type(exc).__name__
+        finally:
+            await pool.release(c2)
+
+    out = c.portal.call(two_lock_requests)
+    check("bereits gesperrt" in out, f"two lock requests at once: the second is told so ({out})")
+    check(sql(c, "select count(*) as n from books_period_locks where pro_id = $1 and period_start = $2 "
+                 "and unlocked_at is null", A["pro_id"], M6)[0]["n"] == 1, "one active lock")
+    r = c.post("/api/tax/period-locks", json={"kind": "month", "year": M6.year, "number": M6.month})
+    check(r.status_code == 409 and "bereits" in detail(r), "and the API answers 409, not 500")
+
     step("6. a business that is removed takes its history along")
     n_b = sql(c, "select count(*) as n from expense_history where pro_id = $1", B["pro_id"])[0]["n"]
     n_a = sql(c, "select count(*) as n from expense_history where pro_id = $1", A["pro_id"])[0]["n"]
@@ -595,6 +844,27 @@ with TestClient(entry.app) as c:
           "deleting B's user (and business) is not blocked by the history")
     check(sql(c, "select count(*) as n from expense_history where pro_id = $1", A["pro_id"])[0]["n"] == n_a,
           "A's history untouched")
+
+    # A business with a closed month that holds an expense and a payment.
+    C = new_pro(c, "Clara")
+    e_c = c.post("/api/tax/expenses", json={"expense_date": PM_DAY.isoformat(), "vendor": "Clara-Lieferant",
+                                            "gross_amount": 20}).json()
+    d_c = c.post("/api/invoices", json={"customer_id": C["customer"]["id"], "lines": LINE}).json()
+    sql(c, "insert into invoice_payments (invoice_id, amount, paid_on) values ($1, 10, $2)",
+        d_c["id"], PM_DAY)
+    r = c.post("/api/tax/period-locks", json={"kind": "month", "year": PM_START.year,
+                                              "number": PM_START.month})
+    check(r.status_code == 201, f"C closes last month ({r.status_code} {detail(r)})")
+    check(sql_error(c, "delete from expenses where id = $1", e_c["id"]) == "SMLCK"
+          and sql_error(c, "delete from invoice_payments where invoice_id = $1", d_c["id"]) == "SMLCK",
+          "C's expense and payment in it cannot be deleted one by one")
+    check(sql_error(c, "delete from users where email = $1", C["email"]) is None,
+          "deleting C's user and business is not blocked by the lock")
+    check(not sql(c, "select 1 from books_period_locks where pro_id = $1", C["pro_id"])
+          and not sql(c, "select 1 from expenses where pro_id = $1", C["pro_id"]),
+          "C's locks and expenses are gone with it")
+    check(sql_error(c, "delete from expenses where id = $1", e1["id"]) == "SMLCK",
+          "A's locked expense is still protected")
 
 print("\n" + ("ALL OK" if not fails else f"{len(fails)} FAILURE(S)"))
 sys.exit(1 if fails else 0)

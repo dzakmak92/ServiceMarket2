@@ -7,10 +7,12 @@ screens, cross-tenant) is tests/test_books_safety_db.py.
 """
 from __future__ import annotations
 
+import asyncio
 import csv
 import io
 import re
 import sys
+import time
 import zipfile
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -24,6 +26,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from repositories import books  # noqa: E402
 from services import accountant_export as ax  # noqa: E402
 from services import plans  # noqa: E402
+from services import storage  # noqa: E402
 
 MIGRATION = ROOT / "backend" / "db" / "migrations" / "108_books_safety.sql"
 
@@ -103,7 +106,7 @@ def test_routes_are_mounted_and_classified():
     for k in ("GET /api/tax/period-locks", "POST /api/tax/period-locks",
               "POST /api/tax/period-locks/{lock_id}/unlock",
               "GET /api/tax/expenses/{expense_id}/history", "GET /api/tax/expenses-deleted",
-              "GET /api/tax/exports/accountant.zip"):
+              "GET /api/tax/exports/accountant.zip", "GET /api/tax/exports/accountant"):
         assert k in mounted, k
     # Closing a period is allowed without a plan; opening one is an edit.
     assert "POST /api/tax/period-locks" in plans.NEVER_LIMITED
@@ -172,7 +175,9 @@ def _zip():
     text = ax.readme(business="Anna e.U.", period_label="03/2026", start=date(2026, 3, 1),
                      end_incl=date(2026, 3, 31),
                      generated=datetime(2026, 4, 2, 8, 0, tzinfo=timezone.utc),
-                     locks=[{"label": "03/2026", "locked_at": datetime(2026, 4, 1, tzinfo=timezone.utc)}],
+                     locks=[{"label": "03/2026", "start": "2026-03-01", "end": "2026-03-31",
+                             "locked_at": datetime(2026, 4, 1, tzinfo=timezone.utc),
+                             "kleinunternehmer": False}],
                      missing_pdfs=[], missing_receipts=["08.03.2026 @home (44444444)"],
                      kleinunternehmer=False)
     return zipfile.ZipFile(io.BytesIO(ax.build_zip(
@@ -259,3 +264,159 @@ def test_file_names_are_safe_and_unique():
     b = ax.receipt_name(e, used)
     assert a == "2026-01-02_Oelwechsel-Sued_9.pdf" and b != a
     assert "/" not in a and ".." not in a
+
+
+# ── review fixes ────────────────────────────────────────────────────────
+
+def _lock(label, start, end, kleinunternehmer=False):
+    return {"label": label, "start": start, "end": end, "kleinunternehmer": kleinunternehmer,
+            "locked_at": datetime(2026, 12, 1, tzinfo=timezone.utc)}
+
+
+def test_lock_text_whole_period_says_what_the_lock_guarantees():
+    text = " ".join(ax.lock_lines(start=date(2026, 3, 1), end_incl=date(2026, 3, 31),
+                                  locks=[_lock("03/2026", "2026-03-01", "2026-03-31")],
+                                  kleinunternehmer=False))
+    assert "Der ganze Zeitraum ist gesperrt (03/2026 gesperrt seit 01.12.2026)" in text
+    assert "keine Rechnung, Stornorechnung, Zahlung oder Ausgabe angelegt, geändert oder gelöscht" in text
+    # Not claimed: that the sums are frozen.
+    assert "ändern sich die Zahlen nicht mehr" not in text
+    assert "neu berechnet" in text and "höchstens einen Cent" in text
+    assert "Achtung" not in text
+
+
+def test_lock_text_partially_locked_quarter_names_the_open_part():
+    text = " ".join(ax.lock_lines(start=date(2026, 10, 1), end_incl=date(2026, 12, 31),
+                                  locks=[_lock("10/2026", "2026-10-01", "2026-10-31")],
+                                  kleinunternehmer=False))
+    assert "Gesperrt ist nur ein Teil des Zeitraums: 10/2026" in text
+    assert "Nicht gesperrt (offen) ist 11/2026 bis 12/2026" in text
+    assert "ganze Zeitraum" not in text
+    # A year with a locked quarter and a locked month after a gap.
+    text = " ".join(ax.lock_lines(start=date(2026, 1, 1), end_incl=date(2026, 12, 31),
+                                  locks=[_lock("Q1/2026", "2026-01-01", "2026-03-31"),
+                                         _lock("09/2026", "2026-09-01", "2026-09-30")],
+                                  kleinunternehmer=False))
+    assert "01/2026 bis 03/2026, 09/2026" in text
+    assert "Nicht gesperrt (offen) ist 04/2026 bis 08/2026, 10/2026 bis 12/2026" in text
+
+
+def test_lock_text_warns_after_a_kleinunternehmer_switch():
+    lines = ax.lock_lines(start=date(2026, 11, 1), end_incl=date(2026, 11, 30),
+                          locks=[_lock("11/2026", "2026-11-01", "2026-11-30", False)],
+                          kleinunternehmer=True)
+    warn = [x for x in lines if x.startswith("Achtung")]
+    assert len(warn) == 1
+    assert "nicht als Kleinunternehmer eingestellt, heute als Kleinunternehmer" in warn[0]
+    assert "abweichen" in warn[0]
+    # unknown setting (a lock written before the column existed): no claim
+    lines = ax.lock_lines(start=date(2026, 11, 1), end_incl=date(2026, 11, 30),
+                          locks=[_lock("11/2026", "2026-11-01", "2026-11-30", None)],
+                          kleinunternehmer=True)
+    assert not [x for x in lines if x.startswith("Achtung")]
+
+
+def test_lock_text_without_lock():
+    lines = ax.lock_lines(start=date(2026, 1, 1), end_incl=date(2026, 1, 31), locks=[],
+                          kleinunternehmer=False)
+    assert lines == ["Sperre: Dieser Zeitraum ist nicht gesperrt. Die Zahlen können sich noch "
+                     "ändern, solange Belege erfasst oder korrigiert werden."]
+
+
+def _run(coro):
+    return asyncio.new_event_loop().run_until_complete(coro)
+
+
+def test_files_are_fetched_with_a_bound_and_a_failure_is_listed():
+    live = {"now": 0, "max": 0}
+
+    def fetcher(i):
+        async def f():
+            live["now"] += 1
+            live["max"] = max(live["max"], live["now"])
+            await asyncio.sleep(0.01)
+            live["now"] -= 1
+            if i == 3:
+                raise RuntimeError("gone")
+            return b"x" * 10
+        return f
+
+    got, failed = _run(ax.gather_files([(f"k{i}", fetcher(i)) for i in range(20)],
+                                       period_label="Q1/2026", concurrency=4,
+                                       max_bytes=10_000, seconds=10))
+    assert live["max"] <= 4
+    assert set(failed) == {"k3"} and len(got) == 19
+    assert _run(ax.gather_files([], period_label="x", concurrency=2, max_bytes=1,
+                                seconds=1)) == ({}, {})
+
+
+def test_files_over_the_size_cap_refuse_the_export():
+    started = []
+
+    def fetcher(i):
+        async def f():
+            started.append(i)
+            await asyncio.sleep(0.001)
+            return b"x" * 400
+        return f
+
+    with pytest.raises(ax.ExportTooLarge) as exc:
+        _run(ax.gather_files([(f"k{i}", fetcher(i)) for i in range(50)], period_label="2026",
+                             concurrency=2, max_bytes=1000, seconds=10))
+    assert "Der Export für 2026 wird zu groß" in exc.value.message
+    assert "kürzeren Zeitraum" in exc.value.message
+    assert len(started) < 50          # the rest was not fetched
+
+
+def test_files_past_the_time_budget_refuse_the_export():
+    def slow():
+        async def f():
+            await asyncio.sleep(5)
+            return b"x"
+        return f
+
+    t0 = time.monotonic()
+    with pytest.raises(ax.ExportTooLarge) as exc:
+        _run(ax.gather_files([("a", slow()), ("b", slow())], period_label="Q2/2026",
+                             concurrency=2, max_bytes=10_000, seconds=0.1))
+    assert time.monotonic() - t0 < 2
+    assert "dauert zu lange" in exc.value.message
+
+
+def test_the_documents_bucket_takes_a_zip_only_from_the_server():
+    with pytest.raises(storage.StorageError):
+        storage.validate(storage.BUCKET_DOCUMENTS, "application/zip", 100)
+    storage.validate(storage.BUCKET_DOCUMENTS, "application/zip", 100, server=True)
+    with pytest.raises(storage.StorageError):
+        storage.validate(storage.BUCKET_RECEIPTS, "application/zip", 100, server=True)
+    with pytest.raises(storage.StorageError):
+        storage.validate(storage.BUCKET_DOCUMENTS, "application/zip", 30 * 1024 * 1024,
+                         server=True)
+
+
+def test_migration_backfills_serialises_and_lets_a_business_go():
+    sql = MIGRATION.read_text()
+    # one baseline row per expense without history, idempotent
+    assert re.search(r"insert into expense_history .*?baseline\)\s*select .*? from expenses e\s*"
+                     r"where not exists \(select 1 from expense_history h where h.expense_id = e.id\)",
+                     sql, re.S)
+    # the lock takes the exclusive form, every write the shared form
+    assert "pg_advisory_xact_lock(hashtext('books_period_lock'), hashtext(p_pro::text))" in sql
+    assert "pg_advisory_xact_lock_shared(hashtext('books_period_lock'), hashtext(p_pro::text))" in sql
+    assert re.search(r"function books_refuse_locked\(.*?\) returns void\s*language plpgsql volatile",
+                     sql, re.S)
+    # each lock trigger lets the cascade of a deleted business through
+    for fn in ("expenses_period_lock", "invoice_payments_period_lock", "invoices_period_lock"):
+        body = sql.split(f"function {fn}()", 1)[1].split("end $$;", 1)[0]
+        delete = body.split("if tg_op = 'DELETE' then", 1)[1].split("perform", 1)[0]
+        assert "not exists (select 1 from pro_profiles" in delete, fn
+    assert "'application/zip'" in sql and "storage.buckets" in sql
+    assert "kleinunternehmer boolean" in sql
+
+
+def test_lock_inserts_without_a_race_error():
+    src = (ROOT / "backend" / "repositories" / "books.py").read_text()
+    lock_fn = src.split("async def lock(", 1)[1].split("async def unlock(", 1)[0]
+    assert "books_period_mutex" in lock_fn
+    assert "on conflict (pro_id, period_kind, period_start) where unlocked_at is null" in lock_fn
+    assert "do nothing" in lock_fn
