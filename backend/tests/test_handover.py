@@ -29,9 +29,20 @@ def test_prefill_leaves_out_what_the_prospect_does_not_know():
 
 def test_prefill_result_per_field():
     pre = {"company_name": "Malerei Muster", "address": "Hauptstraße 1", "city": "Wien", "phone": "+43 1"}
-    got = sales.prefill_result(pre, {"company_name": "Malerei Muster GmbH", "address": " hauptstraße  1 ",
-                                     "city": "Wien", "phone": None, "website": "x.example.com"})
-    assert got == {"company_name": "edited", "address": "accepted", "city": "accepted", "phone": "cleared"}
+    sent = {"company_name": "Malerei Muster GmbH", "address": " hauptstraße  1 ",
+            "city": "Wien", "phone": None, "website": "x.example.com"}
+    got = sales.prefill_result(pre, sent, ["address", "city", "company_name"])
+    assert got == {"company_name": "edited", "address": "accepted", "city": "accepted", "phone": "cleared",
+                   "changed_to": {"company_name": "Malerei Muster GmbH"}}
+
+
+def test_an_unchanged_field_without_its_confirmation_is_not_accepted():
+    """An API client or an older app sends the pre-fill back unchanged without
+    the per-field confirmation: recorded as unconfirmed, never as accepted."""
+    pre = {"company_name": "Malerei Muster", "city": "Wien"}
+    sent = {"company_name": "Malerei Muster", "city": "Wien"}
+    assert sales.prefill_result(pre, sent) == {"company_name": "unconfirmed", "city": "unconfirmed"}
+    assert sales.prefill_result(pre, sent, ["city"]) == {"company_name": "unconfirmed", "city": "accepted"}
 
 
 def test_trades_from_the_prospect_wait_for_the_admin():
@@ -79,3 +90,7 @@ def test_invite_mail_has_the_link_and_no_price():
     assert m["text"].startswith("Sehr geehrte Damen und Herren,")
     assert "€" not in m["text"] and "Malerei Muster" in m["subject"]
     assert m["text"].rstrip().endswith("/v/abc/stop")
+    # Nothing may claim a conversation that did not happen (a call-back
+    # request alone is no "wie besprochen").
+    assert "besprochen" not in m["text"]
+

@@ -18,6 +18,16 @@ through the real routes and a real database.
    in this campaign and the next one, and only for that business, until the
    address is corrected.
 6. The admin view of a business shows where it came from.
+7. Review fixes: an open invite is replaced only when the owner confirms
+   (409 invite_open first, the mailed link keeps working until then); the
+   send follows the campaign e-mail rules (switch, re-check, no repeat within
+   minutes, no "wie besprochen"); other campaigns of the business only end;
+   the admins are told about the waiting trade and the first trade choice in
+   Settings cannot skip it; per-field confirmation; the website can be
+   corrected; a returned letter can be taken back and a country change
+   clears it; the public preview closes after 60 days for a kept demo; the
+   handover is in the Art. 15 export and goes with an Art. 17 erasure of the
+   prospect or of the account.
 
 Needs a scratch database with migrations through 102:
 
@@ -243,6 +253,33 @@ with TestClient(entry.app) as c:
     check(r2["steps"]["1"]["state"] == "due", f"and the letter goes out again ({r2['steps']['1']})")
     c.post(f"{API}/{cid2}/finish")
 
+    print("\n── Rücklauf zurücknehmen, and a country change ──")
+    r = c.post(f"{API}/{cid}/recipients/{rb['id']}/events", json={"kind": "returned", "body": "irrtümlich"})
+    check(rec_of(r.json(), pb)["letter_returned_at"], "a returned letter entered for the wrong business")
+    login(c, other)
+    r = c.delete(f"/api/prospector/{pb}/letter-returned")
+    check(r.status_code == 403, f"a business account cannot take it back ({r.status_code})")
+    login(c, owner)
+    r = c.delete(f"/api/prospector/{pb}/letter-returned")
+    check(r.status_code == 200 and r.json()["prospect"]["letter_returned_at"] is None,
+          f"the owner takes it back without changing the address ({r.status_code})")
+    check(qv("select street from prospects where id = $1::uuid", pb) == "Hauptstraße 1", "the address is unchanged")
+    check(qv("select count(*) from prospect_activities where prospect_id = $1::uuid "
+             "and outcome = 'letter_returned_undone'", pb) == 1, "taking it back is on the timeline")
+    rbb = rec_of(c.get(f"{API}/{cid}").json(), pb)
+    check("letter_returned" not in rbb["ready"]["hints"] and rbb["steps"]["2"].get("reason") != "letter_returned",
+          f"and post goes out to it again ({rbb['steps']['2']})")
+    check(c.delete(f"/api/prospector/{pb}/letter-returned").status_code == 409, "nothing to take back twice")
+    check(c.delete("/api/prospector/00000000-0000-0000-0000-000000000000/letter-returned").status_code == 404,
+          "an unknown business: 404")
+    pd = prospect(f"Land Delta {PID}", demo=False)
+    ex("update prospects set letter_returned_at = now(), letter_returned_note = 'x' where id = $1::uuid", pd)
+    r = c.patch(f"/api/prospector/{pd}", json={"country": "DE"})
+    check(r.status_code == 200 and r.json()["prospect"]["letter_returned_at"] is None,
+          f"correcting the country also clears it ({r.status_code})")
+    check(qv("select count(*) from prospect_activities where prospect_id = $1::uuid "
+             "and outcome = 'letter_returned_cleared'", pd) == 1, "with the reason on the timeline")
+
     print("\n── invite from the campaign file ──")
     r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite")
     check(r.status_code == 409, f"no invite before the business showed interest ({r.status_code})")
@@ -261,42 +298,109 @@ with TestClient(entry.app) as c:
     form_mail = f"chef-{PID}@alpha-{DOM}"
     ex("update prospects set consent_email_at = now(), email_consent_address = $2 where id = $1::uuid", pa, form_mail)
     r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite/send")
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "email_off",
+          f"and the owner's switch 'E-Mail-Versand für Kampagnen' ({r.status_code})")
+    check(c.put(f"{API}/settings", json={"email_enabled": True}).status_code == 200, "the owner switches it on")
+    r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite/send")
     check(r.status_code == 503 and r.json()["detail"]["code"] == "mail_off",
           f"and a mail service ({r.status_code})")
+    check(qv("select invite_hash from prospects where id = $1::uuid", pa) is None, "a refused send makes no link")
     fake = FakeMail()
     use_mail(fake)
     try:
+        # The re-check right before the send (objection, consent address,
+        # block list), the same one every campaign e-mail passes.
+        import routes.campaign_routes as cr
+        real_sendable = cr._sendable
+        seen = []
+
+        async def refuse(pid, to):
+            seen.append((pid, to))
+            return False
+        cr._sendable = refuse
+        try:
+            r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite/send")
+        finally:
+            cr._sendable = real_sendable
+        check(r.status_code == 409 and r.json()["detail"]["code"] == "not_sendable" and not fake.sent
+              and seen == [(pa, form_mail)],
+              f"the send re-checks objection, consent and block list first ({r.status_code})")
+        check(qv("select invite_hash from prospects where id = $1::uuid", pa) is None, "and makes no link then")
         r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite/send")
+        sent = r.json()
+        r2 = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite/send", params={"replace": "true"})
     finally:
         no_mail()
-    check(r.status_code == 200 and r.json()["sent"] is True and r.json()["to"] == form_mail,
+    check(r.status_code == 200 and sent["sent"] is True and sent["to"] == form_mail,
           f"the invite is e-mailed ({r.status_code} {r.text[:120]})")
-    check(len(fake.sent) == 1 and fake.sent[0]["to"] == form_mail and r.json()["url"] in fake.sent[0]["text"]
+    check(len(fake.sent) == 1 and fake.sent[0]["to"] == form_mail and sent["url"] in fake.sent[0]["text"]
           and fake.sent[0].get("reply_to") == f"absender-{PID}@{DOM}",
           "to the consented address, with the link, Reply-To the campaign sender")
-    check("/v/" in fake.sent[0]["text"] and "€" not in fake.sent[0]["text"],
-          "with the objection link and without a price")
+    check("/v/" in fake.sent[0]["text"] and "€" not in fake.sent[0]["text"]
+          and "besprochen" not in fake.sent[0]["text"],
+          "with the objection link, without a price and without claiming a conversation")
+    check(r2.status_code == 409 and r2.json()["detail"]["code"] == "invite_recent" and len(fake.sent) == 1,
+          f"a second send right after is refused, even confirmed ({r2.status_code})")
+    mailed = sent["url"].split("invite=")[1]
+
+    # Copying the link while the mailed invite is open: the owner is asked
+    # first, and the mailed link keeps working until the owner confirms.
     r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite")
-    check(r.status_code == 200 and "/auth?invite=" in r.json()["url"], "'Einladungslink kopieren' makes a fresh link")
+    det = r.json().get("detail") if r.status_code == 409 else {}
+    check(r.status_code == 409 and det.get("code") == "invite_open" and det.get("expires_at"),
+          f"'Einladungslink kopieren' asks before replacing the open invite, with its end date ({r.status_code})")
+    check(c.get(f"/api/prospector-open/invite/{mailed}").status_code == 200, "the mailed link still works")
+    r = c.post(f"/api/prospector/{pa}/invite")
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "invite_open",
+          f"the Prospector drawer asks the same ({r.status_code})")
+    r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite", params={"replace": "true"})
+    check(r.status_code == 200 and "/auth?invite=" in r.json()["url"], "confirmed: a fresh link")
     token = r.json()["url"].split("invite=")[1]
+    check(c.get(f"/api/prospector-open/invite/{mailed}").status_code == 404, "and only then the mailed link stops")
+    check(c.get(f"/api/prospector-open/invite/{token}").status_code == 200, "the new one works")
+    rr = rec_of(c.get(f"{API}/{cid}").json(), pa)
+    check(rr["invite_expires_at"] and rr["invite_created_at"], "the file knows an invite is open (no row button)")
     p = q1("select invite_campaign_id::text as cid, invite_created_at from prospects where id = $1::uuid", pa)
     check(p["cid"] == cid and p["invite_created_at"], "the invite remembers its campaign and date")
     acts = c.portal.call(pg.fetch, "select outcome, body from prospect_activities where prospect_id = $1::uuid "
                          "and outcome in ('invite', 'invite_sent') order by created_at", pa)
     check(len(acts) >= 3 and all("campaign" in a["body"] or "K-" in a["body"] for a in acts),
           f"every invite is on the prospect's timeline with the campaign ({[a['body'][:40] for a in acts]})")
+    check(any("no longer works" in a["body"] for a in acts if a["outcome"] == "invite"),
+          "and the replacement says the open invite stopped")
     check(qv("select count(*) from campaign_events where recipient_id = $1::uuid and outcome in ('invite', 'invite_sent')",
              ra["id"]) == 2, "and in the campaign log (one sent, one copied)")
 
+    # A draft campaign that never wrote to the business: signing up must not
+    # count it there as a contact, an answer or a customer.
+    r = c.post(API, json={"name": f"Entwurf {PID}", "country": "AT", "prospect_ids": [pa]})
+    cid3 = r.json()["campaign"]["id"]
+
     print("\n── sign-up with the invite ──")
+    r = register(c, mail("alt"), invite=mailed)
+    check(r.status_code == 201 and r.json().get("invite_status") == "invalid"
+          and qv("select user_id from prospects where id = $1::uuid", pa) is None,
+          f"the replaced (mailed) link no longer links an account ({r.json().get('invite_status')})")
     ea = mail("alpha")
     r = register(c, ea, invite=token)
     check(r.status_code == 201 and r.json().get("invite_status") == "linked", f"signed up and linked ({r.status_code})")
     uid_a = r.json()["id"]
     p = q1("select user_id::text as u, status from prospects where id = $1::uuid", pa)
     check(p["u"] == uid_a and p["status"] == "customer", f"the prospect is linked and a customer ({p['status']})")
-    check(qv("select state from campaign_recipients where id = $1::uuid", ra["id"]) == "customer",
-          "its campaign row ends as customer")
+    row = q1("select state, replied_at from campaign_recipients where id = $1::uuid", ra["id"])
+    check(row["state"] == "customer" and row["replied_at"], "its row in the invite's campaign ends as customer")
+    for other_cid, what in ((cid2, "a finished campaign"), (cid3, "a draft")):
+        row = q1("select state, ended_reason, replied_at from campaign_recipients "
+                 "where campaign_id = $1::uuid and prospect_id = $2::uuid", other_cid, pa)
+        check(row["state"] == "ended" and row["ended_reason"] == "customer" and row["replied_at"] is None,
+              f"in {what} it only ends, without an answer ({dict(row)})")
+    login(c, owner)
+    f3 = c.get(f"{API}/{cid3}").json()["funnel"]
+    check(f3["customer"] == 0 and f3["answered"] == 0 and f3["contacted"] == 0,
+          f"the draft's funnel shows no contact, answer or customer ({f3})")
+    f1 = c.get(f"{API}/{cid}").json()["funnel"]
+    check(f1["customer"] == 1, f"the invite's campaign counts its customer ({f1})")
+    login(c, ea)
     h = q1("select campaign_id::text as cid, campaign_code, invite_created_at, demo_id::text as demo "
            "from account_handovers where user_id = $1::uuid", uid_a)
     demo_a = qv("select id::text from prospect_demos where prospect_id = $1::uuid", pa)
@@ -324,7 +428,9 @@ with TestClient(entry.app) as c:
     r = c.post("/api/auth/onboarding", json=onboarding_body(
         company_name=f"Malerei Alpha GmbH {PID}", address="Neue Gasse 7", postal_code="1100", city="Wien",
         phone="+43 1 555 0101", website="https://www.alpha-handover.example.com",
-        trades=["painting", "tiling"]))
+        trades=["painting", "tiling"],
+        # The phone is sent back unchanged but was not confirmed field by field.
+        prefill_confirmed=["address", "postal_code", "city", "country", "website", "company_name"]))
     check(r.status_code < 400, f"onboarding finished ({r.status_code} {r.text[:160]})")
     pro = q1("select p.id::text as id, p.enabled_trades, p.service_categories, p.website, p.vat_id, p.tax_number, "
              "p.bank_iban from pro_profiles p where p.user_id = $1::uuid", uid_a)
@@ -338,6 +444,8 @@ with TestClient(entry.app) as c:
     res = _json.loads(res) if isinstance(res, str) else res
     check(res["company_name"] == "edited" and res["address"] == "accepted" and res["website"] == "accepted",
           f"what the business did with each field is recorded ({res})")
+    check(res["phone"] == "unconfirmed", f"a field sent back without its confirmation is not 'accepted' ({res['phone']})")
+    check(res["changed_to"] == {"company_name": f"Malerei Alpha GmbH {PID}"}, "and the new value of an edited field")
     check(res["trades"]["pending"] == ["maler"] and res["trades"]["own"] == ["fliesen"], "and the trades")
     req = q1("select id::text as id, status, source, requested_trades, current_trades, licence_ref "
              "from trade_change_requests where pro_id = $1::uuid", pro["id"])
@@ -345,8 +453,17 @@ with TestClient(entry.app) as c:
           and sorted(req["requested_trades"]) == ["fliesen", "maler"] and list(req["current_trades"]) == ["fliesen"],
           f"a pending request from the invite in the approval flow ({req and dict(req)})")
     t = c.get("/api/profile/trades").json()
-    check(t["pending"] and t["pending"]["id"] == req["id"] and "maler" not in t["enabled"],
-          "the business sees it waiting")
+    check(t["pending"] and t["pending"]["id"] == req["id"] and "maler" not in t["enabled"]
+          and t["pending"]["source"] == "invite", "the business sees it waiting, marked as from the invite")
+    check("Prospector" not in (t["pending"]["note"] or "") and "Einladung" in (t["pending"]["note"] or ""),
+          f"in words for the business, without the internal tool ({t['pending']['note']})")
+    owner_id = qv("select id::text from users where email = $1", owner)
+    note = q1("select title, body, link_to from notifications where user_id = $1::uuid and kind = 'trade_request' "
+              "order by created_at desc limit 1", owner_id)
+    check(note and "Gewerk bestätigen" in note["title"] and "keine Kalkulation" in note["body"]
+          and note["link_to"] == "/admin?tab=trades", f"every admin is told at once ({note and dict(note)})")
+    check(qv("select count(*) from notifications where user_id = $1::uuid and kind = 'trade_request'", uid_a) == 0,
+          "the business itself gets no admin notice")
     r = c.post("/api/profile/trades/initial", json={"trades": ["maler"]})
     check(r.status_code == 409, f"and cannot switch it on itself ({r.status_code})")
     r = c.post(f"/api/admin/trade-requests/{req['id']}/decide", json={"approve": True})
@@ -381,10 +498,35 @@ with TestClient(entry.app) as c:
     check(c.get(f"/api/admin/users/{qv('select id::text from users where email = $1', other)}/handover")
           .json()["handover"] is None, "a business without an invite has no origin")
     check(c.get("/api/admin/users/not-a-uuid/handover").json()["handover"] is None, "a malformed id is no origin")
+    rra = rec_of(c.get(f"{API}/{cid}").json(), pa)
+    check(rra["handover"] and rra["handover"]["trade_status"] == "pending" and rra["handover"]["onboarded"],
+          f"the campaign file shows the account and its waiting trade ({rra['handover']})")
+    check(c.get(f"/api/admin/users/{uid_a}/handover").json()["linked_prospect"]["id"] == pa,
+          "the admin view also names the linked prospect")
     r = c.post(f"/api/admin/trade-requests/{req['id']}/decide", json={"approve": True})
     check(r.status_code == 200, f"the admin confirms the trade ({r.status_code})")
     en = qv("select enabled_trades from pro_profiles where id = $1::uuid", pro["id"])
     check(sorted(en) == ["fliesen", "maler"], f"now it is switched on ({en})")
+    told = q1("select title, body from notifications where user_id = $1::uuid and kind = 'trade_request' "
+              "order by created_at desc limit 1", uid_a)
+    check(told and told["title"] == "Gewerk bestätigt" and "aus Ihrer Einladung" in told["body"]
+          and "Antrag" not in told["body"], f"the business is told in words for an invite ({told and dict(told)})")
+
+    print("\n── the website: corrected or removed later in Settings ──")
+    login(c, ea)
+    r = c.patch("/api/profile/pro", json={"website": "kein web"})
+    check(r.status_code == 422, f"the same rule as at onboarding ({r.status_code})")
+    r = c.patch("/api/profile/pro", json={"website": "www.alpha-neu.example.com"})
+    check(r.status_code == 200 and r.json()["website"] == "www.alpha-neu.example.com", "the business corrects it")
+    login(c, other)
+    c.patch("/api/profile/pro", json={"website": "www.fremd.example.com"})
+    check(qv("select website from pro_profiles where user_id = $1::uuid", uid_a) == "www.alpha-neu.example.com",
+          "another business changes only its own (cross-tenant)")
+    login(c, ea)
+    r = c.patch("/api/profile/pro", json={"website": ""})
+    check(r.status_code == 200 and r.json()["website"] is None, "and can remove it")
+    c.patch("/api/profile/pro", json={"website": "www.alpha-neu.example.com"})
+    login(c, owner)
 
     print("\n── the purge keeps the linked prospect's demo ──")
     ex("update prospect_demos set delete_after = current_date - 5 where prospect_id = any($1::uuid[])", [pa, pz])
@@ -398,7 +540,16 @@ with TestClient(entry.app) as c:
           "the account still points at the demo")
     login(c, owner)
     ra2 = rec_of(c.get(f"{API}/{cid}").json(), pa)
-    check(ra2["demo_id"] == demo_a, "the campaign file still shows the customer's preview")
+    check(ra2["demo_id"] == demo_a and ra2["demo_kept"] is True and ra2["demo_until"] is None,
+          f"the campaign file still shows the customer's preview, kept and without a past end date "
+          f"({ra2['demo_kept']}, {ra2['demo_until']})")
+    c.cookies.clear()
+    r = c.get(f"/api/campaign-open/{ra2['code']}", params={"peek": "true"})
+    check(r.status_code == 200 and r.json()["demo"] is False and r.json()["valid_until"] is None,
+          f"the public page no longer offers it after its 60 days ({r.status_code} {r.text[:80]})")
+    check(c.get(f"/api/campaign-open/{ra2['code']}/demo").status_code in (404, 410),
+          "and its public demo link is closed")
+    login(c, owner)
 
     print("\n── an invite from the Prospector, without a campaign ──")
     pc = prospect(f"Malerei Gamma {PID}", category="werbetechnik")
@@ -414,6 +565,59 @@ with TestClient(entry.app) as c:
     check(list(pro_c["enabled_trades"]) == ["maler"]
           and qv("select count(*) from trade_change_requests where pro_id = $1::uuid", pro_c["id"]) == 0,
           "a trade the business picked itself is switched on as usual")
+
+    print("\n── the first trade choice in Settings cannot skip the admin ──")
+    pe = prospect(f"Malerei Epsilon {PID}", postal="1200")
+    login(c, owner)
+    tok_e = c.post(f"/api/prospector/{pe}/invite").json()["url"].split("invite=")[1]
+    ee = mail("epsilon")
+    r = register(c, ee, invite=tok_e)
+    uid_e = r.json()["id"]
+    r = c.post("/api/auth/onboarding", json=onboarding_body(company_name=f"Malerei Epsilon {PID}", trades=[]))
+    check(r.status_code < 400, f"onboarding without a trade ({r.status_code} {r.text[:120]})")
+    pro_e = q1("select id::text as id, enabled_trades from pro_profiles where user_id = $1::uuid", uid_e)
+    check(pro_e["enabled_trades"] is None, "no trade chosen yet")
+    n_before = qv("select count(*) from notifications where user_id = $1::uuid and kind = 'trade_request'", owner_id)
+    r = c.post("/api/profile/trades/initial", json={"trades": ["maler", "fliesen"]})
+    check(r.status_code == 200 and r.json()["enabled"] == ["fliesen"] and r.json()["pending"]
+          and r.json()["pending"]["source"] == "invite",
+          f"the invite's trade goes to the admin, the own one is on ({r.status_code} {r.text[:160]})")
+    req_e = q1("select requested_trades, current_trades from trade_change_requests where pro_id = $1::uuid "
+               "and source = 'invite' and status = 'pending'", pro_e["id"])
+    check(req_e and sorted(req_e["requested_trades"]) == ["fliesen", "maler"], "as a request from the invite")
+    check(qv("select count(*) from notifications where user_id = $1::uuid and kind = 'trade_request'", owner_id)
+          == n_before + 1, "and the admins are told")
+    check(c.post("/api/profile/trades/initial", json={"trades": ["maler"]}).status_code == 409,
+          "a second first choice is refused")
+
+    print("\n── GDPR: export, erasure of the prospect, erasure of the account ──")
+    from repositories import privacy
+    data = c.portal.call(privacy.export, {"id": uid_a})["data"]
+    hx = data.get("account_handover") or []
+    as_dict = (lambda v: __import__("json").loads(v) if isinstance(v, str) else (v or {}))
+    check(len(hx) == 1 and as_dict(hx[0]["prefill"]).get("company_name") == f"Malerei Alpha {PID}"
+          and as_dict(hx[0]["result"]).get("address") == "accepted",
+          f"the Art. 15 export holds the pre-fill and what was done with it ({str(hx)[:160]})")
+    check(not c.portal.call(privacy.export, {"id": qv("select id::text from users where email = $1", other)})
+          ["data"].get("account_handover"), "another account's export does not (cross-tenant)")
+    login(c, owner)
+    r = c.request("DELETE", f"/api/prospector/{pe}", json={"reason": "Löschung auf Wunsch (Test)"})
+    check(r.status_code == 200, f"the prospect is erased (Art. 17) ({r.status_code} {r.text[:120]})")
+    h = q1("select prefill, prospect_ref, prospect_id from account_handovers where user_id = $1::uuid", uid_e)
+    pre = h["prefill"] if isinstance(h["prefill"], dict) else __import__("json").loads(h["prefill"])
+    check(pre == {} and h["prospect_ref"] is None and h["prospect_id"] is None,
+          f"the pre-fill copied from it goes with it ({pre}, {h['prospect_ref']})")
+    check(qv("select count(*) from account_handovers where user_id = $1::uuid", uid_a) == 1,
+          "another account's handover is untouched")
+    ex("update pro_profiles set website = 'www.gamma.example.com' where user_id = $1::uuid", uid_c)
+    ex("update users set deletion_scheduled_for = now() - interval '1 minute' where id = $1::uuid", uid_c)
+    out = c.portal.call(privacy.purge_due)
+    check(uid_c in out["user_ids"], f"the account is erased ({out})")
+    check(qv("select count(*) from account_handovers where user_id = $1::uuid", uid_c) == 0,
+          "its handover row goes (the users row is only anonymised, so no cascade would)")
+    check(qv("select website from pro_profiles where user_id = $1::uuid", uid_c) is None, "and its website")
+    check(qv("select count(*) from account_handovers where user_id = $1::uuid", uid_a) == 1,
+          "other accounts keep theirs")
 
 print("\n" + ("ALL OK" if not fails else f"{len(fails)} FAILED"))
 sys.exit(1 if fails else 0)
