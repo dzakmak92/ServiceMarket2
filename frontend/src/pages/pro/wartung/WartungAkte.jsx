@@ -5,7 +5,7 @@ import {
   Pause, Play, ExternalLink,
 } from 'lucide-react';
 import api from '../../../api/client';
-import { openContractPdf } from '../../../utils/openPdf';
+import ContractPdfButton from './ContractPdfButton';
 import StoredImage from '../../../components/StoredImage';
 import { fmtNum } from '../../../utils/money';
 import { Box, KV, Tag, Btn, LINE } from '../arbeit/ui';
@@ -78,10 +78,8 @@ export default function WartungAkte({
             <button type="button" onClick={onEdit} className={btnSec} style={{ border: '1px solid #9c8866' }} data-testid="contract-edit">
               <Pencil size={17} aria-hidden="true" />{t('rsw_edit_long')}
             </button>
-            <button type="button" onClick={() => openContractPdf(c.id).catch(() => {})} className={btnSec}
-                    style={{ border: '1px solid #9c8866' }} data-testid="contract-overview-pdf">
-              <FileText size={17} aria-hidden="true" />{t('w3d_contract_pdf')}
-            </button>
+            <ContractPdfButton id={c.id} t={t} label={t('w3d_contract_pdf')} className={btnSec}
+                               style={{ border: '1px solid #9c8866' }} />
             {first && (
               <Btn as={Link} primary to={billHref(first)} data-testid="contract-bill">
                 <Receipt size={17} aria-hidden="true" />{t('rsw_bill_visit', { n: first.n })}
