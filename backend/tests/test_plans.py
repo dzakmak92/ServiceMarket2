@@ -281,7 +281,17 @@ def test_catalogue_shape_comes_from_the_file():
         src = items[s["key"]]
         assert s["name"] == src["name"] and s["price"] == src["price"]
         assert s["term"] == src.get("term") and s["unit"] == src.get("unit")
-        assert s["includes"] == src.get("includes", []) and s["excludes"] == src.get("excludes", [])
+        # Entries are texts or {text, status}; those marked "geplant" are left out.
+        def shown(entries):
+            return [e if isinstance(e, str) else e["text"] for e in entries or []
+                    if isinstance(e, str) or not str(e.get("status", "")).lower().startswith("geplant")]
+        assert s["includes"] == shown(src.get("includes")) and s["excludes"] == shown(src.get("excludes"))
+
+
+def test_team_shows_no_staff_or_logins_until_they_exist():
+    team = next(i for i in plan_catalog.shape(_catalogue()) if i["key"] == "team")
+    assert any("Projekte" in x for x in team["includes"])
+    assert not any("Mitarbeiter anlegen" in x or "Logins" in x for x in team["includes"])
 
 
 def test_planned_items_and_entries_are_never_shown():

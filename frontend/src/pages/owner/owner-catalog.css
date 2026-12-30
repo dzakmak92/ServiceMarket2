@@ -164,6 +164,9 @@
 .okat .kincl { list-style: none; margin: 0; padding: 0; border: 1px solid var(--d-line); border-radius: var(--d-r-m); }
 .okat .kincl li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px 6px 10px; border-top: 1px solid var(--d-line); font-size: 12.5px; line-height: 17px; }
 .okat .kincl li:first-child { border-top: 0; }
+.okat .kincl li.planned { color: var(--d-ink-2); }
+.okat .kincl li.planned svg { opacity: .45; }
+.okat .kincl .kplan { font-style: normal; color: var(--amber-deep, #8a5a12); }
 .okat .kincl li svg { flex: none; margin-top: 1px; color: var(--d-ok); }
 .okat .kincl.no li { color: var(--d-ink-2); }
 .okat .kincl.no li svg { color: var(--d-bad); }
