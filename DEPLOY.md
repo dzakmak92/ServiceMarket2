@@ -123,7 +123,58 @@ step's name and context, listed under `failures` in the response, and the
 response is **500** — so a broken night shows as a failed cron invocation
 rather than a green one. An account whose deletion had to be postponed
 (its files could not be erased) counts as a failure too. Nothing alerts on
-that yet — see "Error tracking" below.
+that yet — see "Error tracking" below. Since migration 098 the run also
+deletes held website enquiries that are due (see "Plans, trial and
+paywalls"); the response counts them as `held_enquiries_deleted`.
+
+## Plans, trial and paywalls
+
+Migration **098** (`098_plans_trial.sql`) gives every business a plan
+(`pro_profiles.plan`: `explorer` = the trial, `solo`, `team`, `solo_plus`,
+`team_plus`), a status (`trial`, `active`, `ended`) and a trial end. Apply it
+like any other migration (`python backend/tools/migrate.py`).
+
+- **Existing businesses** start a 30-day trial on the day 098 runs. A new
+  sign-up's trial runs 30 days from its account's creation. `plan_tier` is
+  kept equal to `plan` by a trigger, so older code reading it stays right.
+- **The rules** are in one module, `backend/services/plans.py` (unit tested
+  in `tests/test_plans.py`); `services/plan_guard.py` loads the stored plan
+  and the counts. Trial: everything Team has plus the website widget, at
+  most 10 per business each of Kalkulationen, Angebote (a quote with its
+  versions counts once), Aufträge, Projekte, Rechnungen (Storno never
+  counts), Wartungsverträge, Ausgaben and Anfragen. The 11th answers
+  **402** `{code: "plan_limit", section, limit, used}`. Solo has no projects
+  (`plan_feature`), Team adds projects, the Plus plans add the widget.
+- **After the trial without a plan** the account is read-only: one
+  dependency on every mounted router (`plan_guard.gate`, wired in
+  `api/index.py`) answers 402 `plan_required` to every mutating tenant call
+  except the routes listed in `plans.NEVER_LIMITED` (customers, Storno,
+  payments, reminders, sending existing documents, settings, uploads,
+  notifications, the GDPR and export routes, the plan request). Reading and
+  exporting always work. A new route is refused until it is either in that
+  list or deliberately allowed: `tests/test_plans_db.py` walks every
+  mounted route.
+- **Website enquiries** the plan does not take (past the trial's 10, after
+  the trial without a plan, on a plan without the widget) are accepted with
+  the normal success answer and stored in `held_enquiries`: no customer, no
+  job, nothing in lists or searches. The business sees only "N weitere
+  Anfragen warten – Plan wählen" and a notification without the enquirer's
+  details. Activating any plan writes them as leads at once. The nightly
+  purge deletes them 30 days after the trial or plan ended without a plan
+  (on a plan without the widget: 30 days after each came in).
+- **Admins are never limited**: `role = 'admin'` and the verified
+  `ADMIN_EMAILS` addresses, the owner's included.
+- **Prices and plan names** shown on "Plan wählen" (`/billing`) come only
+  from the owner catalogue (`backend/data/owner_catalog.json` with the
+  "Mein Katalog" overrides of migration 092); items whose status says
+  "geplant" are not shown. "Plan anfragen" stores a request
+  (`plan_requests`) and notifies the admins in the app, and by mail when a
+  mailer is configured. Nothing is charged by the app.
+- **Admin → Pläne** lists every business with plan, status, trial end,
+  usage and held enquiries; activates a plan, extends a trial by N days (not
+  while a plan is active), ends a plan, and marks requests done. Each action
+  is recorded in `plan_events` (who, when, what). Ending or downgrading
+  never deletes data.
 
 ## 2b · The custom domain
 
