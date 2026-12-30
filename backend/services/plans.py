@@ -10,7 +10,8 @@ names, prices, terms and includes/excludes are read from the catalogue by
 services/plan_catalog.py, never written here. What is fixed here is the
 behaviour the owner decided for go-live package P5:
 
-* explorer (the trial): 30 days from sign-up, everything in Team plus the
+* explorer (the trial): 30 days from setting up the business (onboarding
+  makes its profile), everything in Team plus the
   website widget, at most 10 existing documents per section.
 * solo: no Projekte, no team features, no widget.
 * team: solo plus Projekte and team features, no widget.
@@ -73,6 +74,18 @@ MATRIX: dict[str, dict] = {
 SECTION_FEATURE = {"projekte": "projects"}
 
 
+def job_section(mode: Optional[str], enquiry: bool, visit: bool) -> Optional[str]:
+    """The one section a job is counted in. A Wartung visit (made by its
+    contract) in none; a project in Projekte, however it was made; an
+    incoming or captured enquiry in Anfragen; every other job, whatever its
+    mode says, in Aufträge."""
+    if visit:
+        return None
+    if mode == "project":
+        return "projekte"
+    return "anfragen" if enquiry else "auftraege"
+
+
 def plans_with(feature: str) -> list[str]:
     """The paid plans that include a feature, in catalogue order."""
     return [p for p in PAID_PLANS if MATRIX[p][feature]]
@@ -98,6 +111,9 @@ class Effective:
     unlimited: bool                   # an admin
     days_left: Optional[int]          # trial only
     ended_since: Optional[datetime]   # when the trial or plan ended
+    # "trial" when what ended was the trial, "plan" when it was a paid plan
+    # (an admin ended it); None while nothing has ended.
+    ended_kind: Optional[str] = None
 
     def feature(self, name: str) -> bool:
         if self.unlimited:
@@ -134,10 +150,13 @@ def effective(state: State, now: datetime) -> Effective:
                          if end is not None else TRIAL_DAYS)
     elif status == "ended":
         ended_since = state.ended_at or state.trial_ends_at
+    ended_kind = None
+    if status == "ended":
+        ended_kind = "plan" if plan in PAID_PLANS else "trial"
     return Effective(plan=plan, status=status,
                      read_only=(status == "ended" and not state.admin),
                      unlimited=bool(state.admin), days_left=days_left,
-                     ended_since=ended_since)
+                     ended_since=ended_since, ended_kind=ended_kind)
 
 
 # ── decisions ──────────────────────────────────────────────────────────
@@ -150,6 +169,7 @@ class Refusal:
     feature: Optional[str] = None
     limit: Optional[int] = None
     used: Optional[int] = None
+    ended: Optional[str] = None   # plan_required: "trial" or "plan" (Effective.ended_kind)
 
     def body(self) -> dict:
         out: dict = {"code": self.code, "detail": message_de(self), "plan_page": "/billing"}
@@ -162,6 +182,8 @@ class Refusal:
             out["limit"] = self.limit
         if self.used is not None:
             out["used"] = self.used
+        if self.ended is not None:
+            out["ended"] = self.ended
         return out
 
 
@@ -174,7 +196,8 @@ def message_de(r: Refusal) -> str:
         label = FEATURE_LABELS_DE.get(r.feature or "", r.feature or "")
         verb = "ist" if r.feature == "widget" else "sind"
         return f"{label} {verb} in Ihrem Plan nicht enthalten."
-    return ("Ihre Testphase ist beendet. Sie können alles ansehen und exportieren; "
+    what = "Ihr Plan ist beendet" if r.ended == "plan" else "Ihre Testphase ist beendet"
+    return (f"{what}. Sie können alles ansehen und exportieren; "
             "zum Anlegen und Bearbeiten wählen Sie einen Plan.")
 
 
@@ -185,7 +208,7 @@ def can_create(eff: Effective, section: str, used: int) -> Optional[Refusal]:
     if eff.unlimited:
         return None
     if eff.read_only:
-        return Refusal("plan_required", section=section)
+        return Refusal("plan_required", section=section, ended=eff.ended_kind)
     feat = SECTION_FEATURE.get(section)
     if feat and not eff.feature(feat):
         return Refusal("plan_feature", section=section, feature=feat)
@@ -202,7 +225,7 @@ def can_use(eff: Effective, feature: str) -> Optional[Refusal]:
     if eff.unlimited:
         return None
     if eff.read_only:
-        return Refusal("plan_required", feature=feature)
+        return Refusal("plan_required", feature=feature, ended=eff.ended_kind)
     return None if eff.feature(feature) else Refusal("plan_feature", feature=feature)
 
 
@@ -229,19 +252,14 @@ def releases_on(old: Effective, new: Effective) -> bool:
 
 def held_purge_due(eff: Effective, held_at: datetime, now: datetime) -> bool:
     """A held enquiry is deleted when its business has had no plan for
-    HELD_PURGE_DAYS since its trial (or plan) ended. On a paid plan without
-    the widget nothing is ever released by itself, so a held enquiry is
-    deleted HELD_PURGE_DAYS after it came in (data minimisation; activating
-    a plan with the widget before then releases it). Never for an admin's
-    business and never during the trial."""
-    if eff.unlimited:
+    HELD_PURGE_DAYS since its trial (or plan) ended: the owner's rule, and
+    the only one. Never on an active plan (one without the widget keeps them
+    until a plan with it releases them, or until that plan ends and the
+    rule above applies), never during the trial, never for an admin."""
+    if eff.unlimited or eff.status != "ended":
         return False
-    if eff.status == "ended":
-        since = eff.ended_since or held_at
-        return now - since >= timedelta(days=HELD_PURGE_DAYS)
-    if eff.status == "active" and not eff.feature("widget"):
-        return now - held_at >= timedelta(days=HELD_PURGE_DAYS)
-    return False
+    since = eff.ended_since or held_at
+    return now - since >= timedelta(days=HELD_PURGE_DAYS)
 
 
 def usage(eff: Effective, counts: dict) -> dict:
@@ -354,7 +372,7 @@ def can_mutate(eff: Effective, method: str, path: str) -> Optional[Refusal]:
         return None
     if route_allowed_when_read_only(method, path):
         return None
-    return Refusal("plan_required")
+    return Refusal("plan_required", ended=eff.ended_kind)
 
 
 # Job-scoped routes that write to the job itself: on a project they need the

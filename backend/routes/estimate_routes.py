@@ -929,6 +929,15 @@ async def calibrate(user: dict = Depends(get_current_user)):
 @router.post("/quote", status_code=201)
 async def estimate_to_quote(body: EstimateToQuoteIn,
                             user: dict = Depends(get_current_user)):
+    """See _estimate_to_quote. A quote is a new Angebot; without a job named, the job
+    made for it is a new Auftrag too (services/plans.job_section)."""
+    pro_id = await require_pro_id(user)
+    async with plan_guard.creating(user, pro_id, "angebote",
+                                   None if body.job_id else "auftraege"):
+        return await _estimate_to_quote(body, pro_id)
+
+
+async def _estimate_to_quote(body: EstimateToQuoteIn, pro_id: str):
     """Turn an estimate into a real quote on a job.
 
     The estimate's notes become the quote's assumptions, in full. They are the
@@ -944,8 +953,6 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     assumptions are written in it — the quote is the document, and the document
     has one language.
     """
-    pro_id = await require_pro_id(user)
-    await plan_guard.require_create(user, pro_id, "angebote")
     tiers = ("basic", "standard", "premium") if body.all_tiers else (body.tier,)
     try:
         results = {t: _stamp_job(catalogue_ui.localise_estimate(
@@ -1089,6 +1096,15 @@ async def _price_positions(pro_id: str, body) -> tuple[list, list, list]:
 @router.post("/quote/multi", status_code=201)
 async def multi_position_quote(body: MultiQuoteIn,
                                user: dict = Depends(get_current_user)):
+    """See _multi_position_quote. A quote is a new Angebot; without a job named, the job
+    made for it is a new Auftrag too (services/plans.job_section)."""
+    pro_id = await require_pro_id(user)
+    async with plan_guard.creating(user, pro_id, "angebote",
+                                   None if body.job_id else "auftraege"):
+        return await _multi_position_quote(body, pro_id)
+
+
+async def _multi_position_quote(body: MultiQuoteIn, pro_id: str):
     """Several priced positions, one quote.
 
     Each position is estimated on its own — same arithmetic, same catalogue,
@@ -1108,8 +1124,6 @@ async def multi_position_quote(body: MultiQuoteIn,
     that is 90 % solid and 10 % guesswork is a quote with guesswork in it, and
     averaging would hide exactly the position that needs the site visit.
     """
-    pro_id = await require_pro_id(user)
-    await plan_guard.require_create(user, pro_id, "angebote")
     if not body.positions:
         raise HTTPException(400, "at least one position is required")
 

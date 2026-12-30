@@ -200,9 +200,10 @@ def test_held_purge_timing():
     assert plans.held_purge_due(eff("team", "ended", ended=NOW - 31 * DAY), held, NOW)
     # A plan with the widget holds nothing, so nothing is due.
     assert not plans.held_purge_due(eff("team_plus", "active"), held, NOW)
-    # A plan without the widget: 30 days after the enquiry came in.
-    assert not plans.held_purge_due(eff("solo", "active"), NOW - 29 * DAY, NOW)
-    assert plans.held_purge_due(eff("solo", "active"), NOW - 30 * DAY, NOW)
+    # A plan without the widget keeps them, however old: only a business
+    # without a plan loses its held enquiries (the owner's rule).
+    for plan in plans.PAID_PLANS:
+        assert not plans.held_purge_due(eff(plan, "active"), NOW - 365 * DAY, NOW)
     # An admin's business: never.
     assert not plans.held_purge_due(eff(ends=NOW - 90 * DAY, admin=True), held, NOW)
 
@@ -228,7 +229,8 @@ def test_creating_and_editing_is_refused_when_read_only(key):
     method, path = key.split(" ", 1)
     r = plans.can_mutate(ENDED, method, path)
     assert r is not None and r.code == "plan_required"
-    assert r.body() == {"code": "plan_required", "detail": plans.message_de(r), "plan_page": "/billing"}
+    assert r.body() == {"code": "plan_required", "detail": plans.message_de(r), "plan_page": "/billing",
+                        "ended": "trial"}
     # In the trial, on a paid plan, or as an admin: the gate lets it through.
     assert plans.can_mutate(eff(), method, path) is None
     assert plans.can_mutate(eff("solo", "active"), method, path) is None
@@ -343,3 +345,46 @@ def test_held_estimate_survives_the_round_trip():
     again = web_leads._estimate_row("p", "j", stored)
     assert again == direct
     assert web_leads._estimate_min(None) is None and web_leads._job_min(None) is None
+
+
+# ── which section a job is counted in ──────────────────────────────────
+
+@pytest.mark.parametrize("mode,enquiry,visit,want", [
+    ("simple", False, False, "auftraege"),
+    ("simple", True, False, "anfragen"),
+    ("project", False, False, "projekte"),
+    ("project", True, False, "projekte"),        # "Neues Projekt" via the capture form
+    ("recurring", False, False, "auftraege"),    # captured as recurring, no contract
+    ("recurring", True, False, "anfragen"),
+    ("recurring", False, True, None),            # a Wartung visit
+    ("simple", False, True, None),
+    (None, False, False, "auftraege"),
+])
+def test_job_section(mode, enquiry, visit, want):
+    assert plans.job_section(mode, enquiry, visit) == want
+
+
+def test_job_sections_are_sections():
+    for mode in ("simple", "project", "recurring"):
+        for enquiry in (False, True):
+            got = plans.job_section(mode, enquiry, False)
+            assert got in plans.SECTIONS
+
+
+# ── what ended: the trial or a paid plan ───────────────────────────────
+
+def test_ended_kind_and_wording():
+    assert eff().ended_kind is None
+    assert eff("solo", "active").ended_kind is None
+    trial = eff(ends=NOW - DAY)
+    assert trial.ended_kind == "trial"
+    paid = eff("team", "ended", ended=NOW - DAY)
+    assert paid.ended_kind == "plan"
+    assert eff("explorer", "ended", ended=NOW - DAY).ended_kind == "trial"
+    r_trial = plans.can_create(trial, "angebote", 0)
+    r_paid = plans.can_create(paid, "angebote", 0)
+    assert r_trial.body()["ended"] == "trial" and "Testphase" in r_trial.body()["detail"]
+    assert r_paid.body()["ended"] == "plan" and "Ihr Plan ist beendet" in r_paid.body()["detail"]
+    assert "Testphase" not in r_paid.body()["detail"]
+    assert plans.can_mutate(paid, "POST", "/api/jobs").ended == "plan"
+    assert plans.can_use(paid, "widget").ended == "plan"

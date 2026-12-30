@@ -15,7 +15,7 @@ from pydantic import BaseModel, EmailStr, Field
 from auth import get_current_user
 from db import pg
 from repositories import jobs as repo
-from services import plan_guard
+from services import plan_guard, plans
 from routes._pro import require_pro_id
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -281,11 +281,11 @@ async def set_schedule(job_id: str, body: SchedulePatch,
 async def create_job(body: JobIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     # A project counts as a Projekt (and needs a plan with Projekte); any
-    # other job the business creates is an Auftrag (services/plans.py).
-    await plan_guard.require_create(user, pro_id,
-                                    "projekte" if body.mode == "project" else "auftraege")
+    # other job the business creates is an Auftrag (services/plans.job_section).
     try:
-        return await repo.create(pro_id, body.model_dump(exclude_none=True))
+        async with plan_guard.creating(user, pro_id,
+                                       plans.job_section(body.mode, False, False)):
+            return await repo.create(pro_id, body.model_dump(exclude_none=True))
     except ValueError as exc:
         raise HTTPException(400, str(exc))
 
@@ -293,10 +293,13 @@ async def create_job(body: JobIn, user: dict = Depends(get_current_user)):
 @router.post("/from-lead", status_code=201)
 async def create_from_lead(body: LeadIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    await plan_guard.require_create(user, pro_id, "anfragen")
     payload = body.model_dump(exclude_none=True)
+    # A captured enquiry is an Anfrage; captured as a project ("Neues
+    # Projekt" opens this form) it is a Projekt and needs a plan with them.
     try:
-        return await repo.create_from_lead(pro_id, payload)
+        async with plan_guard.creating(user, pro_id,
+                                       plans.job_section(body.mode, True, False)):
+            return await repo.create_from_lead(pro_id, payload)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
 
@@ -328,11 +331,10 @@ async def update_job(job_id: str, body: JobPatch, user: dict = Depends(get_curre
     """
     pro_id = await require_pro_id(user)
     patch = body.model_dump(exclude_none=True)
-    if patch.get("mode") == "project":
-        # Turning a job into a project makes a Projekt: the plan decides.
-        current = await repo.get(pro_id, job_id)
-        if current and current.get("mode") != "project":
-            await plan_guard.require_create(user, pro_id, "projekte")
+    # A new mode can move the job into another section (a job made a
+    # project is a new Projekt, a project made a plain job a new Auftrag):
+    # the plan decides, under the same lock as creating one.
+    joins = await plan_guard.job_section(pro_id, job_id, patch.get("mode"))
 
     if "scheduled_start" in patch or "scheduled_end" in patch:
         current = await repo.get(pro_id, job_id)
@@ -349,7 +351,8 @@ async def update_job(job_id: str, body: JobPatch, user: dict = Depends(get_curre
             raise HTTPException(400, "scheduled_end must be after scheduled_start")
 
     try:
-        job = await repo.update(pro_id, job_id, patch)
+        async with plan_guard.creating(user, pro_id, joins):
+            job = await repo.update(pro_id, job_id, patch)
     except repo.CustomerLocked as exc:
         raise HTTPException(409, str(exc)) from exc
     except LookupError as exc:

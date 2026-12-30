@@ -1239,6 +1239,35 @@ async def _open_draft(pro_id: str, job_id: str, invoice_type: str) -> Optional[d
         "order by created_at desc limit 1", pro_id, job_id, invoice_type)
 
 
+async def _invoice_type_for(job_id: str, invoice_type: str) -> tuple[str, bool]:
+    """The type a draft asked for on this job really gets, and whether the
+    contract is already on a live full or final invoice."""
+    live = {r["type"] for r in await pg.fetch(
+        "select distinct type::text as type from invoices where job_id = $1 "
+        "and status <> 'draft' and cancelled_at is null and type <> 'storno'", job_id)}
+    settled = bool(live & {"standard", "schluss"})
+    if invoice_type == "standard" and "abschlag" in live and not settled:
+        invoice_type = "schluss"
+    if invoice_type == "schluss" and settled:
+        # The contract is already on a final or full invoice. What is left —
+        # a Nachtrag approved afterwards — is billed on its own, and must not
+        # deduct the Abschläge a second time.
+        invoice_type = "standard"
+    return invoice_type, settled
+
+
+async def open_draft_for_job(pro_id: str, job_id: str, invoice_type: str) -> bool:
+    """Whether draft_invoice_from_job would hand back an open draft rather
+    than make a new one (the plan counts only new Rechnungen)."""
+    if invoice_type == "abschlag":
+        return False
+    try:
+        resolved, _ = await _invoice_type_for(job_id, invoice_type)
+        return bool(await _open_draft(pro_id, job_id, resolved))
+    except Exception:  # noqa: BLE001 — a malformed id: the draft route answers it
+        return False
+
+
 async def recurring_contract_of(pro_id: str, job: dict) -> Optional[dict]:
     if not job.get("recurring_contract_id"):
         return None
@@ -1299,17 +1328,7 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
         raise ValueError(
             "Eine Abschlagsrechnung wird über einen Betrag oder Prozentsatz "
             "erstellt, nicht aus allen Positionen.")
-    live = {r["type"] for r in await pg.fetch(
-        "select distinct type::text as type from invoices where job_id = $1 "
-        "and status <> 'draft' and cancelled_at is null and type <> 'storno'", job_id)}
-    settled = bool(live & {"standard", "schluss"})
-    if invoice_type == "standard" and "abschlag" in live and not settled:
-        invoice_type = "schluss"
-    if invoice_type == "schluss" and settled:
-        # The contract is already on a final or full invoice. What is left —
-        # a Nachtrag approved afterwards — is billed on its own, and must not
-        # deduct the Abschläge a second time.
-        invoice_type = "standard"
+    invoice_type, settled = await _invoice_type_for(job_id, invoice_type)
 
     existing = await _open_draft(pro_id, job_id, invoice_type)
     if existing:
