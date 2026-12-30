@@ -132,6 +132,15 @@ def test_a_job_that_overruns_its_budget_is_stopped_and_reported(client, jobs, mo
     assert body["seconds"] < 2, "stopped at its budget, not after the job's own time"
 
 
+def test_a_jobs_own_timeout_is_a_failure_not_a_budget_overrun(client, jobs, monkeypatch):
+    async def connect_timeout(_budget):
+        raise asyncio.TimeoutError()
+    _replace(monkeypatch, "quote_expiry", connect_timeout)
+    body = client.get("/api/cron/quote_expiry", headers=AUTH).json()
+    assert body["ok"] is False and "timed_out" not in body
+    assert body["error"].startswith("TimeoutError")
+
+
 def test_postponed_erasure_fails_the_erasure_job(client, jobs, monkeypatch):
     _replace(monkeypatch, "erasure", _ok({"deleted": 0, "postponed": [{"user_id": "u1"}]}))
     r = client.get("/api/cron/erasure", headers=AUTH)

@@ -225,16 +225,25 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     started = monotonic()
     report: dict = {"job": name, "ok": True, "budget_s": round(budget, 1)}
     try:
-        result = await asyncio.wait_for(job.run(budget), timeout=budget)
-    except asyncio.TimeoutError:
-        log.error("cron: job %s stopped after its %.1f s budget", name, budget)
-        report.update(ok=False, timed_out=True, result={},
-                      error=f"stopped after its {budget:.1f} s budget")
+        try:
+            result = await asyncio.wait_for(job.run(budget), timeout=budget)
+        except asyncio.TimeoutError:
+            # The job's own timeout (a connect timeout, say) is an ordinary
+            # failure; only the budget running out is reported as one.
+            if monotonic() - started < budget - 0.05:
+                raise
+            log.error("cron: job %s stopped after its %.1f s budget", name, budget)
+            report.update(ok=False, timed_out=True, result={},
+                          error=f"stopped after its {budget:.1f} s budget")
+            result = None
     except Exception as exc:  # noqa: BLE001 — recorded, reported to the caller
         log.exception("cron: job %s failed", name)
         report.update(ok=False, result={},
                       error=_scrub(f"{type(exc).__name__}: {exc}")[:300])
     else:
+        if report.get("timed_out"):
+            report["seconds"] = round(monotonic() - started, 3)
+            return report
         result = result if isinstance(result, dict) else {}
         report["result"] = result
         problem = _job_failure(job, result)
