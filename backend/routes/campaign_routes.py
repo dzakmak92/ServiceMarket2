@@ -962,6 +962,15 @@ async def _fill(r: dict, template: dict, site: str, settings: dict, prices: dict
             "url": values["demo_url"], "objection_url": cmp.objection_url(site, r["code"])}
 
 
+def _unsubscribe(filled: dict) -> dict:
+    """List-Unsubscribe for a campaign e-mail (marketing, so it belongs
+    here, unlike on a document): the recipient's objection page, the same
+    link the footer carries. A URL only, no List-Unsubscribe-Post: the
+    objection page asks before it erases, which a one-click POST may not."""
+    url = filled.get("objection_url")
+    return {"List-Unsubscribe": f"<{url}>"} if url else {}
+
+
 @router.get("/{cid}/preview")
 async def preview(cid: str, request: Request, rid: str, template_id: str, _: dict = Depends(require_admin)):
     await _campaign(cid)
@@ -1326,7 +1335,7 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 f = await _fill(r, await _template(u["tid"]), site, settings, prices)
                 status = await mailer.send_status(
                     to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
-                    reply_to=reply_to, idempotency_key=u["id"])
+                    reply_to=reply_to, idempotency_key=u["id"], headers=_unsubscribe(f))
                 if await _finish_claim(u["id"], status, c, r, u["step_n"], f["subject"] or c["name"]):
                     sent += 1
                     if progress is not None:
@@ -1363,7 +1372,7 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 try:
                     status = await mailer.send_status(
                         to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
-                        reply_to=reply_to, idempotency_key=claim)
+                        reply_to=reply_to, idempotency_key=claim, headers=_unsubscribe(f))
                 except Exception:  # noqa: BLE001 — it may have gone out
                     logger.exception("campaign e-mail failed")
                     status = mailer.UNCLEAR

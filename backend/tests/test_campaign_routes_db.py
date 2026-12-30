@@ -406,6 +406,10 @@ with TestClient(entry.app) as c:
         m = slow.sent[0] if slow.sent else {}
         check(m.get("to") == form_mail, f"it goes to the consented address, not the stored one ({m.get('to')})")
         check(m.get("reply_to") == SENDER_MAIL, "replies go to the sender from the settings")
+        lu = (m.get("headers") or {}).get("List-Unsubscribe") or ""
+        check(lu.startswith("<") and lu.endswith(">") and "/v/" in lu and lu.endswith("/stop>")
+              and lu[1:-1] in m.get("text", ""),
+              f"List-Unsubscribe names the objection link the footer carries ({lu})")
         rows = q("select outcome from campaign_events where kind = 'email_sent' and recipient_id = $1::uuid", ra["id"])
         check([x["outcome"] for x in rows] == ["sent"], f"one event, marked sent ({rows})")
         res = c.portal.call(cr.tick)
@@ -566,6 +570,8 @@ with TestClient(entry.app) as c:
     keys = sorted(m.get("idempotency_key") for m in ok.sent)
     check(keys == sorted(x["id"] for x in rows) and res["sent"] == 2,
           f"with one, the unclear sends are retried under their own keys ({keys})")
+    check(all((m.get("headers") or {}).get("List-Unsubscribe", "").endswith("/stop>") for m in ok.sent),
+          "a retried campaign e-mail carries List-Unsubscribe too")
     rows2 = q("select outcome from campaign_events where campaign_id = $1::uuid and kind = 'email_sent'", cid3)
     check(sorted(x["outcome"] for x in rows2) == ["sent", "sent"], f"and marked sent, once each ({rows2})")
 
