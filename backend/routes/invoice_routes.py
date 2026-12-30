@@ -10,11 +10,11 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-import io
 import uuid
 import zipfile
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from auth import get_current_user
@@ -24,6 +24,7 @@ from services import tax_rules
 from services import plan_guard
 from routes._pro import require_pro_id
 from services import invoice_archive as archive
+from services import data_export
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
 
@@ -365,33 +366,42 @@ async def export_zip(year: Optional[int] = None,
     if not rows:
         raise HTTPException(404, "No issued invoices match this filter")
 
-    buf = io.BytesIO()
+    # Into a spooled file and streamed out (W3 performance): up to 500 PDFs
+    # used to sit in a BytesIO and then be copied once more into the
+    # response. Each PDF is held only while it is written.
+    f = data_export.spool()
     used: set[str] = set()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for row in rows:
-            inv = await repo.get(pro_id, row["id"])
-            if not inv:
-                continue
-            number = (inv.get("invoice_number") or str(inv["id"]))
-            # Slashes are legal in an Austrian invoice number (RG/2026/0007)
-            # and would silently create directories inside the archive.
-            name = number.replace("/", "-").replace("\\", "-")
-            if name in used:
-                name = f"{name}-{inv['id'][:8]}"
-            used.add(name)
-            # The archived copy, as for a single download. Rendering (for an
-            # invoice not archived yet) runs off the event loop: five hundred
-            # in a row would stall every other request on the worker.
-            pdf, _ = await archive.document(inv, "pdf", archive.pdf_renderer(inv),
-                                            user_id=user.get("id"))
-            z.writestr(f"{name}.pdf", pdf)
+    try:
+        with zipfile.ZipFile(f, "w", zipfile.ZIP_DEFLATED) as z:
+            for row in rows:
+                inv = await repo.get(pro_id, row["id"])
+                if not inv:
+                    continue
+                number = (inv.get("invoice_number") or str(inv["id"]))
+                # Slashes are legal in an Austrian invoice number (RG/2026/0007)
+                # and would silently create directories inside the archive.
+                name = number.replace("/", "-").replace("\\", "-")
+                if name in used:
+                    name = f"{name}-{inv['id'][:8]}"
+                used.add(name)
+                # The archived copy, as for a single download. Rendering (for an
+                # invoice not archived yet) runs off the event loop: five hundred
+                # in a row would stall every other request on the worker.
+                pdf, _ = await archive.document(inv, "pdf", archive.pdf_renderer(inv),
+                                                user_id=user.get("id"))
+                z.writestr(f"{name}.pdf", pdf)
+    except BaseException:
+        f.close()
+        raise
 
     label = f"{year}" if year else "alle"
     if year and month:
         label = f"{year}-{month:02d}"
-    return Response(
-        content=buf.getvalue(), media_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="rechnungen-{label}.zip"'},
+    size = f.tell()
+    return StreamingResponse(
+        data_export.stream_file(f), media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="rechnungen-{label}.zip"',
+                 "Content-Length": str(size)},
     )
 
 

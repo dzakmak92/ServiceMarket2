@@ -58,7 +58,7 @@ from repositories import calculators as repo
 from routes._pro import require_pro_id
 from routes.estimate_routes import _country_for
 from services import calculator_public as cp
-from services import email_verification, trades
+from services import email_verification, trades, widget_cache
 
 router = APIRouter(prefix="/calculator", tags=["calculator"])
 
@@ -264,6 +264,9 @@ async def put_calculator(body: CalculatorPatch, lang: str = LANG,
         await repo.for_pro(pro_id)  # created, switched off, on first use
         current = await repo.for_pro_locked(pro_id)
         row = await _apply_patch(pro_id, current, body)
+    # After commit as well: a widget read between the write and the commit
+    # could have cached the old row (services/widget_cache).
+    widget_cache.invalidate_pro(pro_id)
     return await _shape(pro_id, row, lang)
 
 

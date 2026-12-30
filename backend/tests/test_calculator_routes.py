@@ -440,7 +440,10 @@ def test_config_from_an_allowed_origin(world):
     assert r.status_code == 200, r.text
     assert r.headers["access-control-allow-origin"] == "https://maler.test"
     assert "access-control-allow-credentials" not in r.headers
-    assert r.headers["cache-control"] == "no-store" and r.headers["x-robots-tag"] == "noindex"
+    # W3: a website's /config may be reused for a minute by the browser
+    # (shared caches only with `o=`; tests/test_widget_cache.py).
+    assert r.headers["cache-control"] == "private, max-age=60" and r.headers["x-robots-tag"] == "noindex"
+    assert r.headers["etag"] and r.headers["vary"] == "Origin"
     assert "Origin" in r.headers["vary"]
     j = r.json()
     assert j["business"]["name"] == "Malerei Muster" and j["available"] is True

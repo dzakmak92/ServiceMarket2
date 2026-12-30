@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from fastapi import HTTPException
 
+from auth import id_or_legacy
 from db import pg
 
 
@@ -20,15 +21,14 @@ async def require_pro_id(user: dict) -> str:
     if user.get("role") != "tradesperson":
         raise HTTPException(403, "Tradesperson account required")
 
-    uid = str(user["_id"])
     pro_id = await pg.fetchval(
         """
         select p.id from pro_profiles p
           join users u on u.id = p.user_id
-         where u.id::text = $1 or u.legacy_id = $1
+         where u.id = $1 or u.legacy_id = $2
          limit 1
         """,
-        uid,
+        *id_or_legacy(user["_id"]),
     )
     if not pro_id:
         raise HTTPException(404, "Pro profile not found")
@@ -42,5 +42,5 @@ async def user_uuid(user: dict) -> str | None:
     if not uid:
         return None
     found = await pg.fetchval(
-        "select id::text from users where id::text = $1 or legacy_id = $1 limit 1", uid)
+        "select id::text from users where id = $1 or legacy_id = $2 limit 1", *id_or_legacy(uid))
     return found

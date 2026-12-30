@@ -71,6 +71,7 @@ the account's confirmed login address (services/enquirer_confirmation).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import math
@@ -79,14 +80,13 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from starlette.background import BackgroundTasks
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from auth import get_jwt_secret
-from db import pg
 from repositories import calculators as repo
 from routes import estimate_routes as est_routes
 from services import calculator_public as cp
-from services import catalogue_ui, plan_guard, trades, web_leads
+from services import catalogue_ui, plan_guard, trades, web_leads, widget_cache
 
 logger = logging.getLogger(__name__)
 
@@ -113,25 +113,23 @@ def _not_found() -> PublicError:
 class _Ctx:
     """The calculator a request is for, and what it may see."""
 
-    def __init__(self, calc: dict, origin: Optional[str], preview: bool):
+    def __init__(self, calc: dict, origin: Optional[str], preview: bool,
+                 profile: Optional[dict] = None):
         self.calc = calc
         self.pro_id = str(calc["pro_id"])
         self.calculator_id = str(calc["id"])
         self.origin = origin
         self.preview = preview
         self.mode = cp.mode_of(calc)
-        self._profile: Optional[dict] = None
+        # Handed in by the widget cache for the read-only GETs.
+        self._profile: Optional[dict] = profile
         # Work to run after the answer has gone to the visitor (the
         # enquirer's confirmation mail): _handle attaches it to the response.
         self.after: list = []
 
     async def profile(self) -> dict:
         if self._profile is None:
-            self._profile = await pg.fetchrow(
-                "select p.business_name, p.business_city, p.invoice_country, p.hourly_rate, "
-                "       p.enabled_trades, u.name "
-                "  from pro_profiles p join users u on u.id = p.user_id "
-                " where p.id = $1", self.pro_id) or {}
+            self._profile = await widget_cache.load_profile(self.pro_id)
         return self._profile
 
     async def country(self) -> str:
@@ -159,12 +157,27 @@ class _Ctx:
         return j
 
 
-async def _handle(public_key: str, request: Request, fn, *, need_enabled_always: bool = False):
+async def _handle(public_key: str, request: Request, fn, *, need_enabled_always: bool = False,
+                  cacheable: bool = False):
     """Resolve the key and the origin, run `fn(ctx)`, answer with the right
-    headers — for errors too, so an allowed page can read them."""
+    headers — for errors too, so an allowed page can read them.
+
+    `cacheable` (the read-only GETs): the calculator and profile may come
+    from services/widget_cache, except for the app's own preview, and a
+    success carries Cache-Control and an ETag (see _cached_answer)."""
     headers = dict(BASE_HEADERS)
     try:
-        calc = await repo.by_key(public_key) if cp.PUBLIC_KEY_RE.match(public_key or "") else None
+        profile = None
+        calc = None
+        via_cache = False
+        if cp.PUBLIC_KEY_RE.match(public_key or ""):
+            app = cp.app_origin(os.environ.get("FRONTEND_URL"))
+            from_app = app is not None and cp.request_origin(request.headers) == app
+            if cacheable and not from_app and not cp.opaque_origin(request.headers):
+                calc, profile = await widget_cache.lookup(public_key)
+                via_cache = True
+            else:
+                calc = await repo.by_key(public_key)
         if not calc:
             raise _not_found()
         if cp.opaque_origin(request.headers):
@@ -193,8 +206,15 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
         if not (own or is_app):
             raise PublicError(403, "origin_forbidden",
                               "Der Rechner ist auf dieser Website nicht freigeschaltet.")
-        ctx = _Ctx(calc, origin, preview)
+        ctx = _Ctx(calc, origin, preview, profile)
         out = await fn(ctx)
+        if cacheable:
+            unavailable = out.get("available") is False
+            if via_cache and unavailable:
+                widget_cache.shorten(public_key)
+            return _cached_answer(out, request, headers, origin=origin, is_app=is_app,
+                                  unavailable=unavailable,
+                                  age=widget_cache.age(public_key) if via_cache else 0.0)
         tasks = None
         if ctx.after:
             tasks = BackgroundTasks()
@@ -213,6 +233,67 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
         logger.exception("site-open: unexpected error")
         return JSONResponse({"detail": "Da ist etwas schiefgegangen.", "code": "error"},
                             status_code=500, headers=headers)
+
+
+def cache_control(*, is_app: bool, shared: bool, unavailable: bool = False) -> str:
+    """Cache-Control of a successful /config or /jobs answer.
+
+    * The app's own preview: `no-cache`, so the settings page revalidates
+      every time (a 304 when nothing changed) and shows a save at once.
+    * An answer that says the calculator is not available (`available:
+      false`, no trade approved yet or no job on offer): `no-cache` too, so
+      it is revalidated on every use and switching it on shows at once
+      (widget_cache keeps it only TTL_SHORT seconds as well).
+    * A business's website: browsers may reuse the answer for
+      widget_cache.TTL_LIVE seconds, less the `Age` it already spent in the
+      in-process cache. A shared cache (the CDN) may too, but only for a
+      URL that names the page origin (`o=`, sent by the widget and checked
+      against the Origin header): the answer carries
+      `Access-Control-Allow-Origin` for that one origin, so a cache keyed by
+      URL alone could otherwise hand one site's answer to another site of
+      the same business. `Vary: Origin` is set as well.
+    Errors and a switched-off calculator stay `no-store` (BASE_HEADERS)."""
+    ttl = int(widget_cache.TTL_LIVE)
+    if is_app or unavailable:
+        return "no-cache"
+    if shared:
+        return f"public, max-age={ttl}, s-maxage={ttl}"
+    return f"private, max-age={ttl}"
+
+
+def etag_of(body: bytes) -> str:
+    return '"' + hashlib.sha256(body).hexdigest()[:32] + '"'
+
+
+def _etag_matches(request: Request, etag: str) -> bool:
+    raw = request.headers.get("if-none-match") or ""
+    if raw.strip() == "*":
+        return True
+    tags = [t.strip() for t in raw.split(",") if t.strip()]
+    # A weak validator (W/"...") from an intermediary still names our body.
+    return any(t == etag or t == "W/" + etag for t in tags)
+
+
+def _cached_answer(out: dict, request: Request, headers: dict, *, origin: Optional[str],
+                   is_app: bool, unavailable: bool = False, age: float = 0.0) -> Response:
+    """A 200 with Cache-Control and ETag, or a 304 when the browser's copy
+    is the same body. The 304 carries the same CORS and cache headers.
+    `age`: seconds the rows behind the answer spent in widget_cache, sent as
+    `Age` so a browser or CDN does not add a full max-age on top."""
+    body = JSONResponse(out).body
+    etag = etag_of(body)
+    named = request.query_params.get("o")
+    try:
+        shared = bool(named) and origin is not None and cp.normalise_origin(named) == origin
+    except ValueError:
+        shared = False
+    cc = cache_control(is_app=is_app, shared=shared, unavailable=unavailable)
+    h = {**headers, "Cache-Control": cc, "ETag": etag}
+    if age >= 1 and "max-age" in cc:
+        h["Age"] = str(int(age))
+    if _etag_matches(request, etag):
+        return Response(status_code=304, headers=h)
+    return Response(content=body, media_type="application/json", headers=h)
 
 
 async def _json_body(request: Request) -> dict:
@@ -371,7 +452,7 @@ async def config(public_key: str, request: Request, lang: str = "de"):
             "contact_form": cp.offers_contact(ctx.mode),
             "message_max": cp.CONTACT_MESSAGE_MAX,
         }
-    return await _handle(public_key, request, run)
+    return await _handle(public_key, request, run, cacheable=True)
 
 
 @router.get("/jobs/{job_key}")
@@ -394,7 +475,7 @@ async def job_questions(public_key: str, job_key: str, request: Request, lang: s
                         "site_visit_required": bool(job.get("site_visit_required"))},
                 "questions": cp.public_questions(qs),
                 "photo_hints": cp.photo_hints(job, lang)}
-    return await _handle(public_key, request, run)
+    return await _handle(public_key, request, run, cacheable=True)
 
 
 @router.post("/estimate")

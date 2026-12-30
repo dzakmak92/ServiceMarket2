@@ -32,6 +32,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import secrets
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -203,47 +204,28 @@ def _clean(rows: list) -> list[dict]:
     return out
 
 
-async def export(user: dict) -> dict:
-    """Everything held about this account, as structured data.
+# Rows fetched per round trip. The export used to load every table whole,
+# turn the lot into one JSON string and zip that in memory, so a working
+# business's export held its data three or four times over at once (W3
+# performance). Now it is read through a cursor, a chunk at a time, and
+# written into the ZIP as it comes (services/data_export.py).
+EXPORT_CHUNK = 1000
 
-    Art. 20 wants a "structured, commonly used and machine-readable format",
-    which is JSON. Art. 15 wants completeness, which is why the table list is
-    written out and reviewed rather than discovered at runtime.
-    """
-    user_id = str(user["id"])
-    data: dict[str, Any] = {}
-    for name, sql in EXPORT_BY_USER:
-        table = EXPORT_OPTIONAL.get(name)
-        if table and not await pg.fetchval("select to_regclass($1) is not null", table):
-            continue
-        data[name] = _clean(await pg.fetch(sql, user_id))
+# Prefix of the SQL cursor each section is read through (one per section,
+# closed before the next). Its name carries the section and a token fresh
+# for every export, so the text "fetch forward N from <cursor>" is never
+# reused: with asyncpg's statement cache on (direct connection), a shared
+# text would apply the first section's column layout to every other one, or
+# an old layout after a migration added a column.
+EXPORT_CURSOR = "sm_export_"
 
-    pro_id = await pg.fetchval(
-        "select id from pro_profiles where user_id = $1", user_id)
-    if pro_id:
-        has_decisions = await pg.fetchval("select to_regclass('customer_decisions') is not null")
-        has_lead_events = await pg.fetchval("select to_regclass('lead_events') is not null")
-        has_deliveries = await pg.fetchval("select to_regclass('document_deliveries') is not null")
-        has_feeds = await pg.fetchval("select to_regclass('calendar_feeds') is not null")
-        for name, sql in EXPORT_BY_PRO:
-            # Migration 045 may not be applied yet; every other table is.
-            if name == "customer_decisions" and not has_decisions:
-                continue
-            if name == "lead_events" and not has_lead_events:
-                continue
-            if name == "document_deliveries" and not has_deliveries:
-                continue
-            if name == "calendar_feeds" and not has_feeds:
-                continue
-            data[name] = _clean(await pg.fetch(sql, str(pro_id)))
+# Sections holding one row, shown as an object rather than a list of one: a
+# person opening the file is looking for their own details, not a table.
+EXPORT_SINGLE = ("account", "business_profile")
 
-    # The account row comes back as a list of one; flatten it, because a
-    # person opening this file is looking for their own details, not a table.
-    if data.get("account"):
-        data["account"] = data["account"][0]
-    if data.get("business_profile"):
-        data["business_profile"] = data["business_profile"][0]
 
+def export_meta(user: dict) -> dict:
+    """The export's header: everything but the data."""
     return {
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "exported_for": user.get("email"),
@@ -256,8 +238,98 @@ async def export(user: dict) -> dict:
                  "personenbezogener Daten Ihrer Kundinnen und Kunden. Für "
                  "diese sind Sie selbst Verantwortlicher im Sinne der DSGVO; "
                  "sie sind hier enthalten, weil Ihr Betrieb sie führt."),
-        "data": data,
     }
+
+
+async def iter_export(user: dict, *, chunk: Optional[int] = None):
+    """Everything held about this account, section by section, `chunk`
+    rows at a time: yields `(section name, [rows])`. Every section present
+    for this account yields at least once (an empty list for an empty
+    table), in the order of EXPORT_BY_USER, then EXPORT_BY_PRO.
+
+    One connection, one read-only REPEATABLE READ transaction: every section
+    is read from the same snapshot, so a job created halfway through cannot
+    appear in `jobs` but miss from `quotes`. Rows are read through a SQL
+    cursor (DECLARE/FETCH), so no section is ever held whole.
+
+    Art. 20 wants a "structured, commonly used and machine-readable format",
+    which is JSON. Art. 15 wants completeness, which is why the table list is
+    written out and reviewed rather than discovered at runtime.
+    """
+    size = max(1, int(chunk or EXPORT_CHUNK))
+    user_id = str(user["id"])
+    run = secrets.token_hex(4)
+    async with pg.connection() as con:
+        # Inside an enclosing transaction (pg.bound_transaction) its snapshot
+        # is used: a savepoint cannot change the isolation level.
+        tx = (con.transaction() if con.is_in_transaction()
+              else con.transaction(isolation="repeatable_read", readonly=True))
+        async with tx:
+
+            async def section(name: str, sql: str, arg: str):
+                # A cursor declared in SQL, not asyncpg's con.cursor(): that
+                # one always prepares a NAMED statement, even with the
+                # statement cache off, and behind the transaction pooler
+                # the name can outlive the transaction on a backend another
+                # instance then collides with ("prepared statement
+                # __asyncpg_stmt_5__ already exists"). DECLARE and FETCH go
+                # through unnamed statements, which leave nothing behind
+                # (pg.py header; test_w3_perf_db checks pg_prepared_statements).
+                # Closed on the normal path only: on an error or an abandoned
+                # download the transaction (or savepoint) is rolled back and
+                # takes the cursor with it, and a CLOSE there would only hide
+                # the real error behind "transaction is aborted".
+                cur = f"{EXPORT_CURSOR}{run}_{name}"
+                await con.execute(f"declare {cur} no scroll cursor for {sql}", arg)
+                first = True
+                while True:
+                    batch = await con.fetch(f"fetch forward {size} from {cur}")
+                    if batch or first:
+                        yield _clean(batch)
+                    first = False
+                    if len(batch) < size:
+                        break
+                await con.execute(f"close {cur}")
+
+            async def exists(table: str) -> bool:
+                return bool(await con.fetchval("select to_regclass($1) is not null", table))
+
+            for name, sql in EXPORT_BY_USER:
+                table = EXPORT_OPTIONAL.get(name)
+                if table and not await exists(table):
+                    continue
+                async for rows in section(name, sql, user_id):
+                    yield name, rows
+
+            pro_id = await con.fetchval(
+                "select id from pro_profiles where user_id = $1", user_id)
+            if not pro_id:
+                return
+            # Migrations 045, 099 and 101 may not be applied yet; every
+            # other table is.
+            optional = {"customer_decisions": "customer_decisions",
+                        "lead_events": "lead_events",
+                        "document_deliveries": "document_deliveries",
+                        "calendar_feeds": "calendar_feeds"}
+            present = {name: await exists(t) for name, t in optional.items()}
+            for name, sql in EXPORT_BY_PRO:
+                if name in present and not present[name]:
+                    continue
+                async for rows in section(name, sql, str(pro_id)):
+                    yield name, rows
+
+
+async def export(user: dict) -> dict:
+    """The whole export as one dict, for callers that want it in memory
+    (tests, small accounts). The download streams instead:
+    routes/privacy_pg_routes.export_my_data."""
+    data: dict[str, Any] = {}
+    async for name, rows in iter_export(user):
+        data.setdefault(name, []).extend(rows)
+    for name in EXPORT_SINGLE:
+        if data.get(name):
+            data[name] = data[name][0]
+    return {**export_meta(user), "data": data}
 
 
 # ── Erasure ────────────────────────────────────────────────────────────
@@ -893,6 +965,8 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('website_calculators') is not null"):
                     await con.execute(
                         "delete from website_calculators where pro_id = $1", str(pro_id))
+                    from services import widget_cache
+                    widget_cache.invalidate_pro(pro_id)
                     await con.execute(
                         "update jobs set lead_payload = null, lead_decline_reason = null "
                         "where pro_id = $1", str(pro_id))
@@ -956,6 +1030,11 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                     deleted_at = now(), updated_at = now()
                  where id = $1
                 """, user_id)
+        if pro_id:
+            # Again once committed: a widget read between the delete above
+            # and the commit could have cached the old settings.
+            from services import widget_cache
+            widget_cache.invalidate_pro(pro_id)
         done.append(user_id)
         logger.info("account %s deleted after its grace period", user_id)
         if progress is not None:

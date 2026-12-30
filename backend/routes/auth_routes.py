@@ -534,7 +534,7 @@ async def login(data: LoginIn, response: Response, request: Request):
     user = await load_user(row["id"])
     if user and user.get("role") == "tradesperson":
         user["plan_tier"] = await pg.fetchval(
-            "select plan_tier from pro_profiles where user_id::text = $1", row["id"]) or "standard"
+            "select plan_tier from pro_profiles where user_id = $1::uuid", row["id"]) or "standard"
     if user:
         user["is_admin"] = is_admin(user)
     return user
@@ -750,7 +750,7 @@ async def logout_all(response: Response, user: dict = Depends(get_current_user))
 async def me(user: dict = Depends(get_current_user)):
     if user.get("role") == "tradesperson":
         user["plan_tier"] = await pg.fetchval(
-            "select plan_tier from pro_profiles where user_id::text = $1", user["id"]) or "standard"
+            "select plan_tier from pro_profiles where user_id = $1::uuid", user["id"]) or "standard"
     user["is_admin"] = is_admin(user)
     return user
 
@@ -874,7 +874,7 @@ async def onboarding(data: OnboardingIn, request: Request,
     # is what once left accounts stuck in onboarding, and the documents can
     # be added from Settings.
     existing_pro = await pg.fetchval(
-        "select id::text from pro_profiles where user_id::text = $1", user["id"])
+        "select id::text from pro_profiles where user_id = $1::uuid", user["id"])
 
     def _own_ref(ref):
         ref = (ref or "").strip() or None

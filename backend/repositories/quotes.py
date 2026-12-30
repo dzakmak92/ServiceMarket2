@@ -1184,17 +1184,26 @@ async def list_for_pro(pro_id: str, *, job_id: Optional[str] = None,
                -- dashboard funnel needs the last step to be a subset of the
                -- quotes above it; counting paid invoices instead let "paid"
                -- outgrow "won" whenever old work was settled this year.
-               exists (select 1 from invoices i
-                        where i.job_id = q.job_id and i.pro_id = q.pro_id
-                          and i.status <> 'draft' and i.cancelled_at is null
-                          and i.type <> 'storno'
-                          and i.payment_state = 'paid') as job_paid
-          from quotes q
+               --
+               -- Probed per row of the page (W3 performance): as an
+               -- EXISTS beside the LIMIT the planner hashed every paid
+               -- invoice on the platform (a sequential scan across all
+               -- businesses) and JIT-compiled the plan, ~100 ms per list
+               -- read for a large business; now ~5 ms.
+               coalesce(jp.paid, false) as job_paid
+          from (select q.* from quotes q where {clause}
+                 order by q.created_at desc
+                 limit ${len(args)-1} offset ${len(args)}) q
           left join customers c on c.id = q.customer_id and c.pro_id = q.pro_id
           left join jobs j on j.id = q.job_id and j.pro_id = q.pro_id
-         where {clause}
+          left join lateral (
+            select true as paid from invoices i
+             where i.job_id = q.job_id and i.pro_id = q.pro_id
+               and i.status <> 'draft' and i.cancelled_at is null
+               and i.type <> 'storno'
+               and i.payment_state = 'paid'
+             limit 1) jp on true
          order by q.created_at desc
-         limit ${len(args)-1} offset ${len(args)}
         """, *args)
     return {"quotes": rows, "total": total}
 

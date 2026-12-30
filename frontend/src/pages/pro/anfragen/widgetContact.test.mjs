@@ -205,3 +205,28 @@ test('calculator mode keeps its words and has no form link', { skip }, async () 
   assert.ok(text(root).includes('Was kostet Ihr Vorhaben?'));
   assert.equal(footer(root), 'Preisrechner · ServiceMarket');
 });
+
+/* W3 performance: the read-only GETs may come from the browser cache and
+   name the page origin (o=) so a CDN can key by URL; what a visitor sends
+   never comes from a cache. */
+test('GET /config may be cached and names the page origin; POSTs are no-store', { skip }, async () => {
+  const { root, w, calls } = await mount((url, opts) => {
+    if (url.includes('/config')) return answer(200, config('contact'));
+    if (url.includes('/contact') && opts.method === 'POST') return answer(200, { reference: 'A-1' });
+    return answer(404, {});
+  });
+  await tick();
+  const cfg = calls.find((c) => c.url.includes('/config'));
+  const u = new URL(cfg.url);
+  assert.equal(u.searchParams.get('o'), 'https://kunde.test');
+  assert.equal(u.searchParams.get('lang'), 'de');
+  assert.equal(cfg.opts.cache, 'default');
+  assert.equal(cfg.opts.credentials, 'omit');
+  fill(w, root, { 'c-name': 'Eva Muster', 'c-email': 'eva@kunde.test', 'c-message': 'Bitte um Rückruf' });
+  submit(w, root);
+  await tick();
+  const post = calls.find((c) => c.opts.method === 'POST');
+  assert.ok(post, 'the contact form was sent');
+  assert.equal(post.opts.cache, 'no-store');
+  assert.ok(!new URL(post.url).searchParams.has('o'));
+});

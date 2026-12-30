@@ -20,6 +20,17 @@ def _make_session(email, password):
     return s, r.json()
 
 
+@pytest.fixture(autouse=True)
+def _fresh_widget_cache():
+    """The website widget's in-process cache (services/widget_cache) lives
+    for the whole test process; each test starts with it empty."""
+    import sys
+    mod = sys.modules.get("services.widget_cache")
+    if mod is not None:
+        mod.clear()
+    yield
+
+
 @pytest.fixture(scope="session")
 def base_url():
     return BASE_URL
