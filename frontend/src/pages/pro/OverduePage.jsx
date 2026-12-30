@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
-import { fmtEur, fmtDateLong as fmtDate } from '../../utils/money';
+import { fmtEur, fmtDateLong as fmtDate, fmtDateTime } from '../../utils/money';
 import { stage, reminderText as buildText } from './rechnungen/dunning';
 import {
   AlertTriangle, Loader2, Copy, Check, Eye, CheckCircle2, Mail, Phone, Send, Undo2, ChevronLeft,
 } from 'lucide-react';
 import { LINE } from './arbeit/ui';
+import SendDocumentDialog from '../../components/pro/SendDocumentDialog';
+import { deliveryLine } from '../../components/pro/sendDocumentLogic';
 import { STRONG } from './rechnungen/ui';
 
 /**
@@ -53,6 +55,8 @@ export default function OverduePage() {
   const [rowError, setRowError] = useState({});
   // How the text left, for the record: the mail button sets 'email'.
   const [channel, setChannel] = useState({});
+  // The row whose reminder is being mailed by the platform (W2-DOCS).
+  const [mailing, setMailing] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -220,6 +224,16 @@ export default function OverduePage() {
                         )}
                       </p>
                     )}
+                    {r.last_mail_at && (
+                      <p className="text-[12.5px] text-ink-muted mt-0.5" data-testid={`overdue-mailed-${r.id}`}>
+                        {(() => {
+                          const l = deliveryLine({ id: r.id, doc_type: 'reminder', reminder_level: r.last_mail_level,
+                            status: r.last_mail_status, created_at: r.last_mail_at, recipient: r.last_mail_to },
+                          { t, fmtDateTime });
+                          return `${l.what}: ${l.text}${l.tone !== 'ok' ? ` (${l.status})` : ''}`;
+                        })()}
+                      </p>
+                    )}
                     {s.waiting && (
                       <p className="text-[12px] text-ink-muted mt-0.5">
                         {t('overdue_resend_hint', { level: t(`overdue_stage_${s.key}`) })}
@@ -245,6 +259,10 @@ export default function OverduePage() {
                               data-testid={`overdue-copy-${r.id}`}>
                         {copied === r.id ? <Check size={13} /> : <Copy size={13} />}
                         {copied === r.id ? t('overdue_copied') : t('overdue_copy')}
+                      </button>
+                      <button onClick={() => setMailing({ id: r.id, level: s.key })} className={ghost} style={ghostStyle}
+                              data-testid={`overdue-platform-mail-${r.id}`}>
+                        <Send size={13} /> {t('w2d_send')}
                       </button>
                       {r.customer_email && (
                         <a href={`mailto:${r.customer_email}`
@@ -280,6 +298,10 @@ export default function OverduePage() {
 
             <p className="text-[12px] text-ink-muted mt-4">{t('overdue_legal_note')}</p>
           </>
+        )}
+        {mailing && (
+          <SendDocumentDialog kind="reminder" id={mailing.id} level={mailing.level} t={t}
+                              onClose={() => setMailing(null)} onSent={() => { load(); }} />
         )}
       </div>
     </div>
