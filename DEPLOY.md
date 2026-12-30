@@ -798,12 +798,24 @@ refresh; admin routes refuse an admin session without it (403
 `mfa_step_up`, the admin page then asks for a code). Switching on or off
 ends the admin's other sessions. Switching off needs the password and a
 code; new recovery codes need a code from the app. A code is accepted once
-(the 30-second step is stored), and wrong codes are throttled like
-passwords: 5 per account (50 per IP) in 15 minutes, then 429. A password
+(the 30-second step is stored), and codes are throttled like passwords: 5
+attempts per account (50 per IP) in 15 minutes, then 429. Each attempt is
+counted before the code is checked, so parallel requests get no more
+guesses; a right code clears the account's count. The five-minute ticket
+works once, and confirming with a code never restarts the 30-day session
+clock (`SESSION_MAX_AGE` counts from the password). Someone who knows the
+password but not the code can keep the second step locked for 15 minutes
+at a time; a password reset ends their tickets. An account that has
+two-factor on but is no longer admin (taken off `ADMIN_EMAILS`, say) still
+needs the code at sign-in and can still see, renew and switch it off under
+Admin → Sicherheit. A password
 reset does not replace the second factor: an admin with two-factor gets no
 session from the reset link and signs in with password and code.
 `ADMIN_MFA_REQUIRED=1` makes it compulsory for the admin routes (see the
-variables table). Tenants never see any of this.
+variables table). Set it only after migration 106 is applied: before that,
+set-up answers 503 and the switch closes the whole admin area (the one way
+the switch itself locks admins out; unset it to reopen). Tenants never see
+any of this.
 
 The key is stored in the database in the clear (like the session secret, it
 is what the server checks codes against); anyone who can read the
@@ -832,7 +844,15 @@ after it succeeded: who, the action (`prospect.update`, `plan.extend` …),
 the target and its id, a short details object, a keyed hash of the caller's
 IP, and the time. The details keep field names, ids and short codes only:
 no names, addresses, e-mail addresses, phone numbers, free text, passwords,
-codes or tokens. A refused change writes nothing; reading writes nothing.
+codes or tokens; only fields the route declares are looked at, numbers only
+under known names. A bulk change keeps the ids it touched (the first 200 and
+the count), and the target-id filter finds the row by any of them. A
+refused change writes nothing; reading writes nothing. Whatever a request
+body holds, the row is written: when the full row cannot be stored, a
+minimal one with `details_dropped` is written instead (and only a database
+failure on both is left to the error log). Not in the trail: sign-ins and
+wrong codes (see the throttle counters), reads and exports, and changes
+made by the scheduled jobs.
 `auth.require_admin` writes the row, so a new admin route is covered by
 the guard it already needs; `services/admin_audit.ACTIONS` names it, and
 `backend/tests/test_admin_security.py` fails when a mutating admin route is
