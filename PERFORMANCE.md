@@ -11,9 +11,9 @@ figures.
 
 | | before | after |
 |---|---|---|
-| main bundle (`main.*.js`) | 632.12 kB | 339.69 kB (-292.43 kB) |
-| Turkish translations | in main | `lang-tr` chunk, 86.52 kB, loaded on switch |
-| Spanish translations | in main | `lang-es` chunk, 84.93 kB, loaded on switch |
+| main bundle (`main.*.js`) | 632.12 kB | 340.28 kB (-291.84 kB) |
+| Turkish translations | in main | `lang-tr` chunk, 86.61 kB, loaded on switch |
+| Spanish translations | in main | `lang-es` chunk, 85.01 kB, loaded on switch |
 
 Two changes:
 
