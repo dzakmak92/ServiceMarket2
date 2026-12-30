@@ -58,11 +58,30 @@ def test_read_contact_message_takes_only_the_form_fields():
     ({"email": None, "phone": "abc"}, "invalid_contact", "phone"),
     ({"zip": "!!"}, "invalid_contact", "zip"),
     ({"consent": "true"}, "consent_required", "consent"),
+    # Postgres refuses NUL in text, a lone surrogate is not UTF-8: a bad
+    # field (422), never a 500.
+    ({"message": "Hallo\u0000Welt"}, "invalid_contact", "message"),
+    ({"message": "Hallo \ud800"}, "invalid_contact", "message"),
+    ({"name": "An\u0000na"}, "invalid_contact", "name"),
+    ({"name": "\ud800"}, "invalid_contact", "name"),
+    ({"zip": "40\u000720"}, "invalid_contact", "zip"),
 ])
 def test_read_contact_message_refuses(patch, code, field):
     with pytest.raises(cp.AnswerError) as e:
         cp.read_contact_message({**BASE, **patch})
     assert (e.value.code, e.value.field) == (code, field)
+
+
+def test_line_breaks_and_tabs_stay_allowed():
+    c = cp.read_contact_message({**BASE, "message": "Zeile 1\r\nZeile 2\tTab"})
+    assert c["message"] == "Zeile 1\r\nZeile 2\tTab"
+
+
+def test_control_characters_are_refused_on_the_calculator_enquiry_too():
+    with pytest.raises(cp.AnswerError) as e:
+        cp.read_contact({"name": "Anna", "email": "a@example.com", "city": "Wi\u0000en",
+                         "consent": True})
+    assert (e.value.code, e.value.field) == ("invalid_contact", "city")
 
 
 def test_message_at_the_cap_is_accepted():
@@ -323,3 +342,24 @@ def test_both_mode_takes_both_kinds(world):
                                      "answers": {"wandflaeche": 80, "untergrund": "raufaser"}}, o)
     # The estimator's lookups are not wired here: "price after a visit", but offered.
     assert r.status_code == 200 and r.json()["price_available"] is False
+
+
+def test_control_characters_answer_422_with_cors(world):
+    for patch in ({"message": "Hallo\u0000Welt"}, {"name": "\ud800"}):
+        r = _post(world, C, "contact", {**_form(40), **patch}, SO)
+        assert r.status_code == 422, r.text
+        assert r.json()["code"] == "invalid_contact"
+        assert r.headers["access-control-allow-origin"] == SO
+    assert world.made == [] and world.hits == []
+
+
+def test_an_unexpected_error_still_carries_the_cors_header(world, monkeypatch):
+    from services import web_leads
+
+    async def boom(**_kw):
+        raise RuntimeError("database gone")
+    monkeypatch.setattr(web_leads, "create", boom)
+    r = _post(world, C, "contact", _form(41), SO)
+    assert r.status_code == 500
+    assert r.headers["access-control-allow-origin"] == SO
+    assert r.json()["code"] == "error" and "database" not in r.text

@@ -168,6 +168,10 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
         return JSONResponse({"detail": "Anfrage nicht möglich.", "code": "error"},
                             status_code=e.status_code if e.status_code < 500 else 500,
                             headers=headers)
+    except Exception:  # noqa: BLE001 - answer with our headers, so the page can read it
+        logger.exception("site-open: unexpected error")
+        return JSONResponse({"detail": "Da ist etwas schiefgegangen.", "code": "error"},
+                            status_code=500, headers=headers)
 
 
 async def _json_body(request: Request) -> dict:

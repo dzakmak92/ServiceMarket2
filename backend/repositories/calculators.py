@@ -13,6 +13,7 @@ from typing import Any, Optional
 
 from db import pg
 
+# `mode` comes from migration 095: apply it before deploying this code.
 COLUMNS = ("id, pro_id, public_key, enabled, allowed_origins, job_keys, headline, "
            "privacy_url, accent, contact_email, contact_phone, contact_saved_at, "
            "mode, created_at, updated_at")

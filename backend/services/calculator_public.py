@@ -592,6 +592,22 @@ def is_phone(v: str) -> bool:
             and sum(c.isdigit() for c in v) >= 5)
 
 
+# Control characters other than tab and line breaks (Postgres refuses NUL in
+# text), and lone surrogates (not valid UTF-8): refused as a bad field, never
+# a 500.
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def is_clean_text(v: str) -> bool:
+    if _CONTROL.search(v):
+        return False
+    try:
+        v.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def read_contact(body: dict) -> dict:
     """The contact fields, trimmed and checked. Raises AnswerError with the
     field at fault: contact_required, invalid_contact or consent_required."""
@@ -600,7 +616,7 @@ def read_contact(body: dict) -> dict:
         v = body.get(k)
         if v is None:
             continue
-        if not isinstance(v, str):
+        if not isinstance(v, str) or not is_clean_text(v):
             raise AnswerError("invalid_contact", k, "Bitte die Kontaktangaben prüfen.")
         v = v.strip() if k == "message" else " ".join(v.split())
         if len(v) > limit:
@@ -627,7 +643,8 @@ def read_contact(body: dict) -> dict:
 
 # ── Contact-only enquiry (migration 095) ──────────────────────────────
 # What the widget shows: the calculator, a plain contact form, or both. An
-# unknown or missing value (a row read before 095) is the calculator.
+# unknown or missing value is read as the calculator. The repository selects
+# the `mode` column, so migration 095 must be applied before this code runs.
 MODES = ("calculator", "contact", "both")
 CONTACT_MESSAGE_MAX = 2000
 CONTACT_FIELDS = ("name", "email", "phone", "zip", "message")
@@ -656,7 +673,7 @@ def read_contact_message(body: dict) -> dict:
     read_contact: contact_required, invalid_contact, message_required or
     consent_required, with the field at fault."""
     msg = body.get("message")
-    if msg is not None and not isinstance(msg, str):
+    if msg is not None and (not isinstance(msg, str) or not is_clean_text(msg)):
         raise AnswerError("invalid_contact", "message", "Bitte die Nachricht prüfen.")
     if isinstance(msg, str) and len(msg.strip()) > CONTACT_MESSAGE_MAX:
         raise AnswerError("invalid_contact", "message",

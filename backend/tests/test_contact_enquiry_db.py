@@ -235,6 +235,11 @@ with TestClient(entry.app) as c:
           "the Maler's site on the Folierer's key: 403")
     r = pub_post(c, key_f, "contact", form(), "https://fremd.test", ip="198.51.100.2")
     check(r.status_code == 403, "an unknown site: 403")
+    for bad in ({"message": "Hallo\u0000Welt"}, {"name": "An\u0000na"}, {"message": "Hallo \ud800"}):
+        r = pub_post(c, key_f, "contact", form(**bad), ORIGIN_F, ip="198.51.100.2")
+        check(r.status_code == 422 and r.json()["code"] == "invalid_contact"
+              and r.headers.get("access-control-allow-origin") == ORIGIN_F,
+              f"a control character or lone surrogate: 422 with CORS, not 500 ({list(bad)[0]})")
     r = pub_post(c, "Z" * 24, "contact", form(), ORIGIN_F, ip="198.51.100.2")
     check(r.status_code == 404, "an unknown key: 404")
     r = pub_post(c, "kurz", "contact", form(), ORIGIN_F, ip="198.51.100.2")
@@ -298,6 +303,16 @@ with TestClient(entry.app) as c:
 
     print("\n── switching modes and off ──")
     login(c, folie)
+    # A Leistung stored earlier that the Folierer may no longer offer (hidden
+    # in contact mode) does not block saving anything else.
+    c.portal.call(pg.execute, "update website_calculators set job_keys = $2 where pro_id = $1",
+                  folie_pro["id"], ["maler.innenanstrich"])
+    r = c.put("/api/calculator", json={"headline": "Schreiben Sie uns", "job_keys": ["maler.innenanstrich"]})
+    check(r.status_code == 200 and r.json()["headline"] == "Schreiben Sie uns",
+          f"a stale stored Leistung does not block a save ({r.status_code})")
+    r = c.put("/api/calculator", json={"job_keys": ["maler.innenanstrich", "gibt.es.nicht"]})
+    check(r.status_code == 422 and r.json()["detail"]["code"] == "job_not_offered",
+          "a new Leistung outside the trades is still refused")
     r = c.put("/api/calculator", json={"mode": "calculator"})
     check(r.status_code == 422 and "trades" in r.json()["detail"]["missing"],
           "a running form cannot become a calculator without a trade")

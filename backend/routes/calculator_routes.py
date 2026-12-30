@@ -186,9 +186,13 @@ async def put_calculator(body: CalculatorPatch, lang: str = LANG,
     if "job_keys" in sent:
         enabled_trades = await trades.enabled_for(pro_id)
         selectable = {j["key"] for j in cp.selectable_jobs(enabled_trades, await _country_for(pro_id))}
+        # A key already stored passes: the Betrieb's trades may have changed
+        # since, and a stale Leistung must not block saving anything else.
+        # The public side offers only what the trades still allow.
+        stored = set((current or {}).get("job_keys") or [])
         keys: list[str] = []
         for k in body.job_keys or []:
-            if k not in selectable:
+            if k not in selectable and k not in stored:
                 raise HTTPException(422, detail={
                     "message": "Diese Leistung gehört nicht zu Ihrem freigeschalteten Gewerk.",
                     "code": "job_not_offered", "value": k})
