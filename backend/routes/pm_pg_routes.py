@@ -561,18 +561,22 @@ async def portal_change_orders(share_token: str):
 async def _tell_pro_about_co(row: dict, *, approved: bool) -> None:
     """In-app notice and mail to the pro; see services/notify."""
     from db import pg
-    from services.notify import eur, notify_pro
+    from services.notify import NEUTRAL_HINT, eur, notify_pro
     job = await pg.fetchrow("select id, pro_id, title from jobs where id = $1", row["job_id"])
     if not job:
         return
     verb = "freigegeben" if approved else "abgelehnt"
+    title = f"Nachtrag {row.get('co_number') or ''} {verb}".replace("  ", " ")
     await notify_pro(
         str(job["pro_id"]), kind="change_order_approved" if approved else "change_order_rejected",
-        title=f"Nachtrag {row.get('co_number') or ''} {verb}".replace("  ", " "),
+        title=title,
         body=(f"{row.get('approved_by') or 'Ihr Kunde'} hat den Nachtrag "
               f"„{row.get('title') or ''}“ ({eur(row.get('net_amount'))} netto) für "
               f"„{job['title'] or ''}“ {verb}."),
-        link_to=f"/projects/{job['id']}", job_id=str(job["id"]))
+        link_to=f"/projects/{job['id']}", job_id=str(job["id"]),
+        # Unconfirmed address: no name, title or amount (services/notify).
+        mail_without_pii=(title, f"Ein Nachtrag wurde {verb}. Die Einzelheiten sehen Sie in der App."
+                                 + NEUTRAL_HINT))
 
 
 @portal_router.post("/{share_token}/change-orders/{co_id}/approve")
@@ -656,13 +660,17 @@ async def portal_abnahme(share_token: str, body: PortalAbnahmeIn, request: Reque
                           "note": (body.note or "").strip() or None},
                 document_ref=row["title"]))
     if row:
-        from services.notify import notify_pro
+        from services.notify import NEUTRAL_HINT, notify_pro
         await notify_pro(
             row["pro_id"], kind="abnahme_signed",
             title=f"Abnahme unterschrieben: {row['title'] or ''}",
             body=(f"{row['abnahme_signed_by']} hat die Abnahme für „{row['title'] or ''}“ "
                   f"bestätigt." + (f"\nAnmerkung: {body.note.strip()}" if (body.note or "").strip() else "")),
-            link_to=f"/projects/{row['id']}", job_id=row["id"])
+            link_to=f"/projects/{row['id']}", job_id=row["id"],
+            # Unconfirmed address: no name, project title or note (services/notify).
+            mail_without_pii=("Abnahme unterschrieben",
+                              "Ihr Kunde hat eine Abnahme unterschrieben. Die Einzelheiten sehen Sie "
+                              "in der App." + NEUTRAL_HINT))
         return {"abnahme": {k: row[k] for k in ("id", "abnahme_at", "abnahme_signed_by")},
                 "recorded": True}
 

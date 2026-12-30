@@ -55,9 +55,14 @@ def test_other_kinds_still_follow_job_status(monkeypatch):
 
 
 def test_unverified_address_gets_no_personal_data(monkeypatch):
-    out, sent = _run(monkeypatch, kind="web_inquiry", notif_email=True, notif_job_status=True,
-                     verified=False)
-    assert out["in_app"] and out["mail_withheld"] and not out["mailed"] and not sent
+    """No caller text without personal data: the neutral mail goes out, so
+    no notice is silently dropped (quote accepted, Abnahme, ...)."""
+    for kind in ("web_inquiry", "quote_accepted", "change_order_approved", "abnahme_signed"):
+        out, sent = _run(monkeypatch, kind=kind, notif_email=True, notif_job_status=True,
+                         verified=False)
+        assert out["in_app"] and out["mail_withheld"] and out["mailed"] and len(sent) == 1
+        assert sent[0]["subject"] == notify.NEUTRAL_MAIL[0]
+        assert "B" not in sent[0]["text"].split("\n\n") and sent[0]["subject"] != "T"
 
 
 def test_unverified_address_gets_the_mail_without_personal_data(monkeypatch):

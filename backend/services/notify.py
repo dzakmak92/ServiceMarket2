@@ -13,10 +13,14 @@ an error for the customer.
 
 **Unconfirmed addresses (migration 100).** The title and body name customers
 and enquirers, so they are mailed only to an address the account has
-confirmed (services/email_verification). Until then the notice stays in the
-app; a caller may pass `mail_without_pii` (title, body without any personal
-data), which is mailed instead, so a new enquiry is still not missed. Admin
-accounts are never held back.
+confirmed (services/email_verification). Until then the full notice stays
+in the app, and the mail that goes out instead carries no personal data:
+the caller's `mail_without_pii` (title, body), or else a general "there is
+something new in the app" (`NEUTRAL_MAIL`). No kind is ever left without a
+mail because the address is unconfirmed: by the migration's design most
+existing accounts are unconfirmed, and an "Angebot angenommen" that never
+arrives would be worse than a mail that says where to look. Admin accounts
+are never held back.
 """
 from __future__ import annotations
 
@@ -37,6 +41,13 @@ def eur(v) -> str:
     except (TypeError, ValueError):
         n = 0.0
     return f"{n:,.2f} €".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+NEUTRAL_HINT = ("\n\nBestätigen Sie Ihre E-Mail-Adresse (Link in unserer Bestätigungs-Mail, neu "
+                "anfordern in der App), dann senden wir Ihnen die Einzelheiten künftig auch per E-Mail.")
+NEUTRAL_MAIL = ("Neue Mitteilung in ServiceMarket",
+                "Es gibt eine neue Mitteilung zu Ihrem Betrieb. Die Einzelheiten sehen Sie in der App."
+                + NEUTRAL_HINT)
 
 
 async def notify_pro(pro_id: str, *, kind: str, title: str, body: str,
@@ -80,9 +91,7 @@ async def notify_pro(pro_id: str, *, kind: str, title: str, body: str,
         if personal_data and email_verification.needs_verification(dict(owner)):
             # Personal data only to a confirmed address (see above).
             out["mail_withheld"] = True
-            if not mail_without_pii:
-                return out
-            title, body = mail_without_pii
+            title, body = mail_without_pii or NEUTRAL_MAIL
         base = (os.environ.get("FRONTEND_URL") or "").rstrip("/")
         link = f"\n\nIm Betrieb öffnen: {base}{link_to}" if base and link_to else ""
         try:
