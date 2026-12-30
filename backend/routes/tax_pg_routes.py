@@ -225,7 +225,7 @@ async def create_expense(body: ExpenseIn, user: dict = Depends(get_current_user)
         raise HTTPException(400, "Provide net_amount or gross_amount")
     data = await _expense_rate(pro_id, body.model_dump(exclude_none=True), default=True)
     async with plan_guard.creating(user, pro_id, "ausgaben"):
-        return await repo.create_expense(pro_id, data)
+        return await repo.create_expense(pro_id, data, user_id=user.get("id"))
 
 
 @router.patch("/expenses/{expense_id}")
@@ -233,7 +233,7 @@ async def update_expense(expense_id: str, body: ExpensePatch,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     data = await _expense_rate(pro_id, body.model_dump(exclude_none=True), default=False)
-    row = await repo.update_expense(pro_id, expense_id, data)
+    row = await repo.update_expense(pro_id, expense_id, data, user_id=user.get("id"))
     if not row:
         raise HTTPException(404, "Expense not found")
     return row
@@ -242,7 +242,7 @@ async def update_expense(expense_id: str, body: ExpensePatch,
 @router.delete("/expenses/{expense_id}")
 async def delete_expense(expense_id: str, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    if not await repo.delete_expense(pro_id, expense_id):
+    if not await repo.delete_expense(pro_id, expense_id, user_id=user.get("id")):
         raise HTTPException(404, "Expense not found")
     return {"deleted": True}
 

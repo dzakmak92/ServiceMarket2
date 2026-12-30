@@ -204,7 +204,13 @@ const GENERIC = new Set([
 ]);
 
 export function formatError(e) {
-  const detail = e?.response?.data?.detail;
+  /* A write into a locked bookkeeping period (409 period_locked, W3-BOOKS):
+     the server's sentence is German; other languages get their own. */
+  const body = e?.response?.data;
+  if (body?.code === 'period_locked' && errLang !== 'de' && errStrings?.w3b_err_period_locked) {
+    return tr('w3b_err_period_locked', { period: body.period || '' });
+  }
+  const detail = body?.detail;
   if (!detail) {
     if (e?.response) return tr('pa_err_generic');
     return e?.message === 'Network Error' ? tr('pa_err_network') : (e?.message || tr('pa_err_generic'));

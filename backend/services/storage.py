@@ -108,13 +108,24 @@ def guess_type(filename: str, fallback: str = "application/octet-stream") -> str
     return mimetypes.guess_type(filename or "")[0] or fallback
 
 
-def validate(bucket: str, content_type: str, size: int) -> None:
+# Types only the server writes, never accepted from an upload: the
+# accountant ZIP (routes/books_routes.py), which migration 108 lets the
+# documents bucket hold.
+SERVER_TYPES: dict[str, set[str]] = {
+    BUCKET_DOCUMENTS: {"application/zip"},
+}
+
+
+def validate(bucket: str, content_type: str, size: int, *, server: bool = False) -> None:
     """Refuse before uploading rather than after.
 
     The bucket enforces this too, but a clear 400 beats a storage-layer error
-    the tradesperson cannot act on.
+    the tradesperson cannot act on. `server`: a file the server made itself,
+    which may also be one of SERVER_TYPES.
     """
     allowed = ALLOWED.get(bucket)
+    if server and allowed:
+        allowed = allowed | SERVER_TYPES.get(bucket, set())
     if allowed and content_type not in allowed:
         raise StorageError(
             f"{content_type} is not accepted here. Allowed: {', '.join(sorted(allowed))}")
@@ -126,8 +137,8 @@ def validate(bucket: str, content_type: str, size: int) -> None:
 
 async def upload(bucket: str, key: str, data: bytes, *,
                  content_type: str = "application/octet-stream",
-                 upsert: bool = False) -> str:
-    validate(bucket, content_type, len(data))
+                 upsert: bool = False, server: bool = False) -> str:
+    validate(bucket, content_type, len(data), server=server)
     url = f"{_base()}/storage/v1/object/{bucket}/{key}"
     headers = _headers({"Content-Type": content_type})
     if upsert:

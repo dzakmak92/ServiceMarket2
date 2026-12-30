@@ -700,6 +700,11 @@ async def issue(pro_id: str, invoice_id: str, *,
         # year from issue_date).
         from services import local_time
         today = local_time.today(inv["invoice_country"])
+        # The issue date is today; a closed period (migration 108) takes no
+        # new invoice. The trigger would refuse it too; asking here first
+        # keeps the answer a 409 with the period named.
+        from repositories import books
+        await books.refuse_if_locked(pro_id, today, "Die Rechnung", con)
         issued = await con.fetchrow(
             """
             update invoices set
@@ -795,6 +800,12 @@ async def storno(pro_id: str, invoice_id: str, reason: str, *,
                     "ab. Bitte zuerst die Schlussrechnung stornieren.")
 
         from services import local_time
+        # The Storno is dated today, in an open period, even when the invoice
+        # it cancels lies in a closed one: that is how a closed period is
+        # corrected. Only a closed *current* period refuses it.
+        from repositories import books
+        await books.refuse_if_locked(pro_id, local_time.today(orig["invoice_country"]),
+                                     "Die Stornorechnung", con)
         lines = await con.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
 
@@ -1149,14 +1160,22 @@ async def record_payment(pro_id: str, invoice_id: str, data: dict, *,
 
     async with pg.transaction() as con:
         inv = await con.fetchrow(
-            "select id, status, type, cancelled_at, outstanding, customer_id, job_id "
-            "from invoices where id = $1 and pro_id = $2 for update", invoice_id, pro_id)
+            "select id, status, type, cancelled_at, outstanding, customer_id, job_id, "
+            "invoice_country from invoices where id = $1 and pro_id = $2 for update",
+            invoice_id, pro_id)
         if not inv:
             raise LookupError("Invoice not found")
         if inv["status"] == "draft":
             raise ValueError(
                 "Die Rechnung ist noch ein Entwurf. Bitte zuerst ausstellen, "
                 "dann die Zahlung erfassen.")
+        # Dated by the business's own day when no date is given (the
+        # column's default is the database's UTC day), and refused in a
+        # closed period (migration 108).
+        from repositories import books
+        from services import local_time
+        day = paid_on or local_time.today(inv["invoice_country"])
+        await books.refuse_if_locked(pro_id, day, "Die Zahlung", con)
         if inv["type"] == "storno":
             raise ValueError(
                 "Eine Stornorechnung ist eine Gutschrift — darauf wird keine "
@@ -1175,6 +1194,7 @@ async def record_payment(pro_id: str, invoice_id: str, data: dict, *,
         payload = {k: v for k, v in data.items() if k in allowed and v is not None}
         payload["amount"] = amount
         payload["invoice_id"] = invoice_id
+        payload["paid_on"] = day
         sql, args = pg.build_insert("invoice_payments", payload)
         pay = dict(await con.fetchrow(sql, *args))
         from services.invoice_archive import audit
@@ -1220,8 +1240,9 @@ async def record_refund(pro_id: str, invoice_id: str, data: dict, *,
 
     async with pg.transaction() as con:
         inv = await con.fetchrow(
-            "select id, status, type, cancelled_at, paid_total, customer_id, invoice_number "
-            "from invoices where id = $1 and pro_id = $2 for update", invoice_id, pro_id)
+            "select id, status, type, cancelled_at, paid_total, customer_id, invoice_number, "
+            "invoice_country from invoices where id = $1 and pro_id = $2 for update",
+            invoice_id, pro_id)
         if not inv:
             raise LookupError("Invoice not found")
         if inv["type"] == "storno":
@@ -1238,15 +1259,19 @@ async def record_refund(pro_id: str, invoice_id: str, data: dict, *,
             raise ValueError(
                 f"Der Betrag ist höher als das Guthaben des Kunden ({_eur_de(held)} €).")
 
+        from repositories import books
+        from services import local_time
+        day = paid_on or local_time.today(inv["invoice_country"])
+        await books.refuse_if_locked(pro_id, day, "Die Rückzahlung", con)
         payload = {
             "invoice_id": invoice_id,
             "amount": -amount,
             "method": data.get("method") or "transfer",
             "note": (data.get("note") or "").strip()[:500] or "Rückzahlung",
+            "paid_on": day,
         }
-        for k in ("paid_on", "reference"):
-            if data.get(k):
-                payload[k] = data[k]
+        if data.get("reference"):
+            payload["reference"] = data["reference"]
         sql, args = pg.build_insert("invoice_payments", payload)
         pay = dict(await con.fetchrow(sql, *args))
         from services.invoice_archive import audit
@@ -1267,8 +1292,23 @@ def _eur_de(v: Decimal) -> str:
 
 async def delete_payment(pro_id: str, invoice_id: str, payment_id: str, *,
                          user_id: Optional[str] = None) -> bool:
+    from repositories import books
     from services.invoice_archive import audit
     async with pg.transaction() as con:
+        cur = await con.fetchrow(
+            """
+            select p.paid_on, p.amount from invoice_payments p
+              join invoices i on i.id = p.invoice_id
+             where p.id = $1 and p.invoice_id = $2 and i.pro_id = $3
+            """, payment_id, invoice_id, pro_id)
+        if not cur:
+            return False
+        # A payment of a closed period stays; a wrong one is corrected by a
+        # booking in an open period (a refund, or a payment on the
+        # corrected invoice).
+        await books.refuse_if_locked(
+            pro_id, cur["paid_on"],
+            "Die Rückzahlung" if cur["amount"] < 0 else "Die Zahlung", con)
         row = await con.fetchrow(
             """
             delete from invoice_payments p
