@@ -167,9 +167,12 @@ and what is left of 55 s, carries on after a job fails, and answers with every
 job's counts at the top level as before, `jobs` (one report each), and
 `failures` plus a 500 when any job failed or was not reached in time. To run
 one job by hand: `GET /api/cron/<job>` with `Authorization: Bearer
-<PURGE_SECRET>` or the `x-purge-secret` header. A failed job answers 500,
-which the error log records (route `/api/cron/{job}`, type `HTTP 500`), so
-it is in the next morning's error digest — see "Error tracking" below.
+<PURGE_SECRET>` or the `x-purge-secret` header. A failed job answers 500
+and is recorded in the error log as its own group, route
+`/api/cron/<job>` (the job's name), type `CronJobFailed` (`CronJobTimeout`
+when its budget ran out), with the report's error (scrubbed) as the
+message; also when the dispatcher ran it. So every job that fails is in the
+next morning's error digest by name — see "Error tracking" below.
 
 ## Plans, trial and paywalls
 
@@ -812,31 +815,60 @@ run nothing is recorded and Admin → Fehler says so.
   error boundary, uncaught errors and unhandled promise rejections
   (`frontend/src/lib/errorReport.js`, sent to the public
   `POST /api/client-errors`: at most 8 KB, 10 reports a minute per address
-  and 300 per instance, then 429; at most 1,000 frontend groups).
+  and 300 per instance, then 429). A new frontend group is taken while
+  there are fewer than 1,000 **open** frontend groups (muted and resolved
+  ones do not count; when full, the oldest open group seen only once is
+  deleted to make room) and fewer than 300 new frontend groups in the last
+  24 hours. A flood of invented reports can therefore not lock real ones
+  out for longer than that day, and Admin → Fehler can delete groups.
 - **Grouped.** One row per fingerprint: source (backend or frontend),
   exception type, the route as a template (`/api/jobs/{job_id}`), and the
   top frame in our own code. Per group: how often, first and last seen, the
   release (`VERCEL_GIT_COMMIT_SHA`), the last message, a few top frames,
   the last status and method, and the **role** of the user (anonymous,
   tradesperson, admin …), never who it was. Writes are throttled to one a
-  minute per group per instance; what happens in between is counted.
-- **Scrubbed before stored.** E-mail addresses, phone numbers, IP
-  addresses, IBANs, tokens (JWTs, bearer values, long random strings,
-  `password=…` pairs, credentials in a connection string) and query
-  strings are removed from messages, frames and routes; every field is
-  capped in length.
+  minute per group per instance; what happens in between is counted and
+  added to the next write. A throttled occurrence still checks, at most
+  every 5 seconds, whether its group was resolved meanwhile, and reopens it
+  at once. **Counts are a lower bound:** occurrences counted in an
+  instance's memory are lost when Vercel freezes or recycles that instance
+  before its next write.
+- **Scrubbed before stored, by pattern.** Query strings (first, whole),
+  e-mail addresses, phone numbers, IP addresses, IBANs (any case), tokens
+  (JWTs, bearer values, long random strings, credentials in a connection
+  string) and the values of secret-named keys (any key containing
+  password, passwort, kennwort, pwd, secret, token, api_key, session,
+  cookie …, bare or quoted) are removed from messages, frames and routes;
+  in a database "invalid input" message every quoted value goes. Every
+  field is capped in length. This is pattern matching, not a guarantee:
+  a name or a street address in free text can still pass, so the error
+  log is treated as personal data (admin only, 90 days). An app rejection
+  that is not an Error is sent as its shape (`Non-Error object with keys:
+  …`), never its contents.
 - **Never in the way.** The recorder never raises; it gives up after two
   seconds and then rests 30 seconds, so a database that is down cannot turn
   a 500 into a hang or a 500 storm into a write storm.
 - **Admin → Fehler** (`/admin?tab=errors`, admin only, 403 for anyone
   else): the groups with counts, last seen, release and sample frames;
-  "Stumm schalten" (no more alerts) and "Erledigt" (resolved). A resolved
-  group that happens again is reopened and alerts again.
+  "Stumm schalten" (no more alerts), "Erledigt" (resolved) and "Löschen"
+  (one group, or every group in the current view). A resolved group that
+  happens again is reopened and alerts again. Unmuting a group that was
+  never mailed, or came back since its last mail, puts it in the next
+  digest.
 - **Alerts.** The nightly `error_digest` job mails the groups that are new
   or reopened since the last digest, each once, to `ERROR_ALERT_EMAIL`
   (needs a mailer, see "Password reset needs a mailer"). Unset, nothing is
-  mailed and the groups wait, still due, for when it is set. A mail that
-  did not go out leaves them due for the next night.
+  mailed and the groups wait, still due, for when it is set. The due groups
+  are claimed before the mail goes out, so two runs at the same time mail
+  once; the send carries an idempotency key. Only when every recipient's
+  send was certainly refused are they due again the next night; a send
+  that may have gone out counts as sent. A recipient refused while another
+  got the mail is reported in the job's result
+  (`error_alerts_refused_recipients`), not retried. Text from the public
+  endpoint never goes into the mail: an app error reported by a signed-in
+  user is listed by route and count only, those reported without a session
+  are one summary line; server errors keep type, frame and message, each
+  on one line without links.
 - **Retention.** The same job deletes groups not seen for 90 days.
 - **Chunk errors after a deploy** (a tab still holding the old build asks
   for files that are gone) reload the page once instead of reporting; a
@@ -858,23 +890,67 @@ environment variable; unset means off.
 What `declined_enquiries` deletes once a period is set: the enquiry (an
 Anfrage that came in, declined, not filed as spam) with its history and its
 notifications, when nothing attached to it is a business record of its own
-(no quote, invoice, document, or job filed under it as a project). The
+(no quote, invoice, document, job filed under it as a project, and no time
+log, diary entry, material, task, change order or customer decision on
+it). A declined enquiry with such records is kept and counted in the job's
+result (`declined_enquiries_kept_with_records`). The
 calculator's estimate stays for the price learning, without the link; a
 customer record the business keeps is not touched (a website enquiry's own
 record was already deleted at the decline when nothing else used it).
+
+Also open for the owner (no switch in the code yet):
+
+- `/api/health` shows its full answer to an admin session **and** to
+  anyone holding `PURGE_SECRET` (as `Authorization: Bearer` or
+  `x-purge-secret`), so the operator can read an `import_error` even when
+  authentication itself failed to load. Whether the cron secret may open
+  it is the owner's call; removing that is one function (`_secret_ok` in
+  `api/index.py`).
+- The error log keeps groups 90 days after they were last seen
+  (`RETENTION_DAYS` in `services/error_log.py`); it holds scrubbed
+  technical data and the user's role only.
 
 ## Anon RPC clean-up (migration 104)
 
 On Supabase every function in `public` could be called by anyone holding
 the anon key, through `/rest/v1/rpc/…`. 104 revokes EXECUTE from `PUBLIC`,
-`anon` and `authenticated` on every function in `public` that does not
-belong to an extension, and grants it back to `anon` only for the four
-Prospector RPCs the workstation tools call with the anon key
-(`prospector_ingest`, `prospector_web_batch`, `prospector_retry_batch`,
-`prospector_web_update`; each checks its own secret). The backend is
+`anon` and `authenticated` on every function in `public` that the
+migration role owns and that does not belong to an extension, and grants
+it back to `anon` only for the four Prospector RPCs the workstation tools
+call with the anon key (`prospector_ingest`, `prospector_web_batch`,
+`prospector_retry_batch`, `prospector_web_update`; each checks its own
+secret). Functions owned by other roles are not touched. The backend is
 unaffected: it connects as the owner of the functions, and a trigger is not
-checked for EXECUTE when it fires. New functions created by the migration
-role no longer get EXECUTE for `anon` and `authenticated` by default. After
-applying 104,
-`select has_function_privilege('anon', 'next_invoice_number(uuid,int)', 'execute')`
-must answer false.
+checked for EXECUTE when it fires.
+
+**Production's four Prospector RPCs are not in the repo** (074 created its
+reconstructions only where none existed). The revoke is safe for them only
+if each runs as its owner, so 104 first checks that every one of the four
+that exists is `SECURITY DEFINER` and owned by the role running the
+migration. If not, it changes **nothing** in this part and logs a NOTICE
+naming the function (`104: anon RPC clean-up SKIPPED …`).
+
+Steps for the deploy:
+
+1. Before applying 104, dump the live definitions and commit them (they
+   belong in the repo):
+   `select p.oid::regprocedure, p.prosecdef, pg_get_userbyid(p.proowner), pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'prospector%';`
+   Each of the four should say `prosecdef = t` and the owner should be the
+   role the migrations run as (normally `postgres`).
+2. Apply 104 and read its output for the NOTICE above.
+3. `select has_function_privilege('anon', 'next_invoice_number(uuid,int)', 'execute')`
+   must answer false (true means the part was skipped: see step 1).
+4. One read-only call as the tools make it: an HTTPS POST to
+   `<SUPABASE_URL>/rest/v1/rpc/prospector_web_batch` with the anon key in
+   the `apikey` and `Authorization: Bearer` headers and the body
+   `{"p_secret": "<PROSPECTOR_SECRET>", "p_limit": 1}`. Expected: a JSON
+   array (possibly empty). `permission denied for function …` means a
+   helper the live RPC calls lost its EXECUTE: grant it to `anon` again
+   (`grant execute on function <name>(<args>) to anon;`) and report it.
+
+New functions created by the migration role no longer get EXECUTE for
+`anon` and `authenticated` in `public`, and no longer get EXECUTE for
+`PUBLIC` **in any schema**: PostgreSQL has no per-schema way to take
+PUBLIC's default off, so the change is global for that role. A function
+(or an extension's function created by that role) that must be callable by
+another role is granted in its own migration.
