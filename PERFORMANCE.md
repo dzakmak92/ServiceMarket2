@@ -39,11 +39,14 @@ business's own website) read the calculator settings and business profile
 from a per-instance cache (`backend/services/widget_cache.py`):
 
 * keyed by public key; 60 s for a live calculator, 5 s for an unknown or
-  switched-off key; at most 2000 keys per instance;
+  switched-off key and for an answer that says the calculator is not
+  available (`available: false`: no approved trade, no job on offer); at
+  most 2000 keys per instance;
 * dropped on every save: calculator settings, key rotation, business
-  profile, trades (also by the admin), account erasure. On serverless each
-  instance has its own cache, so another instance may answer from its copy
-  until the 60 s are up;
+  profile, trades (also by the admin), account erasure. A read that was
+  under way when the save invalidated is not stored (a generation counter
+  bumped by every invalidation). On serverless each instance has its own
+  cache, so another instance may answer from its copy until its 60 s are up;
 * enquiries, estimates and the app's own preview always read fresh;
 * the origin check runs on every request, cached or not.
 
@@ -52,7 +55,20 @@ Browser and CDN caching: answers carry an `ETag` and answer
 `public, max-age=60, s-maxage=60` only when the widget names the page's
 origin in the URL (`o=`) and it equals the validated `Origin`, so a shared
 cache keyed by URL can never hand one website's answer to another. Errors
-stay `no-store`. The app's preview gets `no-cache`.
+and switched-off keys stay `no-store`; the app's preview and an
+`available: false` answer get `no-cache` (revalidated on every use, a 304
+when unchanged).
+
+How stale an answer can be after a save. The answer carries an `Age`
+header with the seconds its rows already spent in the instance cache, and
+a cache that honours `Age` (browsers do) counts them against its max-age:
+then the bound is about 60 s. For a cache that ignores `Age` the in-process
+60 s and the HTTP 60 s add up, so the worst case is about two minutes. The
+key-rotation warning in the settings page says so: the old key takes no
+new enquiry, estimate or contact message from the moment it is rotated
+(those always read fresh), and the calculator disappears from pages with
+the old code within about two minutes. Sites still running the older
+widget script without `o=` get browser caching only, never the CDN.
 
 ## 3. Database hot paths
 

@@ -271,3 +271,67 @@ def test_evict_keeps_the_cache_bounded(w, monkeypatch):
     for i in range(10):
         cfg(w, key=f"{i:0>24}")
     assert widget_cache.stats()["entries"] <= 4
+
+
+# ── Review fixes ───────────────────────────────────────────────────────
+def test_a_read_overtaken_by_an_invalidation_is_not_stored(w, monkeypatch):
+    """A save that commits and invalidates between the calculator read and
+    the profile read must not leave the old row cached for TTL_LIVE."""
+    from repositories import calculators as repo
+    real = repo.by_key
+
+    async def by_key_then_save(k):
+        row = await real(k)                    # the old row: enabled
+        w.calcs[M]["enabled"] = False          # the owner switches it off ...
+        widget_cache.invalidate_pro("p-maler")  # ... and the save invalidates
+        return row
+
+    monkeypatch.setattr(repo, "by_key", by_key_then_save)
+    assert cfg(w).status_code == 200          # this one request saw the old row
+    monkeypatch.setattr(repo, "by_key", real)
+    assert widget_cache.stats()["entries"] == 0
+    assert cfg(w).status_code == 404          # the next one reads the new row
+
+
+def test_generation_bumps_on_every_kind_of_invalidation(w):
+    for fn in (lambda: widget_cache.invalidate_pro("p-x"), lambda: widget_cache.invalidate_key(M),
+               widget_cache.clear):
+        g = widget_cache._generation
+        fn()
+        assert widget_cache._generation == g + 1
+
+
+def test_an_unavailable_answer_is_kept_only_seconds(w):
+    # Calculator mode with no trade the estimator offers: available false.
+    w.calcs[M]["mode"] = "calculator"
+    w.profiles["p-maler"]["enabled_trades"] = []
+    r = cfg(w, o="https%3A%2F%2Fmaler.test")
+    assert r.status_code == 200 and r.json()["available"] is False
+    assert r.json()["unavailable_reason"] == "no_trades"
+    # No max-age for browsers, none for the CDN: revalidated every time.
+    assert r.headers["cache-control"] == "no-cache" and r.headers["etag"]
+    assert "age" not in r.headers
+    # In this process only TTL_SHORT seconds, then the approved trade shows.
+    w.profiles["p-maler"]["enabled_trades"] = ["maler"]
+    n = w.reads["by_key"]
+    w.now[0] += widget_cache.TTL_SHORT - 1
+    assert cfg(w).json()["available"] is False and w.reads["by_key"] == n
+    w.now[0] += 1.1
+    r2 = cfg(w, o="https%3A%2F%2Fmaler.test")
+    assert w.reads["by_key"] == n + 1
+    assert r2.status_code == 200 and r2.json()["available"] is True, r2.json()
+    assert r2.headers["cache-control"].startswith("public, max-age=")
+
+
+def test_age_header_counts_the_time_in_the_process_cache(w):
+    r = cfg(w)
+    assert "age" not in r.headers                       # read fresh
+    w.now[0] += 25
+    r = cfg(w)
+    assert r.headers["age"] == "25"
+    assert r.headers["cache-control"] == f"private, max-age={int(widget_cache.TTL_LIVE)}"
+    tag = r.headers["etag"]
+    r304 = cfg(w, **{"If-None-Match": tag})
+    assert r304.status_code == 304 and r304.headers["age"] == "25"
+    # The app's preview never carries one (no-cache, read fresh).
+    assert "age" not in cfg(w, origin=APP).headers

@@ -169,11 +169,13 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
     try:
         profile = None
         calc = None
+        via_cache = False
         if cp.PUBLIC_KEY_RE.match(public_key or ""):
             app = cp.app_origin(os.environ.get("FRONTEND_URL"))
             from_app = app is not None and cp.request_origin(request.headers) == app
             if cacheable and not from_app and not cp.opaque_origin(request.headers):
                 calc, profile = await widget_cache.lookup(public_key)
+                via_cache = True
             else:
                 calc = await repo.by_key(public_key)
         if not calc:
@@ -207,7 +209,12 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
         ctx = _Ctx(calc, origin, preview, profile)
         out = await fn(ctx)
         if cacheable:
-            return _cached_answer(out, request, headers, origin=origin, is_app=is_app)
+            unavailable = out.get("available") is False
+            if via_cache and unavailable:
+                widget_cache.shorten(public_key)
+            return _cached_answer(out, request, headers, origin=origin, is_app=is_app,
+                                  unavailable=unavailable,
+                                  age=widget_cache.age(public_key) if via_cache else 0.0)
         tasks = None
         if ctx.after:
             tasks = BackgroundTasks()
@@ -228,21 +235,26 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
                             status_code=500, headers=headers)
 
 
-def cache_control(*, is_app: bool, shared: bool) -> str:
+def cache_control(*, is_app: bool, shared: bool, unavailable: bool = False) -> str:
     """Cache-Control of a successful /config or /jobs answer.
 
     * The app's own preview: `no-cache`, so the settings page revalidates
       every time (a 304 when nothing changed) and shows a save at once.
+    * An answer that says the calculator is not available (`available:
+      false`, no trade approved yet or no job on offer): `no-cache` too, so
+      it is revalidated on every use and switching it on shows at once
+      (widget_cache keeps it only TTL_SHORT seconds as well).
     * A business's website: browsers may reuse the answer for
-      widget_cache.TTL_LIVE seconds. A shared cache (the CDN) may too, but
-      only for a URL that names the page origin (`o=`, sent by the widget
-      and checked against the Origin header): the answer carries
+      widget_cache.TTL_LIVE seconds, less the `Age` it already spent in the
+      in-process cache. A shared cache (the CDN) may too, but only for a
+      URL that names the page origin (`o=`, sent by the widget and checked
+      against the Origin header): the answer carries
       `Access-Control-Allow-Origin` for that one origin, so a cache keyed by
       URL alone could otherwise hand one site's answer to another site of
       the same business. `Vary: Origin` is set as well.
     Errors and a switched-off calculator stay `no-store` (BASE_HEADERS)."""
     ttl = int(widget_cache.TTL_LIVE)
-    if is_app:
+    if is_app or unavailable:
         return "no-cache"
     if shared:
         return f"public, max-age={ttl}, s-maxage={ttl}"
@@ -263,9 +275,11 @@ def _etag_matches(request: Request, etag: str) -> bool:
 
 
 def _cached_answer(out: dict, request: Request, headers: dict, *, origin: Optional[str],
-                   is_app: bool) -> Response:
+                   is_app: bool, unavailable: bool = False, age: float = 0.0) -> Response:
     """A 200 with Cache-Control and ETag, or a 304 when the browser's copy
-    is the same body. The 304 carries the same CORS and cache headers."""
+    is the same body. The 304 carries the same CORS and cache headers.
+    `age`: seconds the rows behind the answer spent in widget_cache, sent as
+    `Age` so a browser or CDN does not add a full max-age on top."""
     body = JSONResponse(out).body
     etag = etag_of(body)
     named = request.query_params.get("o")
@@ -273,7 +287,10 @@ def _cached_answer(out: dict, request: Request, headers: dict, *, origin: Option
         shared = bool(named) and origin is not None and cp.normalise_origin(named) == origin
     except ValueError:
         shared = False
-    h = {**headers, "Cache-Control": cache_control(is_app=is_app, shared=shared), "ETag": etag}
+    cc = cache_control(is_app=is_app, shared=shared, unavailable=unavailable)
+    h = {**headers, "Cache-Control": cc, "ETag": etag}
+    if age >= 1 and "max-age" in cc:
+        h["Age"] = str(int(age))
     if _etag_matches(request, etag):
         return Response(status_code=304, headers=h)
     return Response(content=body, media_type="application/json", headers=h)
