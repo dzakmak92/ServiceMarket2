@@ -331,6 +331,10 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     # Data export and the GDPR routes
     "POST /api/tax/accountant-share",
     "DELETE /api/tax/accountant-share",
+    # Closing a bookkeeping period only protects what exists (W3-BOOKS).
+    # Opening one again stays refused: it serves an edit, and a business
+    # without a plan cannot edit.
+    "POST /api/tax/period-locks",
     "POST /api/privacy/data-rights-request",
     "POST /api/privacy/removal-request",
     "POST /api/privacy/removal-confirm/{token}",

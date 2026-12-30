@@ -80,6 +80,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.quote_routes", "invoice_router"),
     ("routes.invoice_routes", "router"),
     ("routes.tax_pg_routes", "router"),
+    ("routes.books_routes", "router"),            # period locks, expense history, accountant ZIP
     ("routes.pm_pg_routes", "router"),
     ("routes.pm_pg_routes", "timer_router"),
     ("routes.pm_template_routes", "router"),
@@ -236,6 +237,29 @@ def _build_app():
             logger.error("database pool exhausted: %s", exc)
             return JSONResponse({"detail": "The service is busy. Please try again."},
                                 status_code=503, headers={"Retry-After": "2"})
+
+        # A write into a closed bookkeeping period (migration 108): 409 with
+        # {code: period_locked, detail, period}. The repositories ask first
+        # (repositories.books.PeriodLocked); the database trigger is the
+        # backstop for every other path and raises SQLSTATE SMLCK with the
+        # same German sentence.
+        try:
+            books = importlib.import_module("repositories.books")
+            from asyncpg.exceptions import UnknownPostgresError
+
+            @app.exception_handler(books.PeriodLocked)
+            async def _period_locked(_request: Request, exc):
+                return JSONResponse(exc.body(), status_code=409)
+
+            @app.exception_handler(UnknownPostgresError)
+            async def _unknown_pg(_request: Request, exc: UnknownPostgresError):
+                if getattr(exc, "sqlstate", None) == books.LOCK_SQLSTATE:
+                    return JSONResponse({"code": "period_locked",
+                                         "detail": getattr(exc, "message", None) or str(exc),
+                                         "period": None}, status_code=409)
+                raise exc
+        except Exception:  # noqa: BLE001 - the routes still answer, as a 500
+            logger.error("period-lock handlers not installed\n%s", traceback.format_exc())
     except Exception as exc:  # noqa: BLE001 — must not propagate
         import_error = f"{type(exc).__name__}: {exc}"
         logger.error("core route import failed — API routes are NOT mounted\n%s",
