@@ -216,6 +216,7 @@ with TestClient(entry.app) as c:
     r = c.patch(f"{API}/{s_b}", json={"status": "live", "live_on": "2026-10-01", "published_version": "v3"})
     check(r.status_code == 200 and r.json()["site"]["status"] == "live"
           and r.json()["site"]["published_version"] == "v3", "status and version changed")
+    check(c.patch(f"{API}/{s_b}", json={"status": None}).status_code == 422, "status cannot be cleared")
     r = c.patch(f"{API}/{s_b}", json={"pro_id": None})
     check(r.status_code == 200 and r.json()["site"]["pro_id"] == b["pro_id"],
           "clearing the business of a site whose prospect has an account brings it back")

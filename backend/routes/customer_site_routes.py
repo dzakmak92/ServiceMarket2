@@ -371,6 +371,8 @@ async def update_site(sid: str, body: SiteIn, user: dict = Depends(require_admin
     if not sent:
         raise HTTPException(422, "Nichts zu speichern")
     vals = _site_values(body, sent)
+    if "status" in vals and not vals["status"]:
+        raise HTTPException(422, "Status angeben")
     async with pg.transaction() as con:
         cur = await _site(con, sid, lock=True)
         merged = {f: cur.get(f) for f in _WRITABLE}
