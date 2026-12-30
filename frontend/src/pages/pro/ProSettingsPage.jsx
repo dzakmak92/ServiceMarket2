@@ -13,6 +13,7 @@ import TradeLockCard from '../../components/pro/TradeLockCard';
 import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
 import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
 import { isPremiumTier, planLabel } from '../../utils/tier';
+import { usePlan } from '../../contexts/PlanContext';
 import { PRO_TRADES } from '../../utils/trade';
 import { changedFields } from '../../utils/changedFields';
 import { moneyLocale } from '../../utils/money';
@@ -290,6 +291,7 @@ export default function ProSettingsPage() {
   }, [user?.role]);
 
   const isPro = isPremiumTier(proProfile?.plan_tier);
+  const { plan: planState } = usePlan();
   const isTrades = user?.role === 'tradesperson';
   const businessName = proForm.business_name || user?.name || '';
   const firstCat = selectedCats[0];
@@ -744,7 +746,7 @@ export default function ProSettingsPage() {
             <p className="text-[13px] leading-[18px] text-ink-muted mb-1 flex flex-wrap gap-x-1.5" data-testid="rse-crumb">
               <span>{t('rse_crumb_business')}</span>
               {businessName && <><span aria-hidden="true">·</span><span>{businessName}</span></>}
-              {proProfile && <><span aria-hidden="true">·</span><span>{t('rse_crumb_plan')}: {planLabel(proProfile.plan_tier, t)}</span></>}
+              {proProfile && <><span aria-hidden="true">·</span><span>{t('rse_crumb_plan')}: {planLabel(proProfile.plan_tier, t, planState?.plan_name)}</span></>}
             </p>
             <h1 className="font-headings font-bold text-[28px] lg:text-[32px] leading-tight text-ink" data-testid="rse-title">
               {t('side_settings')}

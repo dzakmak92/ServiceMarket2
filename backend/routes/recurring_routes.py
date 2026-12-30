@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from auth import get_current_user
 from db import pg
 from repositories import recurring as repo
+from services import plan_guard
 from routes._pro import require_pro_id
 from services import estimator, local_time
 
@@ -105,7 +106,8 @@ async def create_contract(body: ContractIn, user: dict = Depends(get_current_use
     _check_interval(body.cadence, body.interval_months)
     if body.billing in PERIOD_BILLING:
         raise HTTPException(422, PERIOD_BILLING_REFUSED)
-    row = await repo.create(pro_id, body.model_dump(exclude_none=True))
+    async with plan_guard.creating(user, pro_id, "wartung"):
+        row = await repo.create(pro_id, body.model_dump(exclude_none=True))
     # The visits exist the moment the contract does. Before, nothing appeared
     # until the pro found and pressed "generate", although the page promised
     # the appointments would arrive by themselves.

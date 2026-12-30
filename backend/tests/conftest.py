@@ -2,7 +2,7 @@ import os
 import pytest
 import requests
 
-# Registration is invite-only unless REGISTRATION_MODE=open (routes/auth_routes).
+# Registration is open unless REGISTRATION_MODE=invite (routes/auth_routes).
 # Most tests sign up a fresh business without an invite; the invite-only path
 # has its own tests, which set the mode themselves. Inherited by the script
 # tests below, which run as subprocesses.

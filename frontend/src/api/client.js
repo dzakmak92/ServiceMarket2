@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { refusalFrom } from '../utils/planLogic';
 
 // On Vercel the API is same-origin under /api, so the base must be ''. A
 // plain `||` would treat '' as falsy and fall back to localhost, which is
@@ -71,12 +72,35 @@ function redirectToLogin() {
   });
 }
 
+/* A created document moves the trial's "7 von 10": tell the plan state
+   (contexts/PlanContext.jsx) to load again, once per burst of saves. */
+const CREATES = /^\/api\/(jobs|quotes|invoices|recurring|tax\/(expenses|receipts)|calc\/drafts|estimate\/quote|templates)(\/|$)/;
+let planTimer = null;
+function notePlanUse(config) {
+  const method = String(config?.method || '').toLowerCase();
+  if (typeof window === 'undefined' || (method !== 'post' && method !== 'put')) return;
+  if (!CREATES.test(String(config?.url || ''))) return;
+  clearTimeout(planTimer);
+  planTimer = setTimeout(() => window.dispatchEvent(new Event('sm:plan-refresh')), 800);
+}
+
 api.interceptors.response.use(
-  (response) => response,
+  (response) => { notePlanUse(response?.config); return response; },
   async (error) => {
     const status = error?.response?.status;
     const config = error?.config || {};
     const url = config.url || '';
+    /* 402 from the plan gate (backend/services/plan_guard.py): the trial's
+       limit, a feature the plan lacks, or an account that is read-only
+       after its trial. The app shell's paywall dialog explains it and the
+       plan state is fetched again; the caller still gets the error. */
+    if (status === 402 && typeof window !== 'undefined') {
+      const refusal = refusalFrom(error);
+      if (refusal) {
+        window.dispatchEvent(new CustomEvent('sm:paywall', { detail: refusal }));
+        window.dispatchEvent(new Event('sm:plan-refresh'));
+      }
+    }
     if (status !== 401 || config._isRefresh) return Promise.reject(error);
 
     const detail = error?.response?.data?.detail;

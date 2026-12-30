@@ -4,6 +4,7 @@ import SkeletonList from '../../components/motion/SkeletonList';
 import api, { formatError, apiBase } from '../../api/client';
 import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
+import PlanUsage from '../../components/plan/PlanUsage';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import AdminPagination from '../../components/admin/AdminPagination';
 import { fmtEur, fmtDateLong as fmtDate, moneyLocale } from '../../utils/money';
@@ -365,13 +366,16 @@ export default function MyInvoicesPage() {
               <p className="text-ink-muted text-sm">{t('myinv_subtitle')}</p>
             </div>
           </div>
-          <button
-            onClick={() => setShowExternal(true)}
-            className="btn-primary text-sm px-4 py-2 rounded-full flex items-center gap-2"
-            data-testid="myinv-new-external-btn"
-          >
-            <Plus size={16} /> {t('myinv_new_external')}
-          </button>
+          <div className="flex items-center gap-2.5 flex-wrap justify-end">
+            <PlanUsage section="rechnungen" />
+            <button
+              onClick={() => setShowExternal(true)}
+              className="btn-primary text-sm px-4 py-2 rounded-full flex items-center gap-2"
+              data-testid="myinv-new-external-btn"
+            >
+              <Plus size={16} /> {t('myinv_new_external')}
+            </button>
+          </div>
         </div>
 
         {justCreatedId && (

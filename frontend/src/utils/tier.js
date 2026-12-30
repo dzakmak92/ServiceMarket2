@@ -1,22 +1,15 @@
-// Plan-tier helpers.
+// Plan helpers for the places that only ask "has this business a plan?".
 //
-// PILOT: there is no billing rail yet (no /api/billing route is mounted, no
-// Stripe webhook writes plan_tier), so nobody could buy Pro and every
-// Pro-gated panel was locked for good. During the pilot every account gets
-// every feature and pays by invoice, as agreed with each pilot business.
-// Set this to false once checkout exists and plan_tier is written by it.
-export const PILOT = true;
+// Since go-live package P5 every business has a plan (backend migration
+// 098): the 30-day trial ("explorer") or a paid one. The pilot shortcut that
+// unlocked everything is gone; the server enforces limits and features
+// (backend/services/plans.py) and the app reads the details from GET
+// /api/plan (contexts/PlanContext.jsx). Names come from the owner catalogue,
+// never from here.
+import { isPlanKey } from './planLogic';
 
-// Explorer is the €1/month, 3-month intro plan that unlocks every toolkit and
-// shows the Pro badge — so for badge/feature gating it counts as "premium".
-export const PREMIUM_TIERS = ['pro', 'explorer'];
+export const isPremiumTier = (tier) => isPlanKey(tier);
 
-export const isPremiumTier = (tier) => PILOT || PREMIUM_TIERS.includes(tier);
-
-// Human-readable plan name for the current tier (translated).
-export const planLabel = (tier, t) => {
-  if (PILOT) return t('plan_pilot_name');
-  if (tier === 'explorer') return t('explorer_plan_name');
-  if (tier === 'pro') return t('pro_plan_pro');
-  return t('pro_plan_standard');
-};
+// The plan's name as the catalogue gives it (GET /api/plan's plan_name);
+// without it, a neutral word rather than an invented name.
+export const planLabel = (tier, t, name) => name || t('w1t_plan_generic');

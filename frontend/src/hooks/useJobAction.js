@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import api, { formatError } from '../api/client';
+import { refusalFrom } from '../utils/planLogic';
 
 /**
  * Start / Finish / Invoice, in one place.
@@ -40,6 +41,14 @@ export default function useJobAction({ t, onChanged }) {
         onChanged?.(appt, data?.job?.status || 'completed');
         if (data?.invoice?.id) navigate(`/jobs/${appt.id}/invoice`);
         else if (data?.invoice_error) toast.warning(data.invoice_error);
+        // Completed, but the trial's Rechnungen are used up: the same
+        // explanation a refused create gets.
+        const refusal = data?.plan_refusal
+          ? refusalFrom({ response: { status: 402, data: data.plan_refusal } }) : null;
+        if (refusal && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('sm:paywall', { detail: refusal }));
+          window.dispatchEvent(new Event('sm:plan-refresh'));
+        }
         return;
       } catch (err) {
         const stale = err?.response?.status === 409;

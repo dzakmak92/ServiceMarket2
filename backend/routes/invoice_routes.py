@@ -21,6 +21,7 @@ from auth import get_current_user
 from db import pg
 from repositories import invoices as repo
 from services import tax_rules
+from services import plan_guard
 from routes._pro import require_pro_id
 from services import invoice_archive as archive
 
@@ -214,8 +215,9 @@ async def create_invoice(body: InvoiceIn, user: dict = Depends(get_current_user)
     pro_id = await require_pro_id(user)
     data = body.model_dump(exclude={"lines", "type"}, exclude_none=True)
     try:
-        inv = await repo.create_draft(pro_id, invoice_type=body.type,
-                                      lines=_lines(body.lines), **data)
+        async with plan_guard.creating(user, pro_id, "rechnungen"):
+            inv = await repo.create_draft(pro_id, invoice_type=body.type,
+                                          lines=_lines(body.lines), **data)
     except LookupError as exc:
         # A customer_id or job_id belonging to another business — answered the
         # same way a nonexistent one is, so the 404 discloses nothing.

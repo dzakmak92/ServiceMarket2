@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 from auth import get_current_user
 from db import pg
 from repositories import tax as repo
+from services import plan_guard
 from routes._pro import require_pro_id
 from services import tax_at, tax_rules, uva_deadlines
 
@@ -223,7 +224,8 @@ async def create_expense(body: ExpenseIn, user: dict = Depends(get_current_user)
     if not (body.net_amount or body.gross_amount):
         raise HTTPException(400, "Provide net_amount or gross_amount")
     data = await _expense_rate(pro_id, body.model_dump(exclude_none=True), default=True)
-    return await repo.create_expense(pro_id, data)
+    async with plan_guard.creating(user, pro_id, "ausgaben"):
+        return await repo.create_expense(pro_id, data)
 
 
 @router.patch("/expenses/{expense_id}")

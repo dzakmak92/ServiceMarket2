@@ -141,6 +141,10 @@ def _build_app():
         from routes.upload_routes import (portal_router as upload_portal_router,
                                           router as upload_router)
         from routes.weather_routes import router as weather_router
+        from routes.plan_routes import (admin_router as plan_admin_router,
+                                        router as plan_router)
+        from fastapi import Depends
+        from services import plan_guard
 
         # lead_router before job_router: its /jobs/leads would otherwise be
         # taken by job_routes' GET /jobs/{job_id}.
@@ -158,8 +162,14 @@ def _build_app():
                   feedback_router, feedback_admin_router, notification_router,
                   calc_router, owner_catalog_router,
                   calculator_router, site_open_router,
-                  campaign_router, campaign_public_router):
-            app.include_router(r, prefix="/api")
+                  campaign_router, campaign_public_router,
+                  plan_router, plan_admin_router):
+            # The plan gate (services/plan_guard.gate) runs before every
+            # route: once the trial or plan ended without a plan, a mutating
+            # tenant call is refused unless services/plans.NEVER_LIMITED
+            # names it. One check for all routes, so a new route cannot
+            # slip past it (tests/test_plans_db.py walks every route).
+            app.include_router(r, prefix="/api", dependencies=[Depends(plan_guard.gate)])
 
         from fastapi.responses import JSONResponse
         from repositories.ownership import NotOwned
@@ -170,6 +180,14 @@ def _build_app():
         @app.exception_handler(NotOwned)
         async def _not_owned(_request: Request, exc: NotOwned):
             return JSONResponse({"detail": str(exc) or "Not found"}, status_code=404)
+
+        # A create the plan does not allow, or any change once the trial
+        # ended without a plan: 402 with the reason at the top level
+        # ({code: plan_limit | plan_feature | plan_required, section, limit,
+        # used, detail}), so the app can show its paywall dialog.
+        @app.exception_handler(plan_guard.PlanRefused)
+        async def _plan_refused(_request: Request, exc: plan_guard.PlanRefused):
+            return JSONResponse(exc.refusal.body(), status_code=402)
 
         from db.pg import PoolTimeout
 

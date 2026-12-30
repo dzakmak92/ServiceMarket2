@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarDays, ChevronLeft, ChevronRight, Loader2, Search, X } from 'lucide-react';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import PlanUsage from '../../components/plan/PlanUsage';
 import { fmtEur, moneyLocale } from '../../utils/money';
 import { jobPipeline } from '../../utils/moneyFigures';
 import { statusLabel } from '../../utils/jobStatus';
@@ -182,9 +183,12 @@ export default function AuftraegePage() {
             {t('nav_jobs')}
           </h1>
           <p className="text-[14px] text-ink-muted pb-1 hidden md:block">{t('ar_intro_jobs')}</p>
-          <Btn as={Link} to="/schedule" primary className="ml-auto" data-testid="ar-plan">
-            <CalendarDays size={17} aria-hidden="true" />{t('ar_plan_in_calendar')}
-          </Btn>
+          <div className="ml-auto flex items-center gap-2.5 flex-wrap">
+            <PlanUsage section="auftraege" />
+            <Btn as={Link} to="/schedule" primary data-testid="ar-plan">
+              <CalendarDays size={17} aria-hidden="true" />{t('ar_plan_in_calendar')}
+            </Btn>
+          </div>
         </div>
         {top}
         {wide ? (

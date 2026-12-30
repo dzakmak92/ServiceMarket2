@@ -159,7 +159,7 @@ async def list_leads(filter: str = Query(default="open", pattern="^(new|open|dec
                      limit: int = Query(default=50, ge=1, le=200),
                      offset: int = Query(default=0, ge=0),
                      user: dict = Depends(get_current_user)):
-    """Leads, newest first: `{leads:[…], total, counts:{new, open, declined}}`."""
+    """Leads, newest first: `{leads:[…], total, counts:{new, open, declined, held}}`."""
     pro_id = await require_pro_id(user)
     where = FILTERS[filter]
     rows = await pg.fetch(
@@ -178,12 +178,19 @@ async def _counts(pro_id: str) -> dict:
         "       count(*) filter (where status = 'lead') as open, "
         "       count(*) filter (where status = 'cancelled' and lead_declined_at is not null) as declined "
         "  from jobs where pro_id = $1 and deleted_at is null", pro_id)
-    return {"new": r["new"], "open": r["open"], "declined": r["declined"]}
+    # Held website enquiries (migration 098) are not leads and are in none
+    # of the three: only their number, for the line "N weitere Anfragen
+    # warten – Plan wählen". Who wrote stays hidden until they are released.
+    # Before migration 098 there is no such table: none are held.
+    from services import plan_guard
+    held = (await pg.fetchval("select count(*) from held_enquiries where pro_id = $1", pro_id)
+            if await plan_guard.ready() else 0)
+    return {"new": r["new"], "open": r["open"], "declined": r["declined"], "held": int(held or 0)}
 
 
 @router.get("/leads/counts")
 async def lead_counts(user: dict = Depends(get_current_user)):
-    """For the sidebar badge: `{new, open, declined}`."""
+    """For the sidebar badge: `{new, open, declined, held}`."""
     return await _counts(await require_pro_id(user))
 
 
