@@ -42,8 +42,12 @@ os.environ.setdefault("JWT_SECRET", "cron-local-only-not-a-secret")
 os.environ.setdefault("REGISTRATION_MODE", "open")
 os.environ["PURGE_SECRET"] = SECRET
 os.environ["FRONTEND_URL"] = "https://app.cron-local.test"
+# Declined enquiries are deleted after 30 days in this test (production:
+# unset, kept). No error-alert mail: the campaign tick's mail count below
+# must stay the only one.
+os.environ["DECLINED_ENQUIRY_RETENTION_DAYS"] = "30"
 for k in ("REGISTER_MAX_PER_IP", "VERCEL", "TURNSTILE_SITE_KEY", "SUPABASE_URL",
-          "SUPABASE_SERVICE_KEY", "RESEND_API_KEY", "SMTP_HOST", "MAIL_FROM"):
+          "SUPABASE_SERVICE_KEY", "RESEND_API_KEY", "SMTP_HOST", "MAIL_FROM", "ERROR_ALERT_EMAIL"):
     os.environ.pop(k, None)
 
 
@@ -93,6 +97,8 @@ WORK = {
     "calculator_hits": ("calculator_hits_deleted",),
     "held_enquiries": ("held_enquiries_deleted",),
     "speed_to_lead": ("email_verification_tokens_deleted", "enquiry_confirmations_deleted"),
+    "declined_enquiries": ("declined_enquiries_deleted",),
+    "error_digest": ("error_events_deleted",),
 }
 GAUGES = {"recurring.contracts"}
 
@@ -181,7 +187,7 @@ with TestClient(entry.app) as c:
           "every job has seeded work and a work counter in this test")
 
     # 6. Every router module imported.
-    h = c.get("/api/health").json()
+    h = c.get("/api/health", headers=AUTH).json()
     check(h.get("failed_routers") == [] and "import_error" not in h,
           f"/api/health: no router module left out ({h.get('failed_routers')}, {h.get('import_error', 'ok')})")
 
@@ -304,6 +310,27 @@ with TestClient(entry.app) as c:
       "($1::uuid, $2, now() - interval '5 days'), ($1::uuid, $3, now())",
       b["pro_id"], f"cronrcpold{PID}", f"cronrcpnew{PID}")
 
+    # declined_enquiries: B declined a phone enquiry 40 days ago (due) and
+    # another five days ago (kept).
+    login(c, b["email"])
+    declined = []
+    for title, days in (("Anfrage alt", 40), ("Anfrage neu", 5)):
+        r = c.post("/api/jobs/from-lead", json={"title": title, "source": "phone",
+                                                 "customer": {"name": f"Frau {title}"}})
+        assert r.status_code == 201, r.text[:200]
+        jid = str(r.json()["job"]["id"])
+        r = c.post(f"/api/jobs/{jid}/decline", json={"reason": "kein Interesse"})
+        assert r.status_code == 200, r.text[:200]
+        q(pg.execute, "update jobs set lead_declined_at = now() - make_interval(days => $2) "
+          "where id = $1::uuid", jid, days)
+        declined.append(jid)
+    old_declined, new_declined = declined
+
+    # error_digest: an error not seen for 100 days (due) and a fresh one.
+    q(pg.execute, "insert into error_events (fingerprint, source, exc_type, route, last_seen, first_seen) "
+      "values ($1, 'backend', 'OldError', '/api/x', now() - interval '100 days', now() - interval '100 days'), "
+      "($2, 'backend', 'NewError', '/api/y', now(), now())", f"cronold{PID}", f"cronnew{PID}")
+
     # campaign_tick: a running campaign with an e-mail step due today to a
     # business that consented, e-mail switched on, a fake mail provider.
     login(c, owner["email"])
@@ -400,6 +427,15 @@ with TestClient(entry.app) as c:
                                                          "where pro_id = any($1::uuid[]) group by 1",
                                                [b["pro_id"], cc["pro_id"]])}
         check(held == {b["pro_id"]: 1}, f"held_enquiries: C's goes, B's (in its trial) stays ({held})")
+        left = {x["id"] for x in q(pg.fetch, "select id::text from jobs where id = any($1::uuid[])",
+                                   [old_declined, new_declined])}
+        check(left == {new_declined}, f"declined_enquiries: the one declined 40 days ago goes ({left})")
+        errs = {x["exc_type"] for x in q(pg.fetch, "select exc_type from error_events "
+                                                  "where fingerprint = any($1::text[])",
+                                         [f"cronold{PID}", f"cronnew{PID}"])}
+        check(errs == {"NewError"}, f"error_digest: the error unseen for 100 days goes ({errs})")
+        check(first["error_digest"].get("error_alerts") == "off",
+              "error_digest: no ERROR_ALERT_EMAIL, no mail")
         check(emails_sent() == 1 and len(fake.sent) == 1 and fake.sent[0].get("to") == form_mail,
               f"campaign_tick: one e-mail to the consented address ({emails_sent()} rows, {len(fake.sent)} sends)")
 

@@ -204,6 +204,22 @@ async def _speed_to_lead(_budget: float) -> dict:
             "enquiry_confirmations_deleted": await enquirer_confirmation.purge(2)}
 
 
+async def _declined_enquiries(_budget: float) -> dict:
+    """Declined enquiries are deleted DECLINED_ENQUIRY_RETENTION_DAYS after
+    the decline (services/retention.py). Unset: kept, nothing to do."""
+    from services import retention
+    return await retention.purge_declined()
+
+
+async def _error_digest(_budget: float) -> dict:
+    """Own error tracking (migration 104): errors not seen for 90 days go;
+    new or reopened ones since the last digest are mailed once each to
+    ERROR_ALERT_EMAIL (unset: no mail). Last, so it reports tonight's
+    failed jobs too."""
+    from services import error_log
+    return await error_log.digest()
+
+
 async def _campaign_tick(budget: float) -> dict:
     """Kampagnen: e-mail steps that came due (only with the owner's switch
     on, only to a consented address, only with a mail provider). As the
@@ -243,6 +259,9 @@ JOBS: tuple[Job, ...] = (
     Job("calculator_hits", _calculator_hits, 20.0, "delete old Anfragen-Rechner rate-limit rows"),
     Job("held_enquiries", _held_enquiries, 30.0, "delete held enquiries that are due"),
     Job("speed_to_lead", _speed_to_lead, 20.0, "delete spent confirmation tokens and old enquirer-mail counters"),
+    Job("declined_enquiries", _declined_enquiries, 20.0,
+        "delete declined enquiries after DECLINED_ENQUIRY_RETENTION_DAYS (unset: keep)"),
+    Job("error_digest", _error_digest, 20.0, "mail new or reopened errors, delete errors unseen for 90 days"),
 )
 
 BY_NAME: dict[str, Job] = {j.name: j for j in JOBS}
