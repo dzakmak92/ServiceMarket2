@@ -167,7 +167,7 @@ function Callback({ code, info }) {
         {f.consent_email && (
           <p data-testid="callback-optin">{optinMail
             ? `Bitte bestätigen Sie noch Ihre Einwilligung zu E-Mails: Wir haben Ihnen dazu einen Link an ${f.email.trim()} geschickt. Erst danach schicken wir Ihnen E-Mails.`
-            : `Ihre Einwilligung zu E-Mails gilt erst, wenn Sie sie über einen Link bestätigen, den wir Ihnen an ${f.email.trim()} schicken.`}</p>
+            : `Ihre Einwilligung zu E-Mails ist vermerkt. Sie gilt erst, wenn Sie sie über einen Link bestätigen; den schicken wir an ${f.email.trim()}, sobald unser E-Mail-Versand läuft. Bis dahin schicken wir Ihnen dazu keine E-Mails.`}</p>
         )}
       </div>
     );
@@ -189,8 +189,12 @@ function Callback({ code, info }) {
       <div className="vhp" aria-hidden="true"><label htmlFor="cb-web">Website</label><input id="cb-web" tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></div>
       <label className="vcheck"><input type="checkbox" checked={f.consent_phone} onChange={set('consent_phone')} disabled={!f.phone.trim()} />
         <span>Sie dürfen mich zu diesem Angebot auch später telefonisch kontaktieren.</span></label>
-      <label className="vcheck"><input type="checkbox" checked={f.consent_email} onChange={set('consent_email')} disabled={!f.email.trim()} />
-        <span>{info.consent_email_text || CONSENT_EMAIL_V1}</span></label>
+      {/* Offered only while the confirmation mail its words promise can go
+          out (the server's email_consent; an older server sends none). */}
+      {info.email_consent !== false && (
+        <label className="vcheck"><input type="checkbox" checked={f.consent_email} onChange={set('consent_email')} disabled={!f.email.trim()} />
+          <span>{info.consent_email_text || CONSENT_EMAIL_V1}</span></label>
+      )}
       <p className="vfine">Freiwillig und jederzeit widerrufbar. Ohne Häkchen rufen wir nur dieses eine Mal zurück.</p>
       {info.turnstile_site_key && <div ref={box} className="vts" />}
       {err && <p className="verr" role="alert">{err}</p>}

@@ -349,7 +349,7 @@ function StepDialog({ step, templates, onClose, onSave }) {
           <option value="">keine</option>{mine.filter((t) => t.id !== s.template_id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
         <Field label="An wen" htmlFor="st-a"><select id="st-a" value={s.audience} onChange={set('audience')}>
           {Object.entries(AUDIENCE).map(([k, v]) => <option key={k} value={k}>{v[1]}</option>)}</select></Field>
-        {s.channel === 'email' && <Field label="Uhrzeit" htmlFor="st-h" hint="Ab dieser Uhrzeit geht der Schritt mit dem stündlichen Lauf raus (oder mit „E-Mails jetzt senden“)."><input id="st-h" type="time" value={s.send_time} onChange={set('send_time')} /></Field>}
+        {s.channel === 'email' && <Field label="Uhrzeit" htmlFor="st-h" hint="Ab dieser Uhrzeit geht der Schritt mit dem stündlichen Lauf raus, auch wenn er überfällig ist (oder sofort mit „E-Mails jetzt senden“)."><input id="st-h" type="time" value={s.send_time} onChange={set('send_time')} /></Field>}
         <label className="check"><input type="checkbox" checked={s.enabled !== false} onChange={set('enabled')} /> <span>eingeschaltet</span></label>
         <p className="cap">{s.channel === 'email' ? 'Geht nur an Betriebe mit Einwilligung für E-Mail.' : s.channel === 'call' ? 'Erscheint nur bei Betrieben, bei denen der Anruf erlaubt ist (Österreich: mit Einwilligung).' : 'Geht an alle mit Postanschrift und Vorschau-Seite – außer bei Widerspruch.'}</p>
       </div>

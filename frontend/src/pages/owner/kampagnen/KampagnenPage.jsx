@@ -133,7 +133,7 @@ function Panel({ id, row }) {
           <>
             <div className="sl">Trichter <span className="cap">% von kontaktiert</span></div>
             <Funnel f={f} />
-            <p className="cneg">Außerdem: {c.objections_erased || 0} Widersprüche (gesperrt und gelöscht) · {f.unreachable || 0} nicht erreichbar · {f.no_interest || 0} kein Interesse</p>
+            <p className="cneg">Außerdem: {c.objections_erased || 0} Widersprüche (gesperrt und gelöscht){c.retention_deleted ? ` · ${c.retention_deleted} nach der Aufbewahrungsfrist gelöscht` : ''} · {f.unreachable || 0} nicht erreichbar · {f.no_interest || 0} kein Interesse</p>
           </>
         ) : (
           <><div className="sl">Noch nicht gestartet</div>

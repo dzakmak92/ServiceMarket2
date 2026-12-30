@@ -312,16 +312,42 @@ const BLOCK_PAGE = 100;
 function OutreachStatus() {
   const { t } = useLang();
   const [s, setS] = useState(null);
-  useEffect(() => { api.get('/api/outreach/status').then(({ data }) => setS(data)).catch(() => setS(false)); }, []);
-  if (!s) return null;
+  const load = useCallback(() => {
+    setS(null);
+    api.get('/api/outreach/status').then(({ data }) => setS(data)).catch(() => setS(false));
+  }, []);
+  useEffect(load, [load]);
+  if (s === null) return null;
+  if (s === false) {
+    return (
+      <Card title={t('w2o_status_title')}>
+        <div className="text-[12.5px] text-ink-soft" role="alert" data-testid="outreach-status-error">
+          {t('w2o_load_failed')}{' '}
+          <button type="button" className="underline" onClick={load}>{t('w2o_reload')}</button>
+        </div>
+      </Card>
+    );
+  }
   const ret = s.retention || {};
+  const items = ret.items || [];
   return (
     <Card title={t('w2o_status_title')}>
       <ul className="text-[12.5px] text-ink-soft space-y-1" data-testid="outreach-status">
-        <li>{s.campaign_sender ? t('w2o_sender_on', { a: s.campaign_sender }) : t('w2o_sender_off')}</li>
+        <li>{s.campaign_sender ? t('w2o_sender_on', { a: s.campaign_sender }) : t({ same_domain: 'w2o_sender_same_domain', invalid: 'w2o_sender_invalid' }[s.campaign_sender_problem] || 'w2o_sender_off')}</li>
         <li>{s.objection_grace_days ? t('w2o_grace_on', { n: s.objection_grace_days }) : t('w2o_grace_off')}</li>
         <li data-testid="outreach-retention">{ret.enabled ? t('w2o_ret_on', { n: ret.days, due: fmt(ret.due) }) : t('w2o_ret_off')}</li>
       </ul>
+      {ret.enabled && items.length > 0 && (
+        <details className="mt-2 text-[12.5px] text-ink-soft" data-testid="outreach-retention-list">
+          <summary className="cursor-pointer">{t('w2o_ret_list')}</summary>
+          <ul className="mt-1 space-y-0.5">
+            {items.map((x) => (
+              <li key={x.id}>{x.name} · {x.ref_code || '–'} · {t('w2o_ret_last', { date: fmtDate(x.last_activity_at || x.created_at) })}</li>
+            ))}
+          </ul>
+          {ret.due > items.length && <p className="mt-1">{t('w2o_ret_more', { n: fmt(ret.due - items.length) })}</p>}
+        </details>
+      )}
     </Card>
   );
 }

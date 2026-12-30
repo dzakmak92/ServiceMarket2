@@ -168,8 +168,8 @@ export function RulesBox({ d, onChanged }) {
       <div className="endl">
         <label className="check"><input type="checkbox" checked={!!d.email_enabled} disabled={busy || blocked} data-testid="rule-email"
           onChange={(e) => flip('email_enabled', e.target.checked,
-            'E-Mail-Schritte einschalten? E-Mails gehen dann nur an Betriebe mit bestätigter Einwilligung, an die Adresse, für die sie erteilt und bestätigt wurde. Betriebe mit offener Einwilligung bekommen zuerst den Bestätigungslink.')} />
-          <span>E-Mail-Schritte senden <small>Aus: jeder E-Mail-Schritt wird übersprungen, auch kein Bestätigungslink geht raus. An: nur mit Einwilligung, die über den Link an genau diese Adresse bestätigt wurde (Double-Opt-in); Absender ist die eigene Kampagnen-Adresse, Antworten gehen an Ihre Absender-E-Mail.</small></span></label>
+            'E-Mail-Schritte einschalten? E-Mails gehen dann nur an Betriebe mit bestätigter Einwilligung, an die Adresse, für die sie erteilt und bestätigt wurde. Betriebe mit offener Einwilligung bekommen mit dem nächsten stündlichen Lauf einmal den Bestätigungslink; E-Mail-Schritte gehen an sie erst nach ihrem Klick.')} />
+          <span>E-Mail-Schritte senden <small>Aus: jeder E-Mail-Schritt wird übersprungen, auch kein Bestätigungslink geht raus, und das Rückruf-Formular der Vorschau-Seite bietet keine E-Mail-Einwilligung an. An: nur mit Einwilligung, die über den Link an genau diese Adresse bestätigt wurde (Double-Opt-in); Absender ist die eigene Kampagnen-Adresse, Antworten gehen an Ihre Absender-E-Mail.</small></span></label>
         {(blocked || (d.email_enabled && d.email_block_reason)) && (
           <p className="cap" role="status" data-testid="rule-email-blocked">{d.email_block_reason}</p>
         )}
@@ -181,7 +181,7 @@ export function RulesBox({ d, onChanged }) {
       {d.email_enabled && !d.email_block_reason && d.mailer && d.campaign?.status === 'running' && (
         <div className="okacts" style={{ marginTop: 8 }}>
           <button type="button" className="btn secondary sm" disabled={busy} onClick={sendNow} data-testid="rule-send-now">E-Mails jetzt senden</button>
-          <span className="cap">Sonst gehen fällige E-Mails mit dem stündlichen Lauf raus, ab der Uhrzeit des Schritts. Jeder Schritt geht höchstens einmal an einen Betrieb, und ein Betrieb bekommt höchstens eine Kampagnen-E-Mail pro Tag.</span>
+          <span className="cap">Sonst gehen fällige E-Mails mit dem stündlichen Lauf raus, ab der Uhrzeit des Schritts – ein überfälliger Schritt wartet am nächsten Tag wieder auf diese Uhrzeit, nachts geht nichts raus. Jeder Schritt geht höchstens einmal an einen Betrieb, und ein Betrieb bekommt höchstens eine Kampagnen-E-Mail pro Tag.</span>
         </div>
       )}
     </div>

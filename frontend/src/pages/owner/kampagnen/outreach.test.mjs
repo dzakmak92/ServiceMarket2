@@ -50,3 +50,9 @@ test('the public pages: wording version sent with the consent, a confirmation pa
   const app = readFileSync(new URL('../../../App.js', import.meta.url), 'utf8');
   assert.match(app, /path="\/einwilligung\/:token"/);
 });
+
+test('an opt-in the tick could not send to a blocked address says so', () => {
+  const o = { requested_at: '2027-01-02T10:00:00Z', mail_status: 'not_sendable' };
+  assert.equal(optinState(consented, o).code, 'blocked');
+  assert.match(optinState(consented, null).text, /stündlichen Lauf/);
+});

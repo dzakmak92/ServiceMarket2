@@ -761,6 +761,9 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                     {t('w2o_review_btn')}</button></div>
                 </div>
               )}
+              {p.do_not_contact && p.objection_kept_stage === 'customer' && (
+                <p className="text-[12px] text-ink-soft mb-2" data-testid="drawer-objection-kept">{t('w2o_kept_customer')}</p>
+              )}
               {p.do_not_contact && p.objection_erase_after && (
                 <p className="text-[12px] text-ink-soft mb-2" data-testid="drawer-objection-erase">{t('w2o_erase_on', { date: fmtDate(p.objection_erase_after) })}</p>
               )}

@@ -245,7 +245,10 @@ export function optinState(r, o, now = new Date()) {
     if (o.expires_at && new Date(o.expires_at) <= now) return { code: 'expired', text: 'Bestätigungslink abgelaufen – neuen senden' };
     return { code: 'pending', text: `Bestätigungslink gesendet am ${fmtDate(o.mail_sent_at)}${o.expires_at ? `, gültig bis ${fmtDateTime(o.expires_at)}` : ''}` };
   }
-  return { code: 'unsent', text: 'noch nicht bestätigt – Bestätigungslink noch nicht gesendet' };
+  if (o && !o.confirmed_at && !o.superseded_at && o.mail_status === 'not_sendable') {
+    return { code: 'blocked', text: 'noch nicht bestätigt – Adresse gesperrt, kein Bestätigungslink' };
+  }
+  return { code: 'unsent', text: 'noch nicht bestätigt – der Bestätigungslink geht mit dem nächsten stündlichen Lauf raus, sobald der E-Mail-Versand an ist' };
 }
 
 /* What a bulk queue of preview builds costs, in words, from the server's

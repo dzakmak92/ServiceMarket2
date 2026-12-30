@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import api from '../../api/client';
 import './campaign-open.css';
+import { OPTIN_TEXT, stateOf } from './optinState';
 
 /**
  * /einwilligung/<token>: the link of the confirmation mail for an e-mail
@@ -11,13 +12,6 @@ import './campaign-open.css';
  * the consent was given for. Not indexed.
  */
 const OPEN = '/api/campaign-open/optin';
-
-export const OPTIN_TEXT = {
-  invalid: ['Dieser Link ist nicht gültig', 'Er wurde schon verwendet, durch einen neueren ersetzt oder nie ausgestellt. Wenn Sie E-Mails von uns möchten, fragen Sie gern einen neuen Link an.'],
-  expired: ['Dieser Link ist abgelaufen', 'Er galt nur für kurze Zeit. Wenn Sie E-Mails von uns möchten, fragen Sie gern einen neuen Link an.'],
-  wrong_address: ['Dieser Link passt nicht mehr', 'Die Einwilligung gilt inzwischen für eine andere Adresse oder wurde zurückgenommen. Es wurde nichts bestätigt.'],
-  confirmed: ['Danke – bestätigt', 'Ihre Einwilligung zu E-Mails ist bestätigt. Sie können sie jederzeit widerrufen, zum Beispiel über den Abmelde-Link in jeder E-Mail.'],
-};
 
 export default function OptinConfirmPage() {
   const { token } = useParams();
@@ -30,18 +24,37 @@ export default function OptinConfirmPage() {
     document.head.appendChild(m);
     return () => m.remove();
   }, []);
-  useEffect(() => {
-    api.get(`${OPEN}/${encodeURIComponent(token)}`).then(({ data }) => setInfo(data)).catch(() => setInfo({ state: 'invalid' }));
-  }, [token]);
+  const [error, setError] = useState(false);
+  const load = () => {
+    setError(false);
+    setInfo(null);
+    api.get(`${OPEN}/${encodeURIComponent(token)}`).then(({ data }) => setInfo(data)).catch((e) => {
+      const st = stateOf(e);
+      if (st === 'error') setError(true); else setInfo({ state: st });
+    });
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(load, [token]);
   const confirm = async () => {
     setBusy(true);
+    setError(false);
     try {
       const { data } = await api.post(`${OPEN}/${encodeURIComponent(token)}`, { confirm: true });
       setInfo((x) => ({ ...x, ...data }));
     } catch (e) {
-      setInfo((x) => ({ ...x, state: e?.response?.data?.state || 'invalid' }));
+      const st = stateOf(e);
+      if (st === 'error') setError(true); else setInfo((x) => ({ ...x, state: st }));
     } finally { setBusy(false); }
   };
+  if (error && !info) {
+    return (
+      <main className="vopen vgone" data-testid="optin-error">
+        <h1>Das hat gerade nicht geklappt</h1>
+        <p>Die Seite konnte nicht geladen werden. Ihr Link ist davon nicht betroffen – bitte versuchen Sie es noch einmal.</p>
+        <div className="vacts"><button type="button" onClick={load}>Noch einmal versuchen</button></div>
+      </main>
+    );
+  }
   if (!info) return <main className="vopen"><p className="vmuted">Lädt …</p></main>;
   if (info.state !== 'pending') {
     const [h, p] = OPTIN_TEXT[info.state] || OPTIN_TEXT.invalid;
@@ -51,8 +64,9 @@ export default function OptinConfirmPage() {
   return (
     <main className="vopen vgone" data-testid="optin-pending">
       <h1>E-Mails bestätigen</h1>
-      <p>Sie haben {info.business ? `${info.business} ` : ''}erlaubt, Ihnen E-Mails an <b>{info.address}</b> zu schicken. Bitte bestätigen Sie das mit einem Klick{until ? ` (gültig bis ${until})` : ''}.</p>
+      <p>{info.business ? `Für ${info.business} wurde erlaubt` : 'Es wurde erlaubt'}, dass wir E-Mails an <b>{info.address}</b> schicken. Bitte bestätigen Sie das mit einem Klick{until ? ` (gültig bis ${until})` : ''}.</p>
       <p className="vfine">Wenn Sie das nicht waren, schließen Sie diese Seite einfach: ohne Bestätigung schicken wir keine E-Mails.</p>
+      {error && <p className="vfine" role="alert" data-testid="optin-retry">Das hat gerade nicht geklappt – bitte noch einmal versuchen. Der Link gilt weiter.</p>}
       <div className="vacts">
         <button type="button" onClick={confirm} disabled={busy} data-testid="optin-confirm">{busy ? 'Wird gespeichert …' : 'Ja, E-Mails bestätigen'}</button>
       </div>
