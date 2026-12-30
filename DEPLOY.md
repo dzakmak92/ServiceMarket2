@@ -195,6 +195,39 @@ ones and has new website enquiries held until its plan is active.
   is recorded in `plan_events` (who, when, what). Ending or downgrading
   never deletes data.
 
+## Speed to lead: e-mail confirmation, enquirer mail, widget approval
+
+Migration **100** (`100_speed_to_lead.sql`) adds two tables
+(`email_verification_tokens`, `enquiry_confirmations`, both RLS-closed) and
+`pro_profiles.rates_confirmed_at`. It changes no account: whoever is
+verified stays verified, whoever is not stays unverified. Apply it with the
+deploy. Code that is live before 100 has run keeps the settings page and the
+admin list working (prices count as not confirmed); the confirmation links
+and the enquirer mail are not sent (logged, sign-up and enquiries still
+work), and the three new routes (verify, resend, confirm prices) fail.
+
+- **Sign-up** mails a link to `{FRONTEND_URL}/verify?token=…` (48 hours,
+  single use, only its SHA-256 stored, bound to the address). "Bestätigungs-
+  Mail erneut senden" (`POST /api/auth/resend-verification`) allows 3 an
+  hour and 10 a day per account (429 above). Without a mailer the link is
+  not sent and nothing fails; an admin can set `users.is_email_verified`.
+- **Until confirmed**, enquiry mails to the business carry no personal data
+  of the enquirer (the in-app notice does); a website enquiry still mails
+  "new enquiry, details in the app". Admins are never asked.
+- **The enquirer** gets a short German confirmation for every enquiry that
+  becomes a lead (not for held enquiries, the honeypot or texts with links),
+  at most 3 per address in 24 hours across businesses; only a keyed hash of
+  the address is kept, and the nightly purge deletes it after 2 days.
+  Reply-To is the business's login e-mail once confirmed.
+- **Switching the widget on** needs a confirmed address and, for calculator
+  modes, a verified Gewerbeschein and "Preise bestätigt" (settings page).
+  Widgets that already run are not switched off: **Admin → Gewerke &
+  Freigaben → Website-Widgets ohne Freigabe** lists them.
+- **Site builders**: the snippet carries `data-api`. A builder that frames
+  custom code on its own host needs that host listed under Websites; a
+  sandboxed frame (`Origin: null`) is refused with 403 `origin_opaque`
+  before anything is stored (see `routes/site_open_routes.py`).
+
 ## 2b · The custom domain
 
 The production domain is **`servicemarket.at`**. Add it under Settings →
