@@ -7,9 +7,18 @@ import api from '../api/client';
  * The tab is opened first, synchronously, so a popup blocker lets it through.
  */
 export async function openQuotePdf(id) {
+  return openApiPdf(`/api/quotes/${id}/pdf`);
+}
+
+/** The same for any PDF the API serves (the Wartung Vertragsübersicht). */
+export async function openContractPdf(id) {
+  return openApiPdf(`/api/recurring/${id}/overview.pdf`);
+}
+
+async function openApiPdf(path) {
   const win = window.open('', '_blank');
   try {
-    const r = await api.get(`/api/quotes/${id}/pdf`, { responseType: 'blob' });
+    const r = await api.get(path, { responseType: 'blob' });
     const url = window.URL.createObjectURL(new Blob([r.data], { type: 'application/pdf' }));
     if (win) win.location.href = url; else window.open(url, '_blank', 'noopener');
     setTimeout(() => window.URL.revokeObjectURL(url), 60_000);

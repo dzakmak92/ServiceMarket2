@@ -181,6 +181,14 @@ export default function ContractForm({
                  onChange={(e) => set('ends_on', e.target.value)} />
         </label>
       </div>
+      {/* Free text as agreed with the customer; printed as typed on the
+          Vertragsübersicht, nothing is added to it. */}
+      <label className={label}>
+        {t('w3d_notice_terms')}
+        <textarea className="sm-input w-full text-[14px] min-h-[64px] py-2" maxLength={1000}
+                  value={form.notice_terms || ''} onChange={(e) => set('notice_terms', e.target.value)}
+                  placeholder={t('w3d_notice_terms_ph')} data-testid="contract-notice-terms" />
+      </label>
       {edit && <p className="text-[12.5px] text-ink-muted">{t('rsw_edit_hint')}</p>}
 
       {!NO_SCHEDULE.has(form.cadence) && (

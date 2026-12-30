@@ -48,7 +48,7 @@ const EMPTY = {
   customer_id: '', title: '', cadence: 'fortnightly', weekday: 2,
   price_per_visit: '', billing: 'per_visit',
   starts_on: dayKey(new Date()), ends_on: '',
-  visit_time: '08:00', visit_minutes: 60, interval_months: 6,
+  visit_time: '08:00', visit_minutes: 60, interval_months: 6, notice_terms: '',
 };
 
 /* The form's fields from a stored contract, for "Vertrag ändern". */
@@ -65,6 +65,7 @@ const formOf = (c) => ({
   ends_on: c.ends_on ? String(c.ends_on).slice(0, 10) : '',
   visit_time: c.visit_time ? String(c.visit_time).slice(0, 5) : EMPTY.visit_time,
   visit_minutes: c.visit_minutes || EMPTY.visit_minutes,
+  notice_terms: c.notice_terms || '',
 });
 
 export default function RecurringPage() {
@@ -192,11 +193,13 @@ export default function RecurringPage() {
       if (form.cadence === EVERY_N) body.interval_months = Number(form.interval_months) || 1;
       if (form.price_per_visit !== '') body.price_per_visit = Number(form.price_per_visit);
       if (form.ends_on) body.ends_on = form.ends_on;
+      if (form.notice_terms.trim()) body.notice_terms = form.notice_terms.trim();
       /* Emptied while editing: send null so the server clears it (an
          open-ended contract again, no fixed price per visit). */
       if (formMode === 'edit' && editing) {
         if (!form.ends_on && editing.ends_on) body.ends_on = null;
         if (form.price_per_visit === '' && editing.price_per_visit != null) body.price_per_visit = null;
+        if (!form.notice_terms.trim() && editing.notice_terms) body.notice_terms = null;
       }
       if (formMode === 'edit' && editing) {
         const { data } = await api.patch(`/api/recurring/${editing.id}`, body);
