@@ -59,6 +59,9 @@ CURRENT_WORDING = "v2"
 # words the business heard are not known here, so none is stored; the
 # confirmation mail states what it confirms (OPTIN_MAIL_VERSION).
 OWNER_WORDING = "owner_record"
+# A consent recorded before migration 105 whose way in the log does not
+# show: neither the form's words nor the owner's record are claimed for it.
+LEGACY_WORDING = "legacy"
 OPTIN_MAIL_VERSION = "optin-mail-v1"
 
 
@@ -125,11 +128,18 @@ NO_MAILER_REASON = ("Auf diesem Server ist kein Mail-Versand eingerichtet (RESEN
                     "E-Mails würden nicht zugestellt.")
 
 
+BAD_SENDER_REASON = ("Die Absenderadresse für Kampagnen-E-Mails (Umgebungsvariable CAMPAIGN_MAIL_FROM) ist keine "
+                     "gültige E-Mail-Adresse – deshalb lässt sich der E-Mail-Versand nicht einschalten.")
+SAME_DOMAIN_REASON = ("Die Absenderadresse für Kampagnen-E-Mails (CAMPAIGN_MAIL_FROM) liegt auf derselben Domain "
+                      "wie der System-Absender (MAIL_FROM). Kampagnen-E-Mails brauchen eine eigene Subdomain, "
+                      "damit Beschwerden darüber nicht die Zustellung von Passwort- und Rechnungs-E-Mails "
+                      "gefährden – deshalb lässt sich der E-Mail-Versand nicht einschalten.")
+
+
 def email_block_reason() -> Optional[str]:
     """Why campaign e-mail cannot be switched on here, in German, or None."""
-    if not mailer.campaign_sender():
-        return NO_SENDER_REASON
-    return None
+    return {"unset": NO_SENDER_REASON, "invalid": BAD_SENDER_REASON,
+            "same_domain": SAME_DOMAIN_REASON}.get(mailer.campaign_sender_problem() or "")
 
 
 def email_on(settings: dict) -> bool:

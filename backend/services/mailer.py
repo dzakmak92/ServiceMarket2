@@ -75,11 +75,34 @@ def campaign_sender() -> Optional[str]:
     of password resets and documents (go-live plan, section 6). None when it
     is unset or not one plain address: campaign e-mail then cannot be
     switched on, and nothing falls back to MAIL_FROM."""
+    if campaign_sender_problem():
+        return None
+    raw = (os.environ.get("CAMPAIGN_MAIL_FROM") or "").strip()
+    return parseaddr(raw)[1] or raw
+
+
+def campaign_sender_problem() -> Optional[str]:
+    """Why CAMPAIGN_MAIL_FROM cannot be used, as a code, or None: 'unset',
+    'invalid' (not one plain address), 'same_domain' (the domain of
+    MAIL_FROM, which defeats the separation it exists for)."""
     raw = (os.environ.get("CAMPAIGN_MAIL_FROM") or "").strip()
     if not raw:
-        return None
+        return "unset"
     addr = parseaddr(raw)[1] or raw
-    return addr if clean_reply_to(addr) else None
+    if not clean_reply_to(addr):
+        return "invalid"
+    if addr.rpartition("@")[2].lower() == _sender_address().rpartition("@")[2].lower():
+        return "same_domain"
+    return None
+
+
+def campaign_sender_name() -> Optional[str]:
+    """The display name given in CAMPAIGN_MAIL_FROM ("Name <address>"), or
+    None. Shown in front of the campaign sender's address."""
+    if campaign_sender_problem():
+        return None
+    name = clean_display_name(parseaddr((os.environ.get("CAMPAIGN_MAIL_FROM") or "").strip())[0])
+    return name or None
 
 
 def from_header(display_name: Optional[str] = None, sender: Optional[str] = None) -> str:

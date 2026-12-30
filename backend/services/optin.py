@@ -13,6 +13,12 @@ address the business's consent is for now. Only then is
 prospects.email_optin_confirmed_at set, which services/campaigns.email_to
 requires.
 
+A consent recorded while no confirmation mail could go out (campaign e-mail
+off, CAMPAIGN_MAIL_FROM unset, no provider) waits, pending. `send_pending`
+(called by the hourly campaign tick once mail can go out) sends those links,
+a few per run, each once; consents recorded before migration 105 get their
+opt-in row first (`origin` says from the log which way they came in).
+
 The rules without the database are in services/outreach.py.
 """
 from __future__ import annotations
@@ -87,6 +93,86 @@ async def withdraw(con, prospect_id: str) -> None:
         "where prospect_id = $1::uuid and confirmed_at is null and superseded_at is null", prospect_id)
 
 
+async def origin(con, prospect_id: str) -> tuple[str, str, Optional[str]]:
+    """(source, wording_version, wording) for a consent recorded before
+    migration 105, which has no opt-in row, from its newest consent log
+    entry: the call-back form logged 'campaign_form' and showed the v1 words;
+    the owner's tick in the Prospector logged 'granted'. Anything else is
+    not known from the log and is stored as 'legacy', never as something it
+    was not."""
+    way = await con.fetchval(
+        "select outcome from prospect_activities where prospect_id = $1::uuid and kind = 'consent' "
+        "and (outcome = 'campaign_form' or (outcome = 'granted' and body ilike 'Consent for e-mail%')) "
+        "order by created_at desc limit 1", prospect_id)
+    if way == "campaign_form":
+        return "campaign_form", "v1", out.CONSENT_WORDING["v1"]
+    if way == "granted":
+        return "owner", out.OWNER_WORDING, None
+    return "legacy", out.LEGACY_WORDING, None
+
+
+# How many confirmation links the hourly tick sends in one run at most: a
+# backlog (e-mail switched on after many consents) goes out over a few runs.
+AUTO_SEND_CAP = 25
+
+
+async def send_pending(site: str, *, cap: int = AUTO_SEND_CAP, deadline=None) -> dict:
+    """Send the confirmation links that never went out: consents recorded
+    while campaign e-mail could not go out, and consents from before
+    migration 105 (they get their opt-in row here). Each link once: a row
+    whose mail was tried (sent, unclear, refused) is not picked again; the
+    owner can still send a new link from the Prospector. Only when mail can
+    go out at all (blocked_reason) and only to a sendable address.
+    `deadline` is a callable that says the caller's time is up."""
+    res = {"optin_links_sent": 0, "optin_links_tried": 0}
+    if not site or not await ready() or blocked_reason(await _settings()):
+        return res
+    # Consents from before migration 105: an opt-in row, from the log.
+    legacy = await pg.fetch(
+        "select p.id::text as id, p.email_consent_address::text as address from prospects p "
+        "where p.consent_email_at is not null and p.email_consent_address is not null "
+        "and p.email_optin_confirmed_at is null and not p.do_not_contact and p.status <> 'do_not_contact' "
+        "and not exists (select 1 from prospect_email_optins o where o.prospect_id = p.id) "
+        "order by p.consent_email_at limit $1", cap)
+    for x in legacy:
+        async with pg.transaction() as con:
+            src, version, words = await origin(con, x["id"])
+            await record(con, prospect_id=x["id"], address=x["address"], source=src,
+                         wording_version=version, wording=words)
+    rows = await pg.fetch(
+        "select o.id::text as id from prospect_email_optins o join prospects p on p.id = o.prospect_id "
+        "where o.confirmed_at is null and o.superseded_at is null and o.mail_sent_at is null "
+        "and o.mail_status is null and p.consent_email_at is not null and not p.do_not_contact "
+        "and p.status <> 'do_not_contact' and p.email_optin_confirmed_at is null "
+        "and lower(p.email_consent_address::text) = lower(o.address::text) "
+        "order by o.requested_at limit $1", cap)
+    for x in rows:
+        if deadline is not None and deadline():
+            res["optin_links_left"] = True
+            break
+        # Claimed first: two runs at once send each link once.
+        if not await pg.fetchval(
+                "update prospect_email_optins set mail_status = 'sending' where id = $1::uuid "
+                "and mail_status is null and mail_sent_at is null returning 1", x["id"]):
+            continue
+        try:
+            st = await send(x["id"], site)
+        except Exception:  # noqa: BLE001 — not picked again: the owner can resend
+            logger.exception("opt-in link: automatic send failed")
+            st = "error"
+        res["optin_links_tried"] += 1
+        if st == mailer.SENT:
+            res["optin_links_sent"] += 1
+        # send() wrote what came of a send it tried. Anything else: a
+        # reason that will pass (mail off again) frees the row for a later
+        # run; one that will not (blocked, gone) keeps it from being picked.
+        await pg.execute(
+            "update prospect_email_optins set mail_status = case when $2 = any($3::text[]) then null else $2 end "
+            "where id = $1::uuid and mail_status = 'sending'",
+            x["id"], st, ["email_off", "no_sender", "no_mailer", "no_site"])
+    return res
+
+
 async def _settings() -> dict:
     return await pg.fetchrow("select * from campaign_settings where id = 1") or {}
 
@@ -158,6 +244,7 @@ async def send(optin_id: str, site: str) -> str:
             to=row["address"], subject=mail["subject"], text=mail["text"],
             reply_to=mailer.clean_reply_to(settings.get("sender_email")),
             idempotency_key=f"optin-{optin_id}", sender=mailer.campaign_sender(),
+            from_name=mailer.campaign_sender_name(),
             headers={"List-Unsubscribe": f"<{objection}>"} if objection else None)
     except Exception:  # noqa: BLE001 — it may have gone out
         logger.exception("opt-in mail failed")

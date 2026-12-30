@@ -37,6 +37,28 @@ def test_campaign_sender_set(monkeypatch):
     assert outreach.email_on({"email_enabled": False}) is False
 
 
+def test_campaign_sender_on_the_system_domain_is_refused(monkeypatch):
+    """The separation is the point: the same domain as MAIL_FROM is not a
+    campaign sender (unset MAIL_FROM: the platform's default domain)."""
+    monkeypatch.setenv("MAIL_FROM", "System <system@platform-local.example.com>")
+    monkeypatch.setenv("CAMPAIGN_MAIL_FROM", "kampagne@platform-local.example.com")
+    assert mailer.campaign_sender() is None and mailer.campaign_sender_problem() == "same_domain"
+    assert outreach.email_block_reason() == outreach.SAME_DOMAIN_REASON
+    monkeypatch.setenv("CAMPAIGN_MAIL_FROM", "Kampagne <kampagne@mail.platform-local.example.com>")
+    assert mailer.campaign_sender() == "kampagne@mail.platform-local.example.com"
+    assert mailer.campaign_sender_name() == "Kampagne", "the display name is used in front of the address"
+    monkeypatch.delenv("MAIL_FROM")
+    monkeypatch.setenv("CAMPAIGN_MAIL_FROM", "kampagne@" + mailer._sender_address().rpartition("@")[2])
+    assert mailer.campaign_sender_problem() == "same_domain"
+
+
+def test_campaign_sender_invalid_says_so(monkeypatch):
+    monkeypatch.setenv("CAMPAIGN_MAIL_FROM", "kein-absender")
+    assert mailer.campaign_sender_problem() == "invalid"
+    assert outreach.email_block_reason() == outreach.BAD_SENDER_REASON
+    assert mailer.campaign_sender_name() is None
+
+
 @pytest.mark.parametrize("raw", ["kein-absender", "a@b\nBcc: x@y.at", "   "])
 def test_campaign_sender_garbage_is_unset(monkeypatch, raw):
     monkeypatch.setenv("CAMPAIGN_MAIL_FROM", raw)

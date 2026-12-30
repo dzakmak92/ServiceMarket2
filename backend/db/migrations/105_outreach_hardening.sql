@@ -22,7 +22,11 @@
 --    through its campaign link is erased (the objection_erasure job); it is
 --    blocked at once. A business with an account or that is a customer is
 --    never erased automatically: objection_review_at/_note flag it for the
---    owner (campaign file and Prospector).
+--    owner (campaign file and Prospector). objection_kept_stage keeps the
+--    stage it had before the block ('customer' for a customer): the block
+--    trigger sets the stage to do_not_contact, and a customer's demo stays
+--    exempt from the 60-day limit through this column
+--    (services/prospect_sales.demo_kept_sql).
 -- 4. prospect_build_queue: preview builds queued from a campaign file for
 --    every business without a live preview, started by the demo_build_queue
 --    job within the monthly build budget. One open entry per business.
@@ -36,6 +40,11 @@ alter table prospects add column if not exists email_optin_confirmed_at timestam
 alter table prospects add column if not exists objection_erase_after timestamptz;
 alter table prospects add column if not exists objection_review_at timestamptz;
 alter table prospects add column if not exists objection_review_note text;
+alter table prospects add column if not exists objection_kept_stage text;
+-- Businesses the retention job deleted, per campaign: the campaign's figures
+-- are counted from its live rows, so this keeps the count (as
+-- objections_erased does for objections).
+alter table campaigns add column if not exists retention_deleted integer not null default 0;
 
 create or replace function prospects_optin_follows_address() returns trigger
 language plpgsql set search_path = public, pg_temp as $$
@@ -56,7 +65,7 @@ create table if not exists prospect_email_optins (
   id                 uuid primary key default gen_random_uuid(),
   prospect_id        uuid not null references prospects(id) on delete cascade,
   address            citext not null,
-  source             text not null check (source in ('campaign_form', 'owner')),
+  source             text not null check (source in ('campaign_form', 'owner', 'legacy')),
   recipient_id       uuid references campaign_recipients(id) on delete set null,
   wording_version    text,
   wording            text,
@@ -72,6 +81,11 @@ create table if not exists prospect_email_optins (
   confirmed_ip_hash  text,
   superseded_at      timestamptz
 );
+-- 'legacy': a consent recorded before this migration whose way in is not
+-- known from the log (the call-back form is: 'campaign_form', wording v1).
+alter table prospect_email_optins drop constraint if exists prospect_email_optins_source_check;
+alter table prospect_email_optins add constraint prospect_email_optins_source_check
+  check (source in ('campaign_form', 'owner', 'legacy'));
 create index if not exists prospect_email_optins_p_idx on prospect_email_optins (prospect_id, requested_at desc);
 
 create table if not exists prospect_build_queue (
