@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Optional
 
 import asyncpg
@@ -314,6 +314,16 @@ async def get_by_share_token(token: str) -> Optional[dict]:
     moved = await jobs_repo.sync_quote_outcome(None, job["id"])
     if moved:
         job["status"] = moved["status"]
+    if job["status"] == "cancelled" and await jobs_repo.chain_ready():
+        outcome = await pg.fetchval(
+            "select quote_outcome from jobs where id = $1", job["id"])
+        if outcome:
+            # Cancelled only because its offers ran out or were declined:
+            # nobody cancelled the work. The customer's page reads it as
+            # still at the offer stage (each offer shows its own state),
+            # not as "abgeschlossen oder storniert".
+            job["status"] = "quoted"
+            job["offer_outcome"] = outcome
     quotes = await pg.fetch(
         "select * from quotes where job_id = $1 "
         "and status in ('sent','viewed','negotiating','accepted','expired') "
@@ -663,9 +673,18 @@ async def revise(pro_id: str, quote_id: str, *, lines: Optional[list[dict]] = No
                 await _insert_lines(con, str(pending), lines, ctx)
         return await get(pro_id, str(pending))
 
+    _check_future(payload.get("valid_until"))
     for k in ("title", "intro", "assumptions", "valid_until", "discount_pct", "template_id",
               "subject_to_site_visit", "kva_binding", *DOC_MODEL_FIELDS):
         payload.setdefault(k, old.get(k))
+    vu = payload.get("valid_until")
+    if isinstance(vu, date) and vu < date.today():
+        # Revising an offer that ran out: the new version runs as long as
+        # the old one did, from today (REOPEN_VALID_UNTIL_SQL), instead of
+        # being born abgelaufen.
+        began = old.get("sent_at") or old.get("created_at")
+        began = began.date() if hasattr(began, "date") else (began or vu)
+        payload["valid_until"] = date.today() + timedelta(days=max((vu - began).days, 1))
     if isinstance(payload.get("payment_plan"), list):
         payload["payment_plan"] = json.dumps(payload["payment_plan"])
     payload.update({
@@ -732,10 +751,16 @@ async def mark_sent(pro_id: str, quote_id: str) -> Optional[dict]:
     """
     async with pg.transaction() as con:
         q = await con.fetchrow(
-            "select id, supersedes_id, status::text as status from quotes "
+            "select id, supersedes_id, status::text as status, valid_until from quotes "
             "where id = $1 and pro_id = $2 for update", quote_id, pro_id)
         if not q:
             return None
+        if q["status"] == "draft" and q["valid_until"] and q["valid_until"] < date.today():
+            # Sent like this it would be abgelaufen the moment the customer
+            # opened it, and its job with it.
+            raise PermissionError(
+                "Das Gültigkeitsdatum dieses Angebots liegt in der Vergangenheit. "
+                "Bitte ein neues Datum eintragen und dann senden.")
         if q["status"] == "superseded":
             raise PermissionError(
                 "Diese Version ist überholt — der Kunde hat inzwischen eine "
@@ -963,6 +988,15 @@ async def accept(quote_id: str, *, pro_id: Optional[str] = None,
 LOST_REASONS = ("price", "competitor", "timing", "no_reply", "scope", "other")
 
 
+class QuoteAlreadyExpired(LookupError):
+    """Marking lost (or declining) a quote that has passed its date: it is
+    already decided by the calendar. A LookupError, so a caller that only
+    knows "not decidable" still answers as before."""
+
+    def __init__(self):
+        super().__init__("Dieses Angebot ist bereits abgelaufen.")
+
+
 async def reject(quote_id: str, reason: str = "", *, pro_id: Optional[str] = None,
                  make_evidence=None, lost_reason: Optional[str] = None,
                  lost_by: Optional[str] = None) -> dict:
@@ -972,18 +1006,28 @@ async def reject(quote_id: str, reason: str = "", *, pro_id: Optional[str] = Non
     on it is still open (jobs.sync_quote_outcome), in the same transaction."""
     if lost_reason is not None and lost_reason not in LOST_REASONS:
         raise ValueError("Unknown reason")
-    args = [quote_id, (reason or "").strip()[:500], lost_reason, lost_by]
+    args: list[Any] = [quote_id, (reason or "").strip()[:500]]
+    sets = "status = 'rejected', decided_at = now(), reject_reason = $2"
+    if await jobs_repo.chain_ready():
+        # Until migration 099 the columns do not exist: the decline still
+        # works, only without the short reason and who marked it.
+        args.extend([lost_reason, lost_by])
+        sets += ", lost_reason = $3, lost_by = $4::uuid"
     scope = ""
     if pro_id:
         args.append(pro_id)
-        scope = " and pro_id = $5"
+        scope = f" and pro_id = ${len(args)}"
     async with pg.transaction() as con:
         row = await con.fetchrow(
-            f"update quotes set status = 'rejected', decided_at = now(), reject_reason = $2, "
-            f"lost_reason = $3, lost_by = $4::uuid "
+            f"update quotes set {sets} "
             f"where id = $1{scope} and status in ('sent','viewed','negotiating','draft') "
             f"returning *", *args)
         if not row:
+            gone = await con.fetchval(
+                "select status::text from quotes where id = $1 "
+                "and ($2::uuid is null or pro_id = $2::uuid)", quote_id, pro_id)
+            if gone == "expired":
+                raise QuoteAlreadyExpired()
             raise LookupError("Quote not found or not in a rejectable state")
         if make_evidence:
             from services.decisions import record
@@ -994,7 +1038,25 @@ async def reject(quote_id: str, reason: str = "", *, pro_id: Optional[str] = Non
     return dict(row)
 
 
-async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
+# The validity date of a quote opened again (reopen) or revised past its
+# date. An offer brought back with the date it ran out on would be expired
+# again on the next read: the business's own date ($2) when it gives one,
+# else today plus as many days as the offer originally ran (its date minus
+# the day it was sent or written), at least one. A date still ahead stays.
+REOPEN_VALID_UNTIL_SQL = (
+    "case when $2::date is not null then $2::date "
+    "when valid_until is not null and valid_until < current_date "
+    "then current_date + greatest(valid_until - coalesce(sent_at, created_at)::date, 1) "
+    "else valid_until end")
+
+
+def _check_future(valid_until: Optional[date]) -> None:
+    if valid_until is not None and valid_until < date.today():
+        raise ValueError("Das Gültigkeitsdatum des Angebots liegt in der Vergangenheit.")
+
+
+async def reopen(quote_id: str, *, pro_id: Optional[str] = None,
+                 valid_until: Optional[date] = None) -> dict:
     """Undo a decision: put a decided quote back to open.
 
     The exact reverse of `accept`, because a one-way decision made by tapping
@@ -1012,12 +1074,17 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
         learned prices go back to what they were before the acceptance taught
         them a price that turned out not to be real.
 
+    A quote whose date has passed gets a new one (REOPEN_VALID_UNTIL_SQL,
+    or `valid_until` when the business gives it): reopened with the old
+    date, it read expired again at once and its job stayed abgelaufen.
+
     What it refuses: reopening a quote whose job has moved past `accepted`.
     Once there is a booking, a timer or an invoice against the work, the
     acceptance is not just a status — undoing it would say the work was never
     agreed while somebody is out doing it. That case needs a Nachtrag or a
     cancellation, both of which are decisions with consequences of their own.
     """
+    _check_future(valid_until)
     async with pg.transaction() as con:
         scope = " and pro_id = $2" if pro_id else ""
         args = [quote_id] + ([pro_id] if pro_id else [])
@@ -1056,13 +1123,15 @@ async def reopen(quote_id: str, *, pro_id: Optional[str] = None) -> dict:
             for key in set(keys):
                 await rates_repo.recompute(con, str(q["pro_id"]), key)
 
+        lost = ", lost_reason = null, lost_by = null" if await jobs_repo.chain_ready() else ""
         row = await con.fetchrow(
             "update quotes set status = case when sent_at is null "
             "then 'draft'::quote_status else 'sent'::quote_status end, "
-            "decided_at = null, reject_reason = null, lost_reason = null, lost_by = null "
-            "where id = $1 returning *", quote_id)
+            f"decided_at = null, reject_reason = null{lost}, "
+            f"valid_until = {REOPEN_VALID_UNTIL_SQL} "
+            "where id = $1 returning *", quote_id, valid_until)
         # A lost or expired job comes back to 'quoted' with its offer open
-        # again (still past its date, it reads expired: the date decides).
+        # again, and with a date that is still ahead (REOPEN_VALID_UNTIL_SQL).
         await jobs_repo.sync_quote_outcome(con, row["job_id"])
 
     if row["customer_id"]:
@@ -1679,6 +1748,10 @@ async def convert(quote_id: str, pro_id: str, *, mode: str,
                 "update quotes set status = 'superseded' "
                 "where group_id = $1 and id <> $2 and status not in ('accepted','superseded')",
                 q["group_id"], quote_id)
+            # As in accept(): a job that left 'quoted' because its offers
+            # were lost or ran out is back in it now that one is accepted,
+            # so ACCEPT_JOB_SQL (which moves only lead/quoted) moves it on.
+            await jobs_repo.sync_quote_outcome(con, q["job_id"])
             await con.execute(
                 ACCEPT_JOB_SQL, q["job_id"], q["gross_total"])
             try:

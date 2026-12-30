@@ -118,6 +118,12 @@ class RejectIn(BaseModel):
         default=None, pattern="^(price|competitor|timing|no_reply|scope|other)$")
 
 
+class ReopenIn(BaseModel):
+    # A quote past its date comes back with a new one: this, or as many
+    # days from today as it originally ran (repo.REOPEN_VALID_UNTIL_SQL).
+    valid_until: Optional[date] = None
+
+
 class PlanItemIn(BaseModel):
     label: str = Field(default="", max_length=80)
     pct: float = Field(gt=0, le=100)
@@ -446,12 +452,16 @@ async def reject_quote(quote_id: str, body: RejectIn, user: dict = Depends(get_c
     try:
         return await repo.reject(quote_id, body.reason, pro_id=pro_id,
                                  lost_reason=body.lost_reason, lost_by=await user_uuid(user))
+    except repo.QuoteAlreadyExpired as e:
+        # Passed its date while the dialog was open: say that, not "not found".
+        raise HTTPException(409, detail={"code": "quote_expired", "message": str(e)})
     except LookupError as e:
         raise HTTPException(404, str(e))
 
 
 @router.post("/{quote_id}/reopen")
-async def reopen_quote(quote_id: str, user: dict = Depends(get_current_user)):
+async def reopen_quote(quote_id: str, body: Optional[ReopenIn] = None,
+                       user: dict = Depends(get_current_user)):
     """Undo a decision. See `quotes.reopen` for what is unwound and what is not.
 
     409 rather than 400 when the job has already moved on: the request is
@@ -461,7 +471,8 @@ async def reopen_quote(quote_id: str, user: dict = Depends(get_current_user)):
     """
     pro_id = await require_pro_id(user)
     try:
-        return await repo.reopen(quote_id, pro_id=pro_id)
+        return await repo.reopen(quote_id, pro_id=pro_id,
+                                 valid_until=body.valid_until if body else None)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
