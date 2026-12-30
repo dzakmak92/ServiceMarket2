@@ -6,6 +6,7 @@ import { Hammer, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { POLICY_VERSION } from './legal/policyVersion';
 import api from '../api/client';
 import { nextFrom } from '../utils/authNext';
+import { MAIL as CONTACT_MAIL } from './legal/content/privacy.en';
 
 export default function AuthPage() {
   const [mode, setMode] = useState('login'); // login | register
@@ -32,13 +33,29 @@ export default function AuthPage() {
      business's e-mail filled in; the token links the new account to it. */
   const [invite] = useState(() => new URLSearchParams(window.location.search).get('invite') || '');
   const [invitedAs, setInvitedAs] = useState(null);
+  const [inviteBad, setInviteBad] = useState(false);
   useEffect(() => {
     if (!invite) return;
     setMode('register');
     api.get(`/api/prospector-open/invite/${encodeURIComponent(invite)}`)
       .then(({ data }) => { setInvitedAs(data.business_name); if (data.email) setEmail((e) => e || data.email); })
-      .catch(() => {});
+      .catch((e) => { if (e?.response?.status === 404) setInviteBad(true); });
   }, [invite]);
+
+  /* Sign-up is by invitation unless the server says it is open
+     (REGISTRATION_MODE, GET /api/auth/registration). Until it answers, and
+     if it cannot, the form is shown only with an invite: the server refuses
+     a sign-up without one anyway. */
+  const [regMode, setRegMode] = useState('invite');
+  useEffect(() => {
+    let alive = true;
+    api.get('/api/auth/registration')
+      .then(({ data }) => { if (alive && data?.mode) setRegMode(data.mode); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const canRegister = regMode === 'open' || (!!invite && !inviteBad);
+  const showForm = mode === 'login' || canRegister;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -149,6 +166,21 @@ export default function AuthPage() {
             </button>
           </p>
 
+          {!showForm && (
+            <div className="rounded-[14px] border border-sm-border bg-cream-soft p-4 space-y-2" data-testid="invite-only-note">
+              <p className="font-semibold text-ink">{t('w1s_invite_only_title')}</p>
+              {inviteBad && <p className="text-sm text-red-warn" data-testid="invite-invalid">{t('w1s_invite_invalid')}</p>}
+              <p className="text-sm text-ink-soft leading-relaxed">{t('w1s_invite_only_body')}</p>
+              <p className="text-sm">
+                <a href={`mailto:${CONTACT_MAIL}`} className="text-teal font-semibold hover:underline" data-testid="invite-contact">
+                  {t('w1s_invite_contact')}: {CONTACT_MAIL}
+                </a>
+              </p>
+              <p className="text-xs text-ink-muted">{t('w1s_invite_have_link')}</p>
+            </div>
+          )}
+
+          {showForm && (
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
@@ -278,6 +310,7 @@ export default function AuthPage() {
               </Link>
             )}
           </form>
+          )}
 
           {/* Demo credentials — development builds only.
               This shipped to production: three working logins printed on the

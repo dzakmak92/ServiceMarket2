@@ -10,6 +10,7 @@ import { SKINS } from '../../components/pro/JobOverview';
 import { WeekStrip, DayPanel, DayCard, EmptyDay } from '../../components/pro/HomeDay';
 import useMinWidth from '../../hooks/useMinWidth';
 import HeuteDesk from './heute/HeuteDesk';
+import ReadyToInvoiceCard from './heute/ReadyToInvoiceCard';
 import { Inbox, ChevronRight } from 'lucide-react';
 
 /**
@@ -151,6 +152,9 @@ export default function ProHomePage() {
             <ChevronRight size={18} className="text-ink-muted shrink-0" aria-hidden="true" />
           </Link>
         )}
+
+        {/* ── ready to invoice: only what is still missing ──────── */}
+        <ReadyToInvoiceCard t={t} />
 
         {/* ── the week, the chosen day opening into its schedule ─ */}
         <section className="grid" data-testid="home-weekday">
