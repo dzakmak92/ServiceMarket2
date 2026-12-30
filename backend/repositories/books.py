@@ -11,6 +11,11 @@ so the pro reads a German sentence naming the period rather than a driver
 error. A correction goes into an open period: a Storno is dated the day it
 is issued, a corrected expense is a new entry.
 
+Locking and writing are serialised per business (an advisory lock,
+migration 108): `lock` waits for writes still in flight, and a write that
+starts meanwhile waits for the lock and is then refused. Two lock requests
+for the same period answer "bereits gesperrt" to the second.
+
 Only a period that has ended can be locked: locking the month one is
 working in would stop today's invoices. An unlock needs an explicit
 confirmation and a reason, and is kept (the lock row itself, and
@@ -18,7 +23,8 @@ audit_log).
 
 **Expense history.** Written by the database (expenses_record_history);
 `set_actor` names the user for the transaction. Read here per expense
-("Verlauf") and as the list of deleted expenses (their tombstones).
+("Verlauf") and as the list of deleted expenses (their tombstones). An
+expense booked before migration 108 starts with a baseline row.
 
 Every query is scoped to the caller's business.
 """
@@ -139,6 +145,7 @@ def _lock_row(r: dict) -> dict:
         "unlocked_by": r.get("unlocked_by_name"),
         "unlock_reason": r.get("unlock_reason"),
         "active": r.get("unlocked_at") is None,
+        "kleinunternehmer": r.get("kleinunternehmer"),
     }
 
 
@@ -183,15 +190,26 @@ async def lock(pro_id: str, *, kind: str, year: int, number: int,
         raise ValueError(
             f"Der Zeitraum {name} ist noch nicht zu Ende. Gesperrt werden kann ein "
             "Monat oder Quartal erst nach seinem letzten Tag.")
+    already = f"Der Zeitraum {name} ist bereits gesperrt."
     async with pg.transaction() as con:
+        # Waits for writes of this business still in flight, and makes a
+        # second lock request (double click, two tabs) wait for this one
+        # and then find it (migration 108, books_period_mutex).
+        await con.execute("select books_period_mutex($1::uuid)", str(pro_id))
         if await con.fetchval(
                 "select 1 from books_period_locks where pro_id = $1 and period_kind = $2 "
                 "and period_start = $3 and unlocked_at is null", pro_id, kind, start):
-            raise ValueError(f"Der Zeitraum {name} ist bereits gesperrt.")
+            raise ValueError(already)
         row = await con.fetchrow(
             "insert into books_period_locks (pro_id, period_kind, period_start, period_end, "
-            "note, locked_by) values ($1, $2, $3, $4, $5, $6) returning id",
+            "note, locked_by, kleinunternehmer) "
+            "select $1, $2, $3, $4, $5, $6, coalesce(p.is_kleinunternehmer, false) "
+            "  from pro_profiles p where p.id = $1 "
+            "on conflict (pro_id, period_kind, period_start) where unlocked_at is null "
+            "do nothing returning id",
             pro_id, kind, start, end, (note or "").strip()[:500] or None, user_id)
+        if not row:
+            raise ValueError(already)
         await _audit(con, pro_id, user_id, str(row["id"]), "period_locked",
                      {"period": name, "kind": kind, "start": start, "end": end,
                       "note": note})
@@ -244,6 +262,8 @@ def _history_row(r: dict) -> dict:
         "before": _json(r.get("before")),
         "after": _json(r.get("after")),
         "receipt_changed": bool(r.get("receipt_changed")),
+        # The starting values of an expense booked before the history began.
+        "baseline": bool(r.get("baseline")),
     }
 
 
@@ -255,14 +275,18 @@ HISTORY_SELECT = """
 
 
 async def expense_history(pro_id: str, expense_id: str) -> Optional[list[dict]]:
-    """The "Verlauf" of one expense, oldest first; None when this business
-    has no such expense and no history of one."""
+    """The "Verlauf" of one expense, oldest first. An empty list for an
+    expense of this business that has no rows (one written while the
+    history trigger was off, say); None only when the business has neither
+    the expense nor any history of one."""
+    exists = await pg.fetchval(
+        "select 1 from expenses where pro_id = $1 and id::text = $2", pro_id, str(expense_id))
     if not await ready():
-        return None
+        return [] if exists else None
     rows = await pg.fetch(
         HISTORY_SELECT + " where h.pro_id = $1 and h.expense_id::text = $2 order by h.id",
         pro_id, str(expense_id))
-    if not rows:
+    if not rows and not exists:
         return None
     return [_history_row(r) for r in rows]
 

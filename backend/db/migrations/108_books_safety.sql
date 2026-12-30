@@ -35,6 +35,18 @@
 --    changeable, so a payment in an open month can settle an invoice of a
 --    closed one.
 --
+--    Locking and writing are serialised per business by an advisory lock
+--    (books_period_mutex / books_refuse_locked), so a write already in
+--    flight when a period is closed cannot commit into it afterwards.
+--    Deleting a whole business is not refused: the lock triggers let the
+--    cascade from pro_profiles through.
+--
+-- 3. The documents bucket accepts application/zip: the accountant export
+--    is stored there and handed out as a short-lived signed link.
+--
+-- Expenses that exist when this runs get one baseline history row (their
+-- values at that moment), so their "Verlauf" is not empty.
+--
 -- Additive and idempotent.
 
 -- ── 1. expense history ──────────────────────────────────────────────────
@@ -48,8 +60,12 @@ create table if not exists expense_history (
   changed_at      timestamptz not null default now(),
   before          jsonb,
   after           jsonb,
-  receipt_changed boolean not null default false
+  receipt_changed boolean not null default false,
+  -- The starting values of an expense that existed before this migration
+  -- (written once, below), not a create the history saw happen.
+  baseline        boolean not null default false
 );
+alter table expense_history add column if not exists baseline boolean not null default false;
 create index if not exists expense_history_expense_idx on expense_history (expense_id, id);
 create index if not exists expense_history_deleted_idx on expense_history (pro_id, changed_at desc)
   where action = 'deleted';
@@ -135,6 +151,18 @@ create trigger expense_history_append_only
   before update on expense_history
   for each row execute function expense_history_append_only();
 
+-- Every expense that existed before this migration gets one baseline row:
+-- its values as they stand now, dated when the expense was created, with no
+-- user (nobody is known). Without it "Verlauf" would have nothing to show
+-- for every receipt booked before the history began. Only for an expense
+-- without any history row, so a second run adds nothing.
+insert into expense_history (expense_id, pro_id, action, changed_by, changed_at, after,
+                             receipt_changed, baseline)
+select e.id, e.pro_id, 'created', null, coalesce(e.created_at, now()),
+       to_jsonb(e) - array['updated_at', 'ocr_raw'], false, true
+  from expenses e
+ where not exists (select 1 from expense_history h where h.expense_id = e.id);
+
 -- ── 2. period locks ─────────────────────────────────────────────────────
 create table if not exists books_period_locks (
   id            uuid primary key default gen_random_uuid(),
@@ -149,6 +177,10 @@ create table if not exists books_period_locks (
   unlocked_at   timestamptz,
   unlocked_by   uuid references users(id) on delete set null,
   unlock_reason text,
+  -- The Kleinunternehmer setting when the period was closed. The tax
+  -- screens compute every period with today's setting; the accountant
+  -- export warns when it differs from this one.
+  kleinunternehmer boolean,
   constraint books_period_locks_range_ck check (period_end > period_start),
   constraint books_period_locks_unlock_ck check (
     (unlocked_at is null and unlock_reason is null)
@@ -159,6 +191,20 @@ create unique index if not exists books_period_locks_active_uq
   on books_period_locks (pro_id, period_kind, period_start) where unlocked_at is null;
 create index if not exists books_period_locks_pro_idx
   on books_period_locks (pro_id, period_start);
+alter table books_period_locks add column if not exists kleinunternehmer boolean;
+
+-- Locking a period and writing into it are serialised per business. A write
+-- takes the shared form of this advisory lock in books_refuse_locked and
+-- holds it until it commits; closing a period takes the exclusive form
+-- (books_period_mutex, called by repositories/books.lock) before it looks
+-- for an existing lock and inserts. So a lock waits for writes already in
+-- flight, and a write that starts while a lock is being created waits for
+-- it and then sees it: nothing commits into a period that was closed while
+-- the write ran.
+create or replace function books_period_mutex(p_pro uuid) returns void
+language sql volatile set search_path = public, pg_temp as $$
+  select pg_advisory_xact_lock(hashtext('books_period_lock'), hashtext(p_pro::text))
+$$;
 
 -- A lock row is history: only the one-way unlock may change it.
 create or replace function books_period_locks_guard() returns trigger
@@ -200,13 +246,17 @@ language sql stable set search_path = public, pg_temp as $$
    limit 1
 $$;
 
+-- Volatile on purpose: it takes the shared advisory lock, and the lookup
+-- after it must run with a fresh snapshot, so a lock committed while this
+-- write waited is seen.
 create or replace function books_refuse_locked(p_pro uuid, p_day date, p_what text) returns void
-language plpgsql stable set search_path = public, pg_temp as $$
+language plpgsql volatile set search_path = public, pg_temp as $$
 declare lbl text;
 begin
   if p_pro is null or p_day is null then
     return;
   end if;
+  perform pg_advisory_xact_lock_shared(hashtext('books_period_lock'), hashtext(p_pro::text));
   lbl := books_lock_label(p_pro, p_day);
   if lbl is not null then
     raise exception using errcode = 'SMLCK',
@@ -230,6 +280,11 @@ begin
     return new;
   end if;
   if tg_op = 'DELETE' then
+    -- The business itself is being deleted (the cascade from pro_profiles
+    -- removes its expenses before its locks): nothing of it stays to protect.
+    if not exists (select 1 from pro_profiles where id = old.pro_id) then
+      return old;
+    end if;
     perform books_refuse_locked(old.pro_id, old.expense_date, 'Die Ausgabe');
     return old;
   end if;
@@ -259,6 +314,10 @@ begin
   end if;
   what := case when old.amount < 0 then 'Die Rückzahlung' else 'Die Zahlung' end;
   if tg_op = 'DELETE' then
+    -- Its invoice or its business is being deleted (a cascade): see above.
+    if v_pro is null or not exists (select 1 from pro_profiles where id = v_pro) then
+      return old;
+    end if;
     perform books_refuse_locked(v_pro, old.paid_on, what);
     return old;
   end if;
@@ -291,6 +350,9 @@ begin
   end if;
   what := case when old.type = 'storno' then 'Die Stornorechnung' else 'Die Rechnung' end;
   if tg_op = 'DELETE' then
+    if not exists (select 1 from pro_profiles where id = old.pro_id) then
+      return old;
+    end if;
     perform books_refuse_locked(old.pro_id, old.issue_date, what);
     return old;
   end if;
@@ -306,6 +368,21 @@ drop trigger if exists invoices_period_lock on invoices;
 create trigger invoices_period_lock
   before insert or update or delete on invoices
   for each row execute function invoices_period_lock();
+
+-- ── 3. the accountant export is handed out from the documents bucket ───
+-- The ZIP is written to documents/{pro_id}/exports/ and downloaded through
+-- a short-lived signed link (routes/books_routes.py): a response body of
+-- the function is capped at a few megabytes, a month of receipt photos is
+-- not. The bucket must accept the ZIP's type.
+do $$
+begin
+  if to_regclass('storage.buckets') is not null then
+    update storage.buckets
+       set allowed_mime_types = allowed_mime_types || array['application/zip']
+     where id = 'documents' and allowed_mime_types is not null
+       and not ('application/zip' = any(allowed_mime_types));
+  end if;
+end $$;
 
 alter table expense_history enable row level security;
 alter table books_period_locks enable row level security;
