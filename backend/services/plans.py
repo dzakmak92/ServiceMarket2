@@ -317,6 +317,7 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "PUT /api/tax/datev-settings",
     "PUT /api/calculator",
     "POST /api/calculator/rotate-key",
+    "POST /api/calculator/confirm-rates",
     "POST /api/uploads",
     "POST /api/uploads/file",
     "DELETE /api/uploads",

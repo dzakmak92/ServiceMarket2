@@ -156,6 +156,8 @@ def usage(who):
 
 def widget(b, tag):
     site = f"paths-{tag}.test"
+    # A confirmed address is needed to switch the widget on (migration 100).
+    ex("update users set is_email_verified = true where id = $1::uuid", b.get("/api/auth/me").json()["id"])
     r = b.put("/api/calculator", json={"mode": "contact", "allowed_origins": [site],
                                        "privacy_url": f"https://{site}/ds", "enabled": True})
     assert r.status_code == 200, detail(r)
