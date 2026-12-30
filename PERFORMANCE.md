@@ -22,15 +22,26 @@ Two changes:
   opens daily are fetched in the background three seconds after start;
   public pages (status link, subcontractor, accountant share) and password
   pages are only fetched when opened. A chunk that fails to load, normally
-  because a deploy replaced it, reloads the page once (at most once a
-  minute; offline: no reload, the error boundary shows). The list of static
-  and lazy pages is pinned by `lazyPage.test.mjs`.
+  because a deploy replaced it, reloads the page once; after that further
+  failures show the error screen until a chunk has loaded again, however
+  long each failure took (a hanging request costs one reload, not one per
+  timeout); offline: no reload, the error boundary shows. The list of
+  static and lazy pages is pinned by `lazyPage.test.mjs`.
 * **Translations by language** (`frontend/plugins/lang-split/loader.js`,
   `frontend/src/utils/langStore.js`). The 1 MB translations file held all
   four languages in the main bundle. A build-time loader cuts it per
   language: German and English stay in the main bundle, Turkish and Spanish
   become chunks loaded before the switch. The source file is unchanged, so
-  every package keeps adding its keys in the same place.
+  every package keeps adding its keys in the same place; the loader fails
+  the build if the file ever holds anything besides the one object and its
+  export. The language chunks go through the same reload-once guard. When
+  one cannot be fetched, the language on screen and the device's saved
+  choice stay as they were and a message says so; choosing it again works
+  as soon as the fetch does. On a first visit in Turkish or Spanish with
+  the fetch failing, the app shows English (the fallback for any missing
+  word) and switches by itself when the browser is back online. Behaviour
+  difference that remains: Turkish and Spanish need one extra request the
+  first time they are used in a visit.
 
 ## 2. Widget config API
 
@@ -90,6 +101,38 @@ business:
 
 Typical businesses (200 jobs) were already at 1–2 ms per endpoint and stay
 there.
+
+### Heute and the tile counts
+
+Heute (`ProHomePage`) asks `/api/profile/pro`, `/api/jobs?limit=200` and
+`/api/jobs/leads/counts`; the Aufträge tiles ask `/api/jobs/counts`. Same
+data set, after the changes, one call each with every statement recorded
+and then run under `explain (analyze, buffers)`:
+
+| endpoint | statements | sum of execution times, large business (10 000 jobs) | typical (200 jobs) |
+|---|---|---|---|
+| `/api/profile/pro` | 6 | 1.6 ms | 0.3 ms |
+| `/api/jobs?limit=200` | 6 | 14.5 ms | 2.4 ms |
+| `/api/jobs/leads/counts` | 4 | 5.4 ms | 0.3 ms |
+| `/api/jobs/counts` | 7 | 16.5 ms | 0.7 ms |
+
+A fixed number of statements per endpoint, so no N+1. The largest parts
+are the quote outcome rule (below, about 8 ms) and the per-status counts,
+which read every job of the business once through the new index:
+
+```
+Aggregate (actual time=6.040..6.042 rows=1)
+  Buffers: shared hit=207
+  ->  Bitmap Heap Scan on jobs (actual time=0.326..3.373 rows=10000)
+        Recheck Cond: ((pro_id = '…'::uuid) AND (deleted_at IS NULL))
+        Heap Blocks: exact=196
+        ->  Bitmap Index Scan on jobs_list_order_idx (actual time=0.294..0.294 rows=10000)
+Execution Time: 6.087 ms
+```
+
+That grows with the business (196 pages for 10 000 jobs) and stays a few
+milliseconds at that size, so no further index was added for it; a
+covering index for the counts would cost every job write for little.
 
 ### Quote outcome rule (`repositories/jobs.QUOTE_OUTCOME_SQL`)
 
@@ -192,6 +235,25 @@ No background job: the export is one read-only snapshot that finishes
 within a request, and keeping the finished file for a later download would
 need storage outside the instance. If exports ever approach the function's
 time limit, the same writer can run in a job with a status row.
+
+Limits of this, stated plainly:
+
+* The ZIP is complete in the spooled file before the first byte is sent,
+  so the time to the first byte is the whole export, and it must finish
+  inside the function's 60 s `maxDuration`. The large synthetic business
+  takes under 2 s.
+* Not checked against the platform: the hosting platform's limit on the
+  size of a function's response, and whether its Python runtime passes the
+  streamed body through in pieces or buffers it. The large synthetic
+  business gives a 1.6 MB ZIP; a business with several times that data
+  should be tried on a preview deployment before go-live. If the limit is
+  hit, the file must go to storage and be fetched from there, which is the
+  background-job variant above.
+* The other large exports were not changed: each is bounded by its own
+  filter, not by the life of the account. DATEV, revenue and expense CSVs
+  cover one year or quarter of one business; a campaign CSV one campaign;
+  the Prospector CSV is for the platform admin only and capped at 50 000
+  rows (20 000 by default).
 
 ## How to measure again
 
