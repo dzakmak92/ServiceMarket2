@@ -22,6 +22,12 @@ Runs against a scratch database with migrations through 106:
 9. The audit view: admin only, filters, CSV export; retention.
 10. One admin's two-factor is the admin's own: another admin's codes and
     settings do not touch it.
+11. Review fixes: a body with NaN or a NUL field name still writes its row;
+    a bulk change keeps the ids it touched and the target filter finds it;
+    a copy notes what it was copied from; wrong codes sent in parallel get
+    at most five evaluated; the login ticket works once; a code does not
+    restart the session clock; an account that stops being admin can still
+    see, renew and switch off its two-factor.
 """
 from __future__ import annotations
 
@@ -124,6 +130,12 @@ def rows(c, sql, *a):
     return q(c, pg.fetch, sql, *a)
 
 
+def jwt_claims(c, name="refresh_token"):
+    import jwt as _jwt
+    return _jwt.decode(c.cookies.get(name), os.environ["JWT_SECRET"], algorithms=["HS256"],
+                       options={"verify_exp": False})
+
+
 def calm(c, *keys):
     """The 15 minutes of a lockout, passed."""
     for k in keys:
@@ -181,6 +193,46 @@ with TestClient(entry.app) as c:
     check(a and "malerei.example" not in str(a[0]["details"]) and "555" not in str(a[0]["details"])
           and "W3A Malerei" not in str(a[0]["details"]), "the business's name, mail and phone are not kept")
 
+    print("\n── rows that cannot be switched off ──")
+    hdr = {"content-type": "application/json"}
+    for label, raw, prio in (("NaN", '{"priority": 2, "x": NaN}', 2),
+                             ("a NUL field name", '{"priority": 1, "a\\u0000b": "x"}', 1),
+                             ("Infinity in a known field", '{"priority": 3, "status": "contacted", "y": Infinity}', 3)):
+        n0 = q(c, pg.fetchval, "select count(*) from admin_audit where action = 'prospect.update'")
+        r = c.patch(f"/api/prospector/{pid}", content=raw, headers=hdr)
+        n1 = q(c, pg.fetchval, "select count(*) from admin_audit where action = 'prospect.update'")
+        now_prio = q(c, pg.fetchval, "select priority from prospects where id = $1::uuid", pid)
+        check(r.status_code == 200 and now_prio == prio and n1 == n0 + 1,
+              f"a body with {label}: the change and exactly one row ({r.status_code}, {n1 - n0})")
+    last = rows(c, "select target_id, details from admin_audit where action = 'prospect.update' "
+                   "order by id desc limit 1")[0]
+    check(last["target_id"] == pid and "Infinity" not in str(last["details"]),
+          "the row names the prospect, without the odd values")
+
+    print("\n── bulk changes and notes keep their ids ──")
+    r2 = c.post("/api/prospector", json={"name": f"W3A Fliesen {PID}", "category_key": "maler",
+                                         "country": "AT"})
+    pid2 = r2.json().get("id")
+    r = c.post("/api/prospector/bulk", json={"ids": [pid, pid2], "status": "contacted"})
+    b = rows(c, "select target_id, details from admin_audit where action = 'prospect.bulk' "
+                "order by id desc limit 1")
+    import json as _json
+    bd = _json.loads(b[0]["details"]) if b and isinstance(b[0]["details"], str) else (b[0]["details"] if b else {})
+    check(r.status_code == 200 and b and sorted(bd.get("target_ids") or []) == sorted([pid, pid2]),
+          f"the bulk row keeps which prospects ({bd.get('target_ids')})")
+    found = c.get("/api/admin/audit", params={"target_id": pid2}).json()["entries"]
+    check(any(e["action"] == "prospect.bulk" for e in found), "the target filter finds the bulk row by one of its ids")
+    t = c.post("/api/campaigns/templates", json={"channel": "letter", "name": f"W3A Brief {PID}",
+                                                 "body": "Sehr geehrte Damen und Herren"})
+    tid = t.json().get("id")
+    r = c.post(f"/api/campaigns/templates/{tid}/copy")
+    cp = rows(c, "select target_id, details from admin_audit where action = 'campaign_template.copy' "
+                 "order by id desc limit 1")
+    cd = _json.loads(cp[0]["details"]) if cp and isinstance(cp[0]["details"], str) else (cp[0]["details"] if cp else {})
+    check(t.status_code in (200, 201) and r.status_code in (200, 201) and cp
+          and (cd.get("note") or {}).get("copied_from") == tid and cp[0]["target_id"] != tid,
+          f"a copy names the new template and keeps what it was copied from ({cd.get('note')})")
+
     print("\n── required mode ──")
     os.environ["ADMIN_MFA_REQUIRED"] = "1"
     r = c.get("/api/admin/stats")
@@ -203,8 +255,11 @@ with TestClient(entry.app) as c:
     check(c.get("/api/admin/stats").status_code == 403, "still refused while pending")
     r = c.post("/api/auth/mfa/enable", json={"code": "000000" if code(secret) != "000000" else "111111"})
     check(r.status_code == 401, "a wrong first code is refused")
+    at_before = jwt_claims(c)["auth_time"]
     r = c.post("/api/auth/mfa/enable", json={"code": code(secret)})
     rec = r.json().get("recovery_codes") or []
+    check(jwt_claims(c)["auth_time"] == at_before and jwt_claims(c, "access_token")["auth_time"] == at_before,
+          "switching on keeps the time the password was typed (no new 30-day clock)")
     check(r.status_code == 200 and len(rec) == 10, "the right code switches it on: ten recovery codes")
     stored = [x["code_hash"] for x in rows(c, "select code_hash from admin_mfa_recovery_codes where user_id = $1::uuid", owner_id)]
     check(len(stored) == 10 and not set(rec) & set(stored)
@@ -238,9 +293,12 @@ with TestClient(entry.app) as c:
     check(r.status_code == 200 and r.json().get("id") == owner_id and r.json().get("is_admin"),
           "ticket and code: signed in")
     check(c.get("/api/admin/stats").status_code == 200, "and the admin routes are open")
-    login(c, OWNER)
+    r = c.post("/api/auth/mfa/login", json={"mfa_token": ticket, "code": code(secret, 1)})
+    check(r.status_code == 401 and "abgelaufen" in r.json().get("detail", ""),
+          "the ticket works once: the same ticket with the next code is refused")
+    ticket = login(c, OWNER).json()["mfa_token"]
     r = c.post("/api/auth/mfa/login", json={"mfa_token": ticket, "code": good})
-    check(r.status_code == 401, "replay of a used code refused")
+    check(r.status_code == 401 and "Code" in r.json().get("detail", ""), "replay of a used code refused")
     r = c.post("/api/auth/mfa/login", json={"mfa_token": "x" * 40, "code": code(secret, 1)})
     check(r.status_code == 401, "a forged ticket refused")
 
@@ -248,6 +306,7 @@ with TestClient(entry.app) as c:
     keys = [f"login_attempt:mfa:{owner_id}", "login_attempt:mfa-ip:unknown"]
     calm(c, *keys)
     Clock.t += 30
+    ticket = login(c, OWNER).json()["mfa_token"]
     wrong = "123456" if code(secret) != "123456" else "654321"
     codes = [c.post("/api/auth/mfa/login", json={"mfa_token": ticket, "code": wrong}).status_code
              for _ in range(5)]
@@ -257,6 +316,30 @@ with TestClient(entry.app) as c:
     calm(c, *keys)
     r = c.post("/api/auth/mfa/login", json={"mfa_token": ticket, "code": code(secret)})
     check(r.status_code == 200, "after the window the right code works")
+
+    # Parallel wrong codes: counted before they are evaluated, so a burst
+    # gets no more guesses than five in a row.
+    import httpx
+    calm(c, *keys)
+    Clock.t += 30
+    ticket = login(c, OWNER).json()["mfa_token"]
+    wrong = "123456" if code(secret) != "123456" else "654321"
+
+    async def burst(n):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=entry.app),
+                                     base_url="http://w3a.local") as ac:
+            rs = await asyncio.gather(*[ac.post("/api/auth/mfa/login",
+                                                json={"mfa_token": ticket, "code": wrong})
+                                        for _ in range(n)])
+        return [x.status_code for x in rs]
+
+    statuses = c.portal.call(burst, 40)
+    evaluated = statuses.count(401)
+    check(evaluated <= 5 and statuses.count(429) == 40 - evaluated,
+          f"40 wrong codes in parallel: at most 5 evaluated ({evaluated} x 401, {statuses.count(429)} x 429)")
+    r = c.post("/api/auth/mfa/login", json={"mfa_token": ticket, "code": code(secret)})
+    check(r.status_code == 429, "and the account is locked for the right code too")
+    calm(c, *keys, "login_attempt:mfa-ip:127.0.0.1")
 
     print("\n── recovery codes ──")
     ticket = login(c, OWNER).json()["mfa_token"]
@@ -285,7 +368,9 @@ with TestClient(entry.app) as c:
     print("\n── a session without the code ──")
     tv = q(c, pg.fetchval, "select token_version from users where id = $1::uuid", owner_id)
     c.cookies.clear()
-    bare = {"Authorization": f"Bearer {auth.create_access_token(owner_id, OWNER, tv)}"}
+    import time as _time
+    typed_at = int(_time.time()) - 3600
+    bare = {"Authorization": f"Bearer {auth.create_access_token(owner_id, OWNER, tv, False, typed_at)}"}
     r = c.get("/api/admin/stats", headers=bare)
     check(r.status_code == 403 and r.json()["detail"].get("code") == "mfa_step_up",
           "an admin route refuses a session not confirmed with a code")
@@ -294,6 +379,11 @@ with TestClient(entry.app) as c:
     r = c.post("/api/auth/mfa/verify", json={"code": code(secret)}, headers=bare)
     check(r.status_code == 200 and c.get("/api/admin/stats").status_code == 200,
           "confirming with a code opens the admin routes")
+    check(jwt_claims(c)["auth_time"] == typed_at and jwt_claims(c, "access_token")["auth_time"] == typed_at,
+          "confirming keeps the time the password was typed (a code never extends the session)")
+    Clock.t += 30
+    c.post("/api/auth/mfa/verify", json={"code": code(secret)})
+    check(jwt_claims(c)["auth_time"] == typed_at, "also when confirmed again")
     check(c.post("/api/auth/refresh").status_code == 200 and c.get("/api/admin/stats").status_code == 200,
           "a refresh keeps the mark")
     os.environ.pop("ADMIN_MFA_REQUIRED")
@@ -401,6 +491,31 @@ with TestClient(entry.app) as c:
     check(r.status_code == 200 and r.json().get("id") == admin2_id, "after the SQL reset: password only")
     check(c.get("/api/admin/stats").status_code == 200, "and the admin routes open (optional mode)")
     check(auth.OWNER_ADMIN_EMAIL in auth._admin_emails(), "the owner address stays admin")
+
+    print("\n── an account that stops being admin ──")
+    login(c, ADMIN2)
+    s3 = c.post("/api/auth/mfa/setup").json()["secret"]
+    Clock.t += 30
+    check(c.post("/api/auth/mfa/enable", json={"code": code(s3)}).status_code == 200, "the second admin sets it up again")
+    q(c, pg.execute, "update users set is_email_verified = false where id = $1::uuid", admin2_id)
+    tk = login(c, ADMIN2).json().get("mfa_token")
+    Clock.t += 30
+    r = c.post("/api/auth/mfa/login", json={"mfa_token": tk, "code": code(s3)})
+    check(tk and r.status_code == 200 and not r.json().get("is_admin"), "no longer admin: the login still asks for the code")
+    st = c.get("/api/auth/mfa/status").json()
+    check(st["available"] and st["enabled"] and not st["is_admin"] and st["recovery_codes_left"] == 10,
+          f"status shows it ({st})")
+    check(c.post("/api/auth/mfa/setup").status_code == 403, "set-up stays admin only")
+    check(c.get("/api/admin/stats").status_code == 403, "and the admin routes are closed")
+    Clock.t += 30
+    r = c.post("/api/auth/mfa/recovery-codes", json={"code": code(s3)})
+    check(r.status_code == 200 and len(r.json().get("recovery_codes") or []) == 10, "new recovery codes work")
+    Clock.t += 30
+    r = c.post("/api/auth/mfa/disable", json={"password": PW, "code": code(s3)})
+    check(r.status_code == 200 and not c.get("/api/auth/mfa/status").json()["enabled"], "and it can be switched off")
+    r = login(c, ADMIN2)
+    check(r.status_code == 200 and r.json().get("id") == admin2_id, "then the login is password only")
+    q(c, pg.execute, "update users set is_email_verified = true where id = $1::uuid", admin2_id)
 
 if fails:
     print(f"\n{len(fails)} FAILED")
