@@ -184,10 +184,13 @@ async def _payload(pro_id: str) -> dict:
     # The routes enforce the plan themselves (services/plan_guard.py); these
     # flags only decide what the menu offers.
     from services import plan_guard
-    eff = await plan_guard.effective_for(pro_id, await plan_guard.owner_is_admin(pro_id))
+    projects = True
+    if await plan_guard.ready():
+        eff = await plan_guard.effective_for(pro_id, await plan_guard.owner_is_admin(pro_id))
+        projects = eff.feature("projects")
     data["has_invoice_toolkit"] = True
     data["has_tax_toolkit"] = True
-    data["has_pm_toolkit"] = eff.feature("projects") or bool(await pg.fetchval(
+    data["has_pm_toolkit"] = projects or bool(await pg.fetchval(
         "select 1 from jobs where pro_id = $1 and mode = 'project' and deleted_at is null limit 1",
         pro_id))
     data["portfolio_photos"] = data.get("portfolio_photos") or []

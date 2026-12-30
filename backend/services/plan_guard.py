@@ -54,6 +54,22 @@ STATE_COLUMNS = ("p.id::text as pro_id, p.plan, p.plan_status, p.trial_ends_at, 
                  "p.plan_ended_at, p.plan_activated_at")
 
 
+_ready = False
+
+
+async def ready() -> bool:
+    """Whether migration 098 is applied. Code deployed before the migration
+    must not turn every save into a 500: until the plan tables exist,
+    nothing is limited (DEPLOY.md: apply 098 with the deploy)."""
+    global _ready
+    if not _ready:
+        try:
+            _ready = bool(await pg.fetchval("select to_regclass('held_enquiries') is not null"))
+        except Exception:  # noqa: BLE001 — no database: the route's own query answers
+            return False
+    return _ready
+
+
 class PlanRefused(Exception):
     """Answered 402 with refusal.body() (api/index.py)."""
 
@@ -103,6 +119,8 @@ async def counts(pro_id: str) -> dict:
 
 async def require_create(user: dict, pro_id: str, section: str) -> None:
     """Raise PlanRefused unless the next document of `section` may be made."""
+    if not await ready():
+        return
     eff = await effective_for(pro_id, is_admin(user))
     if eff.unlimited:
         return
@@ -113,6 +131,8 @@ async def require_create(user: dict, pro_id: str, section: str) -> None:
 
 
 async def require_feature(user: dict, pro_id: str, feature: str) -> None:
+    if not await ready():
+        return
     eff = await effective_for(pro_id, is_admin(user))
     refusal = plans.can_use(eff, feature)
     if refusal:
@@ -122,6 +142,8 @@ async def require_feature(user: dict, pro_id: str, feature: str) -> None:
 async def enquiry_route(pro_id: str) -> tuple[str, Optional[str]]:
     """('accept', None) or ('hold', reason) for a website enquiry to this
     business. reason: trial_limit | no_plan | no_widget."""
+    if not await ready():
+        return "accept", None
     eff = await effective_for(pro_id, await owner_is_admin(pro_id))
     used = await count(pro_id, "anfragen") if eff.limit("anfragen") is not None else 0
     route = plans.enquiry_route(eff, used)
@@ -157,6 +179,8 @@ async def gate(request: Request) -> None:
     route = request.scope.get("route")
     path = getattr(route, "path", None) or request.url.path
     if path.startswith(plans.NOT_TENANT_PREFIXES):
+        return
+    if not await ready():
         return
     caller = await _caller(request)
     if not caller:

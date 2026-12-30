@@ -331,3 +331,15 @@ def test_every_allowlisted_route_is_mounted():
               "POST /api/admin/plans/{pro_id}/extend", "POST /api/admin/plans/{pro_id}/end",
               "GET /api/admin/plan-requests", "POST /api/admin/plan-requests/{request_id}/done"):
         assert k in mounted, k
+
+
+# ── a held calculator enquiry keeps what its estimate row needs ────────
+
+def test_held_estimate_survives_the_round_trip():
+    from services import estimator, web_leads
+    est = estimator.estimate("maler.innenanstrich", {"wandflaeche": 80}, country="AT")
+    direct = web_leads._estimate_row("p", "j", est)
+    stored = json.loads(json.dumps(web_leads._estimate_min(est), default=str))
+    again = web_leads._estimate_row("p", "j", stored)
+    assert again == direct
+    assert web_leads._estimate_min(None) is None and web_leads._job_min(None) is None

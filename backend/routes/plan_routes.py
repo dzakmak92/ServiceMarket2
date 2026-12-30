@@ -237,8 +237,15 @@ async def admin_activate(pro_id: str, body: ActivateIn, admin: dict = Depends(re
             "plan_activated_by = $3, plan_ended_at = null where id::text = $1",
             pro_id, body.plan, admin["id"])
         await _event(pro_id, admin, "activate", {"plan": body.plan, "before": _before(before)}, con=con)
-    # Activating a plan releases every held enquiry at once.
-    released = await web_leads.release(pro_id)
+    # Activating a plan releases every held enquiry at once. The plan is
+    # active either way; one that could not be written stays held, is
+    # reported, and goes with the next activation.
+    release_failed = False
+    try:
+        released = await web_leads.release(pro_id)
+    except Exception:  # noqa: BLE001
+        logger.exception("plan activation: releasing held enquiries failed")
+        released, release_failed = 0, True
     if released:
         await _event(pro_id, admin, "release", {"count": released})
     names = plan_catalog.names(await plan_catalog.items())
@@ -251,7 +258,9 @@ async def admin_activate(pro_id: str, body: ActivateIn, admin: dict = Depends(re
                          body=text, link_to="/anfragen" if released else "/billing")
     except Exception:  # noqa: BLE001 — the plan is active either way
         logger.exception("plan activation: notification failed")
-    return {"ok": True, "plan": body.plan, "released": released}
+    return {"ok": True, "plan": body.plan, "released": released,
+            "release_failed": release_failed,
+            "still_held": await web_leads.held_count(pro_id) if release_failed else 0}
 
 
 class ExtendIn(BaseModel):
