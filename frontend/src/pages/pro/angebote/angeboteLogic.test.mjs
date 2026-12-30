@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   verdictOf, chipOf, daysBetween, quietDays, needsFollowUp, tagOf, headTagParts, whenOf,
   matches, groupQuotes, chipCounts, quoteFigures, vatPct, counts, rawNet, lineNet,
-  quoteSteps, stripCells, nextStepOf, FOLLOW_UP_DAYS,
+  quoteSteps, stripCells, nextStepOf, FOLLOW_UP_DAYS, LOST_REASONS, lostBody, lostSub,
 } from './angeboteLogic.js';
 
 let n = 0;
@@ -141,6 +141,19 @@ ok('steps: rejected never opened — no viewed, no job', () => {
   assert.deepEqual(s.map((x) => x.key), ['created', 'sent', 'answer']);
   assert.equal(s[2].sub, 'zu spät');
   assert.ok(s.every((x) => x.state === 'done'));
+});
+
+ok('lost: reason from the list, free text, or both', () => {
+  assert.deepEqual(lostBody('competitor', '  Schwager  '), { reason: 'Schwager', lost_reason: 'competitor' });
+  assert.deepEqual(lostBody('bogus', ''), { reason: '' });
+  assert.deepEqual(lostBody('', 'x'.repeat(600)).reason.length, 500);
+  assert.deepEqual(lostSub({ lost_reason: 'price', reject_reason: 'zu hoch' }), ['w2c_lost_sub', { r: ['w2c_lost_r_price'], x: 'zu hoch' }]);
+  assert.deepEqual(lostSub({ lost_reason: 'timing' }), ['w2c_lost_r_timing']);
+  assert.equal(lostSub({ reject_reason: 'nur Text' }), 'nur Text');
+  assert.equal(lostSub({ lost_reason: 'unknown' }), null);
+  const s = quoteSteps(q({ status: 'rejected', sent_at: D(2026, 11, 20), decided_at: D(2026, 12, 2), lost_reason: 'no_reply' }), null, NOW);
+  assert.deepEqual(s[2].sub, ['w2c_lost_r_no_reply']);
+  assert.ok(LOST_REASONS.length === 6);
 });
 
 ok('steps: accepted with a running job', () => {

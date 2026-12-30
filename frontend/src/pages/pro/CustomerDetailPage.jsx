@@ -267,7 +267,7 @@ export default function CustomerDetailPage() {
                   <span className="min-w-0 truncate text-sm text-ink group-hover:text-teal">
                     {j.job_number ? `${j.job_number} · ` : ''}{j.title}
                   </span>
-                  <span className="text-xs text-ink-muted shrink-0">{statusLabel(j.status, t)}</span>
+                  <span className="text-xs text-ink-muted shrink-0">{statusLabel(j.status, t, j)}</span>
                 </Link>
               ))}
             </div>

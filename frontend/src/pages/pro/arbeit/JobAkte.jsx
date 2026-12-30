@@ -108,7 +108,7 @@ export default function JobAkte({ jobId, t, onChanged }) {
       <header className="flex items-start gap-4">
         <div className="min-w-0 flex-1 grid gap-1.5">
           <span className="flex items-center gap-2 flex-wrap">
-            <Tag tone={STATUS_TONE[job.status]} testid="akte-status">{statusLabel(job.status, t)}</Tag>
+            <Tag tone={STATUS_TONE[job.status]} testid="akte-status">{statusLabel(job.status, t, job)}</Tag>
             {job.mode === 'project' && <Tag tone="info">{t('nav_projects_one')}</Tag>}
           </span>
           <h2 className="font-headings font-bold text-[24px] leading-[30px] text-ink" data-testid="akte-title">{job.title}</h2>
