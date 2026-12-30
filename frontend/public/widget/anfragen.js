@@ -11,6 +11,10 @@
  *   data-name / data-tel / data-mail   the Betrieb's public contact, shown when the
  *                           widget cannot load (put into the snippet by the app)
  *
+ * What it shows follows the Betrieb's setting (config `mode`): the instant-price
+ * calculator, a plain contact form (no Leistung, no price), or both: then the
+ * job list offers "just send a message" for work it does not list.
+ *
  * Everything renders inside a Shadow DOM, so the host page's CSS cannot reach
  * the widget and the widget's CSS cannot reach the page. Requests are CORS
  * "simple requests" only: GET without custom headers, POST with a text/plain
@@ -142,7 +146,23 @@
       retry: 'Nochmal versuchen',
       powered: 'Preisrechner · ServiceMarket',
       calculator: 'Preisrechner',
-      opens_new: '(öffnet in neuem Fenster)'
+      opens_new: '(öffnet in neuem Fenster)',
+      c_headline: 'Schreiben Sie uns',
+      c_sub: 'Ihre Nachricht geht direkt an {biz}. Felder mit * bitte ausfüllen.',
+      c_message: 'Ihre Nachricht',
+      c_message_ph: 'Worum geht es? z. B. Art der Arbeit, Ort, Wunschtermin',
+      c_message_left: 'Noch {n} Zeichen',
+      c_zip: 'PLZ des Einsatzorts',
+      c_submit: 'Nachricht senden',
+      c_powered: 'Kontaktformular · ServiceMarket',
+      c_form: 'Kontaktformular',
+      c_other: 'Ihre Arbeit ist nicht dabei? Nachricht senden',
+      c_restart: 'Neue Nachricht schreiben',
+      c_thanks_body: '{biz} meldet sich bei Ihnen.',
+      err_message: 'Bitte schreiben Sie kurz, worum es geht.',
+      err_message_long: 'Die Nachricht ist zu lang – höchstens {max} Zeichen.',
+      err_zip: 'Bitte eine gültige Postleitzahl angeben, z. B. 1100.',
+      err_form_unavailable: 'Das Kontaktformular ist derzeit nicht verfügbar.'
     },
     en: {
       steps: ['Service', 'Details', 'Price', 'Contact'],
@@ -240,7 +260,23 @@
       retry: 'Try again',
       powered: 'Price calculator · ServiceMarket',
       calculator: 'Price calculator',
-      opens_new: '(opens in a new window)'
+      opens_new: '(opens in a new window)',
+      c_headline: 'Write to us',
+      c_sub: 'Your message goes straight to {biz}. Fields marked * are required.',
+      c_message: 'Your message',
+      c_message_ph: 'What is it about? e.g. type of work, place, preferred date',
+      c_message_left: '{n} characters left',
+      c_zip: 'Postcode of the site',
+      c_submit: 'Send message',
+      c_powered: 'Contact form · ServiceMarket',
+      c_form: 'Contact form',
+      c_other: 'Your work is not listed? Send a message',
+      c_restart: 'Write a new message',
+      c_thanks_body: '{biz} will get in touch with you.',
+      err_message: 'Please write briefly what it is about.',
+      err_message_long: 'The message is too long – at most {max} characters.',
+      err_zip: 'Please enter a valid postcode, e.g. 1100.',
+      err_form_unavailable: 'The contact form is not available at the moment.'
     }
   };
 
@@ -728,14 +764,23 @@
       cfg = cfg || {};
       s.config = cfg;
       s.jobs = (cfg.jobs || []).filter(function (j) { return j && j.key; });
+      s.mode = cfg.mode === 'contact' || cfg.mode === 'both' ? cfg.mode : 'calculator';
+      s.formOnly = false;
       self.applyAccent(cfg.accent);
       // Remembered so that a later "not available" can still say how to reach the Betrieb.
       cacheSet(self.key, { business: cfg.business || {}, accent: cfg.accent || null });
-      if (cfg.available === false || !s.jobs.length) {
+      if (cfg.contact_form && (s.mode === 'contact' || !s.jobs.length)) {
+        // The plain contact form: contact-only, or "both" with no Leistung on offer.
+        s.single = false;
+        s.formOnly = true;
+        s.step = 'cform';
+        self.render();
+        if (self.interacted) self.focusHeading();
+      } else if (cfg.available === false || !s.jobs.length) {
         s.fatal = { text: self.t.err_not_set, hint: self.t.err_unavailable_hint };
         s.step = 'fatal';
         self.render();
-      } else if (s.jobs.length === 1) {
+      } else if (s.jobs.length === 1 && !cfg.contact_form) {
         s.single = true; // one Leistung only: nothing to choose
         self.pickJob(s.jobs[0], true);
       } else {
@@ -869,6 +914,15 @@
     }
   };
 
+  /* The plain contact form is on screen (or was just sent), or the widget
+     is contact-only: the header and footer then speak of a form, not of a
+     price calculator. */
+  Widget.prototype.isContactFlow = function () {
+    var s = this.state;
+    return s.step === 'cform' || s.mode === 'contact'
+      || (s.step === 'done' && !!(s.submitted && s.submitted.kind === 'contact'));
+  };
+
   Widget.prototype.render = function () {
     if (!this.root) return;
     var s = this.state;
@@ -883,10 +937,12 @@
 
     var biz = this.business().name || '';
     var fatal = s.step === 'fatal';
+    var plain = this.isContactFlow();
     w.appendChild(el('div', { class: 'hd' }, [
       biz && !fatal ? el('p', { class: 'biz', text: biz }) : null,
-      el('h2', { class: 'hl', text: fatal ? (biz || t.calculator) : (cfg.headline || t.default_headline) }),
-      (s.step === 'pick' || s.step === 'loading') ? el('p', { class: 'sub', text: t.default_sub }) : null
+      el('h2', { class: 'hl', text: fatal ? (biz || (plain ? t.c_form : t.calculator))
+        : (cfg.headline || (plain ? t.c_headline : t.default_headline)) }),
+      (s.step === 'pick' || (s.step === 'loading' && !plain)) ? el('p', { class: 'sub', text: t.default_sub }) : null
     ]));
 
     var idx = this.stepIndex();
@@ -901,11 +957,12 @@
       case 'calc': body = this.renderLoading(t.calculating); break;
       case 'result': body = this.renderResult(); break;
       case 'contact': body = this.renderContact(); break;
+      case 'cform': body = this.renderContactForm(); break;
       case 'done': body = this.renderDone(); break;
       default: body = this.renderLoading(t.loading);
     }
     w.appendChild(body);
-    w.appendChild(el('p', { class: 'ft', text: t.powered }));
+    w.appendChild(el('p', { class: 'ft', text: plain ? t.c_powered : t.powered }));
 
     // Keep focus on the same control across a re-render (typing, ticking).
     if (prevFocusKey) {
@@ -1067,11 +1124,17 @@
         })
       ])));
     }
+    var cfg = s.config || {};
     if (!shown.length) {
       kids.push(el('p', { class: 'empty', role: 'status', text: t.no_match }));
-      kids.push(this.contactBlock());
+      if (!cfg.contact_form) kids.push(this.contactBlock());
     } else {
       kids.push(list);
+    }
+    if (cfg.contact_form) {
+      // "both": work the list does not name goes as a plain message.
+      kids.push(el('button', { type: 'button', class: 'link skip', 'data-fk': 'to-cform',
+        onclick: function () { s.errors = {}; self.go('cform'); } }, t.c_other));
     }
     return el('div', null, kids);
   };
@@ -1351,7 +1414,7 @@
     if (this.tsFailed) return;
     this.tsFailed = true;
     this.state.tsToken = null;
-    if (this.state.step === 'contact') this.render();
+    if (this.state.step === 'contact' || this.state.step === 'cform') this.render();
   };
 
   Widget.prototype.retryTurnstile = function () {
@@ -1433,36 +1496,39 @@
     }
   };
 
-  Widget.prototype.renderContact = function () {
+  /* One labelled input of an enquiry form (the calculator's contact step
+     and the plain contact form), with its error message. */
+  Widget.prototype.field = function (name, label, attrs, opts) {
     var self = this;
     var s = this.state;
     var t = this.t;
-    var cfg = s.config || {};
     var c = s.contact;
     var er = s.errors;
-    var biz = this.bizName();
     var lock = s.sending ? true : null;
+    opts = opts || {};
+    var id = 'c-' + name;
+    var errId = id + '-err';
+    var desc = [opts.describedBy || null, er[name] ? errId : null].filter(Boolean).join(' ') || null;
+    var a = Object.assign({
+      id: id, name: name, 'data-fk': id, 'aria-invalid': er[name] ? 'true' : null,
+      'aria-describedby': desc, 'aria-required': opts.required ? 'true' : null, readonly: lock,
+      oninput: function (e) { c[name] = e.target.value; self.clearError(name); }
+    }, attrs || {});
+    var control = el(opts.textarea ? 'textarea' : 'input', a);
+    control.value = c[name] || '';
+    return el('div', { class: 'fld' }, [
+      el('label', { for: id }, [label, opts.required ? ' *' : '', opts.optional ? el('span', { class: 'opt-t', text: ' (' + t.optional + ')' }) : null]),
+      el('div', { class: 'in' + (er[name] ? ' bad' : '') }, control),
+      opts.after || null,
+      er[name] ? el('p', { class: 'err', id: errId, text: er[name] }) : null
+    ]);
+  };
 
-    var field = function (name, label, attrs, opts) {
-      opts = opts || {};
-      var id = 'c-' + name;
-      var errId = id + '-err';
-      var desc = [opts.describedBy || null, er[name] ? errId : null].filter(Boolean).join(' ') || null;
-      var a = Object.assign({
-        id: id, name: name, 'data-fk': id, 'aria-invalid': er[name] ? 'true' : null,
-        'aria-describedby': desc, 'aria-required': opts.required ? 'true' : null, readonly: lock,
-        oninput: function (e) { c[name] = e.target.value; self.clearError(name); }
-      }, attrs || {});
-      var control = el(opts.textarea ? 'textarea' : 'input', a);
-      control.value = c[name] || '';
-      return el('div', { class: 'fld' }, [
-        el('label', { for: id }, [label, opts.required ? ' *' : '', opts.optional ? el('span', { class: 'opt-t', text: ' (' + t.optional + ')' }) : null]),
-        el('div', { class: 'in' + (er[name] ? ' bad' : '') }, control),
-        er[name] ? el('p', { class: 'err', id: errId, text: er[name] }) : null
-      ]);
-    };
-
-    var consentText = cfg.consent_text || fmt(t.consent_default, { biz: biz });
+  /* The consent sentence, with the privacy policy linked once. */
+  Widget.prototype.consentLabel = function () {
+    var t = this.t;
+    var cfg = this.state.config || {};
+    var consentText = cfg.consent_text || fmt(t.consent_default, { biz: this.bizName() });
     var consentLabel = el('span', null, []);
     var privacyLink = function (label) {
       return el('a', { href: cfg.privacy_url, target: '_blank', rel: 'noopener noreferrer' }, [
@@ -1481,6 +1547,21 @@
       consentLabel.appendChild(document.createTextNode(consentText + ' '));
       if (cfg.privacy_url) consentLabel.appendChild(privacyLink(t.privacy));
     }
+    return consentLabel;
+  };
+
+  Widget.prototype.renderContact = function () {
+    var self = this;
+    var s = this.state;
+    var t = this.t;
+    var cfg = s.config || {};
+    var c = s.contact;
+    var er = s.errors;
+    var biz = this.bizName();
+    var lock = s.sending ? true : null;
+
+    var field = this.field.bind(this);
+    var consentLabel = this.consentLabel();
 
     var contactErr = er.contact ? 'c-contact-err' : null;
     var form = el('form', {
@@ -1544,6 +1625,82 @@
     ]);
   };
 
+  /* The plain contact form (config mode "contact", or "both"): name,
+     e-mail and/or phone, the message, an optional postcode, consent. No
+     Leistung and no price; it goes to POST /contact. */
+  Widget.prototype.renderContactForm = function () {
+    var self = this;
+    var s = this.state;
+    var t = this.t;
+    var cfg = s.config || {};
+    var c = s.contact;
+    var er = s.errors;
+    var lock = s.sending ? true : null;
+    var field = this.field.bind(this);
+    var max = Number(cfg.message_max) > 0 ? Number(cfg.message_max) : 2000;
+    var left = max - String(c.message || '').length;
+    var contactErr = er.contact ? 'c-contact-err' : null;
+    var counter = el('p', { class: 'fhelp', id: 'c-message-left', 'aria-live': 'polite',
+      text: left < 200 ? fmt(t.c_message_left, { n: Math.max(left, 0) }) : '' });
+    var back = !s.formOnly && s.jobs.length;
+
+    var form = el('form', {
+      novalidate: true, autocomplete: 'on', 'aria-busy': s.sending ? 'true' : null,
+      onsubmit: function (e) { e.preventDefault(); self.submit(); }
+    }, [
+      field('name', t.name, { type: 'text', autocomplete: 'name', enterkeyhint: 'next', maxlength: '120' }, { required: true }),
+      el('div', { class: 'row2' }, [
+        field('email', t.email, { type: 'email', autocomplete: 'email', inputmode: 'email', enterkeyhint: 'next', spellcheck: 'false', maxlength: '200', autocapitalize: 'off' }, { describedBy: ['c-either', contactErr].filter(Boolean).join(' ') }),
+        field('phone', t.phone, { type: 'tel', autocomplete: 'tel', inputmode: 'tel', enterkeyhint: 'next', maxlength: '40' }, { describedBy: ['c-either', contactErr].filter(Boolean).join(' ') })
+      ]),
+      el('p', { class: 'fhelp', id: 'c-either', text: t.email_or_phone }),
+      er.contact ? el('p', { class: 'err', id: 'c-contact-err', text: er.contact }) : null,
+      el('div', { class: 'rowzip' }, [
+        field('zip', t.c_zip, { type: 'text', autocomplete: 'postal-code', inputmode: 'numeric', enterkeyhint: 'next', maxlength: '12' }, { optional: true })
+      ]),
+      field('message', t.c_message, {
+        rows: '5', placeholder: t.c_message_ph, maxlength: String(max),
+        oninput: function (e) {
+          c.message = e.target.value;
+          var n = max - c.message.length;
+          counter.textContent = n < 200 ? fmt(t.c_message_left, { n: Math.max(n, 0) }) : '';
+          self.clearError('message');
+        }
+      }, { textarea: true, required: true, describedBy: 'c-message-left', after: counter }),
+      // Honeypot: people never see or reach it; form-filling bots fill it.
+      el('div', { class: 'hp', 'aria-hidden': 'true' }, [
+        el('label', { for: 'c-website', text: 'Website' }),
+        el('input', { id: 'c-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off', value: c.website || '', oninput: function (e) { c.website = e.target.value; } })
+      ]),
+      el('label', { class: 'chk' + (er.consent ? ' bad' : ''), for: 'c-consent' }, [
+        el('input', {
+          type: 'checkbox', id: 'c-consent', 'data-fk': 'c-consent', checked: !!c.consent, disabled: lock,
+          'aria-describedby': er.consent ? 'c-consent-err' : null, 'aria-invalid': er.consent ? 'true' : null,
+          'aria-required': 'true', onchange: function (e) { c.consent = e.target.checked; self.clearError('consent'); }
+        }),
+        this.consentLabel()
+      ]),
+      er.consent ? el('p', { class: 'err', id: 'c-consent-err', text: er.consent }) : null,
+      cfg.turnstile_site_key && !this.tsFailed ? el('div', { class: 'ts' }, el('slot', { name: 'ts' })) : null,
+      cfg.turnstile_site_key && this.tsFailed ? this.turnstileFailedBlock() : null,
+      er.ts ? el('p', { class: 'err', role: 'alert', text: er.ts }) : null,
+      er.form ? el('div', { class: 'alert', role: 'alert', tabindex: '-1', 'data-form-alert': '' }, [el('b', { text: er.form })]) : null,
+      er.form && er.showContact && !this.tsFailed ? this.contactBlock() : null,
+      el('div', { class: 'nav' }, [
+        el('button', { type: 'submit', class: 'btn pri', 'data-fk': 'submit', disabled: lock, 'aria-disabled': lock ? 'true' : null },
+          s.sending ? [el('span', { class: 'spin', 'aria-hidden': 'true' }), t.sending] : [t.c_submit, svg(ICON_CHEVRON)]),
+        back ? el('button', { type: 'button', class: 'btn sec', disabled: lock, onclick: function () { s.errors = {}; self.go('pick'); } }, [svg(ICON_BACK), t.back]) : null
+      ])
+    ]);
+
+    setTimeout(function () { self.ensureTurnstile(); }, 0);
+    return el('div', null, [
+      el('h3', { class: 'h', tabindex: '-1', 'data-focus-heading': '', text: t.contact_title }),
+      el('p', { class: 'hint', text: fmt(t.c_sub, { biz: this.bizName() }) }),
+      form
+    ]);
+  };
+
   /* Turnstile did not arrive: say so, offer to load it again, and show how
      to reach the Betrieb directly. */
   Widget.prototype.turnstileFailedBlock = function () {
@@ -1583,6 +1740,15 @@
     if (!email && !phone) er.contact = t.err_contact;
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) er.email = t.err_email;
     if (phone && (phone.replace(/\D/g, '').length < 6 || !/^[\d\s+\-\/()]+$/.test(phone))) er.phone = t.err_phone;
+    if (this.state.step === 'cform') {
+      var cfgm = this.state.config || {};
+      var max = Number(cfgm.message_max) > 0 ? Number(cfgm.message_max) : 2000;
+      var msg = String(c.message || '').trim();
+      var zip = String(c.zip || '').trim();
+      if (!msg) er.message = t.err_message;
+      else if (msg.length > max) er.message = fmt(t.err_message_long, { max: max });
+      if (zip && !/^[0-9A-Za-z][0-9A-Za-z \-]{2,11}$/.test(zip)) er.zip = t.err_zip;
+    }
     if (!c.consent) er.consent = t.err_consent;
     var cfg = this.state.config || {};
     // Never a blind send: without a token the server refuses the enquiry.
@@ -1609,7 +1775,7 @@
         return;
       }
       var first = null;
-      ['name', 'email', 'phone', 'consent'].some(function (k) {
+      ['name', 'email', 'phone', 'zip', 'message', 'consent'].some(function (k) {
         if (er[k]) first = self.root.getElementById('c-' + k);
         return !!first;
       });
@@ -1622,7 +1788,19 @@
     if (!s.submissionId) s.submissionId = uuid();
     var c = s.contact;
     var trim = function (v) { v = String(v || '').trim(); return v || undefined; };
-    var body = {
+    var plain = s.step === 'cform';
+    var body = plain ? {
+      submission_id: s.submissionId,
+      name: trim(c.name),
+      email: trim(c.email),
+      phone: trim(c.phone),
+      zip: trim(c.zip),
+      message: trim(c.message),
+      consent: true,
+      consent_version: (s.config && s.config.consent_version) || undefined,
+      turnstile_token: s.tsToken || undefined,
+      website: c.website || ''
+    } : {
       submission_id: s.submissionId,
       job_key: s.job.key,
       answers: s.answers,
@@ -1641,9 +1819,13 @@
     };
     s.sending = true;
     this.render();
-    this.request('POST', '/inquiry', body).then(function (r) {
+    this.request('POST', plain ? '/contact' : '/inquiry', body).then(function (r) {
       s.sending = false;
-      s.submitted = {
+      s.submitted = plain ? {
+        kind: 'contact',
+        name: body.name,
+        reference: (r && (r.reference || r.ref)) || null
+      } : {
         name: body.name,
         reference: (r && (r.reference || r.ref)) || null,
         range: s.estimate && !self.needsVisit() ? self.rangeText(s.estimate) : null,
@@ -1661,12 +1843,13 @@
       // The server refused the security check: try again, or reach the Betrieb.
       if (code === 'captcha_failed' || /turnstile|captcha|robot/i.test(detail)) s.errors = { form: t.err_captcha, showContact: true };
       if (code === 'consent_required') { s.errors = { consent: t.err_consent }; }
-      else if ((code === 'contact_required' || code === 'invalid_contact' || code === 'invalid_body') && field) {
+      else if ((code === 'contact_required' || code === 'invalid_contact' || code === 'invalid_body'
+                || code === 'message_required') && field) {
         // The server named the field: the message goes next to it.
         var map = { name: 'name', contact: 'contact', email: 'email', phone: 'phone', street: 'street', zip: 'zip', city: 'city', message: 'message' };
         if (map[field]) { s.errors = {}; s.errors[map[field]] = detail || t.err_fix; }
       }
-      if (e.status === 404) s.errors = { form: t.err_job_gone, showContact: true };
+      if (e.status === 404) s.errors = { form: plain ? t.err_form_unavailable : t.err_job_gone, showContact: true };
       self.resetTurnstile();
       self.render();
       var a = self.root.querySelector('[data-form-alert]') || self.root.querySelector('[aria-invalid="true"]');
@@ -1693,31 +1876,35 @@
       el('h3', { class: 'h', tabindex: '-1', 'data-focus-heading': '', text: first ? fmt(t.thanks_title_named, { name: first }) : t.thanks_title }),
       el('p', { class: 'hint', role: 'status', text: fmt(t.thanks_body, { biz: biz }) })
     ];
+    var plain = sub.kind === 'contact';
+    if (plain) kids[2] = el('p', { class: 'hint', role: 'status', text: fmt(t.c_thanks_body, { biz: biz }) });
     if (sub.reference) {
       kids.push(el('div', { class: 'sum' }, [el('b', { text: t.reference }), el('span', { class: 'ref', text: sub.reference })]));
     }
-    kids.push(el('div', { class: 'sum' }, [
+    if (!plain) kids.push(el('div', { class: 'sum' }, [
       el('b', { text: (s.job && s.job.label) || '' }),
       el('span', { text: sub.range ? (sub.rangeLabel || t.your_estimate) + ': ' + sub.range : t.price_visit })
     ]));
     kids.push(this.contactBlock(t.reach_q));
-    if (s.photos.length) {
+    if (!plain && s.photos.length) {
       kids.push(el('div', { class: 'photos' }, [
         el('p', { class: 'hint', text: t.thanks_photos }),
         el('ul', null, s.photos.map(function (p) { return el('li', { text: p }); }))
       ]));
     }
     kids.push(el('div', { class: 'nav' }, [
-      el('button', { type: 'button', class: 'btn sec', onclick: function () { self.restart(); } }, t.restart)
+      el('button', { type: 'button', class: 'btn sec', onclick: function () { self.restart(); } }, plain ? t.c_restart : t.restart)
     ]));
     return el('div', null, kids);
   };
 
   Widget.prototype.restart = function () {
     var s = this.state;
+    var plain = !!(s.submitted && s.submitted.kind === 'contact');
     s.answers = {}; s.estimate = null; s.estimateError = null; s.contact = {}; s.errors = {};
     s.submitted = null; s.submissionId = null; s.qi = 0; s.search = ''; s.draft = null;
     this.interacted = true;
+    if (plain) { this.go(s.formOnly || !s.jobs.length ? 'cform' : 'pick'); return; }
     if (s.single) { s.job = null; this.pickJob(s.jobs[0]); return; }
     s.job = null;
     this.go('pick');
