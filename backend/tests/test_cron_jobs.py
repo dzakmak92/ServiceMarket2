@@ -170,7 +170,9 @@ def test_campaign_tick_soft_budget_leaves_room(monkeypatch):
     monkeypatch.setattr(pg, "fetchval", fetchval)
     monkeypatch.setattr(campaign_routes, "tick", tick)
     asyncio.run(cron_jobs.BY_NAME["campaign_tick"].run(50.0))
-    assert seen["nightly"] is True and seen["budget_s"] <= 35.0
+    # Hourly now (migration 105): the steps go from their send time on, so
+    # the job no longer asks for the old nightly mode.
+    assert not seen.get("nightly") and seen["budget_s"] <= 35.0
     asyncio.run(cron_jobs.BY_NAME["campaign_tick"].run(5.0))
     assert seen["budget_s"] == 1.0
 
@@ -228,6 +230,11 @@ def test_dispatcher_reports_jobs_it_had_no_time_for(client, jobs, monkeypatch):
 
 # ── schedule and routing ───────────────────────────────────────────────
 
+# Jobs that run more often than once a day (migration 105): the campaign
+# tick every hour, the preview-build queue every ten minutes.
+OFTEN = {"/api/cron/campaign_tick": ("7", "*"), "/api/cron/demo_build_queue": ("*/10", "*")}
+
+
 def test_vercel_schedules_every_job_once_in_dispatcher_order():
     crons = json.loads((ROOT / "vercel.json").read_text())["crons"]
     paths = [c["path"] for c in crons]
@@ -235,7 +242,10 @@ def test_vercel_schedules_every_job_once_in_dispatcher_order():
     minutes = []
     for c in crons:
         minute, hour, dom, month, dow = c["schedule"].split()
-        assert (dom, month, dow) == ("*", "*", "*"), "daily"
+        assert (dom, month, dow) == ("*", "*", "*"), "every day"
+        if c["path"] in OFTEN:
+            assert (minute, hour) == OFTEN[c["path"]], c
+            continue
         minutes.append(int(hour) * 60 + int(minute))
     assert minutes == sorted(minutes) and len(set(minutes)) == len(minutes), \
         "one after the other, in order, never two at the same minute"
@@ -353,13 +363,14 @@ def test_campaign_tick_stopped_at_its_budget_reports_what_went_out(monkeypatch):
     assert rep["result"] == {"campaign_emails_sent": 1, "partial": True}
 
 
-def test_campaign_tick_runs_at_the_hour_the_kampagnen_screens_name():
-    """The screens say e-mails go out "gegen 4–5 Uhr" (Austria, Germany):
-    the tick's UTC minute must be 04:xx or 05:xx in both CET and CEST."""
+def test_campaign_tick_runs_every_hour():
+    """Go-live W2: the tick runs hourly, so a step goes out from its send
+    time on (the screens name the time per step), not once a night. One
+    send per business and step stays guaranteed by the unique claim
+    (migration 096), however often it runs."""
     crons = {c["path"]: c["schedule"] for c in json.loads((ROOT / "vercel.json").read_text())["crons"]}
-    minute, hour = (int(x) for x in crons["/api/cron/campaign_tick"].split()[:2])
-    for offset in (1, 2):           # CET, CEST
-        assert (hour + offset) in (4, 5), (hour, minute, offset)
-        assert hour + offset < 5 or minute <= 15, "not nearly 6 in summer"
+    minute, hour, *_ = crons["/api/cron/campaign_tick"].split()
+    assert hour == "*" and minute.isdigit() and 0 <= int(minute) < 60
     names = [j.name for j in cron_jobs.JOBS]
+    assert names.index("objection_erasure") == names.index("erasure") + 1
     assert names.index("erasure") < names.index("price_index"), "the index after the erasure"

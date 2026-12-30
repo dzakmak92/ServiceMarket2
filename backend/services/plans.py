@@ -353,7 +353,7 @@ NOT_TENANT_PREFIXES: tuple[str, ...] = (
     "/api/portal/", "/api/pm/public/", "/api/site-open/", "/api/campaign-open/",
     "/api/prospector-open/", "/api/webhook/",
     "/api/admin/", "/api/owner/", "/api/privacy/admin/", "/api/cron/",
-    "/api/prospector", "/api/campaigns",
+    "/api/prospector", "/api/campaigns", "/api/outreach/",
 )
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})

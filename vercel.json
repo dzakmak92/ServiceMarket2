@@ -16,8 +16,12 @@
       "schedule": "0 3 * * *"
     },
     {
-      "path": "/api/cron/campaign_tick",
+      "path": "/api/cron/objection_erasure",
       "schedule": "5 3 * * *"
+    },
+    {
+      "path": "/api/cron/campaign_tick",
+      "schedule": "7 * * * *"
     },
     {
       "path": "/api/cron/price_index",
@@ -58,6 +62,14 @@
     {
       "path": "/api/cron/speed_to_lead",
       "schedule": "55 3 * * *"
+    },
+    {
+      "path": "/api/cron/prospect_retention",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/demo_build_queue",
+      "schedule": "*/10 * * * *"
     }
   ],
   "rewrites": [
