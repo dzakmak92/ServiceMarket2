@@ -121,3 +121,19 @@ def test_a_broken_core_module_still_fails_hard(monkeypatch, caplog, core):
     body = _health(app)
     assert body["status"] == "degraded" and body["import_error"]
     assert "core route import failed" in caplog.text
+
+
+def test_a_core_router_without_its_attribute_fails_hard(monkeypatch, caplog):
+    """routes.auth_routes is core and also in ROUTER_SPECS: a missing router
+    attribute there (a rename, say) must not be skipped like any other
+    router, leaving the API up without login."""
+    import routes.auth_routes as auth_routes
+    monkeypatch.delattr(auth_routes, "router")
+    caplog.set_level(logging.ERROR)
+    app = index._build_app()
+    api = {p for p in _paths(app) if p.startswith("/api/")}
+    assert "/api/customers" not in api and "/api/auth/login" not in api, "nothing is mounted"
+    body = _health(app)
+    assert body["status"] == "degraded" and "router" in body["import_error"]
+    assert body["failed_routers"] == [], "not reported as a skipped router"
+    assert "core route import failed" in caplog.text

@@ -186,6 +186,10 @@ def _build_app():
                 loaded[module_name] = mod
                 routers[(module_name, attr)] = getattr(mod, attr)
             except Exception:  # noqa: BLE001 — one router, reported below
+                # A core module (auth's own router) is never skipped softly:
+                # without it the API must not be served at all.
+                if module_name in CORE_MODULES:
+                    raise
                 failed_routers.append(module_name)
                 logger.error("router module %s failed to import; its routes are NOT "
                              "mounted, the rest of the API is\n%s",

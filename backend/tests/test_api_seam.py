@@ -12,7 +12,11 @@ Nothing in the type system spans this seam — the frontend is JavaScript, the
 API is Python, and Pydantic drops unknown fields without complaint. So the
 seam gets a test.
 
-Two things are checked.
+Three things are checked.
+
+**Every router module imports** with api/requirements.txt alone: the API
+mounts the routers that import and leaves out the rest, so a missing
+package would otherwise go unnoticed for a router nobody calls from the UI.
 
 **Every path the frontend calls resolves to a mounted route.** Anything that
 should not — a marketplace remnant, a feature parked behind a later phase —
@@ -47,6 +51,20 @@ spec.loader.exec_module(entry)
 
 _PARAM = re.compile(r"\{[^}]+\}")
 mounted = {_PARAM.sub("{}", getattr(r, "path", "")) for r in entry.app.routes}
+
+print("── every router module imports with the function's own requirements ──")
+# api/index.py skips a router module that fails to import and keeps the rest
+# up, so a package missing from api/requirements.txt (what Vercel installs,
+# and what the CI job running this file installs) no longer empties the API
+# and would fail here only through a path the frontend calls. A router with
+# no frontend caller (cron_routes, say) would ship unmounted. /api/health
+# names every module that was left out, and the core's own failure.
+from fastapi.testclient import TestClient  # noqa: E402
+
+_health = TestClient(entry.app).get("/api/health").json()
+check(_health.get("failed_routers") == [],
+      f"no router module was left out ({_health.get('failed_routers')})")
+check("import_error" not in _health, f"the core imported ({_health.get('import_error', 'ok')})")
 
 
 # ── What the frontend calls ────────────────────────────────────────────
