@@ -10,6 +10,13 @@ plain-text mail through the existing mailer when one is configured and the
 pro has not switched job-status mail off. Never raises: the decision is
 already recorded, and a failed notification must not undo it or turn it into
 an error for the customer.
+
+**Unconfirmed addresses (migration 100).** The title and body name customers
+and enquirers, so they are mailed only to an address the account has
+confirmed (services/email_verification). Until then the notice stays in the
+app; a caller may pass `mail_without_pii` (title, body without any personal
+data), which is mailed instead, so a new enquiry is still not missed. Admin
+accounts are never held back.
 """
 from __future__ import annotations
 
@@ -18,7 +25,7 @@ import os
 from typing import Optional
 
 from db import pg
-from services import mailer
+from services import email_verification, mailer
 
 logger = logging.getLogger(__name__)
 
@@ -34,12 +41,18 @@ def eur(v) -> str:
 
 async def notify_pro(pro_id: str, *, kind: str, title: str, body: str,
                      link_to: Optional[str] = None,
-                     job_id: Optional[str] = None) -> dict:
-    out = {"in_app": False, "mailed": False}
+                     job_id: Optional[str] = None,
+                     mail_without_pii: Optional[tuple[str, str]] = None,
+                     personal_data: bool = True) -> dict:
+    """`personal_data=False` for a notice about the business itself (its
+    plan, its trade request): mailed whether or not the address is
+    confirmed."""
+    out = {"in_app": False, "mailed": False, "mail_withheld": False}
     try:
         owner = await pg.fetchrow(
             """
-            select u.id, u.email::text as email, u.name,
+            select u.id, u.email::text as email, u.name, u.role::text as role,
+                   coalesce(u.is_email_verified, false) as is_email_verified,
                    coalesce(u.notif_email, true) as notif_email,
                    coalesce(u.notif_job_status, true) as notif_job_status
               from pro_profiles p join users u on u.id = p.user_id
@@ -64,6 +77,12 @@ async def notify_pro(pro_id: str, *, kind: str, title: str, body: str,
     # it is mailed whenever e-mails are on at all, so no enquiry goes unseen.
     wants_mail = owner["notif_email"] and (kind == "web_inquiry" or owner["notif_job_status"])
     if mailer.configured() and wants_mail:
+        if personal_data and email_verification.needs_verification(dict(owner)):
+            # Personal data only to a confirmed address (see above).
+            out["mail_withheld"] = True
+            if not mail_without_pii:
+                return out
+            title, body = mail_without_pii
         base = (os.environ.get("FRONTEND_URL") or "").rstrip("/")
         link = f"\n\nIm Betrieb öffnen: {base}{link_to}" if base and link_to else ""
         try:
