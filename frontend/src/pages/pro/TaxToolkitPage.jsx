@@ -151,6 +151,7 @@ function DashboardTab({ year, t }) {
           {t('tax_card_ustva_current_help').replace('{q}', data.current_quarter || `Q${Math.ceil((new Date().getMonth() + 1) / 3)}`)}
           {data.is_kleinunternehmer && <span className="ml-2 text-amber-deep font-semibold">· {t('tax_kleinunternehmer_pill')}</span>}
         </p>
+        <p className="text-xs text-ink-muted mt-1" data-testid="tax-dashboard-basis">{t('w1b_uva_soll')}</p>
       </div>
       <div className="card-lg text-sm text-ink-soft">
         <p>{t('tax_disclaimer')}</p>
@@ -216,6 +217,10 @@ function UstvaTab({ year, t, isDE }) {
           >Q{q}</button>
         ))}
       </div>
+      {/* The return is computed from invoices by their issue date
+          (Soll-Versteuerung). A business taxed on payments received would
+          read a wrong Zahllast here, so the basis is stated up front. */}
+      <p className="text-sm text-ink-soft" data-testid="tax-ustva-basis">{t('w1b_uva_soll')}</p>
       {error ? (
         <div className="card-lg text-sm text-red-warn" role="alert" data-testid="tax-ustva-error">
           {error}
