@@ -11,25 +11,33 @@
    The file itself stays one file, edited as before: every package adds its
    own block at the end of each language object. Without `?only=` the
    source passes through untouched, so node tests and any other import see
-   the whole file. A file whose shape this loader does not recognise fails
-   the build rather than shipping a language short. */
+   the whole file. A file whose shape this loader does not recognise (see
+   splitLanguages) fails the build rather than shipping a language short. */
 const parser = require('@babel/parser');
 
 const LANG_RE = /^[a-z]{2}$/;
 
+/* The file must be exactly `const <name> = { <lang>: { ... }, ... };`
+   followed by `export default <name>;`, nothing else. Anything more (an
+   import, a helper constant the strings use, a `t.de.x = ...` patch after
+   the object) would be dropped from the cut-out languages without a word,
+   so it fails the build instead. */
 function splitLanguages(source, keep) {
   const ast = parser.parse(source, { sourceType: 'module', plugins: ['jsx'] });
-  let obj = null;
-  for (const node of ast.program.body) {
-    if (node.type === 'VariableDeclaration') {
-      for (const d of node.declarations) {
-        if (d.init && d.init.type === 'ObjectExpression') { obj = d; break; }
-      }
-    }
-    if (obj) break;
+  const body = ast.program.body;
+  const [decl, exp] = body;
+  const d = decl && decl.type === 'VariableDeclaration' && decl.declarations.length === 1
+    ? decl.declarations[0] : null;
+  if (!d || d.id.type !== 'Identifier' || !d.init || d.init.type !== 'ObjectExpression') {
+    throw new Error('lang-split: no `const t = { ... }` object at the top of the translations file');
   }
-  if (!obj) throw new Error('lang-split: no `const t = { ... }` object in the translations file');
-  const props = obj.init.properties;
+  const varName = d.id.name;
+  if (body.length !== 2 || !exp || exp.type !== 'ExportDefaultDeclaration'
+      || exp.declaration.type !== 'Identifier' || exp.declaration.name !== varName) {
+    throw new Error(`lang-split: the translations file must hold only \`const ${varName} = {...}\` `
+      + `and \`export default ${varName};\`; anything else would be lost from the language chunks`);
+  }
+  const props = d.init.properties;
   const found = new Set();
   const kept = [];
   for (const p of props) {
