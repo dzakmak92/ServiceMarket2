@@ -18,11 +18,13 @@ const SOURCES = ['manual', 'myhammer', 'phone', 'whatsapp', 'email', 'walk_in', 
 
 /**
  * The badge of a lead: its translation key and tone.
- * A website lead from the calculator is "Website-Rechner"; a lead typed in
- * with source "web" (a contact form, say) stays "Website".
+ * A website lead from the calculator is "Website-Rechner", one from the
+ * widget's plain contact form "Kontaktformular" (no price); a lead typed in
+ * with source "web" stays "Website".
  */
 export function sourceBadge(lead) {
   if (lead?.via_calculator) return { key: 'anf_src_calc', tone: 'info' };
+  if (lead?.via_contact_form) return { key: 'w1c_src_contact', tone: 'info' };
   const s = SOURCES.includes(lead?.source) ? lead.source : 'manual';
   const tone = s === 'myhammer' ? 'warn' : s === 'web' ? 'info' : 'muted';
   return { key: `source_${s}`, tone };

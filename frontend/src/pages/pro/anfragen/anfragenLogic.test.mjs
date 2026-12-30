@@ -13,6 +13,9 @@ const D = (y, m, d, h = 0, mi = 0) => new Date(y, m - 1, d, h, mi);
 ok('source badges: calculator, every jobs.source, unknown', () => {
   assert.deepEqual(sourceBadge({ source: 'web', via_calculator: true }), { key: 'anf_src_calc', tone: 'info' });
   assert.deepEqual(sourceBadge({ source: 'web', via_calculator: false }), { key: 'source_web', tone: 'info' });
+  // The widget's plain contact form (migration 095): "Kontaktformular", no price.
+  assert.deepEqual(sourceBadge({ source: 'web', via_calculator: false, via_contact_form: true }),
+    { key: 'w1c_src_contact', tone: 'info' });
   assert.deepEqual(sourceBadge({ source: 'phone' }), { key: 'source_phone', tone: 'muted' });
   assert.deepEqual(sourceBadge({ source: 'myhammer' }), { key: 'source_myhammer', tone: 'warn' });
   for (const s of ['email', 'whatsapp', 'referral', 'walk_in', 'repeat', 'manual']) {

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   AlertCircle, ArrowLeft, Calculator, Check, CheckCircle2, Circle, Copy, ExternalLink, Globe,
-  KeyRound, Loader2, Palette, Phone, Plus, RefreshCw, ShieldCheck, Trash2, X,
+  KeyRound, Loader2, MessageSquare, Palette, Phone, Plus, RefreshCw, ShieldCheck, Trash2, X,
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -24,6 +24,10 @@ import { useLang } from '../../contexts/LangContext';
  * allowed_origins); the page mirrors it live so each missing item is
  * explained where it is fixed.
  *
+ * "Was zeigt das Widget?" (`mode`, migration 095): the price calculator, a
+ * plain contact form (no prices, no Leistung, no trade needed) or both. It
+ * saves at once; the embed snippet stays the same for every mode.
+ *
  * "Kontakt für Besucher" is the only e-mail / phone the widget and the
  * snippet show. Until the Betrieb has saved it once, the fields hold the
  * profile's details as a suggestion; nothing is published before a save.
@@ -33,6 +37,8 @@ const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const PHONE = /^[0-9+()\-/. ]{5,40}$/;
 const WIDGET_PATH = '/widget/anfragen.js';
+const MODES = ['calculator', 'contact', 'both'];
+const modeOf = (d) => (MODES.includes(d?.mode) ? d.mode : 'calculator');
 
 /* The draft holds only the fields saved with the "Speichern" bar. Websites
    and the on/off switch save at once: a website typed in and then forgotten
@@ -152,6 +158,8 @@ export default function AnfragenRechnerPage() {
   const [rotating, setRotating] = useState(false);
   const [nonce, setNonce] = useState(0);
   const [contactTouched, setContactTouched] = useState(false);
+  const [modeBusy, setModeBusy] = useState(false);
+  const [modeError, setModeError] = useState('');
   const siteInput = useRef(null);
   const privacyInput = useRef(null);
   const jobsBox = useRef(null);
@@ -176,7 +184,7 @@ export default function AnfragenRechnerPage() {
 
   const saved = useMemo(() => (data ? savedOf(data) : null), [data]);
   const dirty = !!(draft && saved && !sameDraft(draft, saved));
-  const jobsInvalid = !!(draft && !draft.allJobs && draft.job_keys.length === 0);
+  const jobsInvalid = !!(draft && modeOf(data) !== 'contact' && !draft.allJobs && draft.job_keys.length === 0);
   const accentInvalid = !!(draft && draft.accent && !HEX.test(draft.accent.trim()));
   const emailInvalid = !!(draft && draft.contact_email.trim() && !EMAIL.test(draft.contact_email.trim()));
   const phoneInvalid = !!(draft && draft.contact_phone.trim()
@@ -194,14 +202,19 @@ export default function AnfragenRechnerPage() {
   /* What still blocks switching on, live: the server's trades flag, the
      Leistungen as ticked, the websites as saved, and the privacy URL as
      typed. */
+  const mode = modeOf(data);
   const missing = useMemo(() => {
     if (!data || !draft) return [];
     const m = [];
-    if (!data.trades_set) m.push('trades');
-    else {
-      const offered = new Set((data.available_jobs || []).map((j) => j.key));
-      const chosen = draft.allJobs ? [...offered] : draft.job_keys.filter((k) => offered.has(k));
-      if (!chosen.length) m.push('no_jobs');
+    // Trades and Leistungen matter only for the calculator alone: the
+    // contact form always has something to offer.
+    if (modeOf(data) === 'calculator') {
+      if (!data.trades_set) m.push('trades');
+      else {
+        const offered = new Set((data.available_jobs || []).map((j) => j.key));
+        const chosen = draft.allJobs ? [...offered] : draft.job_keys.filter((k) => offered.has(k));
+        if (!chosen.length) m.push('no_jobs');
+      }
     }
     if (!(data.allowed_origins || []).length) m.push('allowed_origins');
     if (!draft.privacy_url.trim()) m.push('privacy_url');
@@ -307,6 +320,18 @@ export default function AnfragenRechnerPage() {
     } finally { setSiteBusy(false); }
   };
 
+  const changeMode = async (next) => {
+    if (!data || next === mode || modeBusy) return;
+    setModeError('');
+    setModeBusy(true);
+    try {
+      await put({ mode: next });
+      toast.success(t('w1c_mode_saved'));
+    } catch (e) {
+      setModeError(formatError(e));
+    } finally { setModeBusy(false); }
+  };
+
   const copySnippet = async () => {
     try {
       await navigator.clipboard.writeText(data.embed_snippet);
@@ -382,7 +407,9 @@ export default function AnfragenRechnerPage() {
       ? { text: t('rch_need_jobs'), action: <button type="button" className="font-semibold text-teal underline" onClick={() => focusMissing('no_jobs')} data-testid="ar-fix-jobs">{t('rch_need_jobs_link')}</button> }
       : { text: t('rch_need_jobs_none'), action: <Link to="/settings?tab=services_areas" className="font-semibold text-teal underline">{t('rch_need_trades_link')}</Link> },
   };
-  const checklist = ['trades', 'no_jobs', 'allowed_origins', 'privacy_url'];
+  const checklist = mode === 'calculator'
+    ? ['trades', 'no_jobs', 'allowed_origins', 'privacy_url']
+    : ['allowed_origins', 'privacy_url'];
   // "no_jobs" is open whenever there is no trade either: nothing is on offer.
   const isOpen = (k) => missing.includes(k) || (k === 'no_jobs' && missing.includes('trades'));
   const brokenWhileOn = data.enabled && (data.missing || []).length > 0;
@@ -442,6 +469,32 @@ export default function AnfragenRechnerPage() {
             )}
           </Section>
 
+          {/* 1b · What the widget shows */}
+          <Section id="ar-mode" icon={MessageSquare} title={t('w1c_mode_title')} hint={t('w1c_mode_hint')} testid="ar-mode">
+            <fieldset disabled={modeBusy} aria-describedby={modeError ? 'ar-mode-err' : undefined}>
+              <legend className="sr-only">{t('w1c_mode_title')}</legend>
+              <div className="grid gap-2">
+                {MODES.map((m) => (
+                  <label key={m} className={`flex items-start gap-3 rounded-[14px] border px-3.5 py-3 cursor-pointer
+                                            ${mode === m ? 'border-teal bg-teal/5' : 'border-sm-border'}`}>
+                    <input type="radio" name="ar-mode" className="mt-1 accent-teal" checked={mode === m}
+                           onChange={() => changeMode(m)} data-testid={`ar-mode-${m}`} />
+                    <span>
+                      <span className="block text-sm font-semibold text-ink">{t(`w1c_mode_${m}`)}</span>
+                      <span className="block text-xs text-ink-muted mt-0.5">{t(`w1c_mode_${m}_hint`)}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {modeBusy && <Loader2 size={15} className="animate-spin text-teal mt-2" aria-label={t('rch_saving')} />}
+            {modeError && (
+              <p id="ar-mode-err" role="alert" className="mt-3 text-sm text-red-text flex items-start gap-2" data-testid="ar-mode-error">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />{modeError}
+              </p>
+            )}
+          </Section>
+
           {/* 2 · Websites */}
           <Section id="ar-sites" icon={Globe} title={t('rch_sites_title')} hint={t('rch_sites_hint')} testid="ar-sites">
             <form onSubmit={addSite} className="flex flex-col sm:flex-row gap-2" noValidate>
@@ -482,6 +535,9 @@ export default function AnfragenRechnerPage() {
           {/* 3 · Leistungen */}
           <Section id="ar-jobs" icon={Check} title={t('rch_jobs_title')} hint={t('rch_jobs_hint')} testid="ar-jobs">
             <div ref={jobsBox} className="scroll-mt-24">
+            {mode === 'contact' ? (
+              <p className="text-sm text-ink-muted" data-testid="ar-jobs-contact">{t('w1c_jobs_contact')}</p>
+            ) : (<>
             {data.trades_set && allJobs.length > 0 && missing.includes('no_jobs') && !jobsInvalid && (
               <p role="alert" className="text-sm text-red-text mb-3 flex items-start gap-2" data-testid="ar-jobs-stale">
                 <AlertCircle size={16} className="shrink-0 mt-0.5" />{t('rch_jobs_stale')}
@@ -548,6 +604,7 @@ export default function AnfragenRechnerPage() {
                 )}
               </fieldset>
             )}
+            </>)}
             </div>
           </Section>
 
@@ -646,6 +703,7 @@ export default function AnfragenRechnerPage() {
 
           {/* 6 · Snippet */}
           <Section id="ar-embed" icon={Copy} title={t('rch_embed_title')} testid="ar-embed">
+            <p className="text-sm text-ink-muted mb-3" data-testid="ar-embed-same">{t('w1c_embed_same')}</p>
             <ol className="list-decimal pl-5 space-y-1 text-sm text-ink mb-3">
               <li>{t('rch_embed_step1')}</li>
               <li>{t('rch_embed_step2')}</li>
