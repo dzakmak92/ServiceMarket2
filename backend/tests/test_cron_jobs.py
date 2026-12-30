@@ -173,6 +173,9 @@ def test_campaign_tick_soft_budget_leaves_room(monkeypatch):
     # Hourly now (migration 105): the steps go from their send time on, so
     # the job no longer asks for the old nightly mode.
     assert not seen.get("nightly") and seen["budget_s"] <= 35.0
+    # The send-time floor holds on every day for the hourly job: an overdue
+    # step never goes out in the night.
+    assert seen.get("hourly") is True
     asyncio.run(cron_jobs.BY_NAME["campaign_tick"].run(5.0))
     assert seen["budget_s"] == 1.0
 

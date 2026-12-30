@@ -160,18 +160,23 @@ def no_mail():
     mailer.send, mailer.send_status, mailer.configured, mailer.idempotent = REAL
 
 
-def confirm_optin(c, pid):
+def confirm_optin(c, pid, mail=None):
     """The business clicks the confirmation link sent to its consented
     address (double opt-in, migration 105): the owner sends it from the
-    Prospector, the link in the mail is redeemed on the public page."""
+    Prospector (or the hourly tick did, `mail`), the link in the mail is
+    redeemed on the public page."""
     import re
-    fake = FakeMail()
-    use_mail(fake)
-    try:
-        r = c.post(f"/api/outreach/prospects/{pid}/optin-mail")
-    finally:
-        no_mail()
-    assert r.status_code == 200 and fake.sent, (r.status_code, r.text[:200])
+    if mail is not None:
+        class fake:  # noqa: N801 — the mail the tick sent
+            sent = [mail]
+    else:
+        fake = FakeMail()
+        use_mail(fake)
+        try:
+            r = c.post(f"/api/outreach/prospects/{pid}/optin-mail")
+        finally:
+            no_mail()
+        assert r.status_code == 200 and fake.sent, (r.status_code, r.text[:200])
     token = re.search(r"/einwilligung/([A-Za-z0-9_-]+)", fake.sent[-1]["text"]).group(1)
     r = c.post(f"/api/campaign-open/optin/{token}", json={"confirm": True})
     assert r.status_code == 200 and r.json()["state"] == "confirmed", (r.status_code, r.text[:200])
@@ -410,8 +415,10 @@ with TestClient(entry.app) as c:
         check(pv["to"] is None and pv["consent_address"] == form_mail,
               f"an unconfirmed consent sends nothing yet ({pv['to']}, {pv['consent_address']})")
         res = c.portal.call(cr.tick)
-        check(res["sent"] == 0 and not fake.sent, f"nor does the tick ({res})")
-        om = confirm_optin(c, pa)
+        check(res["sent"] == 0 and res.get("optin_links_sent") == 1 and [m["to"] for m in fake.sent] == [form_mail],
+              f"nor does the tick: it only sends the waiting consent its confirmation link ({res})")
+        om = confirm_optin(c, pa, fake.sent[0] if fake.sent else None)
+        fake.sent.clear()
         check(om["to"] == form_mail and om.get("sender") == mailer.campaign_sender()
               and om.get("reply_to") == SENDER_MAIL,
               f"the confirmation link went to the consented address, from the campaign sender ({om.get('sender')})")

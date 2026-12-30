@@ -482,6 +482,7 @@ async def list_campaigns(_: dict = Depends(require_admin)):
     rows = await pg.fetch(
         "select c.id::text as id, c.code, c.name, c.area, c.country, c.status, c.start_at, c.started_at, "
         "c.finished_at, c.created_at, c.objections_erased, "
+        "coalesce((to_jsonb(c) ->> 'retention_deleted')::int, 0) as retention_deleted, "
         "(select count(*) from campaign_recipients r where r.campaign_id = c.id and r.state <> 'removed')::int as n "
         "from campaigns c order by coalesce(c.start_at, c.created_at) desc")
     now = _now()
@@ -734,12 +735,27 @@ async def patch_campaign(cid: str, body: CampaignPatch, admin: dict = Depends(re
     return await get_campaign(cid, admin)
 
 
+async def _cancel_builds(con, cid: str, reason: str, prospect_id: Optional[str] = None) -> None:
+    """Preview builds still waiting in the queue for this campaign (or for
+    one business in it) are cancelled: a draft deleted, a campaign
+    finished, a recipient removed (migration 105). A build that started
+    runs on."""
+    if not await optin.ready(con):
+        return
+    await con.execute(
+        "update prospect_build_queue set status = 'cancelled', reason = $2, finished_at = now() "
+        "where campaign_id = $1::uuid and status = 'queued' and ($3::uuid is null or prospect_id = $3::uuid)",
+        cid, reason, prospect_id)
+
+
 @router.delete("/{cid}")
 async def delete_campaign(cid: str, _: dict = Depends(require_admin)):
     c = await _campaign(cid)
     if c["status"] != "draft":
         raise HTTPException(409, "Only a draft can be deleted – finish a started campaign instead")
-    await pg.execute("delete from campaigns where id = $1::uuid", cid)
+    async with pg.transaction() as con:
+        await _cancel_builds(con, cid, "campaign_deleted")
+        await con.execute("delete from campaigns where id = $1::uuid", cid)
     return {"ok": True}
 
 
@@ -829,6 +845,8 @@ async def _set_status(cid: str, admin: dict, frm: tuple, to: str, label: str) ->
         await con.execute(
             "update campaigns set status = $2, updated_at = now()"
             + (", finished_at = now()" if to == "done" else "") + " where id = $1::uuid", cid, to)
+        if to == "done":
+            await _cancel_builds(con, cid, "campaign_done")
         await con.execute(
             "insert into campaign_events (campaign_id, kind, outcome, body, created_by) values "
             "($1::uuid, 'campaign', $2, $3, $4::uuid)", cid, to, label, admin.get("id"))
@@ -883,6 +901,7 @@ async def remove_recipient(cid: str, rid: str, admin: dict = Depends(require_adm
     c = await _campaign(cid)
     r = await _recipient(cid, rid)
     async with pg.transaction() as con:
+        await _cancel_builds(con, cid, "recipient_removed", r["prospect_id"])
         if c["status"] == "draft":
             await con.execute("delete from campaign_recipients where id = $1::uuid", rid)
         else:
@@ -1099,6 +1118,7 @@ async def send_invite(cid: str, rid: str, request: Request, replace: bool = Fals
             status = await mailer.send_status(to=to, subject=mail["subject"], text=mail["text"],
                                               reply_to=mailer.clean_reply_to(settings.get("sender_email")),
                                               sender=mailer.campaign_sender(),
+                                              from_name=mailer.campaign_sender_name(),
                                               headers={"List-Unsubscribe": f"<{cmp.objection_url(site, r['code'])}>"})
         except Exception:  # noqa: BLE001 — the link exists either way
             logger.exception("invite mail failed for recipient %s", rid)
@@ -1436,7 +1456,7 @@ async def _finish_claim(claim: str, status: str, c: dict, r: dict, st_n: int, su
 
 
 async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly: bool = False,
-               budget_s: float = TICK_BUDGET_S, progress: Optional[dict] = None) -> dict:
+               hourly: bool = False, budget_s: float = TICK_BUDGET_S, progress: Optional[dict] = None) -> dict:
     """Send the e-mail steps that are due, for every running campaign (or
     one). Runs from the hourly campaign_tick job (services/cron_jobs,
     /api/cron/campaign_tick) and from the owner's explicit POST /tick, never
@@ -1451,12 +1471,19 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
     List-Unsubscribe header (the objection link); replies go to the
     sender's address from the settings.
 
-    When: on a step's own day it goes from its send time on (the hourly
-    run and the owner's run alike); a step whose day has passed goes at the
-    next run. `nightly` (the old once-a-night run) sends the steps of the
-    day it runs on without waiting for their send time. A business gets at
-    most one campaign e-mail per day: a backlog (e-mail switched on late)
-    goes out one step per day, not all at once.
+    When: the hourly run (`hourly`, the campaign_tick job) sends a step
+    from its send time on, on its own day and on every later day, so an
+    overdue step never goes out in the night: it waits for its time on the
+    next day. The owner's explicit run sends a step of today from its send
+    time on and an overdue one at once. `nightly` (the old once-a-night run)
+    sends the steps of the day it runs on without waiting for their send
+    time. A business gets at most one campaign e-mail per day: a backlog
+    (e-mail switched on late) goes out one step per day, not all at once.
+
+    Before the steps, the confirmation links of consents that are still
+    waiting for theirs go out (optin.send_pending: consents recorded while
+    campaign e-mail could not go out, and those from before migration 105),
+    a few per run, each once.
 
     Each step goes to a business at most once, even with two ticks running
     at the same time: before sending, the tick claims the step with an
@@ -1500,6 +1527,15 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
     def out_of_time() -> bool:
         return monotonic() - started > budget_s
 
+    links: dict = {}
+    if not cid:
+        try:
+            links = await optin.send_pending(site, deadline=out_of_time)
+        except Exception:  # noqa: BLE001 — the steps go out regardless
+            logger.exception("opt-in links: sending the pending ones failed")
+        if progress is not None and links:
+            progress.update(links)
+
     for c in cs:
         if out_of_time():
             more = True
@@ -1512,7 +1548,7 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
         done = await _done(c["id"])
         today = _today(c)
         zone = local_time.zone(c.get("country") or "AT")
-        now_local = datetime.now(zone)
+        now_local = _now().astimezone(zone)
 
         def mailed_today(pid: str) -> bool:
             return any(t.astimezone(zone).date() == today for t in lately.get(pid, []))
@@ -1533,14 +1569,15 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 f = await _fill(r, await _template(u["tid"]), site, settings, prices)
                 status = await mailer.send_status(
                     to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
-                    reply_to=reply_to, idempotency_key=u["id"], headers=_unsubscribe(f), sender=sender)
+                    reply_to=reply_to, idempotency_key=u["id"], headers=_unsubscribe(f), sender=sender,
+                    from_name=mailer.campaign_sender_name())
                 if await _finish_claim(u["id"], status, c, r, u["step_n"], f["subject"] or c["name"]):
                     sent += 1
                     if progress is not None:
                         progress["campaign_emails_sent"] = sent
         for st in steps:
-            if not nightly and cmp.step_day(c.get("start_at"), st["day_offset"], c.get("country") or "AT") == today \
-                    and now_local.time() < st["send_time"]:
+            if not nightly and now_local.time() < st["send_time"] and (
+                    hourly or cmp.step_day(c.get("start_at"), st["day_offset"], c.get("country") or "AT") == today):
                 continue
             for r in recs:
                 if _decide(c, st, r, done, today, settings)["state"] != "due":
@@ -1570,7 +1607,8 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 try:
                     status = await mailer.send_status(
                         to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
-                        reply_to=reply_to, idempotency_key=claim, headers=_unsubscribe(f), sender=sender)
+                        reply_to=reply_to, idempotency_key=claim, headers=_unsubscribe(f), sender=sender,
+                    from_name=mailer.campaign_sender_name())
                 except Exception:  # noqa: BLE001 — it may have gone out
                     logger.exception("campaign e-mail failed")
                     status = mailer.UNCLEAR
@@ -1585,7 +1623,7 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                     progress.update(campaign_emails_sent=sent, campaign_emails_unclear=unclear)
             if more:
                 break
-    return {"sent": sent, "unclear": unclear, "more": more, "email_enabled": True, "mailer": True}
+    return {"sent": sent, "unclear": unclear, "more": more, "email_enabled": True, "mailer": True, **links}
 
 
 @router.post("/tick")
@@ -1700,6 +1738,10 @@ async def open_info(code: str, request: Request, peek: bool = Query(False)):
         # comes back with the form and is stored with the consent.
         "consent_email_text": outreach.CONSENT_WORDING[outreach.CURRENT_WORDING],
         "consent_wording_version": outreach.CURRENT_WORDING,
+        # The e-mail tick promises a confirmation mail: it is offered only
+        # while that mail can go out (the owner's switch, CAMPAIGN_MAIL_FROM,
+        # a mail provider). Otherwise the form asks for a call back only.
+        "email_consent": optin.blocked_reason(s) is None,
         # What an objection does (OBJECTION_GRACE_DAYS; unset: erased at once).
         "objection_grace_days": outreach.objection_grace_days(),
     }), media_type="application/json", headers=NOINDEX)
@@ -1947,6 +1989,7 @@ async def open_objection(code: str, body: ObjectionIn, request: Request):
         gids = [g["id"] for g in group]
         # Asked before the block: the block sets the stage to do_not_contact.
         keep = await keep_note(con, gids) if has_105 else None
+        stages = await kept_stages(con, gids) if keep else None
         await guard.record_objection(con, [r["prospect_id"]], None, note="Widerspruch über den Kampagnen-Link",
                                      reason="Widerspruch (Art. 21) über den Kampagnen-Link")
         if has_105:
@@ -1960,6 +2003,7 @@ async def open_objection(code: str, body: ObjectionIn, request: Request):
             await con.execute(
                 "update prospects set objection_review_at = now(), objection_review_note = $2, "
                 "objection_erase_after = null where id = any($1::uuid[])", gids, keep)
+            await keep_stages(con, stages)
             for x in cids:
                 await con.execute(
                     "insert into campaign_events (campaign_id, recipient_id, kind, outcome, body, ip_hash) "
@@ -1995,6 +2039,29 @@ async def open_objection(code: str, body: ObjectionIn, request: Request):
             await pr.erase_in(con, cur, "Widerspruch (Art. 21) über den Kampagnen-Link", None)
             result.update(erased=True)
     return Response(content=_json(result), media_type="application/json", headers=NOINDEX)
+
+
+async def kept_stages(con, gids: list[str]) -> dict[str, str]:
+    """The stage each row of a business has before its objection is kept for
+    the owner: 'customer' for every row when any row or campaign recipient
+    says customer, else its own stage. The block trigger then sets the stage
+    to do_not_contact; keep_stages stores these in objection_kept_stage, so a
+    customer's demo stays exempt from the 60-day purge and the record still
+    says it was a customer after the owner's review."""
+    rows = await con.fetch(
+        "select p.id::text as id, p.status, (p.status = 'customer' or exists (select 1 from campaign_recipients r "
+        "where r.prospect_id = p.id and r.state = 'customer')) as customer from prospects p "
+        "where p.id = any($1::uuid[])", gids)
+    customer = any(r["customer"] for r in rows)
+    return {r["id"]: "customer" if customer else r["status"] for r in rows}
+
+
+async def keep_stages(con, stages: Optional[dict[str, str]]) -> None:
+    if stages:
+        await con.execute(
+            "update prospects p set objection_kept_stage = x.stage from unnest($1::uuid[], $2::text[]) "
+            "as x(id, stage) where p.id = x.id and x.stage <> 'do_not_contact'",
+            list(stages), list(stages.values()))
 
 
 async def keep_note(con, gids: list[str]) -> Optional[str]:

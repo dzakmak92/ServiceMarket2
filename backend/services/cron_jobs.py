@@ -209,8 +209,9 @@ async def _speed_to_lead(_budget: float) -> dict:
 async def _campaign_tick(budget: float) -> dict:
     """Kampagnen: e-mail steps that came due (only with the owner's switch
     on, only from the campaign sender, only to a consented and confirmed
-    address, only with a mail provider). Runs every hour: a step goes on its
-    day from its send time on. The send claim is unique per business and
+    address, only with a mail provider). Runs every hour: a step goes from
+    its send time on, on its day or (overdue) on a later one, never in the
+    night. Pending opt-in confirmation links go out first, a few per run. The send claim is unique per business and
     step (migration 096), so overlapping runs cannot send twice. The tick
     stops starting new sends well before this job's budget ends, so an
     in-flight send is not cut off by the hard limit."""
@@ -219,7 +220,7 @@ async def _campaign_tick(budget: float) -> dict:
         return {}
     from routes import campaign_routes
     soft = max(1.0, min(campaign_routes.TICK_BUDGET_S, budget - 15.0))
-    res = await campaign_routes.tick(budget_s=soft, progress=progress())
+    res = await campaign_routes.tick(hourly=True, budget_s=soft, progress=progress())
     # The salted address hash only serves the public form's hourly limit.
     cleared = await pg.fetchval(
         "with u as (update campaign_events set ip_hash = null where ip_hash is not null "
@@ -287,6 +288,9 @@ def _job_failure(job: Job, result: dict) -> Optional[str]:
         return f"{len(result['postponed'])} postponed"
     if job.name == "campaign_tick" and result.get("campaign_emails_left"):
         return "due campaign e-mails left unsent when the time ran out; they wait for the next run"
+    if job.name == "objection_erasure" and result.get("objections_failed"):
+        return (f"{result['objections_failed']} objection erasure(s) failed; the others went through, "
+                "the failed ones are tried again next run")
     if job.name == "objection_erasure" and result.get("objections_left"):
         return "objections due for erasure left when the time ran out; they wait for the next run"
     return None
