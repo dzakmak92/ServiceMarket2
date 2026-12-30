@@ -7,7 +7,7 @@
    section. `verifications` was a tab of its own and is now part of
    "Gewerke & Freigaben", so it opens that section. */
 
-export const SECTIONS = ['overview', 'trades', 'users', 'plans', 'pakete', 'outreach', 'privacy', 'feedback'];
+export const SECTIONS = ['overview', 'trades', 'users', 'plans', 'pakete', 'outreach', 'privacy', 'feedback', 'errors'];
 
 const ALIASES = { verifications: 'trades' };
 
