@@ -18,6 +18,24 @@ the body themselves and set `Access-Control-Allow-Origin` (no credentials,
 the app's own FRONTEND_URL (the settings page's live preview). Any other
 origin gets 403 without that header.
 
+**Embedded in a site builder's frame.** The origin checked is the page
+that runs the widget script. Pasted straight into a page (or the site's
+head/footer code), that is the business's own domain. Some site builders
+put "custom HTML" blocks into an iframe instead; then the origin is the
+frame's:
+  * a frame on the builder's own content domain (a real origin): the
+    browser sends that host, the answer is 403 `origin_forbidden`, and the
+    widget's console warning names the host to add under Websites. Adding
+    it allows exactly that host, nothing wider;
+  * a sandboxed or srcdoc frame (`Origin: null`): it can never be allowed,
+    so every route answers 403 `origin_opaque` before reading the body, and
+    nothing is stored (an enquiry taken there could never be confirmed to
+    the visitor). The widget detects the case itself and says so in the
+    console; the fix is to paste the snippet into the page, not a sandboxed
+    block. Tested in tests/test_speed_to_lead.py.
+The snippet carries `data-api`, so a builder that copies or proxies the
+script still calls this API, not its own host.
+
 **Isolation (R2).** The public key resolves to exactly one calculator and so
 one business; nothing here takes a business id from the request. The job is
 checked against the business's CURRENT enabled trades and the calculator's
@@ -143,6 +161,17 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
         calc = await repo.by_key(public_key) if cp.PUBLIC_KEY_RE.match(public_key or "") else None
         if not calc:
             raise _not_found()
+        if cp.opaque_origin(request.headers):
+            # A sandboxed frame (srcdoc / data: / a sandbox without
+            # allow-same-origin, as some site builders embed custom code)
+            # sends `Origin: null`. It can never read our answer, because
+            # we never allow "null" (that would allow every sandboxed page
+            # on the web), so refuse before anything is stored rather than
+            # take an enquiry the visitor is then told failed.
+            raise PublicError(403, "origin_opaque",
+                              "Der Rechner läuft hier in einem abgeschotteten Rahmen (Origin \"null\") "
+                              "und kann nicht antworten. Bitte das Code-Schnipsel direkt in die Seite "
+                              "einfügen, nicht in einen isolierten HTML-Block.")
         origin = cp.request_origin(request.headers)
         app = cp.app_origin(os.environ.get("FRONTEND_URL"))
         own = origin is not None and origin in (calc.get("allowed_origins") or [])
@@ -480,6 +509,9 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
             return {"ok": True, "reference": held["reference"]}
         # consent.at and received_at are stamped in web_leads.create, inside the transaction.
         await _notify(ctx.pro_id, created, label_de, contact, rng)
+        await _confirm(ctx, created, contact, label=label_de, via_contact=False,
+                       answers=payload["answers_readable"], shown=shown,
+                       vat_note=cp.vat_note(priced["vat"], "de") if shown and priced["vat"] else None)
         return {"ok": True, "reference": created["reference"]}
     return await _handle(public_key, request, run, need_enabled_always=True)
 
@@ -549,6 +581,7 @@ async def contact(public_key: str, request: Request, lang: str = "de"):
             await _notify_held(ctx.pro_id)
             return {"ok": True, "reference": held["reference"]}
         await _notify(ctx.pro_id, created, cp.CONTACT_LABEL_DE, contact, None, via_contact=True)
+        await _confirm(ctx, created, contact, label=None, via_contact=True)
         return {"ok": True, "reference": created["reference"]}
     return await _handle(public_key, request, run, need_enabled_always=True)
 
@@ -591,7 +624,7 @@ async def _notify_held(pro_id: str) -> None:
                          title="Eine weitere Anfrage wartet",
                          body="Über Ihre Website ist eine weitere Anfrage eingegangen. "
                               "Sie wird sichtbar, sobald Ihr Plan sie einschließt. Plan wählen.",
-                         link_to="/billing")
+                         link_to="/billing", personal_data=False)
     except Exception:  # noqa: BLE001 — the enquiry is stored; a failed notice must not undo it
         logger.exception("site-open: held notification failed")
 
@@ -608,8 +641,32 @@ async def _notify(pro_id: str, created: dict, label: str, contact: dict, rng,
             f"{created['reference']}).")
     if rng:
         body += f"\nGezeigte Schätzung: {eur(rng[0])} – {eur(rng[1])} brutto."
+    # For an address the business has not confirmed yet: no name, no place,
+    # no contact data (services/notify.py), only that one is waiting.
+    safe = (f"Neue Anfrage über Ihre Website: {label}",
+            f"Über {via} auf Ihrer Website ist eine neue Anfrage eingegangen "
+            f"({created['job_number']}). Wer angefragt hat und wie Sie die Person erreichen, "
+            f"sehen Sie in der App. Bestätigen Sie Ihre E-Mail-Adresse (Link in unserer "
+            f"Bestätigungs-Mail, neu anfordern in der App), dann senden wir Ihnen diese "
+            f"Angaben künftig auch per E-Mail.")
     try:
         await notify_pro(pro_id, kind="web_inquiry", title=title, body=body,
-                         link_to=f"/anfragen/{created['job_id']}", job_id=created["job_id"])
+                         link_to=f"/anfragen/{created['job_id']}", job_id=created["job_id"],
+                         mail_without_pii=safe)
     except Exception:  # noqa: BLE001 — the lead is stored; a failed notice must not undo it
         logger.exception("site-open: notification failed")
+
+
+async def _confirm(ctx: _Ctx, created: dict, contact: dict, *, label: Optional[str],
+                   via_contact: bool, answers: Optional[list] = None,
+                   shown: Optional[dict] = None, vat_note: Optional[str] = None) -> None:
+    """The visitor's confirmation mail (services/enquirer_confirmation):
+    only for an enquiry that became a lead, never for a held one (the
+    callers return before this), never for spam, limited per recipient."""
+    from services import enquirer_confirmation
+    await enquirer_confirmation.send(
+        secret=get_jwt_secret(), pro_id=ctx.pro_id, contact=contact,
+        business=await ctx.business_name(), reference=created["reference"],
+        label=label, via_contact=via_contact, answers=answers, shown=shown,
+        vat_note=vat_note, validity_note=cp.validity_note("de") if shown else None,
+        public_contact=public_contact(ctx.calc))

@@ -567,6 +567,19 @@ async def purge_due(request: Request):
 
     await step("held_enquiries", held_enquiries_purge)
 
+    # Speed to lead (migration 100): spent or expired e-mail confirmation
+    # tokens after a week, and the per-recipient counter of enquiry
+    # confirmations (salted address hashes) after two days.
+    async def speed_to_lead_purge():
+        from db import pg
+        if not await pg.fetchval("select to_regclass('enquiry_confirmations') is not null"):
+            return {}
+        from services import email_verification, enquirer_confirmation
+        return {"email_verification_tokens_deleted": await email_verification.purge(),
+                "enquiry_confirmations_deleted": await enquirer_confirmation.purge(2)}
+
+    await step("speed_to_lead", speed_to_lead_purge)
+
     # Kampagnen: e-mail steps that came due (only with the owner's switch on,
     # only to the address a business consented for, only with a mail
     # provider). The only automatic run: reading a page never sends. As the
