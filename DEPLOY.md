@@ -45,7 +45,7 @@ a supported state.
 | `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the job endpoints (`/api/cron/<job>`, `/api/me/purge-due`) compare that with `PURGE_SECRET` |
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
 | `MAIL_FROM` | `no-reply@your-domain.at` | `no-reply@servicemarket.at` | Must be a domain verified with your mail provider |
-| `CAMPAIGN_MAIL_FROM` | `Name <kampagne@mail.your-domain.at>` | — | **Owner decision pending.** The sender of every campaign e-mail (steps, the opt-in confirmation, the invite from a campaign file), on its own subdomain so complaints about campaign mail cannot hurt password resets and documents. Must be verified with the mail provider. Unset (or not one plain address): campaign e-mail cannot be switched on, a switch left on sends nothing, and nothing falls back to `MAIL_FROM`. See "Outreach hardening" below |
+| `CAMPAIGN_MAIL_FROM` | `Name <kampagne@mail.your-domain.at>` | — | **Owner decision pending.** The sender of every campaign e-mail (steps, the opt-in confirmation, the invite from a campaign file), on its own subdomain so complaints about campaign mail cannot hurt password resets and documents; the display name is shown in front of the address. Must be verified with the mail provider. Unset, not one plain address, or on the domain of `MAIL_FROM`: campaign e-mail cannot be switched on, a switch left on sends nothing, and nothing falls back to `MAIL_FROM`. See "Outreach hardening" below |
 | `OBJECTION_GRACE_DAYS` | whole days, 1–3650 | — | **Owner decision pending.** After an objection through a campaign link the business is blocked at once and its data erased after this many days (`objection_erasure` job). Unset: erased at once, as before. No default is assumed |
 | `PROSPECT_RETENTION_DAYS` | whole days, 1–3650 | — | **Owner decision pending.** Prospects without an answer, consent, account or site are deleted this many days after the last contact (`prospect_retention` job). Unset: off, nothing is deleted. No default is assumed |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_STARTTLS` | *(alternative to Resend)* | port `587`, STARTTLS on | Used only when `RESEND_API_KEY` is unset |
@@ -122,7 +122,7 @@ every hour and `demo_build_queue` every ten minutes:
 |---|---|---|
 | 03:00 | `erasure` | Art. 17: carries out the deletions whose grace period expired |
 | 03:05 | `objection_erasure` | erases businesses that objected through their campaign link once `OBJECTION_GRACE_DAYS` is over; flags an account or customer for the owner instead (105). Finds nothing while the variable is unset |
-| hourly at :07 | `campaign_tick` | sends due Kampagnen e-mail steps from their send time on (only with the owner's switch on, `CAMPAIGN_MAIL_FROM` set, a mailer, and to confirmed addresses). The unique send claim (096) keeps overlapping runs to one e-mail per business and step |
+| hourly at :07 | `campaign_tick` | sends the confirmation links of consents still waiting for theirs (at most 25 per run, each once), then due Kampagnen e-mail steps from their send time on, on their day and later days alike, so an overdue step never goes out at night (only with the owner's switch on, `CAMPAIGN_MAIL_FROM` set, a mailer, and to confirmed addresses). The unique send claim (096) keeps overlapping runs to one e-mail per business and step |
 | 03:10 | `price_index` | rebuilds the pooled price index (086), after the erasure |
 | 03:15 | `quote_expiry` | closes offers past their validity date |
 | 03:20 | `recurring_top_up` | keeps recurring contracts' visits 90 days ahead |
@@ -542,9 +542,10 @@ row) and the campaign file opens without the new columns.
 
 Migration **105** (`105_outreach_hardening.sql`) adds `prospect_email_optins`
 and `prospect_build_queue` (both RLS-closed), and on `prospects`
-`email_optin_confirmed_at`, `objection_erase_after`, `objection_review_at`
-and `objection_review_note`, with a trigger that clears the confirmation
-whenever the consent address changes. It changes no existing row. Code that
+`email_optin_confirmed_at`, `objection_erase_after`, `objection_review_at`,
+`objection_review_note` and `objection_kept_stage`, and `campaigns.retention_deleted`,
+with a trigger that clears the confirmation whenever the consent address
+changes. It changes no existing row. Code that
 is live before 105 has run sends no campaign e-mail to any consent (none is
 confirmed yet) and the new routes answer 503.
 
@@ -554,34 +555,64 @@ confirmed yet) and the new routes answer 503.
   valid 48 hours, stored only as its SHA-256). It counts for campaign
   e-mail only after the click. Kept per request: the consent words shown and
   their version, the time and a hashed IP of the request and of the
-  confirmation. Consents recorded before 105 stay recorded but count only
-  once confirmed: the owner sends the link from the campaign file or the
-  Prospector ("Bestätigungslink senden"). The confirmation mail is campaign
-  mail too: it goes out only while campaign e-mail may go out at all.
+  confirmation. The confirmation mail is campaign mail too: it goes out only
+  while campaign e-mail may go out at all (switch on, `CAMPAIGN_MAIL_FROM`,
+  a mail provider). A consent recorded while it cannot, and every consent
+  recorded before 105, gets its link automatically with the next hourly
+  `campaign_tick` once it can (at most 25 per run, each link once); the
+  owner can also send one at any time ("Bestätigungslink senden"). For
+  consents from before 105 the way in is read from the log (call-back form:
+  wording v1; the owner's tick: `owner_record`; otherwise `legacy`). While
+  no confirmation mail can go out, the call-back form does not offer the
+  e-mail tick at all, so its words never promise a mail that is not sent.
 - **Campaign sender.** Campaign steps, the confirmation mail and the invite
   from a campaign file go out from `CAMPAIGN_MAIL_FROM` with a
   `List-Unsubscribe` header pointing at the business's objection link
   (`/v/<code>/stop`); replies go to the sender e-mail of the campaign
-  settings. Unset, the switch "E-Mail-Versand für Kampagnen" cannot be
-  turned on (409 `no_campaign_sender`, the screen says why).
+  settings. Unset, not a plain address, or on the same domain as
+  `MAIL_FROM` (the separation is the point), the switch "E-Mail-Versand für
+  Kampagnen" cannot be turned on (409 `no_campaign_sender`, the screen says
+  which of the three). A display name (`Name <address>`) is shown in front
+  of the address.
 - **Objection.** The link blocks at once. Then: erased at once (unset
   `OBJECTION_GRACE_DAYS`), or after the grace period by the
   `objection_erasure` job; a business with an account or that is a customer
   is never erased automatically but flagged for the owner in the campaign
-  file and the Prospector ("Widerspruch prüfen") with a bell notice. Queued
-  preview builds of the business are cancelled.
+  file and the Prospector ("Widerspruch prüfen") with a bell notice, on all
+  of its duplicate rows; "Geprüft" clears it on all of them. The block sets
+  the stage to `do_not_contact` (a database rule); a customer's earlier
+  stage is kept in `objection_kept_stage`, so its demo stays exempt from the
+  60-day purge and lifting the block makes it a customer again. Queued
+  preview builds of the business are cancelled. One business whose erasure
+  fails does not stop the job: the others are erased and the cron log
+  names the failures.
 - **Retention.** With `PROSPECT_RETENTION_DAYS` set, `prospect_retention`
   deletes prospects without an account, consent, answer, open campaign,
-  customer site, account handover, open invite or running build whose last
-  contact is older; an erasure record keeps date, reason and reference
-  number, no name. The Prospector's compliance tab shows the dry-run count
+  customer site, account handover, open invite or running build, and
+  without a follow-up planned for today or later, whose last activity (or,
+  never contacted, whose import) is older. An answer is also one recorded
+  in the Prospector log: a call that reached someone, an e-mail marked
+  replied, any meeting, a call-back request. An erasure record keeps date,
+  reason and reference number, no name; each campaign counts how many of
+  its recipients retention removed (`retention_deleted`, shown next to its
+  figures). The Prospector's compliance tab shows the dry run: the count
+  and the oldest 100 due businesses by name, reference and last activity
   (`GET /api/outreach/retention`).
 - **Bulk preview builds.** "Vorschauen bauen" in the campaign file queues a
   build for every recipient without a live preview, after showing the count
   and, for API builds, the most it may cost (budget per build × count), the
   average of finished builds when there are any, and what is left of the
   monthly build budget. No price is assumed. `demo_build_queue` starts them
-  within the limits; "Wartende abbrechen" cancels what still waits.
+  within the limits; "Wartende abbrechen" cancels what still waits. Queueing
+  does not reserve money: what does not fit this month waits and starts
+  next month, on that month's budget. Before each start the job reads the
+  candidate rule again and skips an entry whose campaign was deleted or
+  finished, whose recipient was removed, ended or said no, or whose
+  business objected, became a customer or has a preview by now; deleting a
+  draft, finishing a campaign or removing a recipient also cancels its
+  waiting entries. An entry whose start was cut off (time limit) is put
+  back in the queue, or gets the build that began; a second cut marks it
+  failed.
 
 ### Owner decisions pending
 
@@ -593,6 +624,21 @@ a value for it:
 | The sending address and subdomain of campaign mail | `CAMPAIGN_MAIL_FROM` | no campaign e-mail of any kind |
 | How long after an objection the data is kept before erasure | `OBJECTION_GRACE_DAYS` | erased at once |
 | How long prospects without any answer are kept | `PROSPECT_RETENTION_DAYS` | kept, nothing deleted automatically |
+
+Questions for the owner that are not variables (the code does what is
+described above until decided otherwise):
+
+- Retention: are never-contacted imports in scope (now: yes, counted from
+  the import), and is the list of what counts as an answer complete?
+- Does the opt-in confirmation mail count as campaign e-mail (now: yes, it
+  needs the switch and `CAMPAIGN_MAIL_FROM`)? Does it need the full sender
+  details of the campaign steps' footer (now: sender name and company, the
+  objection link)? A legal point.
+- How long are the opt-in records with their hashed IP addresses kept as
+  evidence of consent (now: as long as the business is stored)?
+- The objection page tells the link holder when a business is kept because
+  it has an account or is a customer. Is that disclosure wanted?
+- Hourly and ten-minute cron entries need the Vercel Pro plan.
 
 ## 2b · The custom domain
 
