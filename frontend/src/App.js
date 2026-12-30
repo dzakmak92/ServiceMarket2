@@ -90,6 +90,7 @@ const SubContractorPage = lazyPage(() => import("./pages/SubContractorPage"), { 
 const AccountantSharePage = lazyPage(() => import("./pages/AccountantSharePage"), { preload: false });
 const ForgotPasswordPage = lazyPage(() => import("./pages/ForgotPasswordPage"), { preload: false });
 const VerifyEmailPage = lazyPage(() => import("./pages/VerifyEmailPage"), { preload: false });
+const OptinConfirmPage = lazyPage(() => import("./pages/campaign/OptinConfirmPage"), { preload: false });
 
 const Loader = () => (
   <div className="min-h-screen bg-cream flex items-center justify-center" data-testid="app-loader">
@@ -177,6 +178,7 @@ function AppShell() {
     (location.pathname.startsWith("/prospector") && !desktop) ||
     location.pathname.startsWith("/p/") ||
     location.pathname.startsWith("/v/") ||
+    location.pathname.startsWith("/einwilligung/") ||
     location.pathname.startsWith("/sub/") ||
     location.pathname.startsWith("/accountant/") ||
     location.pathname.startsWith("/folie/") ||
@@ -530,6 +532,7 @@ function AppShell() {
         {/* The page a campaign letter opens: preview, call-back form, objection. Public. */}
         <Route path="/v/:code" element={<CampaignOpenPage />} />
         <Route path="/v/:code/stop" element={<CampaignOpenPage stop />} />
+        <Route path="/einwilligung/:token" element={<OptinConfirmPage />} />
         {/* Admin */}
         <Route
           path="/admin"

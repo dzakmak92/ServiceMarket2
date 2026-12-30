@@ -32,7 +32,7 @@ test('the new rule codes are worded in German', () => {
 });
 
 test('Einladung senden: only to the address with consent and with a mail service', () => {
-  const ok = r({ state: 'callback', consent_email_at: '2027-01-02T10:00:00Z', email_consent_address: 'chef@example.com' });
+  const ok = r({ state: 'callback', consent_email_at: '2027-01-02T10:00:00Z', email_consent_address: 'chef@example.com', email_optin_confirmed_at: '2027-01-02T11:00:00Z' });
   assert.equal(inviteSendBlock(ok, true), null);
   assert.equal(inviteSendBlock(ok, false), 'mail_off');
   assert.equal(inviteSendBlock({ ...ok, email_consent_address: null }, true), 'no_consent_address_invite');
@@ -48,7 +48,7 @@ test('a returned letter is shown with its reason', () => {
 });
 
 test('Einladung senden respects the switch for campaign e-mail', () => {
-  const ok = r({ state: 'callback', consent_email_at: '2027-01-02T10:00:00Z', email_consent_address: 'chef@example.com' });
+  const ok = r({ state: 'callback', consent_email_at: '2027-01-02T10:00:00Z', email_consent_address: 'chef@example.com', email_optin_confirmed_at: '2027-01-02T11:00:00Z' });
   assert.equal(inviteSendBlock(ok, true, false), 'email_off_invite');
   assert.equal(inviteSendBlock(ok, true, true), null);
   assert.ok(REASON.email_off_invite && REASON.not_sendable);

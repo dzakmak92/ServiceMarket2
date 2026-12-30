@@ -68,17 +68,60 @@ def clean_display_name(name: object, limit: int = 70) -> str:
     return v[:limit].strip()
 
 
-def from_header(display_name: Optional[str] = None) -> str:
-    """The From value: the platform sender, with a display name in front
-    when one is given ("Malerei Muster <no-reply@...>")."""
-    if not display_name:
+def campaign_sender() -> Optional[str]:
+    """CAMPAIGN_MAIL_FROM: the sending address of campaign mail (campaign
+    steps, the opt-in confirmation, the invite from a campaign file), on its
+    own subdomain so complaints about campaign mail cannot hurt the delivery
+    of password resets and documents (go-live plan, section 6). None when it
+    is unset or not one plain address: campaign e-mail then cannot be
+    switched on, and nothing falls back to MAIL_FROM."""
+    if campaign_sender_problem():
+        return None
+    raw = (os.environ.get("CAMPAIGN_MAIL_FROM") or "").strip()
+    return parseaddr(raw)[1] or raw
+
+
+def campaign_sender_problem() -> Optional[str]:
+    """Why CAMPAIGN_MAIL_FROM cannot be used, as a code, or None: 'unset',
+    'invalid' (not one plain address), 'same_domain' (the domain of
+    MAIL_FROM, which defeats the separation it exists for)."""
+    raw = (os.environ.get("CAMPAIGN_MAIL_FROM") or "").strip()
+    if not raw:
+        return "unset"
+    addr = parseaddr(raw)[1] or raw
+    if not clean_reply_to(addr):
+        return "invalid"
+    if addr.rpartition("@")[2].lower() == _sender_address().rpartition("@")[2].lower():
+        return "same_domain"
+    return None
+
+
+def campaign_sender_name() -> Optional[str]:
+    """The display name given in CAMPAIGN_MAIL_FROM ("Name <address>"), or
+    None. Shown in front of the campaign sender's address."""
+    if campaign_sender_problem():
+        return None
+    name = clean_display_name(parseaddr((os.environ.get("CAMPAIGN_MAIL_FROM") or "").strip())[0])
+    return name or None
+
+
+def from_header(display_name: Optional[str] = None, sender: Optional[str] = None) -> str:
+    """The From value: the platform sender (or `sender`, a bare address such
+    as campaign_sender()), with a display name in front when one is given
+    ("Malerei Muster <no-reply@...>")."""
+    if sender:
+        if not display_name:
+            return sender
+        addr = sender
+    elif not display_name:
         return _sender()
-    addr = _sender_address()
+    else:
+        addr = _sender_address()
     local, _, domain = addr.partition("@")
     try:
         return str(Address(display_name=display_name, username=local, domain=domain))
     except (ValueError, TypeError):
-        return _sender()
+        return sender or _sender()
 
 
 def greeting(name: object) -> str:
@@ -210,13 +253,19 @@ async def deliver(*, to: str, subject: str, text: str, reply_to: Optional[str] =
                   idempotency_key: Optional[str] = None,
                   attachments: Optional[Sequence[Attachment]] = None,
                   headers: Optional[dict] = None,
-                  from_name: Optional[str] = None) -> Result:
+                  from_name: Optional[str] = None,
+                  sender: Optional[str] = None) -> Result:
     """Send one message and say what came of it (Result). Never raises.
 
     `attachments`: Attachment(filename, content bytes, content_type).
     `headers`: extra headers, only SAFE_HEADERS pass. `from_name`: the
     display name in front of the platform sender (MAIL_FROM stays the
-    address, so SPF/DKIM keep matching the verified domain)."""
+    address, so SPF/DKIM keep matching the verified domain). `sender`: a
+    different sending address (campaign mail: campaign_sender()); one that
+    is not a plain address refuses the message instead of falling back."""
+    if sender is not None and not clean_reply_to(sender):
+        logger.error("Message NOT sent: the sending address is not usable — subject %r.", subject)
+        return Result(REFUSED, error="bad_sender")
     rt = clean_reply_to(reply_to)
     hdrs = clean_headers(headers)
     name = clean_display_name(from_name) if from_name else ""
@@ -229,12 +278,12 @@ async def deliver(*, to: str, subject: str, text: str, reply_to: Optional[str] =
     if os.environ.get("RESEND_API_KEY"):
         return await _send_resend(to=to, subject=subject, text=text, reply_to=rt,
                                   idempotency_key=idempotency_key, attachments=atts,
-                                  headers=hdrs, from_name=name)
+                                  headers=hdrs, from_name=name, sender=sender)
     if os.environ.get("SMTP_HOST"):
         # smtplib blocks for the whole conversation (connect, TLS, transfer):
         # in a worker thread, so other requests on this loop keep running.
         return await asyncio.to_thread(_send_smtp, to=to, subject=subject, text=text, reply_to=rt,
-                                       attachments=atts, headers=hdrs, from_name=name)
+                                       attachments=atts, headers=hdrs, from_name=name, sender=sender)
 
     # Deliberately loud, so an unconfigured mailer gets noticed. Only the
     # subject: neither the recipient nor the body (which may carry a reset
@@ -247,8 +296,9 @@ async def deliver(*, to: str, subject: str, text: str, reply_to: Optional[str] =
 
 def resend_payload(*, to: str, subject: str, text: str, reply_to: Optional[str] = None,
                    attachments: Optional[Sequence[Attachment]] = None,
-                   headers: Optional[dict] = None, from_name: Optional[str] = None) -> dict:
-    out = {"from": from_header(from_name), "to": [to], "subject": subject, "text": text}
+                   headers: Optional[dict] = None, from_name: Optional[str] = None,
+                   sender: Optional[str] = None) -> dict:
+    out = {"from": from_header(from_name, sender), "to": [to], "subject": subject, "text": text}
     if reply_to:
         out["reply_to"] = [reply_to]
     if attachments:
@@ -263,7 +313,8 @@ def resend_payload(*, to: str, subject: str, text: str, reply_to: Optional[str] 
 async def _send_resend(*, to: str, subject: str, text: str, reply_to: Optional[str] = None,
                        idempotency_key: Optional[str] = None,
                        attachments: Optional[Sequence[Attachment]] = None,
-                       headers: Optional[dict] = None, from_name: Optional[str] = None) -> Result:
+                       headers: Optional[dict] = None, from_name: Optional[str] = None,
+                       sender: Optional[str] = None) -> Result:
     import httpx
     req_headers = {"Authorization": f"Bearer {os.environ['RESEND_API_KEY']}"}
     if idempotency_key:
@@ -275,7 +326,7 @@ async def _send_resend(*, to: str, subject: str, text: str, reply_to: Optional[s
                 headers=req_headers,
                 json=resend_payload(to=to, subject=subject, text=text, reply_to=reply_to,
                                     attachments=attachments, headers=headers,
-                                    from_name=from_name),
+                                    from_name=from_name, sender=sender),
             )
         if r.status_code >= 400:
             # Only Resend's error name, not its message: the message can quote
@@ -316,9 +367,9 @@ def resend_outcome(status: int) -> str:
 def smtp_message(*, to: str, subject: str, text: str, reply_to: Optional[str] = None,
                  attachments: Optional[Sequence[Attachment]] = None,
                  headers: Optional[dict] = None, from_name: Optional[str] = None,
-                 message_id: Optional[str] = None) -> EmailMessage:
+                 message_id: Optional[str] = None, sender: Optional[str] = None) -> EmailMessage:
     msg = EmailMessage()
-    msg["From"] = from_header(from_name)
+    msg["From"] = from_header(from_name, sender)
     msg["To"] = to
     msg["Subject"] = subject
     if reply_to:
@@ -335,23 +386,24 @@ def smtp_message(*, to: str, subject: str, text: str, reply_to: Optional[str] = 
     return msg
 
 
-def new_message_id() -> str:
+def new_message_id(sender: Optional[str] = None) -> str:
     """A Message-ID on the sending domain, kept with the delivery record."""
-    domain = _sender_address().rpartition("@")[2] or "servicemarket.at"
+    domain = (sender or _sender_address()).rpartition("@")[2] or "servicemarket.at"
     return make_msgid(domain=domain)
 
 
 def _send_smtp(*, to: str, subject: str, text: str, reply_to: Optional[str] = None,
                attachments: Optional[Sequence[Attachment]] = None,
-               headers: Optional[dict] = None, from_name: Optional[str] = None) -> Result:
+               headers: Optional[dict] = None, from_name: Optional[str] = None,
+               sender: Optional[str] = None) -> Result:
     """Blocking: called through asyncio.to_thread (deliver)."""
     stage = "connect"
     mid = None
     try:
-        mid = new_message_id()
+        mid = new_message_id(sender)
         msg = smtp_message(to=to, subject=subject, text=text, reply_to=reply_to,
                            attachments=attachments, headers=headers, from_name=from_name,
-                           message_id=mid)
+                           message_id=mid, sender=sender)
         host = os.environ["SMTP_HOST"]
         port = int(os.environ.get("SMTP_PORT") or 587)
         with smtplib.SMTP(host, port, timeout=10) as s:

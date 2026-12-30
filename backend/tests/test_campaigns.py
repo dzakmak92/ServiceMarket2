@@ -48,7 +48,9 @@ def decide(st, r=None, p=None, *, today=DAY0, done=(), demo=True, start=START, e
 
 
 def consented(**kw):
-    """A business that ticked e-mail consent for its stored address."""
+    """A business that ticked e-mail consent for its stored address and
+    confirmed it through the link (double opt-in, migration 105)."""
+    kw.setdefault("email_optin_confirmed_at", START)
     return biz(consent_email_at=START, email_consent_address="office@huber.example", **kw)
 
 
@@ -105,6 +107,16 @@ def test_email_goes_only_to_the_consented_address():
     # No stored address at all, but a consented one: that is where it goes.
     assert cmp.email_to(consented(email=None)) == "office@huber.example"
     assert cmp.email_to(biz(email_consent_address="office@huber.example")) is None   # no consent
+
+
+def test_email_waits_for_the_confirmation_of_the_consent():
+    st = step(channel="email")
+    pending = consented(email_optin_confirmed_at=None)
+    assert decide(st, p=pending) == {"state": "skip", "reason": "optin_pending"}
+    assert cmp.email_to(pending) is None
+    assert cmp.consent_address(pending) == "office@huber.example"
+    # A confirmation without a consent on record allows nothing.
+    assert cmp.email_to(biz(email_optin_confirmed_at=START, email_consent_address="office@huber.example")) is None
 
 
 def test_email_does_not_wait_for_a_preview_page():

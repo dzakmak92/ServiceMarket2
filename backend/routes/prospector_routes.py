@@ -37,6 +37,7 @@ from auth import require_admin
 from db import pg
 from repositories import customer_sites
 from routes import prospector_chat_routes
+from services import optin, outreach
 from services import prospect_guard as guard, prospect_sales as sales, safe_fetch, site_builder, site_builder_chat, webscore
 from services.prospect_categories import CATEGORIES, HOLD
 
@@ -206,8 +207,16 @@ def channels(p: dict, de_presumed_phone: bool = False) -> dict:
     else:
         out["phone"] = {"allowed": False, "code": "de_phone_consent",
                         "why": "Germany: sales calls only with recorded consent (your rule; presumed consent is switched off in the campaign settings)"}
-    if p.get("consent_email_at"):
-        out["email"] = {"allowed": True, "code": "consent", "why": "Consent on record"}
+    if p.get("consent_email_at") and (p.get("email_optin_confirmed_at") or not p.get("email_consent_address")):
+        # A consent without an address (recorded before migration 096) is
+        # shown as recorded; campaign e-mail still needs an address and its
+        # confirmation (services/campaigns.email_to).
+        out["email"] = {"allowed": True, "code": "consent", "why": "Consent on record, confirmed by the business"}
+    elif p.get("consent_email_at") and p.get("email_consent_address"):
+        # Double opt-in (migration 105): a consent counts for e-mail only once
+        # the business clicked the link that went to the consented address.
+        out["email"] = {"allowed": False, "code": "optin_pending",
+                        "why": "Consent recorded, but not yet confirmed through the link sent to that address"}
     else:
         out["email"] = {"allowed": False, "code": "at_email" if at else "de_email",
                         "why": ("Austria: marketing e-mail needs prior consent (§ 174 TKG 2021)" if at
@@ -980,7 +989,9 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
         build = site_builder.public(await site_builder.PgJobStore(pg).latest(pid))
     except Exception:  # noqa: BLE001 — migration 023 not applied yet
         build = None
+    optins = await optin.latest([pid])
     return {"prospect": p, "activities": acts, "channels": channels(p, await de_presumed_phone()),
+            "optin": optins.get(pid), "objection_grace_days": outreach.objection_grace_days(),
             "duplicates": twins, "demos": demos,
             "build": build, "account": account,
             "category": {"key": p["category_key"], "label": cat.get("label", p["category_key"]),
@@ -1023,12 +1034,17 @@ def _clear_returned(cur: dict, sets: list, log: list, why: str) -> bool:
 
 
 @router.patch("/{pid}")
-async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(require_admin)):
+async def patch_prospect(pid: str, body: ProspectPatch, request: Request, admin: dict = Depends(require_admin)):
     cur = await _load(pid)
     data = body.model_dump(exclude_unset=True)
     sets: list[str] = []
     args: list[Any] = [pid]
     log: list[tuple[str, str, Optional[str]]] = []
+    # The e-mail consent recorded here waits for its confirmation through the
+    # link sent to that address (double opt-in, migration 105).
+    has_optin = "email_optin_confirmed_at" in cur
+    optin_addr: Optional[str] = None
+    optin_withdrawn = False
 
     def put(col: str, val: Any, cast: str = "") -> None:
         args.append(val)
@@ -1126,9 +1142,15 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
                     if not addr:
                         raise HTTPException(422, "Store the e-mail address first: a consent is given for one address")
                     put("email_consent_address", addr, "::text")
-                    label = f"e-mail to {addr}"
+                    label = f"e-mail to {addr} (counts for campaign e-mail once confirmed through the link sent there)"
+                    if has_optin:
+                        sets.append("email_optin_confirmed_at = null")
+                        optin_addr = addr
                 else:
                     sets.append("email_consent_address = null")
+                    if has_optin:
+                        sets.append("email_optin_confirmed_at = null")
+                        optin_withdrawn = True
             sets.append(f"{col} = " + ("now()" if data[key] else "null"))
             log.append(("consent", "granted" if data[key] else "withdrawn",
                         f"Consent for {label} {'recorded' if data[key] else 'withdrawn'}"))
@@ -1139,8 +1161,16 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
     if lifting:
         # Both together, or the database keeps the block (migration 070).
         sets.append("do_not_contact = false")
+        if "objection_erase_after" in cur:
+            # A lifted block also ends a pending erasure and the owner's
+            # review flag of an objection (migration 105).
+            sets.append("objection_erase_after = null, objection_review_at = null, objection_review_note = null, "
+                        "objection_kept_stage = null")
         if "status" not in data or data["status"] == "do_not_contact":
-            sets.append("status = 'not_interested'")
+            # A customer whose objection was kept for the owner is a
+            # customer again once the block is lifted.
+            sets.append("status = case when (to_jsonb(prospects) ->> 'objection_kept_stage') = 'customer' "
+                        "then 'customer' else 'not_interested' end")
     if not sets and not objecting:
         return await get_prospect(pid, admin)
     if log or lifting:
@@ -1167,7 +1197,19 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
                 "values ($1::uuid, $2, $3, $4, $5::uuid)", pid, kind, outcome, text, admin["id"])
         if objecting:
             await guard.record_objection(con, [pid], admin.get("id"))
-    return await get_prospect(pid, admin)
+        optin_id = None
+        if optin_withdrawn:
+            await optin.withdraw(con, pid)
+        elif optin_addr:
+            optin_id = await optin.record(con, prospect_id=pid, address=optin_addr, source="owner",
+                                          wording_version=outreach.OWNER_WORDING, wording=None,
+                                          by=admin.get("id"))
+    out = await get_prospect(pid, admin)
+    if optin_id:
+        # The confirmation link goes out now when campaign e-mail may go out
+        # at all; otherwise the consent waits and the owner sends it later.
+        out["optin_mail"] = await optin.send(optin_id, _site(request))
+    return out
 
 
 @router.get("/{pid}/export")
@@ -1195,8 +1237,14 @@ async def export_prospect(pid: str, _: dict = Depends(require_admin)):
         p.get("place_id"), p.get("domain"), p.get("phone"), p.get("email"), p.get("emails"), p.get("country"))
     for k in ("fit",):
         p.pop(k, None)
+    # The e-mail consent requests and their confirmations (migration 105),
+    # without the link's hash.
+    optins = await pg.fetch(
+        "select address::text as address, source, wording_version, wording, requested_at, mail_sent_at, "
+        "expires_at, confirmed_at, superseded_at from prospect_email_optins where prospect_id = $1::uuid "
+        "order by requested_at", pid) if await optin.ready() else []
     return {"exported_at": datetime.now(timezone.utc), "prospect": p, "activities": acts,
-            "demos": demos, "builds": builds, "block_list": blocks,
+            "demos": demos, "builds": builds, "block_list": blocks, "email_optins": optins,
             "source_note": "Collected from public listings (Google Maps / OpenStreetMap) or added by hand; "
                            "see source and source_query."}
 
@@ -1694,7 +1742,7 @@ def _api_base(request: Request) -> str:
     return (os.environ.get("FRONTEND_URL") or str(request.base_url)).rstrip("/") + "/api"
 
 
-async def _start_chat_build(pid: str, admin: dict, request: Request) -> dict:
+async def _start_chat_build(pid: str, admin: dict, api_base: str) -> dict:
     p = await _load(pid)
     guard.require_open(p, "demo website")
     store = site_builder.PgJobStore(pg)
@@ -1728,7 +1776,7 @@ async def _start_chat_build(pid: str, admin: dict, request: Request) -> dict:
     try:
         title = site_builder_chat.chat_title(p.get("name"), p.get("ref_code"))
         chat = await site_builder_chat.fire(row["id"], pid, title=title,
-                                            api=_api_base(request), token=token)
+                                            api=api_base, token=token)
     except Exception as exc:  # noqa: BLE001 — shown to the owner, never a crash
         msg = str(exc) if isinstance(exc, RuntimeError) else "Claude Code nicht erreichbar"
         return site_builder.public(await store.update(row["id"], status="failed", finished_at="now", error=msg))
@@ -1741,6 +1789,14 @@ async def _start_chat_build(pid: str, admin: dict, request: Request) -> dict:
 async def start_build(pid: str, request: Request, admin: dict = Depends(require_admin)):
     """Start building the prospect's demo website: in a Claude Code chat when
     one is set up, otherwise with a Managed Agent."""
+    return await begin_build(pid, admin, _api_base(request))
+
+
+async def begin_build(pid: str, admin: dict, api_base: str) -> dict:
+    """The start itself, also used by the bulk preview queue (routes/
+    outreach_routes, the demo_build_queue job). Raises HTTPException with
+    the reason when no build may start (429: the spend or concurrency
+    ceiling)."""
     guard.require_open(await _load(pid), "demo website")
     # Spend and concurrency ceilings (platform_settings "site_builder_limits").
     # Checked before the insert, so two starts in the same instant can pass
@@ -1756,7 +1812,7 @@ async def start_build(pid: str, request: Request, admin: dict = Depends(require_
     if why:
         raise HTTPException(429, why)
     if not paid:
-        return await _start_chat_build(pid, admin, request)
+        return await _start_chat_build(pid, admin, api_base)
     missing = site_builder.missing_config()
     if missing:
         raise HTTPException(503, "Website builder is not set up – missing: " + ", ".join(missing))

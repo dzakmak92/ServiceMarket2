@@ -106,6 +106,8 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.site_open_routes", "router"),        # public widget API
     ("routes.campaign_routes", "router"),
     ("routes.campaign_routes", "public_router"),
+    ("routes.outreach_routes", "router"),        # outreach hardening (owner)
+    ("routes.outreach_routes", "public_router"), # e-mail consent confirmation link
     ("routes.plan_routes", "router"),
     ("routes.plan_routes", "admin_router"),
     ("routes.cron_routes", "router"),             # scheduled jobs, one each

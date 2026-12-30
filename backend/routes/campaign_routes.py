@@ -10,7 +10,7 @@ Owner API (require_admin), prefix /api/campaigns:
   POST   /templates · PATCH /templates/{tid} · POST /templates/{tid}/copy · DELETE /templates/{tid}
   GET    /variables                  the {{variables}} a text can use
   GET    /email-backlog              what switching e-mail on would send at once (sends nothing)
-  POST   /tick                       run due e-mail steps now (also nightly: the campaign_tick job,
+  POST   /tick                       run due e-mail steps now (also hourly: the campaign_tick job,
                                      services/cron_jobs, /api/cron/campaign_tick; never from a GET)
   GET    /{cid}                      the file: steps (dates, per-step counts), recipients, figures
   PATCH  /{cid}                      name, area, country, start_at, end_on
@@ -35,8 +35,11 @@ Owner API (require_admin), prefix /api/campaigns:
 Public API (no login), prefix /api/campaign-open:
   GET  /{code}            what the preview page shows; counts a visit
   GET  /{code}/demo       the business's preview website (sandboxed HTML)
-  POST /{code}/callback   call-back request, optional consent ticks
-  POST /{code}/objection  objection: blocked for good and deleted (Art. 17, 21)
+  POST /{code}/callback   call-back request, optional consent ticks; an e-mail consent
+                          gets its confirmation link (double opt-in, services/optin)
+  POST /{code}/objection  objection: blocked at once and for good; erased at once, after
+                          OBJECTION_GRACE_DAYS, or (account, customer) flagged for the owner
+  GET/POST /optin/{token} the confirmation link of an e-mail consent (routes/outreach_routes)
 
 Every step and every business goes through services.campaigns.decide(): the
 contact rules of the Prospector (channels()), the block list, the data the
@@ -67,7 +70,8 @@ from db import pg
 from routes import owner_catalog_routes as owner_cat
 from routes import prospector_routes as pr
 from services import campaigns as cmp
-from services import local_time, mailer
+from services import local_time, mailer, optin
+from services import outreach
 from services import prospect_guard as guard
 from services import prospect_sales as sales
 from services import trades
@@ -141,6 +145,12 @@ select r.id::text as id, r.prospect_id::text as prospect_id, r.code, r.variant, 
        (to_jsonb(p) ->> 'invite_created_at')::timestamptz as invite_created_at,
        (to_jsonb(p) ->> 'letter_returned_at')::timestamptz as letter_returned_at,
        to_jsonb(p) ->> 'letter_returned_note' as letter_returned_note,
+       -- migration 105: the double opt-in of the e-mail consent, and an
+       -- objection that waits for its grace period or for the owner.
+       (to_jsonb(p) ->> 'email_optin_confirmed_at')::timestamptz as email_optin_confirmed_at,
+       (to_jsonb(p) ->> 'objection_erase_after')::timestamptz as objection_erase_after,
+       (to_jsonb(p) ->> 'objection_review_at')::timestamptz as objection_review_at,
+       to_jsonb(p) ->> 'objection_review_note' as objection_review_note,
        -- The owner's file also shows a demo kept past its 60 days for a
        -- customer (sales.demo_live_sql, filled in per call, the website handover); its public link is
        -- closed then (_by_code), so it has no end date, does not count as a
@@ -219,10 +229,12 @@ def _rules(rec: dict, settings: dict) -> dict:
 
 
 def _decide(c: dict, step: dict, rec: dict, done: dict, today: date, settings: dict) -> dict:
+    # E-mail counts as on only with the campaign sender set (migration 105):
+    # a switch left on without CAMPAIGN_MAIL_FROM sends nothing.
     return cmp.decide(step=step, rec=rec, prospect=rec, rules=_rules(rec, settings), end_on=c["end_on"],
                       today=today, start_at=c.get("start_at") if c["status"] != "draft" else None,
                       done_steps=done.get(rec["id"], set()), has_demo=bool(rec.get("demo_until")),
-                      country=c.get("country") or "AT", email_enabled=bool(settings.get("email_enabled")))
+                      country=c.get("country") or "AT", email_enabled=outreach.email_on(settings))
 
 
 async def _prospect_log(con, pid: str, kind: str, outcome: Optional[str], body: str,
@@ -264,11 +276,18 @@ class SettingsIn(BaseModel):
     de_presumed_phone: Optional[bool] = None
 
 
+def _sender_info() -> dict:
+    """The campaign sender (CAMPAIGN_MAIL_FROM, migration 105): campaign mail
+    goes out from it and from nothing else."""
+    return {"campaign_sender": mailer.campaign_sender(), "email_block_reason": outreach.email_block_reason()}
+
+
 @router.get("/settings")
 async def get_settings(_: dict = Depends(require_admin)):
     s = await _settings()
     return {**{k: s.get(k) for k in SENDER_FIELDS}, **{k: bool(s.get(k)) for k in SWITCHES},
-            "mailer": mailer.configured(), "mail_from": mailer._sender()}
+            "mailer": mailer.configured(), "mail_from": mailer.campaign_sender(), **_sender_info(),
+            "email_effective": outreach.email_on(s)}
 
 
 @router.put("/settings")
@@ -278,6 +297,11 @@ async def put_settings(body: SettingsIn, admin: dict = Depends(require_admin)):
     if d.get("sender_email") and not mailer.clean_reply_to(d["sender_email"]):
         raise HTTPException(422, "Die E-Mail-Adresse des Absenders sieht nicht richtig aus.")
     sw = {k: bool(raw[k]) for k in SWITCHES if raw.get(k) is not None}
+    # Campaign e-mail has its own sending address on its own subdomain
+    # (CAMPAIGN_MAIL_FROM). Without it the switch does not go on: nothing
+    # falls back to the platform's sender. Switching off always works.
+    if sw.get("email_enabled") and outreach.email_block_reason():
+        raise HTTPException(409, {"code": "no_campaign_sender", "detail": outreach.email_block_reason()})
     before = await _settings()
     cols = list(d) + list(sw)
     if cols:
@@ -454,10 +478,11 @@ async def archive_template(tid: str, _: dict = Depends(require_admin)):
 @router.get("")
 async def list_campaigns(_: dict = Depends(require_admin)):
     # Reading the list never sends anything: e-mail steps go out from the
-    # nightly job or the explicit POST /tick only.
+    # hourly job or the explicit POST /tick only.
     rows = await pg.fetch(
         "select c.id::text as id, c.code, c.name, c.area, c.country, c.status, c.start_at, c.started_at, "
         "c.finished_at, c.created_at, c.objections_erased, "
+        "coalesce((to_jsonb(c) ->> 'retention_deleted')::int, 0) as retention_deleted, "
         "(select count(*) from campaign_recipients r where r.campaign_id = c.id and r.state <> 'removed')::int as n "
         "from campaigns c order by coalesce(c.start_at, c.created_at) desc")
     now = _now()
@@ -597,7 +622,10 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
         s["date"] = cmp.step_day(c.get("start_at"), s["day_offset"], c.get("country") or "AT")
         s["counts"] = {}
         s["due_ids"] = []
+    # The double opt-in of each business's e-mail consent (migration 105).
+    optins = await optin.latest([r["prospect_id"] for r in recs])
     for r in recs:
+        r["optin"] = optins.get(r["prospect_id"])
         rules = _rules(r, settings)
         r["rules"] = rules
         r["ready"] = cmp.readiness(r, rules, bool(r.get("demo_until")))
@@ -637,6 +665,8 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
         "steps": steps, "recipients": recs, "funnel": f, "next": nxt, "todo": todo,
         "problems": problems, "mailer": mailer.configured(),
         "email_enabled": bool(settings.get("email_enabled")),
+        "email_effective": outreach.email_on(settings), **_sender_info(),
+        "objection_grace_days": outreach.objection_grace_days(),
         "de_presumed_phone": bool(settings.get("de_presumed_phone")),
         "settings_ok": bool(settings.get("sender_name") and settings.get("sender_address")),
         "events_total": await pg.fetchval("select count(*) from campaign_events where campaign_id = $1::uuid", cid),
@@ -705,12 +735,27 @@ async def patch_campaign(cid: str, body: CampaignPatch, admin: dict = Depends(re
     return await get_campaign(cid, admin)
 
 
+async def _cancel_builds(con, cid: str, reason: str, prospect_id: Optional[str] = None) -> None:
+    """Preview builds still waiting in the queue for this campaign (or for
+    one business in it) are cancelled: a draft deleted, a campaign
+    finished, a recipient removed (migration 105). A build that started
+    runs on."""
+    if not await optin.ready(con):
+        return
+    await con.execute(
+        "update prospect_build_queue set status = 'cancelled', reason = $2, finished_at = now() "
+        "where campaign_id = $1::uuid and status = 'queued' and ($3::uuid is null or prospect_id = $3::uuid)",
+        cid, reason, prospect_id)
+
+
 @router.delete("/{cid}")
 async def delete_campaign(cid: str, _: dict = Depends(require_admin)):
     c = await _campaign(cid)
     if c["status"] != "draft":
         raise HTTPException(409, "Only a draft can be deleted – finish a started campaign instead")
-    await pg.execute("delete from campaigns where id = $1::uuid", cid)
+    async with pg.transaction() as con:
+        await _cancel_builds(con, cid, "campaign_deleted")
+        await con.execute("delete from campaigns where id = $1::uuid", cid)
     return {"ok": True}
 
 
@@ -800,6 +845,8 @@ async def _set_status(cid: str, admin: dict, frm: tuple, to: str, label: str) ->
         await con.execute(
             "update campaigns set status = $2, updated_at = now()"
             + (", finished_at = now()" if to == "done" else "") + " where id = $1::uuid", cid, to)
+        if to == "done":
+            await _cancel_builds(con, cid, "campaign_done")
         await con.execute(
             "insert into campaign_events (campaign_id, kind, outcome, body, created_by) values "
             "($1::uuid, 'campaign', $2, $3, $4::uuid)", cid, to, label, admin.get("id"))
@@ -854,6 +901,7 @@ async def remove_recipient(cid: str, rid: str, admin: dict = Depends(require_adm
     c = await _campaign(cid)
     r = await _recipient(cid, rid)
     async with pg.transaction() as con:
+        await _cancel_builds(con, cid, "recipient_removed", r["prospect_id"])
         if c["status"] == "draft":
             await con.execute("delete from campaign_recipients where id = $1::uuid", rid)
         else:
@@ -1027,6 +1075,10 @@ async def send_invite(cid: str, rid: str, request: Request, replace: bool = Fals
     _invite_allowed(r)
     to = cmp.email_to(r)
     if not to:
+        if cmp.consent_address(r):
+            raise HTTPException(409, {"code": "optin_pending",
+                                      "detail": "Die E-Mail-Einwilligung ist noch nicht über den Bestätigungslink "
+                                                "bestätigt – Link kopieren und selbst weitergeben."})
         raise HTTPException(409, {"code": "no_consent_address",
                                   "detail": "Keine E-Mail-Adresse mit Einwilligung – Link kopieren und selbst weitergeben."})
     settings = await _settings()
@@ -1034,6 +1086,9 @@ async def send_invite(cid: str, rid: str, request: Request, replace: bool = Fals
         raise HTTPException(409, {"code": "email_off",
                                   "detail": "E-Mail-Versand für Kampagnen ist ausgeschaltet – Link kopieren und selbst "
                                             "weitergeben, oder den Versand in den Einstellungen einschalten."})
+    if outreach.email_block_reason():
+        raise HTTPException(409, {"code": "no_campaign_sender",
+                                  "detail": outreach.email_block_reason() + " Link kopieren und selbst weitergeben."})
     if not mailer.configured():
         raise HTTPException(503, {"code": "mail_off",
                                   "detail": "Der Mail-Versand ist nicht eingerichtet – Link kopieren und selbst weitergeben."})
@@ -1061,7 +1116,10 @@ async def send_invite(cid: str, rid: str, request: Request, replace: bool = Fals
     if await _sendable(r["prospect_id"], to):
         try:
             status = await mailer.send_status(to=to, subject=mail["subject"], text=mail["text"],
-                                              reply_to=mailer.clean_reply_to(settings.get("sender_email")))
+                                              reply_to=mailer.clean_reply_to(settings.get("sender_email")),
+                                              sender=mailer.campaign_sender(),
+                                              from_name=mailer.campaign_sender_name(),
+                                              headers={"List-Unsubscribe": f"<{cmp.objection_url(site, r['code'])}>"})
         except Exception:  # noqa: BLE001 — the link exists either way
             logger.exception("invite mail failed for recipient %s", rid)
             status = mailer.REFUSED
@@ -1126,12 +1184,16 @@ async def preview(cid: str, request: Request, rid: str, template_id: str, _: dic
     # What the real send uses: the platform's sending address as From, the
     # sender from the campaign settings as Reply-To, and the address the
     # business consented for as To (nothing, without that consent).
-    out["from"] = mailer._sender()
-    out["reply_to"] = mailer.clean_reply_to(s.get("sender_email"))
-    out["to"] = cmp.email_to(r)
-    out["email_enabled"] = bool(s.get("email_enabled"))
-    out["channel"] = t["channel"]
-    return out
+    res = out
+    res["from"] = mailer.campaign_sender()
+    res["reply_to"] = mailer.clean_reply_to(s.get("sender_email"))
+    res["to"] = cmp.email_to(r)
+    res["consent_address"] = cmp.consent_address(r)
+    res["email_enabled"] = bool(s.get("email_enabled"))
+    res["email_effective"] = outreach.email_on(s)
+    res["email_block_reason"] = outreach.email_block_reason()
+    res["channel"] = t["channel"]
+    return res
 
 
 # ── Printing ───────────────────────────────────────────────────────────
@@ -1335,17 +1397,19 @@ STALE_CLAIM = timedelta(minutes=10)
 # within that time cannot deliver twice. A margin for clock and queue.
 IDEMPOTENT_FOR = timedelta(hours=20)
 # A tick runs inside one serverless call with a time limit (vercel.json
-# maxDuration 60 s; the nightly campaign_tick job in services/cron_jobs has
+# maxDuration 60 s; the hourly campaign_tick job in services/cron_jobs has
 # its own budget below that): no new send starts after this many seconds.
 TICK_BUDGET_S = 30.0
 
 
 async def _sendable(prospect_id: str, to: str) -> bool:
     """Re-read right before a send: the business has not objected, its
-    consent is still for this address, and the address is not on the block
-    list (plain or hashed, the address or its domain)."""
+    consent is still for this address and confirmed through the opt-in link
+    (migration 105), and the address is not on the block list (plain or
+    hashed, the address or its domain)."""
     return bool(await pg.fetchval(
         "select p.consent_email_at is not null and not p.do_not_contact and p.status <> 'do_not_contact' "
+        "and (to_jsonb(p) ->> 'email_optin_confirmed_at') is not null "
         "and lower(p.email_consent_address::text) = lower($2::text) "
         "and not exists (select 1 from prospect_suppressions s "
         "  join prospect_suppression_keys(null::text, null::text, null::text, $2::text, null::text[], p.country) k "
@@ -1392,23 +1456,34 @@ async def _finish_claim(claim: str, status: str, c: dict, r: dict, st_n: int, su
 
 
 async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly: bool = False,
-               budget_s: float = TICK_BUDGET_S, progress: Optional[dict] = None) -> dict:
+               hourly: bool = False, budget_s: float = TICK_BUDGET_S, progress: Optional[dict] = None) -> dict:
     """Send the e-mail steps that are due, for every running campaign (or
-    one). Runs from the nightly job (`nightly`) and from the owner's explicit
-    POST /tick, never from reading a page.
+    one). Runs from the hourly campaign_tick job (services/cron_jobs,
+    /api/cron/campaign_tick) and from the owner's explicit POST /tick, never
+    from reading a page.
 
-    Nothing goes out unless the owner switched campaign e-mail on and a mail
-    provider is configured; then only to businesses with recorded consent,
-    and only to the address that consent was given for (decide(),
-    email_to()), re-checked against the block list right before each send.
-    Replies go to the sender's address from the settings.
+    Nothing goes out unless the owner switched campaign e-mail on, the
+    campaign sender (CAMPAIGN_MAIL_FROM) is set and a mail provider is
+    configured; then only to businesses whose consent is on record and
+    confirmed through the opt-in link, and only to the address that consent
+    was given for (decide(), email_to()), re-checked against the block list
+    right before each send. Mail goes out from the campaign sender with a
+    List-Unsubscribe header (the objection link); replies go to the
+    sender's address from the settings.
 
-    When: a step's own day counts from its send time for the owner's run;
-    the nightly run (/api/cron/campaign_tick at 03:05 UTC, about 4–5 in
-    the morning in Austria and Germany) sends the steps of the day it runs
-    on, so nothing goes out a day late. A business gets at most one
-    campaign e-mail per day: a backlog (e-mail switched on late) goes out
-    one step per day, not all at once.
+    When: the hourly run (`hourly`, the campaign_tick job) sends a step
+    from its send time on, on its own day and on every later day, so an
+    overdue step never goes out in the night: it waits for its time on the
+    next day. The owner's explicit run sends a step of today from its send
+    time on and an overdue one at once. `nightly` (the old once-a-night run)
+    sends the steps of the day it runs on without waiting for their send
+    time. A business gets at most one campaign e-mail per day: a backlog
+    (e-mail switched on late) goes out one step per day, not all at once.
+
+    Before the steps, the confirmation links of consents that are still
+    waiting for theirs go out (optin.send_pending: consents recorded while
+    campaign e-mail could not go out, and those from before migration 105),
+    a few per run, each once.
 
     Each step goes to a business at most once, even with two ticks running
     at the same time: before sending, the tick claims the step with an
@@ -1420,13 +1495,18 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
     provider honours it, otherwise shown in the file for the owner to
     decide. No new send starts after `budget_s` seconds.
 
-    `progress` (the nightly job's record, services/cron_jobs.progress) gets
+    `progress` (the cron job's record, services/cron_jobs.progress) gets
     the counts after every send, so a run stopped from outside still says
     what went out."""
     started = monotonic()
     settings = await _settings()
     if not settings.get("email_enabled"):
         return {"sent": 0, "email_enabled": False, "mailer": mailer.configured()}
+    sender = mailer.campaign_sender()
+    if not sender:
+        # Campaign mail only from its own sender (CAMPAIGN_MAIL_FROM), never
+        # from the platform's: without it nothing goes out.
+        return {"sent": 0, "email_enabled": True, "mailer": mailer.configured(), "campaign_sender": False}
     if not mailer.configured():
         return {"sent": 0, "email_enabled": True, "mailer": False}
     site = site or (os.environ.get("FRONTEND_URL") or "").rstrip("/")
@@ -1447,6 +1527,15 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
     def out_of_time() -> bool:
         return monotonic() - started > budget_s
 
+    links: dict = {}
+    if not cid:
+        try:
+            links = await optin.send_pending(site, deadline=out_of_time)
+        except Exception:  # noqa: BLE001 — the steps go out regardless
+            logger.exception("opt-in links: sending the pending ones failed")
+        if progress is not None and links:
+            progress.update(links)
+
     for c in cs:
         if out_of_time():
             more = True
@@ -1459,7 +1548,7 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
         done = await _done(c["id"])
         today = _today(c)
         zone = local_time.zone(c.get("country") or "AT")
-        now_local = datetime.now(zone)
+        now_local = _now().astimezone(zone)
 
         def mailed_today(pid: str) -> bool:
             return any(t.astimezone(zone).date() == today for t in lately.get(pid, []))
@@ -1480,14 +1569,15 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 f = await _fill(r, await _template(u["tid"]), site, settings, prices)
                 status = await mailer.send_status(
                     to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
-                    reply_to=reply_to, idempotency_key=u["id"], headers=_unsubscribe(f))
+                    reply_to=reply_to, idempotency_key=u["id"], headers=_unsubscribe(f), sender=sender,
+                    from_name=mailer.campaign_sender_name())
                 if await _finish_claim(u["id"], status, c, r, u["step_n"], f["subject"] or c["name"]):
                     sent += 1
                     if progress is not None:
                         progress["campaign_emails_sent"] = sent
         for st in steps:
-            if not nightly and cmp.step_day(c.get("start_at"), st["day_offset"], c.get("country") or "AT") == today \
-                    and now_local.time() < st["send_time"]:
+            if not nightly and now_local.time() < st["send_time"] and (
+                    hourly or cmp.step_day(c.get("start_at"), st["day_offset"], c.get("country") or "AT") == today):
                 continue
             for r in recs:
                 if _decide(c, st, r, done, today, settings)["state"] != "due":
@@ -1517,7 +1607,8 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 try:
                     status = await mailer.send_status(
                         to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
-                        reply_to=reply_to, idempotency_key=claim, headers=_unsubscribe(f))
+                        reply_to=reply_to, idempotency_key=claim, headers=_unsubscribe(f), sender=sender,
+                    from_name=mailer.campaign_sender_name())
                 except Exception:  # noqa: BLE001 — it may have gone out
                     logger.exception("campaign e-mail failed")
                     status = mailer.UNCLEAR
@@ -1532,7 +1623,7 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                     progress.update(campaign_emails_sent=sent, campaign_emails_unclear=unclear)
             if more:
                 break
-    return {"sent": sent, "unclear": unclear, "more": more, "email_enabled": True, "mailer": True}
+    return {"sent": sent, "unclear": unclear, "more": more, "email_enabled": True, "mailer": True, **links}
 
 
 @router.post("/tick")
@@ -1643,6 +1734,16 @@ async def open_info(code: str, request: Request, peek: bool = Query(False)):
         "callback_requested": bool(r["callback_at"]),
         "turnstile_site_key": site_open_routes._turnstile_site_key(),
         "owner_view": owner_view,
+        # The words next to the e-mail tick, by version: the version shown
+        # comes back with the form and is stored with the consent.
+        "consent_email_text": outreach.CONSENT_WORDING[outreach.CURRENT_WORDING],
+        "consent_wording_version": outreach.CURRENT_WORDING,
+        # The e-mail tick promises a confirmation mail: it is offered only
+        # while that mail can go out (the owner's switch, CAMPAIGN_MAIL_FROM,
+        # a mail provider). Otherwise the form asks for a call back only.
+        "email_consent": optin.blocked_reason(s) is None,
+        # What an objection does (OBJECTION_GRACE_DAYS; unset: erased at once).
+        "objection_grace_days": outreach.objection_grace_days(),
     }), media_type="application/json", headers=NOINDEX)
 
 
@@ -1674,6 +1775,9 @@ class CallbackIn(BaseModel):
     consent_email: bool = False
     website: Optional[str] = None            # honeypot: people leave it empty
     turnstile_token: Optional[str] = Field(default=None, max_length=4000)
+    # The version of the e-mail consent words the page showed (migration
+    # 105); an old page sends none: v1.
+    consent_wording_version: Optional[str] = Field(default=None, max_length=40)
 
 
 async def _limit(con, ip_hash: str, rid: str, per_ip_hour: int, per_code_day: int, kinds: tuple) -> None:
@@ -1725,6 +1829,7 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
         parts.append(f"„{body.when.strip()}“")
     note = " · ".join(parts) + (f" – {body.message.strip()}" if body.message and body.message.strip() else "")
     consent = []
+    optin_id = None
     async with pg.transaction() as con:
         await _limit(con, ip_hash, r["id"], 10, 3, ("callback",))
         # One mail to the admins per business and hour; the in-app
@@ -1749,6 +1854,12 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
             # is stored with it, and campaign e-mail goes there only (B16).
             # An address stored before stays the business's address but gets
             # no campaign e-mail. A consent for a new address is a new consent.
+            # A consent for another address than the one confirmed so far is
+            # a new consent: it waits for its own confirmation (double
+            # opt-in, migration 105).
+            new_addr = await con.fetchval(
+                "select consent_email_at is null or lower(email_consent_address::text) is distinct from lower($2::text) "
+                "from prospects where id = $1::uuid", r["prospect_id"], email)
             await con.execute(
                 "update prospects set "
                 "consent_email_at = case when consent_email_at is null "
@@ -1759,6 +1870,13 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
                 "  or exists (select 1 from unnest(coalesce(emails, '{}'::text[])) x where lower(x) = lower($2::text)) "
                 "  then emails else array_append(coalesce(emails, '{}'::text[]), $2::text) end "
                 "where id = $1::uuid", r["prospect_id"], email)
+            if new_addr and await optin.ready(con):
+                await con.execute("update prospects set email_optin_confirmed_at = null where id = $1::uuid",
+                                  r["prospect_id"])
+            version, words = outreach.wording(body.consent_wording_version)
+            optin_id = await optin.record(con, prospect_id=r["prospect_id"], address=email, source="campaign_form",
+                                          wording_version=version, wording=words, ip_hash=ip_hash,
+                                          recipient_id=r["id"])
             consent.append("E-Mail")
         await _prospect_log(con, r["prospect_id"], "note", "callback_request",
                             f"{r['campaign_name']}: Rückruf angefordert – {note}", status="replied")
@@ -1768,7 +1886,10 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
                 "'campaign_form', $2)", r["prospect_id"],
                 f"Einwilligung über das Rückruf-Formular der Vorschau-Seite: "
                 f"{', '.join(f'E-Mail an {email}' if x == 'E-Mail' else x for x in consent)} "
-                f"({_now():%d.%m.%Y %H:%M} UTC)")
+                f"({_now():%d.%m.%Y %H:%M} UTC)"
+                + (f"; Wortlaut-Version {outreach.wording(body.consent_wording_version)[0]}, "
+                   "gilt für E-Mails erst nach Bestätigung über den Link an diese Adresse"
+                   if "E-Mail" in consent else ""))
         link = f"/owner/kampagnen/{r['campaign_id']}?r={r['id']}"
         await con.execute(
             "insert into notifications (user_id, kind, title, body, link_to) "
@@ -1780,12 +1901,25 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
     # it (it would not reach copies in mailboxes and the provider's logs).
     # An answer to the mail goes straight to the business: to the address it
     # typed into the form, else the one stored for it.
+    # The confirmation link for an e-mail consent goes to that address,
+    # from the campaign sender, when campaign e-mail may go out at all (the
+    # owner's switch, CAMPAIGN_MAIL_FROM, a provider); otherwise the consent
+    # waits, unconfirmed, and the owner can send the link later.
+    optin_status = None
+    if optin_id:
+        try:
+            optin_status = await optin.send(optin_id, _site(request))
+        except Exception:  # noqa: BLE001 — the request is recorded either way
+            logger.exception("opt-in mail after a call-back failed")
+            optin_status = "error"
     if mail_admins:
         await _mail_admins(f"Rückruf: {r['name']}",
                            f"{r['name']} hat über die Vorschau-Seite ({r['campaign_name']}) um einen Rückruf "
                            f"gebeten.\n\nName, Telefon und Nachricht stehen in der Kampagne: {_site(request)}{link}\n",
                            reply_to=email or r.get("email"))
-    return Response(content=_json({"ok": True, "consent": consent}), media_type="application/json", headers=NOINDEX)
+    return Response(content=_json({"ok": True, "consent": consent,
+                                   "optin_mail": optin_status == mailer.SENT}),
+                    media_type="application/json", headers=NOINDEX)
 
 
 # Who hears about a call-back: an admin, or an account on the admin list
@@ -1821,10 +1955,17 @@ class ObjectionIn(BaseModel):
 
 @public_router.post("/{code}/objection")
 async def open_objection(code: str, body: ObjectionIn, request: Request):
-    """Art. 21 objection, as the letter promises: the business is blocked for
-    good (its identifiers stay on the block list as hashes) and its data is
-    deleted (Art. 17), together with every campaign row about it. The
-    campaigns keep only a count."""
+    """Art. 21 objection, as the letter promises. The business is blocked at
+    once and for good (its identifiers stay on the block list as hashes):
+    no further letter, postcard, e-mail or call, in any campaign. Then:
+
+      · a business with an account, or that is a customer, is not erased
+        automatically: it is flagged for the owner (objection_review_*,
+        shown in the campaign file and the Prospector);
+      · with OBJECTION_GRACE_DAYS set, its data is erased (Art. 17) after
+        that many days by the objection_erasure job (services/cron_jobs);
+      · unset (the default), it is erased at once, together with every
+        campaign row about it. The campaigns keep only a count."""
     if not body.confirm:
         raise HTTPException(422, "confirm")
     r = await _by_code(code)
@@ -1834,23 +1975,105 @@ async def open_objection(code: str, body: ObjectionIn, request: Request):
         return Response(content=_json({"ok": True, "already": True}), media_type="application/json", headers=NOINDEX)
     ip_hash = _ip(request)
     n_ip = await pg.fetchval(
-        "select count(*) from campaign_events where ip_hash = $1 and kind = 'state' and outcome = 'objection_erased' "
+        "select count(*) from campaign_events where ip_hash = $1 and kind = 'state' "
+        "and outcome in ('objection_erased', 'objection_blocked', 'objection_kept') "
         "and created_at > now() - interval '1 hour'", ip_hash)
     if n_ip >= 5:
         raise HTTPException(429, "Zu viele Anfragen – bitte später noch einmal versuchen.")
     cur = await pr._load(r["prospect_id"])
+    grace = outreach.objection_grace_days()
+    has_105 = await optin.ready()
+    result: dict = {"ok": True}
     async with pg.transaction() as con:
+        group = await pr._erasure_group(con, cur)
+        gids = [g["id"] for g in group]
+        # Asked before the block: the block sets the stage to do_not_contact.
+        keep = await keep_note(con, gids) if has_105 else None
+        stages = await kept_stages(con, gids) if keep else None
         await guard.record_objection(con, [r["prospect_id"]], None, note="Widerspruch über den Kampagnen-Link",
                                      reason="Widerspruch (Art. 21) über den Kampagnen-Link")
-        group = await pr._erasure_group(con, cur)
-        cids = await con.fetch(
-            "select distinct campaign_id::text as cid from campaign_recipients where prospect_id = any($1::uuid[])",
-            [g["id"] for g in group])
-        for x in cids:
-            await con.execute("update campaigns set objections_erased = objections_erased + 1 where id = $1::uuid", x["cid"])
+        if has_105:
+            # Queued preview builds for these businesses stop with the block.
             await con.execute(
-                "insert into campaign_events (campaign_id, kind, outcome, body, ip_hash) values ($1::uuid, 'state', "
-                "'objection_erased', 'Ein Betrieb hat über den Link widersprochen – gesperrt und Daten gelöscht', $2)",
-                x["cid"], ip_hash)
-        await pr.erase_in(con, cur, "Widerspruch (Art. 21) über den Kampagnen-Link", None)
-    return Response(content=_json({"ok": True}), media_type="application/json", headers=NOINDEX)
+                "update prospect_build_queue set status = 'cancelled', reason = 'objection', finished_at = now() "
+                "where prospect_id = any($1::uuid[]) and status = 'queued'", gids)
+        cids = await con.fetch(
+            "select distinct campaign_id::text as cid from campaign_recipients where prospect_id = any($1::uuid[])", gids)
+        if keep:
+            await con.execute(
+                "update prospects set objection_review_at = now(), objection_review_note = $2, "
+                "objection_erase_after = null where id = any($1::uuid[])", gids, keep)
+            await keep_stages(con, stages)
+            for x in cids:
+                await con.execute(
+                    "insert into campaign_events (campaign_id, recipient_id, kind, outcome, body, ip_hash) "
+                    "values ($1::uuid, $2::uuid, 'state', 'objection_kept', $3, $4)",
+                    x["cid"], r["id"] if x["cid"] == r["campaign_id"] else None,
+                    f"{r['name']}: {keep}", ip_hash)
+            await con.execute(
+                "insert into notifications (user_id, kind, title, body, link_to) "
+                "select id, 'campaign_objection', $1, $2, $3 from users where " + _admin_users(4),
+                f"Widerspruch prüfen: {r['name']}", keep[:500], f"/prospector?p={r['prospect_id']}",
+                [e.lower() for e in auth._admin_emails()])
+            result.update(erased=False, kept=True)
+        elif grace:
+            until = await con.fetchval(
+                "update prospects set objection_erase_after = now() + make_interval(days => $2) "
+                "where id = any($1::uuid[]) returning objection_erase_after", gids, grace)
+            day = until.astimezone(local_time.zone(r.get("country") or "AT")).date()
+            for x in cids:
+                await con.execute(
+                    "insert into campaign_events (campaign_id, recipient_id, kind, outcome, body, ip_hash) "
+                    "values ($1::uuid, $2::uuid, 'state', 'objection_blocked', $3, $4)",
+                    x["cid"], r["id"] if x["cid"] == r["campaign_id"] else None,
+                    f"Widerspruch über den Link: gesperrt, die Daten werden am {day:%d.%m.%Y} gelöscht", ip_hash)
+            result.update(erased=False, erase_on=day.isoformat())
+        else:
+            for x in cids:
+                await con.execute("update campaigns set objections_erased = objections_erased + 1 where id = $1::uuid",
+                                  x["cid"])
+                await con.execute(
+                    "insert into campaign_events (campaign_id, kind, outcome, body, ip_hash) values ($1::uuid, 'state', "
+                    "'objection_erased', 'Ein Betrieb hat über den Link widersprochen – gesperrt und Daten gelöscht', $2)",
+                    x["cid"], ip_hash)
+            await pr.erase_in(con, cur, "Widerspruch (Art. 21) über den Kampagnen-Link", None)
+            result.update(erased=True)
+    return Response(content=_json(result), media_type="application/json", headers=NOINDEX)
+
+
+async def kept_stages(con, gids: list[str]) -> dict[str, str]:
+    """The stage each row of a business has before its objection is kept for
+    the owner: 'customer' for every row when any row or campaign recipient
+    says customer, else its own stage. The block trigger then sets the stage
+    to do_not_contact; keep_stages stores these in objection_kept_stage, so a
+    customer's demo stays exempt from the 60-day purge and the record still
+    says it was a customer after the owner's review."""
+    rows = await con.fetch(
+        "select p.id::text as id, p.status, (p.status = 'customer' or exists (select 1 from campaign_recipients r "
+        "where r.prospect_id = p.id and r.state = 'customer')) as customer from prospects p "
+        "where p.id = any($1::uuid[])", gids)
+    customer = any(r["customer"] for r in rows)
+    return {r["id"]: "customer" if customer else r["status"] for r in rows}
+
+
+async def keep_stages(con, stages: Optional[dict[str, str]]) -> None:
+    if stages:
+        await con.execute(
+            "update prospects p set objection_kept_stage = x.stage from unnest($1::uuid[], $2::text[]) "
+            "as x(id, stage) where p.id = x.id and x.stage <> 'do_not_contact'",
+            list(stages), list(stages.values()))
+
+
+async def keep_note(con, gids: list[str]) -> Optional[str]:
+    """Why a business that objected is not erased automatically (it has an
+    account or is a customer), as the German note for the owner, or None.
+    Looks at every row of the business (its duplicates too)."""
+    row = await con.fetchrow(
+        "select bool_or(p.user_id is not null) as account, bool_or(p.status = 'customer') as customer, "
+        "array(select distinct r.state from campaign_recipients r where r.prospect_id = any($1::uuid[])) as states "
+        "from prospects p where p.id = any($1::uuid[])", gids)
+    has_site = bool(await sales.sites_ready(con) and await con.fetchval(
+        "select 1 from customer_sites where prospect_id = any($1::uuid[]) limit 1", gids))
+    return outreach.keep_reason(user_id="x" if row and row["account"] else None,
+                                status="customer" if row and row["customer"] else None,
+                                has_site=has_site, recipient_states=(row or {}).get("states") or ())

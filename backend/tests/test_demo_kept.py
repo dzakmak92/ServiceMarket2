@@ -72,3 +72,12 @@ def test_csv_file_names_are_ascii():
     assert _file_slug("ıııı") == "site"
     for name in ("Kovač Installationen", "Yılmaz Bau", "Ελληνικά"):
         _file_slug(name).encode("latin-1")
+
+
+def test_a_customer_kept_after_an_objection_keeps_its_demo():
+    """The block sets the stage to do_not_contact; the stage kept for the
+    owner (migration 105) keeps the demo exempt, in Python and in SQL."""
+    from services import prospect_sales as ps
+    assert ps.demo_kept_reason({"status": "do_not_contact", "objection_kept_stage": "customer"}) == "customer"
+    assert ps.demo_kept_reason({"status": "do_not_contact", "objection_kept_stage": "contacted"}) is None
+    assert "objection_kept_stage' = 'customer'" in ps.demo_kept_sql("dm")
