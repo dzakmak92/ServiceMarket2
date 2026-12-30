@@ -201,7 +201,20 @@ def pdf_renderer(inv: dict) -> Callable[[], Awaitable[bytes]]:
     from services.invoice_pdf import render_invoice_pdf
 
     async def _render() -> bytes:
-        logo = await pdf_logo.load(await logo_ref(inv))
+        ref = await logo_ref(inv)
+        logo = await pdf_logo.load(ref)
+        if ref and logo is None and inv.get("status") != "draft":
+            # An issued invoice is rendered once, to be archived, so a logo
+            # that could not be read now is missing from its copy for good.
+            # Logged and audited, so support can say why.
+            logger.warning("invoice %s: archived without its logo (%s could not be read)",
+                           inv.get("invoice_number"), ref)
+            try:
+                await audit(pg, pro_id=str(inv["pro_id"]), user_id=None,
+                            entity_id=str(inv["id"]), action="archived_without_logo",
+                            detail={"invoice_number": inv.get("invoice_number"), "logo": ref})
+            except Exception:  # noqa: BLE001
+                pass
         return await asyncio.to_thread(render_invoice_pdf, inv, logo)
     return _render
 
